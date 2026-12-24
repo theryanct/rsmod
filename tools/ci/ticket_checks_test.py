@@ -180,6 +180,39 @@ for path, why in ((f"{M}/tools/ci/release_count.py", "a file of main's checkout 
                   ("/proc/77/environ", "another process's environment")):
     got = read(tr(f'100 openat(AT_FDCWD, "{path}", O_WRONLY) = 3'))
     want(f"trace must-fail: {why} is outside", got[0] is True and got[1] == [path])
+# (d) 12-24: a process reading its OWN fd links (the live run 51551044248's lines, as strace wrote them)
+want("trace: readlink of its own /proc/<pid>/fd, an fd there and the pipe:[N] text it gave back is not outside",
+     read(tr('10222 readlink("/proc/10222/fd", 0x7ffe321d8b30, 1023) = -1 EINVAL (Invalid argument)',
+             '10222 readlink("/proc/10222/fd/0", "pipe:[33291]", 1023) = 12',
+             '10222 readlink("/proc/10222/fd/pipe:[33291]", 0x7ffe321d8b30, 1023)' + " = -1 ENOENT (No such file or directory)",
+             '4348  readlink("/proc/4348/fd" <unfinished ...>', '4348  <... readlink resumed>, 0x7f, 1023) = -1 EINVAL'))
+     == (True, []))
+for line, path, why in (('100 readlink("/proc/77/fd/0", "pipe:[1]", 1023) = 8', "/proc/77/fd/0", "another pid's fd link"),
+                        ('100 openat(AT_FDCWD, "/proc/100/fd/0", O_RDONLY) = 3', "/proc/100/fd/0", "opening its own fd (it reads the pipe)"),
+                        ('100 readlink("/proc/100/cwd", "/x", 1023) = 2', "/proc/100/cwd", "its own cwd link"),
+                        ('100 readlink("/proc/100/fd/0/x", 0x1, 1023) = -1 ENOENT (No such file or directory)', "/proc/100/fd/0/x",
+                         "a path below an fd link"),
+                        ('100 readlink("/proc/100/fd/socket:[1]x", 0x1, 1023) = -1 ENOENT (No such file or directory)',
+                         "/proc/100/fd/socket:[1]x", "a link text that is no pipe:[N] or socket:[N]")):
+    want(f"trace must-fail: {why} is outside", read(tr(line))[1] == [path])
+want("trace: a shell's PATH walk for echo, split in halves with strace's padded pid column, answered ENOENT, ran nothing",
+     read(tr('3846  execve("/home/runner/.cargo/bin/echo", ["echo", "*Foo*"], 0x7fff /* 117 vars */ <unfinished ...>',
+             '3846  <... execve resumed>)            = -1 ENOENT (No such file or directory)')) == (True, []))
+want("trace: traced_env sends the job summary to a file of its own under /tmp and turns the user site off",
+     t.traced_env()["GITHUB_STEP_SUMMARY"].startswith(tempfile.gettempdir()) and t.traced_env()["PYTHONNOUSERSITE"] == "1"
+     and t.traced_env()["GITHUB_STEP_SUMMARY"] != t.traced_env()["GITHUB_STEP_SUMMARY"])
+want("trace must-fail: an append to the runner's own step summary (no traced_env) is outside",
+     read(tr('3341  openat(AT_FDCWD, "/home/runner/work/_temp/_runner_file_commands/step_summary_c0b7", '
+             'O_WRONLY|O_CREAT|O_APPEND|O_CLOEXEC, 0666) = 3'))[1] == ["/home/runner/work/_temp/_runner_file_commands/step_summary_c0b7"])
+many = [f"/srv/p{i:03d}" for i in range(120)]
+got = t.trace_fields("\n".join(f'100 openat(AT_FDCWD, "{p}", O_RDONLY) = 3' for p in many), True, many)
+want("record: no cap: all 120 outside paths listed, each with its first trace line",
+     got["outside"] == many and got["outside_count"] == 120 and len(got["outside_lines"]) == 120
+     and all(f'"{p}"' in x for p, x in zip(many, got["outside_lines"])))
+got = t.trace_fields('100 openat(AT_FDCWD, "/srv/p1x", O_RDONLY) = 3\n100 openat(AT_FDCWD, "/srv/p1", O_RDONLY) = 3',
+                     True, ["/srv/p1"])
+want("record: a path's line is its own, not a longer path's that starts with it", got["outside_lines"] == [
+    '100 openat(AT_FDCWD, "/srv/p1", O_RDONLY) = 3'])
 want("trace must-fail: a chdir into main's checkout is outside (a relative path would be placed wrongly)",
      read(tr(f'100 chdir("{M}/tools/ci") = 0'))[1] == [f"{M}/tools/ci"])
 want("trace must-fail: no exit line of the first process with the check's exit code (cut)", read(tr(rc=1))[0] is False)

@@ -28,6 +28,7 @@ another process through /proc, without its record showing it. The job holds a re
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tarfile
@@ -138,6 +139,7 @@ TRUSTED = (".github/workflows/ticket-checks.yml", *("tools/ci/" + n for n in CHE
 ROWS_OF = {"op_new": ("op_new",), "content_steps": ("content_steps", "cache_lints")}  # the records one check writes
 ONE = "TICKET-ONE "  # the traced child's last stdout line: its result
 STRACE = "/usr/bin/strace"
+QUOTED = re.compile(r'"((?:[^"\\]|\\.)*)"')
 ROW_TIMEOUT = CONTENT_TIMEOUT + 300
 
 
@@ -158,6 +160,14 @@ def has_links(root):
     return r.returncode != 0 or any(x.startswith("120000 ") for x in r.stdout.splitlines())
 
 
+def traced_env():
+    """The traced child's two named changes (12-24 A1): no python reads a home site-packages (PYTHONNOUSERSITE), and
+    a step that appends to the job summary appends to a file of its own under /tmp, not the runner's _temp folder
+    (writes only: what it holds can't change a verdict; the laptop has no summary file at all)."""
+    summary = os.path.join(tempfile.mkdtemp(prefix="ticket-summary-"), "step_summary.md")
+    return {"PYTHONNOUSERSITE": "1", "GITHUB_STEP_SUMMARY": summary}
+
+
 def traced(name, root, trace_dir, strace=STRACE, here=HERE):
     """Runs one check in a child of its own under strace -> (results {row: (ok, line)}, trace fields). The verdict is the
     child's last stdout line, read here; the trace is read right after the child ends, before any other check runs."""
@@ -167,7 +177,7 @@ def traced(name, root, trace_dir, strace=STRACE, here=HERE):
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     cmd = [strace, "-f", "-e", "trace=%file,%process", "-o", trace, sys.executable, "-I", "-B", me, "--one", name]
     try:
-        r = _run(cmd, cwd=root, timeout=ROW_TIMEOUT, extra={"PYTHONNOUSERSITE": "1"})  # no home site-packages
+        r = _run(cmd, cwd=root, timeout=ROW_TIMEOUT, extra=traced_env())
     except subprocess.TimeoutExpired:
         why = f"timed out after {ROW_TIMEOUT} s"
         return {n: (False, why) for n in ROWS_OF[name]}, {"trace": "none", "outside": ["(timed out)"], "stop": True}
@@ -184,14 +194,19 @@ def traced(name, root, trace_dir, strace=STRACE, here=HERE):
     path_dirs = {os.path.normpath(d) for d in env.get("PATH", "").split(os.pathsep) if d}
     whole, outside = file_trace.read_trace(text, os.path.abspath(root), [os.path.abspath(root)],
                                            os.path.expanduser("~"), path_dirs, r.returncode, closure_files(name, here))
-    # For whoever reads a record that is not clean: the first trace line of each path (the call and its answer)
-    seen = {}
+    return res, trace_fields(text, whole, outside)
+
+
+def trace_fields(text, whole, outside):
+    """The record's trace fields. Every outside path, no cap (12-24), and for whoever reads a record that is not
+    clean the first trace line of each (the call and its answer)."""
+    seen, want = {}, set(outside)
     for x in text.splitlines():
-        for p in outside[:50]:
-            if p not in seen and f'"{p}"' in x:
+        for p in QUOTED.findall(x):
+            if p in want and p not in seen:
                 seen[p] = x[:240]
-    return res, {"trace": "whole" if whole else "none", "outside": outside[:50], "outside_count": len(outside),
-                 "outside_lines": [seen.get(p, "") for p in outside[:50]]}
+    return {"trace": "whole" if whole else "none", "outside": list(outside), "outside_count": len(outside),
+            "outside_lines": [seen.get(p, "") for p in outside]}
 
 
 def trace_refusal(root, out, strace=STRACE):

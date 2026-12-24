@@ -113,12 +113,27 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=()):
                 continue
             p = posixpath.join(cwd, p)  # every chdir target is itself checked, so the cwd is an allowed folder
         p = posixpath.normpath(p)
+        if own_fd(p, m.group(1), call):
+            continue
         if allowed(p, roots, home, call, files):
             continue
         if missing and forgiven(p, call, roots, path_dirs):  # judged by the answer only, never by this machine's files
             continue
         outside.add(p)
     return whole, sorted(outside)
+
+
+OWN_FD = re.compile(r"^/proc/(\d+)/fd(?:/(?:\d+|(?:pipe|socket):\[\d+\]))?$")
+
+
+def own_fd(p, pid, call):
+    """(d, 12-24) A process reading the links of its OWN fd folder: readlink of /proc/<its pid>/fd, of one fd there, or
+    of the link text that answer gave (pipe:[N], read as a relative name: there is none). It learns only which of its
+    own pipes it holds; another pid's fd folder, any other call, or anything else under /proc/<pid> stays outside."""
+    if call not in ("readlink", "readlinkat"):
+        return False
+    m = OWN_FD.match(p)
+    return bool(m) and m.group(1) == pid
 
 
 def forgiven(p, call, roots, path_dirs):
