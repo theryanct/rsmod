@@ -201,6 +201,41 @@ def tools_only_cases(g):
                             ([], [], "an empty set")):
         first = g.choose(["tools/x.py"], patch=standard(mods, pats))[0]
         yield f"tools-only: {why} runs everything", first.startswith("mode=full (tools-only, but the standard set is not all found")
+    broken = FAKE_LIST + "def _bad():\n    raise at.tools_only.ListError('line 3: no tab')\nat.tools_only.standard_set = _bad\n"
+    try:
+        first = g.choose(["tools/x.py"], patch=broken)[0]
+    except RuntimeError as e:  # affected_tests crashed: a red case, not a crash of this file
+        first = f"crashed: {str(e)[-200:]}"
+    yield f"tools-only: an unreadable standard set runs everything ({first[:120]})", first == (
+        "mode=full (tools-only, but the standard set is not all found: standard_set.txt: line 3: no tab)")
+    # The real list (tools_only_paths.tsv) through the real classify(), the made-up game's set: a tools row runs the set,
+    # each full row answers as if the tools rule were not there.
+    import tools_only
+    rows = tools_only.read_rows()
+    game_set = f"at.tools_only.standard_set = lambda: ({[QUESTS_TASK]!r}, ['*WalkTest'])\n"
+    off = "at.tools_only.classify = lambda ps: ('full', [(p, 'off') for p in ps])\n"
+
+    def at_row(p):
+        return p + "new_file.py" if p.endswith("/") else p
+    tools_rows = [p for c, p, _ in rows if c == "tools" and not any(c2 == "full" and (at_row(p) == p2 or p2.endswith("/") and at_row(p).startswith(p2)) for c2, p2, _ in rows)]
+    first, picked, _ = g.choose({at_row(tools_rows[0]): "x\n"}, patch=game_set)
+    yield f"tools-only: a real tools row ({tools_rows[0]}) runs the standard set", first.startswith("mode=affected (tools-only: standard set, 1 path(s), list " + tools_only.list_blob()) and set(picked) == {"WalkTest"}
+    wrong = []
+    for c, p, _ in rows:
+        if c == "full":
+            a, b = g.choose({at_row(p): "x\n"}, patch=game_set), g.choose({at_row(p): "x\n"}, patch=off)
+            if a[0] != b[0] or a[1] != b[1] or a[0].startswith("mode=affected (tools-only"):
+                wrong.append(p)
+    yield f"tools-only: each of the {sum(c == 'full' for c, _, _ in rows)} real full rows answers as without the tools rule {wrong}", not wrong and any(c == "full" for c, _, _ in rows)
+
+
+def standard_real(src):
+    """The real standard_set.txt against the real source: every name is a declared test class of its modules."""
+    picks, bad = at.standard_picks(src)
+    n = sum(map(len, picks.values()))
+    yield f"tools-only: the real standard set is found in the source ({n} classes) {bad[:3]}", not bad and n >= len(at.tools_only.standard_set()[1])
+    names = {c.split(".")[-1] for cs in picks.values() for c in cs}
+    yield "tools-only: ... with the two classes declared inside NorthWestDiaryEasyTest.kt", {"NorthWestDiaryEasy2Test", "NorthWestDiaryElementalsTest"} <= names
 
 
 SPAWNS = "content/areas/world/src/main/resources/some_npcs.toml"
@@ -1414,7 +1449,8 @@ def main():
         cases += list(sweep_cases(d))
     with tempfile.TemporaryDirectory() as d:
         cases += list(short_cases(d))
-    cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
+    real_src = uses.Sources(os.path.join(HERE, "..", ".."))
+    cases += list(real_lists(real_src)) + list(standard_real(real_src))
     cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:

@@ -410,7 +410,10 @@ def standard_picks(src):
     declared test class of that simple name in any of them (a file may declare more than one). A pattern that picks
     nothing, or a module that gets nothing, means the set is not what the entry round runs: nothing is picked (the
     caller then runs everything)."""
-    modules, patterns = tools_only.standard_set()
+    try:
+        modules, patterns = tools_only.standard_set()
+    except tools_only.ListError as e:
+        return {}, [f"standard_set.txt: {e}"]
     wanted = {t: t.strip(":").replace(":", "/").removesuffix("/integration") for t in modules}
     found = {}
     for p, k in src.files.items():
