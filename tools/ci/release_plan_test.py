@@ -236,7 +236,26 @@ def drop_rows_cases(d):
     files = {
         dt: "# drops\ntable\t100,101\t# goblins\nmain\t995\t1\t5\t0\t1\t2\t# gold_ring\n\nshared\trdt\nmain\t995\t1\t1\t0\t1\t1\t# gold_ring\n",
         cd: "clue\teasy\t100\t1\t128\t# goblin\n",
-        at.NPC_SYMS: "# id\tsymbol\tname\n100\tgoblin\tGoblin\n101\tgoblin_two\tGoblin\n900\tboss_nine\tBoss nine\n",
+        # 901 and 902 have symbols, so a refused id list is refused by the reading, not by the no-symbol guard (3a C);
+        # 903's symbol cell is empty (3a E).
+        at.NPC_SYMS: "# id\tsymbol\tname\n100\tgoblin\tGoblin\n101\tgoblin_two\tGoblin\n900\tboss_nine\tBoss nine\n"
+                     "901\tnine_one\tNine one\n902\tnine_two\tNine two\n903\t\tNo symbol\n",
+        # The test that loads the real clue file through ClueDrops: without it a clue change is judged wide (3a D).
+        dk + at.CLUE_LOAD_TEST + ".kt": "package org.rsmod.api.death\nclass " + at.CLUE_LOAD_TEST
+                                        + " { val c = ClueDrops.load(\"clue_drops.tsv\")" + T[1:],
+        # A test over every boss spec, naming no npc (3a B), and one with the symbol inside a longer string.
+        "content/bosses/src/integration/kotlin/org/rsmod/content/bosses/EverySpecTest.kt":
+            "package org.rsmod.content.bosses\nclass EverySpecTest { val s = BossSpecLoader.loadAll()" + T[1:],
+        "content/bosses/src/integration/kotlin/org/rsmod/content/bosses/InlineSpecTest.kt":
+            "package org.rsmod.content.bosses\nclass InlineSpecTest { val s = \"[npc]\\nmain = \\\"boss_nine\\\"\"" + T[1:],
+        # A test that reaches the new npc only through the script that names it (named(): the main files' uses).
+        "content/bosses/src/main/kotlin/org/rsmod/content/bosses/NineScript.kt":
+            "package org.rsmod.content.bosses\nclass NineScript { val n = \"boss_nine\" }\n",
+        "content/bosses/src/integration/kotlin/org/rsmod/content/bosses/NineScriptTest.kt":
+            "package org.rsmod.content.bosses\nclass NineScriptTest { val s = NineScript()" + T[1:],
+        # A test that names the new id only (the key-word pick, 3a C).
+        "content/bosses/src/integration/kotlin/org/rsmod/content/bosses/IdNineTest.kt":
+            "package org.rsmod.content.bosses\nclass IdNineTest { val id = 900" + T[1:],
         "api/death/src/main/kotlin/org/rsmod/api/death/Drops.kt": "package org.rsmod.api.death\nclass Drops { val f = \"drop_tables.tsv\" }\n",
         dk + "DropTablesLoadTest.kt": "package org.rsmod.api.death\nclass DropTablesLoadTest { val f = \"drop_tables.tsv\"; val g = \"clue_drops.tsv\"" + T[1:],
         dk + at.DROP_LOAD_TEST + ".kt": "package org.rsmod.api.death\nclass " + at.DROP_LOAD_TEST + " { val f = 1" + T[1:],
@@ -251,7 +270,8 @@ def drop_rows_cases(d):
     git(d, "add", "-A", "--", *files)
     git(d, "commit", "-q", "-m", "drop tables")
     block = "\n# boss nine\ntable\t900\t# boss nine\nsharedref\tninestd\t1\t1\n\nshared\tninestd\nmain\t995\t9\t9\t0\t1\t1\t# gold_ring\n"
-    narrow = {"DropTablesLoadTest", at.DROP_LOAD_TEST, "BossNineTest"}
+    narrow = {"DropTablesLoadTest", at.DROP_LOAD_TEST, "BossNineTest", "EverySpecTest", "InlineSpecTest", "IdNineTest",
+              "NineScriptTest"}
 
     def picked(changes):
         first, rows, _ = game.choose(changes)
@@ -289,7 +309,7 @@ def drop_rows_cases(d):
     yield "drop rows: a shared name the file has (cells trimmed as the loader trims) keeps the wide pick", wide(
         {dt: files[dt] + block.replace("shared\tninestd", "shared\t rdt")})
     yield "drop rows: a row kind the loader doesn't read keeps the wide pick", wide({dt: files[dt] + block.replace("sharedref\tninestd", "sharedrefs\tninestd")})
-    yield "drop rows: an npc with no symbol keeps the wide pick", wide({dt: files[dt] + block.replace("table\t900", "table\t902")})
+    yield "drop rows: an npc with no symbol keeps the wide pick", wide({dt: files[dt] + block.replace("table\t900", "table\t904")})
     yield "drop rows: a clue row for an npc that has clue rows keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t100\t1\t160\n"})
     yield "drop rows: a clue id list with a blank (the loader's toInt throws) keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900, 901\t1\t160\n"})
     yield "drop rows: a clue chance that is no number keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900\t1\t16O\n"})
@@ -299,6 +319,50 @@ def drop_rows_cases(d):
     yield "drop rows: a clue row with four cells keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900\t1\n"})
     script = {"api/death/src/main/kotlin/org/rsmod/api/death/Nine.kt": "package org.rsmod.api.death\nval nine = \"ninestd\"\n"}
     yield "drop rows: a new shared table a main script names keeps the wide pick", wide({dt: files[dt] + block, **script})
+    # 3a A: a line ends only where readLines() ends it.
+    yield "drop rows (3a A): a form feed inside a comment line does not start a block (the loader reads one comment line)", wide(
+        {dt: files[dt] + "# note\x0ctable\t900\nmain\t995\t7\t7\t0\t1\t2\n"}, named=False)
+    yield "drop rows (3a A): every character splitlines() cuts at but readLines() does not keeps the wide pick", all(
+        wide({dt: files[dt] + f"# note{ch}table\t900\nmain\t995\t7\t7\t0\t1\t2\n"}, named=False)
+        for ch in "\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029")
+    yield ("drop rows (3a A): a clue denominator with a form feed and junk (the loader's toInt throws) keeps the wide pick",
+           wide({cd: files[cd] + "clue\thard\t900\t1\t160\x0cjunk\n"}, named=False))
+    # 3a B: tests over every spec, and a symbol inside a longer string.
+    ok, rows = picked({dt: files[dt] + block})
+    yield "drop rows (3a B): the narrow pick holds the tests over every boss spec and a symbol inside an inline spec", (
+        ok and {"EverySpecTest", "InlineSpecTest"} <= rows)
+    # 3a C: the guards that had no biting case.
+    old_dangling = files[dt].replace("# goblins\n", "# goblins\nsharedref\tghost\t1\t1\n")
+    git_files = {dt: old_dangling}
+    git(d, "checkout", "-q", "-f", "base")  # choose() works on a branch it resets to base: the old file goes on base
+    for p, t in git_files.items():
+        put(d, p, t)
+    git(d, "add", "-A", "--", *git_files)
+    git(d, "commit", "-q", "-m", "an old dangling sharedref")
+    yield "drop rows (3a C): a new `shared` block for a name an old sharedref points at keeps the wide pick", wide(
+        {dt: old_dangling + "\nshared\tghost\nmain\t995\t9\t9\t0\t1\t1\n"}, named=False)
+    ok, _rows = picked({dt: old_dangling + block})
+    yield "drop rows (3a C): ... while a new block of its own on the same file still narrows", ok
+    yield "drop rows (3a C): a four-cell clue row beside a valid new row keeps the wide pick", wide(
+        {cd: files[cd] + "clue\teasy\t900\t1\t160\nclue\teasy\t901\t1\n"}, named=False)
+    ok, rows = picked({dt: old_dangling + block})
+    yield "drop rows (3a C): a test that names only the new id is picked", ok and "IdNineTest" in rows
+    yield "drop rows (3a C): a head id list with a blank, both ids with symbols, keeps the wide pick", wide(
+        {dt: old_dangling + block.replace("table\t900", "table\t900, 902")}, named=False)
+    yield "drop rows (3a C): a clue id list with a blank, both ids with symbols, keeps the wide pick", wide(
+        {cd: files[cd] + "clue\teasy\t900, 901\t1\t160\n"}, named=False)
+    # 3a E: an empty symbol cell is no symbol.
+    yield "drop rows (3a E): an npc whose symbol cell is empty keeps the wide pick", wide(
+        {dt: old_dangling + block.replace("table\t900", "table\t903")}, named=False)
+    # 3a D: clue_drops.tsv narrows only beside a test that loads it through ClueDrops.
+    clue = at.CLUE_DROPS
+    gone = "api/death/src/integration/kotlin/org/rsmod/api/death/" + at.CLUE_LOAD_TEST + ".kt"
+    ok, rows = picked({clue: files[cd] + "clue\teasy\t900\t1\t160\n"})
+    yield "drop rows (3a D): with the ClueDrops load test a new clue row narrows, and that test is picked", ok and at.CLUE_LOAD_TEST in rows
+    yield "drop rows (3a D): without it a new clue row is judged wide", wide({clue: files[cd] + "clue\teasy\t900\t1\t160\n", gone: None}, named=False)
+    yield "drop rows (3a D): a test of that name that does not load through ClueDrops is no such test", wide(
+        {clue: files[cd] + "clue\teasy\t900\t1\t160\n", gone: "package org.rsmod.api.death\nclass " + at.CLUE_LOAD_TEST + " { val c = 1" + T[1:]},
+        named=False)
 
 
 # A test that takes in more than it names: every file of a folder, every spawn, every script, or every binding.
@@ -330,6 +394,12 @@ def real_lists(src):
     files = git(os.path.join(HERE, "..", ".."), "ls-files").splitlines()
     unused = [r[0].pattern for r in rows if not any(r[0].fullmatch(f) for f in files)]
     yield f"lists: every path pattern matches a file {unused}", not unused
+    every = sorted(c.split(".")[-1] for p, k in src.files.items() if k.is_test and at.EVERY_SPEC_MARK.search(k.text)
+                   for c in src.test_classes(p))
+    off = sorted(set(every) - at.EVERY_SPEC_TESTS)
+    yield f"lists (3a B): every test that reads every boss spec is on EVERY_SPEC_TESTS {off}", not off and len(every) >= 10
+    stale = sorted(at.EVERY_SPEC_TESTS - simple)
+    yield f"lists (3a B): every test EVERY_SPEC_TESTS names exists {stale}", not stale
     lost = [x for x in at.must_picks() if x[1] not in tests or not any(f == x[0] or x[0].endswith("/") and f.startswith(x[0]) for f in files)]
     yield f"lists: every path and test of must_pick.tsv exists {lost}", not lost
 
