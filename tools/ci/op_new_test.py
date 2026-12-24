@@ -328,14 +328,46 @@ want("notices (N1): ... the same two files, worded first in the game's order: bo
      (lambda r: ("tablet", "op1") not in r[0] and not r[1])(whole(files={"zeta": BLANK, "alpha": WORDS}, keys=("alpha", "zeta"), placed=IN)))
 
 
-def binds(specs, parts=NA | {"Notices"}, ops=None, placed=(), kids=None, has_map=True, ids=None):
+def binds(specs, parts=NA | {"Notices"}, ops=None, placed=(), kids=None, has_map=True, ids=None, places=None):
     """game_binds on made-up types: ops {name: [labels]} (ids in order from 1)."""
     ops = ops or {"tablet": ["Read"], "door": ["Enter", "Read"], "n": ["Listen"]}
     tid = {n: i for i, n in enumerate(ops, 1)}
     got = o.game_binds([(f"{k}.toml", a) for k, a in specs], parts,
                        lambda kind, name, label: (lambda s: (tid[name], s) if s else None)(o.game_slot(ops[name], label)) if name in ops else None,
-                       list(placed), lambda i: (kids or {}).get(i, []), has_map, (ids or tid).get)
+                       list(placed), lambda i: (kids or {}).get(i, []), has_map, (ids or tid).get, places)
     return got
+
+
+def places_of(text):
+    with tempfile.TemporaryDirectory() as d:
+        write(d, "tools/ci/" + o.PLACES, text)
+        return o.notice_places(d)
+
+
+# notice_places_allow.tsv (12-24, manager's call A): a far tile named as a boss's own, guarded, no dead rows.
+FAR_TAB = {"area": [[100, 200], [110, 210], 0], "notices": [{"loc": "tablet", "op": "Read", "say": "W."}]}
+AT_FAR = [("loc", 1, 105, 221, 0, 10)]  # 11 tiles north of the area
+ROW = places_of("# spec\tloc\tx,z,level\twhy\na\ttablet\t105,221,0\tthe boss's own sign\n")
+want("notice_places: a row reads as (spec file, loc) -> tile", ROW == ({("a.toml", "tablet"): {(105, 221, 0)}}, []))
+want("notice_places must-fail: a far tile with no row is refused", (lambda r: r[0] == [] and "away from" in r[1][0])(
+    binds([("a", FAR_TAB)], placed=AT_FAR)))
+want("notice_places: the same tile named in a row counts, nothing said", binds([("a", FAR_TAB)], placed=AT_FAR, places=ROW[0])
+     == ([("loc", 1, 1, "a.toml")], []))
+for rows, why in (({("a.toml", "tablet"): {(105, 222, 0)}}, "a tile off by one"), ({("a.toml", "tablet"): {(105, 221, 1)}}, "another level"),
+                  ({("b.toml", "tablet"): {(105, 221, 0)}}, "another spec"), ({("a.toml", "door"): {(105, 221, 0)}}, "another loc")):
+    want(f"notice_places must-fail: a row for {why} does not excuse the tile, and is a dead row",
+         (lambda r: r[0] == [] and any("away from" in u for u in r[1]) and any("dead row" in u for u in r[1]))(
+             binds([("a", FAR_TAB)], placed=AT_FAR, places=rows)))
+want("notice_places must-fail: a row naming a tile in the arena (not far: not needed) is a dead row",
+     (lambda r: r[0] != [] and any("dead row" in u for u in r[1]))(
+         binds([("a", FAR_TAB)], placed=[("loc", 1, 105, 205, 0, 10)], places={("a.toml", "tablet"): {(105, 205, 0)}})))
+want("notice_places must-fail: a row whose notice is gone (the spec has none) is a dead row",
+     any("dead row" in u for u in binds([("a", {"area": [[100, 200], [110, 210], 0]})], places=ROW[0])[1]))
+for text, why in (("a\ttablet\t105,221,0\n", "no why"), ("a\ttablet\t105,221,0\t \n", "a blank why"), ("a\ttablet\t105,221\tw\n", "no level"),
+                  ("a tablet 105,221,0 w\n", "spaces, not tabs"), ("A\ttablet\t105,221,0\tw\n", "a spec key in capitals"),
+                  ("a\ttablet\tx,221,0\tw\n", "a tile not numbers")):
+    want(f"notice_places must-fail: {why}: not read, said so", (lambda r: r[0] == {} and len(r[1]) == 1 and o.PLACES in r[1][0])(places_of(text)))
+want("notice_places: no file, no rows", (lambda d: o.notice_places(d) == ({}, []))(tempfile.gettempdir() + "/no-such-op-new-root"))
 
 
 AREA = [[100, 200], [110, 210], 0]
@@ -412,24 +444,31 @@ REAL_OPS = {"vardorvis_scoreboard_vis": ["Read"], "vardorvis_scoreboard_vis_awak
             "dt2_stranglewood_lore_chest_6": ["Search"], "amoxliatl_scoreboard_op": ["Read"],
             "vardorvis_scoreboard": [None], "amoxliatl_scoreboard": [None]}
 RID = {n: i for i, n in enumerate(REAL_OPS, 1)}
-# the tablets' multilocs at the specs' own stand-in tiles (as the specs say the map has them); the chest's tile is made
-# up (in the ring): its real tile, and every other placement, is what the real-cache rehearsal reads
+# every placement of the five notice locs on the real cache (run 51523053733, OPNEW-NOTICE lines): the tablets'
+# multilocs at the specs' own stand-in tiles, the lore chest 11 tiles north-west of the ring
 REAL_PLACED = [("loc", RID["vardorvis_scoreboard"], 1116, 3426, 0, 10), ("loc", RID["amoxliatl_scoreboard"], 1616, 9635, 0, 10),
-               ("loc", RID["dt2_stranglewood_lore_chest_6"], 1125, 3415, 0, 10)]
+               ("loc", RID["dt2_stranglewood_lore_chest_6"], 1113, 3438, 0, 10)]
+REAL_ROWS, REAL_BAD = o.notice_places(HERE_ROOT)
+want("notice_places_allow.tsv: the rows, pinned by name: only Vardorvis's lore chest at its real tile, with a why",
+     REAL_ROWS == {("vardorvis.toml", "dt2_stranglewood_lore_chest_6"): {(1113, 3438, 0)}} and REAL_BAD == []
+     and (lambda t: [x.split("\t")[:3] for x in t.splitlines() if x.strip() and not x.startswith("#")]
+          == [["vardorvis", "dt2_stranglewood_lore_chest_6", "1113,3438,0"]])(
+         open(os.path.join(HERE_ROOT, "tools", "ci", o.PLACES), encoding="utf-8").read()))
 REAL_KIDS = {RID["vardorvis_scoreboard"]: [RID["vardorvis_scoreboard_vis"], RID["vardorvis_scoreboard_vis_awakened"]],
              RID["amoxliatl_scoreboard"]: [RID["amoxliatl_scoreboard_op"]]}
 PARTS = {"Entry", "Peek", "Exit", "Heal", "Notices"}
-REAL = binds([("vardorvis", {k: v for k, v in VARD.items() if k not in ("entry", "exit", "heal")}),
-              ("amoxliatl", {k: v for k, v in AMOX.items() if k not in ("entry", "exit", "heal")})],
-             PARTS, REAL_OPS, REAL_PLACED, REAL_KIDS)
+REAL_SPECS = [("vardorvis", {k: v for k, v in VARD.items() if k not in ("entry", "exit", "heal")}),
+              ("amoxliatl", {k: v for k, v in AMOX.items() if k not in ("entry", "exit", "heal")})]
+REAL = binds(REAL_SPECS, PARTS, REAL_OPS, REAL_PLACED, REAL_KIDS, places=REAL_ROWS)
 want("real specs (Z-real): Vardorvis's tablet 4 tiles off his ring and Amoxliatl's by the ruins door, each at its own"
-     " stand-in tile: all five notices bound, nothing reported", len(REAL[0]) == 5 and REAL[1] == [])
+     " stand-in tile, the lore chest by its row: all five notices bound, nothing reported", len(REAL[0]) == 5 and REAL[1] == [])
+want("real specs must-fail: without the list's row the lore chest 11 tiles out is refused (NEAR stays 3)",
+     (lambda r: len(r[0]) == 4 and len(r[1]) == 1 and "dt2_stranglewood_lore_chest_6" in r[1][0] and "1113,3438,0" in r[1][0])(
+         binds(REAL_SPECS, PARTS, REAL_OPS, REAL_PLACED, REAL_KIDS)))
 FAR_COPY = REAL_PLACED + [("loc", RID["vardorvis_scoreboard"], 3200, 3200, 0, 10)]
 want("real specs must-fail (N3): one more vardorvis_scoreboard placed far away: both tablet children refused there",
      (lambda r: len(r[0]) == 2 and sum("away from its arena" in u for u in r[1]) == 3)(
-         binds([("vardorvis", {k: v for k, v in VARD.items() if k not in ("entry", "exit", "heal")}),
-                ("amoxliatl", {k: v for k, v in AMOX.items() if k not in ("entry", "exit", "heal")})],
-               PARTS, REAL_OPS, FAR_COPY, REAL_KIDS)))
+         binds(REAL_SPECS, PARTS, REAL_OPS, FAR_COPY, REAL_KIDS, places=REAL_ROWS)))
 want("real specs must-fail: Amoxliatl's tablet multiloc not at the stand-in tile (moved one tile): her notice unplaced",
      (lambda r: any("amoxliatl.toml: notice loc amoxliatl_scoreboard_op" in u and "away from its arena" in u for u in r[1]))(
          binds([("amoxliatl", {k: v for k, v in AMOX.items() if k not in ("entry", "exit", "heal")})], PARTS, REAL_OPS,

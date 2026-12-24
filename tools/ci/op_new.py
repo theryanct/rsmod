@@ -235,6 +235,36 @@ def own_tile(at, arena):
     return any(at == t for rows in stand_in_places(arena).values() for t, _f in rows)
 
 
+# tools/ci: a far tile named as one boss's own, for one notice loc. A guarded list (its name matches baseline_ratchet's
+# `*_allow*.tsv`: a new row needs ratchet-guard's named reason in the SHIP) with a mapped fixture (features.toml).
+PLACES = "notice_places_allow.tsv"
+
+
+def notice_places(root):
+    """({(spec file, loc): {(x, z, level)}}, problems) of tools/ci/notice_places_allow.tsv: rows `<spec key> <loc>
+    <x,z,level> <why>`, tab separated. A notice loc placed farther than NEAR from its arena, and not on one of the spec's
+    own stand-in tiles, counts only on a tile named here (Vardorvis's lore chest stands 11 tiles from his ring: run
+    51523053733). A row that can't be read is a problem; so is one with no why, and one that names no real far
+    placement of a notice game_binds judged (game_binds: no dead rows)."""
+    out, bad = {}, []
+    try:
+        with open(os.path.join(root, "tools", "ci", PLACES), encoding="utf-8") as f:
+            lines = f.read().split("\n")
+    except FileNotFoundError:
+        return out, bad
+    for n, x in enumerate(lines, 1):
+        x = x.rstrip("\r")
+        if not x.strip() or x.startswith("#"):
+            continue
+        c = x.split("\t")
+        m = re.fullmatch(r"(-?\d+),(-?\d+),(\d+)", c[2]) if len(c) == 4 else None
+        if not m or not re.fullmatch(r"[a-z0-9_]+", c[0]) or not re.fullmatch(r"[a-z0-9_]+", c[1]) or not c[3].strip():
+            bad.append(f"{PLACES}:{n}: can't read '{x[:80]}' (spec, loc, x,z,level, why: four tab-separated cells)")
+            continue
+        out.setdefault((c[0] + ".toml", c[1]), set()).add(tuple(int(v) for v in m.groups()))
+    return out, bad
+
+
 def spec_keys(root):
     """(the spec keys the game loads, in its order: BossSpecFiles.all in BossSpec.kt, or None, why). The game reads only
     these (BossSpecLoader.loadAll); a draft or a quest boss's file in the folder binds nothing (12-24 review N2)."""
@@ -254,14 +284,14 @@ def spec_keys(root):
     return [x.strip('"') for x in items], None
 
 
-def game_binds(specs, parts, slot_of, placed, children_of, has_map, loc_id=lambda name: None):
+def game_binds(specs, parts, slot_of, placed, children_of, has_map, loc_id=lambda name: None, places=None):
     """What BossArena.kt binds, in its order: each spec of BossSpecFiles.all in turn, its entry, peek, notices, heal
     and exit; a loc option bound already is skipped (isLocOpBound), so the FIRST binder of a loc option wins
     (BossArena.kt:286; 12-24 review N1: a blank notice before a worded one leaves the option saying nothing).
     [specs]: [(file, arena)], every spec the game loads (stand-ins come from all of them, arena or not).
-    [slot_of](kind, name, label) -> (id, slot) or None. [loc_id](name) -> id or None.
+    [slot_of](kind, name, label) -> (id, slot) or None. [loc_id](name) -> id or None. [places]: notice_places().
     -> ([(kind, id, slot, file)] the bindings that do something visible, [problems])."""
-    taken, out, unread = {}, [], []
+    taken, out, unread, used = {}, [], [], set()
     stands = [stand_in_places(a) for _f, a in specs]
     for f, arena in specs:
         if arena.get("area") is None:
@@ -287,12 +317,19 @@ def game_binds(specs, parts, slot_of, placed, children_of, has_map, loc_id=lambd
                 if not tiles:
                     unread.append(f"{f}: notice loc {name} '{label}' is not placed in its arena (or {NEAR} tiles round it)")
                     continue
-                far = [t for t in tiles if not own_tile(t, arena)]
+                named = (places or {}).get((f, name), set())
+                used |= {(f, name, t) for t in tiles if t in named and not own_tile(t, arena)}
+                far = [t for t in tiles if not own_tile(t, arena) and t not in named]
                 if far:
                     unread.append(f"{f}: notice loc {name} '{label}' is also placed at {','.join(map(str, far[0]))}, away from"
                                   f" its arena: that copy's option would be bound too ({len(far)} place(s))")
                     continue
             out.append((kind, tid, slot, f))
+    for (f, name), tiles in sorted((places or {}).items()):
+        for t in sorted(tiles):
+            if (f, name, t) not in used:
+                unread.append(f"{PLACES}: {f[:-5]} {name} {','.join(map(str, t))} names no far placement of a notice"
+                              " of that spec: a dead row; take it out")
     return out, unread
 
 
@@ -399,6 +436,7 @@ def scan(root, cache, out):
         n = inner(b, resolver, types, syms)
         seen.append(syms)
         keys, why = spec_keys(root)
+        places, bad_places = notice_places(root)
         specs = []
         if keys is None:
             unread.append(why)
@@ -418,8 +456,8 @@ def scan(root, cache, out):
 
         binds, cant = game_binds(specs, arena_parts(root), slot_of, maps[0] if len(maps) == 1 else [],
                                  lambda i: oc.children(types["loc"], types["loc"][i]) if i in types["loc"] else [],
-                                 len(maps) == 1, syms["loc"].get)
-        unread.extend(cant)
+                                 len(maps) == 1, syms["loc"].get, places)
+        unread.extend(bad_places + cant)
         for kind, tid, slot, f in binds:
             b.add(kind, (kind, tid), slot, f)
         bind_agility(root, b, types, syms, unread)
