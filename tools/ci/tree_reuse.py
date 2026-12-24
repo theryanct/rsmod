@@ -526,7 +526,24 @@ def answer(sha, api, now):
                                "artifacts": [a["name"] for a in arts.get("artifacts", [])]})
     integ = [w for w in runs if str(w.get("head_branch", "")).startswith("integ/")]
     newest = max(integ, key=lambda w: (w["created_at"], w["id"]), default=None)
-    return decide(tree, same["integ/"] or same["early/"], (newest["head_sha"], trees[newest["head_sha"]]) if newest else None)
+    got = decide(tree, same["integ/"] or same["early/"], (newest["head_sha"], trees[newest["head_sha"]]) if newest else None)
+    return newer_early_veto(got, same["integ/"], same["early/"])
+
+
+def newer_early_veto(got, integ, early):
+    """3.6 D9: an integ run of the tree is taken, but an early run of the same tree made after it that is not green (red,
+    cancelled, unfinished) stops it: before F4 the newest run of the tree decided, and it still does for a red one."""
+    (rid, _sha), _why = got
+    if not rid or not integ:
+        return got
+    key = next((r["created_at"], r["id"]) for r in integ if r["id"] == rid)
+    bad = sorted((r for r in early if (r["created_at"], r["id"]) > key
+                  and (r["status"] != "completed" or r["conclusion"] != "success")), key=lambda r: (r["created_at"], r["id"]))
+    if bad:
+        r = bad[-1]
+        return (None, None), (f"the early run {r['id']} of the same tree, newer than release run {rid}, is "
+                              f"{r['conclusion'] if r['status'] == 'completed' else r['status']}")
+    return got
 
 
 def main(argv, api=gh_json, now=None, out=sys.stdout, err=sys.stderr, sleep=time.sleep, clock=time.monotonic):
