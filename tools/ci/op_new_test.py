@@ -533,6 +533,16 @@ with tempfile.TemporaryDirectory() as d:
     want("spec_keys must-fail: the object line not at a line's start (indented)", o.spec_keys(d)[0] is None)
     write(d, o.SPEC_KT, spec_kt(["a"]) + "\nobject `BossSpecFiles` {\n}\n")
     want("spec_keys must-fail: a second object, spelled with backticks after the real one", o.spec_keys(d)[0] is None)
+    # 12-24 review 6: the real object's name not followed by `{`, next to a nested decoy written at column 0
+    for spelled, how in (("public object BossSpecFiles : Any() {", "a supertype"), ("public object BossSpecFiles // c\n{", "a comment, then `{`")):
+        text = "public object Holder {\n" + decoy_obj + "}\n" + real_b.replace("public object BossSpecFiles {", spelled, 1)
+        for eol in ("\n", "\r\n"):
+            write(d, o.SPEC_KT, text.replace("\n", eol))
+            got = o.spec_keys(d)
+            want(f"spec_keys must-fail: the real object with {how}, a nested decoy at column 0{' (CRLF)' if eol != chr(10) else ''}",
+                 got[0] is None and "named more than once" in got[1])
+    want("spec_keys: the real BossSpec.kt names BossSpecFiles once, its 4 member references aside",
+         len(o.re.findall(r"\bBossSpecFiles\b", real_kt)) == 5 and len(o.re.findall(r"\bBossSpecFiles\b(?!\.)", real_kt)) == 1)
     # comment_tricks, and the other readers it guards (sweeps, arena_parts, the agility fingerprints)
     for text, needle, why in (('x = """a"""\n', "raw string", "a raw string"), ("a\rb\n", "lone CR", "a lone CR"),
                               ("// see /*\nx\n", "not whole lines", "`/*` in a line comment"),

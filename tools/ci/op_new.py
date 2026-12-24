@@ -352,8 +352,10 @@ def raw_list(raw):
     trick = comment_tricks(raw)
     if trick:
         return None, f"BossSpecFiles.all is not read: BossSpec.kt holds {trick}"
-    if len(re.findall(r"BossSpecFiles`?\s*\{", raw)) != 1:
-        return None, "BossSpecFiles is opened more than once, or in another spelling"
+    # The name once, member references (`BossSpecFiles.all`) aside: any second object, however spelled or opened
+    # (`: Any() {`, a comment before its `{`, a nested one at column 0), is a second use (12-24 review 6).
+    if len(re.findall(r"\bBossSpecFiles\b(?!\.)", raw)) != 1:
+        return None, "BossSpecFiles is named more than once (member references aside), or in another spelling"
     o = RAW_OBJECT.search(raw)
     m = RAW_ALL.match(raw, o.end()) if o else None
     if not m:
