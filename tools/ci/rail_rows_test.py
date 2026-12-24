@@ -252,6 +252,9 @@ def sh(*a, check=True):
     if a[:3] == ("gh", "run", "view") and a[3] == str(FOCUSED):
         return json.dumps({"databaseId": FOCUSED, "status": "completed", "conclusion": "success", "headSha": SHA,
                            "attempt": 1})
+    if a[:3] == ("gh", "run", "view") and a[-2:] == ("--json", "jobs"):  # 3.4 reader: job boot's steps (all ran here)
+        return json.dumps({"jobs": [{"name": n, "conclusion": c, "status": "completed", "steps": []}
+                                    for n, c in v.Run.own_jobs(None)]})
     if a[:3] == ("gh", "run", "download") and a[3] == str(FOCUSED) and a[a.index("-n") + 1] == f"focused-xml-{SHA}-1":
         d = a[a.index("-D") + 1]
         os.makedirs(d, exist_ok=True)
