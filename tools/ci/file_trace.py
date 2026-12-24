@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What a traced check touched outside the places it may (12-24, route A / count side A1): one reader of an
-`strace -f -y -e trace=%file,%process -o FILE` trace (STRACE_ARGS), for ticket_checks.py and ticket_rows.py.
+`strace -f -y --seccomp-bpf -e trace=%file,%process,fchdir -o FILE` trace (STRACE_ARGS), for ticket_checks.py and ticket_rows.py.
 
 WHAT THE TRACE IS FOR, AND WHAT IT IS NOT (A1 review, 12-24). It is a DIFFERENCE DETECTOR for honest code: a check's
 record stands for the laptop's run only when the run read nothing that can differ between a runner and the laptop (a
@@ -10,7 +10,9 @@ the laptop as well, so a release that means to lie needs no trick here. NOT BOUN
 that hides from the trace on purpose (connect() to a socket such as /var/run/docker.sock, io_uring, fd passing, killing
 or detaching strace, a process that outlives the job's checks and rewrites the job's files), and what differs without a
 file (os.name, the environment such as GITHUB_*, the CPU count, the network, and the contents of /etc, /usr, /proc,
-/sys, /opt/hostedtoolcache and of a ~/.gitconfig that is read).
+/sys, /opt/hostedtoolcache and of a ~/.gitconfig that is read). Also not followed: a link the run made and then
+renamed (the new name is not known as a link); a link that was there before the run, seen only at an open (by the real
+path in its answer), not at a stat or an exec; a child that makes no traced call before strace stops is not seen.
 What an HONEST step could do by accident is closed, each fail closed:
   - every path argument is judged: both paths of rename/link, a symlink's text and its name;
   - a dirfd-relative name is placed on the fd's folder, which strace -y prints (a dirfd it can't name = not whole), and
@@ -28,7 +30,12 @@ nothing in a NAMED shape (forgiven). Under /proc, a process's fd, fdinfo, mem, e
 import posixpath
 import re
 
-STRACE_ARGS = ("-f", "-y", "-e", "trace=%file,%process")  # every tracer of a ticket row runs strace with exactly these
+# Every tracer of a ticket row runs strace with exactly these. --seccomp-bpf (12-24, speed): the kernel stops the
+# traced process only at the calls -e names, not at every read, write or mmap that strace would print nothing for; the
+# trace text is the same, so no verdict can depend on it (the real-strace cases below the reader's tests show that).
+# fchdir is named on its own: it takes an fd, so %file leaves it out (a real-strace case found it missing, 12-24), and
+# a move by fd must be judged as a chdir is.
+STRACE_ARGS = ("-f", "-y", "--seccomp-bpf", "-e", "trace=%file,%process,fchdir")
 
 # Outside the roots, a check may touch only these: the runner's own system, the same for any release.
 SYSTEM = ("/usr/", "/lib/", "/lib64/", "/lib32/", "/bin/", "/sbin/", "/etc/", "/proc/", "/sys/", "/dev/", "/tmp/", "/run/",
@@ -44,6 +51,7 @@ PID = re.compile(r'^(\d+)\s')
 ENOENT = re.compile(r"\)\s+= -1 ENOENT \(No such file or directory\)$")  # strace pads the answer column with spaces
 OK = re.compile(r"\)\s+= 0$")
 FD_ANSWER = re.compile(r"\)\s+= \d+<((?:[^>\\]|\\.)*)>$")  # strace -y: an open's answer names the real file
+FD_START = re.compile(r"\)\s+= \d+<")  # an fd answer with a name: FD_ANSWER must then read it
 CHILD = re.compile(r"\)\s+= (\d+)$")
 DIRFD = re.compile(r'^(AT_FDCWD|-?\d+)(?:<((?:[^>\\]|\\.)*)>)?$')
 # Names that exist only on the laptop: a path through one is outside even when it is not there (then the laptop's
@@ -150,6 +158,21 @@ def args_of(head):
     return out
 
 
+# The fast path (12-24, speed: 4.8 M lines in content_steps' trace): the first one or two arguments of the common
+# calls, read by one regex instead of args_of's character loop. Only the arguments the judge reads are taken; a line it
+# does not match, and every call with a second path or a link text (PATHS, LINK_TEXT, fchdir), goes to args_of.
+FAST_AT = re.compile(r'^\d+\s+\w+\(((?:AT_FDCWD|-?\d+)(?:<(?:[^>\\]|\\.)*>)?), ("(?:[^"\\]|\\.)*")[,)]')
+FAST_ONE = re.compile(r'^\d+\s+\w+\(("(?:[^"\\]|\\.)*")[,)]')
+
+
+def fast_args(line, call):
+    """args_of(line)'s first arguments for a call whose judged arguments are exactly those, or None."""
+    if call in PATHS or call in LINK_TEXT or call == "fchdir":
+        return None
+    m = (FAST_AT if call in AT_FIRST else FAST_ONE).match(line)
+    return list(m.groups()) if m else None
+
+
 def quoted(tok):
     """The text of a token that is exactly one quoted string (escapes kept), else None."""
     m = FIRST_STRING.fullmatch(tok or "")
@@ -162,17 +185,22 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=()):
     if not lines:
         return False, ["(empty trace)"]
     first = lines[0].split(" ", 1)[0]
-    if not any((m := EXIT.match(x)) and m.group(1) == first and int(m.group(2)) == rc for x in lines):
-        return False, ["(no exit line of the check's own process with its exit code: the trace is cut)"]
-    outside, whole = set(), True  # not whole: still read to the end, so the record lists everything it saw
-    seen = {m.group(1) for x in lines if (m := PID.match(x))}
-    ended = {m.group(1) for x in lines if (m := ENDED.match(x))}
-    for p in sorted(seen - ended, key=int):
-        whole = False
-        outside.add(f"(process {p} did not end in the trace: it outlived the check, or strace stopped tracing it)")
-    # A call is judged with its answer: an `<unfinished ...>` half waits for its pid's `<... call resumed>` half.
+    # ONE pass over the lines (12-24, speed): the pids seen, the ends, the first process's exit code, and the calls
+    # paired with their answers. An `<unfinished ...>` half waits for its pid's `<... call resumed>` half.
+    seen, ended, cut = set(), set(), True
     calls, pending = [], {}
     for line in lines:
+        m = PID.match(line)
+        if not m:
+            continue
+        seen.add(m.group(1))
+        e = ENDED.match(line) if line.endswith("+++") else None
+        if e:  # only a whole end line (a call whose path holds "+++" is still a call)
+            ended.add(e.group(1))
+            x = EXIT.match(line)
+            if x and x.group(1) == first and int(x.group(2)) == rc:
+                cut = False
+            continue
         m = LINE.match(line)
         if not m:
             continue
@@ -187,11 +215,17 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=()):
         else:
             calls.append((line, line))
     calls += [(x, x) for x in pending.values()]  # never resumed (the process ended): judged without an answer
+    if cut:
+        return False, ["(no exit line of the check's own process with its exit code: the trace is cut)"]
+    outside, whole = set(), True  # not whole: still read to the end, so the record lists everything it saw
+    for p in sorted(seen - ended, key=int):
+        whole = False
+        outside.add(f"(process {p} did not end in the trace: it outlived the check, or strace stopped tracing it)")
     # The working folder, per group of threads that share it (CLONE_FS): told by strace -y on every *at call (AT_FDCWD's
     # folder), by an answered chdir/fchdir, and given to a new process by its parent. Unknown: relative paths are placed
     # under the check's cwd, and their `..` ones stay outside (where they lead can't be told).
     group, gcwd, links, files_d = {}, {}, {}, {posixpath.dirname(f) for f in files}
-    misses, found = [], set()  # (a) PATH lookups that found nothing, judged at the end against what each pid found
+    misses, found = [], {}  # (a) PATH lookups that found nothing, judged at the end against what each pid found
 
     def g(pid):
         return group.setdefault(pid, pid)
@@ -248,11 +282,13 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=()):
         if missing and forgiven_now(p, call, roots):
             return
         if missing and shape_a(p, call, path_dirs):
-            misses.append((pid, p))
+            misses.append((pid, p, at[0]))
             return
         outside.add(p)
 
-    for line, answer in calls:
+    at = [0]  # the index of the call being judged: a miss is forgiven only by a find AFTER it
+    for i, (line, answer) in enumerate(calls):
+        at[0] = i
         m = LINE.match(line)
         pid, call = m.group(1), m.group(2)
         ans = answer.rstrip()
@@ -271,7 +307,7 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=()):
                     group.setdefault(kid, kid)
                     gcwd.setdefault(g(kid), gcwd[g(pid)])
             continue
-        args = args_of(line)
+        args = fast_args(line, call) or args_of(line)
         if call == "fchdir":
             d = DIRFD.match(args[0]) if args else None
             if not d or d.group(2) is None:
@@ -298,6 +334,10 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=()):
         placed = []
         for k, (fi, pi) in enumerate(spec):
             raw = quoted(args[pi]) if pi < len(args) else None
+            if raw is None and pi < len(args) and args[pi].startswith('"'):  # a string strace cut short ("..."...)
+                whole = False
+                outside.add(f"(a path strace did not print whole: {args[pi][:120]})")
+                continue
             if not raw:
                 continue
             if call in ("execve", "execveat") and "/" not in raw:
@@ -322,15 +362,22 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=()):
                 to = through(norm(text if text.startswith("/") else posixpath.join(posixpath.dirname(placed[0]), text)))
                 links[placed[0]] = to
                 judge(to, pid, call, False, False)
-        fa = FD_ANSWER.search(ans) if call in ("open", "openat", "openat2", "creat", "open_tree") else None
+        opens = call in ("open", "openat", "openat2", "creat", "open_tree")
+        fa = FD_ANSWER.search(ans) if opens else None
+        if opens and fa is None and FD_START.search(ans):  # review should-fix 2: an answer it can't read = not whole
+            whole = False
+            outside.add(f"(an open's answer that strace -y named but can't be read here: {ans.strip()[-160:]})")
         # An answer that is no file (bash's <(...) opens /dev/fd/63 = pipe:[N]; socket:[N], anon_inode:...) names
         # nothing on a disk: only a path is judged.
         if fa and fa.group(1).startswith("/") and not any(own_fd(p, pid, call) for p in placed):
             judge(norm(fa.group(1)), pid, call, False, write)
         if call in ("execve", "execveat", *STAT_LIKE) and OK.search(ans) and placed:
-            found.update((pid, posixpath.basename(p)) for p in placed)
-    for pid, p in misses:  # (a): only when the same process then found that name in a PATH folder
-        if (pid, posixpath.basename(p)) not in found and posixpath.basename(p) not in EVERYWHERE_MISSING:
+            for p in placed:  # (a) a find counts only in a PATH folder (review should-fix 4)
+                if posixpath.dirname(p) in path_dirs:
+                    found.setdefault((pid, posixpath.basename(p)), []).append(i)
+    for pid, p, i in misses:  # (a): only when the same process LATER found that name in another PATH folder
+        b = posixpath.basename(p)
+        if not any(j > i for j in found.get((pid, b), ())) and b not in EVERYWHERE_MISSING:
             outside.add(p)
     return whole, sorted(outside)
 

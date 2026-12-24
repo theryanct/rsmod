@@ -19,7 +19,7 @@ release checkout, the check's pinned CLOSURE in main's checkout (read only), the
 settings. Records are written only after every check ran, and only after the checker files are hashed a second time:
 a checker file that changed while the checks ran = trace none for every record. Fails closed: no strace, an out folder a
 check may write (under /tmp or the release), a symbolic link in the commit, a cut trace, a process that did not end in
-the trace, or a timeout (it and every check after it) = trace none.
+the trace, or a timeout (every check of the run: they run side by side) = trace none.
 WHAT THE TRACE IS, FOR THE SECURITY REVIEWER (A1 review, 12-24): a DIFFERENCE DETECTOR for honest code, not a
 containment. content_steps and op_new run the release's own tools, as the same user, as the laptop's checkers do: such
 a tool decides what its own check prints, so a release that means to be green can print green, here and on the laptop
@@ -184,6 +184,7 @@ def traced(name, root, trace_dir, strace=STRACE, here=HERE):
     trace = os.path.join(trace_dir, f"{name}.trace")
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     cmd = [strace, *file_trace.STRACE_ARGS, "-o", trace, sys.executable, "-I", "-B", me, "--one", name]
+    t_run = time.time()
     try:
         r = _run(cmd, cwd=root, timeout=ROW_TIMEOUT, extra=traced_env())
     except subprocess.TimeoutExpired:
@@ -197,12 +198,17 @@ def traced(name, root, trace_dir, strace=STRACE, here=HERE):
         res = {n: (False, "the traced run gave no verdict: " + (r.stderr or r.stdout).strip()[-200:]) for n in ROWS_OF[name]}
     if not os.path.isfile(trace):
         return res, {"trace": "none", "outside": ["(no trace)"]}
+    t0 = time.time()
     with open(trace, encoding="utf-8", errors="replace") as f:
         text = f.read()
     path_dirs = {os.path.normpath(d) for d in env.get("PATH", "").split(os.pathsep) if d}
     whole, outside = file_trace.read_trace(text, os.path.abspath(root), [os.path.abspath(root)],
                                            os.path.expanduser("~"), path_dirs, r.returncode, closure_files(name, here))
-    return res, trace_fields(text, whole, outside)
+    fields = trace_fields(text, whole, outside)
+    # where a traced row's time goes (12-24): the run under strace, and the reading of its trace
+    print(f"TRACE-TIME {name} run={round(t0 - t_run, 1)} s read={round(time.time() - t0, 1)} s "
+          f"size={round(len(text) / 1e6)} MB lines={text.count(chr(10))}", flush=True)
+    return res, fields
 
 
 def trace_fields(text, whole, outside):
@@ -211,7 +217,10 @@ def trace_fields(text, whole, outside):
     # A note such as "(a relative path with '..': ../x)" is found by the path it names.
     key = {(o.split(": ", 1)[1][:-1] if o.startswith("(") and ": " in o else o): o for o in outside}
     seen = {}
-    for x in text.splitlines():
+    # Nothing to look up (a clean record): no pass over the trace at all (12-24, speed: it is the size of the trace).
+    for x in (text.splitlines() if key else ()):
+        if len(seen) == len(key):
+            break  # every outside path has its line
         for p in QUOTED.findall(x) + ANGLED.findall(x):  # -y: an open's real path, a dirfd's folder
             o = key.get(p)
             if o is not None and o not in seen:
@@ -300,20 +309,33 @@ def main(argv, root=".", trace=None):
         os.makedirs(trace_dir, exist_ok=True)
     # Every check runs, also after a red one or one that crashed; all red rows are listed together at the end. The
     # records are written only after every check ran: no check runs while another's record lies on disk.
-    red, prov, done, stopped = [], provenance(root), [], None
-    for name in argv:
-        t0 = time.time()
-        if refusal is None:
+    red, prov, done = [], provenance(root), []
+    if refusal is None:
+        # The traced checks run side by side (12-24, speed), each in its own child under its own strace, as the laptop
+        # ticket runs its rows in slots. A check that timed out may have left processes that touched the others' files:
+        # then every record of the run says trace none.
+        import concurrent.futures
+
+        def one(name):
+            t0 = time.time()
             res, tr = traced(name, root, trace_dir)
-            if stopped:  # a check before timed out: what it left running may have touched this one's files
-                tr = {"trace": "none", "outside": [stopped]}
-            if tr.pop("stop", False):
-                stopped = f"(the {name} check before timed out)"
-        else:
+            return res, tr, time.time() - t0
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(argv)) as pool:
+            got = dict(zip(argv, pool.map(one, argv)))
+        stopped = [n for n in argv if got[n][1].pop("stop", False)]
+        for name in argv:
+            res, tr, secs = got[name]
+            if stopped and name not in stopped:
+                tr = {"trace": "none", "outside": [f"(the {', '.join(stopped)} check beside it timed out)"]}
+            for n, (ok, line) in res.items():
+                done.append((n, ok, line, secs, dict(prov, closure=list(CLOSURE[name]), **tr)))
+    else:
+        for name in argv:
+            t0 = time.time()
             res, tr = run_one(name, root), {"trace": "none", "outside": [refusal]}
-        secs = time.time() - t0
-        for n, (ok, line) in res.items():
-            done.append((n, ok, line, secs, dict(prov, closure=list(CLOSURE[name]), **tr)))
+            secs = time.time() - t0
+            for n, (ok, line) in res.items():
+                done.append((n, ok, line, secs, dict(prov, closure=list(CLOSURE[name]), **tr)))
     # The checker files a second time (A1 review): one that changed while the checks ran is not main's any more, so no
     # record of this run may stand for main's checkers (each says trace none, and names the file).
     if refusal is None:
