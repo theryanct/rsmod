@@ -338,6 +338,7 @@ def run_reused():
                 got.append("raises")
                 continue
             e._log, e._jobs = [("boot", "mode=early (decided in scope)"), ("boot", "BOOT-OK")], [("boot", "success"), ("base / unit", "success")]
+            e._raw = [{"name": n, "conclusion": c, "steps": []} for n, c in e._jobs]  # 3.4: its job boot ran every step
             got.append((e.id, run.mode(), run.jobs(), [t for j, t in run.log() if j == "boot"]))
     finally:
         verify.sh = real
@@ -363,6 +364,7 @@ def bundle_reused(red=None):
         e._log = [("boot", "mode=early (decided in scope)"), ("boot", "op_coverage: ok 3 quests")]
         e._jobs = [("boot", "success")] + [(n, "failure" if n == red else "success")
                                            for n in ("base / static", "base / unit", "base / verdict")] + [("base / ingame", "skipped")]
+        e._raw = [{"name": n, "conclusion": c, "steps": []} for n, c in e._jobs]  # 3.4: its job boot ran every step
         info = {"databaseId": 1, "status": "completed", "conclusion": "success", "event": "push", "headBranch": "integ/r"}
         return verify.bundle_boot(run)[-1], bundle_check.run_problems(info, run.jobs(), verify.bundle_boot(run))
     finally:
