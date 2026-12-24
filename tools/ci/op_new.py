@@ -20,6 +20,7 @@ TIMEOUT = 900
 BASELINE, ALLOW = "op_coverage_baseline.tsv", "op_coverage_allow.tsv"
 SPECS = os.path.join("content", "bosses", "specs")
 ARENA = "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossArena.kt"
+SPEC_KT = "content/bosses/src/main/kotlin/org/rsmod/content/bosses/spec/BossSpec.kt"
 AGILITY = "content/skills/agility/src/main/kotlin/org/rsmod/content/skills/agility/"
 AGILITY_TSV = "content/skills/agility/src/main/resources/org/rsmod/content/skills/agility/agility.tsv"
 # The code that turns agility.tsv into menu options, by fingerprint (first 16 of a sha256, comments and spacing left out).
@@ -51,15 +52,26 @@ def code_only(text):
     return re.sub(r"(?m)(?:^|(?<=\s))//.*$", "", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
 
 
+def read_code(root, path):
+    """A source without its comments, or None: missing, or holding what comment stripping can't be trusted with
+    (comment_tricks, 12-24 review 5: what these readers decide must not be hidden by a comment trick)."""
+    try:
+        with open(os.path.join(root, path), encoding="utf-8", newline="") as f:
+            raw = f.read()
+    except FileNotFoundError:
+        return None
+    if comment_tricks(raw, PINNED_RAW.get(path, ())):
+        return None
+    return code_only(raw.replace("\r\n", "\n"))  # no lone CR is left: the text as a reader in text mode sees it
+
+
 def sweeps(root):
     """[(kind, labels, names or None)] of the sweeps whose code is in these sources."""
     out = []
     for path, marks, kind, labels, names in SWEEPS:
-        try:
-            with open(os.path.join(root, path), encoding="utf-8") as f:
-                code = code_only(f.read())
-        except FileNotFoundError:
-            continue
+        code = read_code(root, path)
+        if code is None:
+            continue  # missing, or comments that can't be stripped safely: no sweep counts (fails closed)
         if all(m in code for m in marks):
             out.append((kind, labels, None if names is None else set(re.findall(names, code))))
     return out
@@ -71,33 +83,366 @@ def as_list(v):
 
 def arena_parts(root):
     """Which parts of an [arena] these sources attach: BossArena.kt must have the function AND call it for each spec."""
-    try:
-        with open(os.path.join(root, ARENA), encoding="utf-8") as f:
-            code = code_only(f.read())
-    except FileNotFoundError:
+    code = read_code(root, ARENA)
+    if code is None:
         return set()
-    return {p for p in ("Entry", "Peek", "Exit", "Heal")
+    return {p for p in ("Entry", "Peek", "Exit", "Heal", "Notices")
             if re.search(rf"(?m)^\s*bind{p}\(spec\)\s*$", code) and f"fun ScriptContext.bind{p}(spec: BossSpec)" in code}
 
 
+def arena_steps(arena, parts):
+    """[(kind, name, label, how)] BossArena.kt tries to bind from one spec's [arena], in its order: bindEntry, bindPeek,
+    bindNotices, bindHeal, bindExit (startup(): one spec after another). how: "entry", "peek", "heal", "exit", or
+    ("notice", say or None) for a notice of the boot's shape (any other shape fails the boot: nothing here)."""
+    steps = []
+    entry, ex, heal = arena.get("entry"), arena.get("exit"), arena.get("heal")
+    if isinstance(entry, dict) and entry.get("kind") == "loc_op":
+        if "Entry" in parts:
+            steps += [("loc", n, o, "entry") for n in as_list(entry.get("target")) for o in as_list(entry.get("op"))]
+    if isinstance(entry, dict) and "Peek" in parts:
+        # bindPeek binds `peek` on every target and peek_npc whatever the entry's kind (12-24 review: a peek on an
+        # entry that is no loc_op binds first, and a notice on that option after it is skipped by the game)
+        steps += [("loc", n, o, "peek") for n in as_list(entry.get("target")) for o in as_list(entry.get("peek"))]
+        steps += [("npc", n, o, "peek") for n in as_list(entry.get("peek_npc")) for o in as_list(entry.get("peek_npc_op"))]
+    if "Notices" in parts and isinstance(arena.get("notices"), list):
+        for t in arena["notices"]:  # one label, one loc: no lists
+            got = notice_shape(t)
+            # a notice of any other shape fails the boot (bindNotices' error()): it is reported, never dropped
+            steps.append(("loc", got[0], got[1], ("notice", got[2])) if got else ("loc", None, None, ("bad notice", t)))
+    if isinstance(heal, dict) and "Heal" in parts:
+        steps += [("loc", n, o, "heal") for n in as_list(heal.get("target")) for o in as_list(heal.get("op"))]
+    if isinstance(ex, dict) and ex.get("kind") == "loc_op" and isinstance(ex.get("land"), list) and "Exit" in parts:
+        steps += [("loc", n, o, "exit") for n in as_list(ex.get("target")) for o in as_list(ex.get("op"))]
+    return steps
+
+
 def arena_options(arena, parts):
-    """(kind, name, label) of every option BossArena.kt binds from one spec's [arena]; without an area it binds none."""
-    out = []
+    """(kind, name, label) of every option one spec's [arena] binds on its own (a notice only with words in its say);
+    without an area it binds none. Which binder of an option wins across specs is game_binds'."""
     if not arena.get("area"):
-        return out
-    for part in ("entry", "exit", "heal"):
-        t = arena.get(part)
-        if not isinstance(t, dict) or (part != "heal" and t.get("kind") != "loc_op"):
-            continue
-        if part == "exit" and not isinstance(t.get("land"), list):
-            continue
-        labels = as_list(t.get("op")) if part.capitalize() in parts else []
-        labels += as_list(t.get("peek")) if part == "entry" and "Peek" in parts else []
-        out += [("loc", n, o) for n in as_list(t.get("target")) for o in labels]
-    entry = arena.get("entry")
-    if isinstance(entry, dict) and "Peek" in parts:  # peek_npc is bound whatever the entry's kind
-        out += [("npc", n, o) for n in as_list(entry.get("peek_npc")) for o in as_list(entry.get("peek_npc_op"))]
+        return []
+    return [(k, n, o) for k, n, o, how in arena_steps(arena, parts)
+            if not (isinstance(how, tuple) and (how[0] != "notice" or how[1] is not None and not has_words(how[1])))]
+
+
+def notice_shape(t):
+    """(loc, op, say or None) of a notice the boot accepts (a loc, an op, exactly one of say and scoreboard); else None."""
+    if not (isinstance(t, dict) and isinstance(t.get("loc"), str) and isinstance(t.get("op"), str)):
+        return None
+    say, board = t.get("say"), t.get("scoreboard")
+    if isinstance(say, str) == isinstance(board, str):
+        return None
+    return t["loc"], t["op"], say
+
+
+def has_words(say):
+    """A `say` the player can read: a visible character outside <...> tags (12-24 review: strip() took a tab or an NBSP
+    for blank but a zero-width space, a lone colour tag or <br> for words). Visible: not a space, separator, control or
+    format character (Unicode C* and Z*), so "..." or "?" counts (12-24 review: a false red). The game prints any text."""
+    import unicodedata
+    return any(unicodedata.category(c)[0] not in "CZ" for c in re.sub(r"<[^<>]*>", "", say))
+
+
+# Kotlin's String.trim() (Char.isWhitespace): Java's whitespace (tab to CR, U+001C-U+001F) and the Unicode space,
+# line and paragraph separators, NBSP included. Python's strip() differs: it also takes U+0085, and the same otherwise.
+KOTLIN_WS = "\t\n\x0b\x0c\r\x1c\x1d\x1e\x1f"
+
+
+def kotlin_trim(s):
+    import unicodedata
+
+    def ws(c):
+        return c in KOTLIN_WS or unicodedata.category(c) in ("Zs", "Zl", "Zp")
+    a, b = 0, len(s)
+    while a < b and ws(s[a]):
+        a += 1
+    while b > a and ws(s[b - 1]):
+        b -= 1
+    return s[a:b]
+
+
+def kotlin_equals_ignore_case(a, b):
+    """Kotlin's String.equals(other, ignoreCase = true): the same length, and each pair of chars equal, or equal upper
+    cased, or equal lower cased, one char at a time as Java's Character.toUpperCase/toLowerCase map them: no 'ß' to
+    'SS'; 'İ' lower cased is 'i' (Python gives 'i' and a combining dot)."""
+    def one(c, f):
+        x = f(c)
+        if len(x) == 1:
+            return x
+        return "i" if c == "\u0130" and f is str.lower else c
+    return len(a) == len(b) and all(x == y or one(x, str.upper) == one(y, str.upper) or one(x, str.lower) == one(y, str.lower)
+                                    for x, y in zip(a, b))
+
+
+def game_slot(ops, label):
+    """BossArena.kt's slot for a label: the first option whose trimmed text equals it, case ignored (12-24 review:
+    ["Read ", "Read"] is slot 1 in the game, slot 2 by lower() equality)."""
+    for i, op in enumerate(ops or []):
+        if op is not None and kotlin_equals_ignore_case(kotlin_trim(op), label):
+            return i + 1
+    return None
+
+
+def game_coord(xz, level=None):
+    """BossSpec.kt's coord(): (x, z, level); level = the given number, else the corner's third, else 0. None: the boot fails."""
+    def num(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+    if not (isinstance(xz, list) and len(xz) >= 2 and num(xz[0]) and num(xz[1])):
+        return None
+    lvl = int(level) if num(level) else int(xz[2]) if len(xz) > 2 and num(xz[2]) else 0
+    return int(xz[0]), int(xz[1]), lvl
+
+
+def game_area(area):
+    """((x1, z1), (x2, z2), level) as the game reads `area` (southWest = coord(it[0], it[2]), northEast = coord(it[1],
+    it[2])); None when the game would not boot on it or the two corners are on different levels (fail closed)."""
+    if not (isinstance(area, list) and len(area) >= 3):
+        return None
+    sw, ne = game_coord(area[0], area[2]), game_coord(area[1], area[2])
+    if sw is None or ne is None or sw[2] != ne[2]:
+        return None
+    return (min(sw[0], ne[0]), min(sw[1], ne[1])), (max(sw[0], ne[0]), max(sw[1], ne[1])), sw[2]
+
+
+# Tiles around the area a notice's loc may stand on (a sign at the door, the loc's own size). Every placement of the
+# loc type must be this boss's: here, or a tile its own stand_ins use (own_tile). Run 12-24 on the real cache: see
+# the rehearsal's OPNEW-NOTICE lines for each current notice.
+NEAR = 3
+
+
+def stand_in_places(arena):
+    """{loc name: [((x, z, level), from or None)]} of the spec's stand_ins (BossArenas.standInsOf): at startup `into`
+    goes on `at`, in place of the placed `from` there, or on its own without a `from`."""
+    out = {}
+    rows = arena.get("stand_ins")
+    for s in rows if isinstance(rows, list) else []:
+        if isinstance(s, dict) and isinstance(s.get("into"), str):
+            at = game_coord(s.get("at"))
+            if at is not None:
+                out.setdefault(s["into"], []).append((at, s.get("from") if isinstance(s.get("from"), str) else None))
     return out
+
+
+def where_placed(tid, name, placed, children_of, stand_ins, loc_id):
+    """Every tile loc type [tid] stands on: the cache map (itself, or a child of a placed multiloc) and every spec's
+    stand_ins that put it there (one with a `from` only where the map has that `from`: placeStandIn warns and places
+    nothing otherwise). [loc_id](name) -> id or None. -> [(x, z, level)]"""
+    out = [(p[2], p[3], p[4]) for p in placed if p[0] == "loc" and (p[1] == tid or tid in children_of(p[1]))]
+    for spec in stand_ins:
+        for at, frm in spec.get(name, []):
+            fid = loc_id(frm) if frm is not None else None
+            if frm is None or any(p[0] == "loc" and p[1] == fid and (p[2], p[3], p[4]) == at for p in placed):
+                out.append(at)
+    return out
+
+
+def own_tile(at, arena):
+    """Is [at] this boss's: in its area or NEAR tiles round it on its level, or a tile its own stand_ins use (the
+    tablet by Amoxliatl's ruins door is thousands of tiles from her chamber, Vardorvis's 4 from his ring: 12-24 review)."""
+    box = game_area(arena.get("area"))
+    if box is not None:
+        (x1, z1), (x2, z2), level = box
+        if at[2] == level and x1 - NEAR <= at[0] <= x2 + NEAR and z1 - NEAR <= at[1] <= z2 + NEAR:
+            return True
+    return any(at == t for rows in stand_in_places(arena).values() for t, _f in rows)
+
+
+# tools/ci: a far tile named as one boss's own, for one notice loc. A guarded list (its name matches baseline_ratchet's
+# `*_allow*.tsv`: a new row needs ratchet-guard's named reason in the SHIP) with a mapped fixture (features.toml).
+PLACES = "notice_places_allow.tsv"
+
+
+def notice_places(root):
+    """({(spec file, loc): {(x, z, level)}}, problems) of tools/ci/notice_places_allow.tsv: rows `<spec key> <loc>
+    <x,z,level> <why>`, tab separated. A notice loc placed farther than NEAR from its arena, and not on one of the spec's
+    own stand-in tiles, counts only on a tile named here (Vardorvis's lore chest stands 11 tiles from his ring: run
+    51523053733). A row that can't be read is a problem; so is one with no why, and one that names no real far
+    placement of a notice game_binds judged (game_binds: no dead rows)."""
+    out, bad = {}, []
+    try:
+        with open(os.path.join(root, "tools", "ci", PLACES), encoding="utf-8") as f:
+            lines = f.read().split("\n")
+    except FileNotFoundError:
+        return out, bad
+    for n, x in enumerate(lines, 1):
+        x = x.rstrip("\r")
+        if not x.strip() or x.startswith("#"):
+            continue
+        c = x.split("\t")
+        m = re.fullmatch(r"(-?\d+),(-?\d+),(\d+)", c[2]) if len(c) == 4 else None
+        if not m or not re.fullmatch(r"[a-z0-9_]+", c[0]) or not re.fullmatch(r"[a-z0-9_]+", c[1]) or not c[3].strip():
+            bad.append(f"{PLACES}:{n}: can't read '{x[:80]}' (spec, loc, x,z,level, why: four tab-separated cells)")
+            continue
+        out.setdefault((c[0] + ".toml", c[1]), set()).add(tuple(int(v) for v in m.groups()))
+    return out, bad
+
+
+# What may follow BossSpecFiles.all's list (spec_keys), no Kotlin grammar parsed (12-24 manager): nothing more on the
+# line of its `)`, then (blank lines and comments aside) a NEW line that is exactly `}`, or that starts with an optional
+# visibility, one of these keywords and a name. No annotation, no other modifier: a wider shape is a human's change.
+NEXT_LINE = re.compile(r"(?:\}|(?:(?:public|private|internal) )?(?:val|var|fun|object|class) [A-Za-z_]\w*\b.*)")
+
+
+def spec_keys(root):
+    """(the spec keys the game loads, in its order: BossSpecFiles.all in BossSpec.kt, or None, why). The game reads only
+    these (BossSpecLoader.loadAll); a draft or a quest boss's file in the folder binds nothing (12-24 review N2)."""
+    try:
+        with open(os.path.join(root, SPEC_KT), encoding="utf-8", newline="") as f:  # raw: a lone CR stays one
+            raw = f.read()
+    except FileNotFoundError:
+        if not os.path.isdir(os.path.join(root, SPECS)):
+            return [], None  # no boss specs at all: nothing to read
+        return None, f"{SPEC_KT} is missing: no boss spec counts"
+    # ONE exact shape, fail closed (12-24 reviews: a call, a `+`, `?.let`, an accessor or a comment trick after the list
+    # is another list than the one read here): raw_list, on the raw text alone; no comment stripping decides what is code.
+    names, why = raw_list(raw)
+    if why:
+        return None, f"{SPEC_KT}: {why}; teach op_new.py"
+    return names, None
+
+
+# The region from `val all` to the next declaration, on the RAW text (12-24 review 4: comment stripping is a parser too:
+# `/*` inside a `//` comment, or a lone CR that ends a Kotlin line comment but not this reader's, hid real code). Each
+# line is one of these whole shapes; nothing is parsed.
+# The object's own line, at a line's start (12-24 review 5: a decoy copy in a raw string or a block comment), then the
+# declaration's line, nothing between them (no annotation, no comment).
+RAW_OBJECT = re.compile(r"(?m)^(?:public |internal )?object BossSpecFiles \{\r?$")
+RAW_ALL = re.compile(r"\n[ \t]*(?:(?:public|internal|private) )?val all: List<String> = listOf\(")
+RAW_ITEM = re.compile(r'"([a-z0-9_]+)",?')
+RAW_COMMENT = re.compile(r"//[^\r\n]*")
+RAW_KDOC = re.compile(r"/\*\*[^*/\r\n]*\*/")  # one line of KDoc, nothing starred or slashed inside: BossSpec.kt's own
+# Block comments a file may hold where comment tricks are refused (comment_tricks): whole lines only, never nested.
+BLOCK_ONE = re.compile(r"[ \t]*/\*\*?(?:(?!\*/|/\*).)*\*/[ \t]*")      # /** one line */
+BLOCK_OPEN = re.compile(r"[ \t]*/\*\*?[ \t]*")                         # /** alone on its line
+BLOCK_MID = re.compile(r"[ \t]*\*(?!/)(?:(?!\*/|/\*).)*")              #  * a line of it
+BLOCK_CLOSE = re.compile(r"[ \t]*\*/[ \t]*")                           #  */ alone on its line
+
+
+# The raw strings the real sources hold today, pinned line for line (12-24 review 5: a raw string can hold a decoy; one
+# of these can't, and a new one is a human's change to this list).
+PINNED_RAW = {ARENA: ('        val REQ = Regex("""(\\w+)\\s*>=\\s*(\\d+)""")',)}
+
+
+def comment_tricks(raw, pinned=()):
+    """Why comment stripping can't be trusted on this text (None = it can), 12-24 reviews 4 and 5: a raw string (but a
+    pinned line), a lone CR (it ends a Kotlin line comment, not this reader's), or a `/*` / `*/` that is not part of a
+    whole-line block comment of the shapes above (a `/*` inside a `//` comment, a nested or trailing one, one in a string)."""
+    if re.search(r"\r(?!\n)", raw):
+        return "a lone CR"
+    inside = False
+    for n, x in enumerate(raw.split("\n"), 1):
+        x = x[:-1] if x.endswith("\r") else x
+        if '"""' in x and x not in pinned:
+            return f'line {n}: a raw string (`"""`) not pinned in op_new.py: {x.strip()[:60]!r}'
+        if inside:
+            if BLOCK_CLOSE.fullmatch(x):
+                inside = False
+            elif not BLOCK_MID.fullmatch(x):
+                return f"line {n}: {x.strip()[:60]!r} inside a block comment"
+        elif "/*" in x or "*/" in x:
+            if BLOCK_OPEN.fullmatch(x):
+                inside = True
+            elif not BLOCK_ONE.fullmatch(x):
+                return f"line {n}: {x.strip()[:60]!r} (a block comment that is not whole lines)"
+    return "a block comment that never closes" if inside else None
+
+
+def raw_list(raw):
+    """(names, None) or (None, why): BossSpecFiles.all's list read line by line from the file's own bytes."""
+    trick = comment_tricks(raw)
+    if trick:
+        return None, f"BossSpecFiles.all is not read: BossSpec.kt holds {trick}"
+    # The name once, member references (`BossSpecFiles.all`) aside: any second object, however spelled or opened
+    # (`: Any() {`, a comment before its `{`, a nested one at column 0), is a second use (12-24 review 6).
+    if len(re.findall(r"\bBossSpecFiles\b(?!\.)", raw)) != 1:
+        return None, "BossSpecFiles is named more than once (member references aside), or in another spelling"
+    o = RAW_OBJECT.search(raw)
+    m = RAW_ALL.match(raw, o.end()) if o else None
+    if not m:
+        return None, "the raw text has no `object BossSpecFiles {` line followed by `val all: List<String> = listOf(`"
+    lines = raw[m.end():].split("\n")
+    lines = [x[:-1] if x.endswith("\r") else x for x in lines]
+    names, k = [], 0
+    for k, x in enumerate(lines):  # comment_tricks refused a lone CR in the whole file already
+        s = x.strip()
+        if k == 0:
+            if s:
+                return None, f"`listOf(` is followed on its line by {s[:60]!r}"
+            continue
+        if s == ")":
+            break
+        if "/*" in s or "*/" in s:
+            return None, f"a block comment in BossSpecFiles.all's list: {s[:60]!r}"
+        it = RAW_ITEM.fullmatch(s)
+        if it:
+            names.append(it.group(1))
+        elif s and not RAW_COMMENT.fullmatch(s):
+            return None, f"BossSpecFiles.all's list holds {s[:60]!r}, not one name or one whole-line comment per line"
+    else:
+        return None, "BossSpecFiles.all's list has no line that is exactly `)`"
+    if not names:
+        return None, "BossSpecFiles.all's list is empty"
+    for x in lines[k + 1:]:
+        s = x.strip()
+        if not s or RAW_KDOC.fullmatch(s) or (RAW_COMMENT.fullmatch(s) and "/*" not in s and "*/" not in s):
+            continue
+        if "/*" in s or "*/" in s or not NEXT_LINE.fullmatch(s):
+            return None, f"BossSpecFiles.all's list is followed by {s[:60]!r}, not `}}` or a plain declaration line"
+        return names, None
+    return None, "nothing follows BossSpecFiles.all's list"
+
+
+def game_binds(specs, parts, slot_of, placed, children_of, has_map, loc_id=lambda name: None, places=None):
+    """What BossArena.kt binds, in its order: each spec of BossSpecFiles.all in turn, its entry, peek, notices, heal
+    and exit; a loc option bound already is skipped (isLocOpBound), so the FIRST binder of a loc option wins
+    (BossArena.kt:286; 12-24 review N1: a blank notice before a worded one leaves the option saying nothing).
+    [specs]: [(file, arena)], every spec the game loads (stand-ins come from all of them, arena or not).
+    [slot_of](kind, name, label) -> (id, slot) or None. [loc_id](name) -> id or None. [places]: notice_places().
+    -> ([(kind, id, slot, file)] the bindings that do something visible, [problems])."""
+    taken, out, unread, used = {}, [], [], set()
+    stands = [stand_in_places(a) for _f, a in specs]
+    for f, arena in specs:
+        if arena.get("area") is None:
+            continue  # not an arena: only its stand-ins count (above)
+        if not game_area(arena["area"]):
+            unread.append(f"{f}: [arena] area {arena['area']!r} is not one the game reads, or its corners are on two levels")
+            continue
+        for kind, name, label, how in arena_steps(arena, parts):
+            if isinstance(how, tuple) and how[0] == "bad notice":
+                unread.append(f"{f}: notice {str(how[1])[:80]} is not one the boot reads (a loc, an op, and exactly one of"
+                              " say and scoreboard, as strings): the game fails at startup")
+                continue
+            got = slot_of(kind, name, label) if isinstance(name, str) and isinstance(label, str) else None
+            if got is None:
+                unread.append(f"{f}: {kind} {name} has no option '{label}'")
+                continue
+            tid, slot = got
+            if (kind, tid, slot) in taken:
+                continue  # the game skips it: the first binder of this option stays
+            taken[(kind, tid, slot)] = (f, how)
+            if isinstance(how, tuple):  # a notice
+                say = how[1]
+                if say is not None and not has_words(say):
+                    unread.append(f"{f}: notice loc {name} '{label}' says nothing (the first notice of that option binds it)")
+                    continue
+                tiles = where_placed(tid, name, placed, children_of, stands, loc_id) if has_map else []
+                if not tiles:
+                    unread.append(f"{f}: notice loc {name} '{label}' is not placed in its arena (or {NEAR} tiles round it)")
+                    continue
+                named = (places or {}).get((f, name), set())
+                used |= {(f, name, t) for t in tiles if t in named and not own_tile(t, arena)}
+                far = [t for t in tiles if not own_tile(t, arena) and t not in named]
+                if far:
+                    unread.append(f"{f}: notice loc {name} '{label}' is also placed at {','.join(map(str, far[0]))}, away from"
+                                  f" its arena: that copy's option would be bound too ({len(far)} place(s))")
+                    continue
+            out.append((kind, tid, slot, f))
+    for (f, name), tiles in sorted((places or {}).items()):
+        for t in sorted(tiles):
+            if (f, name, t) not in used:
+                unread.append(f"{PLACES}: {f[:-5]} {name} {','.join(map(str, t))} names no far placement of a notice"
+                              " of that spec: a dead row; take it out")
+    return out, unread
 
 
 def fingerprint(text, start, end):
@@ -118,11 +463,8 @@ def agility_locs(root):
         return [], []
     unread, out = [], set()
     for name, start, end, known in AGILITY_CODE:
-        try:
-            with open(os.path.join(root, AGILITY + name), encoding="utf-8") as f:
-                got = fingerprint(f.read(), start, end)
-        except FileNotFoundError:
-            got = None
+        code = read_code(root, AGILITY + name)
+        got = None if code is None else fingerprint(code, start, end)
         if got not in known:
             unread.append(f"{name}: the code that binds agility.tsv changed ({got}); read it, then teach op_new.py")
     for x in lines:
@@ -190,24 +532,43 @@ def scan(root, cache, out):
     sys.path.insert(0, tool)
     import tomllib
     import op_coverage as oc
-    unread, inner, seen = [], oc.scan_specs, []
+    unread, inner, seen, maps = [], oc.scan_specs, [], []
+    inner_map = getattr(oc, "load_map", None)
+    if inner_map is not None:
+        def keep_map(cache):  # the scan reads the map before the specs: keep its placements for the notices
+            got = inner_map(cache)
+            maps.append(got[0])
+            return got
+        oc.load_map = keep_map
 
     def with_arenas(b, resolver, types, syms):
         n = inner(b, resolver, types, syms)
         seen.append(syms)
-        folder, parts = os.path.join(root, SPECS), arena_parts(root)
-        for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
-            if not f.endswith(".toml") or f == "schema.toml":
+        keys, why = spec_keys(root)
+        places, bad_places = notice_places(root)
+        specs = []
+        if keys is None:
+            unread.append(why)
+        for key in keys or []:  # the game's files, in the game's order (BossSpecLoader.loadAll)
+            path = os.path.join(root, SPECS, key + ".toml")
+            if not os.path.isfile(path):
+                unread.append(f"{key}.toml: in BossSpecFiles.all but not in {SPECS} (the boot fails)")
                 continue
-            with open(os.path.join(folder, f), "rb") as fh:
+            with open(path, "rb") as fh:
                 arena = tomllib.load(fh).get("arena", {})
-            for kind, name, label in arena_options(arena, parts):
-                tid = syms[kind].get(name)
-                slot = oc.slot_of(types, kind, tid, label) if tid is not None else None
-                if slot:
-                    b.add(kind, (kind, tid), slot, f)
-                else:
-                    unread.append(f"{f}: {kind} {name} has no option '{label}'")
+            specs.append((key + ".toml", arena if isinstance(arena, dict) else {}))
+
+        def slot_of(kind, name, label):
+            tid = syms[kind].get(name)
+            slot = game_slot(types[kind][tid]["ops"], label) if tid is not None and tid in types[kind] else None
+            return (tid, slot) if slot else None
+
+        binds, cant = game_binds(specs, arena_parts(root), slot_of, maps[0] if len(maps) == 1 else [],
+                                 lambda i: oc.children(types["loc"], types["loc"][i]) if i in types["loc"] else [],
+                                 len(maps) == 1, syms["loc"].get, places)
+        unread.extend(bad_places + cant)
+        for kind, tid, slot, f in binds:
+            b.add(kind, (kind, tid), slot, f)
         bind_agility(root, b, types, syms, unread)
         return n
 

@@ -83,6 +83,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/ticket_checks.py" = ["tools/ci/ticket_checks_test.py", "tools/ci/release_count_test.py", "tools/ci/release_evidence_test.py"]
 "tools/ci/file_trace.py" = ["tools/ci/ticket_checks_test.py"]
 "tools/ci/op_new.py" = ["tools/ci/op_new_test.py"]
+# The far notice tiles op_new takes as a boss's own: guarded rows, each pinned by name in op_new_test.py (12-24).
+"tools/ci/notice_places_allow.tsv" = ["tools/ci/op_new_test.py"]
 "tools/ci/content_steps.py" = ["tools/ci/content_steps_test.py"]
 "tools/ci/speclint_wiki_paths.txt" = ["tools/ci/ticket_checks_test.py"]
 # Finished branches pruned on GitHub (branch-prune.yml, 12-23).

@@ -1,0 +1,6 @@
+# Far tiles op_new.py takes as one boss's own, for one [arena] notice loc (op_new.notice_places). A notice counts only
+# when every placement of its loc type is the boss's: its area and NEAR (3) tiles round it, a tile its own stand_ins
+# use, or a tile named here. Guarded: a new row needs ratchet-guard's named reason in the SHIP, and op_new_test.py pins
+# every row by name. A row that no longer names a real far placement is red (no dead rows).
+# spec	loc	x,z,level	why
+vardorvis	dt2_stranglewood_lore_chest_6	1113,3438,0	The Stranglewood lore chest by Vardorvis's ring (its only placement, 11 tiles out; run 51523053733 read the cache): his own Search notice
