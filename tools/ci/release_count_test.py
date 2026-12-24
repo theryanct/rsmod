@@ -137,10 +137,14 @@ want("wiring (a): the count job may read check-run annotations (checks: read), e
 JOB = WF.replace("\r\n", "\n").split("\njobs:\n", 1)[1]
 want("wiring (12-24): a release that holds a symbolic link is not read (main's scripts write into it), checked before"
      " any script of main runs on it, and red",
-     "          if git -C release ls-tree -r HEAD | grep -q '^120000 '; then\n"
+     "          git -C release ls-tree -r \"$SHA\" > release-tree.txt\n"
+     "          if grep -q '^120000 ' release-tree.txt; then\n"
      "            echo \"RELEASE-COUNT-STATUS state=failure\"; post failure \"the release holds a symbolic link: not read here\"; exit 1\n"
      in JOB and JOB.index("grep -q '^120000 '") < JOB.index("affected_tests.py") < JOB.index("release_count.py")
-     and JOB.index("post() {") < JOB.index("grep -q '^120000 '"))
+     and JOB.index("post() {") < JOB.index("trap 'post failure") < JOB.index("ls-tree -r \"$SHA\""))
+# 12-24 should-fixes: the tree read is exactly $SHA's (not HEAD), and no pipe decides it (pipefail made a link pass)
+want("wiring (12-24 should-fix): the link check reads $SHA's tree, never HEAD's, and through no pipe",
+     "ls-tree -r HEAD" not in JOB and not any("ls-tree" in x and "|" in x for x in JOB.splitlines()))
 want("wiring (12-24): the count runs on workflow_run only (no PR-event trigger: verify takes a count only from a"
      " workflow_run run)", "pull_request" not in WF.split("\njobs:", 1)[0])
 

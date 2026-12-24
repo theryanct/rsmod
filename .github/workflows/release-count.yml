@@ -66,7 +66,10 @@ jobs:
           trap 'post failure "the count did not finish: see this run"' ERR
           # The release is data: main's scripts write into it (.data/ci/), so a symbolic link in its tree could point a
           # write at main's own scripts. The repository holds none; a release that adds one is not read (12-24).
-          if git -C release ls-tree -r HEAD | grep -q '^120000 '; then
+          # No pipe (12-24 should-fix): under pipefail an early `grep -q` or a failed ls-tree made the test false, so a
+          # link passed. The tree of exactly $SHA goes to a file first; a failed ls-tree is the ERR trap's failure.
+          git -C release ls-tree -r "$SHA" > release-tree.txt
+          if grep -q '^120000 ' release-tree.txt; then
             echo "RELEASE-COUNT-STATUS state=failure"; post failure "the release holds a symbolic link: not read here"; exit 1
           fi
           git -C release fetch -q origin main:refs/remotes/origin/main
