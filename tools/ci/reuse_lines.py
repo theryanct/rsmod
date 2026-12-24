@@ -58,6 +58,7 @@ STATIC_LINE = re.compile(r"FOCUSED-BOOT-STATIC (\d+)/(\d+) (green|RED)\s*")
 # local_check.py: one whole line per step that ran green (contract 2b).
 OK_LINE = re.compile(r"LOCAL-CHECK ok rc=0 \S+ (.+?)\s*")
 BOOT_JOB = "boot"  # BOOTSTATIC stands for steps of this job, never for a job (contract 2)
+BOOT_CHECKS = "tools/ci/boot_checks.txt"  # the list of those steps, read at the run's head and at its first parent
 
 
 def step_names(text):
@@ -88,12 +89,14 @@ def proof(kind, log, min_units=MIN_UNITS, union=None):
         return [f"FOCUSED-BOOT-STATIC {ran}/{planned} {word}"]
     if not union:
         return ["main's and the head's boot_checks.txt can't be read (contract 2b: no twin)"]
-    if ran < len(union):
-        return [f"FOCUSED-BOOT-STATIC ran {ran}, fewer than the {len(union)} steps main and the head list"]
     green = {m.group(1) for x in lines for m in [OK_LINE.fullmatch(x)] if m}
     gone = [n for n in union if n not in green]
-    return [f"{len(gone)} step(s) of main's and the head's boot_checks.txt have no LOCAL-CHECK ok line there: "
-            f"{', '.join(gone)[:160]}"] if gone else []
+    if gone:  # the names first: they say what to fix
+        return [f"{len(gone)} step(s) of main's and the head's boot_checks.txt have no LOCAL-CHECK ok line there: "
+                f"{', '.join(gone)[:160]}"]
+    if ran < len(union):
+        return [f"FOCUSED-BOOT-STATIC ran {ran}, fewer than the {len(union)} steps main and the head list"]
+    return []
 
 KINDS = {  # kind -> (this run's job it stands for, allowed sources "file:job")
     "STATIC": ("base / static", ("focused-integ.yml:static", "batch-boot.yml:base / static")),

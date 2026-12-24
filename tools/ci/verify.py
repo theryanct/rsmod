@@ -181,18 +181,36 @@ class Run:
                 jobs = vl.with_reused(self.own_jobs(), e.jobs() if e else None)
             own = [n for n, c in jobs if c == "skipped"]
             docs = any(j == "scope" and t.startswith("SCOPE code=false") for j, t in self.own_log())  # nothing ran
-            if docs and not rl.lines_of(self.own_log()):
+            said = rl.lines_of(self.own_log())
+            boot_skips = any(s.get("conclusion") == "skipped" for j in self.raw_jobs() if j.get("name") == rl.BOOT_JOB
+                             for s in j.get("steps") or [])
+            info = boot = None
+            if said or boot_skips:
+                info, boot = self.boot_for_reuse()
+            if docs and not said:
                 self._reuse = None
-            elif not rl.lines_of(self.own_log()) and not any(k[0] in own for k in rl.KINDS.values()):
-                self._reuse = None
+            elif not said and not any(k[0] in own for k in rl.KINDS.values()) and not rl.boot_stood_down(boot):
+                self._reuse = None  # nothing claimed, no check skipped, job boot ran its static steps
             else:
-                info = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{self.id}"))
+                if info is None:
+                    info, boot = self.boot_for_reuse()
                 msg = sh("git", "log", "-1", "--format=%B", info["head_sha"], check=False)
                 real = any(x.startswith("Real-Run:") for x in msg.splitlines())
                 look = rl.gh_lookup(lambda p: json.loads(sh("gh", "api", f"repos/{REPO}/{p}")),
                                     lambda j: soft_log(j) or None)
-                self._reuse = rl.check(self.own_log(), jobs, (info.get("head_commit") or {}).get("tree_id"), real, look)
+                self._reuse = rl.check(self.own_log(), jobs, (info.get("head_commit") or {}).get("tree_id"), real, look,
+                                       boot=boot)
         return self._reuse
+
+    def boot_for_reuse(self):
+        """(run info, boot for reuse_lines.check). BOOTSTATIC (contract 2, 2b): job boot's steps against the head's own
+        boot_checks.txt, the source asked again for main's list (the head's first parent) UNION the head's. A list that
+        can't be read is empty, and an empty list is red, never a pass."""
+        info = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{self.id}"))
+        head = info["head_sha"]
+        listed = rl.step_names(sh("git", "show", f"{head}:{rl.BOOT_CHECKS}", check=False))
+        main_list = rl.step_names(sh("git", "show", f"{head}^1:{rl.BOOT_CHECKS}", check=False))
+        return info, rl.boot_of(self.raw_jobs(), listed, rl.union_of(main_list, listed))
 
     def log(self):
         e = self.early()
