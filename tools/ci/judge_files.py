@@ -15,11 +15,35 @@ import os
 import subprocess
 import sys
 
+# The judges (ENTRY) and every tools/ci module they import, at any depth: judge_files_test.py derives this closure from
+# the imports again and is red when a module is added or left out, so an edit to a helper can't judge unseen.
+ENTRY = ("verify", "early_boot", "short_release", "bundle_check", "rail_rows", "judge_files")
 JUDGE_FILES = (
-    "tools/ci/verify.py", "tools/ci/verify_logic.py", "tools/ci/verify_modes.py", "tools/ci/bundle_check.py",
-    "tools/ci/early_boot.py", "tools/ci/short_release.py", "tools/ci/list_keys.py", "tools/ci/rail_rows.py",
-    "tools/ci/judge_files.py",
+    "tools/ci/affected_tests.py", "tools/ci/baseline_ratchet.py", "tools/ci/bundle_check.py", "tools/ci/early_boot.py",
+    "tools/ci/integ_evidence.py", "tools/ci/judge_files.py", "tools/ci/list_keys.py", "tools/ci/rail_rows.py",
+    "tools/ci/release_evidence.py", "tools/ci/reuse_lines.py", "tools/ci/short_release.py", "tools/ci/stage_invisible.py",
+    "tools/ci/uses.py", "tools/ci/verify.py", "tools/ci/verify_logic.py", "tools/ci/verify_modes.py",
 )
+
+
+def closure(ci_dir, entry=ENTRY):
+    """Sorted tools/ci paths of [entry] and every module of [ci_dir] they import (import x / from x import, any depth)."""
+    import ast
+    seen, todo = set(), list(entry)
+    while todo:
+        m = todo.pop()
+        p = os.path.join(ci_dir, m + ".py")
+        if m in seen or not os.path.isfile(p):
+            continue
+        seen.add(m)
+        with open(p, encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Import):
+                todo += [a.name.split(".")[0] for a in n.names]
+            elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+                todo.append(n.module.split(".")[0])
+    return tuple(sorted(f"tools/ci/{m}.py" for m in seen))
 MISSING = "missing"
 
 
