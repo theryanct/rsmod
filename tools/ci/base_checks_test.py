@@ -501,6 +501,10 @@ def split_merge_cases():
          (lambda p: len(p) == 3 and any("*Long" in x.split(",") and "*XLong" in x.split(",") for x in p)
           and not b.parts_problems("*Long,*XLong,*Mid,*Short", p, {"Long": 200, "XLong": 200, "Mid": 200, "Short": 200}))(
              b.split_parts(":a:integration", "*Long,*XLong,*Mid,*Short", {"Long": 200, "XLong": 200, "Mid": 200, "Short": 200}))),
+        ("split: overlaps through a class only the run knows (neither pattern's own name is selected by the other)",
+         b.overlaps("*Gated*", "*Transports*", {"QuestGatedTransportsTest": 1}) and not b.overlaps("*Gated*", "*Transports*", {})),
+        ("split: overlap groups chain: *XBar and *YBar never share a class, but each shares one with *Bar: one group",
+         b.overlap_groups(["*XBar", "*YBar", "*Bar"]) == [["*XBar", "*YBar", "*Bar"]]),
         ("split: all patterns overlapping (one group): one part, not an empty one",
          b.split_parts(":a:integration", "*Long,*XLong,*XXLong", {"Long": 300, "XLong": 300, "XXLong": 300}) == ["*Long,*XLong,*XXLong"]),
         ("merge must-fail (12-24): the one-folder merge's file (the 2270-byte copy over the 10103-byte one) is not"
@@ -533,10 +537,11 @@ def split_merge_cases():
              merge_case({}, 2, 1),
              merge_case({part(1, 1): {"a/TEST-x.xml": GREEN}}, 1, 1, dst_has=True)))),
         ("merge: through main(): the real artifacts green with the FOCUSED-DUP line; the overwritten file red; count and"
-         " attempt not numbers refused",
-         (lambda g, r, n: not g[0] and any(x.startswith("FOCUSED-DUP ") for x in g[1]) and r[0] and n[0])(
+         " attempt not numbers refused; count and attempt reach the merge (a part missing, an attempt not yet made)",
+         (lambda g, r, n, m, a: not g[0] and any(x.startswith("FOCUSED-DUP ") for x in g[1]) and r[0] and n[0] and m[0] and a[0])(
              merge_case(real_parts(), 3, 1, cli=True), merge_case({part(1, 1): {QGT: overwritten()}}, 1, 1, cli=True),
-             merge_case(real_parts(), "three", 1, cli=True))),
+             merge_case(real_parts(), "three", 1, cli=True), merge_case(real_parts(), 4, 1, cli=True),
+             merge_case({part(2, 1): {"a/TEST-x.xml": GREEN}}, 1, 1, cli=True))),
     ]
 
 
