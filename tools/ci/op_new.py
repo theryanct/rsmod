@@ -99,11 +99,46 @@ def arena_options(arena, parts):
         out += [("npc", n, o) for n in as_list(entry.get("peek_npc")) for o in as_list(entry.get("peek_npc_op"))]
     # notices (#1530 item 8): bindNotices binds `op` on `loc` for a notice that has exactly one of say and scoreboard (any
     # other shape fails the boot, so it binds nothing here either). One label, one loc: no lists.
-    for t in arena.get("notices") or [] if "Notices" in parts else []:
-        if (isinstance(t, dict) and isinstance(t.get("loc"), str) and isinstance(t.get("op"), str)
-                and (isinstance(t.get("say"), str)) != (isinstance(t.get("scoreboard"), str))):
-            out.append(("loc", t["loc"], t["op"]))
+    out += [("loc", n, o) for n, o in arena_notices(arena, parts)]
     return out
+
+
+def arena_notices(arena, parts):
+    """(loc, op) of each notice of one spec's [arena] that counts as bound: the boot's shape (exactly one of say and
+    scoreboard), and a `say` with words in it (an empty line says nothing: the option still does nothing visible).
+    The scan also wants the loc placed at the arena (notice_placed): a spec line must not cover that loc type far away."""
+    out = []
+    if not arena.get("area") or "Notices" not in parts:
+        return out
+    notices = arena.get("notices")
+    for t in notices if isinstance(notices, list) else []:
+        if not (isinstance(t, dict) and isinstance(t.get("loc"), str) and isinstance(t.get("op"), str)):
+            continue
+        say, board = t.get("say"), t.get("scoreboard")
+        if isinstance(say, str) == isinstance(board, str):
+            continue
+        if isinstance(say, str) and not say.strip():
+            continue
+        out.append((t["loc"], t["op"]))
+    return out
+
+
+NEAR = 3  # tiles around the area a notice's loc may stand on (a sign at the door, the loc's own size)
+
+
+def notice_placed(area, placed, tid, children_of):
+    """Whether loc type [tid] (itself or as a child of a placed multiloc) stands inside [area] = [[x1, z1], [x2, z2],
+    level], or within NEAR tiles of it, on its level. [placed]: (kind, id, x, z, level, ...) of the cache's map."""
+    try:
+        (x1, z1), (x2, z2), level = area
+        x1, x2, z1, z2, level = min(x1, x2), max(x1, x2), min(z1, z2), max(z1, z2), int(level)
+    except (TypeError, ValueError):
+        return False
+    for p in placed:
+        if (p[0] == "loc" and p[4] == level and x1 - NEAR <= p[2] <= x2 + NEAR and z1 - NEAR <= p[3] <= z2 + NEAR
+                and (p[1] == tid or tid in children_of(p[1]))):
+            return True
+    return False
 
 
 def fingerprint(text, start, end):
@@ -196,7 +231,14 @@ def scan(root, cache, out):
     sys.path.insert(0, tool)
     import tomllib
     import op_coverage as oc
-    unread, inner, seen = [], oc.scan_specs, []
+    unread, inner, seen, maps = [], oc.scan_specs, [], []
+    inner_map = getattr(oc, "load_map", None)
+    if inner_map is not None:
+        def keep_map(cache):  # the scan reads the map before the specs: keep its placements for the notices
+            got = inner_map(cache)
+            maps.append(got[0])
+            return got
+        oc.load_map = keep_map
 
     def with_arenas(b, resolver, types, syms):
         n = inner(b, resolver, types, syms)
@@ -207,10 +249,15 @@ def scan(root, cache, out):
                 continue
             with open(os.path.join(folder, f), "rb") as fh:
                 arena = tomllib.load(fh).get("arena", {})
+            notices = set(arena_notices(arena, parts))
             for kind, name, label in arena_options(arena, parts):
                 tid = syms[kind].get(name)
                 slot = oc.slot_of(types, kind, tid, label) if tid is not None else None
-                if slot:
+                if slot and (name, label) in notices and not (len(maps) == 1 and notice_placed(
+                        arena.get("area"), maps[0], tid, lambda i: oc.children(types["loc"], types["loc"][i])
+                        if i in types["loc"] else [])):
+                    unread.append(f"{f}: notice loc {name} '{label}' is not placed in its arena (or {NEAR} tiles round it)")
+                elif slot:
                     b.add(kind, (kind, tid), slot, f)
                 else:
                     unread.append(f"{f}: {kind} {name} has no option '{label}'")
