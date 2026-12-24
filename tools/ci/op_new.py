@@ -278,8 +278,9 @@ def spec_keys(root):
     """(the spec keys the game loads, in its order: BossSpecFiles.all in BossSpec.kt, or None, why). The game reads only
     these (BossSpecLoader.loadAll); a draft or a quest boss's file in the folder binds nothing (12-24 review N2)."""
     try:
-        with open(os.path.join(root, SPEC_KT), encoding="utf-8") as f:
-            code = code_only(f.read())
+        with open(os.path.join(root, SPEC_KT), encoding="utf-8", newline="") as f:  # raw: a lone CR stays one
+            raw = f.read()
+        code = code_only(raw)
     except FileNotFoundError:
         if not os.path.isdir(os.path.join(root, SPECS)):
             return [], None  # no boss specs at all: nothing to read
@@ -300,7 +301,60 @@ def spec_keys(root):
     items = [x.strip() for x in m.group(1).split(",") if x.strip()]
     if not items or not all(re.fullmatch(r'"[a-z0-9_]+"', x) for x in items):
         return None, f"{SPEC_KT}: BossSpecFiles.all is not a plain list of names; teach op_new.py"
-    return [x.strip('"') for x in items], None
+    names = [x.strip('"') for x in items]
+    raw_names, why = raw_list(raw)
+    if why or raw_names != names:
+        return None, f"{SPEC_KT}: {why or 'the raw text and the comment-free text give two lists'}; teach op_new.py"
+    return names, None
+
+
+# The region from `val all` to the next declaration, on the RAW text (12-24 review 4: comment stripping is a parser too:
+# `/*` inside a `//` comment, or a lone CR that ends a Kotlin line comment but not this reader's, hid real code). Each
+# line is one of these whole shapes; nothing is parsed.
+RAW_ALL = re.compile(r"(?:(?:public|internal|private) )?val all: List<String> = listOf\(")
+RAW_ITEM = re.compile(r'"([a-z0-9_]+)",?')
+RAW_COMMENT = re.compile(r"//[^\r\n]*")
+RAW_KDOC = re.compile(r"/\*\*[^*/\r\n]*\*/")  # one line of KDoc, nothing starred or slashed inside: BossSpec.kt's own
+
+
+def raw_list(raw):
+    """(names, None) or (None, why): BossSpecFiles.all's list read line by line from the file's own bytes."""
+    i = raw.find("object BossSpecFiles")
+    m = RAW_ALL.search(raw, i) if i >= 0 else None
+    if not m:
+        return None, "the raw text has no `val all: List<String> = listOf(` in BossSpecFiles"
+    lines = raw[m.end():].split("\n")
+    lines = [x[:-1] if x.endswith("\r") else x for x in lines]
+    names, k = [], 0
+    for k, x in enumerate(lines):
+        if "\r" in x:
+            return None, f"a lone CR in BossSpecFiles.all's region: {x.replace(chr(13), '<CR>')[:60]!r}"
+        s = x.strip()
+        if k == 0:
+            if s:
+                return None, f"`listOf(` is followed on its line by {s[:60]!r}"
+            continue
+        if s == ")":
+            break
+        if "/*" in s or "*/" in s:
+            return None, f"a block comment in BossSpecFiles.all's list: {s[:60]!r}"
+        it = RAW_ITEM.fullmatch(s)
+        if it:
+            names.append(it.group(1))
+        elif s and not RAW_COMMENT.fullmatch(s):
+            return None, f"BossSpecFiles.all's list holds {s[:60]!r}, not one name or one whole-line comment per line"
+    else:
+        return None, "BossSpecFiles.all's list has no line that is exactly `)`"
+    for x in lines[k + 1:]:
+        if "\r" in x:
+            return None, f"a lone CR after BossSpecFiles.all's list: {x.replace(chr(13), '<CR>')[:60]!r}"
+        s = x.strip()
+        if not s or RAW_KDOC.fullmatch(s) or (RAW_COMMENT.fullmatch(s) and "/*" not in s and "*/" not in s):
+            continue
+        if "/*" in s or "*/" in s or not NEXT_LINE.fullmatch(s):
+            return None, f"BossSpecFiles.all's list is followed by {s[:60]!r}, not `}}` or a plain declaration line"
+        return names, None
+    return None, "nothing follows BossSpecFiles.all's list"
 
 
 def game_binds(specs, parts, slot_of, placed, children_of, has_map, loc_id=lambda name: None, places=None):

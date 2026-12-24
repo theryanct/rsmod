@@ -429,7 +429,7 @@ with tempfile.TemporaryDirectory() as d:
     want("spec_keys must-fail: the specs folder without BossSpec.kt", o.spec_keys(d)[0] is None)
     # 12-24 review should-fix 1: anything after listOf(...) makes it another list: unread, never guessed
     for tail, why in ((".filter { it != \"b\" }", "a filter after the list"), (" + listOf(\"c\")", "a second list added"),
-                      (".reversed()", "a call on the list"), (" // the bosses", "a comment (allowed)")):
+                      (".reversed()", "a call on the list"), (" // the bosses", "a trailing comment (12-24 review 4: refused)")):
         write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n", "        )" + tail + "\n\n"))
         got = o.spec_keys(d)
         if "allowed" in why:
@@ -485,8 +485,34 @@ with tempfile.TemporaryDirectory() as d:
     want("spec_keys: no visibility modifier reads the list", o.spec_keys(d) == (["a", "b"], None))
     write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("public val all", "@JvmField public val all"))
     want("spec_keys must-fail: an annotation on `all` itself is another shape", o.spec_keys(d)[0] is None)
-    write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n    public val quest", "        ) // the list\n\n    // the quest bosses\n    /* x */\n\n    public val quest"))
-    want("spec_keys: comments and blank lines before the next declaration read the list", o.spec_keys(d) == (["a", "b"], None))
+    for eol in ("\n", "\r\n"):
+        write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n    public val quest", "        )\n\n    // the quest bosses\n    /** Kdoc. */\n\n    public val quest").replace(
+            '"a",\n', '"a",\n            // between items\n').replace("\n", eol))
+        want(f"spec_keys: whole-line `//` comments, a one-line KDoc and blank lines read the list{' (CRLF)' if eol != chr(10) else ''}",
+             o.spec_keys(d) == (["a", "b"], None))
+    # 12-24 review 4: comment stripping hid real code. Region checks on the RAW text, refused, nothing parsed.
+    good = spec_kt(["a", "b"])
+    for text, needle, why in (
+            (good.replace("        )\n\n    public val quest", '        ) // see /*\n        .filter { it != "b" } // */\n    public val quest'),
+             "", "A: `/*` inside a line comment after `)` swallows `.filter`"),
+            (good.replace('"b",\n', '"b", // see /*\n').replace("        )\n\n", "        )\n        .filter { it != \"b\" } // */\n\n"),
+             "", "A: `/*` inside a trailing item comment"),
+            (good.replace("        )\n\n", '        ) // why\r        .filter { it != "b" }\n\n'), "lone CR", "B: a lone CR ends the `)` line's comment"),
+            (good.replace("        )\n\n", "        )\n    // x\r        get() = field.drop(1)\n\n"), "lone CR", "B: a lone CR after a whole-line comment"),
+            (good.replace('"b",\n', '"b",\n            /* "c", */\n'), "block comment", "`/* */` between items"),
+            (good.replace("        )\n\n", "        )\n    /* x */\n\n"), "", "`/* */` after the list"),
+            (good.replace("        )\n\n", "        )\n    /** a */ get() = field.drop(1)\n\n"), "", "a KDoc with code after it"),
+            (good.replace('"a",\n', '"a", // x\n'), "", "a trailing `//` on an item line"),
+            (good.replace("        )\n\n", "        ) // x\n\n"), "", "a trailing `//` on the `)` line"),
+            (good.replace('"a",\n', '"a", "z",\n'), "", "two items on one line")):
+        for eol in ("\n", "\r\n"):
+            write(d, o.SPEC_KT, text.replace("\n", eol))  # a lone CR stays lone: no case holds CRLF before this
+            got = o.spec_keys(d)
+            want(f"spec_keys must-fail: {why}{' (CRLF)' if eol != chr(10) else ''}: no spec counts",
+                 got[0] is None and "BossSpecFiles" in got[1] and needle in got[1])
+    real_kt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", o.SPEC_KT), encoding="utf-8", newline="").read()
+    want("spec_keys: the real BossSpec.kt's region reads on the raw text (34 names, its KDoc line allowed exactly)",
+         o.raw_list(real_kt)[1] is None and len(o.raw_list(real_kt)[0]) == 34)
     write(d, o.SPEC_KT, spec_kt(["a", "b"]).split("\n\n    public val quest")[0] + "\n}\n")
     want("spec_keys: the object's end right after the list reads the list", o.spec_keys(d) == (["a", "b"], None))
 
