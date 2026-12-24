@@ -217,6 +217,8 @@ for line, path, why in (('100 openat(AT_FDCWD, "/proc/self/environ", O_RDONLY) =
                          "/selinux looked up by another call"),
                         ('100 chdir("/tmpx") = 0', "/tmpx", "a chdir into a folder that only starts like /tmp"),
                         ('100 statfs("/home/runner/x", {f_type=0x1}) = 0', "/home/runner/x", "a statfs of any other path"),
+                        ('100 statfs("/home/runner/x", 0x7ffd) = -1 ENOENT (No such file or directory)', "/home/runner/x",
+                         "a statfs of any other path that found nothing"),
                         # 12-24: Ubuntu's apport excepthook on a crash (main's workflow turns it off; a later image that
                         # puts it elsewhere shows this read, and the row falls back to the laptop)
                         ('100 newfstatat(AT_FDCWD, "/var/lib/dpkg/status", {st_mode=S_IFREG|0644, st_size=1263598, ...}, 0) = 0',
@@ -227,6 +229,28 @@ off, checks = wf.find("- name: Turn off apport's python excepthook"), wf.find("-
 want("workflow: apport's excepthook is turned off (only a sitecustomize that loads it) before the checks run",
      0 <= off < checks and "grep -q apport_python_hook" in wf[off:checks] and 'sudo rm -f -- "$f"' in wf[off:checks]
      and "APPORT-OFF removed" in wf[off:checks])
+# 12-24, live probe 51560778763: check.sh's own test makes a heavy.py beside a repo under /tmp and runs check.sh there
+# (a subprocess with cwd=, i.e. its own chdir): that `..` path is placed in the process's own folder.
+FOUND = '{st_mode=S_IFREG|0644, st_size=10, ...}, 0) = 0'
+want("trace: a process that moved itself to /tmp/t/repo finds ../rsmod-build-scripts/heavy.py there (/tmp): not outside",
+     read(tr('200 chdir("/tmp/t/repo") = 0', f'200 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", {FOUND}')) == (True, []))
+want("trace: an own folder from an unfinished chdir, resumed with 0, places it too",
+     read(tr('200 chdir("/tmp/t/repo" <unfinished ...>', '300 openat(AT_FDCWD, "/usr/lib/x", O_RDONLY) = 3',
+             '200 <... chdir resumed>)             = 0', f'200 newfstatat(AT_FDCWD, "../a/b.py", {FOUND}')) == (True, []))
+for lines, why in (((f'200 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", {FOUND}',), "with no chdir of its own"),
+                   (('200 chdir("/tmp/t/repo") = -1 ENOENT (No such file or directory)',
+                     f'200 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", {FOUND}'), "after a chdir that failed"),
+                   (('200 chdir("sub") = 0', f'200 newfstatat(AT_FDCWD, "../x.py", {FOUND}'), "after a relative first chdir"),
+                   (('300 chdir("/tmp/t/repo") = 0', f'200 newfstatat(AT_FDCWD, "../x.py", {FOUND}'), "when another pid moved")):
+    want(f"trace must-fail: a found '..' path {why} is not whole", read(tr(*lines))[0] is False)
+got = read(tr(f'200 chdir("{R}") = 0', f'200 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", {FOUND}'))
+want("trace must-fail: from the release root, a heavy.py that is there (the laptop's lock) is outside",
+     got[1] == ["/w/rsmod-build-scripts/heavy.py"])
+got = read(tr('200 chdir("/tmp/t") = 0', '200 openat(AT_FDCWD, "../../home/runner/.claude/x", O_RDONLY) = 3'))
+want("trace must-fail: from /tmp/t, ../../home/runner/.claude/x is outside", got[1] == ["/home/runner/.claude/x"])
+want("trace: from its own folder, the missing heavy.py lock is still forgiven",
+     read(tr('200 chdir("/tmp/t/repo") = 0',
+             '200 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", 0x7f, 0) = -1 ENOENT (No such file or directory)')) == (True, []))
 note = "(a relative path with '..': ../rsmod-build-scripts/heavy.py)"
 got = t.trace_fields('100 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", 0x7f, 0) = 0', False, [note])
 want("record: a note's line is found by the path it names", got["outside_lines"] == [

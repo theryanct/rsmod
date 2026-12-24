@@ -90,9 +90,20 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=()):
         else:
             calls.append((line, line))
     calls += [(x, x) for x in pending.values()]  # never resumed (the process ended): judged without an answer
+    # (12-24) A process's own working folder, once it moved there itself (its own chdir, answered 0; a subprocess's
+    # cwd= is such a chdir): its relative paths, `..` ones too, are placed there. A process that never moved itself is
+    # placed under the check's cwd as before, and its `..` paths stay outside (its folder came from a parent: unknown).
+    own_cwd = {}
     for line, answer in calls:
         m = LINE.match(line)
         call = m.group(2)
+        here = own_cwd.get(m.group(1))  # where this call starts (a chdir is judged from where it starts, too)
+        if call == "chdir":
+            s = FIRST_STRING.search(line[m.end():])
+            if s and s.group(1) and re.search(r"\)\s+= 0$", answer.rstrip()):
+                base = own_cwd.get(m.group(1))
+                if s.group(1).startswith("/") or base:
+                    own_cwd[m.group(1)] = posixpath.normpath(posixpath.join(base or "/", s.group(1)))
         if call == "fchdir":
             whole = False
             outside.add("(fchdir: relative paths can't be placed)")
@@ -102,6 +113,8 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=()):
             continue
         p = s.group(1)
         missing = bool(ENOENT.search(answer.rstrip()))
+        if not p.startswith("/") and here and not (missing and p == HEAVY_LOCK):
+            p = posixpath.join(here, p)  # placed in the process's own folder, then judged as any absolute path
         if not p.startswith("/"):
             if missing and p == HEAVY_LOCK:
                 continue  # the laptop's one-at-a-time lock, absent here: see HEAVY_LOCK
