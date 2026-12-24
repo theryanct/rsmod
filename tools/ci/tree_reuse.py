@@ -129,7 +129,8 @@ def ci_answer(sha, api, now):
 TWIN_LINE = "REUSED-{check} run={run} job={job} sha={sha} tree={tree} source={wf}:{name}"
 TWIN_NONE = "REUSE-TWIN {check} none: {why}"
 TESTED = "Tested tree"
-TESTED_RX = r"(?m)^\S* ?TESTED-TREE {tree}\s*$"
+# Every line that holds TESTED-TREE must be exactly this form, and every such line must name R's tree (delta 1 D3).
+TESTED_LINE = re.compile(r"^(?:\S+ )?TESTED-TREE ([0-9a-f]{40})\s*$")
 BOOT_RX = r"(?m)^\S* ?FOCUSED-BOOT-STATIC (\d+)/(\d+) green\s*$"
 # check -> [(workflow file, job name, steps that must be green in it, a log line the job must print (regex) or None)]
 TWINS = {
@@ -138,7 +139,8 @@ TWINS = {
                 r"(?m)^\S* ?BASE static: green\s*$"),
                ("batch-boot.yml", "base / static", (TESTED, "Base fixtures (must-pass and must-fail)", "Static checks"),
                 r"(?m)^\S* ?BASE static: green\s*$")],
-    # Every build-free step of the boot job (local_check.py reads them from batch-boot.yml): n/n with n = boot_checks.txt.
+    # Every build-free step of the boot job (local_check.py reads them from batch-boot.yml): ran/planned all green, and
+    # each name of main's boot_checks.txt with its own `LOCAL-CHECK ok` line (the run also holds local-only steps).
     "BOOTSTATIC": [("focused-integ.yml", "boot-static", (TESTED, "Boot static steps"), BOOT_RX)],
     # core-ci's build is `./gradlew build` (compile + test) and `./gradlew test`; base / unit is `test assemble`.
     "UNIT": [("core-ci.yml", "build", (TESTED, "Build with Gradle Wrapper", "Run Unit Tests"), None),
@@ -148,13 +150,19 @@ RUN_PAGES = 5
 BOOT_CHECKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "boot_checks.txt")
 
 
-def boot_steps_expected(path=BOOT_CHECKS):
-    """How many steps a boot-static twin must have run: the names of boot_checks.txt (main's copy, as scope runs it)."""
+def boot_step_names(path=BOOT_CHECKS):
+    """The step names a boot-static twin must have run green: boot_checks.txt (main's copy, as scope runs it)."""
     with open(path, encoding="utf-8") as f:
-        n = sum(1 for x in f if x.strip() and not x.lstrip().startswith("#"))
-    if n < 1:
+        names = [x.strip() for x in f if x.strip() and not x.lstrip().startswith("#")]
+    if not names:
         raise RuntimeError(f"{path} names no step")
-    return n
+    return names
+
+
+def boot_missing(log, names):
+    """The names of [names] with no `LOCAL-CHECK ok rc=0 <secs> <name>` line of their own in [log]."""
+    ok = set(re.findall(r"(?m)^\S* ?LOCAL-CHECK ok rc=0 \S+ (.+?)\s*$", log))
+    return [n for n in names if n not in ok]
 
 
 def release_commits(sha, api):
@@ -165,6 +173,8 @@ def release_commits(sha, api):
         raise RuntimeError(f"{sha[:9]} has no parent")
     on, off = [sha], []
     for tip in parents[1:]:
+        # base...head: "ahead" = the tip holds R^1 (today's main) and more. The other way round an old commit already in
+        # main would read "ahead" too: that is the B2 hole, so the direction is pinned by a fixture.
         status = api(f"repos/{REPO}/compare/{parents[0]}...{tip}").get("status")
         if status in ("ahead", "identical"):
             on.append(tip)
@@ -173,18 +183,23 @@ def release_commits(sha, api):
     return c["tree"]["sha"], c.get("message", ""), on, off
 
 
-def runs_on(sha, api):
-    """Every workflow run on commit [sha], all of them (the count is checked against GitHub's total)."""
+def listed(path, key, api, what):
+    """Every item of a paged GitHub list (`key`), its count checked against total_count; over RUN_PAGES pages: an error."""
     out = []
     for page in range(1, RUN_PAGES + 1):
-        got = api(f"repos/{REPO}/actions/runs?head_sha={sha}&per_page=100&page={page}")
-        out += got.get("workflow_runs", [])
+        got = api(f"{path}&per_page=100&page={page}")
+        out += got.get(key, [])
         total = got.get("total_count", 0)
         if page * 100 >= total:
             if len(out) != total:
-                raise RuntimeError(f"GitHub listed {len(out)} of {total} runs on {sha[:9]}")
+                raise RuntimeError(f"GitHub listed {len(out)} of {total} {what}")
             return out
-    raise RuntimeError(f"over {RUN_PAGES * 100} runs on {sha[:9]}")
+    raise RuntimeError(f"over {RUN_PAGES * 100} {what}")
+
+
+def runs_on(sha, api):
+    """Every workflow run on commit [sha], all of them."""
+    return listed(f"repos/{REPO}/actions/runs?head_sha={sha}", "workflow_runs", api, f"runs on {sha[:9]}")
 
 
 def wf_of(w):
@@ -201,13 +216,29 @@ def stood_down(job, steps):
     return job.get("status") == "completed" and all(got.get(s) == "skipped" for s in steps if s != TESTED)
 
 
-def twin(check, tree, runs, jobs, api, skip_run=None, expect=None):
+def tested_trees(log):
+    """(trees named by well-formed TESTED-TREE lines, count of lines holding TESTED-TREE in any other form)."""
+    trees, bad = [], 0
+    for l in log.splitlines():
+        if "TESTED-TREE" in l:
+            m = TESTED_LINE.match(l)
+            if m:
+                trees.append(m.group(1))
+            else:
+                bad += 1
+    return trees, bad
+
+
+def twin(check, tree, runs, jobs, api, skip_run=None, boot_names=None):
     """((run, job, sha, wf, name) or None, why) for one check among [runs] (the runs on the release's own commits): the
-    NEWEST source run whose job for that check ran decides; a newer source run still going (its jobs may not be listed
-    yet) or a newer red job of the same name under any workflow (another caller of base.yml) stops it. It counts only when
-    the run is completed and green, the job and its named steps green, and its log prints R's tree and the check's line."""
+    NEWEST source run whose job for that check ran decides. It is stopped by a newer run of ANY workflow still going (its
+    jobs may not be listed yet; runs started after this one are left out: they did not exist when scope asked) or by a
+    newer job of the same name under any workflow that ran and is not green (another caller of base.yml). It counts only
+    when the run is completed and green, the job and its named steps green, every TESTED-TREE line of its log names R's
+    tree, and the log holds the check's line."""
     srcs = {(wf, name): (steps, line) for wf, name, steps, line in TWINS[check]}
     names = {name for _wf, name in srcs}
+    me = next(((x["created_at"], x["id"]) for x in runs if x["id"] == skip_run), None)
     have, others = [], []
     for w in runs:
         if w["id"] == skip_run:
@@ -229,7 +260,7 @@ def twin(check, tree, runs, jobs, api, skip_run=None, expect=None):
     if len(picked) != 1:
         return None, f"{who}: {len(picked)} jobs named {name}"
     newer = [x for x in runs if x["id"] != skip_run and (x["created_at"], x["id"]) > best
-             and x.get("status") != "completed" and wf_of(x) in {s for s, _n in srcs}]
+             and x.get("status") != "completed" and (me is None or (x["created_at"], x["id"]) < me)]
     if newer:
         return None, f"{who}: a newer {wf_of(newer[0])} run {newer[0]['id']} is still {newer[0].get('status')}"
     red = [(w2, j) for k, w2, j in others if k > best and j.get("conclusion") != "success"]
@@ -244,19 +275,24 @@ def twin(check, tree, runs, jobs, api, skip_run=None, expect=None):
     if bad:
         return None, f"{who}: " + ", ".join(bad)
     log = api(f"repos/{REPO}/actions/jobs/{job['id']}/logs", raw=True)
-    if not re.search(TESTED_RX.format(tree=re.escape(tree)), log):
-        got = re.findall(r"(?m)^\S* ?TESTED-TREE (\S+)", log)
-        return None, f"{who}: it tested tree {got[0][:12] if got else '(none printed)'}, not R's {tree[:12]}"
+    trees, odd = tested_trees(log)
+    if odd or not trees or set(trees) != {tree}:
+        return None, (f"{who}: its TESTED-TREE lines name {sorted({t[:12] for t in trees}) or '(none)'}"
+                      f"{f' and {odd} malformed' if odd else ''}, not only R's {tree[:12]}")
     if line:
         m = re.search(line, log)
         if not m:
             return None, f"{who}: its log has no line {line}"
-        if line == BOOT_RX and not (int(m.group(1)) == int(m.group(2)) == (expect or 0)):
-            return None, f"{who}: it ran {m.group(1)}/{m.group(2)} boot steps, main's list has {expect}"
+        if line == BOOT_RX:
+            if int(m.group(1)) != int(m.group(2)) or not boot_names or int(m.group(1)) < len(boot_names):
+                return None, f"{who}: it ran {m.group(1)}/{m.group(2)} boot steps"
+            gone = boot_missing(log, boot_names)
+            if gone:
+                return None, f"{who}: {len(gone)} step(s) of main's boot_checks.txt did not run green there: {', '.join(gone)[:120]}"
     return (w["id"], job["id"], w["head_sha"], wf, name), f"{who}: green"
 
 
-def twins(sha, api, now=None, skip_run=None, expect=None):
+def twins(sha, api, now=None, skip_run=None, boot_names=None):
     """{check: ((run, job, sha, wf, name) or None, why)} and the commit's tree."""
     tree, message, on, off = release_commits(sha, api)
     if real_run_asked(message):
@@ -268,12 +304,12 @@ def twins(sha, api, now=None, skip_run=None, expect=None):
 
     def jobs(rid):
         if rid not in cache:
-            cache[rid] = api(f"repos/{REPO}/actions/runs/{rid}/jobs?per_page=100").get("jobs", [])
+            cache[rid] = listed(f"repos/{REPO}/actions/runs/{rid}/jobs?filter=latest", "jobs", api, f"jobs of run {rid}")
         return cache[rid]
     out = {}
     for c in TWINS:
         try:
-            out[c] = twin(c, tree, runs, jobs, api, skip_run, expect if expect is not None else boot_steps_expected())
+            out[c] = twin(c, tree, runs, jobs, api, skip_run, boot_names if boot_names is not None else boot_step_names())
         except (RuntimeError, ValueError, KeyError, OSError) as e:
             out[c] = (None, f"no reuse: {e}")
         if not out[c][0] and off:

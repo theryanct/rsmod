@@ -194,16 +194,27 @@ STEPS = {"static": (tr.TESTED, "Base fixtures (must-pass and must-fail)", "Stati
          "base / static": (tr.TESTED, "Base fixtures (must-pass and must-fail)", "Static checks"),
          "boot-static": (tr.TESTED, "Boot static steps"), "build": (tr.TESTED, "Build with Gradle Wrapper", "Run Unit Tests"),
          "base / unit": (tr.TESTED, "Unit tests")}
-N = tr.boot_steps_expected()  # the real boot_checks.txt, as scope reads main's copy
+NAMES = tr.boot_step_names()  # the real boot_checks.txt, as scope reads main's copy
 TIP, OLD = "i" * 40, "a" * 40  # the item tip R merges; release A's commit of the same tree (the revert case)
+T = "7" * 40  # trees are hex in real life: TESTED-TREE's form is 40 hex digits
+T2 = "8" * 40
 
 
 def tested(tree=T):
     return f"2026-12-23T10:00:00.5Z TESTED-TREE {tree}\n"
 
 
+def boot_log(names=NAMES, extra=("kotlin.test imports (local)",), summary=None):
+    """A boot-static log as base_checks.py prints it: one ok line per step (the listed ones and the local-only extras)."""
+    steps = list(names) + list(extra)
+    n = len(steps)
+    return ("".join(f"2026-12-23T10:00:01.0Z LOCAL-CHECK ok rc=0 0.1s {s}\n" for s in steps)
+            + f"2026-12-23T10:00:01.1Z {summary or f'FOCUSED-BOOT-STATIC {n}/{n} green'}\n")
+
+
 LINES = {"static": "2026-12-23T10:00:01.1Z BASE static: green\n", "base / static": "2026-12-23T10:00:01.1Z BASE static: green\n",
-         "boot-static": f"2026-12-23T10:00:01.1Z FOCUSED-BOOT-STATIC {N}/{N} green\n", "build": "", "base / unit": UNIT_LOG}
+         "boot-static": boot_log(), "build": "", "base / unit": UNIT_LOG}
+FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
 THIS = 99
 
 
@@ -221,8 +232,13 @@ def pr_ci(i, **k):
     return wrun(i, "core-ci.yml", jobs={"build": "success"}, **k)
 
 
-def tw_hub(runs, trees=None, message="x", fail=(), tip_status="ahead", short_by=0, job_status=None):
-    """A made-up GitHub: R = main + --no-ff TIP. tip_status: compare main...TIP. short_by: the run list misses that many."""
+FLIP = {"ahead": "behind", "behind": "ahead", "diverged": "diverged", "identical": "identical"}
+
+
+def tw_hub(runs, trees=None, message="x", fail=(), tip_status="ahead", short_by=0, job_status=None, parents=None,
+           jobs_short_by=0):
+    """A made-up GitHub: R = main + --no-ff TIP. tip_status: compare main...TIP (TIP...main answers the other way; any
+    other pair is diverged). short_by / jobs_short_by: the run / job list misses that many. parents: R's parents."""
     trees = dict({MAIN: T, R: T, TIP: T, OLD: T, OTHER: T2}, **(trees or {}))
     jobs = {}
     for w in runs:
@@ -240,11 +256,22 @@ def tw_hub(runs, trees=None, message="x", fail=(), tip_status="ahead", short_by=
             raise RuntimeError("GitHub said: " + path)
         if "/git/commits/" in path:
             sha = path.rsplit("/", 1)[1]
-            parents = [{"sha": MAIN}, {"sha": TIP}] if sha == R else [{"sha": MAIN}]
-            return {"tree": {"sha": trees[sha]}, "message": message if sha == R else "x", "parents": parents}
+            ps = (parents if parents is not None else [MAIN, TIP]) if sha == R else [MAIN]
+            return {"tree": {"sha": trees[sha]}, "message": message if sha == R else "x", "parents": [{"sha": p} for p in ps]}
         if "/compare/" in path:
             base, head = path.split("/compare/")[1].split("...")
-            return {"status": "identical" if base == head else tip_status}
+            if base == head:
+                return {"status": "identical"}
+            if (base, head) == (MAIN, TIP):
+                return {"status": tip_status}
+            if (base, head) == (TIP, MAIN):
+                return {"status": FLIP[tip_status]}
+            # R holds both of its parents: R...parent is behind, parent...R ahead; nothing else is related.
+            if base == R:
+                return {"status": "behind"}
+            if head == R:
+                return {"status": "ahead"}
+            return {"status": "diverged"}
         if "/actions/runs?head_sha=" in path:
             sha = path.split("head_sha=")[1].split("&")[0]
             page = int(path.rsplit("page=", 1)[1])
@@ -255,7 +282,8 @@ def tw_hub(runs, trees=None, message="x", fail=(), tip_status="ahead", short_by=
             jid = int(path.split("/actions/jobs/")[1].split("/")[0])
             return next(j["_log"] for js in jobs.values() for j in js if j["id"] == jid)
         rid = int(path.split("/runs/")[1].split("/")[0])
-        return {"jobs": jobs.get(rid, [])}
+        js = jobs.get(rid, [])
+        return {"total_count": len(js), "jobs": js[:len(js) - jobs_short_by] if js else js}
     return api
 
 
@@ -270,9 +298,16 @@ def picked(api):
     return (o["static"], o["bootstatic"], o["unit"])
 
 
-def boot(line):
+def boot(log):
     return wrun(5, "focused-integ.yml", jobs={"boot-static": ("success", dict.fromkeys(STEPS["boot-static"], "success"),
-                                                              tested() + f"2026-12-23T10:00:01.1Z {line}\n")})
+                                                              tested() + log)})
+
+
+def real_boot():
+    """The real boot-static log of job 159013617454 (fixtures/) with a TESTED-TREE line, and the list of its day."""
+    with open(os.path.join(FIX, "bootstatic_159013617454.log"), encoding="utf-8") as f:
+        log = "".join(l for l in f if not l.startswith("#"))
+    return log, tr.boot_step_names(os.path.join(FIX, "boot_checks_96052f2fb.txt"))
 
 
 def twin_cases():
@@ -290,7 +325,18 @@ def twin_cases():
     rc, o, err = tw(tw_hub([focused(5), wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"),
                                                                                 tested(T2))})]))
     yield ("twins must-fail (B1): a pull_request CI run that tested another tree (its merge commit) than R's is no twin",
-           o["unit"] == "" and f"it tested tree {T2[:12]}" in err and o["static"] == "5")
+           o["unit"] == "" and f"name ['{T2[:12]}']" in err and o["static"] == "5")
+    two = tested(T2) + tested(T)
+    yield ("twins must-fail (D3): two TESTED-TREE lines, one of them R's, is no twin (every such line must be R's)",
+           picked(tw_hub([wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"), two)})]))[2] == ""
+           and picked(tw_hub([wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"),
+                                                                     tested(T) + tested(T))})]))[2] == "6")
+    for bad in (f"2026-12-23T10:00:00.5Z TESTED-TREE {T} and more\n", f"2026-12-23T10:00:00.5Z x TESTED-TREE {T}\n",
+                f"2026-12-23T10:00:00.5Z TESTED-TREE {T[:39]}\n"):
+        yield (f"twins must-fail (D2): a malformed TESTED-TREE line {bad.split('Z ', 1)[1].strip()[:30]!r}, even beside R's own",
+               picked(tw_hub([wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"), bad)})]))[2] == ""
+               and picked(tw_hub([wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"),
+                                                                         tested(T) + bad)})]))[2] == "")
     yield ("twins must-fail (B1): a job that printed no TESTED-TREE (a run from before this change) is no twin",
            picked(tw_hub([wrun(5, "focused-integ.yml", jobs={"static": ("success", dict.fromkeys(STEPS["static"], "success"),
                                                                          LINES["static"])})]))[0] == "")
@@ -336,11 +382,51 @@ def twin_cases():
     yield ("twins must-fail: a `static`/`build` job of another workflow (strict-quests.yml, nightly-ci.yml) is no twin",
            picked(tw_hub([wrun(5, "strict-quests.yml", jobs={"static": "success", "boot-static": "success"}),
                           wrun(6, "nightly-ci.yml", jobs={"build": "success", "base / unit": "success"})])) == ("", "", ""))
-    # S4: boot-static n/n is main's own count
-    yield (f"twins: boot-static {N}/{N} (boot_checks.txt's count) counts", picked(tw_hub([boot(f"FOCUSED-BOOT-STATIC {N}/{N} green")]))[1] == "5")
-    for line in (f"FOCUSED-BOOT-STATIC {N - 1}/{N - 1} green", "FOCUSED-BOOT-STATIC 0/0 green", "FOCUSED-BOOT-STATIC 1/1 green",
-                 f"FOCUSED-BOOT-STATIC {N - 1}/{N} green", f"FOCUSED-BOOT-STATIC {N + 1}/{N + 1} green"):
-        yield (f"twins must-fail (S4): boot-static `{line}` is not main's {N}/{N}", picked(tw_hub([boot(line)]))[1] == "")
+    # S4 / D1: boot-static ran every name of main's boot_checks.txt green (its own ok line each), all it planned
+    yield ("twins (D1): boot-static with every listed step and the local-only extra (n+1)/(n+1) counts",
+           picked(tw_hub([boot(boot_log())]))[1] == "5")
+    log, day = real_boot()
+    rc, o, err = tw(tw_hub([boot(log)]))
+    granted = o["bootstatic"]
+    found, _t = tr.twins(R, tw_hub([boot(log)]), NOW, THIS, day)
+    yield ("twins (D1): the REAL boot-static log of job 159013617454 (61/61, 60 names + kotlin.test) is granted against "
+           "the list of its day", found["BOOTSTATIC"][0] is not None and found["BOOTSTATIC"][0][0] == 5)
+    yield ("twins (D1): ... and refused against today's longer list (steps it never ran)", granted == "" and ("did not run green" in err or "61/61 boot steps" in err))
+    yield ("twins must-fail (D1): a listed step missing from the log", picked(tw_hub([boot(boot_log(NAMES[1:]))]))[1] == "")
+    yield ("twins must-fail (D1): a listed step only with a near name (prefix)", picked(tw_hub([boot(
+        boot_log(NAMES[1:] + [NAMES[0] + " x"]))]))[1] == "")
+    k = len(NAMES)
+    for summary in ("FOCUSED-BOOT-STATIC 0/0 green", "FOCUSED-BOOT-STATIC 1/1 green", f"FOCUSED-BOOT-STATIC {k - 1}/{k - 1} green",
+                    f"FOCUSED-BOOT-STATIC {k}/{k + 1} green", f"FOCUSED-BOOT-STATIC {k + 1}/{k + 1} red"):
+        yield (f"twins must-fail (S4): every listed ok line but the summary `{summary}` is no twin",
+               picked(tw_hub([boot(boot_log(summary=summary))]))[1] == "")
+    yield ("twins must-fail (S4): no boot_checks names known is no twin", tr.twins(R, tw_hub([boot(boot_log())]), NOW, THIS, [])
+           [0]["BOOTSTATIC"][0] is None)
+    # D2: the compare direction, other-workflow vetoes, the source filter, older runs, R's parents, the job list
+    yield ("twins must-fail (D2): the tip is compared as base=main, head=tip (an old commit main holds reads `behind` there)",
+           picked(tw_hub(good, tip_status="behind")) == ("", "", "") and picked(tw_hub(good, tip_status="ahead")) == ("5", "5", "6"))
+    for c in ("cancelled", "timed_out", "action_required"):
+        yield (f"twins must-fail (D2): a newer {c} base / unit under another workflow vetoes", picked(tw_hub(good + [
+            wrun(7, "strict-quests.yml", at="2026-12-23T11:00:00Z", conclusion=c, jobs={"base / unit": c})]))[2] == "")
+    yield ("twins: an OLDER red base / unit under another workflow does not veto a newer green twin", picked(tw_hub(
+        [wrun(4, "strict-quests.yml", at="2026-12-23T09:00:00Z", conclusion="failure", jobs={"base / unit": "failure"})] + good))
+        == ("5", "5", "6"))
+    yield ("twins: a newer SKIPPED base / unit under another workflow does not veto", picked(tw_hub(good + [
+        wrun(7, "strict-quests.yml", at="2026-12-23T11:00:00Z", jobs={"base / unit": "skipped"})])) == ("5", "5", "6"))
+    yield ("twins must-fail (D4): a newer queued run of ANY workflow (jobs not listed yet) vetoes", picked(tw_hub(good + [
+        wrun(7, "strict-quests.yml", at="2026-12-23T11:00:00Z", status="queued", conclusion=None)])) == ("", "", ""))
+    yield ("twins: an OLDER unfinished run does not veto a newer green twin", picked(tw_hub(
+        [wrun(4, "strict-quests.yml", at="2026-12-23T09:00:00Z", status="in_progress", conclusion=None)] + good)) == ("5", "5", "6"))
+    me = wrun(THIS, "batch-boot.yml", sha=R, at="2026-12-23T11:00:00Z", status="in_progress", conclusion=None)
+    yield ("twins: a run started after this very run (it did not exist when scope asked) does not veto", picked(tw_hub(
+        good + [me, wrun(120, "strict-quests.yml", at="2026-12-23T11:30:00Z", status="queued", conclusion=None)])) == ("5", "5", "6"))
+    yield ("twins must-fail: R with no parent is no reuse, even with green runs on R itself",
+           picked(tw_hub([focused(5, sha=R), pr_ci(6, sha=R)], parents=[])) == ("", "", ""))
+    yield ("twins (D1): ok lines with trailing blanks still name their step", picked(tw_hub([boot(
+        boot_log().replace("\n", "  \n"))]))[1] == "5")
+    yield ("twins: R with one parent only: its own runs count, no tip asked", picked(tw_hub([focused(5, sha=R)], parents=[MAIN]))
+           == ("5", "5", ""))
+    yield ("twins must-fail (L3): a job list shorter than its total_count is no reuse", picked(tw_hub(good, jobs_short_by=1)) == ("", "", ""))
     yield ("twins must-fail: base / unit green without `assemble` in its gradle line",
            picked(tw_hub([wrun(5, "batch-boot.yml", jobs={"base / unit": ("success", dict.fromkeys(STEPS["base / unit"], "success"),
                                                                           tested() + "./gradlew test\n")})]))[2] == "")
