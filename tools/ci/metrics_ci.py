@@ -33,6 +33,9 @@ import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gh_logs  # noqa: E402
+
 REPO = os.environ.get("GITHUB_REPOSITORY") or "theryanct/rsmod"
 WATCHED = {"batch-boot.yml": "Batch boot", "focused-integ.yml": "Focused integration"}
 FOCUSED_RUN_STEP = "Run focused tests"
@@ -205,6 +208,15 @@ def gh_text(path):
     return r.stdout if r.returncode == 0 else None
 
 
+def job_text(job_id):
+    """A job's log, or None when it can't be read (as gh_text: the row says unread)."""
+    CALLS[0] += 1
+    try:
+        return gh_logs.job_log(REPO, job_id)
+    except gh_logs.GhLogError:
+        return None
+
+
 def runs_on_day(workflow, day):
     """Every run created on one UTC day. The list API returns at most 1000 per query, so the query is
     per day, and a day it truncates fails the run (a count that silently drops runs is never reported)."""
@@ -254,7 +266,7 @@ def collect(now):
             job, step = first_failure(jobs_of(r["id"]))
             row.update(job=job and job.get("name"), step=step and step.get("name"))
             if job is not None and step is not None and log_ok:
-                log = gh_text(f"repos/{REPO}/actions/jobs/{job['id']}/logs")
+                log = job_text(job['id'])
                 if log is not None:
                     row["class"] = classify(step.get("name"), log[-200_000:])
             elif step is None:
@@ -284,7 +296,7 @@ def strict_latest_two():
         gate = next((j for j in jobs_of(r["id"]) if any(s.get("name") == "Strict progress gate" for s in j.get("steps") or [])), None)
         if gate is None:
             continue  # older runs predate the gate
-        log = gh_text(f"repos/{REPO}/actions/jobs/{gate['id']}/logs")
+        log = job_text(gate['id'])
         if log is None:
             raise RuntimeError(f"strict gate log unreadable (run {r['id']})")
         nums = strict_numbers(log)

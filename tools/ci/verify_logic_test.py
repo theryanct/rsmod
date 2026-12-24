@@ -68,6 +68,7 @@ def reuse_run(unit_line, unit_job="skipped", twin_ok=True, message="Release R", 
             return verify.json.dumps({"run_id": 13, "name": "base / unit", "status": "completed", "conclusion": "success"})
         raise AssertionError(a)
     verify.sh = fake
+    real_log, verify.read_log = verify.read_log, lambda repo, j: fake("gh", "api", f"repos/{repo}/actions/jobs/{j}/logs")
     try:
         r = verify.Run({"databaseId": 7, "status": "completed"})
         r._early = None
@@ -75,6 +76,7 @@ def reuse_run(unit_line, unit_job="skipped", twin_ok=True, message="Release R", 
         return (state and state[0]), dict(r.jobs())["base / unit"]
     finally:
         verify.sh = real
+        verify.read_log = real_log
 
 
 UNIT_OK = "REUSED-UNIT run=13 job=131 sha={head} tree={tree} source=batch-boot.yml:base / unit"
@@ -95,12 +97,14 @@ def run_reads(delays):
         time.sleep(delays[i])
         return f"2026-12-23T00:00:0{i}.0000000Z line {i}a\nline {i}b"
     verify.sh = fake
+    real_log, verify.read_log = verify.read_log, lambda repo, j: fake("gh", "api", f"repos/{repo}/actions/jobs/{j}/logs")
     try:
         r = verify.Run({"databaseId": 7, "status": "completed"})
         r._early = None
         return r.own_log(), r.own_jobs(), sorted(calls)
     finally:
         verify.sh = real
+        verify.read_log = real_log
 
 SHA = "f" * 40
 FMAP = {

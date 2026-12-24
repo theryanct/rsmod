@@ -18,9 +18,13 @@ red (check).
 """
 import datetime
 import json
+import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gh_logs  # noqa: E402
 
 REPO = "theryanct/rsmod"
 WORKFLOW = "batch-boot.yml"
@@ -31,6 +35,12 @@ LINE = "REUSED-TREE"
 
 
 def gh_json(path, run=subprocess.run, raw=False):
+    m = re.fullmatch(r"repos/([\w.-]+/[\w.-]+)/actions/jobs/([0-9]+)/logs", path) if raw else None
+    if m:  # a job log: the one reader (gh_logs, 12-24); its error is this function's error
+        try:
+            return gh_logs.job_log(m.group(1), m.group(2), run=run)
+        except gh_logs.GhLogError as e:
+            raise RuntimeError(f"GitHub said: {path}: {e}") from None
     r = run(["gh", "api", path], capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError(f"GitHub said: {path}: {r.stderr.strip()[:200]}")

@@ -49,6 +49,7 @@ import tomllib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import gh_logs  # noqa: E402
 import list_keys  # noqa: E402
 import verify_logic  # noqa: E402  (pure: the focused run's artifact name)
 
@@ -464,9 +465,10 @@ def what_of(run_id):
         keys = [j["id"] for j in jobs if j.get("name") == "key"]
         if len(keys) != 1:
             return None
-        lines = re.findall(r"^\S+ +WHAT: (.*?)\r?$", gh_api(f"repos/{REPO}/actions/jobs/{keys[0]}/logs"), re.M)
+        lines = re.findall(r"^\S+ +WHAT: (.*?)\r?$", gh_logs.job_log(REPO, keys[0], timeout=90), re.M)
         return lines[0] if len(lines) == 1 else None
-    except Exception:  # noqa: BLE001 - unreadable: the red stands
+    except Exception as e:  # noqa: BLE001 - unreadable: the red stands, but never silently (12-24)
+        print(f"SHORT-RELEASE note: run {run_id}'s WHAT line could not be read: {str(e)[:160]}", file=sys.stderr)
         return None
 
 

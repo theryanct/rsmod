@@ -534,6 +534,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/full_count_test.py
 
+      # Every job-log read goes through tools/ci/gh_logs.py (gh 2.107.0 refuses escape sequences without a flag, 12-24).
+      - name: Gh logs fixtures
+        id: check_gh_logs_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/gh_logs_test.py
+
       # verify.py's rail rows (tools/ci/rail_rows.py: ratchet-guard, ci-rail, diff-requires, gate set).
       - name: Rail rows fixtures
         id: check_rail_rows_fixtures

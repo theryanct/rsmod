@@ -22,9 +22,13 @@ The newest Batch boot run (by created_at, then id) of all those GitHub lists for
 """
 import datetime
 import json
+import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gh_logs  # noqa: E402
 
 REPO = "theryanct/rsmod"
 WORKFLOW = ".github/workflows/batch-boot.yml"
@@ -136,7 +140,7 @@ def main(argv, now=None):
     try:
         state, why = judge(sha, tree, paged(f"repos/{REPO}/actions/workflows/batch-boot.yml/runs?head_sha={sha}", "workflow_runs"),
                            lambda rid: paged(f"repos/{REPO}/actions/runs/{rid}/jobs", "jobs"),
-                           lambda jid: gh(f"repos/{REPO}/actions/jobs/{jid}/logs", raw=True), annotations,
+                           lambda jid: gh_logs.job_log(REPO, jid), annotations,
                            now or datetime.datetime.now(datetime.timezone.utc))
     except Exception as e:  # unreadable is red, never green
         state, why = "failure", f"could not read the run: {str(e)[:120]}"

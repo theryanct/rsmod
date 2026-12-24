@@ -58,6 +58,7 @@ Tree reuse fixtures
 Reuse lines fixtures
 Reuse lines mutants
 Full count fixtures
+Gh logs fixtures
 Game cache fixtures
 Local check fixtures
 S1 runner fixtures (R3)

@@ -71,6 +71,7 @@ import bundle_check  # noqa: E402
 import verify_modes as vm  # noqa: E402
 import verify_logic as vl  # noqa: E402
 import rail_rows as rr  # noqa: E402
+import gh_logs  # noqa: E402
 import list_keys  # noqa: E402
 import short_release  # noqa: E402
 import check_record  # noqa: E402
@@ -89,6 +90,18 @@ def sh(*a, check=True):
     if check and r.returncode != 0:
         raise RuntimeError(f"{' '.join(a[:4])}: {r.stderr.strip()[:300]}")
     return r.stdout
+
+
+def soft_log(job_id):
+    """A job's log, '' when it can't be read: as the check=False reads before (12-24), the readers then find no line
+    and judge red."""
+    try:
+        return read_log(REPO, job_id)
+    except gh_logs.GhLogError:
+        return ""
+
+
+read_log = gh_logs.job_log  # the fixtures put their fake here
 
 
 def latest_run(sha, workflow, event=None):
@@ -177,7 +190,7 @@ class Run:
                 msg = sh("git", "log", "-1", "--format=%B", info["head_sha"], check=False)
                 real = any(x.startswith("Real-Run:") for x in msg.splitlines())
                 look = rl.gh_lookup(lambda p: json.loads(sh("gh", "api", f"repos/{REPO}/{p}")),
-                                    lambda j: sh("gh", "api", f"repos/{REPO}/actions/jobs/{j}/logs", check=False) or None)
+                                    lambda j: soft_log(j) or None)
                 self._reuse = rl.check(self.own_log(), jobs, (info.get("head_commit") or {}).get("tree_id"), real, look)
         return self._reuse
 
@@ -207,8 +220,7 @@ class Run:
         if self._log is None:
             want = [j for j in self.raw_jobs() if j["conclusion"] != "skipped"]
             with ThreadPoolExecutor(max_workers=LOG_WORKERS) as ex:
-                texts = list(ex.map(lambda j: sh("gh", "api", f"repos/{REPO}/actions/jobs/{j['databaseId']}/logs",
-                                                 check=False), want))
+                texts = list(ex.map(lambda j: soft_log(j["databaseId"]), want))
             log = []
             for j, text in zip(want, texts):
                 for line in text.splitlines():
