@@ -268,14 +268,10 @@ def notice_places(root):
     return out, bad
 
 
-# What may follow BossSpecFiles.all's list (spec_keys): the keyword of a new declaration, after any annotations
-# (@Name, @a.b.Name, @get:Name, with one level of plain arguments) and modifiers. `const` counts only as `const val`.
-NEXT = {"val", "var", "fun", "object", "class", "interface", "const", "companion", "init", "typealias"}
-NEXT_DECL = re.compile(
-    r"(?:@\w+(?:\.\w+)*(?::\w+)?(?:\([^()]*\))?\s*)*"
-    r"(?:(?:public|private|internal|protected|override|open|final|abstract|lateinit|inline|data|sealed|inner|enum"
-    r"|annotation|operator|infix|tailrec|suspend|external|expect|actual)\s+)*"
-    r"(\w+)\b")
+# What may follow BossSpecFiles.all's list (spec_keys), no Kotlin grammar parsed (12-24 manager): nothing more on the
+# line of its `)`, then (blank lines and comments aside) a NEW line that is exactly `}`, or that starts with an optional
+# visibility, one of these keywords and a name. No annotation, no other modifier: a wider shape is a human's change.
+NEXT_LINE = re.compile(r"(?:\}|(?:(?:public|private|internal) )?(?:val|var|fun|object|class) [A-Za-z_]\w*\b.*)")
 
 
 def spec_keys(root):
@@ -290,22 +286,17 @@ def spec_keys(root):
         return None, f"{SPEC_KT} is missing: no boss spec counts"
     # ONE exact shape, fail closed (12-24 reviews: a call, a `+`, `?.let` or an accessor after the list, on the same line
     # or after breaks, comments, modifiers or annotations, is another list than the one read here). The declaration:
-    # optional visibility, `val all: List<String> = listOf(`, string literals and commas, `)`. After it (blanks and
-    # comments aside): the object's `}`, or a new declaration whose keyword (after any modifiers and annotations) is one
-    # of NEXT. Anything else, `get`/`set` above all, is refused with what was there.
+    # optional visibility, `val all: List<String> = listOf(`, string literals and commas, `)`. After it: NEXT_LINE.
     m = re.search(r"object BossSpecFiles\s*\{\s*(?:(?:public|internal|private)\s+)?val all: List<String> =\s*listOf\(([^()]*)\)", code)
     if not m or code.count("object BossSpecFiles") != 1:
         return None, f"{SPEC_KT}: can't read BossSpecFiles.all; teach op_new.py"
-    after = code[m.end():].lstrip()
-    if not after.startswith("}"):
-        d = NEXT_DECL.match(after)
-        kw = d.group(1) if d else None
-        if kw == "const" and not re.match(r"const\s+val\b", after[d.start(1):]):
-            kw = None
-        if kw not in NEXT:
-            line = after.split("\n", 1)[0].rstrip("\r")
-            what = "an accessor of the list" if kw in ("get", "set") else "no next declaration"
-            return None, f"{SPEC_KT}: BossSpecFiles.all's list is followed by {line[:60]!r} ({what}); teach op_new.py"
+    same, _, rest = code[m.end():].replace("\r\n", "\n").partition("\n")
+    nxt = next((x.strip() for x in rest.split("\n") if x.strip()), "")
+    if same.strip():
+        return None, f"{SPEC_KT}: BossSpecFiles.all's `)` is followed on its line by {same.strip()[:60]!r}; teach op_new.py"
+    if not NEXT_LINE.fullmatch(nxt):
+        return None, (f"{SPEC_KT}: BossSpecFiles.all's list is followed by {nxt[:60]!r}, not by `}}` or a plain"
+                      " `val`/`var`/`fun`/`object`/`class` line; teach op_new.py")
     items = [x.strip() for x in m.group(1).split(",") if x.strip()]
     if not items or not all(re.fullmatch(r'"[a-z0-9_]+"', x) for x in items):
         return None, f"{SPEC_KT}: BossSpecFiles.all is not a plain list of names; teach op_new.py"

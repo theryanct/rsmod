@@ -462,16 +462,31 @@ with tempfile.TemporaryDirectory() as d:
             got = o.spec_keys(d)
             want(f"spec_keys must-fail: {why}{' (CRLF)' if eol != chr(10) else ''}: no spec counts, the line shown",
                  got[0] is None and "BossSpecFiles" in got[1] and tail.strip().split("\n")[0][:20] in got[1])
-    for nxt in ("private const val X = 1", "@JvmField internal var y = 1", "fun z() = 1", "companion object {}", "init {}",
-                "data class C(val a: Int)", "typealias T = Int", "interface I"):
+    # 12-24 review 3: a parser of annotations backtracks into the name (`@Interval` read as `@Inter` + `val`), so no grammar
+    # is parsed: after `)`, nothing on its line, then a new line that is `}` or a plain (visibility) val/var/fun/object/class.
+    for tail, why in (("\n        @Interval get() = field.drop(1)", "`@Interval get()` (val inside the name)"),
+                      ("\n        @get:Interval\n        val x = 1", "`@get:Interval`"), ("\n        @Eval get() = field", "`@Eval get()`"),
+                      ("\n        @JsonObject get() = field", "`@JsonObject` (object inside the name)"),
+                      ("\n        @Subclass get() = field", "`@Subclass` (class inside the name)"),
+                      (" init { }", "`init` on the same line"), (" companion object { }", "`companion` on the same line"),
+                      ("\n    @JvmStatic\n    public val q = 1", "an annotated next declaration (a human widens the rule)"),
+                      ("\n    private const val X = 1", "`const val` (a wider shape)"), ("\n    companion object {}", "`companion object`"),
+                      ("\n    init {}", "`init`"), ("\n    data class C(val a: Int)", "`data class`"), ("\n    interface I", "`interface`"),
+                      ("\n    protected val x = 1", "another modifier")):
+        for eol in ("\n", "\r\n"):
+            write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n", "        )" + tail + "\n\n").replace("\n", eol))
+            got = o.spec_keys(d)
+            want(f"spec_keys must-fail: {why}{' (CRLF)' if eol != chr(10) else ''}: no spec counts, the line shown",
+                 got[0] is None and "BossSpecFiles" in got[1] and tail.strip().split("\n")[0][:20] in got[1])
+    for nxt in ("private val X = 1", "internal var y = 1", "fun z() = 1", "object O {}", "class C", "val v = 2"):
         write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n    public val quest", f"        )\n\n    {nxt}\n\n    public val quest"))
-        want(f"spec_keys: a new declaration `{nxt.split(' ')[0]} ..` after the list reads the list", o.spec_keys(d) == (["a", "b"], None))
+        want(f"spec_keys: a plain `{nxt}` line after the list reads the list", o.spec_keys(d) == (["a", "b"], None))
     write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("public val all", "val all"))
     want("spec_keys: no visibility modifier reads the list", o.spec_keys(d) == (["a", "b"], None))
     write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("public val all", "@JvmField public val all"))
     want("spec_keys must-fail: an annotation on `all` itself is another shape", o.spec_keys(d)[0] is None)
-    write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n    public val quest", "        )\n\n    // the quest bosses\n    @JvmStatic\n    public val quest"))
-    want("spec_keys: a comment and an annotation before the next declaration read the list", o.spec_keys(d) == (["a", "b"], None))
+    write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n    public val quest", "        ) // the list\n\n    // the quest bosses\n    /* x */\n\n    public val quest"))
+    want("spec_keys: comments and blank lines before the next declaration read the list", o.spec_keys(d) == (["a", "b"], None))
     write(d, o.SPEC_KT, spec_kt(["a", "b"]).split("\n\n    public val quest")[0] + "\n}\n")
     want("spec_keys: the object's end right after the list reads the list", o.spec_keys(d) == (["a", "b"], None))
 
