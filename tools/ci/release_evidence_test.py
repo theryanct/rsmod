@@ -47,7 +47,9 @@ def trun():
 
 
 class Fake:
-    def __init__(self, runs=None, artifacts=None, files=None, logs=None, jobs=None, fail=(), tree=TREE, changed=None):
+    def __init__(self, runs=None, artifacts=None, files=None, logs=None, jobs=None, fail=(), tree=TREE, changed=None,
+                 annotations=None):
+        self.ann = annotations or {}
         self.changed = ["content/quests/src/main/kotlin/A.kt"] if changed is None else changed
         self.runs_, self.arts, self.afiles = runs or {}, artifacts or {}, files or {}
         self.logs, self.jobs_, self.fail, self.tree_ = logs or {}, jobs or {}, set(fail), tree
@@ -87,6 +89,10 @@ class Fake:
         if i not in self.logs:
             raise e.GhError("no log")
         return self.logs[i]
+
+    def annotations(self, i):
+        self._f(f"annotations {i}")
+        return list(self.ann.get(i, []))
 
     def artifacts(self, i):
         self._f(f"artifacts {i}")
@@ -197,6 +203,21 @@ f = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)],
                "batch-boot.yml": [run(3), run(5, tree=OTHER, at="2026-12-23T09:00:00Z")], "ticket-checks.yml": [trun()]},
          logs={3: reuse_log, 5: early_log})
 must_fail("a reused early run on another tree", f, "is on tree")
+
+# ---- 3.2 (a) 12-24: check-run annotations (the API, never the log) ---------------------------------------
+ERR = {"job": "boot", "level": "failure", "message": "Process completed with exit code 1."}
+must_fail("(a) the annotations API fails for the boot run", good(fail={"annotations 3"}), "boot 3: annotations")
+must_fail("(a) the annotations API fails for the focused run", good(fail={"annotations 1"}), "focused 1: annotations")
+ev, (ok, _, probs) = go(good(annotations={2: [dict(ERR, job="strict (1)")]}))
+want("must fail (a): an error annotation on the green strict run reaches the count",
+     not ok and any("strict 2: 1 error annotation(s)" in p for p in probs))
+f = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3), run(5, at="2026-12-23T09:00:00Z")],
+               "ticket-checks.yml": [trun()]}, logs={3: reuse_log, 5: early_log}, annotations={5: [ERR]})
+ev, (ok, _, probs) = go(f)
+want("must fail (a): an error annotation on the reused early run counts for the release's boot",
+     not ok and any("boot 3: 1 error annotation(s)" in p for p in probs))
+ev, (ok, _, _) = go(good(logs={3: BOOT_LOG + "\n" + log('echo "::error::the shard failed"'), 1: good().logs[1]}))
+want("pass (a): echoed script text containing ::error:: is not an annotation", ok)
 
 # ---- selection ----------------------------------------------------------------------------------------
 ev, _ = go(good(), sel=None, from_focused=True)
@@ -337,6 +358,14 @@ try:
 except e.GhError:
     cut = True
 want("files without a checkout (must-fail): 300 listed may be cut, so it is red, never a short list", cut)
+
+# 3.2 review S4: the collector keeps every REUSED-* and REUSE-TWIN line, so the count's "no reuse evidence" guard can fire
+_kept = e.signal_lines(log(f"REUSED-STATIC run=1 job=2 sha={SHA} tree={TREE} source=focused-integ.yml:static",
+                           f"REUSED-BOOTSTATIC run=1 job=3 sha={SHA} tree={TREE} source=focused-integ.yml:boot-static",
+                           f"REUSED-UNIT run=4 job=5 sha={SHA} tree={TREE} source=core-ci.yml:build",
+                           "REUSE-TWIN UNIT none: no twin", "REUSED-BOOT run=6"))
+want("signals (S4): REUSED-STATIC, -BOOTSTATIC, -UNIT, REUSE-TWIN and REUSED-BOOT lines are all kept",
+     [x.split(" ", 1)[0] for x in _kept] == ["REUSED-STATIC", "REUSED-BOOTSTATIC", "REUSED-UNIT", "REUSE-TWIN", "REUSED-BOOT"])
 
 print(f"RELEASE-EVIDENCE-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)

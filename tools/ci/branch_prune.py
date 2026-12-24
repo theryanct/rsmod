@@ -35,6 +35,7 @@ DAILY = ("probe/*", "early/*", "integ/*")
 # item/<name>-red, -red2, -red-3, -red2-1: a red copy's name ends in -red and digits only (not item/ui-redesign).
 RED = re.compile(r"item/.+-red\d*(-\d+)*")
 MAX_DELETIONS = 30
+UNFINISHED = ("queued", "in_progress", "waiting", "requested", "pending")  # every status GitHub has for a run not done
 RUN_AGE = datetime.timedelta(hours=24)
 NO_RUN_AGE = datetime.timedelta(days=2)
 RECENT = datetime.timedelta(hours=6)
@@ -153,12 +154,24 @@ def context(api=gh, g=git):
         open_heads.add(p["base"]["ref"])
         if p["head"]["repo"] and p["head"]["repo"]["full_name"] == REPO:
             open_heads.add(p["head"]["ref"])
+    # Every unfinished run, from the list itself: each status, every page, to a short page (3.2, 12-24). total_count is
+    # not read. The old stop ("count > listed: red") was meant to keep a branch whose run sat on a page never read; the
+    # pages read to the end cover that. Right after a merge GitHub's count runs ahead of the list it gives the Actions
+    # token (3.1's merge, run 51487712482, twice), so that stop made every merge red. A failed page, or a run without a
+    # head_branch, is red with nothing deleted.
     running = set()
-    for status in ("queued", "in_progress", "waiting", "requested", "pending"):
-        got = api([f"repos/{REPO}/actions/runs?status={status}&per_page=100"])
-        if got["total_count"] > len(got["workflow_runs"]):
-            raise Stop(f"over {len(got['workflow_runs'])} runs {status}: can't tell which branches they use")
-        running |= {w["head_branch"] for w in got["workflow_runs"]}
+    for status in UNFINISHED:
+        page = 1
+        while True:
+            got = api([f"repos/{REPO}/actions/runs?status={status}&per_page=100&page={page}"])
+            runs = got.get("workflow_runs") if isinstance(got, dict) else None
+            if not isinstance(runs, list) or not all(isinstance(w, dict) and isinstance(w.get("head_branch"), str)
+                                                     for w in runs):
+                raise Stop(f"runs {status} page {page}: not a list of runs with a branch")
+            running |= {w["head_branch"] for w in runs}
+            if len(runs) < 100:
+                break
+            page += 1
 
     def is_ancestor(a, b):
         r = g("merge-base", "--is-ancestor", a, b)

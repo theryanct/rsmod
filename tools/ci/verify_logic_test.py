@@ -5,10 +5,102 @@ Usage: python3 -I tools/ci/verify_logic_test.py
 """
 import os
 import sys
+import types
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import verify_logic as vl  # noqa: E402
 import verify_modes as vm  # noqa: E402
+
+# verify.py imports check_record from ~/.claude/hooks, which a runner does not have (3.2 review B1): a stub, set before
+# the import so the laptop and CI run the same code. No case here calls check_record.
+sys.modules["check_record"] = types.ModuleType("check_record")
+import verify  # noqa: E402
+
+
+CSHA = "931532000" + "1" * 31
+CDESC = (f"RELEASE-COUNT ok sha={CSHA[:9]} classes=122/122 exceptions=1 tests=793 strict=12/12 boot=96s static=41/41 "
+         "units=4810 op_new=0 mode=short")[:140]
+CSTATUS = {"context": "release-count", "state": "success", "description": CDESC, "created_at": "2026-12-23T23:20:00Z",
+           "target_url": "https://github.com/theryanct/rsmod/actions/runs/5", "creator": {"login": "github-actions[bot]"}}
+CLOG = (f"RELEASE-COUNT-PR sha={CSHA} open_prs=1\n{CDESC} form=content integ_tests=None\n  FORM kind=content\n"
+        "RELEASE-COUNT-STATUS state=success")
+CTARGET = {"path": ".github/workflows/release-count.yml", "event": "workflow_run", "head_branch": "main",
+           "status": "completed", "conclusion": "success", "log": CLOG,
+           "run_started_at": "2026-12-23T23:19:30Z", "updated_at": "2026-12-23T23:20:10Z"}
+CRUNS = [{"id": 1, "name": "Focused integration", "status": "completed", "updated_at": "2026-12-23T23:03:00Z"},
+         {"id": 2, "name": "Batch boot", "status": "completed", "updated_at": "2026-12-23T23:19:00Z"}]
+
+
+def count_case(statuses=None, state=None, desc=None, runs=None, target=False):
+    s = dict(CSTATUS, **({"state": state} if state else {}), **({"description": desc} if desc else {}))
+    return vl.release_count(CSHA, [s] if statuses is None else statuses, CRUNS if runs is None else runs,
+                            CTARGET if target is False else target)
+
+
+TWIN_UNITS = "2026-12-24T01:00:00.1Z BASE-EVIDENCE unit testcases=4810"
+
+
+def reuse_run(unit_line, unit_job="skipped", twin_ok=True, message="Release R", twin_log=TWIN_UNITS, event="push"):
+    """(E) 12-24: a Batch boot run whose base / unit was skipped for a core-ci twin. -> (reuse ok, jobs as rows see them).
+    twin_log: the twin job's own log, which verify reads (3.2 review S1); event: the twin run's event."""
+    tree, head = "a" * 40, "b" * 40
+    jobs = [{"name": n, "conclusion": c, "databaseId": i} for i, (n, c) in enumerate(
+        [("scope", "success"), ("reused", "success"), ("base / static", "success"), ("base / unit", unit_job),
+         ("boot", "success")])]
+    logs = {1: unit_line.format(tree=tree, head=head), 0: "SCOPE code=true", 131: twin_log}
+    real = verify.sh
+
+    def fake(*a, check=True):
+        if a[:3] == ("gh", "run", "view"):
+            return verify.json.dumps({"jobs": jobs})
+        if a[0] == "git":
+            return message
+        path = a[2]
+        if path.endswith("/logs"):
+            return logs.get(int(path.rsplit("/", 2)[-2]), "")
+        if path.endswith("/actions/runs/7"):
+            return verify.json.dumps({"head_sha": head, "head_commit": {"tree_id": tree}})
+        if path.endswith("/actions/runs/13"):
+            return verify.json.dumps({"status": "completed", "conclusion": "success" if twin_ok else "failure",
+                                      "path": ".github/workflows/batch-boot.yml", "head_sha": head,
+                                      "head_commit": {"tree_id": tree}, "event": event})
+        if path.endswith("/actions/jobs/131"):
+            return verify.json.dumps({"run_id": 13, "name": "base / unit", "status": "completed", "conclusion": "success"})
+        raise AssertionError(a)
+    verify.sh = fake
+    try:
+        r = verify.Run({"databaseId": 7, "status": "completed"})
+        r._early = None
+        state = r.reuse()
+        return (state and state[0]), dict(r.jobs())["base / unit"]
+    finally:
+        verify.sh = real
+
+
+UNIT_OK = "REUSED-UNIT run=13 job=131 sha={head} tree={tree} source=batch-boot.yml:base / unit"
+
+
+def run_reads(delays):
+    """12-23 (C): a Run whose job logs come back out of order (slow first job). -> (log, jobs, gh calls by kind)."""
+    import time
+    jobs = [{"name": n, "conclusion": c, "databaseId": i} for i, (n, c) in enumerate(
+        [("scope", "success"), ("boot", "success"), ("full", "skipped"), ("rail-gate", "success")])]
+    calls, real = [], verify.sh
+
+    def fake(*a, check=True):
+        calls.append("jobs" if a[:3] == ("gh", "run", "view") else "log")
+        if a[:3] == ("gh", "run", "view"):
+            return verify.json.dumps({"jobs": jobs})
+        i = int(a[2].rsplit("/", 2)[-2])
+        time.sleep(delays[i])
+        return f"2026-12-23T00:00:0{i}.0000000Z line {i}a\nline {i}b"
+    verify.sh = fake
+    try:
+        r = verify.Run({"databaseId": 7, "status": "completed"})
+        r._early = None
+        return r.own_log(), r.own_jobs(), sorted(calls)
+    finally:
+        verify.sh = real
 
 SHA = "f" * 40
 FMAP = {
@@ -88,6 +180,76 @@ CASES = [
      ["ticket" in plan(branch="feat/x", ci="short")[2], "short-release" in plan(branch="feat/x", ci="short")[2],
       "test-mode" in plan(branch="feat/x", ci="short")[2], vl.test_mode("short", "affected")[0]], [False, False, True, False]),
     ("dispatch: the short rows have their own rule", [vl.dispatch(n, n, "short") for n in ("short-release", "ticket")], ["short-release", "ticket"]),
+    # (D) 12-23: the release-count status replaces the manager's hand count on short and affected releases
+    ("route: short and affected releases get the release-count row; a full one (integ suite) and a worker don't",
+     ["release-count" in plan(branch=b, ci=c)[2] for b, c in (("integ/b1", "short"), ("integ/b1", "affected"),
+                                                              ("integ/b1", "full"), ("feat/x", "short"), ("main", None))]
+     + [vl.dispatch("release-count", "release-count", "short")], [True, True, False, False, False, "release-count"]),
+    ("release count: green, this sha, posted by release-count.yml on main, newer than every counted run",
+     count_case()[0], True),
+    ("release count (must-fail): missing, red, pending, another sha, no numbers, nothing counted, hand-posted (another "
+     "workflow, a push event, another branch, unreadable), a counted run still going, a count older than the newest run",
+     [count_case(statuses=[])[0], count_case(state="failure")[0], count_case(state="pending")[0],
+      count_case(desc=CDESC.replace(CSHA[:9], "b" * 9))[0], count_case(desc="RELEASE-COUNT ok")[0],
+      count_case(desc=CDESC.replace("tests=793", "tests=0"))[0],
+      count_case(target=dict(CTARGET, path=".github/workflows/ci.yml"))[0], count_case(target=dict(CTARGET, event="push"))[0],
+      count_case(target=dict(CTARGET, head_branch="item/x"))[0], count_case(target=None)[0],
+      count_case(runs=CRUNS + [{"id": 9, "name": "Strict quests", "status": "in_progress", "updated_at": "2026-12-23T23:00:00Z"}])[0],
+      count_case(runs=CRUNS + [{"id": 9, "name": "Batch boot", "status": "completed", "updated_at": "2026-12-23T23:30:00Z"}])[0]],
+     [False] * 12),
+    # 12-24 review prep: a status is tied to the real workflow run that counted this sha
+    ("release count (must-fail): posted by a person's token with a real run's link; the linked run still going or red; "
+     "its log counted another sha, never printed this verdict, or posted another state",
+     [count_case(statuses=[dict(CSTATUS, creator={"login": "someone"})])[0],
+      count_case(statuses=[{k: v for k, v in CSTATUS.items() if k != "creator"}])[0],
+      count_case(target=dict(CTARGET, status="in_progress"))[0], count_case(target=dict(CTARGET, conclusion="failure"))[0],
+      count_case(target=dict(CTARGET, log=CLOG.replace(f"sha={CSHA}", "sha=" + "b" * 40)))[0],
+      count_case(target=dict(CTARGET, log=CLOG.replace(CDESC, "RELEASE-COUNT ok sha=931532000 classes=1/1")))[0],
+      count_case(target=dict(CTARGET, log=CLOG.replace("state=success", "state=failure")))[0],
+      count_case(target=dict(CTARGET, log=""))[0]],
+     [False] * 8),
+    ("release count: the newest status counts (a red one superseded by a green one passes; the reverse fails); runs of "
+     "other workflows don't age it",
+     [count_case(statuses=[dict(CSTATUS, state="failure", created_at="2026-12-23T23:10:00Z"), CSTATUS])[0],
+      count_case(statuses=[CSTATUS, dict(CSTATUS, state="failure", created_at="2026-12-23T23:25:00Z")])[0],
+      count_case(runs=CRUNS + [{"id": 9, "name": "Release count", "status": "in_progress", "updated_at": "2026-12-23T23:59:00Z"}])[0]],
+     [True, False, True]),
+    # B2 (3.2 review): the count is aged by its run, not by the time its poster chose
+    ("release count (must-fail, B2): a replay of the green status posted after its run, over a run that ended later; a "
+     "status posted before its run started; a count run without times; a run that ended after the count run started",
+     [count_case(statuses=[dict(CSTATUS, created_at="2026-12-24T02:00:00Z")],
+                 runs=CRUNS + [{"id": 999, "name": "Batch boot", "status": "completed", "updated_at": "2026-12-24T01:00:00Z"}])[0],
+      count_case(statuses=[dict(CSTATUS, created_at="2026-12-24T02:00:00Z")])[0],
+      count_case(statuses=[dict(CSTATUS, created_at="2026-12-23T23:19:00Z")])[0],
+      count_case(target={k: v for k, v in CTARGET.items() if k != "run_started_at"})[0],
+      count_case(target={k: v for k, v in CTARGET.items() if k != "updated_at"})[0],
+      count_case(runs=CRUNS + [{"id": 9, "name": "Strict quests", "status": "completed", "updated_at": "2026-12-23T23:19:50Z"}])[0],
+      count_case(runs=CRUNS + [{"id": 9, "name": "Strict quests", "status": "completed", "updated_at": None}])[0]],
+     [False] * 7),
+    ("release count (B2): clock slack of 5 s at each edge passes, 6 s doesn't",
+     [count_case(statuses=[dict(CSTATUS, created_at=t)])[0] for t in (
+         "2026-12-23T23:19:25Z", "2026-12-23T23:20:15Z", "2026-12-23T23:19:24Z", "2026-12-23T23:20:16Z")] +
+     [count_case(runs=CRUNS + [{"id": 9, "name": "Batch boot", "status": "completed", "updated_at": t}])[0]
+      for t in ("2026-12-23T23:19:35Z", "2026-12-23T23:19:36Z")],
+     [True, True, False, False, True, False]),
+    ("release count (L1): two statuses in one second: the higher id is the newer",
+     [count_case(statuses=[dict(CSTATUS, id=2), dict(CSTATUS, id=3, state="failure")])[0],
+      count_case(statuses=[dict(CSTATUS, id=3), dict(CSTATUS, id=2, state="failure")])[0]], [False, True]),
+    # S5 (3.2 review): each rule refuses on its own, the log carrying the same description so the tie passes
+    ("release count (must-fail, S5): another sha, tests=0, classes=0, a description not at the start, each with a log "
+     "that carries it",
+     [count_case(desc=d, target=dict(CTARGET, log=CLOG.replace(CDESC, d)))[0] for d in (
+         CDESC.replace(CSHA[:9], "b" * 9, 1), CDESC.replace("tests=793", "tests=0"),
+         CDESC.replace("classes=122/122", "classes=0/122"), "x " + CDESC)], [False] * 4),
+    ("release count (must-fail, S5): the tie lines only at a line's start and whole: an echoed verdict, the STATUS line "
+     "inside another, a 9-character PR sha",
+     [count_case(target=dict(CTARGET, log=CLOG.replace(CDESC, "echo " + CDESC)))[0],
+      count_case(target=dict(CTARGET, log=CLOG.replace("RELEASE-COUNT-STATUS state=success", "x RELEASE-COUNT-STATUS state=success")))[0],
+      count_case(target=dict(CTARGET, log=CLOG.replace(f"sha={CSHA}", f"sha={CSHA[:9]}")))[0]], [False] * 3),
+    ("release count (must-fail, S5): a newer Focused integration, Strict quests, Batch boot or Ticket checks run each "
+     "ages the count", [count_case(runs=CRUNS + [{"id": 9, "name": n, "status": "completed",
+                                                 "updated_at": "2026-12-23T23:19:50Z"}])[0] for n in vl.COUNTED_WORKFLOWS],
+     [False] * 4),
     ("ticket: passed for exactly this sha", vl.ticket({"sha": "a" * 40, "ok": True, "focused": [1], "strict": [2]}, "a" * 40)[0], True),
     ("ticket: none, another sha's, or one that did not pass fails", [vl.ticket(r, "a" * 40)[0] for r in (
         None, {"sha": "b" * 40, "ok": True}, {"sha": "a" * 40, "ok": False, "missing": ["x"]}, {"sha": "a" * 40})], [False] * 4),
@@ -255,6 +417,27 @@ CASES = [
      [vl.focused_artifact(SHA, a) for a in (None, 0, "", "x", -1)], [None] * 5),
     ("short focused: a bad focused entry in the ticket is a gap, not a crash",
      short(dict(TICKET, focused=[5, "x"])), None),
+    # (E) 12-24: verify reads the REUSED-* lines through reuse_lines (its own fixtures and mutants pin every refusal)
+    ("reused: a skipped base / unit with a green core-ci twin on this tree reads as success",
+     reuse_run(UNIT_OK), (True, "success")),
+    ("reused (must-fail): the echo line, a red twin, Real-Run: in R's message, no line at all: refused, the job stays "
+     "skipped; a line while base / unit ran: refused",
+     [reuse_run("REUSED-UNIT run=$RUN"), reuse_run(UNIT_OK, twin_ok=False), reuse_run(UNIT_OK, message="R\n\nReal-Run: yes"),
+      reuse_run("nothing here"), reuse_run(UNIT_OK, unit_job="success")],
+     [(False, "skipped"), (False, "skipped"), (False, "skipped"), (False, "skipped"), (False, "success")]),
+    ("reused: nothing skipped and no line: no reused-checks row at all", reuse_run("", unit_job="success"), (None, "success")),
+    ("reused (must-fail, S1): verify reads the twin job's own log: no count, only the echoed script line, a pull_request "
+     "twin: refused, base / unit stays skipped",
+     [reuse_run(UNIT_OK, twin_log=t, event=ev) for t, ev in (
+         ("", "push"), ('2026-12-24T01:00:00.1Z echo "BASE-EVIDENCE unit testcases=$cases"', "push"),
+         (TWIN_UNITS, "pull_request"))], [(False, "skipped")] * 3),
+    # 12-23 (C): logs download side by side but keep the job list's order; one job list per run; skipped jobs not read
+    ("run reads: logs in job order though the first is slowest, one job list, no skipped job's log",
+     run_reads({0: 0.3, 1: 0.0, 3: 0.1}),
+     ([("scope", "line 0a"), ("scope", "line 0b"), ("boot", "line 1a"), ("boot", "line 1b"),
+       ("rail-gate", "line 3a"), ("rail-gate", "line 3b")],
+      [("scope", "success"), ("boot", "success"), ("full", "skipped"), ("rail-gate", "success")],
+      ["jobs", "log", "log", "log"])),
 ]
 
 

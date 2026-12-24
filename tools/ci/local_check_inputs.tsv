@@ -26,4 +26,5 @@ Op new fixtures	tools/*
 Content steps fixtures	tools/*
 Branch prune fixtures	tools/*
 Tree reuse fixtures	tools/*
+Reuse lines fixtures	tools/*
 Game cache fixtures	tools/* .github/*
