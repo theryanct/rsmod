@@ -39,6 +39,11 @@ NOT NEEDED with its reason; nothing is left out without a line. An unknown form 
                          The checkers run the release's own tools in the release's checkout, as the laptop's do, so that
                          record is the laptop's judge; the trace shows its run read nothing that could differ. A trusted
                          record that is red is red. Otherwise the laptop ticket's record on R, as before.
+                         content_steps runs without the Wiki cache (one answer on a runner and the laptop). The Wiki
+                         checks (quest_speclint --wiki-only) are not counted here: they are the laptop ticket's
+                         speclint_wiki row, required by the hook for a release that changes a path in main's
+                         tools/ci/speclint_wiki_paths.txt. So a release touching quest specs still needs the laptop
+                         ticket for that one row (about 8 s); for everything else the count is green from CI alone.
 """
 import json
 import os

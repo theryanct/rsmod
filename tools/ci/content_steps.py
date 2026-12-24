@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -62,7 +63,21 @@ def where(kept):
             for n in CACHE_LINTS}
 
 
+# 12-24 (A1): one answer on the laptop and a runner. The Wiki checks of quest_speclint (wiki_page, no_silent_talk, the
+# dump.npc names) read ~/code/wiki-cache by default: the laptop's run held them, a runner's skipped them. Here they
+# never run (WIKI_CACHE cleared, QUEST_DUMPS a path that is not there); the laptop's speclint_wiki row runs exactly
+# them (quest_speclint.py --wiki-only). PYTHONNOUSERSITE: no step's python reads a home folder's site-packages.
+NO_WIKI = {"WIKI_CACHE": "", "PYTHONNOUSERSITE": "1"}
+WIKI_MARK = "Wiki checks: speclint_wiki"  # in every message: the count tells this copy's records from an older one's
+
+
+def clear_wiki(environ):
+    environ.update(NO_WIKI)
+    environ["QUEST_DUMPS"] = os.path.join(tempfile.mkdtemp(prefix="content-steps-"), "no-dumps")
+
+
 def main(argv):
+    clear_wiki(os.environ)
     root = os.getcwd()
     sys.path.insert(0, os.path.join(root, "tools", "ci"))
     import local_check as lc  # the repo's own reader of batch-boot.yml
@@ -85,7 +100,7 @@ def main(argv):
     missing = [n for n, (p, _) in CACHE_LINTS.items() if not os.path.isfile(os.path.join(root, p))]
     why = lc.prepare_cache(root)
     if why:
-        res = {"content_steps": [False, "no game cache: " + why], "cache_lints": [False, "no game cache: " + why]}
+        res = {"content_steps": [False, f"({WIKI_MARK}) no game cache: " + why], "cache_lints": [False, "no game cache: " + why]}
         print(json.dumps(res | {"steps": {}}))
         return 1
     jobs = [(s, script, env) for s, (script, env) in kept]
@@ -106,7 +121,7 @@ def main(argv):
     cl_ok = not missing and not lint_red
     cl_msg = ("; ".join([f"missing {CACHE_LINTS[n][0]}" for n in missing] + [f"RED {n}" for n in lint_red])
               or "6 green: " + ", ".join(f"{n} ({'step' if s else 'own'})" for n, s in home.items()))
-    print(json.dumps({"content_steps": [cs_ok, cs_msg[:600]], "cache_lints": [cl_ok, cl_msg[:400]], "steps": secs}))
+    print(json.dumps({"content_steps": [cs_ok, f"({WIKI_MARK}) " + cs_msg[:560]], "cache_lints": [cl_ok, cl_msg[:400]], "steps": secs}))
     return 0 if cs_ok and cl_ok else 1
 
 

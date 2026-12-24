@@ -84,6 +84,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/file_trace.py" = ["tools/ci/ticket_checks_test.py"]
 "tools/ci/op_new.py" = ["tools/ci/op_new_test.py"]
 "tools/ci/content_steps.py" = ["tools/ci/content_steps_test.py"]
+"tools/ci/speclint_wiki_paths.txt" = ["tools/ci/content_steps_test.py"]
 # Finished branches pruned on GitHub (branch-prune.yml, 12-23).
 "tools/ci/branch_prune.py" = ["tools/ci/branch_prune_test.py"]
 # Main's Batch boot reuses the release run of its tree (12-23).

@@ -215,6 +215,36 @@ class HookOnlyTalkRule(Tmp):
         errors = self.lint('["hook:roving_reward_bow"]', edit=edit, wiki=os.path.join(self.dir, "wiki"))
         self.assertIn("no_silent_talk", self.rules(errors))
 
+    def test_wiki_only_holds_exactly_the_wiki_part(self):
+        """12-24 (A1): a spec red today only through no_silent_talk is red in speclint_wiki (--wiki-only) and green
+        without the Wiki cache (content_steps clears it); the full lint's findings = the cleared run's (less its one
+        'not found' warning) + the Wiki part's."""
+        def edit(text):
+            text = text.replace(self.ILFEEN_AFTER, 'then = ["hook:roving_reward_bow"]\n')
+            return text.replace('npcs = ["roving_ilfeen_1op", "roving_ilfeen_2ops"]', 'npcs = ["hans"]')
+        with open(self.ROVING, encoding="utf-8") as fh:
+            text = fh.read().replace(self.ILFEEN, 'then = ["hook:roving_reward_bow"]\n')
+        p = self.spec(edit(text), name="roving_elves.toml")
+        c = ctx()
+        c["kotlin_talk"] = {"roving_elves": {"roving_reward_bow"}}
+        self.touch("Roving_Elves.wiki", "nothing")
+        full = SL.lint_spec(p, REPO, os.path.join(self.dir, "wiki"), c)
+        cleared = SL.lint_spec(p, REPO, None, c)
+        part = SL.wiki_part(full)
+        self.assertFalse(full["pass"])
+        self.assertTrue(cleared["pass"], cleared["findings"])
+        self.assertFalse(part["pass"])
+        self.assertEqual({"no_silent_talk"}, {f["rule"] for f in part["findings"] if f["severity"] == "error"})
+        key = lambda f: (f["severity"], f["rule"], f["where"], f["msg"])  # noqa: E731
+        rest = [key(f) for f in cleared["findings"] if not (f["rule"] == "wiki_page" and "wiki-cache not found" in f["msg"])]
+        self.assertEqual(sorted(key(f) for f in full["findings"]), sorted(rest + [key(f) for f in part["findings"]]))
+
+    def test_wiki_only_without_a_cache_is_red(self):
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "quest_speclint.py"), "--all", "--wiki-only",
+                            "--wiki", os.path.join(self.dir, "none"), "--repo", REPO], capture_output=True, text=True)
+        self.assertEqual(1, r.returncode, r.stdout + r.stderr)
+        self.assertIn("can't run", r.stdout)
+
 
 class WikiLookup(Tmp):
     """Bug 2: page/transcript lookup only tried <root>/Transcript_<page>.md."""

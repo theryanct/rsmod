@@ -21,7 +21,7 @@ PROC_OTHER = {"fd", "fdinfo", "mem", "environ", "root", "cwd", "map_files"}
 GIT_CONFIG = (".gitconfig", ".config/git/config", ".config/git/attributes", ".config/git/ignore")
 LINE = re.compile(r'^(\d+)\s+(?:<\.\.\. )?(\w+)(?: resumed>|\()')
 EXIT = re.compile(r'^(\d+)\s+\+\+\+ exited with (\d+) \+\+\+$')
-ENOENT = re.compile(r"\) = -1 ENOENT \(No such file or directory\)$")
+ENOENT = re.compile(r"\)\s+= -1 ENOENT \(No such file or directory\)$")  # strace pads the answer column with spaces
 # Names that exist only on the laptop: a path through one is outside even when it is not there (then the laptop's
 # answer differs): the hooks and settings, the build scripts, the wiki cache, game work, the symbols and records folder.
 LAPTOP_ONLY = {".claude", "rsmod-build-scripts", "wiki-cache", "game-work", ".data"}
