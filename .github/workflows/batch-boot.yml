@@ -790,7 +790,8 @@ jobs:
   # replaces an older pending one (that run ends "cancelled": push or re-run the stack head).
   # integ/* and main never take this lane (integ runs it as the `integ` job).
   # Static checks, unit tests and the picked in-game tests (base.yml), next to `boot` (server boot, op coverage,
-  # every static gate). Both must be green before a part of the whole suite starts.
+  # every static gate). Base must be green before a part of the whole suite starts; boot runs beside the parts (12-24),
+  # and rail-gate needs both green.
   base:
     needs: scope
     if: needs.scope.outputs.code == 'true' && needs.scope.outputs.mode != 'main' && needs.scope.outputs.reuse == ''
@@ -864,7 +865,7 @@ jobs:
       base_done: true
       compiled: ${{ needs.base.outputs.compiled }}
 
-  # integ/** bundles whose plan is the whole suite: ten parts, started once base is green (boot runs beside them; rail-gate
+  # integ/** bundles whose plan is the whole suite: six parts, started once base is green (boot runs beside them; rail-gate
   # needs both), in the callee's own per-ref group. Replaces nightly-ci's push trigger (R0b).
   integ:
     needs: [scope, base]

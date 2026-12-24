@@ -21,7 +21,7 @@ LOGS = {ID["scope"]: STAMP + "SCOPE code=true (main/integ)\n" + STAMP
         + "mode=full (1 core file(s), e.g. tools/ci/base_checks.py: decides which tests run and judges them)",
         ID["rail-gate"]: STAMP + "RAIL-GATE scope=success code=true boot=success mode=full base=success full=skipped "
         "integ=success reuse= reused=success ref=refs/heads/integ/tools-3-1\n" + STAMP + "RAIL-GATE pass",
-        ID["integ / report"]: STAMP + "RAN-ONCE parts=10 classes=798 in the source=798 problems=0"}
+        ID["integ / report"]: STAMP + "RAN-ONCE parts=6 classes=798 in the source=798 problems=0"}
 
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows", "release-count.yml"),
@@ -89,11 +89,11 @@ CASES = [
      ["failure"] * 4),
     ("must-fail: RAN-ONCE with 5 parts, fewer classes than the source, a problem, 0 classes, no line, an echoed line",
      [state(logs=log_with("integ / report", STAMP + "RAN-ONCE parts=5 classes=798 in the source=798 problems=0")),
-      state(logs=log_with("integ / report", STAMP + "RAN-ONCE parts=10 classes=797 in the source=798 problems=0")),
-      state(logs=log_with("integ / report", STAMP + "RAN-ONCE parts=10 classes=798 in the source=798 problems=1")),
-      state(logs=log_with("integ / report", STAMP + "RAN-ONCE parts=10 classes=0 in the source=0 problems=0")),
+      state(logs=log_with("integ / report", STAMP + "RAN-ONCE parts=6 classes=797 in the source=798 problems=0")),
+      state(logs=log_with("integ / report", STAMP + "RAN-ONCE parts=6 classes=798 in the source=798 problems=1")),
+      state(logs=log_with("integ / report", STAMP + "RAN-ONCE parts=6 classes=0 in the source=0 problems=0")),
       state(logs=log_with("integ / report", "")),
-      state(logs=log_with("integ / report", STAMP + 'echo "RAN-ONCE parts=10 classes=798 in the source=798 problems=0"'))],
+      state(logs=log_with("integ / report", STAMP + 'echo "RAN-ONCE parts=6 classes=798 in the source=798 problems=0"'))],
      ["failure"] * 6),
     ("must-fail: one error annotation (12-24: the missing compiled artifact); warnings don't count",
      [state(ann=[{"job": "integ / shard (2)", "level": "failure", "message": "Unable to download artifact(s)"}]),

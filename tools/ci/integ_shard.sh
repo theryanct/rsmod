@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Runs one of the ten parts of the whole in-game suite (CI matrix; see .github/workflows/nightly-ci.yml).
+# Runs one of the six parts of the whole in-game suite (CI matrix; see .github/workflows/nightly-ci.yml).
 # Which tests are this part's is worked out by tools/ci/parts.py from measured times; this only runs them: first its quest
 # classes, then its other modules (each has its own test process and server, four at a time).
-# Usage: tools/ci/integ_shard.sh <1-10>. Every command runs; the first failure's code is returned.
+# Usage: tools/ci/integ_shard.sh <1-6>. Every command runs; the first failure's code is returned.
 set -u
 shard=${1:?shard number}
-SHARDS=10
+SHARDS=6
 G="./gradlew --continue --console=plain"
 
 # Hang watchdog (2026-11-30: shard 6 hung twice; a cancelled job keeps no log). After 12 min, and
@@ -24,7 +24,7 @@ G="./gradlew --continue --console=plain"
 ) &
 WATCHDOG=$!
 trap 'kill $WATCHDOG 2>/dev/null' EXIT
-case "$shard" in [1-9]|10) ;; *) echo "unknown shard $shard"; exit 2 ;; esac
+case "$shard" in [1-6]) ;; *) echo "unknown shard $shard"; exit 2 ;; esac
 
 # Without its list a part would run nothing and look green: no list, no run.
 plan=$(python3 -I tools/ci/parts.py "$shard" "$SHARDS") || { echo "::error::parts.py gave no list for part $shard"; exit 2; }

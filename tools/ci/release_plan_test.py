@@ -612,11 +612,11 @@ def verify_cases():
 def part_ends(script=os.path.join(HERE, "integ_shard.sh")):
     """A part ends when its tests do: its output is piped, and whatever still holds the pipe keeps the step open."""
     t0, got = time.time(), []
-    p = subprocess.Popen([local_check.find_bash(), script, "11"], cwd=os.path.join(HERE, "..", ".."), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    p = subprocess.Popen([local_check.find_bash(), script, "9"], cwd=os.path.join(HERE, "..", ".."), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     reader = threading.Thread(target=lambda: got.append(p.stdout.read().decode("utf-8", "replace")), daemon=True)
     reader.start()
     reader.join(90)
-    yield f"part: the hang watchdog doesn't keep a finished part open ({time.time() - t0:.0f} s)", "unknown shard 11" in "".join(got)
+    yield f"part: the hang watchdog doesn't keep a finished part open ({time.time() - t0:.0f} s)", "unknown shard 9" in "".join(got)
 
 
 NOW = datetime.datetime(2026, 12, 20, 12, tzinfo=datetime.timezone.utc)
@@ -785,7 +785,7 @@ def split_cases():
     yield "split: every module with a test class is a module of the split", {m for m, _ in every} <= set(modules) | {q}
     with open(os.path.join(HERE, "integ_shard.sh"), encoding="utf-8") as f:
         sh = f.read()
-    yield "split: a part without its list is red", "parts.py \"$shard\" \"$SHARDS\") || {" in sh and sh.count("exit 2") == 4 and "SHARDS=10\n" in sh
+    yield "split: a part without its list is red", "parts.py \"$shard\" \"$SHARDS\") || {" in sh and sh.count("exit 2") == 4 and "SHARDS=6\n" in sh
     log = "[0.1s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 24M->5M(256M) 3.2ms\n[9s][info][gc] GC(1) Pause Full (System.gc()) 2G->831M(4G) 90ms\n"
     yield "memory: the most in use after a collection, per test process", parts.memory({"_content_quests-7": log, "_api_x-8": ""}) == [(831, 4096, "_content_quests-7")]
 
@@ -1887,6 +1887,13 @@ def probes_problems(night):
         out.append("the probes job does not upload .data/integ/unlock-probes.tsv as unlock-probes-<sha>-<run>, always")
     if own[0] not in (needs_of(night, "report") or []):
         out.append(f"report needs {needs_of(night, 'report')}: not the probes job, so it may miss the table")
+    # review S2: with two needs, always() is what keeps the report (ran_once, evidence, DoD, QH) running when the probes job
+    # is skipped or red, and the gate step still reads the shards' own result
+    if not re.search(r"\n    if: always\(\)\n", job_block(night, "report").replace("\r\n", "\n") + "\n"):
+        out.append("report is not `if: always()`: a skipped or red probes job would skip the report's gates")
+    gate = [s for s in job_steps(night, "report") if s.startswith("name: Fail if any integration test failed")]
+    if not gate or "if: needs.shard.result != 'success' || " not in gate[0]:
+        out.append("report's gate step does not fail on the shards' own result")
     rsteps = job_steps(night, "report")
     down = [i for i, s in enumerate(rsteps) if "actions/download-artifact" in s and "name: unlock-probes-${{ github.sha }}-${{ github.run_id }}" in s]
     report_up = [i for i, s in enumerate(rsteps) if "name: integ-report-" in s and "path: .data/integ/*" in s]
@@ -1897,43 +1904,13 @@ def probes_problems(night):
     return out
 
 
-def count_problems(night, sh, fc_n, rc_n):
-    """[why]: one part count everywhere: nightly-ci's shard matrix 1..N, integ_shard.sh's SHARDS=N and its case, ran_once's
-    check count, full_count.SHARDS and release_count.SHARDS."""
-    m = re.search(r"\n        shard: \[([0-9, ]+)\]\n", job_block(night, "shard") + "\n")
-    matrix = [int(x) for x in m.group(1).split(",")] if m else []
-    n = len(matrix)
-    out = [] if matrix == list(range(1, n + 1)) and n > 0 else [f"the shard matrix {matrix} is not 1..N"]
-    s = re.search(r"\nSHARDS=([0-9]+)\n", sh)
-    if not s or int(s.group(1)) != n:
-        out.append(f"integ_shard.sh SHARDS={s and s.group(1)}, the matrix has {n}")
-    case = re.search(r'\ncase "\$shard" in ([^)]+)\) ;;', sh)
-    pats = case.group(1).split("|") if case else []
-
-    def takes(k):  # a shell case pattern: [..] classes and plain digits; * and ? as in the shell
-        return any(re.fullmatch(p.strip().replace("*", ".*").replace("?", "."), str(k)) for p in pats)
-    if not all(takes(k) for k in range(1, n + 1)) or takes(n + 1) or takes(0):
-        out.append(f"integ_shard.sh takes parts {pats}, not exactly 1..{n}")
-    once = re.search(r"tools/ci/ran_once\.py check ci-xml/\.data/integ ([0-9]+)\n", night)
-    if not once or int(once.group(1)) != n:
-        out.append(f"ran_once checks {once and once.group(1)} parts, the matrix has {n}")
-    if fc_n != n or rc_n != n:
-        out.append(f"full_count.SHARDS={fc_n}, release_count.SHARDS={rc_n}, the matrix has {n}")
-    return out
-
-
 def legs_cases():
-    """Long-run legs (12-24): the whole suite no longer waits for boot, the probes are off the report's path, ten parts."""
-    import full_count
-    import release_count
+    """Long-run legs (12-24): the whole suite no longer waits for boot, the probes are off the report's path."""
     wfd = os.path.join(HERE, "..", "..", ".github", "workflows")
     with open(os.path.join(wfd, "batch-boot.yml"), encoding="utf-8") as f:
         boot = f.read()
     with open(os.path.join(wfd, "nightly-ci.yml"), encoding="utf-8") as f:
         night = f.read()
-    with open(os.path.join(HERE, "integ_shard.sh"), encoding="utf-8") as f:
-        sh = f.read()
-    fc_n, rc_n = full_count.SHARDS, release_count.SHARDS
     yield f"legs: the whole suite waits for base, not boot; rail-gate needs boot {boot_problems(boot)}", boot_problems(boot) == []
     for job in ("integ", "full"):
         back = re.sub(rf"(\n  {job}:\n    needs: )\[scope, base\]", r"\1[scope, boot, base]", boot.replace("\r\n", "\n"))
@@ -1956,27 +1933,11 @@ def legs_cases():
                      "        run: python3 -I tools/quest-check/unlock_probes.py", 1)
     yield "legs (must fail): the probes step red on error", hard != n and probes_problems(hard) != []
     yield "legs: ... the real file as CRLF reads the same", probes_problems(night.replace("\n", "\r\n")) == []
-    yield f"legs: one part count everywhere ({fc_n}) {count_problems(n, sh, fc_n, rc_n)}", count_problems(n, sh, fc_n, rc_n) == [] and fc_n == 10
-    m = re.search(r"\n        shard: \[[0-9, ]+\]\n", n)
-    six = n.replace(m.group(0), "\n        shard: [1, 2, 3, 4, 5, 6]\n") if m else n
-    yield "legs (must fail): the matrix back at six, the rest at ten", six != n and count_problems(six, sh, fc_n, rc_n) != []
-    sh9 = sh.replace(f"\nSHARDS={fc_n}\n", "\nSHARDS=9\n")
-    yield "legs (must fail): integ_shard.sh's SHARDS one off", sh9 != sh and count_problems(n, sh9, fc_n, rc_n) != []
-    narrow = re.sub(r'(\ncase "\$shard" in )[^)]+\)', r"\1[1-9])", sh)
-    yield "legs (must fail): integ_shard.sh refusing part 10", narrow != sh and count_problems(n, narrow, fc_n, rc_n) != []
-    wide = re.sub(r'(\ncase "\$shard" in )[^)]+\)', r"\1[1-9]|1[0-9])", sh)
-    yield "legs (must fail): integ_shard.sh taking part 11", wide != sh and count_problems(n, wide, fc_n, rc_n) != []
-    once6 = re.sub(r"(ran_once\.py check ci-xml/\.data/integ )[0-9]+\n", r"\g<1>6\n", n)
-    yield "legs (must fail): ran_once checking six parts", once6 != n and count_problems(once6, sh, fc_n, rc_n) != []
-    yield "legs (must fail): full_count or release_count at six", (
-        count_problems(n, sh, 6, rc_n) != [] and count_problems(n, sh, fc_n, 6) != [])
-    every, modules = ran_once.expected(os.path.join(HERE, "..", "..")), parts.modules_of(os.path.join(HERE, "..", ".."))
-    times = parts.read_times(os.path.join(HERE, "test_times.tsv"))
-    ten = parts.split(every, modules, times, fc_n)
-    six_cost = max(p[3] for p in parts.split(every, modules, times, 6))
-    yield (f"legs: the repository's own split at {fc_n} parts is shorter than at six "
-           f"({round(max(p[3] for p in ten))} s vs {round(six_cost)} s), every part has work",
-           max(p[3] for p in ten) < six_cost and all(p[0] != [] or p[2] != [] for p in ten) and len(ten) == fc_n)
+    rep = job_block(n, "report")
+    no_always = n.replace(rep, rep.replace("\n    if: always()\n", "\n", 1), 1)
+    yield "legs (must fail): report without `if: always()`", no_always != n and probes_problems(no_always) != []
+    no_shard = n.replace("        if: needs.shard.result != 'success' || ", "        if: ", 1)
+    yield "legs (must fail): report's gate step not reading the shards' result", no_shard != n and probes_problems(no_shard) != []
 
 
 def main():

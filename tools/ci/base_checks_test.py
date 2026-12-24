@@ -729,8 +729,8 @@ CASES = [
      "name: selection-${{ github.sha }}-${{ github.run_id }}" in job(bb, "scope") and "name: selection-${{ github.sha }}-${{ github.run_id }}" in job(base, "ingame")
      and "bash tools/ci/gradle_tests.sh --continue --console=plain $(cat .data/ci/affected-tests.txt) " in job(base, "ingame")),
     ("wiring: a red step piped into tee stays red", all("set -o pipefail" in s for t in WORKFLOWS.values() for s in re.split(r"\n      - ", t) if "| tee " in s and "2>&1 | tee" in s)),
-    ("wiring: the ten parts are compared for classes that ran twice", "ran_once.py list ci-xml ci-xml/.data/integ/ran-part-${{ matrix.shard }}.tsv" in job(full, "shard")
-     and "ran_once.py check ci-xml/.data/integ 10" in job(full, "report") and "steps.once.outcome == 'failure'" in job(full, "report")),
+    ("wiring: the six parts are compared for classes that ran twice", "ran_once.py list ci-xml ci-xml/.data/integ/ran-part-${{ matrix.shard }}.tsv" in job(full, "shard")
+     and "ran_once.py check ci-xml/.data/integ 6" in job(full, "report") and "steps.once.outcome == 'failure'" in job(full, "report")),
     ("base verdict: green only with the in-game tests where they belong", [verdict(*x) for x in (("", S, S, S), ("affected", S, S, S), ("full", S, S, K), ("none", S, S, K))] == [True] * 4
      and not any(verdict(*x) for x in (("affected", S, S, K), ("", S, S, K), ("affected", S, S, F), ("full", S, S, S), ("full", F, S, K), ("affected", S, F, S), ("affected", K, S, S), ("odd", S, S, S)))),
     ("wiring: base really runs its checks", "base_checks.py static 2>&1" in job(base, "static") and "./gradlew test " in job(base, "unit")
@@ -797,6 +797,9 @@ CASES = [
         (gate("item/x", "true", "", S, K, K), gate("item/x", "true", "main", K, K, K), gate("main", "true", "affected", S, K, K), gate("main", "true", "", K, K, K)))),
     ("rail-gate fails: the picked tests and the whole suite both ran", not gate("integ/b1", "true", "affected", S, K, S)),
     ("rail-gate fails: a red server start", not gate("integ/b1", "true", "affected", S, K, K, F)),
+    ("rail-gate fails: the whole suite green but the server start red, cancelled or skipped (12-24: the parts no longer wait"
+     " for boot, so this state is reachable), on a release and on a worker branch", not any(
+        gate("integ/b1", "true", "full", S, K, S, r) or gate("ci/x", "true", "full", S, S, K, r) for r in (F, C, K))),
     ("compile: every test source set of each touched module, unit and in-game (boss release 50691325937)",
      b.compile_tasks(["content/quests/src/main/kotlin/x/Spec.kt", "content/quests/src/integration/kotlin/x/A.kt", "content/skills/x/src/main/X.kt",
                       "tools/ci/x.py", "README.md"], lambda d: d.replace("\\", "/") in {
