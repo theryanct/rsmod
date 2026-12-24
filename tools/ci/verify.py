@@ -182,8 +182,10 @@ class Run:
             own = [n for n, c in jobs if c == "skipped"]
             docs = any(j == "scope" and t.startswith("SCOPE code=false") for j, t in self.own_log())  # nothing ran
             said = rl.lines_of(self.own_log())
-            boot_skips = any(s.get("conclusion") == "skipped" for j in self.raw_jobs() if j.get("name") == rl.BOOT_JOB
-                             for s in j.get("steps") or [])
+            # Only this run's own job boot can stand its steps down; a skipped (or reused) boot has no steps to read.
+            boot_ran = any(n == rl.BOOT_JOB and c != "skipped" for n, c in self.own_jobs())
+            boot_skips = boot_ran and any(s.get("conclusion") == "skipped" for j in self.raw_jobs()
+                                          if j.get("name") == rl.BOOT_JOB for s in j.get("steps") or [])
             info = boot = None
             if said or boot_skips:
                 info, boot = self.boot_for_reuse()

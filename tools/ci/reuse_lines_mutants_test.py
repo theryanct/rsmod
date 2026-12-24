@@ -47,7 +47,7 @@ MUT = {
     "2 boot: a listed step that ran passes": ('        if by.get(n) != ["skipped"]:\n            out.append', "        if False:\n            out.append"),
     "2 boot: job boot's steps not asked": ('            problems += [f"REUSED-{kind}: {p}" for p in boot_problems(boot)]', "            pass"),
     "7 boot stood down with no line passes": ("                if boot_stood_down(boot):", "                if False:"),
-    "2b: an empty union passes": ("    if not union:\n        return", "    if False:\n        return"),
+    "2b: an empty union passes": ("    if not union:\n        return", "    union = union or []\n    if False:\n        return"),
     "2b: a step the source never ran passes": ("    if gone:  # the names first", "    if False:  # the names first"),
     "2b: fewer steps ran than listed passes": ("    if ran < len(union):", "    if False:"),
     "2b: an echoed or mid-line ok line counts": ("OK_LINE.fullmatch(x)", "OK_LINE.search(x)"),

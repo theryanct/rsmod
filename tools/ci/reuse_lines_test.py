@@ -166,6 +166,8 @@ CASES = [
     ("must-fail 2: a REUSED line from job boot (nothing skipped, so only this rule refuses)",
      bad([LINE["UNIT"]], RAN, job="boot", b=RAN_BOOT), True),
     ("must-fail 2: the right three from reused, plus a copy of one from job boot", bad(list(LINE.values()) + [("boot", LINE["UNIT"])]), True),
+    ("must-fail 2: all three good lines, each printed by job boot, every check skipped and every twin green: only the "
+     "job rule refuses", (bad(job="boot"), ok()), (True, True)),
     # 3. two runs for one kind
     ("must-fail 3: two REUSED-STATIC lines naming different runs",
      bad(list(LINE.values()) + [f"REUSED-STATIC run=13 job=132 sha={S} tree={T} source=batch-boot.yml:base / static"]), True),
@@ -211,6 +213,8 @@ CASES = [
     # contract 2: BOOTSTATIC as the steps of job boot
     ("must-fail (contract 2): job boot not success, not finished, or missing (boot not given)",
      [bad(b=boot(conclusion="failure")), bad(b=boot(status="in_progress", conclusion=None)), bad(b=None)], [True] * 3),
+    ("must-fail (contract 2): job boot not given says so, not only that the lists can't be read",
+     any(p == "REUSED-BOOTSTATIC: job boot and its steps are not given" for p in go(b=None)[1]), True),
     ("must-fail (contract 2): a listed step missing from boot's steps, ran green, failed, listed twice",
      [bad(b=boot(steps=OWN_STEPS + [(n, "skipped") for n in LISTED[1:]])),
       bad(b=boot(steps=OWN_STEPS + [(LISTED[0], "success")] + [(n, "skipped") for n in LISTED[1:]])),
@@ -268,7 +272,7 @@ CASES = [
     ("real BOOTSTATIC (fixtures/bootstatic_ok_159203501303.txt, focused boot-static of 8525de5e2): it proves its own "
      "commit's boot_checks.txt (65 steps); the union with W1's 3.4 list is refused, naming the two steps it never ran",
      (len(REAL_LIST), rl.proof("BOOTSTATIC", REAL_BOOT, union=REAL_LIST),
-      [x.split(": ", 1)[1] for x in rl.proof("BOOTSTATIC", REAL_BOOT, union=rl.union_of(REAL_LIST, LIST_34))]),
+      [x.split(": ", 1)[-1] for x in rl.proof("BOOTSTATIC", REAL_BOOT, union=rl.union_of(REAL_LIST, LIST_34))]),
      (65, [], ["Judge files fixtures, Signals fixtures"])),
     ("as_success never flips a job that wasn't skipped", rl.as_success([("base / unit", "failure")], {"UNIT": {}}),
      [("base / unit", "failure")]),

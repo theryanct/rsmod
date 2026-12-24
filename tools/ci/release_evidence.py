@@ -33,6 +33,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gh_logs  # noqa: E402
 import reuse_lines as rl  # noqa: E402
 
 REPO = "theryanct/rsmod"
@@ -278,7 +279,11 @@ class Gh:
         return base64.b64decode(got["content"]).decode("utf-8")
 
     def job_log(self, job_id):
-        return self._run("api", f"repos/{self.repo}/actions/jobs/{job_id}/logs", binary=True).decode("utf-8", "replace")
+        """One job's log through gh_logs (the one reader of job logs: gh_logs_test pins it)."""
+        try:
+            return gh_logs.job_log(self.repo, job_id)
+        except gh_logs.GhLogError as e:
+            raise GhError(str(e)) from None
 
     def annotations(self, run_id):
         """Every check-run annotation of the run's jobs (the API, never a log grep: an echoed `::error::` in script text
