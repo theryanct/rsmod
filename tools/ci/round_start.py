@@ -83,15 +83,26 @@ def decide(ctx):
     if not ok:
         out["why"].append(f"the SHIP status is not trusted: {why}")
         return out
-    items = [b for b in ctx.get("branches") or [] if b.startswith("item/")]
+    names = list(ctx.get("branches") or [])
+    # The prefix exactly at the start of the name, and a name after it ("xitem/a" or "item/" alone is no item branch).
+    items = [b for b in names if b.startswith("item/") and len(b) > len("item/")]
     if not items:
         # 12-24 (manager): a tools release records a SHIP on the item commit AND on its release commit R; the item
-        # commit is then the tip of no item/ branch (R is). That is no error: nothing to start, green.
+        # commit is then the tip of no item/ branch (R is). That is no error: nothing to start, green. (It sits after
+        # the trust check on purpose: an untrusted status is red whatever the branches.)
         out["action"] = "nothing"
         # Only a READ answer gets here (an unreadable one raised GhError: red). A late answer, still empty, can't be told
-        # from none: the note says what was seen, at read time.
-        out["why"].append("0 item/ branches hold this sha at read time (a late answer can't be told from none):"
-                          f" nothing to start (branches read: {list(ctx.get('branches') or []) or 'none'})")
+        # from none, nor can a branch that moved on or was deleted: the note says what was seen, at read time.
+        at = (ctx.get("sha") or "this sha")[:9]
+        if not names:
+            seen = f"no branch points at {at}"
+        else:
+            seen = f"no item/ branch points at {at}; the branches that do: {names}"
+            look = [b for b in names if "item/" in b and b not in items]
+            if look:
+                seen += f" ({look}: not item/ branches, the name does not start with item/<name>)"
+        out["why"].append("0 item/ branches hold this sha at read time (a late answer, a branch that moved on or was"
+                          f" deleted can't be told from none): nothing to start; {seen}")
         return out
     if len(items) != 1:
         out["why"].append(f"the sha must be the tip of exactly one item/ branch, it is of {items or 'none'}")
@@ -267,7 +278,7 @@ def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print):
         out(f"ROUND-START refuse {sha[:9]}: runs on this tree whose inputs can't be read {unread}: can't rule out a repeat")
         return 1
     changed, mode, lines, quest, plays = facts
-    d = decide({"trusted": trusted, "branches": branches, "changed": changed, "mode": mode, "lines": lines,
+    d = decide({"sha": sha, "trusted": trusted, "branches": branches, "changed": changed, "mode": mode, "lines": lines,
                 "quest_classes": quest, "playthroughs": plays, "existing": existing})
     for w in d["why"]:
         out(f"ROUND-START note: {w}")

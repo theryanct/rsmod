@@ -75,12 +75,30 @@ many = " ".join(f"--tests Q{i}PlaythroughTest" for i in range(25))
 refused("a focused selection over the 1/3 limit", "reaches", lines=[":content:quests:integration " + many])
 refused("a strict filter over the 1/3 limit", "strict: the filter reaches",
         changed=[f"content/quests/src/main/kotlin/org/rsmod/content/quests/q{i}/A.kt" for i in range(15)])
+NOTE = ("0 item/ branches hold this sha at read time (a late answer, a branch that moved on or was deleted can't be told"
+        " from none)")
 x = d(branches=["main"])
 want("the sha the tip of no item branch (an item commit under its R): nothing, said, no run",
      x["action"] == "nothing" and x["focused"] is None and x["strict"] is None
-     and any(w.startswith("0 item/ branches hold this sha at read time") for w in x["why"]))
-x = d(branches=[])
-want("no branch at all: nothing", x["action"] == "nothing")
+     and x["why"] == [f"{NOTE}: nothing to start; no item/ branch points at this sha; the branches that do: ['main']"])
+x = d(branches=[], sha="c" * 40)
+want("no branch at all: nothing, and the note says no branch points at the sha",
+     x["action"] == "nothing" and x["why"] == [f"{NOTE}: nothing to start; no branch points at {'c' * 9}"])
+# 12-24 review: the green block must sit after the trust check: an untrusted status with no item/ branch is red.
+for br in ([], ["main"], ["xitem/a"]):
+    refused(f"an untrusted status on the tip of no item/ branch ({br or 'no branch'})", "not trusted", branches=br,
+            trusted=(False, "the newest ship/independent status is from 'someone'"))
+    refused(f"no read back on the tip of no item/ branch ({br or 'no branch'})", "not trusted", branches=br, trusted=None)
+# The prefix exactly at the start: a look-alike is no item branch, and the note names it.
+x = d(branches=["xitem/a", "main"], sha="c" * 40)
+want("a look-alike name (xitem/a) is no item branch: nothing, and the note names it",
+     x["action"] == "nothing" and x["ref"] is None and len(x["why"]) == 1
+     and "the branches that do: ['xitem/a', 'main'] (['xitem/a']: not item/ branches" in x["why"][0])
+for look in (["origin/item/a"], ["Item/a"], ["item/"], ["items/a"]):
+    x = d(branches=look)
+    want(f"{look[0]!r} is no item/ branch: nothing, no ref", x["action"] == "nothing" and x["ref"] is None)
+x = d(branches=["xitem/a", "item/boss-x"])
+want("a look-alike beside the real item branch: the real one is taken", x["action"] == "dispatch" and x["ref"] == "item/boss-x")
 refused("the sha the tip of two item branches", "exactly one item/ branch", branches=["item/a", "item/b"])
 refused("no change against main", "no change", changed=[])
 
@@ -196,7 +214,7 @@ g = Fake(branches=("main",))
 rc, out = go(g)
 want("start: the tip of no item/ branch: exit 0, the note and `ROUND-START nothing to start`, nothing dispatched",
      rc == 0 and g.sent == [] and f"ROUND-START nothing to start {SHA[:9]}" in out
-     and any(x.startswith("ROUND-START note:") and "0 item/ branches hold this sha at read time (a late answer can't be told from none)" in x for x in out))
+     and f"ROUND-START note: {NOTE}: nothing to start; no item/ branch points at {SHA[:9]}; the branches that do: ['main']" in out)
 # The three real red runs (12-24), each a SHIP on an item commit beside its R, with the switch off (a dry run) as they
 # ran: the sha was the tip of no branch at all. Now each is green with the note and nothing to start.
 for run_id, real in ((51516577155, "f9c6961d91b8de42c8363956dcdd4ecbf2d7896d"),
@@ -208,7 +226,7 @@ for run_id, real in ((51516577155, "f9c6961d91b8de42c8363956dcdd4ecbf2d7896d"),
         rc = r.start(real, g, FACTS, dry_run=True, wait=10, sleep=lambda s: None, out=out.append)
     want(f"real run {run_id} ({real[:9]}, the tip of no branch, switch off): exit 0, `ROUND-START nothing to start`",
          rc == 0 and g.sent == [] and out[-1] == f"ROUND-START nothing to start {real[:9]}"
-         and "ROUND-START note: 0 item/ branches hold this sha at read time (a late answer can't be told from none): nothing to start (branches read: none)" in out)
+         and f"ROUND-START note: {NOTE}: nothing to start; no branch points at {real[:9]}" in out)
     g = Fake(branches=("item/tools-x", "item/tools-x-twin"))
     with contextlib.redirect_stdout(io.StringIO()):
         out = []
