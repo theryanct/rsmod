@@ -8,7 +8,8 @@ Called by .github/workflows/round-start.yml (on: status) from MAIN's copy, in a 
 It decides, then dispatches at most ONE focused run and ONE strict run on that sha's item branch:
   - the SHIP status must read back trusted (ship_status.judge: the newest ship/independent status, the repo owner, a User);
     the status event's own payload is never trusted;
-  - exactly one item/* branch must have the sha as its tip (the dispatch ref);
+  - exactly one item/* branch must have the sha as its tip (the dispatch ref); the tip of none (an item commit whose
+    branch moved on to its R) is nothing to start, green; the tip of two is refused;
   - a tooling-only diff (tools/, .github/, docs, *.md) takes the long path: nothing is started;
   - affected_tests mode full: refused, never a full run; mode none: nothing to run;
   - the selection is affected-tests.txt: no whole-module line (that would run everything there), StrictQuestReportTest
@@ -39,6 +40,7 @@ NEVER_FOCUSED = ("StrictQuestReportTest",)
 TOOLING_RX = re.compile(r"(tools/|\.github/|docs/|\.claude/)|.*\.md$")
 QUEST_SRC_RX = re.compile(r"content/quests/src/main/(?:kotlin|resources)/org/rsmod/content/quests/(\w+)/")
 QUEST_SPEC_RX = re.compile(r"content/quests/specs/(\w+)\.toml$")
+GH_TIMEOUT = 60  # one gh call; past it the call is unreadable (red), never an empty answer
 STRICT_DEFAULTS = "|1||"  # warm_up=1, order_seed='', ambient_seed='' as strict-quests.yml's key job joins them
 
 
@@ -81,7 +83,27 @@ def decide(ctx):
     if not ok:
         out["why"].append(f"the SHIP status is not trusted: {why}")
         return out
-    items = [b for b in ctx.get("branches") or [] if b.startswith("item/")]
+    names = list(ctx.get("branches") or [])
+    # The prefix exactly at the start of the name, and a name after it ("xitem/a" or "item/" alone is no item branch).
+    items = [b for b in names if b.startswith("item/") and len(b) > len("item/")]
+    if not items:
+        # 12-24 (manager): a tools release records a SHIP on the item commit AND on its release commit R; the item
+        # commit is then the tip of no item/ branch (R is). That is no error: nothing to start, green. (It sits after
+        # the trust check on purpose: an untrusted status is red whatever the branches.)
+        out["action"] = "nothing"
+        # Only a READ answer gets here (an unreadable one raised GhError: red). A late answer, still empty, can't be told
+        # from none, nor can a branch that moved on or was deleted: the note says what was seen, at read time.
+        at = (ctx.get("sha") or "this sha")[:9]
+        if not names:
+            seen = f"no branch points at {at}"
+        else:
+            seen = f"no item/ branch points at {at}; the branches that do: {names}"
+            look = [b for b in names if "item/" in b and b not in items]
+            if look:
+                seen += f" ({look}: not item/ branches, the name does not start with item/<name>)"
+        out["why"].append("0 item/ branches hold this sha at read time (a late answer, a branch that moved on or was"
+                          f" deleted can't be told from none): nothing to start; {seen}")
+        return out
     if len(items) != 1:
         out["why"].append(f"the sha must be the tip of exactly one item/ branch, it is of {items or 'none'}")
         return out
@@ -152,7 +174,11 @@ class Gh:
         self.repo = repo
 
     def _run(self, *args):
-        p = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        try:
+            p = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=GH_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            raise GhError(f"gh {' '.join(args[:3])}: no answer in {GH_TIMEOUT} s") from None
         if p.returncode:
             raise GhError(f"gh {' '.join(args[:3])}: {(p.stderr or p.stdout).strip()[:300]}")
         return p.stdout
@@ -161,7 +187,15 @@ class Gh:
         return json.loads(self._run("api", path) or "null")
 
     def branches(self, sha):
-        return [b["name"] for b in self.api(f"repos/{self.repo}/commits/{sha}/branches-where-head")]
+        """The branch names whose tip is the sha. GhError unless GitHub answered with a list of branches: an error body
+        (rate limit, {"message": ...}), non-JSON or no answer is never read as "no branch" (12-24)."""
+        try:
+            got = self.api(f"repos/{self.repo}/commits/{sha}/branches-where-head")
+        except ValueError as e:
+            raise GhError(f"branches-where-head: not JSON: {e}") from None
+        if not isinstance(got, list) or not all(isinstance(b, dict) and isinstance(b.get("name"), str) for b in got):
+            raise GhError(f"branches-where-head: not a list of branches: {str(got)[:120]}")
+        return [b["name"] for b in got]
 
     def tree(self, sha):
         return self.api(f"repos/{self.repo}/commits/{sha}")["commit"]["tree"]["sha"]
@@ -244,12 +278,12 @@ def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print):
         out(f"ROUND-START refuse {sha[:9]}: runs on this tree whose inputs can't be read {unread}: can't rule out a repeat")
         return 1
     changed, mode, lines, quest, plays = facts
-    d = decide({"trusted": trusted, "branches": branches, "changed": changed, "mode": mode, "lines": lines,
+    d = decide({"sha": sha, "trusted": trusted, "branches": branches, "changed": changed, "mode": mode, "lines": lines,
                 "quest_classes": quest, "playthroughs": plays, "existing": existing})
     for w in d["why"]:
         out(f"ROUND-START note: {w}")
     if d["action"] != "dispatch":
-        out(f"ROUND-START {d['action']} {sha[:9]}")
+        out(f"ROUND-START {'nothing to start' if d['action'] == 'nothing' else d['action']} {sha[:9]}")
         return 1 if d["action"] == "refuse" else 0
     plan = []
     if d["focused"]:
