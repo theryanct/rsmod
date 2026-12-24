@@ -19,7 +19,8 @@ class Hub:
     and what git knows: ancestors {sha: set of shas it is an ancestor of}, tip times."""
 
     def __init__(self, branches, runs=None, open_heads=(), protected=(), running=(), contained=(), on_main=(), times=None,
-                 moved=None, fail=None, open_bases=(), queued=(), in_base=(), old_tags=None, git_err=(), by_status=None):
+                 moved=None, fail=None, open_bases=(), queued=(), in_base=(), old_tags=None, git_err=(), by_status=None,
+                 gone=None):
         self.by_status = by_status or {}  # status -> branch names (or raw run dicts) of unfinished runs
         self.old_tags, self.git_err = old_tags or {}, set(git_err)  # git_err: shas this checkout lacks (git says 128)
         self.open_bases, self.queued, self.in_base = sorted(open_bases), list(queued), set(in_base)
@@ -27,6 +28,9 @@ class Hub:
         self.open_heads, self.protected, self.running = set(open_heads), set(protected), list(running)
         self.contained, self.on_main, self.times = set(contained), set(on_main), times or {}
         self.moved, self.fail, self.calls, self.tags = moved or {}, fail, [], []
+        # gone: {name: (when, gh's stderr)}: someone else deleted the branch after our list. when = "read" (our re-read
+        # answers this) or "delete" (the re-read still sees it, our DELETE answers this).
+        self.gone = gone or {}
 
     def api(self, args):
         self.calls.append(args)
@@ -42,6 +46,10 @@ class Hub:
         if "/git/ref/tags/" in path:
             return {"object": {"sha": self.old_tags["refs/tags/" + path.split("/git/ref/tags/")[1].replace("%2F", "/")]}}
         if args[0] == "-X" and args[1] == "DELETE":
+            name = path.rsplit("/heads/", 1)[1].replace("%2F", "/")
+            if self.gone.get(name, (None,))[0] == "delete":
+                self.branches.pop(name, None)
+                raise bp.Stop("GitHub said: gh api -X DELETE " + path + ": " + self.gone[name][1])
             del self.branches[path.rsplit("/heads/", 1)[1].replace("%2F", "/")]
             return None
         if path == f"repos/{bp.REPO}":
@@ -70,6 +78,9 @@ class Hub:
             return {"total_count": len(rs) + 5, "workflow_runs": rs[:1]}  # a count that is not the list's (see above)
         if "/git/ref/heads/" in path:
             name = path.split("/git/ref/heads/")[1].replace("%2F", "/")
+            if self.gone.get(name, (None,))[0] == "read":
+                self.branches.pop(name, None)
+                raise bp.Stop("GitHub said: gh api " + path + ": " + self.gone[name][1])
             return {"object": {"sha": self.moved.get(name, self.branches[name])}}
         raise AssertionError(path)
 
@@ -321,8 +332,38 @@ def cases():
     yield ("usage: anything else is no run", run(Hub({}), "merged", HEAD)[0] == 2 and run(Hub({}), "weekly")[0] == 2)
 
 
+NOT_FOUND = "gh: Not Found (HTTP 404)"  # real: GET git/ref/heads/<a branch that is not there>
+NO_REF = "gh: Reference does not exist (HTTP 422)"  # real: DELETE git/refs/heads/<a branch that is not there>
+
+
+def gone_cases():
+    # 3.2c's merge (12-24): GitHub's delete-on-merge can beat our delete, in either order. Gone = done, the run goes on.
+    two = {"item/a": sha("a"), "item/b": sha("b")}
+    for when, said in (("read", NOT_FOUND), ("delete", NO_REF)):
+        h = Hub(two, contained={sha("a"), sha("b")}, on_main={sha("a"), sha("b")}, gone={"item/a": (when, said)})
+        rc, out = run(h, "merged", HEAD, BASE)
+        yield (f"gone at the {when}: GONE item/a, the run goes on, item/b is deleted, only ours counted",
+               rc == 0 and not h.branches and "GONE item/a:" in out and "PRUNE item/a" not in out
+               and "PRUNE item/b" in out and "candidates=2 deleted=1" in out and "::error::" not in out)
+    # an archived one (main lacks its tip) gone at the delete: its tag stays, nothing is lost
+    h = Hub({"item/a": sha("a")}, contained={sha("a")}, gone={"item/a": ("delete", NO_REF)})
+    rc, out = run(h, "merged", HEAD, BASE)
+    yield ("gone after its archive tag: GONE, the tag is kept", rc == 0 and "GONE item/a:" in out
+           and h.tags == [f"refs/tags/archive/item/a-{sha('a')[:9]}"])
+    # neighbours that are NOT gone stay red, nothing after them deleted
+    for when, said, what in (("delete", "gh: Validation Failed (HTTP 422)", "another 422 at the delete"),
+                             ("delete", NOT_FOUND, "a 404 at the delete"),
+                             ("read", NO_REF, "a 422 at the re-read"),
+                             ("read", "gh: Server Error (HTTP 500)", "a 500 at the re-read"),
+                             ("read", "gh: Not Found", "Not Found without its HTTP 404")):
+        h = Hub(two, contained={sha("a"), sha("b")}, on_main={sha("a"), sha("b")}, gone={"item/a": (when, said)})
+        rc, out = run(h, "merged", HEAD, BASE)
+        yield (f"not gone: {what} stops red, item/b is not deleted", rc == 1 and "item/b" in h.branches
+               and "GONE" not in out and "::error::branch prune: GitHub said" in out)
+
+
 def main():
-    got = list(cases()) + list(keep_cases()) + list(merge_guard_cases()) + list(review_cases()) + list(should_fix_cases())
+    got = list(cases()) + list(gone_cases()) + list(keep_cases()) + list(merge_guard_cases()) + list(review_cases()) + list(should_fix_cases())
     bad = [n for n, ok in got if not ok]
     for n in bad:
         print("FAIL " + n)
