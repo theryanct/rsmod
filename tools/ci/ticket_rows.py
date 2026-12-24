@@ -21,14 +21,13 @@ they run as the owner with more access. The job holds a read-only token and no s
 THE TRACE: each row runs under `strace -f -e trace=%file,%process`. A path the row touched outside the release checkout,
 the XML, the out folder and the runner's system folders (allowed()) means the laptop's run could differ (its home, its
 live checkout, its Wiki cache): the record lists it and the hook runs that row on the laptop. Fails closed: no strace, no
-trace file, a trace without the row's own exit line, a relative path with `..`, or fchdir = `trace: none`, laptop."""
+trace file, a trace without the row's own exit line, a relative path with `..` it can't place, or fchdir = `trace: none`,
+laptop. The rule is file_trace.py's (12-24: the ticket's checks and these rows have one reader, not two)."""
 import argparse
 import hashlib
 import json
 import os
 import platform
-import posixpath
-import re
 import shutil
 import subprocess
 import sys
@@ -52,71 +51,19 @@ NEEDS_XML = sorted(n for n, a in ROWS.items() if XML in a)
 TIMEOUT = 900
 KEEP = 20000  # characters of stdout and of stderr kept per row (the hook reads the last line and named counts)
 
-# Outside the release, a row may touch only these: the runner's own system, the same for any release.
-SYSTEM = ("/usr/", "/lib/", "/lib64/", "/lib32/", "/bin/", "/sbin/", "/etc/", "/proc/", "/sys/", "/dev/", "/tmp/", "/run/",
-          "/var/lib/crypto-config/", "/opt/hostedtoolcache/")
-# git (the release's tools call it) reads its own settings from these; on the runner they are empty or the image's.
-GIT_CONFIG = (".gitconfig", ".config/git/config", ".config/git/attributes", ".config/git/ignore")
-LINE = re.compile(r'^(\d+)\s+(?:<\.\.\. )?(\w+)(?: resumed>|\()')
-EXIT = re.compile(r'^(\d+)\s+\+\+\+ exited with (\d+) \+\+\+$')
-FIRST_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
-STAT_LIKE = {"stat", "lstat", "newfstatat", "statx", "readlink", "readlinkat", "access", "faccessat", "faccessat2",
-             "getcwd", "statfs"}
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import file_trace  # noqa: E402  main's one trace reader (12-24 A1), beside this driver
+import ticket_checks  # noqa: E402  its record fields (every outside path, no cap, each with its first trace line)
 
 
 def argv(name, xml):
     return [xml if a == XML else a for a in ROWS[name]]
 
 
-def allowed(path, roots, home, call):
-    """Whether one path a row touched is the same on the laptop and the runner (True) or could differ (False)."""
-    p = posixpath.normpath(path)
-    if any(p == r or p.startswith(r + "/") for r in roots):
-        return True
-    if call == "chdir":  # relative paths are placed under the release: a row may move only inside it, or into /tmp
-        return p.startswith("/tmp/")
-    if p in ("/", "/usr", "/etc", "/tmp", "/proc", "/dev") or any(p.startswith(s) for s in SYSTEM):
-        return True
-    if p in {posixpath.join(home, g) for g in GIT_CONFIG} or p == "/etc/gitconfig":
-        return True
-    # An ancestor of a root, looked at while a path is resolved (realpath, getcwd): no content is read from it.
-    if call in STAT_LIKE and any(r.startswith(p.rstrip("/") + "/") for r in roots):
-        return True
-    return False
-
-
 def read_trace(text, cwd, roots, home, path_dirs, rc):
-    """(whole, [what could differ]) from an `strace -f -o` file. Not whole: no exit line of the first process with
-    the row's exit code (cut), a relative path with `..`, or an fchdir (a relative path can't be placed)."""
-    lines = text.splitlines()
-    if not lines:
-        return False, ["(empty trace)"]
-    first = lines[0].split(" ", 1)[0]
-    if not any((m := EXIT.match(x)) and m.group(1) == first and int(m.group(2)) == rc for x in lines):
-        return False, ["(no exit line of the row's own process with its exit code: the trace is cut)"]
-    outside = set()
-    for line in lines:
-        m = LINE.match(line)
-        if not m or " resumed>" in line[:60]:
-            continue  # a resumed line repeats no path: its unfinished half held it
-        call = m.group(2)
-        if call == "fchdir":
-            return False, ["(fchdir: relative paths can't be placed)"]
-        s = FIRST_STRING.search(line[m.end():])
-        if not s or not s.group(1):
-            continue
-        p = s.group(1)
-        if call == "execve" and posixpath.dirname(p) in path_dirs and not posixpath.exists(p):
-            continue  # a program looked for along PATH and not there: nothing was read or run
-        if not p.startswith("/"):
-            if ".." in p.split("/"):
-                return False, [f"(a relative path with '..': {p[:120]})"]
-            if call in ("execve", "execveat") and "/" not in p:
-                continue
-            p = posixpath.join(cwd, p)  # every chdir target is itself checked below, so the cwd is an allowed folder
-        if not allowed(p, roots, home, call):
-            outside.add(posixpath.normpath(p))
-    return True, sorted(outside)
+    """(whole, [what could differ]): file_trace's rule, the one the ticket's checks are judged by (12-24: one reader)."""
+    return file_trace.read_trace(text, cwd, roots, home, path_dirs, rc)
 
 
 def blob(path):
@@ -134,6 +81,7 @@ def run_row(name, release, xml, out, strace, links):
     """The record of one row: what it printed, its exit code, and whether its run could differ on the laptop."""
     cmd = [sys.executable, "-I", *argv(name, xml)]
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # as the hook's _run
+    env.update(ticket_checks.traced_env())  # no home site-packages; the job summary goes to a file of the row's own
     trace = os.path.join(out, f"{name}.trace")
     t0 = time.time()
     try:
@@ -144,6 +92,7 @@ def run_row(name, release, xml, out, strace, links):
     except subprocess.TimeoutExpired:
         rc, so, se = None, "", f"timed out after {TIMEOUT} s"
     secs = round(time.time() - t0, 1)
+    text = ""
     if links:
         whole, outside = False, ["(the release holds a symbolic link: what it points at can differ)"]
     elif not strace:
@@ -155,8 +104,8 @@ def run_row(name, release, xml, out, strace, links):
             text = f.read()
         path_dirs = {os.path.normpath(d) for d in env.get("PATH", "").split(os.pathsep) if d}
         whole, outside = read_trace(text, release, [release, xml, out], os.path.expanduser("~"), path_dirs, rc)
-    return {"check": name, "cmd": ["python", "-I", *ROWS[name]], "rc": rc, "stdout": so[-KEEP:], "stderr": se[-KEEP:],
-            "seconds": secs, "trace": "whole" if whole else "none", "outside": outside[:50]}
+    return dict({"check": name, "cmd": ["python", "-I", *ROWS[name]], "rc": rc, "stdout": so[-KEEP:], "stderr": se[-KEEP:],
+                 "seconds": secs}, **ticket_checks.trace_fields(text, whole, outside))
 
 
 def main(args):

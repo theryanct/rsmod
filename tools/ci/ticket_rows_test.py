@@ -9,7 +9,8 @@ import subprocess
 import sys
 import tempfile
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 import ticket_rows as t  # noqa: E402
 
 ok = bad = 0
@@ -100,6 +101,20 @@ want("trace: a resumed line repeats no path; its unfinished half is read",
      == ["/home/runner/secret"])
 want("must fail: a release folder's look-alike prefix (/w/release2) is not the release",
      tr('100 openat(AT_FDCWD, "/w/release2/x", O_RDONLY) = 3')[1] == ["/w/release2/x"])
+# 12-24: one reader. The rows are judged by file_trace's rule (the ticket's checks' own), not a copy of it.
+import file_trace  # noqa: E402
+seen = []
+orig, file_trace.read_trace = file_trace.read_trace, lambda *a: (seen.append(a), (True, ["/x"]))[1]
+try:
+    want("one reader: ticket_rows.read_trace is file_trace.read_trace's answer, with the same arguments",
+         t.read_trace("T", REL, ROOTS, HOME, PATHS, 0) == (True, ["/x"]) and seen == [("T", REL, ROOTS, HOME, PATHS, 0)])
+finally:
+    file_trace.read_trace = orig
+src = open(os.path.join(HERE, "ticket_rows.py"), encoding="utf-8").read()
+want("one reader: ticket_rows.py keeps no trace rule of its own (no allowed(), no EXIT or LINE pattern)",
+     "def allowed(" not in src and "EXIT = " not in src and "LINE = " not in src and "SYSTEM = " not in src)
+want("trace: a process's own chdir places its '..' paths (file_trace's rule): the test's own /tmp sibling is no outside",
+     tr('106 chdir("/tmp/t/repo") = 0', '106 newfstatat(AT_FDCWD, "../x/heavy.py", {st_mode=S_IFREG|0644}, 0) = 0') == (True, []))
 
 # The workflow job: read-only, main's driver, records outside the release, no status and no secret.
 HERE = os.path.dirname(os.path.abspath(__file__))
