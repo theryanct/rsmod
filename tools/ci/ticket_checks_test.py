@@ -215,8 +215,18 @@ for line, path, why in (('100 openat(AT_FDCWD, "/proc/self/environ", O_RDONLY) =
                         ('100 statfs("/selinux", {f_type=0x1}) = 0', "/selinux", "/selinux when it is there"),
                         ('100 newfstatat(AT_FDCWD, "/selinux", 0x7f, 0) = -1 ENOENT (No such file or directory)', "/selinux",
                          "/selinux looked up by another call"),
-                        ('100 chdir("/tmpx") = 0', "/tmpx", "a chdir into a folder that only starts like /tmp")):
+                        ('100 chdir("/tmpx") = 0', "/tmpx", "a chdir into a folder that only starts like /tmp"),
+                        ('100 statfs("/home/runner/x", {f_type=0x1}) = 0', "/home/runner/x", "a statfs of any other path"),
+                        # 12-24: Ubuntu's apport excepthook on a crash (main's workflow turns it off; a later image that
+                        # puts it elsewhere shows this read, and the row falls back to the laptop)
+                        ('100 newfstatat(AT_FDCWD, "/var/lib/dpkg/status", {st_mode=S_IFREG|0644, st_size=1263598, ...}, 0) = 0',
+                         "/var/lib/dpkg/status", "apport's read of the package list")):
     want(f"trace must-fail: {why} is outside", read(tr(line))[1] == [path])
+wf = open(os.path.join(HERE, "..", "..", ".github", "workflows", "ticket-checks.yml"), encoding="utf-8").read()
+off, checks = wf.find("- name: Turn off apport's python excepthook"), wf.find("- name: Ticket checks (op_new")
+want("workflow: apport's excepthook is turned off (only a sitecustomize that loads it) before the checks run",
+     0 <= off < checks and "grep -q apport_python_hook" in wf[off:checks] and 'sudo rm -f -- "$f"' in wf[off:checks]
+     and "APPORT-OFF removed" in wf[off:checks])
 note = "(a relative path with '..': ../rsmod-build-scripts/heavy.py)"
 got = t.trace_fields('100 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", 0x7f, 0) = 0', False, [note])
 want("record: a note's line is found by the path it names", got["outside_lines"] == [

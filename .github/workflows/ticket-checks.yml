@@ -96,6 +96,16 @@ jobs:
           script="$RUNNER_TEMP/main-checkout/tools/ci/game_cache.py"
           if [ -f "$script" ]; then python3 -I "$script" status "$MAIN_SHA"; else echo "GAME-CACHE main has no game_cache.py yet"; fi
 
+      # Ubuntu's python loads apport's excepthook from sitecustomize (even under -I): on any crash it reads the package
+      # list (/var/lib/dpkg/status, apt's config). The laptop has none. Only a sitecustomize that loads that hook goes; the
+      # runner is thrown away after the job. Fails closed: a hook placed elsewhere shows that read in the trace (laptop row).
+      - name: Turn off apport's python excepthook
+        run: |
+          for f in /usr/lib/python3*/sitecustomize.py; do
+            if [ -f "$f" ] && grep -q apport_python_hook "$f"; then sudo rm -f -- "$f"; echo "APPORT-OFF removed $f"; fi
+          done
+          echo "APPORT-OFF done"
+
       - name: Ticket checks (op_new, content_steps, cache_lints)
         run: |
           command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python

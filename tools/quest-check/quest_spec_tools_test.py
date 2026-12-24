@@ -285,10 +285,10 @@ class HookOnlyTalkRule(Tmp):
         six = [(n, "wiki-cache not present") for n in WIKI_TESTS]
         self.assertEqual([], wiki_skip_problems(six, here=False))
         self.assertEqual([], wiki_skip_problems([], here=True))
-        self.assertIn("not in WIKI_TESTS", wiki_skip_problems(six + [("test_new", "rev243 dumps not present")], here=False)[0])
-        self.assertIn("yet skipped", wiki_skip_problems(six[:1], here=True)[0])
-        self.assertIn("yet ran", wiki_skip_problems(six[1:], here=False)[0])
-        self.assertIn("pinned at 6", wiki_skip_problems(six, here=False, tests=WIKI_TESTS[:5])[0])
+        self.assertIn("not in WIKI_TESTS", " ".join(wiki_skip_problems(six + [("test_new", "rev243 dumps not present")], here=False)))
+        self.assertIn("yet skipped", " ".join(wiki_skip_problems(six[:1], here=True)))
+        self.assertIn("yet ran", " ".join(wiki_skip_problems(six[1:], here=False)))
+        self.assertIn("pinned at 6", " ".join(wiki_skip_problems(six, here=False, tests=WIKI_TESTS[:5])))
         self.assertEqual([], wiki_skip_problems(six + [("test_other", "no imp_catcher.dialogue")], here=False))
         self.assertEqual(6, len(set(WIKI_TESTS)))
         names = {m for c in unittest.TestCase.__subclasses__() for m in dir(c)} | {
