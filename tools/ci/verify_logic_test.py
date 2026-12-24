@@ -16,8 +16,11 @@ CSHA = "931532000" + "1" * 31
 CDESC = (f"RELEASE-COUNT ok sha={CSHA[:9]} classes=122/122 exceptions=1 tests=793 strict=12/12 boot=96s static=41/41 "
          "units=4810 op_new=0 mode=short")[:140]
 CSTATUS = {"context": "release-count", "state": "success", "description": CDESC, "created_at": "2026-12-23T23:20:00Z",
-           "target_url": "https://github.com/theryanct/rsmod/actions/runs/5"}
-CTARGET = {"path": ".github/workflows/release-count.yml", "event": "workflow_run", "head_branch": "main"}
+           "target_url": "https://github.com/theryanct/rsmod/actions/runs/5", "creator": {"login": "github-actions[bot]"}}
+CLOG = (f"RELEASE-COUNT-PR sha={CSHA} open_prs=1\n{CDESC} form=content integ_tests=None\n  FORM kind=content\n"
+        "RELEASE-COUNT-STATUS state=success")
+CTARGET = {"path": ".github/workflows/release-count.yml", "event": "workflow_run", "head_branch": "main",
+           "status": "completed", "conclusion": "success", "log": CLOG}
 CRUNS = [{"id": 1, "name": "Focused integration", "status": "completed", "updated_at": "2026-12-23T23:03:00Z"},
          {"id": 2, "name": "Batch boot", "status": "completed", "updated_at": "2026-12-23T23:19:00Z"}]
 
@@ -184,6 +187,17 @@ CASES = [
       count_case(runs=CRUNS + [{"id": 9, "name": "Strict quests", "status": "in_progress", "updated_at": "2026-12-23T23:00:00Z"}])[0],
       count_case(runs=CRUNS + [{"id": 9, "name": "Batch boot", "status": "completed", "updated_at": "2026-12-23T23:30:00Z"}])[0]],
      [False] * 12),
+    # 12-24 review prep: a status is tied to the real workflow run that counted this sha
+    ("release count (must-fail): posted by a person's token with a real run's link; the linked run still going or red; "
+     "its log counted another sha, never printed this verdict, or posted another state",
+     [count_case(statuses=[dict(CSTATUS, creator={"login": "someone"})])[0],
+      count_case(statuses=[{k: v for k, v in CSTATUS.items() if k != "creator"}])[0],
+      count_case(target=dict(CTARGET, status="in_progress"))[0], count_case(target=dict(CTARGET, conclusion="failure"))[0],
+      count_case(target=dict(CTARGET, log=CLOG.replace(f"sha={CSHA}", "sha=" + "b" * 40)))[0],
+      count_case(target=dict(CTARGET, log=CLOG.replace(CDESC, "RELEASE-COUNT ok sha=931532000 classes=1/1")))[0],
+      count_case(target=dict(CTARGET, log=CLOG.replace("state=success", "state=failure")))[0],
+      count_case(target=dict(CTARGET, log=""))[0]],
+     [False] * 8),
     ("release count: the newest status counts (a red one superseded by a green one passes; the reverse fails); runs of "
      "other workflows don't age it",
      [count_case(statuses=[dict(CSTATUS, state="failure", created_at="2026-12-23T23:10:00Z"), CSTATUS])[0],
