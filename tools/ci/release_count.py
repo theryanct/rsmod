@@ -214,7 +214,9 @@ def twice_in_run(focused):
 def reuse_problems(boot, min_units=None):
     """(E) 12-24: the boot run's REUSED-* lines, judged by reuse_lines.check (the same reader verify uses).
     boot.reuse = {lines: [[job, text]], jobs: [[name, conclusion]], tree, real_run,
-    lookup: {"<run>/<job>": {run, job, log}}}, collected from GitHub by the caller. A REUSED line in the boot log without
+    lookup: {"<run>/<job>": {run, job, log}}, boot: {status, conclusion, steps, listed, union} (job boot's steps and the
+    boot_checks lists, twins contract 2, 2b; missing: a BOOTSTATIC line is red)}, collected from GitHub by the caller
+    (release_evidence.reuse_evidence). A REUSED line in the boot log without
     that block is red: it can't be judged. min_units: the limit a UNIT twin's own count must meet (3.2 review S3).
     -> ([problems], {kind: twin} when every line passed, else {})."""
     lines = boot.get("own_lines") or boot.get("lines") or []
@@ -227,7 +229,7 @@ def reuse_problems(boot, min_units=None):
     ok, problems, twins, _ = rl.check([tuple(x) for x in reuse.get("lines") or []],
                                       [tuple(x) for x in reuse.get("jobs") or []], reuse.get("tree"),
                                       bool(reuse.get("real_run")), lambda r, j: looked.get(f"{r}/{j}"),
-                                      rl.MIN_UNITS if min_units is None else min_units)
+                                      rl.MIN_UNITS if min_units is None else min_units, boot=reuse.get("boot"))
     return [f"reused: {x}" for x in problems], (twins if ok else {})
 
 
