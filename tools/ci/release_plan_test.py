@@ -964,7 +964,7 @@ def compiled_count_cases(full, base):
         and "value: ${{ jobs.unit.outputs.compiled }}" in base.split("\njobs:\n")[0])
     calls = [b for b in re.split(r"\n  (?=[a-z-]+:\n)", boot) if "uses: ./.github/workflows/nightly-ci.yml" in b]
     yield "compiled: Batch boot's full and integ hand base's count to the parts", (
-        len(calls) == 2 and all("      compiled: ${{ needs.base.outputs.compiled }}" in b and "needs: [scope, boot, base]" in b
+        len(calls) == 2 and all("      compiled: ${{ needs.base.outputs.compiled }}" in b and "needs: [scope, base]" in b
                                 for b in calls))
     text = full.replace("\r\n", "\n")
     yield "compiled: the parts take the count as an input, empty by default", re.search(
@@ -1934,6 +1934,109 @@ def what_unread_cases():
            bool(m) and m.group(1) == "yes")
 
 
+def job_block(text, job):
+    """One job's whole block of a workflow (the same line-based reading as job_steps), '' when there is none."""
+    jobs = text.replace("\r\n", "\n").split("\njobs:\n", 1)[-1]
+    for block in re.split(r"\n(?=  [A-Za-z0-9_-]+:\n)", "\n" + jobs):
+        if block.strip().split(":", 1)[0] == job:
+            return block
+    return ""
+
+
+def needs_of(text, job):
+    """The jobs a job needs: `needs: x` or `needs: [x, y]`; None when the job or its needs line is missing."""
+    m = re.search(r"\n    needs: (\[[^\]\n]*\]|[A-Za-z0-9_-]+)\n", job_block(text, job) + "\n")
+    return None if not m else [x.strip() for x in m.group(1).strip("[]").split(",") if x.strip()]
+
+
+def boot_problems(boot):
+    """[why]: the whole suite (Batch boot's full and integ) waits for base, not for boot; rail-gate still needs boot
+    (12-24, long-run legs: the parts take nothing from boot, so waiting for it cost 2:18-3:21 a run)."""
+    out = []
+    for job in ("full", "integ"):
+        n = needs_of(boot, job)
+        if n is None or "base" not in n or "boot" in n:
+            out.append(f"{job} needs {n}: base, never boot")
+    if "boot" not in (needs_of(boot, "rail-gate") or []):
+        out.append(f"rail-gate needs {needs_of(boot, 'rail-gate')}: boot too")
+    return out
+
+
+def probes_problems(night):
+    """[why]: the unlock-gate probes (report-only, static) run in a job of their own beside the parts, never on the report
+    job's path, and their table still reaches the report's integ-report artifact (.data/integ/unlock-probes.tsv)."""
+    out, tool = [], "tools/quest-check/unlock_probes.py"
+    runners = [j for j in re.findall(r"\n  ([A-Za-z0-9_-]+):\n", "\n" + night.replace("\r\n", "\n").split("\njobs:\n", 1)[-1])
+               if tool in job_block(night, j)]
+    if "report" in runners:
+        out.append("the report job runs the probes itself")
+    own = [j for j in runners if j not in ("report", "shard")]
+    if len(own) != 1:
+        return out + [f"no one job of its own runs the probes ({runners})"]
+    steps = job_steps(night, own[0])
+    run = [s for s in steps if tool in s]
+    if not run or "continue-on-error: true" not in run[0]:
+        out.append("the probes step does not go on on error (report-only)")
+    if needs_of(night, own[0]) not in (["base"], None):
+        out.append(f"the probes job waits for {needs_of(night, own[0])}, not only base")
+    up = [s for s in steps if "actions/upload-artifact" in s and "name: unlock-probes-${{ github.sha }}-${{ github.run_id }}" in s]
+    if not up or "path: .data/integ/unlock-probes.tsv" not in up[0] or "if: always()" not in up[0]:
+        out.append("the probes job does not upload .data/integ/unlock-probes.tsv as unlock-probes-<sha>-<run>, always")
+    if own[0] not in (needs_of(night, "report") or []):
+        out.append(f"report needs {needs_of(night, 'report')}: not the probes job, so it may miss the table")
+    # review S2: with two needs, always() is what keeps the report (ran_once, evidence, DoD, QH) running when the probes job
+    # is skipped or red, and the gate step still reads the shards' own result
+    if not re.search(r"\n    if: always\(\)\n", job_block(night, "report").replace("\r\n", "\n") + "\n"):
+        out.append("report is not `if: always()`: a skipped or red probes job would skip the report's gates")
+    gate = [s for s in job_steps(night, "report") if s.startswith("name: Fail if any integration test failed")]
+    if not gate or "if: needs.shard.result != 'success' || " not in gate[0]:
+        out.append("report's gate step does not fail on the shards' own result")
+    rsteps = job_steps(night, "report")
+    down = [i for i, s in enumerate(rsteps) if "actions/download-artifact" in s and "name: unlock-probes-${{ github.sha }}-${{ github.run_id }}" in s]
+    report_up = [i for i, s in enumerate(rsteps) if "name: integ-report-" in s and "path: .data/integ/*" in s]
+    if not down or "path: .data/integ\n" not in rsteps[down[0]] + "\n" or "continue-on-error: true" not in rsteps[down[0]]:
+        out.append("report does not take the probes' table into .data/integ (going on without it)")
+    elif not report_up or down[0] > report_up[0]:
+        out.append("report takes the probes' table after its integ-report upload")
+    return out
+
+
+def legs_cases():
+    """Long-run legs (12-24): the whole suite no longer waits for boot, the probes are off the report's path."""
+    wfd = os.path.join(HERE, "..", "..", ".github", "workflows")
+    with open(os.path.join(wfd, "batch-boot.yml"), encoding="utf-8") as f:
+        boot = f.read()
+    with open(os.path.join(wfd, "nightly-ci.yml"), encoding="utf-8") as f:
+        night = f.read()
+    yield f"legs: the whole suite waits for base, not boot; rail-gate needs boot {boot_problems(boot)}", boot_problems(boot) == []
+    for job in ("integ", "full"):
+        back = re.sub(rf"(\n  {job}:\n    needs: )\[scope, base\]", r"\1[scope, boot, base]", boot.replace("\r\n", "\n"))
+        yield f"legs (must fail): boot back in {job}'s needs", back != boot.replace("\r\n", "\n") and boot_problems(back) != []
+    no_gate = re.sub(r"(\n  rail-gate:\n(?:    [^\n]*\n)*?    needs: \[)scope, boot, ", r"\1scope, ", boot.replace("\r\n", "\n"))
+    yield "legs (must fail): rail-gate without boot", no_gate != boot.replace("\r\n", "\n") and boot_problems(no_gate) != []
+    yield "legs: ... the real file as CRLF reads the same", boot_problems(boot.replace("\n", "\r\n")) == []
+    yield f"legs: the unlock-gate probes run beside the parts, their table reaches the report {probes_problems(night)}", (
+        probes_problems(night) == [])
+    n = night.replace("\r\n", "\n")
+    run_step = ("      - name: Unlock-gate probes (report)\n        continue-on-error: true\n"
+                "        run: python3 -I tools/quest-check/unlock_probes.py --repo .\n")
+    back = n.replace("      - name: Stage visibility (gate, new only)\n", run_step + "\n      - name: Stage visibility (gate, new only)\n", 1)
+    yield "legs (must fail): the probes back on the report job's path", back != n and probes_problems(back) != []
+    loose = n.replace("    needs: [shard, unlock-probes]\n", "    needs: shard\n")
+    yield "legs (must fail): report no longer waits for the probes job", loose != n and probes_problems(loose) != []
+    late = n.replace("          path: .data/integ\n", "          path: .data/elsewhere\n", 1)
+    yield "legs (must fail): the probes' table taken into another folder", late != n and probes_problems(late) != []
+    hard = n.replace("        continue-on-error: true\n        run: python3 -I tools/quest-check/unlock_probes.py",
+                     "        run: python3 -I tools/quest-check/unlock_probes.py", 1)
+    yield "legs (must fail): the probes step red on error", hard != n and probes_problems(hard) != []
+    yield "legs: ... the real file as CRLF reads the same", probes_problems(night.replace("\n", "\r\n")) == []
+    rep = job_block(n, "report")
+    no_always = n.replace(rep, rep.replace("\n    if: always()\n", "\n", 1), 1)
+    yield "legs (must fail): report without `if: always()`", no_always != n and probes_problems(no_always) != []
+    no_shard = n.replace("        if: needs.shard.result != 'success' || ", "        if: ", 1)
+    yield "legs (must fail): report's gate step not reading the shards' result", no_shard != n and probes_problems(no_shard) != []
+
+
 def main():
     # The made-up game's handful of tests would count as a large bundle by its own times: the real table is used, as in CI.
     at_always = at.REGISTRY_TESTS | at.SPAWN_TESTS
@@ -1955,7 +2058,7 @@ def main():
         cases += list(short_cases(d))
     real_src = uses.Sources(os.path.join(HERE, "..", ".."))
     cases += list(real_lists(real_src)) + list(standard_real(real_src))
-    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases()) + list(legs_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)
