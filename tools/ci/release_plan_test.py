@@ -227,6 +227,42 @@ def tools_only_cases(g):
             if a[0] != b[0] or a[1] != b[1] or a[0].startswith("mode=affected (tools-only"):
                 wrong.append(p)
     yield f"tools-only: each of the {sum(c == 'full' for c, _, _ in rows)} real full rows answers as without the tools rule {wrong}", not wrong and any(c == "full" for c, _, _ in rows)
+    # gate (12-24, #396/#397): a gate file runs everything, by short_release.blocked() itself
+    not_full = [p for c, p, _ in rows if c == "full" and not g.choose({at_row(p): "x\n"}, patch=game_set)[0].startswith("mode=full")]
+    yield (f"gate: each of the {sum(c == 'full' for c, _, _ in rows)} real full rows alone runs everything {not_full}",
+           not not_full and sum(c == "full" for c, _, _ in rows) >= 60)
+    first, picked, _ = g.choose({at_row(tools_rows[0]): "x\n"}, patch=game_set)
+    yield f"gate: a real tools row alone still runs the standard set ({tools_rows[0]})", (
+        first.startswith("mode=affected (tools-only: standard set, 1 path(s)") and set(picked) == {"WalkTest"})
+    for path, why in (("tools/ci/release_count.py", "#397's gate file"), ("tools/ci/new_gate.py", "a new file under tools/ci/"),
+                      ("tools/rail/x.sh", "tools/rail/"), ("tools/quest-check/x.py", "tools/quest-check/"),
+                      ("tools/quests/x.py", "tools/quests/"), (".github/workflows/new.yml", "a new workflow")):
+        first, _, text = g.choose({path: "x\n"}, patch=game_set)
+        yield f"gate: {why} ({path}) runs everything and says so", (
+            first.startswith("mode=full (1 gate file(s), e.g. " + path + ": ") or first.startswith("mode=full (1 core file(s)")) and (
+            f"gate {path}: " in text or "core " in text)
+    first, _, text = g.choose({"tools/ci/release_count.py": "x\n", "tools/ci/release_count_test.py": "y\n"}, patch=game_set)
+    yield "gate: #397's real shape (a gate and its test) runs everything", first.startswith("mode=full (2 gate file(s), e.g. tools/ci/release_count.py: CI and its gates)")
+    a = g.choose({"tools/x.py": "pass\n"}, patch=game_set)
+    b = g.choose({"tools/x.py": "pass\n"}, patch=game_set + "at.gate_files = lambda *a, **k: []\n")
+    yield "gate: a tool outside BLOCKED's folders (tools/x.py) answers exactly as without the gate rule", a[0] == b[0] and a[1] == b[1] and not a[0].startswith("mode=full (1 gate")
+    for changes, why in (([PICK + "main/kotlin/Pick.kt"], "game code"), (["README.md"], "documents"),
+                         (["api/testing/src/main/kotlin/Harness.kt"], "core code")):
+        a = g.choose(changes, patch=game_set)
+        b = g.choose(changes, patch=game_set + "at.gate_files = lambda *a, **k: [('x', 'must not be asked')]\n")
+        c = g.choose(changes, patch=game_set + "at.gate_files = lambda *a, **k: []\n")
+        yield f"gate: {why} answers byte for byte as without the gate rule (never asked)", a == c and (a == b or b[0].startswith("mode=full (1 core"))
+    boom = game_set + "import short_release as _sr\n_sr.changes = lambda *a: (_ for _ in ()).throw(RuntimeError('boom'))\n"
+    first, _, _ = g.choose({"tools/ci/release_count.py": "x\n"}, patch=boom)
+    yield f"gate (must fail closed): an error in the gate rule runs everything ({first[:110]})", first.startswith(
+        "mode=full (1 gate file(s), e.g. tools/ci/release_count.py: the gate rule could not be read (RuntimeError: boom))")
+    # rule 2b decides a quest gate's exception list that grew: called, not copied (a stand-in that clears it)
+    first, _, _ = g.choose({"tools/quest-check/x_allow.tsv": "row\n"},
+                           patch=game_set + "import short_release as _sr\n_sr.row_rules = lambda *a: (lambda p: [])\n")
+    yield f"gate: a quest-gate exception list rule 2b clears is no gate file ({first[:80]})", not first.startswith("mode=full (1 gate")
+    first, _, _ = g.choose({"tools/quest-check/x_allow.tsv": "row\n"},
+                           patch=game_set + "import short_release as _sr\n_sr.row_rules = lambda *a: (lambda p: ['a row for no quest of this change'])\n")
+    yield "gate: ... and one rule 2b refuses runs everything", first.startswith("mode=full (1 gate file(s), e.g. tools/quest-check/x_allow.tsv: a row for no quest")
 
 
 def standard_real(src):
