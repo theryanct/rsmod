@@ -65,6 +65,11 @@ def main(argv):
         tasks, others = pack(before, argv[2], argv[3] if len(argv) == 4 else CACHE)
         size = sum(os.path.getsize(os.path.join(argv[2], x)) for x in os.listdir(argv[2]))
         print(f"COMPILED {len(tasks)} compile results handed on, {size / 1e6:.0f} MB; {others} other new entries stay here")
+        # The step's output `handed` (base.yml unit -> the six parts): 0 = nothing was uploaded, so a part does not try
+        # to download it (an error marker for nothing); any other value, or none at all, and the part downloads.
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                f.write(f"handed={len(tasks)}\n")
         return 0
     print(__doc__)
     return 2

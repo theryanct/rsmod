@@ -29,7 +29,8 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import base_checks  # noqa: E402  (scope_problems, reach: the one 1/3 limit)
+import base_checks  # noqa: E402
+import gh_logs  # noqa: E402  (scope_problems, reach: the one 1/3 limit)
 import ship_status  # noqa: E402
 
 REPO = "theryanct/rsmod"
@@ -188,7 +189,11 @@ class Gh:
         keys = [j["id"] for j in jobs if j["name"] == "key"]
         if len(keys) != 1:
             return None
-        lines = set(re.findall(r"^\S+ +WHAT: (.*?)\r?$", self._run("api", f"repos/{self.repo}/actions/jobs/{keys[0]}/logs"), re.M))
+        try:
+            log = gh_logs.job_log(self.repo, keys[0])
+        except gh_logs.GhLogError as e:
+            raise GhError(str(e)) from None
+        lines = set(re.findall(r"^\S+ +WHAT: (.*?)\r?$", log, re.M))
         return lines.pop().strip() if len(lines) == 1 else None
 
     def dispatch(self, workflow, ref, fields):
