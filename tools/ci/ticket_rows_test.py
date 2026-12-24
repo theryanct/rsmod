@@ -238,6 +238,8 @@ if sys.platform.startswith("linux") and shutil.which("strace"):
     want("real: the record carries sha, tree, main, the driver's blob and its command as the hook writes it",
          recs["part_tests"]["sha"] and recs["part_tests"]["main"] == recs["part_tests"]["sha"]
          and recs["part_tests"]["driver"] == t.blob(t.__file__) and recs["part_tests"]["cmd"] == ["python", "-I", "tools/ci/part_tests.py", "origin/main"])
+    want("real: the record carries the blob of each reader beside the driver (file_trace.py, ticket_checks.py)",
+         recs["part_tests"].get("readers") == {f"tools/ci/{n}": t.blob(os.path.join(HERE, n)) for n in ("file_trace.py", "ticket_checks.py")})
     intr = json.load(open(os.path.join(out, "interruption.json")))
     want("real: the interruption record holds every InterruptionTest report of the XML (the hook's own check reads them)",
          intr["reports"] == ["<testsuite i='1'/>"] and intr["xml_folders"] == ["focused-xml-x-1"] and intr["sha"] == recs["part_tests"]["sha"])

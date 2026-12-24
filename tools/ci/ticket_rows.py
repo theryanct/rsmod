@@ -55,6 +55,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import file_trace  # noqa: E402  main's one trace reader (12-24 A1), beside this driver
 import ticket_checks  # noqa: E402  its record fields (every outside path, no cap, each with its first trace line)
+READERS = ("file_trace.py", "ticket_checks.py")
 
 
 def argv(name, xml):
@@ -135,7 +136,9 @@ def main(args):
     common = {"sha": git(release, "rev-parse", "HEAD"), "tree": git(release, "rev-parse", "HEAD^{tree}"),
               "main": git(release, "rev-parse", "origin/main"), "base": git(release, "merge-base", "origin/main", "HEAD"),
               "run": int(os.environ.get("GITHUB_RUN_ID") or 0), "attempt": int(os.environ.get("GITHUB_RUN_ATTEMPT") or 0),
-              "driver": blob(os.path.abspath(__file__)), "python": platform.python_version(), "platform": sys.platform}
+              "driver": blob(os.path.abspath(__file__)), "python": platform.python_version(), "platform": sys.platform,
+              # what judged beside the driver: the hook takes a record only when each blob is main's too (12-24)
+              "readers": {f"tools/ci/{n}": blob(os.path.join(HERE, n)) for n in READERS}}
     common["xml_folders"] = sorted(d for d in os.listdir(xml) if os.path.isdir(os.path.join(xml, d)))
     # The interruption row is the hook's own Python over the XML (check_interruption): its input, read here by this
     # driver before any tool of the release runs, so the hook judges it without downloading the XML itself.
