@@ -98,7 +98,9 @@ def is_test(path):
 # Gate DATA that decides a release's route as much as a script does (tools-only review B1, 12-24): a change to one
 # needs a mapped fixture in the same diff, like a gate script. tools_only_test.py pins both files' contents, so a
 # widened list or a shrunk standard set is red there AND here unless the test changes with it.
-GATE_DATA = ("tools/ci/tools_only_paths.tsv", "tools/ci/standard_set.txt")
+# notice_places_allow.tsv (3.5, op_new): each row lets a boss notice stand away from its arena; op_new_test.py pins the
+# rows by name.
+GATE_DATA = ("tools/ci/tools_only_paths.tsv", "tools/ci/standard_set.txt", "tools/ci/notice_places_allow.tsv")
 
 
 def is_code(path):

@@ -721,6 +721,9 @@ TO_LIST, TO_SET, TO_TEST = "tools/ci/tools_only_paths.tsv", "tools/ci/standard_s
 TO_GMAP = {TO_LIST: [TO_TEST], TO_SET: [TO_TEST]}
 TO_FIX = {TO_TEST: "TOOLS-ONLY-FIXTURES cases="}
 TO_FOUND = {"TOOLS-ONLY-FIXTURES cases=": True}
+NP_GMAP = {"tools/ci/notice_places_allow.tsv": ["tools/ci/op_new_test.py"]}
+NP_FIX = {"tools/ci/op_new_test.py": "OP-NEW-FIXTURES cases="}
+NP_FOUND = {"OP-NEW-FIXTURES cases=": True}
 CASES += [
     ("gate data: the tools-only list changed alone (the reviewer's flip) is red",
      rail([TO_LIST], gmap=TO_GMAP, fixtures=TO_FIX, found=TO_FOUND), False),
@@ -732,7 +735,11 @@ CASES += [
      rail([TO_LIST, TO_TEST], gmap=TO_GMAP, fixtures=TO_FIX, found={}), False),
     ("gate data: the list needs the ci-rail line too",
      rail([TO_LIST, TO_TEST], ship=rr.parse_ship(""), gmap=TO_GMAP, fixtures=TO_FIX, found=TO_FOUND), False),
-    ("gate data: the real features.toml maps both files",
+    ("gate data (3.5): the boss-notice places list changed alone is red; with op_new_test.py in the diff it passes",
+     (rail(["tools/ci/notice_places_allow.tsv"], gmap=NP_GMAP, fixtures=NP_FIX, found=NP_FOUND),
+      rail(["tools/ci/notice_places_allow.tsv", "tools/ci/op_new_test.py"], gmap=NP_GMAP, fixtures=NP_FIX, found=NP_FOUND)),
+     (False, True)),
+    ("gate data: the real features.toml maps every file of GATE_DATA (the places list too)",
      all(rr.tomllib.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features.toml"), encoding="utf-8")
          .read())["gates"].get(p) for p in rr.GATE_DATA), True),
 ]

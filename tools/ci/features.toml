@@ -82,6 +82,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 # The ticket's checks on GitHub (ticket-checks.yml): the same files as the laptop ticket's copies.
 "tools/ci/ticket_checks.py" = ["tools/ci/ticket_checks_test.py"]
 "tools/ci/op_new.py" = ["tools/ci/op_new_test.py"]
+# The far notice tiles op_new takes as a boss's own: guarded rows, each pinned by name in op_new_test.py (12-24).
+"tools/ci/notice_places_allow.tsv" = ["tools/ci/op_new_test.py"]
 "tools/ci/content_steps.py" = ["tools/ci/content_steps_test.py"]
 # Finished branches pruned on GitHub (branch-prune.yml, 12-23).
 "tools/ci/branch_prune.py" = ["tools/ci/branch_prune_test.py"]
