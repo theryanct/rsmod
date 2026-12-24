@@ -639,6 +639,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
         run: python3 -I tools/ci/ticket_checks_test.py
 
+      # The ticket's reading rows on GitHub (focused-integ.yml's ticket-rows job): the driver's fixtures, strace included.
+      - name: Ticket rows fixtures
+        id: check_ticket_rows_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
+        run: python3 -I tools/ci/ticket_rows_test.py
+
       - name: Op new fixtures
         id: check_op_new_fixtures
         if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
