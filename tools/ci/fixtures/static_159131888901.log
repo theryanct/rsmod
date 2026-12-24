@@ -1,0 +1,221 @@
+﻿2026-12-24T02:34:24.9529411Z Current runner version: '2.338.2'
+2026-12-24T02:34:24.9549893Z ##[group]Runner Image Provisioner
+2026-12-24T02:34:24.9550641Z Hosted Compute Agent
+2026-12-24T02:34:24.9551100Z Version: 20261207.648
+2026-12-24T02:34:24.9551659Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-24T02:34:24.9552244Z Build Date: 2026-12-07T12:11:09Z
+2026-12-24T02:34:24.9552811Z Worker ID: {61737e56-1f24-41cf-9bd5-cb10833b3ddc}
+2026-12-24T02:34:24.9553414Z Region: westus3
+2026-12-24T02:34:24.9553864Z Cloud: Azure
+2026-12-24T02:34:24.9554334Z ##[endgroup]
+2026-12-24T02:34:24.9555477Z ##[group]Operating System
+2026-12-24T02:34:24.9556045Z Ubuntu
+2026-12-24T02:34:24.9556480Z 26.04.1
+2026-12-24T02:34:24.9556894Z LTS
+2026-12-24T02:34:24.9557340Z ##[endgroup]
+2026-12-24T02:34:24.9557786Z ##[group]Runner Image
+2026-12-24T02:34:24.9558253Z Image: ubuntu-26.04
+2026-12-24T02:34:24.9558782Z Version: 20261214.36.1
+2026-12-24T02:34:24.9560195Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-24T02:34:24.9561476Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-24T02:34:24.9562276Z ##[endgroup]
+2026-12-24T02:34:24.9563245Z ##[group]GITHUB_TOKEN Permissions
+2026-12-24T02:34:24.9565004Z Contents: read
+2026-12-24T02:34:24.9565571Z Metadata: read
+2026-12-24T02:34:24.9566033Z ##[endgroup]
+2026-12-24T02:34:24.9567785Z Secret source: Actions
+2026-12-24T02:34:24.9568511Z Cache mode: write
+2026-12-24T02:34:24.9569071Z Prepare workflow directory
+2026-12-24T02:34:24.9828422Z Prepare all required actions
+2026-12-24T02:34:24.9886702Z Getting action download info
+2026-12-24T02:34:25.3422919Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-24T02:34:25.5035033Z Complete job name: static
+2026-12-24T02:34:25.5806304Z ##[group]Run actions/checkout@v4
+2026-12-24T02:34:25.5807033Z with:
+2026-12-24T02:34:25.5807408Z   fetch-depth: 0
+2026-12-24T02:34:25.5807819Z   repository: theryanct/rsmod
+2026-12-24T02:34:25.5811392Z   token: ***
+2026-12-24T02:34:25.5811791Z   ssh-strict: true
+2026-12-24T02:34:25.5812184Z   ssh-user: git
+2026-12-24T02:34:25.5812575Z   persist-credentials: true
+2026-12-24T02:34:25.5813007Z   clean: true
+2026-12-24T02:34:25.5813404Z   sparse-checkout-cone-mode: true
+2026-12-24T02:34:25.5813850Z   fetch-tags: false
+2026-12-24T02:34:25.5814246Z   show-progress: true
+2026-12-24T02:34:25.5814643Z   lfs: false
+2026-12-24T02:34:25.5815018Z   submodules: false
+2026-12-24T02:34:25.5815408Z   set-safe-directory: true
+2026-12-24T02:34:25.5815849Z   allow-unsafe-pr-checkout: false
+2026-12-24T02:34:25.5816461Z ##[endgroup]
+2026-12-24T02:34:25.6656043Z Syncing repository: theryanct/rsmod
+2026-12-24T02:34:25.6657542Z ##[group]Getting Git version info
+2026-12-24T02:34:25.6658211Z Working directory is '/home/runner/work/rsmod/rsmod'
+2026-12-24T02:34:25.6659354Z [command]/usr/bin/git version
+2026-12-24T02:34:25.6680520Z git version 2.56.1
+2026-12-24T02:34:25.6697858Z ##[endgroup]
+2026-12-24T02:34:25.6710610Z Temporarily overriding HOME='/home/runner/work/_temp/f629f3e8-c7be-4de5-af3c-dc4738a44385' before making global git config changes
+2026-12-24T02:34:25.6712618Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T02:34:25.6715517Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rsmod/rsmod
+2026-12-24T02:34:25.6803924Z Deleting the contents of '/home/runner/work/rsmod/rsmod'
+2026-12-24T02:34:25.6813225Z ##[group]Initializing the repository
+2026-12-24T02:34:25.6814800Z [command]/usr/bin/git init /home/runner/work/rsmod/rsmod
+2026-12-24T02:34:25.6967560Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-24T02:34:25.6968717Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-24T02:34:25.6970112Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-24T02:34:25.6971118Z hint: call:
+2026-12-24T02:34:25.6971766Z hint:
+2026-12-24T02:34:25.6972829Z hint: 	git config --global init.defaultBranch <name>
+2026-12-24T02:34:25.6973660Z hint:
+2026-12-24T02:34:25.6974683Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-24T02:34:25.6976003Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-24T02:34:25.6977014Z hint:
+2026-12-24T02:34:25.6977591Z hint: 	git branch -m <name>
+2026-12-24T02:34:25.6978043Z hint:
+2026-12-24T02:34:25.6978591Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-24T02:34:25.6981063Z Initialized empty Git repository in /home/runner/work/rsmod/rsmod/.git/
+2026-12-24T02:34:25.6991118Z [command]/usr/bin/git remote add origin https://github.com/theryanct/rsmod
+2026-12-24T02:34:25.7046825Z ##[endgroup]
+2026-12-24T02:34:25.7048083Z ##[group]Disabling automatic garbage collection
+2026-12-24T02:34:25.7050340Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-24T02:34:25.7084586Z ##[endgroup]
+2026-12-24T02:34:25.7085909Z ##[group]Setting up auth
+2026-12-24T02:34:25.7090557Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T02:34:25.7124174Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T02:34:25.8614293Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T02:34:25.8642846Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T02:34:25.8874379Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T02:34:25.8903210Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T02:34:25.9131078Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-24T02:34:25.9219059Z ##[endgroup]
+2026-12-24T02:34:25.9220393Z ##[group]Fetching the repository
+2026-12-24T02:34:25.9227024Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-24T02:34:30.4296306Z From https://github.com/theryanct/rsmod
+2026-12-24T02:34:30.4297709Z  * [new branch]          bundle/content-c10      -> origin/bundle/content-c10
+2026-12-24T02:34:30.4298175Z  * [new branch]          bundle/content-c3b      -> origin/bundle/content-c3b
+2026-12-24T02:34:30.4298627Z  * [new branch]          bundle/content-c5b      -> origin/bundle/content-c5b
+2026-12-24T02:34:30.4299165Z  * [new branch]          bundle/content-c6       -> origin/bundle/content-c6
+2026-12-24T02:34:30.4299967Z  * [new branch]          bundle/content-c6-isok  -> origin/bundle/content-c6-isok
+2026-12-24T02:34:30.4300691Z  * [new branch]          bundle/content-c7       -> origin/bundle/content-c7
+2026-12-24T02:34:30.4301171Z  * [new branch]          bundle/content-c8       -> origin/bundle/content-c8
+2026-12-24T02:34:30.4301578Z  * [new branch]          bundle/content-c8d      -> origin/bundle/content-c8d
+2026-12-24T02:34:30.4302022Z  * [new branch]          bundle/content-c9       -> origin/bundle/content-c9
+2026-12-24T02:34:30.4302458Z  * [new branch]          bundle/content-c9b      -> origin/bundle/content-c9b
+2026-12-24T02:34:30.4302909Z  * [new branch]          bundle/content-r2       -> origin/bundle/content-r2
+2026-12-24T02:34:30.4303365Z  * [new branch]          devops/f4-verify        -> origin/devops/f4-verify
+2026-12-24T02:34:30.4303817Z  * [new branch]          devops/tool-share       -> origin/devops/tool-share
+2026-12-24T02:34:30.4304373Z  * [new branch]          item/affected-by-row    -> origin/item/affected-by-row
+2026-12-24T02:34:30.4304962Z  * [new branch]          item/boss-araxxor-2     -> origin/item/boss-araxxor-2
+2026-12-24T02:34:30.4305682Z  * [new branch]          item/boss-corp          -> origin/item/boss-corp
+2026-12-24T02:34:30.4306277Z  * [new branch]          item/boss-drops-2       -> origin/item/boss-drops-2
+2026-12-24T02:34:30.4306707Z  * [new branch]          item/boss-duke-7        -> origin/item/boss-duke-7
+2026-12-24T02:34:30.4307185Z  * [new branch]          item/boss-hydra         -> origin/item/boss-hydra
+2026-12-24T02:34:30.4307891Z  * [new branch]          item/boss-hydra-main    -> origin/item/boss-hydra-main
+2026-12-24T02:34:30.4308565Z  * [new branch]          item/boss-hydra-r2      -> origin/item/boss-hydra-r2
+2026-12-24T02:34:30.4309071Z  * [new branch]          item/boss-kraken        -> origin/item/boss-kraken
+2026-12-24T02:34:30.4309771Z  * [new branch]          item/boss-scurrius      -> origin/item/boss-scurrius
+2026-12-24T02:34:30.4310331Z  * [new branch]          item/boss-speclint      -> origin/item/boss-speclint
+2026-12-24T02:34:30.4310814Z  * [new branch]          item/boss-toolkit-keys  -> origin/item/boss-toolkit-keys
+2026-12-24T02:34:30.4311556Z  * [new branch]          item/ci-touched-unit-tests -> origin/item/ci-touched-unit-tests
+2026-12-24T02:34:30.4312085Z  * [new branch]          item/content-b-raises   -> origin/item/content-b-raises
+2026-12-24T02:34:30.4312570Z  * [new branch]          item/content-bundle-b   -> origin/item/content-bundle-b
+2026-12-24T02:34:30.4313104Z  * [new branch]          item/cotel-on-ruff      -> origin/item/cotel-on-ruff
+2026-12-24T02:34:30.4313732Z  * [new branch]          item/cotel-r            -> origin/item/cotel-r
+2026-12-24T02:34:30.4314287Z  * [new branch]          item/curse-of-the-empty-lord -> origin/item/curse-of-the-empty-lord
+2026-12-24T02:34:30.4315136Z  * [new branch]          item/duke-prep-2-r1     -> origin/item/duke-prep-2-r1
+2026-12-24T02:34:30.4315650Z  * [new branch]          item/duke-prep-4        -> origin/item/duke-prep-4
+2026-12-24T02:34:30.4316169Z  * [new branch]          item/duke-route-drops   -> origin/item/duke-route-drops
+2026-12-24T02:34:30.4316714Z  * [new branch]          item/grade-miniquest-reward -> origin/item/grade-miniquest-reward
+2026-12-24T02:34:30.4317240Z  * [new branch]          item/karuulm-heat       -> origin/item/karuulm-heat
+2026-12-24T02:34:30.4317713Z  * [new branch]          item/ruff-closing-line  -> origin/item/ruff-closing-line
+2026-12-24T02:34:30.4318208Z  * [new branch]          item/scar-route-on-main -> origin/item/scar-route-on-main
+2026-12-24T02:34:30.4318725Z  * [new branch]          item/spider-cave-tunnels-6 -> origin/item/spider-cave-tunnels-6
+2026-12-24T02:34:30.4319275Z  * [new branch]          item/strict-raises      -> origin/item/strict-raises
+2026-12-24T02:34:30.4320049Z  * [new branch]          item/strict-wildy-teleport-limit -> origin/item/strict-wildy-teleport-limit
+2026-12-24T02:34:30.4320657Z  * [new branch]          item/test-onentry-live-start -> origin/item/test-onentry-live-start
+2026-12-24T02:34:30.4321178Z  * [new branch]          item/tools-3.3-picker   -> origin/item/tools-3.3-picker
+2026-12-24T02:34:30.4321662Z  * [new branch]          item/tools-3.3-picker-r2 -> origin/item/tools-3.3-picker-r2
+2026-12-24T02:34:30.4322118Z  * [new branch]          item/tools-3a           -> origin/item/tools-3a
+2026-12-24T02:34:30.4322598Z  * [new branch]          item/tools-verify-reads -> origin/item/tools-verify-reads
+2026-12-24T02:34:30.4323112Z  * [new branch]          item/tools-verify-reads-2 -> origin/item/tools-verify-reads-2
+2026-12-24T02:34:30.4323606Z  * [new branch]          item/weiss-boat-2       -> origin/item/weiss-boat-2
+2026-12-24T02:34:30.4324054Z  * [new branch]          item/weiss-path-3       -> origin/item/weiss-path-3
+2026-12-24T02:34:30.4324513Z  * [new branch]          item/weiss-tunnels-2    -> origin/item/weiss-tunnels-2
+2026-12-24T02:34:30.4324944Z  * [new branch]          main                    -> origin/main
+2026-12-24T02:34:30.4325361Z  * [new branch]          parked/unshipped        -> origin/parked/unshipped
+2026-12-24T02:34:30.4325975Z  * [new branch]          wip/affected-by-row-r1r2 -> origin/wip/affected-by-row-r1r2
+2026-12-24T02:34:30.4326456Z  * [new branch]          wip/araxxor-3           -> origin/wip/araxxor-3
+2026-12-24T02:34:30.4326921Z  * [new branch]          wip/release-10min-p4    -> origin/wip/release-10min-p4
+2026-12-24T02:34:30.4327397Z  * [new branch]          wip/release-3           -> origin/wip/release-3
+2026-12-24T02:34:30.4327860Z  * [new branch]          wip/release-events      -> origin/wip/release-events
+2026-12-24T02:34:30.4328331Z  * [new branch]          wip/release-two         -> origin/wip/release-two
+2026-12-24T02:34:30.4329764Z [command]/usr/bin/git branch --list --remote origin/wip/release-3
+2026-12-24T02:34:30.4337781Z   origin/wip/release-3
+2026-12-24T02:34:30.4347737Z [command]/usr/bin/git rev-parse refs/remotes/origin/wip/release-3
+2026-12-24T02:34:30.4368750Z 3af5bf32bde693db43bcf5fb5bce08f189cc7a7a
+2026-12-24T02:34:30.4372871Z ##[endgroup]
+2026-12-24T02:34:30.4373526Z ##[group]Determining the checkout info
+2026-12-24T02:34:30.4374438Z ##[endgroup]
+2026-12-24T02:34:30.4378491Z [command]/usr/bin/git sparse-checkout disable
+2026-12-24T02:34:30.4561999Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-24T02:34:30.4651360Z ##[group]Checking out the ref
+2026-12-24T02:34:30.4660519Z [command]/usr/bin/git checkout --progress --force -B wip/release-3 refs/remotes/origin/wip/release-3
+2026-12-24T02:34:31.0250449Z Switched to a new branch 'wip/release-3'
+2026-12-24T02:34:31.0255381Z branch 'wip/release-3' set up to track 'origin/wip/release-3'.
+2026-12-24T02:34:31.0288998Z ##[endgroup]
+2026-12-24T02:34:31.0340052Z [command]/usr/bin/git log -1 --format=%H
+2026-12-24T02:34:31.0363377Z 3af5bf32bde693db43bcf5fb5bce08f189cc7a7a
+2026-12-24T02:34:31.0672856Z ##[group]Run echo "TESTED-TREE $(git rev-parse 'HEAD^{tree}')"
+2026-12-24T02:34:31.0673257Z [36;1mecho "TESTED-TREE $(git rev-parse 'HEAD^{tree}')"[0m
+2026-12-24T02:34:31.0711206Z shell: /usr/bin/bash -e {0}
+2026-12-24T02:34:31.0711452Z ##[endgroup]
+2026-12-24T02:34:31.0883794Z TESTED-TREE 24a38f5c00010ee2bb85e759594d153ec09d262a
+2026-12-24T02:34:31.1053034Z ##[group]Run python3 -I tools/ci/base_checks_test.py
+2026-12-24T02:34:31.1053375Z [36;1mpython3 -I tools/ci/base_checks_test.py[0m
+2026-12-24T02:34:31.1085873Z shell: /usr/bin/bash -e {0}
+2026-12-24T02:34:31.1086107Z ##[endgroup]
+2026-12-24T02:34:36.7009716Z BASE-CHECKS-FIXTURES cases=145 ok=145
+2026-12-24T02:34:36.7114283Z ##[group]Run command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python
+2026-12-24T02:34:36.7114814Z [36;1mcommand -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python[0m
+2026-12-24T02:34:36.7115164Z [36;1mpython3 -I tools/ci/base_checks.py static[0m
+2026-12-24T02:34:36.7146983Z shell: /usr/bin/bash -e {0}
+2026-12-24T02:34:36.7147199Z ##[endgroup]
+2026-12-24T02:34:36.7254415Z /usr/bin/python
+2026-12-24T02:35:35.5344231Z [0] quest_check.py: QUEST-CHECK quests=161 gated=30 grandfathered=30 new=0 stale=0 unreadable=0
+2026-12-24T02:35:35.5344784Z [0] bound_npc_spawns.py: bound_npc_spawns: 636 bound npcs, 0 without a spawn (0 baselined)
+2026-12-24T02:35:35.5345353Z [0] give_shortcuts.py: GIVE-SHORTCUTS tests_with_give=150 offending_files=12 pairs=22 calls=28 baseline=22 new=0 fixed_not_removed=0
+2026-12-24T02:35:35.5345928Z [0] handin_use_on.py: handin-use-on: 466 pairs, 332 covered, 134 allowlisted, 0 missing
+2026-12-24T02:35:35.5346487Z [0] inline_rewards.py: inline-rewards: 42 quests offend (42 baselined, 0 new, 0 stale baseline rows)
+2026-12-24T02:35:35.5347902Z [0] real_state_values.py:   UNCHECKED: ascentofarceuus barcrawl blackknights corsaircurse daddyshome depthsofdespair dttd elementalworkshop1 enchantedkey fairytale1 fairytale2 fremennikisles fremenniktrials golem grandtree idesofmilk knightssword losttribe monkeymadness1 porcine queenofthieves reldo restlessghost ribbitingtale romeojuliet ruffsituation skippy slugmenace soulsbane tarnslair totc touristtrap tribaltotem undergroundpass
+2026-12-24T02:35:35.5349454Z [0] runtime_npc_spawns.py: runtime_npc_spawns: 0 error(s)
+2026-12-24T02:35:35.5350545Z [0] silent_progress_npcs.py: silent_progress_npcs: 81 world cases (29 progress, 52 cosmetic), 0 new, 0 stale baseline rows; 1 quest packages without a readable state ['learningtheropes']
+2026-12-24T02:35:35.5351375Z [0] transient_state.py: transient_state: 158 per-player cases, 0 unexplained, 0 gate progress
+2026-12-24T02:35:35.5351737Z [0] transport_ap_shadow.py: 
+2026-12-24T02:35:35.5352136Z [0] qh_allow_evidence.py: qh-allow-evidence: 140 allow rows (139 cite QH/Wiki/cache, 2 grandfathered), 0 new without evidence
+2026-12-24T02:35:35.5352755Z [0] progress_tests.py: PROGRESS-TESTS quests=173 writes=1436 unreadable=27 touched=0 needed=0 pinned=0 excused=0 bad=0 base=608545b06
+2026-12-24T02:35:35.5353304Z [0] baseline_ratchet.py: BASELINE-RATCHET files=0 added=0 excused=0 restamped=0 base=608545b06
+2026-12-24T02:35:35.5353777Z [0] internal_api_scan_test.py: INTERNAL-API-FIXTURES cases=43 ok=43
+2026-12-24T02:35:35.5354137Z [0] internal_api_scan.py: INTERNAL-API flagged=0 files=0 names=42 shared=6
+2026-12-24T02:35:35.5354475Z [0] transcript_diff.py: baseline: 2 known, 0 new, 0 fixed
+2026-12-24T02:35:35.5354893Z [0] arrival_floors_test.py: ARRIVAL-FLOORS-FIXTURES cases=37 ok=37
+2026-12-24T02:35:35.5355338Z [0] quest_speclint.py: {"tool": "speclint", "quest": "*", "pass": true, "score": null, "findings": [], "specs": 15}
+2026-12-24T02:35:35.5355791Z [0] quest_spec_tools_test.py: SPEC-TOOLS-FIXTURES cases=89 failed=0
+2026-12-24T02:35:35.5356168Z [skip] quest_grade: set WIKI_CACHE to a Wiki cache directory to grade specs
+2026-12-24T02:35:35.5356468Z [0] kotlin_test_imports
+2026-12-24T02:35:35.5356594Z 
+2026-12-24T02:35:35.5356675Z BASE static: green
+2026-12-24T02:35:35.5510767Z Post job cleanup.
+2026-12-24T02:35:35.6206525Z [command]/usr/bin/git version
+2026-12-24T02:35:35.6242976Z git version 2.56.1
+2026-12-24T02:35:35.6275010Z Temporarily overriding HOME='/home/runner/work/_temp/4427c3ee-d9a8-4ab0-adb1-f223d0d44288' before making global git config changes
+2026-12-24T02:35:35.6276147Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T02:35:35.6278782Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rsmod/rsmod
+2026-12-24T02:35:35.6314619Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T02:35:35.6344323Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T02:35:35.6635627Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T02:35:35.6652511Z http.https://github.com/.extraheader
+2026-12-24T02:35:35.6669743Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-24T02:35:35.6703897Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T02:35:35.6986084Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T02:35:35.7016812Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T02:35:35.7394026Z Cleaning up orphan processes
+2026-12-24T02:35:35.7706413Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

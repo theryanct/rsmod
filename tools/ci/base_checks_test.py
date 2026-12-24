@@ -234,6 +234,8 @@ BOOT_STATIC_JOB = """  boot-static:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Tested tree
+        run: echo "TESTED-TREE $(git rev-parse 'HEAD^{tree}')"
       - name: Game cache key
         id: keys
         uses: ./.github/actions/game-cache-keys

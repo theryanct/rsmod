@@ -699,7 +699,25 @@ def boot_cases():
     yield "boot: every static check has its own id and goes on after a red one", (
         len(static) >= 50 and all(s.get("id") and s.get("if") in lc.KNOWN_IFS for s in static) and len({s["id"] for s in static}) == len(static))
     yield "boot: only the two checks that compare with main stay out of main", (
-        {s["name"] for s in static if s["if"] == lc.NOT_ON_MAIN} == {"Baseline ratchet", "Part tests of new quests and bosses"})
+        {s["name"] for s in static if lc.not_on_main(s["if"])} == {"Baseline ratchet", "Part tests of new quests and bosses"})
+    yield "boot (12-23): every static check stands down on a named boot-static twin, and only on that", (
+        all(s["if"] in (lc.GOES_ON_TWIN, lc.NOT_ON_MAIN_TWIN) for s in static)
+        and not any("bootstatic" in (s.get("if") or "") for s in real if s["name"] in allowed))
+    tsteps = [{"name": "Set up"}, {"name": "A", "id": "a", "if": lc.GOES_ON_TWIN}, {"name": "B", "id": "b", "if": lc.GOES_ON_TWIN},
+              {"name": "Ratchet", "id": "r", "if": lc.NOT_ON_MAIN_TWIN}]
+
+    def tboot(twin, **got):
+        return failures.boot_rows(("A", "B", "Ratchet"), tsteps, {"Set up": "why"},
+                                  {k: {"outcome": v} for k, v in {"install": "success", **got}.items()}, False, twin)
+    skipped = {"a": "skipped", "b": "skipped", "r": "skipped"}
+    rows, line, complete = tboot("51459869584", **skipped)
+    yield "boot twin: every step stood down for a named twin: complete, and the line names the run", (
+        complete and not rows and "twin=51459869584" in line)
+    rows, _, complete = tboot("51459869584", a="success", b="skipped", r="skipped")
+    yield "boot twin: a step that ran though its twin stands for it is red and named", [r[2] for r in rows] == ["A"] and not complete
+    yield "boot twin: a twin that is no run id is red", [not tboot(x, **skipped)[2] for x in ("$TWIN", "5 6", "x")] == [True] * 3
+    yield "boot twin: no twin and every step skipped is red, as before", not tboot("", **skipped)[2]
+    yield "boot twin: no twin and every step green is green", tboot("", a="success", b="success", r="success")[2]
     yield "boot: no check may be red quietly, and the report comes after the last one", (
         not any("continue-on-error" in s for s in real) and max(names.index(s["name"]) for s in static) < names.index("Failures"))
     yield "boot: a red op coverage is named in the report too", "steps.coverage.outcome" in text and any(s.get("id") == "coverage" and s["name"] == "Op coverage (C1)" for s in real)
