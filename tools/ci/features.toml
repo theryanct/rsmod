@@ -83,6 +83,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/ticket_checks.py" = ["tools/ci/ticket_checks_test.py"]
 "tools/ci/op_new.py" = ["tools/ci/op_new_test.py"]
 "tools/ci/content_steps.py" = ["tools/ci/content_steps_test.py"]
+# The ticket's reading rows on GitHub (focused-integ.yml's ticket-rows job, route A 12-24): main's driver.
+"tools/ci/ticket_rows.py" = ["tools/ci/ticket_rows_test.py"]
 # Finished branches pruned on GitHub (branch-prune.yml, 12-23).
 "tools/ci/branch_prune.py" = ["tools/ci/branch_prune_test.py"]
 # Main's Batch boot reuses the release run of its tree (12-23).
@@ -195,6 +197,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/ticket_checks_test.py" = "TICKET-CHECKS-FIXTURES cases="
 "tools/ci/op_new_test.py" = "OP-NEW-FIXTURES cases="
 "tools/ci/content_steps_test.py" = "CONTENT-STEPS-FIXTURES cases="
+"tools/ci/ticket_rows_test.py" = "TICKET-ROWS-FIXTURES cases="
 "tools/ci/branch_prune_test.py" = "BRANCH-PRUNE-FIXTURES cases="
 "tools/ci/tree_reuse_test.py" = "TREE-REUSE-FIXTURES cases="
 "tools/ci/reuse_lines_test.py" = "REUSE-LINES-FIXTURES cases="

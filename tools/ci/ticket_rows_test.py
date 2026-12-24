@@ -171,8 +171,9 @@ if sys.platform.startswith("linux") and shutil.which("strace"):
             f.write(text)
 
     os.makedirs(rel)
-    os.makedirs(os.path.join(xmld, "focused-xml-x-1"))
+    os.makedirs(os.path.join(xmld, "focused-xml-x-1", "deep"))
     open(os.path.join(xmld, "focused-xml-x-1", "TEST-a.B.xml"), "w").write("<testsuite/>")
+    open(os.path.join(xmld, "focused-xml-x-1", "deep", "TEST-org.x.InterruptionTest.xml"), "w").write("<testsuite i='1'/>")
     g("init", "-q", "-b", "main")
     put("tools/ci/part_tests.py", "import subprocess\nsubprocess.run(['git','rev-parse','HEAD'],capture_output=True)\n"
                                   "print(open('tools/ci/data.tsv').read().strip())\n")
@@ -192,6 +193,9 @@ if sys.platform.startswith("linux") and shutil.which("strace"):
     want("real: the record carries sha, tree, main, the driver's blob and its command as the hook writes it",
          recs["part_tests"]["sha"] and recs["part_tests"]["main"] == recs["part_tests"]["sha"]
          and recs["part_tests"]["driver"] == t.blob(t.__file__) and recs["part_tests"]["cmd"] == ["python", "-I", "tools/ci/part_tests.py", "origin/main"])
+    intr = json.load(open(os.path.join(out, "interruption.json")))
+    want("real: the interruption record holds every InterruptionTest report of the XML (the hook's own check reads them)",
+         intr["reports"] == ["<testsuite i='1'/>"] and intr["xml_folders"] == ["focused-xml-x-1"] and intr["sha"] == recs["part_tests"]["sha"])
     os.symlink("tools/ci/data.tsv", os.path.join(rel, "link"))
     g("add", "link")
     g("commit", "-q", "-m", "link")

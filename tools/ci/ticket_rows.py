@@ -187,6 +187,17 @@ def main(args):
               "main": git(release, "rev-parse", "origin/main"), "base": git(release, "merge-base", "origin/main", "HEAD"),
               "run": int(os.environ.get("GITHUB_RUN_ID") or 0), "attempt": int(os.environ.get("GITHUB_RUN_ATTEMPT") or 0),
               "driver": blob(os.path.abspath(__file__)), "python": platform.python_version(), "platform": sys.platform}
+    common["xml_folders"] = sorted(d for d in os.listdir(xml) if os.path.isdir(os.path.join(xml, d)))
+    # The interruption row is the hook's own Python over the XML (check_interruption): its input, read here by this
+    # driver before any tool of the release runs, so the hook judges it without downloading the XML itself.
+    reports = []
+    for dp, _, fns in sorted(os.walk(xml)):
+        for fn in sorted(fns):
+            if fn.startswith("TEST-") and fn.endswith(".InterruptionTest.xml"):
+                with open(os.path.join(dp, fn), encoding="utf-8", errors="replace") as f:
+                    reports.append(f.read())
+    with open(os.path.join(out, "interruption.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(dict(common, check="interruption", reports=reports, trace="driver", outside=[]), f, indent=1, sort_keys=True)
     strace = shutil.which("strace")
     recs = {}
     for n in rows:
