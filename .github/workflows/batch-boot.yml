@@ -540,6 +540,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/gh_logs_test.py
 
+      # Which paths may ship tools-only (#1531, 12-24): tools/ci/tools_only.py over tools/ci/tools_only_paths.tsv.
+      - name: Tools only fixtures
+        id: check_tools_only_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/tools_only_test.py
+
       # verify.py's rail rows (tools/ci/rail_rows.py: ratchet-guard, ci-rail, diff-requires, gate set).
       - name: Rail rows fixtures
         id: check_rail_rows_fixtures

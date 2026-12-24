@@ -94,6 +94,9 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/full_count.py" = ["tools/ci/full_count_test.py"]
 # The one job-log reader (gh 2.107.0's escape refusal, 12-24).
 "tools/ci/gh_logs.py" = ["tools/ci/gh_logs_test.py"]
+"tools/ci/tools_only.py" = ["tools/ci/tools_only_test.py", "tools/ci/release_plan_test.py"]
+"tools/ci/tools_only_paths.tsv" = ["tools/ci/tools_only_test.py", "tools/ci/release_plan_test.py"]
+"tools/ci/standard_set.txt" = ["tools/ci/tools_only_test.py", "tools/ci/release_plan_test.py"]
 "tools/ci/game_cache.py" = ["tools/ci/game_cache_test.py"]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
@@ -200,6 +203,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/reuse_lines_mutants_test.py" = "REUSE-LINES-MUTANTS mutants="
 "tools/ci/full_count_test.py" = "FULL-COUNT-FIXTURES cases="
 "tools/ci/gh_logs_test.py" = "GH-LOGS-FIXTURES cases="
+"tools/ci/tools_only_test.py" = "TOOLS-ONLY-FIXTURES cases="
 "tools/ci/game_cache_test.py" = "GAME-CACHE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="
