@@ -74,7 +74,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/rail_rows.py" = ["tools/ci/rail_rows_test.py"]
 # Its PATTERNS / EXEMPT / DELEGATE decide ratchet-guard; rail_rows_test pins suppress, _max, EXEMPT, DELEGATE.
 "tools/ci/baseline_ratchet.py" = ["tools/ci/rail_rows_test.py", "tools/ci/baseline_ratchet_test.py"]
-"tools/ci/gate_eval.py" = ["tools/ci/gate_eval_test.py"]
+"tools/ci/gate_eval.py" = ["tools/ci/gate_eval_test.py", "tools/ci/judge_files_test.py"]
 "tools/ci/deploy_check.py" = ["tools/ci/deploy_check_test.py"]
 # baseline_ratchet imports STAMP from it: a changed stamp format changes what counts as a re-stamp.
 "tools/ci/stage_invisible.py" = ["tools/ci/stage_invisible_test.py", "tools/ci/baseline_ratchet_test.py"]
@@ -101,6 +101,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/tools_only.py" = ["tools/ci/tools_only_test.py", "tools/ci/release_plan_test.py"]
 "tools/ci/tools_only_paths.tsv" = ["tools/ci/tools_only_test.py"]
 "tools/ci/standard_set.txt" = ["tools/ci/tools_only_test.py"]
+# Which copy judged an early-route release (release 3 F4).
+"tools/ci/judge_files.py" = ["tools/ci/judge_files_test.py"]
 "tools/ci/game_cache.py" = ["tools/ci/game_cache_test.py"]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
@@ -210,6 +212,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/full_count_test.py" = "FULL-COUNT-FIXTURES cases="
 "tools/ci/gh_logs_test.py" = "GH-LOGS-FIXTURES cases="
 "tools/ci/tools_only_test.py" = "TOOLS-ONLY-FIXTURES cases="
+"tools/ci/judge_files_test.py" = "JUDGE-FILES-FIXTURES cases="
 "tools/ci/game_cache_test.py" = "GAME-CACHE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="

@@ -28,10 +28,35 @@ def pick_run(runs):
     return (runs[0] if runs else None), False
 
 
-def plan(branch, bundle, paths_nr, boot_ran, scope_said_docs):
-    """-> "normal" | "docs" | "mismatch" | "empty"."""
+def pick_early(runs):
+    """3.6 writer: the newest push run of the sha on early/** (runs newest first), or None. Only asked when the sha has no
+    integ/** run: a release with one is verified as that bundle, as before."""
+    return next((r for r in runs if (r.get("headBranch") or "").startswith("early/")), None)
+
+
+# 3.6 D5: a release that changes anything here is never early (gate_eval.EARLY_SHUT_PATHS; verify_modes_test pins both).
+EARLY_SHUT_PATHS = ("tools/", ".github/")
+
+
+def early_open(paths_nr, gate_version, own_version):
+    """-> None when verify may write the early route for this diff, else why not. gate_version: EARLY_ROUTE of the gate_eval
+    the owner installed (None: none, or unreadable); own_version: the record format this verify writes."""
+    if gate_version is None or gate_version != own_version:
+        return f"the installed gate_eval reads early record version {gate_version!r}, this verify writes {own_version}"
+    if not paths_nr:
+        return "an empty diff"
+    shut = sorted(p for p in paths_nr if p.startswith(EARLY_SHUT_PATHS))
+    if shut:
+        return "the release changes " + ", ".join(shut[:3]) + " (never early: integ route)"
+    return None
+
+
+def plan(branch, bundle, paths_nr, boot_ran, scope_said_docs, early=False):
+    """-> "normal" | "docs" | "mismatch" | "empty" | "early". early: early_open() said yes for a run on early/**."""
     if bundle or branch == "main" or branch.startswith("integ/"):
         return "normal"
+    if early and branch.startswith("early/"):
+        return "early"
     if not paths_nr:  # worker head with nothing since the merge base: no record may vouch for it
         return "empty"
     docs = is_docs_only(paths_nr)

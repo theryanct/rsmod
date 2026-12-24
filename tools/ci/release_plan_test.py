@@ -1897,6 +1897,64 @@ def early_cases():
         == [(0, "reuse=5\n"), (0, "reuse=\n"), (0, "reuse=\n"), 0, 1, 1])
     yield ("early: more dispatched runs than one page: no answer", eb.decide.__name__ and raises_rt(lambda: eb.runs_of(S, lambda p: {
         "total_count": 101, "workflow_runs": []})))
+    yield from short_answer_cases(eb)
+
+
+def short_answer_cases(eb):
+    """early_boot.py short-answer (3.6): what batch-boot.yml's early wait does with main's short_release.py output, read
+    through the CLI the step runs (stdin in, one word out), with the real core list of this checkout."""
+    import affected_tests  # noqa: PLC0415
+
+    def ask(*reasons, first="SHORT-RELEASE no", core=None):
+        text = first + "\n" + "".join(f"  {r}\n" for r in reasons)
+        old_in, sys.stdin = sys.stdin, io.StringIO(text)
+        old_core = affected_tests.core_paths
+        if core is not None:
+            affected_tests.core_paths = core
+        try:
+            out, err = io.StringIO(), io.StringIO()
+            rc = eb.main(["short-answer"], out=out, err=err)
+            return out.getvalue().strip(), rc, err.getvalue()
+        except Exception as e:  # a crashed reader is a failed case, never a crashed file
+            return f"crashed: {type(e).__name__}", None, ""
+        finally:
+            sys.stdin, affected_tests.core_paths = old_in, old_core
+    c = "release commit 7e99f2a8b"
+    none = f"{c}: focused-integ.yml: no finished run on this commit or one with the same files"
+    unfinished = f"{c}: strict-quests.yml: run 5 on 7e99f2a8b is in_progress: not finished"
+    red = f"{c}: focused-integ.yml: run 5 on 7e99f2a8b is failure, and no green run that started after it covers what it ran"
+    full = "affected_tests.py says mode=full: the focused runs can't stand in for the release run"
+    unknown_mode = "affected_tests.py says mode=unknown: the focused runs can't stand in for the release run"
+    p_text = ("7e99f2a8b is a commit of its own on the release line, not a merge of a reviewed item", full,
+              ".github/workflows/batch-boot.yml: decides which tests run", "tools/ci/verify.py: CI and its gates", none,
+              "the daily run on main: daily run 51543678680, 6 h ago: failure")
+    yield ("short-answer: early run 51601579222's real text (rule 1, mode=full, a core file, a gate, no run, daily red):"
+           " definite, exit 0", ask(*p_text)[:2] == ("definite", 0))
+    yield ("short-answer (3.6 review): a core-list reason alone is definite (from the diff's paths, no run changes it):"
+           " a file, a file under a core folder, the reason with its own note", [ask(x, none)[0] for x in (
+               "tools/ci/uses.py: decides which tests run", "tools/ci/base_checks.py: decides which tests run and judges them",
+               "engine/x/A.kt: the game loop's own building blocks: every test runs on them",
+               "tools/ci/short_release.py: decides which tests run (sweeps_form: whether a sweeps.tsv change runs everything)")]
+           == ["definite"] * 4)
+    yield ("short-answer (3.6 review): a core reason on a path not on the list, or another reason on a core path: not definite",
+           [ask(x, none)[0] for x in ("content/x/A.kt: decides which tests run", "tools/ci/uses.py: runs the picked tests",
+                                       "engines/x.kt: the game loop's own building blocks: every test runs on them")]
+           == ["wait-unknown"] * 3)
+    yield ("short-answer (3.6 review): mode=unknown (affected_tests failed once on the runner) waits, alone or beside a"
+           " run not there; mode=full is definite", [ask(*x)[0] for x in ((unknown_mode,), (unknown_mode, none),
+                                                                          (unknown_mode, unfinished), (full, none))]
+           == ["wait", "wait", "wait", "definite"])
+    yield ("short-answer: a red run alone is now; a run missing or unfinished waits; a text it does not know, or no"
+           " `SHORT-RELEASE no` first line, is wait-unknown", [ask(*x)[0] for x in ((red,), (none,), (unfinished,), (none, unfinished),
+                                                                               ("something new",))]
+           + [ask(none, first="SHORT-RELEASE maybe")[0], ask(first="")[0]]
+           == ["now", "wait", "wait", "wait", "wait-unknown", "wait-unknown", "wait-unknown"])
+
+    def broken():
+        raise OSError("no core_paths.tsv")
+    got = [ask("tools/ci/uses.py: decides which tests run", none, core=broken), ask(p_text[0], core=broken)]
+    yield ("short-answer: the core list unread: its lines are only not definite (named on stderr), rule 1 still is",
+           [g[:2] for g in got] == [("wait-unknown", 0), ("definite", 0)] and "core list could not be read" in got[0][2])
 
 
 def raises_rt(f):
