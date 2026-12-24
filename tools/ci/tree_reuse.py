@@ -92,8 +92,21 @@ CI_WAIT, CI_STEP = 45 * 60, 20
 
 
 def batch_boot_going(sha, api):
-    """Batch boot push runs on commit [sha] itself that have not finished."""
-    return [w for w in runs_on(sha, api) if wf_of(w) == WORKFLOW and w.get("event") == "push" and w.get("status") != "completed"]
+    """Batch boot push runs on commit [sha] itself that have not finished AND that ci_answer could reuse once they have
+    (review Z3/Z4): only integ/** and early/** runs count (a feat/, fix/, ci/ branch run is never reused, so PR CI builds at
+    once), and not a run whose base / unit already stood down while its boot did not (a unit twin: no early run's base
+    to follow, so nothing to reuse either)."""
+    out = []
+    for w in runs_on(sha, api):
+        if wf_of(w) != WORKFLOW or w.get("event") != "push" or w.get("status") == "completed":
+            continue
+        if not str(w.get("head_branch", "")).startswith(("integ/", "early/")):
+            continue
+        jobs = jobs_of(w["id"], api)
+        if jobs.get("base / unit", (None,))[0] == "skipped" and jobs.get("boot", (None,))[0] != "skipped":
+            continue
+        out.append(w)
+    return out
 
 
 def ci_wait(sha, api, now, sleep, clock, wait=CI_WAIT, step=CI_STEP):

@@ -157,10 +157,10 @@ def ci(api, event=None, slept=None):
     return rc, out.getvalue(), err.getvalue()
 
 
-def bb(i, status="in_progress", conclusion=None, event="push", wf="batch-boot.yml", sha=MAIN):
+def bb(i, status="in_progress", conclusion=None, event="push", wf="batch-boot.yml", sha=MAIN, branch="integ/r"):
     """A run on the PR head commit itself, as the head_sha lookup lists it."""
     return {"id": i, "path": f".github/workflows/{wf}", "event": event, "head_sha": sha, "status": status,
-            "conclusion": conclusion, "created_at": "2026-12-23T10:00:00Z"}
+            "conclusion": conclusion, "created_at": "2026-12-23T10:00:00Z", "head_branch": branch}
 
 
 def wait_cases():
@@ -188,6 +188,22 @@ def wait_cases():
         s = []
         ci(ci_hub(green, on_head=[other]), slept=s)
         yield (f"wait: an unfinished run of {who} on the head: no wait", s == [])
+    # Z3/Z4: wait only for a run ci could reuse once it ends
+    for branch in ("feat/x", "fix/x", "ci/x", "item/x"):
+        s = []
+        rc, out, err = ci(ci_hub(green, on_head=[bb(7, branch=branch)]), slept=s)
+        yield (f"wait (Z3): an unfinished {branch} run on the head is never reused: no wait, decided at once", s == [] and rc == 0)
+    s = []
+    twin_unit = {7: dict(CI_GOOD, **{"base / unit": "skipped", "boot": None, "reused": None})}
+    ci(ci_hub(green, jobs=twin_unit, on_head=[bb(7, "queued")]), slept=s)
+    yield ("wait (Z4): the head's release run whose base / unit stood down on a unit twin (boot runs): no wait", s == [])
+    s = []
+    early = {7: dict(CI_GOOD, **{"base / unit": "skipped", "boot": "skipped", "reused": None})}
+    ci(ci_hub(green, jobs=early, on_head=lambda n: [bb(7, branch="integ/r")] if n < 3 else [bb(7, "completed", "success")]), slept=s)
+    yield ("wait: a short run reusing an early run (unit and boot both stood down) is still waited for", s == [20, 20])
+    s = []
+    ci(ci_hub(green, on_head=[bb(7, "queued", branch="early/r")]), slept=s)
+    yield ("wait: an unfinished early/** run on the head is waited for", len(s) > 1)
     s = []
     rc, out, err = ci(ci_hub([run(5, sha=MAIN), run(6, sha=R2, at="2026-12-23T11:00:00Z", status="in_progress", conclusion=None)]), slept=s)
     yield ("wait: an unfinished run on ANOTHER commit of the same tree (by branch or tree, not by commit): no wait, no reuse",
