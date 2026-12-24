@@ -389,7 +389,9 @@ with tempfile.TemporaryDirectory() as d:
     write(d, o.SPEC_KT, spec_kt(["a"]).replace('"a",', '// "z",\n"a",'))
     want("spec_keys: a commented-out key is no key", o.spec_keys(d) == (["a"], None))
     os.remove(os.path.join(d, o.SPEC_KT))
-    want("spec_keys must-fail: no BossSpec.kt", o.spec_keys(d)[0] is None)
+    want("spec_keys: no BossSpec.kt and no specs folder: no bosses, nothing to say", o.spec_keys(d) == ([], None))
+    os.makedirs(os.path.join(d, o.SPECS))
+    want("spec_keys must-fail: the specs folder without BossSpec.kt", o.spec_keys(d)[0] is None)
 
 # Real files (12-24 review 5): the repo's BossSpec.kt, BossArena.kt and the two spec files with notices on main.
 HERE_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")

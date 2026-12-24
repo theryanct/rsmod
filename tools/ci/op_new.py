@@ -242,6 +242,8 @@ def spec_keys(root):
         with open(os.path.join(root, SPEC_KT), encoding="utf-8") as f:
             code = code_only(f.read())
     except FileNotFoundError:
+        if not os.path.isdir(os.path.join(root, SPECS)):
+            return [], None  # no boss specs at all: nothing to read
         return None, f"{SPEC_KT} is missing: no boss spec counts"
     m = re.search(r"object BossSpecFiles\s*\{\s*public val all: List<String> =\s*listOf\(([^()]*)\)", code)
     if not m or code.count("object BossSpecFiles") != 1:
