@@ -24,6 +24,11 @@ concurrency:
 
 jobs:
   count:
+    # pull_request_target runs with this repo's token for a fork's PR too (a public repo): only a PR from a branch of
+    # this repository is counted; a fork's PR gets no run and no mark. Nothing of the PR is ever run here: only main's
+    # sparse checkout is executed, the release is read as data, no cache or artifact is restored, and no PR text
+    # (title, branch, body) reaches a run: line (12-24 review conditions; release_count_test.py pins each).
+    if: github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -67,11 +72,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
         run: |
-          git -C release fetch -q origin main:refs/remotes/origin/main
-          (cd release && python3 -I ../main-ci/tools/ci/affected_tests.py origin/main) | tee affected.txt
           post() { gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$1" -f context=release-count -f description="$2" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null; }
           trap 'post failure "the count did not finish: see this run"' ERR
+          # The release is data: main's scripts write into it (.data/ci/), so a symbolic link in its tree could point a
+          # write at main's own scripts. The repository holds none; a release that adds one is not read (12-24).
+          if git -C release ls-tree -r HEAD | grep -q '^120000 '; then
+            echo "RELEASE-COUNT-STATUS state=failure"; post failure "the release holds a symbolic link: not read here"; exit 1
+          fi
+          git -C release fetch -q origin main:refs/remotes/origin/main
+          (cd release && python3 -I ../main-ci/tools/ci/affected_tests.py origin/main) | tee affected.txt
+          # A PR event can come before any of the release's runs exist: a count whose only problems are runs not yet made
+          # is "pending" (waiting for them), never red; any run that is there and red still makes it red (12-24).
+          only_missing() { p=$(grep '^  - ' "$1" || true); [ -n "$p" ] && ! printf '%s\n' "$p" | grep -qv ': no run$'; }
           # mode=full writes no selection: its long run is the count (tools/ci/full_count.py, 3.2 12-24: success only from
           # the finished, green full Batch boot run on exactly this sha and tree; pending while it runs). mode=none, or no
           # mode, is red (never an empty selection).
@@ -82,7 +95,8 @@ jobs:
               python3 -I main-ci/tools/ci/full_count.py "$SHA" "$tree" > full.txt || rc=$?
               cat full.txt
               state=failure
-              if [ "$rc" -eq 0 ]; then state=success; elif [ "$rc" -eq 3 ]; then state=pending; fi
+              if [ "$rc" -eq 0 ]; then state=success; elif [ "$rc" -eq 3 ]; then state=pending
+              elif grep -q '^FULL-COUNT state=failure no Batch boot run on this sha$' full.txt; then state=pending; fi
               echo "RELEASE-COUNT-STATUS state=$state"
               post "$state" "$(head -n 1 full.txt | sed 's/^FULL-COUNT state=[a-z]* //' | cut -c1-140)"
               exit 0
@@ -97,7 +111,9 @@ jobs:
           rc=${PIPESTATUS[0]}
           set -e
           state=failure
-          if [ "$rc" -eq 0 ]; then state=success; elif grep -q "has not finished" count.txt; then state=pending; fi
+          if [ "$rc" -eq 0 ]; then state=success; elif grep -q "has not finished" count.txt; then state=pending
+          elif only_missing count.txt; then state=pending; fi
           desc=$(head -n 1 count.txt | cut -c1-140)
+          if [ "$state" = pending ] && only_missing count.txt; then desc="waiting for the release's runs: $(grep -c '^  - ' count.txt) not made yet"; fi
           echo "RELEASE-COUNT-STATUS state=$state"
           post "$state" "$desc"

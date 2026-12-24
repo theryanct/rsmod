@@ -4,6 +4,7 @@ import copy
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -142,6 +143,58 @@ want("wiring (12-24): a PR opened, reopened or pushed after its runs is counted 
      "\n  pull_request_target:\n    branches: [main]\n    types: [opened, reopened, synchronize]\n" in WFN
      and re.search(r"^  pull_request:", WFN, re.M) is None
      and WFN.split("\njobs:", 1)[0].count("  workflow_run:\n") == 1)
+# The three conditions of a pull_request_target count on a public repo (12-24 review): each pinned here.
+JOB = WFN.split("\njobs:\n", 1)[1]
+want("pr_target (1): a fork's PR gets no run: the job runs only for workflow_run or a PR from this repository",
+     "\n    if: github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository\n"
+     in JOB.split("    steps:", 1)[0])
+RUN_LINES = []
+for blk in re.findall(r"\n        run: \|\n((?:          .*\n|\n)+)", JOB):
+    RUN_LINES += blk.splitlines()
+want("pr_target (2): no ${{ }} expression in any run: line (PR text only ever through env)",
+     len(RUN_LINES) > 20 and not any("${{" in x for x in RUN_LINES))
+want("pr_target (2): only main's scripts run (every python3 path is main-ci's), never one of the release's",
+     (lambda py: len(py) >= 4 and all(p.startswith(("main-ci/", "../main-ci/")) for p in py))(
+         re.findall(r"python3 -I (\S+)", "\n".join(RUN_LINES)))
+     and not re.search(r"(^|[\s;(])(bash|sh|source|\.)\s+\.?/?release/", "\n".join(RUN_LINES)))
+want("pr_target (2): two checkouts only: main sparse on tools/ci, the release without credentials; no cache, artifact or"
+     " other action",
+     re.findall(r"uses: (\S+)", JOB) == ["actions/checkout@v4", "actions/checkout@v4"]
+     and "          ref: main\n          path: main-ci\n          sparse-checkout: tools/ci\n          persist-credentials: false\n" in JOB
+     and "          path: release\n          fetch-depth: 0\n          persist-credentials: false\n" in JOB)
+want("pr_target (2): a release that holds a symbolic link is not read (main's scripts write into it)",
+     "          if git -C release ls-tree -r HEAD | grep -q '^120000 '; then\n" in JOB
+     and JOB.index("grep -q '^120000 '") < JOB.index("affected_tests.py"))
+want("pr_target (3): the permissions are exactly today's (no new one for the PR event)",
+     JOB.split("    permissions:\n", 1)[1].split("    steps:", 1)[0]
+     == "      contents: read\n      actions: read\n      checks: read  # 3.2 (a): release_evidence reads the counted runs'"
+        " check-run annotations\n      pull-requests: read\n      statuses: write\n")
+# Pending, not red, when the only problems are runs not made yet (a PR event before its runs): the workflow's own shell.
+FN = next((x.strip() for x in RUN_LINES if x.strip().startswith("only_missing() {")), "")
+
+
+def only_missing(text):
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, newline="\n") as f:
+        f.write(text)
+    try:
+        return subprocess.run(["bash", "-c", FN + '\nonly_missing "$1"', "x", f.name], capture_output=True).returncode == 0
+    finally:
+        os.remove(f.name)
+
+
+if shutil.which("bash") and os.name != "nt":
+    want("pending (12-24): only `no run` problems are pending; a red run beside them, or no problem line, is not",
+         [only_missing(t) for t in (
+             "RELEASE-COUNT red\n  - focused: no run\n  - strict: no run\n",
+             "RELEASE-COUNT red\n  - focused: no run\n  - boot 7: conclusion failure\n",
+             "RELEASE-COUNT red\n",
+             "RELEASE-COUNT red\n  - focused: 2 selected class(es) never ran: [A, B]\n")] == [True, False, False, False])
+want("pending (12-24): the count step makes the only-missing case pending with a plain description; a full release"
+     " with no Batch boot run yet is pending too",
+     "          elif only_missing count.txt; then state=pending; fi\n" in JOB
+     and 'desc="waiting for the release\'s runs: ' in JOB
+     and "elif grep -q '^FULL-COUNT state=failure no Batch boot run on this sha$' full.txt; then state=pending; fi" in JOB
+     and bool(FN))
 want("wiring (12-24): every sha the job reads is the workflow run's or, on a PR event, the PR head's",
      WFN.count(EITHER) == 4 and WFN.count("workflow_run.head_sha") == 4
      and "group: release-count-" + EITHER in WFN and "ref: " + EITHER in WFN and WFN.count("SHA: " + EITHER) == 2)
