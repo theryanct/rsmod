@@ -12,17 +12,24 @@ when all of them match its own, for exactly the release commit.
 What stays on the laptop is reading these results on exactly the release sha. Exit 1 if any check is red.
 
 THE TRACE (12-24, A1: a tooling release's count takes these records only when traced): on a machine with strace, each
-check runs in a child of its own (`--one <check>`) under `strace -f -e trace=%file,%process`; its verdict is the child's
-last stdout line, read here, and its trace is read (file_trace.py) as soon as it ends, before the next check runs. The
-record says `trace` (whole or none) and `outside`: every path the check touched outside the release checkout, the
-check's pinned CLOSURE in main's checkout, the runner's system folders and git's settings. Records are written only after
-every check ran. Fails closed: no strace, an out folder a check may write (under /tmp or the release), a symbolic link in
-the commit, a cut trace, or a timeout (it and every check after it) = trace none.
-WHAT A HOSTILE TOOL OF THE RELEASE COULD STILL DO (for the security reviewer): content_steps and op_new run the release's
-own tools, as the same user, as the laptop's checkers do. Such a tool decides what its own check prints, so it can make
-its check green: that is the laptop's trust in the same tools, unchanged. What the trace adds: it can't read anything
-that differs from the laptop (the home, a live checkout, a cache) or write this job's records or traces, nor reach
-another process through /proc, without its record showing it. The job holds a read-only token and no secret.
+check runs in a child of its own (`--one <check>`) under `strace` with file_trace.STRACE_ARGS (-f -y, %file,%process);
+its verdict is the child's last stdout line, read here, and its trace is read (file_trace.py) as soon as it ends, before
+the next check runs. The record says `trace` (whole or none) and `outside`: every path the check touched outside the
+release checkout, the check's pinned CLOSURE in main's checkout (read only), the runner's system folders and git's
+settings. Records are written only after every check ran, and only after the checker files are hashed a second time:
+a checker file that changed while the checks ran = trace none for every record. Fails closed: no strace, an out folder a
+check may write (under /tmp or the release), a symbolic link in the commit, a cut trace, a process that did not end in
+the trace, or a timeout (it and every check after it) = trace none.
+WHAT THE TRACE IS, FOR THE SECURITY REVIEWER (A1 review, 12-24): a DIFFERENCE DETECTOR for honest code, not a
+containment. content_steps and op_new run the release's own tools, as the same user, as the laptop's checkers do: such
+a tool decides what its own check prints, so a release that means to be green can print green, here and on the laptop
+alike. The trace finds a check that, honestly, depends on something only the laptop has (its home, a live checkout, the
+Wiki cache, the hooks): then the laptop runs that row itself. It does NOT bound a tool that hides on purpose; NOT
+BOUNDED, the same as on the laptop: connect() to a socket (/var/run/docker.sock), io_uring, fd passing, detaching or
+killing strace, a process left to rewrite this job's files after its own check ended, and what differs without a file
+(os.name, the environment, the CPU count, the network; the contents of /etc, /usr, /proc, /sys and the tool cache).
+file_trace.py lists what an honest step could do by accident and how each is closed. The job holds a read-only token
+and no secret.
 
   python3 -I tools/ci/ticket_checks.py <check>... [--out DIR]     checks: op_new, content_steps (also writes cache_lints)
 """
@@ -140,6 +147,7 @@ ROWS_OF = {"op_new": ("op_new",), "content_steps": ("content_steps", "cache_lint
 ONE = "TICKET-ONE "  # the traced child's last stdout line: its result
 STRACE = "/usr/bin/strace"
 QUOTED = re.compile(r'"((?:[^"\\]|\\.)*)"')
+ANGLED = re.compile(r'<((?:[^>\\]|\\.)*)>')
 ROW_TIMEOUT = CONTENT_TIMEOUT + 300
 
 
@@ -175,7 +183,7 @@ def traced(name, root, trace_dir, strace=STRACE, here=HERE):
     me = os.path.join(here, "ticket_checks.py")
     trace = os.path.join(trace_dir, f"{name}.trace")
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    cmd = [strace, "-f", "-e", "trace=%file,%process", "-o", trace, sys.executable, "-I", "-B", me, "--one", name]
+    cmd = [strace, *file_trace.STRACE_ARGS, "-o", trace, sys.executable, "-I", "-B", me, "--one", name]
     try:
         r = _run(cmd, cwd=root, timeout=ROW_TIMEOUT, extra=traced_env())
     except subprocess.TimeoutExpired:
@@ -204,7 +212,7 @@ def trace_fields(text, whole, outside):
     key = {(o.split(": ", 1)[1][:-1] if o.startswith("(") and ": " in o else o): o for o in outside}
     seen = {}
     for x in text.splitlines():
-        for p in QUOTED.findall(x):
+        for p in QUOTED.findall(x) + ANGLED.findall(x):  # -y: an open's real path, a dirfd's folder
             o = key.get(p)
             if o is not None and o not in seen:
                 seen[o] = x[:240]
@@ -244,6 +252,11 @@ def provenance(root="."):
             "tree": t.stdout.strip() if t.returncode == 0 else "", "workflow_ref": os.environ.get("GITHUB_WORKFLOW_REF", ""),
             "event": os.environ.get("GITHUB_EVENT_NAME", ""), "ref": os.environ.get("GITHUB_REF", ""),
             "python": sys.version.split()[0]}
+
+
+def changed_checkers(before, after):
+    """The checker files whose blob is not the one hashed before the checks ran (an unreadable one counts)."""
+    return sorted(k for k in set(before) | set(after) if not before.get(k) or before.get(k) != after.get(k))
 
 
 def write(out, sha, name, ok, line, secs, prov=None):
@@ -301,6 +314,14 @@ def main(argv, root=".", trace=None):
         secs = time.time() - t0
         for n, (ok, line) in res.items():
             done.append((n, ok, line, secs, dict(prov, closure=list(CLOSURE[name]), **tr)))
+    # The checker files a second time (A1 review): one that changed while the checks ran is not main's any more, so no
+    # record of this run may stand for main's checkers (each says trace none, and names the file).
+    if refusal is None:
+        changed = changed_checkers(prov["checkers"], provenance(root)["checkers"])
+        if changed:
+            note = "(a checker file changed while the checks ran: " + ", ".join(changed) + ")"
+            done = [(n, ok, line, secs, dict(p, trace="none", outside=[*p.get("outside", []), note]))
+                    for n, ok, line, secs, p in done]
     for n, ok, line, secs, p in done:
         rec = write(out, sha, n, ok, line, secs, p)
         print(f"TICKET-CHECK {n} {'ok' if ok else 'RED'} {rec['seconds']} s {sha[:9]} trace={rec['trace']} "

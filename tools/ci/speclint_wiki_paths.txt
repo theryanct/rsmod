@@ -1,11 +1,15 @@
-# What the Wiki checks of quest_speclint judge (wiki_page, no_silent_talk, the dump.npc names). content_steps clears the
-# Wiki cache when ticket_checks.py runs it (12-24, A1: one answer on a runner and the laptop), so these checks are the laptop TICKET's own row,
-# speclint_wiki (quest_speclint.py --all --wiki-only, about 8 s). The ticket hook requires that row when a release
-# changes a path under one of these prefixes, read from MAIN. One prefix a line. Fails closed: an unreadable or empty
-# list = every release needs the row, and a change to this file itself needs it too. The count (release_count.py)
-# never needs it: CI can't see a laptop row; the wiki checks are enforced at the ticket, as before.
+# What the laptop ticket's Wiki row judges (tools/quest-check/wiki_row.py, 12-24 A1 review B2): what content_steps ran
+# on the laptop with the Wiki and leaves out when ticket_checks.py runs it with the Wiki cache cleared (one answer on a
+# runner and the laptop): quest_speclint's Wiki rules (wiki_page, no_silent_talk, the dump.npc names) and the six Wiki
+# tests of quest_spec_tools_test.py. (The Wiki grade, local_check's "Quest spec Wiki grade (local)", never ran anywhere:
+# it needs the WIKI_CACHE env, which neither the laptop's ticket nor CI sets; wiki_row.py --with-grade can run it, the
+# owner's call: a new check, on the backlog.) The ticket hook requires that row when a
+# release changes a path under one of these prefixes, read from MAIN. One prefix a line. Fails closed: an unreadable or
+# empty list = every release needs the row, and a change to this file itself needs it too. The count (release_count.py)
+# does not count it: CI can't see a laptop row. A release that changes one of these paths is green from CI alone in the
+# count, and needs the laptop ticket's Wiki row (the hook's rule) before it ships.
 #   content/quests/     the specs, their .dialogue files and journals, and the quests' Kotlin (hooks): any path
 #                       there, known or not, counts
-#   tools/quest-check/  the lint itself and its data (the npc families, the Kotlin-talk allow list)
+#   tools/quest-check/  the lint, the grade, the tests and their data (the npc families, the Kotlin-talk allow list)
 content/quests/
 tools/quest-check/

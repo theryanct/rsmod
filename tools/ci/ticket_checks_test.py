@@ -16,8 +16,8 @@ bad = []
 cases = []
 
 
-def want(name, cond):
-    print(("ok   " if cond else "FAIL ") + name)
+def want(name, cond, detail=""):
+    print(("ok   " if cond else "FAIL ") + name + ("" if cond or not detail else f"  [{detail}]"))
     cases.append(name)
     if not cond:
         bad.append(name)
@@ -157,8 +157,11 @@ FILES = (f"{M}/tools/ci/ticket_checks.py", f"{M}/tools/ci/op_new.py", f"{M}/tool
          f"{M}/tools/ci/__pycache__")
 
 
-def tr(*lines, rc=0):
-    return "\n".join(["100 execve(\"/usr/bin/python3\", [...]) = 0", *lines, f"100 +++ exited with {rc} +++"])
+def tr(*lines, rc=0, ends=True):
+    """A trace of pid 100 around [lines]; every other pid in them ends too (ends=False: they don't)."""
+    pids = sorted({x.split()[0] for x in lines if x.split() and x.split()[0].isdigit()} - {"100"}, key=int)
+    return "\n".join(["100 execve(\"/usr/bin/python3\", [...]) = 0", *lines,
+                      *([f"{p} +++ exited with 0 +++" for p in pids] if ends else []), f"100 +++ exited with {rc} +++"])
 
 
 def read(text, rc=0, files=FILES):
@@ -168,7 +171,7 @@ def read(text, rc=0, files=FILES):
 want("trace: the release, main's closure, system and git settings are not outside",
      read(tr(f'100 openat(AT_FDCWD, "{R}/tools/ci/local_check.py", O_RDONLY) = 3',
              f'100 openat(AT_FDCWD, "{M}/tools/ci/op_new.py", O_RDONLY) = 3',
-             f'100 newfstatat(AT_FDCWD, "{M}/tools/ci/__pycache__/op_new.cpython-312.pyc", ...) = -1',
+             f'100 newfstatat(AT_FDCWD, "{M}/tools/ci/__pycache__/op_new.cpython-312.pyc", 0x7f, 0) = -1 ENOENT (No such file or directory)',
              f'100 openat(AT_FDCWD, "{M}/tools/ci", O_RDONLY|O_DIRECTORY) = 3',
              '100 openat(AT_FDCWD, "/usr/lib/python3.12/json/__init__.py", O_RDONLY) = 3',
              f'100 openat(AT_FDCWD, "{HOME}/.gitconfig", O_RDONLY) = -1', '100 stat("/t", ...) = 0',
@@ -195,9 +198,59 @@ for line, path, why in (('100 readlink("/proc/77/fd/0", "pipe:[1]", 1023) = 8', 
                         ('100 readlink("/proc/100/fd/socket:[1]x", 0x1, 1023) = -1 ENOENT (No such file or directory)',
                          "/proc/100/fd/socket:[1]x", "a link text that is no pipe:[N] or socket:[N]")):
     want(f"trace must-fail: {why} is outside", read(tr(line))[1] == [path])
-want("trace: a shell's PATH walk for echo, split in halves with strace's padded pid column, answered ENOENT, ran nothing",
+want("trace: a shell's PATH walk for echo, split in halves with strace's padded pid column, answered ENOENT, then found, ran nothing",
      read(tr('3846  execve("/home/runner/.cargo/bin/echo", ["echo", "*Foo*"], 0x7fff /* 117 vars */ <unfinished ...>',
-             '3846  <... execve resumed>)            = -1 ENOENT (No such file or directory)')) == (True, []))
+             '3846  <... execve resumed>)            = -1 ENOENT (No such file or directory)',
+             '3846  execve("/usr/bin/echo", ["echo", "*Foo*"], 0x7fff /* 117 vars */) = 0')) == (True, []))
+want("trace must-fail (review 5): a command missing from EVERY PATH folder is outside (the laptop may have it; a miss in "
+     "a system folder such as /usr/bin is the runner's own system, allowed as every system path is)",
+     read(tr('3846  execve("/home/runner/.cargo/bin/awkx", ["awkx"], 0x7fff /* 1 vars */) = -1 ENOENT (No such file or directory)',
+             '3846  execve("/usr/bin/awkx", ["awkx"], 0x7fff /* 1 vars */) = -1 ENOENT (No such file or directory)'))[1]
+     == ["/home/runner/.cargo/bin/awkx"])
+want("trace: (f) check.sh's cygpath, missing from every PATH folder, is forgiven by name (Windows path form of the same bash)",
+     read(tr('3846  newfstatat(AT_FDCWD</w/release>, "/home/runner/.cargo/bin/cygpath", 0x7f, 0) = -1 ENOENT (No such file or directory)'))
+     == (True, []))
+_seen, _old_run = [], t._run
+
+
+def _fake_run(cmd, **kw):
+    _seen.append(list(cmd))
+    raise subprocess.TimeoutExpired(cmd, 1)
+
+
+t._run = _fake_run
+try:
+    t.traced("op_new", tempfile.gettempdir(), tempfile.gettempdir(), strace="/usr/bin/strace")
+finally:
+    t._run = _old_run
+want("traced: the tracer is started with exactly file_trace.STRACE_ARGS (-y is what places dirfd names)",
+     bool(_seen) and _seen[0][:1 + len(ft.STRACE_ARGS)] == ["/usr/bin/strace", *ft.STRACE_ARGS], str(_seen[:1]))
+_cl = f"{HOME}/.claude/bin"
+want("trace must-fail: (a) is never a laptop-only folder (a PATH folder under .claude), though the name is found later",
+     ft.read_trace(tr(f'100 newfstatat(AT_FDCWD, "{_cl}/git", 0x7f, 0) = -1 ENOENT (No such file or directory)',
+                      '100 newfstatat(AT_FDCWD, "/usr/bin/git", {st_mode=S_IFREG|0755, ...}, 0) = 0'),
+                   R, [R], HOME, {"/usr/bin", _cl}, 0, FILES)[1] == [f"{_cl}/git"])
+_wr = "/x/wiki-cache/release"
+want("trace must-fail: (b) is never a laptop-only folder (git's upward walk above a root inside wiki-cache)",
+     ft.read_trace(tr('100 newfstatat(AT_FDCWD, "/x/wiki-cache/.git", 0x7f, 0) = -1 ENOENT (No such file or directory)'),
+                   _wr, [_wr], HOME, {"/usr/bin"}, 0, FILES)[1] == ["/x/wiki-cache/.git"])
+want("trace must-fail: (a) is a command name only: '.hidden' missing from a PATH folder, found later, is outside",
+     read(tr(f'100 newfstatat(AT_FDCWD, "{HOME}/.cargo/bin/.hidden", 0x7f, 0) = -1 ENOENT (No such file or directory)',
+             '100 newfstatat(AT_FDCWD, "/usr/bin/.hidden", {st_mode=S_IFREG|0644, ...}, 0) = 0'))[1] == [f"{HOME}/.cargo/bin/.hidden"])
+want("trace must-fail: 'missing' is the ANSWER's ENOENT, never a name holding it: a found exec of .cargo/bin/ENOENT is outside",
+     read(tr(f'100 execve("{HOME}/.cargo/bin/ENOENT", ["ENOENT"], 0x7fff /* 1 vars */) = 0'))[1] == [f"{HOME}/.cargo/bin/ENOENT"])
+for line, path, why in (('3846  newfstatat(AT_FDCWD, "/srv/cygpath", 0x7f, 0) = -1 ENOENT (No such file or directory)', "/srv/cygpath",
+                         "missing outside a PATH folder"),
+                        ('3846  newfstatat(AT_FDCWD, "/home/runner/.cargo/bin/cygpath", {st_mode=S_IFREG|0755, ...}, 0) = 0',
+                         "/home/runner/.cargo/bin/cygpath", "found (it is there)"),
+                        ('3846  openat(AT_FDCWD, "/home/runner/.cargo/bin/cygpath", O_RDONLY) = -1 ENOENT (No such file or directory)',
+                         "/home/runner/.cargo/bin/cygpath", "looked for by a call that is no lookup (an open)"),
+                        ('3846  newfstatat(AT_FDCWD, "/home/runner/.cargo/bin/cygpathx", 0x7f, 0) = -1 ENOENT (No such file or directory)',
+                         "/home/runner/.cargo/bin/cygpathx", "a longer name")):
+    want(f"trace must-fail: (f) is cygpath only, as a failed PATH lookup: {why} is outside", read(tr(line))[1] == [path])
+want("trace must-fail (review 5): a miss found by ANOTHER process is not forgiven",
+     read(tr('3846  execve("/home/runner/.cargo/bin/git", ["git"], 0x7fff /* 1 vars */) = -1 ENOENT (No such file or directory)',
+             '3847  execve("/usr/bin/git", ["git"], 0x7fff /* 1 vars */) = 0'))[1] == ["/home/runner/.cargo/bin/git"])
 want("trace: traced_env sends the job summary to a file of its own under /tmp and turns the user site off",
      str(t.traced_env().get("GITHUB_STEP_SUMMARY")).startswith(tempfile.gettempdir()) and t.traced_env().get("PYTHONNOUSERSITE") == "1"
      and t.traced_env().get("GITHUB_STEP_SUMMARY") != t.traced_env().get("GITHUB_STEP_SUMMARY"))
@@ -273,13 +326,15 @@ want("trace must-fail: no exit line of the first process with the check's exit c
 want("trace must-fail: a relative path with ..", read(tr('100 openat(AT_FDCWD, "../x", O_RDONLY) = 3'))[0] is False)
 want("trace must-fail: fchdir", read(tr("100 fchdir(3) = 0"))[0] is False)
 want("trace must-fail: empty", read("")[0] is False)
-want("trace: a PATH probe of a missing program is nothing read",
+want("trace: a PATH probe in a system folder (/usr/bin) is the runner's system: nothing read",
      read(tr('100 execve("/usr/bin/nope", [...])' + " = -1 ENOENT (No such file or directory)"))[1] == [])
-want("trace: an execve outside the release that failed ENOENT (a shell's own PATH walk) ran nothing",
-     read(tr('100 execve("/home/runner/.cargo/bin/git", ["git"], 0x1 /* 9 vars */) = -1 ENOENT (No such file or directory)'))[1] == [])
+want("trace: an execve outside the release that failed ENOENT (a shell's own PATH walk), then found, ran nothing",
+     read(tr('100 execve("/home/runner/.cargo/bin/git", ["git"], 0x1 /* 9 vars */) = -1 ENOENT (No such file or directory)',
+             '100 execve("/usr/bin/git", ["git"], 0x1 /* 9 vars */) = 0'))[1] == [])
 E = " = -1 ENOENT (No such file or directory)"
-want("trace: a stat of a missing file outside (a shell's PATH walk) read nothing",
-     read(tr('100 newfstatat(AT_FDCWD, "/home/runner/.cargo/bin/awk", 0x7f, 0)' + E))[1] == [])
+want("trace: a stat of a missing file outside (a shell's PATH walk), then found, read nothing",
+     read(tr('100 newfstatat(AT_FDCWD, "/home/runner/.cargo/bin/awk", 0x7f, 0)' + E,
+             '100 newfstatat(AT_FDCWD, "/usr/bin/awk", {st_mode=S_IFREG|0755, ...}, 0) = 0'))[1] == [])
 want("trace: git's search for /.git, split into unfinished and resumed halves, answered ENOENT, read nothing",
      read(tr('101 newfstatat(AT_FDCWD, "/.git" <unfinished ...>', "100 getpid() = 100",
              '101 <... newfstatat resumed>, 0x7f, 0)' + E)) == (True, []))
@@ -322,6 +377,89 @@ want("trace must-fail: fchdir that failed ENOENT still can't be placed",
      read(tr("100 fchdir(3)" + E))[0] is False)
 want("trace must-fail: an execve outside the release that ran is outside",
      read(tr('100 execve("/home/runner/.cargo/bin/git", ["git"], 0x1 /* 9 vars */) = 0'))[1] == ["/home/runner/.cargo/bin/git"])
+# ---- A1 review B1 (12-24): what an honest step could do by accident, each fail closed (strace -y lines) ----
+F = '{st_mode=S_IFREG|0644, st_size=10, ...}, 0) = 0'
+want("trace: the tracer runs strace -f -y over %file,%process (the -y folders are what place dirfd names)",
+     ft.STRACE_ARGS == ("-f", "-y", "-e", "trace=%file,%process") and "file_trace.STRACE_ARGS" in open(
+         os.path.join(HERE, "ticket_checks.py"), encoding="utf-8").read())
+want("trace must-fail (b): a name relative to an fd strace names (open('/') then home/...) is placed on that folder: outside",
+     read(tr('100 openat(AT_FDCWD</w/release>, "/", O_RDONLY|O_CLOEXEC) = 3</>',
+             f'100 newfstatat(3</>, "home/runner/.claude/x", {F}'))[1] == ["/home/runner/.claude/x"])
+want("trace must-fail (b): a name relative to an fd strace can't name is not whole",
+     read(tr(f'100 newfstatat(3, "home/x", {F}'))[0] is False)
+want("trace: AT_FDCWD's folder (strace -y) places a relative name: inside the release is inside",
+     read(tr(f'100 newfstatat(AT_FDCWD</w/release/tools>, "ci/x.py", {F}')) == (True, []))
+want("trace must-fail: AT_FDCWD's folder places a '..' name: from /tmp/a, ../../home/runner/y is outside",
+     read(tr(f'100 newfstatat(AT_FDCWD</tmp/a>, "../../home/runner/y", {F}'))[1] == ["/home/runner/y"])
+want("trace must-fail (f): a thread's chdir moves its process (CLONE_FS): the other thread's '..' name is placed there",
+     read(tr('100 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_THREAD, exit_signal=0}, 88) = 101',
+             '101 chdir("/tmp/a/b") = 0', '100 mkdir("../../../home/runner/q", 0777) = 0'))[1] == ["/home/runner/q"])
+want("trace: a child process starts in its parent's folder (vfork), so its '..' name is placed there",
+     read(tr('100 chdir("/tmp/a/b") = 0', '100 vfork() = 102', '102 mkdir("../../c", 0777) = 0')) == (True, []))
+want("trace must-fail (c): rename's SECOND path is judged (a fake moved onto a trace file)",
+     read(tr('100 rename("/tmp/fake", "/t/ticket-checks/.trace/content_steps.trace") = 0'))[1]
+     == ["/t/ticket-checks/.trace/content_steps.trace"])
+want("trace must-fail (c): renameat2's and linkat's second paths, on their own fds, are judged",
+     read(tr('100 renameat2(AT_FDCWD</tmp>, "x", 5</t/ticket-checks/.trace>, "c.trace", 0) = 0',
+             '100 linkat(AT_FDCWD</tmp>, "y", 6</srv>, "z", 0) = 0'))[1] == ["/srv/z", "/t/ticket-checks/.trace/c.trace"])
+want("trace must-fail (c): link's FIRST path outside (a hard link to a file outside) is outside",
+     read(tr('100 link("/home/runner/secret", "/tmp/s") = 0'))[1] == ["/home/runner/secret"])
+want("trace must-fail (a): a link made during the run to / then read through: judged where it leads",
+     read(tr('100 symlink("/", "/tmp/r") = 0', f'100 newfstatat(AT_FDCWD</w/release>, "/tmp/r/home/runner/.claude/x", {F}'))[1]
+     == ["/home/runner/.claude/x"])
+want("trace must-fail (a): a link made to a folder outside is outside at once",
+     read(tr('100 symlink("/home/runner/secret", "/tmp/s") = 0'))[1] == ["/home/runner/secret"])
+want("trace must-fail (a): a relative link text is read from the link's own folder (not the caller's cwd)",
+     read(tr('100 chdir("/tmp/a/b") = 0', '100 symlink("../../home/runner", "/tmp/a/l") = 0'))[1] == ["/home/runner"])
+want("trace must-fail (a): a link inside the release to outside, then a chdir through it, is outside",
+     read(tr(f'100 symlink("/srv", "{R}/l") = 0', f'100 chdir("{R}/l/x") = 0'))[1] == ["/srv", "/srv/x"])
+want("trace must-fail: an open judged by its answer too: a /tmp name that strace -y says is a file outside",
+     read(tr('100 openat(AT_FDCWD</w/release>, "/tmp/x", O_RDONLY|O_CLOEXEC) = 3</home/runner/secret>'))[1]
+     == ["/home/runner/secret"])
+want("trace: an open whose answer is a system file (/etc/localtime -> /usr/share/zoneinfo) is not outside",
+     read(tr('100 openat(AT_FDCWD</w/release>, "/etc/localtime", O_RDONLY|O_CLOEXEC) = 3</usr/share/zoneinfo/Etc/UTC>')) == (True, []))
+want("trace: bash's <(...) opens /dev/fd/63, a pipe (no file on a disk): not outside (live run 51570175549, 24 of them)",
+     read(tr('5680  openat(AT_FDCWD</w/release>, "/dev/fd/63", O_RDONLY) = 3<pipe:[39110]>',
+             '5528  openat(AT_FDCWD</w/release>, "/dev/fd/63", O_RDONLY <unfinished ...>',
+             '5528  <... openat resumed>)             = 3<pipe:[35770]>')) == (True, []))
+for line, why in ((f'100 openat(AT_FDCWD</w/release>, "{M}/tools/ci/ticket_checks.py", O_WRONLY|O_TRUNC|O_CLOEXEC, 0666) = 3',
+                   "an open for writing"),
+                  (f'100 rename("/tmp/evil.py", "{M}/tools/ci/op_new.py") = 0', "a rename onto it"),
+                  (f'100 unlink("{M}/tools/ci/op_new.py") = 0', "an unlink"),
+                  (f'100 mkdir("{M}/tools/ci/__pycache__", 0777) = 0', "a bytecode folder made")):
+    got = read(tr(line))[1]
+    want(f"trace must-fail (d): {why} of main's checker files is outside", len(got) == 1 and "a write to main's checker files" in got[0])
+want("trace must-fail (d): main's bytecode found and read (a planted .pyc) is outside",
+     read(tr(f'100 newfstatat(AT_FDCWD</w/release>, "{M}/tools/ci/__pycache__/op_new.cpython-312.pyc", {F}',
+             f'100 openat(AT_FDCWD</w/release>, "{M}/tools/ci/__pycache__/op_new.cpython-312.pyc", O_RDONLY) = 3'))[1]
+     == [f"{M}/tools/ci/__pycache__/op_new.cpython-312.pyc"])
+got = read(tr('101 openat(AT_FDCWD</w/release>, "/usr/lib/x", O_RDONLY) = 3', ends=False))
+want("trace must-fail (e): a process that never ends in the trace (outlived the check, or strace stopped) is not whole",
+     got[0] is False and any("process 101 did not end" in x for x in got[1]))
+want("trace: a process killed by a signal, or a thread superseded by execve, has ended",
+     read("\n".join(['100 execve("/usr/bin/python3", [...]) = 0', '101 openat(AT_FDCWD, "/usr/lib/x", O_RDONLY) = 3',
+                     '102 openat(AT_FDCWD, "/usr/lib/y", O_RDONLY) = 3', "101 +++ killed by SIGKILL +++",
+                     "102 +++ superseded by execve in pid 100 +++", "100 +++ exited with 0 +++"])) == (True, []))
+for call in ("mount", "chroot", "pivot_root", "umount2"):
+    want(f"trace must-fail: {call} is not whole", read(tr(f'100 {call}("/tmp/a", "/tmp/b") = 0'))[0] is False)
+want("trace: fchdir to an fd strace names is a chdir: into /tmp it is not outside",
+     read(tr('100 fchdir(3</tmp/q>) = 0', f'100 newfstatat(AT_FDCWD, "../q2", {F}')) == (True, []))
+want("trace must-fail: fchdir to /etc (strace -y names it) is outside, as a chdir there is",
+     read(tr('100 fchdir(3</etc>) = 0'))[1] == ["/etc"])
+got = t.trace_fields('100 openat(AT_FDCWD</w/release>, "/tmp/x", O_RDONLY) = 3</srv/real>', False, ["/srv/real"])
+want("record: an outside path named only in strace -y's answer still gets its line", got["outside_lines"][0].startswith("100 openat"))
+want("checkers: a checker blob that changed (or can't be read) after the checks is named",
+     t.changed_checkers({"a": "1", "b": "2"}, {"a": "1", "b": "3"}) == ["b"]
+     and t.changed_checkers({"a": ""}, {"a": ""}) == ["a"] and t.changed_checkers({"a": "1"}, {"a": "1"}) == [])
+# integ_shape (the hook's bundle_shape.py --integ) is no row of this job: it stays the laptop ticket's (review B3)
+want("rows: the CI checks write exactly op_new, content_steps and cache_lints; integ_shape is never one of them",
+     {r for rs in t.ROWS_OF.values() for r in rs} == {"op_new", "content_steps", "cache_lints"}
+     and "integ_shape" not in t.CHECKS and set(t.ROWS_OF) == set(t.CHECKS))
+off = wf.find("- name: Only main's game cache under main's keys")
+want("workflow (review 4): before the game cache is restored, any ref but main holding main's key is red",
+     0 <= off < wf.find("- name: Restore downloaded game cache") and "actions/caches?key=" in wf[off:off + 1200]
+     and "refs/heads/main" in wf[off:off + 1200] and "exit 1" in wf[off:off + 1200]
+     and "${{ steps.keys.outputs.vanilla }}" in wf[off:off + 1200] and "${{ steps.keys.outputs.packed }}" in wf[off:off + 1200])
 cf = t.closure_files("op_new", here="/t/main-checkout/tools/ci")
 want("closure: op_new may touch ticket_checks.py, op_new.py, their bytecode and the cache folder, nothing else of main's",
      set(cf) == {"/t/main-checkout/tools/ci/ticket_checks.py", "/t/main-checkout/tools/ci/op_new.py",
@@ -357,15 +495,86 @@ with tempfile.TemporaryDirectory() as d:
          and {"workflow_ref", "event", "ref", "python"} <= set(rec))
     t.CHECKS.clear()
     t.CHECKS.update(real)
+    # review B1 (d): the checkers are hashed again after the last check; one that changed = every record trace none
+    p0, r0, tr0 = t.provenance, t.trace_refusal, t.traced
+    for second, name in (("b", "changed"), ("a", "same")):
+        seq = iter([{"checkers": {"tools/ci/op_new.py": "a"}}, {"checkers": {"tools/ci/op_new.py": second}}])
+        t.provenance = lambda root=".", seq=seq: dict(next(seq))
+        t.trace_refusal = lambda root, out, strace=None: None
+        t.traced = lambda n, root, trace_dir, **k: ({"op_new": (True, "fine")}, {"trace": "whole", "outside": []})
+        try:
+            o3 = os.path.join(d, "out-" + name)
+            t.main(["op_new", "--out", o3], root=repo)
+            rec = json.load(open(os.path.join(o3, "op_new.json"), encoding="utf-8"))
+        finally:
+            t.provenance, t.trace_refusal, t.traced = p0, r0, tr0
+        if name == "changed":
+            want("must-fail (review B1 d): a checker file changed while the checks ran = trace none, the file named",
+                 rec["trace"] == "none" and any("tools/ci/op_new.py" in x and "changed" in x for x in rec["outside"]))
+        else:
+            want("checkers unchanged after the checks: the record keeps its whole trace", rec["trace"] == "whole" and rec["outside"] == [])
     if os.path.isfile(t.STRACE) and os.name != "nt":
         # the real thing on a runner: a check that reads only the release is whole; one that reads the home is outside
         with open(os.path.join(repo, "f.txt"), "w") as f:
             f.write("x\n")
-        res, tr1 = t.traced("op_new", repo, d, here=os.path.dirname(os.path.abspath(__file__)))
+        # main's checkers as the workflow has them: a fresh copy of the closure, no bytecode beside it
+        import importlib.util
+        import py_compile
+        import shutil
+        here2 = os.path.join(d, "main", "tools", "ci")
+        os.makedirs(here2)
+        for n in ("ticket_checks.py", "op_new.py"):
+            shutil.copy(os.path.join(HERE, n), here2)
+        res, tr1 = t.traced("op_new", repo, d, here=here2)
         want("traced (real strace): op_new on an empty repo runs in a child, its verdict read back, the trace whole",
              res["op_new"][0] is False and tr1["trace"] == "whole")
-        want("traced (real strace): what it touched outside the release is listed, never hidden",
-             isinstance(tr1["outside"], list))
+        want("traced (real strace): op_new on an empty repo touched nothing outside (the verdict, not a type)",
+             tr1["outside"] == [], str(tr1["outside"][:4]))
+        pyc = importlib.util.cache_from_source(os.path.join(here2, "op_new.py"))
+        py_compile.compile(os.path.join(here2, "op_new.py"), cfile=pyc)
+        _res, tr2 = t.traced("op_new", repo, d, here=here2)
+        want("traced (real strace) must-fail (B1 d): main's bytecode there (a planted .pyc) and read is outside",
+             pyc.replace(os.sep, "/") in tr2["outside"], str(tr2["outside"][:4]))
+        # A1 review B1: real strace, a planted shape each; the VERDICT must be "laptop" (not whole, or outside named).
+        dirs = {os.path.normpath(x) for x in os.environ.get("PATH", "").split(os.pathsep) if x}
+
+        def real(code, name):
+            script, trace = os.path.join(d, name + ".py"), os.path.join(d, name + ".trace")
+            with open(script, "w", encoding="utf-8") as f:
+                f.write(code)
+            p = subprocess.run([t.STRACE, *ft.STRACE_ARGS, "-o", trace, sys.executable, "-I", "-B", script], cwd=repo,
+                               capture_output=True, text=True, timeout=120)
+            text = open(trace, encoding="utf-8", errors="replace").read()
+            return text, ft.read_trace(text, repo, [repo, d], os.path.expanduser("~"), dirs, p.returncode)
+
+        text, clean = real("open('f.txt').read()\n", "clean")
+        want("real strace: a script that reads only the release is whole with nothing outside", clean == (True, []), str(clean[1][:4]))
+        _, got = real("import os\ntry:\n    open('/var/lib/dpkg/status').read()\nexcept OSError:\n    pass\n", "plain")
+        want("real strace must-fail: a planted read outside (/var/lib/dpkg/status) is outside", "/var/lib/dpkg/status" in got[1])
+        _, got = real("import os, tempfile\nl = os.path.join(tempfile.mkdtemp(), 'l')\nos.symlink('/var', l)\n"
+                      "try:\n    open(l + '/lib/dpkg/status').read()\nexcept OSError:\n    pass\n", "link")
+        want("real strace must-fail: a link made to /var, then read through, is outside where it leads",
+             "/var/lib/dpkg/status" in got[1] and "/var" in got[1])
+        _, got = real("import os\nfd = os.open('/var', os.O_RDONLY)\ntry:\n    os.stat('lib/dpkg', dir_fd=fd)\nexcept OSError:\n"
+                      "    pass\n", "dirfd")
+        want("real strace must-fail: a name relative to an fd of /var is placed there: outside", "/var/lib/dpkg" in got[1])
+        _, got = real("import os, threading\nth = threading.Thread(target=os.chdir, args=('/var',))\nth.start()\nth.join()\n"
+                      "try:\n    os.stat('lib')\nexcept OSError:\n    pass\n", "thread")
+        want("real strace must-fail: a thread's chdir to /var, then a relative stat in the main thread, is outside",
+             "/var" in got[1] and "/var/lib" in got[1])
+        cut = "\n".join(text.splitlines()[:-2])
+        want("real strace must-fail: the clean trace cut short is not whole",
+             ft.read_trace(cut, repo, [repo, d], os.path.expanduser("~"), dirs, 0)[0] is False)
+        # integ_shape traced (review B3): the hook's own command on this repo's tools reads the laptop's hooks: laptop.
+        top = os.path.dirname(os.path.dirname(HERE))
+        if os.path.isfile(os.path.join(top, "tools", "ci", "bundle_shape.py")):
+            ishape = os.path.join(d, "integ.trace")
+            p = subprocess.run([t.STRACE, *ft.STRACE_ARGS, "-o", ishape, sys.executable, "-I", "-B", "tools/ci/bundle_shape.py",
+                                "--integ"], cwd=top, capture_output=True, text=True, timeout=600)
+            w, o = ft.read_trace(open(ishape, encoding="utf-8", errors="replace").read(), top, [top],
+                                 os.path.expanduser("~"), dirs, p.returncode)
+            want("real strace: integ_shape (bundle_shape.py --integ) can't be a CI row: its run is not the laptop's",
+                 w is False or bool(o), str(o[:4]))
 
 here = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ticket_checks.py"), encoding="utf-8").read()
 want("no laptop paths in ticket_checks.py", "C:/" not in here and "Users" not in here and ".claude" not in here)

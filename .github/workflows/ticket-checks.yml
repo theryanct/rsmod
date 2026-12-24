@@ -62,6 +62,23 @@ jobs:
           # Out of the tree under test, so no scan of it sees main's files.
           mv .main-checkout "$RUNNER_TEMP/main-checkout"
 
+      # A1 review 4: GitHub restores a key from the run's own branch scope before main's, and an earlier commit of the
+      # branch could have saved a different game cache under main's key. Red when any ref but main holds either key:
+      # then only main's copy could be restored, so the job refuses to choose.
+      - name: Only main's game cache under main's keys
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VANILLA: ${{ steps.keys.outputs.vanilla }}
+          PACKED: ${{ steps.keys.outputs.packed }}
+        run: |
+          for k in "$VANILLA" "$PACKED"; do
+            refs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches?key=$k&per_page=100" --jq ".actions_caches[] | select(.key == \"$k\") | .ref")
+            echo "CACHE-SCOPE $k: $(printf '%s ' $refs)"
+            other=$(printf '%s\n' $refs | grep -v -x -F 'refs/heads/main' || true)
+            if [ -n "$other" ]; then echo "CACHE-SCOPE RED $k is also saved on: $other (a branch copy could be restored in place of main's)"; exit 1; fi
+          done
+          echo "CACHE-SCOPE ok"
+
       # No Java, no Gradle, no build code of the commit in this job: only the caches main's runs saved (game cache in the
       # runner only, never in an artifact or a log). A miss is red, never a skip.
       - name: Restore downloaded game cache

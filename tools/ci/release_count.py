@@ -37,13 +37,16 @@ NOT NEEDED with its reason; nothing is left out without a line. An unknown form 
                          was dispatched on the release's own branch with that workflow, this sha and tree, the run's
                          newest attempt, the check's pinned closure, and a whole trace with nothing outside the release).
                          The checkers run the release's own tools in the release's checkout, as the laptop's do, so that
-                         record is the laptop's judge; the trace shows its run read nothing that could differ. A trusted
-                         record that is red is red. Otherwise the laptop ticket's record on R, as before.
-                         content_steps runs without the Wiki cache (one answer on a runner and the laptop). The Wiki
-                         checks (quest_speclint --wiki-only) are not counted here: they are the laptop ticket's
-                         speclint_wiki row, required by the hook for a release that changes a path in main's
-                         tools/ci/speclint_wiki_paths.txt. So a release touching quest specs still needs the laptop
-                         ticket for that one row (about 8 s); for everything else the count is green from CI alone.
+                         record is the laptop's judge. The trace is a difference detector for HONEST code (a check that
+                         depends on something only the laptop has), not a containment of a hostile release: what it
+                         does not bound is written in file_trace.py. A trusted record that is red is red. Otherwise the
+                         laptop ticket's record on R, as before.
+                         content_steps runs without the Wiki cache (one answer on a runner and the laptop). What that
+                         leaves out (the speclint Wiki rules, the six Wiki tests; the Wiki grade never ran anywhere,
+                         speclint_wiki_paths.txt says why) is NOT counted here:
+                         it is the laptop ticket's Wiki row (tools/quest-check/wiki_row.py), required by the hook for a
+                         release that changes a path in main's tools/ci/speclint_wiki_paths.txt. Such a release is
+                         green here from CI alone and still needs that laptop row before it ships.
 """
 import json
 import os

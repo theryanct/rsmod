@@ -482,13 +482,18 @@ want("A1 must-fail: Gh.blobs without a release checkout raises (fails closed)", 
 
 class Pulls(e.Gh):
     def api(self, path):
-        return [{"state": "open", "base": {"ref": "main"}, "head": {"ref": "item/x", "sha": SHA}},
-                {"state": "closed", "base": {"ref": "main"}, "head": {"ref": "item/old", "sha": SHA}},
-                {"state": "open", "base": {"ref": "uat"}, "head": {"ref": "item/uat", "sha": SHA}},
-                {"state": "open", "base": {"ref": "main"}, "head": {"ref": "item/moved", "sha": "c" * 40}}]
+        mine = {"full_name": self.repo}
+        return [{"state": "open", "base": {"ref": "main"}, "head": {"ref": "item/x", "sha": SHA, "repo": mine}},
+                {"state": "closed", "base": {"ref": "main"}, "head": {"ref": "item/old", "sha": SHA, "repo": mine}},
+                {"state": "open", "base": {"ref": "uat"}, "head": {"ref": "item/uat", "sha": SHA, "repo": mine}},
+                {"state": "open", "base": {"ref": "main"}, "head": {"ref": "item/moved", "sha": "c" * 40, "repo": mine}},
+                {"state": "open", "base": {"ref": "main"}, "head": {"ref": "item/fork", "sha": SHA, "repo": {"full_name": "someone/rsmod"}}},
+                {"state": "open", "base": {"ref": "main"}, "head": {"ref": "item/norepo", "sha": SHA, "repo": None}}]
 
 
 want("A1: pr_heads keeps only open pull requests into main whose head is exactly R", Pulls().pr_heads(SHA) == ["item/x"])
+want("A1 must-fail (review 7): a fork's PR, or one whose head repo is unknown, with head R is not the release's branch",
+     "item/fork" not in Pulls().pr_heads(SHA) and "item/norepo" not in Pulls().pr_heads(SHA))
 
 # ---- 3.4 twins, writer to reader: tree_reuse.twin_lines -> job `reused`'s log -> collect -> release_count ------------
 import reuse_lines as rl  # noqa: E402
