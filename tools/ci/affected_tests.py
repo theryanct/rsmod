@@ -195,11 +195,35 @@ DROP_ROWS = ("main", "sharedref", "tertiary", "always", "alwaysref", "rolls")
 # The test that loads the whole real table. It shares api/death with both files, so the module's own tests pick it on
 # every change to them (no pick of its own here: release_plan_test's drop_rows_cases pin that it is picked).
 DROP_LOAD_TEST = "AmoxliatlDropTableTest"
+# clue_drops.tsv narrows only when the judged tree holds this test and it loads the real file through ClueDrops (review
+# 3a D): the picker's reading is then not the only guard. Until a content item brings it, a clue change is judged wide.
+CLUE_LOAD_TEST = "ClueDropsLoadTest"
+CLUE_LOAD_MARKS = ("ClueDrops.load", "clue_drops.tsv")
+# Tests that take every boss spec (they fight, place or load each boss, naming none): picked with every narrow drop pick,
+# since a new npc's table reaches them without its symbol (review 3a B). release_plan_test fails when a test reads every
+# spec and is not on this list.
+EVERY_SPEC_MARK = re.compile(r"\bBossSpecLoader\s*\.\s*(?:loadAll|loadQuestBosses)\s*\(")
+EVERY_SPEC_TESTS = frozenset({
+    "BossEveryAttacksTest", "BossRegistryTest", "BossSafeLogoutTileTest", "BossSpecFightTest", "BossSpecLoadTest",
+    "BossSpecQueuedHitsTest", "BossToolkitKeysTest", "CrashSiteFenceTest", "DemonicGorillaFightTest", "DukeSucellusShutTest",
+    "GiantMoleBurrowTest", "ScurriusFightTest", "SelfStartingBossesTest",
+})
+
+
+def clue_load_test(files):
+    """The path of CLUE_LOAD_TEST in [files] ({path: source}) when it loads the real clue file through ClueDrops, else None."""
+    for p, k in files.items():
+        if k.is_test and os.path.basename(p) == CLUE_LOAD_TEST + ".kt" and all(m in k.text for m in CLUE_LOAD_MARKS):
+            return p
+    return None
 
 
 def _cells(text):
     """The rows of a drop file as the loaders read them: comment cut, line trimmed, blank lines skipped, cells trimmed."""
-    return [[c.strip() for c in l.split("#", 1)[0].strip().split("\t")] for l in text.splitlines() if l.split("#", 1)[0].strip()]
+    # Lines end only at LF, CR or CRLF, as readLines() ends them (review 3a A): str.splitlines() also cuts at form feeds,
+    # U+0085, U+2028 and other characters the loader keeps inside a line.
+    return [[c.strip() for c in l.split("#", 1)[0].strip().split("\t")] for l in re.split(r"\r\n|\r|\n", text)
+            if l.split("#", 1)[0].strip()]
 
 
 def _int(cell):
@@ -263,7 +287,7 @@ def npc_symbols(ids):
     want, out = {str(i) for i in ids}, {}
     for l in show("HEAD", NPC_SYMS).splitlines():
         p = l.split("\t")
-        if len(p) > 1 and p[0] in want:
+        if len(p) > 1 and p[0] in want and p[1].strip():  # an empty symbol cell is no symbol (review 3a E)
             out[int(p[0])] = p[1].strip()
     return out
 
@@ -514,14 +538,24 @@ def select(base, changed, src):
                 pick_module(m, f"module: {c}")
             if not changed_lines(base, c):
                 found.add(c)  # only its file mode changed
+            clue_test = clue_load_test(src.files)
             keys = added_drop_keys(base, c, [(p, k.text) for p, k in src.files.items()
                                              if "/src/main/" in p]) if c in (DROP_TABLES, CLUE_DROPS) else None
+            if c == CLUE_DROPS and keys is not None and clue_test is None:
+                keys = None  # no test loads the real clue file through ClueDrops: judged wide (review 3a D)
             if keys is not None:  # #1530 item 10: only new entries; their npcs' tests and the loader's, not every row name
-                words = sorted({str(i) for i in keys["ids"]} | keys["shared"])
+                # The new ids, shared names and npc symbols anywhere in a test's text, also inside a longer string (an
+                # inline spec's `main = \"duke_sucellus_awake\"`, review 3a B).
+                words = sorted({str(i) for i in keys["ids"]} | keys["shared"] | keys["names"])
                 rx = re.compile(r"(?<![\w])(" + "|".join(map(re.escape, words)) + r")(?![\w])")
                 for p, k in src.files.items():
                     if k.is_test and rx.search(k.text):
                         pick(p, f"keys in {name}: {', '.join(words)[:60]}")
+                    elif k.is_test and (EVERY_SPEC_MARK.search(k.text) or any(
+                            cl.split(".")[-1] in EVERY_SPEC_TESTS for cl in src.test_classes(p))):
+                        pick(p, f"{name}: a test over every boss spec")
+                if c == CLUE_DROPS:
+                    pick(clue_test, f"{name}: {CLUE_LOAD_TEST} loads it through ClueDrops")
                 named(keys["names"], f"npcs of {name}'s new entries: {', '.join(sorted(keys['names']))[:60]}")
                 notes.append(f"{name}: only new entries, for {len(keys['ids'])} new npc(s) and "
                              f"{len(keys['shared'])} new shared table(s): {', '.join(sorted(keys['names']) + sorted(keys['shared']))[:80]}")
@@ -592,8 +626,6 @@ def main(argv):
         return done(f"mode=none ({len(changed)} changed file(s), documents only)", notes)
     real = {c: module_of(p) for p, k in src.files.items() if k.is_test for c in src.test_classes(p)}
     by_name = swept(base, changed)
-    for t in sweep_rows:  # a row this change adds: its own test, which the `tests` rule has picked already
-        by_name.setdefault(t, f"sweeps: {SWEEPS}: its added row")
     for c, m in real.items():
         if c.split(".")[-1] in by_name:
             picks.setdefault(m, {}).setdefault(c, by_name[c.split(".")[-1]])
