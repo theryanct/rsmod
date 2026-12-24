@@ -23,6 +23,30 @@ check(...) refuses (every problem listed, never only the first):
      twin a `FOCUSED-BOOT-STATIC N/N green` line (N > 0); each a whole line, never an echoed script line. A twin
      run started by `pull_request` is refused: it builds the PR's merge ref, not the head whose tree it reports;
   and any line at all when R's message says `Real-Run:`.
+
+THE TWINS LINE CONTRACT (W1 + devops, 12-24; the same text in tools/ci/tree_reuse.py). Every line is read with GitHub's
+stamp stripped and compared whole.
+1. `REUSED-<STATIC|BOOTSTATIC|UNIT> run=<digits> job=<digits> sha=<40 hex> tree=<40 hex> source=<file>:<job>`: printed
+   ONLY by Batch boot's job `reused`, to stdout, one per granted twin, at most one per kind per run (two of a kind: red).
+   The job's echoed script line (`echo ...`, in colour) never matches the format, and must not.
+2. The unit that stood down, in the same run, latest attempt: STATIC = job `base / static`, UNIT = job `base / unit`,
+   each listed exactly once and "skipped" (not cancelled). BOOTSTATIC is no job: job `boot` completed/success, and every
+   step named in the RUN's own head commit's tools/ci/boot_checks.txt present in its steps[] and "skipped"; a listed step
+   missing, or success or failure, is red.
+2b. The writer's side of BOOTSTATIC (W1 + devops, 12-24): scope grants it only when the source run has a
+   `LOCAL-CHECK ok rc=0` line for every step named in main's tools/ci/boot_checks.txt UNION the head commit's (R's) own
+   copy, so every step the consuming run stands down ran green in the source. Either list unreadable or empty: no twin.
+   A step R adds that the source never ran, a step main still lists that R dropped, or a listed step whose source line
+   is not ok: no twin.
+3. Everything else this script prints about twins starts with `TWIN-`: `TWIN-LOOKUP <CHECK> <run|none>: <why>` (scope,
+   stderr) and `TWIN-RECHECK ...` (rail-gate). The reader ignores TWIN-* everywhere and is red on any REUSED-* or
+   REUSE-TWIN line outside job `reused`; a run that named no twin prints only TWIN-LOOKUP ... none lines, and passes.
+4. The release count: release_evidence.py puts boot.reuse = job `reused`'s REUSED-* lines + the latest attempt's jobs with
+   their steps; release_count.py judges them with reuse_lines.check.
+
+The reader asks 2b again (3.4, devops): the BOOTSTATIC source's own log must hold `LOCAL-CHECK ok rc=0 <secs> <name>`, a
+whole line, for every name of `boot["union"]` (main's list UNION the head's, given by the caller), and its
+FOCUSED-BOOT-STATIC count must cover them. So a twin the writer granted wrongly is still red at the count and the merge.
 """
 import re
 
@@ -31,10 +55,19 @@ STAMP_RX = re.compile(r"^\ufeff?(?:\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z )?"
 UNITS_LINE = re.compile(r"BASE-EVIDENCE (?:unit )?testcases=(\d+)\s*")
 # What the one BOOTSTATIC source prints (base_checks.py boot-static, focused-integ.yml's boot-static job): ran/planned.
 STATIC_LINE = re.compile(r"FOCUSED-BOOT-STATIC (\d+)/(\d+) (green|RED)\s*")
+# local_check.py: one whole line per step that ran green (contract 2b).
+OK_LINE = re.compile(r"LOCAL-CHECK ok rc=0 \S+ (.+?)\s*")
+BOOT_JOB = "boot"  # BOOTSTATIC stands for steps of this job, never for a job (contract 2)
 
 
-def proof(kind, log, min_units=MIN_UNITS):
-    """[problems] of a twin job's own log (text) for what its kind claims; [] when it proves it."""
+def step_names(text):
+    """The step names of a boot_checks.txt text (blank lines and # comments left out); [] when None."""
+    return [x.strip() for x in (text or "").replace("\r\n", "\n").split("\n") if x.strip() and not x.lstrip().startswith("#")]
+
+
+def proof(kind, log, min_units=MIN_UNITS, union=None):
+    """[problems] of a twin job's own log (text) for what its kind claims; [] when it proves it. union: the names a
+    BOOTSTATIC source must each have run green (contract 2b)."""
     if kind == "STATIC":
         return []
     if log is None:
@@ -51,11 +84,20 @@ def proof(kind, log, min_units=MIN_UNITS):
     if len(s) != 1:
         return [f"its log has {len(s)} 'FOCUSED-BOOT-STATIC' lines, not one"]
     ran, planned, word = int(s[0][0]), int(s[0][1]), s[0][2]
-    return [] if planned > 0 and ran == planned and word == "green" else [f"FOCUSED-BOOT-STATIC {ran}/{planned} {word}"]
+    if not (planned > 0 and ran == planned and word == "green"):
+        return [f"FOCUSED-BOOT-STATIC {ran}/{planned} {word}"]
+    if not union:
+        return ["main's and the head's boot_checks.txt can't be read (contract 2b: no twin)"]
+    if ran < len(union):
+        return [f"FOCUSED-BOOT-STATIC ran {ran}, fewer than the {len(union)} steps main and the head list"]
+    green = {m.group(1) for x in lines for m in [OK_LINE.fullmatch(x)] if m}
+    gone = [n for n in union if n not in green]
+    return [f"{len(gone)} step(s) of main's and the head's boot_checks.txt have no LOCAL-CHECK ok line there: "
+            f"{', '.join(gone)[:160]}"] if gone else []
 
 KINDS = {  # kind -> (this run's job it stands for, allowed sources "file:job")
     "STATIC": ("base / static", ("focused-integ.yml:static", "batch-boot.yml:base / static")),
-    "BOOTSTATIC": ("boot-static", ("focused-integ.yml:boot-static",)),
+    "BOOTSTATIC": (None, ("focused-integ.yml:boot-static",)),  # no job: steps of job boot (contract 2)
     # 12-24 (manager + W1): core-ci `build` is no UNIT twin (its pull_request run builds a merge ref and prints no count)
     "UNIT": ("base / unit", ("batch-boot.yml:base / unit",)),
 }
@@ -66,15 +108,53 @@ START_RX = re.compile(r"REUSED-(STATIC|BOOTSTATIC|UNIT)\b")
 NONE_RX = re.compile(r"REUSE-TWIN (STATIC|BOOTSTATIC|UNIT) none: \S")
 
 
+def whole(text):
+    """A log line as the contract reads it: GitHub's stamp (and a BOM) off the front, line-end whitespace off the back,
+    nothing else. An indented line (`  TWINS: REUSED-...`, the env block) or a coloured echo never starts with REUSED."""
+    return STAMP_RX.sub("", text or "", count=1).rstrip()
+
+
 def lines_of(log):
-    """The REUSED-* / REUSE-TWIN lines of a log [(job, text)], stripped: [(job, text)]."""
-    return [(j, t.strip()) for j, t in log if START_RX.match(t.strip()) or t.strip().startswith("REUSE-TWIN ")]
+    """The REUSED-* / REUSE-TWIN lines of a log [(job, text)], each read whole: [(job, text)]."""
+    return [(j, whole(t)) for j, t in log if START_RX.match(whole(t)) or whole(t).startswith("REUSE-TWIN ")]
 
 
-def check(log, jobs, own_tree, real_run, lookup, min_units=MIN_UNITS):
+def boot_problems(boot):
+    """[problems] of the consuming run's job boot for a BOOTSTATIC twin (contract 2). boot = {status, conclusion,
+    steps: [(name, conclusion)] of the latest attempt, listed: the run's head commit's boot_checks.txt names}."""
+    if not boot:
+        return ["job boot and its steps are not given"]
+    out = []
+    if boot.get("status") != "completed" or boot.get("conclusion") != "success":
+        out.append(f"job boot is {boot.get('status')}/{boot.get('conclusion')}, not completed/success")
+    listed = boot.get("listed") or []
+    if not listed:
+        out.append("the head commit's boot_checks.txt can't be read or names no step")
+    by = {}
+    for n, c in boot.get("steps") or []:
+        by.setdefault(n, []).append(c)
+    for n in listed:
+        if by.get(n) != ["skipped"]:
+            out.append(f"boot step {n!r} is {by.get(n) or 'missing'}, not one step, skipped")
+    return out
+
+
+def boot_stood_down(boot):
+    """True when job boot finished with every listed step skipped (it stood down its static steps)."""
+    if not boot or boot.get("status") != "completed" or not boot.get("listed"):
+        return False
+    by = {}
+    for n, c in boot.get("steps") or []:
+        by.setdefault(n, []).append(c)
+    return all(by.get(n) == ["skipped"] for n in boot["listed"])
+
+
+def check(log, jobs, own_tree, real_run, lookup, min_units=MIN_UNITS, boot=None):
     """log: [(job, text)] of the run; jobs: [(name, conclusion)]; own_tree: this run's tree (from GitHub);
     real_run: R's message has `Real-Run:`; lookup(run_id, job_id) -> {"run": {status, conclusion, path, head_sha, tree,
     event}, "job": {run_id, name, status, conclusion}, "log": the job's log text or None} or None (unreadable).
+    boot: {status, conclusion, steps [(name, conclusion)], listed [head's boot_checks names], union [main's | head's]}
+    of this run's job boot (contract 2, 2b); None when not given (then a BOOTSTATIC line is red).
     -> (ok, problems, twins {kind: {run, job, sha, tree, source}}, said [evidence lines])."""
     problems, said, twins = [], [], {}
     seen = lines_of(log)
@@ -95,8 +175,8 @@ def check(log, jobs, own_tree, real_run, lookup, min_units=MIN_UNITS):
             continue
         kind, run, job, sha, tree, source = m.groups()
         got = {"run": int(run), "job": int(job), "sha": sha, "tree": tree, "source": source}
-        if kind in twins and twins[kind] != got:
-            problems.append(f"two REUSED-{kind} lines name different twins: run {twins[kind]['run']} and run {run}")
+        if kind in twins:  # contract 1: at most one per kind per run, the same line twice too
+            problems.append(f"two REUSED-{kind} lines (run {twins[kind]['run']} and run {run}): at most one per kind")
             continue
         twins[kind] = got
     by_name = {}
@@ -105,11 +185,17 @@ def check(log, jobs, own_tree, real_run, lookup, min_units=MIN_UNITS):
     for kind, (own, allowed) in KINDS.items():
         mine = by_name.get(own, [])
         t = twins.get(kind)
-        if t is None:
+        if own is None:  # BOOTSTATIC: the steps of job boot
+            if t is None:
+                if boot_stood_down(boot):
+                    problems.append(f"job boot skipped every step of boot_checks.txt with no REUSED-{kind} line")
+                continue
+            problems += [f"REUSED-{kind}: {p}" for p in boot_problems(boot)]
+        elif t is None:
             if "skipped" in mine:
                 problems.append(f"{own} was skipped with no REUSED-{kind} line")
             continue
-        if mine != ["skipped"]:
+        elif mine != ["skipped"]:
             problems.append(f"REUSED-{kind} names run {t['run']}, but {own} is {mine or 'not a job of this run'} "
                             "here (needs exactly one, skipped)")
         if t["source"] not in allowed:
@@ -144,15 +230,34 @@ def check(log, jobs, own_tree, real_run, lookup, min_units=MIN_UNITS):
             problems.append(f"REUSED-{kind}: job {t['job']} is {jb.get('status')}/{jb.get('conclusion')}, not success")
         if r.get("event") in (None, "pull_request", "pull_request_target"):
             problems.append(f"REUSED-{kind}: run {t['run']} was started by {r.get('event')!r} (it builds a merge ref)")
-        problems += [f"REUSED-{kind}: job {t['job']}: {p}" for p in proof(kind, got.get("log"), min_units)]
+        union = (boot or {}).get("union") if kind == "BOOTSTATIC" else None
+        problems += [f"REUSED-{kind}: job {t['job']}: {p}" for p in proof(kind, got.get("log"), min_units, union)]
     return not problems, problems, twins, said
 
 
 def as_success(jobs, twins):
     """The run's jobs with each skipped check that a twin proved (check() passed) as success, for the rows that ask
     for that job's success. Use only after check() returned ok."""
-    stood = {KINDS[k][0] for k in twins}
+    stood = {KINDS[k][0] for k in twins} - {None}  # BOOTSTATIC flips no job: boot ran, its steps stood down
     return [(n, "success" if n in stood and c == "skipped" else c) for n, c in jobs]
+
+
+def boot_of(raw_jobs, listed, union):
+    """boot for check() from GitHub's job list (latest attempt, steps included): the one job named boot; None when there
+    is not exactly one."""
+    b = [j for j in raw_jobs or [] if j.get("name") == BOOT_JOB]
+    if len(b) != 1:
+        return None
+    return {"status": b[0].get("status"), "conclusion": b[0].get("conclusion"),
+            "steps": [(s.get("name"), s.get("conclusion")) for s in b[0].get("steps") or []],
+            "listed": list(listed or []), "union": list(union or [])}
+
+
+def union_of(main_names, head_names):
+    """main's boot_checks names, then the head's new ones; [] when either list is empty (contract 2b: no twin)."""
+    if not main_names or not head_names:
+        return []
+    return list(main_names) + [n for n in head_names if n not in main_names]
 
 
 def gh_lookup(api, job_log=None):
