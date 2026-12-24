@@ -633,6 +633,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
         run: python3 -I tools/ci/tree_reuse_test.py
 
+      # Which copy judged an early-route release: the judge files' hashes (judge_files.py, release 3 F4).
+      - name: Judge files fixtures
+        id: check_judge_files_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
+        run: python3 -I tools/ci/judge_files_test.py
+
       # game-cache.yml: main's game cache saved off the release path, read back (game_cache.py, 12-23).
       - name: Game cache fixtures
         id: check_game_cache_fixtures

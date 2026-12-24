@@ -592,8 +592,6 @@ def main(argv):
         return done(f"mode=none ({len(changed)} changed file(s), documents only)", notes)
     real = {c: module_of(p) for p, k in src.files.items() if k.is_test for c in src.test_classes(p)}
     by_name = swept(base, changed)
-    for t in sweep_rows:  # a row this change adds: its own test, which the `tests` rule has picked already
-        by_name.setdefault(t, f"sweeps: {SWEEPS}: its added row")
     for c, m in real.items():
         if c.split(".")[-1] in by_name:
             picks.setdefault(m, {}).setdefault(c, by_name[c.split(".")[-1]])
