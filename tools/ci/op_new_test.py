@@ -232,14 +232,17 @@ def spec_kt(keys):
             "        listOf(\n            \"flambeed\",\n        )\n}\n")
 
 
-def whole(*locs, spec=None, placed="[]", fake=FAKE, files=None, keys=("boss",), calls=("Notices",), **changed):
+def whole(*locs, spec=None, placed="[]", fake=FAKE, files=None, keys=("boss",), calls=("Notices",), places=None, kt=None,
+          **changed):
     with tempfile.TemporaryDirectory() as d:
         write(d, "tools/quest-check/op_coverage.py", fake.replace("PLACED = []", f"PLACED = {placed}"))
         agility(d, ["\t".join(["shortcut", x, "63", "0", "a", "2", "1,2,0", "3,4,0"]) for x in locs], **changed)
+        if places is not None:
+            write(d, "tools/ci/" + o.PLACES, places)
         if spec is not None or files:
             for name, text in (files or {"boss": spec}).items():
                 write(d, os.path.join(o.SPECS, name + ".toml"), text)
-            write(d, o.SPEC_KT, spec_kt(keys))
+            write(d, o.SPEC_KT, spec_kt(keys) if kt is None else kt)
             write(d, o.ARENA, "for (spec in arenas) {\n" + "".join(f"  bind{c}(spec)\n" for c in calls) + "}\n"
                   + "".join(f"private fun ScriptContext.bind{c}(spec: BossSpec) {{\n}}\n" for c in calls))
         sys.modules.pop("op_coverage", None)
@@ -424,6 +427,57 @@ with tempfile.TemporaryDirectory() as d:
     want("spec_keys: no BossSpec.kt and no specs folder: no bosses, nothing to say", o.spec_keys(d) == ([], None))
     os.makedirs(os.path.join(d, o.SPECS))
     want("spec_keys must-fail: the specs folder without BossSpec.kt", o.spec_keys(d)[0] is None)
+    # 12-24 review should-fix 1: anything after listOf(...) makes it another list: unread, never guessed
+    for tail, why in ((".filter { it != \"b\" }", "a filter after the list"), (" + listOf(\"c\")", "a second list added"),
+                      (".reversed()", "a call on the list"), (" // the bosses", "a comment (allowed)")):
+        write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n", "        )" + tail + "\n\n"))
+        got = o.spec_keys(d)
+        if "allowed" in why:
+            want(f"spec_keys: {why} after the list reads the list", got == (["a", "b"], None))
+        else:
+            want(f"spec_keys must-fail: {why}: no spec counts, said so", got[0] is None and "BossSpecFiles" in got[1])
+    write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("\n", "\r\n"))
+    want("spec_keys: CRLF line ends read the same", o.spec_keys(d) == (["a", "b"], None))
+
+# 12-24 review should-fix 2: the scan() wiring (each case breaks one line the parser tests can't see)
+NEAR_W, NEAR_N = '[("loc", 5, 97, 205, 0, 10)]', '[("loc", 5, 105, 213, 0, 10)]'
+want("notices (scan): exactly NEAR tiles west of the area counts", tablet(NEAR_W)[0])
+want("notices (scan): exactly NEAR tiles north of the area counts", tablet(NEAR_N)[0])
+FAR_ROW = "# spec\tloc\tx,z,level\twhy\nboss\ttablet\t114,205,0\tthe boss's own sign by the door\n"
+want("scan reads notice_places_allow.tsv: a far tile its row names binds the tablet, nothing said",
+     (lambda r: ("tablet", "op1") not in r[0] and not r[1])(whole(spec=TAB % ("tablet", "Old words."), placed=FAR, places=FAR_ROW)))
+want("scan must-fail: ... and without that row the same tile is refused (the case above is not dead)",
+     (lambda r: ("tablet", "op1") in r[0] and any("away from its arena" in u for u in r[1]))(
+         whole(spec=TAB % ("tablet", "Old words."), placed=FAR, places="# spec\tloc\tx,z,level\twhy\n")))
+want("scan must-fail: an unreadable row of the list is reported by the scan",
+     any(o.PLACES in u and "can't read" in u for u in whole(spec=TAB % ("tablet", "Old words."), placed=IN, places="boss\ttablet\n")[1]))
+want("notice_places must-fail: five cells (a why with a tab in it) is not read, said so",
+     (lambda r: r[0] == {} and len(r[1]) == 1)(places_of("a\ttablet\t105,221,0\tw\tx\n")))
+want("scan must-fail: a BossSpec.kt it can't read is reported, and nothing binds",
+     (lambda r: ("tablet", "op1") in r[0] and any("BossSpecFiles" in u for u in r[1]))(
+         whole(spec=TAB % ("tablet", "Old words."), placed=IN, kt="package x\n")))
+want("scan must-fail: a notice whose loc has no such option is reported (has no option)",
+     (lambda r: any("has no option 'Search'" in u for u in r[1]))(
+         whole(spec=TAB.replace('op = "Read"', 'op = "Search"') % ("tablet", "Old words."), placed=IN)))
+
+# 12-24 review should-fix 3: a notice the boot can't read fails the game at startup: reported, never dropped
+for note, why in (('{loc = "tablet", op = "Read", say = "a", scoreboard = "kc"}', "both say and scoreboard"),
+                  ('{loc = "tablet", op = "Read"}', "neither say nor scoreboard"),
+                  ('{loc = "tablet", op = "Read", say = 3}', "a say that is no string"),
+                  ('{op = "Read", say = "a"}', "no loc"), ('{loc = "tablet", say = "a"}', "no op")):
+    spec = ('[arena]\narea = [[100, 200], [110, 210], 0]\nnotices = [' + note
+            + ', {loc = "tablet", op = "Read", say = "Old words."}]\n')
+    want(f"notices must-fail: a first notice with {why}, then a worded one: reported, not bound by the second",
+         (lambda r: any("is not one the boot reads" in u for u in r[1]))(whole(spec=spec, placed=IN)))
+
+# 12-24 review should-fix 4: false reds
+for say in ("...", "?", "!", "<col=ff0000>...</col>", "-"):
+    want(f"notices: say {say!r} is something the player reads (no false red)", o.has_words(say) and tablet(IN, say=say)[0])
+want("game_binds: a peek on an entry that is no loc_op binds first (bindPeek reads it whatever the kind); a blank"
+     " notice on that option after it is skipped, not reported",
+     binds([("a", {"area": AREA, "entry": {"kind": "npc_op", "target": "door", "peek": "Read"},
+                   "notices": [{"loc": "door", "op": "Read", "say": ""}]})], parts=NA | {"Notices", "Peek"})
+     == ([("loc", 2, 2, "a.toml")], []))
 
 # Real files (12-24 review 5): the repo's BossSpec.kt, BossArena.kt and the two spec files with notices on main.
 HERE_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")

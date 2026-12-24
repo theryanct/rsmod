@@ -90,15 +90,16 @@ def arena_steps(arena, parts):
     if isinstance(entry, dict) and entry.get("kind") == "loc_op":
         if "Entry" in parts:
             steps += [("loc", n, o, "entry") for n in as_list(entry.get("target")) for o in as_list(entry.get("op"))]
-        if "Peek" in parts:
-            steps += [("loc", n, o, "peek") for n in as_list(entry.get("target")) for o in as_list(entry.get("peek"))]
-    if isinstance(entry, dict) and "Peek" in parts:  # peek_npc is bound whatever the entry's kind
+    if isinstance(entry, dict) and "Peek" in parts:
+        # bindPeek binds `peek` on every target and peek_npc whatever the entry's kind (12-24 review: a peek on an
+        # entry that is no loc_op binds first, and a notice on that option after it is skipped by the game)
+        steps += [("loc", n, o, "peek") for n in as_list(entry.get("target")) for o in as_list(entry.get("peek"))]
         steps += [("npc", n, o, "peek") for n in as_list(entry.get("peek_npc")) for o in as_list(entry.get("peek_npc_op"))]
     if "Notices" in parts and isinstance(arena.get("notices"), list):
         for t in arena["notices"]:  # one label, one loc: no lists
             got = notice_shape(t)
-            if got:
-                steps.append(("loc", got[0], got[1], ("notice", got[2])))
+            # a notice of any other shape fails the boot (bindNotices' error()): it is reported, never dropped
+            steps.append(("loc", got[0], got[1], ("notice", got[2])) if got else ("loc", None, None, ("bad notice", t)))
     if isinstance(heal, dict) and "Heal" in parts:
         steps += [("loc", n, o, "heal") for n in as_list(heal.get("target")) for o in as_list(heal.get("op"))]
     if isinstance(ex, dict) and ex.get("kind") == "loc_op" and isinstance(ex.get("land"), list) and "Exit" in parts:
@@ -112,7 +113,7 @@ def arena_options(arena, parts):
     if not arena.get("area"):
         return []
     return [(k, n, o) for k, n, o, how in arena_steps(arena, parts)
-            if not (isinstance(how, tuple) and how[1] is not None and not has_words(how[1]))]
+            if not (isinstance(how, tuple) and (how[0] != "notice" or how[1] is not None and not has_words(how[1])))]
 
 
 def notice_shape(t):
@@ -126,9 +127,11 @@ def notice_shape(t):
 
 
 def has_words(say):
-    """A `say` the player can read: a letter or digit outside <...> tags (12-24 review: strip() took a tab or an NBSP
-    for blank but a zero-width space, a lone colour tag or <br> for words). The game prints any text, "" included."""
-    return any(c.isalnum() for c in re.sub(r"<[^<>]*>", "", say))
+    """A `say` the player can read: a visible character outside <...> tags (12-24 review: strip() took a tab or an NBSP
+    for blank but a zero-width space, a lone colour tag or <br> for words). Visible: not a space, separator, control or
+    format character (Unicode C* and Z*), so "..." or "?" counts (12-24 review: a false red). The game prints any text."""
+    import unicodedata
+    return any(unicodedata.category(c)[0] not in "CZ" for c in re.sub(r"<[^<>]*>", "", say))
 
 
 # Kotlin's String.trim() (Char.isWhitespace): Java's whitespace (tab to CR, U+001C-U+001F) and the Unicode space,
@@ -275,7 +278,9 @@ def spec_keys(root):
         if not os.path.isdir(os.path.join(root, SPECS)):
             return [], None  # no boss specs at all: nothing to read
         return None, f"{SPEC_KT} is missing: no boss spec counts"
-    m = re.search(r"object BossSpecFiles\s*\{\s*public val all: List<String> =\s*listOf\(([^()]*)\)", code)
+    # Nothing may follow the list but the line's end: `listOf(..).filter {..}` or `listOf(..) + listOf(..)` is another
+    # list than the one read here (12-24 review), so it is unread, never guessed.
+    m = re.search(r"object BossSpecFiles\s*\{\s*public val all: List<String> =\s*listOf\(([^()]*)\)[ \t\r]*(?:\n|$)", code)
     if not m or code.count("object BossSpecFiles") != 1:
         return None, f"{SPEC_KT}: can't read BossSpecFiles.all; teach op_new.py"
     items = [x.strip() for x in m.group(1).split(",") if x.strip()]
@@ -300,6 +305,10 @@ def game_binds(specs, parts, slot_of, placed, children_of, has_map, loc_id=lambd
             unread.append(f"{f}: [arena] area {arena['area']!r} is not one the game reads, or its corners are on two levels")
             continue
         for kind, name, label, how in arena_steps(arena, parts):
+            if isinstance(how, tuple) and how[0] == "bad notice":
+                unread.append(f"{f}: notice {str(how[1])[:80]} is not one the boot reads (a loc, an op, and exactly one of"
+                              " say and scoreboard, as strings): the game fails at startup")
+                continue
             got = slot_of(kind, name, label) if isinstance(name, str) and isinstance(label, str) else None
             if got is None:
                 unread.append(f"{f}: {kind} {name} has no option '{label}'")
