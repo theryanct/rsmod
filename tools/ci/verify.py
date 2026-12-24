@@ -42,6 +42,7 @@ Writes evidence files (~/.claude/checks/evidence/theryanct_rsmod/<sha12>/<row>.l
 section of ~/.claude/checks/theryanct_rsmod/<sha>.json (check_record.write_section), which the merge
 gate reads. Exit 1 when any row fails. Read-only on the repo; downloads CI artifacts only.
 """
+import datetime
 import fnmatch
 import glob
 import hashlib
@@ -56,9 +57,11 @@ import tempfile
 import time
 import tomllib
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 
 REPO = "theryanct/rsmod"
+LOG_WORKERS = 6  # 12-23 (C): job logs downloaded side by side; 11 serial downloads took 16.9 s on run 51461344084
 BB = "batch-boot.yml"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -72,6 +75,8 @@ import list_keys  # noqa: E402
 import short_release  # noqa: E402
 import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
+import release_evidence  # noqa: E402
+import reuse_lines as rl  # noqa: E402
 
 MODE_RX = re.compile(r"^mode=(full|affected|none)\b")
 # The release run's own mode, as its boot job prints it: a short release (no in-game shards) as well.
@@ -113,8 +118,9 @@ class Run:
 
     def __init__(self, info):
         self.info, self.id = info, info["databaseId"]
-        self._jobs = self._log = None
+        self._jobs = self._log = self._raw = None
         self._early = False
+        self._reuse = False  # False: not asked yet; None: nothing reused
 
     def early(self):
         """The early run this run's `reused` job names, a push run of the same commit on early/**; None when it reused none."""
@@ -144,7 +150,35 @@ class Run:
 
     def jobs(self):
         e = self.early()
-        return vl.with_reused(self.own_jobs(), e.jobs() if e else None)
+        jobs = vl.with_reused(self.own_jobs(), e.jobs() if e else None)
+        state = self.reuse(jobs)
+        if state is None:
+            return jobs
+        ok, _, twins, _ = state
+        # (E) 12-24: a check skipped because a twin on this tree proved it reads as success, but only when every
+        # REUSED line passed reuse_lines.check; otherwise the skipped jobs stay skipped and the reused-checks row is red.
+        return rl.as_success(jobs, twins) if ok else jobs
+
+    def reuse(self, jobs=None):
+        """reuse_lines.check on this run, or None when it has no REUSED-*/REUSE-TWIN line and skipped none of the
+        checks a twin may stand for. -> (ok, problems, twins, said)."""
+        if self._reuse is False:
+            if jobs is None:
+                e = self.early()
+                jobs = vl.with_reused(self.own_jobs(), e.jobs() if e else None)
+            own = [n for n, c in jobs if c == "skipped"]
+            docs = any(j == "scope" and t.startswith("SCOPE code=false") for j, t in self.own_log())  # nothing ran
+            if docs and not rl.lines_of(self.own_log()):
+                self._reuse = None
+            elif not rl.lines_of(self.own_log()) and not any(k[0] in own for k in rl.KINDS.values()):
+                self._reuse = None
+            else:
+                info = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{self.id}"))
+                msg = sh("git", "log", "-1", "--format=%B", info["head_sha"], check=False)
+                real = any(x.startswith("Real-Run:") for x in msg.splitlines())
+                look = rl.gh_lookup(lambda p: json.loads(sh("gh", "api", f"repos/{REPO}/{p}")))
+                self._reuse = rl.check(self.own_log(), jobs, (info.get("head_commit") or {}).get("tree_id"), real, look)
+        return self._reuse
 
     def log(self):
         e = self.early()
@@ -154,25 +188,32 @@ class Run:
     def done(self):
         return self.info["status"] == "completed"
 
+    def raw_jobs(self):
+        # One job list per run, shared by own_jobs and own_log (12-23 (C): it was fetched twice).
+        if self._raw is None:
+            self._raw = json.loads(sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "jobs"))["jobs"]
+        return self._raw
+
     def own_jobs(self):
         if self._jobs is None:
-            out = sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "jobs")
-            self._jobs = [(j["name"], j["conclusion"]) for j in json.loads(out)["jobs"]]
+            self._jobs = [(j["name"], j["conclusion"]) for j in self.raw_jobs()]
         return self._jobs
 
     def own_log(self):
         # Per job (latest attempt's job list): `gh run view --log` fails outright on a rerun run
         # ("log not found" for a job carried over from attempt 1), and rerun is the remedy for a bump.
+        # 12-23 (C): the job logs download side by side (LOG_WORKERS), kept in the job list's order; the same reads.
         if self._log is None:
-            self._log = []
-            out = sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "jobs")
-            for j in json.loads(out)["jobs"]:
-                if j["conclusion"] == "skipped":
-                    continue
-                text = sh("gh", "api", f"repos/{REPO}/actions/jobs/{j['databaseId']}/logs", check=False)
+            want = [j for j in self.raw_jobs() if j["conclusion"] != "skipped"]
+            with ThreadPoolExecutor(max_workers=LOG_WORKERS) as ex:
+                texts = list(ex.map(lambda j: sh("gh", "api", f"repos/{REPO}/actions/jobs/{j['databaseId']}/logs",
+                                                 check=False), want))
+            log = []
+            for j, text in zip(want, texts):
                 for line in text.splitlines():
                     line = line.lstrip("﻿")
-                    self._log.append((j["name"], line.split("Z ", 1)[1] if "Z " in line[:40] else line))
+                    log.append((j["name"], line.split("Z ", 1)[1] if "Z " in line[:40] else line))
+            self._log = log
         return self._log
 
     def mode(self):
@@ -394,6 +435,32 @@ def short_scenario_counts(sha, tmp):
     return counts, lines + more
 
 
+def release_count_row(sha):
+    """The release-count status of sha, the runs it counts and the run that posted it, read from GitHub now."""
+    statuses = json.loads(sh("gh", "api", "--paginate", "--slurp", f"repos/{REPO}/commits/{sha}/statuses?per_page=100"))
+    statuses = [s for page in statuses for s in page]
+    mine = sorted((s for s in statuses if s.get("context") == vl.COUNT_CONTEXT), key=lambda s: s.get("created_at") or "")
+    target, runs = None, []
+    m = mine and re.search(r"/actions/runs/(\d+)$", mine[-1].get("target_url") or "")
+    if m:
+        t = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{m.group(1)}"))
+        target = {k: t.get(k) for k in ("path", "event", "head_branch")}
+    if mine:
+        # The runs the count reads are matched by TREE (release_evidence.py), not sha: the focused and strict runs are
+        # often on the item's tip with R's tree. Every run of each counted workflow created from COUNT_LOOKBACK_H before
+        # the count on (a run started earlier ended long before it); main's own push run is not a release run.
+        at = datetime.datetime.strptime(mine[-1]["created_at"], "%Y-%m-%dT%H:%M:%SZ")
+        since = (at - datetime.timedelta(hours=vl.COUNT_LOOKBACK_H)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        tree = tree_of(sha)
+        for wf in release_evidence.WORKFLOWS.values():
+            pages = json.loads(sh("gh", "api", "--paginate", "--slurp",
+                                  f"repos/{REPO}/actions/workflows/{wf}/runs?per_page=100&created=%3E%3D{since}"))
+            runs += [{"id": r["id"], "name": r["name"], "status": r["status"], "updated_at": r["updated_at"]}
+                     for page in pages for r in page["workflow_runs"]
+                     if (r.get("head_commit") or {}).get("tree_id") == tree and r.get("head_branch") != "main"]
+    return vl.release_count(sha, statuses, runs, target)
+
+
 def bundle_boot(run):
     """The boot lines bundle_check reads. A run that reused an early run has that run's boot lines, whose `mode=early`
     is not this run's plan: the release run's own `mode=` line (job `reused`) goes after them, and the last one counts."""
@@ -474,6 +541,8 @@ def main(argv):
     route = vm.plan(branch, bundle_sha, paths_nr, boot_ran=jobs.get("boot") not in (None, "skipped"),
                     scope_said_docs=scope_said_docs)
     mode, suite, rows = vl.plan_rows(rows, fmap, route, branch, ci_mode, local_mode, vm.row_signals)
+    if run and run.done and run.reuse() is not None:  # (E) 12-24: a check the run skipped stands on a named twin
+        rows["reused-checks"] = {"check": "reused-checks"}
 
     evdir = os.path.join(os.path.expanduser("~"), ".claude", "checks", "evidence", REPO.replace("/", "_"), sha[:12])
     os.makedirs(evdir, exist_ok=True)
@@ -548,6 +617,13 @@ def main(argv):
             elif kind == "short-release":  # again at the merge: a red run since CI decided wins
                 ok, lines = short_release.check(sha, "origin/main")
                 detail = "short runs all green, every merge clean, daily run green" if ok else lines[0]
+            elif kind == "reused-checks":
+                ok, problems, twins, lines = run.reuse()
+                detail = ("checks reused from green twins on this tree: " + (", ".join(
+                    f"{k} run {t['run']} ({t['source']})" for k, t in sorted(twins.items())) or "none")
+                          if ok else "; ".join(problems)[:600])
+            elif kind == "release-count":  # (D) 12-23: the release-count status on exactly this sha, read now
+                ok, lines, detail = release_count_row(sha)
             elif kind == "ticket":
                 tp = os.path.join(os.path.expanduser("~"), ".claude", "checks", "full-run-gate", "tickets", sha + ".json")
                 ok, detail = vl.ticket(json.load(open(tp, encoding="utf-8")) if os.path.exists(tp) else None, sha)

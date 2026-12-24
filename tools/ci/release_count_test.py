@@ -121,6 +121,35 @@ want("all problems are listed, not only the first", not ok and len(probs) >= 2 a
 ok, _, _ = with_(lambda e: e.__setitem__("short", False) or e["boot"]["lines"].pop(4))
 want("pass: a release that is not short needs no SHORT-RELEASE line", ok)
 
+# (E) 12-24: REUSED-* lines, judged by reuse_lines (its own fixtures and mutants pin each refusal)
+HEAD = "c" * 40
+UNIT_LINE = f"REUSED-UNIT run=12 job=121 sha={HEAD} tree={TREE} source=core-ci.yml:build"
+STATIC_LINE = f"REUSED-BOOTSTATIC run=11 job=112 sha={HEAD} tree={TREE} source=focused-integ.yml:boot-static"
+TWIN_RUN = {"status": "completed", "conclusion": "success", "head_sha": HEAD, "tree": TREE}
+
+
+def reused(e, lines=(UNIT_LINE, STATIC_LINE), unit_red=False, block=True):
+    e["boot"]["lines"] = [x for x in e["boot"]["lines"] if not x.startswith(("BASE-EVIDENCE", "BOOT-STATIC"))] + list(lines)
+    if block:
+        e["boot"]["reuse"] = {
+            "lines": [["reused", x] for x in lines], "tree": TREE, "real_run": False,
+            "jobs": [["base / unit", "skipped"], ["boot-static", "skipped"], ["base / static", "success"]],
+            "lookup": {"12/121": {"run": dict(TWIN_RUN, path=".github/workflows/core-ci.yml",
+                                              conclusion="failure" if unit_red else "success"),
+                                  "job": {"run_id": 12, "name": "build", "status": "completed", "conclusion": "success"}},
+                       "11/112": {"run": dict(TWIN_RUN, path=".github/workflows/focused-integ.yml"),
+                                  "job": {"run_id": 11, "name": "boot-static", "status": "completed", "conclusion": "success"}}}}
+
+
+ok, line, probs = with_(reused)
+want("pass (E): units and boot-static from green twins on this tree stand in for their lines",
+     ok and "static=reused run 11" in line, )
+must_fail("(E) a twin's run is red now", lambda e: reused(e, unit_red=True), "reused: REUSED-UNIT: run 12 is completed/failure")
+must_fail("(E) REUSED lines with no reuse evidence to judge them", lambda e: reused(e, block=False), "no reuse evidence")
+must_fail("(E) the echo line", lambda e: reused(e, lines=("REUSED-UNIT run=$RUN", STATIC_LINE)), "not a REUSED line")
+must_fail("(E) a refused twin gives no stand-in: the missing lines count too",
+          lambda e: reused(e, unit_red=True), "no 'BASE-EVIDENCE testcases=' line")
+
 
 def main_run(e):
     e["short"] = False

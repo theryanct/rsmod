@@ -3,6 +3,7 @@
 I/O (git, gh, artifact downloads, the record write); tools/ci/verify_logic_test.py pins each
 decision with must-fail and must-pass cases in Batch boot. Messages are verify.py's own.
 """
+import re
 
 RAIL_ROWS = ("ratchet-guard", "ci-rail", "diff-requires", "scenario-test")  # tools/ci/rail_rows.py; enforced on workers
 FULL_JOB = "full / "
@@ -22,10 +23,13 @@ def plan_rows(rows, fmap, route, branch, ci_mode, local_mode, row_signals):
             rows.pop("integration", None)
             rows["short-release"] = {"check": "short-release"}
             rows["ticket"] = {"check": "ticket"}
+            rows["release-count"] = {"check": "release-count"}  # (D) 12-23: the manager's hand count, as a status
             return "short", None, rows
         if ci_mode == "affected":  # a release that ran only the tests it touches: the choice is recomputed here
             rows.pop("integration", None)
             rows["test-mode"] = {"check": "test-mode"}
+            rows["release-count"] = {"check": "release-count"}
+        # mode=full (bundle): release-count.yml has no selection to count and posts red; the integ suite row decides.
             rows.setdefault("selected-tests", {"check": "nothing picked"})  # no rule decides that: it fails
             return "affected", None, rows
         return "bundle", INTEG_JOB, rows
@@ -59,7 +63,8 @@ def run_gate(run_id, status, sha):
 
 def dispatch(name, check, mode):
     """Which rule decides a row. "none" = no rule: the row fails (never passes by default)."""
-    if check in ("test-mode", "docs-only", "non-empty-diff", "bundle", "short-release", "ticket") + RAIL_ROWS:
+    if check in ("test-mode", "docs-only", "non-empty-diff", "bundle", "short-release", "ticket",
+                 "release-count", "reused-checks") + RAIL_ROWS:
         return check
     if name == "integration":
         return "suite" if mode in ("full", "bundle") else "none"
@@ -255,6 +260,52 @@ def junit(classes, counts, name):
     lines = [f"artifact {name}"] + [f"{c}: tests={get(c)[0]} failures={get(c)[1]}" for c in classes]
     lines += [f"{c} is switched off: {SWITCHED_OFF[c]}" for c in classes if c in SWITCHED_OFF and not get(c)[0]]
     return (not bad), lines, f"{len(classes)} class(es) from {name}" + (f"; not run/red: {bad}" if bad else "")
+
+
+COUNT_CONTEXT = "release-count"
+COUNT_WORKFLOW = ".github/workflows/release-count.yml"
+COUNT_LOOKBACK_H = 24  # runs created this long before the count are read: a job ends within 6 h (GitHub's limit)
+COUNTED_WORKFLOWS = ("Focused integration", "Strict quests", "Batch boot", "Ticket checks")  # release-count.yml's `on:`
+COUNT_RX = re.compile(r"RELEASE-COUNT ok sha=([0-9a-f]{9}) classes=(\d+)/(\d+) exceptions=(\d+) tests=(\d+) "
+                      r"strict=(\d+)/(\d+)")
+
+
+def release_count(sha, statuses, runs, target):
+    """(D) 12-23: the release-count status replaces the manager's hand count. -> (ok, lines, detail).
+    statuses: the commit's statuses (GitHub API, any order); runs: the workflow runs on sha [{name, status, updated_at,
+    id}]; target: the run the newest count links to ({path, event, head_branch} or None when it can't be read).
+    Refused: no count; not success; a count of another sha or without its numbers; a count not made by
+    release-count.yml on main (a status anyone with a token posts is not one); a counted run still going; a count
+    older than the newest counted run (it can't have seen that run)."""
+    mine = sorted((s for s in statuses if s.get("context") == COUNT_CONTEXT), key=lambda s: s.get("created_at") or "")
+    if not mine:
+        return False, [], f"no {COUNT_CONTEXT} status on {sha[:9]}: the count has not run"
+    s = mine[-1]
+    desc, at = s.get("description") or "", s.get("created_at") or ""
+    lines = [f"status {s.get('state')} at {at}: {desc}", f"target {s.get('target_url')}: {target}"]
+    if s.get("state") != "success":
+        return False, lines, f"{COUNT_CONTEXT} is {s.get('state')}: {desc[:120]}"
+    m = COUNT_RX.match(desc)
+    if not m:
+        return False, lines, f"{COUNT_CONTEXT} success without its numbers: {desc[:120]!r}"
+    if m.group(1) != sha[:9]:
+        return False, lines, f"{COUNT_CONTEXT} counted {m.group(1)}, not {sha[:9]}"
+    if not target or target.get("path") != COUNT_WORKFLOW or target.get("event") != "workflow_run" \
+            or target.get("head_branch") != "main":
+        return False, lines, f"{COUNT_CONTEXT} was not posted by {COUNT_WORKFLOW} on main: {target}"
+    counted, picked, exc, tests, sok, sall = (int(x) for x in m.groups()[1:])
+    if not tests or not counted:
+        return False, lines, f"{COUNT_CONTEXT} counted nothing: classes={counted}/{picked} tests={tests}"
+    ours = [r for r in runs if r.get("name") in COUNTED_WORKFLOWS]
+    going = [r for r in ours if r.get("status") != "completed"]
+    if going:
+        return False, lines, f"run {going[0].get('id')} ({going[0].get('name')}) on {sha[:9]} is still {going[0].get('status')}"
+    newer = [r for r in ours if (r.get("updated_at") or "") > at]
+    if newer:
+        n = max(newer, key=lambda r: r.get("updated_at") or "")
+        return False, lines, f"the count ({at}) is older than run {n.get('id')} ({n.get('name')}, {n.get('updated_at')})"
+    return True, lines, (f"counted {sha[:9]}: classes={counted}/{picked} exceptions={exc} tests={tests} "
+                         f"strict={sok}/{sall}, newer than every counted run ({len(ours)})")
 
 
 BASE_PARTS = ("base / static", "base / unit", "base / verdict")
