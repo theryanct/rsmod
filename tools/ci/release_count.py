@@ -34,8 +34,12 @@ NOT NEEDED with its reason; nothing is left out without a line. An unknown form 
                          main's checkers and is not trusted then); from the ticket-checks run otherwise
 """
 import json
+import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import reuse_lines as rl  # noqa: E402
 
 TICKET_CHECKS = ("op_new", "content_steps")
 BOOT_RX = re.compile(r"BOOT OK after (\d+)s")
@@ -195,6 +199,24 @@ def twice_in_run(focused):
     return sorted(out)
 
 
+def reuse_problems(boot):
+    """(E) 12-24: the boot run's REUSED-* lines, judged by reuse_lines.check (the same reader verify uses).
+    boot.reuse = {lines: [[job, text]], jobs: [[name, conclusion]], tree, real_run, lookup: {"<run>/<job>": {run, job}}},
+    collected from GitHub by the caller. A REUSED line in the boot log without that block is red: it can't be judged.
+    -> ([problems], {kind: twin} when every line passed, else {})."""
+    lines = boot.get("own_lines") or boot.get("lines") or []
+    reuse = boot.get("reuse")
+    if reuse is None:
+        if any(rl.START_RX.match(t.strip()) for t in lines):
+            return ["boot: REUSED lines in the log, but no reuse evidence to judge them"], {}
+        return [], {}
+    looked = reuse.get("lookup") or {}
+    ok, problems, twins, _ = rl.check([tuple(x) for x in reuse.get("lines") or []],
+                                      [tuple(x) for x in reuse.get("jobs") or []], reuse.get("tree"),
+                                      bool(reuse.get("real_run")), lambda r, j: looked.get(f"{r}/{j}"))
+    return [f"reused: {x}" for x in problems], (twins if ok else {})
+
+
 def count(ev):
     """-> (ok, verdict line, [problems]). Use count_all for the NEED / NOT NEEDED lines too."""
     ok, line, p, _ = count_all(ev)
@@ -267,6 +289,8 @@ def count_all(ev):
             p.append(f"strict {run.get('run', '?')}: jobs not green: {bad}")
 
     p += run_problems("boot", boot, tree)
+    rp, twins = reuse_problems(boot)
+    p += rp
     text = "\n".join(boot.get("lines") or [])
     limits = ev.get("limits") or {}
     if "BUILD FAILED" in text:
@@ -279,7 +303,9 @@ def count_all(ev):
         p.append(f"boot: {boot_s}s, more than {limits['boot_max_s']}s")
     m = STATIC_RX.search(text)
     static = None
-    if not m:
+    if not m and "BOOTSTATIC" in twins:
+        static = f"reused run {twins['BOOTSTATIC']['run']}"  # proved by its twin on this tree (reuse_lines passed)
+    elif not m:
         p.append("boot: no 'BOOT-STATIC steps=' line")
     else:
         steps, done, sred = map(int, m.groups())
@@ -289,6 +315,8 @@ def count_all(ev):
     units = [int(x) for x in UNITS_RX.findall(text)]
     if mode == "main":
         pass  # main's own run has no base job: its units were counted on the release run of the same tree
+    elif not units and "UNIT" in twins:
+        pass  # the unit tests ran on a twin of this tree (reuse_lines passed): its count is that run's
     elif not units:
         p.append("boot: no 'BASE-EVIDENCE testcases=' line")
     elif limits.get("min_units") is not None and max(units) < limits["min_units"]:

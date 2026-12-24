@@ -76,6 +76,7 @@ import short_release  # noqa: E402
 import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
 import release_evidence  # noqa: E402
+import reuse_lines as rl  # noqa: E402
 
 MODE_RX = re.compile(r"^mode=(full|affected|none)\b")
 # The release run's own mode, as its boot job prints it: a short release (no in-game shards) as well.
@@ -119,6 +120,7 @@ class Run:
         self.info, self.id = info, info["databaseId"]
         self._jobs = self._log = self._raw = None
         self._early = False
+        self._reuse = False  # False: not asked yet; None: nothing reused
 
     def early(self):
         """The early run this run's `reused` job names, a push run of the same commit on early/**; None when it reused none."""
@@ -148,7 +150,35 @@ class Run:
 
     def jobs(self):
         e = self.early()
-        return vl.with_reused(self.own_jobs(), e.jobs() if e else None)
+        jobs = vl.with_reused(self.own_jobs(), e.jobs() if e else None)
+        state = self.reuse(jobs)
+        if state is None:
+            return jobs
+        ok, _, twins, _ = state
+        # (E) 12-24: a check skipped because a twin on this tree proved it reads as success, but only when every
+        # REUSED line passed reuse_lines.check; otherwise the skipped jobs stay skipped and the reused-checks row is red.
+        return rl.as_success(jobs, twins) if ok else jobs
+
+    def reuse(self, jobs=None):
+        """reuse_lines.check on this run, or None when it has no REUSED-*/REUSE-TWIN line and skipped none of the
+        checks a twin may stand for. -> (ok, problems, twins, said)."""
+        if self._reuse is False:
+            if jobs is None:
+                e = self.early()
+                jobs = vl.with_reused(self.own_jobs(), e.jobs() if e else None)
+            own = [n for n, c in jobs if c == "skipped"]
+            docs = any(j == "scope" and t.startswith("SCOPE code=false") for j, t in self.own_log())  # nothing ran
+            if docs and not rl.lines_of(self.own_log()):
+                self._reuse = None
+            elif not rl.lines_of(self.own_log()) and not any(k[0] in own for k in rl.KINDS.values()):
+                self._reuse = None
+            else:
+                info = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{self.id}"))
+                msg = sh("git", "log", "-1", "--format=%B", info["head_sha"], check=False)
+                real = any(x.startswith("Real-Run:") for x in msg.splitlines())
+                look = rl.gh_lookup(lambda p: json.loads(sh("gh", "api", f"repos/{REPO}/{p}")))
+                self._reuse = rl.check(self.own_log(), jobs, (info.get("head_commit") or {}).get("tree_id"), real, look)
+        return self._reuse
 
     def log(self):
         e = self.early()
@@ -511,6 +541,8 @@ def main(argv):
     route = vm.plan(branch, bundle_sha, paths_nr, boot_ran=jobs.get("boot") not in (None, "skipped"),
                     scope_said_docs=scope_said_docs)
     mode, suite, rows = vl.plan_rows(rows, fmap, route, branch, ci_mode, local_mode, vm.row_signals)
+    if run and run.done and run.reuse() is not None:  # (E) 12-24: a check the run skipped stands on a named twin
+        rows["reused-checks"] = {"check": "reused-checks"}
 
     evdir = os.path.join(os.path.expanduser("~"), ".claude", "checks", "evidence", REPO.replace("/", "_"), sha[:12])
     os.makedirs(evdir, exist_ok=True)
@@ -585,6 +617,11 @@ def main(argv):
             elif kind == "short-release":  # again at the merge: a red run since CI decided wins
                 ok, lines = short_release.check(sha, "origin/main")
                 detail = "short runs all green, every merge clean, daily run green" if ok else lines[0]
+            elif kind == "reused-checks":
+                ok, problems, twins, lines = run.reuse()
+                detail = ("checks reused from green twins on this tree: " + (", ".join(
+                    f"{k} run {t['run']} ({t['source']})" for k, t in sorted(twins.items())) or "none")
+                          if ok else "; ".join(problems)[:600])
             elif kind == "release-count":  # (D) 12-23: the release-count status on exactly this sha, read now
                 ok, lines, detail = release_count_row(sha)
             elif kind == "ticket":
