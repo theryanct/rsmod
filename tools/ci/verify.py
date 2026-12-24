@@ -56,9 +56,11 @@ import tempfile
 import time
 import tomllib
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 
 REPO = "theryanct/rsmod"
+LOG_WORKERS = 6  # 12-23 (C): job logs downloaded side by side; 11 serial downloads took 16.9 s on run 51461344084
 BB = "batch-boot.yml"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -113,7 +115,7 @@ class Run:
 
     def __init__(self, info):
         self.info, self.id = info, info["databaseId"]
-        self._jobs = self._log = None
+        self._jobs = self._log = self._raw = None
         self._early = False
 
     def early(self):
@@ -154,25 +156,32 @@ class Run:
     def done(self):
         return self.info["status"] == "completed"
 
+    def raw_jobs(self):
+        # One job list per run, shared by own_jobs and own_log (12-23 (C): it was fetched twice).
+        if self._raw is None:
+            self._raw = json.loads(sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "jobs"))["jobs"]
+        return self._raw
+
     def own_jobs(self):
         if self._jobs is None:
-            out = sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "jobs")
-            self._jobs = [(j["name"], j["conclusion"]) for j in json.loads(out)["jobs"]]
+            self._jobs = [(j["name"], j["conclusion"]) for j in self.raw_jobs()]
         return self._jobs
 
     def own_log(self):
         # Per job (latest attempt's job list): `gh run view --log` fails outright on a rerun run
         # ("log not found" for a job carried over from attempt 1), and rerun is the remedy for a bump.
+        # 12-23 (C): the job logs download side by side (LOG_WORKERS), kept in the job list's order; the same reads.
         if self._log is None:
-            self._log = []
-            out = sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "jobs")
-            for j in json.loads(out)["jobs"]:
-                if j["conclusion"] == "skipped":
-                    continue
-                text = sh("gh", "api", f"repos/{REPO}/actions/jobs/{j['databaseId']}/logs", check=False)
+            want = [j for j in self.raw_jobs() if j["conclusion"] != "skipped"]
+            with ThreadPoolExecutor(max_workers=LOG_WORKERS) as ex:
+                texts = list(ex.map(lambda j: sh("gh", "api", f"repos/{REPO}/actions/jobs/{j['databaseId']}/logs",
+                                                 check=False), want))
+            log = []
+            for j, text in zip(want, texts):
                 for line in text.splitlines():
                     line = line.lstrip("﻿")
-                    self._log.append((j["name"], line.split("Z ", 1)[1] if "Z " in line[:40] else line))
+                    log.append((j["name"], line.split("Z ", 1)[1] if "Z " in line[:40] else line))
+            self._log = log
         return self._log
 
     def mode(self):

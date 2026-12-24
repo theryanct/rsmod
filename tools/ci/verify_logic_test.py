@@ -9,6 +9,30 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import verify_logic as vl  # noqa: E402
 import verify_modes as vm  # noqa: E402
+import verify  # noqa: E402
+
+
+def run_reads(delays):
+    """12-23 (C): a Run whose job logs come back out of order (slow first job). -> (log, jobs, gh calls by kind)."""
+    import time
+    jobs = [{"name": n, "conclusion": c, "databaseId": i} for i, (n, c) in enumerate(
+        [("scope", "success"), ("boot", "success"), ("full", "skipped"), ("rail-gate", "success")])]
+    calls, real = [], verify.sh
+
+    def fake(*a, check=True):
+        calls.append("jobs" if a[:3] == ("gh", "run", "view") else "log")
+        if a[:3] == ("gh", "run", "view"):
+            return verify.json.dumps({"jobs": jobs})
+        i = int(a[2].rsplit("/", 2)[-2])
+        time.sleep(delays[i])
+        return f"2026-12-23T00:00:0{i}.0000000Z line {i}a\nline {i}b"
+    verify.sh = fake
+    try:
+        r = verify.Run({"databaseId": 7, "status": "completed"})
+        r._early = None
+        return r.own_log(), r.own_jobs(), sorted(calls)
+    finally:
+        verify.sh = real
 
 SHA = "f" * 40
 FMAP = {
@@ -255,6 +279,13 @@ CASES = [
      [vl.focused_artifact(SHA, a) for a in (None, 0, "", "x", -1)], [None] * 5),
     ("short focused: a bad focused entry in the ticket is a gap, not a crash",
      short(dict(TICKET, focused=[5, "x"])), None),
+    # 12-23 (C): logs download side by side but keep the job list's order; one job list per run; skipped jobs not read
+    ("run reads: logs in job order though the first is slowest, one job list, no skipped job's log",
+     run_reads({0: 0.3, 1: 0.0, 3: 0.1}),
+     ([("scope", "line 0a"), ("scope", "line 0b"), ("boot", "line 1a"), ("boot", "line 1b"),
+       ("rail-gate", "line 3a"), ("rail-gate", "line 3b")],
+      [("scope", "success"), ("boot", "success"), ("full", "skipped"), ("rail-gate", "success")],
+      ["jobs", "log", "log", "log"])),
 ]
 
 
