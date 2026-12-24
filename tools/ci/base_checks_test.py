@@ -693,10 +693,15 @@ CASES = [
      and "meta:" not in WORKFLOWS["nightly-ci.yml"]
      and all(f"      - name: {n}\n        if: steps.changed.outputs.docs != 'true'" in WORKFLOWS["core-ci.yml"]
              for n in ("Set up Java", "Set up Gradle", "Build with Gradle Wrapper", "Run Unit Tests"))
-     and all(f"      - name: {n}\n        if: github.event_name != 'pull_request'\n        continue-on-error: true\n        run: ./gradlew {t}"
-             in WORKFLOWS["core-ci.yml"] for n, t in (("Konsist tests (report only)", ":api:meta:konsistTest --rerun --continue --console=plain"),
-                                                      ("Doc tests (report only)", "docTest --continue --console=plain")))
+     and all(f"      - name: {n}\n        if: github.event_name != 'pull_request'\n        continue-on-error: true\n"
+             f"        timeout-minutes: {m}\n        run: ./gradlew {t}"
+             in WORKFLOWS["core-ci.yml"] for n, m, t in (("Konsist tests (report only)", 20, ":api:meta:konsistTest --rerun --continue --console=plain"),
+                                                         ("Doc tests (report only)", 10, "docTest --continue --console=plain")))
      and "if: always()\n" not in WORKFLOWS["core-ci.yml"]),
+    ("CI wiring (12-24, run 51528088644): the build job has a bound, so a hung step can't hold main's CI for 6 h",
+     re.search(r"^  build:\n(?:.*\n)*?    timeout-minutes: (\d+)\n", WORKFLOWS["core-ci.yml"], re.M) is not None
+     and int(re.search(r"^  build:\n(?:.*\n)*?    timeout-minutes: (\d+)\n", WORKFLOWS["core-ci.yml"], re.M).group(1)) <= 60
+     and WORKFLOWS["core-ci.yml"].index("    timeout-minutes:") < WORKFLOWS["core-ci.yml"].index("    steps:")),
     ("CI wiring (release-reuse): a PR asks main's tree_reuse.py ci; a reuse skips every gradle step and summary; main's"
      " push also compiles the in-game tests for the cache; base / unit runs the very command tree_reuse.py looks for",
      "if: github.event_name == 'pull_request' && steps.changed.outputs.docs != 'true'" in WORKFLOWS["core-ci.yml"]

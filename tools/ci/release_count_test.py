@@ -134,6 +134,28 @@ WF = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "
           encoding="utf-8").read()
 want("wiring (a): the count job may read check-run annotations (checks: read), else every count is red",
      "\n      checks: read" in WF.split("permissions:", 1)[1].split("steps:", 1)[0])
+JOB = WF.replace("\r\n", "\n").split("\njobs:\n", 1)[1]
+want("wiring (12-24): a release that holds a symbolic link is not read (main's scripts write into it), checked before"
+     " any script of main runs on it, and red",
+     "          git -C release ls-tree -r \"$SHA\" > release-tree.txt\n"
+     "          if grep -q '^120000 ' release-tree.txt; then\n"
+     "            echo \"RELEASE-COUNT-STATUS state=failure\"; post failure \"the release holds a symbolic link: not read here\"; exit 1\n"
+     in JOB and -1 < JOB.find("grep -q '^120000 '") < JOB.find("affected_tests.py") < JOB.find("release_count.py")
+     and -1 < JOB.find("post() {") < JOB.find("trap 'post failure") < JOB.find("ls-tree -r \"$SHA\""))
+# 12-24 tested-review should-fix: the ERR trap is pinned. It is exactly this line, and between it and the ls-tree there
+# are comments only (no `trap - ERR`, no `set +e`, no command of any kind), so a failed ls-tree is the trap's failure.
+_lines = JOB.splitlines()
+_trap = [i for i, x in enumerate(_lines) if x.strip() == "trap 'post failure \"the count did not finish: see this run\"' ERR"]
+_tree = [i for i, x in enumerate(_lines) if x.strip() == "git -C release ls-tree -r \"$SHA\" > release-tree.txt"]
+want("wiring (12-24 should-fix): the ERR trap is set, and only comments stand between it and the link check's ls-tree",
+     len(_trap) == 1 and len(_tree) == 1 and _trap[0] < _tree[0]
+     and all(x.strip().startswith("#") for x in _lines[_trap[0] + 1:_tree[0]])
+     and not any(x.strip().startswith(("trap -", "trap ''", "set +e")) for x in _lines[:_tree[0]]))
+# 12-24 should-fixes: the tree read is exactly $SHA's (not HEAD), and no pipe decides it (pipefail made a link pass)
+want("wiring (12-24 should-fix): the link check reads $SHA's tree, never HEAD's, and through no pipe",
+     "ls-tree -r HEAD" not in JOB and not any("ls-tree" in x and "|" in x for x in JOB.splitlines()))
+want("wiring (12-24): the count runs on workflow_run only (no PR-event trigger: verify takes a count only from a"
+     " workflow_run run)", "pull_request" not in WF.split("\njobs:", 1)[0])
 
 ok, line, probs = with_(lambda e: (e["focused"][0]["suites"].pop(), e["boot"]["lines"].pop(0)))
 want("all problems are listed, not only the first", not ok and len(probs) >= 2 and "problems=" in line)

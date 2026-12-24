@@ -201,6 +201,63 @@ def merged_range_heads():
 MERGED_B, MERGED_C, CHARGED_C, NAMED_D, GENERAL_D = merged_range_heads()
 
 
+def tools_list_through_verify():
+    """B2 (12-24 review): S2 through the REAL verify path, on a real git repo: verify.rail_inputs reads the rows, then
+    ratchet_guard judges them. Before the fix verify read rows only for shrink-only lists, so every added line of the
+    tools-only list was refused, named or not. -> {case: ratchet_guard's ok}."""
+    import subprocess
+    import tempfile
+    import shutil
+    import types
+
+    sys.modules.setdefault("check_record", types.ModuleType("check_record"))
+    import verify
+
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+               GIT_COMMITTER_EMAIL="t@t", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    repo = tempfile.mkdtemp(prefix="rrt-to-")
+    lst = rr.TOOLS_LIST
+
+    def g(*a):
+        return subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True, check=True, env=env).stdout.strip()
+
+    def commit(text, msg):
+        full = os.path.join(repo, lst)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "a", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        g("add", lst)
+        g("commit", "-q", "-m", msg)
+        return g("rev-parse", "HEAD")
+
+    class Run:
+        def signals(self, names, prefix):
+            return {n: None for n in names}
+
+    named = f"ratchet-guard: {lst}: tools | tools/ci/new.py | reads only: {WHY}"
+    cwd, out = os.getcwd(), {}
+    try:
+        g("init", "-q", "-b", "main")
+        base = commit("full\ttools/ci/gate.py\tdecides\n", "m0")
+        g("branch", "start")
+        os.chdir(repo)
+        for case, text, ship in (
+                ("tools row, named", "tools\ttools/ci/new.py\treads only\n", named),
+                ("tools row, a general reason only", "tools\ttools/ci/new.py\treads only\n", f"ratchet-guard: {WHY}"),
+                ("tools row, no line", "tools\ttools/ci/new.py\treads only\n", ""),
+                ("full row only, no line", "full\ttools/ci/other_gate.py\tdecides\n", ""),
+                ("comments only, no line", "# a note\n\n", "")):
+            g("checkout", "-q", "-B", "w", "start")
+            sha = commit(text, case)
+            i = verify.rail_inputs(base, sha, Run(), ship)
+            out[case] = (rr.ratchet_guard(i["added"], i["ship"], i["features_added"], i["exempt_added"])[0],
+                         i["added"].rows.get(lst))
+    finally:
+        os.chdir(cwd)
+        shutil.rmtree(repo, ignore_errors=True)
+    return out
+
+
 
 # verify.main end to end on a short release, as content-a3 (495b4967e, run 50724387266) really was: its boot and scope
 # lines, its changed paths and the classes affected_tests picked. GitHub, git and the ticket are made up; every row
@@ -742,6 +799,46 @@ CASES += [
     ("gate data: the real features.toml maps every file of GATE_DATA (the places list too)",
      all(rr.tomllib.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features.toml"), encoding="utf-8")
          .read())["gates"].get(p) for p in rr.GATE_DATA), True),
+    # S2 (12-24): a new tools row (or a full row turned tools) is an allow-list row: named, like a grown baseline row
+    ("ratchet-guard S2 fail: a new tools row, with no ratchet-guard line at all",
+     rg({TO_LIST: ["tools\ttools/ci/new.py\treads only"]}, []), False),
+    ("ratchet-guard S2 fail: a new tools row, a general reason only",
+     rg({TO_LIST: ["tools\ttools/ci/new.py\treads only"]}, [f"ratchet-guard: {WHY}"]), False),
+    ("ratchet-guard S2 pass: a new tools row named by its columns",
+     rg({TO_LIST: ["tools\ttools/ci/new.py\treads only"]}, [f"ratchet-guard: {TO_LIST}: tools | tools/ci/new.py | reads only: {WHY}"]), True),
+    ("ratchet-guard S2 fail: a full row turned tools (the reviewer's flip): its new tools row needs its own line",
+     rg({TO_LIST: ["tools\t.github/workflows/core-ci.yml\tr"]}, [f"ratchet-guard: {WHY}"]), False),
+    ("ratchet-guard S2 fail: a row of another class (`tool`) is not a full row, so it is named too (fail closed)",
+     rg({TO_LIST: ["tool\ttools/ci/new.py\tr"]}, [f"ratchet-guard: {WHY}"]), False),
+    ("ratchet-guard S2 pass: only a full row added (stricter): no ratchet-guard line needed",
+     rg({TO_LIST: ["full\ttools/ci/new_gate.py\tdecides"]}, []), True),
+    ("ratchet-guard S2 pass: comments only added to the list, no line needed", rg({TO_LIST: []}, [], {TO_LIST: 2}), True),
+]
+TO_VERIFY = tools_list_through_verify()
+CASES += [
+    ("B2 verify on git: a new tools row named in the SHIP passes (verify reads the list's rows)",
+     TO_VERIFY["tools row, named"], (True, ["tools\ttools/ci/new.py\treads only"])),
+    ("B2 verify on git: a new tools row with a general reason only fails",
+     TO_VERIFY["tools row, a general reason only"][0], False),
+    ("B2 verify on git: a new tools row with no ratchet-guard line fails", TO_VERIFY["tools row, no line"][0], False),
+    ("B2 verify on git: only a full row added passes with no line", TO_VERIFY["full row only, no line"][0], True),
+    ("B2 verify on git: comments only added pass with no line (read, no rows)", TO_VERIFY["comments only, no line"], (True, [])),
+    ("ratchet-guard S2 fail: the list grew, its rows unread (fail closed)",
+     rr.ratchet_guard(rr.AddedLines({TO_LIST: 1}, {}), rr.parse_ship(f"ratchet-guard: {WHY}"))[0], False),
+    ("ratchet-guard S2 fail: a tools row and a full row added, only the full row named",
+     rg({TO_LIST: ["full\ttools/ci/g.py\tr", "tools\ttools/ci/n.py\tr"]}, [f"ratchet-guard: {TO_LIST}: full | tools/ci/g.py | r: {WHY}"]), False),
+    ("ratchet-guard S2 pass: a tools row and a full row added, the tools row named (the full row needs no line)",
+     rg({TO_LIST: ["full\ttools/ci/g.py\tr", "tools\ttools/ci/n.py\tr"]}, [f"ratchet-guard: {TO_LIST}: tools | tools/ci/n.py | r: {WHY}"]), True),
+    # S1 (12-24): ci-rail takes any one mapped fixture, so a second name (release_plan_test.py) let "list flipped + a
+    # comment in release_plan_test.py" pass. The list and the set map to the file that pins them, alone.
+    ("gate data S1: the real features.toml maps the list and the set to tools_only_test.py alone",
+     [rr.tomllib.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features.toml"), encoding="utf-8")
+      .read())["gates"].get(p) for p in (TO_LIST, TO_SET)], [[TO_TEST], [TO_TEST]]),
+    ("gate data S1: the list with only release_plan_test.py beside it is red under the real map",
+     rail([TO_LIST, "tools/ci/release_plan_test.py"], gmap={p: v for p, v in rr.tomllib.loads(open(os.path.join(
+         os.path.dirname(os.path.abspath(__file__)), "features.toml"), encoding="utf-8").read())["gates"].items()},
+          fixtures=dict(TO_FIX, **{"tools/ci/release_plan_test.py": "RELEASE-PLAN-FIXTURES cases="}),
+          found=dict(TO_FOUND, **{"RELEASE-PLAN-FIXTURES cases=": True})), False),
 ]
 
 

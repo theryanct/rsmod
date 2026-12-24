@@ -298,9 +298,12 @@ def rail_inputs(base, sha, run, ship_text):
     ship = rr.parse_ship(ship_text)
     # --text: a .gitattributes `binary` / `-diff` line must not turn list growth into "-" (+0).
     counts = rr.numstat_z(git_diff("--numstat", "-z", "--text", "--no-renames", base, sha))
-    guarded = sorted(p for p, n in counts.items() if rr.is_guarded(p) and n > 0)
-    # The rows themselves, so ratchet-guard can ask that the SHIP names each one (a changed row is a new one).
-    rows = list_keys.added_rows(git_diff_raw("-U0", "--text", "--no-renames", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", base, sha, "--", *guarded)) if guarded else {}
+    guarded = sorted(p for p, n in counts.items() if rr.rows_read(p) and n > 0)
+    # The rows themselves, so ratchet-guard can ask that the SHIP names each one (a changed row is a new one). Each
+    # list read has its entry, [] when it gained comments or blanks only: a missing entry means "rows not read".
+    rows = {p: [] for p in guarded}
+    if guarded:
+        rows.update(list_keys.added_rows(git_diff_raw("-U0", "--text", "--no-renames", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", base, sha, "--", *guarded)))
     added = rr.AddedLines(counts, rows)
     head_features = sh("git", "show", f"{sha}:{rr.FEATURES}", check=False)
     base_features = sh("git", "show", f"{base}:{rr.FEATURES}", check=False)
