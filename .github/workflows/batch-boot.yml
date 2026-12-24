@@ -818,6 +818,7 @@ jobs:
     uses: ./.github/workflows/nightly-ci.yml
     with:
       base_done: true
+      compiled: ${{ needs.base.outputs.compiled }}
 
   # integ/** bundles whose plan is the whole suite: six parts, started once boot and base are green, in the
   # callee's own per-ref group. Replaces nightly-ci's push trigger (R0b).
@@ -829,6 +830,7 @@ jobs:
     uses: ./.github/workflows/nightly-ci.yml
     with:
       base_done: true
+      compiled: ${{ needs.base.outputs.compiled }}
 
   # The one required check. Never skippable (always()); every need's result is read explicitly, and
   # scope's result is checked before its output (a failed scope leaves `code` empty).
