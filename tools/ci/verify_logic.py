@@ -264,6 +264,7 @@ def junit(classes, counts, name):
 
 COUNT_CONTEXT = "release-count"
 COUNT_WORKFLOW = ".github/workflows/release-count.yml"
+COUNT_POSTER = "github-actions[bot]"  # who posts with a workflow's GITHUB_TOKEN
 COUNT_LOOKBACK_H = 24  # runs created this long before the count are read: a job ends within 6 h (GitHub's limit)
 COUNTED_WORKFLOWS = ("Focused integration", "Strict quests", "Batch boot", "Ticket checks")  # release-count.yml's `on:`
 COUNT_RX = re.compile(r"RELEASE-COUNT ok sha=([0-9a-f]{9}) classes=(\d+)/(\d+) exceptions=(\d+) tests=(\d+) "
@@ -282,7 +283,8 @@ def release_count(sha, statuses, runs, target):
         return False, [], f"no {COUNT_CONTEXT} status on {sha[:9]}: the count has not run"
     s = mine[-1]
     desc, at = s.get("description") or "", s.get("created_at") or ""
-    lines = [f"status {s.get('state')} at {at}: {desc}", f"target {s.get('target_url')}: {target}"]
+    lines = [f"status {s.get('state')} at {at} by {(s.get('creator') or {}).get('login')}: {desc}",
+             f"target {s.get('target_url')}: {({k: v for k, v in (target or {}).items() if k != 'log'}) if target else None}"]
     if s.get("state") != "success":
         return False, lines, f"{COUNT_CONTEXT} is {s.get('state')}: {desc[:120]}"
     m = COUNT_RX.match(desc)
@@ -290,9 +292,22 @@ def release_count(sha, statuses, runs, target):
         return False, lines, f"{COUNT_CONTEXT} success without its numbers: {desc[:120]!r}"
     if m.group(1) != sha[:9]:
         return False, lines, f"{COUNT_CONTEXT} counted {m.group(1)}, not {sha[:9]}"
+    if (s.get("creator") or {}).get("login") != COUNT_POSTER:
+        # 12-24 review prep: a personal token can post this context with a real run's target_url; only the workflow's
+        # GITHUB_TOKEN posts as github-actions[bot].
+        return False, lines, f"{COUNT_CONTEXT} was posted by {(s.get('creator') or {}).get('login')!r}, not {COUNT_POSTER}"
+    t = {k: v for k, v in (target or {}).items() if k != "log"}
     if not target or target.get("path") != COUNT_WORKFLOW or target.get("event") != "workflow_run" \
-            or target.get("head_branch") != "main":
-        return False, lines, f"{COUNT_CONTEXT} was not posted by {COUNT_WORKFLOW} on main: {target}"
+            or target.get("head_branch") != "main" or target.get("status") != "completed" \
+            or target.get("conclusion") != "success":
+        return False, lines, f"{COUNT_CONTEXT} was not posted by a finished green {COUNT_WORKFLOW} run on main: {t}"
+    # The linked run must be the one that counted THIS sha and posted THIS verdict (its own log says so).
+    log = [x.strip() for x in (target.get("log") or "").splitlines()]
+    tied = (any(x.startswith(f"RELEASE-COUNT-PR sha={sha} open_prs=") for x in log)
+            and any(x.startswith(desc) for x in log) and "RELEASE-COUNT-STATUS state=success" in log)
+    if not tied:
+        return False, lines, (f"run {s.get('target_url', '').rsplit('/', 1)[-1]} did not count {sha[:9]} to this verdict "
+                              "(no RELEASE-COUNT-PR line for it, the verdict line or STATUS state=success in its log)")
     counted, picked, exc, tests, sok, sall = (int(x) for x in m.groups()[1:])
     if not tests or not counted:
         return False, lines, f"{COUNT_CONTEXT} counted nothing: classes={counted}/{picked} tests={tests}"

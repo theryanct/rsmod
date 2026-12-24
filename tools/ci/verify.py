@@ -444,7 +444,8 @@ def release_count_row(sha):
     m = mine and re.search(r"/actions/runs/(\d+)$", mine[-1].get("target_url") or "")
     if m:
         t = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{m.group(1)}"))
-        target = {k: t.get(k) for k in ("path", "event", "head_branch")}
+        target = {k: t.get(k) for k in ("path", "event", "head_branch", "status", "conclusion")}
+        target["log"] = "\n".join(x for _, x in Run({"databaseId": int(m.group(1)), "status": t.get("status")}).own_log())
     if mine:
         # The runs the count reads are matched by TREE (release_evidence.py), not sha: the focused and strict runs are
         # often on the item's tip with R's tree. Every run of each counted workflow created from COUNT_LOOKBACK_H before
