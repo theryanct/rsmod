@@ -396,9 +396,20 @@ jobs:
         with:
           pattern: focused-xml-${{ github.sha }}-*
           path: ${{ runner.temp }}/xml
+      # Until main holds the driver (the release that brings it, and any run before it merges) there is no judge to run:
+      # the job stands down green with a named line and uploads nothing, and the laptop runs every row itself (no
+      # ticket-rows record = "run here"). The release's own copy is never run in its place (12-24 A2 review B1).
       - name: Ticket rows
-        run: python3 -I "$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py" run --release release --xml "$RUNNER_TEMP/xml" --out "$RUNNER_TEMP/ticket-rows"
+        id: rows
+        run: |
+          if [ ! -f "$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py" ]; then
+            echo "TICKET-ROWS skipped: main has no tools/ci/ticket_rows.py yet; no record, the laptop runs every row"
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 -I "$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py" run --release release --xml "$RUNNER_TEMP/xml" --out "$RUNNER_TEMP/ticket-rows"
       - name: Upload ticket rows
+        if: steps.rows.outputs.skipped != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ticket-rows-${{ github.sha }}-${{ github.run_attempt }}

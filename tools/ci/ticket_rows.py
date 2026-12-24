@@ -18,7 +18,9 @@ job, as the same user, before the records are uploaded. It could change files th
 the records already written) and the job's other files. That is the trust the laptop gives the same tools today, where
 they run as the owner with more access. The job holds a read-only token and no secret (focused-integ.yml pins that).
 
-THE TRACE: each row runs under strace with file_trace.STRACE_ARGS (-f -y, %file and %process). A path the row touched
+THE TRACE: each row runs under strace with file_trace.STRACE_ARGS, in its own session (ticket_checks._run): a row that
+times out is killed with its whole process group, and every row after it says trace none (its processes may have lived on
+beside them). A path the row touched
 outside the release checkout, the XML, the out folder and the runner's system folders means the laptop's run could
 differ (its home, its live checkout, its Wiki cache): the record lists it and the hook runs that row on the laptop. Fails
 closed: no strace, no trace file, a cut trace, a process that never ended, a place it can't name = `trace: none`, laptop.
@@ -80,23 +82,29 @@ def git(root, *a):
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
-def run_row(name, release, xml, out, strace, links):
-    """The record of one row: what it printed, its exit code, and whether its run could differ on the laptop."""
+def run_row(name, release, xml, out, strace, links, after=None, run=None):
+    """The record of one row: what it printed, its exit code, and whether its run could differ on the laptop.
+    after: the row before it that timed out, or None. A timed-out row's processes may have lived on beside the rows
+    after it, whose traces cannot show another process's writes: those rows say trace none (A1's rule in ticket_checks)."""
     cmd = [sys.executable, "-I", *argv(name, xml)]
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # as the hook's _run
-    env.update(ticket_checks.traced_env())  # no home site-packages; the job summary goes to a file of the row's own
+    # The row's env is ticket_checks._run's: no GIT_ variable (as the hook's _run), plus traced_env (no home
+    # site-packages; the job summary goes to a file of the row's own). Its PATH places the trace's program lookups.
+    env = os.environ
     trace = os.path.join(out, f"{name}.trace")
     t0 = time.time()
     try:
-        p = subprocess.run([strace, *file_trace.STRACE_ARGS, "-o", trace, *cmd] if strace else cmd,
-                           cwd=release, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           timeout=TIMEOUT, stdin=subprocess.DEVNULL)
+        # ticket_checks._run: its own session, and a timeout kills the whole process group (strace and what it traced),
+        # as the laptop's _run kills the tree (12-24 A2 review B3).
+        p = (run or ticket_checks._run)([strace, *file_trace.STRACE_ARGS, "-o", trace, *cmd] if strace else cmd,
+                                        cwd=release, timeout=TIMEOUT, extra=ticket_checks.traced_env())
         rc, so, se = p.returncode, p.stdout, p.stderr
     except subprocess.TimeoutExpired:
         rc, so, se = None, "", f"timed out after {TIMEOUT} s"
     secs = round(time.time() - t0, 1)
     text = ""
-    if links:
+    if after:
+        whole, outside = False, [f"(the {after} row before it timed out)"]
+    elif links:
         whole, outside = False, ["(the release holds a symbolic link: what it points at can differ)"]
     elif not strace:
         whole, outside = False, ["(no strace on this runner)"]
@@ -153,9 +161,11 @@ def main(args):
     with open(os.path.join(out, "interruption.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(dict(common, check="interruption", reports=reports, trace="driver", outside=[]), f, indent=1, sort_keys=True)
     strace = shutil.which("strace")
-    recs = {}
+    recs, timed_out = {}, None
     for n in rows:
-        recs[n] = dict(common, **run_row(n, release, xml, out, strace, links))
+        recs[n] = dict(common, **run_row(n, release, xml, out, strace, links, after=timed_out))
+        if recs[n]["rc"] is None and timed_out is None:
+            timed_out = n
         with open(os.path.join(out, f"{n}.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(recs[n], f, indent=1, sort_keys=True)
     for n, r in recs.items():

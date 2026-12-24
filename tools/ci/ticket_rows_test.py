@@ -113,16 +113,98 @@ finally:
     file_trace.read_trace = orig
 # A1's row env and record fields: each row runs with no home site-packages and a job summary of its own; the record
 # carries every outside path with its first trace line.
-got_env = []
-run0 = t.subprocess.run
-t.subprocess.run = lambda cmd, **k: (got_env.append(k.get("env") or {}), subprocess.CompletedProcess(cmd, 0, "fine\n", ""))[1]
+got_env, popen_kw = [], []
+
+
+class FakePopen:  # what ticket_checks._run starts: the row's env and its own session are read here
+    def __init__(self, args, **k):
+        got_env.append(k.get("env") or {})
+        popen_kw.append(k)
+        self.args, self.returncode, self.pid = args, 0, 1
+
+    def communicate(self, input=None, timeout=None):
+        return "fine\n", ""
+
+    def __enter__(self):  # so a plain subprocess.run with this Popen still runs, and the case, not a crash, says no
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def poll(self):
+        return self.returncode
+
+    def wait(self, timeout=None):
+        return self.returncode
+
+    def kill(self):
+        pass
+
+
+popen0 = t.ticket_checks.subprocess.Popen
+t.ticket_checks.subprocess.Popen = FakePopen
 os.environ["GIT_DIR"] = "/elsewhere/.git"
 try:
     rec = t.run_row("part_tests", "/w/release", "/tmp2/xml", tempfile.mkdtemp(prefix="rows-"), None, False)
 finally:
-    t.subprocess.run = run0
+    t.ticket_checks.subprocess.Popen = popen0
     del os.environ["GIT_DIR"]
 e = got_env[0] if got_env else {}
+want("B3: a row runs through ticket_checks._run, in its own session (a timeout kills its whole process group)",
+     bool(popen_kw) and popen_kw[0].get("start_new_session") is (os.name != "nt"))
+want("row env must fail: a GIT_ variable of the job never reaches the row (ticket_checks._run drops them, as the hook's)",
+     bool(got_env) and "GIT_DIR" not in e and e.get("PYTHONNOUSERSITE") == "1")
+
+
+def timed_out(args, **k):
+    raise subprocess.TimeoutExpired(args, k.get("timeout"))
+
+
+outd3 = tempfile.mkdtemp(prefix="rows-")
+open(os.path.join(outd3, "part_tests.trace"), "w").close()
+rto = t.run_row("part_tests", "/w/release", "/x/xml", outd3, "/usr/bin/strace", False, run=timed_out)
+want("B3: a timed-out row: rc none, trace none", rto["rc"] is None and rto["trace"] == "none")
+rt1, t.read_trace = t.read_trace, lambda *a: (True, [])
+try:
+    ok_after = t.run_row("part_tests", "/w/release", "/x/xml", outd3, "/usr/bin/strace", False, after="qh_static",
+                         run=lambda a, **k: subprocess.CompletedProcess(a, 0, "", ""))
+    ok_alone = t.run_row("part_tests", "/w/release", "/x/xml", outd3, "/usr/bin/strace", False,
+                         run=lambda a, **k: subprocess.CompletedProcess(a, 0, "", ""))
+    ok_link = t.run_row("part_tests", "/w/release", "/x/xml", outd3, "/usr/bin/strace", True,
+                        run=lambda a, **k: subprocess.CompletedProcess(a, 0, "", ""))
+finally:
+    t.read_trace = rt1
+want("links must fail: a release holding a symbolic link is never whole, even with a clean trace",
+     ok_link["trace"] == "none" and ok_link["outside"] == ["(the release holds a symbolic link: what it points at can differ)"])
+want("B3 must fail: a whole-traced row after a row that timed out is recorded trace none, the timed-out row named",
+     ok_after["trace"] == "none" and ok_after["outside"] == ["(the qh_static row before it timed out)"]
+     and ok_alone["trace"] == "whole")
+# main(): every row after the first timeout is told so (and the rows before it are not).
+calls = []
+
+
+def fake_row(n, release, xml, out, strace, links, after=None, run=None):
+    calls.append((n, after))
+    return {"check": n, "rc": None if n == "qh_semantic" else 0, "stdout": "", "stderr": "", "seconds": 0.0,
+            "trace": "none" if after or n == "qh_semantic" else "whole", "outside": []}
+
+
+tmp3 = tempfile.mkdtemp(prefix="trt-")
+for d in ("release", "xml/f", "out"):
+    os.makedirs(os.path.join(tmp3, d))
+open(os.path.join(tmp3, "xml", "f", "TEST-a.B.xml"), "w").write("<testsuite/>")
+rr0, t.run_row = t.run_row, fake_row
+try:
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        t.main(["run", "--release", os.path.join(tmp3, "release"), "--xml", os.path.join(tmp3, "xml"), "--out",
+                os.path.join(tmp3, "out"), "--rows", "qh_static,qh_semantic,stage_invisible,batch"])
+finally:
+    t.run_row = rr0
+    shutil.rmtree(tmp3, ignore_errors=True)
+want("B3: main tells every row after the first timeout which row timed out, and no row before it",
+     calls == [("qh_static", None), ("qh_semantic", None), ("stage_invisible", "qh_semantic"), ("batch", "qh_semantic")])
 want("row env: no GIT_ variable reaches the row (as the hook's _run)", got_env and not any(k.startswith("GIT_") for k in e))
 want("row env: PYTHONNOUSERSITE=1 and GITHUB_STEP_SUMMARY a file of its own under the temp folder",
      e.get("PYTHONNOUSERSITE") == "1" and e.get("GITHUB_STEP_SUMMARY", "").startswith(tempfile.gettempdir())
@@ -133,12 +215,12 @@ want("record: no strace = not whole, the reason listed with its count and a (bla
 # The trace is judged with the release, the XML and the out folder as its roots (the XML is read in place).
 outd, judged, started = tempfile.mkdtemp(prefix="rows-"), [], []
 open(os.path.join(outd, "part_tests.trace"), "w").close()
-t.subprocess.run = lambda cmd, **k: (started.append(list(cmd)), subprocess.CompletedProcess(cmd, 0, "", ""))[1]
 rt0, t.read_trace = t.read_trace, lambda *a: (judged.append(a), (True, []))[1]
 try:
-    t.run_row("part_tests", "/w/release", "/x/xml", outd, "/usr/bin/strace", False)
+    t.run_row("part_tests", "/w/release", "/x/xml", outd, "/usr/bin/strace", False,
+              run=lambda cmd, **k: (started.append(list(cmd)), subprocess.CompletedProcess(cmd, 0, "", ""))[1])
 finally:
-    t.subprocess.run, t.read_trace = run0, rt0
+    t.read_trace = rt0
 want("trace roots: the release, the XML folder and the out folder", bool(judged) and judged[0][1] == "/w/release"
      and judged[0][2] == ["/w/release", "/x/xml", outd])
 want("tracer: started with exactly file_trace.STRACE_ARGS (-y: the reader places dirfd names and judges real answers)",
@@ -163,8 +245,23 @@ want("workflow: no secret and no expression of the PR or the commit text in the 
 want("workflow: the driver is main's copy, moved out of the workspace before any tool of the release runs",
      "          ref: main\n          path: main-ci\n          sparse-checkout: tools/ci\n          persist-credentials: false\n" in JOB
      and 'mv main-ci "$RUNNER_TEMP/main-ci"' in JOB
-     and 'run: python3 -I "$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py" run --release release --xml "$RUNNER_TEMP/xml" --out "$RUNNER_TEMP/ticket-rows"' in JOB
+     and '\n          python3 -I "$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py" run --release release --xml "$RUNNER_TEMP/xml" --out "$RUNNER_TEMP/ticket-rows"\n' in JOB
      and len(re.findall(r"python3 -I", JOB)) == 1)
+# B1 (12-24 A2 review): before main holds the driver the job stands down green, named, with no record; never R's copy.
+STEP = JOB.split("      - name: Ticket rows\n", 1)[-1].split("      - name: Upload ticket rows\n", 1)[0]
+UP = JOB.split("      - name: Upload ticket rows\n", 1)[-1]
+want("B1: no driver on main: a named line, no record, the step ends green before any python runs",
+     STEP.startswith("        id: rows\n        run: |\n"
+                     '          if [ ! -f "$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py" ]; then\n'
+                     '            echo "TICKET-ROWS skipped: main has no tools/ci/ticket_rows.py yet; no record, the laptop runs every row"\n'
+                     '            echo "skipped=true" >> "$GITHUB_OUTPUT"\n            exit 0\n          fi\n          python3 -I '))
+want("B1: the upload runs only when the rows ran (a skipped job uploads nothing), and never on failure",
+     UP.startswith("        if: steps.rows.outputs.skipped != 'true'\n        uses: actions/upload-artifact@v4\n")
+     and "always()" not in UP)
+want("B1 must fail: the release's own driver is never run (only main's copy path appears)",
+     "release/tools/ci/ticket_rows.py" not in JOB
+     and re.findall(r"\S*tools/ci/ticket_rows\.py\b", JOB.split("    steps:", 1)[1].replace('"', ""))
+     == ["$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py", "tools/ci/ticket_rows.py", "$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py"])
 want("workflow: the release is checked out without credentials and exported as the laptop does (CRLF, autocrlf off)",
      "          path: release\n          fetch-depth: 0\n          persist-credentials: false\n" in JOB
      and JOB.index("config core.autocrlf true") < JOB.index("rm -q --cached -r .") < JOB.index("reset -q --hard")
@@ -204,7 +301,19 @@ shutil.rmtree(tmp, ignore_errors=True)
 
 # Real rows on a made-up release, on Linux with strace (the runner): a clean tool is whole and inside; the planted tool
 # that looks at ~/code/rsmod is caught; a release with a symbolic link is never "whole".
-if sys.platform.startswith("linux") and shutil.which("strace"):
+def traced_already():
+    """Whether this test itself runs under a tracer (ticket-checks runs content_steps under strace -f): a process has one
+    tracer, so the real-row cases' own strace could not attach. Then they are skipped, named (12-24 A2 review B2)."""
+    try:
+        with open("/proc/self/status", encoding="ascii", errors="replace") as f:
+            return any(x.startswith("TracerPid:") and x.split()[1] != "0" for x in f)
+    except OSError:
+        return False
+
+
+if traced_already():
+    print("note: this test runs under a tracer (ticket-checks' content_steps); the real-row cases run in Batch boot")
+elif sys.platform.startswith("linux") and shutil.which("strace"):
     env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t",
                GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
     tmp = tempfile.mkdtemp(prefix="trt-")
