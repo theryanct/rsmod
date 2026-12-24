@@ -470,6 +470,9 @@ for note, why in (('{loc = "tablet", op = "Read", say = "a", scoreboard = "kc"}'
     want(f"notices must-fail: a first notice with {why}, then a worded one: reported, not bound by the second",
          (lambda r: any("is not one the boot reads" in u for u in r[1]))(whole(spec=spec, placed=IN)))
 
+want("arena_options: a notice the boot can't read is no option of the spec (nothing bound, nameless)",
+     o.arena_options({"area": [1], "notices": [{"loc": "t", "op": "Read"}, {"op": "Read", "say": "a"}]}, NA) == [])
+
 # 12-24 review should-fix 4: false reds
 for say in ("...", "?", "!", "<col=ff0000>...</col>", "-"):
     want(f"notices: say {say!r} is something the player reads (no false red)", o.has_words(say) and tablet(IN, say=say)[0])
