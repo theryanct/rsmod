@@ -42,6 +42,7 @@ Writes evidence files (~/.claude/checks/evidence/theryanct_rsmod/<sha12>/<row>.l
 section of ~/.claude/checks/theryanct_rsmod/<sha>.json (check_record.write_section), which the merge
 gate reads. Exit 1 when any row fails. Read-only on the repo; downloads CI artifacts only.
 """
+import datetime
 import fnmatch
 import glob
 import hashlib
@@ -74,6 +75,7 @@ import list_keys  # noqa: E402
 import short_release  # noqa: E402
 import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
+import release_evidence  # noqa: E402
 
 MODE_RX = re.compile(r"^mode=(full|affected|none)\b")
 # The release run's own mode, as its boot job prints it: a short release (no in-game shards) as well.
@@ -403,6 +405,32 @@ def short_scenario_counts(sha, tmp):
     return counts, lines + more
 
 
+def release_count_row(sha):
+    """The release-count status of sha, the runs it counts and the run that posted it, read from GitHub now."""
+    statuses = json.loads(sh("gh", "api", "--paginate", "--slurp", f"repos/{REPO}/commits/{sha}/statuses?per_page=100"))
+    statuses = [s for page in statuses for s in page]
+    mine = sorted((s for s in statuses if s.get("context") == vl.COUNT_CONTEXT), key=lambda s: s.get("created_at") or "")
+    target, runs = None, []
+    m = mine and re.search(r"/actions/runs/(\d+)$", mine[-1].get("target_url") or "")
+    if m:
+        t = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{m.group(1)}"))
+        target = {k: t.get(k) for k in ("path", "event", "head_branch")}
+    if mine:
+        # The runs the count reads are matched by TREE (release_evidence.py), not sha: the focused and strict runs are
+        # often on the item's tip with R's tree. Every run of each counted workflow created from COUNT_LOOKBACK_H before
+        # the count on (a run started earlier ended long before it); main's own push run is not a release run.
+        at = datetime.datetime.strptime(mine[-1]["created_at"], "%Y-%m-%dT%H:%M:%SZ")
+        since = (at - datetime.timedelta(hours=vl.COUNT_LOOKBACK_H)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        tree = tree_of(sha)
+        for wf in release_evidence.WORKFLOWS.values():
+            pages = json.loads(sh("gh", "api", "--paginate", "--slurp",
+                                  f"repos/{REPO}/actions/workflows/{wf}/runs?per_page=100&created=%3E%3D{since}"))
+            runs += [{"id": r["id"], "name": r["name"], "status": r["status"], "updated_at": r["updated_at"]}
+                     for page in pages for r in page["workflow_runs"]
+                     if (r.get("head_commit") or {}).get("tree_id") == tree and r.get("head_branch") != "main"]
+    return vl.release_count(sha, statuses, runs, target)
+
+
 def bundle_boot(run):
     """The boot lines bundle_check reads. A run that reused an early run has that run's boot lines, whose `mode=early`
     is not this run's plan: the release run's own `mode=` line (job `reused`) goes after them, and the last one counts."""
@@ -557,6 +585,8 @@ def main(argv):
             elif kind == "short-release":  # again at the merge: a red run since CI decided wins
                 ok, lines = short_release.check(sha, "origin/main")
                 detail = "short runs all green, every merge clean, daily run green" if ok else lines[0]
+            elif kind == "release-count":  # (D) 12-23: the release-count status on exactly this sha, read now
+                ok, lines, detail = release_count_row(sha)
             elif kind == "ticket":
                 tp = os.path.join(os.path.expanduser("~"), ".claude", "checks", "full-run-gate", "tickets", sha + ".json")
                 ok, detail = vl.ticket(json.load(open(tp, encoding="utf-8")) if os.path.exists(tp) else None, sha)

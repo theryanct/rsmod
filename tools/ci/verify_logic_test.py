@@ -12,6 +12,22 @@ import verify_modes as vm  # noqa: E402
 import verify  # noqa: E402
 
 
+CSHA = "931532000" + "1" * 31
+CDESC = (f"RELEASE-COUNT ok sha={CSHA[:9]} classes=122/122 exceptions=1 tests=793 strict=12/12 boot=96s static=41/41 "
+         "units=4810 op_new=0 mode=short")[:140]
+CSTATUS = {"context": "release-count", "state": "success", "description": CDESC, "created_at": "2026-12-23T23:20:00Z",
+           "target_url": "https://github.com/theryanct/rsmod/actions/runs/5"}
+CTARGET = {"path": ".github/workflows/release-count.yml", "event": "workflow_run", "head_branch": "main"}
+CRUNS = [{"id": 1, "name": "Focused integration", "status": "completed", "updated_at": "2026-12-23T23:03:00Z"},
+         {"id": 2, "name": "Batch boot", "status": "completed", "updated_at": "2026-12-23T23:19:00Z"}]
+
+
+def count_case(statuses=None, state=None, desc=None, runs=None, target=False):
+    s = dict(CSTATUS, **({"state": state} if state else {}), **({"description": desc} if desc else {}))
+    return vl.release_count(CSHA, [s] if statuses is None else statuses, CRUNS if runs is None else runs,
+                            CTARGET if target is False else target)
+
+
 def run_reads(delays):
     """12-23 (C): a Run whose job logs come back out of order (slow first job). -> (log, jobs, gh calls by kind)."""
     import time
@@ -112,6 +128,29 @@ CASES = [
      ["ticket" in plan(branch="feat/x", ci="short")[2], "short-release" in plan(branch="feat/x", ci="short")[2],
       "test-mode" in plan(branch="feat/x", ci="short")[2], vl.test_mode("short", "affected")[0]], [False, False, True, False]),
     ("dispatch: the short rows have their own rule", [vl.dispatch(n, n, "short") for n in ("short-release", "ticket")], ["short-release", "ticket"]),
+    # (D) 12-23: the release-count status replaces the manager's hand count on short and affected releases
+    ("route: short and affected releases get the release-count row; a full one (integ suite) and a worker don't",
+     ["release-count" in plan(branch=b, ci=c)[2] for b, c in (("integ/b1", "short"), ("integ/b1", "affected"),
+                                                              ("integ/b1", "full"), ("feat/x", "short"), ("main", None))]
+     + [vl.dispatch("release-count", "release-count", "short")], [True, True, False, False, False, "release-count"]),
+    ("release count: green, this sha, posted by release-count.yml on main, newer than every counted run",
+     count_case()[0], True),
+    ("release count (must-fail): missing, red, pending, another sha, no numbers, nothing counted, hand-posted (another "
+     "workflow, a push event, another branch, unreadable), a counted run still going, a count older than the newest run",
+     [count_case(statuses=[])[0], count_case(state="failure")[0], count_case(state="pending")[0],
+      count_case(desc=CDESC.replace(CSHA[:9], "b" * 9))[0], count_case(desc="RELEASE-COUNT ok")[0],
+      count_case(desc=CDESC.replace("tests=793", "tests=0"))[0],
+      count_case(target=dict(CTARGET, path=".github/workflows/ci.yml"))[0], count_case(target=dict(CTARGET, event="push"))[0],
+      count_case(target=dict(CTARGET, head_branch="item/x"))[0], count_case(target=None)[0],
+      count_case(runs=CRUNS + [{"id": 9, "name": "Strict quests", "status": "in_progress", "updated_at": "2026-12-23T23:00:00Z"}])[0],
+      count_case(runs=CRUNS + [{"id": 9, "name": "Batch boot", "status": "completed", "updated_at": "2026-12-23T23:30:00Z"}])[0]],
+     [False] * 12),
+    ("release count: the newest status counts (a red one superseded by a green one passes; the reverse fails); runs of "
+     "other workflows don't age it",
+     [count_case(statuses=[dict(CSTATUS, state="failure", created_at="2026-12-23T23:10:00Z"), CSTATUS])[0],
+      count_case(statuses=[CSTATUS, dict(CSTATUS, state="failure", created_at="2026-12-23T23:25:00Z")])[0],
+      count_case(runs=CRUNS + [{"id": 9, "name": "Release count", "status": "in_progress", "updated_at": "2026-12-23T23:59:00Z"}])[0]],
+     [True, False, True]),
     ("ticket: passed for exactly this sha", vl.ticket({"sha": "a" * 40, "ok": True, "focused": [1], "strict": [2]}, "a" * 40)[0], True),
     ("ticket: none, another sha's, or one that did not pass fails", [vl.ticket(r, "a" * 40)[0] for r in (
         None, {"sha": "b" * 40, "ok": True}, {"sha": "a" * 40, "ok": False, "missing": ["x"]}, {"sha": "a" * 40})], [False] * 4),
