@@ -31,7 +31,14 @@ NOT NEEDED with its reason; nothing is left out without a line. An unknown form 
   integ (whole suite)    when mode=full: shards 1-6 and report green, RAN-ONCE parts=6 classes=n in the source=n
                          problems=0, a junit-xml with every class once and nothing red
   ticket (op_new, content_steps)  from the laptop ticket's record when tools/ or .github/ changed (ticket-checks runs
-                         main's checkers and is not trusted then); from the ticket-checks run otherwise
+                         main's checkers and is not trusted then); from the ticket-checks run otherwise.
+                         Except a tools-only release (12-24, #396): every changed path a `tools` row of the tools-only
+                         list (tools_only.classify == tools). The list and classifier are the copies beside this script,
+                         main's in release-count.yml, never the release's. Every checker the ticket rows use (op_new,
+                         content_steps, ticket_checks, ticket-checks.yml, local_check + its inputs, batch-boot.yml) is a
+                         `full` row, so none is in such a diff, and main's checkers are the release's. Its rows come from
+                         the ticket-checks run on R, under the same rules as a content release's. One full or unlisted
+                         path, the list itself in the diff, an unreadable list or a classifier error: the laptop record.
 """
 import json
 import os
@@ -40,6 +47,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reuse_lines as rl  # noqa: E402
+import tools_only  # noqa: E402  (the copy beside this script: main's in CI)
 
 TICKET_CHECKS = ("op_new", "content_steps")
 BOOT_RX = re.compile(r"BOOT OK after (\d+)s")
@@ -95,7 +103,20 @@ def form(ev, mode):
         return None, [f"form: mode {mode!r} is not a known plan ({', '.join(MODES)}): unknown form"]
     quests = [f for f in files if f.startswith("content/quests/")]
     return {"kind": kind, "mode": mode, "tool": len(tool), "content": len(content), "files": len(files),
-            "quests": len(quests), "many": len(files) >= MANY_FILES}, []
+            "quests": len(quests), "many": len(files) >= MANY_FILES, "only": tools_only_of(files) if tool else None}, []
+
+
+def tools_only_of(files, list_path=None):
+    """(True, why) when every changed path is a `tools` row of the tools-only list beside this script; else (False, why).
+    Fails closed: a classifier error or an unreadable list is (False, ...)."""
+    try:
+        mode, reasons = tools_only.classify(files, **({"list_path": list_path} if list_path else {}))
+    except Exception as e:  # noqa: BLE001 - any failure of the classifier keeps the laptop source
+        return False, f"the tools-only classifier failed ({type(e).__name__})"
+    if mode == "tools":
+        return True, f"every changed path ({len(files)}) is a tools row of main's tools-only list"
+    path, why = reasons[0] if reasons else ("", "not tools-only")
+    return False, f"not tools-only: {path or '-'}: {why}"[:160]
 
 
 def needs(f):
@@ -109,9 +130,15 @@ def needs(f):
         strict = (False, f"no file under content/quests/ changed and {f['files']} < {MANY_FILES} files")
     integ = ((True, "mode=full: the whole suite is the plan") if f["mode"] == "full"
              else (False, f"mode={f['mode']}: the whole suite is not part of this plan"))
-    ticket = ((True, "laptop", f"{f['tool']} file(s) under tools/ or .github/ changed, so ticket-checks (main's checkers) "
-                               "is not trusted: the laptop ticket's record on R") if f["tool"]
-              else (True, "ci", "tools/ and .github/ are main's: the ticket-checks run on R's tree"))
+    only = f.get("only") or (False, "no tools-only answer")
+    if not f["tool"]:
+        ticket = (True, "ci", "tools/ and .github/ are main's: the ticket-checks run on R's tree")
+    elif only[0] is True:
+        ticket = (True, "ci", f"tools-only: {only[1]}, none of them a ticket checker, so main's checkers are R's: "
+                              "the ticket-checks run on R")
+    else:
+        ticket = (True, "laptop", f"{f['tool']} file(s) under tools/ or .github/ changed, so ticket-checks (main's "
+                                  f"checkers) is not trusted ({only[1]}): the laptop ticket's record on R")
     return {"focused": (True, "always"), "boot": (True, "always"), "strict": strict, "integ": integ, "ticket": ticket}
 
 
