@@ -34,8 +34,12 @@ NOT NEEDED with its reason; nothing is left out without a line. An unknown form 
                          main's checkers and is not trusted then); from the ticket-checks run otherwise
 """
 import json
+import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import reuse_lines as rl  # noqa: E402
 
 TICKET_CHECKS = ("op_new", "content_steps")
 BOOT_RX = re.compile(r"BOOT OK after (\d+)s")
@@ -48,6 +52,18 @@ RAN_ONCE_RX = re.compile(r"RAN-ONCE parts=(\d+) classes=(\d+) in the source=(\d+
 TOOLING = ("tools/", ".github/")
 MODES = ("short", "affected", "full", "main")
 SHARDS = 6  # nightly-ci.yml's matrix: shard (1) .. (6)
+def annotation_problems(kind, run):
+    """3.2 (a) 12-24: a failure-level check-run annotation on a counted run is red, even in a green job (the hand
+    count read them). Warnings and notices (the Node / setup-java deprecations) don't count. None or no key: the
+    annotations were not read, so red."""
+    ann = run.get("annotations")
+    if ann is None:
+        return [f"{kind} {run.get('run', '?')}: its annotations were not read"]
+    bad = [a for a in ann if a.get("level") == "failure"]
+    return [f"{kind} {run.get('run', '?')}: {len(bad)} error annotation(s): "
+            + "; ".join(f"{a.get('job')}: {str(a.get('message'))[:100]}" for a in bad[:3])] if bad else []
+
+
 def ticket_run_problem(r, sha):
     """Why a ticket-checks record's run can't stand for R (None = it can), as the ticket hook's from_ci reads it (12-23
     review): a dispatched run, on exactly R, finished, and the record written by that very run and attempt."""
@@ -195,6 +211,26 @@ def twice_in_run(focused):
     return sorted(out)
 
 
+def reuse_problems(boot, min_units=None):
+    """(E) 12-24: the boot run's REUSED-* lines, judged by reuse_lines.check (the same reader verify uses).
+    boot.reuse = {lines: [[job, text]], jobs: [[name, conclusion]], tree, real_run,
+    lookup: {"<run>/<job>": {run, job, log}}}, collected from GitHub by the caller. A REUSED line in the boot log without
+    that block is red: it can't be judged. min_units: the limit a UNIT twin's own count must meet (3.2 review S3).
+    -> ([problems], {kind: twin} when every line passed, else {})."""
+    lines = boot.get("own_lines") or boot.get("lines") or []
+    reuse = boot.get("reuse")
+    if reuse is None:
+        if any(rl.START_RX.match(t.strip()) for t in lines):
+            return ["boot: REUSED lines in the log, but no reuse evidence to judge them"], {}
+        return [], {}
+    looked = reuse.get("lookup") or {}
+    ok, problems, twins, _ = rl.check([tuple(x) for x in reuse.get("lines") or []],
+                                      [tuple(x) for x in reuse.get("jobs") or []], reuse.get("tree"),
+                                      bool(reuse.get("real_run")), lambda r, j: looked.get(f"{r}/{j}"),
+                                      rl.MIN_UNITS if min_units is None else min_units)
+    return [f"reused: {x}" for x in problems], (twins if ok else {})
+
+
 def count(ev):
     """-> (ok, verdict line, [problems]). Use count_all for the NEED / NOT NEEDED lines too."""
     ok, line, p, _ = count_all(ev)
@@ -237,6 +273,7 @@ def count_all(ev):
         p.append("focused: no run")
     for run in focused:
         p += run_problems("focused", run, tree)
+        p += annotation_problems("focused", run)
     ran = ran_classes(focused)
     missing = sorted(want - set(ran) - set(exceptions))
     empty = sorted(c for c in want if c in ran and ran[c][0] == 0 and c not in exceptions)
@@ -257,6 +294,7 @@ def count_all(ev):
     jobs_ok = jobs_all = 0
     for run in strict:
         p += run_problems("strict", run, tree)
+        p += annotation_problems("strict", run)
         jobs = run.get("jobs") or []
         if not jobs:
             p.append(f"strict {run.get('run', '?')}: no jobs")
@@ -267,8 +305,11 @@ def count_all(ev):
             p.append(f"strict {run.get('run', '?')}: jobs not green: {bad}")
 
     p += run_problems("boot", boot, tree)
-    text = "\n".join(boot.get("lines") or [])
+    p += annotation_problems("boot", boot)
     limits = ev.get("limits") or {}
+    rp, twins = reuse_problems(boot, limits.get("min_units"))  # S3: a twin's own unit count meets the same limit
+    p += rp
+    text = "\n".join(boot.get("lines") or [])
     if "BUILD FAILED" in text:
         p.append("boot: BUILD FAILED in the log")
     m = BOOT_RX.search(text)
@@ -279,7 +320,9 @@ def count_all(ev):
         p.append(f"boot: {boot_s}s, more than {limits['boot_max_s']}s")
     m = STATIC_RX.search(text)
     static = None
-    if not m:
+    if not m and "BOOTSTATIC" in twins:
+        static = f"reused run {twins['BOOTSTATIC']['run']}"  # proved by its twin on this tree (reuse_lines passed)
+    elif not m:
         p.append("boot: no 'BOOT-STATIC steps=' line")
     else:
         steps, done, sred = map(int, m.groups())
@@ -289,6 +332,8 @@ def count_all(ev):
     units = [int(x) for x in UNITS_RX.findall(text)]
     if mode == "main":
         pass  # main's own run has no base job: its units were counted on the release run of the same tree
+    elif not units and "UNIT" in twins:
+        pass  # the unit tests ran on a twin of this tree (reuse_lines passed): its count is that run's
     elif not units:
         p.append("boot: no 'BASE-EVIDENCE testcases=' line")
     elif limits.get("min_units") is not None and max(units) < limits["min_units"]:

@@ -15,6 +15,14 @@ on:
         type: boolean
         required: false
         default: false
+      compiled:
+        description: >-
+          How many compile results the caller's base handed on (base.yml's output). Exactly 0 = nothing was uploaded, so
+          the parts skip the download; anything else, also empty (unknown), and they download, so a package that was
+          handed on and then is missing stays an error marker.
+        type: string
+        required: false
+        default: ''
 
 concurrency:
   group: integration-${{ github.ref }}
@@ -68,8 +76,10 @@ jobs:
           cache-read-only: true
 
       # What base already compiled on this commit. The scheduled run has no base; it and a failed download just take longer.
+      # Base handed on 0 results (Gradle's cache had them all): nothing was uploaded, so no download and no error
+      # marker (long run 51482906489: 6 markers, one per part).
       - name: Classes compiled in base
-        if: github.event_name != 'schedule'
+        if: github.event_name != 'schedule' && !(inputs.base_done && inputs.compiled == '0') && !(!inputs.base_done && needs.base.outputs.compiled == '0')
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:

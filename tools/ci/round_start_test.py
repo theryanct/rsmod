@@ -198,6 +198,46 @@ rc, _ = go(g, facts=(BASE["changed"], "full", [], QUESTS, PLAYS))
 want("must fail: start on mode=full dispatches nothing and is red", rc == 1 and g.sent == [])
 
 
+# 3.2b (12-24): the key log is read through gh_logs. An unreadable log (gh 2.107.0's escape refusal, any rc, an empty
+# body) is a GhError, so the round refuses and dispatches nothing; never None ("no line") and never a crash.
+import gh_logs  # noqa: E402
+
+
+class LogGh(r.Gh):
+    def api(self, path):
+        return {"jobs": [{"id": 5, "name": "key"}]}
+
+
+class DeadLog(Fake):
+    def what(self, run_id):
+        return LogGh().what(run_id)
+
+
+def dead(repo, job_id, **kw):
+    raise gh_logs.GhLogError(f"gh api .../jobs/{job_id}/logs: rc 1: the response contains terminal escape sequences")
+
+
+real_job_log, gh_logs.job_log = gh_logs.job_log, dead
+try:
+    try:
+        LogGh().what(9)
+        got = "no error"
+    except r.GhError as e:
+        got = "GhError " + str(e)
+    except Exception as e:  # noqa: BLE001 - the case says which
+        got = f"{type(e).__name__} {e}"
+    g = DeadLog(runs={r.FOCUSED: [{"id": 5, "workflow": r.FOCUSED, "status": "completed", "conclusion": "success"}]})
+    try:
+        rc, out = go(g)
+    except Exception as e:  # noqa: BLE001
+        rc, out = f"crash {type(e).__name__}", []
+finally:
+    gh_logs.job_log = real_job_log
+want("must fail: an unreadable key log is a GhError naming gh's words", got.startswith("GhError ") and "escape" in got)
+want("must fail: a run on the tree whose key log can't be read: the round refuses, nothing dispatched",
+     rc == 1 and g.sent == [] and any("could not be read" in x for x in out))
+
+
 # The off switch (12-23 review): main() dispatches only when ROUND_START_SWITCH (the repo variable ROUND_START) is "on".
 def by_switch(value):
     """main() on a valid sha with a trusted SHIP status, the switch set to value (None = unset): (rc, sent, printed)."""
