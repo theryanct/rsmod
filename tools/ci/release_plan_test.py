@@ -1018,6 +1018,10 @@ def own_upload_cases(wf):
     moved = night.replace(own_step.group(0), "").replace(show_step.group(0), show_step.group(0) + own_step.group(0)) if (
         own_step and show_step) else night
     yield "artifacts (must fail): ... the copy moved after the report", moved != night and own_copied(moved) is not None
+    yield "artifacts (must fail): ... the cp line commented out", own_copied(night.replace(cp, cp.replace("          if ", "          # if "))) is not None
+    yield "artifacts (must fail): ... a copy into another folder (.data/other/report/)", own_copied(
+        night.replace(cp, cp.replace(".data/all-failures/report/", ".data/other/report/"))) is not None
+    yield "artifacts: ... the real file as CRLF still copies its own failures in", own_copied(night.replace("\n", "\r\n")) is None
     ok, why = all_reach(texts)
     yield f"artifacts: every failures-* artifact of every workflow reaches the failure report ({why})", ok
     no_base = {n: t for n, t in texts.items() if n != "base.yml"}
