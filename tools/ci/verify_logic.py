@@ -17,6 +17,15 @@ def plan_rows(rows, fmap, route, branch, ci_mode, local_mode, row_signals):
     rows = {n: dict(f) for n, f in rows.items()}
     if route == "docs":  # Q6: the only row
         return "docs", None, {"docs-only": {"check": "docs-only"}}
+    if route == "early-shut":  # F4: a release with no integ run while the installed hook doesn't open the early route
+        return "short", None, {"early-route": {"check": "early-route"}}
+    if route == "early":  # F4 (12-24): a short release judged at the merge on its early run, no integ/ push
+        rows.pop("integration", None)
+        rows["early-route"] = {"check": "early-route"}  # V1-V4: route, main's short_release, the early run, the ticket
+        rows["bundle"] = {"check": "bundle"}  # V5, with the early run as the head's push run
+        rows["ticket"] = {"check": "ticket"}
+        rows["release-count"] = {"check": "release-count"}
+        return "short", None, rows
     if branch.startswith("integ/"):
         rows["bundle"] = {"check": "bundle"}
         if ci_mode == "short":  # a release that skipped its release run (Ryan 2026-12-20): what CI can't see is checked here
@@ -64,7 +73,7 @@ def run_gate(run_id, status, sha):
 def dispatch(name, check, mode):
     """Which rule decides a row. "none" = no rule: the row fails (never passes by default)."""
     if check in ("test-mode", "docs-only", "non-empty-diff", "bundle", "short-release", "ticket",
-                 "release-count", "reused-checks") + RAIL_ROWS:
+                 "release-count", "reused-checks", "early-route") + RAIL_ROWS:
         return check
     if name == "integration":
         return "suite" if mode in ("full", "bundle") else "none"
@@ -354,3 +363,121 @@ def suite(run_id, event, conclusion, prefix, jobs, found, artifact, counts, ev_r
             problems.append("integration test files without results (integ_evidence)")
     detail = f"run {run_id} {prefix.strip(' /')} suite" + (f": {'; '.join(problems)}" if problems else " green")
     return (not problems), lines, detail
+
+# ---- F4 (release 3, 12-24): the early route, V1-V4 (design game-work/release3_f4_design.md) -------------------------
+EARLY_ROUTE_VERSION = 1  # the record format this verify writes; the installed hook must declare the same number
+INTEG_STEP = "push R to integ/<name> as today: the hook's ticket gate decides, and the integ run is the release run"
+EARLY_JOBS = ("boot", "base / static", "base / unit", "base / verdict", "rail-gate")  # early_boot.NEEDED
+
+
+def hook_int(text, name):
+    """The int a module-level `name = <int literal>` sets in a hook file's text, read with ast, never run.
+    -> (value or None, why). Refused: unparsable, no such name, two or more assignments (anywhere at module level,
+    plain, annotated or augmented, or as a target among others), a value that isn't an int literal (True is a bool)."""
+    import ast
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError) as e:
+        return None, f"the hook file does not parse: {e}"
+    hits = []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Assign):
+            for t in n.targets:
+                names = [x.id for x in ast.walk(t) if isinstance(x, ast.Name)]
+                hits += [n.value if isinstance(t, ast.Name) else None for x in names if x == name]
+        elif isinstance(n, (ast.AnnAssign, ast.AugAssign)) and isinstance(n.target, ast.Name) and n.target.id == name:
+            hits.append(None if isinstance(n, ast.AugAssign) else n.value)
+        elif isinstance(n, (ast.FunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Global)):
+            bound = [n.name] if isinstance(n, (ast.FunctionDef, ast.ClassDef)) else \
+                [a.asname or a.name for a in n.names] if isinstance(n, (ast.Import, ast.ImportFrom)) else list(n.names)
+            hits += [None for x in bound if x == name]
+    if not hits:
+        return None, f"no {name} in the hook file"
+    if len(hits) > 1:
+        return None, f"{name} is set {len(hits)} times in the hook file"
+    v = hits[0]
+    if not (isinstance(v, ast.Constant) and type(v.value) is int):
+        return None, f"{name} is not an int literal"
+    return v.value, f"{name} = {v.value}"
+
+
+def early_capability(text):
+    """V1's gate: the INSTALLED gate_eval.py declares EARLY_ROUTE = EARLY_ROUTE_VERSION. text None: no file."""
+    if text is None:
+        return False, "the installed hook has no gate_eval.py"
+    v, why = hook_int(text, "EARLY_ROUTE")
+    if v is None:
+        return False, why
+    if v != EARLY_ROUTE_VERSION:
+        return False, f"the installed hook declares EARLY_ROUTE = {v}, this verify writes version {EARLY_ROUTE_VERSION}"
+    return True, why
+
+
+def release_chain(chain, main):
+    """V1: R is a release when following first parents from R reaches origin/main through merges only.
+    chain: [(sha, [parents])] from R down, as git gives them (at most a few). -> (ok, why)."""
+    if not chain:
+        return False, "no commits"
+    for sha, parents in chain:
+        if sha == main:
+            return False, "R is main itself"
+        if len(parents) < 2:
+            return False, f"{sha[:9]} on R's first-parent line is not a merge (a worker head, or a hand-made commit)"
+        if parents[0] == main:
+            return True, f"{len(chain)} merge(s) on origin/main {main[:9]}"
+    return False, f"R's first-parent line does not reach origin/main {main[:9]} within {len(chain)} commits"
+
+
+def early_paths(paths):
+    """D5 (review 12-24): the early route judges with R's own files, so R may change none of them: nothing under tools/
+    or .github/ (the judge, its data lists, the workflows). Such a release takes the integ route. -> [problems]."""
+    bad = [p for p in paths if p.startswith(("tools/", ".github/"))]
+    return [f"R changes {len(bad)} file(s) under tools/ or .github/ (e.g. {bad[0]}): the early route judges with "
+            "R's own copy of those"] if bad else []
+
+
+def early_ticket(record, sha, now, max_age_h):
+    """V4: the ticket for exactly R, as the hook's `judge` had it at the integ push: ok, at most max_age_h old (not from
+    the future), integ_shape ok. -> (ok, why, {sha, age_h, integ_shape})."""
+    if record is None:
+        return False, f"no ticket for {sha[:9]}", None
+    at = record.get("at")
+    age = round((now - at) / 3600, 2) if isinstance(at, (int, float)) and not isinstance(at, bool) else None
+    got = {"sha": record.get("sha"), "age_h": age, "integ_shape": record.get("integ_shape")}
+    if record.get("sha") != sha:
+        return False, f"the ticket is for {str(record.get('sha'))[:9]}, not {sha[:9]}", got
+    if record.get("ok") is not True:
+        return False, f"the ticket for {sha[:9]} did not pass", got
+    if age is None:
+        return False, "the ticket has no time", got
+    if age < -0.05 or age > max_age_h:
+        return False, f"the ticket is {age} h old (at most {max_age_h} h)", got
+    if record.get("integ_shape") != "ok":
+        return False, f"the ticket's integ_shape is {record.get('integ_shape')!r}, not 'ok'", got
+    return True, f"ticket for {sha[:9]}, {age} h old, integ_shape ok", got
+
+
+def early_run(runs, main, tree, decide):
+    """V3: early_boot.decide on R's early runs (the newest decides; green, marked on this main, the five jobs success),
+    then: its tree is R's, and every listed job is success (a skipped one only through a reuse_lines twin, already
+    applied to `jobs` by the caller). runs: early_boot.runs_of rows plus `tree`. -> (ok, why, run row or None)."""
+    rid, why = decide(runs, main)
+    if rid is None:
+        return False, why, None
+    r = next(x for x in runs if x["id"] == rid)
+    if r.get("tree") != tree:
+        return False, f"early run {rid} is on tree {str(r.get('tree'))[:9]}, not R's {tree[:9]}", r
+    bad = [f"{j} {r['jobs'].get(j, 'missing')}" for j in EARLY_JOBS if r["jobs"].get(j) != "success"]
+    if bad:
+        return False, f"early run {rid}: " + ", ".join(bad), r
+    return True, why, r
+
+
+def early_record(sha, main, run, ticket, short_line, judge_blobs):
+    """The record's `early` section, each value as verify derived it (the hook re-derives each itself):
+    sha = R; main = origin/main after verify's fetch (R^1 of the release line); early_run = the id early_boot.decide
+    picked; early_main = the main that run's early-<R>-<main> artifact names; ticket = early_ticket's {sha, age_h,
+    integ_shape}; short = the first line main's own short_release.py printed for R; judge_blobs = git blob ids of the
+    judge files in the commit verify ran from."""
+    return {"sha": sha, "main": main, "early_run": run["id"], "early_main": run["main"], "ticket": ticket,
+            "short": short_line, "judge_blobs": judge_blobs, "version": EARLY_ROUTE_VERSION}

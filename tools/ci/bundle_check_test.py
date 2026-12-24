@@ -292,9 +292,10 @@ def short_case(*per_run, ticket=None, trees=None):
 
 
 # --- (iv) the bundle run -----------------------------------------------------------------------
-def run_case(info=None, jobs=None, boot=None, drop=False):
+def run_case(info=None, jobs=None, boot=None, drop=False, early=False):
     def build(repo):
-        return dict(one(repo), run=None if drop else (dict(INFO, **(info or {})), jobs or JOBS, boot or BOOT))
+        return dict(one(repo), run=None if drop else (dict(INFO, **(info or {})), jobs or JOBS, boot or BOOT),
+                    **({"early": True} if early else {}))
     return build
 
 
@@ -303,6 +304,8 @@ CALLER_BASE = [("base / static", "success"), ("base / unit", "success"), ("base 
 NO_SUITE = [j for j in JOBS if not j[0].startswith("integ / ")] + [("integ", "skipped"), ("full", "skipped")]
 PICKED = ["mode=affected (decided in scope)"] + BOOT
 SHORT = ["mode=short (decided in scope)"] + BOOT
+EARLY_BOOT = ["mode=early (decided in scope)"] + BOOT
+EARLY_JOBS = NO_SUITE + CALLER_BASE[:2] + CALLER_BASE[3:] + [("base / ingame", "skipped")]
 
 
 def jobs_with(name, conclusion):
@@ -543,6 +546,21 @@ CASES = [  # (name, builder, expected ok)
     ("fail (iv): a short release with a red unit test, or without base's verdict", run_case(
         jobs=NO_SUITE + [("base / static", "success"), ("base / unit", "failure"), ("base / ingame", "skipped"), ("base / verdict", "failure")], boot=SHORT), False),
     ("fail (iv): a short release without base at all", run_case(jobs=NO_SUITE, boot=SHORT), False),
+    # F4 V5 (12-24): the early route judges the head's early run as a short release
+    ("pass (iv, early): the early run on early/**, mode=early, static checks and unit tests green", run_case(
+        info={"headBranch": "early/r"}, jobs=EARLY_JOBS, boot=EARLY_BOOT, early=True), True),
+    ("fail (iv, early): an early run on integ/**", run_case(info={"headBranch": "integ/r"}, jobs=EARLY_JOBS,
+                                                           boot=EARLY_BOOT, early=True), False),
+    ("fail (iv, early): its boot says mode=short, or no mode line", run_case(
+        info={"headBranch": "early/r"}, jobs=EARLY_JOBS, boot=SHORT, early=True), False),
+    ("fail (iv, early): its boot has no mode line", run_case(
+        info={"headBranch": "early/r"}, jobs=EARLY_JOBS, boot=BOOT, early=True), False),
+    ("fail (iv, early): its unit tests red", run_case(info={"headBranch": "early/r"}, jobs=[
+        (n, "failure" if n == "base / unit" else c) for n, c in EARLY_JOBS], boot=EARLY_BOOT, early=True), False),
+    ("fail (iv, early): its in-game tests ran", run_case(info={"headBranch": "early/r"}, jobs=NO_SUITE + CALLER_BASE,
+                                                        boot=EARLY_BOOT, early=True), False),
+    ("fail (iv, early): an early run is never a release run without the early route", run_case(
+        info={"headBranch": "early/r"}, jobs=EARLY_JOBS, boot=EARLY_BOOT), False),
     ("fail (iv): the suite's own base skipped, Batch boot's skipped", run_case(jobs=JOBS + OWN_BASE + [("base", "skipped")]), False),
     ("fail (iv): a shard skipped", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE + [("integ / shard 9", "skipped")]), False),
     ("fail (iv): no integ report job", run_case(jobs=[j for j in JOBS if j[0] != "integ / report"]), False),
@@ -685,7 +703,8 @@ def main():
                 return v(sha) if callable(v) else v
             got, lines, detail = bundle_check.check(
                 repo, g(repo, "rev-parse", "HEAD"), load, main_ref="main",
-                run=spec.get("run", RUN), rail=spec.get("rail", ok_rail), counts=spec.get("counts", {}))
+                run=spec.get("run", RUN), rail=spec.get("rail", ok_rail), counts=spec.get("counts", {}),
+                early=spec.get("early", False))
         finally:
             shutil.rmtree(repo, ignore_errors=True)
         good = got == want

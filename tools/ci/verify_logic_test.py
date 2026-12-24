@@ -375,6 +375,88 @@ CASES = [
       ["jobs", "log", "log", "log"])),
 ]
 
+# ---- F4 (12-24): the early route, V1-V5 --------------------------------------------------------------------------
+M, R = "m" * 40, "r" * 40
+TR, TO = "t" * 40, "o" * 40
+EJOBS = {j: "success" for j in vl.EARLY_JOBS}
+NOW = 1_800_000_000.0
+ETICKET = {"sha": R, "ok": True, "at": NOW - 3600, "integ_shape": "ok"}
+
+
+def erun(**over):
+    return dict({"id": 9, "status": "completed", "conclusion": "success", "created_at": "2026-12-24T01:00:00Z",
+                 "main": M, "jobs": dict(EJOBS), "tree": TR}, **over)
+
+
+def early_decide(runs, main):  # early_boot.decide itself: V3 must call the real rule
+    import early_boot
+    return early_boot.decide(runs, main)
+
+
+def ev3(runs, main=M, tree=TR):
+    return vl.early_run(runs, main, tree, early_decide)[:2]
+
+
+def ev4(rec=ETICKET, now=NOW, max_h=24):
+    return vl.early_ticket(rec, R, now, max_h)[0]
+
+
+CASES += [
+    ("early route: rows are early-route, bundle, ticket and release-count, mode short, no suite, no integration",
+     (plan("early", branch="early/x", ci=None)[:2], sorted(plan("early", branch="early/x", ci=None)[2])),
+     (("short", None), ["boot", "bundle", "early-route", "release-count", "static-gates", "ticket"])),
+    ("early route shut: one failing early-route row, nothing else", keys(plan("early-shut", branch="early/x")),
+     ["early-route"]),
+    ("dispatch: early-route has its own rule", vl.dispatch("early-route", "early-route", "short"), "early-route"),
+    ("hook int: one int literal at module level", vl.hook_int("A = 1\nEARLY_ROUTE = 1\n", "EARLY_ROUTE"), (1, "EARLY_ROUTE = 1")),
+    ("hook int (must-fail): missing, twice, True, a string, an expression, a name, annotated twice, augmented, a "
+     "tuple target, a def, an import, unparsable",
+     [vl.hook_int(t, "EARLY_ROUTE")[0] for t in (
+         "X = 1\n", "EARLY_ROUTE = 1\nEARLY_ROUTE = 1\n", "EARLY_ROUTE = True\n", "EARLY_ROUTE = '1'\n",
+         "EARLY_ROUTE = 0 + 1\n", "ONE = 1\nEARLY_ROUTE = ONE\n", "EARLY_ROUTE: int = 1\nEARLY_ROUTE: int = 1\n",
+         "EARLY_ROUTE = 1\nEARLY_ROUTE += 0\n", "EARLY_ROUTE, B = 1, 2\n", "EARLY_ROUTE = 1\ndef EARLY_ROUTE(): pass\n",
+         "EARLY_ROUTE = 1\nfrom x import y as EARLY_ROUTE\n", "EARLY_ROUTE = (\n")], [None] * 12),
+    ("hook int: an annotated int literal is read", vl.hook_int("MAX_AGE_H: int = 24\n", "MAX_AGE_H")[0], 24),
+    ("capability: the installed hook declares EARLY_ROUTE = 1", vl.early_capability("EARLY_ROUTE = 1\n")[0], True),
+    ("capability (must-fail): no file, no name, 0, 2, True",
+     [vl.early_capability(t)[0] for t in (None, "", "EARLY_ROUTE = 0\n", "EARLY_ROUTE = 2\n", "EARLY_ROUTE = True\n")],
+     [False] * 5),
+    ("release line: one merge on main; two merges on main", [vl.release_chain(c, M)[0] for c in (
+        [(R, [M, "i" * 40])], [(R, ["q" * 40, "j" * 40]), ("q" * 40, [M, "i" * 40])])], [True, True]),
+    ("release line (must-fail): R is main, a plain commit, a plain commit under a merge, never reaches main, nothing",
+     [vl.release_chain(c, M)[0] for c in (
+         [(M, ["p" * 40])], [(R, [M])], [(R, ["q" * 40, "j" * 40]), ("q" * 40, [M])],
+         [(R, ["q" * 40, "j" * 40]), ("q" * 40, ["z" * 40, "k" * 40])], [])], [False] * 5),
+    ("early paths: content only passes", vl.early_paths(["content/a.kt", "api/b.kt"]), []),
+    ("early paths (must-fail, D5): tools/ci, tools/quest-check, .github",
+     [bool(vl.early_paths([p])) for p in ("tools/ci/verify.py", "tools/quest-check/x_allow.tsv", ".github/workflows/a.yml")],
+     [True] * 3),
+    ("early run: the newest, green, marked on this main, R's tree, the five jobs", ev3([erun()]),
+     (True, "run 9 booted this commit on this main")),
+    ("early run (must-fail): none; red; unfinished; unmarked; another main; another tree; a job skipped; a job missing",
+     [ev3(r)[0] for r in ([], [erun(conclusion="failure")], [erun(status="in_progress", conclusion=None)],
+                          [erun(main=None)], [erun(main="x" * 40)], [erun(tree=TO)],
+                          [erun(jobs=dict(EJOBS, **{"base / unit": "skipped"}))],
+                          [erun(jobs={k: v for k, v in EJOBS.items() if k != "rail-gate"})])], [False] * 8),
+    ("early run (must-fail, newest decides): a newer red run beats an older green one",
+     ev3([erun(), erun(id=10, created_at="2026-12-24T02:00:00Z", conclusion="failure")])[0], False),
+    ("early run: a tree check after decide; the tree of another early run of R doesn't matter",
+     ev3([erun(id=8, created_at="2026-12-24T00:00:00Z", tree=TO), erun()])[0], True),
+    ("ticket: exactly R, ok, an hour old, integ_shape ok", ev4(), True),
+    ("ticket (must-fail): none, another sha, not ok, no time, a bool time, too old, from the future, integ_shape "
+     "missing or not ok", [ev4(r, n) for r, n in (
+         (None, NOW), (dict(ETICKET, sha=M), NOW), (dict(ETICKET, ok=False), NOW), (dict(ETICKET, at=None), NOW),
+         (dict(ETICKET, at=True), NOW), (ETICKET, NOW + 24 * 3600), (dict(ETICKET, at=NOW + 3600), NOW),
+         ({k: v for k, v in ETICKET.items() if k != "integ_shape"}, NOW), (dict(ETICKET, integ_shape="no"), NOW))],
+     [False] * 9),
+    ("ticket: the age limit is the hook's number (2 h: an hour-old ticket passes, a 3-hour-old one doesn't)",
+     [ev4(max_h=2), ev4(dict(ETICKET, at=NOW - 3 * 3600), max_h=2)], [True, False]),
+    ("early record: every field the hook's EARLY_FIELDS names, each as derived",
+     vl.early_record(R, M, erun(), {"sha": R, "age_h": 1.0, "integ_shape": "ok"}, "SHORT-RELEASE yes", {"p": "b"}),
+     {"sha": R, "main": M, "early_run": 9, "early_main": M, "ticket": {"sha": R, "age_h": 1.0, "integ_shape": "ok"},
+      "short": "SHORT-RELEASE yes", "judge_blobs": {"p": "b"}, "version": 1}),
+]
+
 
 def main():
     good_n = 0

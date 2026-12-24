@@ -77,6 +77,7 @@ import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
 import release_evidence  # noqa: E402
 import reuse_lines as rl  # noqa: E402
+import early_boot  # noqa: E402
 
 MODE_RX = re.compile(r"^mode=(full|affected|none)\b")
 # The release run's own mode, as its boot job prints it: a short release (no in-game shards) as well.
@@ -461,6 +462,113 @@ def release_count_row(sha):
     return vl.release_count(sha, statuses, runs, target)
 
 
+HOOKS_DIR = os.path.join(os.path.expanduser("~"), ".claude", "hooks")
+
+
+def read_hook(name, hooks=None):
+    """The text of an INSTALLED hook file (never R's copy, never imported or run), or None when it is missing."""
+    p = os.path.join(hooks or HOOKS_DIR, name)
+    try:
+        with open(p, encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+def first_parent_chain(sha, n=10):
+    """[(sha, [parents])] following first parents from sha, newest first."""
+    out = sh("git", "rev-list", "--first-parent", "--parents", "-n", str(n), sha)
+    return [(x.split()[0], x.split()[1:]) for x in out.splitlines() if x.strip()]
+
+
+def judge_blob_ids(ref="HEAD"):
+    """{path: git blob id at ref, or "missing"} of judge_files.JUDGE_FILES (D7, review 12-24: blob ids, never working-tree
+    bytes, which autocrlf rewrites on this laptop). verify runs from a clean checkout of ref, so the code that ran is these
+    blobs."""
+    import judge_files  # noqa: PLC0415 (only the early route needs the list)
+    out = {p: "missing" for p in judge_files.JUDGE_FILES}
+    for line in sh("git", "ls-tree", ref, "--", *judge_files.JUDGE_FILES).splitlines():
+        meta, path = line.split("\t", 1)
+        mode, kind, blob = meta.split()
+        if kind == "blob" and path in out:
+            out[path] = blob
+    return out
+
+
+def main_short(root, sha, tmp):
+    """V2: origin/main's OWN tools/ci (git archive into a temp folder, as rail-gate does) judges R. -> (rc, lines)."""
+    import tarfile  # noqa: PLC0415
+    tar = os.path.join(tmp, "main-ci.tar")
+    r = subprocess.run(["git", "-C", root, "archive", "--format=tar", "-o", tar, "origin/main", "tools/ci"],
+                       capture_output=True, text=True)
+    if r.returncode:
+        return 1, [f"git archive origin/main tools/ci: {r.stderr.strip()[:200]}"]
+    dest = os.path.join(tmp, "main-ci")
+    with tarfile.open(tar) as t:
+        t.extractall(dest, filter="data")
+    r = subprocess.run([sys.executable, "-I", os.path.join(dest, "tools", "ci", "short_release.py"), sha, "origin/main"],
+                       capture_output=True, text=True, cwd=root, encoding="utf-8", errors="replace")
+    return r.returncode, (r.stdout.splitlines() or [""]) + [x for x in r.stderr.splitlines()[-5:]]
+
+
+def early_route_row(root, sha, early, run, paths_nr, tmp, now=None):
+    """F4 V1-V4 at the merge. -> (ok, lines, detail, the record's `early` section or None)."""
+    lines = [f"V1 release line: {early['chain']}", f"V1 capability (installed gate_eval.py): {early['cap'][1]}"]
+    if not early["cap"][0]:
+        return False, lines, f"the early route is shut ({early['cap'][1]}): {vl.INTEG_STEP}", None
+    # The hooks folder is first on sys.path: a hook file named like a tools/ci module would have judged instead.
+    shadow = sorted(n for n, m in list(sys.modules.items()) if os.path.isfile(os.path.join(HERE, n + ".py"))
+                    and os.path.dirname(os.path.abspath(getattr(m, "__file__", None) or "")) != os.path.abspath(HERE))
+    if shadow:
+        return False, lines, f"tools/ci module(s) {shadow} were loaded from elsewhere (the hooks folder?): refused", None
+    bad = vl.early_paths(paths_nr)
+    if bad:
+        return False, lines + bad, f"{bad[0]}: {vl.INTEG_STEP}", None
+    # main now: fetched, and still the main the release line was built on
+    sh("git", "-C", root, "fetch", "-q", "origin", "main")
+    main_now = sh("git", "-C", root, "rev-parse", "origin/main").strip()
+    lines.append(f"origin/main now {main_now}")
+    if main_now != early["main"]:
+        return False, lines, f"main moved to {main_now[:9]} since R was built on {early['main'][:9]}: rebuild R", None
+    rc, out = main_short(root, sha, tmp)
+    lines += [f"V2 main's short_release: {x}" for x in out]
+    if rc != 0 or out[0] != "SHORT-RELEASE yes":
+        return False, lines, f"V2: not short by main's own rules ({out[0][:100]}): {vl.INTEG_STEP}", None
+    tree = tree_of(sha)
+    try:
+        runs = early_boot.runs_of(sha)
+    except (RuntimeError, ValueError, KeyError) as e:
+        return False, lines, f"V3: R's early runs can't be read: {e}", None
+    for r in runs:  # a skipped listed job stands only on a reuse_lines twin of that run
+        r["tree"] = ((json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{r['id']}")).get("head_commit") or {})
+                     .get("tree_id"))
+        if any(r["jobs"].get(j) == "skipped" for j in vl.EARLY_JOBS):
+            er = Run({"databaseId": r["id"], "status": r["status"]})
+            er._early = None
+            state = er.reuse(list(r["jobs"].items()))
+            if state and state[0]:
+                r["jobs"] = dict(rl.as_success(list(r["jobs"].items()), state[2]))
+    ok, why, picked = vl.early_run(runs, main_now, tree, early_boot.decide)
+    lines.append(f"V3 early run: {why}")
+    if not ok:
+        return False, lines, f"V3: {why}: {vl.INTEG_STEP}", None
+    if run is None or run.id != picked["id"]:
+        return False, lines, f"V3: the rows read run {run and run.id}, not the early run {picked['id']} that counts", None
+    max_age, age_why = vl.hook_int(read_hook("full_run_gate.py") or "", "MAX_AGE_H")
+    lines.append(f"V4 installed full_run_gate.py: {age_why}")
+    if max_age is None:
+        return False, lines, f"V4: the ticket's age limit can't be read from the installed hook ({age_why})", None
+    tp = os.path.join(os.path.expanduser("~"), ".claude", "checks", "full-run-gate", "tickets", sha + ".json")
+    rec = json.load(open(tp, encoding="utf-8")) if os.path.exists(tp) else None
+    ok, why, ticket = vl.early_ticket(rec, sha, now if now is not None else time.time(), max_age)
+    lines.append(f"V4 ticket {tp}: {why}")
+    if not ok:
+        return False, lines, f"V4: {why}: {vl.INTEG_STEP}", None
+    record = vl.early_record(sha, main_now, picked, ticket, out[0], judge_blob_ids("HEAD"))
+    lines.append(f"record: {json.dumps(record, sort_keys=True)}")
+    return True, lines, f"early route: run {picked['id']} on main {main_now[:9]}, short by main's rules, {why}", record
+
+
 def bundle_boot(run):
     """The boot lines bundle_check reads. A run that reused an early run has that run's boot lines, whose `mode=early`
     is not this run's plan: the release run's own `mode=` line (job `reused`) goes after them, and the last one counts."""
@@ -470,14 +578,14 @@ def bundle_boot(run):
     return boot
 
 
-def bundle_row(root, sha, run, tmp):
+def bundle_row(root, sha, run, tmp, early=False):
     """The `bundle` row: bundle_check.check with this head's run, its JUnit XML (a short release: the ticket's
     focused runs' XML) and the rail."""
     if run is None:
         return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s), run=None,
                                   rail=None, counts=None)
     boot = bundle_boot(run) if run.done else []
-    mode = run.mode() if run.done else None
+    mode = ("short" if early else run.mode()) if run.done else None  # V5: an early run is judged as a short release
     pre = []
     if run.done and vl.bundle_counts_source(mode) == "focused":
         counts, pre = short_scenario_counts(sha, tmp)
@@ -487,7 +595,8 @@ def bundle_row(root, sha, run, tmp):
         counts = xml_counts(d, qualified=True) if d else None
     ok, lines, detail = bundle_check.check(root, sha, lambda s: check_record.load(REPO, s),
                                            run=(run.info, run.jobs() if run.done else [], boot),
-                                           rail=lambda i, t, b, h: constituent_rail(i, t, run, b, h), counts=counts)
+                                           rail=lambda i, t, b, h: constituent_rail(i, t, run, b, h), counts=counts,
+                                           early=early)
     return ok, pre + lines, detail
 
 
@@ -531,7 +640,19 @@ def main(argv):
     if tests:
         rows["selected-tests"] = {"check": "junit", "tests": sorted(tests)}
 
-    info, bundle_sha = vm.pick_run(push_runs(sha))
+    all_runs = push_runs(sha)
+    info, bundle_sha = vm.pick_run(all_runs)
+    early = None
+    if not bundle_sha:
+        # F4 V1 (12-24): a release commit (origin/main plus merges) with no integ run takes the early route, never the
+        # worker route on whatever run is newest. Shut unless the INSTALLED hook declares it.
+        main_sha = sh("git", "rev-parse", "origin/main").strip()
+        is_release, chain_why = vl.release_chain(first_parent_chain(sha), main_sha)
+        if is_release:
+            cap = vl.early_capability(read_hook("gate_eval.py"))
+            early = {"main": main_sha, "chain": chain_why, "cap": cap, "record": None}
+            mine = [r for r in all_runs if (r.get("headBranch") or "").startswith("early/")]
+            info = mine[0] if mine else None  # newest first: V3 decides again which early run counts
     run = Run(info) if info else None
     branch = info["headBranch"] if info else ""
     ci_mode = run.mode() if run and run.done else None
@@ -540,6 +661,8 @@ def main(argv):
         j == "scope" and t.startswith("SCOPE code=false") for j, t in run.log()))
     route = vm.plan(branch, bundle_sha, paths_nr, boot_ran=jobs.get("boot") not in (None, "skipped"),
                     scope_said_docs=scope_said_docs)
+    if early:
+        route = "early" if early["cap"][0] else "early-shut"
     mode, suite, rows = vl.plan_rows(rows, fmap, route, branch, ci_mode, local_mode, vm.row_signals)
     if run and run.done and run.reuse() is not None:  # (E) 12-24: a check the run skipped stands on a named twin
         rows["reused-checks"] = {"check": "reused-checks"}
@@ -612,8 +735,10 @@ def main(argv):
                     ok, detail = rr.diff_requires(rail["messages"], rail["kept"], rail["ship"])
                     lines += [f"ledger ids: {sorted({m for x in rail['messages'] for m in rr.ESC_RX.findall(x)})}"]
                     lines += [f"kept path: {p}" for p in rail["kept"] if rr.is_test_path(p)]
+            elif kind == "early-route":
+                ok, lines, detail, early["record"] = early_route_row(root, sha, early, run, paths_nr, tmp)
             elif kind == "bundle":
-                ok, lines, detail = bundle_row(root, sha, run, tmp)
+                ok, lines, detail = bundle_row(root, sha, run, tmp, early=route == "early")  # V5
             elif kind == "short-release":  # again at the merge: a red run since CI decided wins
                 ok, lines = short_release.check(sha, "origin/main")
                 detail = "short runs all green, every merge clean, daily run green" if ok else lines[0]
@@ -669,7 +794,8 @@ def main(argv):
         "touched": sorted(rows), "results": results, "mode": "diff", "test_mode": mode,
         "ci_mode": ci_mode, "local_mode": local_mode, "run": run and run.id, "branch": branch,
         "base": base, "paths": paths, "paths_no_renames": paths_nr, "route": route,
-        "ship_file": ship_file, "ship_sha256": ship_file and hashlib.sha256(ship_bytes).hexdigest()})
+        "ship_file": ship_file, "ship_sha256": ship_file and hashlib.sha256(ship_bytes).hexdigest(),
+        **({"early": early["record"]} if early else {})})  # F4: None unless every early-route check passed
     print(f"mode={mode} run={run and run.id} record: {rec}")
     return 0 if all(r["status"] == "pass" for r in results) else 1
 
