@@ -29,16 +29,21 @@ class ListError(ValueError):
     pass
 
 
+def _lf(data):
+    """A Windows checkout (core.autocrlf) writes CRLF; git stores LF. Read both as LF; a lone CR stays and is refused."""
+    return data.replace(b"\r\n", b"\n")
+
+
 def read_rows(path=LIST):
     """[(class, path, reason)], every row checked; ListError on anything malformed."""
     try:
-        text = open(path, "rb").read().decode("utf-8")
+        text = _lf(open(path, "rb").read()).decode("utf-8")
     except (OSError, UnicodeDecodeError) as e:
         raise ListError(f"{os.path.basename(path)} unreadable: {e}") from e
     rows, seen = [], set()
     for n, line in enumerate(text.split("\n"), 1):
         if "\r" in line:
-            raise ListError(f"line {n}: a carriage return (the list is LF only)")
+            raise ListError(f"line {n}: a lone carriage return")
         if not line.strip() or line.startswith("#"):
             continue
         parts = line.split("\t")
@@ -88,14 +93,14 @@ def classify(paths, list_path=LIST):
 
 def list_blob(path=LIST):
     """The git blob id of the list file's bytes (git hash-object), with no git."""
-    data = open(path, "rb").read()
+    data = _lf(open(path, "rb").read())
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
 def standard_set(path=STANDARD):
     """(modules, patterns) of the standard set, in file order; ListError on anything malformed."""
     try:
-        text = open(path, "rb").read().decode("utf-8")
+        text = _lf(open(path, "rb").read()).decode("utf-8")
     except (OSError, UnicodeDecodeError) as e:
         raise ListError(f"{os.path.basename(path)} unreadable: {e}") from e
     modules, patterns = [], []

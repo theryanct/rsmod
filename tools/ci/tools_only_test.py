@@ -59,12 +59,16 @@ def cases():
     for text, what in (("tools\ttools/ci/a.py\n", "two columns"), ("tool\ttools/ci/a.py\tr\n", "a bad class"),
                        ("tools\ttools/ci/*.py\tr\n", "a glob"), ("tools\tcontent/a.kt\tr\n", "a path outside tools/"),
                        ("tools\ttools/ci/a.py\tr\ntools\ttools/ci/a.py\tr\n", "a path twice"),
-                       ("tools\ttools/ci/a.py\tr\r\n", "a carriage return"), ("full\ttools/ci/a.py\tr\n", "no tools row"),
+                       ("tools\ttools/ci/a.py\tr\rfull\ttools/x.py\tr\n", "a lone carriage return"), ("full\ttools/ci/a.py\tr\n", "no tools row"),
                        ("tools\ttools/../content/\tr\n", "a .. path"), ("tools\t tools/ci/a.py\tr\n", "a padded path")):
         q = write(text)
         mode, why = to.classify(["tools/ci/a.py"], q)
         yield (f"malformed list ({what}): full", mode == "full" and why[0][1].startswith("the tools-only list: "))
         os.remove(q)
+    q = write(GOOD.replace("\n", "\r\n"))
+    yield ("a CRLF checkout of the list reads as the LF one, with the same blob",
+           to.classify(["tools/x/y.py"], q) == ("tools", []) and to.list_blob(q) == to.list_blob(p))
+    os.remove(q)
     yield ("a missing list is full", to.classify(["tools/ci/a.py"], p + ".gone")[0] == "full")
     os.remove(p)
     # the blob is git's own
