@@ -186,6 +186,7 @@ def tools_only_cases(g):
                          ([PICK + "main/kotlin/Pick.kt"], "game code alone"),
                          ({"tools/ci/keep.py": "pass\n"}, "a tool on a full row"),
                          ({"tools/x.py": "pass\n# x\n", ".github/full/a.yml": "x\n"}, "a tool beside a path in a full folder"),
+                         ({".github/workflows/x.yml": "on: push\n", "tools/ci/keep.py": "pass\n"}, "an allowed path first, a full row after it"),
                          (["api/testing/src/main/kotlin/Harness.kt"], "core code"),
                          (["README.md"], "documents")):
         a, b = g.choose(changes, patch=std), g.choose(changes)
@@ -194,8 +195,10 @@ def tools_only_cases(g):
                             (["*WalkTest"], [QUESTS_TASK, PICK_TASK], "a module none of the names is in"),
                             (["*PickTest"], [QUESTS_TASK], "a name only another module declares"),
                             (["*Walk*"], [QUESTS_TASK], "a wildcard inside a name"),
+                            (["*WalkTest", "*PickTest"], [QUESTS_TASK], "a name of a module outside the set, beside a good one"),
                             ([], [QUESTS_TASK], "no names"),
-                            (["*WalkTest"], [], "no modules")):
+                            (["*WalkTest"], [], "no modules"),
+                            ([], [], "an empty set")):
         first = g.choose(["tools/x.py"], patch=standard(mods, pats))[0]
         yield f"tools-only: {why} runs everything", first.startswith("mode=full (tools-only, but the standard set is not all found")
 
