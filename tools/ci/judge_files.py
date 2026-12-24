@@ -24,16 +24,18 @@ import sys
 ENTRY = ("verify", "early_boot", "short_release", "bundle_check", "rail_rows", "judge_files")
 JUDGE_CODE = (
     "tools/ci/affected_tests.py", "tools/ci/baseline_ratchet.py", "tools/ci/bundle_check.py", "tools/ci/early_boot.py",
-    "tools/ci/integ_evidence.py", "tools/ci/judge_files.py", "tools/ci/list_keys.py", "tools/ci/rail_rows.py",
-    "tools/ci/release_evidence.py", "tools/ci/reuse_lines.py", "tools/ci/short_release.py", "tools/ci/stage_invisible.py",
-    "tools/ci/uses.py", "tools/ci/verify.py", "tools/ci/verify_logic.py", "tools/ci/verify_modes.py",
+    "tools/ci/gh_logs.py", "tools/ci/integ_evidence.py", "tools/ci/judge_files.py", "tools/ci/list_keys.py",
+    "tools/ci/rail_rows.py", "tools/ci/release_evidence.py", "tools/ci/reuse_lines.py", "tools/ci/short_release.py",
+    "tools/ci/stage_invisible.py", "tools/ci/tools_only.py", "tools/ci/uses.py", "tools/ci/verify.py",
+    "tools/ci/verify_logic.py", "tools/ci/verify_modes.py",
 )
 # 3.6 D5: the data those modules read that decides (signal strings, sweeps, picks, baselines, allow lists). judge_files_test.py
 # finds every tools/ci or tools/quest-check .tsv/.toml/.txt a JUDGE_CODE module names and is red when one is left out.
 JUDGE_DATA = (
-    "tools/ci/climb_unpaired.tsv", "tools/ci/core_paths.tsv", "tools/ci/dod_done_baseline.txt",
+    "tools/ci/boot_checks.txt", "tools/ci/climb_unpaired.tsv", "tools/ci/core_paths.tsv", "tools/ci/dod_done_baseline.txt",
     "tools/ci/dod_journal_baseline.txt", "tools/ci/features.toml", "tools/ci/must_pick.tsv", "tools/ci/special_weapons.tsv",
-    "tools/ci/strict_gate_baseline.tsv", "tools/ci/sweeps.tsv", "tools/ci/test_times.tsv",
+    "tools/ci/standard_set.txt", "tools/ci/strict_gate_baseline.tsv", "tools/ci/sweeps.tsv", "tools/ci/test_times.tsv",
+    "tools/ci/tools_only_paths.tsv",
     "tools/quest-check/npc_anim_skeletons_allow.tsv", "tools/quest-check/qh_allow_grandfathered.tsv",
     "tools/quest-check/qh_semantic_allow.tsv", "tools/quest-check/qh_steps.tsv",
     "tools/quest-check/stage_invisible_baseline.tsv", "tools/quest-check/stage_invisible_skip_allow.tsv",
