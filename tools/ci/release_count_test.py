@@ -148,19 +148,32 @@ STATIC_LINE = f"REUSED-BOOTSTATIC run=11 job=112 sha={HEAD} tree={TREE} source=f
 TWIN_RUN = {"status": "completed", "conclusion": "success", "head_sha": HEAD, "tree": TREE, "event": "push"}
 
 
-def reused(e, lines=(UNIT_LINE, STATIC_LINE), unit_red=False, block=True, units=4810):
+STEPS = ["Judge files", "Signals"]  # the run head's boot_checks.txt names (3.4: BOOTSTATIC is job boot's steps)
+
+
+def twin_static_log(names):
+    return "\n".join([f"LOCAL-CHECK ok rc=0 1.0s {n}" for n in names] + [f"FOCUSED-BOOT-STATIC {len(names)}/{len(names)} green"])
+
+
+def reused(e, lines=(UNIT_LINE, STATIC_LINE), unit_red=False, block=True, units=4810, boot="stood down",
+           union=None, twin_ran=None):
+    """boot: job boot's block ("stood down": every listed step skipped, None: left out); union: main's | the head's
+    names (default STEPS); twin_ran: the steps the BOOTSTATIC twin's log proves (default STEPS)."""
     e["boot"]["lines"] = [x for x in e["boot"]["lines"] if not x.startswith(("BASE-EVIDENCE", "BOOT-STATIC"))] + list(lines)
     if block:
         e["boot"]["reuse"] = {
             "lines": [["reused", x] for x in lines], "tree": TREE, "real_run": False,
-            "jobs": [["base / unit", "skipped"], ["boot-static", "skipped"], ["base / static", "success"]],
+            "jobs": [["base / unit", "skipped"], ["boot", "success"], ["base / static", "success"]],
+            "boot": None if boot is None else {
+                "status": "completed", "conclusion": "success", "steps": [["Set up job", "success"]] + [[n, "skipped"] for n in STEPS],
+                "listed": list(STEPS), "union": list(STEPS if union is None else union)},
             "lookup": {"13/131": {"run": dict(TWIN_RUN, path=".github/workflows/batch-boot.yml",
                                               conclusion="failure" if unit_red else "success"),
                                   "job": {"run_id": 13, "name": "base / unit", "status": "completed", "conclusion": "success"},
                                   "log": f"BASE-EVIDENCE unit testcases={units}"},
                        "11/112": {"run": dict(TWIN_RUN, path=".github/workflows/focused-integ.yml"),
                                   "job": {"run_id": 11, "name": "boot-static", "status": "completed", "conclusion": "success"},
-                                  "log": "FOCUSED-BOOT-STATIC 41/41 green"}}}
+                                  "log": twin_static_log(STEPS if twin_ran is None else twin_ran)}}}
 
 
 ok, line, probs = with_(reused)
@@ -173,6 +186,17 @@ must_fail("(E) a refused twin gives no stand-in: the missing lines count too",
           lambda e: reused(e, unit_red=True), "no 'BASE-EVIDENCE testcases=' line")
 # 3.2 review S3: the count's own unit limit holds for a twin (it stood for 1805 with any number before)
 must_fail("(E) a UNIT twin with one unit test", lambda e: reused(e, units=1), "1 unit testcases, fewer than")
+# 3.4 reader (contract 2, 2b): BOOTSTATIC is job boot's steps, the twin asked again for main's | the head's list
+must_fail("(3.4) a BOOTSTATIC line with no job boot block", lambda e: reused(e, boot=None), "job boot and its steps are not given")
+must_fail("(3.4) a step main lists that the twin never ran (union wider than the twin's log)",
+          lambda e: reused(e, union=STEPS + ["Old step"]), "no LOCAL-CHECK ok line there: Old step")
+must_fail("(3.4) the twin ran only part of the head's list", lambda e: reused(e, twin_ran=STEPS[:1]),
+          "no LOCAL-CHECK ok line there: Signals")
+must_fail("(3.4) job boot ran a listed step (it did not stand down)",
+          lambda e: (reused(e), e["boot"]["reuse"]["boot"]["steps"].__setitem__(1, ["Judge files", "success"])),
+          "boot step 'Judge files' is ['success']")
+must_fail("(3.4) job boot stood its steps down with no REUSED-BOOTSTATIC line",
+          lambda e: reused(e, lines=(UNIT_LINE,)), "job boot skipped every step of boot_checks.txt with no REUSED-BOOTSTATIC")
 must_fail("(E) a REUSED-STATIC line the collector kept, with no reuse evidence (S4)",
           lambda e: e["boot"]["lines"].append(f"REUSED-STATIC run=11 job=111 sha={HEAD} tree={TREE} source=focused-integ.yml:static"),
           "no reuse evidence")

@@ -16,6 +16,16 @@ on:
         type: string
         required: false
         default: ''
+      # No check twice on one tree (12-23): the run id of a green run of the same check on the same tree that the caller
+      # named (Batch boot's scope, tools/ci/tree_reuse.py twins). Set: that job stands down, and the verdict takes it.
+      static_twin:
+        type: string
+        required: false
+        default: ''
+      unit_twin:
+        type: string
+        required: false
+        default: ''
     outputs:
       compiled:
         description: "How many compile results unit handed on to the six parts: 0 = none uploaded; empty = unknown"
@@ -24,6 +34,7 @@ on:
 jobs:
   # Cheapest first: no Java, no game cache.
   static:
+    if: inputs.static_twin == ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -34,6 +45,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # The tree this job really checks: a twin counts only for this tree (tools/ci/tree_reuse.py, release 3 B1).
+      - name: Tested tree
+        run: echo "TESTED-TREE $(git rev-parse 'HEAD^{tree}')"
       - name: Base fixtures (must-pass and must-fail)
         run: python3 -I tools/ci/base_checks_test.py
       # questlints.sh calls python, which the runner may only have as python3.
@@ -57,6 +71,7 @@ jobs:
           if-no-files-found: warn
 
   unit:
+    if: inputs.unit_twin == ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -68,6 +83,9 @@ jobs:
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
+      # The tree this job really tests: a twin counts only for this tree (tools/ci/tree_reuse.py, release 3 B1).
+      - name: Tested tree
+        run: echo "TESTED-TREE $(git rev-parse 'HEAD^{tree}')"
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -257,7 +275,13 @@ jobs:
           STATIC: ${{ needs.static.result }}
           UNIT: ${{ needs.unit.result }}
           INGAME: ${{ needs.ingame.result }}
+          STATIC_TWIN: ${{ inputs.static_twin }}
+          UNIT_TWIN: ${{ inputs.unit_twin }}
         run: |
-          echo "BASE-VERDICT mode=$MODE static=$STATIC unit=$UNIT ingame=$INGAME"
+          echo "BASE-VERDICT mode=$MODE static=$STATIC unit=$UNIT ingame=$INGAME static_twin=$STATIC_TWIN unit_twin=$UNIT_TWIN"
           case "$MODE" in ''|affected) want=success;; full|none|short) want=skipped;; *) echo "::error::unknown mode '$MODE'"; exit 1;; esac
-          [ "$STATIC" = success ] && [ "$UNIT" = success ] && [ "$INGAME" = "$want" ] || { echo "::error::base is red (in-game tests should be $want)"; exit 1; }
+          # A job stands down only for a named twin (digits: a run id), and then it must not have run.
+          twin() { case "$1" in '') echo success;; *[!0-9]*) echo "bad twin '$1'";; *) echo skipped;; esac; }
+          want_static=$(twin "$STATIC_TWIN"); want_unit=$(twin "$UNIT_TWIN")
+          [ "$STATIC" = "$want_static" ] && [ "$UNIT" = "$want_unit" ] && [ "$INGAME" = "$want" ] || {
+            echo "::error::base is red (static should be $want_static, unit $want_unit, in-game tests $want)"; exit 1; }

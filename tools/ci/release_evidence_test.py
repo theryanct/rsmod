@@ -98,6 +98,38 @@ class Fake:
             raise e.GhError("no log")
         return self.logs[i]
 
+    # 3.4 twins reader: job boot's steps, the head commit, boot_checks.txt at a commit, the twins on GitHub
+    raw = {}  # run -> raw jobs (with steps); a run not here has the plain jobs, no steps
+    commits, files_at, api_, job_logs = {}, {}, {}, {}
+
+    def raw_jobs(self, i):
+        self._f(f"raw_jobs {i}")
+        return self.raw.get(i, [dict(j, steps=[]) for j in self.jobs_.get(i, [])])
+
+    def commit(self, sha):
+        self._f(f"commit {sha}")
+        if sha not in self.commits:
+            raise e.GhError("no commit")
+        return self.commits[sha]
+
+    def file_at(self, sha, path):
+        self._f(f"file_at {sha} {path}")
+        if (sha, path) not in self.files_at:
+            raise e.GhError("404")
+        return self.files_at[(sha, path)]
+
+    def api(self, path):
+        self._f(f"api {path}")
+        if path not in self.api_:
+            raise e.GhError("404")
+        return self.api_[path]
+
+    def job_log(self, j):
+        self._f(f"job_log {j}")
+        if j not in self.job_logs:
+            raise e.GhError("no log")
+        return self.job_logs[j]
+
     def annotations(self, i):
         self._f(f"annotations {i}")
         return list(self.ann.get(i, []))
@@ -457,6 +489,95 @@ class Pulls(e.Gh):
 
 
 want("A1: pr_heads keeps only open pull requests into main whose head is exactly R", Pulls().pr_heads(SHA) == ["item/x"])
+
+# ---- 3.4 twins, writer to reader: tree_reuse.twin_lines -> job `reused`'s log -> collect -> release_count ------------
+import reuse_lines as rl  # noqa: E402
+import tree_reuse as tr  # noqa: E402
+
+HEADC, MAINC = "d" * 40, "e" * 40  # the boot run's head commit and its first parent (main)
+STEPS = ["Judge files", "Signals"]
+FOUND = {"STATIC": ((11, 111, SHA, "focused-integ.yml", "static"), "green"),
+         "BOOTSTATIC": ((11, 112, SHA, "focused-integ.yml", "boot-static"), "green"),
+         "UNIT": ((13, 131, SHA, "batch-boot.yml", "base / unit"), "green")}
+_lookup, _outs = tr.twin_lines(FOUND, TREE)
+W_TWINS = next(o for o in _outs if o.startswith("twin_lines=")).split("=", 1)[1]
+STAMP = "2026-12-24T01:00:00.1000000Z "
+
+
+def reused_job(twins):
+    """Job `reused`'s step as gh run view --log gives it: the echoed script (colour), the env block, the output."""
+    script = "if [ -n \"$TWINS\" ]; then printf '%s\\n' \"$TWINS\" | tr '|' '\\n'; fi"
+    rows = [f"##[group]Run {script}", f"\x1b[36;1m{script}\x1b[0m", "env:", f"  TWINS: {twins}", "##[endgroup]"]
+    rows += [x for x in twins.split("|") if x]
+    return "\n".join(f"reused\tWhich run booted this commit\t{STAMP}{x}" for x in rows)
+
+
+def twin_side(ran=STEPS, units=4810):
+    run_ = {"status": "completed", "conclusion": "success", "head_sha": SHA, "head_commit": {"tree_id": TREE}, "event": "push"}
+    job = {"status": "completed", "conclusion": "success"}
+    api = {f"repos/{e.REPO}/actions/runs/11": dict(run_, path=".github/workflows/focused-integ.yml"),
+           f"repos/{e.REPO}/actions/runs/13": dict(run_, path=".github/workflows/batch-boot.yml"),
+           f"repos/{e.REPO}/actions/jobs/111": dict(job, run_id=11, name="static"),
+           f"repos/{e.REPO}/actions/jobs/112": dict(job, run_id=11, name="boot-static"),
+           f"repos/{e.REPO}/actions/jobs/131": dict(job, run_id=13, name="base / unit")}
+    logs = {111: "static ok", 131: f"{STAMP}BASE-EVIDENCE unit testcases={units}",
+            112: "\n".join([f"{STAMP}LOCAL-CHECK ok rc=0 1.0s {n}" for n in ran] + [f"{STAMP}FOCUSED-BOOT-STATIC {len(ran)}/{len(ran)} green"])}
+    return api, logs
+
+
+def twins_fake(twins=W_TWINS, head_list="Judge files\nSignals\n", main_list="Judge files\nSignals\n", ran=STEPS,
+               boot_steps=None, message="Release R"):
+    own = [x for x in BOOT_LOG.splitlines() if "BASE-EVIDENCE" not in x and "BOOT-STATIC" not in x]
+    f = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)],
+                   "batch-boot.yml": [dict(run(3), head_sha=HEADC)], "ticket-checks.yml": [trun()]},
+             logs={3: "\n".join(own) + "\n" + reused_job(twins) + "\n" + "\n".join(f"scope\tLook up\t{STAMP}{x}" for x in _lookup),
+                   1: log("install :content:quests:integration --tests *ATest --tests *BTest")})
+    steps = [{"name": "Set up job", "conclusion": "success"}] + [{"name": n, "conclusion": "skipped"} for n in STEPS]
+    f.raw = {3: [{"name": n, "conclusion": c, "status": "completed", "steps": steps if n == "boot" else []}
+                 for n, c in (("scope", "success"), ("reused", "success"), ("base / static", "skipped"),
+                              ("base / unit", "skipped"), ("boot", "success"))]}
+    if boot_steps is not None:
+        f.raw[3][-1]["steps"] = boot_steps
+    f.commits = {HEADC: {"message": message, "parents": [MAINC]}}
+    f.files_at = {k: v for k, v in {(HEADC, e.BOOT_CHECKS): head_list, (MAINC, e.BOOT_CHECKS): main_list}.items() if v is not None}
+    f.api_, f.job_logs = twin_side(ran)
+    return f
+
+
+ev, (ok, line, probs) = go(twins_fake())
+want("twins writer to reader: tree_reuse's three lines, printed by job `reused`, collected and counted: ok, boot-static "
+     "stands on run 11, the head's and main's lists read", ok and "static=reused run 11" in line
+     and sorted(ev["boot"]["reuse"]["boot"]["union"]) == STEPS and len(ev["boot"]["reuse"]["lines"]) == 3)
+want("twins writer to reader: the echo and env block lines are not collected, scope's TWIN-LOOKUP lines are not either",
+     all(j == "reused" and t.startswith("REUSED-") for j, t in ev["boot"]["reuse"]["lines"]))
+for name, kw, said in (
+        ("a step R adds that the twin never ran", dict(head_list="Judge files\nSignals\nNew step\n",
+                                                        boot_steps=[{"name": n, "conclusion": "skipped"} for n in STEPS + ["New step"]]),
+         "no LOCAL-CHECK ok line there: New step"),
+        ("a step main lists that R dropped, never run by the twin", dict(main_list="Judge files\nSignals\nOld step\n"),
+         "no LOCAL-CHECK ok line there: Old step"),
+        ("R's boot_checks.txt unreadable", dict(head_list=None), "boot_checks.txt can't be read"),
+        ("main's boot_checks.txt unreadable", dict(main_list=None), "can't be read (contract 2b: no twin)"),
+        ("job boot ran a listed step", dict(boot_steps=[{"name": "Judge files", "conclusion": "success"},
+                                                        {"name": "Signals", "conclusion": "skipped"}]),
+         "boot step 'Judge files' is ['success']"),
+        ("Real-Run: in the head's message", dict(message="R\n\nReal-Run: yes"), "R says Real-Run:"),
+        ("job boot stood down with no REUSED-BOOTSTATIC line", dict(twins="|".join(
+            x for x in W_TWINS.split("|") if not x.startswith("REUSED-BOOTSTATIC"))), "with no REUSED-BOOTSTATIC line")):
+    ev, (ok, _, probs) = go(twins_fake(**kw))
+    want(f"twins writer to reader (must-fail): {name}", not ok and any(said in p for p in probs))
+# job boot stood its steps down and job `reused` printed nothing: the block is still built, so the reader says why
+ev, (ok, _, probs) = go(twins_fake(twins=""))
+want("twins (must-fail): no REUSED line at all, job boot stood down: collected and refused by the reader",
+     not ok and "reuse" in ev["boot"] and any("with no REUSED-BOOTSTATIC line" in p for p in probs))
+# the job name is kept: a REUSED line printed by scope (not job `reused`) is red at the count
+f = twins_fake()
+f.logs[3] += "\n" + f"scope\tLook up\t{STAMP}" + W_TWINS.split("|")[0]
+ev, (ok, _, probs) = go(f)
+want("twins (must-fail, contract 1): a REUSED line from job scope keeps its job name and is refused",
+     not ok and any("a REUSED line from job 'scope'" in p for p in probs))
+want("twins: a run with no reuse line and no skipped boot step carries no reuse block (the good release above)",
+     "reuse" not in go(good())[0]["boot"])
 
 print(f"RELEASE-EVIDENCE-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)

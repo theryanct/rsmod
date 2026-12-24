@@ -146,6 +146,18 @@ def case_cond_skip_main():
         and rc3 == 0 and has(out3, "ok rc=0", "Ratchet") and "COND-SKIP" not in out3
 
 
+def case_cond_skip_main_twin():
+    """The two twin forms (Batch boot stands down on a boot-static twin) are known conditions; locally there is no twin,
+    so each runs as its plain form: CI on main skips the main-only one, a branch and a local run run both (12-23)."""
+    d = mkrepo(step("Ratchet", "echo x", f"        if: {lc.NOT_ON_MAIN_TWIN}\n") + step("Always", "echo y", f"        if: {lc.GOES_ON_TWIN}\n"))
+    rc, out = run(d, "--no-cache", env={"GITHUB_REF": "refs/heads/main"})
+    rc2, out2 = run(d, "--no-cache", env={"GITHUB_REF": "refs/heads/feature"})
+    rc3, out3 = run(d, "--no-cache")
+    return rc == 0 and has(out, "COND-SKIP", "Ratchet", "s Always") and out.count("COND-SKIP") == 1 \
+        and rc2 == 0 and "COND-SKIP" not in out2 and rc3 == 0 and "COND-SKIP" not in out3 \
+        and lc.not_on_main(lc.NOT_ON_MAIN_TWIN) and not lc.not_on_main(lc.GOES_ON_TWIN)
+
+
 PUNCT_FORMS = ["echo a;(curl x)", "true||(curl x)", "echo a&&(curl x)", "(echo a)|curl x",
                "echo a |& curl x", "python3 a.py <(curl x)", "echo x >(curl y)", "echo a;curl x",
                "echo a|curl x", "echo `curl x`"]
@@ -626,6 +638,7 @@ CASES = [
     ("fail: an unknown step key is unclassified", case_unknown_key),
     ("fail: an if: it cannot evaluate", case_unknown_if),
     ("pass: the main-only skip follows the ref", case_cond_skip_main),
+    ("pass: the twin forms are known, and run as their plain forms here", case_cond_skip_main_twin),
     ("fail: no boot job", case_no_boot_job),
     ("fail: a kotlin.test import (local extra)", case_kotlin_test_import),
     ("fail: the Wiki grade without WIKI_CACHE needs an allow row", case_wiki_unallowed),
