@@ -212,6 +212,13 @@ def sweep_rows_cases(d):
     yield "sweeps rows: a row for a test the change does not add stays core", got({sw: base[sw] + row})[0].startswith(full)
     yield "sweeps rows: an added comment stays core", got({**new, sw: base[sw] + row + "# a note\n"})[0].startswith(full)
     yield "sweeps rows: a malformed added row stays core", got({**new, sw: base[sw] + "-\tNewWalkTest\twhy\n"})[0].startswith(full)
+    yield "sweeps rows (review 7): a valid new row beside another core file is still full", got(
+        {**new, sw: base[sw] + row, "tools/ci/core_paths.tsv": "tools/ci/sweeps.tsv\tx\n"})[0].startswith("mode=full")
+    yield "sweeps rows (review 7): a deleted old row beside a valid new row stays core", got(
+        {**new, sw: "# header\n" + row})[0].startswith(full)
+    first, picked, _ = got({**new, sw: base[sw] + "content/.*\\.toml\tline ^walk\tNewWalkTest\tone new walk\n"})
+    yield "sweeps rows (review 7): a trigger row (only if: line ...) for a test the change adds is no core change", (
+        first.startswith("mode=affected") and "NewWalkTest" in picked)
     first, _, text = got({sw: "# header\n"})
     yield "sweeps rows: the report says why the file stays core", "core tools/ci/sweeps.tsv: tools/ci/sweeps.tsv: a row deleted" in text
 
@@ -285,6 +292,8 @@ def drop_rows_cases(d):
     yield "drop rows: a clue row for an npc that has clue rows keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t100\t1\t160\n"})
     yield "drop rows: a clue id list with a blank (the loader's toInt throws) keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900, 901\t1\t160\n"})
     yield "drop rows: a clue chance that is no number keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900\t1\t16O\n"})
+    yield "drop rows: a clue numerator that is no plain number (x, 1.5, -1, 10 digits) keeps the wide pick", all(
+        wide({cd: files[cd] + f"clue\teasy\t900\t{n}\t160\n"}) for n in ("x", "1.5", "-1", "1234567890"))
     yield "drop rows: a clue denominator of 0 keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900\t1\t0\n"})
     yield "drop rows: a clue row with four cells keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900\t1\n"})
     script = {"api/death/src/main/kotlin/org/rsmod/api/death/Nine.kt": "package org.rsmod.api.death\nval nine = \"ninestd\"\n"}

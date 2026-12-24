@@ -1,4 +1,5 @@
-# A change under one of these paths runs EVERY test before a release. Everything else goes through the selector
+# A change under one of these paths runs EVERY test before a release (one exception, in affected_tests.py: sweeps.tsv rows
+# added only for tests the same change adds). Everything else goes through the selector
 # (affected_tests.py), which still runs everything when its picks exceed two thirds of all test time or when it can't
 # tell what uses a file. One entry per line, with its reason. A folder ends in "/". Ryan 2026-12-19: may be revised any time.
 # When the daily run finds a failure the selector missed, its report names the file and the test: that pair goes into must_pick.tsv.
