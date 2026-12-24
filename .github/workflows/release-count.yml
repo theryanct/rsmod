@@ -10,10 +10,16 @@ on:
   workflow_run:
     workflows: ["Focused integration", "Strict quests", "Batch boot", "Ticket checks"]
     types: [completed]
+  # A PR opened (or pushed to) after its runs finished got no count until the next run (12-24): count on the PR's own
+  # events too. pull_request_target, not pull_request: it runs MAIN's copy of this file, as workflow_run does, so a
+  # release that edits this workflow can't post its own green; the release commit is still only read, never run.
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize]
 
 concurrency:
   # The newest event decides: each one recounts everything, so an older count in flight is not needed.
-  group: release-count-${{ github.event.workflow_run.head_sha }}
+  group: release-count-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -31,7 +37,7 @@ jobs:
         id: pr
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
         run: |
           n=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" --jq '[.[] | select(.state == "open" and .base.ref == "main" and .head.sha == env.SHA)] | length')
           echo "RELEASE-COUNT-PR sha=$SHA open_prs=$n"
@@ -50,7 +56,7 @@ jobs:
         if: steps.pr.outputs.release == 'true'
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
           path: release
           fetch-depth: 0
           persist-credentials: false
@@ -59,7 +65,7 @@ jobs:
         if: steps.pr.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
         run: |
           git -C release fetch -q origin main:refs/remotes/origin/main
           (cd release && python3 -I ../main-ci/tools/ci/affected_tests.py origin/main) | tee affected.txt

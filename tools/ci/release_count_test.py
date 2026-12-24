@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -134,6 +135,16 @@ WF = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "
           encoding="utf-8").read()
 want("wiring (a): the count job may read check-run annotations (checks: read), else every count is red",
      "\n      checks: read" in WF.split("permissions:", 1)[1].split("steps:", 1)[0])
+WFN = WF.replace("\r\n", "\n")
+EITHER = "${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}"
+want("wiring (12-24): a PR opened, reopened or pushed after its runs is counted too, by main's copy of this file"
+     " (pull_request_target, never pull_request: a release must not run its own edit of the count)",
+     "\n  pull_request_target:\n    branches: [main]\n    types: [opened, reopened, synchronize]\n" in WFN
+     and re.search(r"^  pull_request:", WFN, re.M) is None
+     and WFN.split("\njobs:", 1)[0].count("  workflow_run:\n") == 1)
+want("wiring (12-24): every sha the job reads is the workflow run's or, on a PR event, the PR head's",
+     WFN.count(EITHER) == 4 and WFN.count("workflow_run.head_sha") == 4
+     and "group: release-count-" + EITHER in WFN and "ref: " + EITHER in WFN and WFN.count("SHA: " + EITHER) == 2)
 
 ok, line, probs = with_(lambda e: (e["focused"][0]["suites"].pop(), e["boot"]["lines"].pop(0)))
 want("all problems are listed, not only the first", not ok and len(probs) >= 2 and "problems=" in line)

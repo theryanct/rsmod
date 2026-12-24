@@ -290,6 +290,20 @@ class AddedLines(dict):
         self.rows = rows
 
 
+TOOLS_LIST = GATE_DATA[0]
+
+
+def _tools_rows(added):
+    """The added rows of the tools-only list that are not `full` rows (nor comments or blanks); [] when it gained none;
+    None when it gained lines but the rows can't be told."""
+    if added.get(TOOLS_LIST, 0) <= 0:
+        return []
+    rows = getattr(added, "rows", None)
+    if rows is None or TOOLS_LIST not in rows:
+        return None
+    return [r for r in rows[TOOLS_LIST] if r.strip() and not r.startswith("#") and r.split("\t", 1)[0] != "full"]
+
+
 def ratchet_guard(added, ship, features_added=0, exempt_added=0):
     """added: AddedLines (`git diff --numstat --text --no-renames` counts, with the rows; an unreadable count
     is passed as >= 1); features_added: table_growth() of features.toml; exempt_added:
@@ -298,6 +312,12 @@ def ratchet_guard(added, ship, features_added=0, exempt_added=0):
     it (the row's exact columns joined by " | "). A list that grew
     by comments or blank lines only, and the gate tables, need the plain `ratchet-guard: <reason>`."""
     grew = {p: n for p, n in sorted(added.items()) if is_guarded(p) and n > 0}
+    # S2 (12-24): the tools-only list is an allow list too: every added row that is not a `full` row (a new tools row, a
+    # full row turned tools) must be named like a grown baseline row. Added full rows, comments and blanks are stricter.
+    # Rows that can't be read while the list grew count as growth (fail closed).
+    loose = _tools_rows(added)
+    if loose is None or loose:
+        grew[TOOLS_LIST] = added.get(TOOLS_LIST, 0) if loose is None else len(loose)
     if features_added:
         grew[f"{FEATURES} [gates]/[fixtures]"] = features_added
     if exempt_added:
@@ -310,8 +330,11 @@ def ratchet_guard(added, ship, features_added=0, exempt_added=0):
     lists, rows = [p for p in grew if p in added], getattr(added, "rows", None)
     if lists and rows is None:
         return False, f"lines added ({what}), but not which rows: nobody can tell whether the SHIP names them"
+    if loose is None:
+        return False, f"lines added to {TOOLS_LIST}, but not which rows: nobody can tell whether the SHIP names them"
     lines = ship.get(SHIP_ROWS, ())
-    unnamed = [f"{p}: {rid}" for p in lists for rid in list_keys.unnamed(lines, "ratchet-guard:", p, rows.get(p, []))]
+    unnamed = [f"{p}: {rid}" for p in lists
+               for rid in list_keys.unnamed(lines, "ratchet-guard:", p, loose if p == TOOLS_LIST else rows.get(p, []))]
     if unnamed:
         return False, (f"rows added that the SHIP does not name ({'; '.join(unnamed[:8])}"
                        f"{' ...' if len(unnamed) > 8 else ''}): give each `ratchet-guard: <list>: <row id>: <why>`")

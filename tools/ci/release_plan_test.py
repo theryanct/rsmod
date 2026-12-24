@@ -220,13 +220,15 @@ def tools_only_cases(g):
     tools_rows = [p for c, p, _ in rows if c == "tools" and not any(c2 == "full" and (at_row(p) == p2 or p2.endswith("/") and at_row(p).startswith(p2)) for c2, p2, _ in rows)]
     first, picked, _ = g.choose({at_row(tools_rows[0]): "x\n"}, patch=game_set)
     yield f"tools-only: a real tools row ({tools_rows[0]}) runs the standard set", first.startswith("mode=affected (tools-only: standard set, 1 path(s), list " + tools_only.list_blob()) and set(picked) == {"WalkTest"}
+    # S4 (12-24): the full rows come from tools_only_test.py's pinned literal, not from the list under test, so a full
+    # row dropped from the list is still asked here (tools_only_test pins the list to the literal).
+    from tools_only_test import PINNED_FULL
     wrong = []
-    for c, p, _ in rows:
-        if c == "full":
-            a, b = g.choose({at_row(p): "x\n"}, patch=game_set), g.choose({at_row(p): "x\n"}, patch=off)
-            if a[0] != b[0] or a[1] != b[1] or a[0].startswith("mode=affected (tools-only"):
-                wrong.append(p)
-    yield f"tools-only: each of the {sum(c == 'full' for c, _, _ in rows)} real full rows answers as without the tools rule {wrong}", not wrong and any(c == "full" for c, _, _ in rows)
+    for p in PINNED_FULL:
+        a, b = g.choose({at_row(p): "x\n"}, patch=game_set), g.choose({at_row(p): "x\n"}, patch=off)
+        if a[0] != b[0] or a[1] != b[1] or a[0].startswith("mode=affected (tools-only"):
+            wrong.append(p)
+    yield f"tools-only: each of the {len(PINNED_FULL)} pinned full rows answers as without the tools rule {wrong}", not wrong and len(PINNED_FULL) > 0
 
 
 def standard_real(src):

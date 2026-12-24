@@ -730,6 +730,36 @@ CASES += [
     ("gate data: the real features.toml maps both files",
      all(rr.tomllib.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features.toml"), encoding="utf-8")
          .read())["gates"].get(p) for p in rr.GATE_DATA), True),
+    # S2 (12-24): a new tools row (or a full row turned tools) is an allow-list row: named, like a grown baseline row
+    ("ratchet-guard S2 fail: a new tools row, with no ratchet-guard line at all",
+     rg({TO_LIST: ["tools\ttools/ci/new.py\treads only"]}, []), False),
+    ("ratchet-guard S2 fail: a new tools row, a general reason only",
+     rg({TO_LIST: ["tools\ttools/ci/new.py\treads only"]}, [f"ratchet-guard: {WHY}"]), False),
+    ("ratchet-guard S2 pass: a new tools row named by its columns",
+     rg({TO_LIST: ["tools\ttools/ci/new.py\treads only"]}, [f"ratchet-guard: {TO_LIST}: tools | tools/ci/new.py | reads only: {WHY}"]), True),
+    ("ratchet-guard S2 fail: a full row turned tools (the reviewer's flip): its new tools row needs its own line",
+     rg({TO_LIST: ["tools\t.github/workflows/core-ci.yml\tr"]}, [f"ratchet-guard: {WHY}"]), False),
+    ("ratchet-guard S2 fail: a row of another class (`tool`) is not a full row, so it is named too (fail closed)",
+     rg({TO_LIST: ["tool\ttools/ci/new.py\tr"]}, [f"ratchet-guard: {WHY}"]), False),
+    ("ratchet-guard S2 pass: only a full row added (stricter): no ratchet-guard line needed",
+     rg({TO_LIST: ["full\ttools/ci/new_gate.py\tdecides"]}, []), True),
+    ("ratchet-guard S2 pass: comments only added to the list, no line needed", rg({TO_LIST: []}, [], {TO_LIST: 2}), True),
+    ("ratchet-guard S2 fail: the list grew, its rows unread (fail closed)",
+     rr.ratchet_guard(rr.AddedLines({TO_LIST: 1}, {}), rr.parse_ship(f"ratchet-guard: {WHY}"))[0], False),
+    ("ratchet-guard S2 fail: a tools row and a full row added, only the full row named",
+     rg({TO_LIST: ["full\ttools/ci/g.py\tr", "tools\ttools/ci/n.py\tr"]}, [f"ratchet-guard: {TO_LIST}: full | tools/ci/g.py | r: {WHY}"]), False),
+    ("ratchet-guard S2 pass: a tools row and a full row added, the tools row named (the full row needs no line)",
+     rg({TO_LIST: ["full\ttools/ci/g.py\tr", "tools\ttools/ci/n.py\tr"]}, [f"ratchet-guard: {TO_LIST}: tools | tools/ci/n.py | r: {WHY}"]), True),
+    # S1 (12-24): ci-rail takes any one mapped fixture, so a second name (release_plan_test.py) let "list flipped + a
+    # comment in release_plan_test.py" pass. The list and the set map to the file that pins them, alone.
+    ("gate data S1: the real features.toml maps the list and the set to tools_only_test.py alone",
+     [rr.tomllib.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features.toml"), encoding="utf-8")
+      .read())["gates"].get(p) for p in (TO_LIST, TO_SET)], [[TO_TEST], [TO_TEST]]),
+    ("gate data S1: the list with only release_plan_test.py beside it is red under the real map",
+     rail([TO_LIST, "tools/ci/release_plan_test.py"], gmap={p: v for p, v in rr.tomllib.loads(open(os.path.join(
+         os.path.dirname(os.path.abspath(__file__)), "features.toml"), encoding="utf-8").read())["gates"].items()},
+          fixtures=dict(TO_FIX, **{"tools/ci/release_plan_test.py": "RELEASE-PLAN-FIXTURES cases="}),
+          found=dict(TO_FOUND, **{"RELEASE-PLAN-FIXTURES cases=": True})), False),
 ]
 
 
