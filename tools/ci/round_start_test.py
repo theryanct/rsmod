@@ -78,7 +78,7 @@ refused("a strict filter over the 1/3 limit", "strict: the filter reaches",
 x = d(branches=["main"])
 want("the sha the tip of no item branch (an item commit under its R): nothing, said, no run",
      x["action"] == "nothing" and x["focused"] is None and x["strict"] is None
-     and any("it is of none" in w for w in x["why"]))
+     and any(w.startswith("0 item/ branches hold this sha at read time") for w in x["why"]))
 x = d(branches=[])
 want("no branch at all: nothing", x["action"] == "nothing")
 refused("the sha the tip of two item branches", "exactly one item/ branch", branches=["item/a", "item/b"])
@@ -196,7 +196,7 @@ g = Fake(branches=("main",))
 rc, out = go(g)
 want("start: the tip of no item/ branch: exit 0, the note and `ROUND-START nothing to start`, nothing dispatched",
      rc == 0 and g.sent == [] and f"ROUND-START nothing to start {SHA[:9]}" in out
-     and any(x.startswith("ROUND-START note:") and "it is of none" in x for x in out))
+     and any(x.startswith("ROUND-START note:") and "0 item/ branches hold this sha at read time (a late answer can't be told from none)" in x for x in out))
 # The three real red runs (12-24), each a SHIP on an item commit beside its R, with the switch off (a dry run) as they
 # ran: the sha was the tip of no branch at all. Now each is green with the note and nothing to start.
 for run_id, real in ((51516577155, "f9c6961d91b8de42c8363956dcdd4ecbf2d7896d"),
@@ -208,7 +208,7 @@ for run_id, real in ((51516577155, "f9c6961d91b8de42c8363956dcdd4ecbf2d7896d"),
         rc = r.start(real, g, FACTS, dry_run=True, wait=10, sleep=lambda s: None, out=out.append)
     want(f"real run {run_id} ({real[:9]}, the tip of no branch, switch off): exit 0, `ROUND-START nothing to start`",
          rc == 0 and g.sent == [] and out[-1] == f"ROUND-START nothing to start {real[:9]}"
-         and "ROUND-START note: the sha must be the tip of exactly one item/ branch, it is of none" in out)
+         and "ROUND-START note: 0 item/ branches hold this sha at read time (a late answer can't be told from none): nothing to start (branches read: none)" in out)
     g = Fake(branches=("item/tools-x", "item/tools-x-twin"))
     with contextlib.redirect_stdout(io.StringIO()):
         out = []
@@ -222,6 +222,75 @@ want("must fail: start on the tip of two item/ branches is red: refuse, nothing 
 g = Fake(fail={"branches"})
 rc, out = go(g)
 want("must fail: GitHub unreadable: refuse, nothing dispatched", rc == 1 and g.sent == [])
+
+
+# 12-24 (manager): only a READ answer that lists no item/ branch is "nothing"; an unreadable one is red. The real Gh's
+# branches() on each kind of answer gh can give: a list reads, anything else raises GhError (which start() refuses).
+class Answers(r.Gh):
+    def __init__(self, body):
+        super().__init__()
+        self.body = body
+
+    def _run(self, *args):
+        if isinstance(self.body, Exception):
+            raise self.body
+        return self.body
+
+
+def branches_of(body):
+    try:
+        return Answers(body).branches(SHA)
+    except r.GhError as e:
+        return f"GhError: {e}"
+    except Exception as e:  # noqa: BLE001 - anything but GhError is a wrong answer here, not a crash of this file
+        return f"{type(e).__name__}: {e}"
+
+
+want("branches(): an empty list is read as no branch (the one green answer)", branches_of("[]") == [])
+want("branches(): a list of branches is read", branches_of('[{"name": "item/a"}, {"name": "main"}]') == ["item/a", "main"])
+for what, body in (("non-JSON", "<html>502 Bad Gateway</html>"),
+                   ("a rate-limit body", '{"message": "API rate limit exceeded", "documentation_url": "x"}'),
+                   ("null", "null"), ("an empty answer", ""), ("a list of strings", '["item/a"]'),
+                   ("an API error", r.GhError("gh api repos/x: HTTP 502"))):
+    want(f"must fail: branches() on {what} is unreadable (GhError), never `no branch`",
+         str(branches_of(body)).startswith("GhError: "))
+real_run = r.subprocess.run
+
+
+asked = []
+
+
+def hangs(*a, **k):
+    asked.append(k.get("timeout"))
+    raise r.subprocess.TimeoutExpired(a[0], k.get("timeout") or 0)
+
+
+r.subprocess.run = hangs
+try:
+    timed = None
+    try:
+        r.Gh().branches(SHA)
+    except r.GhError as e:
+        timed = str(e)
+    except Exception as e:  # noqa: BLE001 - a raw TimeoutExpired is a wrong answer here, not a crash of this file
+        timed = None
+        asked.append(type(e).__name__)
+finally:
+    r.subprocess.run = real_run
+want("must fail: a gh call with no answer in GH_TIMEOUT s is unreadable (GhError), never `no branch`",
+     timed is not None and "no answer in" in timed and asked == [r.GH_TIMEOUT])
+
+
+class Unread(Fake):
+    def branches(self, sha):
+        raise r.GhError("branches-where-head: not a list of branches: {'message': 'API rate limit exceeded'}")
+
+
+g = Unread()
+rc, out = go(g)
+want("must fail: start on a rate-limited branch answer: red, GitHub could not be read, nothing dispatched, no `nothing`",
+     rc == 1 and g.sent == [] and any("GitHub could not be read" in x for x in out)
+     and not any("nothing to start" in x for x in out))
 g = Fake()
 rc, out = go(g, dry=True)
 want("dry run: says what it would dispatch, dispatches nothing", rc == 0 and g.sent == []
