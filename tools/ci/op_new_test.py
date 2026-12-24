@@ -504,7 +504,8 @@ with tempfile.TemporaryDirectory() as d:
             (good.replace("        )\n\n", "        )\n    /** a */ get() = field.drop(1)\n\n"), "", "a KDoc with code after it"),
             (good.replace('"a",\n', '"a", // x\n'), "", "a trailing `//` on an item line"),
             (good.replace("        )\n\n", "        ) // x\n\n"), "", "a trailing `//` on the `)` line"),
-            (good.replace('"a",\n', '"a", "z",\n'), "", "two items on one line")):
+            (good.replace('"a",\n', '"a", "z",\n'), "", "two items on one line"),
+            (good.replace("BossSpecFiles {\n", "BossSpecFiles {\n    // a note\n"), "", "a comment between the object line and `val all`")):
         for eol in ("\n", "\r\n"):
             write(d, o.SPEC_KT, text.replace("\n", eol))  # a lone CR stays lone: no case holds CRLF before this
             got = o.spec_keys(d)

@@ -280,31 +280,23 @@ def spec_keys(root):
     try:
         with open(os.path.join(root, SPEC_KT), encoding="utf-8", newline="") as f:  # raw: a lone CR stays one
             raw = f.read()
-        code = code_only(raw)
     except FileNotFoundError:
         if not os.path.isdir(os.path.join(root, SPECS)):
             return [], None  # no boss specs at all: nothing to read
         return None, f"{SPEC_KT} is missing: no boss spec counts"
-    # ONE exact shape, fail closed (12-24 reviews: a call, a `+`, `?.let` or an accessor after the list, on the same line
-    # or after breaks, comments, modifiers or annotations, is another list than the one read here). The declaration:
-    # optional visibility, `val all: List<String> = listOf(`, string literals and commas, `)`. After it: NEXT_LINE.
-    m = re.search(r"object BossSpecFiles\s*\{\s*(?:(?:public|internal|private)\s+)?val all: List<String> =\s*listOf\(([^()]*)\)", code)
-    if not m or code.count("object BossSpecFiles") != 1:
-        return None, f"{SPEC_KT}: can't read BossSpecFiles.all; teach op_new.py"
-    items = [x.strip() for x in m.group(1).split(",") if x.strip()]
-    if not items or not all(re.fullmatch(r'"[a-z0-9_]+"', x) for x in items):
-        return None, f"{SPEC_KT}: BossSpecFiles.all is not a plain list of names; teach op_new.py"
-    names = [x.strip('"') for x in items]
-    raw_names, why = raw_list(raw)
-    if why or raw_names != names:
-        return None, f"{SPEC_KT}: {why or 'the raw text and the comment-free text give two lists'}; teach op_new.py"
+    # ONE exact shape, fail closed (12-24 reviews: a call, a `+`, `?.let`, an accessor or a comment trick after the list
+    # is another list than the one read here): raw_list, on the raw text alone; no comment stripping decides what is code.
+    names, why = raw_list(raw)
+    if why:
+        return None, f"{SPEC_KT}: {why}; teach op_new.py"
     return names, None
 
 
 # The region from `val all` to the next declaration, on the RAW text (12-24 review 4: comment stripping is a parser too:
 # `/*` inside a `//` comment, or a lone CR that ends a Kotlin line comment but not this reader's, hid real code). Each
 # line is one of these whole shapes; nothing is parsed.
-RAW_ALL = re.compile(r"(?:(?:public|internal|private) )?val all: List<String> = listOf\(")
+# the object's first line and the declaration's, nothing between them (no annotation, no comment)
+RAW_ALL = re.compile(r"object BossSpecFiles \{\r?\n[ \t]*(?:(?:public|internal|private) )?val all: List<String> = listOf\(")
 RAW_ITEM = re.compile(r'"([a-z0-9_]+)",?')
 RAW_COMMENT = re.compile(r"//[^\r\n]*")
 RAW_KDOC = re.compile(r"/\*\*[^*/\r\n]*\*/")  # one line of KDoc, nothing starred or slashed inside: BossSpec.kt's own
@@ -312,10 +304,9 @@ RAW_KDOC = re.compile(r"/\*\*[^*/\r\n]*\*/")  # one line of KDoc, nothing starre
 
 def raw_list(raw):
     """(names, None) or (None, why): BossSpecFiles.all's list read line by line from the file's own bytes."""
-    i = raw.find("object BossSpecFiles")
-    m = RAW_ALL.search(raw, i) if i >= 0 else None
-    if not m:
-        return None, "the raw text has no `val all: List<String> = listOf(` in BossSpecFiles"
+    m = RAW_ALL.search(raw)
+    if not m or raw.count("object BossSpecFiles") != 1:
+        return None, "the raw text has no `object BossSpecFiles {` line followed by `val all: List<String> = listOf(`"
     lines = raw[m.end():].split("\n")
     lines = [x[:-1] if x.endswith("\r") else x for x in lines]
     names, k = [], 0
@@ -338,6 +329,8 @@ def raw_list(raw):
             return None, f"BossSpecFiles.all's list holds {s[:60]!r}, not one name or one whole-line comment per line"
     else:
         return None, "BossSpecFiles.all's list has no line that is exactly `)`"
+    if not names:
+        return None, "BossSpecFiles.all's list is empty"
     for x in lines[k + 1:]:
         if "\r" in x:
             return None, f"a lone CR after BossSpecFiles.all's list: {x.replace(chr(13), '<CR>')[:60]!r}"
