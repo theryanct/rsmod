@@ -27,4 +27,5 @@ Content steps fixtures	tools/*
 Branch prune fixtures	tools/*
 Tree reuse fixtures	tools/*
 Judge files fixtures	tools/*
+Signals fixtures	tools/*
 Game cache fixtures	tools/* .github/*

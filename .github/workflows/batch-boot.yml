@@ -639,6 +639,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
         run: python3 -I tools/ci/judge_files_test.py
 
+      # The boot log's signal lines as a small artifact for verify (signals.py, release 3).
+      - name: Signals fixtures
+        id: check_signals_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
+        run: python3 -I tools/ci/signals_test.py
+
       # game-cache.yml: main's game cache saved off the release path, read back (game_cache.py, 12-23).
       - name: Game cache fixtures
         id: check_game_cache_fixtures
@@ -826,6 +832,38 @@ jobs:
           path: app
           retention-days: 3
           if-no-files-found: error
+
+  # The boot job's signal lines (tools/ci/signals.py, release 3): verify.py reads this small file instead of the ~10 MB boot
+  # log (15-40 s at every merge), and the whole log only when it is missing. A help only: it can't turn a run red, and
+  # nothing waits for it.
+  signals:
+    needs: boot
+    if: ${{ always() && (needs.boot.result == 'success' || needs.boot.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # the boot job's log
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+      - name: Signal lines of the boot job
+        id: lines
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/ci/signals.py "$GITHUB_RUN_ID" "$GITHUB_SHA" signals.txt
+      - name: Upload signals
+        if: steps.lines.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: signals-${{ github.sha }}
+          path: signals.txt
+          retention-days: 3
+          if-no-files-found: ignore
 
   full:
     needs: [scope, boot, base]
