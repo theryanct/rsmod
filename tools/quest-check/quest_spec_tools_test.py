@@ -22,8 +22,9 @@ REPO = SL.repo_root(HERE)
 # 12-24 (A1): the Wiki cache as quest_speclint finds it (WIKI_CACHE, else ~/code/wiki-cache; cleared = none), and its
 # dumps (QUEST_DUMPS). These six tests need them and skip without them; the run says so by name (SPEC-TOOLS-WIKI line),
 # and the count is pinned: a seventh test that skips for want of the Wiki is red, and so is one of these six skipping
-# while the Wiki is here. Without the cache (a runner, or content_steps with the Wiki env cleared) the laptop's
-# speclint_wiki row runs them instead.
+# while the Wiki is here. Without the cache (a runner, or content_steps with the Wiki env cleared) the laptop ticket's
+# Wiki row runs exactly these six instead (tools/quest-check/wiki_row.py: `--wiki-row` below, none may skip), with the
+# speclint Wiki rules.
 WIKI = os.environ.get("WIKI_CACHE", os.path.expanduser("~/code/wiki-cache"))
 WIKI_TESTS = ("test_npc_cache_name", "test_obj_cache_name_and_non_item_rewards", "test_apostrophe_cache_name_matches_link",
               "test_requirements_combat_not_a_quest", "test_policy_uncovered_step", "test_disambiguated_reward_picks_the_linked_obj")
@@ -301,11 +302,141 @@ class HookOnlyTalkRule(Tmp):
                            capture_output=True, text=True, env=dict(os.environ, WIKI_CACHE=""))
         self.assertEqual("'' False", r.stdout.strip(), r.stderr)
 
+    def test_wiki_row_runs_exactly_the_six_and_none_may_skip(self):
+        """12-24 (A1 review B2): --wiki-row runs exactly WIKI_TESTS; a skip, a failure or a missing one is red."""
+        self.assertEqual(sorted(WIKI_TESTS), sorted(x.id().rsplit(".", 1)[-1] for x in wiki_row_suite()))
+
+        class R:
+            def __init__(self, ran, skipped=0, failed=0):
+                self.testsRun, self.skipped, self.failures, self.errors = ran, [None] * skipped, [None] * failed, []
+        self.assertTrue(wiki_row_result(R(6))[0])
+        for bad in (R(6, skipped=1), R(6, failed=1), R(5), R(7)):
+            ok, line = wiki_row_result(bad)
+            self.assertFalse(ok)
+            self.assertNotIn(" failed=0", line)
+
     def test_wiki_only_without_a_cache_is_red(self):
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "quest_speclint.py"), "--all", "--wiki-only",
                             "--wiki", os.path.join(self.dir, "none"), "--repo", REPO], capture_output=True, text=True)
         self.assertEqual(1, r.returncode, r.stdout + r.stderr)
         self.assertIn("can't run", r.stdout)
+
+
+WIKI_ROW_STUB = '''import os, sys
+part = {part!r}
+open(os.path.join({log!r}, part + "-" + str(os.getpid())), "w").write(os.environ.get("WIKI_CACHE", "") + "\\n" + " ".join(sys.argv[1:]))
+red = os.path.exists(os.path.join({log!r}, "red-" + part))
+if part == "grade" and os.path.exists(os.path.join({log!r}, "red-grade-" + os.path.basename(sys.argv[1]))):
+    red = True
+print(part + (" red" if red else " fine"))
+if part == "tests" and not os.path.exists(os.path.join({log!r}, "red-quiet-tests")):
+    print("SPEC-TOOLS-WIKI-ROW ran=6 of 6 skipped=0 failed=" + ("1" if red else "0"))
+sys.exit(1 if red else 0)
+'''
+
+
+class WikiRow(unittest.TestCase):
+    """12-24 (A1 review B2): wiki_row.py, the laptop ticket's Wiki row, runs the two things content_steps ran on the
+    laptop with the Wiki and leaves out without it (speclint's Wiki rules, the six Wiki tests); the Wiki grade only with
+    --with-grade (it never ran anywhere: no WIKI_CACHE env on the laptop, no Wiki on CI). Each red in the row, by stub
+    tools in a made-up repo; each skipped BY NAME in the run with the Wiki cleared, by the repo's own files."""
+
+    def setUp(self):
+        import wiki_row
+        self.w = wiki_row
+        self.dir = tempfile.mkdtemp()
+        self.repo, self.log, self.wiki = (os.path.join(self.dir, x) for x in ("r", "log", "wiki"))
+        os.makedirs(os.path.join(self.repo, "tools", "quest-check"))
+        os.makedirs(os.path.join(self.repo, "content", "quests", "specs"))
+        os.makedirs(self.log)
+        os.makedirs(self.wiki)
+        for part, f in (("speclint", "quest_speclint.py"), ("tests", "quest_spec_tools_test.py"), ("grade", "quest_grade.py")):
+            with open(os.path.join(self.repo, "tools", "quest-check", f), "w") as fh:
+                fh.write(WIKI_ROW_STUB.format(part=part, log=self.log))
+        for s in ("a.toml", "b.toml"):
+            open(os.path.join(self.repo, "content", "quests", "specs", s), "w").close()
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def row(self, wiki=None, red=(), grade=False):
+        import contextlib
+        import io
+        for r in red:
+            open(os.path.join(self.log, "red-" + r), "w").close()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = self.w.main(["--repo", self.repo, "--wiki", wiki or self.wiki] + (["--with-grade"] if grade else []))
+        for r in red:
+            os.remove(os.path.join(self.log, "red-" + r))
+        return rc, out.getvalue()
+
+    def seen(self):
+        out = {}
+        for fn in os.listdir(self.log):
+            out.setdefault(fn.split("-")[0], []).append(open(os.path.join(self.log, fn)).read().split("\n"))
+        return out
+
+    def test_the_two_that_ran_before_green_each_with_the_wiki(self):
+        """By default: the speclint Wiki rules and the six tests (what the laptop ran); the grade is off (never ran)."""
+        rc, text = self.row()
+        self.assertEqual(0, rc, text)
+        self.assertIn("WIKI-ROW speclint=ok tests=ok\n", text)
+        self.assertIn("grade off: never run before A1", text)
+        seen = self.seen()
+        self.assertEqual({"speclint", "tests"}, set(seen))  # no grade run at all
+        self.assertTrue(all(x[0] == os.path.abspath(self.wiki) for v in seen.values() for x in v))  # WIKI_CACHE set
+        self.assertIn("--all --wiki-only", seen["speclint"][0][1])
+        self.assertEqual("--wiki-row", seen["tests"][0][1])
+
+    def test_with_grade_the_grade_runs_once_per_spec(self):
+        rc, text = self.row(grade=True)
+        self.assertEqual(0, rc, text)
+        self.assertIn("WIKI-ROW speclint=ok tests=ok grade=ok", text)
+        self.assertEqual(2, len(self.seen().get("grade", [])))
+
+    def test_each_part_red_alone_is_red_by_name(self):
+        for part in ("speclint", "tests", "grade"):
+            rc, text = self.row(red=(part,), grade=True)
+            self.assertEqual(1, rc, part)
+            self.assertIn(f"{part}=RED", text)
+        self.assertEqual(0, self.row(red=("grade",))[0])  # off by default: a red grade can't make the row red
+
+    def test_tests_green_only_by_their_own_count_line(self):
+        """Exit 0 with no SPEC-TOOLS-WIKI-ROW line (the six never ran) is red."""
+        rc, text = self.row(red=("quiet-tests",))
+        self.assertEqual(1, rc)
+        self.assertIn("tests=RED", text)
+
+    def test_the_first_spec_red_is_red(self):
+        """local_check's step is a shell loop whose exit is the LAST spec's; the row judges each spec."""
+        rc, text = self.row(red=("grade-a.toml",), grade=True)
+        self.assertEqual(1, rc)
+        self.assertIn("a.toml", text)
+
+    def test_no_wiki_or_no_spec_is_red(self):
+        self.assertEqual(1, self.row(wiki=os.path.join(self.dir, "none"))[0])
+        for s in ("a.toml", "b.toml"):
+            os.remove(os.path.join(self.repo, "content", "quests", "specs", s))
+        rc, text = self.row(grade=True)
+        self.assertEqual(1, rc)
+        self.assertIn("grade=RED", text)
+
+    def test_the_cleared_run_skips_exactly_these_by_name(self):
+        sys.path.insert(0, os.path.join(REPO, "tools", "ci"))
+        import local_check as lc
+        grade = "Quest spec Wiki grade (local)"
+        self.assertIn(grade, lc.NEEDS_WIKI)
+        self.assertIn("tools/quest-check/quest_grade.py", dict(lc.EXTRA)[grade])
+        old = os.environ.get("WIKI_CACHE")
+        os.environ["WIKI_CACHE"] = ""
+        try:
+            rows, _ = lc.plan(REPO)
+        finally:
+            os.environ.pop("WIKI_CACHE") if old is None else os.environ.__setitem__("WIKI_CACHE", old)
+        self.assertEqual(["skip"], [k for n, k, _ in rows if n == grade])  # by its allow row, never run
+        self.assertEqual(sorted(WIKI_TESTS), sorted(x.id().rsplit(".", 1)[-1] for x in wiki_row_suite()))
+        self.assertEqual(("wiki_page", "no_silent_talk"), SL.WIKI_RULES)
 
 
 class WikiLookup(Tmp):
@@ -1147,6 +1278,33 @@ class BossSpecTool(unittest.TestCase):
         self.fails("'freze' not in", start + self.EFFECTS.replace('"freeze"', '"freze"'))
         self.fails("unknown key", start + self.EFFECTS.replace("params", "parms"))
 
+
+def wiki_row_suite(module=None):
+    """Exactly the six Wiki tests of this file (WIKI_TESTS), for the laptop's Wiki row."""
+    loader = unittest.TestLoader()
+    every = []
+
+    def walk(s):
+        for x in s:
+            walk(x) if isinstance(x, unittest.TestSuite) else every.append(x)
+    walk(loader.loadTestsFromModule(module or sys.modules[__name__]))
+    return unittest.TestSuite([x for x in every if x.id().rsplit(".", 1)[-1] in WIKI_TESTS])
+
+
+def wiki_row_result(res):
+    """(ok, line) of a --wiki-row run: all six ran, none skipped, none failed."""
+    ran, skipped, failed = res.testsRun, len(res.skipped), len(res.failures) + len(res.errors)
+    ok = ran == len(WIKI_TESTS) and not skipped and not failed
+    return ok, f"SPEC-TOOLS-WIKI-ROW ran={ran} of {len(WIKI_TESTS)} skipped={skipped} failed={failed + (0 if ok else 1)}"
+
+
+if __name__ == "__main__" and "--wiki-row" in sys.argv:
+    res = unittest.TextTestRunner(verbosity=1).run(wiki_row_suite())
+    for t, why in res.skipped:
+        print(f"SPEC-TOOLS-WIKI-ROW skipped {t.id().rsplit('.', 1)[-1]}: {why}")
+    ok, line = wiki_row_result(res)
+    print(line)
+    sys.exit(0 if ok else 1)
 
 if __name__ == "__main__":
     res = unittest.main(verbosity=1, exit=False).result

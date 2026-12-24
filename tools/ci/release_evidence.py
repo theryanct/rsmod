@@ -262,12 +262,14 @@ class Gh:
         return out
 
     def pr_heads(self, sha):
-        """The head branches of the open pull requests into main whose head is exactly R."""
+        """The head branches of the open pull requests into main whose head is exactly R, from this repo only (a fork's
+        like-named branch is not the release's branch, A1 review 7)."""
         got = self.api(f"repos/{self.repo}/commits/{sha}/pulls")
         if not isinstance(got, list):
             raise GhError("the pull requests of R can't be read")
         return sorted({p["head"]["ref"] for p in got if p.get("state") == "open" and p.get("base", {}).get("ref") == "main"
-                       and p.get("head", {}).get("sha") == sha})
+                       and p.get("head", {}).get("sha") == sha
+                       and ((p.get("head") or {}).get("repo") or {}).get("full_name") == self.repo})
 
     def runs(self, workflow):
         out = []
