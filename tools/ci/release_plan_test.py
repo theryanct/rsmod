@@ -680,6 +680,25 @@ def short_cases(d):
     core = [("engine/", "core"), ("api/testing/", "harness"), ("build.gradle.kts", "build")]
     ok_files = [("content/quests/src/main/kotlin/x/Golem.kt", 5, 1), (PT + "GolemPlaythroughTest.kt", 9, 0)]
     yield ("short: a quest and its playthrough test need no release run", sr.blocked(ok_files, core) == [])
+    # tools-only (#1531): the prune fix's own diff, with the real list
+    import tools_only
+    prune = [("tools/ci/branch_prune.py", 25, 2), ("tools/ci/branch_prune_test.py", 43, 2)]
+    yield ("short tools-only: a diff the list calls tools is not blocked",
+           sr.blocked(prune, core, None, None, tools_only.classify) == [])
+    yield ("short tools-only: the same diff without the reader is blocked as before",
+           [p for p, _ in sr.blocked(prune, core)] == ["tools/ci/branch_prune.py", "tools/ci/branch_prune_test.py"])
+    for extra, what in ((("tools/ci/affected_tests.py", 1, 0), "a full row"), (("tools/ci/new_tool.py", 1, 0), "a new file"),
+                        (("content/quests/src/main/kotlin/x/Golem.kt", 1, 0), "a game file"),
+                        (("tools/ci/sweeps.tsv", 1, 0), "sweeps.tsv")):
+        got = [p for p, _ in sr.blocked(prune + [extra], core, None, lambda: ["no"], tools_only.classify)]
+        yield (f"short tools-only: with {what} beside it every rule stands", got[:2] == ["tools/ci/branch_prune.py",
+               "tools/ci/branch_prune_test.py"])
+    yield ("short tools-only: a reader that says full changes nothing", [p for p, _ in sr.blocked(
+           prune, core, None, None, lambda ps: ("full", [(ps[0], "x")]))] == [p for p, _, _ in prune])
+    yield ("short tools-only: an empty diff is not tools-only", sr.blocked([], core, None, None, lambda ps: ("tools", [])) == [])
+    src = open(sr.__file__, encoding="utf-8").read()
+    yield ("short tools-only: check() hands blocked() the real reader",
+           "blocked(changed, at.core_paths(), rules, sweeps, tools_only.classify)" in src)
     yield ("short: core, harness, build, CI, gates and in-game helper code each need it", [p for p, _ in sr.blocked([
         ("engine/a/B.kt", 1, 0), ("api/testing/T.kt", 1, 0), ("build.gradle.kts", 1, 0), (".github/workflows/x.yml", 1, 0),
         ("tools/ci/x.py", 1, 0), ("tools/rail/x.sh", 1, 0), ("tools/quest-check/x.py", 1, 1), ("tools/quests/x.py", 1, 0),
