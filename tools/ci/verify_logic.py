@@ -141,7 +141,7 @@ EARLY_SHORT_DEFINITE = tuple(re.compile(p) for p in (
     r"\S+: (CI|CI and its gates|the gates|the quest gates|the quest tools the gates use"
     r"|the test harness \(in-game test code or data that is not a test class\))",
     r"no item and no release commit to judge",
-    r"affected_tests\.py says mode=\S+: the focused runs can't stand in for the release run",
+    r"affected_tests\.py says mode=full: the focused runs can't stand in for the release run",
     r"[0-9a-f]{9} is not built on \S+",
 ))
 
@@ -153,24 +153,33 @@ EARLY_SHORT_NOW = tuple(re.compile(p) for p in (
     r", and .*",
     r"the daily run on main: .*",
 ))
-# The two texts that mean "wait": a run of this commit not finished, or none there yet. Known, so not unknown.
+# The texts that mean "wait": a run of this commit not finished, or none there yet; or affected_tests.py failing once
+# on the runner (mode=unknown: the next read may give a mode, so it is never definite; 3.6 review). Known, so not unknown.
 EARLY_SHORT_WAIT = re.compile(r".*: (focused-integ|strict-quests)\.yml: (no finished run on this commit or one with the "
-                              r"same files|run \d+ on [0-9a-f]{9} is \S+: not finished)")
+                              r"same files|run \d+ on [0-9a-f]{9} is \S+: not finished)"
+                              r"|affected_tests\.py says mode=unknown: the focused runs can't stand in for the release run")
 
 
-def early_short_answer(out):
+def core_line(line, core):
+    """A reason line `<path>: <why>` that main's short_release prints for a file on affected_tests' core list (rule 2):
+    it comes from the diff's paths, so no run can change it (3.6 review). core: [(path or folder/, why)], core_paths.tsv."""
+    return any(line.endswith(": " + w) and (line[:-len(w) - 2] == p or p.endswith("/") and line[:-len(w) - 2].startswith(p))
+               for p, w in core)
+
+
+def early_short_answer(out, core=()):
     """What batch-boot.yml's early wait does with main's short_release.py output, whose first line is not a yes:
     "definite" (a reason no later run can change: stop at once, no mark), "now" (only reasons it knows that waiting does
     not change: stop, no mark), "wait" (a run not finished or not there yet, every line known) or "wait-unknown" (a
     text it does not know: no `SHORT-RELEASE no` first line, no reason, or a line it does not know; the workflow waits
     the short limit and prints main's text in a named line). Fails toward waiting, never toward a stop or a yes (3.6
     writer review, rail-gate time). Only main's own `SHORT-RELEASE yes` first line, read in the workflow before this,
-    leaves the mark."""
+    leaves the mark. core: affected_tests' core list, whose reason lines are definite too (core_line)."""
     lines = (out or "").splitlines()
     if not lines or lines[0].strip() != "SHORT-RELEASE no":
         return "wait-unknown"
     why = [x.strip() for x in lines[1:] if x.strip()]
-    if any(p.fullmatch(x) for x in why for p in EARLY_SHORT_DEFINITE):
+    if any(p.fullmatch(x) for x in why for p in EARLY_SHORT_DEFINITE) or any(core_line(x, core) for x in why):
         return "definite"
     if why and all(any(p.fullmatch(x) for p in EARLY_SHORT_NOW) for x in why):
         return "now"

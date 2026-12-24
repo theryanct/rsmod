@@ -12,7 +12,8 @@ artifact early-<R>-<origin/main> saying on which main it was judged. When R is t
                                  the push: without a reuse the release run boots for itself.
   check <sha> <main sha> <id>    rail-gate, at the end: the same answer again, now. Exit 1 when it is not <id>.
   short-answer                   stdin: main's short_release.py output; prints definite, now or wait (the early
-                                 wait's next step, verify_logic.early_short_answer). Never says yes.
+                                 wait's next step, verify_logic.early_short_answer, with affected_tests' core
+                                 list). Never says yes.
 
 Reused only when, among R's Batch boot push runs on early/** (with an early artifact or not yet), the NEWEST is finished,
 green and carries the artifact (a newer red, unfinished or unmarked one wins over an older green one), was judged on the
@@ -107,7 +108,13 @@ def main(argv, api=gh_json, out=sys.stdout, err=sys.stderr):
         import os  # noqa: PLC0415
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import verify_logic  # noqa: PLC0415
-        print(verify_logic.early_short_answer(sys.stdin.read()), file=out)
+        try:  # affected_tests' core list: its reason lines are definite (3.6 review); unread, they are only not definite
+            import affected_tests  # noqa: PLC0415
+            core = affected_tests.core_paths()
+        except (OSError, ValueError, AssertionError, ImportError) as e:
+            print(f"early_boot: the core list could not be read ({type(e).__name__}: {e})", file=err)
+            core = ()
+        print(verify_logic.early_short_answer(sys.stdin.read(), core), file=out)
         return 0
     print(__doc__, file=err)
     return 2

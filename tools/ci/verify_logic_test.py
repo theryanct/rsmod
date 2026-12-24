@@ -772,6 +772,130 @@ CASES = [
 ]
 
 
+def early_main(dirty=(), rc=0):
+    """verify.main() on a made-up early release (3.6 review: its two early call sites pinned): an early/** run of SHA, the
+    installed gate's version, a diff of one file no row maps; GitHub, git, the judge files and affected_tests.py made up.
+    -> (the early-run and recompute results, the section written, the reads seen, main's exit code)."""
+    import contextlib  # noqa: PLC0415
+    import io  # noqa: PLC0415
+    import shutil  # noqa: PLC0415
+    import tempfile  # noqa: PLC0415
+
+    class FakeRun:
+        done = True
+
+        def __init__(self, info):
+            self.info, self.id = info, info["databaseId"]
+
+        def mode(self):
+            return "early"
+
+        def jobs(self):
+            return []
+
+        def log(self):
+            return []
+
+        def reuse(self):
+            return None
+
+        def signals(self, signals, job=None):
+            return {}
+
+        def xml(self, names, tmp):
+            return None, None
+    seen, got = [], {}
+    names = ("sh", "names", "push_runs", "installed_early_version", "Run", "judge_files", "early_facts_here",
+             "ticket_record", "bundle_row", "short_release", "release_count_row", "subprocess")
+    old = {n: getattr(verify, n) for n in names}
+    old_cwd, old_env = os.getcwd(), {k: os.environ.get(k) for k in ("HOME", "USERPROFILE")}
+    d = tempfile.mkdtemp(prefix="vmain-")
+
+    def sh(*a, check=True):
+        if a[:3] == ("git", "rev-parse", "--show-toplevel"):
+            return d
+        if a[:2] == ("git", "rev-parse"):
+            return SHA
+        return "b" * 40 if a[:2] == ("git", "merge-base") else ""
+
+    def run(cmd, **k):
+        seen.append(("affected_tests", os.path.basename(cmd[2])))
+        return types.SimpleNamespace(stdout="mode=full (made up)\n" if rc == 0 else "", stderr="", returncode=rc)
+    try:
+        os.environ["HOME"] = os.environ["USERPROFILE"] = d
+        verify.sh, verify.names = sh, lambda *a: ["zz-none/made-up.txt"]
+        verify.push_runs = lambda sha: [dict(E_RUN)]
+        verify.installed_early_version = lambda: vl.EARLY_ROUTE
+        verify.Run = FakeRun
+        verify.judge_files = types.SimpleNamespace(
+            dirty=lambda root: (seen.append(("dirty", root)), list(dirty))[1],
+            blobs=lambda root, ref: (seen.append(("blobs", root, ref)), dict(BLOBS))[1])
+        verify.early_facts_here = lambda sha, rid: (seen.append(("facts", sha, rid)), dict(EF))[1]
+        verify.ticket_record = lambda sha: (seen.append(("ticket", sha)), dict(TICKET))[1]
+        verify.bundle_row = lambda *a, **k: (False, [], "made up")
+        verify.short_release = types.SimpleNamespace(check=lambda s, m: (False, ["made up"]))
+        verify.release_count_row = lambda sha: (False, [], "made up")
+        verify.subprocess = types.SimpleNamespace(run=run)
+        verify.check_record.write_section = lambda repo, sha, part, section: got.update(section)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = verify.main([SHA])
+    except Exception as e:  # a crash is a failed case here, never a crashed file (a mutant must be caught, not crash)
+        code = f"crashed: {type(e).__name__}: {e}"
+    finally:
+        for n, v in old.items():
+            setattr(verify, n, v)
+        os.chdir(old_cwd)
+        for k, v in old_env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        shutil.rmtree(d, ignore_errors=True)
+    res = {r["feature"]: (r["status"], r["detail"]) for r in got.get("results", [])}
+    return res.get("early-run"), res.get("recompute"), got, seen, code, d
+
+
+CORE = [("engine/", "the game loop's own building blocks: every test runs on them"), ("tools/ci/uses.py", "decides which tests run"),
+        ("tools/ci/base_checks.py", "decides which tests run and judges them")]
+UNKNOWN_MODE = "affected_tests.py says mode=unknown: the focused runs can't stand in for the release run"
+NONE_LINE = "release commit 7e99f2a8b: focused-integ.yml: no finished run on this commit or one with the same files"
+CASES += [
+    ("early short answer (3.6 review): a core-list reason is definite: a listed file, a file under a listed folder",
+     [vl.early_short_answer(sr(x, NONE_LINE), CORE) for x in (
+         "tools/ci/uses.py: decides which tests run", "engine/x/A.kt: the game loop's own building blocks: every test runs on them",
+         "tools/ci/base_checks.py: decides which tests run and judges them")], ["definite"] * 3),
+    ("early short answer (3.6 review, must-wait): the core reason on a path off the list, another file's reason, a path that"
+     " only starts like a folder, or no core list given: not definite",
+     [vl.early_short_answer(sr(x, NONE_LINE), c) for x, c in (
+         ("content/x/A.kt: decides which tests run", CORE), ("tools/ci/uses.py: decides which tests run and judges them", CORE),
+         ("engines/x.kt: the game loop's own building blocks: every test runs on them", CORE),
+         ("tools/ci/uses.py: decides which tests run", ()))], ["wait-unknown"] * 4),
+    ("early short answer (3.6 review, must-wait): mode=unknown (affected_tests failed once on the runner) waits, alone or"
+     " beside a run not there; mode=full stays definite",
+     [vl.early_short_answer(sr(*x), CORE) for x in ((UNKNOWN_MODE,), (UNKNOWN_MODE, NONE_LINE),
+                                                    ("affected_tests.py says mode=full: the focused runs can't stand in for "
+                                                     "the release run",))], ["wait", "wait", "definite"]),
+]
+
+
+EM_CLEAN, EM_DIRTY, EM_FAIL = early_main(), early_main(dirty=["tools/ci/verify.py"]), early_main(rc=1)
+CASES += [
+    ("verify.main() on an early release: the early-run row reads the judge files of this checkout, told clean, and the"
+     " gate's facts of (sha, run); the record's early part is the facts'; the recompute row has main's own mode",
+     ((EM_CLEAN[0] or (None,))[0], EM_CLEAN[1], EM_CLEAN[2].get("route"), EM_CLEAN[2].get("early"),
+      [s for s in EM_CLEAN[3] if s[0] in ("dirty", "blobs", "facts", "ticket")]),
+     ("pass", ("pass", "recomputed mode=full"), "early", vl.early_record(SHA, MAIN, 11, MAIN, TICKET, BLOBS, vl.EARLY_ROUTE),
+      [("dirty", EM_CLEAN[5]), ("blobs", EM_CLEAN[5], "HEAD"), ("facts", SHA, 11), ("ticket", SHA)])),
+    ("verify.main() (must-fail): a judge file not clean in the checkout fails the early-run row, named",
+     EM_DIRTY[0], ("fail", "judge files not clean in this checkout: tools/ci/verify.py")),
+    ("verify.main() (must-fail): affected_tests.py failing here fails the recompute row (its rc reaches the row)",
+     ((EM_FAIL[1] or (None,))[0], EM_FAIL[2].get("local_mode")), ("fail", "unknown")),
+    ("verify.main(): every early release row is written, and main fails while the made-up ones fail",
+     ({"bundle", "short-release", "ticket", "release-count", "early-run", "recompute"} <= set(EM_CLEAN[2].get("touched", [])),
+      EM_CLEAN[4]), (True, 1)),
+]
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 STEP = "      - name: Short release, main's answer (early run)\n"
 # The step's own lines this harness swaps for fakes; each must be there exactly once, or every loop case is red.
