@@ -302,6 +302,14 @@ jobs:
         with:
           pattern: focused-part-xml-${{ github.sha }}-*
           path: part-dirs
+      # A part whose newest attempt failed (and so uploaded nothing new) must not be read from an older attempt's copy:
+      # every part job, at its newest attempt, is green, or the merge is red (12-24 review S4).
+      - name: Every part green at its newest attempt
+        env:
+          PARTS: ${{ needs.focused.result }}
+        run: |
+          if [ "$PARTS" != "success" ]; then echo "::error::merge: the part jobs are $PARTS, not success"; exit 1; fi
+          echo "FOCUSED-PART-JOBS success"
       - name: One result per part, merged
         env:
           COUNT: ${{ needs.split.outputs.count }}

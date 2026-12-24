@@ -403,8 +403,10 @@ def real_split():
 
 
 def real_copy(n):
+    """The run's own copy, LF as GitHub wrote it: a CRLF checkout (the laptop's ticket copy) folds back to the same bytes
+    (12-24 review: a length check went red there)."""
     with open(os.path.join(REAL, f"part{n}_QuestGatedTransportsTest.xml"), "rb") as f:
-        return f.read()
+        return f.read().replace(b"\r\n", b"\n")
 
 
 QGT = "content/quests/build/test-results/integration/TEST-org.rsmod.content.quests.framework.test.QuestGatedTransportsTest.xml"
@@ -412,6 +414,18 @@ GT = "content/generic/generic-locs/build/test-results/integration/TEST-org.rsmod
 SHA = "8525de5e265cfa751dd2e7a7c730be19512fc813"
 GREEN = b'<testsuite><testcase classname="org.x.A" name="a"/></testsuite>'
 RED = b'<testsuite><testcase classname="org.x.A" name="a"><failure message="no"/></testcase></testsuite>'
+
+
+ERR = b'<testsuite><testcase classname="org.x.A" name="a"><error message="boom"/></testcase></testsuite>'
+LT = {"Long": 300, "XLong": 300, "Mid": 300}  # the review's times: *Long and *XLong are one group
+
+
+def suite(*names, skip=False):
+    return ("<testsuite>" + "".join(f'<testcase classname="org.x.A" name="{n}">' + ("<skipped/>" if skip else "") + "</testcase>"
+                                    for n in names) + "</testsuite>").encode()
+
+
+A3, A4 = suite("a", "b", "c"), suite("a", "b", "c", "d")
 
 
 def overwritten():
@@ -438,8 +452,11 @@ def merge_case(parts, count=None, attempt=None, dst_has=None, cli=False):
             args = [os.path.join(d, "src"), dst] + ([str(count), str(attempt)] if count is not None else [])
             r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "merge-parts", *args],
                                capture_output=True, text=True)
-            bad = [x for x in r.stdout.splitlines() if x.startswith("::error::")] or ([] if r.returncode == 0 else ["rc"])
-            lines = [x for x in r.stdout.splitlines() if not x.startswith("::error::")]
+            errs = [x for x in r.stdout.splitlines() if x.startswith("::error::")]
+            # 12-24 review: the workflow reads the exit code alone: red is exit 1 with an ::error:: line, green exit 0 with none
+            bad = errs + ([f"exit {r.returncode}, not 1"] if errs and r.returncode != 1 else [])
+            bad = bad or ([f"exit {r.returncode} with no ::error:: line"] if r.returncode else [])
+            lines = [x for x in r.stdout.splitlines() if not x.startswith("::error::")] + [f"EXIT {r.returncode}"]
         else:
             bad, lines = b.merge_parts(os.path.join(d, "src"), dst, count, attempt)
         got = {}
@@ -509,10 +526,11 @@ def split_merge_cases():
          b.split_parts(":a:integration", "*Long,*XLong,*XXLong", {"Long": 300, "XLong": 300, "XXLong": 300}) == ["*Long,*XLong,*XXLong"]),
         ("merge must-fail (12-24): the one-folder merge's file (the 2270-byte copy over the 10103-byte one) is not"
          " silently accepted: red, named not well-formed",
-         len(overwritten()) == 10103 and any(QGT in x and "not well-formed" in x for x in bad_ow)),
+         (len(real_copy(2)), len(real_copy(3))) == (2270, 10103) and overwritten()[:len(real_copy(2))] == real_copy(2) and overwritten()[len(real_copy(2)):] == real_copy(3)[len(real_copy(2)):]
+         and any(QGT in x and "not well-formed" in x for x in bad_ow)),
         ("merge (12-24): the run's real artifacts: each copy whole, QuestGatedTransportsTest counted once, green; the kept"
          " copy parses and `ran` passes on the merged folder",
-         not dup_bad and any(x.startswith(f"FOCUSED-DUP {QGT} parts={part(1, 2)},{part(1, 3)} red=none") for x in dup_lines)
+         not dup_bad and any(x.startswith(f"FOCUSED-DUP {QGT} parts={part(1, 2)},{part(1, 3)} tests=4,4 red=none") for x in dup_lines)
          and any("reports=3 copies=4 dups=1 bad=0" in x for x in dup_lines) and dup_got.get(QGT) in (real_copy(2), real_copy(3))
          and ran_on(":content:quests:integration :content:generic:generic-locs:integration",
                     "*GatedTransportsTest,*QuestGatedTransportsTest", dup_got)),
@@ -536,12 +554,48 @@ def split_merge_cases():
              merge_case({part(1, 1): {"a/TEST-x.xml": GREEN}, "other": {"a/TEST-y.xml": GREEN}}, 1, 1),
              merge_case({}, 2, 1),
              merge_case({part(1, 1): {"a/TEST-x.xml": GREEN}}, 1, 1, dst_has=True)))),
-        ("merge: through main(): the real artifacts green with the FOCUSED-DUP line; the overwritten file red; count and"
-         " attempt not numbers refused; count and attempt reach the merge (a part missing, an attempt not yet made)",
-         (lambda g, r, n, m, a: not g[0] and any(x.startswith("FOCUSED-DUP ") for x in g[1]) and r[0] and n[0] and m[0] and a[0])(
-             merge_case(real_parts(), 3, 1, cli=True), merge_case({part(1, 1): {QGT: overwritten()}}, 1, 1, cli=True),
-             merge_case(real_parts(), "three", 1, cli=True), merge_case(real_parts(), 4, 1, cli=True),
-             merge_case({part(2, 1): {"a/TEST-x.xml": GREEN}}, 1, 1, cli=True))),
+        ("merge: through main(): the real artifacts green, exit 0, with the FOCUSED-DUP line; the overwritten file, count and"
+         " attempt not numbers, a part missing, an attempt not yet made, no count at all: each red with exit 1 exactly",
+         (lambda g, reds: not g[0] and "EXIT 0" in g[1] and any(x.startswith("FOCUSED-DUP ") for x in g[1])
+          and all(r[0] and "EXIT 1" in r[1] and all(not x.startswith("exit ") for x in r[0]) for r in reds))(
+             merge_case(real_parts(), 3, 1, cli=True),
+             [merge_case({part(1, 1): {QGT: overwritten()}}, 1, 1, cli=True), merge_case(real_parts(), "three", 1, cli=True),
+              merge_case(real_parts(), 3, "x", cli=True), merge_case(real_parts(), 4, 1, cli=True),
+              merge_case({part(2, 1): {"a/TEST-x.xml": GREEN}}, 1, 1, cli=True),
+              merge_case(real_parts(), None, None, cli=True)])),
+        ("merge must-fail (12-24 review): two green copies that disagree on what ran: 3 tests against 4 (either order),"
+         " other test names, all skipped behind a copy that ran: each red, naming both counts",
+         (lambda cases: all(any("disagree" in x and "3 tests" in x and "4 tests" in x for x in cases[i][0]) for i in (0, 1))
+          and all(any("disagree" in x for x in c[0]) for c in cases[2:]))(
+             [merge_case({part(1, 1): {"r/TEST-org.x.A.xml": A3}, part(1, 2): {"r/TEST-org.x.A.xml": A4}}, 2, 1),
+              merge_case({part(1, 1): {"r/TEST-org.x.A.xml": A4}, part(1, 2): {"r/TEST-org.x.A.xml": A3}}, 2, 1),
+              merge_case({part(1, 1): {"r/TEST-org.x.A.xml": suite("x1", "x2")}, part(1, 2): {"r/TEST-org.x.A.xml": suite("y1", "y2")}}, 2, 1),
+              merge_case({part(1, 1): {"r/TEST-org.x.A.xml": suite("a", "b")}, part(1, 2): {"r/TEST-org.x.A.xml": suite("a", "b", skip=True)}}, 2, 1)])),
+        ("merge: copies that agree but differ in output (the run's real two, 2270 and 10103 bytes) are one class counted once:"
+         " the DUP line gives each copy's count, 4 and 4",
+         any(f"tests=4,4 red=none" in x for x in dup_lines)),
+        ("merge must-fail: an <error> test case is red like a <failure> (one copy, and in a duplicate)",
+         bool(merge_case({part(1, 1): {"r/TEST-org.x.A.xml": ERR}}, 1, 1)[0])
+         and bool(merge_case({part(1, 1): {"r/TEST-org.x.A.xml": GREEN}, part(1, 2): {"r/TEST-org.x.A.xml": ERR}}, 2, 1)[0])),
+        ("merge (CRLF checkout): copies with CRLF line ends parse and agree with the LF ones: green, counted once",
+         (lambda r: not r[0] and any("tests=4,4" in x for x in r[1]))(
+             merge_case({part(1, 1): {QGT: real_copy(2).replace(b"\n", b"\r\n")}, part(1, 2): {QGT: real_copy(3)}}, 2, 1))),
+        ("split (12-24 review): one group, the input as given: spaces, a trailing comma, a repeat; the split check clean",
+         [(lambda t: (b.split_parts(":a:integration", t, LT), b.parts_problems(t, b.split_parts(":a:integration", t, LT), LT)))(t)
+          for t in ("*Long, *XLong", "*Long,*XLong,", "*Long,*XLong,*Long")]
+         == [(["*Long, *XLong"], []), (["*Long,*XLong,"], []), (["*Long,*XLong,*Long"], [])]),
+        ("split (12-24 review S2): a star and a lower-case name is a method pattern: it can't be told, so it overlaps",
+         b.selects(["*shouldWalk", "*FooTest"])["*shouldWalk"] is None and b.overlaps("*shouldWalk", "*FooTest")),
+        ("split (S3): a pattern whose classes can't be told is named on stderr, not on the job's output",
+         (lambda r: r.returncode == 0 and "SPLIT-UNREAD *Long*.one test" in r.stderr and "SPLIT-UNREAD" not in r.stdout)(
+             subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import base_checks as b;"
+                             " b.test_times = lambda: {'Long': 300, 'Mid': 300};"
+                             " sys.exit(b.main(['split', ':a:integration', '*Long*.one test,*Mid*']))", HERE],
+                            capture_output=True, text=True))),
+        ("split: on equal time the tie goes to the part with fewer patterns, a group of two counting two: *D joins *C,"
+         " not the *B,*XB group",
+         b.split_parts(":a:integration", "*A,*B,*XB,*C,*D", {"A": 500, "B": 0, "XB": 0, "C": 0, "D": 0})
+         == ["*A", "*B,*XB", "*C,*D"]),
     ]
 
 
@@ -731,7 +785,10 @@ CASES = [
       and "run_attempt }}-*" not in m and "path: part-dirs" in m
       and 'base_checks.py merge-parts part-dirs parts "$COUNT" "$ATTEMPT"' in m
       and "ATTEMPT: ${{ github.run_attempt }}" in m and "COUNT: ${{ needs.split.outputs.count }}" in m
-      and m.index("merge-parts") < m.index("Tests actually ran (all parts together)"))(job(focused, "merge"))),
+      and m.index("merge-parts") < m.index("Tests actually ran (all parts together)")
+      # S4: a part whose newest attempt failed is never read from an older copy: the part jobs' result first
+      and "PARTS: ${{ needs.focused.result }}" in m and 'if [ "$PARTS" != "success" ]; then' in m
+      and m.index("needs.focused.result") < m.index("merge-parts"))(job(focused, "merge"))),
     *SPLIT_MERGE_CASES,
     ("split: a class with no time, or a pattern that isn't one class, counts 12 s", [b.pattern_seconds(x, TIMES) for x in
      ("*Nope*", "Long", "*Long*.one test", "*Long*", "*Nope", "*Lo*ng", "*Long.one", "org.x.Nope")] == [12, 12, 12, 260.0, 12, 12, 12, 12]),

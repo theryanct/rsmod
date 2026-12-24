@@ -18,9 +18,10 @@ its own. Written after a full suite went red on something a six-second static ch
                             SPLIT_SECONDS by test_times.tsv (x SLOW_RUNNER, UNKNOWN_SECONDS for a class without a time).
                             Prints parts=<json [{"n", "tests"}]> and count=<n>; every pattern in exactly one part, and
                             patterns that can select one class in the same part.
-  merge-parts <src> <dst> [count attempt]   a split run's merge: each part's artifact folder under src into dst, one
+  merge-parts <src> <dst> <count> <attempt>   a split run's merge: each part's artifact folder under src into dst, one
                             report per path; malformed XML is red, a report two parts wrote is counted once and red if
-                            either copy is. With count/attempt: parts 1..count exactly, each from its newest attempt.
+                            either copy is or the copies disagree on what ran; parts 1..count exactly, each from its
+                            newest attempt up to this one. Exit 1 when red, 0 when green.
   boot-static               focused-integ.yml's boot-static job: every build-free step of Batch boot's boot job (local_check.py,
                             whole), then FOCUSED-BOOT-STATIC ran/planned; red if any step is red or did not run.
   strict <filter>           the same as focused for a filtered strict run. Names that reach over a third of the quest classes
@@ -223,7 +224,9 @@ def selects(pats, names=()):
         cands |= {bare, bare.rsplit(".", 1)[-1]}
     out = {}
     for x in pats:
-        if CLASS_PATTERN.fullmatch(x.strip()):
+        m = CLASS_PATTERN.fullmatch(x.strip())
+        # A lower-case name (`*shouldWalk`) is no class: Gradle matches it against method names of any class (12-24 review)
+        if m and (m.group(1) or m.group(2))[0].isupper():
             rx = pattern_rx(x)
             out[x] = {c for c in cands if rx.fullmatch(c)}
         else:
@@ -272,6 +275,8 @@ def split_parts(tasks_text, tests, times):
         return [tests]
     groups = overlap_groups(pats, times)
     n = part_count(sum(secs.values()), len(groups))
+    if n == 1:  # one group: the input as given, like any one-part run (spaces, a trailing comma and a repeat kept)
+        return [tests]
     load, count, part = [0.0] * n, [0] * n, {}
     gsecs = [sum(secs[x] for x in g) for g in groups]
     for gi in sorted(range(len(groups)), key=lambda i: (-gsecs[i], pats.index(groups[i][0]))):
@@ -320,25 +325,22 @@ def pick_parts(names, count, attempt):
     return [best[n][1] for n in want if n in best], bad
 
 
-def merge_parts(src, dst, count=None, attempt=None):
+def merge_parts(src, dst, count, attempt):
     """focused-integ.yml's merge (12-24, run 51518701506): each part's artifact in its own folder under [src], merged into
     [dst] with one report per file path. Downloading every part into ONE folder let a shorter copy of a report land on a
     longer one and leave its tail. Here every copy is read on its own first: a copy that is not well-formed XML is red;
     the same report from two parts (one class on two machines) is counted once, and each copy must be green: a red copy
-    is red, and it is the copy kept. With [count] and [attempt]: exactly parts 1..count, each from its newest attempt
-    (pick_parts). -> (problems, lines)"""
+    is red, and it is the copy kept; copies that disagree on what ran are red. Exactly parts 1..count, each from its
+    newest attempt up to [attempt] (pick_parts). -> (problems, lines)"""
     import shutil
     if os.path.exists(dst) and os.listdir(dst):
         return [f"{dst} is not empty: the merge writes a fresh folder"], []
-    copies, bad, lines = {}, [], []
+    copies, lines = {}, []
     parts = sorted(d for d in os.listdir(src) if os.path.isdir(os.path.join(src, d))) if os.path.isdir(src) else []
-    if count is not None:
-        parts, bad = pick_parts(parts, count, attempt)
-        if bad:
-            return bad, []
-        lines.append("FOCUSED-PARTS " + " ".join(f"{i}={d.rsplit('-', 2)[1]}" for i, d in enumerate(parts, 1)) + f" (attempt per part, this is {attempt})")
-    if not parts:
-        return [f"{src}: no part folders"], []
+    parts, bad = pick_parts(parts, count, attempt)
+    if bad:
+        return bad, []
+    lines.append("FOCUSED-PARTS " + " ".join(f"{i}={d.rsplit('-', 2)[1]}" for i, d in enumerate(parts, 1)) + f" (attempt per part, this is {attempt})")
     for part in parts:
         base = os.path.join(src, part)
         for dirpath, _dirs, files in os.walk(base):
@@ -352,14 +354,22 @@ def merge_parts(src, dst, count=None, attempt=None):
                 except ET.ParseError as e:
                     bad.append(f"{part}/{rel}: not well-formed XML ({e})")
                     continue
-                red = any(t.find("failure") is not None or t.find("error") is not None for t in root.iter("testcase"))
-                copies.setdefault(rel, []).append((part, path, red))
+                cases = list(root.iter("testcase"))
+                red = any(t.find("failure") is not None or t.find("error") is not None for t in cases)
+                # what the copy says ran: each test by class and name, and whether it was skipped
+                said = sorted((t.get("classname") or "", t.get("name") or "", t.find("skipped") is not None) for t in cases)
+                copies.setdefault(rel, []).append((part, path, red, said))
     for rel, cs in sorted(copies.items()):
         if len(cs) > 1:
-            reds = [p for p, _x, r in cs if r]
-            lines.append(f"FOCUSED-DUP {rel} parts={','.join(p for p, _x, _r in cs)} red={','.join(reds) or 'none'} (counted once)")
+            reds = [c[0] for c in cs if c[2]]
+            lines.append(f"FOCUSED-DUP {rel} parts={','.join(c[0] for c in cs)} tests={','.join(str(len(c[3])) for c in cs)} "
+                         f"red={','.join(reds) or 'none'} (counted once)")
             if reds:
                 bad.append(f"{rel}: red in {', '.join(reds)} (the same class ran in {len(cs)} parts; a red copy is red)")
+            if len({tuple(c[3]) for c in cs}) > 1:  # 12-24 review: which copy is kept must never decide what ran
+                bad.append(f"{rel}: the copies disagree on what ran ("
+                           + "; ".join(f"{c[0]}: {len(c[3])} tests, {sum(s for _c, _n, s in c[3])} skipped" for c in cs)
+                           + "): the same class in two parts must report the same tests")
         keep = next((c for c in cs if c[2]), cs[0])
         out = os.path.join(dst, *rel.split("/"))
         os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -722,6 +732,11 @@ def main(argv):
         times = test_times()
         parts = split_parts(argv[1], argv[2], times)
         bad = parts_problems(argv[2], parts, times)
+        pats = list(dict.fromkeys(x.strip() for x in argv[2].split(",") if x.strip()))
+        unread = [p for p, s in selects(pats, times).items() if s is None]
+        if unread and len(pats) > 1:  # 12-24 review S3: say which pattern kept the run together, never silently
+            print(f"SPLIT-UNREAD {', '.join(unread)[:300]}: which classes they select can't be told, so each shares a part "
+                  "with every other pattern", file=sys.stderr)  # stderr: stdout is the job's $GITHUB_OUTPUT
         for x in bad:  # fail closed: a wrong split never reaches the machines
             print("::error::split: " + x)
         if bad:
@@ -729,9 +744,12 @@ def main(argv):
         print("parts=" + json.dumps([{"n": i + 1, "tests": x} for i, x in enumerate(parts)]))
         print(f"count={len(parts)}")
         return 0
-    if cmd == "merge-parts" and len(argv) in (3, 5):
+    if cmd == "merge-parts" and len(argv) != 5:
+        print("::error::merge: merge-parts <src> <dst> <count> <attempt>")
+        return 1
+    if cmd == "merge-parts":
         try:
-            count, attempt = (int(argv[3]), int(argv[4])) if len(argv) == 5 else (None, None)
+            count, attempt = int(argv[3]), int(argv[4])
         except ValueError:
             print("::error::merge: count and attempt must be numbers")
             return 1
