@@ -110,6 +110,25 @@ try:
          t.read_trace("T", REL, ROOTS, HOME, PATHS, 0) == (True, ["/x"]) and seen == [("T", REL, ROOTS, HOME, PATHS, 0)])
 finally:
     file_trace.read_trace = orig
+# A1's row env and record fields: each row runs with no home site-packages and a job summary of its own; the record
+# carries every outside path with its first trace line.
+got_env = []
+run0 = t.subprocess.run
+t.subprocess.run = lambda cmd, **k: (got_env.append(k.get("env") or {}), subprocess.CompletedProcess(cmd, 0, "fine\n", ""))[1]
+os.environ["GIT_DIR"] = "/elsewhere/.git"
+try:
+    rec = t.run_row("part_tests", "/w/release", "/tmp2/xml", tempfile.mkdtemp(prefix="rows-"), None, False)
+finally:
+    t.subprocess.run = run0
+    del os.environ["GIT_DIR"]
+e = got_env[0] if got_env else {}
+want("row env: no GIT_ variable reaches the row (as the hook's _run)", got_env and not any(k.startswith("GIT_") for k in e))
+want("row env: PYTHONNOUSERSITE=1 and GITHUB_STEP_SUMMARY a file of its own under the temp folder",
+     e.get("PYTHONNOUSERSITE") == "1" and e.get("GITHUB_STEP_SUMMARY", "").startswith(tempfile.gettempdir())
+     and not e.get("GITHUB_STEP_SUMMARY", "").startswith(os.environ.get("RUNNER_TEMP") or "/nonexistent-runner-temp"))
+want("record: no strace = not whole, the reason listed with its count and a (blank) first line",
+     rec["trace"] == "none" and rec["outside"] == ["(no strace on this runner)"] and rec["outside_count"] == 1
+     and rec["outside_lines"] == [""] and rec["rc"] == 0 and rec["stdout"] == "fine\n")
 src = open(os.path.join(HERE, "ticket_rows.py"), encoding="utf-8").read()
 want("one reader: ticket_rows.py keeps no trace rule of its own (no allowed(), no EXIT or LINE pattern)",
      "def allowed(" not in src and "EXIT = " not in src and "LINE = " not in src and "SYSTEM = " not in src)
