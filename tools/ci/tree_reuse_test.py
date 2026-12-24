@@ -3,6 +3,7 @@
 import datetime
 import io
 import os
+import re
 import subprocess
 import sys
 
@@ -98,9 +99,14 @@ def cases():
 
 
 EARLY = "e" * 40
-UNIT_LOG = (f"2026-12-23T09:59:59Z TESTED-TREE {T}\n"
-            "2026-12-23T10:00:00Z ./gradlew test assemble --continue --console=plain\nBUILD SUCCESSFUL\n")
-UNIT_RAN = UNIT_LOG.split("\n", 1)[1]  # the gradle lines alone, for logs that print their own tree
+# A step as GitHub prints it: its script twice (`##[group]Run ` and in colour), then its output (X1).
+ECHO_TESTED = ("2026-12-23T09:59:58.1Z ##[group]Run " + tr.TESTED_SCRIPT + "\n"
+               "2026-12-23T09:59:58.1Z \x1b[36;1m" + tr.TESTED_SCRIPT + "\x1b[0m\n")
+UNIT_RAN = ("2026-12-23T10:00:00Z ##[group]Run ./gradlew test assemble --continue --console=plain\n"
+            "2026-12-23T10:00:00Z ./gradlew test assemble --continue --console=plain\nBUILD SUCCESSFUL\n"
+            '2026-12-23T10:09:00Z \x1b[36;1mecho "BASE-EVIDENCE unit testcases=$cases"\x1b[0m\n'
+            "2026-12-23T10:09:00Z BASE-EVIDENCE unit testcases=1805\n")
+UNIT_LOG = ECHO_TESTED + f"2026-12-23T09:59:59Z TESTED-TREE {T}\n" + UNIT_RAN
 CI_GOOD = {"base / unit": "success", "base / static": "success", "rail-gate": "success", "boot": "success", "reused": "success"}
 
 
@@ -188,7 +194,7 @@ def wait_cases():
            s == [] and out.startswith("reuse=\n"))
     rc, out, err = ci(ci_hub(green, fail=("head_sha=",)))
     yield ("wait must-fail: the lookup fails: no reuse, ci exits 0 (the PR builds)", rc == 0 and out.startswith("reuse=\n"))
-    for log, why in ((UNIT_LOG.replace(T, T2), "another tree"), (UNIT_LOG.split("\n", 1)[1], "no TESTED-TREE line"),
+    for log, why in ((UNIT_LOG.replace(T, T2), "another tree"), (ECHO_TESTED + UNIT_RAN, "no TESTED-TREE line (the step's echoes only)"),
                      (UNIT_LOG + f"x TESTED-TREE {T2}\n", "R's tree and another")):
         yield (f"ci must-fail (3.4): base / unit's log names {why}: no reuse", ci(ci_hub(green, logs={50: log}))[1].startswith("reuse=\n"))
 
@@ -264,13 +270,13 @@ def unreadable_log_cases():
 STEPS = {"static": (tr.TESTED, "Base fixtures (must-pass and must-fail)", "Static checks"),
          "base / static": (tr.TESTED, "Base fixtures (must-pass and must-fail)", "Static checks"),
          "boot-static": (tr.TESTED, "Boot static steps"), "build": (tr.TESTED, "Build with Gradle Wrapper", "Run Unit Tests"),
-         "base / unit": (tr.TESTED, "Unit tests")}
+         "base / unit": (tr.TESTED, "Unit tests", "Unit tests actually ran")}
 NAMES = tr.boot_step_names()  # the real boot_checks.txt, as scope reads main's copy
 TIP, OLD = "i" * 40, "a" * 40  # the item tip R merges; release A's commit of the same tree (the revert case)
 
 
 def tested(tree=T):
-    return f"2026-12-23T10:00:00.5Z TESTED-TREE {tree}\n"
+    return ECHO_TESTED + f"2026-12-23T10:00:00.5Z TESTED-TREE {tree}\n"
 
 
 def boot_log(names=NAMES, extra=("kotlin.test imports (local)",), summary=None):
@@ -287,10 +293,11 @@ FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
 THIS = 99
 
 
-def wrun(i, wf, sha=TIP, at="2026-12-23T10:00:00Z", status="completed", conclusion="success", jobs=None):
+def wrun(i, wf, sha=TIP, at="2026-12-23T10:00:00Z", status="completed", conclusion="success", jobs=None, event="push",
+         started=None):
     """A run of workflow [wf]; jobs: {name: conclusion or (conclusion, {step: conclusion}) or (.., .., log)}."""
     return {"id": i, "path": f".github/workflows/{wf}", "head_sha": sha, "status": status, "conclusion": conclusion,
-            "created_at": at, "jobs": jobs or {}}
+            "created_at": at, "run_started_at": started or at, "event": event, "jobs": jobs or {}}
 
 
 def focused(i, **k):
@@ -353,6 +360,8 @@ def tw_hub(runs, trees=None, message="x", fail=(), tip_status="ahead", short_by=
             return next(j["_log"] for js in jobs.values() for j in js if j["id"] == jid)
         rid = int(path.split("/runs/")[1].split("/")[0])
         js = jobs.get(rid, [])
+        if "filter=latest" not in path:  # GitHub's default (filter=all) also lists the jobs of earlier attempts
+            js = js + [dict(j, id=j["id"] + 5000, conclusion="failure") for j in js]
         return {"total_count": len(js), "jobs": js[:len(js) - jobs_short_by] if js else js}
     return api
 
@@ -378,6 +387,88 @@ def real_boot():
     with open(os.path.join(FIX, "bootstatic_159013617454.log"), encoding="utf-8") as f:
         log = "".join(l for l in f if not l.startswith("#"))
     return log, tr.boot_step_names(os.path.join(FIX, "boot_checks_96052f2fb.txt"))
+
+
+def unit_job(log, steps=None):
+    return wrun(5, "batch-boot.yml", jobs={"base / unit": ("success", steps or dict.fromkeys(STEPS["base / unit"], "success"), log)})
+
+
+def delta4_cases(good):
+    """Review of delta 2 (X1, X3-X5) and the twin proofs read the way devops' 3.2 reader reads them."""
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows")
+    runs = []
+    for wf in ("base.yml", "core-ci.yml", "focused-integ.yml"):
+        with open(os.path.join(root, wf), encoding="utf-8") as f:
+            text = f.read()
+        runs += re.findall(r"- name: Tested tree\n\s+run: (.+)\n", text.replace("\r\n", "\n"))
+    yield ("X1: all five Tested tree steps carry exactly tr.TESTED_SCRIPT (the echo lines it leaves out)",
+           len(runs) == 5 and set(runs) == {tr.TESTED_SCRIPT})
+    for name, src in (("static", focused(5)), ("boot-static", focused(5)), ("base / unit", pr_ci(6)),
+                      ("base / static", wrun(5, "batch-boot.yml", jobs={"base / static": "success"}))):
+        found, _t = tr.twins(R, tw_hub([src]), NOW, THIS, NAMES)
+        got = [t for t, _w in found.values() if t and t[4] == name]
+        yield (f"X1: {name} in the real shape (the step's script printed twice, then its output) is granted", len(got) == 1)
+    yield ("X1 must-fail: an echoed line beside R's that is not exactly the step's script is malformed", picked(tw_hub([unit_job(
+        tested() + "2026-12-23T10:00:00Z ##[group]Run echo TESTED-TREE " + T + "\n" + UNIT_RAN)]))[2] == "")
+    for fake in (f"##[group]Run echo TESTED-TREE {T2}", f"\x1b[36;1mecho TESTED-TREE {T2}\x1b[0m"):
+        yield (f"X1 must-fail: a line shaped like an echo but not the step's own script ({fake[:16]!r}...) is malformed",
+               picked(tw_hub([unit_job(tested() + "2026-12-23T10:00:00Z " + fake + "\n" + UNIT_RAN)]))[2] == "")
+    rerun = wrun(THIS, "batch-boot.yml", sha=R, at="2026-12-23T09:00:00Z", started="2026-12-23T12:00:00Z",
+                 jobs={"base / static": "success", "base / unit": "success"})
+    yield ("twins: this very run's own green jobs from attempt 1 are never its twin on attempt 2",
+           picked(tw_hub([rerun])) == ("", "", ""))
+    yield ("X3: two TESTED-TREE lines, R's FIRST and another second: no twin", picked(tw_hub([unit_job(
+        tested(T) + f"2026-12-23T10:00:01Z TESTED-TREE {T2}\n" + UNIT_RAN)]))[2] == "")
+    yield ("X3: a tip identical to main (it merges nothing) is not taken", picked(tw_hub(good, tip_status="identical")) == ("", "", ""))
+    yield ("X3: GitHub's jobs list is read with filter=latest (an earlier attempt's red job is not this run's)",
+           picked(tw_hub(good)) == ("5", "5", "6"))
+    for log, why in ((boot_log().replace(f"LOCAL-CHECK ok rc=0 0.1s {NAMES[0]}\n", f"LOCAL-CHECK SKIP rc=- 0.0s {NAMES[0]}\n"),
+                      "a listed step printed SKIP"),
+                     (boot_log().replace(f"LOCAL-CHECK ok rc=0 0.1s {NAMES[0]}\n", f"LOCAL-CHECK ok rc=1 0.1s {NAMES[0]}\n"),
+                      "a listed step's ok line with rc=1"),
+                     (boot_log().replace(f"Z LOCAL-CHECK ok rc=0 0.1s {NAMES[0]}\n", f"Z x LOCAL-CHECK ok rc=0 0.1s {NAMES[0]}\n"),
+                      "a listed step's ok text behind other text"),
+                     (boot_log(summary=f"FOCUSED-BOOT-STATIC {len(NAMES) + 2}/{len(NAMES) + 1} green"), "ran > planned"),
+                     (boot_log(summary=f"FOCUSED-BOOT-STATIC {len(NAMES) + 1}/{len(NAMES) + 1} RED"), "the word RED"),
+                     (boot_log() + f"2026-12-23T10:00:02Z FOCUSED-BOOT-STATIC {len(NAMES) + 1}/{len(NAMES) + 1} RED\n",
+                      "a second summary line (RED) after the green one"),
+                     (boot_log().replace("FOCUSED-BOOT-STATIC", "\x1b[36;1mFOCUSED-BOOT-STATIC"), "the summary only in colour")):
+        yield (f"X3 must-fail: boot-static with {why}", picked(tw_hub([boot(log)]))[1] == "")
+    # X4 / X5: "before this run" = before this attempt started
+    me = wrun(THIS, "batch-boot.yml", sha=R, at="2026-12-23T11:00:00Z", started="2026-12-23T12:00:00Z", status="in_progress",
+              conclusion=None)
+    yield ("X4: on a re-run attempt, a queued run made between attempt 1 and attempt 2 vetoes", picked(tw_hub(good + [me, wrun(
+        120, "strict-quests.yml", at="2026-12-23T11:30:00Z", status="queued", conclusion=None)])) == ("", "", ""))
+    yield ("X4: ... and one made after attempt 2 started does not", picked(tw_hub(good + [me, wrun(
+        120, "strict-quests.yml", at="2026-12-23T12:30:00Z", status="queued", conclusion=None)])) == ("5", "5", "6"))
+    for st, concl, want, what in (("in_progress", None, ("5", "5", "6"), "still going"), ("completed", "success", ("5", "5", "6"), "green"),
+                                  ("completed", "failure", ("", "", ""), "RED")):
+        later = [focused(130, at="2026-12-23T12:30:00Z", status=st, conclusion=concl),
+                 wrun(131, "batch-boot.yml", at="2026-12-23T12:30:00Z", status=st, conclusion=concl,
+                      jobs={"base / unit": concl or ""})]
+        if concl == "failure":
+            later = [wrun(130, "focused-integ.yml", at="2026-12-23T12:30:00Z", conclusion="failure",
+                          jobs={"static": "failure", "boot-static": "failure"}),
+                     wrun(131, "batch-boot.yml", at="2026-12-23T12:30:00Z", conclusion="failure", jobs={"base / unit": "failure"})]
+        yield (f"X5: source runs made after this attempt started, {what}: " + ("the same twins (scope's answer holds)" if want[0]
+               else "a red one still vetoes"), picked(tw_hub(good + [me] + later)) == want)
+    yield ("X3 (n10): a red base / unit of another workflow made after this run still vetoes", picked(tw_hub(good + [me, wrun(
+        140, "strict-quests.yml", at="2026-12-23T12:30:00Z", conclusion="failure", jobs={"base / unit": "failure"})]))[2] == "")
+    # the unit proof, the twin run's event
+    for log, why in ((tested() + UNIT_RAN.replace("testcases=1805", "testcases=1804"), "1804 testcases (under the floor)"),
+                     (tested() + "".join(l + "\n" for l in UNIT_RAN.splitlines() if "Z BASE-EVIDENCE" not in l), "only the echoed line"),
+                     (tested() + UNIT_RAN + "2026-12-23T10:09:01Z BASE-EVIDENCE unit testcases=1900\n", "two BASE-EVIDENCE lines"),
+                     (tested() + UNIT_RAN.replace("testcases=1805", "testcases=1805 skipped=3"), "trailing text")):
+        yield (f"unit proof must-fail: {why}", picked(tw_hub([unit_job(log)]))[2] == "")
+    yield ("unit proof: BASE-EVIDENCE testcases=N without `unit` (base_checks' older form) still counts",
+           picked(tw_hub([unit_job(tested() + UNIT_RAN.replace("BASE-EVIDENCE unit testcases=1805\n", "BASE-EVIDENCE testcases=2000\n"))]))[2] == "5")
+    yield ("unit proof must-fail: the `Unit tests actually ran` step not green", picked(tw_hub([unit_job(UNIT_LOG, steps={
+        tr.TESTED: "success", "Unit tests": "success", "Unit tests actually ran": "skipped"})]))[2] == "")
+    for ev in ("pull_request", "pull_request_target", None):
+        yield (f"twins must-fail: a {ev} run is never a twin", picked(tw_hub([dict(focused(5), event=ev)]))[0] == "")
+    yield ("twins: a STATIC proof only in an echoed line is refused", picked(tw_hub([wrun(5, "focused-integ.yml", jobs={
+        "static": ("success", dict.fromkeys(STEPS["static"], "success"),
+                   tested() + '2026-12-23T10:00:01Z \x1b[36;1mecho "BASE static: green"\x1b[0m\n')})]))[0] == "")
 
 
 def twin_cases():
@@ -497,6 +588,7 @@ def twin_cases():
     yield ("twins: R with one parent only: its own runs count, no tip asked", picked(tw_hub([focused(5, sha=R)], parents=[MAIN]))
            == ("5", "5", ""))
     yield ("twins must-fail (L3): a job list shorter than its total_count is no reuse", picked(tw_hub(good, jobs_short_by=1)) == ("", "", ""))
+    yield from delta4_cases(good)
     yield ("twins must-fail: base / unit green without `assemble` in its gradle line",
            picked(tw_hub([wrun(5, "batch-boot.yml", jobs={"base / unit": ("success", dict.fromkeys(STEPS["base / unit"], "success"),
                                                                           tested() + "./gradlew test\n")})]))[2] == "")
