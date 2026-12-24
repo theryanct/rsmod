@@ -145,8 +145,17 @@ def ci_hub(runs, jobs=None, logs=None, trees=None, message="x", fail=(), details
     return api
 
 
+class Hung(Exception):
+    pass
+
+
+MAX_SLEEPS = 2 * tr.CI_WAIT // tr.CI_STEP + 10  # more polls than any bounded wait can make
+
+
 def ci(api, event=None, slept=None):
-    """`ci` with a made-up clock: each sleep moves it on by its seconds, and is kept in [slept]."""
+    """`ci` with a made-up clock: each sleep moves it on by its seconds, and is kept in [slept]. A wait past every bound
+    (more sleeps than the 45 min allow, or a sleep that moves no time) is cut off and answered rc 99, `HUNG`: a red case,
+    never a test file that does not end (review w2, a19, d28)."""
     out, err = io.StringIO(), io.StringIO()
     clock = [0.0]
     slept = slept if slept is not None else []
@@ -154,7 +163,12 @@ def ci(api, event=None, slept=None):
     def sleep(s):
         slept.append(s)
         clock[0] += s
-    rc = tr.main(["ci", MAIN] + ([event] if event else []), api, NOW, out, err, sleep=sleep, clock=lambda: clock[0])
+        if len(slept) > MAX_SLEEPS or s <= 0:
+            raise Hung()
+    try:
+        rc = tr.main(["ci", MAIN] + ([event] if event else []), api, NOW, out, err, sleep=sleep, clock=lambda: clock[0])
+    except Hung:
+        return 99, "HUNG\n", err.getvalue()
     return rc, out.getvalue(), err.getvalue()
 
 
@@ -198,6 +212,16 @@ def wait_cases():
     twin_unit = {7: dict(CI_GOOD, **{"base / unit": "skipped", "boot": None, "reused": None})}
     ci(ci_hub(green, jobs=twin_unit, on_head=[bb(7, "queued")]), slept=s)
     yield ("wait (Z4): the head's release run whose base / unit stood down on a unit twin (boot runs): no wait", s == [])
+    for stood, why in ((("base / static",), "a static twin (the usual twin release)"), (("base / static", "base / unit"), "static and unit twins")):
+        s = []
+        twin_run = {7: dict(CI_GOOD, **dict.fromkeys(stood, "skipped"), **{"boot": None, "reused": None, "rail-gate": None})}
+        rc, out, err = ci(ci_hub(green, jobs=twin_run, on_head=[bb(7, "in_progress")]), slept=s)
+        yield (f"wait (D4-1): the head's release run whose {' and '.join(stood)} stood down on {why}: no wait, decided at once",
+               s == [] and rc == 0 and out.startswith(("reuse=", )) and "HUNG" not in out)
+    s = []
+    rc, out, err = ci(ci_hub(green, jobs={7: dict(CI_GOOD, **{"boot": None, "reused": None, "rail-gate": None})},
+                             on_head=lambda n: [bb(7)] if n < 3 else [bb(7, "completed", "success")]), slept=s)
+    yield ("wait (D4-1): ... while a release run with every base job its own (none stood down) is still waited for", s == [20, 20])
     s = []
     early = {7: dict(CI_GOOD, **{"base / unit": "skipped", "boot": "skipped", "reused": None})}
     ci(ci_hub(green, jobs=early, on_head=lambda n: [bb(7, branch="integ/r")] if n < 3 else [bb(7, "completed", "success")]), slept=s)
@@ -354,6 +378,8 @@ def tw_hub(runs, trees=None, message="x", fail=(), tip_status="ahead", short_by=
         if any(f in path for f in fail):
             raise RuntimeError("GitHub said: " + path)
         if "/contents/tools/ci/boot_checks.txt?ref=" in path:
+            if path.split("?ref=", 1)[1] != R:  # only the head commit's own copy is R's list (review d27)
+                return {"encoding": "base64", "content": base64.b64encode(b"Some other list\n").decode("ascii")}
             if isinstance(head_checks, dict):
                 return head_checks
             text = "\n".join(NAMES) + "\n" if head_checks is None else head_checks
@@ -427,6 +453,9 @@ def union_cases():
         _rc, o, e = tw(tw_hub(good, head_checks=checks))
         yield (f"2b must-fail: the head's list unreadable ({why}): no boot-static twin, the static twin stands",
                o["bootstatic"] == "" and o["static"] != "" and "boot_checks.txt" in e)
+    _rc, o, e = tw(tw_hub(good, head_checks={"encoding": "base64", "content": "abc"}))
+    yield ("2b must-fail (d15b): the head's list with a base64 error (bad padding): no boot-static twin, said unreadable",
+           o["bootstatic"] == "" and "boot_checks.txt is unreadable" in e)
     _rc, o, e = tw(tw_hub(good, fail=("/contents/",)))
     yield ("2b must-fail: the contents call fails: no boot-static twin", o["bootstatic"] == "" and o["static"] != "")
     keep = tr.boot_step_names
@@ -735,6 +764,11 @@ def twin_cases():
                again(tw_hub(good), "static=5,bootstatic=,unit=6")[0],
                again(tw_hub(good), "static=5,bootstatic=5,unit=4")[0],
                again(tw_hub(good, fail=("/git/commits/",)), "static=5,bootstatic=5,unit=6")[0]] == [0, 1, 0, 1, 1])
+    texts = [again(tw_hub(good), "static=5,bootstatic=5,unit=6")[1], again(tw_hub(good), "static=5,bootstatic=5,unit=4")[1],
+             again(tw_hub(good, fail=("/git/commits/",)), "static=5,bootstatic=5,unit=6")[1]]
+    yield (f"twins-check (contract 3, d19): rail-gate's lines all start TWIN-RECHECK, the same, changed and failed {texts}",
+           texts[0] == "TWIN-RECHECK same as scope\n" and texts[1].startswith("TWIN-RECHECK UNIT: scope said 4, now 6")
+           and texts[2].startswith("TWIN-RECHECK failed: ") and not any("REUSE" in t for t in texts))
 
 
 def main():
