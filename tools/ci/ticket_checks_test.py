@@ -199,8 +199,8 @@ want("trace: a shell's PATH walk for echo, split in halves with strace's padded 
      read(tr('3846  execve("/home/runner/.cargo/bin/echo", ["echo", "*Foo*"], 0x7fff /* 117 vars */ <unfinished ...>',
              '3846  <... execve resumed>)            = -1 ENOENT (No such file or directory)')) == (True, []))
 want("trace: traced_env sends the job summary to a file of its own under /tmp and turns the user site off",
-     t.traced_env()["GITHUB_STEP_SUMMARY"].startswith(tempfile.gettempdir()) and t.traced_env()["PYTHONNOUSERSITE"] == "1"
-     and t.traced_env()["GITHUB_STEP_SUMMARY"] != t.traced_env()["GITHUB_STEP_SUMMARY"])
+     str(t.traced_env().get("GITHUB_STEP_SUMMARY")).startswith(tempfile.gettempdir()) and t.traced_env().get("PYTHONNOUSERSITE") == "1"
+     and t.traced_env().get("GITHUB_STEP_SUMMARY") != t.traced_env().get("GITHUB_STEP_SUMMARY"))
 want("trace must-fail: an append to the runner's own step summary (no traced_env) is outside",
      read(tr('3341  openat(AT_FDCWD, "/home/runner/work/_temp/_runner_file_commands/step_summary_c0b7", '
              'O_WRONLY|O_CREAT|O_APPEND|O_CLOEXEC, 0666) = 3'))[1] == ["/home/runner/work/_temp/_runner_file_commands/step_summary_c0b7"])

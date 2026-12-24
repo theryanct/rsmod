@@ -239,6 +239,17 @@ class HookOnlyTalkRule(Tmp):
         rest = [key(f) for f in cleared["findings"] if not (f["rule"] == "wiki_page" and "wiki-cache not found" in f["msg"])]
         self.assertEqual(sorted(key(f) for f in full["findings"]), sorted(rest + [key(f) for f in part["findings"]]))
 
+    def test_wiki_only_drops_every_other_rule(self):
+        """--wiki-only keeps the Wiki rules only: another rule's error is not its finding and does not make it red."""
+        r = {"tool": "speclint", "pass": False, "findings": [
+            {"severity": "error", "rule": "item_source", "where": "a", "msg": "m"},
+            {"severity": "warn", "rule": "no_silent_talk", "where": "b", "msg": "m"},
+            {"severity": "warn", "rule": "wiki_page", "where": "c", "msg": "m"}]}
+        part = SL.wiki_part(r)
+        self.assertEqual(["no_silent_talk", "wiki_page"], [f["rule"] for f in part["findings"]])
+        self.assertTrue(part["pass"])
+        self.assertEqual(("wiki_page", "no_silent_talk"), SL.WIKI_RULES)
+
     def test_wiki_only_without_a_cache_is_red(self):
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "quest_speclint.py"), "--all", "--wiki-only",
                             "--wiki", os.path.join(self.dir, "none"), "--repo", REPO], capture_output=True, text=True)
