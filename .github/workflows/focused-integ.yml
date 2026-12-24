@@ -279,8 +279,8 @@ jobs:
           if-no-files-found: warn
 
   # A split run: all parts' results together, judged as one run's (every pattern found a test that ran, every module ran
-  # one), then uploaded under the usual names. A rerun of failed jobs reads only its own attempt's parts, so it fails
-  # here unless every part ran again: rerun the whole run.
+  # one), then uploaded under the usual names. A rerun of failed jobs, or of this job alone, reads each part's newest
+  # attempt up to this one (merge-parts), so the parts that did not run again still count.
   merge:
     needs: [split, focused]
     if: always() && needs.split.result == 'success' && needs.split.outputs.count != '1'
@@ -291,26 +291,22 @@ jobs:
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
-      - name: All parts' results
-        uses: actions/download-artifact@v4
-        with:
-          pattern: focused-part-xml-${{ github.sha }}-${{ github.run_attempt }}-*
-          merge-multiple: true
-          path: parts
       # One artifact per part (12-23 review): a part whose results are missing is red here even when another part's
-      # classes match its patterns.
+      # classes match its patterns. Each part in its own folder (12-24, run 51518701506): one folder for all let a shorter
+      # copy of a report land on a longer one (the same class ran in two parts) and leave its tail; base_checks.py
+      # merge-parts reads every copy whole, counts a report two parts wrote once, and is red on a red or broken copy.
+      # Every attempt's parts (12-24, job 159221928003): a rerun of the merge alone, or of the failed parts only, finds
+      # the parts that did not run again under an earlier attempt's name; merge-parts takes each part's newest.
       - name: Every part's results
         uses: actions/download-artifact@v4
         with:
-          pattern: focused-part-xml-${{ github.sha }}-${{ github.run_attempt }}-*
+          pattern: focused-part-xml-${{ github.sha }}-*
           path: part-dirs
-      - name: One result per part
+      - name: One result per part, merged
         env:
           COUNT: ${{ needs.split.outputs.count }}
-        run: |
-          n=$(find part-dirs -mindepth 1 -maxdepth 1 -type d | wc -l)
-          echo "FOCUSED-PARTS results=$n of $COUNT"
-          if [ "$n" != "$COUNT" ]; then echo "::error::focused: results of $n part(s), not $COUNT"; exit 1; fi
+          ATTEMPT: ${{ github.run_attempt }}
+        run: python3 -I tools/ci/base_checks.py merge-parts part-dirs parts "$COUNT" "$ATTEMPT"
       - name: Tests actually ran (all parts together)
         env:
           MODULES: ${{ inputs.module }}

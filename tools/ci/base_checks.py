@@ -16,7 +16,11 @@ its own. Written after a full suite went red on something a six-second static ch
                             judged with all parts together, by `ran ... dir`).
   split <tasks> <tests>     how focused-integ.yml runs this: one machine, or two when the in-game tests come to over
                             SPLIT_SECONDS by test_times.tsv (x SLOW_RUNNER, UNKNOWN_SECONDS for a class without a time).
-                            Prints parts=<json [{"n", "tests"}]> and count=<n>; every pattern in exactly one part.
+                            Prints parts=<json [{"n", "tests"}]> and count=<n>; every pattern in exactly one part, and
+                            patterns that can select one class in the same part.
+  merge-parts <src> <dst> [count attempt]   a split run's merge: each part's artifact folder under src into dst, one
+                            report per path; malformed XML is red, a report two parts wrote is counted once and red if
+                            either copy is. With count/attempt: parts 1..count exactly, each from its newest attempt.
   boot-static               focused-integ.yml's boot-static job: every build-free step of Batch boot's boot job (local_check.py,
                             whole), then FOCUSED-BOOT-STATIC ran/planned; red if any step is red or did not run.
   strict <filter>           the same as focused for a filtered strict run. Names that reach over a third of the quest classes
@@ -205,28 +209,167 @@ def part_count(seconds, patterns):
     return max(1, min(MAX_PARTS, patterns, math.ceil(seconds / SPLIT_SECONDS)))
 
 
+def pattern_rx(pattern):
+    """Gradle's --tests pattern as a regex over a class name (only * is special)."""
+    return re.compile(".*".join(map(re.escape, pattern.strip().split("*"))))
+
+
+def selects(pats, names=()):
+    """{pattern: the candidate class names it selects, or None = can't tell}. The candidates: every name the run knows
+    (test_times.tsv) and each pattern's own text with its stars taken out, whole and as its last dotted part."""
+    cands = set(names)
+    for x in pats:
+        bare = x.strip().replace("*", "")
+        cands |= {bare, bare.rsplit(".", 1)[-1]}
+    out = {}
+    for x in pats:
+        if CLASS_PATTERN.fullmatch(x.strip()):
+            rx = pattern_rx(x)
+            out[x] = {c for c in cands if rx.fullmatch(c)}
+        else:
+            out[x] = None
+    return out
+
+
+def overlaps(p, q, names=(), sel=None):
+    """Can one test class be selected by both patterns? `*GatedTransportsTest` and `*QuestGatedTransportsTest` both select
+    QuestGatedTransportsTest (run 51518701506). Fail-closed: a pattern that is not a plain `*Name`, `*Name*` or
+    `pkg.Name` (a method, a star inside) overlaps every other pattern."""
+    sel = sel or selects([p, q], names)
+    if sel[p] is None or sel[q] is None:
+        return True
+    return bool(sel[p] & sel[q])
+
+
+def overlap_groups(pats, names=()):
+    """The patterns in groups: two that can select one class are in one group (and so in one part)."""
+    sel = selects(pats, names)
+    group = {x: i for i, x in enumerate(pats)}
+    for i, p in enumerate(pats):
+        for q in pats[i + 1:]:
+            if group[p] != group[q] and overlaps(p, q, names, sel):
+                old, new = group[q], group[p]
+                for x in pats:
+                    if group[x] == old:
+                        group[x] = new
+    out = {}
+    for x in pats:
+        out.setdefault(group[x], []).append(x)
+    return list(out.values())
+
+
 def split_parts(tasks_text, tests, times):
     """The --tests patterns of each machine: one part (all of them), or part_count parts of about equal time (the longest
     first, each to the part with least so far, then the one with fewest patterns) when the run is in game, has two
-    patterns or more and comes to over SPLIT_SECONDS. Every pattern is in exactly one part, in its given order."""
+    patterns or more and comes to over SPLIT_SECONDS. Every pattern is in exactly one part, in its given order. Patterns
+    that can select one class stay in one part (overlap_groups): split, one class ran on two machines and the merge's
+    one folder kept the shorter report over the longer one (run 51518701506, 12-24)."""
     # A pattern given twice counts once (12-23 review): else one part could get nothing and run its whole module.
     pats = list(dict.fromkeys(x.strip() for x in tests.split(",") if x.strip()))
     ingame = any(x.endswith(":integration") for x in tasks_text.split())
     secs = {x: pattern_seconds(x, times) for x in pats}
     if not ingame or len(pats) < 2 or sum(secs.values()) <= SPLIT_SECONDS:
         return [tests]
-    n = part_count(sum(secs.values()), len(pats))
+    groups = overlap_groups(pats, times)
+    n = part_count(sum(secs.values()), len(groups))
     load, count, part = [0.0] * n, [0] * n, {}
-    for x in sorted(pats, key=lambda x: (-secs[x], pats.index(x))):
+    gsecs = [sum(secs[x] for x in g) for g in groups]
+    for gi in sorted(range(len(groups)), key=lambda i: (-gsecs[i], pats.index(groups[i][0]))):
         # fewest patterns breaks a tie: zero-time classes would otherwise all land on one part and leave another empty
         k = min(range(n), key=lambda i: (load[i], count[i], i))
-        part[x], load[k], count[k] = k, load[k] + secs[x], count[k] + 1
+        load[k], count[k] = load[k] + gsecs[gi], count[k] + len(groups[gi])
+        for x in groups[gi]:
+            part[x] = k
     return [",".join(x for x in pats if part[x] == k) for k in range(n)]
 
 
-def parts_problems(tests, parts):
-    """Why a split is wrong (empty = right): more than MAX_PARTS, an empty part, a pattern in two parts or in none, or one
-    that no input named. A one-part run must be the patterns exactly as given."""
+def parts_problems(tests, parts, names=()):
+    """Why a split is wrong (empty = right): more than MAX_PARTS, an empty part, a pattern in two parts or in none, one
+    that no input named, or two patterns in different parts that can select one class (overlaps). A one-part run must be
+    the patterns exactly as given."""
+    cross = []
+    if len(parts) > 1:
+        where = {x.strip(): i for i, p in enumerate(parts, 1) for x in p.split(",") if x.strip()}
+        pats = list(where)
+        sel = selects(pats, names)
+        for i, p in enumerate(pats):
+            for q in pats[i + 1:]:
+                if where[p] != where[q] and overlaps(p, q, names, sel):
+                    cross.append(f"{p} (part {where[p]}) and {q} (part {where[q]}) can select one class: one class on two machines")
+    return cross + _parts_shape(tests, parts)
+
+
+PART_DIR_RX = re.compile(r"focused-part-xml-[0-9a-f]{40}-(\d+)-(\d+)")
+
+
+def pick_parts(names, count, attempt):
+    """([folder per part 1..count], problems): each part's artifact from the newest attempt up to this one. A rerun of
+    the merge alone, or of failed parts only, finds the parts that did not run again under an earlier attempt's name
+    (job 159221928003 found 0 of 3 when it asked only its own attempt)."""
+    best = {}
+    for d in names:
+        m = PART_DIR_RX.fullmatch(d)
+        if not m:
+            return [], [f"{d}: not a focused-part-xml-<sha>-<attempt>-<part> folder"]
+        a, n = int(m.group(1)), int(m.group(2))
+        if a <= attempt and (n not in best or a > best[n][0]):
+            best[n] = (a, d)
+    want = list(range(1, count + 1))
+    bad = [f"part {n}: no results in attempts 1-{attempt}" for n in want if n not in best]
+    bad += [f"part {n}: results, but the run has {count} parts" for n in sorted(best) if n not in want]
+    return [best[n][1] for n in want if n in best], bad
+
+
+def merge_parts(src, dst, count=None, attempt=None):
+    """focused-integ.yml's merge (12-24, run 51518701506): each part's artifact in its own folder under [src], merged into
+    [dst] with one report per file path. Downloading every part into ONE folder let a shorter copy of a report land on a
+    longer one and leave its tail. Here every copy is read on its own first: a copy that is not well-formed XML is red;
+    the same report from two parts (one class on two machines) is counted once, and each copy must be green: a red copy
+    is red, and it is the copy kept. With [count] and [attempt]: exactly parts 1..count, each from its newest attempt
+    (pick_parts). -> (problems, lines)"""
+    import shutil
+    if os.path.exists(dst) and os.listdir(dst):
+        return [f"{dst} is not empty: the merge writes a fresh folder"], []
+    copies, bad, lines = {}, [], []
+    parts = sorted(d for d in os.listdir(src) if os.path.isdir(os.path.join(src, d))) if os.path.isdir(src) else []
+    if count is not None:
+        parts, bad = pick_parts(parts, count, attempt)
+        if bad:
+            return bad, []
+        lines.append("FOCUSED-PARTS " + " ".join(f"{i}={d.rsplit('-', 2)[1]}" for i, d in enumerate(parts, 1)) + f" (attempt per part, this is {attempt})")
+    if not parts:
+        return [f"{src}: no part folders"], []
+    for part in parts:
+        base = os.path.join(src, part)
+        for dirpath, _dirs, files in os.walk(base):
+            for fn in sorted(files):
+                if not (fn.startswith("TEST-") and fn.endswith(".xml")):
+                    continue
+                path = os.path.join(dirpath, fn)
+                rel = os.path.relpath(path, base).replace(os.sep, "/")
+                try:
+                    root = ET.parse(path).getroot()
+                except ET.ParseError as e:
+                    bad.append(f"{part}/{rel}: not well-formed XML ({e})")
+                    continue
+                red = any(t.find("failure") is not None or t.find("error") is not None for t in root.iter("testcase"))
+                copies.setdefault(rel, []).append((part, path, red))
+    for rel, cs in sorted(copies.items()):
+        if len(cs) > 1:
+            reds = [p for p, _x, r in cs if r]
+            lines.append(f"FOCUSED-DUP {rel} parts={','.join(p for p, _x, _r in cs)} red={','.join(reds) or 'none'} (counted once)")
+            if reds:
+                bad.append(f"{rel}: red in {', '.join(reds)} (the same class ran in {len(cs)} parts; a red copy is red)")
+        keep = next((c for c in cs if c[2]), cs[0])
+        out = os.path.join(dst, *rel.split("/"))
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        shutil.copyfile(keep[1], out)
+    lines.append(f"FOCUSED-MERGE parts={len(parts)} reports={len(copies)} copies={sum(map(len, copies.values()))} "
+                 f"dups={sum(len(c) > 1 for c in copies.values())} bad={len(bad)}")
+    return bad, lines
+
+
+def _parts_shape(tests, parts):
     pats = list(dict.fromkeys(x.strip() for x in tests.split(",") if x.strip()))
     if len(parts) == 1:
         return [] if parts[0] == tests else [f"one part, but not the patterns as given: {parts[0]!r}"]
@@ -576,8 +719,9 @@ def main(argv):
         return 1 if bad else 0
     if cmd == "split" and len(argv) == 3:
         import json
-        parts = split_parts(argv[1], argv[2], test_times())
-        bad = parts_problems(argv[2], parts)
+        times = test_times()
+        parts = split_parts(argv[1], argv[2], times)
+        bad = parts_problems(argv[2], parts, times)
         for x in bad:  # fail closed: a wrong split never reaches the machines
             print("::error::split: " + x)
         if bad:
@@ -585,6 +729,18 @@ def main(argv):
         print("parts=" + json.dumps([{"n": i + 1, "tests": x} for i, x in enumerate(parts)]))
         print(f"count={len(parts)}")
         return 0
+    if cmd == "merge-parts" and len(argv) in (3, 5):
+        try:
+            count, attempt = (int(argv[3]), int(argv[4])) if len(argv) == 5 else (None, None)
+        except ValueError:
+            print("::error::merge: count and attempt must be numbers")
+            return 1
+        bad, lines = merge_parts(argv[1], argv[2], count, attempt)
+        for x in lines:
+            print(x)
+        for x in bad:
+            print("::error::merge: " + x)
+        return 1 if bad else 0
     if cmd == "ran-part" and len(argv) == 3:
         bad = ran_problems(argv[1], argv[2], modules=False)
         for x in bad:
