@@ -3,7 +3,8 @@
 
 A release runs only the tests it touches (Ryan 2026-12-19); the daily run on main runs everything. From
 `git diff --name-only <base>...HEAD`, every changed file must be covered by one of these rules:
-  core      tools/ci/core_paths.tsv (one list, one reason per line): everything runs.
+  core      tools/ci/core_paths.tsv (one list, one reason per line): everything runs. One exception (#1530 item 9):
+            sweeps.tsv when its change only adds well-formed rows for tests the change adds (short_release.sweeps_form).
   module    content/<...>/<module>: that module's own tests, plus every quest test that imports its packages
             (content/quests: the changed quest's package).
   uses      any Kotlin file in api/, content/ or server/: the tests that use it, directly or through one other file (uses.py).
@@ -48,6 +49,7 @@ PKG_RX = re.compile(r"^package\s+([\w.]+)", re.M)
 IMPORT_RX = re.compile(r"^import\s+([\w.]+)", re.M)
 CLASS_RX = re.compile(r"^(?:internal\s+|private\s+)?class\s+(\w+)", re.M)
 OUT = os.path.join(".data", "ci", "affected-tests.txt")
+SWEEPS = "tools/ci/sweeps.tsv"
 
 
 def git(*args):
@@ -180,6 +182,177 @@ def name_hits(names):
         if any(x.search(text) for x in pats):
             tests.update(f"{pkg}.{c}" for c in cls)
     return pkgs, tests
+
+
+DEATH_RES = "api/death/src/main/resources/org/rsmod/api/death/"
+DROP_TABLES, CLUE_DROPS = DEATH_RES + "drop_tables.tsv", DEATH_RES + "clue_drops.tsv"
+HEADS = ("table", "shared")  # drop_tables.tsv: a block starts at `table <npc id>` or `shared <name>`
+
+
+NPC_SYMS = "content/other/gallery/src/main/resources/org/rsmod/content/other/gallery/npcs.tsv"  # id, symbol, name
+# What a drop_tables.tsv block holds besides its head (NpcDropTables.kt); any other kind of row: the wide pick.
+DROP_ROWS = ("main", "sharedref", "tertiary", "always", "alwaysref", "rolls")
+# The test that loads the whole real table. It shares api/death with both files, so the module's own tests pick it on
+# every change to them (no pick of its own here: release_plan_test's drop_rows_cases pin that it is picked).
+DROP_LOAD_TEST = "AmoxliatlDropTableTest"
+# clue_drops.tsv narrows only when the judged tree holds this test and it loads the real file through ClueDrops (review
+# 3a D): the picker's reading is then not the only guard. Until a content item brings it, a clue change is judged wide.
+CLUE_LOAD_TEST = "ClueDropsLoadTest"
+CLUE_LOAD_MARKS = ("ClueDrops.load", "clue_drops.tsv")
+# Tests that take every boss spec (they fight, place or load each boss, naming none): picked with every narrow drop pick,
+# since a new npc's table reaches them without its symbol (review 3a B). release_plan_test fails when a test reads every
+# spec and is not on this list.
+EVERY_SPEC_MARK = re.compile(r"\bBossSpecLoader\s*\.\s*(?:loadAll|loadQuestBosses)\s*\(")
+EVERY_SPEC_TESTS = frozenset({
+    "BossEveryAttacksTest", "BossRegistryTest", "BossSafeLogoutTileTest", "BossSpecFightTest", "BossSpecLoadTest",
+    "BossSpecQueuedHitsTest", "BossToolkitKeysTest", "CrashSiteFenceTest", "DemonicGorillaFightTest", "DukeSucellusShutTest",
+    "GiantMoleBurrowTest", "ScurriusFightTest", "SelfStartingBossesTest",
+})
+
+
+def clue_load_test(files):
+    """The path of CLUE_LOAD_TEST in [files] ({path: source}) when it loads the real clue file through ClueDrops, else None."""
+    for p, k in files.items():
+        if k.is_test and os.path.basename(p) == CLUE_LOAD_TEST + ".kt" and all(m in k.text for m in CLUE_LOAD_MARKS):
+            return p
+    return None
+
+
+def _cells(text):
+    """The rows of a drop file as the loaders read them: comment cut, line trimmed, blank lines skipped, cells trimmed."""
+    # Lines end only at LF, CR or CRLF, as readLines() ends them (review 3a A): str.splitlines() also cuts at form feeds,
+    # U+0085, U+2028 and other characters the loader keeps inside a line.
+    return [[c.strip() for c in l.split("#", 1)[0].strip().split("\t")] for l in re.split(r"\r\n|\r|\n", text)
+            if l.split("#", 1)[0].strip()]
+
+
+PLAIN_RX = re.compile(r"[\t\n\r\x20-\x7e]*")
+
+
+def _int(cell):
+    """The cell as Kotlin's String.toInt() reads a plain id or count here, else None (unsure: the wide pick)."""
+    return int(cell) if re.fullmatch(r"\d{1,9}", cell) else None
+
+
+def _drop_blocks(text):
+    """drop_tables.tsv as NpcDropTables.kt reads it: [(head, rows)], a block running from its `table`/`shared` line to
+    the next one (blank lines and comments end nothing). head: ("table", (ids...)) / ("shared", name); rows before the
+    first head get head None. None when a head or a row can't be read the way the loader reads it."""
+    out = [(None, [])]
+    for r in _cells(text):
+        if r[0] in HEADS:
+            if len(r) < 2 or not r[1]:
+                return None
+            if r[0] == "table":
+                ids = tuple(_int(i) for i in r[1].split(","))
+                if None in ids:
+                    return None
+                out.append((("table", ids), []))
+            else:
+                out.append((("shared", r[1]), []))
+        elif r[0] in DROP_ROWS:
+            out[-1][1].append(tuple(r))
+        else:
+            return None
+    return out
+
+
+def _clue_rows(text):
+    """clue_drops.tsv's `clue` rows as ClueDrops.kt reads them: (tier, npc ids, num, den). None when one would not load
+    (fewer than five cells, an id, numerator or denominator that isn't a plain number, a denominator of 0)."""
+    out = []
+    for r in _cells(text):
+        if r[0] != "clue":
+            continue
+        if len(r) < 5:
+            return None
+        ids = tuple(_int(i) for i in r[2].split(","))
+        num, den = _int(r[3]), _int(r[4])
+        if None in ids or num is None or not den:
+            return None
+        out.append((r[1], ids, num, den))
+    return out
+
+
+def _added(old, new):
+    """The items of [new] that aren't [old]'s, when [new] is [old] in its order with items put in between; else None."""
+    added, i = [], 0
+    for x in new:
+        if i < len(old) and x == old[i]:
+            i += 1
+        else:
+            added.append(x)
+    return added if i == len(old) else None
+
+
+def npc_symbols(ids):
+    """{npc id: symbol} for [ids] from the gallery's npc list (the cache's names); an id it lacks is left out."""
+    want, out = {str(i) for i in ids}, {}
+    for l in re.split(r"\r\n|\r|\n", show("HEAD", NPC_SYMS)):  # lines end only at LF / CR (finding 4)
+        p = l.split("\t")
+        if len(p) > 1 and p[0] in want and p[1].strip():  # an empty symbol cell is no symbol (review 3a E)
+            out[int(p[0])] = p[1].strip()
+    return out
+
+
+def added_drop_keys(base, path, sources_text):
+    """#1530 item 10. drop_tables.tsv or clue_drops.tsv where the change only ADDS whole new entries -> {"ids": the new npc
+    ids, "names": their npc symbols, "shared": the new shared table names}. Both files are read the way their loaders
+    read them (NpcDropTables.kt, ClueDrops.kt), old and new: every old block (or clue row) must still be there with the
+    same rows in the same order, so nothing was edited, removed or put inside a block; every added head's ids (lists
+    split and trimmed) and every added clue row's ids are new to the file, and no two added entries share one; every
+    added row is of a kind the loader reads, clue rows with the numbers it reads. None otherwise, and None when an id
+    has no npc symbol or a main script names a new shared table: then the file is judged as before, by every name in
+    its changed rows. sources_text: [(path, text)] of the main (non-test) sources."""
+    mb = git("merge-base", base, "HEAD").strip()
+    old_text, new_text = show(mb, path), show("HEAD", path)
+    # Only tab, LF, CR and printable ASCII (SHIP 3.3 finding 1): any other character may trim, split or compare one way
+    # here and another in the Kotlin loader (U+0085: Python's strip() drops it, Kotlin's trim() keeps it). Such a file
+    # is judged wide, by every name in its changed rows; no table of look-alike whitespace to keep up.
+    if not all(PLAIN_RX.fullmatch(t) for t in (old_text, new_text)):
+        return None
+    ids, shared = [], []
+    if path == DROP_TABLES:
+        old, new = _drop_blocks(old_text), _drop_blocks(new_text)
+        added = None if old is None or new is None else _added(old, new)
+        if added is None:
+            return None
+        if any(head is None for head, _rows in added):
+            return None  # rows before the first head
+        had_ids = {i for head, _ in old if head and head[0] == "table" for i in head[1]}
+        had_shared = {head[1] for head, _ in old if head and head[0] == "shared"}
+        had_shared |= {r[1] for _h, rows in old for r in rows if r[0] in ("sharedref", "alwaysref") and len(r) > 1}
+        for (kind, key), _rows in added:
+            if kind == "table":
+                if set(key) & had_ids or len(set(key)) != len(key) or set(key) & set(ids):
+                    return None  # an npc that has a table already: the later block would replace it
+                ids += key
+            elif key in had_shared or key in shared:
+                return None
+            else:
+                shared.append(key)
+    elif path == CLUE_DROPS:
+        old, new = _clue_rows(old_text), _clue_rows(new_text)
+        added = None if old is None or new is None else _added(old, new)
+        if not added:
+            return None
+        had = {i for row in old for i in row[1]}
+        for _tier, row_ids, _n, _d in added:
+            if set(row_ids) & had:
+                return None  # an npc that has clue rows already
+            ids += [i for i in row_ids if i not in ids]
+    else:
+        return None
+    if not ids and not shared:
+        return None
+    names = npc_symbols(ids)
+    if len(names) != len(set(ids)):
+        return None  # an npc id without a symbol: its tests can't be found
+    if shared:
+        rx = re.compile(r"(?<![\w])(" + "|".join(sorted(map(re.escape, shared))) + r")(?![\w])")
+        if any(rx.search(t) for _p, t in sources_text):
+            return None  # a script reads a new shared table
+    return {"ids": set(ids), "names": set(names.values()), "shared": set(shared)}
 
 
 def core_paths():
@@ -373,7 +546,29 @@ def select(base, changed, src):
                 pick_module(m, f"module: {c}")
             if not changed_lines(base, c):
                 found.add(c)  # only its file mode changed
-            named(row_names(base, c), f"names in {name}")
+            clue_test = clue_load_test(src.files)
+            keys = added_drop_keys(base, c, [(p, k.text) for p, k in src.files.items()
+                                             if "/src/main/" in p]) if c in (DROP_TABLES, CLUE_DROPS) else None
+            if c == CLUE_DROPS and keys is not None and clue_test is None:
+                keys = None  # no test loads the real clue file through ClueDrops: judged wide (review 3a D)
+            if keys is not None:  # #1530 item 10: only new entries; their npcs' tests and the loader's, not every row name
+                # The new ids, shared names and npc symbols anywhere in a test's text, also inside a longer string (an
+                # inline spec's `main = \"duke_sucellus_awake\"`, review 3a B).
+                words = sorted({str(i) for i in keys["ids"]} | keys["shared"] | keys["names"])
+                rx = re.compile(r"(?<![\w])(" + "|".join(map(re.escape, words)) + r")(?![\w])")
+                for p, k in src.files.items():
+                    if k.is_test and rx.search(k.text):
+                        pick(p, f"keys in {name}: {', '.join(words)[:60]}")
+                    elif k.is_test and (EVERY_SPEC_MARK.search(k.text) or any(
+                            cl.split(".")[-1] in EVERY_SPEC_TESTS for cl in src.test_classes(p))):
+                        pick(p, f"{name}: a test over every boss spec")
+                if c == CLUE_DROPS:
+                    pick(clue_test, f"{name}: {CLUE_LOAD_TEST} loads it through ClueDrops")
+                named(keys["names"], f"npcs of {name}'s new entries: {', '.join(sorted(keys['names']))[:60]}")
+                notes.append(f"{name}: only new entries, for {len(keys['ids'])} new npc(s) and "
+                             f"{len(keys['shared'])} new shared table(s): {', '.join(sorted(keys['names']) + sorted(keys['shared']))[:80]}")
+            else:
+                named(row_names(base, c), f"names in {name}")
         if not c.endswith((".kt", ".java")):
             readers = src.in_string.get(name, set())
             folder = os.path.basename(os.path.dirname(c))
@@ -416,9 +611,19 @@ def main(argv):
         return 0
 
     rows = core_paths()
-    core = [(c, core_reason(c, rows)) for c in changed if core_reason(c, rows)]
+    # #1530 item 9: sweeps.tsv changed only by added rows for test classes this change adds (short_release rule 2c's
+    # form, one function) is no core change: those tests are picked. Anything else in that file stays core.
+    sweep_rows, sweep_notes = [], []
+    if SWEEPS in changed:
+        import short_release  # noqa: PLC0415 (its rule 2c, never a copy)
+        _d, _n, (sweep_rows, why) = short_release.sweeps_form_at(git("merge-base", base, "HEAD").strip(), "HEAD")
+        if why:
+            sweep_rows = []
+            sweep_notes = [f"core {SWEEPS}: {w}" for w in why]
+    core = [(c, core_reason(c, rows)) for c in changed if core_reason(c, rows) and not (c == SWEEPS and sweep_rows)]
     if core:
-        return done(f"mode=full ({len(core)} core file(s), e.g. {core[0][0]}: {core[0][1]})", [f"core {c}: {r}" for c, r in core])
+        return done(f"mode=full ({len(core)} core file(s), e.g. {core[0][0]}: {core[0][1]})",
+                    sweep_notes + [f"core {c}: {r}" for c, r in core])
     limit = limits()
     src = uses.Sources(steps=int(limit["steps"]), hub=int(limit["hub"]))
     picks, unknown, notes = select(base, changed, src)
