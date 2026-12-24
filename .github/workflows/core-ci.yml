@@ -29,6 +29,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # The tree this job really builds (a pull_request run checks out refs/pull/N/merge, not the head): a twin counts
+      # only for this tree (tools/ci/tree_reuse.py, release 3 B1).
+      - name: Tested tree
+        run: echo "TESTED-TREE $(git rev-parse 'HEAD^{tree}')"
 
       # A PR that changes only **/*.md and docs/** needs no build. Anything else, a push, the daily run, or a diff that
       # can't be read: the real build (fails closed).
