@@ -994,6 +994,170 @@ def compiled_count_cases(full, base):
         if n != "nightly-ci.yml" and any("download-artifact" in s and "name: compiled-" in s for s in steps):
             others.append(n)
     yield f"compiled: no other workflow downloads base's compiled classes {others}", others == []
+    yield from own_upload_cases(wf)
+
+
+def artifact_steps(text):
+    """{job: [("up" | "down", name or pattern or "*")]} in step order. A download with neither name nor pattern takes
+    every artifact of the run: "*". Line-based (a regex reader, not a YAML parser); CRLF reads as LF."""
+    out = {}
+    jobs = text.replace("\r\n", "\n").split("\njobs:\n", 1)[-1]
+    for block in re.split(r"\n(?=  [A-Za-z0-9_-]+:\n)", "\n" + jobs):
+        job = block.strip().split(":", 1)[0]
+        for step in re.split(r"\n\s*- (?=name: |uses: )", block):
+            name = re.search(r"\n\s+name: ([^\n]+)", step)  # the whole line: ${{ github.sha }} holds spaces
+            pattern = re.search(r"\n\s+pattern: ([^\n]+)", step)
+            if "actions/upload-artifact" in step and name:
+                out.setdefault(job, []).append(("up", name.group(1).strip().strip("'\"")))
+            elif "actions/download-artifact" in step:
+                want = (pattern or name).group(1).strip().strip("'\"") if (pattern or name) else "*"
+                out.setdefault(job, []).append(("down", want))
+    return out
+
+
+def own_downloads(text):
+    """[(job, download pattern or name, upload name)] where a job's download-artifact step could match an artifact the
+    same job uploaded in an earlier step: GitHub may not serve it yet (run 51543678680, 12-24, red with no test failed).
+    Matched as download-artifact does (a glob: *, ?, [!x]); ${{ ... }} stands for itself on both sides."""
+    import fnmatch
+    out = []
+    for job, steps in artifact_steps(text).items():
+        uploads = []
+        for kind, x in steps:
+            if kind == "up":
+                uploads.append(x)
+            else:
+                out += [(job, x, u) for u in uploads if fnmatch.fnmatchcase(u, x)]
+    return out
+
+
+REPORTS = (("nightly-ci.yml", "report"), ("batch-boot.yml", "failures"))  # the two failure reports
+
+
+def run_members(texts, wf):
+    """wf and every workflow it calls (uses: ./.github/workflows/x.yml), recursively: the jobs of one run."""
+    seen, todo = set(), [wf]
+    while todo:
+        n = todo.pop()
+        if n in seen or n not in texts:
+            continue
+        seen.add(n)
+        todo += re.findall(r"uses: \./\.github/workflows/([A-Za-z0-9_.-]+)", texts[n])
+    return sorted(seen)
+
+
+def report_misses(texts):
+    """[(report workflow, workflow, failures-* name)]: an artifact named failures-* uploaded in a run that the run's
+    failure report job neither downloads nor uploads itself, so its rows would be dropped (16b review B1, 12-24)."""
+    import fnmatch
+    out = []
+    for wf, job in REPORTS:
+        steps = artifact_steps(texts[wf]).get(job, [])
+        downs, own = [x for k, x in steps if k == "down"], {x for k, x in steps if k == "up"}
+        out += [(wf, n, u) for n in run_members(texts, wf) for s in artifact_steps(texts[n]).values() for k, u in s
+                if k == "up" and u.startswith("failures-") and u not in own and not any(fnmatch.fnmatchcase(u, d) for d in downs)]
+    return out
+
+
+def job_steps(text, job):
+    """The step blocks of one job, in order (the same line-based reading as artifact_steps)."""
+    jobs = text.replace("\r\n", "\n").split("\njobs:\n", 1)[-1]
+    for block in re.split(r"\n(?=  [A-Za-z0-9_-]+:\n)", "\n" + jobs):
+        if block.strip().split(":", 1)[0] == job:
+            return re.split(r"\n\s*- (?=name: |uses: )", block)[1:]
+    return []
+
+
+def own_copied(text, job="report"):
+    """None when the job copies its own failures-* upload's `path` into the folder `failures.py show` reads, in a step
+    before that show; else why not (16b review B3: without it the report job's own check rows are lost, silently)."""
+    steps = job_steps(text, job)
+    own = [s for s in steps if "actions/upload-artifact" in s and re.search(r"\n\s+name: failures-", s)]
+    path = re.search(r"\n\s+path: ([^\n]+)", own[0]) if own else None
+    show = [i for i, s in enumerate(steps) if re.search(r"failures\.py show (\S+)", s)]
+    if not path or not show:
+        return "no own failures upload with a path, or no failures.py show step"
+    src, dest = path.group(1).strip(), re.search(r"failures\.py show (\S+)", steps[show[0]]).group(1)
+    for s in steps[:show[0]]:
+        if any(re.search(r"\bcp\b", x) and src in x and dest in x for x in s.splitlines() if not x.strip().startswith("#")):
+            return None
+    return f"no step before `failures.py show {dest}` copies {src} into it"
+
+
+KINDS = {"part", "report", "static", "unit", "ingame", "boot"}  # every failures-* list the workflows upload (12-24)
+
+
+def all_reach(texts):
+    """(ok, why): every failures-* artifact reaches its run's failure report, and the reader saw every kind of list,
+    so a reader that sees none proves nothing (16b review R9)."""
+    miss = report_misses(texts)
+    names = {u for t in texts.values() for s in artifact_steps(t).values() for k, u in s if k == "up" and u.startswith("failures-")}
+    kinds = {u.split("-$")[0].split("-")[1] for u in names}
+    return miss == [] and kinds >= KINDS, f"{len(names)} names, kinds {sorted(kinds)}, missed {miss}, kinds not seen {sorted(KINDS - kinds)}"
+
+
+def own_upload_cases(wf):
+    texts = {}
+    for n in sorted(os.listdir(wf)):
+        with open(os.path.join(wf, n), encoding="utf-8") as f:
+            texts[n] = f.read()
+    bad = [(n, *x) for n, t in texts.items() for x in own_downloads(t)]
+    yield f"artifacts: no job downloads an artifact it uploaded itself {bad}", bad == []
+    night = texts["nightly-ci.yml"]
+    yield f"artifacts: the daily's report copies its own failures in before the report ({own_copied(night)})", own_copied(night) is None
+    cp = "          if [ -d .data/failures ]; then cp -R .data/failures/. .data/all-failures/report/; fi\n"
+    yield "artifacts (must fail): ... the cp line removed", cp in night and own_copied(night.replace(cp, "")) is not None
+    yield "artifacts (must fail): ... also from a CRLF copy", own_copied(night.replace(cp, "").replace("\n", "\r\n")) is not None
+    own_step = re.search(r"      - name: This job's own failures\n(?:        [^\n]*\n|          [^\n]*\n)+", night)
+    show_step = re.search(r"      - name: Failure report\n(?:        [^\n]*\n)+", night)
+    moved = night.replace(own_step.group(0), "").replace(show_step.group(0), show_step.group(0) + own_step.group(0)) if (
+        own_step and show_step) else night
+    yield "artifacts (must fail): ... the copy moved after the report", moved != night and own_copied(moved) is not None
+    yield "artifacts (must fail): ... the cp line commented out", own_copied(night.replace(cp, cp.replace("          if ", "          # if "))) is not None
+    yield "artifacts (must fail): ... a copy into another folder (.data/other/report/)", own_copied(
+        night.replace(cp, cp.replace(".data/all-failures/report/", ".data/other/report/"))) is not None
+    yield "artifacts: ... the real file as CRLF still copies its own failures in", own_copied(night.replace("\n", "\r\n")) is None
+    ok, why = all_reach(texts)
+    yield f"artifacts: every failures-* artifact of every workflow reaches the failure report ({why})", ok
+    no_base = {n: t for n, t in texts.items() if n != "base.yml"}
+    yield f"artifacts (must fail): a reader that sees no base.yml (no static/unit/ingame list) is no proof ({all_reach(no_base)[1]})", (
+        not all_reach(no_base)[0])
+    blind = {n: re.sub(r"(\n\s+pattern: )failures-[^\n]*", r"\1nothing-at-all", t) for n, t in texts.items()}
+    lost = {(w, u.split("-$")[0]) for w, _, u in report_misses(blind)}
+    yield (f"artifacts (must fail): with no failures download in either report, every other job's list is missed in both {sorted(lost)}",
+           {("nightly-ci.yml", f"failures-{k}") for k in ("part", "static", "unit", "ingame")} <= lost
+           and {("batch-boot.yml", f"failures-{k}") for k in ("part", "static", "unit", "ingame", "boot", "report")} <= lost)
+    bb = texts["batch-boot.yml"]
+    narrow = bb.replace("pattern: failures-*-${{ github.sha }}-${{ github.run_id }}\n          path: .data/failures",
+                        "pattern: failures-part-*-${{ github.sha }}-${{ github.run_id }}\n          path: .data/failures")
+    yield "artifacts (must fail): Batch boot's report narrowed to failures-part-* misses failures-boot", narrow != bb and (
+        "batch-boot.yml", "failures-boot") in {(w, u.split("-$")[0]) for w, _, u in report_misses({**texts, "batch-boot.yml": narrow})}
+    with open(os.path.join(HERE, "fixtures", "nightly-ci_6fe90ce63.yml"), encoding="utf-8") as f:
+        real = f.read()  # main's nightly-ci.yml at the 12-24 red daily's own commit
+    yield "artifacts (must fail): the real 12-24 report step (pattern failures-*) is caught", own_downloads(real) == [
+        ("report", "failures-*-${{ github.sha }}-${{ github.run_id }}", "failures-report-${{ github.sha }}-${{ github.run_id }}")]
+    yield "artifacts (must fail): ... also from a CRLF copy", own_downloads(real.replace("\n", "\r\n")) == own_downloads(real) != []
+    part_only = real.replace("pattern: failures-*-", "pattern: failures-part-*-")
+    yield "artifacts: failures-part-* alone is no own download", own_downloads(part_only) == []
+    yield ("artifacts (must fail): ... but drops base.yml's failures-static/-unit/-ingame from the daily's report",
+           {u.split("-$")[0] for w, _, u in report_misses({**texts, "nightly-ci.yml": part_only}) if w == "nightly-ci.yml"} >= {
+               "failures-static", "failures-unit", "failures-ingame"})
+    rail = {**texts, "base.yml": texts["base.yml"].replace("name: failures-static-", "name: failures-rail-")}
+    yield "artifacts (must fail): a failures artifact whose name starts with r (failures-rail-*) misses the daily's report", [
+        u.split("-$")[0] for w, _, u in report_misses(rail) if w == "nightly-ci.yml"] == ["failures-rail"]
+    yield "artifacts: a daily run's jobs are nightly-ci's and base.yml's; Batch boot's take in both", (
+        run_members(texts, "nightly-ci.yml") == ["base.yml", "nightly-ci.yml"]
+        and {"base.yml", "nightly-ci.yml", "batch-boot.yml"} <= set(run_members(texts, "batch-boot.yml")))
+    up = "jobs:\n  j:\n    steps:\n      - name: Up\n        uses: actions/upload-artifact@v4\n        with:\n          name: own-x\n"
+    down_name = "      - name: Down\n        uses: actions/download-artifact@v4\n        with:\n          name: own-x\n"
+    down_all = "      - name: Down\n        uses: actions/download-artifact@v4\n        with:\n          path: d\n"
+    yield "artifacts (must fail): a download by name of its own upload", own_downloads(up + down_name) == [("j", "own-x", "own-x")]
+    yield "artifacts (must fail): a download with neither name nor pattern (every artifact) after an upload", own_downloads(
+        up + down_all) == [("j", "*", "own-x")]
+    yield "artifacts: a download before the upload is no own download", own_downloads(
+        "jobs:\n  j:\n    steps:\n" + down_name + up.split("steps:\n", 1)[1]) == []
+    split = real.replace("      - name: Every failure, parts first\n", "  later:\n    needs: report\n    steps:\n      - name: Every failure, parts first\n")
+    yield "artifacts: another job downloading it (after needs) is fine", "  later:\n" in split and own_downloads(split) == []
 
 
 def part_cases():
