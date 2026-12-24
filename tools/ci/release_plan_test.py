@@ -989,6 +989,18 @@ def own_copied(text, job="report"):
     return f"no step before `failures.py show {dest}` copies {src} into it"
 
 
+KINDS = {"part", "report", "static", "unit", "ingame", "boot"}  # every failures-* list the workflows upload (12-24)
+
+
+def all_reach(texts):
+    """(ok, why): every failures-* artifact reaches its run's failure report, and the reader saw every kind of list,
+    so a reader that sees none proves nothing (16b review R9)."""
+    miss = report_misses(texts)
+    names = {u for t in texts.values() for s in artifact_steps(t).values() for k, u in s if k == "up" and u.startswith("failures-")}
+    kinds = {u.split("-$")[0].split("-")[1] for u in names}
+    return miss == [] and kinds >= KINDS, f"{len(names)} names, kinds {sorted(kinds)}, missed {miss}, kinds not seen {sorted(KINDS - kinds)}"
+
+
 def own_upload_cases(wf):
     texts = {}
     for n in sorted(os.listdir(wf)):
@@ -1006,11 +1018,11 @@ def own_upload_cases(wf):
     moved = night.replace(own_step.group(0), "").replace(show_step.group(0), show_step.group(0) + own_step.group(0)) if (
         own_step and show_step) else night
     yield "artifacts (must fail): ... the copy moved after the report", moved != night and own_copied(moved) is not None
-    miss = report_misses(texts)
-    names = sorted({u for t in texts.values() for s in artifact_steps(t).values() for k, u in s if k == "up" and u.startswith("failures-")})
-    kinds = {u.split("-$")[0].split("-")[1] for u in names}
-    yield (f"artifacts: every failures-* artifact of every workflow ({len(names)}: {sorted(kinds)}) reaches the failure report {miss}",
-           miss == [] and kinds >= {"part", "report", "static", "unit", "ingame", "boot"})
+    ok, why = all_reach(texts)
+    yield f"artifacts: every failures-* artifact of every workflow reaches the failure report ({why})", ok
+    no_base = {n: t for n, t in texts.items() if n != "base.yml"}
+    yield f"artifacts (must fail): a reader that sees no base.yml (no static/unit/ingame list) is no proof ({all_reach(no_base)[1]})", (
+        not all_reach(no_base)[0])
     blind = {n: re.sub(r"(\n\s+pattern: )failures-[^\n]*", r"\1nothing-at-all", t) for n, t in texts.items()}
     lost = {(w, u.split("-$")[0]) for w, _, u in report_misses(blind)}
     yield (f"artifacts (must fail): with no failures download in either report, every other job's list is missed in both {sorted(lost)}",
