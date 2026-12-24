@@ -170,7 +170,14 @@ def traced(name, root, trace_dir, strace=STRACE, here=HERE):
     path_dirs = {os.path.normpath(d) for d in env.get("PATH", "").split(os.pathsep) if d}
     whole, outside = file_trace.read_trace(text, os.path.abspath(root), [os.path.abspath(root)],
                                            os.path.expanduser("~"), path_dirs, r.returncode, closure_files(name, here))
-    return res, {"trace": "whole" if whole else "none", "outside": outside[:50]}
+    # For whoever reads a record that is not clean: the first trace line of each path (the call and its answer)
+    seen = {}
+    for x in text.splitlines():
+        for p in outside[:50]:
+            if p not in seen and f'"{p}"' in x:
+                seen[p] = x[:240]
+    return res, {"trace": "whole" if whole else "none", "outside": outside[:50], "outside_count": len(outside),
+                 "outside_lines": [seen.get(p, "") for p in outside[:50]]}
 
 
 def trace_refusal(root, out, strace=STRACE):
