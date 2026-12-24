@@ -28,4 +28,5 @@ Branch prune fixtures	tools/*
 Tree reuse fixtures	tools/*
 Judge files fixtures	tools/*
 Signals fixtures	tools/*
+Reuse lines fixtures	tools/*
 Game cache fixtures	tools/* .github/*

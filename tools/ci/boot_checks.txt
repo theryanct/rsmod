@@ -57,6 +57,8 @@ Branch prune fixtures
 Tree reuse fixtures
 Judge files fixtures
 Signals fixtures
+Reuse lines fixtures
+Reuse lines mutants
 Game cache fixtures
 Local check fixtures
 S1 runner fixtures (R3)
