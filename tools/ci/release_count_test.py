@@ -143,7 +143,7 @@ want("pass: a release that is not short needs no SHORT-RELEASE line", ok)
 
 # (E) 12-24: REUSED-* lines, judged by reuse_lines (its own fixtures and mutants pin each refusal)
 HEAD = "c" * 40
-UNIT_LINE = f"REUSED-UNIT run=12 job=121 sha={HEAD} tree={TREE} source=core-ci.yml:build"
+UNIT_LINE = f"REUSED-UNIT run=13 job=131 sha={HEAD} tree={TREE} source=batch-boot.yml:base / unit"
 STATIC_LINE = f"REUSED-BOOTSTATIC run=11 job=112 sha={HEAD} tree={TREE} source=focused-integ.yml:boot-static"
 TWIN_RUN = {"status": "completed", "conclusion": "success", "head_sha": HEAD, "tree": TREE, "event": "push"}
 
@@ -154,19 +154,19 @@ def reused(e, lines=(UNIT_LINE, STATIC_LINE), unit_red=False, block=True, units=
         e["boot"]["reuse"] = {
             "lines": [["reused", x] for x in lines], "tree": TREE, "real_run": False,
             "jobs": [["base / unit", "skipped"], ["boot-static", "skipped"], ["base / static", "success"]],
-            "lookup": {"12/121": {"run": dict(TWIN_RUN, path=".github/workflows/core-ci.yml",
+            "lookup": {"13/131": {"run": dict(TWIN_RUN, path=".github/workflows/batch-boot.yml",
                                               conclusion="failure" if unit_red else "success"),
-                                  "job": {"run_id": 12, "name": "build", "status": "completed", "conclusion": "success"},
+                                  "job": {"run_id": 13, "name": "base / unit", "status": "completed", "conclusion": "success"},
                                   "log": f"BASE-EVIDENCE unit testcases={units}"},
                        "11/112": {"run": dict(TWIN_RUN, path=".github/workflows/focused-integ.yml"),
                                   "job": {"run_id": 11, "name": "boot-static", "status": "completed", "conclusion": "success"},
-                                  "log": "BOOT-STATIC steps=41 ran=41 red=0"}}}
+                                  "log": "FOCUSED-BOOT-STATIC 41/41 green"}}}
 
 
 ok, line, probs = with_(reused)
 want("pass (E): units and boot-static from green twins on this tree stand in for their lines",
      ok and "static=reused run 11" in line, )
-must_fail("(E) a twin's run is red now", lambda e: reused(e, unit_red=True), "reused: REUSED-UNIT: run 12 is completed/failure")
+must_fail("(E) a twin's run is red now", lambda e: reused(e, unit_red=True), "reused: REUSED-UNIT: run 13 is completed/failure")
 must_fail("(E) REUSED lines with no reuse evidence to judge them", lambda e: reused(e, block=False), "no reuse evidence")
 must_fail("(E) the echo line", lambda e: reused(e, lines=("REUSED-UNIT run=$RUN", STATIC_LINE)), "not a REUSED line")
 must_fail("(E) a refused twin gives no stand-in: the missing lines count too",

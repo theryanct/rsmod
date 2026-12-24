@@ -1,0 +1,5 @@
+# Real lines (timestamp cut) of the two twin sources, shared by reuse_lines_test.py and tree_reuse's tests (12-24):
+# what a twin job's own log must prove. Format per line: <kind>\t<job id>\t<run id>\t<want: proves|refused>\t<text>
+UNIT	159027510526	51461344084	refused	[36;1mecho "BASE-EVIDENCE unit testcases=$cases"[0m
+UNIT	159027510526	51461344084	proves	BASE-EVIDENCE unit testcases=1805
+BOOTSTATIC	159090737213	51480229671	proves	FOCUSED-BOOT-STATIC 61/61 green

@@ -20,7 +20,7 @@ check(...) refuses (every problem listed, never only the first):
      one check, two claims, or a claim for nothing; 3.2 review S2);
   9. (3.2 review S1, S3) a twin that does not prove from its own job log that the work ran: a UNIT twin needs a
      `BASE-EVIDENCE [unit ]testcases=N` line, N at least min_units (1805, the release count's limit), a BOOTSTATIC
-     twin a `BOOT-STATIC steps=N ran=N red=0` line (N > 0); each at a line's start, never an echoed script line. A twin
+     twin a `FOCUSED-BOOT-STATIC N/N green` line (N > 0); each a whole line, never an echoed script line. A twin
      run started by `pull_request` is refused: it builds the PR's merge ref, not the head whose tree it reports;
   and any line at all when R's message says `Real-Run:`.
 """
@@ -29,7 +29,8 @@ import re
 MIN_UNITS = 1805  # release_evidence.py --min-units: the fewest unit testcases a full unit run has
 STAMP_RX = re.compile(r"^\ufeff?(?:\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z )?")
 UNITS_LINE = re.compile(r"BASE-EVIDENCE (?:unit )?testcases=(\d+)\s*")
-STATIC_LINE = re.compile(r"BOOT-STATIC steps=(\d+) ran=(\d+) red=(\d+)\b.*")
+# What the one BOOTSTATIC source prints (base_checks.py boot-static, focused-integ.yml's boot-static job): ran/planned.
+STATIC_LINE = re.compile(r"FOCUSED-BOOT-STATIC (\d+)/(\d+) (green|RED)\s*")
 
 
 def proof(kind, log, min_units=MIN_UNITS):
@@ -48,14 +49,15 @@ def proof(kind, log, min_units=MIN_UNITS):
         return [f"{n[0]} unit testcases, fewer than {min_units}"] if n[0] < min_units else []
     s = [m.groups() for x in lines for m in [STATIC_LINE.fullmatch(x)] if m]
     if len(s) != 1:
-        return [f"its log has {len(s)} 'BOOT-STATIC steps=' lines, not one"]
-    steps, ran, red = (int(x) for x in s[0])
-    return [] if steps > 0 and ran == steps and red == 0 else [f"BOOT-STATIC steps={steps} ran={ran} red={red}"]
+        return [f"its log has {len(s)} 'FOCUSED-BOOT-STATIC' lines, not one"]
+    ran, planned, word = int(s[0][0]), int(s[0][1]), s[0][2]
+    return [] if planned > 0 and ran == planned and word == "green" else [f"FOCUSED-BOOT-STATIC {ran}/{planned} {word}"]
 
 KINDS = {  # kind -> (this run's job it stands for, allowed sources "file:job")
     "STATIC": ("base / static", ("focused-integ.yml:static", "batch-boot.yml:base / static")),
     "BOOTSTATIC": ("boot-static", ("focused-integ.yml:boot-static",)),
-    "UNIT": ("base / unit", ("core-ci.yml:build", "batch-boot.yml:base / unit")),
+    # 12-24 (manager + W1): core-ci `build` is no UNIT twin (its pull_request run builds a merge ref and prints no count)
+    "UNIT": ("base / unit", ("batch-boot.yml:base / unit",)),
 }
 JOB = "reused"
 LINE_RX = re.compile(r"REUSED-(STATIC|BOOTSTATIC|UNIT) run=(\d+) job=(\d+) sha=([0-9a-f]{40}) tree=([0-9a-f]{40}) "

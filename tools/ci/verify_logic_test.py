@@ -47,7 +47,7 @@ def reuse_run(unit_line, unit_job="skipped", twin_ok=True, message="Release R", 
     jobs = [{"name": n, "conclusion": c, "databaseId": i} for i, (n, c) in enumerate(
         [("scope", "success"), ("reused", "success"), ("base / static", "success"), ("base / unit", unit_job),
          ("boot", "success")])]
-    logs = {1: unit_line.format(tree=tree, head=head), 0: "SCOPE code=true", 121: twin_log}
+    logs = {1: unit_line.format(tree=tree, head=head), 0: "SCOPE code=true", 131: twin_log}
     real = verify.sh
 
     def fake(*a, check=True):
@@ -60,12 +60,12 @@ def reuse_run(unit_line, unit_job="skipped", twin_ok=True, message="Release R", 
             return logs.get(int(path.rsplit("/", 2)[-2]), "")
         if path.endswith("/actions/runs/7"):
             return verify.json.dumps({"head_sha": head, "head_commit": {"tree_id": tree}})
-        if path.endswith("/actions/runs/12"):
+        if path.endswith("/actions/runs/13"):
             return verify.json.dumps({"status": "completed", "conclusion": "success" if twin_ok else "failure",
-                                      "path": ".github/workflows/core-ci.yml", "head_sha": head,
+                                      "path": ".github/workflows/batch-boot.yml", "head_sha": head,
                                       "head_commit": {"tree_id": tree}, "event": event})
-        if path.endswith("/actions/jobs/121"):
-            return verify.json.dumps({"run_id": 12, "name": "build", "status": "completed", "conclusion": "success"})
+        if path.endswith("/actions/jobs/131"):
+            return verify.json.dumps({"run_id": 13, "name": "base / unit", "status": "completed", "conclusion": "success"})
         raise AssertionError(a)
     verify.sh = fake
     try:
@@ -77,7 +77,7 @@ def reuse_run(unit_line, unit_job="skipped", twin_ok=True, message="Release R", 
         verify.sh = real
 
 
-UNIT_OK = "REUSED-UNIT run=12 job=121 sha={head} tree={tree} source=core-ci.yml:build"
+UNIT_OK = "REUSED-UNIT run=13 job=131 sha={head} tree={tree} source=batch-boot.yml:base / unit"
 
 
 def run_reads(delays):
