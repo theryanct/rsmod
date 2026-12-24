@@ -248,6 +248,9 @@ want("trace must-fail: from the release root, a heavy.py that is there (the lapt
      got[1] == ["/w/rsmod-build-scripts/heavy.py"])
 got = read(tr('200 chdir("/tmp/t") = 0', '200 openat(AT_FDCWD, "../../home/runner/.claude/x", O_RDONLY) = 3'))
 want("trace must-fail: from /tmp/t, ../../home/runner/.claude/x is outside", got[1] == ["/home/runner/.claude/x"])
+want("trace: after its own chdir to the release root, the missing heavy.py lock is still forgiven (not placed)",
+     read(tr(f'200 chdir("{R}") = 0',
+             '200 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", 0x7f, 0) = -1 ENOENT (No such file or directory)')) == (True, []))
 want("trace: from its own folder, the missing heavy.py lock is still forgiven",
      read(tr('200 chdir("/tmp/t/repo") = 0',
              '200 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", 0x7f, 0) = -1 ENOENT (No such file or directory)')) == (True, []))
