@@ -24,7 +24,9 @@ import subprocess
 # route only when the installed gate_eval declares this version (read with ast: one int assignment), so the hook can never
 # take an early record without the refusals below. A later record format bumps it.
 EARLY_ROUTE = 1
-EARLY_FIELDS = ("sha", "main", "early_run", "early_main", "ticket", "short", "judge_blobs", "version")
+# 3.6 review (2): no `short` field: the record's own word is never evidence. The early run asks MAIN's short_release.py and
+# leaves the mark early-short-<sha>-<main> only on its yes (batch-boot.yml, rail-gate); early_facts reads the mark.
+EARLY_FIELDS = ("sha", "main", "early_run", "early_main", "ticket", "judge_blobs", "version")
 # 3.6 D5: a release that changes anything here is never early (rule 2 of a short release), checked by the gate itself on
 # the PR's own file list, so an R can't bring its own judge or workflows.
 EARLY_SHUT_PATHS = ("tools/", ".github/")
@@ -38,6 +40,11 @@ def early_mark(names, sha):
     pre = f"early-{sha}-"
     hits = sorted(n[len(pre):] for n in names if n.startswith(pre) and len(n) == len(pre) + 40)
     return hits[-1] if len(hits) == 1 else (None if not hits else "two")
+
+
+def short_mark(names, sha, main):
+    """Whether an early run left main's short_release yes for exactly [sha] on exactly [main] (3.6 review (2))."""
+    return f"early-short-{sha}-{main}" in names
 
 
 def early_pick(runs, main):
@@ -79,9 +86,6 @@ def early_problems(c, sha, facts, pr_paths):
         shut = sorted(x for x in pr_paths if x and x.startswith(EARLY_SHUT_PATHS))
         if shut:
             out.append("early route: the release changes " + ", ".join(shut[:3]) + " (never early: integ route)")
-    short = e["short"]
-    if short != "SHORT-RELEASE yes":  # short_release.py's first line, exactly
-        out.append(f"early route: main's short_release.py did not say yes ({str(short)[:60]!r})")
     if facts is None:
         return out + ["early route: main, its judge files, the early runs or the ticket could not be read here in time (refused)"]
     main = facts.get("main")
@@ -92,6 +96,12 @@ def early_problems(c, sha, facts, pr_paths):
     picked, why = early_pick(facts.get("runs") or [], main or "")
     if picked is None or e["early_run"] != picked:
         out.append(f"early route: the record names early run {e['early_run']}, the gate's pick is {picked} ({why})")
+    elif next((r.get("short") for r in facts.get("runs") or [] if r.get("id") == picked), None) is not True:
+        out.append(f"early route: early run {picked} left no mark of main's short_release yes on this main")
+    # 3.6 review (3): R holds main. The marks say which main the run saw, not that R descends from it.
+    behind = facts.get("behind")
+    if type(behind) is not int or behind != 0:
+        out.append(f"early route: R is not built on main ({behind!r} commit(s) of main missing, by GitHub's compare)")
     out += ticket_problems(e["ticket"], sha, facts.get("ticket"), facts.get("max_age_h"), facts.get("now"))
     mine = e["judge_blobs"] if isinstance(e["judge_blobs"], dict) else {}
     theirs = facts.get("blobs")
@@ -275,9 +285,19 @@ def max_age_h(path=FULL_RUN_GATE):
             tree = ast.parse(f.read())
     except (OSError, SyntaxError, ValueError):
         return None
-    got = [n.value.value for n in tree.body if isinstance(n, ast.Assign) and len(n.targets) == 1
-           and isinstance(n.targets[0], ast.Name) and n.targets[0].id == "MAX_AGE_H" and isinstance(n.value, ast.Constant)]
-    return got[0] if len(got) == 1 and type(got[0]) is int and got[0] > 0 else None
+    # Pinned (3.6 review): exactly one top-level binding of the name in any form (plain, annotated, augmented, in a
+    # tuple), and that one a plain `MAX_AGE_H = <positive int literal>`; anything else is unreadable (None).
+    binds = []
+    for n in tree.body:
+        targets = n.targets if isinstance(n, ast.Assign) else [n.target] if isinstance(n, (ast.AnnAssign, ast.AugAssign)) else []
+        if any(isinstance(x, ast.Name) and x.id == "MAX_AGE_H" for t in targets for x in ast.walk(t)):
+            binds.append(n)
+    if len(binds) != 1:
+        return None
+    n = binds[0]
+    ok = (isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name)
+          and isinstance(n.value, ast.Constant) and type(n.value.value) is int and n.value.value > 0)
+    return n.value.value if ok else None
 
 
 def read_ticket(sha, folder=TICKETS):
@@ -292,7 +312,9 @@ def read_ticket(sha, folder=TICKETS):
 def early_facts(repo, sha, *, main=None, now=None, api=gh_api, budget=None, ticket=read_ticket, age=max_age_h):
     """What the gate reads ITSELF for an early record (3.6 D6, D8): main's sha (GitHub's main now, or [main] given: at
     deploy the merge's first parent), the blob ids of main's judge files, R's early runs, the real ticket file and the full-run
-    gate's MAX_AGE_H, with [now]. Every call is bounded by one budget. -> facts, or None on any error or timeout."""
+    gate's MAX_AGE_H, with [now], and how many of main's commits R lacks (compare main...R). Every call is bounded by one
+    budget. -> facts, or None on any error or timeout. The marks live 3 days (batch-boot.yml): a deploy later than that
+    finds none and is refused, by design."""
     import time
     try:
         budget = budget or Budget()
@@ -303,6 +325,7 @@ def early_facts(repo, sha, *, main=None, now=None, api=gh_api, budget=None, tick
             for x in api(f"repos/{repo}/contents/{d}?ref={main}", budget):
                 if x.get("type") == "file" and x.get("path") in blobs:
                     blobs[x["path"]] = x["sha"]
+        behind = api(f"repos/{repo}/compare/{main}...{sha}", budget).get("behind_by")
         got = api(f"repos/{repo}/actions/workflows/batch-boot.yml/runs?head_sha={sha}&event=push&per_page=100", budget)
         mine = [w for w in got.get("workflow_runs", []) if w.get("head_sha") == sha
                 and str(w.get("head_branch", "")).startswith("early/")]
@@ -312,10 +335,11 @@ def early_facts(repo, sha, *, main=None, now=None, api=gh_api, budget=None, tick
         for w in mine:
             arts = api(f"repos/{repo}/actions/runs/{w['id']}/artifacts?per_page=100", budget)
             js = api(f"repos/{repo}/actions/runs/{w['id']}/jobs?filter=latest&per_page=100", budget)
+            names = [a["name"] for a in arts.get("artifacts", [])]
             runs.append({"id": w["id"], "status": w["status"], "conclusion": w["conclusion"], "created_at": w["created_at"],
-                         "main": early_mark([a["name"] for a in arts.get("artifacts", [])], sha),
+                         "main": early_mark(names, sha), "short": short_mark(names, sha, main),
                          "jobs": {j["name"]: j["conclusion"] for j in js.get("jobs", [])}})
-        return {"main": main, "blobs": blobs, "runs": runs, "ticket": ticket(sha), "max_age_h": age(),
+        return {"main": main, "blobs": blobs, "runs": runs, "behind": behind, "ticket": ticket(sha), "max_age_h": age(),
                 "now": time.time() if now is None else now}
     except Exception:  # noqa: BLE001 - anything unread refuses the route (fail closed), never leaves it undecided
         return None

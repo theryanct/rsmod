@@ -76,17 +76,17 @@ MAIN, NOW = "m" * 40, 1_800_000_000.0
 EPATHS = ["content/quests/src/main/kotlin/X.kt"]
 BLOBS = {p: f"{i:040x}" for i, p in enumerate(ge.JUDGE_FILES, 1)}
 EARLY = {"sha": SHA, "main": MAIN, "early_run": 7, "early_main": MAIN, "ticket": {"sha": SHA, "age_h": 1.5, "integ_shape": "ok"},
-         "short": "SHORT-RELEASE yes", "judge_blobs": dict(BLOBS), "version": 1}
+         "judge_blobs": dict(BLOBS), "version": 1}
 GOOD_JOBS = dict.fromkeys(ge.EARLY_JOBS, "success")
 
 
-def erun(rid=7, at="2026-12-24T01:00:00Z", status="completed", conclusion="success", main=MAIN, jobs=None):
-    return {"id": rid, "status": status, "conclusion": conclusion, "created_at": at, "main": main,
+def erun(rid=7, at="2026-12-24T01:00:00Z", status="completed", conclusion="success", main=MAIN, jobs=None, short=True):
+    return {"id": rid, "status": status, "conclusion": conclusion, "created_at": at, "main": main, "short": short,
             "jobs": dict(GOOD_JOBS) if jobs is None else jobs}
 
 
 TICKET = {"ok": True, "integ_shape": "ok", "at": NOW - 3600}
-FACTS = {"main": MAIN, "blobs": dict(BLOBS), "runs": [erun()], "ticket": dict(TICKET), "max_age_h": 12, "now": NOW}
+FACTS = {"main": MAIN, "blobs": dict(BLOBS), "runs": [erun()], "behind": 0, "ticket": dict(TICKET), "max_age_h": 12, "now": NOW}
 
 
 def early(facts="good", paths=EPATHS, **over):
@@ -122,8 +122,21 @@ def early_cases():
     # D6: each value against the gate's own reading.
     for v in (2, 1.0, True, "1", None):
         out.append((f"D6 must-fail: record version {v!r}", has(early(version=v), "record version"), True))
-    for s in ("SHORT-RELEASE no", "SHORT-RELEASE yesno", "SHORT-RELEASE yes ", "SHORT-RELEASE yes: x", "", None, 1):
-        out.append((f"D6 must-fail: short {s!r}", has(early(short=s), "did not say yes"), True))
+    # 3.6 review (2): main's short_release answer is the early run's mark, read by the gate; the record's word is not read.
+    for name, runs in (("no short mark", [erun(short=False)]), ("a short mark of no answer", [erun(short=None)])):
+        out.append((f"review (2) must-fail: the picked early run left {name}", has(early(facts=fact(runs=runs)), "no mark of main's short_release yes"), True))
+    out.append(("review (2): a record that still says short 'no' is not read (the mark decides)", early(short="SHORT-RELEASE no")["ok"], True))
+    out.append(("review (2) must-fail: the short mark on an older run, not the picked one", has(early(facts=fact(runs=[
+        erun(6, at="2026-12-24T00:00:00Z"), erun(7, short=False)])), "no mark of main's short_release yes"), True))
+    names = [f"early-short-{SHA}-{MAIN}", f"early-{SHA}-{MAIN}"]
+    out += [("review (2): short_mark: exactly this commit on exactly this main", ge.short_mark(names, SHA, MAIN), True),
+            ("review (2) must-fail: short_mark of another main", ge.short_mark(names, SHA, "n" * 40), False),
+            ("review (2) must-fail: short_mark of another commit", ge.short_mark(names, "b" * 40, MAIN), False),
+            ("review (2) must-fail: the early mark alone is no short mark", ge.short_mark([f"early-{SHA}-{MAIN}"], SHA, MAIN), False),
+            ("review (2): the record format has no short field", "short" in ge.EARLY_FIELDS, False)]
+    # 3.6 review (3): R holds main, by GitHub's compare main...R.
+    for b in (1, 7, None, "0", 0.0, True):
+        out.append((f"review (3) must-fail: R behind main by {b!r}", has(early(facts=fact(behind=b)), "R is not built on main"), True))
     out += [("D6 must-fail: record for another commit", has(early(sha="b" * 40), "another commit"), True),
             ("D6 must-fail: the record's main is not main as the gate read it (main moved)",
              has(early(facts=fact(main="n" * 40, runs=[erun(main="n" * 40)])), "is not main"), True),
@@ -224,7 +237,9 @@ def fake_api(over=None, calls=None):
                 {"id": 9, "head_sha": SHA, "head_branch": "integ/r", "status": "completed", "conclusion": "failure",
                  "created_at": "2026-12-24T03:00:00Z"}]}
         if path.endswith("/artifacts?per_page=100"):
-            return {"artifacts": [{"name": f"early-{SHA}-{MAIN}"}]}
+            return {"artifacts": [{"name": f"early-{SHA}-{MAIN}"}, {"name": f"early-short-{SHA}-{MAIN}"}]}
+        if "/compare/" in path:
+            return {"behind_by": 0, "ahead_by": 1}
         if "/jobs?filter=latest" in path:
             return {"jobs": [{"name": j, "conclusion": "success"} for j in ge.EARLY_JOBS]}
         raise RuntimeError("unexpected " + path)
@@ -248,7 +263,11 @@ def facts_cases():
            ("facts: a whole early record passes on what early_facts read", early(facts=got)["ok"], True),
            ("facts (D8): with main given (deploy) the branch is not read and the blobs come at that commit",
             (any("branches/main" in c for c in deploy), all("ref=" + "d" * 40 in c for c in deploy if "/contents/" in c)), (False, True)),
-           ("facts: the run list's jobs are read with filter=latest", any("jobs?filter=latest" in c for c in calls), True)]
+           ("facts: the run list's jobs are read with filter=latest", any("jobs?filter=latest" in c for c in calls), True),
+           ("facts (review 3): R is compared with exactly the main read", any(c.endswith(f"/compare/{MAIN}...{SHA}") for c in calls), True),
+           ("facts (review 3, D8): at deploy, compared with the merge's first parent", any(c.endswith("/compare/" + "d" * 40 + f"...{SHA}") for c in deploy), True),
+           ("facts (review 2): the short mark of another main is not read as this one's",
+            facts_of(api=fake_api({"artifacts?per_page": {"artifacts": [{"name": f"early-{SHA}-{MAIN}"}, {"name": f"early-short-{SHA}-{'n' * 40}"}]}}))["runs"][0]["short"], False)]
     for name, over in (("GitHub fails on main", {"branches/main": RuntimeError("x")}),
                        ("a folder listing fails", {"contents/tools/quest-check": RuntimeError("x")}),
                        ("the run list fails", {"runs?head_sha": RuntimeError("x")}),
@@ -257,7 +276,8 @@ def facts_cases():
                        ("more early runs than EARLY_MAX_RUNS", {"runs?head_sha": {"total_count": 6, "workflow_runs": [
                            {"id": i, "head_sha": SHA, "head_branch": "early/r", "status": "completed", "conclusion": "success",
                             "created_at": "2026-12-24T01:00:00Z"} for i in range(6)]}}),
-                       ("main's answer has no sha", {"branches/main": {}})):
+                       ("main's answer has no sha", {"branches/main": {}}),
+                       ("the compare fails", {"/compare/": RuntimeError("x")})):
         out.append((f"facts must-fail: {name} -> None", facts_of(api=fake_api(over)), None))
     out.append(("facts must-fail (B3): the budget spent half way -> None", facts_of(budget=ge.Budget(total=3, clock=Clock(1.0))), None))
     b = ge.Budget(total=20, clock=Clock(0.0))
@@ -282,6 +302,12 @@ def facts_cases():
                 ("max_age_h must-fail: twice", age("MAX_AGE_H = 12\nMAX_AGE_H = 99\n"), None),
                 ("max_age_h must-fail: computed", age("MAX_AGE_H = 6 * 2\n"), None),
                 ("max_age_h must-fail: 0", age("MAX_AGE_H = 0\n"), None),
+                ("max_age_h must-fail: negative", age("MAX_AGE_H = -12\n"), None),
+                ("max_age_h must-fail: a float", age("MAX_AGE_H = 12.0\n"), None),
+                ("max_age_h must-fail: text", age("MAX_AGE_H = '12'\n"), None),
+                ("max_age_h must-fail: only inside a function (not top-level)", age("def f():\n    MAX_AGE_H = 12\n"), None),
+                ("max_age_h must-fail: annotated twice (one plain, one annotated)", age("MAX_AGE_H = 12\nMAX_AGE_H: int = 99\n"), None),
+                ("max_age_h must-fail: also set by a tuple", age("MAX_AGE_H = 12\nMAX_AGE_H, X = 99, 1\n"), None),
                 ("max_age_h must-fail: no file", ge.max_age_h(os.path.join(d, "none.py")), None)]
         with open(os.path.join(d, SHA + ".json"), "w", encoding="utf-8") as f:
             f.write('{"ok": true, "at": 5, "integ_shape": "ok"}')
