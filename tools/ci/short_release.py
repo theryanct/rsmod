@@ -51,6 +51,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import gh_logs  # noqa: E402
 import list_keys  # noqa: E402
+import tools_only  # noqa: E402
 import verify_logic  # noqa: E402  (pure: the focused run's artifact name)
 
 REPO = "theryanct/rsmod"
@@ -74,11 +75,16 @@ SWEEPS = "tools/ci/sweeps.tsv"
 TEST_CLASS = re.compile(r"^[A-Z]\w*Test$")
 
 
-def blocked(changes, core, row_problems=None, sweeps_problems=None):
+def blocked(changes, core, row_problems=None, sweeps_problems=None, tools_only_mode=None):
     """changes: [(path, added lines, deleted lines)] (None for a binary file); core: [(prefix, why)];
     row_problems(path) -> [why]: rule 2b for a quest gate's exception list that grew ([] = every new row is fine);
     sweeps_problems() -> [why]: rule 2c for tools/ci/sweeps.tsv ([] = its new rows are fine).
+    tools_only_mode(paths) -> (mode, reasons): tools_only.classify. When it says "tools" for the whole diff, no file
+    is blocked: a tools-only release (#1531, 12-24) is short with the standard test set, which affected_tests picks.
+    It never shortens a diff with one path it does not call tools; without it, every rule stands as before.
     -> [(path, why)] of the files that need the release run."""
+    if tools_only_mode is not None and changes and tools_only_mode([p for p, _, _ in changes])[0] == "tools":
+        return []
     out = []
     for path, added, deleted in changes:
         why = next((w for p, w in core if path == p or (p.endswith("/") and path.startswith(p))), None)
@@ -682,7 +688,7 @@ def check(rev, base="origin/main"):
         sweeps = sweeps_rule(mb, head, runs["focused-integ.yml"])
         mode, classes = picked(mb)
         cover = coverage_problems(mode, classes, focused_ran(runs["focused-integ.yml"], tree_of(head)) if mode == "affected" else None)
-        return decide(merge_issues, line_issues, blocked(changed, at.core_paths(), rules, sweeps), verdicts,
+        return decide(merge_issues, line_issues, blocked(changed, at.core_paths(), rules, sweeps, tools_only.classify), verdicts,
                       ("ok" if ok else "red", text, []), cover)
     except Exception as e:  # noqa: BLE001 - anything unknown: the release run
         return False, [f"could not be checked: {e}"]
