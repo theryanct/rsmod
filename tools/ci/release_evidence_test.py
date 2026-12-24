@@ -359,6 +359,19 @@ except e.GhError:
     cut = True
 want("files without a checkout (must-fail): 300 listed may be cut, so it is red, never a short list", cut)
 
+
+class CmpRename(Cmp):
+    def api(self, path):
+        return {"files": [{"filename": "tools/rail/perf-time.sh", "previous_filename": "tools/ci/op_new.py",
+                           "status": "renamed"}] + [{"filename": f"f{i}"} for i in range(self.n)]}
+
+
+got = CmpRename(298).files(SHA)
+want("files without a checkout: a rename gives both names (as git diff --no-renames), so a gate file renamed onto a "
+     "tools path is still seen", got[:2] == ["tools/rail/perf-time.sh", "tools/ci/op_new.py"] or
+     got[:2] == ["tools/ci/op_new.py", "tools/rail/perf-time.sh"])
+want("files without a checkout: the 300 cut counts GitHub's entries, not the two names of a rename", len(got) == 300)
+
 # 3.2 review S4: the collector keeps every REUSED-* and REUSE-TWIN line, so the count's "no reuse evidence" guard can fire
 _kept = e.signal_lines(log(f"REUSED-STATIC run=1 job=2 sha={SHA} tree={TREE} source=focused-integ.yml:static",
                            f"REUSED-BOOTSTATIC run=1 job=3 sha={SHA} tree={TREE} source=focused-integ.yml:boot-static",

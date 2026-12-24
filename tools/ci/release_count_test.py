@@ -296,6 +296,81 @@ must_fail_all("content: a laptop record does not stand for ticket-checks",
               (lambda e: [r.update(source="laptop") for r in e["ticket"]],), "no op_new record from a ticket-checks run")
 must_fail_all("mixed: ticket-checks rows are not trusted when tools changed",
               (mixed, lambda e: [r.update(source="ci") for r in e["ticket"]]), "from the laptop ticket")
+# ---- tools-only (12-24, #396): every path a `tools` row of main's list -> the ticket rows come from ticket-checks ----
+PRUNE_FILES = ["tools/ci/branch_prune.py", "tools/ci/branch_prune_test.py"]  # b353e4df8's diff
+
+
+def tools_only(e):
+    e["files"] = list(PRUNE_FILES)
+    e["strict"] = []
+
+
+ok, line, probs, said = run_all(tools_only)
+want("tools-only: green with the ticket rows from the ticket-checks run on R; strict NOT NEEDED (tooling)",
+     ok and "form=tooling" in line and has(said, "NEED ticket from ci: tools-only: every changed path (2) is a tools row",
+                                           "NOT NEEDED strict, because a tooling-only release"))
+must_fail_all("tools-only: a laptop record does not stand for the ticket-checks run",
+              (tools_only, lambda e: [r.update(source="laptop") for r in e["ticket"]]), "no op_new record from a ticket-checks run")
+must_fail_all("tools-only: no ticket-checks run at all (b353e4df8's first count)", (tools_only, lambda e: e.__setitem__("ticket", [])),
+              "no op_new record from a ticket-checks run")
+must_fail_all("tools-only: one row missing (content_steps)", (tools_only, lambda e: e["ticket"].pop(1)),
+              "no content_steps record from a ticket-checks run")
+must_fail_all("tools-only: the ticket-checks run red while its records say ok",
+              (tools_only, lambda e: [r.update(run_conclusion="failure") for r in e["ticket"]]), "which does not match its records")
+must_fail_all("tools-only: op_new red in the run", (tools_only, lambda e: e["ticket"][0].update(ok=False, line="1 new option")),
+              "op_new red")
+must_fail_all("tools-only: records of another sha", (tools_only, lambda e: [r.__setitem__("sha", "d" * 40) for r in e["ticket"]]),
+              "record is for ddddddddd")
+must_fail_all("tools-only: a run on another commit of the same tree",
+              (tools_only, lambda e: [r.update(run_sha="c" * 40) for r in e["ticket"]]), "not on R itself")
+must_fail_all("tools-only: a probe push run, not a dispatched one",
+              (tools_only, lambda e: [r.update(run_event="push") for r in e["ticket"]]), "not a dispatched one")
+must_fail_all("tools-only: the run not finished", (tools_only, lambda e: [r.update(run_status="in_progress") for r in e["ticket"]]),
+              "has not finished")
+# a gate (a `full` row) in the diff: main's checkers may be the thing changed, so the laptop record, even with CI green
+for gate in ("tools/ci/op_new.py", "tools/ci/content_steps.py", "tools/ci/ticket_checks.py", ".github/workflows/ticket-checks.yml",
+             "tools/ci/local_check.py", "tools/ci/local_check_inputs.tsv", ".github/workflows/batch-boot.yml",
+             "tools/ci/tools_only.py", "tools/ci/tools_only_paths.tsv", "tools/ci/release_count.py"):
+    must_fail_all(f"tools + gate {gate}: ticket-checks green still needs the laptop record",
+                  (tools_only, lambda e, g=gate: e["files"].append(g)), "no op_new record from the laptop ticket")
+must_fail_all("tools + a path on no row (new file): the laptop record",
+              (tools_only, lambda e: e["files"].append("tools/ci/brand_new.py")), "from the laptop ticket")
+must_fail_all("tools + content (mixed): the laptop record",
+              (tools_only, lambda e: e["files"].append("content/x/F.kt")), "from the laptop ticket")
+must_fail_all("the release adds a tools row for op_new.py to its list and changes op_new.py: main's list rules (laptop)",
+              (tools_only, lambda e: e["files"].extend(["tools/ci/tools_only_paths.tsv", "tools/ci/op_new.py"])),
+              "from the laptop ticket")
+ok, _, _, said = run_all(tools_only, lambda e: e["files"].append("tools/ci/op_new.py"))
+want("a gate in the diff says why: the full row it hit", has(said, "not tools-only: tools/ci/op_new.py: full row"))
+
+# fails closed: the classifier errors or the list can't be read -> laptop
+_real = rc.tools_only.classify
+try:
+    def _boom(*a, **k):
+        raise RuntimeError("x")
+    rc.tools_only.classify = _boom
+    must_fail_all("tools-only, the classifier raises: the laptop record", (tools_only,), "from the laptop ticket")
+    rc.tools_only.classify = lambda paths, **k: _real(paths, list_path=os.path.join(tempfile.gettempdir(), "no-such-list.tsv"))
+    must_fail_all("tools-only, the list can't be read: the laptop record", (tools_only,), "from the laptop ticket")
+finally:
+    rc.tools_only.classify = _real
+want("the list read is the one beside release_count.py (main's in CI), never one from the release tree or the cwd",
+     os.path.dirname(os.path.abspath(rc.tools_only.LIST)) == os.path.dirname(os.path.abspath(rc.__file__)))
+with tempfile.TemporaryDirectory() as d:
+    # a forged list in the cwd's tools/ci that names op_new.py a tools row changes nothing
+    os.makedirs(os.path.join(d, "tools", "ci"))
+    open(os.path.join(d, "tools", "ci", "tools_only_paths.tsv"), "w", encoding="utf-8").write(
+        "tools\ttools/ci/op_new.py\tforged\n")
+    ev = copy.deepcopy(GOOD)
+    tools_only(ev)
+    ev["files"] = ["tools/ci/op_new.py"]
+    f = os.path.join(d, "ev.json")
+    json.dump(ev, open(f, "w", encoding="utf-8"))
+    r = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "release_count.py"), f],
+                       capture_output=True, text=True, cwd=d)
+    want("must fail: a forged list in the cwd does not make op_new.py tools-only (cli, laptop source, red)",
+         r.returncode == 1 and "no op_new record from the laptop ticket" in r.stdout)
+
 must_fail_all("a strict run that is there and red counts, needed or not",
               (tooling, lambda e: e.__setitem__("strict", copy.deepcopy(GOOD["strict"]))
                or e["strict"][0].update(conclusion="failure")), "strict 2: conclusion failure")
