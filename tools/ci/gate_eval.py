@@ -133,13 +133,17 @@ def ticket_problems(rec_ticket, sha, real, max_age_h, now):
         out.append("early route: the record's ticket is not for this commit")
     if not isinstance(real, dict):
         return out + ["early route: no ticket file for this commit"]
+    if real.get("sha") != sha:  # 3.6 review: the file's name is not proof; its own sha must be this commit's
+        out.append("early route: the ticket file names another commit")
     if real.get("ok") is not True:
         out.append("early route: the ticket for this commit did not pass")
     if real.get("integ_shape") != "ok":
         out.append(f"early route: the ticket's integ_shape is {real.get('integ_shape')!r}, not ok")
     at = real.get("at")
-    if type(max_age_h) not in (int, float) or type(now) not in (int, float) or type(at) not in (int, float):
-        out.append("early route: the ticket's age can't be told")
+    import math
+    if (type(max_age_h) not in (int, float) or type(now) not in (int, float) or type(at) not in (int, float)
+            or not all(math.isfinite(x) for x in (max_age_h, now, at)) or max_age_h <= 0):
+        out.append("early route: the ticket's age can't be told")  # a NaN or infinite one too (3.6 review)
     elif at > now + 60:
         out.append("early route: the ticket is from the future")
     elif now - at > max_age_h * 3600:

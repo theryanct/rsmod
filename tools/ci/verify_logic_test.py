@@ -290,6 +290,8 @@ def sr(*reasons):
 
 
 UNKNOWN = sr("something main says that this does not know")
+EF = {"main": "c" * 40, "pick": 11, "why": "run 11 booted this commit on this main", "early_main": "c" * 40, "count": 1,
+      "short": True, "behind": 0}
 
 
 def short_cli(text):
@@ -730,6 +732,28 @@ CASES = [
     ("early short answer: early_boot.py short-answer prints the answer for stdin, exit 0",
      [short_cli(o) for o in (SR_P, SR_NONE, SR_RED, UNKNOWN)],
      [("definite", 0), ("wait", 0), ("now", 0), ("wait-unknown", 0)]),
+    # 3.6 review: verify.main()'s early lines, now early_run_row / early_recompute_row, each with cases.
+    ("early run row: good facts, clean judge files -> pass, lines, and the record's early part from the facts",
+     (lambda r: (r[0], r[2][0], r[3]))(verify.early_run_row(SHA, 11, "early/r", lambda: ([], BLOBS, EF, TICKET))),
+     (True, "early run 11 branch=early/r", vl.early_record(SHA, MAIN, 11, MAIN, TICKET, BLOBS, vl.EARLY_ROUTE))),
+    ("early run row (must-fail): a judge file not clean fails the row, named",
+     verify.early_run_row(SHA, 11, "b", lambda: (["tools/ci/verify.py"], BLOBS, EF, TICKET))[:2],
+     (False, "judge files not clean in this checkout: tools/ci/verify.py")),
+    ("early run row (must-fail): facts with an error, a read that raises, no facts: failed, no early part",
+     [(r[0], r[1].startswith("the early facts could not be read: "), r[3]) for r in (
+         verify.early_run_row(SHA, 11, "b", lambda: ([], BLOBS, {"error": "cut short"}, TICKET)),
+         verify.early_run_row(SHA, 11, "b", lambda: (_ for _ in ()).throw(RuntimeError("gh down"))),
+         verify.early_run_row(SHA, 11, "b", lambda: ([], BLOBS, None, TICKET)))],
+     [(False, True, None)] * 3),
+    ("early run row (must-fail): the facts' answer is the row's (another pick fails it)",
+     verify.early_run_row(SHA, 11, "b", lambda: ([], BLOBS, dict(EF, pick=12), TICKET))[0], False),
+    ("early row (must-fail): GitHub's main unread (None, '', short) is a failed row, never a crash",
+     [vl.early_row(11, 11, "ok", m, m, True, 0, 1)[0] for m in (None, "", "c" * 9, "C" * 40)], [False] * 4),
+    ("early run row (must-fail): main None in the facts fails the row (no crash)",
+     verify.early_run_row(SHA, 11, "b", lambda: ([], BLOBS, dict(EF, main=None, early_main=None), TICKET))[0], False),
+    ("early recompute row: unknown fails, a mode passes; the line names the mode and rc",
+     [verify.early_recompute_row("unknown", 1)[0], verify.early_recompute_row("short", 0)],
+     [False, (True, vl.early_recompute("short")[1], ["recomputed mode=short (affected_tests.py rc=0)"])]),
     # 3.6 writer review (5): the route-opening glue in verify.py.
     ("choose route: an early/** run, version 1, a content diff -> the early run, open",
      verify.choose_route([E_RUN], PR, 1)[0:3:2], (E_RUN, None)),

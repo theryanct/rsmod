@@ -85,7 +85,7 @@ def erun(rid=7, at="2026-12-24T01:00:00Z", status="completed", conclusion="succe
             "jobs": dict(GOOD_JOBS) if jobs is None else jobs}
 
 
-TICKET = {"ok": True, "integ_shape": "ok", "at": NOW - 3600}
+TICKET = {"sha": SHA, "ok": True, "integ_shape": "ok", "at": NOW - 3600}
 FACTS = {"main": MAIN, "blobs": dict(BLOBS), "runs": [erun()], "behind": 0, "ticket": dict(TICKET), "max_age_h": 12, "now": NOW}
 
 
@@ -178,7 +178,17 @@ def early_cases():
             ("D6 must-fail: the full-run gate's MAX_AGE_H unreadable", has(early(facts=fact(max_age_h=None)), "age can't be told"), True),
             ("D6 must-fail: the record's ticket for R's parent", has(early(ticket=dict(EARLY["ticket"], sha="p" * 40)), "not for this commit"), True),
             ("D6 must-fail: the record's ticket not a map", has(early(ticket="ok"), "not for this commit"), True),
-            ("D6: a ticket 11.9 h old passes", early(facts=fact(ticket=dict(TICKET, at=NOW - 11.9 * 3600)))["ok"], True)]
+            ("D6: a ticket 11.9 h old passes", early(facts=fact(ticket=dict(TICKET, at=NOW - 11.9 * 3600)))["ok"], True),
+            # 3.6 review: the ticket file's own sha is compared, not only its name; a NaN or infinite age is no age.
+            ("ticket must-fail: the file under this commit's name names another commit, or none",
+             [has(early(facts=fact(ticket=t)), "names another commit") for t in (dict(TICKET, sha="p" * 40),
+                                                                                 {k: v for k, v in TICKET.items() if k != "sha"})],
+             [True, True]),
+            ("ticket must-fail: a NaN or infinite time, now or MAX_AGE_H, or MAX_AGE_H 0 or less: age can't be told",
+             [has(early(facts=fact(**f)), "age can't be told") for f in (
+                 {"ticket": dict(TICKET, at=float("nan"))}, {"now": float("nan")}, {"max_age_h": float("nan")},
+                 {"max_age_h": float("inf")}, {"ticket": dict(TICKET, at=float("-inf"))}, {"max_age_h": 0},
+                 {"max_age_h": -5})], [True] * 7)]
     # D7: blob ids, every judge file, main's read by the gate.
     one = ge.JUDGE_FILES[0]
     out += [("D7 must-fail: R's edited verify.py (blob ids differ)",

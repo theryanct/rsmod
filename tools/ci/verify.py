@@ -518,6 +518,34 @@ def early_facts_here(sha, run_id, api=gh_json):
             "short": short, "behind": behind}
 
 
+def early_run_row(sha, run_id, branch, read):
+    """The `early-run` row (3.6 writer), its reads passed in so each of its lines has cases (3.6 review: verify.main()'s
+    early lines had none). read() -> (judge files not clean, judge blobs, early_facts_here's facts, the ticket record).
+    -> (ok, detail, lines, the record's `early` part or None). A read that fails or facts with an error: a failed row,
+    no part; judge files not clean: a failed row (the part is still made, as the gate refuses it anyway)."""
+    try:
+        unclean, blobs, ef, ticket = read()
+    except (RuntimeError, ValueError, KeyError, OSError) as e:
+        return False, f"the early facts could not be read: {e}", [str(e)], None
+    if not isinstance(ef, dict) or "error" in ef:
+        err = ef.get("error") if isinstance(ef, dict) else f"no facts ({type(ef).__name__})"
+        return False, f"the early facts could not be read: {err}", [str(err)], None
+    ok, detail = vl.early_row(run_id, ef.get("pick"), ef.get("why"), ef.get("early_main"), ef.get("main"),
+                              ef.get("short"), ef.get("behind"), ef.get("count"))
+    if unclean:
+        ok, detail = False, "judge files not clean in this checkout: " + ", ".join(unclean[:5])
+    rec = vl.early_record(sha, ef.get("main"), run_id, ef.get("early_main"), ticket, blobs, vl.EARLY_ROUTE)
+    lines = [f"early run {run_id} branch={branch}", f"facts: {json.dumps(ef, sort_keys=True)}",
+             f"judge blobs: {len(blobs)} files"]
+    return ok, detail, lines, rec
+
+
+def early_recompute_row(local_mode, rc):
+    """The `recompute` row (3.6 review (1)): -> (ok, detail, lines); affected_tests.py failing here fails the route."""
+    ok, detail = vl.early_recompute(local_mode)
+    return ok, detail, [f"recomputed mode={local_mode} (affected_tests.py rc={rc})"]
+
+
 def choose_route(runs, paths_nr, gate_version):
     """The route-opening glue (3.6 review (5)): -> (info, bundle_sha, early_shut, said). info: the run the record stands
     on; early_shut: None when the early route is open, else why not; said: the line to print, or None. An integ/** run
@@ -718,27 +746,11 @@ def main(argv):
             elif kind == "bundle":
                 ok, lines, detail = bundle_row(root, sha, run, tmp, early=route == "early")
             elif kind == "early-run":  # 3.6 writer: what the gate reads again itself, said no to here first
-                try:
-                    unclean = judge_files.dirty(root)
-                    blobs = judge_files.blobs(root, "HEAD")
-                    ef = early_facts_here(sha, run.id)
-                except (RuntimeError, ValueError, KeyError) as e:
-                    ok, detail, ef = False, f"the early facts could not be read: {e}", None
-                if ef is not None and "error" in ef:
-                    ok, detail, lines = False, f"the early facts could not be read: {ef['error']}", [ef["error"]]
-                    ef = None
-                if ef is not None:
-                    ok, detail = vl.early_row(run.id, ef["pick"], ef["why"], ef["early_main"], ef["main"], ef["short"],
-                                              ef["behind"], ef["count"])
-                    if unclean:
-                        ok, detail = False, "judge files not clean in this checkout: " + ", ".join(unclean[:5])
-                    early_rec = vl.early_record(sha, ef["main"], run.id, ef["early_main"], ticket_record(sha), blobs,
-                                                vl.EARLY_ROUTE)
-                    lines = [f"early run {run.id} branch={branch}", f"facts: {json.dumps(ef, sort_keys=True)}",
-                             f"judge blobs: {len(blobs)} files"]
+                ok, detail, lines, early_rec = early_run_row(
+                    sha, run.id, branch, lambda: (judge_files.dirty(root), judge_files.blobs(root, "HEAD"),
+                                                  early_facts_here(sha, run.id), ticket_record(sha)))
             elif kind == "recompute":  # 3.6 review (1): affected_tests.py failing here fails the early route
-                ok, detail = vl.early_recompute(local_mode)
-                lines = [f"recomputed mode={local_mode} (affected_tests.py rc={sel.returncode})"]
+                ok, detail, lines = early_recompute_row(local_mode, sel.returncode)
             elif kind == "short-release":  # again at the merge: a red run since CI decided wins
                 ok, lines = short_release.check(sha, "origin/main")
                 detail = "short runs all green, every merge clean, daily run green" if ok else lines[0]

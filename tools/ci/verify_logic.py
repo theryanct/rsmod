@@ -194,6 +194,8 @@ def early_row(run_id, pick, pick_why, early_main, main, short, behind, count):
     yes for this commit on this main (the mark), and R lacks none of main's commits (GitHub's compare). The gate reads each
     of these again itself; this row only says no first."""
     out = []
+    if type(main) is not str or not re.fullmatch(r"[0-9a-f]{40}", main):  # 3.6 review: a failed row, never a crash
+        out.append(f"GitHub's main could not be read ({main!r})")
     if type(count) is not int or count > EARLY_MAX_RUNS:
         out.append(f"{count!r} early runs of this commit: the gate reads at most {EARLY_MAX_RUNS}, so it would take none")
     if pick is None:
