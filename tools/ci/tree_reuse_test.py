@@ -393,6 +393,29 @@ def unit_job(log, steps=None):
     return wrun(5, "batch-boot.yml", jobs={"base / unit": ("success", steps or dict.fromkeys(STEPS["base / unit"], "success"), log)})
 
 
+def live_cases():
+    """The whole real logs of the twins' live runs on wip/release-3 (fixtures/): focused-integ run 51492617083 on 3af5bf32b
+    (static job 159131888901, boot-static job 159131888423, both green) and run 51487195690 on c5f516c1f (boot-static
+    job 159113864454 red: verify_logic crashed). Each as GitHub serves it, echo lines, colours and stamps included."""
+    def lines(name):
+        with open(os.path.join(FIX, name), encoding="utf-8", errors="replace") as f:
+            return tr.bodies(f.read())
+    tree, other = "24a38f5c00010ee2bb85e759594d153ec09d262a", "4fdb9fe1d6232c001a1a7fc2bcf2143c18cdcf47"
+    names = tr.boot_step_names(os.path.join(FIX, "boot_checks_3af5bf32b.txt"))
+    for kind, name in (("static", "static_159131888901.log"), ("bootstatic", "bootstatic_159131888423.log")):
+        got = lines(name)
+        yield (f"live: the real {kind} log names exactly R's tree once, its two echo lines left out",
+               tr.tested_trees(got) == ([tree], 0) and sum(l in tr.TESTED_ECHOES for l in got) == 2)
+        yield f"live: the real green {kind} log proves its check", tr.proof(kind, got, names) is None
+        yield (f"live must-fail: the same log for another tree (3.2 R's) is no proof of that tree",
+               other not in tr.tested_trees(got)[0])
+    red = lines("bootstatic_red_159113864454.log")
+    yield ("live must-fail: the real red boot-static log (65/65 RED) proves nothing",
+           tr.proof("bootstatic", red, names) == "it ran 65/65 boot steps, RED")
+    yield ("live must-fail: the green boot-static log against a longer boot list than it ran",
+           tr.proof("bootstatic", lines("bootstatic_159131888423.log"), names + ["A step it never ran"]) is not None)
+
+
 def delta4_cases(good):
     """Review of delta 2 (X1, X3-X5) and the twin proofs read the way devops' 3.2 reader reads them."""
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows")
@@ -589,6 +612,7 @@ def twin_cases():
            == ("5", "5", ""))
     yield ("twins must-fail (L3): a job list shorter than its total_count is no reuse", picked(tw_hub(good, jobs_short_by=1)) == ("", "", ""))
     yield from delta4_cases(good)
+    yield from live_cases()
     yield ("twins must-fail: base / unit green without `assemble` in its gradle line",
            picked(tw_hub([wrun(5, "batch-boot.yml", jobs={"base / unit": ("success", dict.fromkeys(STEPS["base / unit"], "success"),
                                                                           tested() + "./gradlew test\n")})]))[2] == "")
