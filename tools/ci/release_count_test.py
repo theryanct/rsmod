@@ -159,7 +159,7 @@ want("pr_target (2): only main's scripts run (every python3 path is main-ci's), 
      and not re.search(r"(^|[\s;(])(bash|sh|source|\.)\s+\.?/?release/", "\n".join(RUN_LINES)))
 want("pr_target (2): two checkouts only: main sparse on tools/ci, the release without credentials; no cache, artifact or"
      " other action",
-     re.findall(r"uses: (\S+)", JOB) == ["actions/checkout@v4", "actions/checkout@v4"]
+     re.findall(r"^ +(?:- )?uses: (\S+)", JOB, re.M) == ["actions/checkout@v4", "actions/checkout@v4"]
      and "          ref: main\n          path: main-ci\n          sparse-checkout: tools/ci\n          persist-credentials: false\n" in JOB
      and "          path: release\n          fetch-depth: 0\n          persist-credentials: false\n" in JOB)
 want("pr_target (2): a release that holds a symbolic link is not read (main's scripts write into it)",
