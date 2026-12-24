@@ -3,6 +3,7 @@
 import datetime
 import io
 import os
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -175,6 +176,30 @@ def ci_cases():
            .startswith("reuse=\n"))
     yield ("ci: a reused job naming two early runs: no reuse", ci(ci_hub([run(6)], jobs=short_order,
            logs={61: "REUSED-BOOT run=9\nREUSED-BOOT run=8\n"}, details=early_detail))[1].startswith("reuse=\n"))
+    yield ("ci: a job log gh can't give (HTTP 404; the escape refusal twice) is read through gh_logs: no reuse, the reason "
+           "printed, never a grant", unreadable_log_cases())
+
+
+def unreadable_log_cases():
+    """The base / unit log read goes through the real gh_json and gh_logs, on a made-up gh (12-24)."""
+    refusal = f"{tr.gh_logs.REFUSAL}; pass {tr.gh_logs.FLAG} to output it anyway"
+    path = f"repos/{tr.REPO}/actions/jobs/50/logs"
+    got = []
+    for stderr, asks in (("gh: Not Found (HTTP 404)", 1), (refusal, 2)):
+        calls = []
+
+        def gh(args, **kw):
+            calls.append(args)
+            return subprocess.CompletedProcess(args, 1, "", stderr)
+        hub_api = ci_hub([run(5)])
+
+        def api(p, raw=False):
+            return tr.gh_json(p, run=gh, raw=True) if raw and "/actions/jobs/" in p else hub_api(p, raw)
+        rc, out, err = ci(api)
+        got.append(rc == 0 and out == "reuse=\nreuse_job=\n" and len(calls) == asks
+                   and f"CI-REUSED reuse=: no reuse: GitHub said: {path}: gh api .../jobs/50/logs: rc 1: {stderr[:40]}" in err
+                   and "CI-REUSED run=" not in err)
+    return got == [True, True]
 
 
 def main():

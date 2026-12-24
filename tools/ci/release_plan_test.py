@@ -2,6 +2,7 @@
 """Must-pass and must-fail cases for a release that runs only the tests it touches: the choice (affected_tests.py, uses.py), the
 plan and its daily rule (release_plan.py, daily.py), the failure report, part tests, every class once, and the judge of a
 picked set (base_checks.py picked, full_runner.py --only). No network, no game cache."""
+import contextlib
 import datetime
 import io
 import json
@@ -494,6 +495,80 @@ def compiled_cases():
     yield "compiled: the parts take what base hands on, and go on without it", name in base and name in step and "continue-on-error: true" in step
     order = [full.find("name: " + x) for x in ("Set up Gradle", "Classes compiled in base", "Set up RS Mod")]
     yield "compiled: after Gradle's own cache is back and before anything compiles", -1 not in order and order == sorted(order)
+    yield from compiled_count_cases(full, base)
+
+
+def compiled_count_cases(full, base):
+    """How many results base handed on reaches the six parts: exactly 0 = no download (nothing was uploaded, so no error
+    marker; long run 51482906489 had one per part); anything else, also unknown, downloads, so a missing package stays red."""
+    import types
+    saved = os.environ.get("GITHUB_OUTPUT")
+    got = {}
+    for n in (0, 2):
+        with tempfile.TemporaryDirectory() as d:
+            cache, out, gh = os.path.join(d, "cache"), os.path.join(d, "out"), os.path.join(d, "gh_output")
+            os.makedirs(cache)
+            with open(os.path.join(d, "before.txt"), "w") as f:
+                f.write("")
+            for i in range(n):
+                with tarfile.open(os.path.join(cache, str(i) * 32), "w:gz") as t:
+                    text = f"#x\nbuildCacheKey={i}\nidentity=\\:m{i}\\:compileKotlin\ntype=T\n".encode()
+                    info = tarfile.TarInfo("METADATA")
+                    info.size = len(text)
+                    t.addfile(info, io.BytesIO(text))
+            with open(gh, "w") as f:
+                f.write("earlier=1\n")
+            os.environ["GITHUB_OUTPUT"] = gh
+            with contextlib.redirect_stdout(io.StringIO()):
+                compiled.main(["pack", os.path.join(d, "before.txt"), out, cache])
+            with open(gh) as f:
+                got[n] = f.read()
+    if saved is None:
+        os.environ.pop("GITHUB_OUTPUT", None)
+    else:
+        os.environ["GITHUB_OUTPUT"] = saved
+    yield "compiled: pack writes how many results it handed on to the step's output, after what is there", \
+        got == {0: "earlier=1\nhanded=0\n", 2: "earlier=1\nhanded=2\n"}
+    with open(os.path.join(HERE, "../../.github/workflows/batch-boot.yml"), encoding="utf-8") as f:
+        boot = f.read()
+    unit = base.split("\n  unit:\n")[1].split("\n    steps:\n")[0]
+    yield "compiled: base's unit job and the workflow give the count on", (
+        "compiled: ${{ steps.compiled.outputs.handed }}" in unit and "id: compiled" in base
+        and "value: ${{ jobs.unit.outputs.compiled }}" in base.split("\njobs:\n")[0])
+    calls = [b for b in re.split(r"\n  (?=[a-z-]+:\n)", boot) if "uses: ./.github/workflows/nightly-ci.yml" in b]
+    yield "compiled: Batch boot's full and integ hand base's count to the parts", (
+        len(calls) == 2 and all("      compiled: ${{ needs.base.outputs.compiled }}" in b and "needs: [scope, boot, base]" in b
+                                for b in calls))
+    text = full.replace("\r\n", "\n")
+    yield "compiled: the parts take the count as an input, empty by default", re.search(
+        r"\n      compiled:\n(?:        .*\n)*?        type: string\n        required: false\n        default: ''\n", text) is not None
+    cond = text.split("- name: Classes compiled in base\n        if: ")[1].split("\n")[0]
+    py = cond.replace("!=", " NE ").replace("!", " not ").replace(" NE ", " != ").replace("&&", " and ").replace("||", " or ")
+
+    def downloads(event="push", base_done=True, compiled_in="", base_out=""):
+        ns = {"github": types.SimpleNamespace(event_name=event),
+              "inputs": types.SimpleNamespace(base_done=base_done, compiled=compiled_in),
+              "needs": types.SimpleNamespace(base=types.SimpleNamespace(outputs=types.SimpleNamespace(compiled=base_out)))}
+        return bool(eval(py, {"__builtins__": {}}, ns))  # noqa: S307 (the workflow's own if, on fixed names)
+    yield "compiled: 0 handed on (Batch boot) = no download, so no error marker", not downloads(compiled_in="0")
+    yield "compiled: some handed on = the download runs, and a failed one stays an error marker", (
+        downloads(compiled_in="3") and downloads(compiled_in="3918") and "continue-on-error: true" in
+        text.split("- name: Classes compiled in base\n")[1].split("\n      - name:")[0])
+    yield "compiled: an unknown count (pack failed or never ran) downloads", downloads(compiled_in="")
+    yield "compiled: nightly-ci's own base: 0 = no download, unknown = download", (
+        not downloads(base_done=False, base_out="0") and downloads(base_done=False, base_out="")
+        and downloads(base_done=False, base_out="5"))
+    yield "compiled: a caller's count is not overridden by nightly-ci's skipped own base", (
+        downloads(compiled_in="2", base_out="0") and not downloads(compiled_in="0", base_out=""))
+    yield "compiled: the scheduled run never downloads", not downloads(event="schedule", base_done=False, base_out="4")
+    wf = os.path.join(HERE, "../../.github/workflows")
+    others = []
+    for n in sorted(os.listdir(wf)):
+        with open(os.path.join(wf, n), encoding="utf-8") as f:
+            steps = re.split(r"\n\s*- name: ", f.read().replace("\r\n", "\n"))
+        if n != "nightly-ci.yml" and any("download-artifact" in s and "name: compiled-" in s for s in steps):
+            others.append(n)
+    yield f"compiled: no other workflow downloads base's compiled classes {others}", others == []
 
 
 def part_cases():
@@ -1222,6 +1297,33 @@ def raises_rt(f):
     return False
 
 
+def what_unread_cases():
+    """3.2b review (b): short_release.what_of's note for an unreadable WHAT line goes to the same log as the real
+    SHORT-RELEASE line, and release_count's SHORT_RX takes the first "SHORT-RELEASE (yes|no)" it finds. The note must
+    never be read as a verdict: the real functions, the note first, the real line after it."""
+    import gh_logs
+    import release_count
+    import short_release
+    real = (short_release.gh_api, gh_logs.job_log)
+
+    def dead(repo, job_id, **kw):
+        raise gh_logs.GhLogError(f"gh api .../jobs/{job_id}/logs: rc 1: the response contains terminal escape sequences")
+    short_release.gh_api = lambda path: json.dumps({"jobs": [{"id": 7, "name": "key"}]})
+    gh_logs.job_log = dead
+    err = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(err):
+            got = short_release.what_of(5)
+    finally:
+        short_release.gh_api, gh_logs.job_log = real
+    note = err.getvalue().strip()
+    yield "what_of: an unreadable WHAT line is None and says so in one line", got is None and note.count("\n") == 0 \
+        and "run 5" in note and "escape" in note
+    m = release_count.SHORT_RX.search(note + "\n2026-12-24T03:00:00.1Z SHORT-RELEASE yes\n")
+    yield ("must fail: release_count reads the real SHORT-RELEASE yes after what_of's note, never the note",
+           bool(m) and m.group(1) == "yes")
+
+
 def main():
     # The made-up game's handful of tests would count as a large bundle by its own times: the real table is used, as in CI.
     at_always = at.REGISTRY_TESTS | at.SPAWN_TESTS
@@ -1234,7 +1336,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         cases += list(short_cases(d))
     cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
-    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)
