@@ -165,7 +165,41 @@ def case_render_exit():
     return verdict == "FAIL" and "strict=FAIL" in line and line.startswith("METRICS-CI failed_7d=0") and v2 == "unknown"
 
 
+def _dead_log(fn):
+    """Run fn with gh_logs refusing every job log as gh 2.107.0 did (3.2b, 12-24); fakes restored after."""
+    real = (m.gh_logs.job_log, m.gh_json, m.jobs_of)
+
+    def dead(repo, job_id, **kw):
+        raise m.gh_logs.GhLogError(f"gh api .../jobs/{job_id}/logs: rc 1: the response contains terminal escape sequences")
+    m.gh_logs.job_log = dead
+    try:
+        return fn()
+    finally:
+        m.gh_logs.job_log, m.gh_json, m.jobs_of = real
+
+
+def case_unreadable_log_is_unread():
+    def body():
+        before = m.CALLS[0]
+        return m.job_text(77) is None and m.CALLS[0] == before + 1
+    return _dead_log(body)
+
+
+def case_unreadable_strict_gate_raises():
+    def body():
+        m.gh_json = lambda path, paginate=True: [{"workflow_runs": [{"id": 5}]}]
+        m.jobs_of = lambda rid: [{"id": 51, "name": "strict", "steps": [{"name": "Strict progress gate"}]}]
+        try:
+            m.strict_latest_two()
+        except RuntimeError as e:
+            return "strict gate log unreadable (run 5)" in str(e)
+        return False
+    return _dead_log(body)
+
+
 CASES = [
+    ("a job log gh can't give: None (the row says unread), the call counted", case_unreadable_log_is_unread),
+    ("must fail: the strict gate's log unreadable: the metrics run stops red", case_unreadable_strict_gate_raises),
     ("first failing step: earliest job, lowest step number", case_first_failure_earliest),
     ("first failing step: none; a cancelled job with no failing step", case_first_failure_none_and_cancelled),
     ("classify: compile / assert / setup / other", case_classify),
