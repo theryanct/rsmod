@@ -18,11 +18,13 @@ job, as the same user, before the records are uploaded. It could change files th
 the records already written) and the job's other files. That is the trust the laptop gives the same tools today, where
 they run as the owner with more access. The job holds a read-only token and no secret (focused-integ.yml pins that).
 
-THE TRACE: each row runs under `strace -f -e trace=%file,%process`. A path the row touched outside the release checkout,
-the XML, the out folder and the runner's system folders (allowed()) means the laptop's run could differ (its home, its
-live checkout, its Wiki cache): the record lists it and the hook runs that row on the laptop. Fails closed: no strace, no
-trace file, a trace without the row's own exit line, a relative path with `..` it can't place, or fchdir = `trace: none`,
-laptop. The rule is file_trace.py's (12-24: the ticket's checks and these rows have one reader, not two)."""
+THE TRACE: each row runs under strace with file_trace.STRACE_ARGS (-f -y, %file and %process). A path the row touched
+outside the release checkout, the XML, the out folder and the runner's system folders means the laptop's run could
+differ (its home, its live checkout, its Wiki cache): the record lists it and the hook runs that row on the laptop. Fails
+closed: no strace, no trace file, a cut trace, a process that never ended, a place it can't name = `trace: none`, laptop.
+The rule is file_trace.py's (12-24: the ticket's checks and these rows have one reader, not two), and so is what it is:
+a DIFFERENCE DETECTOR for honest tools (a tool that needs something only the laptop has), not a containment of a hostile
+one; what it does not bound is written in file_trace.py."""
 import argparse
 import hashlib
 import json
@@ -86,7 +88,7 @@ def run_row(name, release, xml, out, strace, links):
     trace = os.path.join(out, f"{name}.trace")
     t0 = time.time()
     try:
-        p = subprocess.run([strace, "-f", "-e", "trace=%file,%process", "-o", trace, *cmd] if strace else cmd,
+        p = subprocess.run([strace, *file_trace.STRACE_ARGS, "-o", trace, *cmd] if strace else cmd,
                            cwd=release, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=TIMEOUT, stdin=subprocess.DEVNULL)
         rc, so, se = p.returncode, p.stdout, p.stderr
