@@ -134,7 +134,7 @@ def tr(*lines, rc=0):
 
 
 def read(text, rc=0, files=FILES):
-    return ft.read_trace(text, R, [R], HOME, {"/usr/bin"}, rc, files, exists=lambda p: False)
+    return ft.read_trace(text, R, [R], HOME, {"/usr/bin", f"{HOME}/.cargo/bin"}, rc, files)
 
 
 want("trace: the release, main's closure, system and git settings are not outside",
@@ -159,7 +159,7 @@ want("trace must-fail: a relative path with ..", read(tr('100 openat(AT_FDCWD, "
 want("trace must-fail: fchdir", read(tr("100 fchdir(3) = 0"))[0] is False)
 want("trace must-fail: empty", read("")[0] is False)
 want("trace: a PATH probe of a missing program is nothing read",
-     read(tr('100 execve("/usr/bin/nope", [...]) = -1 ENOENT'))[1] == [])
+     read(tr('100 execve("/usr/bin/nope", [...])' + " = -1 ENOENT (No such file or directory)"))[1] == [])
 want("trace: an execve outside the release that failed ENOENT (a shell's own PATH walk) ran nothing",
      read(tr('100 execve("/home/runner/.cargo/bin/git", ["git"], 0x1 /* 9 vars */) = -1 ENOENT (No such file or directory)'))[1] == [])
 E = " = -1 ENOENT (No such file or directory)"
@@ -179,7 +179,25 @@ want("trace must-fail: a '..' path that is there is not whole",
      read(tr('100 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", {st_mode=S_IFREG}, 0) = 0'))[0] is False)
 want("trace must-fail: an openat outside that worked is outside, ENOENT on another line aside",
      read(tr('100 openat(AT_FDCWD, "/home/runner/notes", O_RDONLY) = 3',
-             '100 openat(AT_FDCWD, "/home/runner/gone", O_RDONLY)' + E))[1] == ["/home/runner/notes"])
+             '100 openat(AT_FDCWD, "/home/runner/gone", O_RDONLY)' + E))[1] == ["/home/runner/gone", "/home/runner/notes"])
+want("trace must-fail: a lookup of ~/.claude/hooks/x that found nothing is outside (the laptop has it)",
+     read(tr(f'100 newfstatat(AT_FDCWD, "{HOME}/.claude/hooks/x", 0x7f, 0)' + E))[1] == [f"{HOME}/.claude/hooks/x"])
+want("trace must-fail: a '..' path other than the heavy.py lock that found nothing is not whole",
+     read(tr('100 newfstatat(AT_FDCWD, "../something-else", 0x7f, 0)' + E))[0] is False)
+want("trace must-fail: another file in rsmod-build-scripts, found nothing, is not whole",
+     read(tr('100 newfstatat(AT_FDCWD, "../rsmod-build-scripts/other.py", 0x7f, 0)' + E))[0] is False)
+want("trace must-fail: a missing file under HOME that is no PATH command or git walk is outside",
+     read(tr(f'100 openat(AT_FDCWD, "{HOME}/notes.txt", O_RDONLY)' + E))[1] == [f"{HOME}/notes.txt"])
+want("trace must-fail: a missing path elsewhere outside is outside",
+     read(tr('100 newfstatat(AT_FDCWD, "/srv/x", 0x7f, 0)' + E))[1] == ["/srv/x"])
+want("trace must-fail: a PATH folder lookup through a laptop-only name is outside",
+     ft.read_trace(tr(f'100 newfstatat(AT_FDCWD, "{HOME}/.claude/bin/git", 0x7f, 0)' + E), R, [R], HOME,
+                   {f"{HOME}/.claude/bin"}, 0, FILES)[1] == [f"{HOME}/.claude/bin/git"])
+want("trace must-fail: a .git lookup in a folder that is no ancestor of a root is outside",
+     read(tr(f'100 newfstatat(AT_FDCWD, "{HOME}/elsewhere/.git", 0x7f, 0)' + E))[1] == [f"{HOME}/elsewhere/.git"])
+want("trace: git's walk up from the release, found nothing, at each ancestor (.git and HEAD) is nothing read",
+     read(tr(*[f'100 newfstatat(AT_FDCWD, "{a}/{b}", 0x7f, 0)' + E for a in ("", "/w") for b in (".git", "HEAD")]))
+     == (True, []))
 want("trace must-fail: fchdir that failed ENOENT still can't be placed",
      read(tr("100 fchdir(3)" + E))[0] is False)
 want("trace must-fail: an execve outside the release that ran is outside",

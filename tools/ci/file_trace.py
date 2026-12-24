@@ -22,6 +22,17 @@ GIT_CONFIG = (".gitconfig", ".config/git/config", ".config/git/attributes", ".co
 LINE = re.compile(r'^(\d+)\s+(?:<\.\.\. )?(\w+)(?: resumed>|\()')
 EXIT = re.compile(r'^(\d+)\s+\+\+\+ exited with (\d+) \+\+\+$')
 ENOENT = re.compile(r"\) = -1 ENOENT \(No such file or directory\)$")
+# Names that exist only on the laptop: a path through one is outside even when it is not there (then the laptop's
+# answer differs): the hooks and settings, the build scripts, the wiki cache, game work, the symbols and records folder.
+LAPTOP_ONLY = {".claude", "rsmod-build-scripts", "wiki-cache", "game-work", ".data"}
+COMMAND = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*")
+# (c) tools/rail/check.sh, line 27: `if [ -z "${HEAVY_HELD:-}" ] && [ -f "$heavy" ]; then exec "$py" "$heavy" --wait 900
+# bash tools/rail/check.sh "$@"; fi`. With heavy.py there, the same check.sh re-runs itself under the lock with the
+# same arguments (HEAVY_HELD set, so the test is not taken again); without it, it runs on at once. Either way the same
+# lines judge: only when they run differs. Through the lock the laptop can also end with no verdict (75: not its turn in
+# 15 minutes; 3: stopped for memory), never with another pass: a runner without it can't pass what the laptop would
+# fail. Its absence cannot change a verdict. Exactly this path; any other `..` is not forgiven.
+HEAVY_LOCK = "../rsmod-build-scripts/heavy.py"
 FIRST_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 STAT_LIKE = {"stat", "lstat", "newfstatat", "statx", "readlink", "readlinkat", "access", "faccessat", "faccessat2",
              "getcwd", "statfs"}
@@ -53,7 +64,7 @@ def allowed(path, roots, home, call, files=()):
     return False
 
 
-def read_trace(text, cwd, roots, home, path_dirs, rc, files=(), exists=posixpath.exists):
+def read_trace(text, cwd, roots, home, path_dirs, rc, files=()):
     """(whole, [what could differ]) from an `strace -f -o` file."""
     lines = text.splitlines()
     if not lines:
@@ -82,8 +93,6 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=(), exists=posixpath
     for line, answer in calls:
         m = LINE.match(line)
         call = m.group(2)
-        if call != "fchdir" and ENOENT.search(answer.rstrip()):
-            continue  # nothing at that path: nothing was read or run from it (a PATH walk, git's search for .git)
         if call == "fchdir":
             whole = False
             outside.add("(fchdir: relative paths can't be placed)")
@@ -92,9 +101,10 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=(), exists=posixpath
         if not s or not s.group(1):
             continue
         p = s.group(1)
-        if call in ("execve", "execveat") and posixpath.dirname(p) in path_dirs and not exists(p):
-            continue  # a program looked for along PATH and not there: nothing was read or run
+        missing = bool(ENOENT.search(answer.rstrip()))
         if not p.startswith("/"):
+            if missing and p == HEAVY_LOCK:
+                continue  # the laptop's one-at-a-time lock, absent here: see HEAVY_LOCK
             if ".." in p.split("/"):
                 whole = False
                 outside.add(f"(a relative path with '..': {p[:120]})")
@@ -102,6 +112,23 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=(), exists=posixpath
             if call in ("execve", "execveat") and "/" not in p:
                 continue
             p = posixpath.join(cwd, p)  # every chdir target is itself checked, so the cwd is an allowed folder
-        if not allowed(p, roots, home, call, files):
-            outside.add(posixpath.normpath(p))
+        p = posixpath.normpath(p)
+        if allowed(p, roots, home, call, files):
+            continue
+        if missing and forgiven(p, call, roots, path_dirs):  # judged by the answer only, never by this machine's files
+            continue
+        outside.add(p)
     return whole, sorted(outside)
+
+
+def forgiven(p, call, roots, path_dirs):
+    """A lookup outside that found nothing, in a NAMED shape only (manager 12-24): anything else that found nothing
+    stays outside, because on the laptop it may find something and the check take another branch there."""
+    if LAPTOP_ONLY & set(p.split("/")):
+        return False
+    d, b = posixpath.dirname(p), posixpath.basename(p)
+    if (call in ("execve", "execveat") or call in STAT_LIKE) and d in path_dirs and COMMAND.fullmatch(b):
+        return True  # (a) a bare command name looked for in a PATH folder (the shell's or git's own PATH walk)
+    if call in STAT_LIKE and b in (".git", "HEAD") and any(under(r, d) for r in roots):
+        return True  # (b) git's upward walk for a repository from inside a root: the root's ancestors, up to /
+    return False
