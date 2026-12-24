@@ -60,14 +60,16 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=(), exists=posixpath
     first = lines[0].split(" ", 1)[0]
     if not any((m := EXIT.match(x)) and m.group(1) == first and int(m.group(2)) == rc for x in lines):
         return False, ["(no exit line of the check's own process with its exit code: the trace is cut)"]
-    outside = set()
+    outside, whole = set(), True  # not whole: still read to the end, so the record lists everything it saw
     for line in lines:
         m = LINE.match(line)
         if not m or " resumed>" in line[:60]:
             continue  # a resumed line repeats no path: its unfinished half held it
         call = m.group(2)
         if call == "fchdir":
-            return False, ["(fchdir: relative paths can't be placed)"]
+            whole = False
+            outside.add("(fchdir: relative paths can't be placed)")
+            continue
         s = FIRST_STRING.search(line[m.end():])
         if not s or not s.group(1):
             continue
@@ -76,10 +78,12 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=(), exists=posixpath
             continue  # a program looked for along PATH and not there: nothing was read or run
         if not p.startswith("/"):
             if ".." in p.split("/"):
-                return False, [f"(a relative path with '..': {p[:120]})"]
+                whole = False
+                outside.add(f"(a relative path with '..': {p[:120]})")
+                continue
             if call in ("execve", "execveat") and "/" not in p:
                 continue
             p = posixpath.join(cwd, p)  # every chdir target is itself checked, so the cwd is an allowed folder
         if not allowed(p, roots, home, call, files):
             outside.add(posixpath.normpath(p))
-    return True, sorted(outside)
+    return whole, sorted(outside)
