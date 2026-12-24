@@ -10,25 +10,14 @@ on:
   workflow_run:
     workflows: ["Focused integration", "Strict quests", "Batch boot", "Ticket checks"]
     types: [completed]
-  # A PR opened (or pushed to) after its runs finished got no count until the next run (12-24): count on the PR's own
-  # events too. pull_request_target, not pull_request: it runs MAIN's copy of this file, as workflow_run does, so a
-  # release that edits this workflow can't post its own green; the release commit is still only read, never run.
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize]
 
 concurrency:
   # The newest event decides: each one recounts everything, so an older count in flight is not needed.
-  group: release-count-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+  group: release-count-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: true
 
 jobs:
   count:
-    # pull_request_target runs with this repo's token for a fork's PR too (a public repo): only a PR from a branch of
-    # this repository is counted; a fork's PR gets no run and no mark. Nothing of the PR is ever run here: only main's
-    # sparse checkout is executed, the release is read as data, no cache or artifact is restored, and no PR text
-    # (title, branch, body) reaches a run: line (12-24 review conditions; release_count_test.py pins each).
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -42,7 +31,7 @@ jobs:
         id: pr
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           n=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" --jq '[.[] | select(.state == "open" and .base.ref == "main" and .head.sha == env.SHA)] | length')
           echo "RELEASE-COUNT-PR sha=$SHA open_prs=$n"
@@ -61,7 +50,7 @@ jobs:
         if: steps.pr.outputs.release == 'true'
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+          ref: ${{ github.event.workflow_run.head_sha }}
           path: release
           fetch-depth: 0
           persist-credentials: false
@@ -70,7 +59,7 @@ jobs:
         if: steps.pr.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           post() { gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$1" -f context=release-count -f description="$2" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null; }
@@ -82,9 +71,6 @@ jobs:
           fi
           git -C release fetch -q origin main:refs/remotes/origin/main
           (cd release && python3 -I ../main-ci/tools/ci/affected_tests.py origin/main) | tee affected.txt
-          # A PR event can come before any of the release's runs exist: a count whose only problems are runs not yet made
-          # is "pending" (waiting for them), never red; any run that is there and red still makes it red (12-24).
-          only_missing() { p=$(grep '^  - ' "$1" || true); [ -n "$p" ] && ! printf '%s\n' "$p" | grep -qv ': no run$'; }
           # mode=full writes no selection: its long run is the count (tools/ci/full_count.py, 3.2 12-24: success only from
           # the finished, green full Batch boot run on exactly this sha and tree; pending while it runs). mode=none, or no
           # mode, is red (never an empty selection).
@@ -95,8 +81,7 @@ jobs:
               python3 -I main-ci/tools/ci/full_count.py "$SHA" "$tree" > full.txt || rc=$?
               cat full.txt
               state=failure
-              if [ "$rc" -eq 0 ]; then state=success; elif [ "$rc" -eq 3 ]; then state=pending
-              elif grep -q '^FULL-COUNT state=failure no Batch boot run on this sha$' full.txt; then state=pending; fi
+              if [ "$rc" -eq 0 ]; then state=success; elif [ "$rc" -eq 3 ]; then state=pending; fi
               echo "RELEASE-COUNT-STATUS state=$state"
               post "$state" "$(head -n 1 full.txt | sed 's/^FULL-COUNT state=[a-z]* //' | cut -c1-140)"
               exit 0
@@ -111,9 +96,7 @@ jobs:
           rc=${PIPESTATUS[0]}
           set -e
           state=failure
-          if [ "$rc" -eq 0 ]; then state=success; elif grep -q "has not finished" count.txt; then state=pending
-          elif only_missing count.txt; then state=pending; fi
+          if [ "$rc" -eq 0 ]; then state=success; elif grep -q "has not finished" count.txt; then state=pending; fi
           desc=$(head -n 1 count.txt | cut -c1-140)
-          if [ "$state" = pending ] && only_missing count.txt; then desc="waiting for the release's runs: $(grep -c '^  - ' count.txt) not made yet"; fi
           echo "RELEASE-COUNT-STATUS state=$state"
           post "$state" "$desc"

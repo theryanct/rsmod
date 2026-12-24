@@ -293,6 +293,13 @@ class AddedLines(dict):
 TOOLS_LIST = GATE_DATA[0]
 
 
+def rows_read(path):
+    """The lists whose added rows verify reads for ratchet_guard: the shrink-only lists, and the tools-only list (S2).
+    B2 (12-24 review): the tools-only list is no shrink-only list, so verify read none of its rows and S2 refused every
+    added line of it, named or not."""
+    return is_guarded(path) or path == TOOLS_LIST
+
+
 def _tools_rows(added):
     """The added rows of the tools-only list that are not `full` rows (nor comments or blanks); [] when it gained none;
     None when it gained lines but the rows can't be told."""
