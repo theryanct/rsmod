@@ -197,6 +197,24 @@ rc, out = go(g)
 want("start: the tip of no item/ branch: exit 0, the note and `ROUND-START nothing to start`, nothing dispatched",
      rc == 0 and g.sent == [] and f"ROUND-START nothing to start {SHA[:9]}" in out
      and any(x.startswith("ROUND-START note:") and "it is of none" in x for x in out))
+# The three real red runs (12-24), each a SHIP on an item commit beside its R, with the switch off (a dry run) as they
+# ran: the sha was the tip of no branch at all. Now each is green with the note and nothing to start.
+for run_id, real in ((51516577155, "f9c6961d91b8de42c8363956dcdd4ecbf2d7896d"),
+                     (51521996544, "b7f2d45c211c4f8ab2d4dcd7bb9f79cd2b2b7115"),
+                     (51530432509, "b8f314f5b6502c655e918f36a75357cb8f6b7dce")):
+    g = Fake(branches=())
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = []
+        rc = r.start(real, g, FACTS, dry_run=True, wait=10, sleep=lambda s: None, out=out.append)
+    want(f"real run {run_id} ({real[:9]}, the tip of no branch, switch off): exit 0, `ROUND-START nothing to start`",
+         rc == 0 and g.sent == [] and out[-1] == f"ROUND-START nothing to start {real[:9]}"
+         and "ROUND-START note: the sha must be the tip of exactly one item/ branch, it is of none" in out)
+    g = Fake(branches=("item/tools-x", "item/tools-x-twin"))
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = []
+        rc = r.start(real, g, FACTS, dry_run=True, wait=10, sleep=lambda s: None, out=out.append)
+    want(f"must fail: real run {run_id}'s sha as the tip of two item/ branches stays red", rc == 1 and g.sent == []
+         and out[-1] == f"ROUND-START refuse {real[:9]}")
 g = Fake(branches=("item/a", "item/b"))
 rc, out = go(g)
 want("must fail: start on the tip of two item/ branches is red: refuse, nothing dispatched",

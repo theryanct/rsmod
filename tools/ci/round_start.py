@@ -8,7 +8,8 @@ Called by .github/workflows/round-start.yml (on: status) from MAIN's copy, in a 
 It decides, then dispatches at most ONE focused run and ONE strict run on that sha's item branch:
   - the SHIP status must read back trusted (ship_status.judge: the newest ship/independent status, the repo owner, a User);
     the status event's own payload is never trusted;
-  - exactly one item/* branch must have the sha as its tip (the dispatch ref);
+  - exactly one item/* branch must have the sha as its tip (the dispatch ref); the tip of none (an item commit whose
+    branch moved on to its R) is nothing to start, green; the tip of two is refused;
   - a tooling-only diff (tools/, .github/, docs, *.md) takes the long path: nothing is started;
   - affected_tests mode full: refused, never a full run; mode none: nothing to run;
   - the selection is affected-tests.txt: no whole-module line (that would run everything there), StrictQuestReportTest
