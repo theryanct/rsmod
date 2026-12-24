@@ -24,8 +24,21 @@ MUT = {
     "6 unreadable twin passes": ('            problems.append(f"REUSED-{kind}: run {t[\'run\']} job {t[\'job\']} can\'t be read"',
                                  '            0 and problems.append(f"REUSED-{kind}: run {t[\'run\']} job {t[\'job\']} can\'t be read"'),
     "7 skipped with no line": ('            if "skipped" in mine:', "            if False:"),
-    "8 line and its own job": ('        if any(c != "skipped" for c in mine):', "        if False:"),
+    "8 line and its own job": ('        if mine != ["skipped"]:', "        if False:"),
+    "8 a line for a job this run lacks (S2)": ('        if mine != ["skipped"]:', '        if any(c != "skipped" for c in mine):'),
+    "9 a pull_request twin (S1)": ('        if r.get("event") in (None, "pull_request", "pull_request_target"):', "        if False:"),
+    "9 a twin's log not read (S1, S3)": ("        problems += [f\"REUSED-{kind}: job {t['job']}: {p}\" for p in proof(kind, got.get(\"log\"), min_units)]",
+                                         "        pass"),
+    "9 the unit limit off (S1)": ("        return [f\"{n[0]} unit testcases, fewer than {min_units}\"] if n[0] < min_units else []",
+                                  "        return []"),
+    "9 an echoed or mid-line count (S1)": ("UNITS_LINE.fullmatch(x)", "UNITS_LINE.search(x)"),
+    "9 BOOT-STATIC numbers not read (S3)": ("    return [] if steps > 0 and ran == steps and red == 0 else", "    return [] if True else"),
     "Real-Run: ignored": ("    if real_run and any(", "    if False and any("),
+    # S6 (3.2 review): each kind's source list is pinned; one kind of check never stands for another
+    "4 STATIC also from base / unit (S6)": ('"batch-boot.yml:base / static")),', '"batch-boot.yml:base / static", "batch-boot.yml:base / unit")),'),
+    "4 UNIT also from base / static (S6)": ('"batch-boot.yml:base / unit")),', '"batch-boot.yml:base / unit", "batch-boot.yml:base / static")),'),
+    "4 BOOTSTATIC also from static (S6)": ('("focused-integ.yml:boot-static",)', '("focused-integ.yml:boot-static", "focused-integ.yml:static")'),
+    "as_success flips any job (S6)": ('"success" if n in stood and c == "skipped" else c', '"success" if n in stood else c'),
 }
 
 

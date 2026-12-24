@@ -15,9 +15,16 @@ SKIPPED = [("scope", "success"), ("reused", "success"), ("base / static", "skipp
            ("base / unit", "skipped"), ("boot", "success")]
 RAN = [("base / static", "success"), ("boot-static", "success"), ("base / unit", "success"), ("boot", "success")]
 RUNS = {11: {"status": "completed", "conclusion": "success", "path": ".github/workflows/focused-integ.yml",
-             "head_sha": S, "tree": T},
-        12: {"status": "completed", "conclusion": "success", "path": ".github/workflows/core-ci.yml", "head_sha": S, "tree": T},
-        13: {"status": "completed", "conclusion": "success", "path": ".github/workflows/batch-boot.yml", "head_sha": S, "tree": T}}
+             "head_sha": S, "tree": T, "event": "workflow_dispatch"},
+        12: {"status": "completed", "conclusion": "success", "path": ".github/workflows/core-ci.yml", "head_sha": S, "tree": T,
+             "event": "push"},
+        13: {"status": "completed", "conclusion": "success", "path": ".github/workflows/batch-boot.yml", "head_sha": S, "tree": T,
+             "event": "push"}}
+STAMP = "2026-12-24T01:00:00.1234567Z "
+UNITS = STAMP + "BASE-EVIDENCE unit testcases=4810"
+STATIC_OK = STAMP + "BOOT-STATIC steps=41 ran=41 red=0"
+ECHO = STAMP + '\x1b[36;1mecho "BASE-EVIDENCE unit testcases=$cases"\x1b[0m'
+LOGS = {111: STAMP + "static checks ok", 112: STATIC_OK, 121: f"{ECHO}\n{UNITS}", 131: UNITS, 132: "", 133: STATIC_OK}
 JOBS = {111: {"run_id": 11, "name": "static", "status": "completed", "conclusion": "success"},
         112: {"run_id": 11, "name": "boot-static", "status": "completed", "conclusion": "success"},
         121: {"run_id": 12, "name": "build", "status": "completed", "conclusion": "success"},
@@ -26,9 +33,17 @@ JOBS = {111: {"run_id": 11, "name": "static", "status": "completed", "conclusion
         133: {"run_id": 13, "name": "boot-static", "status": "completed", "conclusion": "success"}}
 
 
-def look(runs=None, jobs=None):
-    runs, jobs = runs or RUNS, jobs or JOBS
-    return lambda r, j: {"run": runs[r], "job": jobs[j]} if r in runs and j in jobs else None
+def look(runs=None, jobs=None, logs=None):
+    runs, jobs, logs = runs or RUNS, jobs or JOBS, LOGS if logs is None else logs
+    return lambda r, j: {"run": runs[r], "job": jobs[j], "log": logs.get(j)} if r in runs and j in jobs else None
+
+
+def unit_log(text):  # only the UNIT twin's log differs, so only the S1 rule can refuse
+    return look(logs=dict(LOGS) | {121: text})
+
+
+def static_log(text):
+    return look(logs=dict(LOGS) | {112: text})
 
 
 def go(lines=None, jobs=None, tree=T, real=False, lookup=None, job="reused"):
@@ -108,6 +123,34 @@ CASES = [
      [bad(list(LINE.values()) + ["REUSE-TWIN UNIT none: x"], job="boot"), bad(list(LINE.values()) + ["REUSE-TWIN UNIT none:"])],
      [True, True]),
     ("every problem is listed, not only the first", len(go([L("STATIC", **{"run=11": "run=$RUN"})], tree="c" * 40)[1]) >= 3, True),
+    # 3.2 review S1/S3: a twin proves from its own job log that the work ran; S2: a line needs its own skipped job
+    ("UNIT twin: exactly the limit (1805) passes; a STATIC twin needs no line",
+     [ok(lookup=unit_log(STAMP + "BASE-EVIDENCE testcases=1805")), ok(lookup=look(logs=dict(LOGS) | {111: ""}))], [True, True]),
+    ("must-fail S1: a UNIT twin whose log has no count, only the echoed script line, 1804, two counts, no log; a twin "
+     "run started by pull_request",
+     [bad(lookup=unit_log(t)) for t in ("", ECHO, STAMP + "BASE-EVIDENCE unit testcases=1804", f"{UNITS}\n{UNITS}",
+                                        STAMP + "x BASE-EVIDENCE unit testcases=4810")] +
+     [bad(lookup=look(logs={k: v for k, v in LOGS.items() if k != 121})),
+      bad(lookup=look(runs=dict(RUNS) | {12: dict(RUNS[12], event="pull_request")})),
+      bad(lookup=look(runs=dict(RUNS) | {12: {k: v for k, v in RUNS[12].items() if k != "event"}}))], [True] * 8),
+    ("must-fail S1: the release count's own limit holds for a twin (a higher min_units refuses 4810)",
+     go(lookup=look())[0] and not rl.check([("reused", x) for x in LINE.values()], SKIPPED, T, False, look(), 5000)[0], True),
+    ("must-fail S3: a BOOTSTATIC twin with steps not all run, one red, no steps, no line, two lines",
+     [bad(lookup=static_log(t)) for t in (STAMP + "BOOT-STATIC steps=41 ran=40 red=0", STAMP + "BOOT-STATIC steps=41 ran=41 red=1",
+                                          STAMP + "BOOT-STATIC steps=0 ran=0 red=0", "", f"{STATIC_OK}\n{STATIC_OK}")], [True] * 5),
+    ("must-fail S2: a REUSED-BOOTSTATIC line in a run without a boot-static job; base / static listed twice, skipped",
+     [bad([LINE["BOOTSTATIC"]], [("reused", "success"), ("boot", "success")]),
+      bad(jobs=SKIPPED + [("base / static", "skipped")])], [True, True]),
+    ("must-fail S6: STATIC from batch-boot.yml:base / unit, UNIT from batch-boot.yml:base / static, BOOTSTATIC from "
+     "focused-integ.yml:static (each with a real job of that name, so only the source list refuses)",
+     [bad([f"REUSED-STATIC run=13 job=131 sha={S} tree={T} source=batch-boot.yml:base / unit", LINE["BOOTSTATIC"], LINE["UNIT"]]),
+      bad([LINE["STATIC"], LINE["BOOTSTATIC"], f"REUSED-UNIT run=13 job=132 sha={S} tree={T} source=batch-boot.yml:base / static"],
+          lookup=look(logs=dict(LOGS) | {132: UNITS})),
+      bad([LINE["STATIC"], f"REUSED-BOOTSTATIC run=11 job=111 sha={S} tree={T} source=focused-integ.yml:static", LINE["UNIT"]],
+          lookup=look(logs=dict(LOGS) | {111: STATIC_OK}))],
+     [True] * 3),
+    ("as_success never flips a job that wasn't skipped", rl.as_success([("base / unit", "failure")], {"UNIT": {}}),
+     [("base / unit", "failure")]),
 ]
 
 

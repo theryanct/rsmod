@@ -359,5 +359,13 @@ except e.GhError:
     cut = True
 want("files without a checkout (must-fail): 300 listed may be cut, so it is red, never a short list", cut)
 
+# 3.2 review S4: the collector keeps every REUSED-* and REUSE-TWIN line, so the count's "no reuse evidence" guard can fire
+_kept = e.signal_lines(log(f"REUSED-STATIC run=1 job=2 sha={SHA} tree={TREE} source=focused-integ.yml:static",
+                           f"REUSED-BOOTSTATIC run=1 job=3 sha={SHA} tree={TREE} source=focused-integ.yml:boot-static",
+                           f"REUSED-UNIT run=4 job=5 sha={SHA} tree={TREE} source=core-ci.yml:build",
+                           "REUSE-TWIN UNIT none: no twin", "REUSED-BOOT run=6"))
+want("signals (S4): REUSED-STATIC, -BOOTSTATIC, -UNIT, REUSE-TWIN and REUSED-BOOT lines are all kept",
+     [x.split(" ", 1)[0] for x in _kept] == ["REUSED-STATIC", "REUSED-BOOTSTATIC", "REUSED-UNIT", "REUSE-TWIN", "REUSED-BOOT"])
+
 print(f"RELEASE-EVIDENCE-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)

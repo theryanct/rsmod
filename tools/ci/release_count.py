@@ -211,10 +211,11 @@ def twice_in_run(focused):
     return sorted(out)
 
 
-def reuse_problems(boot):
+def reuse_problems(boot, min_units=None):
     """(E) 12-24: the boot run's REUSED-* lines, judged by reuse_lines.check (the same reader verify uses).
-    boot.reuse = {lines: [[job, text]], jobs: [[name, conclusion]], tree, real_run, lookup: {"<run>/<job>": {run, job}}},
-    collected from GitHub by the caller. A REUSED line in the boot log without that block is red: it can't be judged.
+    boot.reuse = {lines: [[job, text]], jobs: [[name, conclusion]], tree, real_run,
+    lookup: {"<run>/<job>": {run, job, log}}}, collected from GitHub by the caller. A REUSED line in the boot log without
+    that block is red: it can't be judged. min_units: the limit a UNIT twin's own count must meet (3.2 review S3).
     -> ([problems], {kind: twin} when every line passed, else {})."""
     lines = boot.get("own_lines") or boot.get("lines") or []
     reuse = boot.get("reuse")
@@ -225,7 +226,8 @@ def reuse_problems(boot):
     looked = reuse.get("lookup") or {}
     ok, problems, twins, _ = rl.check([tuple(x) for x in reuse.get("lines") or []],
                                       [tuple(x) for x in reuse.get("jobs") or []], reuse.get("tree"),
-                                      bool(reuse.get("real_run")), lambda r, j: looked.get(f"{r}/{j}"))
+                                      bool(reuse.get("real_run")), lambda r, j: looked.get(f"{r}/{j}"),
+                                      rl.MIN_UNITS if min_units is None else min_units)
     return [f"reused: {x}" for x in problems], (twins if ok else {})
 
 
@@ -304,10 +306,10 @@ def count_all(ev):
 
     p += run_problems("boot", boot, tree)
     p += annotation_problems("boot", boot)
-    rp, twins = reuse_problems(boot)
+    limits = ev.get("limits") or {}
+    rp, twins = reuse_problems(boot, limits.get("min_units"))  # S3: a twin's own unit count meets the same limit
     p += rp
     text = "\n".join(boot.get("lines") or [])
-    limits = ev.get("limits") or {}
     if "BUILD FAILED" in text:
         p.append("boot: BUILD FAILED in the log")
     m = BOOT_RX.search(text)

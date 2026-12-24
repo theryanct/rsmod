@@ -37,13 +37,17 @@ def count_case(statuses=None, state=None, desc=None, runs=None, target=False):
                             CTARGET if target is False else target)
 
 
-def reuse_run(unit_line, unit_job="skipped", twin_ok=True, message="Release R"):
-    """(E) 12-24: a Batch boot run whose base / unit was skipped for a core-ci twin. -> (reuse ok, jobs as rows see them)."""
+TWIN_UNITS = "2026-12-24T01:00:00.1Z BASE-EVIDENCE unit testcases=4810"
+
+
+def reuse_run(unit_line, unit_job="skipped", twin_ok=True, message="Release R", twin_log=TWIN_UNITS, event="push"):
+    """(E) 12-24: a Batch boot run whose base / unit was skipped for a core-ci twin. -> (reuse ok, jobs as rows see them).
+    twin_log: the twin job's own log, which verify reads (3.2 review S1); event: the twin run's event."""
     tree, head = "a" * 40, "b" * 40
     jobs = [{"name": n, "conclusion": c, "databaseId": i} for i, (n, c) in enumerate(
         [("scope", "success"), ("reused", "success"), ("base / static", "success"), ("base / unit", unit_job),
          ("boot", "success")])]
-    logs = {1: unit_line.format(tree=tree, head=head), 0: "SCOPE code=true"}
+    logs = {1: unit_line.format(tree=tree, head=head), 0: "SCOPE code=true", 121: twin_log}
     real = verify.sh
 
     def fake(*a, check=True):
@@ -59,7 +63,7 @@ def reuse_run(unit_line, unit_job="skipped", twin_ok=True, message="Release R"):
         if path.endswith("/actions/runs/12"):
             return verify.json.dumps({"status": "completed", "conclusion": "success" if twin_ok else "failure",
                                       "path": ".github/workflows/core-ci.yml", "head_sha": head,
-                                      "head_commit": {"tree_id": tree}})
+                                      "head_commit": {"tree_id": tree}, "event": event})
         if path.endswith("/actions/jobs/121"):
             return verify.json.dumps({"run_id": 12, "name": "build", "status": "completed", "conclusion": "success"})
         raise AssertionError(a)
@@ -422,6 +426,11 @@ CASES = [
       reuse_run("nothing here"), reuse_run(UNIT_OK, unit_job="success")],
      [(False, "skipped"), (False, "skipped"), (False, "skipped"), (False, "skipped"), (False, "success")]),
     ("reused: nothing skipped and no line: no reused-checks row at all", reuse_run("", unit_job="success"), (None, "success")),
+    ("reused (must-fail, S1): verify reads the twin job's own log: no count, only the echoed script line, a pull_request "
+     "twin: refused, base / unit stays skipped",
+     [reuse_run(UNIT_OK, twin_log=t, event=ev) for t, ev in (
+         ("", "push"), ('2026-12-24T01:00:00.1Z echo "BASE-EVIDENCE unit testcases=$cases"', "push"),
+         (TWIN_UNITS, "pull_request"))], [(False, "skipped")] * 3),
     # 12-23 (C): logs download side by side but keep the job list's order; one job list per run; skipped jobs not read
     ("run reads: logs in job order though the first is slowest, one job list, no skipped job's log",
      run_reads({0: 0.3, 1: 0.0, 3: 0.1}),

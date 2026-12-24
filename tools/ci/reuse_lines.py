@@ -16,10 +16,41 @@ check(...) refuses (every problem listed, never only the first):
   6. a source run that isn't completed+success now, a source job that isn't success, isn't that run's, or isn't the
      named job; a source run of another workflow file or another head sha; a twin that can't be looked up;
   7. a skipped base/static, base/unit or boot-static with no line;
-  8. a line for a check whose own job also ran (one check, two claims: the workflow prints a line only when it skipped);
+  8. a line for a check whose own job is not listed exactly once, as skipped (it ran, or this run has no such job:
+     one check, two claims, or a claim for nothing; 3.2 review S2);
+  9. (3.2 review S1, S3) a twin that does not prove from its own job log that the work ran: a UNIT twin needs a
+     `BASE-EVIDENCE [unit ]testcases=N` line, N at least min_units (1805, the release count's limit), a BOOTSTATIC
+     twin a `BOOT-STATIC steps=N ran=N red=0` line (N > 0); each at a line's start, never an echoed script line. A twin
+     run started by `pull_request` is refused: it builds the PR's merge ref, not the head whose tree it reports;
   and any line at all when R's message says `Real-Run:`.
 """
 import re
+
+MIN_UNITS = 1805  # release_evidence.py --min-units: the fewest unit testcases a full unit run has
+STAMP_RX = re.compile(r"^\ufeff?(?:\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z )?")
+UNITS_LINE = re.compile(r"BASE-EVIDENCE (?:unit )?testcases=(\d+)\s*")
+STATIC_LINE = re.compile(r"BOOT-STATIC steps=(\d+) ran=(\d+) red=(\d+)\b.*")
+
+
+def proof(kind, log, min_units=MIN_UNITS):
+    """[problems] of a twin job's own log (text) for what its kind claims; [] when it proves it."""
+    if kind == "STATIC":
+        return []
+    if log is None:
+        return ["its job log can't be read"]
+    lines = [STAMP_RX.sub("", x, count=1) for x in log.splitlines()]
+    if kind == "UNIT":
+        n = [int(m.group(1)) for x in lines for m in [UNITS_LINE.fullmatch(x)] if m]
+        if not n:
+            return ["its log has no 'BASE-EVIDENCE testcases=' line (no unit test proven to have run)"]
+        if len(n) > 1:
+            return [f"its log has {len(n)} 'BASE-EVIDENCE testcases=' lines"]
+        return [f"{n[0]} unit testcases, fewer than {min_units}"] if n[0] < min_units else []
+    s = [m.groups() for x in lines for m in [STATIC_LINE.fullmatch(x)] if m]
+    if len(s) != 1:
+        return [f"its log has {len(s)} 'BOOT-STATIC steps=' lines, not one"]
+    steps, ran, red = (int(x) for x in s[0])
+    return [] if steps > 0 and ran == steps and red == 0 else [f"BOOT-STATIC steps={steps} ran={ran} red={red}"]
 
 KINDS = {  # kind -> (this run's job it stands for, allowed sources "file:job")
     "STATIC": ("base / static", ("focused-integ.yml:static", "batch-boot.yml:base / static")),
@@ -38,10 +69,10 @@ def lines_of(log):
     return [(j, t.strip()) for j, t in log if START_RX.match(t.strip()) or t.strip().startswith("REUSE-TWIN ")]
 
 
-def check(log, jobs, own_tree, real_run, lookup):
+def check(log, jobs, own_tree, real_run, lookup, min_units=MIN_UNITS):
     """log: [(job, text)] of the run; jobs: [(name, conclusion)]; own_tree: this run's tree (from GitHub);
-    real_run: R's message has `Real-Run:`; lookup(run_id, job_id) -> {"run": {status, conclusion, path, head_sha, tree},
-    "job": {run_id, name, status, conclusion}} or None (unreadable).
+    real_run: R's message has `Real-Run:`; lookup(run_id, job_id) -> {"run": {status, conclusion, path, head_sha, tree,
+    event}, "job": {run_id, name, status, conclusion}, "log": the job's log text or None} or None (unreadable).
     -> (ok, problems, twins {kind: {run, job, sha, tree, source}}, said [evidence lines])."""
     problems, said, twins = [], [], {}
     seen = lines_of(log)
@@ -76,8 +107,9 @@ def check(log, jobs, own_tree, real_run, lookup):
             if "skipped" in mine:
                 problems.append(f"{own} was skipped with no REUSED-{kind} line")
             continue
-        if any(c != "skipped" for c in mine):
-            problems.append(f"REUSED-{kind} names run {t['run']}, but {own} also ran here ({mine})")
+        if mine != ["skipped"]:
+            problems.append(f"REUSED-{kind} names run {t['run']}, but {own} is {mine or 'not a job of this run'} "
+                            "here (needs exactly one, skipped)")
         if t["source"] not in allowed:
             problems.append(f"REUSED-{kind} source {t['source']} is not one of {list(allowed)}")
             continue
@@ -108,6 +140,9 @@ def check(log, jobs, own_tree, real_run, lookup):
                             f"not {jname!r} of run {t['run']}")
         if jb.get("status") != "completed" or jb.get("conclusion") != "success":
             problems.append(f"REUSED-{kind}: job {t['job']} is {jb.get('status')}/{jb.get('conclusion')}, not success")
+        if r.get("event") in (None, "pull_request", "pull_request_target"):
+            problems.append(f"REUSED-{kind}: run {t['run']} was started by {r.get('event')!r} (it builds a merge ref)")
+        problems += [f"REUSED-{kind}: job {t['job']}: {p}" for p in proof(kind, got.get("log"), min_units)]
     return not problems, problems, twins, said
 
 
@@ -118,12 +153,14 @@ def as_success(jobs, twins):
     return [(n, "success" if n in stood and c == "skipped" else c) for n, c in jobs]
 
 
-def gh_lookup(api):
-    """lookup() over GitHub: api(path) -> parsed JSON."""
+def gh_lookup(api, job_log=None):
+    """lookup() over GitHub: api(path) -> parsed JSON; job_log(job id) -> the job's log text or None."""
     def look(run, job):
         r, j = api(f"actions/runs/{run}"), api(f"actions/jobs/{job}")
         return {"run": {"status": r.get("status"), "conclusion": r.get("conclusion"), "path": r.get("path"),
-                        "head_sha": r.get("head_sha"), "tree": (r.get("head_commit") or {}).get("tree_id")},
+                        "head_sha": r.get("head_sha"), "tree": (r.get("head_commit") or {}).get("tree_id"),
+                        "event": r.get("event")},
                 "job": {"run_id": j.get("run_id"), "name": j.get("name"), "status": j.get("status"),
-                        "conclusion": j.get("conclusion")}}
+                        "conclusion": j.get("conclusion")},
+                "log": job_log(job) if job_log else None}
     return look

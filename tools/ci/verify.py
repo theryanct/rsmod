@@ -176,7 +176,8 @@ class Run:
                 info = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{self.id}"))
                 msg = sh("git", "log", "-1", "--format=%B", info["head_sha"], check=False)
                 real = any(x.startswith("Real-Run:") for x in msg.splitlines())
-                look = rl.gh_lookup(lambda p: json.loads(sh("gh", "api", f"repos/{REPO}/{p}")))
+                look = rl.gh_lookup(lambda p: json.loads(sh("gh", "api", f"repos/{REPO}/{p}")),
+                                    lambda j: sh("gh", "api", f"repos/{REPO}/actions/jobs/{j}/logs", check=False) or None)
                 self._reuse = rl.check(self.own_log(), jobs, (info.get("head_commit") or {}).get("tree_id"), real, look)
         return self._reuse
 

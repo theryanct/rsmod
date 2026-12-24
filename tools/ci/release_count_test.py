@@ -145,10 +145,10 @@ want("pass: a release that is not short needs no SHORT-RELEASE line", ok)
 HEAD = "c" * 40
 UNIT_LINE = f"REUSED-UNIT run=12 job=121 sha={HEAD} tree={TREE} source=core-ci.yml:build"
 STATIC_LINE = f"REUSED-BOOTSTATIC run=11 job=112 sha={HEAD} tree={TREE} source=focused-integ.yml:boot-static"
-TWIN_RUN = {"status": "completed", "conclusion": "success", "head_sha": HEAD, "tree": TREE}
+TWIN_RUN = {"status": "completed", "conclusion": "success", "head_sha": HEAD, "tree": TREE, "event": "push"}
 
 
-def reused(e, lines=(UNIT_LINE, STATIC_LINE), unit_red=False, block=True):
+def reused(e, lines=(UNIT_LINE, STATIC_LINE), unit_red=False, block=True, units=4810):
     e["boot"]["lines"] = [x for x in e["boot"]["lines"] if not x.startswith(("BASE-EVIDENCE", "BOOT-STATIC"))] + list(lines)
     if block:
         e["boot"]["reuse"] = {
@@ -156,9 +156,11 @@ def reused(e, lines=(UNIT_LINE, STATIC_LINE), unit_red=False, block=True):
             "jobs": [["base / unit", "skipped"], ["boot-static", "skipped"], ["base / static", "success"]],
             "lookup": {"12/121": {"run": dict(TWIN_RUN, path=".github/workflows/core-ci.yml",
                                               conclusion="failure" if unit_red else "success"),
-                                  "job": {"run_id": 12, "name": "build", "status": "completed", "conclusion": "success"}},
+                                  "job": {"run_id": 12, "name": "build", "status": "completed", "conclusion": "success"},
+                                  "log": f"BASE-EVIDENCE unit testcases={units}"},
                        "11/112": {"run": dict(TWIN_RUN, path=".github/workflows/focused-integ.yml"),
-                                  "job": {"run_id": 11, "name": "boot-static", "status": "completed", "conclusion": "success"}}}}
+                                  "job": {"run_id": 11, "name": "boot-static", "status": "completed", "conclusion": "success"},
+                                  "log": "BOOT-STATIC steps=41 ran=41 red=0"}}}
 
 
 ok, line, probs = with_(reused)
@@ -169,6 +171,11 @@ must_fail("(E) REUSED lines with no reuse evidence to judge them", lambda e: reu
 must_fail("(E) the echo line", lambda e: reused(e, lines=("REUSED-UNIT run=$RUN", STATIC_LINE)), "not a REUSED line")
 must_fail("(E) a refused twin gives no stand-in: the missing lines count too",
           lambda e: reused(e, unit_red=True), "no 'BASE-EVIDENCE testcases=' line")
+# 3.2 review S3: the count's own unit limit holds for a twin (it stood for 1805 with any number before)
+must_fail("(E) a UNIT twin with one unit test", lambda e: reused(e, units=1), "1 unit testcases, fewer than")
+must_fail("(E) a REUSED-STATIC line the collector kept, with no reuse evidence (S4)",
+          lambda e: e["boot"]["lines"].append(f"REUSED-STATIC run=11 job=111 sha={HEAD} tree={TREE} source=focused-integ.yml:static"),
+          "no reuse evidence")
 
 
 def main_run(e):

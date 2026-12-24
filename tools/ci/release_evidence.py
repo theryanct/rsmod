@@ -36,7 +36,9 @@ WORKFLOWS = {"focused": "focused-integ.yml", "strict": "strict-quests.yml", "boo
              "ticket": "ticket-checks.yml"}
 PAGES = 5  # newest 500 runs per workflow: far more than a day's
 SIGNALS = ("BOOT OK after ", "BOOT-STATIC steps=", "BASE-EVIDENCE ", "op_coverage: ", "SHORT-RELEASE ", "RAIL-GATE scope=",
-           "REUSED-BOOT run=", "BUILD FAILED", "RAN-ONCE ")
+           "REUSED-BOOT run=", "BUILD FAILED", "RAN-ONCE ",
+           # 3.2 review S4: kept so the count's "REUSED line without evidence" guard can fire
+           "REUSED-STATIC ", "REUSED-BOOTSTATIC ", "REUSED-UNIT ", "REUSE-TWIN ")
 LOG_RX = re.compile(r"^[^\t]*\t[^\t]*\t\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z (.*)$")
 TESTS_RX = re.compile(r"--tests \*([A-Za-z0-9_]+)\b")  # the run's patterns are *Class; prose ("--tests only") is not
 SUITE_RX = re.compile(r"<testsuite\b[^>]*>")
