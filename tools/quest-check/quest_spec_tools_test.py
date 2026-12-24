@@ -414,6 +414,22 @@ class WikiRow(unittest.TestCase):
         self.assertEqual(1, rc)
         self.assertIn("a.toml", text)
 
+    def test_the_trigger_is_stated_once_in_the_list(self):
+        """Review should-fix 6: when the row is required comes from tools/ci/speclint_wiki_paths.txt alone, through
+        needed(); the list's own prefixes say yes, others no; unreadable, empty or the list itself = yes."""
+        text = open(os.path.join(REPO, "tools", "ci", "speclint_wiki_paths.txt"), encoding="utf-8").read()
+        pre = self.w.prefixes(text)
+        self.assertEqual(["content/quests/", "tools/quest-check/"], pre)
+        for p in pre:
+            self.assertTrue(self.w.needed([p + "x"], text), p)
+        self.assertFalse(self.w.needed(["tools/ci/op_new.py", "content/npcs/a.toml", "content/questsx"], text))
+        self.assertTrue(self.w.needed(["tools/ci/speclint_wiki_paths.txt"], text))
+        self.assertTrue(self.w.needed(["tools/ci/op_new.py"], None))
+        self.assertTrue(self.w.needed(["tools/ci/op_new.py"], "# only comments\n\n"))
+        src = open(os.path.join(REPO, "tools", "quest-check", "wiki_row.py"), encoding="utf-8").read()
+        self.assertNotIn('"content/quests/"', src)  # no second copy of the prefixes
+        self.assertNotIn("whenever content_steps", src)
+
     def test_no_wiki_or_no_spec_is_red(self):
         self.assertEqual(1, self.row(wiki=os.path.join(self.dir, "none"))[0])
         for s in ("a.toml", "b.toml"):

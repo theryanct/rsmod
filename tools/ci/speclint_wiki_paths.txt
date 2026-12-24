@@ -3,9 +3,10 @@
 # runner and the laptop): quest_speclint's Wiki rules (wiki_page, no_silent_talk, the dump.npc names) and the six Wiki
 # tests of quest_spec_tools_test.py. (The Wiki grade, local_check's "Quest spec Wiki grade (local)", never ran anywhere:
 # it needs the WIKI_CACHE env, which neither the laptop's ticket nor CI sets; wiki_row.py --with-grade can run it, the
-# owner's call: a new check, on the backlog.) The ticket hook requires that row when a
-# release changes a path under one of these prefixes, read from MAIN. One prefix a line. Fails closed: an unreadable or
-# empty list = every release needs the row, and a change to this file itself needs it too. The count (release_count.py)
+# owner's call: a new check, on the backlog.) The row is required when a release changes a path under one of these
+# prefixes, this list read from MAIN; the one reader of it is wiki_row.py's needed() (the hook asks `wiki_row.py needed`,
+# so the rule lives here and there only). One prefix a line. Fails closed: an unreadable or empty list = every release
+# needs the row, and a change to this file itself needs it too. The count (release_count.py)
 # does not count it: CI can't see a laptop row. A release that changes one of these paths is green from CI alone in the
 # count, and needs the laptop ticket's Wiki row (the hook's rule) before it ships.
 #   content/quests/     the specs, their .dialogue files and journals, and the quests' Kotlin (hooks): any path
