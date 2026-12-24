@@ -53,9 +53,14 @@ jobs:
 
       # A PR whose head tree Batch boot already built and unit-tested (base / unit ran `./gradlew test assemble`, green,
       # and its run green): this job reuses it and says CI-REUSED (tools/ci/tree_reuse.py ci, 12-23). Judged by main's
-      # copy of the script, never the PR's. Anything else, or a push: the real build.
+      # copy of the script, never the PR's. Anything else, or a push: the real build. While a Batch boot push run on the
+      # PR head commit itself is unfinished it waits for it (every 20 s, 45 min at most, 3.4); no such run: no wait. The
+      # step's own timeout is the backstop: on it, or any error, `reuse` stays empty and the real build runs.
+      # This job's concurrency group (core-ci-<PR ref>) is not Batch boot's: waiting here blocks and cancels nothing there.
       - name: A tested tree
         id: reuse
+        timeout-minutes: 50
+        continue-on-error: true
         if: github.event_name == 'pull_request' && steps.changed.outputs.docs != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -93,8 +98,8 @@ jobs:
       # repo-wide reformat would conflict with every open worker branch, and workers cannot run
       # spotlessApply on the laptop. Compile + unit tests + konsist below are the gate.
       # Main's push builds for real even on a tree the PR already proved (12-23, release 3): this is the one job that WRITES
-      # the shared Gradle cache every other job reads, and it runs after the merge, off the release path. A release run's
-      # base / unit reuses a PR's green build here instead (tools/ci/tree_reuse.py twins, REUSED-UNIT).
+      # the shared Gradle cache every other job reads, and it runs after the merge, off the release path. On a release PR it
+      # waits for R's own Batch boot run and reuses its base / unit (A tested tree, 3.4): PR CI is never a unit twin.
       - name: Build with Gradle Wrapper
         if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         run: ./gradlew build -x spotlessCheck --continue --console=plain

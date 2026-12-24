@@ -22,6 +22,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gh_logs  # noqa: E402
@@ -34,6 +35,9 @@ REAL_RUN = "Real-Run:"
 LINE = "REUSED-TREE"
 
 
+GH_TIMEOUT = 60  # seconds, one GitHub call
+
+
 def gh_json(path, run=subprocess.run, raw=False):
     m = re.fullmatch(r"repos/([\w.-]+/[\w.-]+)/actions/jobs/([0-9]+)/logs", path) if raw else None
     if m:  # a job log: the one reader (gh_logs, 12-24); its error is this function's error
@@ -41,7 +45,10 @@ def gh_json(path, run=subprocess.run, raw=False):
             return gh_logs.job_log(m.group(1), m.group(2), run=run)
         except gh_logs.GhLogError as e:
             raise RuntimeError(f"GitHub said: {path}: {e}") from None
-    r = run(["gh", "api", path], capture_output=True, text=True)
+    try:
+        r = run(["gh", "api", path], capture_output=True, text=True, timeout=GH_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"GitHub did not answer {path} in {GH_TIMEOUT} s")
     if r.returncode != 0:
         raise RuntimeError(f"GitHub said: {path}: {r.stderr.strip()[:200]}")
     return r.stdout if raw else json.loads(r.stdout)
@@ -73,6 +80,33 @@ def integ_runs(api, now, prefixes=("integ/",)):
 CI_LINE = "CI-REUSED"
 UNIT_CMD = "./gradlew test assemble --continue"  # base.yml's unit step: what CI's `build` would build and test
 CI_NEEDED = ("base / unit", "base / static", "rail-gate")
+
+
+# A release PR (head = R, the commit integ/** carries) opens while R's own Batch boot run still goes. PR CI waits for it
+# (3.4: the release run is the proof of the units, PR CI never is), then asks ci_answer once: reuse, or a real build.
+# Found BY COMMIT, as the twins are: Batch boot push runs whose head_sha is the PR head itself, never a branch name. No
+# such run, or all finished: no wait at all. One GitHub call per poll, each bounded (gh_json's timeout).
+# CI_WAIT 45 min: the release run is ~19 min once it starts, and it can queue behind another release's boot lane first
+# (one lane per integ run, but runners are shared); past that the PR builds for real rather than hold a runner longer.
+CI_WAIT, CI_STEP = 45 * 60, 20
+
+
+def batch_boot_going(sha, api):
+    """Batch boot push runs on commit [sha] itself that have not finished."""
+    return [w for w in runs_on(sha, api) if wf_of(w) == WORKFLOW and w.get("event") == "push" and w.get("status") != "completed"]
+
+
+def ci_wait(sha, api, now, sleep, clock, wait=CI_WAIT, step=CI_STEP):
+    """ci_answer once no Batch boot push run on [sha] itself is unfinished; polled every [step] s, at most [wait] s."""
+    start = clock()
+    while True:
+        going = batch_boot_going(sha, api)
+        if not going:
+            return ci_answer(sha, api, now)
+        if clock() - start + step > wait:
+            return (None, None, None), "", (f"Batch boot run {going[0]['id']} on {sha[:9]} still {going[0].get('status')} "
+                                            f"after {wait // 60} min: a real build")
+        sleep(step)
 
 
 def jobs_of(rid, api):
@@ -121,14 +155,19 @@ def ci_answer(sha, api, now):
     if bad:
         return none, tree, f"run {held['id']}: " + ", ".join(bad)
     unit = holder["base / unit"][1]
-    if UNIT_CMD not in api(f"repos/{REPO}/actions/jobs/{unit}/logs", raw=True):
+    log = api(f"repos/{REPO}/actions/jobs/{unit}/logs", raw=True)
+    if UNIT_CMD not in log:
         return none, tree, f"run {held['id']}'s base / unit did not run `{UNIT_CMD}`"
+    # The twins' proof too (3.4): the job printed the tree it tested, and only the PR head's.
+    trees, odd = tested_trees(log)
+    if odd or set(trees) != {tree}:
+        return none, tree, f"run {held['id']}'s base / unit names tested tree(s) {sorted({t[:12] for t in trees}) or '(none)'}, not only {tree[:12]}"
     return (held["id"], unit, held["head_sha"]), tree, f"run {held['id']} built and unit-tested tree {tree[:12]}"
 
 
 # No check twice on one tree (owner 12-23: "Stop the duplicate tests"). A release run's base / static, base / unit and the
 # boot job's build-free steps stand down when a GREEN run of the SAME check on the SAME tree is named: the item's focused
-# run (static, boot-static) or the PR's CI build (unit). `twins <sha>` finds them; the `reused` job prints one line each.
+# run (static, boot-static) or an earlier Batch boot base / unit on R's commits (unit; never PR CI, 3.4). `twins <sha>` finds them; the `reused` job prints one line each.
 #
 # Looked up BY COMMIT (review of part 1, B1/B2/S1): only runs whose head is R itself or an item tip R merges (R's further
 # parents) count, and a tip only when it holds R's first parent (today's main): main only moves forward, so the main such a
@@ -151,9 +190,9 @@ TWINS = {
     # Every build-free step of the boot job (local_check.py reads them from batch-boot.yml): ran/planned all green, and
     # each name of main's boot_checks.txt with its own `LOCAL-CHECK ok` line (the run also holds local-only steps).
     "BOOTSTATIC": [("focused-integ.yml", "boot-static", (TESTED, "Boot static steps"), BOOT_RX)],
-    # core-ci's build is `./gradlew build` (compile + test) and `./gradlew test`; base / unit is `test assemble`.
-    "UNIT": [("core-ci.yml", "build", (TESTED, "Build with Gradle Wrapper", "Run Unit Tests"), None),
-             ("batch-boot.yml", "base / unit", (TESTED, "Unit tests"), re.escape(UNIT_CMD))],
+    # Only Batch boot's own base / unit (3.4): PR CI's `build` prints no unit evidence and on a pull_request can end green
+    # with no unit test run (it reuses this very run, or stood down), so it is never the proof.
+    "UNIT": [("batch-boot.yml", "base / unit", (TESTED, "Unit tests"), re.escape(UNIT_CMD))],
 }
 RUN_PAGES = 5
 BOOT_CHECKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "boot_checks.txt")
@@ -383,7 +422,7 @@ def answer(sha, api, now):
     return decide(tree, same, (newest["head_sha"], trees[newest["head_sha"]]) if newest else None)
 
 
-def main(argv, api=gh_json, now=None, out=sys.stdout, err=sys.stderr):
+def main(argv, api=gh_json, now=None, out=sys.stdout, err=sys.stderr, sleep=time.sleep, clock=time.monotonic):
     now = now or datetime.datetime.now(datetime.timezone.utc)
     if len(argv) == 2 and argv[0] == "find":
         try:
@@ -401,7 +440,7 @@ def main(argv, api=gh_json, now=None, out=sys.stdout, err=sys.stderr):
             if len(argv) == 3 and argv[2] != "pull_request":
                 (rid, job, rsha), why = (None, None, None), f"a {argv[2]} event builds for real"
             else:
-                (rid, job, rsha), tree, why = ci_answer(argv[1], api, now)
+                (rid, job, rsha), tree, why = ci_wait(argv[1], api, now, sleep, clock)
         except (RuntimeError, ValueError, KeyError) as e:
             (rid, job, rsha), why = (None, None, None), f"no reuse: {e}"
         print(f"{CI_LINE} reuse={rid or ''}: {why}", file=err)

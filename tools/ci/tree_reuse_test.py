@@ -11,7 +11,7 @@ import tree_reuse as tr  # noqa: E402
 
 NOW = datetime.datetime(2026, 12, 23, 12, tzinfo=datetime.timezone.utc)
 MAIN, R, R2, OTHER = "m" * 40, "r" * 40, "s" * 40, "o" * 40
-T, T2 = "t" * 40, "u" * 40
+T, T2 = "7" * 40, "8" * 40  # trees are hex in real life: TESTED-TREE's form is 40 hex digits
 GOOD = {"scope": "success", "boot": "success", "base / static": "success", "rail-gate": "success", "reused": "success"}
 
 
@@ -98,21 +98,31 @@ def cases():
 
 
 EARLY = "e" * 40
-UNIT_LOG = "2026-12-23T10:00:00Z ./gradlew test assemble --continue --console=plain\nBUILD SUCCESSFUL\n"
+UNIT_LOG = (f"2026-12-23T09:59:59Z TESTED-TREE {T}\n"
+            "2026-12-23T10:00:00Z ./gradlew test assemble --continue --console=plain\nBUILD SUCCESSFUL\n")
+UNIT_RAN = UNIT_LOG.split("\n", 1)[1]  # the gradle lines alone, for logs that print their own tree
 CI_GOOD = {"base / unit": "success", "base / static": "success", "rail-gate": "success", "boot": "success", "reused": "success"}
 
 
-def ci_hub(runs, jobs=None, logs=None, trees=None, message="x", fail=(), details=None):
-    """A made-up GitHub for `ci`: job ids are run id * 10 + position; logs by job id; run details by id."""
+def ci_hub(runs, jobs=None, logs=None, trees=None, message="x", fail=(), details=None, on_head=None, calls=None):
+    """A made-up GitHub for `ci`: job ids are run id * 10 + position; logs by job id; run details by id. on_head: the runs
+    on the PR head commit itself, as a list, or a function of the poll number (the wait asks again)."""
     trees = dict({MAIN: T, R: T, R2: T, OTHER: T2, EARLY: T}, **(trees or {}))
     jobs = jobs or {}
+    polls = [0]
 
     def jl(rid):
         return list((jobs.get(rid) or CI_GOOD).items())
 
     def api(path, raw=False):
+        if calls is not None:
+            calls.append(path)
         if any(f in path for f in fail):
             raise RuntimeError("GitHub said: " + path)
+        if "/actions/runs?head_sha=" in path:
+            polls[0] += 1
+            got = on_head(polls[0]) if callable(on_head) else (on_head or [])
+            return {"total_count": len(got), "workflow_runs": got if "page=1" in path else []}
         if "/git/commits/" in path:
             sha = path.rsplit("/", 1)[1]
             return {"tree": {"sha": trees[sha]}, "message": message if sha == MAIN else "x"}
@@ -128,10 +138,59 @@ def ci_hub(runs, jobs=None, logs=None, trees=None, message="x", fail=(), details
     return api
 
 
-def ci(api, event=None):
+def ci(api, event=None, slept=None):
+    """`ci` with a made-up clock: each sleep moves it on by its seconds, and is kept in [slept]."""
     out, err = io.StringIO(), io.StringIO()
-    rc = tr.main(["ci", MAIN] + ([event] if event else []), api, NOW, out, err)
+    clock = [0.0]
+    slept = slept if slept is not None else []
+
+    def sleep(s):
+        slept.append(s)
+        clock[0] += s
+    rc = tr.main(["ci", MAIN] + ([event] if event else []), api, NOW, out, err, sleep=sleep, clock=lambda: clock[0])
     return rc, out.getvalue(), err.getvalue()
+
+
+def bb(i, status="in_progress", conclusion=None, event="push", wf="batch-boot.yml", sha=MAIN):
+    """A run on the PR head commit itself, as the head_sha lookup lists it."""
+    return {"id": i, "path": f".github/workflows/{wf}", "event": event, "head_sha": sha, "status": status,
+            "conclusion": conclusion, "created_at": "2026-12-23T10:00:00Z"}
+
+
+def wait_cases():
+    """3.4 (b): PR CI waits for the PR head commit's own unfinished Batch boot push run, then decides once."""
+    green = [run(5, sha=MAIN)]
+    s = []
+    calls = []
+    rc, out, err = ci(ci_hub(green, calls=calls), slept=s)
+    yield ("wait: no Batch boot run on the PR head commit: no wait at all, one lookup call before the decision",
+           s == [] and out.startswith("reuse=5\n") and sum("head_sha=" in c for c in calls) == 1)
+    s = []
+    rc, out, err = ci(ci_hub(green, on_head=lambda n: [bb(7)] if n < 4 else [bb(7, "completed", "success")]), slept=s)
+    yield ("wait: R's run unfinished for 3 polls: 3 sleeps of 20 s, then the reuse", s == [20, 20, 20] and out.startswith("reuse=5\n"))
+    for concl in ("failure", "cancelled", "timed_out"):
+        s = []
+        rc, out, err = ci(ci_hub([run(5, sha=MAIN, conclusion=concl)],
+                                 on_head=lambda n: [bb(5)] if n < 2 else [bb(5, "completed", concl)]), slept=s)
+        yield (f"wait must-fail: the run it waited for ends {concl}: a real build at once (one sleep, no other wait)",
+               s == [20] and out.startswith("reuse=\n"))
+    s = []
+    rc, out, err = ci(ci_hub(green, on_head=[bb(7, "queued")]), slept=s)
+    yield ("wait must-fail: never finishes: stops at 45 min with a real build, and says so",
+           sum(s) <= tr.CI_WAIT and sum(s) > tr.CI_WAIT - 2 * tr.CI_STEP and out.startswith("reuse=\n") and "after 45 min" in err)
+    for who, other in (("another workflow", bb(7, wf="focused-integ.yml")), ("a dispatch, not a push", bb(7, event="workflow_dispatch"))):
+        s = []
+        ci(ci_hub(green, on_head=[other]), slept=s)
+        yield (f"wait: an unfinished run of {who} on the head: no wait", s == [])
+    s = []
+    rc, out, err = ci(ci_hub([run(5, sha=MAIN), run(6, sha=R2, at="2026-12-23T11:00:00Z", status="in_progress", conclusion=None)]), slept=s)
+    yield ("wait: an unfinished run on ANOTHER commit of the same tree (by branch or tree, not by commit): no wait, no reuse",
+           s == [] and out.startswith("reuse=\n"))
+    rc, out, err = ci(ci_hub(green, fail=("head_sha=",)))
+    yield ("wait must-fail: the lookup fails: no reuse, ci exits 0 (the PR builds)", rc == 0 and out.startswith("reuse=\n"))
+    for log, why in ((UNIT_LOG.replace(T, T2), "another tree"), (UNIT_LOG.split("\n", 1)[1], "no TESTED-TREE line"),
+                     (UNIT_LOG + f"x TESTED-TREE {T2}\n", "R's tree and another")):
+        yield (f"ci must-fail (3.4): base / unit's log names {why}: no reuse", ci(ci_hub(green, logs={50: log}))[1].startswith("reuse=\n"))
 
 
 def ci_cases():
@@ -208,8 +267,6 @@ STEPS = {"static": (tr.TESTED, "Base fixtures (must-pass and must-fail)", "Stati
          "base / unit": (tr.TESTED, "Unit tests")}
 NAMES = tr.boot_step_names()  # the real boot_checks.txt, as scope reads main's copy
 TIP, OLD = "i" * 40, "a" * 40  # the item tip R merges; release A's commit of the same tree (the revert case)
-T = "7" * 40  # trees are hex in real life: TESTED-TREE's form is 40 hex digits
-T2 = "8" * 40
 
 
 def tested(tree=T):
@@ -225,7 +282,7 @@ def boot_log(names=NAMES, extra=("kotlin.test imports (local)",), summary=None):
 
 
 LINES = {"static": "2026-12-23T10:00:01.1Z BASE static: green\n", "base / static": "2026-12-23T10:00:01.1Z BASE static: green\n",
-         "boot-static": boot_log(), "build": "", "base / unit": UNIT_LOG}
+         "boot-static": boot_log(), "build": "", "base / unit": UNIT_RAN}
 FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
 THIS = 99
 
@@ -241,7 +298,8 @@ def focused(i, **k):
 
 
 def pr_ci(i, **k):
-    return wrun(i, "core-ci.yml", jobs={"build": "success"}, **k)
+    """An earlier Batch boot run on R's commits whose base / unit ran: the only UNIT twin there is (3.4)."""
+    return wrun(i, "batch-boot.yml", jobs={"base / unit": "success"}, **k)
 
 
 FLIP = {"ahead": "behind", "behind": "ahead", "diverged": "diverged", "identical": "identical"}
@@ -330,25 +388,25 @@ def twin_cases():
            rc == 0 and (o["static"], o["bootstatic"], o["unit"]) == ("5", "5", "6")
            and f"REUSED-STATIC run=5 job=50 sha={TIP} tree={T} source=focused-integ.yml:static" in err
            and f"REUSED-BOOTSTATIC run=5 job=51 sha={TIP} tree={T} source=focused-integ.yml:boot-static" in err
-           and f"REUSED-UNIT run=6 job=60 sha={TIP} tree={T} source=core-ci.yml:build" in err
+           and f"REUSED-UNIT run=6 job=60 sha={TIP} tree={T} source=batch-boot.yml:base / unit" in err
            and o["twin_lines"].split("|") == [x for x in err.splitlines() if x.startswith("REUSED-")])
     yield ("twins: a run on R itself counts too", picked(tw_hub([focused(5, sha=R), pr_ci(6, sha=R)])) == ("5", "5", "6"))
     # B1: the tree the job really tested
-    rc, o, err = tw(tw_hub([focused(5), wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"),
-                                                                                tested(T2))})]))
+    rc, o, err = tw(tw_hub([focused(5), wrun(6, "batch-boot.yml", jobs={"base / unit": ("success", dict.fromkeys(STEPS["base / unit"], "success"),
+                                                                                tested(T2) + UNIT_RAN)})]))
     yield ("twins must-fail (B1): a pull_request CI run that tested another tree (its merge commit) than R's is no twin",
            o["unit"] == "" and f"name ['{T2[:12]}']" in err and o["static"] == "5")
     two = tested(T2) + tested(T)
     yield ("twins must-fail (D3): two TESTED-TREE lines, one of them R's, is no twin (every such line must be R's)",
-           picked(tw_hub([wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"), two)})]))[2] == ""
-           and picked(tw_hub([wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"),
-                                                                     tested(T) + tested(T))})]))[2] == "6")
+           picked(tw_hub([wrun(6, "batch-boot.yml", jobs={"base / unit": ("success", dict.fromkeys(STEPS["base / unit"], "success"), two + UNIT_RAN)})]))[2] == ""
+           and picked(tw_hub([wrun(6, "batch-boot.yml", jobs={"base / unit": ("success", dict.fromkeys(STEPS["base / unit"], "success"),
+                                                                     tested(T) + tested(T) + UNIT_RAN)})]))[2] == "6")
     for bad in (f"2026-12-23T10:00:00.5Z TESTED-TREE {T} and more\n", f"2026-12-23T10:00:00.5Z x TESTED-TREE {T}\n",
                 f"2026-12-23T10:00:00.5Z TESTED-TREE {T[:39]}\n"):
         yield (f"twins must-fail (D2): a malformed TESTED-TREE line {bad.split('Z ', 1)[1].strip()[:30]!r}, even beside R's own",
-               picked(tw_hub([wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"), bad)})]))[2] == ""
-               and picked(tw_hub([wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"),
-                                                                         tested(T) + bad)})]))[2] == "")
+               picked(tw_hub([wrun(6, "batch-boot.yml", jobs={"base / unit": ("success", dict.fromkeys(STEPS["base / unit"], "success"), bad + UNIT_RAN)})]))[2] == ""
+               and picked(tw_hub([wrun(6, "batch-boot.yml", jobs={"base / unit": ("success", dict.fromkeys(STEPS["base / unit"], "success"),
+                                                                         tested(T) + bad + UNIT_RAN)})]))[2] == "")
     yield ("twins must-fail (B1): a job that printed no TESTED-TREE (a run from before this change) is no twin",
            picked(tw_hub([wrun(5, "focused-integ.yml", jobs={"static": ("success", dict.fromkeys(STEPS["static"], "success"),
                                                                          LINES["static"])})]))[0] == "")
@@ -384,7 +442,7 @@ def twin_cases():
     # S3: a newer run whose jobs are not listed yet; another caller of base.yml
     yield ("twins must-fail (S3): a newer source run still queued, its jobs not listed yet",
            picked(tw_hub(good + [wrun(7, "focused-integ.yml", at="2026-12-23T11:00:00Z", status="queued", conclusion=None),
-                                 wrun(8, "core-ci.yml", at="2026-12-23T11:00:00Z", status="queued", conclusion=None)])) == ("", "", ""))
+                                 wrun(8, "batch-boot.yml", at="2026-12-23T11:00:00Z", status="queued", conclusion=None)])) == ("", "", ""))
     yield ("twins must-fail (S3): a newer red base / unit under another caller of base.yml (strict-quests.yml)",
            picked(tw_hub(good + [wrun(7, "strict-quests.yml", at="2026-12-23T11:00:00Z", conclusion="failure",
                                       jobs={"base / unit": "failure"})]))[2] == "")
@@ -457,6 +515,9 @@ def twin_cases():
                tr.TESTED: "success", "Build with Gradle Wrapper": "skipped", "Run Unit Tests": "skipped"})}),
                wrun(9, "batch-boot.yml", at="2026-12-23T11:00:00Z", jobs={"base / static": "skipped", "base / unit": "skipped"})]))
            == ("", "", "6"))
+    yield ("twins must-fail (3.4 a): a green core-ci `build` on R's tip that printed R's tree and ran its units is never a "
+           "UNIT twin", picked(tw_hub([wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"),
+                                                                              tested(T) + UNIT_RAN)})]))[2] == "")
     # S6: the guards a later edit could drop unseen
     yield ("twins must-fail (S6): a job that is not finished has not stood down, even with every step reported skipped",
            picked(tw_hub([focused(5), wrun(7, "focused-integ.yml", at="2026-12-23T11:00:00Z", jobs={
@@ -494,7 +555,7 @@ def twin_cases():
 
 
 def main():
-    got = list(cases()) + list(ci_cases()) + list(twin_cases())
+    got = list(cases()) + list(ci_cases()) + list(wait_cases()) + list(twin_cases())
     bad = [n for n, ok in got if not ok]
     for n in bad:
         print("FAIL " + n)

@@ -128,7 +128,7 @@ jobs:
 
       # No check twice on one tree (owner 12-23: "Stop the duplicate tests"). A short release run without an early run
       # skips base / static, base / unit and the boot job's build-free steps when a green run of the SAME check on the SAME
-      # tree is named: the item's focused run (static, boot-static) or the PR's CI build (unit). Judged by main's copy of
+      # tree is named: the item's focused run (static, boot-static) or an earlier base / unit on R's commits (unit; never PR CI). Judged by main's copy of
       # tools/ci, like the early run. `reused` prints a REUSED-<CHECK> line for each; rail-gate asks again at the end.
       - name: Checks this tree already passed
         id: twins
