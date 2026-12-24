@@ -510,19 +510,23 @@ def answer(sha, api, now):
     tree, message = commit(sha, api)
     if real_run_asked(message):
         return (None, None), f"{sha[:9]} asks for a real run ({REAL_RUN})"
-    runs = integ_runs(api, now)
-    trees, same = {}, []
+    # Release 3 F4: a short release may have no integ run, only its early/** run. The integ runs of the tree decide when
+    # there is one; the early runs only when there is none. Within each, the newest decides, by the same rules.
+    runs = integ_runs(api, now, ("integ/", "early/"))
+    trees, same = {}, {"integ/": [], "early/": []}
     for w in runs:
         if w["head_sha"] not in trees:
             trees[w["head_sha"]] = commit(w["head_sha"], api)[0]
         if trees[w["head_sha"]] == tree:
             arts = api(f"repos/{REPO}/actions/runs/{w['id']}/artifacts?per_page=100")
             js = api(f"repos/{REPO}/actions/runs/{w['id']}/jobs?per_page=100")
-            same.append({"id": w["id"], "head_sha": w["head_sha"], "status": w["status"], "conclusion": w["conclusion"],
-                         "created_at": w["created_at"], "jobs": {x["name"]: x["conclusion"] for x in js.get("jobs", [])},
-                         "artifacts": [a["name"] for a in arts.get("artifacts", [])]})
-    newest = max(runs, key=lambda w: (w["created_at"], w["id"]), default=None)
-    return decide(tree, same, (newest["head_sha"], trees[newest["head_sha"]]) if newest else None)
+            kind = "integ/" if str(w.get("head_branch", "")).startswith("integ/") else "early/"
+            same[kind].append({"id": w["id"], "head_sha": w["head_sha"], "status": w["status"], "conclusion": w["conclusion"],
+                               "created_at": w["created_at"], "jobs": {x["name"]: x["conclusion"] for x in js.get("jobs", [])},
+                               "artifacts": [a["name"] for a in arts.get("artifacts", [])]})
+    integ = [w for w in runs if str(w.get("head_branch", "")).startswith("integ/")]
+    newest = max(integ, key=lambda w: (w["created_at"], w["id"]), default=None)
+    return decide(tree, same["integ/"] or same["early/"], (newest["head_sha"], trees[newest["head_sha"]]) if newest else None)
 
 
 def main(argv, api=gh_json, now=None, out=sys.stdout, err=sys.stderr, sleep=time.sleep, clock=time.monotonic):

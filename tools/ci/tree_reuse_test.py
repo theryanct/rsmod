@@ -80,8 +80,21 @@ def cases():
                      ("its install expired", {"arts": {5: []}}),
                      ("another commit's install only", {"arts": {5: [f"server-install-{R2}"]}})):
         yield (f"refuse: {name}", find(hub([run(5)], **kw))[1].startswith("reuse=\n"))
-    yield ("refuse: only release runs count (integ/**), not an item's or early run", find(hub([run(5, branch="item/r"),
-           run(6, branch="early/r")]))[1].startswith("reuse=\n"))
+    yield ("refuse: an item's run never counts", find(hub([run(5, branch="item/r")]))[1].startswith("reuse=\n"))
+    # Release 3 F4: a short release's early/** run stands in when the tree has no integ run.
+    yield ("F4: the green early run of main's tree, with no integ run of it, is reused",
+           find(hub([run(6, branch="early/r")]))[1].startswith("reuse=6"))
+    yield ("F4: an integ run of the tree wins over a newer early run of it", find(hub(
+        [run(5), run(6, sha=R2, at="2026-12-23T11:00:00Z", branch="early/r")]))[1].startswith("reuse=5"))
+    yield ("F4: ... and a red integ run still wins (no falling back to an early run)", find(hub(
+        [run(5, conclusion="failure"), run(6, sha=R2, at="2026-12-23T11:00:00Z", branch="early/r")]))[1].startswith("reuse=\n"))
+    yield ("F4 must-fail: a newer red early run over an older green one", find(hub(
+        [run(5, branch="early/r"), run(6, sha=R2, at="2026-12-23T11:00:00Z", branch="early/r", conclusion="failure")]))[1]
+           .startswith("reuse=\n"))
+    yield ("F4 must-fail: an early run of a tree one file off", find(hub([run(6, sha=OTHER, branch="early/r")]))[1].startswith("reuse=\n"))
+    yield ("F4 must-fail: an early run whose install expired", find(hub([run(6, branch="early/r")], arts={6: []}))[1].startswith("reuse=\n"))
+    yield ("F4 must-fail: an early run whose boot was skipped and nothing reused", find(hub(
+        [run(6, branch="early/r")], jobs={6: dict(GOOD, boot="skipped", reused="skipped")}))[1].startswith("reuse=\n"))
     # (b) the switch
     rc, out, err = find(hub([run(5)], message="Release x\n\nReal-Run: the owner asked\n"))
     yield ("switch: a main commit with a Real-Run: line boots for itself", out.startswith("reuse=\n") and "Real-Run" in err)

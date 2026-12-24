@@ -20,15 +20,46 @@ import os
 import subprocess
 
 
+# Release 3 F4: verify.py may vouch for a short release by its early run (route "early", no integ/ push). verify opens that
+# route only when the installed gate_eval declares this version (read with ast: one int assignment), so the hook can never
+# take an early record without the refusals below. A later record format bumps it.
+EARLY_ROUTE = 1
+EARLY_FIELDS = ("sha", "main", "early_run", "early_main", "ticket", "short", "judge_blobs")
+
+
+def early_problems(c, sha, main_blobs):
+    """[problems] of a check record on the early route. main_blobs: tools/ci/judge_files.py's blobs of origin/main at merge
+    time, or None when the caller can't give them (then the route is refused: an R must not be judged by its own copy)."""
+    e = c.get("early")
+    if not isinstance(e, dict) or any(k not in e for k in EARLY_FIELDS):
+        return ["early route: the record lacks " + ", ".join(k for k in EARLY_FIELDS if not isinstance(e, dict) or k not in e)]
+    out = []
+    if e["sha"] != sha:
+        out.append("early route: the record is for another commit")
+    if not e["main"] or e["early_main"] != e["main"]:
+        out.append("early route: the early run was judged on another main than verify's")
+    t = e["ticket"] if isinstance(e["ticket"], dict) else {}
+    if t.get("sha") != sha or t.get("integ_shape") != "ok":
+        out.append("early route: no ticket for exactly this commit with integ_shape ok")
+    mine = e["judge_blobs"] if isinstance(e["judge_blobs"], dict) else {}
+    if main_blobs is None:
+        out.append("early route: main's judge files were not given here (refused)")
+    elif not main_blobs or "missing" in main_blobs.values() or mine != main_blobs:
+        bad = sorted(k for k in set(mine) | set(main_blobs) if mine.get(k) != main_blobs.get(k) or mine.get(k) == "missing")
+        out.append("early route: judged by another copy than origin/main's: " + (", ".join(bad[:3]) or "no files"))
+    return out
+
+
 def laptop_evidence_ok(path):
     """Evidence files live on the laptop (~/.claude/checks/evidence); anywhere else this fails closed."""
     return os.path.isfile(path) and os.path.getsize(path) > 0
 
 
-def eval_head(rec, *, sha, pinned, pr_paths, pr_checks, evidence_ok, require):
+def eval_head(rec, *, sha, pinned, pr_paths, pr_checks, evidence_ok, require, main_blobs=None):
     """rec: check record dict ({} if none). pr_paths: `gh pr diff --name-only` lines, or None if
     unreadable. pr_checks: [{"name", "state"}] from `gh pr checks --json name,state`, or None.
-    require: merge-gate.json's list for the repo (no default: both callers pass it)."""
+    require: merge-gate.json's list for the repo (no default: both callers pass it).
+    main_blobs: origin/main's judge-file hashes, for a record on the early route (early_problems); None refuses it."""
     problems = []
     if not pinned or not sha.startswith(pinned.lower()) or len(pinned) < 7:
         problems.append(f'add --match-head-commit {sha} so only the checked commit can merge')
@@ -41,6 +72,11 @@ def eval_head(rec, *, sha, pinned, pr_paths, pr_checks, evidence_ok, require):
                 problems.append('could not read the PR file list')
             elif sorted(x for x in pr_paths if x) != sorted(c.get('paths') or []):
                 problems.append('recorded changed paths differ from the PR diff (re-run ci/verify.py on this commit, default base)')
+            route = c.get('route')
+            if route == 'early':
+                problems += early_problems(c, sha, main_blobs)
+            elif route is not None:
+                problems.append(f'unknown route {route!r} in the check record')
             touched = c.get('touched') or []
             res = {r['feature']: r for r in c.get('results', [])}
             if not touched:
@@ -104,6 +140,33 @@ def eval_range(live_head, steps):
 def _run(args, cwd):
     r = subprocess.run(args, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.stdout.strip() if r.returncode == 0 else None
+
+
+# The files that decide the early route: tools/ci/judge_files.py's JUDGE_FILES, copied here because this file is installed
+# alone (judge_files_test.py fails when the two lists differ).
+JUDGE_FILES = (
+    "tools/ci/verify.py", "tools/ci/verify_logic.py", "tools/ci/verify_modes.py", "tools/ci/bundle_check.py",
+    "tools/ci/early_boot.py", "tools/ci/short_release.py", "tools/ci/list_keys.py", "tools/ci/rail_rows.py",
+    "tools/ci/judge_files.py",
+)
+
+
+def main_judge_blobs(cwd, run=subprocess.run):
+    """{path: sha256} of origin/main's judge files, fetched now (judge_files.py's hashing: the blob's bytes; a file main lacks
+    is "missing"), or None when git can't answer: the early route is then refused."""
+    import hashlib
+    if run(["git", "fetch", "-q", "origin", "main"], cwd=cwd, capture_output=True).returncode:
+        return None
+    out = {}
+    for p in JUDGE_FILES:
+        if run(["git", "cat-file", "-e", f"origin/main:{p}"], cwd=cwd, capture_output=True).returncode:
+            out[p] = "missing"
+            continue
+        r = run(["git", "cat-file", "blob", f"origin/main:{p}"], cwd=cwd, capture_output=True)
+        if r.returncode:
+            return None
+        out[p] = hashlib.sha256(r.stdout).hexdigest()
+    return out
 
 
 def ancestry_error(cwd, live_head, target):
