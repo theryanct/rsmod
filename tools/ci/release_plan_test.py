@@ -249,9 +249,10 @@ def tools_only_cases(g):
     for changes, why in (([PICK + "main/kotlin/Pick.kt"], "game code"), (["README.md"], "documents"),
                          (["api/testing/src/main/kotlin/Harness.kt"], "core code")):
         a = g.choose(changes, patch=game_set)
-        b = g.choose(changes, patch=game_set + "at.gate_files = lambda *a, **k: [('x', 'must not be asked')]\n")
         c = g.choose(changes, patch=game_set + "at.gate_files = lambda *a, **k: []\n")
-        yield f"gate: {why} answers byte for byte as without the gate rule (never asked)", a == c and (a == b or b[0].startswith("mode=full (1 core"))
+        yield f"gate: {why} answers byte for byte as without the gate rule", a == c
+    yield "gate: a diff with no tools/ or .github/ file is never judged by short_release", at.gate_files("base", [PICK + "main/kotlin/Pick.kt", "README.md"],
+                                                                                                        sr=object()) == []
     boom = game_set + "import short_release as _sr\n_sr.changes = lambda *a: (_ for _ in ()).throw(RuntimeError('boom'))\n"
     first, _, _ = g.choose({"tools/ci/release_count.py": "x\n"}, patch=boom)
     yield f"gate (must fail closed): an error in the gate rule runs everything ({first[:110]})", first.startswith(
