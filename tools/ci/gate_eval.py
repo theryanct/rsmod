@@ -80,7 +80,7 @@ def early_problems(c, sha, facts, pr_paths):
         if shut:
             out.append("early route: the release changes " + ", ".join(shut[:3]) + " (never early: integ route)")
     short = e["short"]
-    if not isinstance(short, str) or short.split()[:2] != ["SHORT-RELEASE", "yes"]:
+    if short != "SHORT-RELEASE yes":  # short_release.py's first line, exactly
         out.append(f"early route: main's short_release.py did not say yes ({str(short)[:60]!r})")
     if facts is None:
         return out + ["early route: main, its judge files, the early runs or the ticket could not be read here in time (refused)"]
@@ -239,7 +239,8 @@ JUDGE_FILES = (
 EARLY_BUDGET_S = 30
 EARLY_CALL_S = 8
 TICKETS = os.path.join(os.path.expanduser("~"), ".claude", "checks", "full-run-gate", "tickets")
-FULL_RUN_GATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "full_run_gate.py")
+# The owner's installed full-run gate (the merge hook and the deploy both run on the laptop, beside it).
+FULL_RUN_GATE = os.path.join(os.path.expanduser("~"), ".claude", "hooks", "full_run_gate.py")
 
 
 class Budget:
