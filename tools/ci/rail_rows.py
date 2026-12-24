@@ -95,6 +95,12 @@ def is_test(path):
     return name.endswith(".py") and (name.endswith("_test.py") or name.startswith("test_"))
 
 
+# Gate DATA that decides a release's route as much as a script does (tools-only review B1, 12-24): a change to one
+# needs a mapped fixture in the same diff, like a gate script. tools_only_test.py pins both files' contents, so a
+# widened list or a shrunk standard set is red there AND here unless the test changes with it.
+GATE_DATA = ("tools/ci/tools_only_paths.tsv", "tools/ci/standard_set.txt")
+
+
 def is_code(path):
     return path.endswith(CODE_EXT) and not is_test(path)
 
@@ -372,7 +378,7 @@ def ci_rail(changed, ship, gates, gmap, fixtures, found, unhandled=(), dels=None
     problems = list(unhandled)
     base_fixture_paths = {f for fs in d["base_gmap"].values() for f in fs}
     fixture_paths = set(fixtures) | {f for fs in gmap.values() for f in fs} | base_fixture_paths
-    hit = [p for p in changed if p.startswith(".github/") or p in gates or p in fixture_paths]
+    hit = [p for p in changed if p.startswith(".github/") or p in gates or p in fixture_paths or p in GATE_DATA]
     if not hit and not problems:
         return True, "no .github/, gate or fixture change"
     if hit and "ci-rail" not in ship:
@@ -402,6 +408,8 @@ def ci_rail(changed, ship, gates, gmap, fixtures, found, unhandled=(), dels=None
             if live:
                 problems.append(f"fixture {p} deleted while its gate(s) {live} stay")
         elif p in gates and is_code(p):
+            problems += _touch_rule(p, changed, gmap, fixtures, found)
+        elif p in GATE_DATA and p not in d["deleted"]:
             problems += _touch_rule(p, changed, gmap, fixtures, found)
     if problems:
         return False, "; ".join(problems) + (f" (rail paths: {hit[:6]})" if hit else "")
