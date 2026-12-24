@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory() as d:
     blob = git(repo, "hash-object", os.path.join(here, "op_new.py"))
     want("a record carries the base, main and each checker's blob", rec["base"] == sha and rec["main"] == sha
          and rec["checkers"]["tools/ci/op_new.py"] == blob and set(rec["checkers"]) ==
-         {"tools/ci/ticket_checks.py", "tools/ci/op_new.py", "tools/ci/content_steps.py"})
+         {"tools/ci/ticket_checks.py", "tools/ci/op_new.py", "tools/ci/content_steps.py", "tools/ci/file_trace.py"})
     git(repo, "update-ref", "-d", "refs/remotes/origin/main")
 
     want("an unknown check is refused (exit 2), nothing run", t.main(["nonsense", "--out", out], root=repo) == 2)
