@@ -61,11 +61,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          git -C release fetch -q origin main:refs/remotes/origin/main
-          (cd release && python3 -I ../main-ci/tools/ci/affected_tests.py origin/main) | tee affected.txt
           post() { gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$1" -f context=release-count -f description="$2" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null; }
           trap 'post failure "the count did not finish: see this run"' ERR
+          # The release is data: main's scripts write into it (.data/ci/), so a symbolic link in its tree could point a
+          # write at main's own scripts. The repository holds none; a release that adds one is not read (12-24).
+          # No pipe (12-24 should-fix): under pipefail an early `grep -q` or a failed ls-tree made the test false, so a
+          # link passed. The tree of exactly $SHA goes to a file first; a failed ls-tree is the ERR trap's failure.
+          git -C release ls-tree -r "$SHA" > release-tree.txt
+          if grep -q '^120000 ' release-tree.txt; then
+            echo "RELEASE-COUNT-STATUS state=failure"; post failure "the release holds a symbolic link: not read here"; exit 1
+          fi
+          git -C release fetch -q origin main:refs/remotes/origin/main
+          (cd release && python3 -I ../main-ci/tools/ci/affected_tests.py origin/main) | tee affected.txt
           # mode=full writes no selection: its long run is the count (tools/ci/full_count.py, 3.2 12-24: success only from
           # the finished, green full Batch boot run on exactly this sha and tree; pending while it runs). mode=none, or no
           # mode, is red (never an empty selection).

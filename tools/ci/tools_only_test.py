@@ -293,6 +293,18 @@ def cases():
         mode, why = to.classify(["tools/ci/a.py"], q)
         yield (f"malformed list ({what}): full", mode == "full" and why[0][1].startswith("the tools-only list: "))
         os.remove(q)
+    # S3 (12-24): each reader check has a case that fails without it, beside a good tools row and on three columns, so
+    # no other check stops the row first.
+    for text, says, what in (("tool\ttools/ci/b.py\tr\ntools\ttools/ci/a.py\tr\n", "is not tools or full",
+                              "a bad class beside a good tools row"),
+                             ("tools\ttools/ci/a.py\tre\rason\n", "a lone carriage return",
+                              "a lone CR inside the third of three columns")):
+        q = write(text)
+        mode, why = to.classify(["tools/ci/a.py"], q)
+        yield (f"S3 malformed list ({what}): full, for that reason", mode == "full" and says in why[0][1])
+        os.remove(q)
+    yield ("S3 a changed path outside tools/ and .github/ is full, said so, though no row could name it",
+           to.classify(["content/A.kt", "tools/x/y.py"], p) == ("full", [("content/A.kt", "outside tools/ and .github/")]))
     q = write(GOOD.replace("\n", "\r\n"))
     yield ("a CRLF checkout of the list reads as the LF one, with the same blob",
            to.classify(["tools/x/y.py"], q) == ("tools", []) and to.list_blob(q) == to.list_blob(p))
