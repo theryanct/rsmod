@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Ticket rows on a runner (route A, 12-24): the laptop ticket's reading rows, run on GitHub the way the laptop runs
-them, so the laptop no longer downloads the focused XML or runs them itself.
+them, so the laptop no longer runs them itself. It still downloads the focused XML: its test and failure counts come
+from there, and no record here carries them.
 
     python3 -I <main's copy>/tools/ci/ticket_rows.py run --release DIR --xml DIR --out DIR [--rows a,b,...]
 
@@ -18,7 +19,8 @@ job, as the same user, before the records are uploaded. It could change files th
 the records already written) and the job's other files. That is the trust the laptop gives the same tools today, where
 they run as the owner with more access. The job holds a read-only token and no secret (focused-integ.yml pins that).
 
-THE TRACE: each row runs under strace with file_trace.STRACE_ARGS, in its own session (ticket_checks._run): a row that
+THE TRACE: each row runs under strace with file_trace.STRACE_ARGS (-f -y --seccomp-bpf, the %file and %process calls
+and fchdir), in its own session (ticket_checks._run): a row that
 times out is killed with its whole process group, and every row after it says trace none (its processes may have lived on
 beside them). A path the row touched
 outside the release checkout, the XML, the out folder and the runner's system folders means the laptop's run could
@@ -26,7 +28,12 @@ differ (its home, its live checkout, its Wiki cache): the record lists it and th
 closed: no strace, no trace file, a cut trace, a process that never ended, a place it can't name = `trace: none`, laptop.
 The rule is file_trace.py's (12-24: the ticket's checks and these rows have one reader, not two), and so is what it is:
 a DIFFERENCE DETECTOR for honest tools (a tool that needs something only the laptop has), not a containment of a hostile
-one; what it does not bound is written in file_trace.py."""
+one; what it does not bound is written in file_trace.py.
+
+TIME: each row gets the hook's own limit for it (LIMITS, the laptop's values before its SLOW factor), and all the rows
+together at most BUDGET, inside focused-integ.yml's 20 minute job: a row that would start with less than MIN_ROW
+seconds left is not run, and its record says so (trace none: the laptop runs it). Every record is written as its row
+ends, so a job cut short still leaves the rows before it."""
 import argparse
 import hashlib
 import json
@@ -52,8 +59,15 @@ ROWS = {
     "batch": ["tools/ci/affected_tests.py", "origin/main"],
 }
 NEEDS_XML = sorted(n for n, a in ROWS.items() if XML in a)
-TIMEOUT = 900
-KEEP = 20000  # characters of stdout and of stderr kept per row (the hook reads the last line and named counts)
+# The hook's limits (full_run_gate.py check_qh and check_tool 300 s, check_batch 120 s; the laptop multiplies them by
+# SLOW = 3), in seconds, and the rows' budget inside the job's 20 minutes (its checkouts and download come first).
+LIMITS = {"qh_static": 300, "qh_semantic": 300, "stage_invisible": 300, "step_invisible": 300, "textshots": 300,
+          "part_tests": 300, "batch": 120}
+BUDGET = 900
+MIN_ROW = 10
+KEEP = 20000  # characters of stdout and of stderr kept per row: the LAST ones (the hook reads the last line and named
+#               counts); stdout_chars / stderr_chars and `cut` say when a row printed more, so a reader that needs the
+#               first line (the batch row's mode=) can refuse a cut record instead of misreading it (12-24 review S1)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -82,24 +96,35 @@ def git(root, *a):
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
-def run_row(name, release, xml, out, strace, links, after=None, run=None):
+def not_run(name, why):
+    """The record of a row this driver did not start (the budget spent): trace none, so the laptop runs it."""
+    return dict({"check": name, "cmd": ["python", "-I", *ROWS[name]], "rc": None, "stdout": "", "stderr": why,
+                 "stdout_chars": 0, "stderr_chars": len(why), "cut": False, "seconds": 0.0},
+                **ticket_checks.trace_fields("", False, [f"(not run: {why})"]))
+
+
+def run_row(name, release, xml, out, strace, links, after=None, run=None, timeout=None):
     """The record of one row: what it printed, its exit code, and whether its run could differ on the laptop.
     after: the row before it that timed out, or None. A timed-out row's processes may have lived on beside the rows
-    after it, whose traces cannot show another process's writes: those rows say trace none (A1's rule in ticket_checks)."""
+    after it, whose traces cannot show another process's writes: those rows say trace none (A1's rule in ticket_checks).
+    timeout: seconds, at most the row's LIMITS (default)."""
+    limit = LIMITS[name] if timeout is None else min(timeout, LIMITS[name])
     cmd = [sys.executable, "-I", *argv(name, xml)]
     # The row's env is ticket_checks._run's: no GIT_ variable (as the hook's _run), plus traced_env (no home
     # site-packages; the job summary goes to a file of the row's own). Its PATH places the trace's program lookups.
     env = os.environ
     trace = os.path.join(out, f"{name}.trace")
+    if os.path.lexists(trace):  # a trace already there is never read as this run's (12-24 review S2)
+        os.remove(trace)
     t0 = time.time()
     try:
         # ticket_checks._run: its own session, and a timeout kills the whole process group (strace and what it traced),
         # as the laptop's _run kills the tree (12-24 A2 review B3).
         p = (run or ticket_checks._run)([strace, *file_trace.STRACE_ARGS, "-o", trace, *cmd] if strace else cmd,
-                                        cwd=release, timeout=TIMEOUT, extra=ticket_checks.traced_env())
+                                        cwd=release, timeout=limit, extra=ticket_checks.traced_env())
         rc, so, se = p.returncode, p.stdout, p.stderr
     except subprocess.TimeoutExpired:
-        rc, so, se = None, "", f"timed out after {TIMEOUT} s"
+        rc, so, se = None, "", f"timed out after {limit} s"
     secs = round(time.time() - t0, 1)
     text = ""
     if after:
@@ -115,7 +140,9 @@ def run_row(name, release, xml, out, strace, links, after=None, run=None):
             text = f.read()
         path_dirs = {os.path.normpath(d) for d in env.get("PATH", "").split(os.pathsep) if d}
         whole, outside = read_trace(text, release, [release, xml, out], os.path.expanduser("~"), path_dirs, rc)
+    so, se = so or "", se or ""
     return dict({"check": name, "cmd": ["python", "-I", *ROWS[name]], "rc": rc, "stdout": so[-KEEP:], "stderr": se[-KEEP:],
+                 "stdout_chars": len(so), "stderr_chars": len(se), "cut": len(so) > KEEP or len(se) > KEEP,
                  "seconds": secs}, **ticket_checks.trace_fields(text, whole, outside))
 
 
@@ -161,9 +188,13 @@ def main(args):
     with open(os.path.join(out, "interruption.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(dict(common, check="interruption", reports=reports, trace="driver", outside=[]), f, indent=1, sort_keys=True)
     strace = shutil.which("strace")
-    recs, timed_out = {}, None
+    recs, timed_out, t0 = {}, None, time.time()
     for n in rows:
-        recs[n] = dict(common, **run_row(n, release, xml, out, strace, links, after=timed_out))
+        left = BUDGET - (time.time() - t0)
+        if left < MIN_ROW:
+            recs[n] = dict(common, **not_run(n, f"the rows' time budget ({BUDGET} s) is spent"))
+        else:
+            recs[n] = dict(common, **run_row(n, release, xml, out, strace, links, after=timed_out, timeout=left))
         if recs[n]["rc"] is None and timed_out is None:
             timed_out = n
         with open(os.path.join(out, f"{n}.json"), "w", encoding="utf-8", newline="\n") as f:

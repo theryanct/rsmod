@@ -69,7 +69,20 @@ want("must fail: another file in home beside git's settings is outside (~/.confi
 want("trace: git looked for along PATH and not there (~/.cargo/bin/git) is allowed",
      tr('103 execve("/home/runner/.cargo/bin/git", ["git", "rev-parse"], 0x0) = -1 ENOENT (No such file or directory)',
         '103 execve("/usr/bin/git", ["git", "rev-parse"], 0x0) = 0') == (True, []))
-if os.name == "posix":  # a real file in a PATH folder (posix paths only)
+def traced_already():
+    """Whether this test itself runs under a tracer (ticket-checks runs content_steps under strace -f): a process has one
+    tracer, so the real-row cases' own strace could not attach, and a file this test plants outside its temp folder
+    would show in that trace as outside. Then those cases are skipped, named (12-24 A2 review B2; live c, c2)."""
+    try:
+        with open("/proc/self/status", encoding="ascii", errors="replace") as f:
+            return any(x.startswith("TracerPid:") and x.split()[1] != "0" for x in f)
+    except OSError:
+        return False
+
+
+if os.name == "posix" and traced_already():
+    print("note: under a tracer the PATH-folder case (a real file it plants in /var/tmp) runs in Batch boot")
+elif os.name == "posix":  # a real file in a PATH folder (posix paths only)
     EXISTING = tempfile.mkdtemp(prefix="trp-", dir="/var/tmp" if os.path.isdir("/var/tmp") else None)
     open(os.path.join(EXISTING, "tool"), "w").close()
     want("must fail: a program in a PATH folder outside the system folders that IS there (it ran) is outside",
@@ -164,16 +177,49 @@ outd3 = tempfile.mkdtemp(prefix="rows-")
 open(os.path.join(outd3, "part_tests.trace"), "w").close()
 rto = t.run_row("part_tests", "/w/release", "/x/xml", outd3, "/usr/bin/strace", False, run=timed_out)
 want("B3: a timed-out row: rc none, trace none", rto["rc"] is None and rto["trace"] == "none")
+limits = []
+
+
+def wrote(a, out="", **k):
+    """A row that ran: its tracer wrote the trace file named after -o; the timeout it was given is kept."""
+    limits.append(k.get("timeout"))
+    if "-o" in a:
+        open(a[a.index("-o") + 1], "w").close()
+    return subprocess.CompletedProcess(a, 0, out, "")
+
+
 rt1, t.read_trace = t.read_trace, lambda *a: (True, [])
 try:
-    ok_after = t.run_row("part_tests", "/w/release", "/x/xml", outd3, "/usr/bin/strace", False, after="qh_static",
-                         run=lambda a, **k: subprocess.CompletedProcess(a, 0, "", ""))
-    ok_alone = t.run_row("part_tests", "/w/release", "/x/xml", outd3, "/usr/bin/strace", False,
-                         run=lambda a, **k: subprocess.CompletedProcess(a, 0, "", ""))
-    ok_link = t.run_row("part_tests", "/w/release", "/x/xml", outd3, "/usr/bin/strace", True,
-                        run=lambda a, **k: subprocess.CompletedProcess(a, 0, "", ""))
+    ok_after = t.run_row("part_tests", "/w/release", "/x/xml", outd3, "/usr/bin/strace", False, after="qh_static", run=wrote)
+    ok_alone = t.run_row("part_tests", "/w/release", "/x/xml", outd3, "/usr/bin/strace", False, run=wrote)
+    ok_link = t.run_row("part_tests", "/w/release", "/x/xml", outd3, "/usr/bin/strace", True, run=wrote)
+    # S2: a trace left in --out by an earlier run is removed first, so a row whose tracer wrote none has no trace.
+    open(os.path.join(outd3, "qh_static.trace"), "w").write('1 openat(AT_FDCWD, "/w/release/x", O_RDONLY) = 3\n')
+    stale = t.run_row("qh_static", "/w/release", "/x/xml", outd3, "/usr/bin/strace", False,
+                      run=lambda a, **k: subprocess.CompletedProcess(a, 0, "", ""))
+    # S1: what a row printed beyond KEEP is cut from the front, and the record says so.
+    long_out = t.run_row("batch", "/w/release", "/x/xml", outd3, "/usr/bin/strace", False,
+                         run=lambda a, **k: wrote(a, out="mode=short\n" + "y" * (t.KEEP + 5)))
+    short_out = t.run_row("batch", "/w/release", "/x/xml", outd3, "/usr/bin/strace", False, run=lambda a, **k: wrote(a, out="ok\n"))
+    # S3: each row's timeout is its LIMITS value, or less when less of the budget is left.
+    del limits[:]
+    for n, left in (("batch", None), ("qh_semantic", None), ("qh_semantic", 50), ("batch", 1000)):
+        t.run_row(n, "/w/release", "/x/xml", outd3, "/usr/bin/strace", False, run=wrote, timeout=left)
 finally:
     t.read_trace = rt1
+want("S2 must fail: a stale <row>.trace in --out is never read as this run's (no trace written = trace none)",
+     stale["trace"] == "none" and stale["outside"] == ["(no trace)"]
+     and not os.path.exists(os.path.join(outd3, "qh_static.trace")))
+want("S1 must fail: a row that printed more than KEEP says cut, with its full lengths; a short one is not cut",
+     long_out["cut"] is True and long_out["stdout_chars"] == t.KEEP + 16 and len(long_out["stdout"]) == t.KEEP
+     and short_out["cut"] is False and short_out["stdout_chars"] == 3 and short_out["stderr_chars"] == 0)
+want("S3 must fail: each row runs with the hook's limit for it (batch 120 s, qh 300 s), less when the budget is short",
+     limits == [120, 300, 50, 120])
+want("S3: the limits are the hook's (check_qh / check_tool 300 s, check_batch 120 s), one per row, and the budget "
+     "leaves the 20 minute job its setup", t.LIMITS == {"qh_static": 300, "qh_semantic": 300, "stage_invisible": 300,
+                                                       "step_invisible": 300, "textshots": 300, "part_tests": 300,
+                                                       "batch": 120} and set(t.LIMITS) == set(t.ROWS)
+     and t.BUDGET <= 15 * 60)
 want("links must fail: a release holding a symbolic link is never whole, even with a clean trace",
      ok_link["trace"] == "none" and ok_link["outside"] == ["(the release holds a symbolic link: what it points at can differ)"])
 want("B3 must fail: a whole-traced row after a row that timed out is recorded trace none, the timed-out row named",
@@ -183,7 +229,7 @@ want("B3 must fail: a whole-traced row after a row that timed out is recorded tr
 calls = []
 
 
-def fake_row(n, release, xml, out, strace, links, after=None, run=None):
+def fake_row(n, release, xml, out, strace, links, after=None, run=None, timeout=None):
     calls.append((n, after))
     return {"check": n, "rc": None if n == "qh_semantic" else 0, "stdout": "", "stderr": "", "seconds": 0.0,
             "trace": "none" if after or n == "qh_semantic" else "whole", "outside": []}
@@ -205,6 +251,24 @@ finally:
     shutil.rmtree(tmp3, ignore_errors=True)
 want("B3: main tells every row after the first timeout which row timed out, and no row before it",
      calls == [("qh_static", None), ("qh_semantic", None), ("stage_invisible", "qh_semantic"), ("batch", "qh_semantic")])
+# S3: with the budget spent no row starts, and each still gets a record saying so (trace none: the laptop runs it).
+tmp4 = tempfile.mkdtemp(prefix="trt-")
+for d in ("release", "xml/f", "out"):
+    os.makedirs(os.path.join(tmp4, d))
+open(os.path.join(tmp4, "xml", "f", "TEST-a.B.xml"), "w").write("<testsuite/>")
+del calls[:]
+rr0, b0, t.run_row, t.BUDGET = t.run_row, t.BUDGET, fake_row, t.MIN_ROW - 1
+try:
+    with contextlib.redirect_stdout(io.StringIO()):
+        t.main(["run", "--release", os.path.join(tmp4, "release"), "--xml", os.path.join(tmp4, "xml"), "--out",
+                os.path.join(tmp4, "out"), "--rows", "qh_static,batch"])
+    spent = [json.load(open(os.path.join(tmp4, "out", f"{n}.json"), encoding="utf-8")) for n in ("qh_static", "batch")]
+finally:
+    t.run_row, t.BUDGET = rr0, b0
+    shutil.rmtree(tmp4, ignore_errors=True)
+want("S3 must fail: rows past the budget are not started, and each is recorded not run (rc none, trace none)",
+     calls == [] and all(r["rc"] is None and r["trace"] == "none" and r["outside"][0].startswith("(not run: the rows' time")
+                         for r in spent))
 want("row env: no GIT_ variable reaches the row (as the hook's _run)", got_env and not any(k.startswith("GIT_") for k in e))
 want("row env: PYTHONNOUSERSITE=1 and GITHUB_STEP_SUMMARY a file of its own under the temp folder",
      e.get("PYTHONNOUSERSITE") == "1" and e.get("GITHUB_STEP_SUMMARY", "").startswith(tempfile.gettempdir())
@@ -214,11 +278,10 @@ want("record: no strace = not whole, the reason listed with its count and a (bla
      and rec.get("outside_lines") == [""] and rec.get("rc") == 0 and rec.get("stdout") == "fine\n")
 # The trace is judged with the release, the XML and the out folder as its roots (the XML is read in place).
 outd, judged, started = tempfile.mkdtemp(prefix="rows-"), [], []
-open(os.path.join(outd, "part_tests.trace"), "w").close()
 rt0, t.read_trace = t.read_trace, lambda *a: (judged.append(a), (True, []))[1]
 try:
     t.run_row("part_tests", "/w/release", "/x/xml", outd, "/usr/bin/strace", False,
-              run=lambda cmd, **k: (started.append(list(cmd)), subprocess.CompletedProcess(cmd, 0, "", ""))[1])
+              run=lambda cmd, **k: (started.append(list(cmd)), wrote(cmd))[1])
 finally:
     t.read_trace = rt0
 want("trace roots: the release, the XML folder and the out folder", bool(judged) and judged[0][1] == "/w/release"
@@ -257,7 +320,7 @@ want("B1: no driver on main: a named line, no record, the step ends green before
                      '            echo "skipped=true" >> "$GITHUB_OUTPUT"\n            exit 0\n          fi\n          python3 -I '))
 want("B1: the upload runs only when the rows ran (a skipped job uploads nothing), and never on failure",
      UP.startswith("        if: steps.rows.outputs.skipped != 'true'\n        uses: actions/upload-artifact@v4\n")
-     and "always()" not in UP)
+     and re.findall(r"^ *if:.*$", UP, re.M) == ["        if: steps.rows.outputs.skipped != 'true'"])
 want("B1 must fail: the release's own driver is never run (only main's copy path appears)",
      "release/tools/ci/ticket_rows.py" not in JOB
      and re.findall(r"\S*tools/ci/ticket_rows\.py\b", JOB.split("    steps:", 1)[1].replace('"', ""))
@@ -301,15 +364,6 @@ shutil.rmtree(tmp, ignore_errors=True)
 
 # Real rows on a made-up release, on Linux with strace (the runner): a clean tool is whole and inside; the planted tool
 # that looks at ~/code/rsmod is caught; a release with a symbolic link is never "whole".
-def traced_already():
-    """Whether this test itself runs under a tracer (ticket-checks runs content_steps under strace -f): a process has one
-    tracer, so the real-row cases' own strace could not attach. Then they are skipped, named (12-24 A2 review B2)."""
-    try:
-        with open("/proc/self/status", encoding="ascii", errors="replace") as f:
-            return any(x.startswith("TracerPid:") and x.split()[1] != "0" for x in f)
-    except OSError:
-        return False
-
 
 if traced_already():
     print("note: this test runs under a tracer (ticket-checks' content_steps); the real-row cases run in Batch boot")
