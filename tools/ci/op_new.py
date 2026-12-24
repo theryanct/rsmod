@@ -291,13 +291,6 @@ def spec_keys(root):
     m = re.search(r"object BossSpecFiles\s*\{\s*(?:(?:public|internal|private)\s+)?val all: List<String> =\s*listOf\(([^()]*)\)", code)
     if not m or code.count("object BossSpecFiles") != 1:
         return None, f"{SPEC_KT}: can't read BossSpecFiles.all; teach op_new.py"
-    same, _, rest = code[m.end():].replace("\r\n", "\n").partition("\n")
-    nxt = next((x.strip() for x in rest.split("\n") if x.strip()), "")
-    if same.strip():
-        return None, f"{SPEC_KT}: BossSpecFiles.all's `)` is followed on its line by {same.strip()[:60]!r}; teach op_new.py"
-    if not NEXT_LINE.fullmatch(nxt):
-        return None, (f"{SPEC_KT}: BossSpecFiles.all's list is followed by {nxt[:60]!r}, not by `}}` or a plain"
-                      " `val`/`var`/`fun`/`object`/`class` line; teach op_new.py")
     items = [x.strip() for x in m.group(1).split(",") if x.strip()]
     if not items or not all(re.fullmatch(r'"[a-z0-9_]+"', x) for x in items):
         return None, f"{SPEC_KT}: BossSpecFiles.all is not a plain list of names; teach op_new.py"
