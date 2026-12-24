@@ -911,12 +911,12 @@ def own_downloads(text):
         job = block.strip().split(":", 1)[0]
         uploads = []
         for step in re.split(r"\n\s*- (?=name: |uses: )", block):
-            name = re.search(r"\n\s+name: (\S+)", step)
-            pattern = re.search(r"\n\s+pattern: (\S+)", step)
+            name = re.search(r"\n\s+name: ([^\n]+)", step)  # the whole line: ${{ github.sha }} holds spaces
+            pattern = re.search(r"\n\s+pattern: ([^\n]+)", step)
             if "actions/upload-artifact" in step and name:
-                uploads.append(name.group(1))
+                uploads.append(name.group(1).strip().strip("'\""))
             elif "actions/download-artifact" in step and (pattern or name):
-                want = (pattern or name).group(1)
+                want = (pattern or name).group(1).strip().strip("'\"")
                 parts = re.split(r"(\$\{\{[^}]*\}\}|\*)", want)
                 rx = "".join(".*" if p == "*" else re.escape(p) for p in parts)
                 out += [(job, want, u) for u in uploads if re.fullmatch(rx, u)]
