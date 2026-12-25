@@ -146,7 +146,7 @@ class AlchemicalHydraFightTest {
 
     /**
      * His last change ends with him at 0 hitpoints (a hit landed while his head fell): the enraged form still comes, and
-     * he dies. The change used to give up at 0 and leave him as the transition npc, who never dies (review 12-25).
+     * he dies. The change used to give up at 0 and leave him as the transition npc, who never dies.
      */
     @Test
     fun GameTestState.`a change to enraged that ends at 0 hitpoints still brings the enraged form, who dies`() =

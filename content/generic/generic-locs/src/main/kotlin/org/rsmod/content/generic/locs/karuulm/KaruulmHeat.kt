@@ -50,7 +50,7 @@ class KaruulmHeat @Inject constructor(private val diaries: AchievementDiaries) :
         const val DAMAGE: Int = 4
 
         /**
-         * The dungeon's three levels (jmaow's boxes, from the collision map), level 0 widened east over the
+         * The dungeon's three levels (the fork's boxes, from the collision map), level 0 widened east over the
          * Hydra's chamber (x 1356-1379, z 10251-10279).
          */
         private val DUNGEON =
