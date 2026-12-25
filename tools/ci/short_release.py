@@ -31,6 +31,8 @@ A release (integ/**) is `short` only when every one of these holds; otherwise it
      rerun counts as red when an earlier attempt was red and the latest isn't green;
   4. the newest finished daily full run on main is green, and less than 48 hours old. Stricter than daily.py, which
      passes over a daily run that broke without test results: here that one is not green, so the release run runs.
+     (12-25) A red one (not older than 48 hours) is stood in for by a green full release run on main's current tree,
+     created after it (daily.full_proof: full_count.judge's reading plus FAILURES 0); the reason names the proof.
   5. (12-23) the release commit's focused results, all its counting green focused runs together, hold every class
      affected_tests.py picks for base..release with at least one test run and none red (verify_logic.selection_problems,
      the same judgment verify.py makes at the merge); a class switched off in CI (verify_logic.SWITCHED_OFF:
@@ -525,8 +527,10 @@ def coverage_problems(mode, classes, counts):
             + ", ".join(bad[:12]) + (" .." if len(bad) > 12 else "")] if bad else []
 
 
-def daily_green(runs, now, max_age_h=48):
-    """runs: the daily full runs on main, newest first. -> (ok, text): the newest finished one decides."""
+def daily_green(runs, now, max_age_h=48, proof=None):
+    """runs: the daily full runs on main, newest first. -> (ok, text): the newest finished one decides. When it is red
+    (and not older than max_age_h), proof(run) -> daily.full_proof's (run id | None, text): a green full release run on
+    main's tree newer than it stands for a green daily (12-25); the text says which proof stood."""
     import datetime
     for r in runs:
         if r["status"] != "completed":
@@ -536,8 +540,13 @@ def daily_green(runs, now, max_age_h=48):
         if age > max_age_h:
             return False, f"{name}: older than {max_age_h} hours"
         if r["conclusion"] != "success":
+            if proof is not None:
+                pid, text = proof(r)
+                if pid is not None:
+                    return True, f"{name}: {r['conclusion']}; proof: {text}"
+                return False, f"{name}: {r['conclusion']}; {text}"
             return False, f"{name}: {r['conclusion']}"
-        return True, f"{name}: green"
+        return True, f"{name}: green (proof: daily)"
     return False, "no finished daily run on main"
 
 
@@ -682,7 +691,8 @@ def check(rev, base="origin/main"):
             for wf in WORKFLOWS:
                 ok, text, _ = run_verdict(runs[wf], tree_of, tree_of(sha), units[wf])
                 verdicts.append((what, wf, ok, text))
-        ok, text = daily_green(daily_runs(), datetime.datetime.now(datetime.timezone.utc))
+        import daily
+        ok, text = daily_green(daily_runs(), datetime.datetime.now(datetime.timezone.utc), proof=daily.live_proof)
         changed = changes(mb, head)
         rules = row_rules(mb, head, [p for p, _, _ in changed])
         sweeps = sweeps_rule(mb, head, runs["focused-integ.yml"])

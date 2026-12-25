@@ -30,7 +30,9 @@ PARTS = ("speclint", "tests", "grade")
 TIMEOUT = 600
 
 
-def run(cmd, repo, wiki):
+def run(cmd, repo, wiki, line=None):
+    """(exit code, the last line said). With [line]: the last STDOUT line that starts with it, if any (12-25: the six
+    tests print their count line on stdout and unittest's "OK" on stderr, after it, so the plain last line was "OK")."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["WIKI_CACHE"] = wiki
     try:
@@ -39,6 +41,9 @@ def run(cmd, repo, wiki):
     except subprocess.TimeoutExpired:
         return None, f"timed out after {TIMEOUT} s"
     tail = [x for x in (r.stdout + r.stderr).splitlines() if x.strip()]
+    said = [x.strip() for x in r.stdout.splitlines() if line and x.startswith(line)]
+    if said:
+        return r.returncode, said[-1][:200]
     return r.returncode, (tail[-1][:200] if tail else "no output")
 
 
@@ -49,7 +54,8 @@ def speclint(repo, wiki):
 
 
 def tests(repo, wiki):
-    rc, last = run([sys.executable, "-I", f"{QC}/quest_spec_tools_test.py", "--wiki-row"], repo, wiki)
+    rc, last = run([sys.executable, "-I", f"{QC}/quest_spec_tools_test.py", "--wiki-row"], repo, wiki,
+                   line="SPEC-TOOLS-WIKI-ROW ran=")
     return rc == 0 and last.startswith("SPEC-TOOLS-WIKI-ROW ") and " failed=0" in last, last
 
 

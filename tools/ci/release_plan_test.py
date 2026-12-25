@@ -487,7 +487,12 @@ def drop_rows_cases(d):
     yield "drop rows: a removed row keeps the wide pick", wide({dt: files[dt].replace("main\t995\t1\t1\t0\t1\t1\t# gold_ring\n", "")})
     yield "drop rows: a removed row beside a valid new block keeps the wide pick", wide(
         {dt: files[dt].replace("main\t995\t1\t1\t0\t1\t1\t# gold_ring\n", "") + block})
-    yield "drop rows: a removed clue row beside a valid new one keeps the wide pick", wide({cd: "clue\teasy\t900\t1\t160\n"})
+    # Item A (12-25): an edited or removed clue row is no longer judged by its tier word ("easy" reached CoinsTest): it
+    # is keyed to its npcs (keyed_rows_cases). Still not the new-entry narrowing, and the wide pick when it can't be read.
+    def keyed_clue(changes):
+        _first, rows, out = game.choose(changes)
+        return "narrowed clue_drops" not in out and "keys of clue_drops.tsv's changed rows" in out and "CoinsTest" not in rows
+    yield "drop rows: a removed clue row beside a valid new one is keyed to its npcs, not the new-entry pick", keyed_clue({cd: "clue\teasy\t900\t1\t160\n"})
     yield "drop rows: a row added to a block that was there keeps the wide pick", wide(
         {dt: files[dt].replace("# goblins\n", "# goblins\nmain\t995\t2\t2\t0\t1\t2\t# gold_ring\n")})
     yield "drop rows: a new block put inside an old one keeps the wide pick", wide(
@@ -500,7 +505,8 @@ def drop_rows_cases(d):
         {dt: files[dt] + block.replace("shared\tninestd", "shared\t rdt")})
     yield "drop rows: a row kind the loader doesn't read keeps the wide pick", wide({dt: files[dt] + block.replace("sharedref\tninestd", "sharedrefs\tninestd")})
     yield "drop rows: an npc with no symbol keeps the wide pick", wide({dt: files[dt] + block.replace("table\t900", "table\t904")})
-    yield "drop rows: a clue row for an npc that has clue rows keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t100\t1\t160\n"})
+    yield "drop rows: a clue row for an npc that has clue rows is keyed to its npc, not the new-entry pick", keyed_clue(
+        {cd: files[cd] + "clue\teasy\t100\t1\t160\n"})
     yield "drop rows: a clue id list with a blank (the loader's toInt throws) keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900, 901\t1\t160\n"})
     yield "drop rows: a clue chance that is no number keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900\t1\t16O\n"})
     yield "drop rows: a clue numerator that is no plain number (x, 1.5, -1, 10 digits) keeps the wide pick", all(
@@ -584,6 +590,108 @@ def drop_rows_cases(d):
         {dt: old_dangling + block}, named=False)
     yield "drop rows (SHIP 3.3 #1): ... and in the OLD clue file only", wide(
         {cd: files[cd] + "clue\teasy\t900\t1\t160\n"}, named=False)
+
+
+def keyed_rows_cases(d):
+    """Item A (owner 12-25): rows keyed to their own npc. A [[config]] block of the enricher's npcs.toml, a clue row and
+    a spec put into BossSpecFiles.all reach that npc's (or spec's) tests and the tests over a whole list, not every test
+    of a file that names it among others. Must-fail: a format change, another shape, an unreadable row, a removal from
+    the spec list or any other byte of BossSpec.kt: the file is judged as before (wider)."""
+    game = Game(d)
+    boss = "content/bosses/src/main/kotlin/org/rsmod/content/bosses/"
+    bt = "content/bosses/src/integration/kotlin/org/rsmod/content/bosses/"
+    enr = "api/cache-enricher/src/main/resources/org/rsmod/api/cache/enricher/npc/npcs.toml"
+    npcs = ("[[config]]\nnpc = 'boss_nine'\nexamine = \"Nine # eyes\"\nattack_anim = 1\n\n"
+            "[[config]]\nnpc = 'goblin'\nattack_anim = 2 # its swing\n")
+    spec_kt = ("package org.rsmod.content.bosses.spec\n\npublic object BossSpecFiles {\n    public val all: List<String> =\n        listOf(\n"
+               "            \"boss_nine\",\n        )\n\n    public val quest: List<String> =\n        listOf(\n            \"quest_one\",\n        )\n}\n")
+    files = {
+        enr: npcs,
+        "api/cache-enricher/src/integration/kotlin/org/rsmod/api/cache/enricher/EnricherTest.kt":
+            "package org.rsmod.api.cache.enricher\nclass EnricherTest { val f = \"npcs.toml\"" + T[1:],
+        at.CLUE_DROPS: "clue\teasy\t100\t1\t128\t# goblin\n",
+        "api/death/src/integration/kotlin/org/rsmod/api/death/ClueReaderTest.kt":
+            "package org.rsmod.api.death\nclass ClueReaderTest { val f = \"clue_drops.tsv\"" + T[1:],
+        at.NPC_SYMS: "# id\tsymbol\tname\n100\tgoblin\tGoblin\n900\tboss_nine\tBoss nine\n",
+        # The list of every boss, a test that takes the whole list, and one that only uses the list's code.
+        boss + "toolkit/BossToolkit.kt": "package org.rsmod.content.bosses.toolkit\nobject Bosses { val all = listOf(\"boss_nine\", \"goblin\") }\n",
+        bt + "AllBossesTest.kt": "package org.rsmod.content.bosses\nimport org.rsmod.content.bosses.toolkit.Bosses\nclass AllBossesTest { val b = Bosses.all" + T[1:],
+        bt + "ListUserTest.kt": "package org.rsmod.content.bosses\nimport org.rsmod.content.bosses.toolkit.Bosses\nclass ListUserTest { val b = Bosses.hashCode()" + T[1:],
+        bt + "NineFightTest.kt": "package org.rsmod.content.bosses\nclass NineFightTest { val n = \"boss_nine\"" + T[1:],
+        # A script of its own that names the npc (not a list): its users are followed as before.
+        boss + "NineScript.kt": "package org.rsmod.content.bosses\nclass NineScript { val n = \"boss_nine\" }\n",
+        bt + "NineScriptTest.kt": "package org.rsmod.content.bosses\nclass NineScriptTest { val s = NineScript()" + T[1:],
+        # A script that names a config field and its test: what a changed block's field names reach when judged by name.
+        "content/skills/pick/src/main/kotlin/Anims.kt": "package org.rsmod.content.skills.pick\nclass Anims { val a = \"attack_anim\" }\n",
+        PT + "AnimsTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.skills.pick.Anims\nclass AnimsTest { val p = Anims()" + T[1:],
+        # A data file of a module of its own whose row names the npc (judged by name, not keyed).
+        "content/other/far/src/main/resources/hybrid.tsv": "hybrid\tgoblin\t10\n",
+        # A script that says "easy" (a diary tier) and its test: the clue tier is no name.
+        "content/skills/pick/src/main/kotlin/Diary.kt": "package org.rsmod.content.skills.pick\nclass Diary { val e = \"easy\" }\n",
+        PT + "DiaryTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.skills.pick.Diary\nclass DiaryTest { val p = Diary()" + T[1:],
+        # BossSpec.kt, the quest-boss code that uses it, and a test over every spec outside the bosses module.
+        at.BOSS_SPEC_KT: spec_kt,
+        boss + "quest/QuestBossFight.kt": "package org.rsmod.content.bosses.quest\nimport org.rsmod.content.bosses.spec.BossSpecFiles\nval q = BossSpecFiles.quest\n",
+        PT + "QuestFightTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.bosses.quest.QuestBossFight\nclass QuestFightTest { val q = q" + T[1:],
+        "content/other/far/src/integration/kotlin/FarSpecTest.kt": "package org.rsmod.content.other.far\nclass FarSpecTest { val s = BossSpecLoader.loadAll()" + T[1:],
+        PT + "TenFightTest.kt": "package org.rsmod.content.quests.playthrough\nclass TenFightTest { val n = \"boss_ten\"" + T[1:],
+    }
+    for p, t in files.items():
+        put(d, p, t)
+    git(d, "add", "-A", "--", *files)
+    git(d, "commit", "-q", "-m", "keyed rows")
+
+    def picked(changes):
+        first, rows, out = game.choose(changes)
+        return first.startswith("mode=affected"), set(rows), out
+
+    ok, rows, out = picked({enr: npcs.replace("attack_anim = 1", "attack_anim = 7")})
+    yield "keyed rows: an npc's own config row picks its tests, the list's whole-list tests and its script's users, not every user of the list", (
+        ok and {"NineFightTest", "AllBossesTest", "NineScriptTest", "EnricherTest"} <= rows and "ListUserTest" not in rows
+        and "keys of npcs.toml's changed rows: boss_nine" in out)
+    ok, rows, _ = picked({enr: npcs.replace("attack_anim = 2", "attack_anim = 3")})
+    yield "keyed rows: another npc's row leaves this npc's tests alone", ok and "NineFightTest" not in rows and "ListUserTest" not in rows
+    ok, rows, _ = picked({enr: npcs + "\n[[config]]\nnpc = 'boss_ten'\nattack_anim = 9\n"})
+    yield "keyed rows: a new npc's block picks the tests that name it", ok and "TenFightTest" in rows and "NineFightTest" not in rows
+    for why, text in (("a field the file never used (a format change)", npcs.replace("attack_anim = 1", "attack_anim = 1\nspin_anim = 4")),
+                      ("another table", npcs + "\n[[other]]\nnpc = 'boss_nine'\nattack_anim = 3\n"),
+                      ("a block without its npc", npcs.replace("npc = 'goblin'\n", "")),
+                      ("a block with two keys", npcs.replace("npc = 'goblin'\n", "npc = 'goblin'\nobj = 'goblin_mail'\n")),
+                      ("two blocks of one npc", npcs + "\n[[config]]\nnpc = 'boss_nine'\nattack_anim = 9\n"),
+                      ("a value over two lines", npcs.replace("attack_anim = 1", "attack_anim = 1\nanims = [\n 1,\n]"))):
+        _ok, rows, out = picked({enr: text})
+        yield f"keyed rows must-fail: {why} is judged as before (every name: a field name's script too)", (
+            "AnimsTest" in rows and "keys of npcs.toml" not in out)
+    ok, rows, out = picked({enr: npcs.replace("attack_anim = 1", "attack_anim = 7")})
+    yield "keyed rows: ... while a keyed row doesn't reach a field name's script", ok and "AnimsTest" not in rows
+    hy = "content/other/far/src/main/resources/hybrid.tsv"
+    ok, rows, out = picked({hy: "hybrid\tgoblin\t10\nhybrid\tboss_nine\t12\n"})
+    yield "keyed rows: a row judged by name reaches, through the boss list, only the tests that name it and the whole-list tests", (
+        ok and {"NineFightTest", "AllBossesTest", "NineScriptTest"} <= rows and "ListUserTest" not in rows
+        and "only the tests that name it and the tests over the whole list" in out)
+    ok, rows, _ = picked({hy: "hybrid\tgoblin\t10\nhybrid\tboss_nine\t12\n",
+                          boss + "toolkit/BossToolkit.kt": files[boss + "toolkit/BossToolkit.kt"] + "// changed\n"})
+    yield "keyed rows must-fail: when the list file itself changed, all its users are picked", ok and "ListUserTest" in rows
+    ok, rows, out = picked({at.CLUE_DROPS: files[at.CLUE_DROPS] + "clue\telite\t900\t1\t160\t# boss nine\n"})
+    yield "keyed rows: a clue row picks its npc's tests and the file's readers, not every test that says its tier", (
+        ok and {"NineFightTest", "ClueReaderTest", "AllBossesTest"} <= rows and "DiaryTest" not in rows and "ListUserTest" not in rows)
+    ok, rows, _ = picked({at.CLUE_DROPS: "clue\teasy\t100\t1\t64\t# goblin\n"})
+    yield "keyed rows: an edited clue row is keyed to its npc too", ok and "DiaryTest" not in rows and "NineFightTest" not in rows and "ClueReaderTest" in rows
+    for why, text in (("a line that is no clue row", files[at.CLUE_DROPS] + "tier\teasy\t1\n"),
+                      ("an npc id without a symbol", files[at.CLUE_DROPS] + "clue\teasy\t905\t1\t160\n"),
+                      ("a row the loader can't read", files[at.CLUE_DROPS] + "clue\teasy\t900\t1\n")):
+        _ok, rows, out = picked({at.CLUE_DROPS: text})
+        yield f"keyed rows must-fail: a clue change with {why} is judged as before (the tier reaches DiaryTest)", "DiaryTest" in rows
+    ok, rows, out = picked({at.BOSS_SPEC_KT: spec_kt.replace("\"boss_nine\",\n", "\"boss_nine\",\n            \"boss_ten\",\n", 1)})
+    yield "keyed rows: a spec put into BossSpecFiles.all picks the bosses module, the tests over every spec and its own, not the quest-boss code's users", (
+        ok and {"FarSpecTest", "TenFightTest", "NineFightTest"} <= rows and "QuestFightTest" not in rows and "BossSpecFiles.all gains boss_ten" in out)
+    for why, text in (("a spec put into the quest list", spec_kt.replace("\"quest_one\",\n", "\"quest_one\",\n            \"quest_two\",\n")),
+                      ("a spec taken out of the list", spec_kt.replace("            \"boss_nine\",\n", "")),
+                      ("another byte of BossSpec.kt beside the new name", spec_kt.replace("\"boss_nine\",\n", "\"boss_nine\",\n            \"boss_ten\",\n", 1)
+                       .replace("public object", "object")),
+                      ("the same name twice", spec_kt.replace("\"boss_nine\",\n", "\"boss_nine\",\n            \"boss_ten\",\n            \"boss_ten\",\n", 1))):
+        _ok, rows, out = picked({at.BOSS_SPEC_KT: text})
+        yield f"keyed rows must-fail: {why} is judged as before (the quest-boss code's users)", "QuestFightTest" in rows and "BossSpecFiles.all gains" not in out
 
 
 # A test that takes in more than it names: every file of a folder, every spawn, every script, or every binding.
@@ -2184,6 +2292,116 @@ def legs_cases():
     yield "legs (must fail): report's gate step not reading the shards' result", no_shard != n and probes_problems(no_shard) != []
 
 
+def daily_proof_cases():
+    """Item D (12-25): a green full release run on main's tree, newer than the red daily, stands for a green daily.
+    The runs are tonight's real ones: red daily 51543678680 (6fe90ce63, 12-24 08:16Z) and Batch boot 51702256729 on
+    #409's R 6f3e8cbb7, whose tree a17721c29 is main 8505864ca's; its jobs and key log lines as GitHub served them."""
+    import short_release as sr
+    now = datetime.datetime(2026, 12, 25, 3, 30, tzinfo=datetime.timezone.utc)
+    tree, sha = "a17721c291ec895c2d37bc595145a484e1a7ba1a", "6f3e8cbb7d1329417404803da4705e2ef459e4ae"
+    red = {"databaseId": 51543678680, "status": "completed", "conclusion": "failure", "createdAt": "2026-12-24T08:16:08Z",
+           "updatedAt": "2026-12-24T08:28:26Z"}
+    full = {"id": 51702256729, "path": ".github/workflows/batch-boot.yml", "head_sha": sha, "head_branch": "integ/duke-prep-tools",
+            "event": "push", "status": "completed", "conclusion": "success", "created_at": "2026-12-25T01:31:18Z",
+            "run_started_at": "2026-12-25T01:31:18Z", "updated_at": "2026-12-25T01:45:40Z", "head_commit": {"tree_id": tree},
+            "head_repository": {"full_name": "theryanct/rsmod"}, "run_attempt": 1}
+    names = {159826229786: "scope", 159826576491: "reused", 159826576631: "base / unit", 159826576673: "base / static",
+             159826576718: "boot", 159826578487: "base / ingame", 159827167104: "base / verdict",
+             159827249656: "integ / unlock-probes", 159827249720: "integ / shard (2)", 159827249736: "integ / shard (5)",
+             159827249749: "integ / shard (6)", 159827249750: "integ / shard (3)", 159827249828: "integ / shard (4)",
+             159827249845: "integ / shard (1)", 159827250476: "full", 159827250974: "integ / base",
+             159831527718: "integ / report", 159832103888: "failures", 159832103892: "rail-gate"}
+    skipped = {"base / ingame", "full", "integ / base"}
+    jobs = [{"id": i, "name": n, "status": "completed", "conclusion": "skipped" if n in skipped else "success"}
+            for i, n in names.items()]
+    st = "2026-12-25T01:45:30.1234567Z "
+    logs = {159826229786: st + "mode=full (daily run 51543678680, 17 h ago, was red though every test passed: a report check failed)",
+            159832103892: st + "RAIL-GATE scope=success code=true boot=success mode=full base=success full=skipped integ=success"
+            " reuse= reused=success ref=refs/heads/integ/duke-prep-tools\n" + st + "RAIL-GATE pass",
+            159831527718: st + "RAN-ONCE parts=6 classes=798 in the source=798 problems=0\n" + st
+            + "FAILURES 0: no failed test, check or compile error was reported by any job"}
+
+    def proof(cands=None, main_tree=tree, same_sha=None, js=None, lg=None, ann=(), red_run=red):
+        cs = [full] if cands is None else cands
+        j = jobs if js is None else js
+        lgs = logs if lg is None else lg
+        return daily.full_proof(main_tree, red_run, cs, lambda s: same_sha if same_sha is not None else
+                                [c for c in cs if c.get("head_sha") == s], lambda rid: j, lambda jid: lgs.get(jid, ""),
+                                lambda rid: list(ann), now)
+
+    def with_log(jid, text):
+        return {**logs, jid: text}
+
+    got = proof()
+    yield "daily proof: tonight's real full release run 51702256729 on main's tree, after red daily 51543678680, stands", (
+        got[0] == 51702256729 and got[1].startswith("full release run 51702256729 on main's tree a17721c29, newer than red"
+                                                    " daily run 51543678680: full mode"))
+    ok, text = sr.daily_green([red], now, proof=lambda r: proof(red_run=r))
+    yield "short rule 4: a red daily + that run: green, and the reason names the proof", (
+        ok and "daily run 51543678680, 19 h ago: failure; proof: full release run 51702256729 on main's tree" in text)
+    kind, text, extra = daily.rule([red], now, lambda r: (set(), 0), lambda r: proof(red_run=r))
+    yield "daily.rule: a red daily + that run: ok, its text names the proof", (
+        kind == "ok" and extra == [] and "was red; proof: full release run 51702256729" in text)
+    kind, text, _ = daily.rule([red], now, lambda r: (RED, 0), lambda r: (None, "no green full release run"))
+    yield "daily.rule: a red daily with a real failure and no proof: still adds its failed tests", kind == "add"
+    seen = []
+    ok, text = sr.daily_green([run(5, "success")], NOW, proof=lambda r: seen.append(r) or (1, "x"))
+    yield "short rule 4: a green daily is the proof itself, named 'daily'; the full runs are not read", (
+        ok and text.endswith("green (proof: daily)") and seen == [])
+    yield "daily.rule: a green daily is named 'daily'", daily.rule([run(5, "success")], NOW, None, lambda r: (1, "x"))[1].endswith(
+        "was green (proof: daily)")
+    old = dict(red, updatedAt="2026-12-23T02:00:00Z", createdAt="2026-12-23T01:50:00Z")
+    yield "must-fail: a red daily older than 48 hours: no proof is asked, still red / full", (
+        sr.daily_green([old], now, proof=lambda r: (1, "x"))[0] is False
+        and daily.rule([old], now, lambda r: (set(), 0), lambda r: (1, "x"))[0] == "full")
+    shard3 = 159827249750
+    refusals = [
+        ("a full run on a different tree", proof(main_tree="d" * 40)),
+        ("an affected run", proof(lg=with_log(159826229786, st + "mode=affected (3 classes)"))),
+        ("a short run", proof(lg=with_log(159826229786, st + "mode=short (the short runs passed)"))),
+        ("a tools-only run", proof(lg=with_log(159826229786, st + "mode=short (tools only)"))),
+        ("a run older than the red daily", proof(cands=[dict(full, created_at="2026-12-24T08:00:00Z")])),
+        ("a run created the same second as the red daily", proof(cands=[dict(full, created_at=red["createdAt"])])),
+        ("a skipped part", proof(js=[dict(j, conclusion="skipped") if j["id"] == shard3 else j for j in jobs])),
+        ("a missing part", proof(js=[j for j in jobs if j["id"] != shard3])),
+        ("a red part", proof(js=[dict(j, conclusion="failure") if j["id"] == shard3 else j for j in jobs])),
+        ("a cancelled run", proof(cands=[dict(full, conclusion="cancelled")])),
+        ("a run of a fork / another repo", proof(cands=[dict(full, head_repository={"full_name": "someone/rsmod"})])),
+        ("a run without its repository", proof(cands=[dict(full, head_repository=None)])),
+        ("another workflow's run", proof(cands=[dict(full, path=".github/workflows/focused-integ.yml")])),
+        ("RAN-ONCE problems=1", proof(lg=with_log(159831527718, st + "RAN-ONCE parts=6 classes=798 in the source=798"
+                                                  " problems=1\n" + st + "FAILURES 0"))),
+        ("no FAILURES 0 line", proof(lg=with_log(159831527718, st + "RAN-ONCE parts=6 classes=798 in the source=798 problems=0"))),
+        ("FAILURES 2", proof(lg=with_log(159831527718, st + "RAN-ONCE parts=6 classes=798 in the source=798 problems=0\n"
+                                         + st + "FAILURES 2 in 2 classes"))),
+        ("an echoed FAILURES 0", proof(lg=with_log(159831527718, st + "RAN-ONCE parts=6 classes=798 in the source=798"
+                                                   " problems=0\n" + st + 'echo "FAILURES 0"'))),
+        ("no rail-gate pass", proof(lg=with_log(159832103892, st + "RAIL-GATE scope=success mode=full"))),
+        ("an error annotation", proof(ann=[{"job": "integ / shard (2)", "level": "failure", "message": "x"}])),
+        ("a newer red run on the same sha", proof(same_sha=[full, dict(full, id=51702256800, created_at="2026-12-25T02:00:00Z",
+                                                                       conclusion="failure")])),
+        ("F2: a re-run (attempt 2)", proof(cands=[dict(full, run_attempt=2)])),
+        ("F2: attempt True", proof(cands=[dict(full, run_attempt=True)])),
+        ("F2: attempt '1'", proof(cands=[dict(full, run_attempt="1")])),
+        ("F2: no attempt", proof(cands=[{k: v for k, v in full.items() if k != "run_attempt"}])),
+        ("a red daily without its start time", proof(red_run=dict(red, createdAt=None))),
+        ("main's tree unread", proof(main_tree=None)),
+        ("no candidate at all", proof(cands=[])),
+    ]
+    yield ("must-fail: each of these is no proof (still red): " + ", ".join(n for n, _ in refusals),
+           [g[0] for _, g in refusals] == [None] * len(refusals))
+    yield "must-fail: the refusal says which run and why", (
+        "(51702256729: Batch boot 51702256729 is cancelled)" in dict(refusals)["a cancelled run"][1]
+        and dict(refusals)["a full run on a different tree"][1] == "no green full release run on main's tree newer than the red daily")
+
+    def boom(rid):
+        raise RuntimeError("rate limited")
+    yield "must-fail: an unreadable run is no proof", daily.full_proof(
+        tree, red, [full], lambda s: [full], boom, lambda j: "", lambda r: [], now)[0] is None
+    ok, text = sr.daily_green([red], now, proof=lambda r: proof(red_run=r, main_tree="d" * 40))
+    yield "short rule 4: a red daily and no proof: red, with the reason", (not ok) and "no green full release run" in text
+
+
 def main():
     # The made-up game's handful of tests would count as a large bundle by its own times: the real table is used, as in CI.
     at_always = at.REGISTRY_TESTS | at.SPAWN_TESTS
@@ -2202,10 +2420,12 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         cases += list(drop_rows_cases(d))
     with tempfile.TemporaryDirectory() as d:
+        cases += list(keyed_rows_cases(d))
+    with tempfile.TemporaryDirectory() as d:
         cases += list(short_cases(d))
     real_src = uses.Sources(os.path.join(HERE, "..", ".."))
     cases += list(real_lists(real_src)) + list(standard_real(real_src))
-    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases()) + list(legs_cases())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases()) + list(legs_cases()) + list(daily_proof_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)

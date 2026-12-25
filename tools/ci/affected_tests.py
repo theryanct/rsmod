@@ -390,6 +390,124 @@ def added_drop_keys(base, path, sources_text):
     return {"ids": set(ids), "names": set(names.values()), "shared": set(shared)}
 
 
+# Item A (owner 12-25, "fix those"): data rows keyed to their own npc reach that npc's tests, not every test of a file
+# that also names it among others. Each reading below returns None when the file isn't the plain form it reads: the
+# caller then judges the file as before, by every name in its changed rows (fail closed = wider).
+CONFIG_KEYS = ("npc", "obj", "loc")  # the key of a [[config]] block (the cache enricher's npcs.toml, objs.toml, locs.toml)
+TOML_KV_RX = re.compile(r"""^\s*([a-z][a-z0-9_]*)\s*=\s*(\S.*)$""")
+
+
+def _toml_code(line):
+    """The line without its comment: a # outside '...' or "..." starts it (no escapes are read: a backslash or an
+    unclosed quote gives None, and the file is judged as before)."""
+    q = None
+    for i, ch in enumerate(line):
+        if ch == "\\":
+            return None
+        if q:
+            q = None if ch == q else q
+        elif ch in "'\"":
+            q = ch
+        elif ch == "#":
+            return line[:i]
+    return None if q else line
+
+
+def _config_blocks(text):
+    """{(key kind, name): the block's lines without comments} of a file made only of [[config]] blocks, each with exactly
+    one npc/obj/loc = '<name>' line and `field = value` lines; None for any other shape (another table, a line before
+    the first block, two blocks of one name, a value written over two lines)."""
+    out, cur = {}, None
+    for line in re.split(r"\r\n|\r|\n", text):
+        code = _toml_code(line)
+        if code is None:
+            return None
+        t = code.strip()
+        if not t:
+            continue
+        if t.startswith("["):
+            if t != "[[config]]":
+                return None
+            cur = []
+            out.setdefault(None, []).append(cur)
+            continue
+        m = TOML_KV_RX.match(t)
+        if cur is None or not m:
+            return None
+        cur.append((m.group(1), m.group(2).strip()))
+    keyed = {}
+    for b in out.get(None, []):
+        keys = [(k, v) for k, v in b if k in CONFIG_KEYS]
+        if len(keys) != 1 or not re.fullmatch(r"""(['"])[a-z0-9_+]+\1""", keys[0][1]):  # + as in 'mmsnailround_red+black'
+            return None
+        name = (keys[0][0], keys[0][1][1:-1])
+        if name in keyed:
+            return None
+        keyed[name] = tuple(b)
+    return keyed
+
+
+def config_row_keys(base, path):
+    """The names (npc/obj/loc symbols) of the [[config]] blocks a change adds, removes or edits; None when either version
+    isn't the plain form, or a changed block uses a field the old file never used (a format change: its reader may be
+    new, so every name in the changed rows counts, as before)."""
+    mb = git("merge-base", base, "HEAD").strip()
+    old, new = _config_blocks(show(mb, path)), _config_blocks(show("HEAD", path))
+    if old is None or new is None:
+        return None
+    fields = {k for b in old.values() for k, _v in b}
+    changed = {n for n in set(old) | set(new) if old.get(n) != new.get(n)}
+    if any(k not in fields for n in changed for k, _v in new.get(n, ())):
+        return None
+    return {name for _kind, name in changed}
+
+
+def clue_row_keys(base):
+    """The npc symbols of every clue_drops.tsv `clue` row a change adds, removes or edits (by the row's npc ids), when
+    both versions read as ClueDrops.kt reads them, every changed line is a clue row, and every id has a symbol; None
+    otherwise. The tier (easy .. elite) is a value of the row, not a name: before, it reached every test that says "easy"."""
+    mb = git("merge-base", base, "HEAD").strip()
+    old_text, new_text = show(mb, CLUE_DROPS), show("HEAD", CLUE_DROPS)
+    if not all(PLAIN_RX.fullmatch(t) for t in (old_text, new_text)):
+        return None
+    old, new = _clue_rows(old_text), _clue_rows(new_text)
+    if old is None or new is None:
+        return None
+    if any(c and c[0] != "clue" for c in _cells("\n".join(changed_lines(base, CLUE_DROPS)))):
+        return None
+    ids = {i for row in set(old) ^ set(new) for i in row[1]}
+    names = npc_symbols(ids)
+    return set(names.values()) if ids and len(names) == len(ids) else None
+
+
+BOSS_SPEC_KT = "content/bosses/src/main/kotlin/org/rsmod/content/bosses/spec/BossSpec.kt"
+SPEC_ALL_RX = re.compile(r"(public val all: List<String> =\s*listOf\(\n)((?:[ \t]+\"[a-z0-9_]+\",\n)+)([ \t]*\))")
+
+
+def spec_list_added(base):
+    """The spec names a change only appends to (or puts into) BossSpecFiles.all, with every other byte of BossSpec.kt
+    the same; None otherwise. Such a change makes loadAll() read one more spec: what it can reach is a test over every
+    spec and that spec's own tests, not every user of BossSpec.kt's code (QuestBossFight reads the quest list)."""
+    mb = git("merge-base", base, "HEAD").strip()
+    old_text, new_text = show(mb, BOSS_SPEC_KT), show("HEAD", BOSS_SPEC_KT)
+    o, n = SPEC_ALL_RX.search(old_text), SPEC_ALL_RX.search(new_text)
+    if not o or not n or len(SPEC_ALL_RX.findall(old_text)) != 1 or len(SPEC_ALL_RX.findall(new_text)) != 1:
+        return None
+    if old_text[:o.start(2)] + old_text[o.end(2):] != new_text[:n.start(2)] + new_text[n.end(2):]:
+        return None
+    added = _added(o.group(2).splitlines(), n.group(2).splitlines())
+    names = [re.fullmatch(r'\s+"([a-z0-9_]+)",', x).group(1) for x in added or ()]
+    return set(names) if names and len(set(names)) == len(names) else None
+
+
+# A list in main code that names many npcs of one kind, with the mark of a test that takes the whole list. A row keyed
+# to one npc reaches, through such a list, only the tests that name that npc and the tests over the whole list; any
+# other file that names it is followed as before (its users).
+NPC_LISTS = {
+    "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossToolkit.kt": re.compile(r"\bBosses\s*\.\s*all\b"),
+}
+
+
 def core_paths():
     """[(path, reason)] of core_paths.tsv; a row without a reason is an error."""
     rows = []
@@ -512,11 +630,34 @@ def select(base, changed, src):
         for p in packages_:
             quest_pkgs.setdefault(p, set()).add(now[0])
 
-    def named(names, label):
-        """Who uses a file that names one of these; for a quest's own file, all tests of that quest."""
+    def named(names, label, own=False):
+        """Who uses a file that names one of these; for a quest's own file, all tests of that quest. Item A: through an
+        NPC_LISTS file (a list of many npcs whose code didn't change: a changed file never takes this path) only the
+        tests that name one of the names and the tests over that whole list. own: rows keyed to their own npc, so also
+        every test that names one of them, wherever it is."""
+        if not names:
+            return
         files = sorted(src.naming(names))
-        spread(files, label, 1)
+        lists = [p for p in files if p in NPC_LISTS and p not in changed]
+        spread([p for p in files if p not in lists], label, 1)
         quest(*{src.files[p].pkg for p in files if p.startswith(QUESTS_MAIN) and not p.startswith(QUESTS_MAIN + "framework/")} - {"org.rsmod.content.quests"})
+        if not lists and not own:
+            return
+        rx = re.compile(r"(?<![\w])(" + "|".join(sorted(map(re.escape, names))) + r")(?![\w])")
+        for p, k in src.files.items():
+            if not k.is_test:
+                continue
+            if rx.search(k.text):
+                pick(p, f"{label}: names {rx.search(k.text).group(1)}")
+            elif lists and (any(NPC_LISTS[x].search(k.text) for x in lists) or EVERY_SPEC_MARK.search(k.text)
+                            or any(cl.split(".")[-1] in EVERY_SPEC_TESTS for cl in src.test_classes(p))):
+                pick(p, f"{label}: a test over every one of {', '.join(os.path.basename(x) for x in lists)}")
+        if lists:
+            notes.append(f"{label}: through {', '.join(os.path.basename(x) for x in lists)} only the tests that name it and the tests over the whole list")
+
+    def keyed(names, label):
+        """Item A: rows keyed to their own npc (or obj, loc)."""
+        named(names, label, own=True)
 
     for c in changed:
         now[0] = c
@@ -555,6 +696,16 @@ def select(base, changed, src):
                 spread([c] if c in src.files else [], "tests")  # itself, who drives it by name, who uses this helper
                 continue
             lines = changed_lines(base, c)
+            added = spec_list_added(base) if c == BOSS_SPEC_KT else None
+            if added is not None:  # item A (3): a spec put into BossSpecFiles.all, nothing else
+                pick_module(m, f"module: {c}")
+                notes.append(f"BossSpec.kt: only BossSpecFiles.all gains {', '.join(sorted(added))}: the tests over every spec and its own")
+                rx = re.compile(r"(?<![\w])(" + "|".join(sorted(map(re.escape, added))) + r")(?![\w])")
+                for p, k in src.files.items():
+                    if k.is_test and (rx.search(k.text) or EVERY_SPEC_MARK.search(k.text)
+                                      or any(cl.split(".")[-1] in EVERY_SPEC_TESTS for cl in src.test_classes(p))):
+                        pick(p, f"BossSpecFiles.all gains {', '.join(sorted(added))[:40]}")
+                continue
             if m == "content/quests":
                 rest = c[len(QUESTS_MAIN):] if c.startswith(QUESTS_MAIN) else ""
                 quest("org.rsmod.content.quests" + ("." + rest.split("/")[0] if "/" in rest else ""))
@@ -603,7 +754,12 @@ def select(base, changed, src):
                 notes.append(f"{name}: only new entries, for {len(keys['ids'])} new npc(s) and "
                              f"{len(keys['shared'])} new shared table(s): {', '.join(sorted(keys['names']) + sorted(keys['shared']))[:80]}")
             else:
-                named(row_names(base, c), f"names in {name}")
+                rk = clue_row_keys(base) if c == CLUE_DROPS else config_row_keys(base, c) if c.endswith(".toml") else None
+                if rk is not None:
+                    notes.append(f"keys of {name}'s changed rows: {', '.join(sorted(rk))[:80] or 'none (comments only)'}")
+                    keyed(rk, f"keys of {name}")
+                else:
+                    named(row_names(base, c), f"names in {name}")
         if not c.endswith((".kt", ".java")):
             readers = src.in_string.get(name, set())
             folder = os.path.basename(os.path.dirname(c))
