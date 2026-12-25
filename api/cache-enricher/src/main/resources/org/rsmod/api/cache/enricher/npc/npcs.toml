@@ -56616,6 +56616,11 @@ examine = 'She can look after my money.'
 npc = 'gemstone_crab'
 examine = 'The shiniest crustacean this side of the shoreline.'
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Gemstone Crab)
+bonus_xp = -12.5 # Wiki infobox xpbonus -12.5 ("Combat experience is reduced by 12.5%")
+cannon_immunity = true # Wiki infobox immunecannon
+thrall_immunity = true # Wiki infobox immunethrall
+burn_immunity = true # Wiki infobox immuneburn
+venom_immunity = 'Immune' # Wiki infobox venom resistance 100
 
 [[config]]
 npc = 'gemstone_crab_remains'

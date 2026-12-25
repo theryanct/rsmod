@@ -519,6 +519,20 @@ public object Bosses {
                         "Kill his dark energy core quickly: it leeches your hitpoints to heal him.",
                     ),
             ),
+            BossDef(
+                index = 48,
+                display = "Gemstone Crab",
+                kcName = "gemstone crab",
+                npcs = listOf("gemstone_crab"),
+                // His one attack is a 1-damage melee claw on the side he faces.
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "The Gemstone Crab never dies: his bar shows the time left before he burrows to his next nest.",
+                        "He only hits the players on the side he faces, for 1; the centre tile under him is never hit.",
+                        "The 16 players who hurt him most may mine his shell for three gems. Logging out loses your share.",
+                    ),
+            ),
         )
 }
 

@@ -44,11 +44,15 @@ constructor(
     private val delayed: BossDelayedSpecials,
     private val npcTypes: NpcTypeList,
     private val forms: BossForms,
+    private val topDamage: BossTopDamage,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         delayed.use(attacks)
+        topDamage.start(this, BossSpecLoader.loadAll())
         for (spec in BossSpecLoader.loadAll()) {
             attacks.check(spec)
+            // `undying`: each blow is undone as it lands (BossUndying).
+            if (spec.npc.undying) for (n in spec.npc.fought) BossHitHooks.register(n, "undying:${spec.key}") { BossUndying.undo(npc) }
             for (special in spec.specials) {
                 for (effect in special.effects) {
                     if (effect.effect !in BUILT_EFFECTS) {

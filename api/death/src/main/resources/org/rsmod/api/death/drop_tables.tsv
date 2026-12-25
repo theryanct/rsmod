@@ -10642,3 +10642,18 @@ main	12819	1	1	0	1	4095	# elysian_sigil
 # Dark energy core (Corporeal Beast's; Wiki "Dark energy core" Drops: Ashes, 1, Always), by hand
 table	320	# Dark energy core
 always	592	1	1	0	# ashes
+# Gemstone Crab Shell (Wiki "Gemstone Crab" Drops, the shell's three rolls of one uncut gem each), by hand. Each roll: an
+# uncut dragonstone 1/500, else one of the seven by the Wiki's 32nds (they add up to 32/32: always a gem, as the Wiki says).
+shared	gemstone_crab_gems
+main	1625	1	1	0	9	32	# uncut_opal
+main	1627	1	1	0	9	32	# uncut_jade
+main	1629	1	1	0	6	32	# uncut_red_topaz
+main	1623	1	1	0	3	32	# uncut_sapphire
+main	1621	1	1	0	2	32	# uncut_emerald
+main	1619	1	1	0	2	32	# uncut_ruby
+main	1617	1	1	0	1	32	# uncut_diamond
+
+table	14780	# Gemstone Crab Shell
+rolls	3
+sharedref	gemstone_crab_gems	499	500
+main	1631	1	1	0	1	500	# uncut_dragonstone
