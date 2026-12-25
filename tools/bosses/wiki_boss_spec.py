@@ -159,7 +159,7 @@ def validate(spec_text, schema):
 
 
 # What only the toolkit and the arenas read (BossSpecLoader.validate has the same list).
-LISTED_BOSS_ONLY = ("index", "kc_key", "hooks", "phases", "arena", "drops", "tips", "stats.story", "stats.hard")
+LISTED_BOSS_ONLY = ("index", "kc_key", "hooks", "phases", "arena", "drops", "tips", "stats.story", "stats.hard", "stats.solo")
 
 
 def owned(schema):

@@ -63,6 +63,11 @@ immune_venom = { type = "bool", source = "wiki" }
 damage_percent = { type = "int", source = "person" }
 hp_percent = { type = "int", source = "person" }
 
+["stats.solo"]
+hp_percent = { type = "int", source = "person" }
+heal_percent = { type = "int", source = "person" }
+damage_percent = { type = "int", source = "person" }
+
 ["stats.hard"]
 damage_percent = { type = "int", source = "person" }
 hp_percent = { type = "int", source = "person" }
@@ -141,6 +146,8 @@ lines = { type = "list", source = "person" }
 # --offline) it reports each one whose `probe` regex now matches the Wiki page, i.e. the Wiki may
 # have added the real number.
 [estimates]
+core_jump_base = { type = "int", source = "estimate", probe = '(?is)dark energy core.{0,200}?jump.{0,120}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+core_jump_per_3 = { type = "int", source = "estimate", probe = '(?is)dark energy core.{0,200}?jump.{0,120}?per tile' }
 in_reach_unprayed_ranged_percent = { type = "int", source = "estimate", probe = '(?is)next to obor.{0,300}?(?:no|without|not using any) (?:protection )?prayer.{0,120}?(\d+%|1/\d+|chance)' }
 knockdown_ticks = { type = "int", source = "estimate", probe = '(?is)knocked down.{0,200}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
 in_reach_melee_percent = { type = "int", source = "estimate", probe = '(?is)(?:in|within) (?:melee )?(?:reach|range).{0,200}?(\d+%|1/\d+) chance (?:of|to) (?:use|using|attack)' }

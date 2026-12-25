@@ -54624,3 +54624,8 @@ coords = '0_31_73_26_42'
 [[spawn]]
 npc = 'ungadulu_good'
 coords = '0_43_145_40_47'
+
+# The Corporeal Beast, his lair's public copy (Wiki LocLine 2993,4254, level 2; specs/corporeal_beast.toml).
+[[spawn]]
+npc = 'corp_beast'
+coords = '2_46_66_49_30'

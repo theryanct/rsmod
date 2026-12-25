@@ -131,7 +131,7 @@ public class BossHitRulesScript @Inject constructor(private val npcList: NpcList
         }
         val heal = heals[name] ?: return
         if (hit.damage <= 0 || npc.hitpoints <= 0 || !BossArenas.isBoss(npc)) return
-        npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + hit.damage * heal / 100)
+        npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + BossSolo.heal(npc, hit.damage * heal / 100))
         scale(npc)
     }
 

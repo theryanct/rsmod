@@ -42,6 +42,13 @@ class BossPetRatesTest {
         assertEquals(listOf("rat_boss_instance", "rat_boss_normal"), pet.bosses)
     }
 
+    /** One row a pet: a second row (Corp's pet_dark_core, added again by hand 12-23) would roll it twice a kill. */
+    @Test
+    fun `no pet is listed twice`() {
+        val twice = PetData.pets.groupBy { it.key }.filterValues { it.size > 1 }.keys
+        assertEquals(emptySet<String>(), twice)
+    }
+
     @Test
     fun `every boss name parses without a rate suffix`() {
         val bad = PetData.pets.flatMap { it.bosses }.filter { ':' in it }
