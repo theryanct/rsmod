@@ -275,6 +275,34 @@ class HunllefFightTest {
             check(s.tornadoes(h).isNotEmpty() && s.inStyle(h) == 1) { "no summon as the next style's first: ${state(h)}" }
         }
 
+    /**
+     * The floor and three tornadoes at once each take one step a tick, and the tick ends: each of them re-queueing itself
+     * on the world queue (which runs what is added while it runs) kept the first tick from ever ending.
+     */
+    @Test
+    fun GameTestState.`with the floor lit and three tornadoes out, one tick steps each once and ends`() =
+        fight {
+            val h = setUp { for (tile in HunllefScript.FLOOR) placeMapLoc(tile, locTypes.values.first { it.internalName == FLOOR_LOC }, shape = LocShape.GroundDecor) }
+            val s = script()
+            s.noTornadoes(h)
+            s.noPrayerOff(h)
+            advanceUntil({ s.floorPattern(h).isNotEmpty() }, timeoutTicks = HunllefScript.estimate("floor_first_ticks") + 3) { "no floor" }
+            player.placeAt(HunllefScript.FLOOR.first { !under(h, it) && it !in s.floorPattern(h) })
+            h.hitpoints = h.baseHitpointsLvl / 4
+            toFirst(h)
+            s.tornadoNext(h)
+            hook(h, HunllefScript.RANGED_HOOK)
+            val tornadoes = s.tornadoes(h)
+            check(tornadoes.size == 3) { "under a third: ${tornadoes.size} tornadoes" }
+            val at = tornadoes.map { it.coords }
+            val step = s.floorStep(h)
+            check(step >= 0) { "the floor went out" }
+            advance()
+            check(s.tornadoes(h) == tornadoes && tornadoes.all { it.isSlotAssigned }) { "a tornado ended: ${s.tornadoes(h).map { it.coords }}" }
+            for ((t, from) in tornadoes.zip(at)) check(t.coords.chebyshevDistance(from) <= 1) { "a tornado moved $from -> ${t.coords}" }
+            check(s.floorStep(h) == step + 1) { "the floor stepped ${step} -> ${s.floorStep(h)}" }
+        }
+
     /** His attacks until the next is the first of a style (no tornado or prayer orb meanwhile). */
     private fun GameTestScope.toFirst(h: Npc) {
         val s = script()

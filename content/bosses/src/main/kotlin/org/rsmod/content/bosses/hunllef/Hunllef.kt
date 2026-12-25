@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.hit.queueHit
@@ -63,7 +64,10 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - The floor lights blue, then orange: on orange the player takes damage each tick (patterns and timings Estimate).
  * - His prayer: "Every sixth off-prayer attack ... including attacks which deal zero damage" ([PRAYER], countsZeros);
  *   his id shows it ([FORMS]). A hit into his prayer does nothing.
- * Everything that waits runs on the world queue, so it ends whether or not he is processed.
+ * What runs every tick (the stomp, the floor, each tornado) is stepped once a tick from the cycle's start, for every
+ * fight, so it runs whether or not he is processed; only one-off waits (a landing, the first floor) go on the world
+ * queue. Nothing re-queues itself there: the world queue runs what is added to it while it runs, so two loops that
+ * each add their next turn would never let the tick end.
  * Assumed: "never the last attack before switching" is stated only on the Corrupted Hunllef's page; the Crystalline one
  * is taken to share it. Not built: "it will perform an animation before switching attack styles" (Corrupted page).
  */
@@ -87,7 +91,7 @@ constructor(
         var tornadoAfter = 0
         var prayerOffUntil = -1
         var floor: Floor? = null
-        val tornadoes = ArrayList<Npc>()
+        val tornadoes = ArrayList<Tornado>()
         var over = false
         var floorOn = true
     }
@@ -95,6 +99,12 @@ constructor(
     private class Floor(var pattern: Set<CoordGrid>, var warn: Int, var cycle: Int) {
         var step = 0
         var painted: Set<CoordGrid> = emptySet()
+    }
+
+    /** A tornado chasing [target]: the ticks it has lived, and whether it rests this tick (it just hit). */
+    private class Tornado(val npc: Npc, val target: Player) {
+        var ticks = 0
+        var paused = false
     }
 
     private val fights = java.util.IdentityHashMap<Npc, Fight>()
@@ -127,6 +137,7 @@ constructor(
             answer()
         }
         onEvent<NpcKilledEvent> { if (isHunllef(npc)) end(npc) }
+        onEvent<GameLifecycle.StartCycle> { if (fights.isNotEmpty()) cycle() }
         // Tornadoes move only by their chase (one tile a tick toward the player), never the default wander.
         NpcWanderRules.holdInPlace(npcTypes.values.first { it.internalName == TORNADO }.id)
         live = this@HunllefScript
@@ -145,7 +156,15 @@ constructor(
         // his style's limit goes on the next tick, before his first attack.
         worldQueues.add(1) { if (!fight.over) BossAttackLimits.limit(npc, ATTACKS_OF.getValue(fight.style)) }
         worldQueues.add(estimate("floor_first_ticks")) { if (!fight.over) floorTurn(fight) }
-        stompTick(fight)
+    }
+
+    /** Once a tick, every fight: the stomp, the floor, each tornado (copies: [end] and a tornado's end change them). */
+    private fun cycle() {
+        for (fight in fights.values.toList()) {
+            if (!fight.over) stompTick(fight)
+            if (!fight.over) fight.floor?.let { floorTick(fight, it) }
+            if (!fight.over) for (tornado in fight.tornadoes.toList()) if (!fight.over) chase(fight, tornado)
+        }
     }
 
     /*
@@ -155,19 +174,17 @@ constructor(
      * up: his next attack, stomp or not, waits his attack speed.
      */
     private fun stompTick(fight: Fight) {
-        worldQueues.add(1) {
-            val npc = fight.npc
-            if (fight.over || !npc.isSlotAssigned || npc.hitpoints <= 0) return@add
-            val victims = players.filter { it.hitpoints > 0 && under(npc, it) }
-            if (victims.isNotEmpty()) {
-                // Held: he doesn't step off the player (his next tick's movement is refused).
-                npc.frozenUntil = maxOf(npc.frozenUntil, npc.currentMapClock + HOLD_TICKS)
-                if (npc.actionDelay <= npc.currentMapClock + 1) {
-                    npc.actionDelay = npc.currentMapClock + 1 + ATTACK_TICKS
-                    for (victim in victims) stomp(npc, victim)
-                }
-            }
-            stompTick(fight)
+        val npc = fight.npc
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
+        val victims = players.filter { it.hitpoints > 0 && under(npc, it) }
+        if (victims.isEmpty()) return
+        // Held: he doesn't step off the player (this tick's movement is refused). The cycle's start runs before the
+        // map clock moves on, on the same clock the npcs are processed with this tick.
+        val now = npc.currentMapClock
+        npc.frozenUntil = maxOf(npc.frozenUntil, now + HOLD_TICKS)
+        if (npc.actionDelay <= now + 1) {
+            npc.actionDelay = now + 1 + ATTACK_TICKS
+            for (victim in victims) stomp(npc, victim)
         }
     }
 
@@ -178,7 +195,7 @@ constructor(
         if (fight == null) return
         fight.over = true
         fight.floor?.let { paint(it.painted, HunllefLocs.floor) }
-        for (t in fight.tornadoes) if (t.isSlotAssigned) runCatching { npcRepo.del(t, Int.MAX_VALUE) }
+        for (t in fight.tornadoes) if (t.npc.isSlotAssigned) runCatching { npcRepo.del(t.npc, Int.MAX_VALUE) }
         fight.tornadoes.clear()
     }
 
@@ -299,34 +316,38 @@ constructor(
             if (spots.isEmpty()) return
             val tornado = Npc(type, spots[random.of(spots.size)])
             npcRepo.add(tornado, TORNADO_TICKS + 2)
-            fight.tornadoes += tornado
-            chase(fight, tornado, target, ticks = 0, paused = false)
+            fight.tornadoes += Tornado(tornado, target)
         }
     }
 
-    private fun chase(fight: Fight, tornado: Npc, target: Player, ticks: Int, paused: Boolean) {
-        worldQueues.add(1) {
-            if (fight.over || !tornado.isSlotAssigned) return@add
-            if (ticks + 1 >= TORNADO_TICKS || !target.isSlotAssigned || target.hitpoints <= 0 || !inArena(target.coords)) {
-                fight.tornadoes -= tornado
-                runCatching { npcRepo.del(tornado, Int.MAX_VALUE) }
-                return@add
-            }
-            var pause = false
-            if (!paused) {
-                if (tornado.coords == target.coords) {
-                    val range = tornadoRange(target)
-                    target.spotanim(HunllefSpots.crystals_hit, height = 0)
-                    target.queueHit(fight.npc, 1, HitType.Typeless, random.of(range), modifier = SpecialThroughPrayerHitModifier)
-                    pause = true
-                } else {
-                    val dx = Integer.signum(target.coords.x - tornado.coords.x)
-                    val dz = Integer.signum(target.coords.z - tornado.coords.z)
-                    PathingEntityCommon.telejump(tornado, collision, tornado.coords.translate(dx, dz))
-                }
-            }
-            chase(fight, tornado, target, ticks + 1, pause)
+    /** One tick of [tornado]: it ends after its 20 ticks or without its target, else hits on its tile or steps closer. */
+    private fun chase(fight: Fight, tornado: Tornado) {
+        val npc = tornado.npc
+        val target = tornado.target
+        if (!npc.isSlotAssigned) {
+            fight.tornadoes -= tornado
+            return
         }
+        if (tornado.ticks + 1 >= TORNADO_TICKS || !target.isSlotAssigned || target.hitpoints <= 0 || !inArena(target.coords)) {
+            fight.tornadoes -= tornado
+            runCatching { npcRepo.del(npc, Int.MAX_VALUE) }
+            return
+        }
+        var pause = false
+        if (!tornado.paused) {
+            if (npc.coords == target.coords) {
+                val range = tornadoRange(target)
+                target.spotanim(HunllefSpots.crystals_hit, height = 0)
+                target.queueHit(fight.npc, 1, HitType.Typeless, random.of(range), modifier = SpecialThroughPrayerHitModifier)
+                pause = true
+            } else {
+                val dx = Integer.signum(target.coords.x - npc.coords.x)
+                val dz = Integer.signum(target.coords.z - npc.coords.z)
+                PathingEntityCommon.telejump(npc, collision, npc.coords.translate(dx, dz))
+            }
+        }
+        tornado.ticks++
+        tornado.paused = pause
     }
 
     /** 1 above 2/3 of his hitpoints, 2 above 1/3, else 3 (Estimate). */
@@ -351,32 +372,27 @@ constructor(
         fight.floor = floor
         paint(pattern, HunllefLocs.floor_warning)
         floor.painted = pattern
-        floorTick(fight, floor)
     }
 
+    /** One tick of the lit [floor]: blue until its warning ends, then orange and hurting; at its cycle's end, the next. */
     private fun floorTick(fight: Fight, floor: Floor) {
-        worldQueues.add(1) {
-            if (fight.over || fight.floor !== floor) return@add
-            if (!fight.npc.isSlotAssigned || fight.npc.hitpoints <= 0) {
-                end(fight.npc)
-                return@add
+        if (!fight.npc.isSlotAssigned || fight.npc.hitpoints <= 0) {
+            end(fight.npc)
+            return
+        }
+        floor.step++
+        if (floor.step == floor.warn) paint(floor.pattern, HunllefLocs.floor_hit)
+        if (floor.step >= floor.warn) {
+            for (player in players) {
+                if (player.coords !in floor.pattern || player.hitpoints <= 0) continue
+                val damage = random.of(estimate("floor_damage_min")..estimate("floor_damage_max"))
+                player.queueHit(fight.npc, 1, HitType.Typeless, damage, modifier = SpecialThroughPrayerHitModifier)
             }
-            floor.step++
-            if (floor.step == floor.warn) paint(floor.pattern, HunllefLocs.floor_hit)
-            if (floor.step >= floor.warn) {
-                for (player in players) {
-                    if (player.coords !in floor.pattern || player.hitpoints <= 0) continue
-                    val damage = random.of(estimate("floor_damage_min")..estimate("floor_damage_max"))
-                    player.queueHit(fight.npc, 1, HitType.Typeless, damage, modifier = SpecialThroughPrayerHitModifier)
-                }
-            }
-            if (floor.step >= floor.cycle) {
-                paint(floor.pattern, HunllefLocs.floor)
-                floor.painted = emptySet()
-                floorTurn(fight)
-                return@add
-            }
-            floorTick(fight, floor)
+        }
+        if (floor.step >= floor.cycle) {
+            paint(floor.pattern, HunllefLocs.floor)
+            floor.painted = emptySet()
+            floorTurn(fight)
         }
     }
 
@@ -405,7 +421,7 @@ constructor(
     public fun inStyle(npc: Npc): Int = fights[npc]?.inStyle ?: 0
 
     /** His live tornadoes. */
-    public fun tornadoes(npc: Npc): List<Npc> = fights[npc]?.tornadoes?.toList().orEmpty()
+    public fun tornadoes(npc: Npc): List<Npc> = fights[npc]?.tornadoes?.map { it.npc }.orEmpty()
 
     /** The next attack is a tornado summon (tests: one of [attack]'s branches without waiting 8-11 attacks). */
     public fun tornadoNext(npc: Npc) {
@@ -436,6 +452,9 @@ constructor(
     public fun floorPattern(npc: Npc): Set<CoordGrid> = fights[npc]?.floor?.pattern.orEmpty()
 
     public fun floorHurts(npc: Npc): Boolean = fights[npc]?.floor?.let { it.step >= it.warn } ?: false
+
+    /** The lit floor's ticks so far (-1: none lit). */
+    public fun floorStep(npc: Npc): Int = fights[npc]?.floor?.step ?: -1
 
     public companion object {
         /** Tests: the script the game booted. */
