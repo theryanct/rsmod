@@ -144,3 +144,7 @@ duke_sucellus_awake	death_anim	His own death npc_duke_sucellus01_death_01 (skele
 dark_core	attack_anim	Corp dark energy core: never attacks (Wiki attack style None; its leech is the boss script, no anim); its rig 354 has only idle and walk
 dark_core	death_anim	Corp dark energy core: no death seq on its rig 354 (idle and walk only); the human default only times its 2-tick death, then its ashes
 muspah	death_anim	His own death npc_muspah_death_01 (skeleton 2095, his idle rig) has no frame data, so 0 ticks: the boss spec phantom_muspah.toml [npc] death_ticks = 5 (estimate; the Wiki gives no length) times it in NpcDeath
+muspah_melee	death_anim	His own death npc_muspah_death_01 (skeleton 2095, his idle rig) has no frame data, so 0 ticks: the boss spec phantom_muspah.toml [npc] death_ticks = 5 (estimate; the Wiki gives no length) times it in NpcDeath
+muspah_teleport	death_anim	His own death npc_muspah_death_01 (skeleton 2095, his idle rig) has no frame data, so 0 ticks: the boss spec phantom_muspah.toml [npc] death_ticks = 5 (estimate; the Wiki gives no length) times it in NpcDeath
+muspah_soulsplit	death_anim	His own death npc_muspah_death_01 (skeleton 2095, his idle rig) has no frame data, so 0 ticks: the boss spec phantom_muspah.toml [npc] death_ticks = 5 (estimate; the Wiki gives no length) times it in NpcDeath
+muspah_final	death_anim	His own death npc_muspah_death_01 (skeleton 2095, his idle rig) has no frame data, so 0 ticks: the boss spec phantom_muspah.toml [npc] death_ticks = 5 (estimate; the Wiki gives no length) times it in NpcDeath
