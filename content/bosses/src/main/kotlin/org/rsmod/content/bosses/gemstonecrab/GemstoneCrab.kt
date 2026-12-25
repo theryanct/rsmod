@@ -36,12 +36,15 @@ import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.headbar.Headbar
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /** The spec's key and his npc (specs/gemstone_crab.toml). */
 public const val GEMSTONE_CRAB: String = "gemstone_crab"
@@ -55,8 +58,10 @@ public const val GEMSTONE_CRAB: String = "gemstone_crab"
  *   approximately 10 minutes"); his health bar shows the time left, not damage ("depletes over time").
  * - Every attack's speed he hits the players in the quadrant he faces, with an accuracy roll, up to his max hit (1);
  *   the centre tile under him is safe. After `turn_attacks` attacks (an estimate) he faces another quadrant.
- * - Then he burrows: players under him are shoved out ("The burrowing crab forces you out of its way."), his shell is
- *   left for the top 16 (the toolkit's [BossTopDamage.leave]), and 30 ticks later he comes up at another nest.
+ * - Then he burrows: players under him are shoved out to the nearest free tile ("The burrowing crab forces you out of
+ *   its way."); once his burrow animation is done he goes, his shell is left for the top 16 (the toolkit's
+ *   [BossTopDamage.leave]), and 30 ticks after the burrow began he comes up at another nest.
+ * - His nests are multi-combat (multiway.json, "Gemstone Crab nest"; the box is an estimate).
  * - Each nest's cave ("Crawl-through") leads beside the nest he is at, or will come up at.
  * - The shell's Mine: a top-16 player with a pickaxe and three free slots mines three gems (drop_tables.tsv 14780,
  *   rolls 3), "even if the shell disappears while mining".
@@ -77,6 +82,7 @@ constructor(
     private val random: GameRandom,
     private val drops: NpcDropTables,
     private val topDamage: BossTopDamage,
+    private val seqTypes: SeqTypeList,
 ) : PluginScript() {
     private lateinit var spec: BossSpec
 
@@ -99,6 +105,11 @@ constructor(
         }
         if (!crab.isSlotAssigned) {
             state.crab = null
+            return
+        }
+        if (state.leaving > 0) {
+            // His burrow animation plays out before he goes.
+            if (--state.leaving == 0) leave(crab)
             return
         }
         state.ticks++
@@ -163,23 +174,46 @@ constructor(
         crab.faceSquare(CoordGrid(centre.x + state.facing.dx * FACE_DISTANCE, centre.z + state.facing.dz * FACE_DISTANCE, centre.level))
     }
 
+    /** He starts to burrow: the players under him are shoved out, and he goes once his animation is done ([leave]). */
     private fun burrow(crab: Npc) {
         for (player in players) {
             if (player.coords.level != crab.coords.level || !under(crab, player.coords)) continue
-            PathingEntityCommon.telejump(player, collision, outside(crab, player.coords))
+            PathingEntityCommon.telejump(player, collision, freeOutside(crab, player.coords))
             player.mes("The burrowing crab forces you out of its way.")
         }
         crab.anim(CrabSeqs.burrow)
+        state.leaving = burrowAnimTicks()
+    }
+
+    /** The ticks of his burrow animation; [BURROW_ANIM_TICKS] (an estimate) if the cache gives it none. */
+    private fun burrowAnimTicks(): Int = seqTypes[CrabSeqs.burrow].tickDuration.takeIf { it > 0 } ?: BURROW_ANIM_TICKS
+
+    /** The nearest free tile beside him out from [at] ([outside]), or the nearest free one round it; else [outside]. */
+    private fun freeOutside(crab: Npc, at: CoordGrid): CoordGrid {
+        val first = outside(crab, at)
+        fun free(tile: CoordGrid): Boolean =
+            !under(crab, tile) && collision.isZoneValid(tile) && collision[tile.x, tile.z, tile.level] and BLOCKED == 0
+        if (free(first)) return first
+        for (r in 1..SHOVE_RADIUS) {
+            val ring = (-r..r).flatMap { dx -> (-r..r).map { dz -> first.translate(dx, dz) } }.filter { maxOf(abs(it.x - first.x), abs(it.z - first.z)) == r }
+            ring.filter(::free).minByOrNull { abs(it.x - at.x) + abs(it.z - at.z) }?.let { return it }
+        }
+        return first
+    }
+
+    /** His burrow animation is done: his shell is left for the top players, and he is away for the rest of the burrow. */
+    private fun leave(crab: Npc) {
         val left = topDamage.leave(crab)
         if (left != null) {
             state.shell = left.remains
-            for (player in left.rewarded) player.mes("<col=006000>You gained enough understanding of the crab to mine from its remains.</col>")
+            for (player in left.rewarded.filter { it.isSlotAssigned }) player.mes("<col=006000>You gained enough understanding of the crab to mine from its remains.</col>")
             announce(left.ranked)
         }
         npcRepo.del(crab, Int.MAX_VALUE)
         state.crab = null
         state.ticks = 0
-        state.awayTicks = GemstoneCrabState.BURROW_TICKS
+        // "about 18 seconds (or 30 ticks) to burrow away ... and respawn": from the start of the burrow.
+        state.awayTicks = (GemstoneCrabState.BURROW_TICKS - burrowAnimTicks()).coerceAtLeast(1)
         state.nest = next(state.nest)
     }
 
@@ -191,7 +225,8 @@ constructor(
         val text =
             if (top.size == 1) "The top crab crusher was ${top[0].displayName}."
             else "The top crab crushers were ${top.joinToString(", ") { it.displayName }}."
-        for (player in ranked) player.mes(text)
+        // Only to the players still in the world.
+        for (player in ranked.filter { it.isSlotAssigned }) player.mes(text)
     }
 
     /** Another nest than [current]. */
@@ -228,10 +263,12 @@ constructor(
             mes("You need $GEMS free inventory spaces to mine the crab's shell.")
             return
         }
-        // Taken first: "Players will always obtain 3 gems, even if the shell disappears while mining."
-        if (!topDamage.take(remains, player)) return
         anim(objTypes[pickaxe].param(params.skill_anim))
         delay(MINE_TICKS)
+        // Taken after the swing, once: the share outlives the shell ("Players will always obtain 3 gems, even if the
+        // shell disappears while mining"). A logout during the swing gets nothing and loses the share
+        // (BossTopDamage.forget); a second click finds it taken.
+        if (!topDamage.take(remains, player)) return
         for ((gem, count) in drops.roll(remains.type.id).orEmpty()) {
             invAdd(inv, gem, count)
             mes("You mine an ${gem.name.lowercase()} from the crab shell.")
@@ -249,6 +286,12 @@ constructor(
         const val GEMS = 3
         /** Estimate: one swing of the pickaxe before the gems come (the Wiki gives no time). */
         const val MINE_TICKS = 4
+        /** Estimate, if the cache's burrow animation has no length: he goes this many ticks after it starts. */
+        const val BURROW_ANIM_TICKS = 3
+        /** How far round the tile beside him a shoved player may land (nest 1 lies beside the mine's rocks). */
+        const val SHOVE_RADIUS = 3
+        /** A tile a shoved player can't stand on (as ProtectedAccess.telejumpNear). */
+        const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
 
         fun centre(crab: Npc): CoordGrid = crab.coords.translate(crab.size / 2, crab.size / 2)
 
@@ -313,6 +356,8 @@ public class GemstoneCrabState {
     public var awayTicks: Int = 0
     public var attacks: Int = 0
     public var facing: Quadrant = Quadrant.North
+    /** Ticks of his burrow animation left before he goes; 0 while he isn't burrowing. */
+    public var leaving: Int = 0
 
     internal fun reset() {
         nest = 0
@@ -321,6 +366,7 @@ public class GemstoneCrabState {
         ticks = 0
         awayTicks = 0
         attacks = 0
+        leaving = 0
         facing = Quadrant.North
     }
 

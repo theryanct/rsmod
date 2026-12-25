@@ -558,7 +558,8 @@ public object BossSpecLoader {
             }
             if ("drops" in data) errors += "npc.undying: [drops] never drop, he never dies (top_damage_reward rewards his players)"
         }
-        // top_damage_reward (BossTopDamage): all three keys; a count of players the npc's hero list can hold.
+        // top_damage_reward (BossTopDamage): all three keys; a count up to MAX_REWARDED (BossTopDamage keeps its own
+        // count of every damager, not the npc's hero list of 16).
         val reward = data.table("top_damage_reward")
         if (reward.isNotEmpty()) {
             for (k in listOf("count", "remains", "ticks")) if (k !in reward) errors += "top_damage_reward needs $k"

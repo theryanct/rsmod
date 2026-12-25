@@ -206,7 +206,7 @@ player's Hitpoints level (not of what is left), where that is lower; each end by
 ## `[top_damage_reward]` (person; a boss whose players share a reward by damage: the Gemstone Crab)
 | key | type | meaning |
 |---|---|---|
-| `count` | int | How many players, by damage dealt to him (1 to 64): the ranking is kept by the toolkit (`BossTopDamage`) from every hit that lands, not the 16-entry hero list. Ties: who reached it first. |
+| `count` | int | How many players, by damage dealt to him (1 to 64): the ranking is kept by the toolkit (`BossTopDamage`) from every hit that lands, not the 16-entry hero list. Ties: who hit him first. |
 | `remains` | npc | The npc left where he was when he goes (`BossTopDamage.leave`, called by his own code): only the ranked players may take its reward, once each; a player who logs out loses theirs. |
 | `ticks` | int | How long the remains stand. |
 

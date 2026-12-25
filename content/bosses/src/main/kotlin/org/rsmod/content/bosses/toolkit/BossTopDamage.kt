@@ -28,6 +28,7 @@ public class BossTopDamage @Inject constructor(
     private val players: PlayerList,
     private val npcRepo: NpcRepository,
     private val npcTypes: NpcTypeList,
+    private val toolkitHooks: BossToolkitHitHooks,
 ) {
     private class Reward(val spec: TopDamageReward, val remains: UnpackedNpcType)
 
@@ -54,7 +55,7 @@ public class BossTopDamage @Inject constructor(
             val remains = byName[reward.remains] ?: throw BossSpecException("boss spec ${spec.key}: top_damage_reward.remains '${reward.remains}' is no npc")
             for (name in spec.npc.fought) {
                 rewards[name] = Reward(reward, remains)
-                BossHitHooks.register(name, "top_damage:${spec.key}") {
+                toolkitHooks.register(name, "top_damage:${spec.key}") {
                     if (!hit.isFromPlayer || hit.damage <= 0) return@register
                     hit.resolvePlayerSource(players)?.let { add(npc, it, hit.damage) }
                 }

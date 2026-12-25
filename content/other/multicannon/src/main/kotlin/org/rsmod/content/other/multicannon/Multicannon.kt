@@ -506,12 +506,12 @@ public object CannonNoGoAreas {
             // a cannon here." Only her room is boxed here (the spec's arena area); the rest of the ruins isn't built (#1473).
             Area("Amoxliatl's room", "amoxliatl", CoordGrid(1348, 4494, 0), CoordGrid(1376, 4528, 0), "An ancient magical force won't let you set up a cannon here."),
             // Wiki Dwarf multicannon, Prohibited areas: "Gemstone Crab's current location - You can't set up a cannon here."
-            // His three nests (bosses gemstonecrab/GemstoneCrab.kt SPOTS: south-west tiles of his 5x5), each with 3 tiles round
+            // His three nests (bosses gemstonecrab/GemstoneCrabState.NESTS: south-west tiles of his 5x5), each with 3 tiles round
             // him (an estimate: the Wiki gives no box). Gap: all three nests always, not only the one he is at now (this
             // module can't see where he is). No spec arena box for him (he moves), so boss = null.
-            Area("the Gemstone Crab's south nest", null, CoordGrid(1268, 3168, 0), CoordGrid(1278, 3178, 0), "You can't set up a cannon here."),
+            Area("the Gemstone Crab's north nest", null, CoordGrid(1268, 3168, 0), CoordGrid(1278, 3178, 0), "You can't set up a cannon here."),
             Area("the Gemstone Crab's east nest", null, CoordGrid(1348, 3107, 0), CoordGrid(1358, 3117, 0), "You can't set up a cannon here."),
-            Area("the Gemstone Crab's west nest", null, CoordGrid(1234, 3039, 0), CoordGrid(1244, 3049, 0), "You can't set up a cannon here."),
+            Area("the Gemstone Crab's south nest", null, CoordGrid(1234, 3039, 0), CoordGrid(1244, 3049, 0), "You can't set up a cannon here."),
         )
 
     public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }

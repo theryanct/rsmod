@@ -9,7 +9,10 @@
 #
 # His nests: the Wiki's map pins are 1275,3160 / 1351,3110 / 1237,3042. On our map the first pin's tile is inside the
 # ore rocks of that mine, so no 5x5 crab fits there: he stands just north of it, beside the mine's cave entrance (an
-# estimate). The three south-west tiles are in GemstoneCrab.kt SPOTS, each proven free on the real map by its route test.
+# estimate). The three south-west tiles are in GemstoneCrab.kt NESTS; GemstoneCrabNestRouteTest proves on the real map
+# that each 5x5 is free, that a player walks to each nest, and that each cave lands him on a free tile beside one.
+# Each nest is a multi-combat area (multiway.json, "Gemstone Crab nest"): a box 10 tiles round his 5x5, an estimate
+# (the Wiki names no box; a world boss for up to 16 top players must let them all fight him).
 #
 # No quest gate: the only requirement is Children of the Sun, for Varlamore itself, and our ways there don't ask it.
 key = "gemstone_crab"
