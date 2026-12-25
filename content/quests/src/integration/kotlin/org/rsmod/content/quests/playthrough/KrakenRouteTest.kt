@@ -235,7 +235,8 @@ internal object KrakenMultiway {
 
 /**
  * Marks [KrakenMultiway]'s zones multiway in the test world's area index, as the live boot does from the cache. A zone
- * already marked (the script started again in the same world) is left as it is: the index takes each key once.
+ * that holds exactly multiway already (the base test world, from the installed cache) is left as it is, as the index
+ * takes each key once; anything else there fails with what it found. Test worlds get an empty index (GameTestScope).
  */
 class KrakenMultiwayScript @Inject constructor(private val index: AreaIndex) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -243,7 +244,7 @@ class KrakenMultiwayScript @Inject constructor(private val index: AreaIndex) : P
         for (zone in KrakenMultiway.zones()) {
             found.clear()
             index.putAreas(zone.toCoords(), found)
-            if (found.any { it.toInt() == areas.multiway.id }) continue
+            if (found.size == 1 && found.getShort(0).toInt() == areas.multiway.id) continue
             check(found.isEmpty()) { "zone $zone already has areas $found" }
             index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
         }
