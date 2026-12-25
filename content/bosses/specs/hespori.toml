@@ -1,0 +1,140 @@
+# Hespori (the Farming Guild's cave, west wing). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Hespori" + "Hespori/Strategies":
+# - Ranged (two hits of up to 8) and magic (up to 14), every 6 ticks; protection prayers cut them to 2+2 and 3:
+#   prayer_blocks 75 for both.
+# - Four flower buds keep him invulnerable. They open at the start, at 66% and at 33%; each has 10 hitpoints and dies
+#   to one hit from any weapon; his immunity ends as soon as the last one dies. [npc] shielded_by and the hespori hook
+#   (hespori/Hespori.kt): the flowers are the hook's, the immunity the toolkit's.
+# - Entangle: "Hespori entangles you in some vines!"; held 10 ticks, then 40+ unless the player breaks free: each click
+#   on a tile or on him says "You feel the vines loosen slightly as you try to move.", and the click after the fifth
+#   frees them (the toolkit's entangle move).
+# - "Clear the Hespori patch to receive its drops": one roll on the anima seeds (the hook) and one on the seed table
+#   (drop_tables.tsv 8583), at Clear, into the inventory (the patch is 3x3 and blocks walking: nothing on it could be
+#   picked up).
+# Estimates (the Wiki gives none):
+# - The entangle's damage: a flat 40 (the Wiki's "40+").
+# - How often he entangles: after 8 to 11 plain attacks (Strategies: "if the fight lasts longer than 30-40 seconds",
+#   6-tick attacks: 50-67 ticks).
+# - Ranged and magic come equally often (no ratio given).
+# - His reach, 10.
+# - His magic plays hespori_attack_ranged: the cache has no seq of his for magic.
+# - The flowers' tiles (another server's code), three tiles out from his corners.
+# The owner's rules (not OSRS): no seed, no wait, no Farming level for the fight itself (the west wing's door still
+# asks the guild's 65 Farming, a one-time unlock), no harvest xp (the Wiki's 12,600), no spade to Harvest. The patch
+# is grown for each player whenever he isn't out or dead; after a kill it shows dead until that player clears it. The
+# OSRS instance (25,000 coins) is the static cave: one Hespori at a time, as every on_entry boss.
+# Not built: the Tangleroot pet's rise with Farming level is the pets module's (1/(7000 - 25 x level), rolled at Clear).
+key = "hespori"
+index = 50
+display = "Hespori"
+kc_key = "hespori"
+wiki_page = "Hespori"
+hooks = ["spec_attacks", "hespori_flowers"]
+
+[npc]
+main = "hespori"
+variants = []
+size = 3
+respawn_ticks = 0
+aggressive = true
+# Invulnerable while an open flower lives in his arena (the hook spawns them).
+shielded_by = ["hespori_healer_active"]
+
+[stats.normal]
+hitpoints = 300
+attack = 1
+strength = 1
+defence = 120
+magic = 126
+ranged = 150
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 150
+ranged_bonus = 150
+def_stab = 60
+def_slash = 20
+def_crush = 60
+def_magic = 80
+def_light = 80
+def_standard = 80
+def_heavy = 80
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Ranged: two hits of up to 8, Protect from Missiles takes 75% off each (Wiki: 2+2).
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 8
+range = 10
+speed = 6
+anim = "hespori_attack_ranged"
+projectile = "hespori_range_proj"
+prayer_blocks = 75
+special = "spores"
+weight = 1
+
+# Magic: up to 14, Protect from Magic takes 75% off (Wiki: 3).
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 14
+range = 10
+speed = 6
+anim = "hespori_attack_ranged"
+projectile = "hespori_magic_proj"
+impact_spotanim = "hespori_magic_impact"
+prayer_blocks = 75
+weight = 1
+
+# The entangle (Wiki: 40+ unless the player breaks free).
+[[attacks]]
+name = "entangle"
+style = "typeless"
+max_hit = 40
+range = 10
+speed = 6
+anim = "hespori_attack_special"
+special = "entangle"
+
+[[specials]]
+name = "spores"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hits"
+params = { hits = [{ accuracy = true, prayer_blocks = 75 }, { accuracy = true, prayer_blocks = 75 }], as_attack = true }
+
+[[specials]]
+name = "entangle"
+trigger = { between_attacks = [8, 11] }
+immediate = true
+effect = "entangle"
+params = { ticks = 10, damage = 40, loosen = 5, projectile = "hespori_vine_proj", spotanim = "hespori_vine_impact", message = "<col=ef1020>Hespori entangles you in some vines!</col>", loosen_message = "You feel the vines loosen slightly as you try to move." }
+
+[arena]
+# The cave (real map: its walls span x 1236-1260, z 10074-10100). He grows from the patch at 1246,10086 (3x3). In by
+# the guild's cave entrance (the hook: a telejump, as the Kraken's cove); the fight starts at the grown plant's
+# Harvest (no land: the player stays where they stand). Out by the cave's exit to the entrance's south side.
+area = [[1236, 10074], [1260, 10100], 0]
+spawn = [1246, 10086, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "hespori_plant_fullygrown", op = "Harvest" }
+exit = { kind = "loc_op", target = "hespori_cave_exit", op = "Exit", land = [1231, 3727, 0] }
+safe_logout = [1231, 3727, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "8583"
+
+[tips]
+lines = [
+  "Kill his four flowers first: each dies in one hit, and he can't be hurt while one lives.",
+  "They open again at two thirds and one third of his hitpoints.",
+  "When the vines hold you, keep clicking: the sixth click breaks free.",
+]

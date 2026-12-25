@@ -109,6 +109,11 @@ public data class SpecNpc(
      * the engine keys by [main] (attack chooser, specials, hit hooks). Unlike [variants], they are not forms of one npc.
      */
     val spawnsAs: List<String> = emptyList(),
+    /**
+     * `shielded_by`: npcs that keep him from harm: while one of them lives in his arena (around him without one), every
+     * hit on him does 0 (Hespori's flowers; the boss's hook spawns them). Empty = none.
+     */
+    val shieldedBy: List<String> = emptyList(),
 ) {
     /** [main] and [spawnsAs]: the base npcs fought as this boss. */
     val fought: List<String>
@@ -382,6 +387,7 @@ public object BossSpecLoader {
                     healPercent = (npc["heal_percent"] as? Number)?.toInt(),
                     hpScaled = npc.table("hp_scaled").mapValues { (k, v) -> (v as? Number)?.toInt() ?: throw BossSpecException("[npc] hp_scaled.$k is a level") },
                     spawnsAs = npc.strList("spawns_as"),
+                    shieldedBy = npc.strList("shielded_by"),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),

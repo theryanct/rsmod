@@ -6,6 +6,7 @@ import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.content.bosses.spec.BossSpec
@@ -63,6 +64,8 @@ constructor(
             attacks.registerEffects(spec)
             // A quest boss's hurt_by is QuestBossFight's, with the quest's own rule after it.
             if (!spec.questBoss && spec.npc.hurtBy.isNotEmpty()) forms.startSingle(this, spec) { _, _ -> }
+            // `shielded_by` (BossAttackRules refuses it beside any other rule for hits on him).
+            if (spec.npc.shieldedBy.isNotEmpty()) shield(this, spec)
             val hitTime = spec.specials.filter { it.effect == "pierce" || it.effect == "damage_per_missing_hp" }
             if (hitTime.isNotEmpty()) for (n in spec.npc.fought) hitModifiers[n] = spec to hitTime
             delayed.register(spec)
@@ -107,6 +110,19 @@ constructor(
     }
 
     private val hitModifiers = HashMap<String, Pair<BossSpec, List<SpecSpecial>>>()
+
+    /** `shielded_by`: every hit on him does 0 while one of those npcs lives in his arena (BossShields). */
+    private fun shield(script: ScriptContext, spec: BossSpec) {
+        val byName = npcTypes.values.associateBy { it.internalName }
+        for (name in spec.npc.shieldedBy) {
+            if (name !in byName) throw BossSpecException("boss spec ${spec.key}: shielded_by: unknown npc '$name'")
+        }
+        val shields = spec.npc.shieldedBy.toSet()
+        for (name in spec.npc.names) {
+            val type = byName[name] ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '$name'")
+            script.onModifyNpcHit(type) { if (BossShields.shielded(npc, spec, shields, npcList)) hit.damage = 0 }
+        }
+    }
 
     /** Hit-time specials (on the queued hit, before it lands): pierce and damage_per_missing_hp. */
     private fun modifyHit(hit: HitBuilder, target: Player) {
@@ -183,6 +199,25 @@ constructor(
                 BossAttackRules.EVERY_ATTACKS_ONLY + BossAttackRules.EVERY_ATTACKS + BossAttackRules.BETWEEN_ATTACKS + BossAttackRules.NOT_IN +
                 BossAttackRules.BETWEEN_ONLY + BossAttackRules.AFTER_STYLE
     }
+}
+
+/** `[npc] shielded_by` (SCHEMA.md). */
+public object BossShields {
+    /** How far from him a shield counts for a boss without an arena. */
+    public const val RANGE: Int = 16
+
+    /**
+     * Whether [boss] is shielded now: a live npc showing one of [shields] (its own type or a transmog) stands in [spec]'s
+     * arena, or within [RANGE] of him for a boss without one.
+     */
+    public fun shielded(boss: Npc, spec: BossSpec, shields: Set<String>, npcs: NpcList): Boolean =
+        npcs.any { other ->
+            other !== boss &&
+                other.isSlotAssigned &&
+                other.hitpoints > 0 &&
+                (other.visType.internalName in shields || other.type.internalName in shields) &&
+                if (spec.arena.southWest != null) spec.contains(other.coords) else other.coords.chebyshevDistance(boss.coords) <= RANGE
+        }
 }
 
 /** Test seams for the generated spec tests. */

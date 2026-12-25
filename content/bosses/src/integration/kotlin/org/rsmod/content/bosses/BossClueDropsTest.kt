@@ -44,6 +44,8 @@ class BossClueDropsTest {
                 "Karil the Tainted",
                 "Torag the Corrupted",
                 "Verac the Defiled",
+                // Wiki "Hespori", Drops: the anima seeds, the seed table and the Tangleroot pet; no clue scroll.
+                "Hespori",
             )
     }
 }

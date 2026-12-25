@@ -1,0 +1,424 @@
+@file:OptIn(InternalApi::class)
+
+package org.rsmod.content.bosses
+
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.freeze.isStunned
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.hespori.HesporiClears
+import org.rsmod.content.bosses.hespori.HesporiScript
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossArenaScript
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackRules
+import org.rsmod.content.bosses.toolkit.BossMovesScript
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
+import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.interfaces.collection.CollectionLogScript
+import org.rsmod.content.interfaces.prayer.tab.PrayerModule
+import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.HitType
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * Hespori (specs/hespori.toml, hespori/Hespori.kt, the toolkit's `shielded_by` and `entangle`) in his cave, spawned by
+ * the arena (on_entry), with the real combat scripts. Wiki "Hespori", "Hespori/Strategies":
+ * - Four flowers open as he rises, again at 66% and 33%; while one lives no hit hurts him; each dies to one hit.
+ * - The vines hold the player 10 ticks, then 40 unless they break free: five clicks loosen them, the sixth frees.
+ *   Leaving the cave, logging out, dying or his death frees them too, and nothing of the hold stays behind.
+ * - "Clear the Hespori patch to receive its drops": the kill leaves the patch dead for its hero (saved, through a
+ *   logout); Clear pays once, into the inventory or beside the player; the kill counts; no Farming xp.
+ * - The static cave (the owner's rule): a second player's Harvest while he is out gets "Hespori is already out.", and
+ *   once nobody is in the cave he and his flowers go.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class HesporiFightTest {
+    class Deps @Inject constructor(val npcs: NpcList, val moves: BossMovesScript, val objRepo: ObjRepository)
+
+    /** Red without `shielded_by` (his hp drops with the flowers open). */
+    @Test
+    fun GameTestState.`his four flowers keep him from harm until the last one dies`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val open = open(deps)
+            assertTrue(open.size == 4) { "open flowers: ${open.map { it.coords }}" }
+            hit(boss, HIT)
+            assertTrue(boss.hitpoints == HESPORI_HP) { "hurt with four flowers open: ${boss.hitpoints}" }
+            for (flower in open.drop(1)) killFlower(flower)
+            hit(boss, HIT)
+            assertTrue(boss.hitpoints == HESPORI_HP) { "hurt with one flower open: ${boss.hitpoints}" }
+            assertTrue(closed(deps).size == 3) { "closed flowers: ${closed(deps).map { it.coords }}" }
+            killFlower(open.first())
+            hit(boss, HIT)
+            assertTrue(boss.hitpoints == HESPORI_HP - HIT) { "not hurt with every flower closed: ${boss.hitpoints}" }
+        }
+
+    @Test
+    fun GameTestState.`the flowers open again at 66 and at 33 percent, once each`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            for (flower in open(deps)) killFlower(flower)
+            boss.hitpoints = HESPORI_HP * 2 / 3 + 1
+            advance(ticks = 2)
+            assertTrue(open(deps).isEmpty()) { "opened above 66%: ${open(deps).size}" }
+            boss.hitpoints = HESPORI_HP * 2 / 3
+            advance(ticks = 2)
+            assertTrue(open(deps).size == 4) { "not open at 66%: ${open(deps).size}" }
+            for (flower in open(deps)) killFlower(flower)
+            advance(ticks = 2)
+            assertTrue(open(deps).isEmpty()) { "opened twice at 66%" }
+            boss.hitpoints = HESPORI_HP / 3
+            advance(ticks = 2)
+            assertTrue(open(deps).size == 4) { "not open at 33%: ${open(deps).size}" }
+        }
+
+    @Test
+    fun GameTestState.`five clicks loosen the vines and the sixth frees the player without the hit`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            entangle(deps, boss)
+            assertTrue(player.isFrozen() && player in deps.moves.heldPlayers()) { "not held" }
+            for (click in 1..LOOSEN) {
+                player.moveGameClick(STAND.translate(3, 0))
+                advance(ticks = 1)
+                assertMessageSent(LOOSEN_MESSAGE)
+                assertTrue(player in deps.moves.heldPlayers()) { "freed after $click clicks" }
+                assertTrue(player.coords == STAND) { "walked while held: ${player.coords}" }
+            }
+            player.moveGameClick(STAND.translate(3, 0))
+            advance(ticks = 1)
+            assertFree(deps, player)
+            advance(ticks = ENTANGLE_TICKS + 2)
+            assertTrue(player.hitpoints == PLAYER_HP) { "hit after breaking free: hp ${player.hitpoints}" }
+        }
+
+    @Test
+    fun GameTestState.`held to the end, the vines hit for 40`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            entangle(deps, boss)
+            assertMessageSent(ENTANGLE_MESSAGE)
+            advance(ticks = ENTANGLE_TICKS + 2)
+            assertFree(deps, player)
+            assertTrue(player.hitpoints == PLAYER_HP - ENTANGLE_DAMAGE) { "hp ${player.hitpoints}, want ${PLAYER_HP - ENTANGLE_DAMAGE}" }
+        }
+
+    @Test
+    fun GameTestState.`leaving the cave, logging out, dying or his death frees the player`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            var boss = enter(deps)
+            // Leaving the cave.
+            entangle(deps, boss)
+            player.teleport(OUTSIDE)
+            advance(ticks = 2)
+            assertFree(deps, player)
+            // Logging out (and back in: the login lands outside, safe_logout).
+            boss = enter(deps)
+            entangle(deps, boss)
+            val back = relog()
+            advance(ticks = 2)
+            assertTrue(deps.moves.heldPlayers().isEmpty()) { "still held after a logout" }
+            assertFree(deps, back)
+            // Dying.
+            boss = enter(deps)
+            entangle(deps, boss)
+            player.setCurrentLevel(stats.hitpoints, 0)
+            advance(ticks = 2)
+            assertTrue(player !in deps.moves.heldPlayers()) { "still held after dying" }
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            // His death.
+            boss = enter(deps)
+            entangle(deps, boss)
+            for (flower in open(deps)) killFlower(flower)
+            kill(boss)
+            assertFree(deps, player)
+        }
+
+    /** Condition 1: kept in a saved varp through a logout, rolled at Clear, nothing to the floor at the kill. */
+    @Test
+    fun GameTestState.`a kill leaves the patch dead for its hero through a logout, and Clear pays`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, CollectionLogScript::class) { deps ->
+            val boss = enter(deps)
+            val farmingXp = player.statMap.getFineXP(stats.farming)
+            for (flower in open(deps)) killFlower(flower)
+            val spot = boss.coords
+            kill(boss)
+            assertTrue(player.collectionLog.kills[HesporiScript.KEY] == 1) { "kill not counted: ${player.collectionLog.kills}" }
+            assertTrue(dead(player) == 1) { "not owed after the kill" }
+            assertTrue(patch(player) == HesporiScript.PATCH_DEAD) { "patch shows ${patch(player)} after the kill" }
+            assertTrue(floorNear(deps, spot).isEmpty()) { "dropped at the kill: ${floorNear(deps, spot)}" }
+            val back = relog()
+            assertTrue(dead(back) == 1) { "the owed loot didn't survive the logout" }
+            assertTrue(patch(back) == HesporiScript.PATCH_DEAD) { "patch shows ${patch(back)} after login" }
+            val paid = HesporiClears.paid
+            clearPatch()
+            assertTrue(HesporiClears.paid == paid + 1) { "Clear paid ${HesporiClears.paid - paid} times" }
+            assertTrue(player.inv.objs.filterNotNull().any { objTypes[it].internalName in ANIMA }) { "no anima seed: ${invNames()}" }
+            assertTrue(dead(player) == 0 && patch(player) == HesporiScript.PATCH_GROWN) { "still dead after Clear" }
+            assertTrue(player.statMap.getFineXP(stats.farming) == farmingXp) { "Farming xp given" }
+        }
+
+    @Test
+    fun GameTestState.`with a full inventory Clear puts the loot beside the player`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, CollectionLogScript::class) { deps ->
+            val boss = enter(deps)
+            for (flower in open(deps)) killFlower(flower)
+            kill(boss)
+            player.fillInv()
+            clearPatch()
+            assertTrue(dead(player) == 0) { "still owed" }
+            val floor = floorNear(deps, player.coords)
+            assertTrue(floor.any { it in ANIMA }) { "no anima seed beside the player: $floor" }
+        }
+
+    @Test
+    fun GameTestState.`a double click on Clear in one tick pays once`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, CollectionLogScript::class) { deps ->
+            val boss = enter(deps)
+            for (flower in open(deps)) killFlower(flower)
+            kill(boss)
+            val paid = HesporiClears.paid
+            clearPatch(clicks = 2)
+            clearPatch()
+            assertTrue(HesporiClears.paid == paid + 1) { "paid ${HesporiClears.paid - paid} times" }
+        }
+
+    /** A second kill before the first Clear (as hero of someone else's fight) is kept, not overwritten: Clear pays both. */
+    @Test
+    fun GameTestState.`a second kill before Clear is owed too`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, CollectionLogScript::class) { deps ->
+            for (fight in 1..2) {
+                val boss = enter(deps)
+                for (flower in open(deps)) killFlower(flower)
+                kill(boss)
+                player.teleport(OUTSIDE)
+                advance(ticks = RESET_TICKS)
+            }
+            assertTrue(dead(player) == 2) { "owed ${dead(player)} after two kills" }
+            val paid = HesporiClears.paid
+            clearPatch()
+            assertTrue(HesporiClears.paid == paid + 2) { "paid ${HesporiClears.paid - paid} of 2" }
+            assertTrue(dead(player) == 0) { "still owed ${dead(player)}" }
+        }
+
+    /** Condition 2: the same answer as every on_entry boss's, and no second Hespori. */
+    @Test
+    fun GameTestState.`a second player's Harvest while he is out is refused`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val first = registerPlayer(STAND.translate(2, 0))
+            prepare()
+            BossArenas.enter(first, HesporiScript.KEY)
+            val grown = placeMapLoc(PATCH, findLocTypes { it.internalName == "hespori_plant_fullygrown" }.first())
+            player.placeAt(STAND)
+            player.opLoc1(grown)
+            var heard = false
+            repeat(OP_TICKS) {
+                advance(ticks = 1)
+                heard = heard || runCatching { assertMessageSent(ALREADY_OUT) }.isSuccess
+            }
+            assertTrue(heard) { "no '$ALREADY_OUT'" }
+            val bosses = deps.npcs.filter { it.type.internalName == HesporiScript.MAIN && it.isSlotAssigned }
+            assertTrue(bosses.size == 1) { "Hesporis: ${bosses.size}" }
+        }
+
+    @Test
+    fun GameTestState.`once nobody is in the cave he and his flowers go`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            assertTrue(open(deps).size == 4) { "no flowers" }
+            player.teleport(OUTSIDE)
+            advance(ticks = RESET_TICKS)
+            assertTrue(!boss.isSlotAssigned) { "he stayed" }
+            assertTrue(open(deps).isEmpty() && closed(deps).isEmpty()) { "flowers stayed" }
+        }
+
+    /** `shielded_by` refused beside another rule for hits on him, and naming himself. */
+    @Test
+    fun GameTestState.`shielded_by is refused beside hurt_by, forms or a quest boss`() = runGameTest {
+        val spec = BossSpecLoader.load(HesporiScript.KEY)
+        check(BossAttackRules.shieldProblems(spec).isEmpty()) { BossAttackRules.shieldProblems(spec) }
+        val hurtBy = BossAttackRules.shieldProblems(spec.copy(npc = spec.npc.copy(hurtBy = listOf("magic"))))
+        check(hurtBy.any { "hurt_by" in it }) { "$hurtBy" }
+        val quest = BossAttackRules.shieldProblems(spec.copy(questBoss = true))
+        check(quest.any { "quest_boss" in it }) { "$quest" }
+        val self = BossAttackRules.shieldProblems(spec.copy(npc = spec.npc.copy(shieldedBy = listOf(HesporiScript.MAIN))))
+        check(self.any { "himself" in it }) { "$self" }
+    }
+
+    /* Helpers */
+
+    private fun GameTestScope.prepare() {
+        for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+        allocZoneCollision(OUTSIDE)
+        player.setBossDifficulty(BossDifficulty.Normal)
+        player.setBossAutoPrayer(false)
+        player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        advance(ticks = CLOCK_WARMUP)
+    }
+
+    /** In by the arena (on_entry); he doesn't attack, so only the vines hurt the player. */
+    private fun GameTestScope.enter(deps: Deps): Npc {
+        prepare()
+        player.placeAt(STAND)
+        BossArenas.enter(player, HesporiScript.KEY)
+        player.placeAt(STAND)
+        val boss = checkNotNull(deps.npcs.firstOrNull { it.type.internalName == HesporiScript.MAIN && it.isSlotAssigned && it.hitpoints > 0 }) {
+            "no Hespori spawned"
+        }
+        boss.infoProtocol = ObservedNpcInfo
+        boss.actionDelay = Int.MAX_VALUE
+        for (flower in open(deps)) flower.infoProtocol = ObservedNpcInfo
+        return boss
+    }
+
+    private fun GameTestScope.entangle(deps: Deps, boss: Npc) {
+        val spec = BossSpecLoader.load(HesporiScript.KEY)
+        val effect = spec.specials.single { it.name == "entangle" }.effects.single()
+        deps.moves.startMove(spec, boss, player, effect)
+    }
+
+    private fun GameTestScope.assertFree(deps: Deps, who: Player) {
+        assertTrue(who !in deps.moves.heldPlayers()) { "still held" }
+        assertTrue(!who.isFrozen() && !who.isStunned()) { "frozen ${who.isFrozen()} stunned ${who.isStunned()}" }
+        assertTrue(who.actionDelay <= who.currentMapClock + 1) { "action delay ${who.actionDelay} at ${who.currentMapClock}" }
+    }
+
+    private fun GameTestScope.open(deps: Deps): List<Npc> =
+        deps.npcs.filter { it.type.internalName == "hespori_healer_active" && it.isSlotAssigned && it.hitpoints > 0 }
+
+    private fun GameTestScope.closed(deps: Deps): List<Npc> =
+        deps.npcs.filter { it.type.internalName == "hespori_healer_inactive" && it.isSlotAssigned }
+
+    /** A miss (0) is enough: any hit kills a flower. */
+    private fun GameTestScope.killFlower(flower: Npc) {
+        flower.queueHit(player, 1, HitType.Melee, 0)
+        advanceUntil({ !flower.isSlotAssigned || flower.hitpoints <= 0 }, timeoutTicks = WAIT_TICKS) { "flower at ${flower.coords} lived" }
+        advance(ticks = 2)
+    }
+
+    private fun GameTestScope.hit(boss: Npc, damage: Int) {
+        boss.queueHit(player, 1, HitType.Magic, damage)
+        advance(ticks = 2)
+    }
+
+    private fun GameTestScope.kill(boss: Npc) {
+        boss.heroPoints(player, HESPORI_HP)
+        boss.queueHit(player, 1, HitType.Magic, boss.hitpoints)
+        var ticks = 0
+        while (boss.isSlotAssigned && ticks++ < WAIT_TICKS) {
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            advance(ticks = 1)
+        }
+        check(!boss.isSlotAssigned) { "he never died: hp ${boss.hitpoints}" }
+        advance(ticks = 1)
+    }
+
+    private fun GameTestScope.clearPatch(clicks: Int = 1) {
+        allocZoneCollision(PATCH)
+        val dead = placeMapLoc(PATCH, findLocTypes { it.internalName == "hespori_plant_dead" }.first())
+        player.teleport(STAND)
+        repeat(clicks) { player.opLoc1(dead) }
+        advance(ticks = OP_TICKS)
+    }
+
+    private fun GameTestScope.dead(who: Player): Int = who.vars[cacheTypes.varps.values.first { it.internalName == "hespori_dead" }]
+
+    private fun GameTestScope.patch(who: Player): Int = who.vars[cacheTypes.varbits.values.first { it.internalName == "farming_transmit_j" }]
+
+    private fun GameTestScope.invNames(): List<String?> = player.inv.objs.filterNotNull().map { objTypes[it].internalName }
+
+    private fun GameTestScope.floorNear(deps: Deps, at: CoordGrid): Set<String> {
+        val names = HashSet<String>()
+        for (dx in -3..5) for (dz in -3..5) for (obj in deps.objRepo.findAll(at.translate(dx, dz))) objTypes[obj].internalName?.let(names::add)
+        return names
+    }
+
+    private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+    }
+
+    private object FightModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            install(MagicSpellModule())
+            install(PrayerModule())
+        }
+    }
+
+    private companion object {
+        /** specs/hespori.toml: his spawn (the patch's south-west tile); the player south of him, inside the cave. */
+        val SPAWN = CoordGrid(1246, 10086)
+        val PATCH = CoordGrid(1246, 10086)
+        val STAND = CoordGrid(1247, 10081)
+        /** specs/hespori.toml exit land: outside the cave. */
+        val OUTSIDE = CoordGrid(1231, 3727)
+        const val HESPORI_HP = 300
+        const val PLAYER_HP = 99
+        const val HIT = 20
+        const val LOOSEN = 5
+        const val ENTANGLE_TICKS = 10
+        const val ENTANGLE_DAMAGE = 40
+        const val LOOSEN_MESSAGE = "You feel the vines loosen slightly as you try to move."
+        const val ENTANGLE_MESSAGE = "<col=ef1020>Hespori entangles you in some vines!</col>"
+        const val ALREADY_OUT = "Hespori is already out."
+        val ANIMA = setOf("attas_seed", "iasor_seed", "kronos_seed")
+        const val CLOCK_WARMUP = 10
+        const val WAIT_TICKS = 20
+        const val OP_TICKS = 6
+        /** The arena's inside check (4 ticks) and the reset, with room. */
+        const val RESET_TICKS = 8
+
+        @Suppress("UNCHECKED_CAST")
+        fun script(name: String): KClass<out PluginScript> =
+            Class.forName("org.rsmod.api.combat.scripts.$name").kotlin as KClass<out PluginScript>
+
+        val SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(
+                script("PvNCombatScript"),
+                script("NvPCombatScript"),
+                script("NpcRetaliateScript"),
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+                NpcHitScript::class,
+                PlayerHitScript::class,
+                NpcDeathScript::class,
+                PrayerTabScript::class,
+                BossToolkitScript::class,
+                BossSpecEngineScript::class,
+                BossArenaScript::class,
+                BossMovesScript::class,
+                HesporiScript::class,
+            )
+    }
+}

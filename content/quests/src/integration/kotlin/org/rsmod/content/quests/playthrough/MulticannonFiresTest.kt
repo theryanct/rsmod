@@ -212,6 +212,10 @@ class MulticannonFiresTest {
     @Test
     fun GameTestState.`cannon never fires at the Kraken`() = assertNeverFires("slayer_kraken_boss")
 
+    /** Wiki infobox immunecannon = Yes (Hespori.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at Hespori`() = assertNeverFires("hespori")
+
     /** Wiki infobox immunecannon = Yes (Brutus.infobox). */
     @Test
     fun GameTestState.`cannon never fires at Brutus`() = assertNeverFires("cowboss")
@@ -434,6 +438,8 @@ class MulticannonFiresTest {
                 Triple("Amoxliatl's room", CoordGrid(1376, 4511), "An ancient magical force won't let you set up a cannon here."),
                 // Inside, by the door (his spawn is where he stands).
                 Triple("the Alchemical Hydra's chamber", CoordGrid(1358, 10259), "The electricity bursting through this part of the cavern would render the cannon useless."),
+                // Inside, where the guild's entrance lands (hespori/Hespori.kt CAVE_IN).
+                Triple("Hespori's cave", CoordGrid(1247, 10081), "It's far too damp down here to set up a cannon."),
             )
 
         const val BLOCKS_SIGHT =
