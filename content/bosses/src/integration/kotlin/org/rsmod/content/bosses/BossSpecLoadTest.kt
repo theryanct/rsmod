@@ -410,6 +410,11 @@ class BossSpecLoadTest {
                 good.replace("prayer_at_landing = true", "prayer_at_landing = true, through_prayer = true") to "through_prayer or prayer_at_landing",
             )
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+        // No delay, but the attack's projectile: it lands with the flight (the Phantom Muspah's orb).
+        val flown =
+            good.replace("delay = 2, accuracy = true", "accuracy = true")
+                .replace("speed = 4\n", "speed = 4\nprojectile = \"projectile_muspah_attack_magic_01\"\n")
+        check(problems(flown) == "") { "with the projectile: ${problems(flown)}" }
         val attack = BossSpecLoader.parseText("quest", good).attacks.single()
         val hit = BossAttackRules.hits(attack, mapOf("hits" to listOf(mapOf("delay" to 5, "prayer_at_landing" to true)))).single()
         check(hit.prayerAtLanding && hit.modifier == SpecialStandardHitModifier) { "$hit" }

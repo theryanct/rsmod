@@ -305,15 +305,13 @@
 # Heavy Door dt2_ghorrock_entry 49513 (a multiloc on varbit dt2_ghorrock: noop at 0, its Enter form dt2_ghorrock_entry_op
 # 49091 at any other value) at 2926-2928,10354; the asylum's stairs dt2_ghorrock_asylum_exit 49101 (Climb) at 3038,6415.
 # Neither quest is built (Secrets of the North rsmod-backlog#227, DT2 #229): nothing sets sotn or dt2_ghorrock, so the cave
-# and the Heavy Door show no Enter and these rows wait for them (or for Duke's spec stand_in); the Phantom Muspah (#399) isn't
-# built, so his lair is empty. The metal gate ghorrock_metal_gate_closed 46658 (2927,10341) on the way to the door room
+# and the Heavy Door show no Enter and these rows wait for them (or for Duke's spec stand_in). The lair's two crevices have
+# no rows: the Phantom Muspah's arena (bosses specs/phantom_muspah.toml) is their entry and exit. The metal gate ghorrock_metal_gate_closed 46658 (2927,10341) on the way to the door room
 # has no row: DoorFallback opens it like any gate (Open/Close rows outside loc_transports_open.tsv don't load).
 # Landings: the open tile in front of the loc at the other end (unsourced: no Wiki tile; traced on the cache map). The
 # quests module's DukeSucellusRouteTest clicks every row on the real map with every live script.
 46839	Enter	2846	10333	0	2902	10337	0		1	my2arm_mine_wall_cave_exit_02_vis
 46596	Enter	2902	10337	0	2846	10333	0		1	ghorrock_dungeon_exit
-46597	Enter	2909	10317	0	2858	4259	0		1	ghorrock_dungeon_cave_entry
-46598	Enter	2859	4259	0	2909	10317	0		1	ghorrock_dungeon_cave_exit
 49091	Enter	2927	10353	0	3039	6418	0		2	dt2_ghorrock_entry_op
 49101	Climb	3039	6417	0	2927	10353	0		2	dt2_ghorrock_asylum_exit
 # Corporeal Beast's Lair, the public copy (Wiki LocLine 2993,4254; z 4382 is the ironman room, rows below): the

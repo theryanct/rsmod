@@ -119,6 +119,9 @@ internal object MiningLocs : LocReferences() {
     val camdozaal_empty1 = find("camdozaalrock1_empty")
     val camdozaal_empty2 = find("camdozaalrock2_empty")
 
+    // The Ghorrock Dungeon mine's empty ancient essence crystal (Wiki "Ancient essence crystals", version Empty).
+    val ancient_essence_empty = find("ancient_essence_rock_empty")
+
     /** Depleted rocks (cache op1 "Mine"): mining one only says there's no ore. */
     val empty =
         listOf(
@@ -132,6 +135,7 @@ internal object MiningLocs : LocReferences() {
             vein_depleted_single,
             camdozaal_empty1,
             camdozaal_empty2,
+            ancient_essence_empty,
         )
 }
 

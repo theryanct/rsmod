@@ -265,6 +265,7 @@ public object BossSpecFiles {
             "hespori",
             "crystalline_hunllef",
             "the_mimic",
+            "phantom_muspah",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
