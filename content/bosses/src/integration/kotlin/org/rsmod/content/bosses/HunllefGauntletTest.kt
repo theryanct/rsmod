@@ -178,7 +178,10 @@ class HunllefGauntletTest {
             advance()
             // The player is dead as the killing blow lands.
             player.setCurrentLevel(stats.hitpoints, 0)
-            kill()
+            // No death script here: the dead player stays in the room, so the room never empties and his own
+            // respawn keeps the slot. His death's ticks pass instead of waiting for the slot to clear.
+            blow()
+            advance(20)
             check(!owed(player)) { "a same-tick death was owed the chest" }
             check(player.coords == ROOM_LAND) { "the kill moved a dead player: ${player.coords}" }
         }
