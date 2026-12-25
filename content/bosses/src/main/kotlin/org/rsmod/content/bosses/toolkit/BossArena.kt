@@ -622,7 +622,14 @@ constructor(
             }
             if (isDying(npc) && npc.currentMapClock < deadline) continue
             waiting.remove(key)
-            if (players.none { spec.contains(it.coords) }) reset(spec, force = true)
+            val inside = players.filter { spec.contains(it.coords) }
+            if (inside.isEmpty()) {
+                reset(spec, force = true)
+                continue
+            }
+            // Kept for them: each one's leaving is checked again (a player who walked back in without the entry, as
+            // into an open field, has no inside check of their own: the last one out would leave him out for good).
+            for (player in inside) BossArenas.watchInside(player)
         }
     }
 
@@ -631,7 +638,7 @@ constructor(
 
     private companion object {
         const val KBD_KEY = "king_black_dragon"
-        const val CHECK_TICKS = 4
+        const val CHECK_TICKS = BossArenas.INSIDE_CHECK_TICKS
         /** At most this long for a dying boss's death to be over (the longest death seq is 17 ticks, the death-anim lint). */
         const val DEATH_WAIT_TICKS = 30
         /** `"<varbit or stat> >= <value>"`. */
@@ -731,6 +738,17 @@ public object BossArenas {
     public fun enter(player: Player, key: String) {
         val spec = specs.firstOrNull { it.key == key } ?: return // BossArenaScript not loaded (tests)
         enterAction?.invoke(player, spec)
+    }
+
+    /** How often a player inside an arena is checked for having left it (the leave resets). */
+    internal const val INSIDE_CHECK_TICKS: Int = 4
+
+    /**
+     * A player is in [key]'s arena without its entry (Hespori's cave, entered before the Harvest that is the entry):
+     * their leaving is checked as an entered player's, so the last one out resets the boss.
+     */
+    public fun watchInside(player: Player) {
+        player.softTimer(ArenaTimers.inside, INSIDE_CHECK_TICKS)
     }
 
     /** Run after a player leaves [key]'s arena through its exit (never cleared: register any time). */

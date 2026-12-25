@@ -28,6 +28,7 @@ import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.interfaces.collection.CollectionLogScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
@@ -89,6 +90,30 @@ class BossLootOnLeaveTest {
             val out = bossesAlive(deps)
             check(out.size == 1) { "after his death with the player back in: ${out.size} bosses out (${out.map { it.coords }})" }
             check(KillLog.killed.any { it === boss }) { "his death never ended" }
+        }
+
+    /**
+     * Back in during his death without the entry (as into an open field): the boss is kept for them, and when they leave
+     * again he still goes; the next entry brings a fresh one, not "already out".
+     */
+    @Test
+    fun GameTestState.`walked back in without the entry, leaving again still takes him away`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            lethal(boss)
+            player.teleport(OUTSIDE)
+            repeat(INSIDE_CHECK) { advance(ticks = 1) }
+            player.placeAt(STAND)
+            advanceUntil({ KillLog.killed.any { it === boss } }, timeoutTicks = DEATH_WAIT) { "his death never ended" }
+            repeat(INSIDE_CHECK) { advance(ticks = 1) }
+            player.teleport(OUTSIDE)
+            repeat(DEATH_WAIT) { advance(ticks = 1) }
+            check(!boss.isSlotAssigned) { "he stayed out after the last player left: hp ${boss.hitpoints} at ${boss.coords}" }
+            player.placeAt(STAND)
+            BossArenas.enter(player, KEY)
+            player.placeAt(STAND)
+            val fresh = bossesAlive(deps)
+            check(fresh.size == 1 && fresh.single() !== boss) { "the next entry: ${fresh.size} out, the old one ${fresh.any { it === boss }}" }
         }
 
     /* Helpers */
@@ -187,6 +212,8 @@ class BossLootOnLeaveTest {
                 BossToolkitScript::class,
                 BossSpecEngineScript::class,
                 BossArenaScript::class,
+                // Writes the kill count (collection log kills).
+                CollectionLogScript::class,
                 KillLog::class,
             )
     }
