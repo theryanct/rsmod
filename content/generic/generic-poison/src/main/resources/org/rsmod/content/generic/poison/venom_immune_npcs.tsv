@@ -1,0 +1,51 @@
+# Npc forms immune to venom but not to poison, that the cache's venom_immunity param doesn't mark (NpcVenomTest
+# checks each row: param 0, poisonable). A venom weapon's successful roll poisons these instead. Source: OSRS Wiki
+# "Venom", "List of non-raid bosses immune to venom but susceptible to poison", and each page's Infobox Monster
+# (venomresistance = Poison) for the ids. Columns: internal name, wiki page, its Infobox id. Left out: Doom's
+# shielded form (14708), poison-immune in the cache (CI 51801521107), so a venom roll does nothing to it.
+chaoselemental	Chaos Elemental	2054
+dagcave_magic_boss	Dagannoth Prime	2266
+dagcave_melee_boss	Dagannoth Rex	2267
+dagcave_ranged_boss	Dagannoth Supreme	2265
+mm2_demon_gorilla_1_melee	Demonic gorilla	7144
+mm2_demon_gorilla_1_ranged	Demonic gorilla	7145
+mm2_demon_gorilla_1_magic	Demonic gorilla	7146
+mm2_demon_gorilla_2_melee	Demonic gorilla	7147
+mm2_demon_gorilla_2_ranged	Demonic gorilla	7148
+mm2_demon_gorilla_2_magic	Demonic gorilla	7149
+dom_boss	Doom of Mokhaiotl	14707
+duke_sucellus_awake	Duke Sucellus	12191
+duke_sucellus_awake_quest	Duke Sucellus	12195
+mole_giant	Giant Mole	5779
+kalphite_queen	Kalphite Queen	963
+kalphite_flyingqueen	Kalphite Queen	965
+slayer_kraken_boss	Kraken	494
+slayer_kraken_boss_whirlpool	Kraken	496
+slayer_kraken_boss_tentacle_whirlpool	Enormous Tentacle	5534
+slayer_kraken_boss_tentacle	Enormous Tentacle	5535
+leviathan	The Leviathan	12214
+leviathan_quest	The Leviathan	12215
+rat_boss_normal	Scurrius	7221
+rat_boss_instance	Scurrius	7222
+tzhaar_fightcave_swarm_boss	TzTok-Jad	3127
+# Quest fights (Wiki Infobox Monster poison 0, venom 100; the Wiki's bucket data, every form of each page our quests
+# fight, the cutscene-only Sigmund left out):
+blooddiamond_vampirewarrior	Dessous	3459
+blooddiamond_vampirewarrior_unkillable	Dessous	3460
+hundred_minion5_air	Gelatinnoth Mother	4884
+hundred_minion5_melee	Gelatinnoth Mother	4885
+hundred_minion5_water	Gelatinnoth Mother	4886
+hundred_minion5_fire	Gelatinnoth Mother	4887
+hundred_minion5_ranged	Gelatinnoth Mother	4888
+hundred_minion5_earth	Gelatinnoth Mother	4889
+mournerstew2_vis	Mourner (boss)	9008
+dttd_sigmund_mill	Sigmund	990
+dttd_sigmund_melee	Sigmund	991
+dttd_sigmund_ranged	Sigmund	992
+dttd_sigmund_magic	Sigmund	993
+dttd_sigmund_ranged_vs_zanik	Sigmund	994
+feud_menap_toughguy	Tough Guy	3551
+olaf2_ulfric	Ulfric	4500
+# Not listed (no content of ours fights them, Wiki data 2026-12-25): King's Ransom's knights, Barbarian Assault's
+# Penance, the Inferno's Jal-Xil/Jal-Zek/Jal-AkRek-Xil, Nightmare Zone's Gelatinnoth Mothers, Sailing's sea
+# creatures, the Deadman and Leagues forms, Emissary Enforcer (vmq4).

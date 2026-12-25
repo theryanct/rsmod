@@ -11,6 +11,8 @@ dependencies {
     integrationImplementation(projects.api.combat.combatScripts)
     integrationImplementation(projects.api.combat.combatWeapon)
     integrationImplementation(projects.api.deathPlugin)
+    // NpcVenomTest: the kill and drop events of a death by venom.
+    integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.spells)
     integrationImplementation(libs.guice)
 }
