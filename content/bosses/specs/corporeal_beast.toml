@@ -1,0 +1,156 @@
+# The Corporeal Beast, his lair's public copy (a Wilderness cave, map plane 2). Format: SCHEMA.md. [wiki]/[cache] keys are
+# importer-owned. Wiki "Corporeal Beast" and "Corporeal Beast/Strategies".
+# Hooks corp_drain and corp_split (content/bosses corp/CorporealBeast.kt), with the same script: his draining and splitting spells, the stomp and his
+# heals on their shared 7-tick timer, stat restore, and the dark energy core. The 50% cut on hits that aren't a
+# corpbane weapon on stab is the engine's own (api/combat NpcAttr.CorporealBeast).
+# Scaled for one player (group bosses so one player can fight them): [stats.solo].
+# Built here but plain: the ironman room's passage (the z 4382 copy) works, but nothing spawns him there; the private
+# portal leads into his public room at no cost (no instances; corp/CorporealBeast.kt); the passage's Peek counts the room.
+# Not built: the ironman room's brazier (rsmod-backlog#1481), the damage overlay, the top-damager rule (one player), the
+# 8+ player regen,
+# a poisoned dark core's slower leech (generic-poison keeps npc poison to itself), a core killed mid-jump never coming
+# back that fight (the core is hidden in flight here and a hidden npc runs no queues: no hit lands mid-jump).
+key = "corporeal_beast"
+index = 41
+display = "Corporeal Beast"
+kc_key = "corporeal beast"
+wiki_page = "Corporeal_Beast"
+hooks = ["spec_attacks", "corp_drain", "corp_split"]
+
+[npc]
+main = "corp_beast"
+variants = []
+size = 5
+respawn_ticks = 50
+aggressive = true
+
+[stats.normal]
+hitpoints = 2000
+attack = 320
+strength = 320
+defence = 310
+magic = 350
+ranged = 150
+attack_bonus = 50
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 25
+def_slash = 200
+def_crush = 100
+def_magic = 150
+def_light = 230
+def_standard = 230
+def_heavy = 100
+immune_poison = true
+immune_venom = true
+
+# One player (each beside the Wiki's), scaled hitpoints first, then heals, then hits, as far as the solo kill needs
+# (CorporealBeastFightTest, the Strategies' budget melee kit): hitpoints 600 of the Wiki's 2000; every heal half (his draining spell's half of its
+# damage, the empty-room regen's 75 + 10 a time, the dark core's 5-13 a leech); every hit of his a quarter (melee 33,
+# magic 65, draining 55, splitting 40/30 and 30/20, stomp 30-51 on the Wiki). The solo-kill test records a kill.
+[stats.solo]
+hp_percent = 30
+heal_percent = 50
+damage_percent = 25
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Strategies: "When its targeted player is in melee range, it will use a melee attack 40% of the time, while all magic
+# attacks are used with a 20% chance. When outside of melee range, all magic attacks occur with a 33% chance": weights
+# 40/20/20/20, and melee only next to him.
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 33
+range = 1
+speed = 4
+weight = 40
+distance = "near"
+anim = "corpbeast_swiping_attack"
+impact_delay = 0
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 65
+range = 15
+speed = 4
+weight = 20
+anim = "corpbeast_sprite_shoot_2"
+projectile = "corp_spirit_beast_strong_proj"
+impact_delay = 2
+# "Protect from Magic ... only reduces the damage by 33%" (Strategies, all three spells).
+prayer_blocks = 33
+
+[[attacks]]
+name = "drain"
+# max_hit is the infobox magic max (importer-owned); the hook hits for the Strategies' 55 (CorporealBeast.kt).
+style = "magic"
+max_hit = 65
+range = 15
+speed = 4
+weight = 20
+anim = "corpbeast_sprite_shoot_3"
+special = "drain"
+prayer_blocks = 33
+
+[[attacks]]
+name = "split"
+# max_hit as above; the hook hits for the Strategies' 40 on the tile and 30 beside it, its six splits 30 and 20.
+style = "magic"
+max_hit = 65
+range = 15
+speed = 4
+weight = 20
+anim = "corpbeast_sprite_shoot_1"
+special = "split"
+prayer_blocks = 33
+
+[[specials]]
+name = "drain"
+trigger = { passive = true }
+immediate = true
+effect = "hook"
+params = { name = "corp_drain" }
+
+[[specials]]
+name = "split"
+trigger = { passive = true }
+immediate = true
+effect = "hook"
+params = { name = "corp_split" }
+
+[estimates]
+# The core's jump: 30 client cycles plus 30 a 3 tiles (an estimate from a capture; the Wiki only says it jumps).
+core_jump_base = 30
+core_jump_per_3 = 30
+
+[arena]
+# The public copy (Wiki LocLine 2993,4254; the z 4382 copy is the ironman room): the lobby (x 2964-2970) and his room
+# past the passage (x 2974-2998); the passage's Go-through is two hand rows (loc_transports_hand.tsv, CorpRouteTest).
+# His spawn is the Wiki's pin, his south-west tile (world-spawns npcs_members.toml).
+area = [[2964, 4243], [2998, 4268], 2]
+spawn = [2993, 4254, 2]
+spawn_mode = "world"
+# Shortest Path's cave rows land in the ironman copy (loc_transports.tsv 678/679): the arena's own entry and exit win.
+entry = { kind = "loc_op", target = "corp_cave_entrance", op = "Enter", land = [2964, 4254, 2] }
+exit = { kind = "loc_op", target = "corp_cave_exit", op = "Exit", land = [3206, 3681, 0] }
+safe_logout = [3206, 3681, 0]   # The owner's rule: outside, where his exit lands (outside every arena).
+# No reset: he stays as he is, and heals on his own while nobody is in his room (the hook, Strategies).
+reset = []
+cannon = true
+
+[drops]
+table = "319"
+
+[tips]
+lines = [
+  "Only a corpbane weapon on stab hurts him fully: anything else does half. Magic hurts him fully but rarely hits.",
+  "Protect from Magic takes a third off each of his spells; stand away from him to stop his melee.",
+  "Don't stand under him: he stomps whoever does, through any prayer.",
+  "Kill his dark energy core quickly: it leeches your hitpoints to heal him.",
+]

@@ -35,7 +35,7 @@ log still counts and saves the kill, as for any npc. The quest's script injects 
 scenes itself. He stays for at least 100 ticks after each of his attacks, however short the time he was spawned for;
 with `leaves = true` that time ends the fight of a boss who is unhurt.
 
-`hooks`, `[[phases]]`, `[arena]`, `[drops]`, `[tips]`, `[stats.story]` and `[stats.hard]` are refused: nothing would
+`hooks`, `[[phases]]`, `[arena]`, `[drops]`, `[tips]`, `[stats.story]`, `[stats.hard]` and `[stats.solo]` are refused: nothing would
 read them. `[[attacks]]` always run. A special has to be `immediate`, `on_attack_percent`, `after_attacks`, `every_ticks` or `scene_ticks`: the
 boss engine, which runs the others, doesn't know the boss.
 
@@ -96,6 +96,15 @@ def_heavy, immune_poison, immune_venom`
 ## `[stats.story]` / `[stats.hard]` (person; only scale, never replace Normal)
 `damage_percent` (Story 50, Hard 125) and `hp_percent` (default 100). Only the multipliers are
 stored, so Normal stays exact Wiki.
+
+## `[stats.solo]` (person; a group boss scaled for one player)
+Opt-in: a spec without it is unchanged (all 100). Each share runs from 1 to 100 of the Wiki's, and the drift check still
+reads `[stats.normal]`. Put each number's Wiki value beside it in a comment. Scale in this order, and only as far as the
+solo-kill test needs: hitpoints, then healing, then max hits (Corporeal Beast: 30 / 50 / 25).
+- `hp_percent`: his hitpoints at each spawn and respawn; a reset heals him to the scaled full.
+- `heal_percent`: every heal of his (rounded down, never below 1): the toolkit's (`[npc] heal_percent`, `heal_by_damage`,
+  `heal`, breakable blocks) and his own script's, which must go through `BossSolo.heal`.
+- `damage_percent`: every hit of his on a player, after the difficulty's share.
 
 ## `[[attacks]]` (one per attack the boss can use)
 | key | type | source | meaning |
