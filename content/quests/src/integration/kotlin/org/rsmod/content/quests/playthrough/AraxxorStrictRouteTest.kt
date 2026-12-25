@@ -195,7 +195,7 @@ class AraxxorStrictRouteTest {
             // him and recoils half of it. Both are killed (the acidic one first: it hits from afar; its death leaves acid,
             // stepped off above).
             val other = brood.firstOrNull { it.type.internalName == ACIDIC } ?: brood.firstOrNull { it.type.internalName == MIRRORBACK }
-            if (other != null) return attack(other, other.type.internalName)
+            if (other != null) return attack(other, other.type.internalName.orEmpty())
             onMinion = null
             if (nearRupturaEgg(boss, p.coords)) return step(boss, "away from a ruptura egg")
             return false
