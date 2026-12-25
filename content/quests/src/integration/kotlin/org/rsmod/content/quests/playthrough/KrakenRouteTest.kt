@@ -2,6 +2,7 @@
 
 package org.rsmod.content.quests.playthrough
 
+import it.unimi.dsi.fastutil.shorts.ShortArrayList
 import jakarta.inject.Inject
 import java.io.File
 import org.junit.jupiter.api.AfterEach
@@ -232,9 +233,19 @@ internal object KrakenMultiway {
     fun zones(): Set<ZoneKey> = box.first.flatMap { x -> box.second.map { z -> ZoneKey.from(CoordGrid(x, z)) } }.toSet()
 }
 
-/** Marks [KrakenMultiway]'s zones multiway in the test world's area index, as the live boot does from the cache. */
+/**
+ * Marks [KrakenMultiway]'s zones multiway in the test world's area index, as the live boot does from the cache. A zone
+ * already marked (the script started again in the same world) is left as it is: the index takes each key once.
+ */
 class KrakenMultiwayScript @Inject constructor(private val index: AreaIndex) : PluginScript() {
     override fun ScriptContext.startup() {
-        for (zone in KrakenMultiway.zones()) index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
+        val found = ShortArrayList()
+        for (zone in KrakenMultiway.zones()) {
+            found.clear()
+            index.putAreas(zone.toCoords(), found)
+            if (found.any { it.toInt() == areas.multiway.id }) continue
+            check(found.isEmpty()) { "zone $zone already has areas $found" }
+            index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
+        }
     }
 }
