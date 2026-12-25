@@ -509,6 +509,35 @@ public object Bosses {
                         "Wear boots of stone in the dungeon: its heat burns without them.",
                     ),
             ),
+            BossDef(
+                index = 47,
+                display = "Duke Sucellus",
+                kcName = "duke sucellus",
+                npcs = listOf("duke_sucellus_awake"),
+                // His icicles and slam in his reach, magic out of it: Protect from Melee where players fight him.
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "In his reach he raises icicles, then slams the tile you stood on: step off it.",
+                        "When he turns his gaze on you, get behind a pillar before it lands.",
+                        "Move away from the vent he spits gas at: it hurts and drains your prayer every tick you stand in it.",
+                    ),
+            ),
+            BossDef(
+                index = 41,
+                display = "Corporeal Beast",
+                kcName = "corporeal beast",
+                npcs = listOf("corp_beast"),
+                // He melees only beside him; from a distance every attack is a spell.
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Only a corpbane weapon on stab hurts him fully: anything else does half. Magic hurts him fully but rarely hits.",
+                        "Protect from Magic takes a third off each of his spells; stand away from him to stop his melee.",
+                        "Don't stand under him: he stomps whoever does, through any prayer.",
+                        "Kill his dark energy core quickly: it leeches your hitpoints to heal him.",
+                    ),
+            ),
         )
 }
 

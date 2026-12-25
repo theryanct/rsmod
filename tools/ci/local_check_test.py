@@ -146,6 +146,18 @@ def case_cond_skip_main():
         and rc3 == 0 and has(out3, "ok rc=0", "Ratchet") and "COND-SKIP" not in out3
 
 
+def case_cond_skip_main_twin():
+    """The two twin forms (Batch boot stands down on a boot-static twin) are known conditions; locally there is no twin,
+    so each runs as its plain form: CI on main skips the main-only one, a branch and a local run run both (12-23)."""
+    d = mkrepo(step("Ratchet", "echo x", f"        if: {lc.NOT_ON_MAIN_TWIN}\n") + step("Always", "echo y", f"        if: {lc.GOES_ON_TWIN}\n"))
+    rc, out = run(d, "--no-cache", env={"GITHUB_REF": "refs/heads/main"})
+    rc2, out2 = run(d, "--no-cache", env={"GITHUB_REF": "refs/heads/feature"})
+    rc3, out3 = run(d, "--no-cache")
+    return rc == 0 and has(out, "COND-SKIP", "Ratchet", "s Always") and out.count("COND-SKIP") == 1 \
+        and rc2 == 0 and "COND-SKIP" not in out2 and rc3 == 0 and "COND-SKIP" not in out3 \
+        and lc.not_on_main(lc.NOT_ON_MAIN_TWIN) and not lc.not_on_main(lc.GOES_ON_TWIN)
+
+
 PUNCT_FORMS = ["echo a;(curl x)", "true||(curl x)", "echo a&&(curl x)", "(echo a)|curl x",
                "echo a |& curl x", "python3 a.py <(curl x)", "echo x >(curl y)", "echo a;curl x",
                "echo a|curl x", "echo `curl x`"]
@@ -611,6 +623,51 @@ def case_real_inputs_rows_valid():
             and all(re.search(r"fixtures(?: \([A-Z]\d+\))?$", n) for n in inputs))
 
 
+FEAT = '[feature.static-gates]\nsignals = ["FOO-FIXTURES cases="]\n[fixtures]\n"tools/ci/bar_test.py" = "BAR-FIXTURES cases="\n'
+SIG_STEP = step("A", "python3 -c 'print(\"FOO-FIXTURES cases=3 ok=3\"); print(\"noise\"); print(\"BAR-FIXTURES cases=2 ok=2\")'")
+
+
+def case_signal_lines_printed():
+    rc, out = run(mkrepo(SIG_STEP, files={lc.FEATURES: FEAT}), "--no-cache")
+    return (rc == 0 and has(out, "LOCAL-CHECK-SIGNAL A: FOO-FIXTURES cases=3 ok=3", "LOCAL-CHECK-SIGNAL A: BAR-FIXTURES cases=2 ok=2")
+            and "noise" not in out)
+
+
+def case_signal_lines_not_for_red():
+    d = mkrepo(step("A", "python3 -c 'print(\"FOO-FIXTURES cases=3 ok=2\"); import sys; sys.exit(1)'"), files={lc.FEATURES: FEAT})
+    rc, out = run(d, "--no-cache")
+    return rc == 1 and "LOCAL-CHECK-SIGNAL" not in out and "RED rc=1" in out
+
+
+def case_signal_lines_no_features():
+    rc, out = run(mkrepo(SIG_STEP), "--no-cache")
+    return rc == 0 and "LOCAL-CHECK-SIGNAL" not in out and "ok rc=0" in out
+
+
+def case_signal_lines_echo_never():
+    return lc.signal_lines('echo "FOO-FIXTURES cases=$n"\nFOO-FIXTURES cases=1 ok=1', ["FOO-FIXTURES cases="]) == \
+        ["FOO-FIXTURES cases=1 ok=1"]
+
+
+def case_signal_lines_capped():
+    return len(lc.signal_lines("\n".join(f"FOO-FIXTURES cases={i}" for i in range(50)), ["FOO-FIXTURES cases="])) == lc.SIGNAL_MAX
+
+
+def case_signals_of_real_repo():
+    s = lc.signals_of(os.path.join(HERE, "..", ".."))
+    return "CACHE-PRUNE-FIXTURES cases=" in s and "BASELINE-RATCHET " in s and "BOOT OK after " not in s
+
+
+CASES_SIGNALS = [
+    ("signals: a green step's signal lines are printed (LOCAL-CHECK-SIGNAL), other output is not", case_signal_lines_printed),
+    ("signals (must-fail): a red step prints no LOCAL-CHECK-SIGNAL line", case_signal_lines_not_for_red),
+    ("signals (must-fail): no features.toml, no signal lines (verify then finds them missing)", case_signal_lines_no_features),
+    ("signals (must-fail): an echo line never carries a signal", case_signal_lines_echo_never),
+    ("signals: at most SIGNAL_MAX lines per step", case_signal_lines_capped),
+    ("signals: the real features.toml gives the static-gates and fixture signals, not the boot row's", case_signals_of_real_repo),
+]
+
+
 CASES = [
     ("pass: every static step green", case_pass),
     ("fail: the red step is named, and the steps after it still run", case_red_named_and_all_run),
@@ -626,6 +683,7 @@ CASES = [
     ("fail: an unknown step key is unclassified", case_unknown_key),
     ("fail: an if: it cannot evaluate", case_unknown_if),
     ("pass: the main-only skip follows the ref", case_cond_skip_main),
+    ("pass: the twin forms are known, and run as their plain forms here", case_cond_skip_main_twin),
     ("fail: no boot job", case_no_boot_job),
     ("fail: a kotlin.test import (local extra)", case_kotlin_test_import),
     ("fail: the Wiki grade without WIKI_CACHE needs an allow row", case_wiki_unallowed),
@@ -663,7 +721,7 @@ CASES = [
     ("--changed: a trigger file moved away still runs everything", case_changed_rename_away_runs_all),
     ("a plain run (CI) never scopes", case_plain_run_never_scoped),
     ("the real inputs file names only real fixture steps", case_real_inputs_rows_valid),
-]
+] + CASES_SIGNALS
 
 
 def main():

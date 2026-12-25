@@ -1,0 +1,148 @@
+name: Ticket checks
+
+# The laptop ticket's two long checks, as their own action (the owner, 12-23: "Can it be its own github action then so it runs
+# first then the regular action runs?"), dispatched on the release commit R as soon as R is pushed, so it runs while R
+# is reviewed:  gh workflow run ticket-checks.yml --ref <branch whose tip is R>
+# The ticket takes a result only for exactly R, only when tools/ and .github/ on R are main's (data lists aside), and
+# only from main's checkers. Anything else: the laptop runs the check itself, as before.
+on:
+  workflow_dispatch:
+  # GitHub dispatches only workflows already on main; a probe branch can run a changed copy before that.
+  # The ticket reads only this file as main has it (tools/ and .github/ must equal main's), so a probe can't feed it.
+  push:
+    branches: ["probe/ticket-checks-*"]
+
+jobs:
+  ticket-beside:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read # only for "Why main's game cache is missing" (game-cache.yml's runs)
+    steps:
+      # All history: op_new compares with the merge base on origin/main.
+      - name: Checkout the commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Main's tree: the cache keys and the checkers come from it, never from the commit under test. Only a probe push
+      # (before this file is on main) uses the commit's own checkers; the ticket reads dispatched runs only.
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: .main-checkout
+          persist-credentials: false
+
+      - name: Probe only, the commit's own checkers
+        if: github.event_name == 'push'
+        run: |
+          cp tools/ci/ticket_checks.py tools/ci/op_new.py tools/ci/content_steps.py tools/ci/file_trace.py .main-checkout/tools/ci/
+
+      # The one place the keys are computed (.github/actions/game-cache-keys), on main's checkout; main's own copy of the
+      # action, so the commit under test can't change how main's keys are made.
+      - name: Main's copy of the keys action
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys-action"
+          cp .main-checkout/.github/actions/game-cache-keys/action.yml "$RUNNER_TEMP/keys-action/action.yml"
+          mkdir -p .github/actions/main-game-cache-keys
+          cp "$RUNNER_TEMP/keys-action/action.yml" .github/actions/main-game-cache-keys/action.yml
+      - name: Cache keys from main
+        id: keys
+        uses: ./.github/actions/main-game-cache-keys
+        with:
+          root: .main-checkout/
+      - name: Main out of the tree under test
+        id: main
+        run: |
+          echo "sha=$(git -C .main-checkout rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          rm -rf .github/actions/main-game-cache-keys
+          # Out of the tree under test, so no scan of it sees main's files.
+          mv .main-checkout "$RUNNER_TEMP/main-checkout"
+
+      # A1 review 4: GitHub restores a key from the run's own branch scope before main's, and an earlier commit of the
+      # branch could have saved a different game cache under main's key. Red when any ref but main holds either key:
+      # then only main's copy could be restored, so the job refuses to choose.
+      - name: Only main's game cache under main's keys
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VANILLA: ${{ steps.keys.outputs.vanilla }}
+          PACKED: ${{ steps.keys.outputs.packed }}
+        run: |
+          for k in "$VANILLA" "$PACKED"; do
+            refs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches?key=$k&per_page=100" --jq ".actions_caches[] | select(.key == \"$k\") | .ref")
+            echo "CACHE-SCOPE $k: $(printf '%s ' $refs)"
+            other=$(printf '%s\n' $refs | grep -v -x -F 'refs/heads/main' || true)
+            if [ -n "$other" ]; then echo "CACHE-SCOPE RED $k is also saved on: $other (a branch copy could be restored in place of main's)"; exit 1; fi
+          done
+          echo "CACHE-SCOPE ok"
+
+      # No Java, no Gradle, no build code of the commit in this job: only the caches main's runs saved (game cache in the
+      # runner only, never in an artifact or a log). A miss is red, never a skip.
+      - name: Restore downloaded game cache
+        id: vanilla
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/cache/vanilla
+            .data/cache/xteas.json
+          key: ${{ steps.keys.outputs.vanilla }}
+          fail-on-cache-miss: true
+
+      - name: Restore packed game cache
+        id: packed
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/cache/game
+            .data/cache/enriched
+            .data/cache/js5
+          key: ${{ steps.keys.outputs.packed }}
+          fail-on-cache-miss: true
+
+      # A miss stays red; this says why, so nobody re-dispatches blind or waits on a dead run (12-23): game-cache.yml on
+      # main's sha still packing (retry in N min), finished red, or never ran. Never waits itself.
+      - name: Why main's game cache is missing
+        if: failure() && (steps.vanilla.outcome == 'failure' || steps.packed.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAIN_SHA: ${{ steps.main.outputs.sha }}
+        run: |
+          script="$RUNNER_TEMP/main-checkout/tools/ci/game_cache.py"
+          if [ -f "$script" ]; then python3 -I "$script" status "$MAIN_SHA"; else echo "GAME-CACHE main has no game_cache.py yet"; fi
+
+      # Ubuntu's python loads apport's excepthook from sitecustomize (even under -I): on any crash it reads the package
+      # list (/var/lib/dpkg/status, apt's config). The laptop has none. Only a sitecustomize that loads that hook goes; the
+      # runner is thrown away after the job. Fails closed: a hook placed elsewhere shows that read in the trace (laptop row).
+      - name: Turn off apport's python excepthook
+        run: |
+          for f in /usr/lib/python3*/sitecustomize.py; do
+            if [ -f "$f" ] && grep -q apport_python_hook "$f"; then sudo rm -f -- "$f"; echo "APPORT-OFF removed $f"; fi
+          done
+          echo "APPORT-OFF done"
+
+      - name: Ticket checks (op_new, content_steps, cache_lints)
+        run: |
+          command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python
+          python3 -I "$RUNNER_TEMP/main-checkout/tools/ci/ticket_checks.py" op_new content_steps --out "$RUNNER_TEMP/ticket-checks"
+
+      # Text only: check, sha, ok, line, seconds, run, attempt, main, base, checker blobs. The job's own attempt is in the name.
+      - name: Upload ticket check results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticket-checks-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ticket-checks/*.json
+          retention-days: 14
+          if-no-files-found: error
+
+      # The checkers' own tests, from main's copy, only AFTER the results are uploaded (nothing of the commit runs before
+      # the checks). A red one fails the job, and a failed job with ok records is not taken by the ticket.
+      - name: Checker self-tests
+        run: |
+          cd "$RUNNER_TEMP/main-checkout"
+          python3 -I tools/ci/op_new_test.py
+          python3 -I tools/ci/ticket_checks_test.py
+          python3 -I tools/ci/content_steps_test.py

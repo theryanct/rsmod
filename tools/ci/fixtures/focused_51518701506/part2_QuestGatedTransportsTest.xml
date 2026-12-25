@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.rsmod.content.quests.framework.test.QuestGatedTransportsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T05:36:29.665Z" hostname="ip-10-0-132-101" time="0.248">
+  <properties/>
+  <testcase name="the huge gate into arandar needs regicide complete(GameTestState)" classname="org.rsmod.content.quests.framework.test.QuestGatedTransportsTest" time="0.133"/>
+  <testcase name="the burgh de rott fence needs in aid of the myreque past stage 39(GameTestState)" classname="org.rsmod.content.quests.framework.test.QuestGatedTransportsTest" time="0.056"/>
+  <testcase name="the huge gate lets you out of arandar before regicide(GameTestState)" classname="org.rsmod.content.quests.framework.test.QuestGatedTransportsTest" time="0.03"/>
+  <testcase name="every quest the gated transports name is registered(GameTestState)" classname="org.rsmod.content.quests.framework.test.QuestGatedTransportsTest" time="0.026"/>
+  <system-out><![CDATA[05:36:29 [INFO] - Loc transports: 5616 rows for 1316 loc ops.
+05:36:29 [INFO] - TRANSPORT refused overpass_gate_right 'Enter' CoordGrid(0_37_52_19_7): gates unmet
+05:36:29 [WARN] - NOOP player= loc=3944 op=1 at=CoordGrid(0_37_52_19_7) shape=10 handler=InteractionLocOp: handler ran, nothing changed
+05:36:29 [INFO] - TRANSPORT refused overpass_gate_right 'Enter' CoordGrid(0_37_52_19_7): gates unmet
+05:36:29 [INFO] - TRANSPORT overpass_gate_right 'Enter' CoordGrid(0_37_52_19_7): CoordGrid(0_37_52_18_7) -> CoordGrid(0_37_52_18_5)
+05:36:29 [INFO] - Loc transports: 5616 rows for 1316 loc ops.
+05:36:29 [INFO] - TRANSPORT refused burgh_agility_shortcut_fence 'Jump-over' CoordGrid(0_54_50_19_21): gates unmet
+05:36:29 [WARN] - NOOP player= loc=12776 op=1 at=CoordGrid(0_54_50_19_21) shape=10 handler=InteractionLocOp: handler ran, nothing changed
+05:36:29 [INFO] - TRANSPORT burgh_agility_shortcut_fence 'Jump-over' CoordGrid(0_54_50_19_21): CoordGrid(0_54_50_18_21) -> CoordGrid(0_54_50_17_21)
+05:36:29 [INFO] - Loc transports: 5616 rows for 1316 loc ops.
+05:36:29 [INFO] - TRANSPORT overpass_gate_right 'Enter' CoordGrid(0_37_52_19_5): CoordGrid(0_37_52_18_5) -> CoordGrid(0_37_52_18_7)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

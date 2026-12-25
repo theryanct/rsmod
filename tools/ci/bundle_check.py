@@ -107,16 +107,18 @@ def review_problems(rec, sha, is_ancestor, load=None, depth=0):
     return [f"delta base {base[:9]} not reviewed: {'; '.join(why)}"] if why else []
 
 
-def run_problems(info, jobs, boot_lines):
+def run_problems(info, jobs, boot_lines, early=False):
     """(iv): info = the head's chosen push run {databaseId, status, conclusion, event, headBranch} or
-    None; jobs = [(name, conclusion)]; boot_lines = the boot job's log lines."""
+    None; jobs = [(name, conclusion)]; boot_lines = the boot job's log lines. early (3.6 writer): the release has no
+    integ/** run and its early/** run stands for it: that run must say `mode=early`, and is read as a short one."""
     if not info:
         return ["no Batch boot push run on the bundle head"]
     out = []
     if info.get("event") != "push":
         out.append(f"run {info.get('databaseId')} event={info.get('event')} (needs push)")
-    if not (info.get("headBranch") or "").startswith("integ/"):
-        out.append(f"run {info.get('databaseId')} branch={info.get('headBranch')} (needs integ/**)")
+    want = "early/" if early else "integ/"
+    if not (info.get("headBranch") or "").startswith(want):
+        out.append(f"run {info.get('databaseId')} branch={info.get('headBranch')} (needs {want}**)")
     if info.get("status") != "completed":
         out.append(f"run {info.get('databaseId')} still {info.get('status')}")
     elif info.get("conclusion") != "success":
@@ -124,6 +126,10 @@ def run_problems(info, jobs, boot_lines):
     import verify_logic as vl  # noqa: PLC0415 (one rule for the called suite's own skipped base)
     integ = vl.suite_jobs(jobs, INTEG_JOB)
     mode = ([t for t in boot_lines if t.startswith("mode=")] or [""])[-1]
+    if early:  # only an early run's own plan; it ran static checks and unit tests, no in-game tests
+        if not mode.startswith("mode=early "):
+            out.append(f"an early-route release, but the run's plan is {mode[:40] or 'missing'} (needs mode=early)")
+        mode = "mode=short " if mode.startswith("mode=early ") else "mode=? "
     if mode.startswith("mode=affected "):
         if not vl.base_ran(jobs, ("success",)):
             out.append("mode=affected, but base with its picked in-game tests is not green")
@@ -151,7 +157,7 @@ def run_problems(info, jobs, boot_lines):
     return out
 
 
-def check(repo, sha, load, main_ref="origin/main", run=None, rail=None, counts=None):
+def check(repo, sha, load, main_ref="origin/main", run=None, rail=None, counts=None, early=False):
     """-> (ok, evidence lines, detail).
     load(sha) -> record dict. run = (info, jobs, boot_lines) for (iv). rail(item_sha, ship_text, base,
     head) -> (problems, {module: [scenario classes]}) for (ii), where base..head is what the item's
@@ -167,7 +173,7 @@ def check(repo, sha, load, main_ref="origin/main", run=None, rail=None, counts=N
     base = git(repo, "merge-base", main_ref, sha).stdout.strip()
     commits = git(repo, "log", "--first-parent", "--format=%H %T %P", f"{base}..{sha}").stdout.split("\n")
     lines, problems, constituents = [f"base {base} ({main_ref} merge-base)", f"head {sha}"], [], 0
-    rp = run_problems(*(run or (None, [], [])))
+    rp = run_problems(*(run or (None, [], [])), early=early)
     info = (run or (None,))[0] or {}
     lines.append(f"run {info.get('databaseId')} {info.get('event')} {info.get('headBranch')} "
                  f"{info.get('conclusion')}" + (f" -- {'; '.join(rp)}" if rp else " green"))

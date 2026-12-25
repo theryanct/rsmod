@@ -17,12 +17,18 @@ internal object StationaryNpcs : NpcReferences() {
      * the wall beast it becomes never leave their wall tile (no wander, no chase). */
     val swamp_wallbeast = find("swamp_wallbeast")
     val swamp_wallbeast_combat = find("swamp_wallbeast_combat")
+    /* Duke Sucellus (bosses specs/duke_sucellus.toml) sits in his alcove: the cache gives him no walk anim and turnspeed
+     * 0. Without this he walked out of it to see a player behind a pillar (DukeSucellusFightTest, CI 51247261555). */
+    val duke_sucellus_awake = find("duke_sucellus_awake")
     /* Ryan (2026-11-29): stands at his hut's counter window, Lumber Yard (the Wiki map has r=4). */
     val poh_sawmill_opp = find("poh_sawmill_opp")
     /* Ryan (2026-11-29): Filliman stays in the middle of the Nature Spirit stones; wandering pulled
      * the player off the faith stone when talked to (the puzzle needs you ON that tile). */
     val filliman_tarlock_ns = find("filliman_tarlock_ns")
     val filliman_tarlock_spirit = find("filliman_tarlock_spirit")
+    /* The Catalytic Guardian in the Temple of the Eye: the Wiki's map is a single pin (Wiki "Catalytic Guardian");
+     * the Wiki import skips it (tools/wiki-spawns npc_spawns_infobox.tsv: "excluded location/version"). */
+    val dt2_catalytic_guardian_2ops = find("dt2_catalytic_guardian_2ops")
 
     /* From StationaryNpcSweepTest (2026-11-29): spawned npcs whose ready anim is a sitting pose. */
     val n_100_dwarf_mountain = find("100_dwarf_mountain")
@@ -79,9 +85,14 @@ internal object StationaryNpcEditor : NpcEditor() {
             wanderRange = 0
             moveRestrict = nomove
         }
+        edit(StationaryNpcs.duke_sucellus_awake) {
+            wanderRange = 0
+            moveRestrict = nomove
+        }
         edit(StationaryNpcs.poh_sawmill_opp) { wanderRange = 0 }
         edit(StationaryNpcs.filliman_tarlock_ns) { wanderRange = 0 }
         edit(StationaryNpcs.filliman_tarlock_spirit) { wanderRange = 0 }
+        edit(StationaryNpcs.dt2_catalytic_guardian_2ops) { wanderRange = 0 }
         edit(StationaryNpcs.n_100_dwarf_mountain) { wanderRange = 0 }
         edit(StationaryNpcs.n_100_selim) { wanderRange = 0 }
         edit(StationaryNpcs.aluft_gnome_customer_one) { wanderRange = 0 }

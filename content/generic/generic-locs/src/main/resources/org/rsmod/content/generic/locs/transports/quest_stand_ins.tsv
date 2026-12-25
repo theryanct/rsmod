@@ -1,0 +1,13 @@
+# Stand-ins for quests that aren't built (QuestStandIns): the placed multiloc becomes its own child that shows the
+# option, for every player, with no quest varbit written. A row comes out when its quest is built.
+# from<TAB>into<TAB>x<TAB>z<TAB>level<TAB>backlog<TAB>why
+#
+# Larry's boat at Rellekka (peng_boat_rell, a multiloc on my2arm_status: its Weiss option, peng_boat_3ops, shows from
+# 35). Wiki "Weiss": "All methods of accessing Weiss require at least partial completion of the quest Making Friends with
+# My Arm", which isn't built. Its Travel and Iceberg stay Cold War's (ColdWar.kt).
+peng_boat_rell	peng_boat_3ops	2708	3732	0	rsmod-backlog#213	Making Friends with My Arm
+#
+# The cliff path from Larry's boat up to Weiss (Wiki, Making Friends with My Arm: "climb up the rockslides, and use a rope on
+# the tree. Next, climb the rope and cross the ledge"): the rope is the quest's, shown from my2arm_status 45.
+my2arm_cliff_shortcut_3	my2arm_cliff_shortcut_3_rope	2853	3962	0	rsmod-backlog#213	Making Friends with My Arm
+my2arm_cliff_shortcut_3_ropetrail_multi	my2arm_cliff_shortcut_3_ropetrail	2854	3962	0	rsmod-backlog#213	Making Friends with My Arm

@@ -1,0 +1,94 @@
+name: Game cache
+
+# The game cache for main's tree, saved on main (12-23, release 2 review). Batch boot's boot job saved it until main
+# could reuse a release run's tree (tools/ci/tree_reuse.py): then nothing boots on main, and the packed key (it changes
+# with nearly every content release) would never be saved. ticket-checks.yml and every game job read main's keys.
+# Off the release path: Batch boot's conclusion (what the home server reads) never waits for this, and it is no
+# required check. Saves on main only (rsmod-install, RSMOD_GAME_CACHE_SAVE), as before. Fixture: game_cache_test.py.
+on:
+  push:
+    branches:
+      - main
+
+# One at a time, a save in flight is never cancelled. A newer push waiting here replaces an older one still waiting:
+# its keys are the ones the next ticket needs.
+concurrency:
+  group: game-cache
+  cancel-in-progress: false
+
+jobs:
+  game-cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read # the read back lists this repository's caches
+    env:
+      RSMOD_GAME_CACHE_SAVE: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Game cache keys
+        id: keys
+        uses: ./.github/actions/game-cache-keys
+
+      - name: Downloaded game cache there?
+        id: vanilla
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/cache/vanilla
+            .data/cache/xteas.json
+          key: ${{ steps.keys.outputs.vanilla }}
+          lookup-only: true
+
+      - name: Packed game cache there?
+        id: packed
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/cache/game
+            .data/cache/enriched
+            .data/cache/js5
+          key: ${{ steps.keys.outputs.packed }}
+          lookup-only: true
+
+      - name: Both there
+        if: steps.vanilla.outputs.cache-hit == 'true' && steps.packed.outputs.cache-hit == 'true'
+        env:
+          VKEY: ${{ steps.keys.outputs.vanilla }}
+          PKEY: ${{ steps.keys.outputs.packed }}
+        run: echo "GAME-CACHE present vanilla=$VKEY packed=$PKEY"
+
+      # Either one missing: pack (and download) them; rsmod-install saves what it made.
+      - name: Set up Java
+        if: steps.vanilla.outputs.cache-hit != 'true' || steps.packed.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Set up Gradle
+        if: steps.vanilla.outputs.cache-hit != 'true' || steps.packed.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+      - name: Pack and save the game cache
+        if: steps.vanilla.outputs.cache-hit != 'true' || steps.packed.outputs.cache-hit != 'true'
+        uses: ./.github/actions/rsmod-install
+
+      # Read back on main's ref, retried for a minute (the cache list can lag): red only when a key is really absent.
+      - name: Both saved
+        if: steps.vanilla.outputs.cache-hit != 'true' || steps.packed.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VKEY: ${{ steps.keys.outputs.vanilla }}
+          PKEY: ${{ steps.keys.outputs.packed }}
+        run: python3 -I tools/ci/game_cache.py saved "$VKEY" "$PKEY"

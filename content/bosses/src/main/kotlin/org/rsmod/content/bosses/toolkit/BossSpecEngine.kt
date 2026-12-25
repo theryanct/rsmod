@@ -84,11 +84,13 @@ constructor(
         }
         onEvent<NpcAttackHitEvent> {
             // every_attacks: a plain attack counts here, a counted special as it starts (its own as_attack hits don't).
+            // A phase's `speed` on a plain melee (ranged and magic carry it in their choice).
+            if (type == HitType.Melee) attacks.meleeSwung(npc)
             attacks.countFightAttack(npc)
             attacks.countBetween(npc)
             attacks.countCooldown(npc)
             delayed.countAttack(npc, target)
-            attacks.attackEffect(npc, target, damage, accurate)
+            attacks.attackEffect(npc, target, damage, accurate, type)
         }
         if (hitModifiers.isNotEmpty()) PlayerHitModifiers.register { target -> modifyHit(this, target) }
         delayed.runByDefault(this)
@@ -163,7 +165,7 @@ constructor(
         val max = npc.baseHitpointsLvl
         val amount =
             (p["amount"] as? Number)?.toInt() ?: ((p["percent"] as? Number)?.toInt() ?: 0) * max / 100
-        npc.hitpoints = (npc.hitpoints + amount).coerceAtMost(max)
+        npc.hitpoints = (npc.hitpoints + BossSolo.heal(npc, amount)).coerceAtMost(max)
     }
 
     private companion object {
@@ -178,7 +180,8 @@ constructor(
             ) + BossMovesScript.EFFECTS
         val BUILT_TRIGGERS =
             setOf("on_hit_chance", "hp_between", "after_attacks", "first_after", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive") +
-                BossAttackRules.EVERY_ATTACKS_ONLY + BossAttackRules.EVERY_ATTACKS + BossAttackRules.BETWEEN_ATTACKS + BossAttackRules.NOT_IN
+                BossAttackRules.EVERY_ATTACKS_ONLY + BossAttackRules.EVERY_ATTACKS + BossAttackRules.BETWEEN_ATTACKS + BossAttackRules.NOT_IN +
+                BossAttackRules.BETWEEN_ONLY + BossAttackRules.AFTER_STYLE
     }
 }
 

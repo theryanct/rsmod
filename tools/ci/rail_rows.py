@@ -95,6 +95,14 @@ def is_test(path):
     return name.endswith(".py") and (name.endswith("_test.py") or name.startswith("test_"))
 
 
+# Gate DATA that decides a release's route as much as a script does (tools-only review B1, 12-24): a change to one
+# needs a mapped fixture in the same diff, like a gate script. tools_only_test.py pins both files' contents, so a
+# widened list or a shrunk standard set is red there AND here unless the test changes with it.
+# notice_places_allow.tsv (3.5, op_new): each row lets a boss notice stand away from its arena; op_new_test.py pins the
+# rows by name.
+GATE_DATA = ("tools/ci/tools_only_paths.tsv", "tools/ci/standard_set.txt", "tools/ci/notice_places_allow.tsv")
+
+
 def is_code(path):
     return path.endswith(CODE_EXT) and not is_test(path)
 
@@ -284,6 +292,27 @@ class AddedLines(dict):
         self.rows = rows
 
 
+TOOLS_LIST = GATE_DATA[0]
+
+
+def rows_read(path):
+    """The lists whose added rows verify reads for ratchet_guard: the shrink-only lists, and the tools-only list (S2).
+    B2 (12-24 review): the tools-only list is no shrink-only list, so verify read none of its rows and S2 refused every
+    added line of it, named or not."""
+    return is_guarded(path) or path == TOOLS_LIST
+
+
+def _tools_rows(added):
+    """The added rows of the tools-only list that are not `full` rows (nor comments or blanks); [] when it gained none;
+    None when it gained lines but the rows can't be told."""
+    if added.get(TOOLS_LIST, 0) <= 0:
+        return []
+    rows = getattr(added, "rows", None)
+    if rows is None or TOOLS_LIST not in rows:
+        return None
+    return [r for r in rows[TOOLS_LIST] if r.strip() and not r.startswith("#") and r.split("\t", 1)[0] != "full"]
+
+
 def ratchet_guard(added, ship, features_added=0, exempt_added=0):
     """added: AddedLines (`git diff --numstat --text --no-renames` counts, with the rows; an unreadable count
     is passed as >= 1); features_added: table_growth() of features.toml; exempt_added:
@@ -292,6 +321,12 @@ def ratchet_guard(added, ship, features_added=0, exempt_added=0):
     it (the row's exact columns joined by " | "). A list that grew
     by comments or blank lines only, and the gate tables, need the plain `ratchet-guard: <reason>`."""
     grew = {p: n for p, n in sorted(added.items()) if is_guarded(p) and n > 0}
+    # S2 (12-24): the tools-only list is an allow list too: every added row that is not a `full` row (a new tools row, a
+    # full row turned tools) must be named like a grown baseline row. Added full rows, comments and blanks are stricter.
+    # Rows that can't be read while the list grew count as growth (fail closed).
+    loose = _tools_rows(added)
+    if loose is None or loose:
+        grew[TOOLS_LIST] = added.get(TOOLS_LIST, 0) if loose is None else len(loose)
     if features_added:
         grew[f"{FEATURES} [gates]/[fixtures]"] = features_added
     if exempt_added:
@@ -304,8 +339,11 @@ def ratchet_guard(added, ship, features_added=0, exempt_added=0):
     lists, rows = [p for p in grew if p in added], getattr(added, "rows", None)
     if lists and rows is None:
         return False, f"lines added ({what}), but not which rows: nobody can tell whether the SHIP names them"
+    if loose is None:
+        return False, f"lines added to {TOOLS_LIST}, but not which rows: nobody can tell whether the SHIP names them"
     lines = ship.get(SHIP_ROWS, ())
-    unnamed = [f"{p}: {rid}" for p in lists for rid in list_keys.unnamed(lines, "ratchet-guard:", p, rows.get(p, []))]
+    unnamed = [f"{p}: {rid}" for p in lists
+               for rid in list_keys.unnamed(lines, "ratchet-guard:", p, loose if p == TOOLS_LIST else rows.get(p, []))]
     if unnamed:
         return False, (f"rows added that the SHIP does not name ({'; '.join(unnamed[:8])}"
                        f"{' ...' if len(unnamed) > 8 else ''}): give each `ratchet-guard: <list>: <row id>: <why>`")
@@ -372,7 +410,7 @@ def ci_rail(changed, ship, gates, gmap, fixtures, found, unhandled=(), dels=None
     problems = list(unhandled)
     base_fixture_paths = {f for fs in d["base_gmap"].values() for f in fs}
     fixture_paths = set(fixtures) | {f for fs in gmap.values() for f in fs} | base_fixture_paths
-    hit = [p for p in changed if p.startswith(".github/") or p in gates or p in fixture_paths]
+    hit = [p for p in changed if p.startswith(".github/") or p in gates or p in fixture_paths or p in GATE_DATA]
     if not hit and not problems:
         return True, "no .github/, gate or fixture change"
     if hit and "ci-rail" not in ship:
@@ -402,6 +440,8 @@ def ci_rail(changed, ship, gates, gmap, fixtures, found, unhandled=(), dels=None
             if live:
                 problems.append(f"fixture {p} deleted while its gate(s) {live} stay")
         elif p in gates and is_code(p):
+            problems += _touch_rule(p, changed, gmap, fixtures, found)
+        elif p in GATE_DATA and p not in d["deleted"]:
             problems += _touch_rule(p, changed, gmap, fixtures, found)
     if problems:
         return False, "; ".join(problems) + (f" (rail paths: {hit[:6]})" if hit else "")

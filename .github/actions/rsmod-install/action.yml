@@ -15,12 +15,10 @@ inputs:
 runs:
   using: composite
   steps:
+    # One source for the keys (12-23): game-cache.yml and ticket-checks.yml compute them with the same action.
     - name: Game cache keys
       id: keys
-      shell: bash
-      run: |
-        echo "vanilla=rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}" >> "$GITHUB_OUTPUT"
-        echo "packed=rsmod-packed-v1-$(bash tools/ci/cache_inputs_hash.sh)" >> "$GITHUB_OUTPUT"
+      uses: ./.github/actions/game-cache-keys
 
     - name: Restore downloaded game cache
       id: vanilla

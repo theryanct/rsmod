@@ -1,0 +1,51 @@
+name: Round start
+
+# One test round starts by itself when the independent SHIP lands (release-events design, item 3): record_ship's
+# tools/ci/ship_status.py posts "ship/independent" on the reviewed sha; this reads it back, computes the item's final
+# selection and dispatches ONE focused + ONE strict run on that sha's item branch. Never a full run, never twice for the
+# same tree and inputs, nothing for a tooling-only change. The rules are in tools/ci/round_start.py.
+# A status event runs this file as main has it, and every script comes from main's checkout, never the reviewed commit:
+# the commit under review is only read (git diff, affected_tests' inputs), never run.
+on:
+  status:
+
+concurrency:
+  # One decision per sha at a time: a second trigger waits, then sees the first one's runs and starts nothing.
+  group: round-start-${{ github.event.sha }}
+  cancel-in-progress: false
+
+jobs:
+  start:
+    if: github.event.context == 'ship/independent' && github.event.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: write   # workflow dispatch only (GITHUB_TOKEN's workflow_dispatch does start runs)
+    steps:
+      - name: Checkout main (the scripts)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-ci
+          sparse-checkout: tools/ci
+          persist-credentials: false
+
+      - name: Checkout the reviewed commit (read only)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.sha }}
+          path: reviewed
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Start the round
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.sha }}
+          ROUND_CHECKOUT: ${{ github.workspace }}/reviewed
+          # Off unless the repo variable ROUND_START is exactly "on": off, the job only prints what it would dispatch.
+          ROUND_START_SWITCH: ${{ vars.ROUND_START }}
+        run: |
+          git -C reviewed fetch -q origin main:refs/remotes/origin/main
+          python3 -I main-ci/tools/ci/round_start.py "$SHA"

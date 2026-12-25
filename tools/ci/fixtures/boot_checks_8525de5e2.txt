@@ -1,0 +1,67 @@
+# The static checks that batch boot's job `boot` must run, by step name. failures.py reads this list: a check on it that
+# is gone from the workflow or did not run is red, and so is a check in the workflow that is not on it.
+Game cache is complete
+Quest check (static)
+Quest check fixtures (G1)
+Progress test lint fixtures
+Sic residue check
+Ground spawn quest items check
+Boss spec check (static)
+Quest transcript diff
+Transport ap shadow check
+Built quests list check
+Hand-in use-on check
+Inline quest rewards check
+Silent quest npc check
+Quest spec lint
+Runtime quest npc spawn check
+Bound npc spawn check
+Loc clickable check
+Real quest values check
+Transient quest state check
+Special attack coverage
+Special coverage fixtures
+Climb fallback pairs
+Climb pairs fixtures
+Arrival floors
+Arrival floors fixtures
+Completion vars check
+Npc anim skeleton check
+POH template check
+QH allow evidence check
+Test shortcut check (give)
+Placeholder model check (spawned npcs)
+Varbit width check
+Baseline ratchet
+Baseline ratchet fixtures
+Strict gate fixtures
+Bundle check fixtures
+Verify mode fixtures
+Gate eval fixtures
+Verify logic fixtures
+Rail rows fixtures
+Deploy check fixtures
+Stage visibility fixtures
+Stage visibility notes
+Seeded random fixtures
+Base fixtures
+Internal API scan fixtures
+Release plan fixtures
+Part tests of new quests and bosses
+Seeded random
+Op coverage fixtures (C1)
+Ticket checks fixtures
+Op new fixtures
+Content steps fixtures
+Branch prune fixtures
+Tree reuse fixtures
+Reuse lines fixtures
+Reuse lines mutants
+Full count fixtures
+Gh logs fixtures
+Tools only fixtures
+Game cache fixtures
+Local check fixtures
+S1 runner fixtures (R3)
+Metrics fixtures (M1)
+Release events fixtures

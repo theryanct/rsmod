@@ -209,6 +209,29 @@
 # climbs both ways, with climbing boots worn and 15 Agility.
 3748	Climb	2856	3611	0	2856	3613	0		1	troll_climbingrocks
 3748	Climb	2857	3611	0	2857	3613	0		1	troll_climbingrocks
+# Larry's boat, Rellekka <-> Weiss (Shortest Path boats.tsv "Rellekka, Weiss": the same tiles; its quest Making Friends
+# with My Arm isn't built, rsmod-backlog#213, so these rows carry no quest gate). At Rellekka the Weiss option shows on
+# peng_boat_3ops, which quest_stand_ins.tsv places for everyone; at Weiss the boat is peng_boat_ice, whose Travel ColdWar.kt
+# binds (the type is shared with Cold War's boat) and sends to these rows' landing. WeissBoatTest clicks both on the real map.
+33182	Weiss	2707	3735	0	2849	3967	0		12	Boat
+33182	Weiss	2707	3736	0	2849	3967	0		12	Boat
+33182	Weiss	2711	3732	0	2849	3967	0		12	Boat
+21177	Travel	2848	3966	0	2706	3735	0		12	Boat
+21177	Travel	2849	3967	0	2706	3735	0		12	Boat
+#
+# Weiss's cliff path and its town (Making Friends with My Arm isn't built, rsmod-backlog#213: no quest gate). The rope's
+# forms are placed for everyone (quest_stand_ins.tsv), so their rows are keyed on them (Shortest Path keys the multilocs
+# 33327/33328, whose shown form has no option before my2arm_status 45); the tiles are Shortest Path's. The broken fence
+# east of the town (33219, Cross) is the quest's own way in (Wiki: "sneak in through the gap in the fence"); the Wiki
+# gives it no level and Shortest Path no row: the tiles are the map's, either side of its wall (north edge of 2890,3948).
+# Upward the cliff path needs 68 Agility, down nothing (the Wiki's object pages: Rockslide (Weiss), Tree (Weiss): "Attempting
+# to climb the rope upwards requires an Agility level of at least 68", "no level requirement is set to climb down the roped
+# tree", Ledge (Weiss)); the rope here, the rockslides and the ledge in the generated rows (tools/travel/transports_to_tsv.py
+# WIKI_SKILLS). Not built: failing an obstacle and its Agility experience. WeissBoatTest walks it both ways.
+33188	Climb	2855	3964	0	2853	3961	0	68 Agility	2	Rope
+33187	Climb	2853	3961	0	2855	3964	0		2	Roped tree
+33219	Cross	2890	3949	0	2890	3948	0		1	Broken fence
+33219	Cross	2890	3948	0	2890	3949	0		1	Broken fence
 # The Stranglewood rowboat (SP boats.tsv "Stranglewood, Mount Quidamortem"; Wiki Vardorvis: the rowboat that connects
 # the Kebos Lowlands to The Stranglewood). SP gates it on DT2 (dt2_stranglewood > 9); not built, so it's open here, and the
 # Kebos boat's option form is placed by specs/vardorvis.toml stand_ins (its multiloc shows it only as DT2 goes on).
@@ -237,3 +260,66 @@
 28656	Pass-through	1987	5569	0	2435	3519	0		1	mm2_stronghold_fence_broken
 28686	Enter	2026	5611	0	2129	5646	0		1	mm2_cavern_entrance
 28687	Climb-up	2129	5646	0	2026	5611	0		1	mm2_cave_boss_exit
+#
+# The Scar (Wiki "The Scar", "The Leviathan": "proceed east of the Abyssal Rift towards Wizard Persten's camp. A rowboat
+# there can then be used to reach the island where the Leviathan is located"). The stepping stones and both rowboats:
+# Shortest Path's rows (transports.tsv "Cross Stepping Stone 49209", boats.tsv "Travel Rowboat 49212/49213"), which
+# gate them on DT2 (dt2 varbit 15128 > 7 / > 37); DT2 is not built (rsmod-backlog#1466), so they are open here,
+# as the Stranglewood rowboat is. The rift's Enter (Shortest Path has no row): back to the Temple of the Eye, beside
+# the Catalytic Guardian who sends players here (authored tile: the open tile east of him on the cache map; the
+# Scar side lands where he lands, CatalyticGuardian.kt). The Leviathan's handholds on the island stay shut until
+# the boss is built (content/generic generic-locs scar/ScarHandholds.kt).
+49204	Enter	2012	6435	0	3613	9472	0		1	dt2_scar_rift
+49209	Cross	2029	6430	0	2035	6430	0		4	dt2_scar_entry_stepping_stone
+49209	Cross	2035	6430	0	2029	6430	0		4	dt2_scar_entry_stepping_stone
+49212	Travel	2064	6436	0	2066	6370	0		1	dt2_scar_boat_camp
+49213	Travel	2066	6370	0	2064	6436	0		1	dt2_scar_boat_island
+# Stepping stones crossed bank to bank by generic-locs transports/BankStones.kt (rsmod-backlog#1504).
+# Eastern Brimhaven Dungeon (Wiki "Stepping stones (Eastern Brimhaven Dungeon)": 56 Agility toward the island
+# from either side, none away from it; Shortest Path agility_shortcuts.tsv rows 2682,9548 -> 2690,9547 and
+# 2697,9525 -> 2695,9533). The generated file has only the free ways off the island.
+19040	Cross	2682	9548	0	2690	9547	0	56 Agility	4	Stepping stone
+19040	Cross	2697	9525	0	2695	9533	0	56 Agility	4	Stepping stone
+# The hespori island's stepping stone in Mort Myre Swamp, west of Castle Drakan (tobquest_stepping_stone 42588 at
+# 3499,3355): east onto the island is A Night at the Theatre's (varbit 12276 tobquest is its progress; Shortest Path
+# tobquest > 39, quest_multivars tobquest_hespori ready from 40; Wiki "Stepping stone (A Night at the Theatre)").
+# The quest isn't built and registers no state, so this row is shut (open only with quest gates turned off, as
+# every quest gate is); the generated way back west is free.
+42588	Cross	3497	3355	0	3501	3355	0		4	Stepping stone	stage:A Night at the Theatre>39	
+# The Scar's second stepping stone (dt2_scar_stepping_stone 49529 at 2096,6382; the rows are keyed on the child 49210 it shows Cross as):
+# Shortest Path transports.tsv "Cross Stepping Stone 49529", 2094,6382 <-> 2098,6382, gated on DT2 (varbit 15128 > 41).
+# Crossed by generic-locs transports/BankStones.kt, which says BankStones.SHUT below that. Kept gated: it lies past
+# the Leviathan, off today's route (no walk from the rift or either boat reaches either bank),
+# and DT2 isn't built (rsmod-backlog#1466), so nothing sets the varbit.
+49210	Cross	2094	6382	0	2098	6382	0		4	dt2_scar_stepping_stone	varbit:15128>41	
+49210	Cross	2098	6382	0	2094	6382	0		4	dt2_scar_stepping_stone	varbit:15128>41	
+#
+# Salt Mine (under Weiss) <-> Ghorrock Dungeon <-> Duke Sucellus's asylum (Wiki "Salt Mine": "A cave inside the mine leads
+# to the Ghorrock Dungeon. It can only be entered during and after the Secrets of the North quest."; "Crevice (Ghorrock
+# Dungeon exit)" 46596: "returns the player back to the Salt Mine under Weiss"; "Crevice (Phantom Muspah)" 46597, the
+# south-west crevice, leads to the Phantom Muspah's lair; "Duke Sucellus": post-quest the dungeon's heavy door leads to
+# the asylum). Cache map: the Salt Mine's cave my2arm_mine_wall_cave_exit_02 46905 (a multiloc on varbit sotn: a wall
+# up to 52, its Enter form my2arm_mine_wall_cave_exit_02_vis 46839 from 53, the default) at 2845-2847,10332; the dungeon
+# exit crevice ghorrock_dungeon_exit 46596 at 2901-2903,10338; the lair crevice ghorrock_dungeon_cave_entry 46597 at
+# 2908,10316-10318 and its way back ghorrock_dungeon_cave_exit 46598 at 2860,4258-4260 (the lair's only way out); the
+# Heavy Door dt2_ghorrock_entry 49513 (a multiloc on varbit dt2_ghorrock: noop at 0, its Enter form dt2_ghorrock_entry_op
+# 49091 at any other value) at 2926-2928,10354; the asylum's stairs dt2_ghorrock_asylum_exit 49101 (Climb) at 3038,6415.
+# Neither quest is built (Secrets of the North rsmod-backlog#227, DT2 #229): nothing sets sotn or dt2_ghorrock, so the cave
+# and the Heavy Door show no Enter and these rows wait for them (or for Duke's spec stand_in); the Phantom Muspah (#399) isn't
+# built, so his lair is empty. The metal gate ghorrock_metal_gate_closed 46658 (2927,10341) on the way to the door room
+# has no row: DoorFallback opens it like any gate (Open/Close rows outside loc_transports_open.tsv don't load).
+# Landings: the open tile in front of the loc at the other end (unsourced: no Wiki tile; traced on the cache map). The
+# quests module's DukeSucellusRouteTest clicks every row on the real map with every live script.
+46839	Enter	2846	10333	0	2902	10337	0		1	my2arm_mine_wall_cave_exit_02_vis
+46596	Enter	2902	10337	0	2846	10333	0		1	ghorrock_dungeon_exit
+46597	Enter	2909	10317	0	2858	4259	0		1	ghorrock_dungeon_cave_entry
+46598	Enter	2859	4259	0	2909	10317	0		1	ghorrock_dungeon_cave_exit
+49091	Enter	2927	10353	0	3039	6418	0		2	dt2_ghorrock_entry_op
+49101	Climb	3039	6417	0	2927	10353	0		2	dt2_ghorrock_asylum_exit
+# Corporeal Beast's Lair, the public copy (Wiki LocLine 2993,4254; z 4382 is the ironman room, rows below): the
+# passage (677, x 2971-2973, z 4254-4258) from the lobby side's middle tile to the room side's and back (CorpRouteTest).
+677	Go-through	2970	4256	2	2974	4256	2		1	corp_beast_entrance
+677	Go-through	2974	4256	2	2970	4256	2		1	corp_beast_entrance
+# The ironman copy's passage (677 at 2971,4382), the same two rows 128 north; its cave exit is loc_transports.tsv's 679.
+677	Go-through	2970	4384	2	2974	4384	2		1	corp_beast_entrance
+677	Go-through	2974	4384	2	2970	4384	2		1	corp_beast_entrance

@@ -26,10 +26,18 @@ Per mode (worker branches):
               and boot did not run: the only row is `docs-only` (scope said code=false, rail-gate
               success). Scope saying code=false while the diff has code fails that row.
 A sha with any integ/** push run is verified as that bundle, whatever branch was pushed last.
+A short release run whose `reused` job names an early run (tools/ci/early_boot.py, 12-23) is read with that run's boot
+and base jobs and their logs in place of its own skipped ones; the early run must be a push run of the same sha on early/**.
 A bundle whose plan was `short` (no in-game tests, Ryan 2026-12-20) gets two rows CI can't decide: `short-release`
 (tools/ci/short_release.py again, now: a red run since CI decided wins) and `ticket` (the laptop's full_run_gate.py
 ticket passed for this very sha), with the bundle row; no integration row. Its run has no JUnit XML, so the bundle
 row finds the constituents' scenario classes in the ticket's green focused runs on this sha or its tree (#371).
+Release 3.6 (route `early`): a sha with no integ/** run but a push run on early/** is verified on that early run, when
+the gate_eval installed beside the merge hook declares EARLY_ROUTE equal to verify_logic.EARLY_ROUTE (read with ast) and
+the diff touches nothing under tools/ or .github/. Rows: bundle (the early run read as a short one, mode=early), short-release,
+ticket, release-count and `early-run` (the early run is the gate's pick, judged on GitHub's main, its early-short mark on
+that main, behind_by 0, the judge files clean); the record gets an `early` part (EARLY_FIELDS, the judge files' blob ids)
+that gate_eval.early_problems reads again from GitHub itself. Otherwise the route stays shut (EARLY-ROUTE shut: why).
 Bundles (integ/**, R0b) whose plan was `affected` get test-mode and selected-tests like a worker head,
 with the bundle row below. The others: integration + quest-spawns read the run's `integ / *` jobs the same way, and
 the `bundle` row (tools/ci/bundle_check.py, option B) requires every constituent to carry a SHIP
@@ -40,6 +48,7 @@ Writes evidence files (~/.claude/checks/evidence/theryanct_rsmod/<sha12>/<row>.l
 section of ~/.claude/checks/theryanct_rsmod/<sha>.json (check_record.write_section), which the merge
 gate reads. Exit 1 when any row fails. Read-only on the repo; downloads CI artifacts only.
 """
+import datetime
 import fnmatch
 import glob
 import hashlib
@@ -54,9 +63,11 @@ import tempfile
 import time
 import tomllib
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 
 REPO = "theryanct/rsmod"
+LOG_WORKERS = 6  # 12-23 (C): job logs downloaded side by side; 11 serial downloads took 16.9 s on run 51461344084
 BB = "batch-boot.yml"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -66,10 +77,14 @@ import bundle_check  # noqa: E402
 import verify_modes as vm  # noqa: E402
 import verify_logic as vl  # noqa: E402
 import rail_rows as rr  # noqa: E402
+import gh_logs  # noqa: E402
 import list_keys  # noqa: E402
 import short_release  # noqa: E402
 import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
+import release_evidence  # noqa: E402
+import reuse_lines as rl  # noqa: E402
+import judge_files  # noqa: E402
 
 MODE_RX = re.compile(r"^mode=(full|affected|none)\b")
 # The release run's own mode, as its boot job prints it: a short release (no in-game shards) as well.
@@ -82,6 +97,18 @@ def sh(*a, check=True):
     if check and r.returncode != 0:
         raise RuntimeError(f"{' '.join(a[:4])}: {r.stderr.strip()[:300]}")
     return r.stdout
+
+
+def soft_log(job_id):
+    """A job's log, '' when it can't be read: as the check=False reads before (12-24), the readers then find no line
+    and judge red."""
+    try:
+        return read_log(REPO, job_id)
+    except gh_logs.GhLogError:
+        return ""
+
+
+read_log = gh_logs.job_log  # the fixtures put their fake here
 
 
 def latest_run(sha, workflow, event=None):
@@ -100,45 +127,150 @@ def push_runs(sha, workflow=BB, limit=100):
     return json.loads(out or "[]")
 
 
+def tree_of(sha):
+    """A commit's tree, from GitHub."""
+    return json.loads(sh("gh", "api", f"repos/{REPO}/git/commits/{sha}"))["tree"]["sha"]
+
+
 class Run:
-    """One workflow run: its jobs and its log, parsed as (job, text) with the timestamp cut."""
+    """One workflow run: its jobs and its log, parsed as (job, text) with the timestamp cut. A run that reused an early
+    run's boot and base (job `reused`) answers with those jobs and their log lines in place of its own skipped ones."""
 
     def __init__(self, info):
         self.info, self.id = info, info["databaseId"]
-        self._jobs = self._log = None
+        self._jobs = self._log = self._raw = None
+        self._early = False
+        self._reuse = False  # False: not asked yet; None: nothing reused
+
+    def early(self):
+        """The early run this run's `reused` job names, a push run of the same commit on early/**; None when it reused none."""
+        if self._early is False:
+            self._early = None
+            rid = vl.reused_from(self.own_log())
+            if rid is not None:
+                mine = json.loads(sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "headSha"))["headSha"]
+                info = json.loads(sh("gh", "run", "view", str(rid), "-R", REPO, "--json",
+                                     "databaseId,conclusion,status,event,headBranch,headSha"))
+                if info.get("headSha") != mine or info.get("event") != "push" or not str(info.get("headBranch")).startswith("early/"):
+                    raise RuntimeError(f"run {self.id} reused run {rid}, which is not an early run of {mine[:9]}")
+                self._early = Run(info)
+            tree = vl.reused_tree_from(self.own_log()) if rid is None else None
+            if tree is not None:
+                # Main reused the release run of its very tree (tree_reuse.py, 12-23): a push run on integ/** whose
+                # commit has this commit's tree, and the sha it printed is that run's. Anything else is red, never a pass.
+                tid, tsha = tree
+                mine = json.loads(sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "headSha"))["headSha"]
+                info = json.loads(sh("gh", "run", "view", str(tid), "-R", REPO, "--json",
+                                     "databaseId,conclusion,status,event,headBranch,headSha"))
+                if (info.get("headSha") != tsha or info.get("event") != "push"
+                        or not str(info.get("headBranch")).startswith("integ/") or tree_of(tsha) != tree_of(mine)):
+                    raise RuntimeError(f"run {self.id} reused run {tid}, which is not a release run of {mine[:9]}'s tree")
+                self._early = Run(info)
+        return self._early
+
+    def jobs(self):
+        e = self.early()
+        jobs = vl.with_reused(self.own_jobs(), e.jobs() if e else None)
+        state = self.reuse(jobs)
+        if state is None:
+            return jobs
+        ok, _, twins, _ = state
+        # (E) 12-24: a check skipped because a twin on this tree proved it reads as success, but only when every
+        # REUSED line passed reuse_lines.check; otherwise the skipped jobs stay skipped and the reused-checks row is red.
+        return rl.as_success(jobs, twins) if ok else jobs
+
+    def reuse(self, jobs=None):
+        """reuse_lines.check on this run, or None when it has no REUSED-*/REUSE-TWIN line and skipped none of the
+        checks a twin may stand for. -> (ok, problems, twins, said)."""
+        if self._reuse is False:
+            if jobs is None:
+                e = self.early()
+                jobs = vl.with_reused(self.own_jobs(), e.jobs() if e else None)
+            own = [n for n, c in jobs if c == "skipped"]
+            docs = any(j == "scope" and t.startswith("SCOPE code=false") for j, t in self.own_log())  # nothing ran
+            said = rl.lines_of(self.own_log())
+            # Only this run's own job boot can stand its steps down; a skipped (or reused) boot has no steps to read.
+            boot_ran = any(n == rl.BOOT_JOB and c != "skipped" for n, c in self.own_jobs())
+            boot_skips = boot_ran and any(s.get("conclusion") == "skipped" for j in self.raw_jobs()
+                                          if j.get("name") == rl.BOOT_JOB for s in j.get("steps") or [])
+            info = boot = None
+            if said or boot_skips:
+                info, boot = self.boot_for_reuse()
+            if docs and not said:
+                self._reuse = None
+            elif not said and not any(k[0] in own for k in rl.KINDS.values()) and not rl.boot_stood_down(boot):
+                self._reuse = None  # nothing claimed, no check skipped, job boot ran its static steps
+            else:
+                if info is None:
+                    info, boot = self.boot_for_reuse()
+                msg = sh("git", "log", "-1", "--format=%B", info["head_sha"], check=False)
+                real = any(x.startswith("Real-Run:") for x in msg.splitlines())
+                look = rl.gh_lookup(lambda p: json.loads(sh("gh", "api", f"repos/{REPO}/{p}")),
+                                    lambda j: soft_log(j) or None)
+                self._reuse = rl.check(self.own_log(), jobs, (info.get("head_commit") or {}).get("tree_id"), real, look,
+                                       boot=boot)
+        return self._reuse
+
+    def boot_for_reuse(self):
+        """(run info, boot for reuse_lines.check). BOOTSTATIC (contract 2, 2b): job boot's steps against the head's own
+        boot_checks.txt, the source asked again for main's list (the head's first parent) UNION the head's. A list that
+        can't be read is empty, and an empty list is red, never a pass."""
+        info = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{self.id}"))
+        head = info["head_sha"]
+        listed = rl.step_names(sh("git", "show", f"{head}:{rl.BOOT_CHECKS}", check=False))
+        main_list = rl.step_names(sh("git", "show", f"{head}^1:{rl.BOOT_CHECKS}", check=False))
+        return info, rl.boot_of(self.raw_jobs(), listed, rl.union_of(main_list, listed))
+
+    def log(self):
+        e = self.early()
+        return vl.with_reused_log(self.own_log(), e.log() if e else None)
 
     @property
     def done(self):
         return self.info["status"] == "completed"
 
-    def jobs(self):
+    def raw_jobs(self):
+        # One job list per run, shared by own_jobs and own_log (12-23 (C): it was fetched twice).
+        if self._raw is None:
+            self._raw = json.loads(sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "jobs"))["jobs"]
+        return self._raw
+
+    def own_jobs(self):
         if self._jobs is None:
-            out = sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "jobs")
-            self._jobs = [(j["name"], j["conclusion"]) for j in json.loads(out)["jobs"]]
+            self._jobs = [(j["name"], j["conclusion"]) for j in self.raw_jobs()]
         return self._jobs
 
-    def log(self):
+    def own_log(self):
         # Per job (latest attempt's job list): `gh run view --log` fails outright on a rerun run
         # ("log not found" for a job carried over from attempt 1), and rerun is the remedy for a bump.
+        # 12-23 (C): the job logs download side by side (LOG_WORKERS), kept in the job list's order; the same reads.
         if self._log is None:
-            self._log = []
-            out = sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "jobs")
-            for j in json.loads(out)["jobs"]:
-                if j["conclusion"] == "skipped":
-                    continue
-                text = sh("gh", "api", f"repos/{REPO}/actions/jobs/{j['databaseId']}/logs", check=False)
+            want = [j for j in self.raw_jobs() if j["conclusion"] != "skipped"]
+            with ThreadPoolExecutor(max_workers=LOG_WORKERS) as ex:
+                texts = list(ex.map(lambda j: soft_log(j["databaseId"]), want))
+            log = []
+            for j, text in zip(want, texts):
                 for line in text.splitlines():
                     line = line.lstrip("﻿")
-                    self._log.append((j["name"], line.split("Z ", 1)[1] if "Z " in line[:40] else line))
+                    log.append((j["name"], line.split("Z ", 1)[1] if "Z " in line[:40] else line))
+            self._log = log
         return self._log
 
     def mode(self):
-        hits = [m.group(1) for j, t in self.log() if j == "boot" for m in [RUN_MODE_RX.match(t)] if m]
+        hits = [m.group(1) for j, t in self.own_log() if j in ("boot", "reused") for m in [RUN_MODE_RX.match(t)] if m]
         return hits[-1] if hits else None
 
     def signals(self, signals, job=None):
-        return {s: next((t for j, t in self.log() if (job is None or j.startswith(job)) and vm.signal_hit(s, t)), None)
-                for s in signals}
+        found = {s: next((t for j, t in self.log() if (job is None or j.startswith(job)) and vm.signal_hit(s, t)), None)
+                 for s in signals}
+        if job == rl.BOOT_JOB and any(v is None for v in found.values()) and self.mode() == "short":
+            # A short release's boot steps stood down on a BOOTSTATIC twin: their signal lines are in the twin's log.
+            state = self.reuse()
+            twin = (state[2] or {}).get("BOOTSTATIC") if state and state[0] is True else None
+            log = Run({"databaseId": int(twin["run"]), "status": "completed"}).own_log() if twin else None
+            found = vl.short_twin_signals(found, "short", state, log, vm.signal_hit,
+                                          [(j, t) for j, t in self.log() if j == rl.BOOT_JOB])
+        return found
 
     def xml(self, names, tmp):
         """First artifact of `names` that downloads with >= 1 TEST-*.xml -> (dir, name)."""
@@ -181,9 +313,12 @@ def rail_inputs(base, sha, run, ship_text):
     ship = rr.parse_ship(ship_text)
     # --text: a .gitattributes `binary` / `-diff` line must not turn list growth into "-" (+0).
     counts = rr.numstat_z(git_diff("--numstat", "-z", "--text", "--no-renames", base, sha))
-    guarded = sorted(p for p, n in counts.items() if rr.is_guarded(p) and n > 0)
-    # The rows themselves, so ratchet-guard can ask that the SHIP names each one (a changed row is a new one).
-    rows = list_keys.added_rows(git_diff_raw("-U0", "--text", "--no-renames", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", base, sha, "--", *guarded)) if guarded else {}
+    guarded = sorted(p for p, n in counts.items() if rr.rows_read(p) and n > 0)
+    # The rows themselves, so ratchet-guard can ask that the SHIP names each one (a changed row is a new one). Each
+    # list read has its entry, [] when it gained comments or blanks only: a missing entry means "rows not read".
+    rows = {p: [] for p in guarded}
+    if guarded:
+        rows.update(list_keys.added_rows(git_diff_raw("-U0", "--text", "--no-renames", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", base, sha, "--", *guarded)))
     added = rr.AddedLines(counts, rows)
     head_features = sh("git", "show", f"{sha}:{rr.FEATURES}", check=False)
     base_features = sh("git", "show", f"{base}:{rr.FEATURES}", check=False)
@@ -351,14 +486,134 @@ def short_scenario_counts(sha, tmp):
     return counts, lines + more
 
 
-def bundle_row(root, sha, run, tmp):
+# 3.6 writer: the gate_eval the owner installed beside the merge hook; verify writes the early route only for its version.
+GATE_EVAL = os.path.join(os.path.expanduser("~"), ".claude", "hooks", "gate_eval.py")
+
+
+def installed_early_version(path=GATE_EVAL):
+    """EARLY_ROUTE of the installed gate_eval.py, read with ast (never imported); None: none installed, or unreadable."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return vl.early_version(f.read())
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def gh_json(path):
+    return json.loads(sh("gh", "api", path))
+
+
+def early_facts_here(sha, run_id, api=gh_json):
+    """What the `early-run` row decides on, read from GitHub now as the gate reads it: GitHub's main, the early run the
+    gate would pick (early_boot.decide on every push run of the sha on early/**), how many there are (the gate reads at most
+    EARLY_MAX_RUNS), the main that run was judged on, its short mark for this main from rail-gate's newest attempt, and how
+    many of main's commits the sha lacks. A list GitHub cut short (total_count above what it gave), or any failed read:
+    {"error": why}, and the row fails (3.6 review (3))."""
+    import early_boot  # noqa: PLC0415 (only the early route reads it)
+    try:
+        main = api(f"repos/{REPO}/branches/main")["commit"]["sha"]
+        runs = early_boot.runs_of(sha, api)
+        pick, why = early_boot.decide(runs, main)
+        arts = api(f"repos/{REPO}/actions/runs/{run_id}/artifacts?per_page=100")
+        js = api(f"repos/{REPO}/actions/runs/{run_id}/jobs?filter=latest&per_page=100")
+        for what, got in (("artifacts", arts), ("jobs", js)):
+            if got.get("total_count", 0) > len(got.get(what, [])):
+                raise RuntimeError(f"over {len(got.get(what, []))} {what} of run {run_id}: not all read")
+        behind = api(f"repos/{REPO}/compare/{main}...{sha}").get("behind_by")
+        mine = next((r for r in runs if r["id"] == run_id), {})
+        names = [a["name"] for a in arts.get("artifacts", [])]
+        short = vl.early_short_mark(names, sha, main, vl.rail_attempt(js.get("jobs", [])))
+    except (RuntimeError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return {"error": f"{type(e).__name__}: {e}"}
+    return {"main": main, "pick": pick, "why": why, "early_main": mine.get("main"), "count": len(runs),
+            "short": short, "behind": behind}
+
+
+def early_run_row(sha, run_id, branch, read):
+    """The `early-run` row (3.6 writer), its reads passed in so each of its lines has cases (3.6 review: verify.main()'s
+    early lines had none). read() -> (judge files not clean, judge blobs, early_facts_here's facts, the ticket record).
+    -> (ok, detail, lines, the record's `early` part or None). A read that fails or facts with an error: a failed row,
+    no part; judge files not clean: a failed row (the part is still made, as the gate refuses it anyway)."""
+    try:
+        unclean, blobs, ef, ticket = read()
+    except (RuntimeError, ValueError, KeyError, OSError) as e:
+        return False, f"the early facts could not be read: {e}", [str(e)], None
+    if not isinstance(ef, dict) or "error" in ef:
+        err = ef.get("error") if isinstance(ef, dict) else f"no facts ({type(ef).__name__})"
+        return False, f"the early facts could not be read: {err}", [str(err)], None
+    ok, detail = vl.early_row(run_id, ef.get("pick"), ef.get("why"), ef.get("early_main"), ef.get("main"),
+                              ef.get("short"), ef.get("behind"), ef.get("count"))
+    if unclean:
+        ok, detail = False, "judge files not clean in this checkout: " + ", ".join(unclean[:5])
+    rec = vl.early_record(sha, ef.get("main"), run_id, ef.get("early_main"), ticket, blobs, vl.EARLY_ROUTE)
+    lines = [f"early run {run_id} branch={branch}", f"facts: {json.dumps(ef, sort_keys=True)}",
+             f"judge blobs: {len(blobs)} files"]
+    return ok, detail, lines, rec
+
+
+def early_recompute_row(local_mode, rc):
+    """The `recompute` row (3.6 review (1)): -> (ok, detail, lines); affected_tests.py failing here fails the route."""
+    ok, detail = vl.early_recompute(local_mode)
+    return ok, detail, [f"recomputed mode={local_mode} (affected_tests.py rc={rc})"]
+
+
+def choose_route(runs, paths_nr, gate_version):
+    """The route-opening glue (3.6 review (5)): -> (info, bundle_sha, early_shut, said). info: the run the record stands
+    on; early_shut: None when the early route is open, else why not; said: the line to print, or None. An integ/** run
+    always wins; the early route opens only with an early/** run, the installed gate's version and an open diff."""
+    info, bundle_sha = vm.pick_run(runs)
+    early_info = None if bundle_sha else vm.pick_early(runs)
+    early_shut = vm.early_open(paths_nr, gate_version, vl.EARLY_ROUTE) if early_info else "no early run"
+    if early_info and early_shut is None:
+        return early_info, bundle_sha, None, None
+    return info, bundle_sha, early_shut, (f"EARLY-ROUTE shut: {early_shut}" if early_info else None)
+
+
+def release_count_row(sha):
+    """The release-count status of sha, the runs it counts and the run that posted it, read from GitHub now."""
+    statuses = json.loads(sh("gh", "api", "--paginate", "--slurp", f"repos/{REPO}/commits/{sha}/statuses?per_page=100"))
+    statuses = [s for page in statuses for s in page]
+    mine = vl.count_statuses(statuses)  # the same order release_count reads, so the target is the one it judges
+    target, runs = None, []
+    m = mine and re.search(r"/actions/runs/(\d+)$", mine[-1].get("target_url") or "")
+    if m:
+        t = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{m.group(1)}"))
+        target = {k: t.get(k) for k in ("path", "event", "head_branch", "status", "conclusion", "run_started_at",
+                                        "updated_at")}
+        target["log"] = "\n".join(x for _, x in Run({"databaseId": int(m.group(1)), "status": t.get("status")}).own_log())
+    if mine:
+        # The runs the count reads are matched by TREE (release_evidence.py), not sha: the focused and strict runs are
+        # often on the item's tip with R's tree. Every run of each counted workflow created from COUNT_LOOKBACK_H before
+        # the count on (a run started earlier ended long before it); main's own push run is not a release run.
+        at = datetime.datetime.strptime(mine[-1]["created_at"], "%Y-%m-%dT%H:%M:%SZ")
+        since = (at - datetime.timedelta(hours=vl.COUNT_LOOKBACK_H)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        tree = tree_of(sha)
+        for wf in release_evidence.WORKFLOWS.values():
+            pages = json.loads(sh("gh", "api", "--paginate", "--slurp",
+                                  f"repos/{REPO}/actions/workflows/{wf}/runs?per_page=100&created=%3E%3D{since}"))
+            runs += [{"id": r["id"], "name": r["name"], "status": r["status"], "updated_at": r["updated_at"]}
+                     for page in pages for r in page["workflow_runs"]
+                     if (r.get("head_commit") or {}).get("tree_id") == tree and r.get("head_branch") != "main"]
+    return vl.release_count(sha, statuses, runs, target)
+
+
+def bundle_boot(run):
+    """The boot lines bundle_check reads. A run that reused an early run has that run's boot lines, whose `mode=early`
+    is not this run's plan: the release run's own `mode=` line (job `reused`) goes after them, and the last one counts."""
+    boot = [t for j, t in run.log() if j == "boot"]
+    if run.early():
+        boot += [t for j, t in run.own_log() if j == "reused" and t.startswith("mode=")]
+    return boot
+
+
+def bundle_row(root, sha, run, tmp, early=False):
     """The `bundle` row: bundle_check.check with this head's run, its JUnit XML (a short release: the ticket's
-    focused runs' XML) and the rail."""
+    focused runs' XML) and the rail. early (3.6 writer): the run is the release's early/** run, read as a short one."""
     if run is None:
         return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s), run=None,
-                                  rail=None, counts=None)
-    boot = [t for j, t in run.log() if j == "boot"] if run.done else []
-    mode = run.mode() if run.done else None
+                                  rail=None, counts=None, early=early)
+    boot = bundle_boot(run) if run.done else []
+    mode = ("early" if early else run.mode()) if run.done else None
     pre = []
     if run.done and vl.bundle_counts_source(mode) == "focused":
         counts, pre = short_scenario_counts(sha, tmp)
@@ -368,7 +623,8 @@ def bundle_row(root, sha, run, tmp):
         counts = xml_counts(d, qualified=True) if d else None
     ok, lines, detail = bundle_check.check(root, sha, lambda s: check_record.load(REPO, s),
                                            run=(run.info, run.jobs() if run.done else [], boot),
-                                           rail=lambda i, t, b, h: constituent_rail(i, t, run, b, h), counts=counts)
+                                           rail=lambda i, t, b, h: constituent_rail(i, t, run, b, h), counts=counts,
+                                           early=early)
     return ok, pre + lines, detail
 
 
@@ -412,7 +668,11 @@ def main(argv):
     if tests:
         rows["selected-tests"] = {"check": "junit", "tests": sorted(tests)}
 
-    info, bundle_sha = vm.pick_run(push_runs(sha))
+    # 3.6 writer: no integ/** run, an early/** run, and the installed gate_eval reads this record format: the early run
+    # stands for the release (route "early"). Anything else is judged as before; the line says why the route stayed shut.
+    info, bundle_sha, early_shut, said = choose_route(push_runs(sha), paths_nr, installed_early_version())
+    if said:
+        print(said)
     run = Run(info) if info else None
     branch = info["headBranch"] if info else ""
     ci_mode = run.mode() if run and run.done else None
@@ -420,8 +680,11 @@ def main(argv):
     scope_said_docs = bool(run and run.done and any(
         j == "scope" and t.startswith("SCOPE code=false") for j, t in run.log()))
     route = vm.plan(branch, bundle_sha, paths_nr, boot_ran=jobs.get("boot") not in (None, "skipped"),
-                    scope_said_docs=scope_said_docs)
+                    scope_said_docs=scope_said_docs, early=early_shut is None)
+    early_rec = None
     mode, suite, rows = vl.plan_rows(rows, fmap, route, branch, ci_mode, local_mode, vm.row_signals)
+    if run and run.done and run.reuse() is not None:  # (E) 12-24: a check the run skipped stands on a named twin
+        rows["reused-checks"] = {"check": "reused-checks"}
 
     evdir = os.path.join(os.path.expanduser("~"), ".claude", "checks", "evidence", REPO.replace("/", "_"), sha[:12])
     os.makedirs(evdir, exist_ok=True)
@@ -492,10 +755,23 @@ def main(argv):
                     lines += [f"ledger ids: {sorted({m for x in rail['messages'] for m in rr.ESC_RX.findall(x)})}"]
                     lines += [f"kept path: {p}" for p in rail["kept"] if rr.is_test_path(p)]
             elif kind == "bundle":
-                ok, lines, detail = bundle_row(root, sha, run, tmp)
+                ok, lines, detail = bundle_row(root, sha, run, tmp, early=route == "early")
+            elif kind == "early-run":  # 3.6 writer: what the gate reads again itself, said no to here first
+                ok, detail, lines, early_rec = early_run_row(
+                    sha, run.id, branch, lambda: (judge_files.dirty(root), judge_files.blobs(root, "HEAD"),
+                                                  early_facts_here(sha, run.id), ticket_record(sha)))
+            elif kind == "recompute":  # 3.6 review (1): affected_tests.py failing here fails the early route
+                ok, detail, lines = early_recompute_row(local_mode, sel.returncode)
             elif kind == "short-release":  # again at the merge: a red run since CI decided wins
                 ok, lines = short_release.check(sha, "origin/main")
                 detail = "short runs all green, every merge clean, daily run green" if ok else lines[0]
+            elif kind == "reused-checks":
+                ok, problems, twins, lines = run.reuse()
+                detail = ("checks reused from green twins on this tree: " + (", ".join(
+                    f"{k} run {t['run']} ({t['source']})" for k, t in sorted(twins.items())) or "none")
+                          if ok else "; ".join(problems)[:600])
+            elif kind == "release-count":  # (D) 12-23: the release-count status on exactly this sha, read now
+                ok, lines, detail = release_count_row(sha)
             elif kind == "ticket":
                 tp = os.path.join(os.path.expanduser("~"), ".claude", "checks", "full-run-gate", "tickets", sha + ".json")
                 ok, detail = vl.ticket(json.load(open(tp, encoding="utf-8")) if os.path.exists(tp) else None, sha)
@@ -537,11 +813,14 @@ def main(argv):
             print(f"{status.upper():4} {name}: {detail}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    rec = check_record.write_section(REPO, sha, "checks", {
+    section = {
         "touched": sorted(rows), "results": results, "mode": "diff", "test_mode": mode,
         "ci_mode": ci_mode, "local_mode": local_mode, "run": run and run.id, "branch": branch,
         "base": base, "paths": paths, "paths_no_renames": paths_nr, "route": route,
-        "ship_file": ship_file, "ship_sha256": ship_file and hashlib.sha256(ship_bytes).hexdigest()})
+        "ship_file": ship_file, "ship_sha256": ship_file and hashlib.sha256(ship_bytes).hexdigest()}
+    if route == "early":  # gate_eval.early_problems reads it; an early record without it is refused there
+        section["early"] = early_rec
+    rec = check_record.write_section(REPO, sha, "checks", section)
     print(f"mode={mode} run={run and run.id} record: {rec}")
     return 0 if all(r["status"] == "pass" for r in results) else 1
 

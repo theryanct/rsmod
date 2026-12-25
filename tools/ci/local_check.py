@@ -73,7 +73,16 @@ STEP_KEYS = {"name", "run", "if", "env", "id", "uses", "with"}
 # The two conditions a static step may have: go on after a red step, and the same but not on main.
 GOES_ON = "${{ !cancelled() && steps.install.outcome == 'success' }}"
 NOT_ON_MAIN = "${{ !cancelled() && steps.install.outcome == 'success' && github.ref != 'refs/heads/main' }}"
-KNOWN_IFS = {GOES_ON, NOT_ON_MAIN}
+# The same two in Batch boot, standing down when the tree's boot-static twin is named (tree_reuse.py twins, 12-23):
+# here, and in focused-integ.yml's boot-static job, there is no twin, so each runs as its plain form.
+TWIN = " && needs.scope.outputs.bootstatic == '' }}"
+GOES_ON_TWIN, NOT_ON_MAIN_TWIN = GOES_ON[:-3] + TWIN, NOT_ON_MAIN[:-3] + TWIN
+KNOWN_IFS = {GOES_ON, NOT_ON_MAIN, GOES_ON_TWIN, NOT_ON_MAIN_TWIN}
+
+
+def not_on_main(cond):
+    """A step main skips: NOT_ON_MAIN, with or without the twin."""
+    return cond in (NOT_ON_MAIN, NOT_ON_MAIN_TWIN)
 EXTRA = [
     ("kotlin.test imports (local)",
      # git grep: 1 = no match (green), 0 = a match (red), >1 = git error (red, never masked).
@@ -390,7 +399,7 @@ def plan(root):
             continue
         # Only CI (GITHUB_REF set) skips a main-only-skipped step; locally it always runs, so unpushed
         # commits on a local main are still checked.
-        if cond == NOT_ON_MAIN and os.environ.get("GITHUB_REF") == "refs/heads/main":
+        if not_on_main(cond) and os.environ.get("GITHUB_REF") == "refs/heads/main":
             rows.append((name, "cond-skip", f"if: {cond}"))
             continue
         rows.append((name, "run", (st["run"], st.get("env") or {})))
@@ -493,6 +502,38 @@ def find_bash():
                      "); set LOCAL_CHECK_BASH to bash's full path, e.g. C:/Program Files/Git/bin/bash.exe")
 
 
+FEATURES = "tools/ci/features.toml"
+SIGNAL_MAX = 20  # signal lines printed per step at most
+
+
+def signals_of(root):
+    """Every signal a static step makes that verify reads in job boot: features.toml's static-gates signals and every
+    [fixtures] signal (not the boot row's: no static step makes them). An unreadable file gives none (verify then finds
+    them missing: red, never a pass)."""
+    try:
+        import tomllib
+        with open(os.path.join(root, FEATURES), "rb") as f:
+            t = tomllib.load(f)
+    except (OSError, ValueError, ImportError):
+        return []
+    feats = t.get("feature") or {}
+    sig = list((feats.get("static-gates") or {}).get("signals") or [])
+    sig += [v for v in (t.get("fixtures") or {}).values() if isinstance(v, str)]
+    return sorted({s for s in sig if isinstance(s, str) and s.strip()})
+
+
+def signal_lines(out, signals):
+    """The lines of a green step's output that carry a signal verify reads (12-25: a short release's boot steps stand
+    down on a twin, so verify reads them from the twin's boot-static log). The same matcher as verify_modes.signal_hit:
+    "a|b" is either, and an echo line never counts."""
+    hits = []
+    for line in out.splitlines():
+        t = line.strip()
+        if t and "echo" not in t and any(x in t for s in signals for x in s.split("|")):
+            hits.append(t)
+    return hits[:SIGNAL_MAX]
+
+
 def run_step(root, script, env):
     e = dict(os.environ)
     e.update({k: str(v) for k, v in env.items()})
@@ -536,6 +577,7 @@ def main(argv):
         print(f"LOCAL-CHECK-PLAN steps={len(rows)} unclassified={len(problems)}")
         return 1 if problems else 0
     t0, red, ran, skipped, nscoped = time.time(), 0, 0, 0, 0  # the total includes a first-run cache copy
+    signals = signals_of(root)
     if "--no-cache" not in argv and any(k == "run" for _, k, _ in rows):
         why = prepare_cache(root)
         if why:
@@ -559,6 +601,8 @@ def main(argv):
                 print(f"    {line}")
         else:
             print(f"LOCAL-CHECK ok rc=0 {secs:.1f}s {name}", flush=True)
+            for t in signal_lines(out, signals):
+                print(f"LOCAL-CHECK-SIGNAL {name}: {t}", flush=True)
     for p in problems:
         print(f"LOCAL-CHECK UNCLASSIFIED {p}")
     total = time.time() - t0

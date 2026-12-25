@@ -101,12 +101,24 @@ def compile_rows(log):
     return [(COMPILE, path, f"line {line}", "-", text) for path, line, text in out]
 
 
-def boot_rows(listed, steps, allowed, outcomes, main):
+def boot_rows(listed, steps, allowed, outcomes, main, twin=""):
     """listed: the checks that must run (boot_checks.txt); steps: boot's, as local_check reads them; allowed: the names that
     are no static check; outcomes: GitHub's `steps` context; main: whether this is main, which leaves out the checks that
-    compare with main. -> (report rows, its one line, whether exactly the listed checks are there and every one due ran)"""
+    compare with main; twin: the run id of the tree's green boot-static twin (scope's `bootstatic`, tree_reuse.py twins),
+    which stands for every step that stands down on it: those are not due here, and must not have run either.
+    -> (report rows, its one line, whether exactly the listed checks are there and every one due ran)"""
     there = {s["name"]: s for s in steps if s["name"] not in allowed}
-    due = [n for n in listed if not (main and there.get(n, {}).get("if") == local_check.NOT_ON_MAIN)]
+    if twin:
+        if not re.fullmatch(r"\d+", twin):
+            return [(CHECK, "static checks of the server job", "all", "-", f"twin {twin!r} is no run id")], "BOOT-STATIC twin=?", False
+        standing = [n for n in listed if there.get(n, {}).get("if") in (local_check.GOES_ON_TWIN, local_check.NOT_ON_MAIN_TWIN)]
+        ran = [n for n in standing if (outcomes.get(there[n].get("id")) or {}).get("outcome") not in (None, "skipped")]
+        rows = [(CHECK, "static checks of the server job", n, "-", "ran though its twin stands for it") for n in ran]
+        due = [n for n in listed if n not in standing]
+        if not due:
+            return rows, f"BOOT-STATIC twin={twin} steps={len(standing)} (all by run {twin})", not rows
+        listed = due
+    due = [n for n in listed if not (main and local_check.not_on_main(there.get(n, {}).get("if")))]
     got = {n: (outcomes.get(there[n].get("id")) or {}).get("outcome") or "no result" if n in there else "not in the workflow" for n in due}
     got.update({n: "not on the list in boot_checks.txt" for n in there if n not in listed})
     red = [n for n, x in got.items() if x == "failure"]
@@ -166,7 +178,8 @@ def main(argv):
         allowed, _ = local_check.load_allow(".")
         with open(local_check.WORKFLOW, encoding="utf-8") as f:
             steps = local_check.parse_steps(f.read())
-        rows, line, complete = boot_rows(listed_checks(BOOT_CHECKS), steps, allowed, json.loads(os.environ["STEPS"]), os.environ.get("GITHUB_REF") == "refs/heads/main")
+        rows, line, complete = boot_rows(listed_checks(BOOT_CHECKS), steps, allowed, json.loads(os.environ["STEPS"]),
+                                         os.environ.get("GITHUB_REF") == "refs/heads/main", os.environ.get("TWIN", ""))
         write(rows, argv[1])
         print(report(rows))
         print(line)

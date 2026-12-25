@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.rsmod.content.quests.framework.test.QuestGatedTransportsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T05:37:15.210Z" hostname="ip-10-0-129-193" time="0.409">
+  <properties/>
+  <testcase name="the huge gate into arandar needs regicide complete(GameTestState)" classname="org.rsmod.content.quests.framework.test.QuestGatedTransportsTest" time="0.242"/>
+  <testcase name="the burgh de rott fence needs in aid of the myreque past stage 39(GameTestState)" classname="org.rsmod.content.quests.framework.test.QuestGatedTransportsTest" time="0.091"/>
+  <testcase name="the huge gate lets you out of arandar before regicide(GameTestState)" classname="org.rsmod.content.quests.framework.test.QuestGatedTransportsTest" time="0.041"/>
+  <testcase name="every quest the gated transports name is registered(GameTestState)" classname="org.rsmod.content.quests.framework.test.QuestGatedTransportsTest" time="0.033"/>
+  <system-out><![CDATA[05:36:44 [INFO] - Setting up game-test state...
+05:36:44 [INFO] - Loading plugin modules...
+05:36:45 [INFO] - Loaded 24 plugin modules in 1.492527975s.
+05:36:47 [INFO] - Loading cache from path: .data/cache/game...
+05:36:49 [INFO] - Loaded cache with 24 archives in 1.896763162s
+05:36:49 [INFO] - Loading cache types...
+05:36:53 [INFO] - Loaded cache types in 4.401535263s
+05:36:53 [INFO] - Loading game map and collision flags...
+05:36:58 [INFO] - Loaded 176,899 static zones and 4,997,702 locs in 4.852132864s.
+05:36:58 [INFO] - Processing type resolver...
+05:37:04 [INFO] - Resolved all types in 5.699942450s.
+05:37:04 [INFO] - Loading server config...
+05:37:04 [INFO] - Loaded server config in 24.572773ms: ServerConfig(realm='dev', world=1)
+05:37:04 [INFO] - Loading plugin scripts...
+05:37:09 [INFO] - Brimhaven Dungeon: pipes not built (no diary task; agility shortcuts backlog)
+05:37:09 [INFO] - WikiAggression: 2361 aggressive npc types (1 skipped).
+05:37:09 [INFO] - WikiWanderRanges: applied 2274 Wiki wander ranges (0 skipped); 3884 bankers / walk-seq-less types held at 0.
+05:37:11 [INFO] - Eating: bound 332 of 332 food objs.
+05:37:11 [INFO] - BankBooth: bound 76 booth and 31 bank chest loc types.
+05:37:11 [INFO] - Loc transports: 5616 rows for 1316 loc ops.
+05:37:11 [INFO] - Banker: bound 128 npc types with a Bank op.
+05:37:11 [INFO] - Poison: 161 poisonous npc types.
+05:37:11 [INFO] - Bank sort: 249 rules, 423 item-set pieces.
+05:37:11 [INFO] - DepositBox: bound 20 deposit box loc types.
+05:37:11 [INFO] - Collection log: 126 categories, 1742 items.
+05:37:11 [INFO] - Grand Exchange item sets: 131 sets.
+05:37:11 [INFO] - Grand Exchange item sets: bound 4 clerks.
+05:37:12 [INFO] - Grand Exchange: bound 4 clerks, 1 booths, 104 bank Collects.
+05:37:12 [INFO] - Tool belt: 69 tools.
+05:37:12 [INFO] - Team rewards: bound 9 free reward shops.
+05:37:12 [INFO] - Fremennik Elite: GWD generals + spiritual mage tasks blocked (God Wars Dungeon not built)
+05:37:12 [INFO] - diary perk Fremennik Hard lyre Waterbirth teleport / Rellekka rooftop xp blocked: not built
+05:37:12 [INFO] - diary perk Fremennik Medium Miscellania approval (+10%) blocked: Managing Miscellania isn't built
+05:37:12 [INFO] - diary perk Fremennik lyre imbue (800 / 600 fish) blocked: Fossegrimen's lyre imbue isn't built
+05:37:12 [INFO] - diary perk Kandarin coal trucks (140 / 280 coal) blocked: the coal trucks aren't built
+05:37:12 [INFO] - diary perk Karamja Hard (gloves 3 unlimited Shilo mine teleports, merchant discounts) blocked: not built
+05:37:12 [INFO] - diary perk Kourend Hard (Mount Karuulm teleports, slayer helm, herb yield, 40 dynamite, ash sanctifier) blocked: not built
+05:37:12 [INFO] - diary perk Kourend Medium dense essence 5% double, Thirus's 20 dynamite, Crabclaw Isle blocked: not built
+05:37:12 [WARN] - Mining helmet: no free "Light" op.
+05:37:12 [INFO] - diary task WesternZulrah blocked: Zulrah isn't built
+05:37:12 [INFO] - diary perk Western Hard (crystal halberd, Ape Atoll door, Void upgrade, hunting ground, Piscatoris teleport) blocked: not built
+05:37:12 [INFO] - diary perk Western Medium crystal saw 56 charges blocked: the crystal saw's charges aren't built
+05:37:12 [INFO] - STASH units: loaded {Beginner=3, Easy=31, Medium=25, Hard=16, Elite=19, Master=25}, Build bound {Medium=25, Master=25, Easy=31, Beginner=3, Hard=16, Elite=19}.
+05:37:12 [INFO] - Treasure trails: 997 steps; easy clue objs 643.
+05:37:13 [INFO] - NpcBarriers: 34 npc types interact across a barrier.
+05:37:13 [INFO] - GodWarsTolerance: 53 followers, 228 god items.
+05:37:14 [WARN] - HandIns: tbwt_tinsay+tbwt_burnt_jogre_bones_marinated_in_karambwanji already bound
+05:37:14 [WARN] - HandIns: tbwt_tinsay+tbwt_seaweed_in_monkey_skin_sandwich already bound
+05:37:14 [WARN] - HandIns: tbwt_tinsay+tbwt_sliced_banana_in_karamja_rum already bound
+05:37:14 [INFO] - GenericObstacles: ClimbOver 44, Squeeze 65, Jump 14, SteppingStone 26 loc types.
+05:37:14 [WARN] - Construction: Theme space has no "build" op.
+05:37:14 [WARN] - Construction: Theme space has no "build" op.
+05:37:14 [WARN] - Construction: Theme space has no "build" op.
+05:37:14 [WARN] - Construction: Theme space has no "build" op.
+05:37:14 [WARN] - Construction: Theme space has no "build" op.
+05:37:14 [WARN] - Construction: Theme space has no "build" op.
+05:37:14 [WARN] - Construction: Theme space has no "build" op.
+05:37:14 [WARN] - Construction: Zen garden has no "remove" op.
+05:37:14 [WARN] - Construction: Zen garden has no "remove" op.
+05:37:14 [WARN] - Construction: Zen garden has no "remove" op.
+05:37:14 [WARN] - Construction: Zen garden has no "remove" op.
+05:37:14 [WARN] - Construction: Zen garden has no "remove" op.
+05:37:14 [WARN] - Construction: Otherworldly garden has no "remove" op.
+05:37:14 [WARN] - Construction: Otherworldly garden has no "remove" op.
+05:37:14 [WARN] - Construction: Otherworldly garden has no "remove" op.
+05:37:14 [WARN] - Construction: Otherworldly garden has no "remove" op.
+05:37:14 [WARN] - Construction: Otherworldly garden has no "remove" op.
+05:37:14 [WARN] - Construction: Volcanic garden has no "remove" op.
+05:37:14 [WARN] - Construction: Volcanic garden has no "remove" op.
+05:37:14 [WARN] - Construction: Volcanic garden has no "remove" op.
+05:37:14 [WARN] - Construction: Volcanic garden has no "remove" op.
+05:37:14 [WARN] - Construction: Volcanic garden has no "remove" op.
+05:37:14 [WARN] - Construction: Volcanic garden has no "remove" op.
+05:37:14 [WARN] - Construction: Volcanic garden has no "remove" op.
+05:37:14 [WARN] - Construction: null has no "remove" op.
+05:37:14 [WARN] - Construction: null has no "remove" op.
+05:37:14 [WARN] - Construction: null has no "remove" op.
+05:37:14 [WARN] - Construction: null has no "remove" op.
+05:37:14 [WARN] - Construction: Nothing has no "remove" op.
+05:37:14 [INFO] - Cooking: 74 heat recipes on 66 range and 88 fire loc types; Cook op bound on 53.
+05:37:14 [INFO] - Cooking: 53 ingredient combinations.
+05:37:14 [INFO] - Cooking: 2 multi-ingredient recipes (5 pairs).
+05:37:14 [INFO] - Cooking: 6 churn recipes on 4 churn loc types.
+05:37:14 [INFO] - Crafting: bound 49 item-on-item pairs.
+05:37:14 [INFO] - Crafting: bound stations {Wheel=7, Oven=5, Furnace=32, Spin=12, Loom=5}.
+05:37:14 [INFO] - Farming: 51 patches, 4 bins, 2069 stage locs (4747 ops), 63 crops.
+05:37:14 [INFO] - Fishing bound 269 spot ops.
+05:37:14 [INFO] - Fishing spot relocation armed for 134 spot types.
+05:37:14 [INFO] - Herblore: vials fill at 111 water source loc types.
+05:37:15 [INFO] - Teletabs: 35 teleport tablets bound.
+05:37:15 [INFO] - MagicUtility: bound 38 more teleport spells.
+05:37:15 [INFO] - Bone offering enabled on 74 prayer altar loc types.
+05:37:15 [INFO] - Prayer: bound Pray-at on 85 loc types.
+05:37:15 [INFO] - Sailing: 439 courier tasks, 23 boards, 30 ledger tables.
+05:37:15 [INFO] - Sailing: bound 92 generic charting locs.
+05:37:15 [INFO] - Sailing: voyages between 59 docks.
+05:37:15 [INFO] - Slayer: Rewards op bound on 6 masters.
+05:37:15 [INFO] - Smithing: bound 1 barbarian anvil locs.
+05:37:15 [INFO] - Smithing: hammer-on-anvil pickaxes bound on 16 anvil locs.
+05:37:15 [INFO] - Smelting: bound 34 furnace locs.
+05:37:15 [INFO] - Smithing: bound 16 anvil locs.
+05:37:15 [INFO] - Thieving: pickpocket on 369 listed + 75 same-name npc types, 48 stall loc types (1 without a steal op).
+05:37:15 [INFO] - Charter: 21 destinations; Charter op bound on 168 npc types.
+05:37:15 [INFO] - Gnome gliders: bound 78 captains.
+05:37:15 [INFO] - Lovakengj minecarts: 12 stations, 12 conductors.
+05:37:15 [INFO] - Loaded 728 scripts in 11.122498509s. (loading took 4.971265271s, startup took 6.151233238s)
+05:37:15 [INFO] - Handler tiers: 99 shared key(s), 98 resolved differently from boot order.
+05:37:15 [INFO] - Set up game-test state in 30.768208235s.
+05:37:15 [INFO] - Loc transports: 5616 rows for 1316 loc ops.
+05:37:15 [INFO] - TRANSPORT refused overpass_gate_right 'Enter' CoordGrid(0_37_52_19_7): gates unmet
+05:37:15 [WARN] - NOOP player= loc=3944 op=1 at=CoordGrid(0_37_52_19_7) shape=10 handler=InteractionLocOp: handler ran, nothing changed
+05:37:15 [INFO] - TRANSPORT refused overpass_gate_right 'Enter' CoordGrid(0_37_52_19_7): gates unmet
+05:37:15 [INFO] - TRANSPORT overpass_gate_right 'Enter' CoordGrid(0_37_52_19_7): CoordGrid(0_37_52_18_7) -> CoordGrid(0_37_52_18_5)
+05:37:15 [INFO] - Loc transports: 5616 rows for 1316 loc ops.
+05:37:15 [INFO] - TRANSPORT refused burgh_agility_shortcut_fence 'Jump-over' CoordGrid(0_54_50_19_21): gates unmet
+05:37:15 [WARN] - NOOP player= loc=12776 op=1 at=CoordGrid(0_54_50_19_21) shape=10 handler=InteractionLocOp: handler ran, nothing changed
+05:37:15 [INFO] - TRANSPORT burgh_agility_shortcut_fence 'Jump-over' CoordGrid(0_54_50_19_21): CoordGrid(0_54_50_18_21) -> CoordGrid(0_54_50_17_21)
+05:37:15 [INFO] - Loc transports: 5616 rows for 1316 loc ops.
+05:37:15 [INFO] - TRANSPORT overpass_gate_right 'Enter' CoordGrid(0_37_52_19_5): CoordGrid(0_37_52_18_5) -> CoordGrid(0_37_52_18_7)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

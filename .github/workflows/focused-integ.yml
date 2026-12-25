@@ -1,6 +1,8 @@
 name: Focused integration
 
-# ONE job (Ryan 2026-11-29, runner budget): WIP pushes run just their own test classes. The full
+# ONE job (the owner, 2026-11-29, runner budget): WIP pushes run just their own test classes. 2-4 machines (12-23, release-10min)
+# when the in-game tests come to over 5 minutes by test_times.tsv, one per 5 minutes (base_checks.py split): one run, its conclusion
+# covers every part, and `merge` judges them together and uploads them as one run's results. The full
 # "Integration Tests" (6 shards) runs once, right before QUEUE. Not a gate: devops only queues tips
 # with a green full run.
 #   gh workflow run focused-integ.yml --ref <branch> -f module=:content:quests:integration -f tests='*BiohazardPlaythroughTest*'
@@ -35,12 +37,89 @@ jobs:
           WHAT: "${{ inputs.module }}|${{ inputs.tests }}"
         run: echo "id=$(printf %s "$WHAT" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
+  # One part, or 2-4 of about equal time (base_checks.py split): every pattern in exactly one part, none empty.
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      parts: ${{ steps.split.outputs.parts }}
+      count: ${{ steps.split.outputs.count }}
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+      - id: split
+        env:
+          MODULES: ${{ inputs.module }}
+          TESTS: ${{ inputs.tests }}
+        run: |
+          python3 -I tools/ci/base_checks.py split "$MODULES" "$TESTS" > "$RUNNER_TEMP/split.txt"
+          cat "$RUNNER_TEMP/split.txt" | tee -a "$GITHUB_OUTPUT"
+
   # The whole quest module in one piece is a full run: base first (like nightly-ci.yml).
   base:
     if: inputs.tests == '' && contains(inputs.module, ':content:quests:integration')
     permissions:
       contents: read
     uses: ./.github/workflows/base.yml
+
+  # Batch boot's build-free boot steps (tools/ci/local_check.py reads them from batch-boot.yml), next to the tests and not waited
+  # for. Until 12-23 the laptop ran them before every push (prepush.sh -> s1_runner.py -> check.sh, ~9 min holding the laptop's
+  # one heavy slot); here a red one makes the run red, and the ticket only counts a green run. Every step, unscoped.
+  boot-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # All history: the baseline ratchet and the progress tests compare with origin/main.
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # The tree this job really checks: a twin counts only for this tree (tools/ci/tree_reuse.py, release 3 B1).
+      - name: Tested tree
+        run: echo "TESTED-TREE $(git rev-parse 'HEAD^{tree}')"
+      # The downloaded game cache only (no Java, no Gradle), under the rsmod-install action's own key (one source, 12-23).
+      - name: Game cache key
+        id: keys
+        uses: ./.github/actions/game-cache-keys
+      - name: Restore downloaded game cache
+        id: vanilla
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/cache/vanilla
+            .data/cache/xteas.json
+          key: ${{ steps.keys.outputs.vanilla }}
+      # A branch that changes the cache's inputs has no entry yet: download it the way every other job does.
+      - name: Set up Java (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Set up Gradle (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        env:
+          # The shared Gradle home, as every job that sets up RS Mod (else Maven Central refuses some downloads).
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+      - name: Set up RS Mod (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: ./.github/actions/rsmod-install
+      # Every planned step must have run (FOCUSED-BOOT-STATIC ran/planned), none red: a step skipped without a word is red too.
+      # Only check results go to the log; the cache is read, never printed or uploaded.
+      - name: Boot static steps
+        run: python3 -I tools/ci/base_checks.py boot-static
 
   # The checks that need no test results, next to the tests and not waited for: what a ticket for a full run would refuse shows
   # in a branch's first run (2026-12-20: a missing progress test came up after nine runs and a review). base has them too.
@@ -56,6 +135,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # The tree this job really checks: a twin counts only for this tree (tools/ci/tree_reuse.py, release 3 B1).
+      - name: Tested tree
+        run: echo "TESTED-TREE $(git rev-parse 'HEAD^{tree}')"
+      # The same two steps as base.yml's static job (12-23): a green run here stands for a release run's base / static on the
+      # same tree (tools/ci/tree_reuse.py twins), so nothing base runs may be missing here.
+      - name: Base fixtures (must-pass and must-fail)
+        run: python3 -I tools/ci/base_checks_test.py
       # questlints.sh calls python, which the runner may only have as python3.
       - name: Static checks
         run: |
@@ -63,10 +149,16 @@ jobs:
           python3 -I tools/ci/base_checks.py static
 
   focused:
-    needs: [base, key]
-    if: "!cancelled() && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"
+    needs: [base, key, split]
+    if: "!cancelled() && needs.split.result == 'success' && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"
+    # A short name: the default would carry the part's whole list of patterns.
+    name: focused (${{ matrix.part.n }}/${{ needs.split.outputs.count }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.split.outputs.parts) }}
     concurrency:
-      group: focused-integ-${{ github.ref }}-${{ needs.key.outputs.id || github.run_id }}
+      group: focused-integ-${{ github.ref }}-${{ needs.key.outputs.id || github.run_id }}-${{ matrix.part.n }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -84,7 +176,7 @@ jobs:
         id: what
         env:
           MODULES: ${{ inputs.module }}
-          TESTS: ${{ inputs.tests }}
+          TESTS: ${{ matrix.part.tests }}
         run: |
           out=$(python3 -I tools/ci/base_checks.py focused "$MODULES" "$TESTS")
           echo "$out" | tee -a "$GITHUB_OUTPUT"
@@ -128,7 +220,7 @@ jobs:
       - name: Run focused tests
         env:
           MODULES: ${{ inputs.module }}
-          TESTS: ${{ inputs.tests }}
+          TESTS: ${{ matrix.part.tests }}
           GAME: ${{ steps.what.outputs.game }}
           # Collect-all (12-09): failed expect steps are listed together instead of one per round;
           # action/movement steps still stop the run. Full Integration runs keep stop-at-first.
@@ -149,13 +241,15 @@ jobs:
       # False-green guard (trust pyramid #3): the suite sets failOnNoMatchingTests=false (CI shards
       # need it), so a filter that matches nothing passes. Every pattern must have found a test that ran,
       # and every named module must have run one: in a named list, a misspelled class would look green.
+      # A part of a split run: its own patterns here; every module, and all patterns again, in `merge`.
       - name: Tests actually ran
         if: always()
         env:
           MODULES: ${{ inputs.module }}
-          TESTS: ${{ inputs.tests }}
+          TESTS: ${{ matrix.part.tests }}
+          COUNT: ${{ needs.split.outputs.count }}
         run: |
-          python3 -I tools/ci/base_checks.py ran "$MODULES" "$TESTS"
+          if [ "$COUNT" = 1 ]; then python3 -I tools/ci/base_checks.py ran "$MODULES" "$TESTS"; else python3 -I tools/ci/base_checks.py ran-part "$MODULES" "$TESTS"; fi
 
       # Only a display: the two steps above decide. test-summary/action did this until it ran out of memory on a large report
       # and turned a run with 69 green tests red (2026-12-20, 50620807483). Before the textshots, which copy the reports.
@@ -168,14 +262,14 @@ jobs:
 
       # Event evidence: the playthroughs' textshots, one file per class (uploaded below).
       - name: Textshot evidence
-        if: always() && steps.what.outputs.game == 'true'
+        if: always() && steps.what.outputs.game == 'true' && needs.split.outputs.count == '1'
         run: |
           mkdir -p focused-xml && find . -path '*/build/test-results/integration/TEST-*.xml' -exec cp {} focused-xml/ \;
           python3 -I tools/ci/textshots.py focused-xml --out focused-textshots
           python3 -I tools/ci/stage_invisible.py focused-xml || echo '::warning::stage visibility: new STAGE-INVISIBLE (gated in Integration)'
 
       - name: Upload textshots
-        if: always() && steps.what.outputs.game == 'true'
+        if: always() && steps.what.outputs.game == 'true' && needs.split.outputs.count == '1'
         uses: actions/upload-artifact@v4
         with:
           name: focused-textshots-${{ github.sha }}-${{ github.run_attempt }}
@@ -183,12 +277,142 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
-      # Text only (JUnit XML: messages, stack traces, stdout); never .data/cache.
+      # Text only (JUnit XML: messages, stack traces, stdout); never .data/cache. A part of a split run under its own name:
+      # `merge` puts the parts together under the run's usual name, which everything that reads results knows.
+      - name: Upload JUnit XML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.split.outputs.count == '1' && format('focused-xml-{0}-{1}', github.sha, github.run_attempt) || format('focused-part-xml-{0}-{1}-{2}', github.sha, github.run_attempt, matrix.part.n) }}
+          path: '**/build/test-results/*/TEST-*.xml'
+          retention-days: 7
+          if-no-files-found: warn
+
+  # A split run: all parts' results together, judged as one run's (every pattern found a test that ran, every module ran
+  # one), then uploaded under the usual names. A rerun of failed jobs, or of this job alone, reads each part's newest
+  # attempt up to this one (merge-parts), so the parts that did not run again still count.
+  merge:
+    needs: [split, focused]
+    if: always() && needs.split.result == 'success' && needs.split.outputs.count != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+      # One artifact per part (12-23 review): a part whose results are missing is red here even when another part's
+      # classes match its patterns. Each part in its own folder (12-24, run 51518701506): one folder for all let a shorter
+      # copy of a report land on a longer one (the same class ran in two parts) and leave its tail; base_checks.py
+      # merge-parts reads every copy whole, counts a report two parts wrote once, and is red on a red or broken copy.
+      # Every attempt's parts (12-24, job 159221928003): a rerun of the merge alone, or of the failed parts only, finds
+      # the parts that did not run again under an earlier attempt's name; merge-parts takes each part's newest.
+      - name: Every part's results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: focused-part-xml-${{ github.sha }}-*
+          path: part-dirs
+      - name: One result per part, merged
+        env:
+          COUNT: ${{ needs.split.outputs.count }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: python3 -I tools/ci/base_checks.py merge-parts part-dirs parts "$COUNT" "$ATTEMPT"
+      - name: Tests actually ran (all parts together)
+        env:
+          MODULES: ${{ inputs.module }}
+          TESTS: ${{ inputs.tests }}
+        run: python3 -I tools/ci/base_checks.py ran "$MODULES" "$TESTS" parts
+      - name: Textshot evidence
+        if: always()
+        run: |
+          mkdir -p focused-xml && find parts -path '*/build/test-results/integration/TEST-*.xml' -exec cp {} focused-xml/ \;
+          python3 -I tools/ci/textshots.py focused-xml --out focused-textshots
+          python3 -I tools/ci/stage_invisible.py focused-xml || echo '::warning::stage visibility: new STAGE-INVISIBLE (gated in Integration)'
+      - name: Upload textshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: focused-textshots-${{ github.sha }}-${{ github.run_attempt }}
+          path: focused-textshots
+          retention-days: 14
+          if-no-files-found: warn
       - name: Upload JUnit XML
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: focused-xml-${{ github.sha }}-${{ github.run_attempt }}
-          path: '**/build/test-results/*/TEST-*.xml'
+          path: 'parts/**/build/test-results/*/TEST-*.xml'
           retention-days: 7
-          if-no-files-found: warn
+          if-no-files-found: error
+      # A part whose newest attempt failed must not pass on an older attempt's copy: every part job, at its newest attempt,
+      # is green, or the merge is red (12-24 review S4). The last step and always(): a red run still merges what it has and
+      # uploads its textshots and JUnit XML first (12-24 delta review).
+      - name: Every part green at its newest attempt
+        if: always()
+        env:
+          PARTS: ${{ needs.focused.result }}
+        run: |
+          if [ "$PARTS" != "success" ]; then echo "::error::merge: the part jobs are $PARTS, not success"; exit 1; fi
+          echo "FOCUSED-PART-JOBS success"
+
+  ticket-rows:
+    # Route A (12-24): the laptop ticket's reading rows (qh, stage/step visibility, textshots, part tests, the batch mode),
+    # run here on the green run's own XML, the way the laptop runs them: the release's own tools in the release's own
+    # checkout, exported as the laptop exports it (CRLF, core.autocrlf=false). Main's driver (tools/ci/ticket_rows.py)
+    # makes the records; the laptop hook takes one only when this file and the driver are main's, the job is of the run's
+    # newest attempt, and the row's trace touched nothing outside the release (else it runs that row itself). What a
+    # hostile tool of the release could still do here is written in ticket_rows.py. Read-only token, no secret, no status.
+    needs: [split, focused, merge]
+    if: always() && needs.split.result == 'success' && needs.focused.result == 'success' && (needs.merge.result == 'success' || needs.split.outputs.count == '1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the release
+        uses: actions/checkout@v4
+        with:
+          path: release
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout main (the driver only)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-ci
+          sparse-checkout: tools/ci
+          persist-credentials: false
+      - name: The release as the laptop exports it (CRLF, core.autocrlf=false), with origin/main
+        run: |
+          mv main-ci "$RUNNER_TEMP/main-ci"
+          git -C release config core.autocrlf true
+          git -C release rm -q --cached -r .
+          git -C release reset -q --hard
+          git -C release config core.autocrlf false
+          git -C release fetch -q origin main:refs/remotes/origin/main
+      # Every attempt's merged XML, each in its own folder: what the laptop's `gh run download -p focused-xml-*` gets.
+      - name: The run's JUnit XML
+        uses: actions/download-artifact@v4
+        with:
+          pattern: focused-xml-${{ github.sha }}-*
+          path: ${{ runner.temp }}/xml
+      # Until main holds the driver (the release that brings it, and any run before it merges) there is no judge to run:
+      # the job stands down green with a named line and uploads nothing, and the laptop runs every row itself (no
+      # ticket-rows record = "run here"). The release's own copy is never run in its place (12-24 A2 review B1).
+      - name: Ticket rows
+        id: rows
+        run: |
+          if [ ! -f "$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py" ]; then
+            echo "TICKET-ROWS skipped: main has no tools/ci/ticket_rows.py yet; no record, the laptop runs every row"
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 -I "$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py" run --release release --xml "$RUNNER_TEMP/xml" --out "$RUNNER_TEMP/ticket-rows"
+      - name: Upload ticket rows
+        if: steps.rows.outputs.skipped != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticket-rows-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ticket-rows/*.json
+          retention-days: 14
+          if-no-files-found: error

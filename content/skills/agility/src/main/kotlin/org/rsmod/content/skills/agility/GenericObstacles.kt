@@ -42,7 +42,7 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
     private val logger = InlineLogger()
 
     /**
-     * Locs whose "Climb-over" a quest owns (the eventBus.contains guard below depends on load
+     * Locs whose op a quest or another script owns (the eventBus.contains guard below depends on load
      * order): the Goblin Cave mud pile is Dwarf Cannon's cave exit; the Hallowed Sepulchre's
      * floor-4 end gate is the sepulchre's (it pauses the floor timer).
      */
@@ -70,7 +70,7 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
             "ogre_barricade_collapsedr",
             // The Underground Pass's long pipe into the unicorn room (undergroundpass/).
             "upass_pipe6",
-        )
+        ) + BANK_STONES
 
     private enum class Kind(val labels: Set<String>) {
         ClimbOver(setOf("climb-over")),
@@ -268,11 +268,23 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
         }
     }
 
-    private companion object {
-        const val MOVE_TICKS = 2
+    public companion object {
+        /**
+         * Stepping stones crossed bank to bank in one click by generic-locs transports/BankStones.kt: every tile round
+         * each stone is blocked or water, so a hop onto one stranded the player. Part of QUEST_OWNED; BankStonesLiveTest
+         * keeps it the same set as BankStones.NAMES, both ways.
+         */
+        public val BANK_STONES: Set<String> =
+            setOf(
+                "dt2_scar_entry_stepping_stone",
+                "dt2_scar_stepping_stone_op",
+                "karamja_dungeon_stepping_stone_end",
+                "tobquest_stepping_stone",
+            )
+        private const val MOVE_TICKS = 2
         /** Tiles from which a stepping stone can be jumped onto (the bank or the previous stone). */
-        const val STONE_REACH = 2
-        const val CLIENT_CYCLES_PER_TICK = 30
+        private const val STONE_REACH = 2
+        private const val CLIENT_CYCLES_PER_TICK = 30
     }
 }
 
