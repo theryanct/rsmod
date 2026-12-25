@@ -294,7 +294,7 @@ spawn = [1364, 10265, 0]
 spawn_mode = "on_entry"
 entry = { kind = "loc_op", target = ["karuulm_hydra_room_door", "karuulm_hydra_room_door_m"], op = ["Open", "Quick-open"], land = [1356, 10259, 0] }
 exit = { kind = "via_entry", land = [1354, 10259, 0] }
-safe_logout = [1354, 10259, 0]
+safe_logout = [1311, 10188, 0]   # The owner's rule: outside every arena; the elevator's landing in the cool entrance chamber, so logging in never burns a player without boots (KaruulmHeat).
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 cannon = false
 
