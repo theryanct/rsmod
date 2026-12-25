@@ -37,8 +37,9 @@ main = "araxxor"
 variants = []
 size = 7
 respawn_ticks = 15
-# He comes for a player anywhere in his chamber, the tunnel's landing included: his hunt range is 18 from his
-# south-west tile (an estimate: the Wiki gives none; araxxor/Araxxor.kt HUNT_RANGE).
+# His hunt range is 18 from his south-west tile (an estimate: the Wiki gives none; araxxor/Araxxor.kt HUNT_RANGE).
+# Gap: an npc hunts only while a player sees it, within 15 tiles, and the tunnel's landing is 17 off, so he comes
+# for a player a couple of steps into the chamber, not on the landing.
 aggressive = true
 
 [stats.normal]

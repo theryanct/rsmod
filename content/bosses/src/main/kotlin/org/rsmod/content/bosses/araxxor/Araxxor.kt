@@ -434,8 +434,9 @@ internal object AraxxorNpcEditor : NpcEditor() {
         for (type in listOf(AraxxorNpcs.mirrorback, AraxxorNpcs.ruptura, AraxxorNpcs.acidic)) {
             edit(type) { maxRange = AraxxorScript.CHAMBER_RANGE }
         }
-        // Wiki infobox "aggressive = Yes": he comes for a player anywhere in his chamber, the tunnel's landing too (17 tiles
-        // from his south-west tile; the default hunt range of 5 never reached it, CI 51763508758). How far: an estimate.
+        // Wiki infobox "aggressive = Yes": his hunt reaches the tunnel's landing (17 tiles from his south-west tile; the
+        // default hunt range of 5 didn't). How far: an estimate. Gap: he hunts only while a player sees him, within 15
+        // tiles, so live he comes for a player a couple of steps in from the landing.
         // His chase too: past the default 7 + his reach from his spawn he would drop a player at the landing again.
         edit(AraxxorNpcs.boss) {
             huntRange = AraxxorScript.HUNT_RANGE

@@ -26,6 +26,8 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -81,6 +83,8 @@ class AraxxorStrictRouteTest {
                 relog()
                 locOp(BOSS_TUNNEL_OP, "Squeeze-through", near = BOSS_TUNNEL, radius = 0)
                 expectNear(ENTRY_LAND, radius = 0, walkable = true)
+                // Live a player sees him (and he hunts) only within 15 tiles; the landing is 17 off, so two steps in first.
+                standAt(APPROACH)
                 server("he is killed as a player kills him, and nothing he summoned is left") { player ->
                     val scope = checkNotNull(world)
                     var boss: Npc? = null
@@ -90,9 +94,13 @@ class AraxxorStrictRouteTest {
                         scope.advance()
                     }
                     val npc = checkNotNull(boss) { "he never came at $SPAWN" }
+                    // A test world shows no npc to anyone (NoopNpcInfo), and an unseen npc never hunts: shown, as the
+                    // player within 15 tiles sees him live.
+                    check(npc.coords.chebyshevDistance(player.coords) <= VIEW_TILES) { "player at ${player.coords} is out of view of ${npc.coords}" }
+                    npc.infoProtocol = ShownNpcInfo
                     assertEquals(SPAWN, npc.coords, "his spawn")
                     assertEquals(npc.type.hitpoints, npc.hitpoints, "his hitpoints before the fight")
-                    for (tile in listOf(SPAWN, ENTRY_LAND, player.coords)) {
+                    for (tile in listOf(SPAWN, ENTRY_LAND, APPROACH, player.coords)) {
                         assertTrue(AraxxorMultiwayScript.multi(tile)) { "$tile in his chamber is not multi-combat" }
                     }
                     assertTrue(!AraxxorMultiwayScript.multi(EXIT_LAND)) { "$EXIT_LAND in the cave is multi-combat" }
@@ -106,7 +114,11 @@ class AraxxorStrictRouteTest {
                         scope.advance()
                         far++
                     }
-                    check(far < FAR_TICKS) { "no drain from afar in $FAR_TICKS ticks: player at ${player.coords}, he at ${npc.coords}" }
+                    check(far < FAR_TICKS) {
+                        "no drain from afar in $FAR_TICKS ticks: player at ${player.coords}, he at ${npc.coords}; " +
+                            "huntMode=${npc.huntMode} huntRange=${npc.huntRange} seen=${npc.isAnyoneNear()} " +
+                            "interaction=${npc.interaction} huntPlayer=${npc.huntPlayer}"
+                    }
                     println("ARAXXOR-ROUTE-AFAR $far ticks: defence $defence -> ${player.stat(stats.defence)}, prayer $prayer -> ${player.stat(stats.prayer)}")
                     val fight = RealFight(scope, food = KIT.gear.food)
                     fight.fight(npc, KIT.pray, maxTicks = MAX_TICKS)
@@ -127,6 +139,11 @@ class AraxxorStrictRouteTest {
         }
         println("ARAXXOR-ROUTE $fought")
         assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
+    }
+
+    /** Seen by a player, as live within 15 tiles: the hunt runs only for an npc someone sees. */
+    private object ShownNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
     }
 
     private companion object {
@@ -162,6 +179,9 @@ class AraxxorStrictRouteTest {
         val BOSS_TUNNEL = CoordGrid(3655, 9814, 0)
         val CHAMBER_TUNNEL = CoordGrid(3648, 9814, 0)
         val ENTRY_LAND = CoordGrid(3647, 9814, 0)
+        /** Two steps in from the landing: 14 tiles from his south-west tile, inside a player's 15-tile view of npcs. */
+        val APPROACH = CoordGrid(3644, 9814, 0)
+        const val VIEW_TILES = 15
         val EXIT_LAND = CoordGrid(3658, 9814, 0)
         val SPAWN = CoordGrid(3630, 9813, 0)
 
