@@ -247,8 +247,8 @@ def _run(args, cwd, timeout=60):
 # The files that decide the early route: tools/ci/judge_files.py's JUDGE_FILES (code + data), copied here because this file
 # is installed alone (judge_files_test.py fails when the two lists differ).
 JUDGE_FILES = (
-    "tools/ci/affected_tests.py", "tools/ci/baseline_ratchet.py", "tools/ci/bundle_check.py", "tools/ci/early_boot.py",
-    "tools/ci/file_trace.py", "tools/ci/gh_logs.py", "tools/ci/integ_evidence.py", "tools/ci/judge_files.py",
+    "tools/ci/affected_tests.py", "tools/ci/baseline_ratchet.py", "tools/ci/bundle_check.py", "tools/ci/daily.py",
+    "tools/ci/early_boot.py", "tools/ci/file_trace.py", "tools/ci/full_count.py", "tools/ci/gh_logs.py", "tools/ci/integ_evidence.py", "tools/ci/judge_files.py",
     "tools/ci/list_keys.py", "tools/ci/op_new.py", "tools/ci/rail_rows.py", "tools/ci/release_evidence.py",
     "tools/ci/reuse_lines.py", "tools/ci/short_release.py", "tools/ci/stage_invisible.py", "tools/ci/ticket_checks.py",
     "tools/ci/tools_only.py", "tools/ci/uses.py", "tools/ci/verify.py", "tools/ci/verify_logic.py", "tools/ci/verify_modes.py",
