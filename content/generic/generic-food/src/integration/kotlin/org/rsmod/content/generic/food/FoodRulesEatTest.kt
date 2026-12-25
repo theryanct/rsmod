@@ -41,8 +41,9 @@ class FoodRulesEatTest {
                 val heal = player.hitpoints - 10
                 assertTrue(heal in 1..3) { "purple sweets healed $heal" }
                 seen += heal
-                // eat() waits 3 ticks, and standing regains 15 + Agility / 10 a tick on top.
-                assertTrue(player.runEnergy in gain..gain + 3 * (15 + 99 / 10)) { "run energy ${player.runEnergy}" }
+                // eat() waits 1 tick before the click and 3 after, and standing regains 15 + Agility / 10 a tick on top
+                // (run 51789124045: 1060 at Agility 1).
+                assertTrue(player.runEnergy in gain..gain + 4 * (15 + 99 / 10)) { "run energy ${player.runEnergy}" }
             }
             assertTrue(seen.size > 1) { "$SWEETS purple sweets always healed $seen" }
         }
@@ -90,7 +91,8 @@ class FoodRulesEatTest {
                 assertEquals(52, player.stat(stat)) { "$stat after the amazing kebab" }
             }
             assertEquals(10 + 7 + 99 * 24 / 100, player.hitpoints)
-            assertMessageSent(FoodRules.AMAZING)
+            // Wiki "Kebab", Effects.
+            assertMessageSent("Wow, that was an amazing kebab! You feel really invigorated.")
         }
 
     @Test
@@ -105,7 +107,7 @@ class FoodRulesEatTest {
                 random.then = 0
             }
             assertEquals(7, player.stat(stats.attack)) { "Attack 10 after the dodgy kebab" }
-            assertMessageSent(FoodRules.DODGY)
+            assertMessageSent("That tasted a bit dodgy. You feel a bit ill.")
             assertMessageSent("Eating the kebab has damaged your Attack stat.")
             player.setBaseLevel(stats.attack, 2)
             player.setCurrentLevel(stats.attack, 2)
