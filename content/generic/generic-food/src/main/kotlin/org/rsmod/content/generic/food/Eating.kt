@@ -3,11 +3,14 @@ package org.rsmod.content.generic.food
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import kotlin.math.max
+import kotlin.math.min
+import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
@@ -104,8 +107,20 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         }
         anim(FoodSeqs.eat)
         val before = player.hitpoints
-        if (food.heal > 0) {
-            statHeal(stats.hitpoints, food.heal, 0)
+        val eaten = FoodRules.eaten(food.obj, food.heal, player.baseHitpointsLvl) { lo, hi -> random.of(lo, hi) }
+        if (eaten.heal > 0) {
+            statHeal(stats.hitpoints, eaten.heal, 0)
+        }
+        for (stat in MELEE) {
+            if (eaten.melee > 0) statBoost(stat, eaten.melee, 0)
+            if (eaten.melee < 0) statDrain(stat, -eaten.melee, 0)
+        }
+        if (eaten.drainRandom > 0) {
+            statDrain(NOT_HITPOINTS[random.of(0, NOT_HITPOINTS.size - 1)], eaten.drainRandom, 0)
+        }
+        if (eaten.energyPercent > 0) {
+            val gain = constants.run_max_energy * eaten.energyPercent / 100
+            player.runEnergy = min(constants.run_max_energy, player.runEnergy + gain)
         }
         val name = type.name.lowercase()
         if (food.obj == OOMLIE_WRAP) {
@@ -123,6 +138,16 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
 
     private companion object {
         const val OOMLIE_WRAP = "cooked_oomlie"
+        /** A kebab's "Melee stats": Attack, Strength and Defence (Wiki "Kebab"). */
+        val MELEE = listOf(stats.attack, stats.strength, stats.defence)
+        /** "A random skill (except Hitpoints)" (Wiki "Kebab", "Super kebab"). */
+        val NOT_HITPOINTS =
+            listOf(
+                stats.attack, stats.defence, stats.strength, stats.ranged, stats.prayer, stats.magic, stats.cooking,
+                stats.woodcutting, stats.fletching, stats.fishing, stats.firemaking, stats.crafting, stats.smithing,
+                stats.mining, stats.herblore, stats.agility, stats.thieving, stats.slayer, stats.farming,
+                stats.runecrafting, stats.hunter, stats.construction, stats.sailing,
+            )
         const val EAT_DELAY = 3
         const val EAT_ATTACK_DELAY = 3
         const val COMBO_ATTACK_DELAY = 2
