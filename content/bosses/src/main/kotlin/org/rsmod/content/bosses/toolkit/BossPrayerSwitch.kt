@@ -23,13 +23,14 @@ public class BossPrayerSwitch(
     private val pauseTicks: Int,
     /** Hits that dealt damage needed since his last switch, as well as [switchAfterDamage]; 1: damage alone (TD). */
     private val minHits: Int = 1,
-    /** How his prayer shows: null, the overhead icon; else this (demonic gorillas change npc id, BossStyleForms). */
-    private val show: ((Npc, HitType) -> Unit)? = null,
     /**
      * Opt-in: a hit of 0 counts too, so he switches after [minHits] hits however much they dealt; then
-     * [switchAfterDamage] must be 0. Off (TD, the gorillas): only hits that dealt damage count.
+     * [switchAfterDamage] must be 0. Off (TD, the gorillas): only hits that dealt damage count. Before [show], so a
+     * caller's trailing lambda stays [show].
      */
     private val countsZeros: Boolean = false,
+    /** How his prayer shows: null, the overhead icon; else this (demonic gorillas change npc id, BossStyleForms). */
+    private val show: ((Npc, HitType) -> Unit)? = null,
 ) {
     init {
         require(styles.isNotEmpty() && HitType.Typeless !in styles) { "a prayer switch protects melee, ranged or magic" }

@@ -171,16 +171,51 @@ class HunllefFightTest {
         fight {
             val h = setUp()
             val s = script()
+            s.noTornadoes(h)
+            toFirst(h)
             s.tornadoNext(h)
             hook(h, HunllefScript.RANGED_HOOK)
             check(s.tornadoes(h).size == 1) { "full hitpoints: ${s.tornadoes(h).size} tornadoes" }
+            check(s.inStyle(h) == 1) { "the summon wasn't one of the four: ${state(h)}" }
             advance(ticks = HunllefScript.TORNADO_TICKS + 2)
             check(s.tornadoes(h).isEmpty()) { "tornadoes outlived 20 ticks: ${s.tornadoes(h).map { it.coords }}" }
             h.hitpoints = h.baseHitpointsLvl / 4
+            s.noTornadoes(h)
+            toFirst(h)
             s.tornadoNext(h)
             hook(h, HunllefScript.RANGED_HOOK)
             check(s.tornadoes(h).size == 3) { "under a third: ${s.tornadoes(h).size} tornadoes" }
         }
+
+    /** Wiki (Corrupted Hunllef, the same cycle): a summon "never" is "the last attack before switching styles". */
+    @Test
+    fun GameTestState.`a summon due on the fourth attack waits for the next style`() =
+        fight {
+            val h = setUp()
+            val s = script()
+            s.noTornadoes(h)
+            s.noPrayerOff(h)
+            toFirst(h)
+            repeat(HunllefScript.STYLE_EVERY - 1) { hook(h, styleHook(h)) }
+            check(s.inStyle(h) == HunllefScript.STYLE_EVERY - 1) { state(h) }
+            val style = s.style(h)
+            s.tornadoNext(h)
+            hook(h, styleHook(h))
+            check(s.tornadoes(h).isEmpty()) { "summoned as the fourth: ${state(h)}" }
+            check(s.style(h) != style && s.inStyle(h) == 0) { "the fourth didn't switch him: ${state(h)}" }
+            hook(h, styleHook(h))
+            check(s.tornadoes(h).isNotEmpty() && s.inStyle(h) == 1) { "no summon as the next style's first: ${state(h)}" }
+        }
+
+    /** His attacks until the next is the first of a style (no tornado or prayer orb meanwhile). */
+    private fun GameTestScope.toFirst(h: Npc) {
+        val s = script()
+        repeat(HunllefScript.STYLE_EVERY) { if (s.inStyle(h) != 0) hook(h, styleHook(h)) }
+        check(s.inStyle(h) == 0) { state(h) }
+    }
+
+    private fun GameTestScope.styleHook(h: Npc): String =
+        if (script().style(h) == HitType.Magic) HunllefScript.MAGIC_HOOK else HunllefScript.RANGED_HOOK
 
     @Test
     fun GameTestState.`the floor warns, then hurts every tick on it and not off it`() =

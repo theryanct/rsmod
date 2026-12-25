@@ -57,7 +57,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   "does not count towards one of the Hunllef's four standard attacks".
  * - In his magic style "a chance" to disable prayers (Estimate one in four, then 20 ticks without): the orb still hits.
  * - Tornadoes: every 8-11 of his attacks (Estimate) the attack is a summon of 1, 2 or 3 (by his hitpoints, Estimate)
- *   that chase the player and hit those they reach, and "always last for 20 ticks".
+ *   that chase the player and hit those they reach, and "always last for 20 ticks". A summon is one of the four, never
+ *   the fourth (Wiki "Corrupted Hunllef", the same cycle).
  * - The floor lights blue, then orange: on orange the player takes damage each tick (patterns and timings Estimate).
  * - His prayer: "Every sixth off-prayer attack ... including attacks which deal zero damage" ([PRAYER], countsZeros);
  *   his id shows it ([FORMS]). A hit into his prayer does nothing.
@@ -167,13 +168,13 @@ constructor(
             return
         }
         fight.sinceTornado++
-        if (fight.sinceTornado >= fight.tornadoAfter) {
+        // Wiki (Corrupted Hunllef, the same cycle): a summon is one of the four, "never ... the last attack before
+        // switching styles": due on the fourth, it waits for the next style's first.
+        if (fight.sinceTornado >= fight.tornadoAfter && fight.inStyle < STYLE_EVERY - 1) {
             fight.sinceTornado = 0
             fight.tornadoAfter = rollTornadoAfter()
             summon(fight, target)
-            return
-        }
-        if (chosen == HitType.Magic && npc.currentMapClock >= fight.prayerOffUntil && random.of(estimate("prayer_off_one_in")) == 0) {
+        } else if (chosen == HitType.Magic && npc.currentMapClock >= fight.prayerOffUntil && random.of(estimate("prayer_off_one_in")) == 0) {
             fight.prayerOffUntil = npc.currentMapClock + estimate("prayer_off_cooldown_ticks")
             throwAt(npc, target, HitType.Magic, HunllefSpots.prayer_travel, HunllefSpots.prayer_impact, disables = true)
         } else if (chosen == HitType.Magic) {
