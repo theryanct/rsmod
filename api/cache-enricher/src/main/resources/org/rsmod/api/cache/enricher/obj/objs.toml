@@ -31494,10 +31494,6 @@ proj_anim = 'thrown'
 speed = 3
 range = 5
 weapon_category = 'Thrown'
-anim_stance1 = 10651
-anim_stance2 = 10651
-anim_stance4 = 10651
-block_anim = 424
 projectile_travel = 2600
 projectile_launch = 2601
 

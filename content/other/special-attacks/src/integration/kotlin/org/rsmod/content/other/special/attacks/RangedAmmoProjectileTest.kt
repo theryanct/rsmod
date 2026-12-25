@@ -205,7 +205,9 @@ class RangedAmmoProjectileTest {
          *   Castle Wars arrows, the grapples.
          * - The Spine: the cache's venator talon spotanims (3988/3990) may be its own, not proven, and nothing names an
          *   attack anim or a projectile type for it either. Blisterwood stake, the hunter's spear, holy water: no attack
-         *   anim of their own named in the cache (the stake no projectile type either).
+         *   anim of their own named in the cache (the stake no projectile type either). The Sage's axe: its spotanims
+         *   are named (executioners_taxe), but of the two candidate anims, relics_executioner_attack (10649) and
+         *   relics_executioner_attack_slower (10651), nothing proves which it uses.
          * - Open: the blowpipes and Tonalztics of Ralos. No WeaponMap handles them (the only ones are Virulence,
          *   Tumeken's shadow, the powered staves and the dark bow), so a loaded toxic blowpipe takes the generic path
          *   and is refused.
@@ -227,7 +229,7 @@ class RangedAmmoProjectileTest {
                     ) +
                     gaps(setOf(TRAVEL, PROJ_TYPE, ANIM), "sotfa_forest_talon") +
                     gaps(setOf(PROJ_TYPE, ANIM), "blisterwood_stake") +
-                    gaps(setOf(ANIM), "hg_hunter_spear", "holy_water") +
+                    gaps(setOf(ANIM), "hg_hunter_spear", "holy_water", "league_executioner_weapon") +
                     gaps(
                         setOf(TRAVEL, PROJ_TYPE, ANIM),
                         "camphor_blowpipe", "camphor_blowpipe_empty", "ironwood_blowpipe", "ironwood_blowpipe_empty",
