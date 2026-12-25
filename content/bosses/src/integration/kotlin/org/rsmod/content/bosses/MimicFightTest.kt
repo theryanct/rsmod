@@ -170,6 +170,39 @@ class MimicFightTest {
             }
         }
 
+    /**
+     * Only the player he fights holds him. The fault this guards: any player under him held him (frozen) and pushed his
+     * next attack back each tick, so a second player standing under him kept him on the spot and idle while the first
+     * one killed him from across the room. Our rule, not the Wiki's (it says only that the stomp hurts each tick under
+     * him); the second player is still stomped.
+     */
+    @Test
+    fun GameTestState.`a second player under him doesn't hold him from the one he fights`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val home = boss.coords
+            player.placeAt(FAR)
+            val other =
+                registerPlayer(coords = UNDER).also { second ->
+                    second.placeAt(UNDER)
+                    second.setBaseLevel(stats.hitpoints, PLAYER_HP)
+                    second.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                }
+            boss.actionDelay = boss.currentMapClock
+            boss.opPlayer2(player, deps.ai)
+            var stomped = 0
+            var ticks = 0
+            while (boss.coords == home && ticks++ < APPROACH_TICKS) {
+                hold()
+                other.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+                stomped = maxOf(stomped, MimicScript.live!!.underTicks(boss, other))
+                check(boss.frozenUntil <= boss.currentMapClock + 1) { "tick $ticks: the other player under him holds him (frozen until ${boss.frozenUntil})" }
+            }
+            check(boss.coords != home) { "he never left for the player he fights, the other under him: at ${boss.coords}" }
+            check(stomped > 0) { "the other player under him was never stomped" }
+        }
+
     @Test
     fun GameTestState.`his step moves him one tile onto a player beside him, and the stomp follows`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->

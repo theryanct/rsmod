@@ -259,8 +259,14 @@ constructor(
         val victims = players.filter { it.isValidTarget() && under(npc, it.coords) }
         fight.under.keys.retainAll(victims.toSet())
         if (victims.isEmpty()) return
-        npc.frozenUntil = maxOf(npc.frozenUntil, now + HOLD_TICKS)
-        npc.actionDelay = maxOf(npc.actionDelay, now + ATTACK_TICKS)
+        // Only the player he fights holds him and has the stomp count as his attack (our rule, not the Wiki's: it says
+        // only that the stomp hurts each tick under him). Any player under him held him once, and pushed his next attack
+        // back: a second player standing under him kept him from walking to and attacking the one who killed him.
+        val target = (npc.interaction as? InteractionPlayer)?.target
+        if (target != null && target in victims) {
+            npc.frozenUntil = maxOf(npc.frozenUntil, now + HOLD_TICKS)
+            npc.actionDelay = maxOf(npc.actionDelay, now + ATTACK_TICKS)
+        }
         for (victim in victims) {
             val ticks = (fight.under[victim] ?: 0) + 1
             fight.under[victim] = ticks
