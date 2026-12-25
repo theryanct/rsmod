@@ -23,7 +23,9 @@ index = 53
 display = "Phantom Muspah"
 kc_key = "phantom muspah"
 wiki_page = "Phantom_Muspah"
-hooks = ["spec_attacks"]
+# His own moves, each in his script (muspah/PhantomMuspah.kt): the form switch, the spikes, the two specials, the final
+# stand with the shield, and the corruption.
+hooks = ["spec_attacks", "muspah_forms", "muspah_spikes", "muspah_specials", "muspah_final_stand", "muspah_corruption"]
 
 [npc]
 main = "muspah"

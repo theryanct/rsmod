@@ -706,6 +706,9 @@ constructor(
     public companion object {
         public const val KEY: String = "phantom_muspah"
         public const val MAIN: String = "muspah"
+        /** His spec's own hooks (specs/phantom_muspah.toml `hooks`): each is a part of this script. */
+        public val HOOKS: List<String> =
+            listOf("muspah_forms", "muspah_spikes", "muspah_specials", "muspah_final_stand", "muspah_corruption")
 
         /** The running script (tests). */
         @Volatile public var live: PhantomMuspahScript? = null
