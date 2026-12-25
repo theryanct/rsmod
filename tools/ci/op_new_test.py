@@ -967,6 +967,14 @@ want("type sweeps must-fail: a `continue` added in the deposit box loop binds no
      swept_with({DEPOSIT_KT: [("            val op = type.op.indexOfFirst",
                                "            if (type.id < 0) continue\n            val op = type.op.indexOfFirst")]})
      == [("Cook", None)])
+want("type sweeps must-fail: an early return in bindCookOp, above its `when (op)`, binds no Cook",
+     swept_with({COOK_KT: [("    ) {\n        when (op) {\n            1 -> if (!isLocOpBound",
+                            "    ) {\n        if (op > 0) return\n        when (op) {\n            1 -> if (!isLocOpBound")]})
+     == [("deposit", {"bank deposit box", "deposit box", "bank deposit chest"})])
+want("type sweeps must-fail: an early return in bindLocOp, above its isClaimed check, binds no deposit",
+     swept_with({DEPOSIT_KT: [("            }\n        if (eventBus.isClaimed(event, type.id)) {",
+                               "            }\n        if (op > 0) return false\n        if (eventBus.isClaimed(event, type.id)) {")]})
+     == [("Cook", None)])
 want("type sweeps must-fail: a fourth deposit box name (a changed line) binds no deposit",
      swept_with({DEPOSIT_KT: [('|| name == "bank deposit chest"', '|| name == "bank deposit chest" || name == "bank chest"')]})
      == [("Cook", None)])
