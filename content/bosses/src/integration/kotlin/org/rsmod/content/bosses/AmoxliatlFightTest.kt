@@ -3,8 +3,10 @@ package org.rsmod.content.bosses
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import java.util.concurrent.TimeUnit
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
@@ -27,6 +29,7 @@ import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.toolkit.BossArenaScript
+import org.rsmod.content.bosses.toolkit.BossAttackLimits
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossMovesScript
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
@@ -36,6 +39,13 @@ import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.loc.BoundLocInfo
@@ -53,17 +63,65 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class AmoxliatlFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions, val npcs: NpcList)
+    class Deps @Inject constructor(val ai: AiPlayerInteractions, val npcs: NpcList, val queues: WorldQueueList)
 
     @Test
     fun GameTestState.`her standard attack leaves an icy pool under the player`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp(SPOT)
             boss.opPlayer2(player, deps.ai)
-            advanceUntil({ findLocs(SPOT).any { it.id == ice().id } }, timeoutTicks = POOL_TICKS) {
+            advanceUntil({ iceAt(SPOT) }, timeoutTicks = POOL_TICKS) {
                 holdPlayer()
                 "no icy pool under the player; ${state(boss)}"
             }
+        }
+
+    /**
+     * BossMoves' pool tick queued its next tick from inside the world queue's walk; with another queue after it (a
+     * cleave, any later move) the walk came to that next tick in the same cycle and the pool hurt twice. Here a queue of
+     * the test's own stands after it every cycle: one pool hit a cycle, no more (BossLastingTicksTest: two at once).
+     */
+    @Test
+    @Timeout(value = 120, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    fun GameTestState.`an icy pool hurts once a tick, also with another world queue after its tick`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(SPOT)
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ iceAt(SPOT) }, timeoutTicks = POOL_TICKS) {
+                holdPlayer()
+                "no icy pool under the player; ${state(boss)}"
+            }
+            // She waits from now on: only the pool hurts the player.
+            BossAttackLimits.limit(boss, emptySet())
+            val perCycle = HashMap<Int, Int>()
+            val previous = CombatHooks.listener
+            CombatHooks.listener =
+                object : CombatListener {
+                    override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+                        if (target === player && hit.isFromNpc && hit.hitmark.npcSlot == boss.slotId && hit.type == HitType.Typeless) {
+                            perCycle.merge(mapClock.cycle, 1, Int::plus)
+                        }
+                    }
+
+                    override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {}
+
+                    override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {}
+
+                    override fun attackDelay(player: Player, cycles: Int) {}
+
+                    override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {}
+                }
+            try {
+                repeat(POOL_CHECK_TICKS) {
+                    holdPlayer()
+                    deps.queues.add(1) {}
+                    advance(ticks = 1)
+                }
+            } finally {
+                CombatHooks.listener = previous
+            }
+            check(perCycle.isNotEmpty()) { "the pool never hurt the player; ${state(boss)}" }
+            check(perCycle.values.all { it == 1 }) { "pool hits by cycle: $perCycle" }
         }
 
     @Test
@@ -99,7 +157,7 @@ class AmoxliatlFightTest {
             // 16-25 a block (Wiki); the unarmed level-1 player's punches back take a few.
             check(boss.hitpoints >= HURT_HP + 16 * count - PUNCHES) { "healed ${boss.hitpoints - HURT_HP} for $count blocks (16-25 each)" }
             val frozen = spots.flatMap { s -> (-1..1).flatMap { dx -> (-1..1).map { dz -> s.translate(dx, dz) } } }
-            check(frozen.any { t -> findLocs(t).any { it.id == ice().id } }) { "no icy pool round a shattered block" }
+            check(frozen.any { iceAt(it) }) { "no icy pool round a shattered block" }
         }
 
     @Test
@@ -133,7 +191,7 @@ class AmoxliatlFightTest {
             relog()
             advance(ticks = 2)
             val barrierType = findLocTypes { it.internalName == "amoxliatl_exit" }.first()
-            val placed = findLocs(BARRIER).firstOrNull { it.id == barrierType.id }
+            val placed = findLocs(BARRIER).firstOrNull { it.id == barrierType.id && it.coords == BARRIER }
             check(placed != null) { "no ice barrier at $BARRIER after a login: ${findLocs(BARRIER).map { it.id }.toList()}" }
             val barrier = BoundLocInfo(placed, barrierType)
             advance(ticks = 8)
@@ -206,10 +264,13 @@ class AmoxliatlFightTest {
         }
     }
 
+    /** An icy pool on [tile] itself (findLocs gives the whole zone's locs). */
+    private fun GameTestScope.iceAt(tile: CoordGrid): Boolean = findLocs(tile).any { it.id == ice().id && it.coords == tile }
+
     private fun GameTestScope.state(boss: Npc): String =
         "player hp=${player.hitpoints} at ${player.coords}; amoxliatl hp=${boss.hitpoints} at ${boss.coords} " +
             "interaction=${boss.interaction} fired=${BossSpecEngine.fired} " +
-            "icy pools within 8: ${(-8..8).flatMap { dx -> (-8..8).map { dz -> player.coords.translate(dx, dz) } }.filter { t -> findLocs(t).any { it.id == ice().id } }}"
+            "icy pools within 8: ${(-8..8).flatMap { dx -> (-8..8).map { dz -> player.coords.translate(dx, dz) } }.filter { iceAt(it) }}"
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
@@ -242,6 +303,8 @@ class AmoxliatlFightTest {
         const val PUNCHES = 10
         /** Her attack (8 ticks), the pool 3 ticks after, with room. */
         const val POOL_TICKS = 16
+        /** Ticks the player stands on the pool for the once-a-tick check (her pools last longer). */
+        const val POOL_CHECK_TICKS = 5
         /** The icicle lands 5 ticks after (spec), with room. */
         const val ICICLE_TICKS = 7
         /** The blocks shatter after 15 ticks (Wiki), with room. */

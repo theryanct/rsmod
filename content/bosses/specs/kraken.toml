@@ -1,0 +1,99 @@
+# The Kraken (Kraken Cove boss room). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Kraken" + "Kraken/Strategies" + "Enormous Tentacle":
+# - He sleeps as the large whirlpool, with four small whirlpools (Enormous Tentacles) around him. Disturbing a small
+#   one raises its tentacle; the large one rises only once all four are up. A fishing explosive used on the large one
+#   raises all five at once. The kraken_whirlpools hook (kraken/Kraken.kt) does both. The small whirlpools' tiles: from
+#   another server's code (its instance: region locals 35,50 35,54 44,50 44,54 round his 38,50), no Wiki tile.
+# - Only magic hurts him fully: ranged does 1/7 of its damage (a roll of 0 stays 0, else at least 1: Mod Ash), melee
+#   can't hurt him.
+# - He and the tentacles attack with typeless magic: protection prayers don't help.
+# Not built: the tentacles' accuracy (each of their hits rolls 0 to 2; his own rolls); the 25,000-coin private instance; the
+#   Wiki's rule that he can only be fought on a Slayer task (no entry condition, by the owner's rule). The Wiki's
+#   task rule covers every monster in the cove (its cave krakens and the boss room), not only him: none of it is built.
+key = "kraken"
+index = 36
+display = "Kraken"
+kc_key = "kraken"
+wiki_page = "Kraken"
+hooks = ["spec_attacks", "kraken_whirlpools"]
+
+[npc]
+main = "slayer_kraken_boss"
+variants = []
+size = 4
+# Wiki: 10-14 ticks (the importer takes the low end).
+respawn_ticks = 10
+aggressive = false
+hurt_by = ["magic"]
+hurt_less_by = ["ranged"]
+hurt_less_divisor = 7
+
+[stats.normal]
+hitpoints = 255
+attack = 1
+strength = 1
+defence = 1
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 130
+def_light = 300
+def_standard = 300
+def_heavy = 300
+immune_poison = false
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Wiki: typeless magic (100% prayer penetration), max 28, every 4 ticks; the hit lands before the projectile arrives.
+# The projectile looks like Fire Wave. Only once he has risen (asleep he never fights back: kraken/Kraken.kt).
+[[attacks]]
+name = "fire_wave"
+style = "magic"
+max_hit = 28
+range = 10   # Estimate: no source gives his range.
+speed = 4
+anim = "swan_queen_spellcast"
+projectile = "firewave_travel"
+impact_delay = 1
+when = "slayer_kraken_boss"
+special = "magic_through_prayer"
+
+[[specials]]
+name = "magic_through_prayer"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hits"
+# Strategies: "Kraken's attacks are fairly inaccurate": his accuracy roll (magic 1, live) against the player's defence.
+params = { hits = [{ through_prayer = true, delay = 1, accuracy = true }] }
+
+[arena]
+# The boss room north of the crevice (real map: entrance 2280,10017 on its tile's south edge, exit 2280,10021 on its
+# north edge; the room's walls span x 2265-2295, z 10022-10045). The Kraken at the Wiki's 2278,10034.
+area = [[2265, 10022], [2295, 10045], 0]
+spawn = [2278, 10034, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "slayer_cave_kraken_boss_entrance", op = "Enter", peek = "Peek", land = [2280, 10022, 0] }
+exit = { kind = "loc_op", target = "slayer_cave_kraken_boss_exit", op = "Use", land = [2280, 10016, 0] }
+safe_logout = [2280, 10016, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "494"
+
+[tips]
+lines = [
+  "Disturb the four small whirlpools first, or use a fishing explosive on the large one.",
+  "Use magic: ranged does a seventh of its damage, and melee can't reach him.",
+  "Protection prayers don't block his or the tentacles' attacks.",
+]
