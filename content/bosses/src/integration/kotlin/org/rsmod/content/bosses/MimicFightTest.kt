@@ -49,6 +49,7 @@ import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -65,7 +66,15 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class MimicFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions, val npcs: NpcList, val objRepo: ObjRepository, val index: AreaIndex)
+    class Deps
+    @Inject
+    constructor(
+        val ai: AiPlayerInteractions,
+        val npcs: NpcList,
+        val objRepo: ObjRepository,
+        val index: AreaIndex,
+        val collision: CollisionFlagMap,
+    )
 
     @Test
     fun `the stomp's damage climbs 1-1-1-2-2-2-3 and stops at 6`() {
@@ -175,7 +184,10 @@ class MimicFightTest {
 
     /**
      * Not frozen, he doesn't stand off and throw: he walks in beside the player (not diagonally) and fights there, his
-     * melee or his step onto them; no candy comes while he is away from them.
+     * melee or his step onto them; no candy comes while he is away from them. The Wiki has him walking after the player,
+     * though not among his attacks: a freeze lets the player avoid his melee completely (The_Mimic, line 60); frozen in
+     * place he has neither melee nor stomp on a player who stays away (The_Mimic/Strategies, line 28); and the player is
+     * told to keep moving so as not to be backed into a corner (The_Mimic/Strategies, line 305).
      */
     @Test
     fun GameTestState.`unfrozen, he walks in from across the room and fights beside the player`() = approach(FAR)
@@ -209,7 +221,9 @@ class MimicFightTest {
             fun state() =
                 "${boss.coords.x},${boss.coords.z} mode=${boss.mode} int=${boss.interaction?.let { "${it::class.simpleName} ap=${it.apRange}" }} " +
                     "route=${boss.routeRequest?.let { it::class.simpleName }} frozen=${boss.frozenUntil} delay=${boss.actionDelay} " +
-                    "clock=${boss.currentMapClock} range=${boss.visType.attackRange} chase=${boss.visType.giveChase} max=${boss.visType.maxRange}"
+                    "clock=${boss.currentMapClock} range=${boss.visType.attackRange} chase=${boss.visType.giveChase} max=${boss.visType.maxRange} " +
+                    "move=${boss.moveRestrict} collision=${boss.collisionStrategy?.let { it::class.simpleName }} " +
+                    "edges=${edges(deps, boss)}"
             while (!NpcAttackChoosers.meleeReach(boss, player) && ticks++ < APPROACH_TICKS) {
                 if (trail.size < TRAIL) trail += state()
                 check(MimicScript.live!!.candiesOf(boss) == candies) { "he threw candies from ${boss.coords} at $from instead of coming in" }
@@ -387,6 +401,22 @@ class MimicFightTest {
             if (player.hitpoints < LOW_HP) player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
         }
         return out
+    }
+
+    /**
+     * The collision flags (hex) of each tile his 5x5 would step onto, one row or column off each side (w, e, s, n):
+     * a nonzero flag on a leading edge refuses that step.
+     */
+    private fun edges(deps: Deps, boss: Npc): String {
+        val sw = boss.coords
+        val size = boss.visType.size
+        fun flags(tiles: List<CoordGrid>) = tiles.joinToString(",") { Integer.toHexString(deps.collision[it.x, it.z, it.level]) }
+        val w = (0 until size).map { sw.translate(-1, it) }
+        val e = (0 until size).map { sw.translate(size, it) }
+        val s = (0 until size).map { sw.translate(it, -1) }
+        val n = (0 until size).map { sw.translate(it, size) }
+        val own = Integer.toHexString(deps.collision[sw.x, sw.z, sw.level])
+        return "own=$own w=[${flags(w)}] e=[${flags(e)}] s=[${flags(s)}] n=[${flags(n)}]"
     }
 
     private fun GameTestScope.hold() {

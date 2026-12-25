@@ -97,6 +97,8 @@ class MimicRouteTest {
                                 }
                                 scope.advance()
                             },
+                            // In a failure's message (a red's stdout isn't in the log).
+                            story = { "damage taken by source $taken; dodged sweets $dodged times; stepped out $stepsOut times" },
                         )
                     try {
                         fight.fight(boss, KIT.pray, maxTicks = KILL_TICKS)
