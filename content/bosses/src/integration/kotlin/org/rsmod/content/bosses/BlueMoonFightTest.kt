@@ -20,6 +20,8 @@ import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
@@ -86,6 +88,7 @@ class BlueMoonFightTest {
         val varbits: VarBitTypeList,
         val attacks: BossSpecAttacks,
         val locTypes: LocTypeList,
+        val ai: AiPlayerInteractions,
     )
 
     @Test
@@ -350,6 +353,25 @@ class BlueMoonFightTest {
             }
         }
 
+    @Test
+    fun GameTestState.`a relog during a storm's walk keeps the player's run setting`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            boss.actionDelay = Int.MAX_VALUE
+            player.setActiveMoveSpeed(MoveSpeed.Run)
+            fight.fullMoonNext = false
+            script().special(fight)
+            var waited = 0
+            while (script().storms(fight).isEmpty() && waited++ < STORM_WAIT) advance(ticks = 1)
+            val storm = checkNotNull(script().storms(fight).firstOrNull()) { "no storm came" }
+            player.placeAt(storm.coords)
+            advance(ticks = 1)
+            check(player.varMoveSpeed == MoveSpeed.Walk) { "the storm's hit didn't make the player walk" }
+            relog()
+            check(player.varMoveSpeed == MoveSpeed.Run) { "run setting ${player.varMoveSpeed} after a relog mid-walk, before Run" }
+        }
+
     /**
      * With no room in the pack for the weapon (the Wiki says nothing of a full pack): it stays worn, never dropped or
      * lost, and the player's hits on the glyph's block count as punches.
@@ -429,8 +451,7 @@ class BlueMoonFightTest {
             check(player.vars[subdued] == 0) { "the claim left her mark" }
             val paid = player.inv.occupiedSpace()
             check(paid > 0) { "the claim paid nothing" }
-            claim(deps)
-            assertMessageSent(LunarChestScript.EMPTY_MESSAGE)
+            check(claim(deps, until = LunarChestScript.EMPTY_MESSAGE)) { "no empty-chest message on the second claim" }
             check(player.inv.occupiedSpace() == paid) { "a second claim paid again" }
         }
 
@@ -469,8 +490,8 @@ class BlueMoonFightTest {
         var damage = 0
         var ticks = 0
         boss.actionDelay = 0
-        // She attacks a player who attacks her.
-        boss.queueHit(player, 1, HitType.Magic, 0)
+        // She attacks the player (a 0 hit on her started no fight: run 51862753600).
+        boss.opPlayer2(player, deps.ai)
         while (ticks++ < MEASURE_TICKS && fight.allAttacks - start < MEASURED_ATTACKS) {
             player.placeAt(if (onGlyph) script.glyph(fight) else offGlyph(deps, fight))
             fight.movedAt = deps.clock.cycle
@@ -513,19 +534,28 @@ class BlueMoonFightTest {
         for (i in 0 until player.inv.size) if (player.inv[i]?.id == obj.id) player.inv[i] = null
     }
 
-    /** The Lunar Chest's Claim, from beside it (its op as the chest's loc type has it). */
-    private fun GameTestScope.claim(deps: Deps) {
+    /**
+     * The Lunar Chest's Claim, from beside it (its op as the chest's loc type has it). Each tick clears the messages
+     * before it runs: [until] is looked for after every tick of the claim; true once seen.
+     */
+    private fun GameTestScope.claim(deps: Deps, until: String? = null): Boolean {
         val type = deps.locTypes.values.first { it.internalName == CHEST }
         val chest = checkNotNull(findLoc(CHEST_NEAR, type)) { "no $CHEST by $CHEST_NEAR" }
         val bound = BoundLocInfo(chest, type)
         player.placeAt(CHEST_NEAR)
+        advance(ticks = 1)
         when (type.op.indexOfFirst { it.equals("Claim", ignoreCase = true) } + 1) {
             1 -> player.opLoc1(bound)
             2 -> player.opLoc2(bound)
             3 -> player.opLoc3(bound)
             else -> error("$CHEST has no Claim: ${type.op.toList()}")
         }
-        advance(ticks = CLAIM_TICKS)
+        var seen = false
+        repeat(CLAIM_TICKS) {
+            advance(ticks = 1)
+            if (until != null && !seen) seen = runCatching { assertMessageSent(until) }.isSuccess
+        }
+        return seen
     }
 
     private fun GameTestScope.kill(boss: Npc) {
@@ -599,7 +629,8 @@ class BlueMoonFightTest {
         const val HURT = 200
         /** specs/blue_moon.toml [estimates] storm_ticks, and room. */
         const val STORM_WAIT = 40
-        const val DEATH_TICKS = 4
+        /** Her death seq npc_djinn_01_ending (6 ticks), the hit's tick and room. */
+        const val DEATH_TICKS = 10
         const val BIG_HIT = 99
         /** specs/blue_moon.toml [estimates] freeze_ticks, and room. */
         const val FREEZE_WAIT = 40
@@ -609,8 +640,8 @@ class BlueMoonFightTest {
         val OUTSIDE = CoordGrid(1440, 9653, 0)
         const val MELEE_HIT = 10
         const val CHEST = "chest_sun01_default01"
-        /** Beside the Lunar Chest (BlueMoonRouteTest stands there to claim). */
-        val CHEST_NEAR = CoordGrid(1512, 9579, 0)
+        /** Beside the Lunar Chest, south of its 3x3 (1512,9579 is its own south-west tile), in its zone. */
+        val CHEST_NEAR = CoordGrid(1512, 9578, 0)
         const val CLAIM_TICKS = 6
         val BURNS = listOf(1, 2, 4, 8, 16, 16)
 
@@ -631,6 +662,7 @@ class BlueMoonFightTest {
                 PlayerDeathScript::class,
                 PrayerTabScript::class,
                 BossToolkitScript::class,
+                LunarChestScript::class,
                 BossSpecEngineScript::class,
                 BossArenaScript::class,
                 BossMovesScript::class,
