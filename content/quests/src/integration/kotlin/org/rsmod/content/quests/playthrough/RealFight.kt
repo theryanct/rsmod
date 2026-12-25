@@ -76,6 +76,11 @@ internal class RealFight(
     private val safe: (Npc) -> Boolean = { false },
     /** What led up to it, for a failure. */
     private val story: () -> String = { "" },
+    /**
+     * What a player does of their own each tick against [Npc]'s fight, by real clicks (stepping off acid, turning on a
+     * minion); true: it holds up the Attack click on him this tick, as eating does.
+     */
+    private val react: (Npc) -> Boolean = { false },
 ) {
     private val player
         get() = scope.player
@@ -154,14 +159,15 @@ internal class RealFight(
             check(now > 0) { "the player died: ${state()}" }
             if (ticks - start > maxTicks) watch.checkLost()
             check(ticks - start <= maxTicks) { "not over after $maxTicks ticks: ${state()}" }
-            watch.ticked(busy = ticks < busyUntil)
+            val reacting = npc.isSlotAssigned && npc.hitpoints > 0 && react(npc)
+            watch.ticked(busy = ticks < busyUntil || reacting)
             watch.checkStyle()
             if (now * 2 < player.baseHitpointsLvl && ticks >= busyUntil && holds(food)) {
                 held(food, "Eat")
                 eaten++
                 busyUntil = ticks + BUSY
             }
-            if (npc.isSlotAssigned && npc.hitpoints > 0 && player.interaction == null && !player.isDelayed) attack(npc)
+            if (!reacting && npc.isSlotAssigned && npc.hitpoints > 0 && player.interaction == null && !player.isDelayed) attack(npc)
         }
         check(over(npc)) { "he left: ${state()}" }
         check(pray == null || prayed > prayedBefore) { "$pray was never on: ${state()}" }
@@ -220,16 +226,17 @@ internal class RealFight(
 
         /** The client's inventory buttons for an item's ops 1 to 5. */
         val HELD_OPS = listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
+    }
+}
 
-        fun GameTestScope.clickAttack(npc: Npc) {
-            when (val slot = npc.visType.op.toList().indexOfFirst { it.equals("Attack", ignoreCase = true) } + 1) {
-                1 -> player.opNpc1(npc)
-                2 -> player.opNpc2(npc)
-                3 -> player.opNpc3(npc)
-                4 -> player.opNpc4(npc)
-                5 -> player.opNpc5(npc)
-                else -> error("${npc.visType.internalName} has no Attack (slot $slot of ${npc.visType.op.toList()})")
-            }
-        }
+/** Clicks Attack on [npc], by the slot of its Attack option. */
+internal fun GameTestScope.clickAttack(npc: Npc) {
+    when (val slot = npc.visType.op.toList().indexOfFirst { it.equals("Attack", ignoreCase = true) } + 1) {
+        1 -> player.opNpc1(npc)
+        2 -> player.opNpc2(npc)
+        3 -> player.opNpc3(npc)
+        4 -> player.opNpc4(npc)
+        5 -> player.opNpc5(npc)
+        else -> error("${npc.visType.internalName} has no Attack (slot $slot of ${npc.visType.op.toList()})")
     }
 }

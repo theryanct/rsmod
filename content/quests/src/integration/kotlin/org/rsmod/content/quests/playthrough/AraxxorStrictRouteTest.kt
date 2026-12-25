@@ -14,6 +14,7 @@ import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -26,8 +27,13 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -120,8 +126,17 @@ class AraxxorStrictRouteTest {
                             "interaction=${npc.interaction} huntPlayer=${npc.huntPlayer}"
                     }
                     println("ARAXXOR-ROUTE-AFAR $far ticks: defence $defence -> ${player.stat(stats.defence)}, prayer $prayer -> ${player.stat(stats.prayer)}")
-                    val fight = RealFight(scope, food = KIT.gear.food)
-                    fight.fight(npc, KIT.pray, maxTicks = MAX_TICKS)
+                    val probe = FightProbe(scope, npc)
+                    val dodge = Dodge(scope)
+                    val fight =
+                        RealFight(scope, food = KIT.gear.food, tick = { scope.advance(); probe.ticked() }, react = dodge::react)
+                    val previous = CombatHooks.listener
+                    CombatHooks.listener = probe
+                    try {
+                        fight.fight(npc, KIT.pray, maxTicks = MAX_TICKS)
+                    } finally {
+                        CombatHooks.listener = previous
+                    }
                     var waited = 0
                     while (AraxxorBrood.summoned(npc).isNotEmpty() && waited++ < DEATH_TICKS) scope.advance()
                     val left = AraxxorBrood.summoned(npc)
@@ -141,6 +156,133 @@ class AraxxorStrictRouteTest {
         assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
     }
 
+    /**
+     * What a player does in his fight besides attacking him (Wiki "Araxxor/Strategies"), by real clicks: a ruptura araxyte
+     * that hatched is killed before it reaches them (its explosion hurts within 3 tiles); standing on acid, they walk to a
+     * free tile beside him and attack again. His numbers are untouched.
+     */
+    private class Dodge(private val scope: GameTestScope) {
+        private val pool = scope.findLocTypes { it.internalName == POOL }.map { it.id }.toSet()
+        private var stepTo: CoordGrid? = null
+        private var stepTicks = 0
+        private var onRuptura: Npc? = null
+
+        private fun acid(c: CoordGrid): Boolean = scope.findLocs(c).any { it.id in pool }
+
+        fun react(boss: Npc): Boolean {
+            val p = scope.player
+            val ruptura = AraxxorBrood.araxytes(boss).firstOrNull { it.type.internalName == RUPTURA && it.hitpoints > 0 }
+            if (ruptura != null) {
+                if (onRuptura !== ruptura || p.interaction == null) {
+                    println("ARAXXOR-REACT ${scope.mapClock.cycle}: attack the ruptura at ${ruptura.coords} from ${p.coords}")
+                    scope.clickAttack(ruptura)
+                    onRuptura = ruptura
+                    stepTo = null
+                }
+                return true
+            }
+            onRuptura = null
+            val going = stepTo
+            if (going != null) {
+                if (p.coords != going && ++stepTicks <= STEP_TICKS) return true
+                stepTo = null
+            }
+            if (!acid(p.coords)) return false
+            val free = besideHim(boss).filter { it != p.coords && !acid(it) }.minByOrNull { it.chebyshevDistance(p.coords) } ?: return false
+            println("ARAXXOR-REACT ${scope.mapClock.cycle}: off the acid at ${p.coords} to $free")
+            with(scope) { p.moveGameClick(free) }
+            stepTo = free
+            stepTicks = 0
+            return true
+        }
+
+        /** The ring of tiles around his body: within his melee reach. */
+        private fun besideHim(boss: Npc): List<CoordGrid> {
+            val c = boss.coords
+            val s = boss.size
+            return (c.x - 1..c.x + s).flatMap { x -> (c.z - 1..c.z + s).map { z -> CoordGrid(x, z, c.level) } }
+                .filter { it.x !in c.x until c.x + s || it.z !in c.z until c.z + s }
+        }
+
+        private companion object {
+            const val POOL = "araxxor_acidpool"
+            const val RUPTURA = "araxxor_minion_explode"
+            /** A step of a few tiles, then back to attacking. */
+            const val STEP_TICKS = 4
+        }
+    }
+
+    /**
+     * Prints the fight as it goes (ARAXXOR-HIT / -ATTACK / -TICK): each hit queued on the player with its source and the
+     * prayers on, each of his attacks with the ticks since the one before, and each tick the player lost health with the
+     * pool under him and the araxytes alive. RealFight's FightWatch chains to it ([CombatHooks] holds one listener).
+     */
+    private class FightProbe(private val scope: GameTestScope, private val boss: Npc) : CombatListener {
+        private val pool = scope.findLocTypes { it.internalName == "araxxor_acidpool" }.map { it.id }.toSet()
+        private var lastAttack = -1
+        private var hp = scope.player.hitpoints
+        private var lines = 0
+
+        private fun now(): Int = scope.mapClock.cycle
+
+        private fun out(line: String) {
+            if (lines++ < MAX_LINES) println(line)
+        }
+
+        private fun source(slot: Int): String {
+            if (slot == boss.slotId) return "araxxor"
+            val minion = AraxxorBrood.summoned(boss).firstOrNull { it.slotId == slot } ?: return "npc slot $slot"
+            return "${minion.type.internalName}@${minion.coords}"
+        }
+
+        private fun prayers(): String {
+            val p = scope.player
+            val on = listOf("melee" to varbits.protect_from_melee, "missiles" to varbits.protect_from_missiles, "magic" to varbits.protect_from_magic)
+                .filter { p.vars[it.second] == 1 }.map { it.first }
+            return if (on.isEmpty()) "none" else on.joinToString("+")
+        }
+
+        private fun onPool(): Boolean = scope.findLocs(scope.player.coords).any { it.id in pool }
+
+        private fun brood(): String =
+            AraxxorBrood.araxytes(boss).joinToString(prefix = "[", postfix = "]") {
+                "${it.type.internalName}@${it.coords} interaction=${it.interaction?.javaClass?.simpleName} huntPlayer=${it.huntPlayer}"
+            }
+
+        fun ticked() {
+            val p = scope.player
+            if (p.hitpoints < hp) out("ARAXXOR-TICK ${now()}: hp $hp -> ${p.hitpoints} at ${p.coords} pool=${onPool()} prayer=${prayers()} araxytes=${brood()}")
+            hp = p.hitpoints
+        }
+
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+            if (target !== scope.player) return
+            val from = if (hit.isFromNpc) source(hit.hitmark.npcSlot) else "no npc"
+            out("ARAXXOR-HIT ${now()}: ${hit.type} ${hit.damage} (after prayer) from $from in $delay; prayer=${prayers()} at ${scope.player.coords} pool=${onPool()}")
+        }
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {
+            if (source === boss && target === scope.player) out("ARAXXOR-ROLL ${now()}: $style ${if (success) "hit" else "miss"}")
+        }
+
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
+            if (source !== boss || target !== scope.player) return
+            val since = if (lastAttack < 0) "first" else "${now() - lastAttack} ticks after the last"
+            lastAttack = now()
+            out("ARAXXOR-ATTACK ${now()}: $style max $max (before prayer), $since; he at ${boss.coords}, hp ${boss.hitpoints}")
+        }
+
+        override fun attackDelay(player: Player, cycles: Int) {}
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
+            if (source === boss) out("ARAXXOR-SPECIAL ${now()}: $name")
+        }
+
+        private companion object {
+            const val MAX_LINES = 600
+        }
+    }
+
     /** Seen by a player, as live within 15 tiles: the hunt runs only for an npc someone sees. */
     private object ShownNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
@@ -151,13 +293,23 @@ class AraxxorStrictRouteTest {
         const val ARAXXOR = "araxxor"
 
         /**
+         * The end game melee set with a crush weapon in place of the rapier: his stab defence is 160, crush 15 (Wiki
+         * "Araxxor"), and Strategies lists crush weapons for melee, the Inquisitor's mace among them (a 4-tick "Spiked"
+         * weapon as the rapier; its first style, Pound, is crush).
+         */
+        val CRUSH_MELEE =
+            CombatGear.END_GAME_MELEE.let {
+                CombatGear("end game melee, crush", it.stats, weapon = "inquisitors_mace", armour = it.armour, food = it.food)
+            }
+
+        /**
          * Wiki "Araxxor/Strategies": "Melee is the recommended combat style"; the end game set (99s, Protect from Melee
          * "significantly" cuts his melee). Food and doses: an estimate of a normal trip.
          */
         val KIT =
             FightKit(
-                CombatGear.END_GAME_MELEE,
-                "Wiki, Araxxor/Strategies: melee with Protect from Melee; the end game set is 99 (supplies an estimate)",
+                CRUSH_MELEE,
+                "Wiki, Araxxor/Strategies: melee with a crush weapon and Protect from Melee; the end game set is 99 (supplies an estimate)",
                 food = 18,
                 pray = "protect_from_melee",
                 restores = 6,
