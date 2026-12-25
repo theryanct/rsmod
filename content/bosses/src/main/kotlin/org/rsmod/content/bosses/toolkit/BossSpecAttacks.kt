@@ -663,10 +663,13 @@ constructor(
             val delay = hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay)
             // `prayer_at_landing`: the player's prayer is judged as it lands, not as it is thrown (a hit is judged as it
             // is queued): Amoxliatl's icicle, thrown as her prayers go off ("Protect from Magic, put back on, negates it").
-            // `unless_hidden`: judged as it lands: a player the boss can't see then (a pillar between them, the real
-            // map's line of sight to his footprint) is missed, with `hidden_message` (Duke Sucellus's Freezing Gaze).
+            // `unless_hidden`: judged as it lands, `delay` ticks after the attack (the attack's tick is 0): a player the
+            // boss can't see then (a pillar between them, the real map's line of sight to his footprint) is missed, with
+            // `hidden_message` (Duke Sucellus's Freezing Gaze, Wiki: "not standing directly behind a pillar 5 ticks (3
+            // seconds) after the attack is initiated"). Where the player stands as that tick begins counts: the world
+            // queue runs before players move, and the hit queued then lands in the same tick.
             if (hit.unlessHidden && delay > 1) {
-                queues.add(delay - 1) {
+                queues.add(delay) {
                     if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !target.isSlotAssigned) return@add
                     if (hidden(npc, target)) {
                         hit.hiddenMessage?.let { target.mes(it) }

@@ -17,6 +17,9 @@ internal object StationaryNpcs : NpcReferences() {
      * the wall beast it becomes never leave their wall tile (no wander, no chase). */
     val swamp_wallbeast = find("swamp_wallbeast")
     val swamp_wallbeast_combat = find("swamp_wallbeast_combat")
+    /* Duke Sucellus (bosses specs/duke_sucellus.toml) sits in his alcove: the cache gives him no walk anim and turnspeed
+     * 0. Without this he walked out of it to see a player behind a pillar (DukeSucellusFightTest, CI 51247261555). */
+    val duke_sucellus_awake = find("duke_sucellus_awake")
     /* Ryan (2026-11-29): stands at his hut's counter window, Lumber Yard (the Wiki map has r=4). */
     val poh_sawmill_opp = find("poh_sawmill_opp")
     /* Ryan (2026-11-29): Filliman stays in the middle of the Nature Spirit stones; wandering pulled
@@ -79,6 +82,10 @@ internal object StationaryNpcEditor : NpcEditor() {
             moveRestrict = nomove
         }
         edit(StationaryNpcs.swamp_wallbeast_combat) {
+            wanderRange = 0
+            moveRestrict = nomove
+        }
+        edit(StationaryNpcs.duke_sucellus_awake) {
             wanderRange = 0
             moveRestrict = nomove
         }
