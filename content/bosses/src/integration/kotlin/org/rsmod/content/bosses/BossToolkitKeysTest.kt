@@ -228,7 +228,7 @@ class BossToolkitKeysTest {
      */
     @Test
     fun GameTestState.`a lasting_pool forms on the nth nearest listed tile, drains prayer, only below its line`() =
-        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, BossMovesScript::class) { deps ->
             val boss = spawnBoss(OPEN_BOSS)
             player.placeAt(OPEN)
             setUpPlayer()
@@ -256,7 +256,7 @@ class BossToolkitKeysTest {
     /** Without the new keys a lasting_pool is the old one: on the player's tile, with a loc, no prayer drain. */
     @Test
     fun GameTestState.`a lasting_pool without the new keys forms on the player's tile and drains nothing`() =
-        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, BossMovesScript::class) { deps ->
             val boss = spawnBoss(OPEN_BOSS)
             player.placeAt(OPEN)
             setUpPlayer()
