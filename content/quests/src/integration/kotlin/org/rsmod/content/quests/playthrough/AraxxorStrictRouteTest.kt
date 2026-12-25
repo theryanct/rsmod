@@ -3,6 +3,7 @@
 package org.rsmod.content.quests.playthrough
 
 import it.unimi.dsi.fastutil.shorts.ShortArrayList
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import jakarta.inject.Inject
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -212,13 +213,20 @@ class AraxxorStrictRouteTest {
 
         fun react(boss: Npc): Boolean {
             val p = scope.player
+            // An attack the game refuses (the broad bolts had no projectile: 22 clicks did nothing) fails at once.
+            for (message in scope.client.filterIsInstance<MessageGame>()) {
+                check(REFUSALS.none { message.message.startsWith(it) }) {
+                    "the attack was refused at ${scope.mapClock.cycle}: \"${message.message}\" with ${p.worn[Wearpos.RightHand.slot]} and ${p.worn[Wearpos.Quiver.slot]}"
+                }
+            }
             // Standing still: on the same tile as the tick before (a walk through acid moves every tick).
             val still = p.coords == last
             last = p.coords
             val onAcid = acid(p.coords)
             val brood = AraxxorBrood.araxytes(boss).filter { alive(it) }
-            // A ruptura walks at the player: met once it is near, not chased across the room.
-            val ruptura = brood.firstOrNull { it.type.internalName == RUPTURA && gap(it) <= RUPTURA_MEET }
+            // A ruptura walks at the player and blows up beside them (49 and 49 when the mace walked into it): shot with
+            // the crossbow from where the player stands once it is in range, never walked to.
+            val ruptura = brood.firstOrNull { it.type.internalName == RUPTURA && gap(it) <= XBOW_RANGE }
             // Strategies: the acidic araxyte's ranged "can deal up to 15": gone to and killed (under Protect from
             // Missiles, see [prayer]). The mirrorback: "Attacking the spider directly with a melee weapon will result in
             // the player taking 50% of the damage they deal to it as recoil"; "Attacking it with ranged, magic, or with a
@@ -236,8 +244,9 @@ class AraxxorStrictRouteTest {
                 val out = besideHim(boss).filter { it !in line && !acid(it) }.minByOrNull { it.chebyshevDistance(p.coords) }
                 if (out != null) return walk(out, "out of the cleave")
             }
-            // The crossbow for the mirrorback, the mace for everything else (one Wield click a tick).
-            val wanted = if (target != null && target.type.internalName == MIRRORBACK) XBOW else MACE
+            // The crossbow for the mirrorback and a ruptura, the mace for everything else (one Wield click a tick).
+            val shot = target != null && target.type.internalName in SHOT
+            val wanted = if (shot) XBOW else MACE
             if (fight.holds(wanted)) {
                 println("ARAXXOR-REACT ${scope.mapClock.cycle}: wield the $wanted at ${p.coords}")
                 fight.held(wanted, "Wield")
@@ -246,9 +255,9 @@ class AraxxorStrictRouteTest {
             }
             if (target != null) {
                 if (target !== ruptura && pending()) return true
-                if (target.type.internalName == MIRRORBACK) {
+                if (shot) {
                     if (onAcid && still && stepTo == null && step(boss, "off the acid")) return true
-                    return attack(target, MIRRORBACK)
+                    return attack(target, target.type.internalName.orEmpty())
                 }
                 // Still in a pool beside it (or with no way on): to the nearest free tile beside it, then attack again.
                 if (target !== ruptura && onAcid && still && stepTo == null) {
@@ -265,10 +274,11 @@ class AraxxorStrictRouteTest {
         }
 
         /**
-         * Strategies: Protect from Melee beside him, where he uses his melee; away from him (killing a minion, stepping
-         * off acid) Protect from Missiles. Switched by the prayer tab's clicks ([RealFight]'s prayFor).
+         * Strategies: Protect from Melee beside him (a tile off his body, corners too: a cleave of 36 landed at a corner
+         * under Missiles), where he uses his melee; further off (shooting a minion, stepping off acid) Protect from
+         * Missiles. Switched by the prayer tab's clicks ([RealFight]'s prayFor).
          */
-        fun prayer(boss: Npc): String = if (scope.player.coords in besideHim(boss)) MELEE_PRAYER else MISSILES_PRAYER
+        fun prayer(boss: Npc): String = if (gap(boss) <= 1) MELEE_PRAYER else MISSILES_PRAYER
 
         /**
          * The cleave's 1x3 line through [at], across the line from his centre to it (as araxxor/Araxxor.kt cleaveTiles:
@@ -401,15 +411,14 @@ class AraxxorStrictRouteTest {
             const val STEP_TICKS = 4
             /** Tiles kept from an unhatched ruptura egg (estimate: its blast reaches 3, and a hit or two to kill it). */
             const val EGG_GAP = 4
-            /**
-             * A hatched ruptura is met once this near (estimate: its blast reaches 3; it walks at the player, so a step or
-             * two meets it and two hits kill it).
-             */
-            const val RUPTURA_MEET = 5
             /** The mirrorback's crossbow (Strategies' gear table) and his mace; a rune crossbow shoots 7 tiles (Wiki). */
             const val XBOW = "xbows_crossbow_runite"
             const val MACE = "inquisitors_mace"
             const val XBOW_RANGE = 7
+            /** Shot with the crossbow, not met with the mace. */
+            val SHOT = setOf(MIRRORBACK, RUPTURA)
+            /** The game's answers to an attack it won't make (PvNCombat). */
+            val REFUSALS = listOf("You are unable to", "The bow fails to fire", "The bow refuses to fire")
             const val MELEE_PRAYER = "protect_from_melee"
             const val MISSILES_PRAYER = "protect_from_missiles"
             /** With no free tile beside him: a tile without acid this far off at most; he follows. */
@@ -508,7 +517,8 @@ class AraxxorStrictRouteTest {
 
         private companion object {
             const val MAX_LINES = 600
-            const val CLEAVE = "cleave"
+            /** As BossSpecEngine names it: the spec's key, a colon, the special's name. */
+            const val CLEAVE = "araxxor:cleave"
         }
     }
 
