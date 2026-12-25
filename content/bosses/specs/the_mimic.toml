@@ -1,0 +1,128 @@
+# The Mimic, his room (the cache's map, level 1). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned. Wiki "The
+# Mimic" and "The Mimic/Strategies". Hooks mimic_candy and mimic_step (content/bosses mimic/Mimic.kt), with the same
+# script: the candies and the Third Age minions they bring, and his stomp under him.
+# - Melee beside him (the npc's own, his strength and bonus: 23).
+# - Candy: "throws six candies at you. If you fail to step out of the way, you will receive about 10 damage. Three
+#   candies are purple, and there is one red, one blue, and one green candy." The red, blue and green ones bring the
+#   Third Age Warrior, Mage and Ranger, who "drop nothing", and once killed "respawn when another candy attack occurs".
+# - Stomp: "Sometimes, The Mimic will step one tile forward onto you. Alternatively, this attack is activated when you
+#   walk under The Mimic. For every tick that you stand under The Mimic, you will receive damage ... 1-1-1-2-2-2-3-...
+#   capping out at 6": the script's own timer, each tick.
+# Estimates (the Wiki gives none) are the script's, each named there: how often each attack comes (the weights below),
+# where the candies fall, their damage and flight.
+# The owner's rules (not OSRS): the strange casket's Search takes the player in, every time and for nothing (on the live
+# game a mimic casket from an elite or master clue is presented to it); his room is the cache's static map, one Mimic at
+# a time. Not built: the six tries and their smaller rewards (every kill pays as a first try), the elite casket's table,
+# the mimic scroll case, the casket's own toggle for mimic caskets, and the Wiki's death (the casket keeps your items
+# for 90,000 coins: here a death keeps every item, as everywhere on this server).
+key = "the_mimic"
+index = 52
+display = "The Mimic"
+kc_key = "the mimic"
+wiki_page = "The_Mimic"
+hooks = ["spec_attacks", "mimic_candy", "mimic_step"]
+
+[npc]
+main = "trail_mimic_combat"
+variants = []
+size = 5
+respawn_ticks = 0
+aggressive = false
+
+[stats.normal]
+hitpoints = 230
+attack = 185
+strength = 120
+defence = 120
+magic = 60
+ranged = 1
+attack_bonus = 135
+strength_bonus = 48
+magic_bonus = 180
+ranged_bonus = 0
+def_stab = 160
+def_slash = 165
+def_crush = 150
+def_magic = 30
+def_light = 145
+def_standard = 145
+def_heavy = 145
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Estimate (the Wiki says only "sometimes" for the step): his melee four times as often as each of the others.
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 23
+range = 1
+speed = 3
+weight = 4
+anim = "mimic_melee"
+impact_delay = 0
+
+# The candies: the hook throws them and hurts whoever stands where they fall (the Wiki's "about 10").
+[[attacks]]
+name = "candy"
+style = "typeless"
+max_hit = 10
+range = 1
+speed = 3
+weight = 1
+anim = "mimic_charge_ranged"
+special = "candy"
+
+# The step onto the player: the hook moves him, and his stomp timer hurts them from the next tick (at most 6).
+[[attacks]]
+name = "step"
+style = "typeless"
+max_hit = 6
+range = 1
+speed = 3
+weight = 1
+special = "step"
+
+[[specials]]
+name = "candy"
+trigger = { passive = true }
+immediate = true
+effect = "hook"
+params = { name = "mimic_candy" }
+
+[[specials]]
+name = "step"
+trigger = { passive = true }
+immediate = true
+effect = "hook"
+params = { name = "mimic_step" }
+
+[arena]
+# His room on the cache's map (level 1): its walls and the lock at x 2709-2730, z 4309-4327; the floor that can be
+# walked is x 2713-2726, z 4314-4323 (the map's own blocked flags round it). The keyhole (mimic_door_light, at
+# 2719,4311; the Wiki's pin, plane 1) is the way out. In by the strange casket upstairs in Watson's house (1645,3569, level 1); out to the
+# floor beside it.
+area = [[2709, 4309], [2730, 4327], 1]
+spawn = [2718, 4317, 1]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "trail_mimic_enabler", op = "Search", land = [2719, 4314, 1] }
+# Wiki "Keyhole (The Mimic)": options "Use, Exit"; it "serves as the exit": both leave.
+exit = { kind = "loc_op", target = "mimic_door_light", op = ["Use", "Exit"], land = [1645, 3570, 1] }
+safe_logout = [1645, 3570, 1]   # The owner's rule: outside, beside the casket (where the exit lands).
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+# The Wiki names no message for his room (Dwarf multicannon, Prohibited areas) and he isn't immune (no immunecannon).
+cannon = true
+
+[drops]
+table = "8633"
+
+[tips]
+lines = [
+  "Pray melee: his candies and stomp go through any prayer.",
+  "When he throws candies, step off the tiles they fall on.",
+  "Don't stand under him: every tick there hurts more, up to 6. Step out at once.",
+]

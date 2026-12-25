@@ -512,8 +512,8 @@ with tempfile.TemporaryDirectory() as d:
             want(f"spec_keys must-fail: {why}{' (CRLF)' if eol != chr(10) else ''}: no spec counts",
                  got[0] is None and "BossSpecFiles" in got[1] and needle in got[1])
     real_kt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", o.SPEC_KT), encoding="utf-8", newline="").read()
-    want("spec_keys: the real BossSpec.kt's region reads on the raw text (36 names, its KDoc line allowed exactly)",
-         o.raw_list(real_kt)[1] is None and len(o.raw_list(real_kt)[0]) == 36)
+    want("spec_keys: the real BossSpec.kt's region reads on the raw text (37 names, its KDoc line allowed exactly)",
+         o.raw_list(real_kt)[1] is None and len(o.raw_list(real_kt)[0]) == 37)
     # 12-24 review 5: a decoy copy of the object the reader could take for the real one (the game loads [b])
     decoy_obj = "public object BossSpecFiles {\n    public val all: List<String> = listOf(\n            \"a\",\n            \"b\",\n        )\n}\n"
     real_b = spec_kt(["b"])
@@ -619,8 +619,8 @@ want("game_binds: a peek on an entry that is no loc_op binds first (bindPeek rea
 # Real files (12-24 review 5): the repo's BossSpec.kt, BossArena.kt and the two spec files with notices on main.
 HERE_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 REAL_KEYS, why = o.spec_keys(HERE_ROOT)
-want("real BossSpec.kt: BossSpecFiles.all reads, 36 keys, each file there; the six drafts are not in it",
-     REAL_KEYS is not None and len(REAL_KEYS) == 36 and all(os.path.isfile(os.path.join(HERE_ROOT, o.SPECS, k + ".toml")) for k in REAL_KEYS)
+want("real BossSpec.kt: BossSpecFiles.all reads, 37 keys, each file there; the six drafts are not in it",
+     REAL_KEYS is not None and len(REAL_KEYS) == 37 and all(os.path.isfile(os.path.join(HERE_ROOT, o.SPECS, k + ".toml")) for k in REAL_KEYS)
      and not {"commander_zilyana", "general_graardor", "kreearra", "kril_tsutsaroth", "vorkath", "zulrah"} & set(REAL_KEYS))
 # The real declaration's shape, pinned (12-24 review 2): op_new reads one exact shape, so a change of it on the tree
 # must show here first, by name, not as a silent "no spec counts".
@@ -630,7 +630,7 @@ REAL_DECL = o.re.search(r"object BossSpecFiles \{\n    public val all: List<Stri
                       r"        \)\n\s*public val quest: List<String> =\n", REAL_CODE)
 want("real BossSpec.kt: BossSpecFiles.all is still `public val all: List<String> = listOf(` + one name a line + `)`, then"
      " `public val quest` (a new shape: teach op_new.py's spec_keys and this pin together)",
-     REAL_DECL is not None and len(REAL_DECL.group(1).splitlines()) == 36)
+     REAL_DECL is not None and len(REAL_DECL.group(1).splitlines()) == 37)
 
 
 def real_spec(key):

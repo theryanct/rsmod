@@ -1,0 +1,337 @@
+package org.rsmod.content.bosses
+
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.params
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.mimic.MimicScript
+import org.rsmod.content.bosses.toolkit.BossArenaScript
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossSpecEngine
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
+import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.interfaces.prayer.tab.PrayerModule
+import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.HitType
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * The Mimic (specs/the_mimic.toml, mimic/Mimic.kt) in his room on the cache's map, brought up by the arena (on_entry),
+ * with the real combat scripts. Wiki "The Mimic", "The Mimic/Strategies":
+ * - "For every tick that you stand under The Mimic, you will receive damage ... 1-1-1-2-2-2-3-... capping out at 6 ...
+ *   Simply step away from The Mimic to stop and reset the damage counter."
+ * - "Sometimes, The Mimic will step one tile forward onto you."
+ * - Six candies, about 10 each where they fall; the red, blue and green ones bring the Third Age Warrior, Mage and
+ *   Ranger, who drop nothing and, once killed, "respawn when another candy attack occurs".
+ * - His drops: the casket's (drop_tables.tsv 8633): always a mahogany plank, and one roll of the rest.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class MimicFightTest {
+    class Deps @Inject constructor(val ai: AiPlayerInteractions, val npcs: NpcList, val objRepo: ObjRepository)
+
+    @Test
+    fun `the stomp's damage climbs 1-1-1-2-2-2-3 and stops at 6`() {
+        val wiki = listOf(1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6)
+        check((1..wiki.size).map { MimicScript.stompDamage(it) } == wiki) { (1..wiki.size).map { MimicScript.stompDamage(it) } }
+    }
+
+    @Test
+    fun GameTestState.`each tick under him hurts by the count, and stepping out starts it again at 1`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            player.placeAt(UNDER)
+            val first = losses(STOMPS + 1).filter { it > 0 }
+            check(first.take(STOMPS) == listOf(1, 1, 1, 2, 2, 2, 3)) { "under him: $first" }
+            check(MimicScript.live!!.underTicks(boss, player) >= STOMPS) { "count ${MimicScript.live!!.underTicks(boss, player)}" }
+            player.placeAt(STAND)
+            // The last stomp may still land on the first of these ticks.
+            losses(2)
+            check(MimicScript.live!!.underTicks(boss, player) == 0) { "the count stayed after stepping out" }
+            val beside = losses(2)
+            check(beside.all { it == 0 }) { "hurt beside him: $beside" }
+            player.placeAt(UNDER)
+            val again = losses(3).filter { it > 0 }
+            check(again.firstOrNull() == 1) { "the count didn't start again: $again" }
+        }
+
+    @Test
+    fun GameTestState.`under him he stays put and his next attack waits his attack speed`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val home = boss.coords
+            boss.actionDelay = boss.currentMapClock
+            player.placeAt(UNDER)
+            boss.opPlayer2(player, deps.ai)
+            repeat(HOLD_WATCH) { tick ->
+                hold()
+                advance(ticks = 1)
+                check(boss.coords == home) { "tick $tick: he moved to ${boss.coords} from $home" }
+                check(boss.frozenUntil > boss.currentMapClock) { "tick $tick: not held (frozen until ${boss.frozenUntil} at ${boss.currentMapClock})" }
+                check(boss.actionDelay > boss.currentMapClock + 1) {
+                    "tick $tick: his next attack is due at ${boss.actionDelay}, now ${boss.currentMapClock}"
+                }
+            }
+        }
+
+    @Test
+    fun GameTestState.`his step moves him one tile onto a player beside him, and the stomp follows`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val home = boss.coords
+            forced(deps, boss, "step")
+            advanceUntil({ boss.coords != home }, timeoutTicks = WAIT_TICKS) { "he never stepped: at ${boss.coords}" }
+            check(boss.coords == home.translate(0, -1)) { "stepped to ${boss.coords} from $home, the player at $STAND" }
+            val hurt = losses(STOMP_WATCH).filter { it > 0 }
+            check(hurt.isNotEmpty() && hurt.first() == 1) { "no stomp after his step: $hurt" }
+        }
+
+    @Test
+    fun GameTestState.`his candies hurt about 10 on their tiles and bring the three Third Age minions`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            candy(deps, boss)
+            val hurt = losses(MimicScript.CANDY_LAND_TICKS + 2).filter { it > 0 }
+            check(hurt.isNotEmpty() && hurt.first() in MimicScript.CANDY_MIN..MimicScript.CANDY_MAX) { "candy hits: $hurt" }
+            val minions = MimicScript.live!!.minionsOf(boss)
+            check(minions.map { it.type.internalName }.toSet() == MINIONS) { "minions: ${minions.map { it.type.internalName }}" }
+            check(minions.all { inRoom(it.coords) }) { "outside his room: ${minions.map { it.coords }}" }
+        }
+
+    @Test
+    fun GameTestState.`a killed minion comes back only with the next candies, and never twice`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            candy(deps, boss)
+            advanceUntil({ MimicScript.live!!.minionsOf(boss).size == 3 }, timeoutTicks = WAIT_TICKS) { "no minions" }
+            val warrior = MimicScript.live!!.minionsOf(boss).single { it.type.internalName == MimicScript.WARRIOR }
+            val at = warrior.coords
+            killNpc(warrior)
+            check(floorNear(deps, at).isEmpty()) { "the warrior dropped ${floorNear(deps, at)}" }
+            repeat(MINION_WATCH) {
+                hold()
+                advance(ticks = 1)
+            }
+            check(MimicScript.live!!.minionsOf(boss).none { it.type.internalName == MimicScript.WARRIOR }) { "the warrior came back by himself" }
+            candy(deps, boss)
+            advanceUntil({ MimicScript.live!!.minionsOf(boss).size == 3 }, timeoutTicks = WAIT_TICKS) {
+                "the next candies didn't bring him back: ${MimicScript.live!!.minionsOf(boss).map { it.type.internalName }}"
+            }
+            for (name in MINIONS) {
+                val count = deps.npcs.count { it.isSlotAssigned && it.hitpoints > 0 && it.type.internalName == name }
+                check(count == 1) { "$count of $name" }
+            }
+        }
+
+    @Test
+    fun GameTestState.`his minions go when he dies and when the room empties`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            var boss = enter(deps)
+            candy(deps, boss)
+            advanceUntil({ MimicScript.live!!.minionsOf(boss).size == 3 }, timeoutTicks = WAIT_TICKS) { "no minions" }
+            killNpc(boss)
+            check(minionsAlive(deps).isEmpty()) { "minions after his death: ${minionsAlive(deps).map { it.type.internalName }}" }
+            player.teleport(OUTSIDE)
+            awaitReset(deps)
+            boss = enter(deps)
+            candy(deps, boss)
+            advanceUntil({ MimicScript.live!!.minionsOf(boss).size == 3 }, timeoutTicks = WAIT_TICKS) { "no minions the second time" }
+            player.teleport(OUTSIDE)
+            awaitReset(deps)
+            check(minionsAlive(deps).isEmpty()) { "minions after the room emptied: ${minionsAlive(deps).map { it.type.internalName }}" }
+        }
+
+    @Test
+    fun GameTestState.`his kill drops a mahogany plank and one roll of the casket's table`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val at = boss.coords
+            killNpc(boss)
+            val floor = floorNear(deps, at)
+            check(PLANK in floor) { "no plank: $floor" }
+            check((floor - PLANK).size == 1) { "want one roll of the main table beside the plank: $floor" }
+        }
+
+    @Test
+    fun GameTestState.`his animations are the cache's`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val anims = listOf(params.attack_anim, params.defend_anim, params.death_anim).map { boss.type.paramOrNull(it)?.id }
+            check(anims == listOf(8308, 8307, 8310)) { "attack, defend, death: $anims" }
+        }
+
+    /* Helpers */
+
+    private fun GameTestScope.prepare() {
+        for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+        allocZoneCollision(OUTSIDE)
+        player.setBossDifficulty(BossDifficulty.Normal)
+        player.setBossAutoPrayer(false)
+        player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        advance(ticks = CLOCK_WARMUP)
+    }
+
+    /** In by the arena (on_entry), beside him to the south; he doesn't attack until a test lets him. */
+    private fun GameTestScope.enter(deps: Deps): Npc {
+        prepare()
+        player.placeAt(STAND)
+        BossArenas.enter(player, MimicScript.KEY)
+        player.placeAt(STAND)
+        val boss = checkNotNull(deps.npcs.firstOrNull { it.type.internalName == MimicScript.MAIN && it.isSlotAssigned && it.hitpoints > 0 }) {
+            "no Mimic spawned"
+        }
+        check(boss.coords == SPAWN) { "he came up at ${boss.coords}, not $SPAWN" }
+        boss.infoProtocol = ObservedNpcInfo
+        boss.actionDelay = Int.MAX_VALUE
+        return boss
+    }
+
+    /** His attack with [special], once: then he waits again. */
+    private fun GameTestScope.forced(deps: Deps, boss: Npc, special: String) {
+        BossSpecEngine.forceSpecial = special
+        BossSpecEngine.fired.clear()
+        try {
+            boss.actionDelay = boss.currentMapClock
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ "${MimicScript.KEY}:$special" in BossSpecEngine.fired }, timeoutTicks = WAIT_TICKS) {
+                "no $special: fired ${BossSpecEngine.fired}, he at ${boss.coords}, the player at ${player.coords}"
+            }
+        } finally {
+            BossSpecEngine.forceSpecial = null
+        }
+        boss.actionDelay = Int.MAX_VALUE
+    }
+
+    private fun GameTestScope.candy(deps: Deps, boss: Npc) {
+        player.placeAt(STAND)
+        forced(deps, boss, "candy")
+    }
+
+    /** Hitpoints lost each tick for [ticks] ticks (kept from dropping low). */
+    private fun GameTestScope.losses(ticks: Int): List<Int> {
+        val out = ArrayList<Int>()
+        repeat(ticks) {
+            val before = player.hitpoints
+            advance(ticks = 1)
+            out += before - player.hitpoints
+            if (player.hitpoints < LOW_HP) player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        }
+        return out
+    }
+
+    private fun GameTestScope.hold() {
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+    }
+
+    private fun GameTestScope.killNpc(npc: Npc) {
+        npc.heroPoints(player, npc.hitpoints)
+        npc.queueHit(player, 1, HitType.Magic, npc.hitpoints)
+        var ticks = 0
+        while (npc.isSlotAssigned && ticks++ < DEATH_TICKS) {
+            hold()
+            advance(ticks = 1)
+        }
+        check(!npc.isSlotAssigned) { "${npc.type.internalName} never died: hp ${npc.hitpoints}" }
+        advance(ticks = 1)
+    }
+
+    /** specs/the_mimic.toml [arena] area. */
+    private fun inRoom(c: CoordGrid): Boolean = c.level == 1 && c.x in 2709..2730 && c.z in 4309..4327
+
+    private fun minionsAlive(deps: Deps): List<Npc> =
+        deps.npcs.filter { it.isSlotAssigned && it.hitpoints > 0 && it.type.internalName in MINIONS }
+
+    private fun GameTestScope.awaitReset(deps: Deps) {
+        advanceUntil({ deps.npcs.none { it.type.internalName == MimicScript.MAIN && it.isSlotAssigned } }, timeoutTicks = WAIT_TICKS) {
+            "the arena never reset after the player left"
+        }
+    }
+
+    private fun GameTestScope.floorNear(deps: Deps, at: CoordGrid): Set<String> {
+        val names = HashSet<String>()
+        for (dx in -3..7) for (dz in -3..7) for (obj in deps.objRepo.findAll(at.translate(dx, dz))) objTypes[obj].internalName?.let(names::add)
+        return names
+    }
+
+    private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+    }
+
+    private object FightModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            install(MagicSpellModule())
+            install(PrayerModule())
+        }
+    }
+
+    private companion object {
+        /** specs/the_mimic.toml: his spawn (south-west tile of his 5x5, 2718-2722 x 4317-4321), level 1. */
+        val SPAWN = CoordGrid(2718, 4317, 1)
+        /** Beside him, south of his middle; and under his middle. */
+        val STAND = CoordGrid(2720, 4316, 1)
+        val UNDER = CoordGrid(2720, 4319, 1)
+        /** specs/the_mimic.toml exit land: beside the casket in Watson's house. */
+        val OUTSIDE = CoordGrid(1645, 3570, 1)
+        val MINIONS = setOf(MimicScript.WARRIOR, MimicScript.MAGE, MimicScript.RANGER)
+        const val PLANK = "plank_mahogany"
+        const val PLAYER_HP = 99
+        const val LOW_HP = 30
+        const val STOMPS = 7
+        const val STOMP_WATCH = 4
+        const val HOLD_WATCH = 10
+        const val MINION_WATCH = 20
+        const val CLOCK_WARMUP = 10
+        const val WAIT_TICKS = 20
+        const val DEATH_TICKS = 20
+
+        @Suppress("UNCHECKED_CAST")
+        fun script(name: String): KClass<out PluginScript> =
+            Class.forName("org.rsmod.api.combat.scripts.$name").kotlin as KClass<out PluginScript>
+
+        val SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(
+                script("PvNCombatScript"),
+                script("NvPCombatScript"),
+                script("NpcRetaliateScript"),
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+                NpcHitScript::class,
+                PlayerHitScript::class,
+                NpcDeathScript::class,
+                PrayerTabScript::class,
+                BossToolkitScript::class,
+                BossSpecEngineScript::class,
+                BossArenaScript::class,
+                MimicScript::class,
+            )
+    }
+}

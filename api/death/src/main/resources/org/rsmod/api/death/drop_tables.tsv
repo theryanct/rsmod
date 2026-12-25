@@ -10642,3 +10642,42 @@ main	12819	1	1	0	1	4095	# elysian_sigil
 # Dark energy core (Corporeal Beast's; Wiki "Dark energy core" Drops: Ashes, 1, Always), by hand
 table	320	# Dark energy core
 always	592	1	1	0	# ashes
+# The Mimic (Wiki The_Mimic, master drops, killed on the first try; by hand): a mahogany plank always, then ONE roll
+# (Pre-roll and Main drops share it: 6/228 + 23 x 1/5244 + 5 x 221/1140 = 1, never nothing). Out of a million, each
+# within one part of the Wiki's: ring 26316 (6/228 = 26315.8), each 3rd age item 191 (1/5244 = 190.7), the mains
+# 193858 and the last 193859 (221/1140 = 193859.6), so the million is whole. The mains at their first-try (largest)
+# quantities. Not built: the scroll case (tertiary), the elite table, the 2nd-6th tries' rates and quantities.
+table	8633	# The Mimic
+always	8782	1	1	0	# plank_mahogany
+main	23185	1	1	0	26316	1000000	# ring_of_3rd_age
+main	10350	1	1	0	191	1000000	# trail_fighter_helm
+main	10348	1	1	0	191	1000000	# trail_silver_plate_chest
+main	10346	1	1	0	191	1000000	# trail_silver_plate_legs
+main	23242	1	1	0	191	1000000	# trail_silver_plate_skirt
+main	10352	1	1	0	191	1000000	# trail_fighter_shield
+main	10334	1	1	0	191	1000000	# trail_ranger_coif
+main	10330	1	1	0	191	1000000	# trail_ranger_torso
+main	10332	1	1	0	191	1000000	# trail_ranger_legs
+main	10336	1	1	0	191	1000000	# trail_ranger_vambraces
+main	10342	1	1	0	191	1000000	# trail_mage_hat
+main	10338	1	1	0	191	1000000	# trail_mage_torso
+main	10340	1	1	0	191	1000000	# trail_mage_legs
+main	10344	1	1	0	191	1000000	# trail_mage_amulet
+main	12426	1	1	0	191	1000000	# trail_fighter_sword
+main	12424	1	1	0	191	1000000	# trail_ranger_bow
+main	12422	1	1	0	191	1000000	# trail_mage_wand
+main	12437	1	1	0	191	1000000	# trail_third_cape
+main	23336	1	1	0	191	1000000	# 3a_druidic_top
+main	23339	1	1	0	191	1000000	# 3a_druidic_bottoms
+main	23345	1	1	0	191	1000000	# 3a_druidic_cloak
+main	23342	1	1	0	191	1000000	# 3a_druidic_staff
+main	20014	1	1	0	191	1000000	# 3a_pickaxe
+main	20011	1	1	0	191	1000000	# 3a_axe
+main	560	600	600	0	193858	1000000	# deathrune
+main	565	500	500	0	193858	1000000	# bloodrune
+main	207	25	25	1	193858	1000000	# unidentified_ranarr
+main	245	25	25	1	193858	1000000	# wine_of_zamorak
+main	389	15	15	1	193859	1000000	# raw_mantaray
+# The Mimic's Third Age minions (Wiki Third_Age_Warrior/Ranger/Mage: they "drop nothing"): an empty table, so not
+# the default bones.
+table	8635,8636,8637	# Third Age Warrior, Ranger, Mage

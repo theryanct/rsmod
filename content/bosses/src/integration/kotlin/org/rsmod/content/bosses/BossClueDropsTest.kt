@@ -44,6 +44,8 @@ class BossClueDropsTest {
                 "Karil the Tainted",
                 "Torag the Corrupted",
                 "Verac the Defiled",
+                // Wiki The_Mimic: his drops are a reward casket's (no DropsLineClue): he comes out of a clue's casket.
+                "The Mimic",
             )
     }
 }

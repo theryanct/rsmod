@@ -1228,7 +1228,6 @@ loc	34655	op1	Enter	5279	Mysterious pipe
 loc	34655	op1	Enter	5535	Mysterious pipe
 loc	34662	op1	Unlock	5179	Brimstone chest
 loc	34662	op2	Check	5179	Brimstone chest
-loc	34733	op1	Search	6455	<col=ffff00>Strange casket</col>
 loc	34810	op4	Deposit-box	12597	null
 loc	34810	op4	Deposit-box	12853	null
 loc	34810	op4	Deposit-box	15436	null
