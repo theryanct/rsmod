@@ -81,6 +81,34 @@ class MimicFightTest {
             check(again.firstOrNull() == 1) { "the count didn't start again: $again" }
         }
 
+    /**
+     * Two fights at once: each advance() steps each stomp exactly once and the tick ends. A world-queue timer that queued
+     * itself again froze the server with two such loops alive (the queue is walked live: each new entry is reached in
+     * the same walk); one loop alone looked fine.
+     */
+    @Test
+    fun GameTestState.`two of his fights at once step once each a tick`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val other = spawnNpc(SECOND, npcTypes.values.first { it.internalName == MimicScript.MAIN })
+            other.infoProtocol = ObservedNpcInfo
+            other.actionDelay = Int.MAX_VALUE
+            BossArenas.adopt(other)
+            val script = MimicScript.live!!
+            script.track(other)
+            player.placeAt(UNDER)
+            repeat(TWO_FIGHT_TICKS) { tick ->
+                val a = script.stepsOf(boss)
+                val b = script.stepsOf(other)
+                hold()
+                advance(ticks = 1)
+                check(script.stepsOf(boss) == a + 1 && script.stepsOf(other) == b + 1) {
+                    "tick $tick: his steps $a -> ${script.stepsOf(boss)}, the other's $b -> ${script.stepsOf(other)}"
+                }
+            }
+            check(script.underTicks(boss, player) == TWO_FIGHT_TICKS) { "under him ${script.underTicks(boss, player)} ticks" }
+        }
+
     @Test
     fun GameTestState.`under him he stays put and his next attack waits his attack speed`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -299,6 +327,9 @@ class MimicFightTest {
         /** Beside him, south of his middle; and under his middle. */
         val STAND = CoordGrid(2720, 4316, 1)
         val UNDER = CoordGrid(2720, 4319, 1)
+        /** A second Mimic for two fights at once, clear of the first's 5x5 (off the player). */
+        val SECOND = CoordGrid(2712, 4322, 1)
+        const val TWO_FIGHT_TICKS = 5
         /** specs/the_mimic.toml exit land: beside the casket in Watson's house. */
         val OUTSIDE = CoordGrid(1645, 3570, 1)
         val MINIONS = setOf(MimicScript.WARRIOR, MimicScript.MAGE, MimicScript.RANGER)

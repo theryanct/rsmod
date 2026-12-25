@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.mimic
 import jakarta.inject.Inject
 import java.util.IdentityHashMap
 import org.rsmod.api.config.refs.projanims
+import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
@@ -69,6 +70,8 @@ constructor(
 ) : PluginScript() {
     private class Fight(val npc: Npc) {
         var over = false
+        /** Stomp checks run (tests: once a tick). */
+        var steps = 0
         /** Ticks in a row each player has stood under him. */
         val under = IdentityHashMap<Player, Int>()
         /** His Third Age minions, by candy colour. */
@@ -94,6 +97,7 @@ constructor(
         }
         // His killing blow as it lands (not onNpcHit: the boss toolkit binds that one for every boss).
         onEvent<NpcHitEvents.AnyImpact> { if (isMimic(npc) && npc.hitpoints <= 0) fights[npc]?.let { end(it) } }
+        onEvent<GameLifecycle.StartCycle> { stompTicks() }
         live = this@MimicScript
     }
 
@@ -103,7 +107,6 @@ constructor(
         fights.remove(npc)?.let { end(it) }
         val fight = Fight(npc)
         fights[npc] = fight
-        stompTick(fight)
     }
 
     private fun end(fight: Fight) {
@@ -189,30 +192,35 @@ constructor(
         worldQueues.add(1) { if (alive(npc) && target.isValidTarget()) npc.opPlayer2(target, aiInteractions) }
     }
 
-    /* The stomp: a timer of its own, each tick */
+    /*
+     * The stomp: every live fight, once each tick as the tick starts. Never a world-queue entry that queues itself again:
+     * the world queue is walked live, so two such loops (two fights) reach each other in the same walk and the tick never
+     * ends (BossMoves tickLasting).
+     */
 
-    private fun stompTick(fight: Fight) {
-        worldQueues.add(1) {
-            if (fight.over) return@add
-            val npc = fight.npc
-            if (!alive(npc)) return@add
-            // World queues run before the npc's clock moves on: his own "now" is one ahead.
-            val now = npc.currentMapClock + 1
-            val victims = players.filter { it.isValidTarget() && under(npc, it.coords) }
-            fight.under.keys.retainAll(victims.toSet())
-            if (victims.isNotEmpty()) {
-                npc.frozenUntil = maxOf(npc.frozenUntil, now + HOLD_TICKS)
-                npc.actionDelay = maxOf(npc.actionDelay, now + ATTACK_TICKS)
-                for (victim in victims) {
-                    val ticks = (fight.under[victim] ?: 0) + 1
-                    fight.under[victim] = ticks
-                    victim.queueHit(npc, 1, HitType.Typeless, stompDamage(ticks))
-                }
-            }
-            stompTick(fight)
-        }
+    private fun stompTicks() {
+        if (fights.isEmpty()) return
+        for (fight in fights.values.toList()) stomp(fight)
     }
 
+    private fun stomp(fight: Fight) {
+        if (fight.over) return
+        val npc = fight.npc
+        if (!alive(npc)) return
+        fight.steps++
+        // The tick starts before the npc's clock moves on: his own "now" is one ahead.
+        val now = npc.currentMapClock + 1
+        val victims = players.filter { it.isValidTarget() && under(npc, it.coords) }
+        fight.under.keys.retainAll(victims.toSet())
+        if (victims.isEmpty()) return
+        npc.frozenUntil = maxOf(npc.frozenUntil, now + HOLD_TICKS)
+        npc.actionDelay = maxOf(npc.actionDelay, now + ATTACK_TICKS)
+        for (victim in victims) {
+            val ticks = (fight.under[victim] ?: 0) + 1
+            fight.under[victim] = ticks
+            victim.queueHit(npc, 1, HitType.Typeless, stompDamage(ticks))
+        }
+    }
     private fun under(npc: Npc, at: CoordGrid): Boolean {
         val sw = npc.coords
         val size = npc.visType.size
@@ -227,6 +235,12 @@ constructor(
 
     /** [npc]'s living minions (tests). */
     public fun minionsOf(npc: Npc): List<Npc> = fights[npc]?.minions?.values?.filter { alive(it) }.orEmpty()
+
+    /** Starts a fight of [npc]'s as his arena's spawn does (tests: a second Mimic at once). */
+    public fun track(npc: Npc): Unit = start(npc)
+
+    /** How many stomp checks [npc]'s fight has run (tests). */
+    public fun stepsOf(npc: Npc): Int = fights[npc]?.steps ?: -1
 
     /** Ticks in a row [player] has stood under [npc] (tests). */
     public fun underTicks(npc: Npc, player: Player): Int = fights[npc]?.under?.get(player) ?: 0
