@@ -1,11 +1,18 @@
+@file:OptIn(InternalApi::class)
+
 package org.rsmod.content.quests.playthrough
 
+import it.unimi.dsi.fastutil.shorts.ShortArrayList
+import jakarta.inject.Inject
+import java.io.File
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.annotations.InternalApi
+import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
@@ -17,8 +24,11 @@ import org.rsmod.content.bosses.hespori.HesporiVarbits
 import org.rsmod.content.bosses.hespori.HesporiVarps
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.game.area.AreaIndex
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * The way to Hespori on the real map with every live script (bosses specs/hespori.toml [arena], hespori/Hespori.kt's
@@ -71,7 +81,9 @@ class HesporiRouteTest {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
         runPlaythrough(
-            playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+            // The cave is multiway (the cache's map areas, which the test map doesn't load): in single combat, his attacks
+            // keep the player "already under attack" and every click on a flower that opened again is refused.
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, HesporiMultiwayScript::class) {
                 combat = true
                 setVarp("option_nodef", 1)
                 server("the boss as the Wiki has him, no prayer flicked, and the west wing's 65 Farming") { player ->
@@ -96,7 +108,8 @@ class HesporiRouteTest {
                             "no Hespori on the patch"
                         }
                     val kills = player.collectionLog.kills[HesporiScript.KEY] ?: 0
-                    val fight = RealFight(scope, food = KIT.gear.food, safe = { open().isNotEmpty() })
+                    // He (not a flower) can't be hurt while a flower is open.
+                    val fight = RealFight(scope, food = KIT.gear.food, safe = { it.type.internalName == HesporiScript.MAIN && open().isNotEmpty() })
                     var rounds = 0
                     while (boss.isSlotAssigned && boss.hitpoints > 0) {
                         check(rounds++ < ROUNDS) { "not dead after $ROUNDS rounds: hp ${boss.hitpoints}, ${fight.result}" }
@@ -149,8 +162,8 @@ class HesporiRouteTest {
         const val ROUNDS = 6
         const val FLOWER_TICKS = 60
         const val MAX_TICKS = 3000
-        /** His death animation and the kill's count. */
-        const val DEATH_TICKS = 15
+        /** His death animation and the kill's count (a wait, ended as soon as it counts). */
+        const val DEATH_TICKS = 30
         const val ENTRANCE = "kebos_farming_guild_hespori_entrance"
         const val PATCH = "hespori_patch"
         const val EXIT = "hespori_cave_exit"
@@ -161,5 +174,43 @@ class HesporiRouteTest {
         val EXIT_AT = CoordGrid(1242, 10081, 0)
         /** specs/hespori.toml exit land and safe_logout: just south of the entrance. */
         val OUTSIDE = CoordGrid(1231, 3727, 0)
+    }
+}
+
+/**
+ * The cache's multiway area "Hespori" (multiway.json), read from the file itself, its zones marked multiway in the test
+ * world's area index as KrakenMultiwayScript does for the Kraken's cove (the test map loads no map areas).
+ */
+class HesporiMultiwayScript @Inject constructor(private val index: AreaIndex) : PluginScript() {
+    override fun ScriptContext.startup() {
+        val found = ShortArrayList()
+        for (zone in zones()) {
+            found.clear()
+            index.putAreas(zone.toCoords(), found)
+            if (found.size == 1 && found.getShort(0).toInt() == areas.multiway.id) continue
+            check(found.isEmpty()) { "zone $zone already has areas $found" }
+            index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
+        }
+    }
+
+    private fun zones(): Set<ZoneKey> {
+        val cwd = File(System.getProperty("user.dir")).absoluteFile
+        val root = generateSequence(cwd) { it.parentFile }.firstOrNull { File(it, FILE).isFile } ?: error("no $FILE above $cwd")
+        val text = File(root, FILE).readText()
+        val start = text.indexOf("\"name\" : \"Hespori\"")
+        check(start >= 0) { "no Hespori area in $FILE" }
+        val end = text.indexOf("\"name\" :", start + 1).let { if (it < 0) text.length else it }
+        val corners =
+            Regex("\"x\"\\s*:\\s*(\\d+),\\s*\"z\"\\s*:\\s*(\\d+)").findAll(text.substring(start, end))
+                .map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
+                .toList()
+        val xs = corners.map { it.first }.toSet()
+        val zs = corners.map { it.second }.toSet()
+        check(corners.size == 4 && xs.size == 2 && zs.size == 2) { "the Hespori area isn't one box: $corners" }
+        return (xs.min()..xs.max()).flatMap { x -> (zs.min()..zs.max()).map { z -> ZoneKey.from(CoordGrid(x, z)) } }.toSet()
+    }
+
+    private companion object {
+        const val FILE = "api/cache-enricher/src/main/resources/org/rsmod/api/cache/enricher/map/area/multiway.json"
     }
 }

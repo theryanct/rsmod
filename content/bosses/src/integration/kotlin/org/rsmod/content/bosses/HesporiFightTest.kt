@@ -103,6 +103,31 @@ class HesporiFightTest {
             assertTrue(open(deps).size == 4) { "not open at 33%: ${open(deps).size}" }
         }
 
+    /**
+     * Wiki "Hespori": "clicking repeatedly on either a new tile or the Hespori"; its strategy: "clicking to move or attack".
+     * Attack clicks on him count as walk clicks do (the test above), and the held player stays put and doesn't attack.
+     */
+    @Test
+    fun GameTestState.`attack clicks on him loosen the vines too`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            for (flower in open(deps)) killFlower(flower)
+            val hp = boss.hitpoints
+            entangle(deps, boss)
+            assertTrue(player in deps.moves.heldPlayers()) { "not held" }
+            for (click in 1..LOOSEN) {
+                player.opNpc2(boss)
+                advance(ticks = 1)
+                assertMessageSent(LOOSEN_MESSAGE)
+                assertTrue(player in deps.moves.heldPlayers()) { "freed after $click attack clicks" }
+            }
+            player.opNpc2(boss)
+            advance(ticks = 1)
+            assertFree(deps, player)
+            assertTrue(player.coords == STAND) { "moved while held: ${player.coords}" }
+            assertTrue(boss.hitpoints == hp) { "attacked while held: hp ${boss.hitpoints} from $hp" }
+        }
+
     @Test
     fun GameTestState.`five clicks loosen the vines and the sixth frees the player without the hit`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -143,6 +168,7 @@ class HesporiFightTest {
             player.teleport(OUTSIDE)
             advance(ticks = 2)
             assertFree(deps, player)
+            awaitReset(deps)
             // Logging out (and back in: the login lands outside, safe_logout).
             boss = enter(deps)
             entangle(deps, boss)
@@ -156,7 +182,11 @@ class HesporiFightTest {
             player.setCurrentLevel(stats.hitpoints, 0)
             advance(ticks = 2)
             assertTrue(player !in deps.moves.heldPlayers()) { "still held after dying" }
+            assertTrue(!player.isFrozen() && !player.isStunned()) { "frozen ${player.isFrozen()} stunned ${player.isStunned()} after dying" }
             player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            // No player death script here: out by hand, so that the arena resets as for a respawn elsewhere.
+            player.teleport(OUTSIDE)
+            awaitReset(deps)
             // His death.
             boss = enter(deps)
             entangle(deps, boss)
@@ -359,6 +389,16 @@ class HesporiFightTest {
 
     private fun GameTestScope.closed(deps: Deps): List<Npc> =
         deps.npcs.filter { it.type.internalName == "hespori_healer_inactive" && it.isSlotAssigned }
+
+    /**
+     * The arena's reset once nobody is inside (its leave check runs every 4 ticks, BossArena CHECK_TICKS), so the next
+     * [enter] spawns him anew: entering an emptied arena while the last one still stands resets him away.
+     */
+    private fun GameTestScope.awaitReset(deps: Deps) {
+        advanceUntil({ deps.npcs.none { it.type.internalName == HesporiScript.MAIN && it.isSlotAssigned } }, timeoutTicks = WAIT_TICKS) {
+            "the arena never reset after the player left"
+        }
+    }
 
     /** A miss (0) is enough: any hit kills a flower. */
     private fun GameTestScope.killFlower(flower: Npc) {

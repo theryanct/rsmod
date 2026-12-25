@@ -552,6 +552,20 @@ public object Bosses {
                         "Kill his dark energy core quickly: it leeches your hitpoints to heal him.",
                     ),
             ),
+            BossDef(
+                index = 50,
+                display = "Hespori",
+                kcName = "hespori",
+                npcs = listOf("hespori"),
+                // Ranged spores and a magic wave, equally often: no one prayer covers him.
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "His four flowers keep him from harm: kill them first, each time they open (at the start, 66% and 33%).",
+                        "Caught in his vines, click a tile or him again and again to break free before they hit you for 40.",
+                        "Fire spells hit him hard: he is weak to fire.",
+                    ),
+            ),
         )
 }
 

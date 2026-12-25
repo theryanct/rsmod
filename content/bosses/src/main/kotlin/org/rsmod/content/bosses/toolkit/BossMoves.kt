@@ -462,6 +462,7 @@ constructor(
         val now = clock.cycle
         if (fights.isNotEmpty()) for ((npc, fight) in fights.entries.toList()) poolTick(fight, npc, now)
         if (bleeds.isNotEmpty()) for ((player, bleed) in bleeds.entries.toList()) bleedTick(player, bleed, now)
+        if (holds.isNotEmpty()) for ((player, hold) in holds.entries.toList()) if (holdGone(player, hold)) release(player, hold)
     }
 
     /**
@@ -783,13 +784,14 @@ constructor(
         val now = clock.cycle
         for ((player, hold) in holds.entries.toList()) {
             if (hold.npc !== npc) continue
-            val gone = !player.isValidTarget() || !hold.spec.contains(player.coords) || fights[npc] !== hold.fight
-            if (gone || !npc.isSlotAssigned || npc.hitpoints <= 0) {
+            if (holdGone(player, hold)) {
                 release(player, hold)
                 continue
             }
-            // A click this tick: a walk (the route phase made it a route) or an op on an npc (Wiki: "clicking
-            // repeatedly on either a new tile or the Hespori"). Counted once a tick, and dropped: the player stays put.
+            // A click this tick: a walk (the route phase made it a route) or an op on an npc, Attack included (Wiki:
+            // "clicking repeatedly on either a new tile or the Hespori"; its strategy: "clicking to move or attack").
+            // Counted once a tick, and dropped: the player stays put and doesn't attack. Authored: an op on another npc
+            // (a flower) counts too.
             val clicked = player.routeRequest != null || player.routeDestination.isNotEmpty() || player.interaction != null
             if (clicked) {
                 player.abortRoute()
@@ -809,6 +811,17 @@ constructor(
             }
         }
         if (holds.values.none { it.npc === npc }) npc.clearTimer(BossMoveTimers.entangle)
+    }
+
+    /**
+     * Every way out of a hold but the clicks and its end: the player left the arena, died or logged out, or his fight
+     * ended or he died or is gone. Checked each tick from [tickLasting] too, which needs no one near him: with nobody
+     * left in the cave his npc sleeps (region sleep) and his entangle timer stops, so a player who left would stay held.
+     */
+    private fun holdGone(player: Player, hold: Hold): Boolean {
+        val npc = hold.npc
+        return !player.isValidTarget() || !hold.spec.contains(player.coords) || fights[npc] !== hold.fight ||
+            !npc.isSlotAssigned || npc.hitpoints <= 0
     }
 
     /** Frees [player]: no freeze, stun or held action delay is left behind. */
