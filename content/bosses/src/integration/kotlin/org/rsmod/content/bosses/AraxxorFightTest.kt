@@ -20,11 +20,15 @@ import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.statLevel
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.araxxor.AraxxorBrood
+import org.rsmod.content.bosses.araxxor.AraxxorScript
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossMovesScript
@@ -35,6 +39,7 @@ import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
@@ -73,6 +78,113 @@ class AraxxorFightTest {
             advanceUntil({ findLocs(SPOT).any { it.id == pool().id } }, timeoutTicks = POOL_TICKS) {
                 holdPlayer()
                 "no acid pool under the player; ${state(boss)}"
+            }
+        }
+
+    @Test
+    fun GameTestState.`nine eggs come with him, red green white clockwise from the south-east`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ AraxxorBrood.standardAttacks(boss) >= 1 }, timeoutTicks = ATTACK_TICKS) { holdPlayer(); "no attack; ${state(boss)}" }
+            val eggs = AraxxorBrood.eggs(boss)
+            val names = eggs.map { it.type.internalName }
+            val order = listOf("araxxor_minion_egg_explode", "araxxor_minion_egg_venom", "araxxor_minion_egg_mirrorback")
+            check(names == List(9) { order[it % 3] }) { "eggs: $names" }
+            check(eggs.map { it.coords } == AraxxorScript.EGG_OFFSETS.map { (dx, dz) -> AraxxorScript.EGG_CENTRE.translate(dx, dz) }) {
+                "egg tiles: ${eggs.map { it.coords }}"
+            }
+            check(eggs.all { it.hitpoints == AraxxorScript.EGG_HP }) { "egg hitpoints: ${eggs.map { it.hitpoints }}" }
+            check(AraxxorBrood.araxytes(boss).isEmpty()) { "araxytes before any hatched: ${AraxxorBrood.araxytes(boss)}" }
+        }
+
+    /**
+     * The eggs' tick table: the first hatches on his 3rd standard attack (its damage carried over), the next on his 9th;
+     * an egg the player destroyed is skipped. Eggs never fight back.
+     */
+    @Test
+    fun GameTestState.`eggs hatch on his 3rd and 9th standard attacks, damage carried over, a destroyed egg skipped`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ AraxxorBrood.standardAttacks(boss) >= 1 }, timeoutTicks = ATTACK_TICKS) { holdPlayer(); "no attack; ${state(boss)}" }
+            val (red, green, white) = AraxxorBrood.eggs(boss).take(3)
+            red.hitpoints = AraxxorScript.EGG_HP - EGG_DAMAGE
+            green.queueHit(player, 0, HitType.Typeless, AraxxorScript.EGG_HP)
+            advanceUntil({ AraxxorBrood.araxytes(boss).isNotEmpty() }, timeoutTicks = ATTACK_TICKS * 3) { holdPlayer(); "no hatch; ${state(boss)}" }
+            check(AraxxorBrood.standardAttacks(boss) == 3) { "the first hatched on standard attack ${AraxxorBrood.standardAttacks(boss)}" }
+            val first = AraxxorBrood.araxytes(boss).single()
+            check(first.type.internalName == "araxxor_minion_explode") { "the south-east egg hatched ${first.type.internalName}" }
+            check(first.hitpoints == AraxxorScript.ARAXYTE_HP - EGG_DAMAGE) { "its hitpoints: ${first.hitpoints}" }
+            check(!green.isSlotAssigned) { "the destroyed egg is still there" }
+            advanceUntil({ AraxxorBrood.araxytes(boss).any { it.type.internalName == "araxxor_minion_mirrorback" } }, timeoutTicks = ATTACK_TICKS * 8) {
+                holdPlayer()
+                "no mirrorback; ${state(boss)}"
+            }
+            check(AraxxorBrood.standardAttacks(boss) == 9) { "the second hatched on standard attack ${AraxxorBrood.standardAttacks(boss)}" }
+            check(!white.isSlotAssigned) { "the white egg is still there after hatching" }
+            check(AraxxorBrood.eggs(boss).size == 6) { "eggs left: ${AraxxorBrood.eggs(boss).size}" }
+        }
+
+    @Test
+    fun GameTestState.`nothing he summoned is left after his death`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ AraxxorBrood.araxytes(boss).isNotEmpty() }, timeoutTicks = ATTACK_TICKS * 3) { holdPlayer(); "no hatch; ${state(boss)}" }
+            val summoned = AraxxorBrood.summoned(boss)
+            check(summoned.size == 9) { "summoned before his death: ${summoned.size}" }
+            boss.hitpoints = 1
+            boss.queueHit(player, 0, HitType.Typeless, 1)
+            advanceUntil({ summoned.none { it.isSlotAssigned } }, timeoutTicks = DEATH_TICKS) {
+                holdPlayer()
+                "still out after his death: ${summoned.filter { it.isSlotAssigned }.map { it.type.internalName }}; ${state(boss)}"
+            }
+            check(AraxxorBrood.summoned(boss).isEmpty()) { "the fight still lists ${AraxxorBrood.summoned(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`below 25 percent he enrages and cleaves`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            val type = boss.type
+            BossSpecEngine.fired.clear()
+            boss.hitpoints = boss.baseHitpointsLvl * 24 / 100
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ "araxxor:cleave" in BossSpecEngine.fired }, timeoutTicks = ATTACK_TICKS * 2) { holdPlayer(); "no cleave; ${state(boss)}" }
+            check(boss.baseDefenceLvl == type.defence + 35) { "defence ${boss.baseDefenceLvl}, his type's ${type.defence}" }
+            check(boss.baseMagicLvl == type.magic + 28) { "magic ${boss.baseMagicLvl}, his type's ${type.magic}" }
+            check(boss.baseRangedLvl == type.ranged + 31) { "ranged ${boss.baseRangedLvl}, his type's ${type.ranged}" }
+            assertMessageSent("Skree!")
+        }
+
+    @Test
+    fun GameTestState.`his ranged drains 9 percent Defence and his magic 9 percent Prayer`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            player.setBaseLevel(stats.defence, 99)
+            player.setCurrentLevel(stats.defence, 99)
+            player.placeAt(SPOT.translate(-4, 0))
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ player.statLevel(stats.defence) < 99 && player.statLevel(stats.prayer) < 99 }, timeoutTicks = DRAIN_TICKS) {
+                holdPlayer()
+                "defence ${player.statLevel(stats.defence)} prayer ${player.statLevel(stats.prayer)}; ${state(boss)}"
+            }
+            // 9% of 99, rounded down: 8 a hit.
+            check((99 - player.statLevel(stats.defence)) % 8 == 0) { "defence ${player.statLevel(stats.defence)}" }
+            check((99 - player.statLevel(stats.prayer)) % 8 == 0) { "prayer ${player.statLevel(stats.prayer)}" }
+        }
+
+    @Test
+    fun GameTestState.`his hits can venom`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            BossSpecEngine.alwaysTrigger = true
+            try {
+                boss.opPlayer2(player, deps.ai)
+                advanceUntil({ player.isVenomed }, timeoutTicks = ATTACK_TICKS * 6) { holdPlayer(); "not venomed; ${state(boss)}" }
+            } finally {
+                BossSpecEngine.alwaysTrigger = false
             }
         }
 
@@ -219,6 +331,11 @@ class AraxxorFightTest {
         /** The pool forms 1 tick after the drip (spec), with room. */
         const val POOL_TICKS = 6
         const val OP_TICKS = 10
+        /** One attack of his (speed 6), with room for the walk in. */
+        const val ATTACK_TICKS = 12
+        const val EGG_DAMAGE = 10
+        const val DEATH_TICKS = 15
+        const val DRAIN_TICKS = 150
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
@@ -238,6 +355,7 @@ class AraxxorFightTest {
                 BossToolkitScript::class,
                 BossSpecEngineScript::class,
                 BossMovesScript::class,
+                AraxxorScript::class,
             )
     }
 }

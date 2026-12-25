@@ -10,15 +10,17 @@
 #   pool on the player's tile.
 # - Slayer 92 to damage him (his npc's slayer_req, as Thermy's and Cerberus's). Priest in Peril to reach Morytania
 #   (requires.quest). No Slayer task check (Ryan: the task gate is waived).
-# NOT BUILT (no template hook; rsmod-backlog#1482): the enrage below 255 hp (+35 Defence, +28 Magic, +31 Ranged,
-#   speed 4, the 1x3 cleave in place of melee with ~66% through Protect from Melee); the nine eggs and their three
-#   araxytes (hatching after 3 standard attacks, then every 6); the Acid Ball and Acid Splatter (the egg colour picks
-#   one special per fight: only the drip is here); pool damage that grows the longer one stands in it, and its venom;
-#   his venom on hit; the ranged hit's 9% Defence drain and the magic hit's 9% Prayer drain; magic or ranged by the
-#   player's lower defence roll (here an even pick); aranea boots; the 45-level Defence drain cap; the corpse's
-#   Harvest / Destroy (Destroy: the pet at 1/1500, no loot but the elite clue, its "don't ask again" prompt, approved
-#   12-22 as a new saved field once built); the Coagulated venom (kill under 1:15); the halberd pieces' no-duplicate
-#   rule; the Konar brimstone key. The tunnel's toggleable warning (Wiki, Web tunnel; no text or varbit for it:
+# BUILT here and in araxxor/Araxxor.kt: the enrage below 25% (speed 4, +35 Defence, +28 Magic, +31 Ranged, the
+#   cleave in place of his melee); his ranged hit's 9% Defence drain and his magic hit's 9% Prayer drain; venom on his
+#   hits (rate estimated); the nine eggs and their three araxytes (Araxxor.kt's KDoc has each one's tick table).
+# NOT BUILT (rsmod-backlog#1482): the Acid Ball and Acid Splatter (the egg colour picks one special per fight: the
+#   eggs here always start red, so his special is the drip, the one built); pool damage that grows the longer one
+#   stands in it, and its venom; the cleave's range of 2, its step-under self-hit and its pools' other shapes; magic
+#   or ranged by the player's lower defence roll (here an even pick); aranea boots (his ranged and cleave); the
+#   45-level Defence drain cap; the corpse's Harvest / Destroy (Destroy: the pet at 1/1500, no loot but the elite
+#   clue, its "don't ask again" prompt, approved 12-22 as a new saved field once built): until then his drops fall on
+#   the ground; the Coagulated venom (kill under 1:15); the halberd pieces' no-duplicate rule; the Konar brimstone
+#   key; the instance. The tunnel's toggleable warning (Wiki, Web tunnel; no text or varbit for it:
 #   rsmod-backlog#1483).
 # Estimates are in the comments, each beside the Wiki's words.
 key = "araxxor"
@@ -26,7 +28,7 @@ index = 45
 display = "Araxxor"
 kc_key = "araxxor"
 wiki_page = "Araxxor"
-hooks = ["spec_attacks"]
+hooks = ["spec_attacks", "araxxor_enrage", "araxxor_cleave", "araxxor_venom"]
 
 [npc]
 main = "araxxor"
@@ -98,6 +100,70 @@ anim = "npc_araxxor_01_acid_cannon_01"
 projectile = "araxxor_ranged_projectile"
 distance = "far"
 prayer_blocks = 45
+
+# The enrage's cleave, in place of his melee below 25% (Strategies: "a cleave attack that has an attack range of 2"; here
+# next to him only, the range of 2 isn't built: magic or ranged from 2 tiles). The araxxor_cleave hook
+# (araxxor/Araxxor.kt): "Skree!", then the 1x3 line across the blow at the player's tile, up to 38, Protect from
+# Melee "reducing the damage by ~66%", and acid pools on the line.
+[[attacks]]
+name = "cleave"
+style = "melee_crush"
+max_hit = 38
+range = 1
+speed = 4
+anim = "npc_araxxor_01_attack_melee_enraged_01"
+distance = "near"
+special = "cleave"
+
+[[specials]]
+name = "cleave"
+trigger = { passive = true }   # Run by its [[attacks]] entry, picked by weight as a plain attack in the enrage.
+immediate = true
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "araxxor_cleave" }
+
+# "When Araxxor reaches 25% health, he enters an enrage phase ... his Defence level increases by 35 and his attack speed
+# increases from 6 ticks to 4 ticks. He also replaces his melee attack with a cleave attack for the remainder of the
+# fight." Strategies: "below 255 health" (25% of 1020) and also Magic +28 and Ranged +31, "drained stats will carry
+# over": the araxxor_enrage hook adds them to his levels (a respawn's fresh stats take them off again).
+[[phases]]
+attacks = ["melee", "magic", "ranged", "acid_drip"]
+
+[[phases]]
+below_hp_percent = 25
+attacks = ["cleave", "magic", "ranged", "acid_drip"]
+speed = 4
+on_enter = "araxxor_enrage"
+
+# Strategies: "A successful ranged attack will additionally drain 9% of the player's Defence level" and "A successful
+# magic attack additionally drains 9% of the player's Prayer" (of the base level).
+[[specials]]
+name = "defence_drain"
+trigger = { on_attack_percent = 100, after_style = "ranged", needs_hit = true }
+
+[[specials.effects]]
+effect = "stat_drain"
+params = { stat = "defence", percent = 9 }
+
+[[specials]]
+name = "prayer_drain"
+trigger = { on_attack_percent = 100, after_style = "magic", needs_hit = true }
+
+[[specials.effects]]
+effect = "stat_drain"
+params = { stat = "prayer", percent = 9 }
+
+# "As with all araxytes, Araxxor's attacks can inflict venom": no rate on the Wiki. Estimate: 1 in 3 of his hits that
+# deal damage (another server's code). The araxxor_venom hook venoms the player (PlayerPoison.applyVenom).
+[[specials]]
+name = "venom"
+trigger = { on_attack_percent = 33, needs_damage = true }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "araxxor_venom" }
 
 # The special, after every six standard attacks: the Acid Drip.
 [[attacks]]
