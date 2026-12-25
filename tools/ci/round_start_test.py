@@ -364,8 +364,8 @@ def by_switch(value):
     import contextlib
     import io
     g = Fake()
-    real = (r.FullGh, r.checkout_facts, os.environ.get(r.SWITCH_ENV))
-    r.FullGh, r.checkout_facts = (lambda: g), (lambda root: FACTS)
+    real = (r.FullGh, r.checkout_facts, os.environ.get(r.SWITCH_ENV), r.head_of)
+    r.FullGh, r.checkout_facts, r.head_of = (lambda: g), (lambda root: FACTS), (lambda root: SHA)
     if value is None:
         os.environ.pop(r.SWITCH_ENV, None)
     else:
@@ -375,7 +375,7 @@ def by_switch(value):
         with contextlib.redirect_stdout(buf):
             rc = r.main([SHA])
     finally:
-        r.FullGh, r.checkout_facts = real[0], real[1]
+        r.FullGh, r.checkout_facts, r.head_of = real[0], real[1], real[3]
         if real[2] is None:
             os.environ.pop(r.SWITCH_ENV, None)
         else:
@@ -392,6 +392,302 @@ want("wiring: round-start.yml passes the repo variable ROUND_START as ROUND_STAR
      "ROUND_START_SWITCH: ${{ vars.ROUND_START }}" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
                                                                         "..", ".github", "workflows", "round-start.yml"),
                                                            encoding="utf-8").read())
+
+# ---- by hand (12-25): the content entry round at the R push, from the laptop -----------------------------------
+x = d(by_hand=True, trusted=None)
+want("by hand: no SHIP status needed; focused + strict + ticket-checks, and it says only the trust check is skipped",
+     x["action"] == "dispatch" and x["ticket"] is True and x["strict"] == "q3"
+     and x["focused"] == {"module": ":content:bosses:integration :content:quests:integration", "tests": "*XFightTest"}
+     and any("SHIP-trust check is skipped, and only that" in w for w in x["why"]))
+x = d(trusted=None)
+want("must fail: without --by-hand the trust check still stands (no read back: refused, no ticket-checks)",
+     x["action"] == "refuse" and x["ticket"] is False)
+x = d(by_hand="yes", trusted=None)
+want("must fail: by_hand must be exactly True (a truthy look-alike leaves the trust check on)", x["action"] == "refuse")
+x = d(by_hand=True, trusted=None, changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt"])
+want("by hand, no quest file changed: the standard strict, with the reason (rule 3)",
+     x["action"] == "dispatch" and x["strict"] == r.STANDARD_STRICT
+     and any("the standard strict" in w and "rule 3" in w for w in x["why"]))
+x = d(changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt"])
+want("not by hand, no quest file changed: still no strict (the SHIP-time round is unchanged)", x["strict"] is None)
+for br in ([], ["main"], ["xitem/a"]):
+    x = d(by_hand=True, trusted=None, branches=br)
+    want(f"must fail: by hand on a sha that is not a pushed R tip ({br or 'no branch'}): refused, not green",
+         x["action"] == "refuse" and x["ticket"] is False and any("tip of exactly one pushed item/ branch" in w for w in x["why"]))
+x = d(by_hand=True, trusted=None, branches=["item/a", "item/b"])
+want("must fail: by hand on the tip of two item/ branches: refused", x["action"] == "refuse")
+x = d(mode="full")
+want("must fail: not by hand, mode=full is still refused (the SHIP-time round never runs a full release)",
+     x["action"] == "refuse" and x["focused"] is None and "say" not in x)
+
+# mode=full by hand, from Duke B's real R d12e74dc6 (main 8505864ca..R: 39 paths; 16 *Test.kt, one of them deleted)
+DUKE = """api/cache-enricher/src/main/resources/org/rsmod/api/cache/enricher/npc/npcs.toml
+api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_hybrid.tsv
+api/death/src/main/resources/org/rsmod/api/death/clue_drops.tsv
+api/death/src/main/resources/org/rsmod/api/death/drop_tables.tsv
+content/areas/misc/world-spawns/src/main/kotlin/org/rsmod/content/areas/misc/worldspawns/StationaryNpcs.kt
+content/bosses/specs/duke_sucellus.toml
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/BossStandInsMapTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/BossToolkitKeysTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DropTableWeightsTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DukeSucellusDropsTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DukeSucellusFightTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DukeSucellusGatesTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DukeSucellusKillTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DukeSucellusShutTest.kt
+content/bosses/src/main/kotlin/org/rsmod/content/bosses/spec/BossSpec.kt
+content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossSpecAttacks.kt
+content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossToolkit.kt
+content/generic/generic-locs/src/integration/kotlin/org/rsmod/content/generic/locs/ghorrock/GhorrockGatesTest.kt
+content/generic/generic-locs/src/integration/kotlin/org/rsmod/content/generic/locs/transports/QuestStandInsMapTest.kt
+content/generic/generic-locs/src/integration/kotlin/org/rsmod/content/generic/locs/transports/SpiderCaveWebTunnelsTest.kt
+content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/ghorrock/GhorrockMedallionGate.kt
+content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/transports/QuestStandIns.kt
+content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/transports/SpiderCaveWebTunnels.kt
+content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/loc_transports.tsv
+content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv
+content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/quest_stand_ins.tsv
+content/other/multicannon/src/main/kotlin/org/rsmod/content/other/multicannon/Multicannon.kt
+content/other/pets/src/integration/kotlin/org/rsmod/content/other/pets/MinigamePetsTest.kt
+content/other/pets/src/main/resources/org/rsmod/content/other/pets/pets.tsv
+content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/DukeSucellusRouteTest.kt
+content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/MulticannonFiresTest.kt
+content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/SpiderCaveTunnelsLiveTest.kt
+content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/WeissBoatTest.kt
+content/quests/src/main/kotlin/org/rsmod/content/quests/coldwar/ColdWar.kt
+content/quests/src/main/kotlin/org/rsmod/content/quests/coldwar/ColdWarConfigs.kt
+tools/ci/sweeps.tsv
+tools/quest-check/npc_anim_skeletons_allow.tsv
+tools/quest-check/op_coverage_baseline.tsv
+tools/quest-check/stage_invisible_baseline.tsv""".split()
+DUKE_PRESENT = [p for p in DUKE if not p.endswith("DukeSucellusShutTest.kt")]  # --diff-filter=d: the deleted one is gone
+DUKE_CTX = dict(by_hand=True, trusted=None, branches=["item/duke-sucellus"], changed=DUKE, present=DUKE_PRESENT,
+                mode="full", lines=[])
+x = d(**DUKE_CTX)
+DUKE_TASKS = ":content:bosses:integration :content:generic:generic-locs:integration :content:other:pets:integration" \
+             " :content:quests:integration"
+DUKE_PATS = ["*BossStandInsMapTest", "*BossToolkitKeysTest", "*DropTableWeightsTest", "*DukeSucellusDropsTest",
+             "*DukeSucellusFightTest", "*DukeSucellusGatesTest", "*DukeSucellusKillTest", "*GhorrockGatesTest",
+             "*QuestStandInsMapTest", "*SpiderCaveWebTunnelsTest", "*MinigamePetsTest", "*DukeSucellusRouteTest",
+             "*MulticannonFiresTest", "*SpiderCaveTunnelsLiveTest", "*WeissBoatTest"]
+want("Duke's real R, mode=full by hand: focused = its 15 changed/new test classes in 4 modules, strict coldwar,"
+     " ticket-checks, and the say line",
+     x["action"] == "dispatch" and x["ref"] == "item/duke-sucellus" and x["ticket"] is True
+     and x["focused"] == {"module": DUKE_TASKS, "tests": ",".join(DUKE_PATS)} and x["strict"] == "coldwar"
+     and x["say"] == [r.FULL_SAY]
+     and r.FULL_SAY == "ROUND-START by hand: mode=full, round = changed tests only; the long run covers the rest")
+want("must fail: Duke's deleted test (DukeSucellusShutTest) is never in its round", "Shut" not in x["focused"]["tests"])
+want("changed_tests: only *Test.kt under src/integration or src/test, task per module and kind",
+     r.changed_tests(["content/quests/src/test/kotlin/org/rsmod/content/quests/x/YTest.kt",
+                      "content/quests/src/main/kotlin/org/rsmod/content/quests/x/ZTest.kt",
+                      "content/quests/src/integration/kotlin/org/rsmod/content/quests/x/Helper.kt",
+                      "tools/ci/a_test.py"]) == [(":content:quests:test", "YTest")])
+no_tests = [p for p in DUKE_PRESENT if "Test.kt" not in p]
+x = d(**dict(DUKE_CTX, present=no_tests))
+mods, pats = r.tools_only.standard_set()
+want("must fail: mode=full by hand with no changed test class: the standard set, never an empty dispatch",
+     x["action"] == "dispatch" and x["focused"] == {"module": " ".join(mods), "tests": ",".join(pats)}
+     and any("the standard set (never an empty dispatch)" in w for w in x["why"]))
+x = d(**dict(DUKE_CTX, changed=[p for p in DUKE if "content/quests/" not in p],
+             present=[p for p in DUKE_PRESENT if "content/quests/" not in p]))
+want("mode=full by hand, nothing under content/quests/ changed: the standard strict", x["strict"] == r.STANDARD_STRICT
+     and x["action"] == "dispatch")
+# Review B2 (manager's ruling 12-25): a quest file is ANY file under content/quests/, tests included.
+nq = [p for p in DUKE if "content/quests/src/main" not in p]
+x = d(**dict(DUKE_CTX, changed=nq, present=[p for p in nq if not p.endswith("ShutTest.kt")]))
+want("N1: Duke-shaped, the quest folder change is tests only: focused holds them, the standard strict, ticket-checks,"
+     " and the line", x["action"] == "dispatch" and x["strict"] == r.STANDARD_STRICT and x["ticket"] is True
+     and all(f"*{c}" in x["focused"]["tests"].split(",") for c in ("DukeSucellusRouteTest", "MulticannonFiresTest",
+                                                                     "SpiderCaveTunnelsLiveTest", "WeissBoatTest"))
+     and x["say"] == [r.FULL_SAY, r.TESTS_ONLY_SAY]
+     and r.TESTS_ONLY_SAY == "ROUND-START by hand: quest folder change is tests only (no quest package, no playthrough):"
+                             " standard strict; the changed tests run in the focused run")
+QR = "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/WeissBoatTest.kt"
+x = d(by_hand=True, trusted=None, changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt", QR],
+      present=[QR], lines=[":content:quests:integration --tests WeissBoatTest"])
+want("N1: affected path, a quest route test only, in the picks: dispatch with the standard strict and the line",
+     x["action"] == "dispatch" and x["strict"] == r.STANDARD_STRICT and x["say"] == [r.TESTS_ONLY_SAY] and x["ticket"])
+x = d(by_hand=True, trusted=None, changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt", QR],
+      present=[QR])
+want("must fail (N1): a changed quest route test missing from the focused picks: refused, with the reason",
+     x["action"] == "refuse" and x["strict"] is None and x["ticket"] is False
+     and any("['WeissBoatTest'] are not in the focused dispatch" in w for w in x["why"]))
+x = d(by_hand=True, trusted=None, changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt", QR,
+                                            "content/quests/build.gradle.kts"],
+      present=[QR], lines=[":content:quests:integration --tests WeissBoatTest"])
+want("must fail (N1): tests plus the quests build file: still refused", x["action"] == "refuse"
+     and any("build.gradle.kts" in w for w in x["why"]))
+PT = "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/Q7PlaythroughTest.kt"
+x = d(**dict(DUKE_CTX, changed=nq + [PT], present=[p for p in nq if not p.endswith("ShutTest.kt")] + [PT]))
+want("must fail (B2): mode=full by hand, a changed XPlaythroughTest.kt: strict is that class, never the standard",
+     x["action"] == "dispatch" and x["strict"] == "Q7PlaythroughTest")
+x = d(by_hand=True, trusted=None, changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt", PT],
+      present=[PT])
+want("must fail (B2): by hand, affected path, a changed XPlaythroughTest.kt: strict is that class, never the standard",
+     x["action"] == "dispatch" and x["strict"] == "Q7PlaythroughTest")
+x = d(by_hand=True, trusted=None, changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt",
+                                            "content/quests/build.gradle.kts"])
+want("must fail (B2): by hand, affected path, the quests build file changed: refused, never the standard strict",
+     x["action"] == "refuse" and x["strict"] is None and any("content/quests/build.gradle.kts" in w for w in x["why"]))
+x = d(by_hand=True, trusted=None, changed=BASE["changed"] + [PT], present=[PT])
+want("by hand: a quest package and a playthrough both changed: both are filter pieces",
+     x["strict"] == "q3,Q7PlaythroughTest")
+x = d(changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt", PT], present=[PT])
+want("not by hand: the SHIP-time round is unchanged (a playthrough alone gives no strict)", x["strict"] is None
+     and x["action"] == "dispatch")
+x = d(**dict(DUKE_CTX, changed=nq + [PT.replace("Q7", "Gone")], present=[p for p in nq if not p.endswith("ShutTest.kt")]))
+want("must fail (B2): a DELETED playthrough is no filter piece (refused, not the standard)",
+     x["action"] == "refuse" and x["strict"] is None)
+huge = [f"content/quests/src/integration/kotlin/org/rsmod/content/quests/p/Q{i:05d}AVeryLongTestClassNameTest.kt"
+        for i in range(2500)]
+x = d(**dict(DUKE_CTX, present=huge))
+want("must fail: inputs over DISPATCH_MAX: refused with the size, nothing cut or dispatched",
+     x["action"] == "refuse" and x["focused"] is None and x["strict"] is None and x["ticket"] is False
+     and any("over DISPATCH_MAX" in w and "not cut" in w for w in x["why"]))
+D_WHAT = DUKE_TASKS + "|" + ",".join(DUKE_PATS)
+x = d(**dict(DUKE_CTX, existing=[{"id": 7, "workflow": r.FOCUSED, "status": "completed", "conclusion": "success",
+                                  "what": D_WHAT},
+                                 {"id": 8, "workflow": r.STRICT, "status": "in_progress", "conclusion": None,
+                                  "what": "coldwar" + r.STRICT_DEFAULTS}]))
+want("must fail: mode=full by hand twice on the same tree: the second is a no-op", x["action"] == "nothing"
+     and x["ticket"] is False)
+x = d(**dict(DUKE_CTX, branches=[]))
+want("must fail: mode=full by hand on a sha that is not a pushed R tip: refused", x["action"] == "refuse")
+x = d(by_hand=True, trusted=None, lines=[":content:quests:integration " + many])
+want("must fail: by hand keeps the 1/3 limit", x["action"] == "refuse" and any("reaches" in w for w in x["why"]))
+x = d(by_hand=True, trusted=None, existing=both)
+want("must fail: by hand twice on the same tree: the second is a no-op (nothing, no ticket-checks)",
+     x["action"] == "nothing" and x["focused"] is None and x["strict"] is None and x["ticket"] is False)
+STD_WHAT = r.STANDARD_STRICT + r.STRICT_DEFAULTS
+x = d(by_hand=True, trusted=None, changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt"],
+      existing=[both[0], {"id": 3, "workflow": r.STRICT, "status": "completed", "conclusion": "success", "what": STD_WHAT}])
+want("must fail: by hand twice, standard strict case: the second is a no-op too", x["action"] == "nothing" and x["ticket"] is False)
+x = d(by_hand=True, trusted=None, changed=["tools/ci/verify.py"])
+want("by hand on a tooling-only diff: nothing (the tools entry round applies)", x["action"] == "nothing" and x["ticket"] is False)
+
+
+def go_hand(g, facts=FACTS, dry=False):
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = []
+        rc = r.start(SHA, g, facts, dry_run=dry, wait=10, sleep=lambda s: None, out=out.append, by_hand=True)
+    return rc, out
+
+
+g = Fake(statuses=[])
+rc, out = go_hand(g)
+want("start by hand: no SHIP status at all; focused, strict, then ticket-checks on the item branch, all listed",
+     rc == 0 and [s[0] for s in g.sent] == [r.FOCUSED, r.STRICT, r.TICKET] and all(s[1] == "item/boss-x" for s in g.sent)
+     and g.sent[2][2] == {} and any("listed" in x for x in out))
+g = Fake(statuses=[], fail={"statuses"})
+rc, out = go_hand(g)
+want("start by hand never reads the statuses (an unreadable one changes nothing)", rc == 0 and len(g.sent) == 3)
+g = Fake(statuses=[], branches=("main",))
+rc, out = go_hand(g)
+want("must fail: start by hand on the tip of no item/ branch: red, nothing dispatched",
+     rc == 1 and g.sent == [] and f"ROUND-START refuse {SHA[:9]}" in out)
+g = Fake(statuses=[], runs={r.FOCUSED: [{"id": 5, "workflow": r.FOCUSED, "status": "in_progress", "conclusion": None}],
+                            r.STRICT: [{"id": 6, "workflow": r.STRICT, "status": "queued", "conclusion": None}]},
+         whats={5: F_WHAT, 6: S_WHAT})   # the first by-hand round's runs as GitHub lists them, with their key jobs' WHAT
+rc, out = go_hand(g)
+want("must fail: start by hand twice through GitHub: the second dispatches nothing (no ticket-checks either)",
+     rc == 0 and g.sent == [])
+g = Fake(statuses=[], branches=("item/duke-sucellus",))
+rc, out = go_hand(g, facts=(DUKE, "full", [], QUESTS, PLAYS, DUKE_PRESENT))
+want("start by hand on Duke's mode=full R: the say line first, then focused, strict, ticket-checks on its branch",
+     rc == 0 and out[0] == r.FULL_SAY and [s[0] for s in g.sent] == [r.FOCUSED, r.STRICT, r.TICKET]
+     and g.sent[0][2] == {"module": DUKE_TASKS, "tests": ",".join(DUKE_PATS)} and g.sent[1][2] == {"filter": "coldwar"})
+g = Fake()
+rc, out = go(g, facts=(DUKE, "full", [], QUESTS, PLAYS, DUKE_PRESENT))
+want("must fail: start NOT by hand on mode=full stays red, nothing dispatched", rc == 1 and g.sent == [])
+
+
+def by_hand_main(switch, extra=(), head=SHA, actions=None, dirty=()):
+    """main([SHA, --by-hand, *extra]) with a fake gh and checkout at `head` with `dirty` tracked changes; GITHUB_ACTIONS
+    set to `actions` (None = unset, so the case means the same on a runner, where it is "true")."""
+    g = Fake(statuses=[])
+    real = (r.FullGh, r.checkout_facts, r.head_of, os.environ.get(r.SWITCH_ENV), os.environ.get("GITHUB_ACTIONS"),
+            r.dirty_of)
+    r.FullGh, r.checkout_facts, r.head_of = (lambda: g), (lambda root: FACTS), (lambda root: head)
+    r.dirty_of = lambda root: list(dirty)
+    for k, v in ((r.SWITCH_ENV, switch), ("GITHUB_ACTIONS", actions)):
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            rc = r.main([SHA, "--by-hand", *extra])
+    finally:
+        r.FullGh, r.checkout_facts, r.head_of, r.dirty_of = real[0], real[1], real[2], real[5]
+        for k, v in ((r.SWITCH_ENV, real[3]), ("GITHUB_ACTIONS", real[4])):
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    return rc, g.sent, buf.getvalue()
+
+
+for sw in (None, "off", "on"):
+    rc, sent, txt = by_hand_main(sw)
+    want(f"main --by-hand with the repo variable {sw!r}: dispatches the same, reads no variable",
+         rc == 0 and len(sent) == 3 and "ROUND-START by hand" in txt and "switch off" not in txt)
+rc, sent, txt = by_hand_main(None, ["--dry-run"])
+want("main --by-hand --dry-run: prints, dispatches nothing", rc == 0 and sent == [] and "would dispatch" in txt)
+rc, sent, txt = by_hand_main("on", head="c" * 40)
+want("must fail (B1): main --by-hand in a checkout whose HEAD is not the sha: refused, nothing dispatched",
+     rc == 1 and sent == [] and "is at cccccccccccc, not aaaaaaaaaaaa" in txt)
+rc, sent, txt = by_hand_main("on", dirty=["tools/ci/affected_tests.py"])
+want("must fail (N2): main --by-hand in a checkout with a changed tracked file: refused, nothing dispatched",
+     rc == 1 and sent == [] and "1 changed tracked file(s) (e.g. tools/ci/affected_tests.py)" in txt)
+rc, sent, txt = by_hand_main("on", actions="true")
+want("must fail (S4): main --by-hand with GITHUB_ACTIONS=true: refused, nothing dispatched",
+     rc == 1 and sent == [] and "never runs on GitHub Actions" in txt)
+rc, sent, txt = by_hand_main("on", actions="false")
+want("main --by-hand with GITHUB_ACTIONS other than 'true' (a laptop shell): runs", rc == 0 and len(sent) == 3)
+yml = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows", "round-start.yml")
+want("wiring (S4): round-start.yml never passes --by-hand",
+     os.path.isfile(yml) and "--by-hand" not in open(yml, encoding="utf-8").read())
+
+
+# Review S6: checkout_facts' git calls, with a fake run (no checkout, no affected_tests).
+class Done:
+    def __init__(self, out="", rc=0):
+        self.stdout, self.returncode = out, rc
+
+
+calls = []
+
+
+def fake_run(cmd, **k):
+    calls.append(cmd)
+    if cmd[:2] == ["git", "-C"] and "--diff-filter=d" in cmd:
+        return Done("a/src/integration/kotlin/p/KeptTest.kt\n")
+    if cmd[:2] == ["git", "-C"] and cmd[3] == "diff":
+        return Done("a/src/integration/kotlin/p/KeptTest.kt\na/src/integration/kotlin/p/GoneTest.kt\n")
+    if cmd[:2] == ["git", "-C"] and cmd[3] == "rev-parse":
+        return Done(SHA + "\n")
+    return Done("mode=none\n")
+
+
+real_qc = r.base_checks.quest_classes
+r.base_checks.quest_classes = lambda: ["org.x.APlaythroughTest", "org.x.BTest"]
+try:
+    facts = r.checkout_facts(".", run=fake_run)
+finally:
+    r.base_checks.quest_classes = real_qc
+want("checkout_facts (S6): present = the diff with --no-renames --diff-filter=d against origin/main...HEAD (a deleted"
+     " test is not in it); changed keeps it; mode read",
+     facts[0] == ["a/src/integration/kotlin/p/KeptTest.kt", "a/src/integration/kotlin/p/GoneTest.kt"]
+     and facts[1] == "none" and facts[4] == ["org.x.APlaythroughTest"]
+     and facts[5] == ["a/src/integration/kotlin/p/KeptTest.kt"]
+     and ["git", "-C", ".", "diff", "--name-only", "--no-renames", "--diff-filter=d", "origin/main...HEAD"] in calls)
+want("head_of: git rev-parse HEAD of the checkout, stripped", r.head_of(".", run=fake_run) == SHA)
+want("dirty_of: git status --porcelain --untracked-files=no, paths read; clean is []",
+     r.dirty_of(".", run=lambda c, **k: Done(" M tools/ci/x.py\nM  a b.py\n")) == ["tools/ci/x.py", "a b.py"]
+     and r.dirty_of(".", run=lambda c, **k: Done("")) == []
+     and r.dirty_of(".", run=lambda c, **k: calls.append(c) or Done(""), ) == []
+     and ["git", "-C", ".", "status", "--porcelain", "--untracked-files=no"] in calls)
 
 print(f"ROUND-START-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)
