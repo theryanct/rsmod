@@ -139,3 +139,8 @@ ds2_dragon_head_lit	defend_anim	DS2 forge's dragon head: a spell target only (no
 ds2_dragon_head_lit	death_anim	DS2 forge's dragon head: a spell target only (no Attack op, never fights or dies); human default kept
 dark_core	attack_anim	Corp dark energy core: never attacks (Wiki attack style None; its leech is the boss script, no anim); its rig 354 has only idle and walk
 dark_core	death_anim	Corp dark energy core: no death seq on its rig 354 (idle and walk only); the human default only times its 2-tick death, then its ashes
+pmoon_boss_icicle_1	death_anim	Blue Moon's Weapon Freeze ice block: no death seq on skel 2234 in this cache, and the block never dies (hits are zeroed, the script removes it when the freeze ends); human default kept
+pmoon_boss_icicle_2	death_anim	Blue Moon's Weapon Freeze ice block: no death seq on skel 2234 in this cache, and the block never dies (hits are zeroed, the script removes it when the freeze ends); human default kept
+pmoon_boss_icicle_3	death_anim	Blue Moon's Weapon Freeze ice block: no death seq on skel 2234 in this cache, and the block never dies (hits are zeroed, the script removes it when the freeze ends); human default kept
+pmoon_boss_icicle_uncracked	death_anim	Blue Moon's Weapon Freeze ice block: no death seq on skel 2234 in this cache, and the block never dies (hits are zeroed, the script removes it when the freeze ends); human default kept
+pmoon_boss_icicle_cracked	death_anim	Blue Moon's Weapon Freeze ice block: no death seq on skel 2234 in this cache, and the block never dies (hits are zeroed, the script removes it when the freeze ends); human default kept

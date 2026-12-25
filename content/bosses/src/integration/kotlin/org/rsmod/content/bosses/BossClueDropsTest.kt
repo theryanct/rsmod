@@ -52,6 +52,8 @@ class BossClueDropsTest {
                 "Crystalline Hunllef",
                 // Wiki The_Mimic: his drops are a reward casket's (no DropsLineClue): he comes out of a clue's casket.
                 "The Mimic",
+                // Wiki "Lunar Chest": the Moons drop nothing themselves; the chest's table has no clue scroll.
+                "Blue Moon",
             )
     }
 }

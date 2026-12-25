@@ -134,6 +134,16 @@ public object BossAttackRules {
         val unlessHidden: Boolean = false,
         /** `hidden_message`: told to a player it missed that way. */
         val hiddenMessage: String? = null,
+        /**
+         * `against`, for a typeless hit with [accuracy]: its accuracy rolls as his melee of this kind (`stab`, `slash`,
+         * `crush`) against the player's defence of it; no prayer weakens it (the Moons of Peril's three hits: slash).
+         */
+        val against: String? = null,
+        /**
+         * `lands_if`: one of a listed boss's `hooks`; as the hit lands (its `delay`) his script says whether it does
+         * ([BossHitLandsEvent]): the Moons of Peril's three hits only reach a player on Eyatlalli's glyph.
+         */
+        val landsIf: String? = null,
     ) {
         /** How the hit meets the player's protection prayer. */
         public val modifier: PlayerHitModifier
@@ -170,6 +180,30 @@ public object BossAttackRules {
         val divisor = npc.hurtLessDivisor ?: return 0
         if (damage <= 0 || !hurts(npc.hurtLessBy, attack, spell)) return 0
         return maxOf(1, damage / divisor)
+    }
+
+    /**
+     * `flat_armour` ([armour]): what a hit of [type] for [damage] does to him. Wiki "Flat armour": it "modifies the
+     * damage a target receives from successful melee and ranged attacks, through subtracting the flat armour value
+     * from the attack's final damage roll"; "attacks that miss will still deal 0 damage"; magic, thralls, poison,
+     * venom, burns and recoil are left alone. Only a player's melee and ranged hits are changed (thralls, poison and
+     * recoil hit typeless). A queued hit doesn't carry its accuracy roll, so a hit above 0 counts as successful: a
+     * successful roll of 0 stays 0 even against negative armour (rsmod-backlog engine gaps).
+     */
+    public fun armoured(armour: Int?, type: HitType, fromPlayer: Boolean, damage: Int): Int {
+        if (armour == null || !fromPlayer || damage <= 0) return damage
+        if (type != HitType.Melee && type != HitType.Ranged) return damage
+        return maxOf(0, damage - armour)
+    }
+
+    private fun flatArmourProblems(spec: BossSpec): List<String> {
+        val armour = spec.npc.flatArmour ?: return emptyList()
+        val problems = ArrayList<String>()
+        if (armour == 0) problems += "flat_armour 0 changes nothing: leave it out"
+        if (spec.questBoss || spec.npc.hurtBy.isNotEmpty() || spec.forms.isNotEmpty() || spec.npc.shieldedBy.isNotEmpty()) {
+            problems += "flat_armour can't go with a quest_boss, hurt_by, [[forms]] or shielded_by: one rule for hits on him"
+        }
+        return problems
     }
 
     private fun hurtLessProblems(npc: SpecNpc): List<String> {
@@ -213,6 +247,8 @@ public object BossAttackRules {
                 prayerAtLanding = hit["prayer_at_landing"] == true,
                 unlessHidden = hit["unless_hidden"] == true,
                 hiddenMessage = hit["hidden_message"] as? String,
+                against = hit["against"] as? String,
+                landsIf = hit["lands_if"] as? String,
             )
         }
 
@@ -301,6 +337,7 @@ public object BossAttackRules {
         }
         problems += hurtLessProblems(spec.npc)
         problems += shieldProblems(spec)
+        problems += flatArmourProblems(spec)
         if (spec.startsItself && !spec.questBoss) problems += "starts_itself needs a quest_boss: the boss engine starts the others"
         spec.npc.sight?.let { tiles ->
             if (!spec.questBoss) problems += "sight needs a quest_boss: the boss engine doesn't read it"
@@ -794,6 +831,12 @@ public object BossAttackRules {
         if (hits.isEmpty()) problems += "no hits"
         if ("lands_one_in" in params && (number(params, "lands_one_in") ?: 0) < 1) problems += "lands_one_in is a number from 1"
         if ("as_attack" in params && params["as_attack"] !is Boolean) problems += "as_attack is true or false"
+        // `chain`: a hit that misses makes every hit after it miss too (the Moons of Peril). Only hits that can miss.
+        if ("chain" in params) {
+            if (params["chain"] != true) problems += "chain is true, or left out"
+            if (hits.size < 2) problems += "chain needs two hits or more"
+            if (hits.any { it["accuracy"] != true }) problems += "chain needs accuracy on every hit: one that can't miss never ends it"
+        }
         for (hit in hits) {
             val unknown = hit.keys - HIT_KEYS
             if (unknown.isNotEmpty()) problems += "a hit has no key $unknown"
@@ -824,8 +867,23 @@ public object BossAttackRules {
             if (hit["unless_hidden"] == true && params["as_attack"] == true) problems += "an unless_hidden hit can't be as_attack: it doesn't count as his attack"
             if ("hidden_message" in hit && hit["unless_hidden"] != true) problems += "hidden_message needs unless_hidden"
             if ("hidden_message" in hit && hit["hidden_message"] !is String) problems += "a hit's hidden_message is a line"
+            if ("lands_if" in hit) {
+                if (hit["lands_if"] !is String) problems += "a hit's lands_if names one of his hooks"
+                if (((hit["delay"] as? Number)?.toInt() ?: 0) < 1) problems += "a lands_if hit needs a delay from 1"
+                if (hit["unless_hidden"] == true || hit["prayer_at_landing"] == true) {
+                    problems += "a hit is lands_if, unless_hidden or prayer_at_landing: one landing rule"
+                }
+                // Such a hit is told as it lands, not as his attack: an after_style or every_attacks count would miss it.
+                if (params["as_attack"] == true) problems += "a lands_if hit can't be as_attack: it doesn't count as his attack"
+            }
+            if ("against" in hit) {
+                if (hit["against"] !in MELEE_KINDS) problems += "a hit's against is one of $MELEE_KINDS"
+                if (hitType(style) != HitType.Typeless || hit["accuracy"] != true) problems += "against is for a typeless hit with accuracy"
+            }
             if (hit["accuracy"] == true) {
-                if (hitType(style) != HitType.Ranged && hitType(style) != HitType.Magic) problems += "accuracy is for a ranged or a magic hit"
+                val type = hitType(style)
+                if (type == HitType.Typeless && "against" !in hit) problems += "a typeless hit with accuracy needs against: the defence it rolls on"
+                if (type != HitType.Ranged && type != HitType.Magic && type != HitType.Typeless) problems += "accuracy is for a ranged, a magic or a typeless hit"
                 if (hit["always_max"] == true) problems += "accuracy can't go with always_max"
                 if ("lands_one_in" in params) problems += "accuracy can't go with lands_one_in"
             }
@@ -858,12 +916,14 @@ public object BossAttackRules {
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message", "against", "lands_if")
+    /** `against`'s names: the player's melee defences. */
+    internal val MELEE_KINDS: List<String> = listOf("stab", "slash", "crush")
 
     /** A typo in one of these would silently do something else. */
     private val PARAMS =
         mapOf(
-            "hits" to setOf("hits", "lands_one_in", "as_attack"),
+            "hits" to setOf("hits", "lands_one_in", "as_attack", "chain"),
             "hook" to setOf("name"),
             "dragonfire" to emptySet(),
             "charge" to setOf("anim", "tiles", "damage", "damage_percent", "repeats"),

@@ -654,6 +654,20 @@ public object Bosses {
                         "Don't stand under him: every tick there hurts more, up to 6. Step out at once.",
                     ),
             ),
+            BossDef(
+                index = 54,
+                display = "Blue Moon",
+                kcName = "blue moon",
+                npcs = listOf("pmoon_boss_blue_moon"),
+                // Her three hits are typeless (Wiki infobox): no prayer stops them. Melee is the style they roll on.
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Stand on Eyatlalli's glyph while she attacks; off it the cold hurts more each tick.",
+                        "Relight both braziers in her Frost Storm, and punch your weapon free of the glowing ice.",
+                        "Her -5 flat armour makes every hit on her 5 higher: fast, many-hit weapons do well.",
+                    ),
+            ),
         )
 }
 

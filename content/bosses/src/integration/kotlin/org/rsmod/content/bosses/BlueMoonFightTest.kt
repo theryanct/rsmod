@@ -1,0 +1,491 @@
+@file:OptIn(InternalApi::class)
+
+package org.rsmod.content.bosses
+
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.moons.BlueMoon
+import org.rsmod.content.bosses.moons.LunarChestScript
+import org.rsmod.content.bosses.moons.Moon
+import org.rsmod.content.bosses.moons.MoonsOfPerilScript
+import org.rsmod.content.bosses.toolkit.BossArenaScript
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossHitLandsEvent
+import org.rsmod.content.bosses.toolkit.BossMovesScript
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
+import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.interfaces.prayer.tab.PrayerModule
+import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.game.type.varbit.VarBitTypeList
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
+
+/**
+ * The Blue Moon (specs/blue_moon.toml, moons/MoonsOfPeril.kt, moons/BlueMoon.kt) in her chamber, spawned by the arena
+ * (on_entry), with the real combat scripts. Wiki "Moons of Peril/Strategies", "Blue Moon":
+ * - Her three hits reach only a player on Eyatlalli's glyph (lands_if): off it nothing of hers lands, on it they do.
+ * - Off the glyph the cold hurts 1, doubling to 16 a tick, with a stack of the curse each tick; on it, nothing.
+ * - The glyph moves clockwise after two of her attacks; after six, her special.
+ * - The curse: 3 and 9 stacks are told; at 18 the player's attack stops and the 18 go.
+ * - Weapon Freeze: the weapon goes to the pack and can't be worn until the glyph's block breaks; no weapon: 3-15.
+ * - Frost Storm: both braziers go out; she heals 10 a brazier out, five times.
+ * - Her kill: subdued (the chest's mark), every curse gone, the player in the next camp; a player dying with her too.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class BlueMoonFightTest {
+    class Deps
+    @Inject
+    constructor(val npcs: NpcList, val collision: CollisionFlagMap, val clock: MapClock, val varbits: VarBitTypeList)
+
+    @Test
+    fun GameTestState.`her hits reach a player on the glyph and nothing of hers lands off it`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            val off = takenOverAttacks(deps, boss, fight, onGlyph = false)
+            check(off.attacks >= MEASURED_ATTACKS) { "she made ${off.attacks} attacks off the glyph" }
+            check(off.damage == 0) { "her hits landed off the glyph: ${off.damage} over ${off.attacks} attacks" }
+            val on = takenOverAttacks(deps, boss, fight, onGlyph = true)
+            check(on.attacks >= MEASURED_ATTACKS) { "she made ${on.attacks} attacks on the glyph" }
+            check(on.damage > 0) { "nothing of hers landed on the glyph over ${on.attacks} attacks" }
+        }
+
+    @Test
+    fun GameTestState.`off the glyph the cold doubles to 16 a tick and curses, on it nothing`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            boss.actionDelay = Int.MAX_VALUE
+            player.placeAt(script().glyph(fight))
+            fight.movedAt = deps.clock.cycle - MoonsOfPerilScript.GRACE_TICKS
+            advance(ticks = 3)
+            check(player.hitpoints == PLAYER_HP) { "hurt on the glyph: ${player.hitpoints}" }
+            player.placeAt(offGlyph(deps, fight))
+            val hits = ArrayList<Int>()
+            repeat(BURNS.size + 2) {
+                val before = player.hitpoints
+                advance(ticks = 1)
+                hits += before - player.hitpoints
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            }
+            // Each burn is a hit queued for the next tick: the first tick off the glyph may show nothing yet.
+            val seen = hits.dropWhile { it == 0 }.take(BURNS.size)
+            check(seen == BURNS) { "burns $hits, want $BURNS" }
+            val curse = checkNotNull(fight.fighters[player]).curse
+            // A stack a tick, less 2 every 5 ticks.
+            check(curse >= hits.size - 2 * (hits.size / MoonsOfPerilScript.CURSE_DECAY_TICKS + 1)) { "curse $curse after ${hits.size} ticks off the glyph" }
+        }
+
+    @Test
+    fun GameTestState.`the glyph moves clockwise after two attacks and her special comes after six`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            boss.actionDelay = Int.MAX_VALUE
+            val start = fight.focus
+            repeat(2) { attack(boss) }
+            check(fight.focus == (start + 1) % MoonsOfPerilScript.SIGILS) { "after two attacks the glyph is at ${fight.focus}, from $start" }
+            repeat(3) { attack(boss) }
+            check(!fight.special) { "a special after five attacks" }
+            attack(boss)
+            check(fight.special) { "no special after six attacks" }
+        }
+
+    @Test
+    fun GameTestState.`her curse is told at 3 and 9 and at 18 stops the attack and goes`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            boss.actionDelay = Int.MAX_VALUE
+            val script = script()
+            script.curse(fight, player, 3)
+            assertMessageSent(BlueMoon.COLD_MESSAGE)
+            script.curse(fight, player, 6)
+            assertMessageSent(BlueMoon.JOINTS_MESSAGE)
+            player.opNpc2(boss)
+            script.curse(fight, player, 9)
+            assertMessageSent(BlueMoon.LOCK_MESSAGE)
+            check(script.fighter(fight, player).curse == 0) { "curse ${script.fighter(fight, player).curse} after the lock" }
+            check(player.interaction == null) { "the attack went on: ${player.interaction}" }
+        }
+
+    @Test
+    fun GameTestState.`weapon freeze takes the weapon until the glyph's block breaks`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            boss.actionDelay = Int.MAX_VALUE
+            val script = script()
+            val sword = objTypes.values.first { it.internalName == "bronze_sword" }
+            player.worn[Wearpos.RightHand.slot] = InvObj(sword)
+            fight.fullMoonNext = true
+            script.special(fight)
+            check(player.worn[Wearpos.RightHand.slot] == null) { "the weapon stayed worn" }
+            check(player.inv.count(sword) == 1) { "the weapon isn't in the pack" }
+            // Worn again before the block breaks: back to the pack.
+            takeFromPack(sword)
+            player.worn[Wearpos.RightHand.slot] = InvObj(sword)
+            advance(ticks = 1)
+            check(player.worn[Wearpos.RightHand.slot] == null) { "worn again before the block broke" }
+            val (blocks, theirs) = script.iceBlocks(fight)
+            check(blocks.size == 3) { "blocks: $blocks" }
+            val block = checkNotNull(theirs) { "no block on the glyph" }
+            // A punch on another block counts nothing.
+            blocks.first { it !== block }.queueHit(player, 1, HitType.Melee, 1)
+            advance(ticks = 2)
+            check(script.freezeOf(fight, player)?.first == 0) { "a punch on another block counted: ${script.freezeOf(fight, player)}" }
+            repeat(BLOCK_PUNCHES) {
+                block.queueHit(player, 1, HitType.Melee, 1)
+                advance(ticks = 2)
+            }
+            check(script.freezeOf(fight, player)?.second == true) { "the block didn't break: ${script.freezeOf(fight, player)}" }
+            takeFromPack(sword)
+            player.worn[Wearpos.RightHand.slot] = InvObj(sword)
+            advance(ticks = 1)
+            check(player.worn[Wearpos.RightHand.slot] != null) { "the weapon came off after the block broke" }
+        }
+
+    @Test
+    fun GameTestState.`weapon freeze without a weapon hurts 3 to 15`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            boss.actionDelay = Int.MAX_VALUE
+            player.worn[Wearpos.RightHand.slot] = null
+            fight.fullMoonNext = true
+            script().special(fight)
+            assertMessageSent(BlueMoon.NO_WEAPON_MESSAGE)
+            advance(ticks = 2)
+            val taken = PLAYER_HP - player.hitpoints
+            check(taken in BlueMoon.NO_WEAPON_MIN..BlueMoon.NO_WEAPON_MAX) { "took $taken" }
+        }
+
+    @Test
+    fun GameTestState.`frost storm puts out both braziers and she heals 10 a brazier out, five times`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            boss.actionDelay = Int.MAX_VALUE
+            val script = script()
+            boss.hitpoints = boss.baseHitpointsLvl - HURT
+            val before = boss.hitpoints
+            fight.fullMoonNext = false
+            script.special(fight)
+            check(player.vars[varbit(deps, "pmoon_boss_blue_brazier_lit_left")] == 1) { "the left brazier still burns" }
+            check(player.vars[varbit(deps, "pmoon_boss_blue_brazier_lit_right")] == 1) { "the right brazier still burns" }
+            var waited = 0
+            while (fight.special && waited++ < STORM_WAIT) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+            }
+            check(!fight.special) { "her storm never ended" }
+            val healed = boss.hitpoints - before
+            check(healed == BlueMoon.HEALS * 2 * BlueMoon.HEAL_PER_BRAZIER) { "healed $healed" }
+            check(player.vars[varbit(deps, "pmoon_boss_blue_brazier_lit_left")] == 0) { "the left brazier stayed out after her storm" }
+        }
+
+    @Test
+    fun GameTestState.`her kill subdues her, clears the curse and leads to the next camp`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            boss.actionDelay = Int.MAX_VALUE
+            script().curse(fight, player, 5)
+            player.placeAt(script().glyph(fight))
+            kill(boss)
+            check(player.vars[varbit(deps, "pmoon_boss_blue_dead")] == 1) { "she isn't subdued" }
+            check(script().fightOf(boss) == null) { "her fight goes on" }
+            advance(ticks = MoonsOfPerilScript.LEAVE_TICKS + 2)
+            check(player.coords == MoonsOfPerilScript.ANCIENT_PRISON_CAMP) { "the player is at ${player.coords}" }
+        }
+
+    @Test
+    fun GameTestState.`a player who dies as she dies has subdued her`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            boss.actionDelay = Int.MAX_VALUE
+            player.setCurrentLevel(stats.hitpoints, 1)
+            boss.hitpoints = 1
+            boss.queueHit(player, 1, HitType.Magic, 1)
+            player.queueHit(boss, 1, HitType.Typeless, 1)
+            advance(ticks = DEATH_TICKS)
+            check(player.vars[varbit(deps, "pmoon_boss_blue_dead")] == 1) { "a joint death didn't subdue her" }
+        }
+
+    /**
+     * The ice blocks never die (npc_anim_skeletons_allow.tsv: their rig has no death seq): every hit on them is zeroed.
+     * Every way a player damages them here is a queued hit of these four types: melee, ranged and magic attacks, their
+     * specials, a thrall's hit (typeless) and a cannon's (ranged) go through the same npc hit modifier, so a big hit of
+     * each type stands for them all. They go when the freeze ends.
+     */
+    @Test
+    fun GameTestState.`the ice blocks take no damage from any hit and go when the freeze ends`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            val blocks = freeze(fight)
+            val full = blocks.map { it.hitpoints }
+            for (type in listOf(HitType.Melee, HitType.Ranged, HitType.Magic, HitType.Typeless)) {
+                for (block in blocks) block.queueHit(player, 1, type, BIG_HIT)
+                advance(ticks = 2)
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            }
+            check(blocks.all { it.isSlotAssigned }) { "a block died" }
+            check(blocks.map { it.hitpoints } == full) { "a block lost hitpoints: ${blocks.map { it.hitpoints }}, full $full" }
+            var waited = 0
+            while (fight.special && waited++ < FREEZE_WAIT) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+            }
+            check(!fight.special) { "her freeze never ended" }
+            check(blocks.none { it.isSlotAssigned }) { "a block stayed after the freeze" }
+        }
+
+    @Test
+    fun GameTestState.`the ice blocks go when the player leaves mid-freeze`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val blocks = freeze(fight(enter(deps)))
+            player.teleport(OUTSIDE)
+            advance(ticks = RESET_TICKS)
+            check(blocks.none { it.isSlotAssigned }) { "a block stayed after the player left" }
+        }
+
+    @Test
+    fun GameTestState.`the ice blocks go when the player dies mid-freeze`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val blocks = freeze(fight(boss))
+            player.setCurrentLevel(stats.hitpoints, 1)
+            player.queueHit(boss, 1, HitType.Typeless, 1)
+            advance(ticks = RESET_TICKS)
+            check(blocks.none { it.isSlotAssigned }) { "a block stayed after the player died" }
+        }
+
+    @Test
+    fun GameTestState.`the ice blocks go when the player logs out mid-freeze`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val blocks = freeze(fight(enter(deps)))
+            relog()
+            advance(ticks = RESET_TICKS)
+            check(blocks.none { it.isSlotAssigned }) { "a block stayed after the player logged out" }
+        }
+
+    class ChestDeps @Inject constructor(val chest: LunarChestScript)
+
+    @Test
+    fun GameTestState.`the chest's unique is a piece of her set not had yet, and without one one standard roll`() =
+        runInjectedGameTest(ChestDeps::class, FightModule, *SCRIPTS) { deps ->
+            val had = listOf("frostmoon_spear", "frost_moon_helm", "frost_moon_chestplate")
+            for (name in had) player.collectionLog.obtained[objTypes.values.first { it.internalName == name }.id] = 1
+            val missing = objTypes.values.first { it.internalName == "frost_moon_tassets" }
+            // The 1/56 hits, then the piece among those not had (one left).
+            random.next = 0
+            random.next = 0
+            val unique = deps.chest.roll(player, listOf(Moon.Blue))
+            check(unique.map { it.first.id to it.second } == listOf(missing.id to 1)) { "paid ${unique.map { it.first.internalName to it.second }}" }
+            // No unique: one standard roll for one Moon.
+            random.next = 1
+            val standard = deps.chest.roll(player, listOf(Moon.Blue))
+            check(standard.size == LunarChestScript.STANDARD_ROLLS.getValue(1)) { "paid ${standard.map { it.first.internalName to it.second }}" }
+        }
+
+    /* Helpers */
+
+    private class Taken(val damage: Int, val attacks: Int)
+
+    /**
+     * What she lands on the player over [MEASURED_ATTACKS] of her attacks, on or off the glyph as it moves; the glyph's
+     * own cold is kept out (its grace kept running) and the player kept alive.
+     */
+    private fun GameTestScope.takenOverAttacks(deps: Deps, boss: Npc, fight: MoonsOfPerilScript.Fight, onGlyph: Boolean): Taken {
+        val script = script()
+        // Her special comes after six attacks: each measure starts from none.
+        fight.attacks = 0
+        val start = fight.allAttacks
+        var damage = 0
+        var ticks = 0
+        boss.actionDelay = 0
+        // She attacks a player who attacks her.
+        boss.queueHit(player, 1, HitType.Magic, 0)
+        while (ticks++ < MEASURE_TICKS && fight.allAttacks - start < MEASURED_ATTACKS) {
+            player.placeAt(if (onGlyph) script.glyph(fight) else offGlyph(deps, fight))
+            fight.movedAt = deps.clock.cycle
+            val before = player.hitpoints
+            advance(ticks = 1)
+            damage += (before - player.hitpoints).coerceAtLeast(0)
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        }
+        // Her last hit may land after the attack is counted.
+        repeat(LAND_TICKS) {
+            player.placeAt(if (onGlyph) script.glyph(fight) else offGlyph(deps, fight))
+            fight.movedAt = deps.clock.cycle
+            val before = player.hitpoints
+            advance(ticks = 1)
+            damage += (before - player.hitpoints).coerceAtLeast(0)
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        }
+        boss.actionDelay = Int.MAX_VALUE
+        return Taken(damage, fight.allAttacks - start)
+    }
+
+    /** Her Weapon Freeze now: its three blocks. */
+    private fun GameTestScope.freeze(fight: MoonsOfPerilScript.Fight): List<Npc> {
+        fight.npc.actionDelay = Int.MAX_VALUE
+        fight.fullMoonNext = true
+        script().special(fight)
+        val blocks = script().iceBlocks(fight).first
+        check(blocks.size == 3) { "blocks: $blocks" }
+        return blocks
+    }
+
+    /** One of her attacks' last hit landing, as the engine tells her script. */
+    private fun GameTestScope.attack(boss: Npc) {
+        val event = BossHitLandsEvent(boss, player, MoonsOfPerilScript.GLYPH_HOOK, 2, false)
+        eventBus.publish(event)
+        check(event.answered) { "nobody answered her landing" }
+    }
+
+    private fun GameTestScope.takeFromPack(obj: UnpackedObjType) {
+        for (i in 0 until player.inv.size) if (player.inv[i]?.id == obj.id) player.inv[i] = null
+    }
+
+    private fun GameTestScope.kill(boss: Npc) {
+        boss.hitpoints = 1
+        boss.queueHit(player, 1, HitType.Magic, 1)
+        advance(ticks = DEATH_TICKS)
+    }
+
+    private fun script(): MoonsOfPerilScript = checkNotNull(MoonsOfPerilScript.live) { "the Moons' script isn't running" }
+
+    private fun fight(boss: Npc): MoonsOfPerilScript.Fight = checkNotNull(script().fightOf(boss)) { "no fight" }
+
+    private fun varbit(deps: Deps, name: String) = deps.varbits.values.first { it.internalName == name }
+
+    private fun GameTestScope.enter(deps: Deps): Npc {
+        player.setBossDifficulty(BossDifficulty.Normal)
+        player.setBossAutoPrayer(false)
+        player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        advance(ticks = CLOCK_WARMUP)
+        BossArenas.enter(player, Moon.Blue.key)
+        val boss =
+            checkNotNull(deps.npcs.firstOrNull { it.type.internalName == MAIN && it.isSlotAssigned && it.hitpoints > 0 }) {
+                "no Blue Moon spawned"
+            }
+        boss.infoProtocol = ObservedNpcInfo
+        boss.regenClock = Int.MAX_VALUE
+        checkNotNull(script().fightOf(boss)) { "her arena's spawn started no fight" }
+        player.placeAt(script().glyph(fight(boss)))
+        return boss
+    }
+
+    /** A walkable tile of her chamber off the glyph, near it (in her reach). */
+    private fun offGlyph(deps: Deps, fight: MoonsOfPerilScript.Fight): CoordGrid {
+        val glyph = script().glyph(fight)
+        val sw = Moon.Blue.southWest
+        return checkNotNull(
+            (-OFF_SLACK..OFF_SLACK).flatMap { dx -> (-OFF_SLACK..OFF_SLACK).map { dz -> glyph.translate(dx, dz) } }
+                .filter { !script().onGlyph(fight, it) }
+                .filter { it.x !in sw.x until sw.x + SIZE || it.z !in sw.z until sw.z + SIZE }
+                .filter { deps.collision[it.x, it.z, it.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) == 0 }
+                .minByOrNull { it.chebyshevDistance(glyph) }
+        ) { "no floor tile off the glyph near $glyph" }
+    }
+
+    private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+    }
+
+    private object FightModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            install(MagicSpellModule())
+            install(PrayerModule())
+        }
+    }
+
+    private companion object {
+        const val MAIN = "pmoon_boss_blue_moon"
+        const val SIZE = 5
+        const val PLAYER_HP = 99
+        const val CLOCK_WARMUP = 10
+        const val MEASURED_ATTACKS = 4
+        /** Four attacks 6 ticks apart, and her first. */
+        const val MEASURE_TICKS = 40
+        const val OFF_SLACK = 3
+        const val LAND_TICKS = 2
+        /** specs/blue_moon.toml [estimates] block_punches. */
+        const val BLOCK_PUNCHES = 3
+        const val HURT = 200
+        /** specs/blue_moon.toml [estimates] storm_ticks, and room. */
+        const val STORM_WAIT = 40
+        const val DEATH_TICKS = 4
+        const val BIG_HIT = 99
+        /** specs/blue_moon.toml [estimates] freeze_ticks, and room. */
+        const val FREEZE_WAIT = 40
+        /** The arena's inside check (4 ticks) and the reset, with room. */
+        const val RESET_TICKS = 8
+        /** The Neypotzli antechamber, outside her chamber. */
+        val OUTSIDE = CoordGrid(1440, 9653, 0)
+        val BURNS = listOf(1, 2, 4, 8, 16, 16)
+
+        @Suppress("UNCHECKED_CAST")
+        fun script(name: String): KClass<out PluginScript> =
+            Class.forName("org.rsmod.api.combat.scripts.$name").kotlin as KClass<out PluginScript>
+
+        val SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(
+                script("PvNCombatScript"),
+                script("NvPCombatScript"),
+                script("NpcRetaliateScript"),
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+                NpcHitScript::class,
+                PlayerHitScript::class,
+                NpcDeathScript::class,
+                PlayerDeathScript::class,
+                PrayerTabScript::class,
+                BossToolkitScript::class,
+                BossSpecEngineScript::class,
+                BossArenaScript::class,
+                BossMovesScript::class,
+                MoonsOfPerilScript::class,
+            )
+    }
+}
