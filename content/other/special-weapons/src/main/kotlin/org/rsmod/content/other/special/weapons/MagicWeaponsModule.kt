@@ -9,5 +9,7 @@ class MagicWeaponsModule : PluginModule() {
     override fun bind() {
         addSetBinding<WeaponMap>(TumekensShadowWeapons::class.java)
         addSetBinding<WeaponMap>(PoweredStaffWeapons::class.java)
+        // The Gauntlet's crystal staves and bows (both kinds in one map).
+        addSetBinding<WeaponMap>(GauntletWeapons::class.java)
     }
 }

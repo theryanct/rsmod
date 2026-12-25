@@ -36066,6 +36066,11 @@ examine = 'A young sailor.'
 [[config]]
 npc = 'trail_mimic_combat'
 examine = "Oh great, it's a casket that's come to life."
+# His own rig (skeleton 724, the cache's mimic_* seqs): his melee, and his death. The rig has no block seq: defend is his
+# ready pose (the lint's fallback). Without them the human punch, block and death played on him.
+attack_anim = 8308
+defend_anim = 8307
+death_anim = 8310
 
 [[config]]
 npc = 'poh_mounted_hydra'
@@ -36074,14 +36079,27 @@ examine = 'And with its head he came galumphing back.'
 [[config]]
 npc = 'trail_mimic_spawn_melee'
 examine = 'A reanimated warrior wearing the garb of ancient times.'
+# The Mimic's minions (human rig): the cache gives them no attack seqs, so these are an estimate, the human rig's
+# seqs for what each carries (Wiki: a Slash warrior, a bow ranger, a staff mage): sword slash and block, human death.
+attack_anim = 390
+defend_anim = 387
+death_anim = 836
 
 [[config]]
 npc = 'trail_mimic_spawn_ranger'
 examine = 'A reanimated ranger wearing the garb of ancient times.'
+# Estimate, as the warrior: the human bow shot, unarmed block, human death.
+attack_anim = 426
+defend_anim = 424
+death_anim = 836
 
 [[config]]
 npc = 'trail_mimic_spawn_mage'
 examine = 'A reanimated mage wearing the garb of ancient times.'
+# Estimate, as the warrior: the human strike cast, staff block, human death.
+attack_anim = 711
+defend_anim = 415
+death_anim = 836
 
 [[config]]
 npc = 'trail_beginner_uri'
@@ -37429,17 +37447,28 @@ examine = 'He seems to be looking for something.'
 npc = 'gauntlet_instructor'
 examine = 'He mans the Gauntlet.'
 
+# The three ids are his prayer, not his attack: each throws with hunllef_attack_ranged (the cache has no magic attack
+# seq; Estimate), stands for a defend (hunllef_ready) and dies by hunllef_death_part_a (all on his skeleton 1879).
 [[config]]
 npc = 'crystal_hunllef_melee'
 examine = 'A deadly predator formed from crystal.'
+attack_anim = 8419
+defend_anim = 8417
+death_anim = 8421
 
 [[config]]
 npc = 'crystal_hunllef_ranged'
 examine = 'A deadly predator formed from crystal.'
+attack_anim = 8419
+defend_anim = 8417
+death_anim = 8421
 
 [[config]]
 npc = 'crystal_hunllef_magic'
 examine = 'A deadly predator formed from crystal.'
+attack_anim = 8419
+defend_anim = 8417
+death_anim = 8421
 
 [[config]]
 npc = 'crystal_hunllef_death'

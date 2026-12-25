@@ -88,5 +88,7 @@ internal object VarpBuilds : VarpBuilder() {
         build("chat_filters")
         // Valuable drop notification threshold (world 65832): Feature.LootDropNotifications.
         build("loot_notify_value")
+        // The Gauntlet's reward chest (world 65847): 1 from a Crystalline Hunllef kill until the chest pays.
+        build("hunllef_owed")
     }
 }
