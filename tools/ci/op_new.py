@@ -61,37 +61,89 @@ SWEEPS = [
 
 
 # Loops over every loc type that bind an option by its label, bound here as the game binds them: the first option whose
-# trimmed text equals the label, case ignored (game_slot), on each type the loop takes, and only while every line of the
-# loop is in the code. (source file, lines that must all be in it, label, display names the loop takes: None = any)
-# Cooking.kt: every loc type with a "Cook" option has it bound (bindHeatSources; one that isn't a known heat source is
-# taken as a range), unless a script already bound that slot, which then has its own handler.
+# trimmed text equals the label, case ignored (game_slot), on each type the loop takes, and only while every listed block
+# is in the code. (source file, blocks that must all be in it, label, display names the loop takes: None = any)
+# A block is whole lines, indentation included, in one piece: a line added inside it (a new `continue`, a new condition)
+# or taken out breaks it. Blank lines and comments are left out on both sides (comments: code_only).
+# Cooking.kt: startup() calls bindHeatSources() (the call line itself, not the definition), which binds the first "Cook"
+# option of every loc type (one that isn't a known heat source is taken as a range), unless a script already bound that
+# slot, which then has its own handler.
 # DepositBoxScript.kt: a loc type whose display name, lowercased, is one of three, has its "deposit" option bound unless
 # that slot is already claimed. The display name is the cache's (types[...]["name"]), not the internal name.
+def _block(*lines):
+    return "\n".join(lines)
+
+
 TYPE_SWEEPS = [
     ("content/skills/cooking/src/main/kotlin/org/rsmod/content/skills/cooking/scripts/Cooking.kt",
-     ("bindHeatSources()", "private fun ScriptContext.bindHeatSources() {", "for (type in locTypes.values) {",
-      'val cookOp = type.op.indexOfFirst { it?.trim().equals("Cook", ignoreCase = true) }',
-      "val heat = type.heatSource() ?: if (cookOp >= 0) HeatSource.Range else continue",
-      "if (cookOp >= 0) {", "bindCookOp(type, cookOp + 1, heat, bonus)",
-      *(f"{n} -> if (!isLocOpBound(type, {n})) onOpLoc{n}(type) {{ cookFromInventory(it.loc, it.type, heat, bonus) }}"
-        for n in range(1, 6))),
+     (_block("    override fun ScriptContext.startup() {",
+             "        bindHeatSources()"),
+      _block("    private fun ScriptContext.bindHeatSources() {",
+             "        val lumbridgeRange = locTypes[cooking_locs.lumbridge_range].id",
+             "        val hosidiusRanges = setOf(locTypes[cooking_locs.hosidius_oven].id)",
+             "        var ranges = 0",
+             "        var fires = 0",
+             "        var cookOps = 0",
+             "        for (type in locTypes.values) {",
+             '            val cookOp = type.op.indexOfFirst { it?.trim().equals("Cook", ignoreCase = true) }',
+             "            val heat = type.heatSource() ?: if (cookOp >= 0) HeatSource.Range else continue",
+             "            val bonus =",
+             "                when (type.id) {",
+             "                    lumbridgeRange -> RangeBonus.Lumbridge",
+             "                    in hosidiusRanges -> RangeBonus.Hosidius",
+             "                    else -> RangeBonus.None",
+             "                }",
+             "            for (recipe in CookingData.heat) {",
+             "                val raw = obj(recipe.raw)",
+             "                if (!recipe.fire && heat == HeatSource.Fire) {",
+             '                    onOpLocU(type, raw) { mes("This can only be cooked on a range.") }',
+             "                    continue",
+             "                }",
+             "                onOpLocU(type, raw) { cookAll(it.loc, it.type, heat, recipe, bonus) }",
+             "            }",
+             "            if (cookOp >= 0) {",
+             "                bindCookOp(type, cookOp + 1, heat, bonus)"),
+      _block("        when (op) {",
+             *(f"            {n} -> if (!isLocOpBound(type, {n})) onOpLoc{n}(type) "
+               f"{{ cookFromInventory(it.loc, it.type, heat, bonus) }}" for n in range(1, 6)),
+             "        }")),
      "Cook", None),
     ("content/interfaces/bank/src/main/kotlin/org/rsmod/content/interfaces/bank/scripts/DepositBoxScript.kt",
-     ("for (type in locTypes.values) {", "if (!type.name.isDepositBoxName()) {",
-      'val op = type.op.indexOfFirst { it?.trim().equals("deposit", ignoreCase = true) } + 1',
-      "if (op > 0 && bindLocOp(type, op)) {", "val name = lowercase()",
-      'return name == "bank deposit box" || name == "deposit box" || name == "bank deposit chest"',
-      *(f"{n} -> onOpLoc{n}(type) {{ open() }}" for n in range(1, 6))),
+     (_block("    override fun ScriptContext.startup() {",
+             "        var bound = 0",
+             "        for (type in locTypes.values) {",
+             "            if (!type.name.isDepositBoxName()) {",
+             "                continue",
+             "            }",
+             '            val op = type.op.indexOfFirst { it?.trim().equals("deposit", ignoreCase = true) } + 1',
+             "            if (op > 0 && bindLocOp(type, op)) {",
+             "                bound++",
+             "            }",
+             "        }"),
+      _block("    private fun String.isDepositBoxName(): Boolean {",
+             "        val name = lowercase()",
+             '        return name == "bank deposit box" || name == "deposit box" || name == "bank deposit chest"',
+             "    }"),
+      _block("        if (eventBus.isClaimed(event, type.id)) {",
+             "            return false",
+             "        }",
+             "        when (op) {",
+             *(f"            {n} -> onOpLoc{n}(type) {{ open() }}" for n in range(1, 6)))),
      "deposit", {"bank deposit box", "deposit box", "bank deposit chest"}),
 ]
 
 
+def _lines(text):
+    """Non-blank lines, trailing spaces cut, framed by newlines: a block found in it is whole lines."""
+    return "\n" + "\n".join(x.rstrip() for x in text.split("\n") if x.strip()) + "\n"
+
+
 def type_sweeps(root):
-    """[(label, display names or None)] of the TYPE_SWEEPS whose every line is in the code (comments stripped)."""
+    """[(label, display names or None)] of the TYPE_SWEEPS whose every block is in the code (comments stripped)."""
     out = []
     for path, marks, label, names in TYPE_SWEEPS:
         code = read_code(root, path)
-        if code is not None and all(m in code for m in marks):
+        if code is not None and all(_lines(m) in _lines(code) for m in marks):
             out.append((label, names))
     return out
 
