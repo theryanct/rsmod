@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import java.util.IdentityHashMap
 import org.rsmod.api.config.refs.hitmark_groups
 import org.rsmod.api.config.refs.projanims
@@ -79,7 +80,10 @@ public data class BossMoveEvent(val npc: Npc, val target: Player, val effect: Sp
  *   `ticks`.
  * - `breakable_blocks`: npcs (ice blocks) land near the player; only melee hurts them, and a melee hit is the player's
  *   max hit at attack speed 1. Those left after `ticks` shatter: each heals the boss and leaves `pool`s around it.
+ *
+ * One instance: the fights its tick walks are the ones [startMove] (tests) adds to, whoever injects it.
  */
+@Singleton
 public class BossMovesScript
 @Inject
 constructor(

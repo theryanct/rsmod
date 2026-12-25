@@ -44,7 +44,7 @@ class BossLastingTicksTest {
     @Test
     @Timeout(value = TIMEOUT_SECONDS, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     fun GameTestState.`the pools of two bosses at once each hurt their player once a tick`() =
-        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, BossMovesScript::class) { deps ->
             val first = spawnBoss(BOSS_A)
             val second = spawnBoss(BOSS_B)
             val one = fighter(player, PLAYER_A)
@@ -63,7 +63,7 @@ class BossLastingTicksTest {
     @Test
     @Timeout(value = TIMEOUT_SECONDS, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     fun GameTestState.`a pool and a bleed at once each hurt their player once a tick`() =
-        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, BossMovesScript::class) { deps ->
             val boss = spawnBoss(BOSS_A)
             val pooled = fighter(player, PLAYER_A)
             val bleeding = fighter(registerPlayer(coords = PLAYER_B), PLAYER_B)
@@ -83,7 +83,7 @@ class BossLastingTicksTest {
     @Test
     @Timeout(value = TIMEOUT_SECONDS, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     fun GameTestState.`a pool ends with its ticks and a bleed with its time`() =
-        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, BossMovesScript::class) { deps ->
             val boss = spawnBoss(BOSS_A)
             val pooled = fighter(player, PLAYER_A)
             val bleeding = fighter(registerPlayer(coords = PLAYER_B), PLAYER_B)
