@@ -248,6 +248,7 @@ public object BossSpecFiles {
             "duke_sucellus",
             "kraken",
             "corporeal_beast",
+            "hespori",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
