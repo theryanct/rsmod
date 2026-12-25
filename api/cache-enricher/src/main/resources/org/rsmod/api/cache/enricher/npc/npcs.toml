@@ -2523,7 +2523,15 @@ slayer_req = 87
 [[config]]
 npc = 'slayer_kraken_boss'
 examine = "We'll fight, until world's end."
+# His rig (skeleton 666): swan_queen_attack/defend/death. The death seq ends on a hold frame (34464): 4 ticks with
+# SeqType.tickDuration reading delays unsigned (before that, his death threw and he never died).
+attack_anim = 3991
+defend_anim = 3990
+death_anim = 3993
 slayer_req = 87
+# Wiki Kraken infobox: elemental weakness Earth, 50%.
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'poh_venenatis_pet'
@@ -24451,7 +24459,14 @@ slayer_req = 87
 [[config]]
 npc = 'slayer_kraken_boss_tentacle'
 examine = "We'll fight, until world's end."
+# Its rig (skeleton 416): tentacle_monster_attack/block/death.
+attack_anim = 3618
+defend_anim = 3619
+death_anim = 3620
 slayer_req = 87
+# Wiki Enormous Tentacle infobox (version 2, the risen tentacle): elemental weakness Earth, 50%; the whirlpool has none.
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'poh_vetion_pet'
@@ -35938,6 +35953,16 @@ defend_anim = 8282
 npc = 'hydraboss'
 examine = 'A ferocious Alchemical Hydra!'
 slayer_req = 95
+# His stage 1 (serpentine) rig: hydra_stage_*_attack_ranged (his opening style; his script plays each attack's own), its ready
+# as defend (the rig has no block seq; the lint's fallback). Its death_anim is never played (this form never
+# dies: the phase change makes the next) but is on its rig: its head sway (hydra_stage_N_death is a shed-head rig's). Without them the human punch
+# and block played on him.
+attack_anim = 8235
+defend_anim = 8233
+death_anim = 9111
+# Wiki Alchemical Hydra infobox: elemental weakness Earth, 50% (every form).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'hydraboss_p1_transition'
@@ -35948,26 +35973,65 @@ slayer_req = 95
 npc = 'hydraboss_p2_transition'
 examine = 'A ferocious Alchemical Hydra!'
 slayer_req = 95
+# Shown while a head falls off, on his stage 2 rig: its hydra_stage_2_attack_ranged and its ready as defend (as the form
+# itself). Never dies (the change ends in the next form): its death_anim, never played, is its head sway. Without them the human punch and block played on him.
+attack_anim = 8242
+defend_anim = 8240
+death_anim = 9112
 
 [[config]]
 npc = 'hydraboss_p3_transition'
 examine = 'A ferocious Alchemical Hydra!'
 slayer_req = 95
+# Shown while a head falls off, on his stage 3 rig: its hydra_stage_3_attack_ranged and its ready as defend (as the form
+# itself). Never dies (the change ends in the next form): its death_anim, never played, is its head sway. Without them the human punch and block played on him.
+attack_anim = 8249
+defend_anim = 8247
+death_anim = 9113
 
 [[config]]
 npc = 'hydraboss_4'
 examine = 'A ferocious Alchemical Hydra!'
 slayer_req = 95
+# His stage 2 (electric) rig: hydra_stage_*_attack_ranged (his opening style; his script plays each attack's own), its ready
+# as defend (the rig has no block seq; the lint's fallback). Its death_anim is never played (this form never
+# dies: the phase change makes the next) but is on its rig: its head sway (hydra_stage_N_death is a shed-head rig's). Without them the human punch
+# and block played on him.
+attack_anim = 8242
+defend_anim = 8240
+death_anim = 9112
+# Wiki Alchemical Hydra infobox: elemental weakness Earth, 50% (every form).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'hydraboss_3'
 examine = 'A ferocious Alchemical Hydra!'
 slayer_req = 95
+# His stage 3 (flame) rig: hydra_stage_*_attack_ranged (his opening style; his script plays each attack's own), its ready
+# as defend (the rig has no block seq; the lint's fallback). Its death_anim is never played (this form never
+# dies: the phase change makes the next) but is on its rig: its head sway (hydra_stage_N_death is a shed-head rig's). Without them the human punch
+# and block played on him.
+attack_anim = 8249
+defend_anim = 8247
+death_anim = 9113
+# Wiki Alchemical Hydra infobox: elemental weakness Earth, 50% (every form).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'hydraboss_2'
 examine = 'A ferocious Alchemical Hydra!'
 slayer_req = 95
+# His stage 4 (enraged) rig: hydra_stage_*_attack_ranged (his opening style; his script plays each attack's own), its ready
+# as defend (the rig has no block seq; the lint's fallback) and hydra_stage_*_death. Without them the human punch,
+# block and death played on him.
+attack_anim = 8256
+defend_anim = 8254
+death_anim = 8257
+# Wiki Alchemical Hydra infobox: elemental weakness Earth, 50% (every form).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'hydraboss_finaldeath'
@@ -56616,6 +56680,11 @@ examine = 'She can look after my money.'
 npc = 'gemstone_crab'
 examine = 'The shiniest crustacean this side of the shoreline.'
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Gemstone Crab)
+bonus_xp = -12.5 # Wiki infobox xpbonus -12.5 ("Combat experience is reduced by 12.5%")
+cannon_immunity = true # Wiki infobox immunecannon
+thrall_immunity = true # Wiki infobox immunethrall
+burn_immunity = true # Wiki infobox immuneburn
+venom_immunity = 'Immune' # Wiki infobox venom resistance 100
 
 [[config]]
 npc = 'gemstone_crab_remains'

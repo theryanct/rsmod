@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import java.util.IdentityHashMap
 import org.rsmod.api.config.refs.hitmark_groups
 import org.rsmod.api.config.refs.projanims
@@ -8,6 +9,7 @@ import org.rsmod.api.config.refs.queues as queueTypes
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.freeze.freeze
@@ -78,7 +80,10 @@ public data class BossMoveEvent(val npc: Npc, val target: Player, val effect: Sp
  *   `ticks`.
  * - `breakable_blocks`: npcs (ice blocks) land near the player; only melee hurts them, and a melee hit is the player's
  *   max hit at attack speed 1. Those left after `ticks` shatter: each heals the boss and leaves `pool`s around it.
+ *
+ * One instance: the fights its tick walks are the ones [startMove] (tests) adds to, whoever injects it.
  */
+@Singleton
 public class BossMovesScript
 @Inject
 constructor(
@@ -106,13 +111,13 @@ constructor(
         var qtes = 0
         /** Lasting pools: tile -> its loc, until (clock) and damage. */
         val pools = HashMap<CoordGrid, Pool>()
-        var poolsTicking = false
     }
 
-    private class Pool(val loc: UnpackedLocType?, val until: Int, val min: Int, val max: Int, val drain: Int = 0)
+    /** [formed]: the clock as it formed; it first hurts on the next tick. */
+    private class Pool(val loc: UnpackedLocType?, val formed: Int, val until: Int, val min: Int, val max: Int, val drain: Int = 0)
 
-    /** Bleeds on players: until (clock), the last tick it hit, where the player stood. */
-    private class Bleed(val damage: Int, val every: Int, val until: Int, var lastHit: Int, var at: CoordGrid)
+    /** Bleeds on players: [started] (clock; its first tick is the next), until, the last tick it hit, where the player stood. */
+    private class Bleed(val damage: Int, val every: Int, val started: Int, val until: Int, var lastHit: Int, var at: CoordGrid)
 
     private val bleeds = IdentityHashMap<Player, Bleed>()
 
@@ -136,6 +141,11 @@ constructor(
             for (move in moves.filter { it.effect == "qte" }) registerQte(this, move.params)
             for (move in moves.filter { it.effect == "breakable_blocks" }) registerBlocks(this, move.params)
         }
+        // Lasting pools and bleeds: one walk a tick, as the tick starts (just before the world queue), never queued
+        // again from inside the world queue's walk. That walk reads each node's next as it reaches it, so an action that
+        // queues itself for the next tick is walked again in the same walk when another node follows it; two such loops
+        // (two fights' pools, or a pool and a bleed) follow each other for ever and the cycle never ends.
+        onEvent<GameLifecycle.StartCycle> { tickLasting() }
         if (specs.isEmpty()) return
         onEvent<BossMoveEvent> { start(npc, target, effect) }
         AreaBlocks.register(
@@ -399,7 +409,7 @@ constructor(
         val formed = ArrayList<CoordGrid>()
         for (t in tiles) {
             if ((!onFloor && !walkable(t)) || t in fight.pools) continue
-            fight.pools[t] = Pool(loc, clock.cycle + ticks, min, max, drain)
+            fight.pools[t] = Pool(loc, clock.cycle, clock.cycle + ticks, min, max, drain)
             formed += t
             if (loc != null) locRepo.add(t, loc, ticks, LocAngle.West, LocShape.CentrepieceStraight)
         }
@@ -409,27 +419,31 @@ constructor(
             spot(p["spotanim"] as? String)?.let { world.spotanimMap(it, middle) }
             spot(p["end_spotanim"] as? String)?.let { end -> later(fight, npc, ticks) { world.spotanimMap(end, middle) } }
         }
-        if (!fight.poolsTicking && fight.pools.isNotEmpty()) {
-            fight.poolsTicking = true
-            later(fight, npc, 1) { poolTick(fight, npc) }
-        }
     }
 
-    /** Each tick: whoever stands on a pool is hurt; a pool whose time is up is gone (its loc went by its duration). */
-    private fun poolTick(fight: Fight, npc: Npc) {
+    /** Each tick as it starts: every fight's pools, then every bleed (see startup). */
+    private fun tickLasting() {
         val now = clock.cycle
+        if (fights.isNotEmpty()) for ((npc, fight) in fights.entries.toList()) poolTick(fight, npc, now)
+        if (bleeds.isNotEmpty()) for ((player, bleed) in bleeds.entries.toList()) bleedTick(player, bleed, now)
+    }
+
+    /**
+     * Each tick: whoever stands on a pool is hurt; a pool whose time is up is gone (its loc went by its duration). A
+     * pool hurts from the tick after it formed, and not while he is dead or gone; his fight's end (a reset or his
+     * respawn) takes its pools with it.
+     */
+    private fun poolTick(fight: Fight, npc: Npc, now: Int) {
+        if (fight.pools.isEmpty()) return
         fight.pools.values.removeIf { it.until <= now }
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
         for (player in players) {
             val pool = fight.pools[player.coords] ?: continue
+            if (pool.formed >= now) continue
             player.queueHit(npc, 1, HitType.Typeless, random.of(pool.min, pool.max))
             // `prayer_drain`: that many prayer points each tick on it (Duke Sucellus's gas).
             if (pool.drain > 0) player.statSub(stats.prayer, pool.drain, 0)
         }
-        if (fight.pools.isEmpty()) {
-            fight.poolsTicking = false
-            return
-        }
-        later(fight, npc, 1) { poolTick(fight, npc) }
     }
 
     /** Pool tiles (tests). */
@@ -571,30 +585,38 @@ constructor(
         val damage = (bleed["damage"] as Number).toInt()
         val every = (bleed["every"] as Number).toInt()
         val ticks = (bleed["ticks"] as Number).toInt()
+        addBleed(player, damage, every, ticks)
+    }
+
+    /** A bleed on [player] from now (a new one takes the place of the one they had). */
+    private fun addBleed(player: Player, damage: Int, every: Int, ticks: Int) {
         val now = clock.cycle
-        val fresh = !bleeds.containsKey(player)
-        bleeds[player] = Bleed(damage, every, now + ticks, now, player.coords)
-        if (fresh) queues.add(1) { bleedTick(player) }
+        bleeds[player] = Bleed(damage, every, now, now + ticks, now, player.coords)
+    }
+
+    /** A bleed of [damage] every [every] ticks for [ticks] on [player] now, as a sweeping axe's. Tests only. */
+    public fun startBleed(player: Player, damage: Int, every: Int, ticks: Int) {
+        addBleed(player, damage, every, ticks)
     }
 
     /**
      * Each tick of a bleed: it hits every `every` ticks, and every tick the player has moved (Wiki: "3 damage every 3
-     * ticks, or every tick if moving, for 14 ticks"; it doesn't end with a teleport). Prayer doesn't touch it.
+     * ticks, or every tick if moving, for 14 ticks"; it doesn't end with a teleport). Prayer doesn't touch it. A logout
+     * or its time up ends it.
      */
-    private fun bleedTick(player: Player) {
-        val bleed = bleeds[player] ?: return
-        val now = clock.cycle
+    private fun bleedTick(player: Player, bleed: Bleed, now: Int) {
+        if (bleeds[player] !== bleed) return
         if (!player.isSlotAssigned || now > bleed.until) {
             bleeds.remove(player)
             return
         }
+        if (bleed.started >= now) return
         val moved = player.coords != bleed.at
         bleed.at = player.coords
         if (moved || now - bleed.lastHit >= bleed.every) {
             bleed.lastHit = now
             player.queueHit(1, HitType.Typeless, bleed.damage, hitmark = hitmark_groups.bleed)
         }
-        queues.add(1) { bleedTick(player) }
     }
 
     /* gaze */

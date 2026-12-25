@@ -8,6 +8,7 @@ dependencies {
     implementation(projects.content.interfaces.bank)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.invPlugin)
+    integrationImplementation(projects.api.objCharges)
     integrationImplementation(projects.api.net)
     integrationImplementation(libs.rsprot.api)
 }

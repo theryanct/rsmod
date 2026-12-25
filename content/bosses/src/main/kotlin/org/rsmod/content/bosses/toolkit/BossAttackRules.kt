@@ -112,6 +112,8 @@ public object BossAttackRules {
         val delay: Int?,
         val alwaysMax: Boolean,
         val accuracy: Boolean = false,
+        /** `against_magic_defence`: a ranged hit's accuracy rolls against the player's magic defence (magical ranged). */
+        val againstMagicDefence: Boolean = false,
         val throughPrayer: Boolean = false,
         /** `prayer_blocks`: the share the protection prayer takes away; null = all of it. */
         val prayerBlocks: Int? = null,
@@ -194,6 +196,7 @@ public object BossAttackRules {
                 delay = (hit["delay"] as? Number)?.toInt(),
                 alwaysMax = hit["always_max"] == true,
                 accuracy = hit["accuracy"] == true,
+                againstMagicDefence = hit["against_magic_defence"] == true,
                 throughPrayer = hit["through_prayer"] == true,
                 prayerBlocks = (hit["prayer_blocks"] as? Number)?.toInt(),
                 prayerAtLanding = hit["prayer_at_landing"] == true,
@@ -750,6 +753,12 @@ public object BossAttackRules {
             if ("delay" in hit && hit["delay"] !is Number) problems += "a hit's delay is in ticks"
             if ("always_max" in hit && hit["always_max"] !is Boolean) problems += "a hit's always_max is true or false"
             if ("accuracy" in hit && hit["accuracy"] !is Boolean) problems += "a hit's accuracy is true or false"
+            if ("against_magic_defence" in hit && hit["against_magic_defence"] !is Boolean) {
+                problems += "a hit's against_magic_defence is true or false"
+            }
+            if (hit["against_magic_defence"] == true && (hit["accuracy"] != true || hitType(style) != HitType.Ranged)) {
+                problems += "against_magic_defence is for a ranged hit with accuracy"
+            }
             if ("through_prayer" in hit && hit["through_prayer"] !is Boolean) problems += "a hit's through_prayer is true or false"
             val blocks = hit["prayer_blocks"]
             if (blocks != null && (blocks !is Number || blocks.toInt() !in 0..99)) problems += "a hit's prayer_blocks is a share from 0 to 99"
@@ -799,7 +808,7 @@ public object BossAttackRules {
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message")
 
     /** A typo in one of these would silently do something else. */
     private val PARAMS =

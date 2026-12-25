@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.config.refs.objs
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
@@ -113,6 +114,8 @@ constructor(
         if (!target.isSlotAssigned || target.hitpoints <= 0) return
         if (target.coords.level != player.coords.level) return
         if (target.coords.chebyshevDistance(player.coords) > MAX_REACH) return
+        // Wiki infobox "immunethrall" (npcs.toml thrall_immunity): a thrall doesn't attack that npc at all.
+        if (target.type.paramOrNull(params.thrall_immunity) == 1) return
         thrall.npc.faceNpc(target)
         thrall.npc.anim(thrall.attack)
         val damage = random.of(0, thrall.maxHit)

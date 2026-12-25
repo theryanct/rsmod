@@ -10577,6 +10577,42 @@ main	1601	4	6	1	17	500	# diamond
 main	2363	3	3	1	3	100	# runite_bar
 sharedref	rdt	1	100
 
+table	8615	# Alchemical Hydra (Wiki drops; pre-roll and pair partners: content/bosses hydra/HydraDrops.kt)
+rolls	2
+always	22786	2	2	0	# hydra_bones
+main	1401	1	1	0	16	202	# mystic_fire_staff (with a mystic water staff)
+main	1391	8	12	1	10	202	# battlestaff
+main	2503	1	1	0	10	202	# black_dragonhide_body
+main	1305	1	1	0	6	202	# dragon_longsword
+main	1149	1	1	0	6	202	# dragon_med_helm
+main	1127	1	1	0	6	202	# rune_platebody (with rune platelegs or a rune plateskirt)
+main	1377	1	1	0	4	202	# dragon_battleaxe
+main	4111	1	1	0	2	202	# mystic_robe_top_light (with the bottom)
+main	562	150	300	0	12	202	# chaosrune
+main	560	150	300	0	12	202	# deathrune
+main	565	150	300	0	12	202	# bloodrune
+main	9075	150	300	0	12	202	# astralrune
+main	9244	100	120	0	4	202	# dragonstone bolts (e)
+main	9245	35	50	0	2	202	# onyx bolts (e)
+main	211	10	15	1	25	1616	# unidentified_avantoe
+main	213	25	30	1	25	1616	# unidentified_kwuarm
+main	207	10	15	1	5	404	# unidentified_ranarr
+main	3051	10	15	1	5	404	# unidentified_snapdragon
+main	215	25	30	1	5	404	# unidentified_cadantine
+main	217	25	30	1	5	404	# unidentified_dwarf_weed
+main	2485	25	30	1	15	1616	# unidentified_lantadyme
+main	219	10	15	1	15	1616	# unidentified_torstol
+sharedref	treeherbseed	4	202
+main	995	5550	25550	0	1	202	# coins
+main	995	40000	60000	0	19	202	# coins
+main	385	2	4	0	14	202	# shark
+main	169	1	1	0	14	202	# 3doserangerspotion (with two super restore(3))
+main	536	30	30	1	12	202	# dragon_bones
+main	989	1	1	0	2	202	# crystal_key
+sharedref	rdt	2	202
+tertiary	23077	1	1	0	1	256	# poh_alchemical_hydra_head
+tertiary	23064	1	1	0	1	2000	# jar_of_chemicals
+
 # Duke Sucellus: the Wiki page's one chain (Drops): 1/90 uniques, else 1/48 awakener's orb, else 1/25 frozen tablet,
 # else 1/200 ice quartz, else 1/5 supplies, else the standard table; exactly one per kill. Numerators are parts per
 # million, adding up to exactly one. Standard amounts are the Wiki's normal-kill values (its "a,b": b is a perfect
@@ -10634,6 +10670,46 @@ main	4695	100	100	0	102564	1000000	# mistrune (Wiki 8/100, of 78)
 main	562	100	100	0	115385	1000000	# chaosrune (Wiki 9/100, of 78)
 main	566	666	666	0	25641	1000000	# soulrune (Wiki 2/100, of 78)
 
+# Kraken: tools/drop-tables/wiki_drops_to_tsv.py on the Wiki page "Kraken" (wiki-cache), only this table taken.
+table	494	# Kraken
+main	1403	1	1	0	75	3208	# mystic_water_staff
+main	1347	1	1	0	25	1604	# rune_warhammer
+main	1303	1	1	0	25	1604	# rune_longsword
+main	4091	1	1	0	25	3208	# mystic_robe_top
+main	4093	1	1	0	25	3208	# mystic_robe_bottom
+main	11905	1	1	0	25	12832	# tots
+main	555	400	400	0	125	1604	# waterrune
+main	4695	100	100	0	25	802	# mistrune
+main	562	200	200	0	125	1604	# chaosrune
+main	560	150	150	0	125	1604	# deathrune
+main	565	60	60	0	125	1604	# bloodrune
+main	566	50	50	0	175	3208	# soulrune
+main	5321	24	24	0	75	3208	# watermelon_seed
+main	5304	2	2	0	25	3208	# torstol_seed
+main	5316	1	1	0	25	3208	# magic_tree_seed
+main	401	125	125	1	75	3208	# seaweed
+main	1391	10	10	1	25	802	# battlestaff
+main	567	50	50	1	25	1604	# stafforb
+main	1601	8	8	1	25	3208	# diamond
+main	8778	60	60	1	75	3208	# plank_oak
+main	2363	2	2	0	25	3208	# runite_bar
+main	383	50	50	1	25	1604	# raw_shark
+main	7944	100	100	1	25	1604	# raw_monkfish
+main	3051	6	6	1	25	1604	# unidentified_snapdragon
+main	995	10000	19999	0	375	3208	# coins
+main	385	5	5	0	175	3208	# shark
+main	7114	1	1	0	25	802	# pirate_boots
+main	10925	2	2	0	25	802	# sanfew_salve_4_dose
+main	403	5	5	0	75	3208	# edible_seaweed
+main	311	1	1	0	25	3208	# harpoon
+main	1925	1	1	0	25	3208	# bucket_empty
+main	989	1	1	0	25	3208	# crystal_key
+main	686	1	1	0	175	12832	# digsitesword
+main	5952	2	2	1	25	1604	# antidote++4
+main	1645	1	1	0	25	3208	# dragonstone_ring
+main	12004	1	1	0	1	401	# kraken_tentacle
+sharedref	gem	25	1604
+tertiary	12007	1	1	0	1	1000	# jar_of_dirt
 table	319	# Corporeal Beast (main rows x 584/585: Wiki, the sigil roll comes first)
 main	4091	1	1	0	5256	149760	# mystic_robe_top
 main	4093	1	1	0	5256	149760	# mystic_robe_bottom
@@ -10676,3 +10752,18 @@ main	12819	1	1	0	1	4095	# elysian_sigil
 # Dark energy core (Corporeal Beast's; Wiki "Dark energy core" Drops: Ashes, 1, Always), by hand
 table	320	# Dark energy core
 always	592	1	1	0	# ashes
+# Gemstone Crab Shell (Wiki "Gemstone Crab" Drops, the shell's three rolls of one uncut gem each), by hand. Each roll: an
+# uncut dragonstone 1/500, else one of the seven by the Wiki's 32nds (they add up to 32/32: always a gem, as the Wiki says).
+shared	gemstone_crab_gems
+main	1625	1	1	0	9	32	# uncut_opal
+main	1627	1	1	0	9	32	# uncut_jade
+main	1629	1	1	0	6	32	# uncut_red_topaz
+main	1623	1	1	0	3	32	# uncut_sapphire
+main	1621	1	1	0	2	32	# uncut_emerald
+main	1619	1	1	0	2	32	# uncut_ruby
+main	1617	1	1	0	1	32	# uncut_diamond
+
+table	14780	# Gemstone Crab Shell
+rolls	3
+sharedref	gemstone_crab_gems	499	500
+main	1631	1	1	0	1	500	# uncut_dragonstone

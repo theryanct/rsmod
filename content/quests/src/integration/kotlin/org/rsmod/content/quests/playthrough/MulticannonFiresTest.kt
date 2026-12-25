@@ -208,9 +208,26 @@ class MulticannonFiresTest {
     @Test
     fun GameTestState.`cannon never fires at Duke Sucellus`() = assertNeverFires("duke_sucellus_awake")
 
+    /** Wiki infobox immunecannon = Yes (Kraken.infobox, the whirlpool he sleeps as and him). */
+    @Test
+    fun GameTestState.`cannon never fires at the Kraken`() = assertNeverFires("slayer_kraken_boss")
+
     /** Wiki infobox immunecannon = Yes (Brutus.infobox). */
     @Test
     fun GameTestState.`cannon never fires at Brutus`() = assertNeverFires("cowboss")
+
+    /** Wiki infobox immunecannon = Yes (Gemstone_Crab.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at the Gemstone Crab`() = assertNeverFires("gemstone_crab")
+
+    /** Wiki Dwarf multicannon, Prohibited areas: "Gemstone Crab's current location - You can't set up a cannon here." */
+    @Test
+    fun `no cannon at any of the gemstone crab's nests`() {
+        for ((x, z) in listOf(1271 to 3171, 1351 to 3110, 1237 to 3042)) {
+            val area = CannonNoGoAreas.at(org.rsmod.map.CoordGrid(x + 2, z + 2, 0))
+            assertEquals("You can't set up a cannon here.", area?.message, "the nest at $x,$z")
+        }
+    }
 
     /** The cannon loaded next to [npc] never hits it, and Empty gives back every cannonball. */
     private fun GameTestState.assertNeverFires(npc: String) =
@@ -418,12 +435,18 @@ class MulticannonFiresTest {
                 Triple("Callisto's Den", CoordGrid(3356, 10318), "It doesn't seem safe to set up a cannon here."),
                 Triple("Vet'ion's Rest", CoordGrid(3295, 10203, 1), "It doesn't seem safe to set up a cannon here."),
                 Triple("the Silk Chasm", CoordGrid(3421, 10201, 2), "It doesn't seem safe to set up a cannon here."),
+                // The bridge in front of the Kraken (his spawn is the whirlpool, in the water).
+                Triple("Kraken Cove", CoordGrid(2280, 10030), "Lieve McCracken won't be happy if you set up a cannon here."),
+                // Out in the cove, where his room's exit lands (specs/kraken.toml arena exit).
+                Triple("Kraken Cove (the cove)", CoordGrid(2280, 10016), "Lieve McCracken won't be happy if you set up a cannon here."),
                 // Inside, by the way in (his spawn is where he stands).
                 Triple("Scurrius' Lair", CoordGrid(3291, 9867), "It's far too damp for you to set up a cannon in here."),
                 // Inside, by the portcullis (her spawn is where she sits).
                 Triple("Cerberus' Lair", CoordGrid(1240, 1230), "Your cannon would melt if you set it up here."),
                 // Inside, on her chamber's landing (AmoxliatlRouteTest walks it).
                 Triple("Amoxliatl's room", CoordGrid(1376, 4511), "An ancient magical force won't let you set up a cannon here."),
+                // Inside, by the door (his spawn is where he stands).
+                Triple("the Alchemical Hydra's chamber", CoordGrid(1358, 10259), "The electricity bursting through this part of the cavern would render the cannon useless."),
             )
 
         const val BLOCKS_SIGHT =

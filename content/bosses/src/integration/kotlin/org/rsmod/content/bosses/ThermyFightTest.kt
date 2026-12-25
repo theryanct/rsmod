@@ -33,7 +33,10 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.thermy.ThermyScript
 import org.rsmod.content.bosses.toolkit.BossArenaScript
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackRules
+import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.collection.CollectionLogScript
@@ -61,7 +64,39 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ThermyFightTest {
-    class Deps @Inject constructor(val objRepo: ObjRepository, val ai: AiPlayerInteractions, val npcs: NpcList)
+    class Deps
+    @Inject
+    constructor(val objRepo: ObjRepository, val ai: AiPlayerInteractions, val npcs: NpcList, val attacks: BossSpecAttacks)
+
+    /**
+     * Wiki infobox: his attack is "Magical ranged", his ranged against the player's magic defence. His real spec's hit,
+     * rolled [ROLLS] times in robes (magic defence, no ranged defence) and in rune plate (ranged defence, magic -6):
+     * the plate lets more through, and robes fewer. A plain ranged roll would do the opposite, so this goes red without
+     * `against_magic_defence` (and with no `accuracy` everything lands in both).
+     */
+    @Test
+    fun GameTestState.`his ranged attack rolls against magic defence`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val thermy = enterLair(deps)
+            for (stat in listOf(stats.defence, stats.magic)) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
+            val spec = BossSpecLoader.load(ThermyScript.KEY)
+            val attack = spec.attacks.single { it.name == "smoke" }
+            val effect = spec.specials.single { it.name == "smoke_hit" }.effects.single { it.effect == "hits" }
+            val hit = BossAttackRules.hits(attack, effect.params).single()
+            fun landed(body: String, legs: String): Int {
+                player.worn[Wearpos.Torso.slot] = InvObj(objTypes.values.first { it.internalName == body })
+                player.worn[Wearpos.Legs.slot] = InvObj(objTypes.values.first { it.internalName == legs })
+                return (1..ROLLS).count { deps.attacks.rollsIn(thermy, player, hit) }
+            }
+            val robes = landed("barrows_ahrim_body", "barrows_ahrim_legs")
+            val plate = landed("rune_platebody", "rune_platelegs")
+            assertTrue(plate - robes >= ROLLS / 20) {
+                "of $ROLLS: $robes landed in robes, $plate in rune plate; against magic defence the plate lets more through (hit $hit)"
+            }
+        }
 
     @Test
     fun GameTestState.`without a mask the smoke hurts every 20 ticks and never below 1`() =
@@ -117,13 +152,19 @@ class ThermyFightTest {
             player.opNpc2(thermy)
             // Hold him at 1 hp and the player at full: the kill and its drops are under test, not the fight.
             var ticks = 0
-            while ("ashes" !in droppedAt(deps, spot) && ticks < KILL_TICKS) {
+            var diedAt: Int? = null
+            while ("ashes" !in droppedAt(deps, spot) && ticks < KILL_TICKS && (diedAt == null || ticks - diedAt < DEATH_TICKS)) {
                 if (thermy.hitpoints > 1) thermy.hitpoints = 1
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 advance(ticks = 1)
                 ticks++
+                if (diedAt == null && thermy.hitpoints == 0) diedAt = ticks
             }
-            assertTrue("ashes" in droppedAt(deps, spot)) { "no Thermy loot at $spot: ${droppedAt(deps, spot)}; ${state(thermy)}" }
+            // A death that never ends (no loot after the blow) is its own red, apart from a kill that came late.
+            assertTrue(diedAt != null) { "the player never killed him in $KILL_TICKS ticks; ${state(thermy)}" }
+            assertTrue("ashes" in droppedAt(deps, spot)) {
+                "died at tick $diedAt, no loot at $spot by tick $ticks: ${droppedAt(deps, spot)}; ${state(thermy)}"
+            }
             val kc = player.collectionLog.kills["thermonuclear smoke devil"]
             assertTrue(kc == 1) { "kill count not +1: ${player.collectionLog.kills}" }
         }
@@ -256,7 +297,19 @@ class ThermyFightTest {
         const val BASE_HIT = 20
         const val LOW_HP = 15
         const val FIGHT_TICKS = 40
-        const val KILL_TICKS = 60
+        /**
+         * Unarmed, attack 99 against his defence 360 and crush +9 hits about 12% of the time, a swing every 4 ticks: 60
+         * ticks failed about once in 7. 300 leaves about 1 in 10,000; the loop ends as soon as he drops.
+         */
+        const val KILL_TICKS = 300
+        /**
+         * Defence and magic 99, his ranged roll (310 + 9) x 64: against magic defence 70% land in Ahrim's top and legs
+         * (magic +52) and 86% in rune plate (magic -10); a plain ranged roll would land 83% and 49% (ranged 0 and +129).
+         * 2000 rolls put the 16-point gap about 8 standard deviations above the ROLLS / 20 it needs.
+         */
+        const val ROLLS = 2000
+        /** From the killing blow to his drop: his death seq, with room to spare. */
+        const val DEATH_TICKS = 30
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =

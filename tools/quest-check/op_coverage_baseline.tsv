@@ -1208,6 +1208,7 @@ loc	34501	op1	Search	5178	Bed
 loc	34513	op1	Activate	5179	Elevator controls
 loc	34516	op1	Crawl through	5279	Tunnel
 loc	34544	op1	Climb	5279	Rocks
+loc	34587	op1	Investigate	5536	Broken machinery
 loc	34628	op1	Investigate	6223	Machinery
 loc	34629	op1	Prune	4922	Diseased celastrus tree
 loc	34631	op1	Close	4922	Big Compost Bin
@@ -2062,6 +2063,7 @@ loc	52999	op1	Empty	5421	Mill
 loc	52999	op1	Empty	6447	Mill
 loc	532	op1	Open	12597	Door
 loc	532	op1	Open	15436	Door
+loc	537	op2	Private	9116	Crevice
 loc	53224	op1	Tag	11837	Agility dispenser
 loc	53224	op2	Pay	11837	Agility dispenser
 loc	53224	op3	Redeem	11837	Agility dispenser
@@ -4945,6 +4947,8 @@ npc	8594	op1	Pet	4922	Cat
 npc	8595	op1	Talk-to	4922	Felfiz Yaryus
 npc	8596	op1	Talk-to	5178	Keith
 npc	8600	op1	Talk-to	4922	Sergeant
+npc	8608	op1	Talk-to	5536	Orrvor quo Maten
+npc	8608	op3	Collect	5536	Orrvor quo Maten
 npc	862	op1	Talk-to	9775	Pilg
 npc	8623	op1	Talk-to	5179	Konar quo Maten
 npc	8623	op3	Assignment	5179	Konar quo Maten

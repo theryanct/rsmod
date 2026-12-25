@@ -281,6 +281,7 @@ clue	hard	7792	1	118	# Long-tailed Wyvern
 clue	hard	8610	1	256	# Wyrm
 clue	hard	8612,8613	1	128	# Drake
 clue	hard	8609	1	128	# Hydra
+clue	hard	8615,8619,8620,8621	1	100	# Alchemical Hydra
 clue	hard	8703	1	200	# Temple Spider
 clue	hard	2145	1	100	# Undead Druid
 clue	hard	9182,9183,9184,9185,9186,9187,9188,9189	1	128	# Guard (Prifddinas)
@@ -319,6 +320,7 @@ clue	elite	7275	1	250	# Brutal black dragon
 clue	elite	7274	1	500	# Brutal red dragon
 clue	elite	7795	1	350	# Ancient Wyvern
 clue	elite	8609	1	512	# Hydra
+clue	elite	8615,8619,8620,8621	1	256	# Alchemical Hydra
 clue	elite	6609	1	100	# Callisto
 clue	elite	11992	1	100	# Artio
 clue	elite	6610	1	100	# Venenatis
@@ -348,6 +350,7 @@ clue	elite	8713	1	60	# Sarachnis
 clue	elite	11993,11994	1	100	# Calvar'ion (hand-added, world 12-07)
 clue	hard	7286	1	1	# Skotizo (Wiki: Always; hand-added, world 12-08)
 clue	elite	7286	1	5	# Skotizo (hand-added, world 12-08)
+clue	elite	494	1	500	# Kraken (Wiki DropsLineClue; hand-added 12-22)
 clue	hard	499	1	96	# Thermonuclear smoke devil (Wiki DropsLineClue; hand-added, worker 1 12-22)
 clue	elite	499	1	500	# Thermonuclear smoke devil (hand-added, worker 1 12-22)
 clue	medium	7222	1	25	# Scurrius (Wiki DropsLineClue, Mod Goblin 31 Jan 2024; hand-added, worker 1 12-22)

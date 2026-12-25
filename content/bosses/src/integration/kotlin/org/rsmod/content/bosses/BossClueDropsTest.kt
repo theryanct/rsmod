@@ -44,6 +44,8 @@ class BossClueDropsTest {
                 "Karil the Tainted",
                 "Torag the Corrupted",
                 "Verac the Defiled",
+                // He never dies; his shell's Wiki drop table is the eight uncut gems, no clue.
+                "Gemstone Crab",
             )
     }
 }

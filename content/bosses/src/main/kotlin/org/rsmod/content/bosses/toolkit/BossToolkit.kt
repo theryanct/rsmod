@@ -1,8 +1,10 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.NpcDeathTicks
+import org.rsmod.api.death.NpcRespawnTicks
 import org.rsmod.api.death.NpcDropReach
 import org.rsmod.api.death.NpcDropRolls
 import org.rsmod.api.death.NpcDropsEvent
@@ -53,6 +55,24 @@ public class BossDef(
  * npc internal name. Re-registering replaces (scripts start once per boot, tests reboot).
  */
 public object BossHitHooks {
+    private val hooks = HashMap<String, LinkedHashMap<String, NpcHitEvents.Impact.() -> Unit>>()
+
+    /** Adds [owner]'s hook on boss npc [npc]; re-registering the same owner replaces it. */
+    public fun register(npc: String, owner: String, hook: NpcHitEvents.Impact.() -> Unit) {
+        hooks.getOrPut(npc) { LinkedHashMap() }[owner] = hook
+    }
+
+    public operator fun get(npc: String): Collection<NpcHitEvents.Impact.() -> Unit> =
+        hooks[npc]?.values.orEmpty()
+}
+
+/**
+ * The toolkit's own hit hooks: the spec engine's `undying` and [BossTopDamage]'s count. One per server, not global as
+ * [BossHitHooks] is: a server booted without the engine has none of them, whatever an earlier boot in the same JVM ran
+ * (a test without the engine sees a plain npc). Run by the toolkit after the boss's own hooks.
+ */
+@Singleton
+public class BossToolkitHitHooks @Inject constructor() {
     private val hooks = HashMap<String, LinkedHashMap<String, NpcHitEvents.Impact.() -> Unit>>()
 
     /** Adds [owner]'s hook on boss npc [npc]; re-registering the same owner replaces it. */
@@ -407,6 +427,19 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 36,
+                display = "Kraken",
+                kcName = "kraken",
+                npcs = listOf("slayer_kraken_boss"),
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "Disturb the four small whirlpools first, or use a fishing explosive on the large one.",
+                        "Use magic: ranged does a seventh of its damage, and melee can't reach him.",
+                        "Protection prayers don't block his or the tentacles' attacks.",
+                    ),
+            ),
+            BossDef(
                 index = 37,
                 display = "Scurrius",
                 kcName = "scurrius",
@@ -491,6 +524,25 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 46,
+                display = "Alchemical Hydra",
+                kcName = "alchemical hydra",
+                // His spec's main and variants: his four forms and the three he shows while a head falls off.
+                npcs =
+                    listOf(
+                        "hydraboss", "hydraboss_4", "hydraboss_3", "hydraboss_2",
+                        "hydraboss_p1_transition", "hydraboss_p2_transition", "hydraboss_p3_transition",
+                    ),
+                // Ranged and magic by turns: no one prayer covers him.
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "Lure him onto the vent of the colour that beats his: until it sprays him he takes a quarter of your damage.",
+                        "He changes style after every three attacks; enraged, after every one.",
+                        "Wear boots of stone in the dungeon: its heat burns without them.",
+                    ),
+            ),
+            BossDef(
                 index = 47,
                 display = "Duke Sucellus",
                 kcName = "duke sucellus",
@@ -517,6 +569,20 @@ public object Bosses {
                         "Protect from Magic takes a third off each of his spells; stand away from him to stop his melee.",
                         "Don't stand under him: he stomps whoever does, through any prayer.",
                         "Kill his dark energy core quickly: it leeches your hitpoints to heal him.",
+                    ),
+            ),
+            BossDef(
+                index = 48,
+                display = "Gemstone Crab",
+                kcName = "gemstone crab",
+                npcs = listOf("gemstone_crab"),
+                // His one attack is a 1-damage melee claw on the side he faces.
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "The Gemstone Crab never dies: his bar shows the time left before he burrows to his next nest.",
+                        "He only hits the players on the side he faces, for 1; the centre tile under him is never hit.",
+                        "The 16 players who hurt him most may mine his shell for three gems. Logging out loses your share.",
                     ),
             ),
             BossDef(
@@ -552,6 +618,7 @@ constructor(
     private val npcList: NpcList,
     private val players: PlayerList,
     private val prayers: PrayerRepository,
+    private val toolkitHooks: BossToolkitHitHooks,
 ) : PluginScript() {
     private val byNpc = HashMap<Int, BossDef>()
 
@@ -563,6 +630,13 @@ constructor(
             val ticks = spec.npc.deathTicks ?: continue
             for (name in listOf(spec.npc.main) + spec.npc.variants) NpcDeathTicks.register(name, ticks)
         }
+        // `[npc] respawn_ticks` above 0: his natural respawn takes that long (0: his type's own rate, as before).
+        NpcRespawnTicks.clear()
+        for (spec in BossSpecLoader.loadAll()) {
+            val ticks = spec.npc.respawnTicks
+            if (ticks <= 0) continue
+            for (name in spec.npc.names) NpcRespawnTicks.register(name, ticks)
+        }
         for (boss in Bosses.all) {
             for (name in boss.npcs) {
                 val type = checkNotNull(types[name]) { "Boss ${boss.display}: no npc '$name'" }
@@ -573,6 +647,7 @@ constructor(
                         hit.resolvePlayerSource(players)?.let { fighting(it, boss) }
                     }
                     for (hook in BossHitHooks[name]) hook()
+                    for (hook in toolkitHooks[name]) hook()
                 }
             }
         }
