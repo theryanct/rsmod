@@ -394,7 +394,10 @@ constructor(
         val damage = if (hit) random.of(0, maxHit) else 0
         val delay = max(1, 1 + target.coords.chebyshevDistance(cannon.centre) / 3)
         // Xp follows the queued hit, after the npc's hit modifiers (an immune npc's hit is 0).
-        val queued = target.queueHit(owner, delay, HitType.Ranged, damage, hitModifier)
+        // Its ball as the hit's ammo: the hit is the cannon's, not the weapon in the owner's hand (weapon poison and
+        // venom read it).
+        val ball = if (cannon.granite) CannonObjs.granite else CannonObjs.steel
+        val queued = target.queueHit(owner, delay, HitType.Ranged, damage, hitModifier, sourceSecondary = ball)
         val capped = min(queued.damage, target.hitpoints)
         if (capped > 0) {
             owner.statAdvance(

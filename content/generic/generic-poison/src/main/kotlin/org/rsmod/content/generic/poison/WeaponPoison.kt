@@ -117,6 +117,9 @@ constructor(
                 PoisonImmunity.isImmune(npc.type.internalName)
         // Venom too needs a damaging player hit; immunity is checked per effect below.
         if (!canPoison(hit.isFromPlayer, hit.damage, immune = false)) return
+        // A cannon's hit is the player's, with their weapon in hand: neither poison nor venom of that weapon.
+        val ammo = hit.secondaryType(objTypes)?.internalName
+        if (ammo != null && ammo in VenomObjs.cannonballs) return
         val melee = hit.type == HitType.Melee
         val ranged = hit.type == HitType.Ranged
         // Ranged: arrows/bolts are the secondary obj; thrown darts/knives/javelins are the right hand.
@@ -188,17 +191,20 @@ constructor(
             return
         }
         val damage = venom.venomDamage
-        // Its damage counts for the player who applied it, as their own hits do (the kill and its loot).
-        if (venom.sourceUid != 0) {
-            PlayerUid(venom.sourceUid).resolve(playerList)?.let { npc.heroPoints(it, min(damage, npc.hitpoints)) }
+        val dealt =
+            npc.queueHit(
+                delay = 1,
+                type = HitType.Typeless,
+                damage = damage,
+                modifier = modifier,
+                hitmark = hitmark_groups.venom,
+            ).damage
+        // Its damage counts for the player who applied it, as their own hits do (the kill and its loot): what the hit
+        // deals after the npc's own modifiers (a boss's shield), capped at its hitpoints.
+        val points = min(dealt, npc.hitpoints)
+        if (venom.sourceUid != 0 && points > 0) {
+            PlayerUid(venom.sourceUid).resolve(playerList)?.let { npc.heroPoints(it, points) }
         }
-        npc.queueHit(
-            delay = 1,
-            type = HitType.Typeless,
-            damage = damage,
-            modifier = modifier,
-            hitmark = hitmark_groups.venom,
-        )
         venom.venomDamage = min(VENOM_MAX, damage + VENOM_STEP)
         npc.timer(WeaponPoisonTimers.npc_poison, POISON_TICKS)
     }
@@ -253,7 +259,8 @@ constructor(
          */
         fun venomChance(weapon: Int?, type: HitType, helm: Boolean, poisonedWeapon: Boolean): Int? =
             when {
-                weapon != null && weapon in VenomObjs.venomWeapons -> if (helm) 1 else VENOM_WEAPON_CHANCE
+                weapon != null && weapon in VenomObjs.venomWeapons ->
+                    if (!VenomObjs.firesAs(weapon, type)) null else if (helm) 1 else VENOM_WEAPON_CHANCE
                 weapon == VenomObjs.halberd.id ->
                     if (type != HitType.Melee) null else if (helm) HELM_POISONED_CHANCE else HALBERD_CHANCE
                 helm && poisonedWeapon -> HELM_POISONED_CHANCE
@@ -345,6 +352,23 @@ internal object VenomObjs : ObjReferences() {
     val helm_magma = find("serpentine_helm_charged_red")
 
     val venomWeapons: Set<Int> by lazy { listOf(trident, trident_orn, trident_i, trident_i_orn, sotd, blowpipe, blowpipe_orn).mapTo(HashSet()) { it.id } }
+    private val tridents: Set<Int> by lazy { listOf(trident, trident_orn, trident_i, trident_i_orn).mapTo(HashSet()) { it.id } }
+    private val blowpipes: Set<Int> by lazy { listOf(blowpipe, blowpipe_orn).mapTo(HashSet()) { it.id } }
+
+    /**
+     * Whether a hit of [type] is [weapon]'s own (a venom weapon's): the trident's spell is magic, the toxic staff casts
+     * or hits in melee, the blowpipe shoots. Any other hit a player holding it deals (a cannon's) doesn't envenom.
+     */
+    fun firesAs(weapon: Int, type: HitType): Boolean =
+        when (weapon) {
+            in tridents -> type == HitType.Magic
+            in blowpipes -> type == HitType.Ranged
+            sotd.id -> type == HitType.Magic || type == HitType.Melee
+            else -> false
+        }
+
+    /** Cannonballs: a hit naming one as its ammo is the cannon's, not the weapon in hand (Multicannon names it). */
+    val cannonballs: Set<String> = setOf("mcannonball", "granite_cannonball")
     val helms: Set<Int> by lazy { listOf(helm, helm_tanzanite, helm_magma).mapTo(HashSet()) { it.id } }
 }
 

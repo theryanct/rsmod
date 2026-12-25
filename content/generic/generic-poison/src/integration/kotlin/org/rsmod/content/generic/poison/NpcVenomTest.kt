@@ -24,6 +24,8 @@ import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.events.NpcHitEvents
+import org.rsmod.api.npc.hit.modifier.StandardNpcHitModifier
+import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.poison.POISON_HIT_INTERVAL
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
@@ -44,7 +46,7 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class NpcVenomTest {
-    class Deps @Inject constructor()
+    class Deps @Inject constructor(val modifier: StandardNpcHitModifier)
 
     @AfterEach
     fun resetSeam() {
@@ -64,9 +66,15 @@ class NpcVenomTest {
     fun GameTestState.`the chances by weapon and helm are the wiki's`() = runBasicGameTest {
         fun id(name: String) = cacheTypes.objs.values.first { it.internalName == name }.id
         val melee = HitType.Melee
-        for (name in listOf("toxic_tots_charged", "toxic_tots_i_charged_orn", "toxic_sotd_charged", "toxic_blowpipe_loaded")) {
-            assertEquals(4, WeaponPoison.venomChance(id(name), HitType.Magic, helm = false, poisonedWeapon = false), name)
-            assertEquals(1, WeaponPoison.venomChance(id(name), HitType.Magic, helm = true, poisonedWeapon = false), "$name + helm")
+        val own = listOf("toxic_tots_charged" to HitType.Magic, "toxic_tots_i_charged_orn" to HitType.Magic, "toxic_sotd_charged" to HitType.Magic, "toxic_sotd_charged" to HitType.Melee, "toxic_blowpipe_loaded" to HitType.Ranged)
+        for ((name, type) in own) {
+            assertEquals(4, WeaponPoison.venomChance(id(name), type, helm = false, poisonedWeapon = false), "$name $type")
+            assertEquals(1, WeaponPoison.venomChance(id(name), type, helm = true, poisonedWeapon = false), "$name $type + helm")
+        }
+        // A hit of another style the player deals with it in hand (a cannon's ranged) is not the weapon's.
+        val other = listOf("toxic_tots_charged" to HitType.Ranged, "toxic_tots_charged" to HitType.Melee, "toxic_sotd_charged" to HitType.Ranged, "toxic_blowpipe_loaded" to HitType.Magic, "toxic_blowpipe_loaded" to HitType.Melee)
+        for ((name, type) in other) {
+            assertNull(WeaponPoison.venomChance(id(name), type, helm = true, poisonedWeapon = false), "$name $type")
         }
         val halberd = id("noxious_halberd")
         assertEquals(3, WeaponPoison.venomChance(halberd, melee, helm = false, poisonedWeapon = false), "halberd 33%")
@@ -83,7 +91,7 @@ class NpcVenomTest {
     @Test
     fun GameTestState.`the venom table adds only what the cache's param misses`() = runBasicGameTest {
         val byName = cacheTypes.npcs.values.associateBy { it.internalName }
-        assertEquals(22, VenomImmunity.names.size)
+        assertEquals(38, VenomImmunity.names.size)
         for (name in VenomImmunity.names) {
             val type = checkNotNull(byName[name]) { "$name is no cache npc" }
             assertEquals(0, type.paramOrNull(params.venom_immunity) ?: 0, "$name: the param already marks it")
@@ -132,6 +140,88 @@ class NpcVenomTest {
         assertNull(WeaponPoison.venomOf(npc), "dead: its venom is dropped")
     }
 
+    /** Venom's hit cut to 0 by the npc (a boss's shield: here its Modify event) credits the player nothing. */
+    @Test
+    fun GameTestState.`a venom hit cut to 0 credits no hero points`() = fight("man") { npc, impacts ->
+        WeaponPoison.forceRoll = false
+        player.clearInteraction()
+        player.placeAt(SPOT.translate(8, 0))
+        eventBus.subscribeUnbound(NpcHitEvents.Modify::class.java) {
+            if (this.npc === npc && hit.type == HitType.Typeless) hit.damage = 0
+        }
+        // A melee hit still on its way lands first.
+        advance(ticks = 2)
+        npc.hitpoints = HP
+        val before = points(npc)
+        val seen = impacts.size
+        keepInCombat(npc, ticks = 2 * POISON_HIT_INTERVAL + 2)
+        assertTrue(impacts.drop(seen).count { it.first == HitType.Typeless } >= 2) { "venom hits: $impacts" }
+        assertEquals(before, points(npc), "hero points after venom hits cut to 0")
+        assertEquals(HP, npc.hitpoints, "nothing dealt")
+    }
+
+    /** Out of combat venom's timer stops (Mod Ash 2019), and 54 s out of combat clears it (Wiki changes, 2023). */
+    @Test
+    fun GameTestState.`out of combat venom pauses, then clears after 54 seconds`() = fight("man") { npc, impacts ->
+        WeaponPoison.forceRoll = false
+        player.clearInteraction()
+        player.placeAt(SPOT.translate(8, 0))
+        npc.hitpoints = HP
+        npc.vars[varns.lastattack] = npc.currentMapClock
+        val seen = impacts.size
+        // Paused: past two of its 30-tick hits, nothing hits and its next hit is still the first's.
+        advance(ticks = 2 * POISON_HIT_INTERVAL + 2)
+        assertEquals(0, impacts.drop(seen).count { it.first == HitType.Typeless }, "venom hits out of combat: $impacts")
+        assertEquals(WeaponPoison.VENOM_START, WeaponPoison.venomOf(npc), "paused, not cleared")
+        // Its first timer tick 54 s (90 ticks) past the end of combat clears it.
+        advance(ticks = 2 * POISON_HIT_INTERVAL)
+        assertNull(WeaponPoison.venomOf(npc), "cleared after 54 s out of combat")
+        assertEquals(HP, npc.hitpoints, "it never hit")
+    }
+
+    /** Wiki "Serpentine helm": with a plain melee weapon, 1 in 6 (the roll forced here) envenoms in a real fight. */
+    @Test
+    fun GameTestState.`the serpentine helm envenoms with a plain melee weapon`() =
+        fight("man", weapon = "bronze_dagger", hat = "serpentine_helm_charged") { npc, _ ->
+            assertEquals(WeaponPoison.VENOM_START, WeaponPoison.venomOf(npc), "envenomed by the helm")
+        }
+
+    /**
+     * A cannon's hit is the player's ranged hit with their weapon in hand: holding a trident or a blowpipe it never
+     * envenoms (the hit names the cannonball as its ammo); the weapons' own hits do.
+     */
+    @Test
+    fun GameTestState.`a cannon's hit doesn't envenom whatever the player holds`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            WeaponPoison.forceRoll = true
+            try {
+                fun obj(name: String) = state.cacheTypes.objs.values.first { it.internalName == name }
+                for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPOT.translate(dx, dz))
+                player.placeAt(SPOT)
+                advance(ticks = 2)
+                val man = state.cacheTypes.npcs.values.first { it.internalName == "man" }
+                for ((weapon, own) in listOf("toxic_tots_charged" to HitType.Magic, "toxic_blowpipe_loaded" to HitType.Ranged)) {
+                    player.worn[Wearpos.RightHand.slot] = InvObj(obj(weapon))
+                    val npc = spawnNpc(player.coords.translate(-2, 0), man)
+                    npc.baseHitpointsLvl = HP
+                    npc.hitpoints = HP
+                    npc.queueHit(player, 1, HitType.Ranged, 5, deps.modifier, sourceSecondary = obj("mcannonball"))
+                    npc.queueHit(player, 1, HitType.Ranged, 5, deps.modifier, sourceSecondary = obj("granite_cannonball"))
+                    advance(ticks = 3)
+                    assertNull(WeaponPoison.venomOf(npc), "$weapon: a cannon's hits envenomed")
+                    npc.queueHit(player, 1, own, 5, deps.modifier)
+                    advance(ticks = 3)
+                    assertEquals(WeaponPoison.VENOM_START, WeaponPoison.venomOf(npc), "$weapon: its own $own hit")
+                }
+            } finally {
+                WeaponPoison.forceRoll = false
+            }
+        }
+    }
+
+    private fun points(npc: Npc): Int = npc.heroPoints.toMutableList().sumOf { it.points }
+
     /*
      * A fight goes on (the npc's last attack refreshed every tick), so venom keeps hitting; this test's npcs never hit
      * back (no retaliation script), so the player stays where the test puts them.
@@ -147,7 +237,13 @@ class NpcVenomTest {
      * The noxious halberd's melee on [name] with the roll forced, until [rolls] damaging hits have landed; then
      * [body] with the hits seen so far.
      */
-    private fun GameTestState.fight(name: String, rolls: Int = 1, body: GameTestScope.(Npc, MutableList<Pair<HitType, Int>>) -> Unit) {
+    private fun GameTestState.fight(
+        name: String,
+        rolls: Int = 1,
+        weapon: String = "noxious_halberd",
+        hat: String? = null,
+        body: GameTestScope.(Npc, MutableList<Pair<HitType, Int>>) -> Unit,
+    ) {
         val state = this
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             WeaponPoison.forceRoll = true
@@ -158,8 +254,8 @@ class NpcVenomTest {
                     player.setBaseLevel(stat, 99)
                     player.setCurrentLevel(stat, 99)
                 }
-                player.worn[Wearpos.RightHand.slot] =
-                    InvObj(state.cacheTypes.objs.values.first { it.internalName == "noxious_halberd" })
+                player.worn[Wearpos.RightHand.slot] = InvObj(state.cacheTypes.objs.values.first { it.internalName == weapon })
+                if (hat != null) player.worn[Wearpos.Hat.slot] = InvObj(state.cacheTypes.objs.values.first { it.internalName == hat })
                 advance(ticks = 10)
                 val type = state.cacheTypes.npcs.values.first { it.internalName == name }
                 val npc = spawnNpc(player.coords.translate(-type.size, 0), type)

@@ -25,3 +25,24 @@ leviathan_quest	The Leviathan	12215
 rat_boss_normal	Scurrius	7221
 rat_boss_instance	Scurrius	7222
 tzhaar_fightcave_swarm_boss	TzTok-Jad	3127
+# Quest fights (Wiki Infobox Monster poison 0, venom 100; the Wiki's bucket data, every form of each page our quests
+# fight, the cutscene-only Sigmund left out):
+blooddiamond_vampirewarrior	Dessous	3459
+blooddiamond_vampirewarrior_unkillable	Dessous	3460
+hundred_minion5_air	Gelatinnoth Mother	4884
+hundred_minion5_melee	Gelatinnoth Mother	4885
+hundred_minion5_water	Gelatinnoth Mother	4886
+hundred_minion5_fire	Gelatinnoth Mother	4887
+hundred_minion5_ranged	Gelatinnoth Mother	4888
+hundred_minion5_earth	Gelatinnoth Mother	4889
+mournerstew2_vis	Mourner (boss)	9008
+dttd_sigmund_mill	Sigmund	990
+dttd_sigmund_melee	Sigmund	991
+dttd_sigmund_ranged	Sigmund	992
+dttd_sigmund_magic	Sigmund	993
+dttd_sigmund_ranged_vs_zanik	Sigmund	994
+feud_menap_toughguy	Tough Guy	3551
+olaf2_ulfric	Ulfric	4500
+# Not listed (no content of ours fights them, Wiki data 2026-12-25): King's Ransom's knights, Barbarian Assault's
+# Penance, the Inferno's Jal-Xil/Jal-Zek/Jal-AkRek-Xil, Nightmare Zone's Gelatinnoth Mothers, Sailing's sea
+# creatures, the Deadman and Leagues forms, Emissary Enforcer (vmq4).
