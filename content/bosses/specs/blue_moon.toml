@@ -20,8 +20,9 @@ index = 54
 display = "Blue Moon"
 kc_key = "blue moon"
 wiki_page = "Blue_Moon"
-# The glyph a hit of hers needs (lands_if); her two specials and the kill are her script's, by her attack count.
-hooks = ["moon_glyph"]
+# Her chain is a spec attack (spec_attacks); the glyph a hit of hers needs (lands_if); her two specials and the kill
+# are her script's, by her attack count.
+hooks = ["spec_attacks", "moon_glyph"]
 
 [npc]
 main = "pmoon_boss_blue_moon"

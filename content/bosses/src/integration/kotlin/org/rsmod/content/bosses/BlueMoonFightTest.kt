@@ -19,16 +19,18 @@ import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
-import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.setActiveMoveSpeed
 import org.rsmod.api.player.vars.varMoveSpeed
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -63,6 +65,7 @@ import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
@@ -103,6 +106,47 @@ class BlueMoonFightTest {
             check(on.attacks >= MEASURED_ATTACKS) { "she made ${on.attacks} attacks on the glyph" }
             check(on.damage > 0) { "nothing of hers landed on the glyph over ${on.attacks} attacks" }
         }
+
+    /** Both specials: not one attack of hers while it lasts, nor its hold set by the test (her script holds her). */
+    @Test
+    fun GameTestState.`she makes no attack during either special`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, AttackRecorder::class) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            player.placeAt(script().glyph(fight))
+            boss.opPlayer2(player, deps.ai)
+            for (full in listOf(true, false)) {
+                fight.fullMoonNext = full
+                script().special(fight)
+                val chains = fight.allAttacks
+                attacks.clear()
+                var ticks = 0
+                while (fight.special && ticks++ < SPECIAL_WAIT) {
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    advance(ticks = 1)
+                }
+                check(!fight.special) { "her special (full $full) didn't end in $SPECIAL_WAIT ticks" }
+                check(attacks.isEmpty()) { "she attacked during her special (full $full): $attacks" }
+                check(fight.allAttacks == chains) { "a chain of hers during her special (full $full)" }
+            }
+            // And she attacks again after it.
+            val chains = fight.allAttacks
+            var ticks = 0
+            while (fight.allAttacks == chains && ticks++ < MEASURE_TICKS) {
+                player.placeAt(script().glyph(fight))
+                fight.movedAt = deps.clock.cycle
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+            }
+            check(fight.allAttacks > chains) { "no chain of hers in $MEASURE_TICKS ticks after her specials" }
+        }
+
+    /** Every plain attack of hers (NvPCombat's NpcAttackHitEvent): her chain is a spec special, not one. */
+    class AttackRecorder : PluginScript() {
+        override fun ScriptContext.startup() {
+            onEvent<NpcAttackHitEvent> { if (npc.type.internalName == MOON) attacks += this }
+        }
+    }
 
     @Test
     fun GameTestState.`off the glyph the cold doubles to 16 a tick and curses, on it nothing`() =
@@ -260,6 +304,7 @@ class BlueMoonFightTest {
             boss.actionDelay = Int.MAX_VALUE
             player.setCurrentLevel(stats.hitpoints, 1)
             boss.hitpoints = 1
+            boss.heroPoints(player, 1)
             boss.queueHit(player, 1, HitType.Magic, 1)
             player.queueHit(boss, 1, HitType.Typeless, 1)
             advance(ticks = DEATH_TICKS)
@@ -558,8 +603,10 @@ class BlueMoonFightTest {
         return seen
     }
 
+    /** Her kill by the player: hero points first, as NpcDeath credits (NpcKilledEvent) only a player with some. */
     private fun GameTestScope.kill(boss: Npc) {
         boss.hitpoints = 1
+        boss.heroPoints(player, 1)
         boss.queueHit(player, 1, HitType.Magic, 1)
         advance(ticks = DEATH_TICKS)
     }
@@ -631,6 +678,10 @@ class BlueMoonFightTest {
         const val STORM_WAIT = 40
         /** Her death seq npc_djinn_01_ending (6 ticks), the hit's tick and room. */
         const val DEATH_TICKS = 10
+        /** Either special's length and its end, with room (specs/blue_moon.toml freeze_ticks, storm_ticks 30). */
+        const val SPECIAL_WAIT = 60
+        const val MOON = "pmoon_boss_blue_moon"
+        val attacks = mutableListOf<NpcAttackHitEvent>()
         const val BIG_HIT = 99
         /** specs/blue_moon.toml [estimates] freeze_ticks, and room. */
         const val FREEZE_WAIT = 40
