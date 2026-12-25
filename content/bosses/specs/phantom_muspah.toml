@@ -98,7 +98,7 @@ when = "muspah_melee"
 [[attacks]]
 name = "shielded_ranged"
 style = "ranged"
-max_hit = 61
+max_hit = 72
 range = 10
 speed = 5
 anim = "npc_muspah_attack_ranged_01"
@@ -109,7 +109,7 @@ weight = 3
 [[attacks]]
 name = "shielded_magic"
 style = "magic"
-max_hit = 72
+max_hit = 79
 range = 10
 speed = 5
 anim = "npc_muspah_attack_magic_01"
@@ -121,7 +121,7 @@ weight = 1
 [[attacks]]
 name = "final_ranged"
 style = "ranged"
-max_hit = 61
+max_hit = 72
 range = 10
 speed = 5
 anim = "npc_muspah_attack_ranged_01"
@@ -132,7 +132,7 @@ weight = 3
 [[attacks]]
 name = "final_magic"
 style = "magic"
-max_hit = 72
+max_hit = 79
 range = 10
 speed = 5
 anim = "npc_muspah_attack_magic_01"
