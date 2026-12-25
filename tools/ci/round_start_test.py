@@ -48,7 +48,7 @@ def d(**over):
 x = d()
 want("pass: a trusted SHIP on one item branch dispatches one focused and one strict run",
      x["action"] == "dispatch" and x["ref"] == "item/boss-x"
-     and x["focused"] == {"module": ":content:bosses:integration :content:quests:integration", "tests": "*XFightTest"}
+     and x["focused"] == {"module": ":content:bosses:integration :content:quests:integration", "tests": "*XFightTest,*InterruptionTest"}
      and x["strict"] == "q3")
 want("StrictQuestReportTest is never in the focused list, and that is said",
      "StrictQuestReportTest" not in x["focused"]["tests"] and any("never in a focused run" in w for w in x["why"]))
@@ -108,7 +108,7 @@ x = d(mode="none")
 want("mode=none: nothing to run", x["action"] == "nothing")
 
 # ---- never twice -------------------------------------------------------------------------------------
-F_WHAT = ":content:bosses:integration :content:quests:integration|*XFightTest"
+F_WHAT = ":content:bosses:integration :content:quests:integration|*XFightTest,*InterruptionTest"
 S_WHAT = "q3|1||"
 both = [{"id": 1, "workflow": r.FOCUSED, "status": "completed", "conclusion": "success", "what": F_WHAT},
         {"id": 2, "workflow": r.STRICT, "status": "in_progress", "conclusion": None, "what": S_WHAT}]
@@ -397,7 +397,7 @@ want("wiring: round-start.yml passes the repo variable ROUND_START as ROUND_STAR
 x = d(by_hand=True, trusted=None)
 want("by hand: no SHIP status needed; focused + strict + ticket-checks, and it says only the trust check is skipped",
      x["action"] == "dispatch" and x["ticket"] is True and x["strict"] == "q3"
-     and x["focused"] == {"module": ":content:bosses:integration :content:quests:integration", "tests": "*XFightTest"}
+     and x["focused"] == {"module": ":content:bosses:integration :content:quests:integration", "tests": "*XFightTest,*InterruptionTest"}
      and any("SHIP-trust check is skipped, and only that" in w for w in x["why"]))
 x = d(trusted=None)
 want("must fail: without --by-hand the trust check still stands (no read back: refused, no ticket-checks)",
@@ -469,7 +469,7 @@ DUKE_TASKS = ":content:bosses:integration :content:generic:generic-locs:integrat
 DUKE_PATS = ["*BossStandInsMapTest", "*BossToolkitKeysTest", "*DropTableWeightsTest", "*DukeSucellusDropsTest",
              "*DukeSucellusFightTest", "*DukeSucellusGatesTest", "*DukeSucellusKillTest", "*GhorrockGatesTest",
              "*QuestStandInsMapTest", "*SpiderCaveWebTunnelsTest", "*MinigamePetsTest", "*DukeSucellusRouteTest",
-             "*MulticannonFiresTest", "*SpiderCaveTunnelsLiveTest", "*WeissBoatTest"]
+             "*MulticannonFiresTest", "*SpiderCaveTunnelsLiveTest", "*WeissBoatTest", "*InterruptionTest"]
 want("Duke's real R, mode=full by hand: focused = its 15 changed/new test classes in 4 modules, strict coldwar,"
      " ticket-checks, and the say line",
      x["action"] == "dispatch" and x["ref"] == "item/duke-sucellus" and x["ticket"] is True
@@ -720,6 +720,40 @@ want("dirty_of: git status --porcelain --untracked-files=no, paths read; clean i
      and r.dirty_of(".", run=lambda c, **k: Done("")) == []
      and r.dirty_of(".", run=lambda c, **k: calls.append(c) or Done(""), ) == []
      and ["git", "-C", ".", "status", "--porcelain", "--untracked-files=no"] in calls)
+
+# ---- 12-25: *InterruptionTest whenever the ticket's quest_code() would want it (Duke's blocked ticket) ----------------
+BOSS_MAIN = "content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt"
+x = d(changed=[BOSS_MAIN], lines=[":content:bosses:integration --tests XFightTest"])
+want("interruption: boss main code changed -> *InterruptionTest and its module added, and said",
+     x["focused"] == {"module": ":content:bosses:integration :content:quests:integration", "tests": "*XFightTest,*InterruptionTest"}
+     and r.INTERRUPTION_SAY in x["why"])
+x = d(changed=["content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/DukeSucellusRouteTest.kt"],
+      lines=[":content:quests:integration --tests DukeSucellusRouteTest"])
+want("interruption: a quest route test changed (Duke's real block) -> added",
+     x["focused"]["tests"] == "*DukeSucellusRouteTest,*InterruptionTest" and x["focused"]["module"] == ":content:quests:integration")
+x = d(changed=["content/quests/src/main/kotlin/org/rsmod/content/quests/q3/Q3.kt"],
+      lines=[":content:quests:integration --tests InterruptionTest --tests Q3PlaythroughTest"])
+want("interruption: already picked -> not added twice, not said",
+     x["focused"]["tests"].count("*InterruptionTest") == 1 and r.INTERRUPTION_SAY not in x["why"])
+for path, what in (("content/bosses/src/integration/kotlin/org/rsmod/content/bosses/XFightTest.kt", "a boss's own in-game test"),
+                   ("content/bosses/src/test/kotlin/org/rsmod/content/bosses/XUnitTest.kt", "a boss unit test"),
+                   ("content/quests/src/test/kotlin/org/rsmod/content/quests/QUnitTest.kt", "a quest unit test"),
+                   ("content/skills/src/main/kotlin/X.kt", "other content")):
+    x = d(changed=[path], lines=[":content:bosses:integration --tests XFightTest"])
+    want(f"interruption (must not add): only {what} changed", x["focused"] and "*InterruptionTest" not in x["focused"]["tests"])
+want("interruption: quest_code is the hook's rule, copied",
+     r.quest_code(["content/quests/a", "content/bosses/src/main/b", "content/bosses/src/integration/c", "content/quests/src/test/d",
+                   "content/bosses/src/test/e", "api/f"]) == ["content/quests/a", "content/bosses/src/main/b"])
+x = d(**dict(DUKE_CTX, changed=[BOSS_MAIN], present=[BOSS_MAIN]))
+want("interruption: mode=full by hand with no changed test -> the standard set, which holds *InterruptionTest once",
+     x["focused"] and x["focused"]["tests"].split(",").count("*InterruptionTest") == 1
+     and ":content:quests:integration" in x["focused"]["module"].split())
+x = d(**dict(DUKE_CTX, changed=[BOSS_MAIN, "content/bosses/src/integration/kotlin/org/rsmod/content/bosses/XFightTest.kt"],
+             present=[BOSS_MAIN, "content/bosses/src/integration/kotlin/org/rsmod/content/bosses/XFightTest.kt"]))
+want("interruption: mode=full by hand, boss code + its own test -> that test plus *InterruptionTest in :content:quests:integration",
+     x["focused"] == {"module": ":content:bosses:integration :content:quests:integration", "tests": "*XFightTest,*InterruptionTest"}
+     and r.INTERRUPTION_SAY in x["why"])
+
 
 print(f"ROUND-START-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)

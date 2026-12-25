@@ -60,6 +60,24 @@ DISPATCH_MAX = 60000
 TEST_FILE_RX = re.compile(r"^(?P<mod>(?:api|content|server)/[\w/.-]+?)/src/(?P<kind>integration|test)/kotlin/(?:[\w.-]+/)*"
                           r"(?P<cls>\w+Test)\.kt$")
 FULL_SAY = "ROUND-START by hand: mode=full, round = changed tests only; the long run covers the rest"
+# 12-25 (manager, after Duke's ticket was blocked): the ticket's interruption row wants every InterruptionTest @Test passed in
+# a focused run on the sha whenever quest_code() of the change is non-empty. That rule lives in the laptop hook
+# (full_run_gate.quest_code, read, never imported); this is its copy, so the round names the class up front.
+INTERRUPTION_TASK, INTERRUPTION_PAT = ":content:quests:integration", "*InterruptionTest"
+INTERRUPTION_SAY = "ROUND-START: quest or boss code changed: *InterruptionTest added to the focused run (the ticket's interruption row)"
+
+
+def quest_code(files):
+    """The hook's quest_code: content/quests/** and content/bosses/**, but not their src/test, nor bosses' src/integration."""
+    return [f for f in files if f.startswith(("content/quests/", "content/bosses/"))
+            and not f.startswith(("content/quests/src/test/", "content/bosses/src/test/", "content/bosses/src/integration/"))]
+
+
+def with_interruption(changed, tasks, pats):
+    """(tasks, pats, added): InterruptionTest and its module added when quest_code(changed) is non-empty."""
+    if not quest_code(changed) or INTERRUPTION_PAT in pats and INTERRUPTION_TASK in tasks:
+        return list(tasks), list(pats), False
+    return list(dict.fromkeys([*tasks, INTERRUPTION_TASK])), list(dict.fromkeys([*pats, INTERRUPTION_PAT])), True
 
 
 def changed_tests(present):
@@ -230,7 +248,10 @@ def decide(ctx):
     if not classes or not tasks:
         out["why"].append("the selection is empty: nothing would be counted")
         return out
-    tests = ",".join("*" + c for c in classes)
+    tasks, pats, added = with_interruption(changed, tasks, ["*" + c for c in classes])
+    if added:
+        out["why"].append(INTERRUPTION_SAY)
+    tests = ",".join(pats)
     module = " ".join(tasks)
     existing = ctx.get("existing") or []
 
@@ -292,6 +313,9 @@ def _full_by_hand(ctx, out, changed):
             out["why"].append(f"mode=full by hand, no changed test class, and the standard set can't be read: {e}")
             return out
         out["why"].append("mode=full by hand: no changed test class: the standard set (never an empty dispatch)")
+    tasks, pats, added = with_interruption(changed, tasks, pats)
+    if added:
+        out["why"].append(INTERRUPTION_SAY)
     module, tests = " ".join(tasks), ",".join(pats)
     flt, notes, say = hand_strict(changed, ctx.get("present") or [], done, tests)
     if flt is None:
