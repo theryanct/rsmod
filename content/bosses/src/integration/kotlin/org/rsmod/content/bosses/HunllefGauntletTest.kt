@@ -31,6 +31,7 @@ import org.rsmod.content.bosses.hunllef.HunllefScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
@@ -202,8 +203,7 @@ class HunllefGauntletTest {
             setUp()
             enter()
             advance()
-            val type = npcTypes.values.first { it.internalName == "crystal_hunllef_melee" }
-            val boss = spawnNpc(SPAWN, type)
+            val boss = checkNotNull(out()) { "the entry put no Hunllef out" }
             boss.heroPoints(player, boss.hitpoints)
             boss.queueHit(player, IN_FLIGHT, HitType.Ranged, boss.hitpoints)
             advance()
@@ -276,10 +276,20 @@ class HunllefGauntletTest {
         }
     }
 
-    class Deps @Inject constructor()
+    class Deps @Inject constructor(val npcs: NpcList)
+
+    /** The running test's npcs (one test at a time: SAME_THREAD). */
+    private var npcs: NpcList? = null
 
     private fun GameTestState.killTest(block: GameTestScope.() -> Unit) =
-        runInjectedGameTest(Deps::class, GauntletModule, *KILL_SCRIPTS) { _ -> block() }
+        runInjectedGameTest(Deps::class, GauntletModule, *KILL_SCRIPTS) { deps ->
+            npcs = deps.npcs
+            try {
+                block()
+            } finally {
+                npcs = null
+            }
+        }
 
     private fun GameTestScope.setUp() {
         for (c in listOf(START, ROOM_LAND, LOBBY, CHEST)) for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(c.translate(dx, dz))
@@ -301,15 +311,21 @@ class HunllefGauntletTest {
         finish(blow())
     }
 
-    /** He appears and [who]'s killing blow lands (its tick), no more. */
+    /**
+     * [who]'s killing blow lands (its tick), no more, on the Hunllef the entry put out (the arena's own, which its reset
+     * removes); without one (a test that skips the entry) he is spawned here.
+     */
     private fun GameTestScope.blow(who: Player = player): Npc {
-        val type = npcTypes.values.first { it.internalName == "crystal_hunllef_melee" }
-        val boss = spawnNpc(SPAWN, type)
+        val boss = out() ?: spawnNpc(SPAWN, npcTypes.values.first { it.internalName == "crystal_hunllef_melee" })
         boss.heroPoints(who, boss.hitpoints)
         boss.queueHit(who, 1, HitType.Ranged, boss.hitpoints)
         advanceUntil({ boss.hitpoints <= 0 }, timeoutTicks = 5) { "the killing blow never landed: hp ${boss.hitpoints}" }
         return boss
     }
+
+    /** The Hunllef out in his room, if any. */
+    private fun out(): Npc? =
+        checkNotNull(npcs) { "out() outside killTest" }.firstOrNull { it.isSlotAssigned && it.type.internalName in HunllefScript.FORMS.names && HunllefGauntletScript.inRoom(it.coords) }
 
     /** Until his death animation is over and he is gone. */
     private fun GameTestScope.finish(boss: Npc) {
