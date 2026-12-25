@@ -79,6 +79,10 @@ constructor(
 
     private fun Npc.isAsleep(): Boolean {
         if (interaction != null || faceEntity != EntityFaceTarget.NULL || isDelayed) return false
+        // A dying npc (no hitpoints, his death queued or its script running) stays awake until his death is over: asleep,
+        // a death whose killer teleported away never started or never resumed, and its kill and drops were lost. Once
+        // the death has run (no script, no queue) he sleeps again; two field reads, only for an npc at 0 hitpoints.
+        if (hitpoints <= 0 && (activeCoroutine != null || queueList.isNotEmpty)) return false
         return squareKey(coords.x shr 6, coords.z shr 6) !in awakeSquares
     }
 
