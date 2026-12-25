@@ -19,6 +19,31 @@ def want(name, cond):
         bad.append(name)
 
 
+def second_count(text):
+    """BossSpecFiles.all read a second way, for the real-file pins below instead of a number set by hand (12-25: a boss
+    release then never touches tools/ci). Independent of op_new.spec_keys/raw_list: no regex, no comment stripping,
+    line by line on the raw text. From the one line `    public val all: List<String> = listOf(` to the first line
+    `        )`, every line must be exactly `            "<name>",` (a-z, 0-9, _). Anything else: None, no count."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    starts = [i for i, line in enumerate(lines) if line == "    public val all: List<String> = listOf("]
+    if len(starts) != 1:
+        return None
+    names = []
+    for line in lines[starts[0] + 1:]:
+        if line == "        )":
+            return names
+        name = line[len('            "'):-len('",')] if line.startswith('            "') and line.endswith('",') else ""
+        if not name or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789_" for c in name):
+            return None
+        names.append(name)
+    return None
+
+
+def counts_agree(reader, second):
+    """The pin: the reader under test and the second count name the same keys, in the same order, at least one."""
+    return reader is not None and second is not None and len(second) > 0 and list(reader) == list(second)
+
+
 def row(name, i, op, label, n=1, kind="loc"):
     return "\t".join((kind, str(i), op, label)), {"name": name, "id": str(i), "kind": kind, "op": op, "label": label,
                                                   "n": n, "at": "1,2,0"}
@@ -538,8 +563,8 @@ with tempfile.TemporaryDirectory() as d:
             want(f"spec_keys must-fail: {why}{' (CRLF)' if eol != chr(10) else ''}: no spec counts",
                  got[0] is None and "BossSpecFiles" in got[1] and needle in got[1])
     real_kt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", o.SPEC_KT), encoding="utf-8", newline="").read()
-    want("spec_keys: the real BossSpec.kt's region reads on the raw text (38 names, its KDoc line allowed exactly)",
-         o.raw_list(real_kt)[1] is None and len(o.raw_list(real_kt)[0]) == 38)
+    want("spec_keys: the real BossSpec.kt's region reads on the raw text (the second count's names, its KDoc line allowed exactly)",
+         o.raw_list(real_kt)[1] is None and counts_agree(o.raw_list(real_kt)[0], second_count(real_kt)))
     # 12-24 review 5: a decoy copy of the object the reader could take for the real one (the game loads [b])
     decoy_obj = "public object BossSpecFiles {\n    public val all: List<String> = listOf(\n            \"a\",\n            \"b\",\n        )\n}\n"
     real_b = spec_kt(["b"])
@@ -645,8 +670,12 @@ want("game_binds: a peek on an entry that is no loc_op binds first (bindPeek rea
 # Real files (12-24 review 5): the repo's BossSpec.kt, BossArena.kt and the two spec files with notices on main.
 HERE_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 REAL_KEYS, why = o.spec_keys(HERE_ROOT)
-want("real BossSpec.kt: BossSpecFiles.all reads, 38 keys, each file there; the six drafts are not in it",
-     REAL_KEYS is not None and len(REAL_KEYS) == 38 and all(os.path.isfile(os.path.join(HERE_ROOT, o.SPECS, k + ".toml")) for k in REAL_KEYS)
+with open(os.path.join(HERE_ROOT, o.SPEC_KT), encoding="utf-8", newline="") as f:
+    SECOND = second_count(f.read())
+print(f"real BossSpec.kt: the second count reads {len(SECOND) if SECOND is not None else None} keys")
+want("real BossSpec.kt: BossSpecFiles.all reads the second count's keys (no number set by hand), each file there; the"
+     " six drafts are not in it",
+     counts_agree(REAL_KEYS, SECOND) and all(os.path.isfile(os.path.join(HERE_ROOT, o.SPECS, k + ".toml")) for k in REAL_KEYS)
      and not {"commander_zilyana", "general_graardor", "kreearra", "kril_tsutsaroth", "vorkath", "zulrah"} & set(REAL_KEYS))
 # The real declaration's shape, pinned (12-24 review 2): op_new reads one exact shape, so a change of it on the tree
 # must show here first, by name, not as a silent "no spec counts".
@@ -656,7 +685,36 @@ REAL_DECL = o.re.search(r"object BossSpecFiles \{\n    public val all: List<Stri
                       r"        \)\n\s*public val quest: List<String> =\n", REAL_CODE)
 want("real BossSpec.kt: BossSpecFiles.all is still `public val all: List<String> = listOf(` + one name a line + `)`, then"
      " `public val quest` (a new shape: teach op_new.py's spec_keys and this pin together)",
-     REAL_DECL is not None and len(REAL_DECL.group(1).splitlines()) == 38)
+     REAL_DECL is not None and SECOND is not None and len(REAL_DECL.group(1).splitlines()) == len(SECOND))
+# The self-count may not be weaker than the pin it replaces (12-25): each way the two readers can part goes red.
+REAL_TEXT = open(os.path.join(HERE_ROOT, o.SPEC_KT), encoding="utf-8", newline="").read()
+want("self-count must-fail: the reader misses a key -> red",
+     SECOND is not None and len(SECOND) > 1 and not counts_agree(SECOND[:-1], SECOND) and not counts_agree(SECOND[1:], SECOND))
+want("self-count must-fail: the reader reads an extra key -> red",
+     SECOND is not None and not counts_agree(SECOND + ["ghost"], SECOND) and not counts_agree(["ghost"] + SECOND, SECOND))
+want("self-count must-fail: the same keys in another order -> red",
+     SECOND is not None and len(SECOND) > 1 and not counts_agree(list(reversed(SECOND)), SECOND))
+want("self-count must-fail: the reader reads nothing (None) or an empty list -> red",
+     not counts_agree(None, SECOND) and not counts_agree([], []))
+_extra = REAL_TEXT.replace("    public val all: List<String> = listOf(\n",
+                           "    public val all: List<String> = listOf(\n            \"ghost_boss\",\n", 1)
+_extra_crlf = REAL_TEXT.replace("    public val all: List<String> = listOf(\r\n",
+                                "    public val all: List<String> = listOf(\r\n            \"ghost_boss\",\r\n", 1)
+_extra = _extra if _extra != REAL_TEXT else _extra_crlf
+want("self-count: a key added to the real file is counted by the second reader (one more, the new one first)",
+     SECOND is not None and second_count(_extra) == ["ghost_boss"] + SECOND)
+want("self-count must-fail: the real file with one key more, against the real file's keys -> red (a pin that moves by"
+     " itself still catches a reader that stops at the old list)",
+     not counts_agree(SECOND, second_count(_extra)) and counts_agree(o.raw_list(_extra)[0], second_count(_extra)))
+_first = f'            "{SECOND[0]}",' if SECOND else "?"
+_last = f'            "{SECOND[-1]}",' if SECOND else "?"
+for _why, _bad in (("an indented start line", REAL_TEXT.replace("    public val all", "     public val all", 1)),
+                   ("a trailing comment on a name line", REAL_TEXT.replace(_first, _first + " // x", 1)),
+                   ("two names on one line", REAL_TEXT.replace(_first, _first + ' "x",', 1)),
+                   ("two start lines", REAL_TEXT + "\n    public val all: List<String> = listOf(\n        )\n"),
+                   ("no closing line after the list", REAL_TEXT.replace(_last + "\n        )", _last + "\n         )", 1)
+                    .replace(_last + "\r\n        )", _last + "\r\n         )", 1))):
+    want(f"self-count must-fail: {_why}: the second reader gives no count", _bad != REAL_TEXT and second_count(_bad) is None)
 
 
 def real_spec(key):
