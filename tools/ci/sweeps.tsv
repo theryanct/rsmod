@@ -23,10 +23,14 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	MelzarMazeExitTest	one maze exit in the world with every script; what it names leads to it
 -	-	DukeSucellusRouteTest	the way from the Salt Mine to Duke Sucellus in the world with every script; what it names leads to it
 -	-	KrakenRouteTest	the way from the surface to the Kraken, his tentacles and him raised by spells and back, in the world with every script; what it names leads to it
+-	-	HesporiRouteTest	the way into Hespori's cave, his patch's Harvest raising him and his flowers, and back out, in the world with every script; what it names leads to it
 -	-	CorporealBeastRouteTest	the way to the Corporeal Beast, a fight with him and back, in the world with every script; what it names leads to it
+-	-	GemstoneCrabNestRouteTest	the Gemstone Crab's three nests and their caves on the real map, walked in the world with every script; what it names leads to it
+-	-	AraxxorStrictRouteTest	the way from the surface to Araxxor and a real kill in the world with every script; what it names leads to it
 -	-	AlchemicalHydraVisitRouteTest	the way down from Mount Karuulm to the Alchemical Hydra, a fight with the arena's own Hydra and back up, in the world with every script; what it names leads to it
 -	-	HydraRouteTest	the way from the Karuulm elevator to the Alchemical Hydra's door, into his chamber and back, in the world with every script; what it names leads to it
 -	-	KaruulmHeatTest	the Karuulm dungeon's heat on a few tiles, with and without the boots, in the world with every script; what it names leads to it
+-	-	DerangedArchaeologistRouteTest	the way through the Tar Swamp and over the trunk to the Deranged archaeologist, a fight with him and back, and his lair's shape, in the world with every script; what it names leads to it
 -	-	WeissBoatTest	Larry's boat to Weiss in the world with every script; what it names leads to it
 -	-	MelzarMazeDoorsTest	the maze's colour doors in the world with every script; what it names leads to it
 -	-	RfdRealFightsTest	looks up its spawns by names that stand in the test

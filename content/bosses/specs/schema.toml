@@ -35,8 +35,10 @@ gives_up_at = { type = "int", source = "person" }
 hurt_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
 hurt_less_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
 hurt_less_divisor = { type = "int", source = "person" }
+shielded_by = { type = "list", source = "person" }
 heal_percent = { type = "int", source = "wiki" }
 hp_scaled = { type = "table", source = "wiki", keys = ["attack", "strength", "defence", "magic", "ranged"] }
+undying = { type = "bool", source = "person" }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
@@ -107,7 +109,7 @@ speed = { type = "int", source = "wiki" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }
-effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook", "appear_beside", "dragonfire", "knockback", "dash_strikes", "sweeping_hazards", "gaze", "qte", "scatter_strikes", "lasting_pool", "breakable_blocks", "prayers_off"] }
+effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook", "appear_beside", "dragonfire", "knockback", "dash_strikes", "sweeping_hazards", "gaze", "qte", "scatter_strikes", "lasting_pool", "breakable_blocks", "prayers_off", "entangle"] }
 trigger = { type = "table", source = "person", keys = ["on_hit_chance", "every_ticks", "hp_between", "out_of_reach_ticks", "after_attacks", "first_after", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive", "scene_ticks", "hit_from_afar", "every_attacks", "at", "hp_below", "priority", "skip_percent", "between_attacks", "not_in", "group", "by_hp", "not_after", "after_style"] }
 weight = { type = "int", source = "person" }
 telegraph_anim = { type = "seq", source = "person" }
@@ -138,6 +140,12 @@ spawn_mode = { type = "enum", source = "person", values = ["world", "on_entry"] 
 
 [drops]
 table = { type = "string", source = "person" }
+
+# The players who dealt him the most damage may take a reward from his remains (an npc) when he leaves (see SCHEMA.md).
+[top_damage_reward]
+count = { type = "int", source = "person" }
+remains = { type = "npc", source = "person" }
+ticks = { type = "int", source = "person" }
 
 [tips]
 lines = { type = "list", source = "person" }
@@ -174,3 +182,4 @@ lava_land_ticks = { type = "int", source = "estimate", probe = '(?is)pools? form
 lava_antifire_percent = { type = "int", source = "estimate", probe = '(?is)antifire.{0,120}?(\d+%)' }
 soul_first_ticks = { type = "int", source = "estimate", probe = '(?is)souls?.{0,160}?first.{0,60}?(\d+ ticks)' }
 soul_gap_ticks = { type = "int", source = "estimate", probe = '(?is)souls?.{0,160}?(\d+ ticks) apart' }
+turn_attacks = { type = "int", source = "estimate", probe = '(?is)(?:turns?|rotates?|switch(?:es)?) (?:to )?(?:a |another |the next )?(?:quadrant|side|direction).{0,80}?(?:every|after) (\d+)' }

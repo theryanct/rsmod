@@ -10,6 +10,7 @@ import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.queueDeath
 import org.rsmod.api.player.stat.baseFiremakingLvl
+import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.stat.farmingLvl
 import org.rsmod.api.player.stat.fishingLvl
@@ -703,7 +704,7 @@ constructor(
     private fun ProtectedAccess.ateFood(obj: ObjType) {
         val name = objTypes[obj].internalName.orEmpty()
         if (name in FOOD_EXCLUDED) return
-        if (EatingHooks.heal(name) >= FOOD_MIN_HEAL) warm(FOOD_WARMTH)
+        if (EatingHooks.heal(name, player.baseHitpointsLvl) >= FOOD_MIN_HEAL) warm(FOOD_WARMTH)
     }
 
     private fun ProtectedAccess.heal(npc: Npc) {

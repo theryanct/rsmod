@@ -26,9 +26,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * rancour's maze, which isn't built (rsmod-backlog#1483): the line is all for now. Araxxor's own tunnel (3655,9814)
  * shows the same Squeeze-through form (the cache: araxxor_boss_tunnel_multi, like the maze tunnel's
  * araxxor_cave_outer_tunnel_multi, shows araxxor_cave_outer_tunnel_op at tobquest_in_instanced_cave 0), but it is his
- * boss arena's way in, not a tunnel of these: it has no landing here, so a click on it moves nobody and gets the game's
- * default line (logged) until his arena takes it. Before this script GenericObstacles squeezed the player through it;
- * it is shut now, until his arena is built.
+ * boss arena's way in, not a tunnel of these: his spec (bosses specs/araxxor.toml) places its own Squeeze-through form,
+ * araxxor_boss_tunnel_op, as a stand-in, and his arena takes that one into his chamber. It has no landing here, so if
+ * the cave's form is ever shown there (no stand-in) a click on it moves nobody and gets the game's default line
+ * (logged), never a squeeze to a wrong tile.
  */
 class SpiderCaveWebTunnels : PluginScript() {
     // Above GenericObstacles (SKILL), which binds every Squeeze-through by label: by tier, not by load order.
@@ -49,7 +50,7 @@ class SpiderCaveWebTunnels : PluginScript() {
         }
         val land = LANDINGS[loc.coords]
         if (land == null) {
-            // Araxxor's tunnel: shut until his arena is built (GenericObstacles squeezed through it before), the default line.
+            // Araxxor's tunnel shown as the cave's form (his arena takes the stand-in, araxxor_boss_tunnel_op): the default line.
             logger.warn { "web tunnel at ${loc.coords}: no landing" }
             mes(Constants.dm_default)
             return

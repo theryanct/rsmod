@@ -33,7 +33,11 @@ public object AlchemyHooks {
         hooks += hook
     }
 
-    internal fun ProtectedAccess.alchemyAnswer(obj: ObjType, high: Boolean): Answer? {
+    /**
+     * The first hook's answer for [obj], or null to alch as normal. Every way to alch asks this: the spells and the
+     * Explorer's ring.
+     */
+    public fun ProtectedAccess.alchemyAnswer(obj: ObjType, high: Boolean): Answer? {
         for (hook in hooks) {
             val answer = hook(this, obj, high)
             if (answer != null) return answer

@@ -35812,10 +35812,19 @@ examine = 'They chant in a mysterious tongue.'
 npc = 'hespori'
 examine = 'A big angry plant.'
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Hespori; Hespori (Echo))
+# His own rig's seqs: hespori_attack_ranged, hespori_ready (no block seq of his: his ready seq stands in), hespori_death.
+attack_anim = 8224
+defend_anim = 8222
+death_anim = 8225
 
 [[config]]
 npc = 'hespori_healer_active'
 examine = 'The open flower of a nasty creeping plant.'
+# A flower never attacks (no attack seq on its rig: hespori_healer_ready stands in, and for the block); it closes as
+# it dies (hespori_healer_alive_to_dead).
+attack_anim = 8227
+defend_anim = 8227
+death_anim = 8228
 
 [[config]]
 npc = 'hespori_healer_inactive'
@@ -52727,7 +52736,15 @@ defend_anim = 9137
 [[config]]
 npc = 'araxxor'
 examine = 'A seriously scary spider.'
+# His own rig (skeleton 2351; npc_anim_skeletons.py): his melee, his death (5 ticks); the rig has no block seq, so
+# defend is his idle (the lint's fallback). Without them the human punch, block and death played on a spider.
+attack_anim = 11480
+defend_anim = 11473
+death_anim = 11481
 slayer_req = 92
+# Wiki Araxxor infobox: elemental weakness Fire, 50% (rsmod-backlog#1477).
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'araxxor_dead'
@@ -52736,28 +52753,58 @@ examine = 'A seriously dead spider.'
 [[config]]
 npc = 'araxxor_minion_egg_mirrorback'
 examine = 'Egg!'
+# The egg rig (skeleton 2301; npc_anim_skeletons.py): its own death; an egg never attacks and its rig has no block,
+# so both are its idle. Without them the human punch, block and death played on an egg.
+attack_anim = 11507
+defend_anim = 11507
+death_anim = 11508
 
 [[config]]
 npc = 'araxxor_minion_mirrorback'
 examine = 'A colourful spider.'
+# The araxyte rig (skeleton 1800; npc_anim_skeletons.py): its attack and death; the rig has no block, so defend is
+# its idle. Without them the human punch, block and death played on a spider.
+attack_anim = 9140
+defend_anim = 9137
+death_anim = 9141
 slayer_req = 92
 
 [[config]]
 npc = 'araxxor_minion_egg_explode'
 examine = 'Egg.'
+# The egg rig (skeleton 2301; npc_anim_skeletons.py): its own death; an egg never attacks and its rig has no block,
+# so both are its idle. Without them the human punch, block and death played on an egg.
+attack_anim = 11507
+defend_anim = 11507
+death_anim = 11508
 
 [[config]]
 npc = 'araxxor_minion_explode'
 examine = 'A colourful spider.'
+# The araxyte rig (skeleton 1800; npc_anim_skeletons.py): its attack and death; the rig has no block, so defend is
+# its idle. Without them the human punch, block and death played on a spider.
+attack_anim = 9140
+defend_anim = 9137
+death_anim = 9141
 slayer_req = 92
 
 [[config]]
 npc = 'araxxor_minion_egg_venom'
 examine = 'Egg?'
+# The egg rig (skeleton 2301; npc_anim_skeletons.py): its own death; an egg never attacks and its rig has no block,
+# so both are its idle. Without them the human punch, block and death played on an egg.
+attack_anim = 11507
+defend_anim = 11507
+death_anim = 11508
 
 [[config]]
 npc = 'araxxor_minion_venom'
 examine = 'A colourful spider.'
+# The araxyte rig (skeleton 1800; npc_anim_skeletons.py): its attack and death; the rig has no block, so defend is
+# its idle. Without them the human punch, block and death played on a spider.
+attack_anim = 9140
+defend_anim = 9137
+death_anim = 9141
 slayer_req = 92
 
 [[config]]
@@ -56680,6 +56727,11 @@ examine = 'She can look after my money.'
 npc = 'gemstone_crab'
 examine = 'The shiniest crustacean this side of the shoreline.'
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Gemstone Crab)
+bonus_xp = -12.5 # Wiki infobox xpbonus -12.5 ("Combat experience is reduced by 12.5%")
+cannon_immunity = true # Wiki infobox immunecannon
+thrall_immunity = true # Wiki infobox immunethrall
+burn_immunity = true # Wiki infobox immuneburn
+venom_immunity = 'Immune' # Wiki infobox venom resistance 100
 
 [[config]]
 npc = 'gemstone_crab_remains'
