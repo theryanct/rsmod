@@ -453,7 +453,7 @@ def config_row_keys(base, path):
     new, so every name in the changed rows counts, as before)."""
     mb = git("merge-base", base, "HEAD").strip()
     old, new = _config_blocks(show(mb, path)), _config_blocks(show("HEAD", path))
-    if old is None or new is None:
+    if not old or not new:  # unreadable, or a file that is new, gone or emptied (review F4): judged as before
         return None
     fields = {k for b in old.values() for k, _v in b}
     changed = {n for n in set(old) | set(new) if old.get(n) != new.get(n)}
@@ -480,6 +480,14 @@ def clue_row_keys(base):
     return set(names.values()) if ids and len(names) == len(ids) else None
 
 
+def clue_row_ids(base):
+    """The npc ids of the changed clue rows, as strings (review F1 (c): some tests name an npc by its number only).
+    Read only after clue_row_keys said yes."""
+    mb = git("merge-base", base, "HEAD").strip()
+    old, new = _clue_rows(show(mb, CLUE_DROPS)), _clue_rows(show("HEAD", CLUE_DROPS))
+    return {str(i) for row in set(old or ()) ^ set(new or ()) for i in row[1]}
+
+
 BOSS_SPEC_KT = "content/bosses/src/main/kotlin/org/rsmod/content/bosses/spec/BossSpec.kt"
 SPEC_ALL_RX = re.compile(r"(public val all: List<String> =\s*listOf\(\n)((?:[ \t]+\"[a-z0-9_]+\",\n)+)([ \t]*\))")
 
@@ -495,17 +503,53 @@ def spec_list_added(base):
         return None
     if old_text[:o.start(2)] + old_text[o.end(2):] != new_text[:n.start(2)] + new_text[n.end(2):]:
         return None
-    added = _added(o.group(2).splitlines(), n.group(2).splitlines())
-    names = [re.fullmatch(r'\s+"([a-z0-9_]+)",', x).group(1) for x in added or ()]
-    return set(names) if names and len(set(names)) == len(names) else None
+    ol, nl = o.group(2).splitlines(), n.group(2).splitlines()
+    if nl[:len(ol)] != ol:  # "Append only" (BossSpec.kt): new names after the last old one (review F5)
+        return None
+    olds = {re.fullmatch(r'\s+"([a-z0-9_]+)",', x).group(1) for x in ol}
+    names = [re.fullmatch(r'\s+"([a-z0-9_]+)",', x).group(1) for x in nl[len(ol):]]
+    return set(names) if names and len(set(names)) == len(names) and not olds & set(names) else None
 
 
 # A list in main code that names many npcs of one kind, with the mark of a test that takes the whole list. A row keyed
 # to one npc reaches, through such a list, only the tests that name that npc and the tests over the whole list; any
-# other file that names it is followed as before (its users).
+# other file that names it is followed as before (its users). Per NAME (review F2): only a name that is an entry of the
+# list (a string of an `npcs = listOf(...)` in it) takes this path; a name the file's code uses (a varbit, a varp) and
+# every name beside it follow the file to all its users.
 NPC_LISTS = {
     "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossToolkit.kt": re.compile(r"\bBosses\s*\.\s*all\b"),
 }
+NPC_LIST_ENTRIES_RX = re.compile(r"\bnpcs\s*=\s*listOf\(([^)]*)\)")
+
+
+def list_entries(text):
+    """The npc names a list file holds as entries: the strings of its `npcs = listOf(...)` calls."""
+    return {s for m in NPC_LIST_ENTRIES_RX.finditer(text) for s in re.findall(r'"([^"\\]+)"', m.group(1))}
+
+
+def spec_keys(names, root="."):
+    """{spec key} of every content/bosses/specs/<key>.toml whose [npc] main or variants holds one of [names] (review F3:
+    a template boss's own test may say only its key). A spec that can't be read adds nothing."""
+    out = set()
+    d = os.path.join(root, "content", "bosses", "specs")
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else ():
+        m = BOSS_SPEC_RX.fullmatch("content/bosses/specs/" + f)
+        if not m:
+            continue
+        try:
+            text = open(os.path.join(d, f), encoding="utf-8").read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        sec = re.search(r"(?ms)^\[npc\]\s*$(.*?)(?=^\[|\Z)", text)
+        if not sec:
+            continue
+        main = re.search(r'(?m)^\s*main\s*=\s*"([^"]+)"', sec.group(1))
+        var = re.search(r"(?ms)^\s*variants\s*=\s*\[(.*?)\]", sec.group(1))
+        npcs = {main.group(1)} if main else set()
+        npcs |= set(re.findall(r'"([^"]+)"', var.group(1))) if var else set()
+        if npcs & set(names):
+            out.add(m.group(1))
+    return out
 
 
 def core_paths():
@@ -630,20 +674,26 @@ def select(base, changed, src):
         for p in packages_:
             quest_pkgs.setdefault(p, set()).add(now[0])
 
-    def named(names, label, own=False):
+    def named(names, label, own=False, words=()):
         """Who uses a file that names one of these; for a quest's own file, all tests of that quest. Item A: through an
         NPC_LISTS file (a list of many npcs whose code didn't change: a changed file never takes this path) only the
-        tests that name one of the names and the tests over that whole list. own: rows keyed to their own npc, so also
-        every test that names one of them, wherever it is."""
+        tests that name one of the names and the tests over that whole list, when every name that reaches the file is
+        one of its entries (review F2). own: rows keyed to their own npc, so also every test that names one of them, or
+        one of [words] (ids, spec keys), wherever it is."""
         if not names:
             return
         files = sorted(src.naming(names))
-        lists = [p for p in files if p in NPC_LISTS and p not in changed]
+        lists = []
+        for p in files:
+            if p in NPC_LISTS and p not in changed:
+                held = list_entries(src.files[p].text)
+                if all(n in held for n in names if p in src.naming({n})):
+                    lists.append(p)
         spread([p for p in files if p not in lists], label, 1)
         quest(*{src.files[p].pkg for p in files if p.startswith(QUESTS_MAIN) and not p.startswith(QUESTS_MAIN + "framework/")} - {"org.rsmod.content.quests"})
         if not lists and not own:
             return
-        rx = re.compile(r"(?<![\w])(" + "|".join(sorted(map(re.escape, names))) + r")(?![\w])")
+        rx = re.compile(r"(?<![\w])(" + "|".join(sorted(map(re.escape, set(names) | set(words)))) + r")(?![\w])")
         for p, k in src.files.items():
             if not k.is_test:
                 continue
@@ -655,9 +705,13 @@ def select(base, changed, src):
         if lists:
             notes.append(f"{label}: through {', '.join(os.path.basename(x) for x in lists)} only the tests that name it and the tests over the whole list")
 
-    def keyed(names, label):
-        """Item A: rows keyed to their own npc (or obj, loc)."""
-        named(names, label, own=True)
+    def keyed(names, label, words=()):
+        """Item A: rows keyed to their own npc (or obj, loc). The spec key of a boss whose npc is one of them is a word
+        too (review F3): a template boss's own test may say only its key."""
+        keys = spec_keys(names)
+        if keys:
+            notes.append(f"{label}: spec key(s) {', '.join(sorted(keys))} of those npcs")
+        named(names, label, own=True, words=set(words) | keys)
 
     for c in changed:
         now[0] = c
@@ -754,10 +808,15 @@ def select(base, changed, src):
                 notes.append(f"{name}: only new entries, for {len(keys['ids'])} new npc(s) and "
                              f"{len(keys['shared'])} new shared table(s): {', '.join(sorted(keys['names']) + sorted(keys['shared']))[:80]}")
             else:
-                rk = clue_row_keys(base) if c == CLUE_DROPS else config_row_keys(base, c) if c.endswith(".toml") else None
+                # A clue row is keyed only beside a test that loads the real file through ClueDrops (review F1): with
+                # none, the file is judged wide, as the new-entry rule above judges it.
+                rk = ((clue_row_keys(base) if clue_test is not None else None) if c == CLUE_DROPS
+                      else config_row_keys(base, c) if c.endswith(".toml") else None)
                 if rk is not None:
                     notes.append(f"keys of {name}'s changed rows: {', '.join(sorted(rk))[:80] or 'none (comments only)'}")
-                    keyed(rk, f"keys of {name}")
+                    if c == CLUE_DROPS:
+                        pick(clue_test, f"{name}: {CLUE_LOAD_TEST} loads it through ClueDrops")
+                    keyed(rk, f"keys of {name}", words=clue_row_ids(base) if c == CLUE_DROPS else ())
                 else:
                     named(row_names(base, c), f"names in {name}")
         if not c.endswith((".kt", ".java")):

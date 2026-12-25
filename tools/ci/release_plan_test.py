@@ -471,7 +471,8 @@ def drop_rows_cases(d):
         """The file judged by every name in its changed rows again: no narrowing note, and CoinsTest when a changed row
         names gold_ring ([named])."""
         _first, rows, out = game.choose(changes)
-        return "narrowed drop_tables" not in out and "narrowed clue_drops" not in out and ("CoinsTest" in rows or not named)
+        return ("narrowed drop_tables" not in out and "narrowed clue_drops" not in out
+                and "keys of clue_drops.tsv" not in out and ("CoinsTest" in rows or not named))  # review F1 (b)
     ok, rows = picked({dt: files[dt] + block})
     yield "drop rows: a new block for a new npc picks the readers, the loader's test and the npc's tests by symbol, not every row name", (
         ok and narrow <= rows and "CoinsTest" not in rows)
@@ -614,7 +615,13 @@ def keyed_rows_cases(d):
             "package org.rsmod.api.death\nclass ClueReaderTest { val f = \"clue_drops.tsv\"" + T[1:],
         at.NPC_SYMS: "# id\tsymbol\tname\n100\tgoblin\tGoblin\n900\tboss_nine\tBoss nine\n",
         # The list of every boss, a test that takes the whole list, and one that only uses the list's code.
-        boss + "toolkit/BossToolkit.kt": "package org.rsmod.content.bosses.toolkit\nobject Bosses { val all = listOf(\"boss_nine\", \"goblin\") }\n",
+        # Its entries are strings of `npcs = listOf(...)`; its code also uses a varp of its own (review F2).
+        boss + "toolkit/BossToolkit.kt": ("package org.rsmod.content.bosses.toolkit\nobject Bosses { val all = listOf("
+                                          "BossDef(npcs = listOf(\"boss_nine\")), BossDef(npcs = listOf(\"goblin\"))) }\n"
+                                          "val tipsSeen = find(\"boss_tips_seen\")\n"),
+        # The test that loads the real clue file through ClueDrops: with it a clue row is keyed (review F1).
+        "api/death/src/integration/kotlin/org/rsmod/api/death/ClueDropsLoadTest.kt":
+            "package org.rsmod.api.death\nclass ClueDropsLoadTest { val f = ClueDrops.load(\"clue_drops.tsv\")" + T[1:],
         bt + "AllBossesTest.kt": "package org.rsmod.content.bosses\nimport org.rsmod.content.bosses.toolkit.Bosses\nclass AllBossesTest { val b = Bosses.all" + T[1:],
         bt + "ListUserTest.kt": "package org.rsmod.content.bosses\nimport org.rsmod.content.bosses.toolkit.Bosses\nclass ListUserTest { val b = Bosses.hashCode()" + T[1:],
         bt + "NineFightTest.kt": "package org.rsmod.content.bosses\nclass NineFightTest { val n = \"boss_nine\"" + T[1:],
@@ -635,6 +642,9 @@ def keyed_rows_cases(d):
         PT + "QuestFightTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.bosses.quest.QuestBossFight\nclass QuestFightTest { val q = q" + T[1:],
         "content/other/far/src/integration/kotlin/FarSpecTest.kt": "package org.rsmod.content.other.far\nclass FarSpecTest { val s = BossSpecLoader.loadAll()" + T[1:],
         PT + "TenFightTest.kt": "package org.rsmod.content.quests.playthrough\nclass TenFightTest { val n = \"boss_ten\"" + T[1:],
+        # A template boss whose spec key is not its npc, and a test of it that says only the key (review F3).
+        "content/bosses/specs/twelve_key.toml": "key = \"twelve_key\"\n\n[npc]\nmain = \"boss_twelve\"\nvariants = [\n  \"boss_twelve_2\",\n]\n",
+        bt + "TwelveKeyTest.kt": "package org.rsmod.content.bosses\nclass TwelveKeyTest { val k = spec(\"twelve_key\")" + T[1:],
     }
     for p, t in files.items():
         put(d, p, t)
@@ -692,6 +702,36 @@ def keyed_rows_cases(d):
                       ("the same name twice", spec_kt.replace("\"boss_nine\",\n", "\"boss_nine\",\n            \"boss_ten\",\n            \"boss_ten\",\n", 1))):
         _ok, rows, out = picked({at.BOSS_SPEC_KT: text})
         yield f"keyed rows must-fail: {why} is judged as before (the quest-boss code's users)", "QuestFightTest" in rows and "BossSpecFiles.all gains" not in out
+    # Post-merge review of item A (12-25), F1-F5.
+    ok, rows, out = picked({hy: "hybrid\tgoblin\t10\nboss_tips_seen\t1\n"})
+    yield "F2 must-fail: a name the boss list's code uses (not an entry) follows the list file to all its users", (
+        "ListUserTest" in rows and "only the tests that name it" not in out)
+    ok, rows, out = picked({hy: "hybrid\tgoblin\t10\nhybrid\tboss_nine\t12\n"})
+    yield "F2: names that are all entries of the list still take the narrow path", ok and "ListUserTest" not in rows
+    _ok, rows, out = picked({at.CLUE_DROPS: files[at.CLUE_DROPS] + "clue\teasy\t900\t1\t160\n",
+                             "api/death/src/integration/kotlin/org/rsmod/api/death/ClueDropsLoadTest.kt": None})
+    yield "F1 must-fail: with no ClueDropsLoadTest a clue row is judged wide (the tier reaches DiaryTest), not keyed", (
+        "DiaryTest" in rows and "keys of clue_drops.tsv" not in out)
+    ok, rows, out = picked({at.CLUE_DROPS: files[at.CLUE_DROPS] + "clue\telite\t900\t1\t160\n"})
+    yield "F1: beside ClueDropsLoadTest a keyed clue row picks that test", ok and "ClueDropsLoadTest" in rows and "DiaryTest" not in rows
+    git(d, "checkout", "-q", "-f", "base")
+    put(d, bt + "NumberOnlyTest.kt", "package org.rsmod.content.bosses\nclass NumberOnlyTest { val id = 900" + T[1:])
+    git(d, "add", "-A", "--", bt + "NumberOnlyTest.kt")
+    git(d, "commit", "-q", "-m", "a test naming an npc by number")
+    ok, rows, out = picked({at.CLUE_DROPS: files[at.CLUE_DROPS] + "clue\telite\t900\t1\t160\n"})
+    yield "F1 (c): a keyed clue row picks a test that names its npc by id only", ok and "NumberOnlyTest" in rows
+    ok, rows, out = picked({enr: npcs + "\n[[config]]\nnpc = 'boss_twelve_2'\nattack_anim = 9\n"})
+    yield "F3: a row keyed to a spec's variant npc picks the test that says only the spec key", (
+        ok and "TwelveKeyTest" in rows and "spec key(s) twelve_key" in out)
+    ok, rows, out = picked({enr: npcs + "\n[[config]]\nnpc = 'boss_ten'\nattack_anim = 9\n"})
+    yield "F3: an npc of no spec adds no key", ok and "TwelveKeyTest" not in rows
+    for why, text in (("emptied", ""), ("deleted", None), ("left with comments only", "# nothing\n")):
+        _ok, rows, out = picked({enr: text})
+        yield f"F4 must-fail: a [[config]] file {why} is judged as before, not keyed", "keys of npcs.toml" not in out
+    for why, text in (("a name put before the old ones", spec_kt.replace("            \"boss_nine\",\n", "            \"boss_ten\",\n            \"boss_nine\",\n", 1)),
+                      ("a name the list already holds", spec_kt.replace("\"boss_nine\",\n", "\"boss_nine\",\n            \"boss_nine\",\n", 1))):
+        _ok, rows, out = picked({at.BOSS_SPEC_KT: text})
+        yield f"F5 must-fail: {why} in BossSpecFiles.all is judged as before", "QuestFightTest" in rows and "BossSpecFiles.all gains" not in out
 
 
 # A test that takes in more than it names: every file of a folder, every spawn, every script, or every binding.
