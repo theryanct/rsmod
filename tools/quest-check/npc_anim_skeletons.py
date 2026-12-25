@@ -15,9 +15,13 @@ from the visible type, death from the base type), and npc names content code fin
   default  an in-scope npc with an Attack op and no attack_anim / defend_anim / death_anim gets
            the human defaults (human_unarmedpunch / human_unarmedblock / human_death): ERROR on a
            non-human rig. --fix falls back to the npc's ready seq for a rig with no block seq.
-  length   a death_anim whose server tick duration is outside 1..17 (keyframe-only seqs are 0;
-           a delay over 32767 goes negative in SeqType's ShortArray): ERROR, NpcDeath would
-           throw and the npc never dies (Swan Song sea troll queen, 2026-11-29).
+  length   a death_anim whose server tick duration is outside 1..17 (keyframe-only seqs are 0):
+           ERROR, NpcDeath would throw and the npc never dies (Swan Song sea troll queen,
+           2026-11-29). Delays are unsigned 16-bit: each delay read unsigned (`and 0xFFFF`), so a
+           "hold" last frame over 32767 (e.g. 34464) is dropped as > 30 with the 5-frame buffer,
+           not summed (server_ticks). SeqType.kt reads it so from Kraken's release on; until that
+           is on main, no npc row may use one of the 8 hold seqs (2893 3993 4305 4338 4775 5449
+           5456 9006).
 Out-of-scope npcs with wrong-rig defaults are only counted. Seqs with no frames and no keyframe
 set are WARN; npcs with no ready/walk seq are skipped (nothing to compare against).
 
