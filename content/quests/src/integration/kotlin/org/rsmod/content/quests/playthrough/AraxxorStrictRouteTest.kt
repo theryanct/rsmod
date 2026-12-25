@@ -35,6 +35,8 @@ import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -71,16 +73,25 @@ class AraxxorStrictRouteTest {
                 // collection log, so the later relogs find the counts already up (CollectionLogScript at login).
                 // The kit's one collection-log item (the infernal cape, untradeable) comes before its first Wear, whose check
                 // is the first server step: the warm-up relog counts it there. The kit then gives it again (worn; this one
-                // stays in the pack: with 21 food, 4 restores and 2 anti-venom, all 28 slots).
+                // stays in the pack: with 21 food, 2 restores, 2 anti-venom, the crossbow and the super combat potion, all 28 slots).
                 give("infernal_cape")
                 with(KIT) { pack() }
                 give(VENOM_CURE + "4", VENOM_CURE_POTIONS)
+                // The mirrorback's crossbow (its broad bolts are put in the quiver below, with Slayer 92) and a super
+                // combat potion.
+                give(XBOW_NAME)
+                give(SUPER_COMBAT)
+                // Piety: King's Ransom's Knight Waves done (a one-time unlock, prayer tab: kr_knightwaves_state 8).
+                setVarbit("kr_knightwaves_state", KNIGHT_WAVES_DONE)
                 server("the boss as the Wiki has him, no prayer flicked for the player, Slayer 92") { player ->
                     with(checkNotNull(world)) {
                         player.setBossDifficulty(BossDifficulty.Normal)
                         player.setBossAutoPrayer(false)
                         player.setBaseLevel(stats.slayer, SLAYER_LEVEL)
                         player.setCurrentLevel(stats.slayer, SLAYER_LEVEL)
+                        // Broad bolts (Slayer 55) in the quiver, as worn with the kit; the fight keeps them topped up.
+                        check(player.worn[Wearpos.Quiver.slot] == null) { "the quiver isn't empty: ${player.worn[Wearpos.Quiver.slot]}" }
+                        player.worn[Wearpos.Quiver.slot] = InvObj(objTypes.values.first { it.internalName == BROAD_BOLTS }, BOLTS)
                     }
                 }
                 standAt(SURFACE_LAND, teleport = true)
@@ -138,7 +149,12 @@ class AraxxorStrictRouteTest {
                             react = dodge::react,
                             eatBelow = EAT_BELOW,
                             venomCure = VENOM_CURE,
+                            prayFor = dodge::prayer,
+                            alsoPray = listOf(PIETY),
                         )
+                    dodge.fight = fight
+                    // Strategies: a super combat potion before the fight (one dose, by the inventory click).
+                    fight.held(SUPER_COMBAT, "Drink")
                     val previous = CombatHooks.listener
                     CombatHooks.listener = probe
                     try {
@@ -186,6 +202,8 @@ class AraxxorStrictRouteTest {
         private var guardedIdle = false
         /** A walk ended the attack on the kept target: click it again. */
         private var reclick = false
+        /** The fight, for its inventory clicks (set once it is made: it takes [react]). */
+        lateinit var fight: RealFight
 
         /** A pool on [c] itself (findLocs gives the whole zone's locs). */
         private fun acid(c: CoordGrid): Boolean = scope.findLocs(c).any { it.id in pool && it.coords == c }
@@ -199,16 +217,39 @@ class AraxxorStrictRouteTest {
             last = p.coords
             val onAcid = acid(p.coords)
             val brood = AraxxorBrood.araxytes(boss).filter { alive(it) }
-            val ruptura = brood.firstOrNull { it.type.internalName == RUPTURA }
-            // Strategies: the acidic araxyte's ranged "can deal up to 15"; the mirrorback takes a fifth of each hit on
-            // him and recoils half of it. Both are killed, the acidic one first (it hits from afar); a chosen one stays the
-            // target until it is dead, and a ruptura goes ahead of it.
+            // A ruptura walks at the player: met once it is near, not chased across the room.
+            val ruptura = brood.firstOrNull { it.type.internalName == RUPTURA && gap(it) <= RUPTURA_MEET }
+            // Strategies: the acidic araxyte's ranged "can deal up to 15": gone to and killed (under Protect from
+            // Missiles, see [prayer]). The mirrorback: "Attacking the spider directly with a melee weapon will result in
+            // the player taking 50% of the damage they deal to it as recoil"; "Attacking it with ranged, magic, or with a
+            // halberd (while one tile away) will ignore their deflection", and the gear table's "Rune crossbow with Broad
+            // bolts": shot with the crossbow from where the player stands, beside him. A chosen one stays the target until
+            // it is dead; a near ruptura goes first.
             val chosen = onMinion?.takeIf { alive(it) && it in brood }
             val target =
-                ruptura ?: chosen ?: brood.firstOrNull { it.type.internalName == ACIDIC } ?: brood.firstOrNull { it.type.internalName == MIRRORBACK }
+                ruptura ?: chosen ?: brood.firstOrNull { it.type.internalName == ACIDIC }
+                    ?: brood.firstOrNull { it.type.internalName == MIRRORBACK && gap(it) <= XBOW_RANGE }
             guard(boss, target, onAcid)
+            // "Skree!": out of the cleave's 1x3 line across the blow, to a tile beside him (it lands two ticks later).
+            if (probe.cleaveAt >= 0 && scope.mapClock.cycle - probe.cleaveAt <= 1 && stepTo == null) {
+                val line = cleaveLine(boss, p.coords)
+                val out = besideHim(boss).filter { it !in line && !acid(it) }.minByOrNull { it.chebyshevDistance(p.coords) }
+                if (out != null) return walk(out, "out of the cleave")
+            }
+            // The crossbow for the mirrorback, the mace for everything else (one Wield click a tick).
+            val wanted = if (target != null && target.type.internalName == MIRRORBACK) XBOW else MACE
+            if (fight.holds(wanted)) {
+                println("ARAXXOR-REACT ${scope.mapClock.cycle}: wield the $wanted at ${p.coords}")
+                fight.held(wanted, "Wield")
+                reclick = true
+                return true
+            }
             if (target != null) {
                 if (target !== ruptura && pending()) return true
+                if (target.type.internalName == MIRRORBACK) {
+                    if (onAcid && still && stepTo == null && step(boss, "off the acid")) return true
+                    return attack(target, MIRRORBACK)
+                }
                 // Still in a pool beside it (or with no way on): to the nearest free tile beside it, then attack again.
                 if (target !== ruptura && onAcid && still && stepTo == null) {
                     val free = around(target.coords, target.size).filter { it != p.coords && !acid(it) }.minByOrNull { it.chebyshevDistance(p.coords) }
@@ -221,6 +262,32 @@ class AraxxorStrictRouteTest {
             if (onAcid && still) return step(boss, "off the acid")
             if (nearRupturaEgg(boss, p.coords)) return step(boss, "away from a ruptura egg", strict = true)
             return false
+        }
+
+        /**
+         * Strategies: Protect from Melee beside him, where he uses his melee; away from him (killing a minion, stepping
+         * off acid) Protect from Missiles. Switched by the prayer tab's clicks ([RealFight]'s prayFor).
+         */
+        fun prayer(boss: Npc): String = if (scope.player.coords in besideHim(boss)) MELEE_PRAYER else MISSILES_PRAYER
+
+        /**
+         * The cleave's 1x3 line through [at], across the line from his centre to it (as araxxor/Araxxor.kt cleaveTiles:
+         * the game's own is internal to the bosses module).
+         */
+        private fun cleaveLine(boss: Npc, at: CoordGrid): List<CoordGrid> {
+            val half = boss.size / 2
+            val dx = at.x - (boss.coords.x + half)
+            val dz = at.z - (boss.coords.z + half)
+            return if (kotlin.math.abs(dx) > kotlin.math.abs(dz)) listOf(at.translate(0, -1), at, at.translate(0, 1))
+            else listOf(at.translate(-1, 0), at, at.translate(1, 0))
+        }
+
+        /** Tiles between the player and [npc]'s body (0: on it, 1: beside it, diagonals included). */
+        private fun gap(npc: Npc): Int {
+            val p = scope.player.coords
+            val dx = maxOf(npc.coords.x - p.x, p.x - (npc.coords.x + npc.size - 1), 0)
+            val dz = maxOf(npc.coords.z - p.z, p.z - (npc.coords.z + npc.size - 1), 0)
+            return maxOf(dx, dz)
         }
 
         /** A step under way: true while it is still going (a few ticks at most). */
@@ -334,6 +401,17 @@ class AraxxorStrictRouteTest {
             const val STEP_TICKS = 4
             /** Tiles kept from an unhatched ruptura egg (estimate: its blast reaches 3, and a hit or two to kill it). */
             const val EGG_GAP = 4
+            /**
+             * A hatched ruptura is met once this near (estimate: its blast reaches 3; it walks at the player, so a step or
+             * two meets it and two hits kill it).
+             */
+            const val RUPTURA_MEET = 5
+            /** The mirrorback's crossbow (Strategies' gear table) and his mace; a rune crossbow shoots 7 tiles (Wiki). */
+            const val XBOW = "xbows_crossbow_runite"
+            const val MACE = "inquisitors_mace"
+            const val XBOW_RANGE = 7
+            const val MELEE_PRAYER = "protect_from_melee"
+            const val MISSILES_PRAYER = "protect_from_missiles"
             /** With no free tile beside him: a tile without acid this far off at most; he follows. */
             const val FALLBACK_TILES = 8
             /** The guard's lines: ticks in a row on acid, and ticks without an attack of the player's. */
@@ -419,11 +497,18 @@ class AraxxorStrictRouteTest {
         override fun attackDelay(player: Player, cycles: Int) {}
 
         override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
-            if (source === boss) out("ARAXXOR-SPECIAL ${now()}: $name")
+            if (source !== boss) return
+            out("ARAXXOR-SPECIAL ${now()}: $name")
+            if (name == CLEAVE) cleaveAt = now()
         }
+
+        /** The map cycle of his last cleave ("Skree!"; spec special `cleave`); -1 before the first. */
+        var cleaveAt = -1
+            private set
 
         private companion object {
             const val MAX_LINES = 600
+            const val CLEAVE = "cleave"
         }
     }
 
@@ -456,8 +541,17 @@ class AraxxorStrictRouteTest {
                 "Wiki, Araxxor/Strategies: melee with a crush weapon and Protect from Melee; the end game set is 99 (supplies an estimate)",
                 food = 18,
                 pray = "protect_from_melee",
-                restores = 4,
+                // 2 of 16 doses were drunk without Piety; Piety's drain (24) beside the protection prayer's (12) makes
+                // it three times that, about 6 doses: 2 potions (the other 2 slots: the crossbow and the super combat potion).
+                restores = 2,
             )
+
+        const val PIETY = "piety"
+        const val SUPER_COMBAT = "4dose2combat"
+        const val XBOW_NAME = "xbows_crossbow_runite"
+        const val KNIGHT_WAVES_DONE = 8
+        const val BROAD_BOLTS = "slayer_broad_bolt"
+        const val BOLTS = 100
 
         const val SLAYER_LEVEL = 92
 
@@ -470,7 +564,7 @@ class AraxxorStrictRouteTest {
 
         /**
          * Strategies: "his attacks can inflict venom". Anti-venom+ ("immunity to venom for three minutes", Wiki
-         * "Anti-venom+"), two potions: the inventory is the spare cape, putOn's 3 anglerfish, 18 more food, 4 restores and these,
+         * "Anti-venom+"), two potions: the inventory is the spare cape, putOn's 3 anglerfish, 18 more food, 2 restores, the crossbow, the super combat potion and these,
          * all 28 slots.
          */
         const val VENOM_CURE = "antivenom+"

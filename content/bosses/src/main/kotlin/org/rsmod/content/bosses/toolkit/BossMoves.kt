@@ -107,12 +107,18 @@ constructor(
         /** Lasting pools: tile -> its loc, until (clock) and damage. */
         val pools = HashMap<CoordGrid, Pool>()
         var poolsTicking = false
+        /**
+         * The cycle [poolTick] last hurt on. Its next tick queued from inside the world queue's walk can run in the same
+         * walk when another queue comes after it (the walk reads the next node only as it gets there): that run only
+         * queues the next tick.
+         */
+        var poolTickedAt = -1
     }
 
     private class Pool(val loc: UnpackedLocType?, val until: Int, val min: Int, val max: Int, val drain: Int = 0)
 
     /** Bleeds on players: until (clock), the last tick it hit, where the player stood. */
-    private class Bleed(val damage: Int, val every: Int, val until: Int, var lastHit: Int, var at: CoordGrid)
+    private class Bleed(val damage: Int, val every: Int, val until: Int, var lastHit: Int, var at: CoordGrid, var tickedAt: Int = -1)
 
     private val bleeds = IdentityHashMap<Player, Bleed>()
 
@@ -418,6 +424,11 @@ constructor(
     /** Each tick: whoever stands on a pool is hurt; a pool whose time is up is gone (its loc went by its duration). */
     private fun poolTick(fight: Fight, npc: Npc) {
         val now = clock.cycle
+        if (fight.poolTickedAt == now) {
+            later(fight, npc, 1) { poolTick(fight, npc) }
+            return
+        }
+        fight.poolTickedAt = now
         fight.pools.values.removeIf { it.until <= now }
         for (player in players) {
             val pool = fight.pools[player.coords] ?: continue
@@ -588,6 +599,12 @@ constructor(
             bleeds.remove(player)
             return
         }
+        // A second run in one cycle (see Fight.poolTickedAt): only the next tick is queued.
+        if (bleed.tickedAt == now) {
+            queues.add(1) { bleedTick(player) }
+            return
+        }
+        bleed.tickedAt = now
         val moved = player.coords != bleed.at
         bleed.at = player.coords
         if (moved || now - bleed.lastHit >= bleed.every) {

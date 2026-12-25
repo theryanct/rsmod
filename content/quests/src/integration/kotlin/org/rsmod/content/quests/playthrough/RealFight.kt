@@ -84,6 +84,13 @@ internal class RealFight(
     private val eatBelow: Int? = null,
     /** A venom cure ("antivenom+": its 1- to 4-dose objs), drunk by the inventory click when venomed; null: none. */
     private val venomCure: String? = null,
+    /**
+     * Opt-in: the protection prayer to keep on this tick against [Npc] (by the same clicks), in place of [fight]'s `pray`;
+     * null from it: `pray`. Not given: `pray` the whole fight.
+     */
+    private val prayFor: ((Npc) -> String?)? = null,
+    /** Opt-in: prayers kept on beside the protection prayer, by the same clicks (Piety); none by default. */
+    private val alsoPray: List<String> = emptyList(),
     /** What led up to it, for a failure (last: callers pass it as a trailing lambda). */
     private val story: () -> String = { "" },
 ) {
@@ -157,7 +164,9 @@ internal class RealFight(
         attack(npc)
         while (npc.isSlotAssigned && !over(npc)) {
             val before = player.hitpoints
-            if (pray != null) keepPraying(pray)
+            val praying = if (pray != null) prayFor?.invoke(npc) ?: pray else null
+            if (praying != null) keepPraying(praying)
+            for (extra in alsoPray) keepOn(extra)
             watch.refill()
             tick()
             ticks++
@@ -205,6 +214,14 @@ internal class RealFight(
         if (player.vars[prayer.enabled] != 0) {
             prayed++
         } else if (player.stat(stats.prayer) > 0) {
+            scope.eventBus.publish(IfOverlayButton(player, button, -1, null, IfButtonOp.Op1))
+        }
+    }
+
+    /** Clicks [name] on when it is off and there are points ([alsoPray]). */
+    private fun keepOn(name: String) {
+        val (button, prayer) = prayer(name)
+        if (player.vars[prayer.enabled] == 0 && player.stat(stats.prayer) > 0) {
             scope.eventBus.publish(IfOverlayButton(player, button, -1, null, IfButtonOp.Op1))
         }
     }

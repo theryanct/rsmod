@@ -359,6 +359,33 @@ class AraxxorFightTest {
             check(99 - attacker.hitpoints == recoil) { "the attacker lost ${99 - attacker.hitpoints}, not the recoil $recoil" }
         }
 
+    /**
+     * Strategies: "Attacking the spider directly with a melee weapon will result in the player taking 50% of the damage
+     * they deal to it as recoil": a killing blow deals what hitpoints it had left, so its recoil is half of those, not half
+     * of the whole roll.
+     */
+    @Test
+    fun GameTestState.`a melee blow that kills a mirrorback recoils half of what it had left`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(deps)
+            boss.opPlayer2(player, deps.ai)
+            heldUntil({ AraxxorBrood.standardAttacks(boss) >= 1 }, timeoutTicks = ATTACK_TICKS) { "no attack; ${state(boss)}" }
+            val green = AraxxorBrood.eggs(boss)[1]
+            green.queueHit(player, 1, HitType.Typeless, AraxxorScript.EGG_HP)
+            heldUntil({ mirrorback(boss) != null }, timeoutTicks = ATTACK_TICKS * 10) { "no mirrorback; ${state(boss)}" }
+            val mirrorback = checkNotNull(mirrorback(boss))
+            holdPlayer()
+            val attacker = sidePlayer(mirrorback.coords.translate(-1, 0))
+            val left = mirrorback.hitpoints
+            mirrorback.queueHit(attacker, 1, HitType.Melee, left + OVERKILL)
+            advance(ticks = 3)
+            check(mirrorback.hitpoints <= 0 || !mirrorback.isSlotAssigned) { "the mirrorback lived: ${mirrorback.hitpoints}" }
+            val recoil = left * AraxxorScript.RECOIL_PERCENT / 100
+            check(99 - attacker.hitpoints == recoil) {
+                "the attacker lost ${99 - attacker.hitpoints}, not half of the $left it had left ($recoil); attacker at ${attacker.coords}, mirrorback at ${mirrorback.coords}"
+            }
+        }
+
     /** The first araxyte, a ruptura, walks up and explodes: gone from the fight, and its blast hurts him and a player beside it. */
     @Test
     fun GameTestState.`the ruptura explodes beside the player and hurts him too`() =
@@ -768,6 +795,8 @@ class AraxxorFightTest {
         /** specs/araxxor.toml: the enrage phase's speed and the cleave's. */
         const val ENRAGED_SPEED = 4
         const val PLAYER_HIT = 50
+        /** A killing blow's roll beyond the hitpoints left. */
+        const val OVERKILL = 20
         /** From its egg (south-east, about 14 tiles off) to the player and its blast, with room. */
         const val RUPTURA_TICKS = 40
         /** A tile diagonal to his south-west corner. */

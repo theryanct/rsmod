@@ -316,7 +316,8 @@ constructor(
         if (!hit.isFromPlayer || hit.type != HitType.Melee) return
         val attacker = hit.sourceSlot?.let { players[it] } ?: return
         if (mirrorback.distanceTo(attacker) > 1) return
-        val recoil = hit.damage * RECOIL_PERCENT / 100
+        // "50% of the damage they deal to it": a killing blow deals what hitpoints it had left, not the whole roll.
+        val recoil = minOf(hit.damage, mirrorback.hitpoints) * RECOIL_PERCENT / 100
         if (recoil > 0) attacker.queueHit(0, HitType.Typeless, recoil)
     }
 
