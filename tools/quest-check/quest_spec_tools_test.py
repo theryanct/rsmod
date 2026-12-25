@@ -331,6 +331,9 @@ if part == "grade" and os.path.exists(os.path.join({log!r}, "red-grade-" + os.pa
 print(part + (" red" if red else " fine"))
 if part == "tests" and not os.path.exists(os.path.join({log!r}, "red-quiet-tests")):
     print("SPEC-TOOLS-WIKI-ROW ran=6 of 6 skipped=0 failed=" + ("1" if red else "0"))
+if part == "tests":  # 12-25: as the real six, unittest's verdict comes last, on stderr ("OK"), after the count line
+    sys.stdout.flush()
+    sys.stderr.write("\\nRan 6 tests in 0.4s\\n\\n" + ("FAILED (failures=1)" if red else "OK") + "\\n")
 sys.exit(1 if red else 0)
 '''
 
