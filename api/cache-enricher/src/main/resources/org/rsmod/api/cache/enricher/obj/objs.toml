@@ -12321,6 +12321,8 @@ anim_stance4 = 7617
 sound_stance4 = 2706
 block_anim = 424
 equipment_sound = 2232
+projectile_travel = 1319
+projectile_launch = 1320
 
 [[config]]
 obj = 'birthday_balloons'
@@ -13562,6 +13564,8 @@ proj_anim = 'thrown'
 speed = 6
 range = 5
 weapon_category = 'Thrown'
+projectile_travel = 1620
+projectile_launch = 1619
 
 [[config]]
 obj = 'br_statius_warhammer'
@@ -16160,6 +16164,8 @@ proj_anim = 'thrown'
 speed = 3
 range = 4
 weapon_category = 'Thrown'
+projectile_travel = 28
+projectile_launch = 1630
 
 [[config]]
 obj = 'br_ancient_godsword'
@@ -16725,6 +16731,8 @@ proj_anim = 'thrown'
 speed = 6
 range = 5
 weapon_category = 'Thrown'
+projectile_travel = 1620
+projectile_launch = 1619
 
 [[config]]
 obj = 'zuriels_staff_bh'
@@ -17091,26 +17099,32 @@ projectile_travel = 205
 [[config]]
 obj = 'bronze_javelin_p'
 equipment_sound = 2244
+projectile_travel = 200
 
 [[config]]
 obj = 'iron_javelin_p'
 equipment_sound = 2244
+projectile_travel = 201
 
 [[config]]
 obj = 'steel_javelin_p'
 equipment_sound = 2244
+projectile_travel = 202
 
 [[config]]
 obj = 'mithril_javelin_p'
 equipment_sound = 2244
+projectile_travel = 203
 
 [[config]]
 obj = 'adamant_javelin_p'
 equipment_sound = 2244
+projectile_travel = 204
 
 [[config]]
 obj = 'rune_javelin_p'
 equipment_sound = 2244
+projectile_travel = 205
 
 [[config]]
 obj = 'bolt'
@@ -17135,6 +17149,7 @@ projectile_travel = 27
 [[config]]
 obj = 'barbed_bolt'
 equipment_sound = 2244
+projectile_travel = 27
 
 [[config]]
 obj = 'bronze_arrow'
@@ -17223,6 +17238,9 @@ projectile_launch_double = 1109
 [[config]]
 obj = 'litarrow'
 equipment_sound = 2244
+projectile_travel = 17
+projectile_launch = 26
+projectile_launch_double = 1113
 
 [[config]]
 obj = 'leather_gloves'
@@ -17608,6 +17626,9 @@ equipment_sound = 2244
 [[config]]
 obj = 'iron_litarrow'
 equipment_sound = 2244
+projectile_travel = 17
+projectile_launch = 26
+projectile_launch_double = 1113
 
 [[config]]
 obj = 'steel_unlitarrow'
@@ -17616,6 +17637,9 @@ equipment_sound = 2244
 [[config]]
 obj = 'steel_litarrow'
 equipment_sound = 2244
+projectile_travel = 17
+projectile_launch = 26
+projectile_launch_double = 1113
 
 [[config]]
 obj = 'mithril_unlitarrow'
@@ -17624,6 +17648,9 @@ equipment_sound = 2244
 [[config]]
 obj = 'mithril_litarrow'
 equipment_sound = 2244
+projectile_travel = 17
+projectile_launch = 26
+projectile_launch_double = 1113
 
 [[config]]
 obj = 'adamant_unlitarrow'
@@ -17632,6 +17659,9 @@ equipment_sound = 2244
 [[config]]
 obj = 'adamant_litarrow'
 equipment_sound = 2244
+projectile_travel = 17
+projectile_launch = 26
+projectile_launch_double = 1113
 
 [[config]]
 obj = 'rune_unlitarrow'
@@ -17640,6 +17670,9 @@ equipment_sound = 2244
 [[config]]
 obj = 'rune_litarrow'
 equipment_sound = 2244
+projectile_travel = 17
+projectile_launch = 26
+projectile_launch_double = 1113
 
 [[config]]
 obj = 'boots_ranger'
@@ -18762,50 +18795,62 @@ projectile_launch_double = 1109
 [[config]]
 obj = 'bronze_javelin_p+'
 equipment_sound = 2244
+projectile_travel = 200
 
 [[config]]
 obj = 'iron_javelin_p+'
 equipment_sound = 2244
+projectile_travel = 201
 
 [[config]]
 obj = 'steel_javelin_p+'
 equipment_sound = 2244
+projectile_travel = 202
 
 [[config]]
 obj = 'mithril_javelin_p+'
 equipment_sound = 2244
+projectile_travel = 203
 
 [[config]]
 obj = 'adamant_javelin_p+'
 equipment_sound = 2244
+projectile_travel = 204
 
 [[config]]
 obj = 'rune_javelin_p+'
 equipment_sound = 2244
+projectile_travel = 205
 
 [[config]]
 obj = 'bronze_javelin_p++'
 equipment_sound = 2244
+projectile_travel = 200
 
 [[config]]
 obj = 'iron_javelin_p++'
 equipment_sound = 2244
+projectile_travel = 201
 
 [[config]]
 obj = 'steel_javelin_p++'
 equipment_sound = 2244
+projectile_travel = 202
 
 [[config]]
 obj = 'mithril_javelin_p++'
 equipment_sound = 2244
+projectile_travel = 203
 
 [[config]]
 obj = 'adamant_javelin_p++'
 equipment_sound = 2244
+projectile_travel = 204
 
 [[config]]
 obj = 'rune_javelin_p++'
 equipment_sound = 2244
+projectile_travel = 205
 
 [[config]]
 obj = 'poisoned_dagger_p+'
@@ -18822,10 +18867,12 @@ weapon_category = 'StabSword'
 [[config]]
 obj = 'poison_bolt+'
 equipment_sound = 2244
+projectile_travel = 27
 
 [[config]]
 obj = 'poison_bolt++'
 equipment_sound = 2244
+projectile_travel = 27
 
 [[config]]
 obj = 'mourning_mourner_gloves'
@@ -19767,6 +19814,7 @@ untradable = true
 obj = 'xbows_crossbow_bolts_blurite'
 equipment_sound = 2244
 untradable = true
+projectile_travel = 27
 
 [[config]]
 obj = 'xbows_crossbow_bolts_iron'
@@ -19796,6 +19844,7 @@ projectile_travel = 27
 [[config]]
 obj = 'xbows_crossbow_bolts_silver'
 equipment_sound = 2244
+projectile_travel = 27
 
 [[config]]
 obj = 'xbows_crossbow_bolts_bronze_tipped_opal_enchanted'
@@ -19816,6 +19865,7 @@ projectile_travel = 27
 [[config]]
 obj = 'xbows_crossbow_bolts_steel_tipped_redtopaz_enchanted'
 equipment_sound = 2244
+projectile_travel = 27
 
 [[config]]
 obj = 'xbows_crossbow_bolts_mithril_tipped_sapphire_enchanted'
@@ -19851,6 +19901,7 @@ projectile_travel = 27
 obj = 'xbows_crossbow_bolts_blurite_poisoned'
 equipment_sound = 2244
 untradable = true
+projectile_travel = 27
 
 [[config]]
 obj = 'xbows_crossbow_bolts_iron_poisoned'
@@ -19880,11 +19931,13 @@ projectile_travel = 27
 [[config]]
 obj = 'xbows_crossbow_bolts_silver_poisoned'
 equipment_sound = 2244
+projectile_travel = 27
 
 [[config]]
 obj = 'xbows_crossbow_bolts_blurite_poisoned+'
 equipment_sound = 2244
 untradable = true
+projectile_travel = 27
 
 [[config]]
 obj = 'xbows_crossbow_bolts_iron_poisoned+'
@@ -19914,11 +19967,13 @@ projectile_travel = 27
 [[config]]
 obj = 'xbows_crossbow_bolts_silver_poisoned+'
 equipment_sound = 2244
+projectile_travel = 27
 
 [[config]]
 obj = 'xbows_crossbow_bolts_blurite_poisoned++'
 equipment_sound = 2244
 untradable = true
+projectile_travel = 27
 
 [[config]]
 obj = 'xbows_crossbow_bolts_iron_poisoned++'
@@ -19948,6 +20003,7 @@ projectile_travel = 27
 [[config]]
 obj = 'xbows_crossbow_bolts_silver_poisoned++'
 equipment_sound = 2244
+projectile_travel = 27
 
 [[config]]
 obj = 'xbows_crossbow_bolts_blurite_tipped_jade'
@@ -19958,6 +20014,7 @@ projectile_travel = 27
 [[config]]
 obj = 'xbows_crossbow_bolts_steel_tipped_redtopaz'
 equipment_sound = 2244
+projectile_travel = 27
 
 [[config]]
 obj = 'xbows_crossbow_bolts_mithril_tipped_sapphire'
@@ -20354,6 +20411,8 @@ equipment_sound = 2244
 [[config]]
 obj = 'dragon_litarrow'
 equipment_sound = 2244
+projectile_travel = 1115
+projectile_launch_double = 1114
 
 [[config]]
 obj = 'dragon_arrow_p'
@@ -20514,6 +20573,7 @@ untradable = true
 [[config]]
 obj = 'slayer_broad_bolt'
 equipment_sound = 2244
+projectile_travel = 27
 
 [[config]]
 obj = 'castlewars_armour_skirt'
@@ -21302,14 +21362,17 @@ projectile_travel = 1301
 [[config]]
 obj = 'dragon_javelin_p'
 equipment_sound = 2244
+projectile_travel = 1301
 
 [[config]]
 obj = 'dragon_javelin_p+'
 equipment_sound = 2244
+projectile_travel = 1301
 
 [[config]]
 obj = 'dragon_javelin_p++'
 equipment_sound = 2244
+projectile_travel = 1301
 
 [[config]]
 obj = 'slayer_helm_black'
@@ -21721,22 +21784,27 @@ equipment_sound = 2242
 [[config]]
 obj = 'slayer_broad_bolt_amethyst'
 equipment_sound = 2244
+projectile_travel = 27
 
 [[config]]
 obj = 'amethyst_javelin'
 equipment_sound = 2244
+projectile_travel = 1386
 
 [[config]]
 obj = 'amethyst_javelin_p'
 equipment_sound = 2244
+projectile_travel = 1386
 
 [[config]]
 obj = 'amethyst_javelin_p+'
 equipment_sound = 2244
+projectile_travel = 1386
 
 [[config]]
 obj = 'amethyst_javelin_p++'
 equipment_sound = 2244
+projectile_travel = 1386
 
 [[config]]
 obj = 'amethyst_arrow'
@@ -21752,6 +21820,9 @@ equipment_sound = 2244
 [[config]]
 obj = 'amethyst_litarrow'
 equipment_sound = 2244
+projectile_travel = 17
+projectile_launch = 26
+projectile_launch_double = 1113
 
 [[config]]
 obj = 'amethyst_arrow_p'
@@ -21920,42 +21991,52 @@ projectile_travel = 1468
 [[config]]
 obj = 'dragon_bolts_unenchanted_opal'
 equipment_sound = 2244
+projectile_travel = 1468
 
 [[config]]
 obj = 'dragon_bolts_unenchanted_jade'
 equipment_sound = 2244
+projectile_travel = 1468
 
 [[config]]
 obj = 'dragon_bolts_unenchanted_pearl'
 equipment_sound = 2244
+projectile_travel = 1468
 
 [[config]]
 obj = 'dragon_bolts_unenchanted_topaz'
 equipment_sound = 2244
+projectile_travel = 1468
 
 [[config]]
 obj = 'dragon_bolts_unenchanted_sapphire'
 equipment_sound = 2244
+projectile_travel = 1468
 
 [[config]]
 obj = 'dragon_bolts_unenchanted_emerald'
 equipment_sound = 2244
+projectile_travel = 1468
 
 [[config]]
 obj = 'dragon_bolts_unenchanted_ruby'
 equipment_sound = 2244
+projectile_travel = 1468
 
 [[config]]
 obj = 'dragon_bolts_unenchanted_diamond'
 equipment_sound = 2244
+projectile_travel = 1468
 
 [[config]]
 obj = 'dragon_bolts_unenchanted_dragonstone'
 equipment_sound = 2244
+projectile_travel = 1468
 
 [[config]]
 obj = 'dragon_bolts_unenchanted_onyx'
 equipment_sound = 2244
+projectile_travel = 1468
 
 [[config]]
 obj = 'dragonfire_ward'
@@ -22134,21 +22215,33 @@ untradable = true
 obj = 'barbassault_bullet_arrow'
 equipment_sound = 2244
 untradable = true
+projectile_travel = 1503
+projectile_launch = 1507
+projectile_launch_double = 1499
 
 [[config]]
 obj = 'barbassault_field_arrow'
 equipment_sound = 2244
 untradable = true
+projectile_travel = 1504
+projectile_launch = 1508
+projectile_launch_double = 1500
 
 [[config]]
 obj = 'barbassault_blunt_arrow'
 equipment_sound = 2244
 untradable = true
+projectile_travel = 1505
+projectile_launch = 1509
+projectile_launch_double = 1501
 
 [[config]]
 obj = 'barbassault_barbed_arrow'
 equipment_sound = 2244
 untradable = true
+projectile_travel = 1506
+projectile_launch = 1510
+projectile_launch_double = 1502
 
 [[config]]
 obj = 'dragon_boots_gold'
@@ -22544,11 +22637,13 @@ untradable = true
 obj = 'br_dragon_javelin'
 equipment_sound = 2244
 untradable = true
+projectile_travel = 1301
 
 [[config]]
 obj = 'br_dstone_bolts_e'
 equipment_sound = 2244
 untradable = true
+projectile_travel = 27
 
 [[config]]
 obj = 'ardougne_knight_helm'
@@ -23123,35 +23218,71 @@ weapon_category = 'Banner'
 
 [[config]]
 obj = 'amethyst_dart'
+anim_stance1 = 7554
+sound_stance1 = 2696
+anim_stance2 = 7554
+sound_stance2 = 2696
+anim_stance4 = 7554
+sound_stance4 = 2696
+block_anim = 424
 equipment_sound = 2244
 proj_anim = 'thrown'
 speed = 3
 range = 3
 weapon_category = 'Thrown'
+projectile_travel = 1936
+projectile_launch = 1937
 
 [[config]]
 obj = 'amethyst_dart_p'
+anim_stance1 = 7554
+sound_stance1 = 2696
+anim_stance2 = 7554
+sound_stance2 = 2696
+anim_stance4 = 7554
+sound_stance4 = 2696
+block_anim = 424
 equipment_sound = 2244
 proj_anim = 'thrown'
 speed = 3
 range = 3
 weapon_category = 'Thrown'
+projectile_travel = 1936
+projectile_launch = 1937
 
 [[config]]
 obj = 'amethyst_dart_p+'
+anim_stance1 = 7554
+sound_stance1 = 2696
+anim_stance2 = 7554
+sound_stance2 = 2696
+anim_stance4 = 7554
+sound_stance4 = 2696
+block_anim = 424
 equipment_sound = 2244
 proj_anim = 'thrown'
 speed = 3
 range = 3
 weapon_category = 'Thrown'
+projectile_travel = 1936
+projectile_launch = 1937
 
 [[config]]
 obj = 'amethyst_dart_p++'
+anim_stance1 = 7554
+sound_stance1 = 2696
+anim_stance2 = 7554
+sound_stance2 = 2696
+anim_stance4 = 7554
+sound_stance4 = 2696
+block_anim = 424
 equipment_sound = 2244
 proj_anim = 'thrown'
 speed = 3
 range = 3
 weapon_category = 'Thrown'
+projectile_travel = 1936
+projectile_launch = 1937
 
 [[config]]
 obj = 'slayer_helm_jad'
@@ -32964,6 +33095,8 @@ proj_anim = 'thrown'
 speed = 6
 range = 5
 weapon_category = 'Thrown'
+projectile_travel = 2661
+projectile_launch = 2660
 
 [[config]]
 obj = 'trail_slidingpuzzled10'
@@ -34192,6 +34325,8 @@ untradable = true
 proj_anim = 'thrown'
 range = 4
 weapon_category = 'Thrown'
+projectile_travel = 192
+projectile_launch = 193
 
 [[config]]
 obj = 'trail_slidingpuzzled22'
@@ -35137,3 +35272,19 @@ obj = 'huntguide_desert_beast'
 untradable = true
 dummyitem = 2
 
+[[config]]
+obj = 'blisterwood_stake'
+projectile_travel = 3987
+projectile_launch = 3989
+
+[[config]]
+obj = 'br_dragon_bolts_enchanted_opal'
+projectile_travel = 1468
+
+[[config]]
+obj = 'castlewars_bolt'
+projectile_travel = 27
+
+[[config]]
+obj = 'myq6_javelin'
+projectile_travel = 3806
