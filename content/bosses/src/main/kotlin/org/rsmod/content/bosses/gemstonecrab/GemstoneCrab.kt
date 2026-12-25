@@ -382,12 +382,14 @@ public class GemstoneCrabState {
         /**
          * The Wiki's pins are 1275,3160 / 1351,3110 / 1237,3042 (specs/gemstone_crab.toml says why the first is moved).
          * The caves (cave_rock02_entrance01_gemstone) are the map's; each landing, a tile in front of its cave toward
-         * the nest, is an estimate (telejumpNear takes the nearest free tile).
+         * the nest, is an estimate (telejumpNear takes the nearest free tile), on a tile the map leaves free (its locs
+         * read from the cache: only floor decoration on it; the walls round each cave are on its edges). The second
+         * cave's tile in front of its west corner, 1350,3122, holds a gold rock: its landing is the free 1352,3122.
          */
         public val NESTS: List<Nest> =
             listOf(
                 Nest(CoordGrid(1271, 3171, 0), cave = CoordGrid(1278, 3167, 0), landing = CoordGrid(1277, 3168, 0)),
-                Nest(CoordGrid(1351, 3110, 0), cave = CoordGrid(1350, 3123, 0), landing = CoordGrid(1350, 3122, 0)),
+                Nest(CoordGrid(1351, 3110, 0), cave = CoordGrid(1350, 3123, 0), landing = CoordGrid(1352, 3122, 0)),
                 Nest(CoordGrid(1237, 3042, 0), cave = CoordGrid(1245, 3035, 0), landing = CoordGrid(1244, 3036, 0)),
             )
     }
