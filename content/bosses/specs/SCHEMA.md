@@ -112,7 +112,7 @@ solo-kill test needs: hitpoints, then healing, then max hits (Corporeal Beast: 3
 | `name` | string | person | e.g. `melee`, `dragonfire`, `charge`. |
 | `style` | enum | wiki | `melee_stab/slash/crush`, `ranged`, `magic`, `dragonfire`, `typeless`. |
 | `max_hit` | int | wiki | Of a melee attack it only tells: the game takes a melee maximum from the npc's strength and its bonus. For a quest boss `BossSpecLoadTest` checks that the two are the same. |
-| `range` | int | person | Attack range in tiles (melee = 1). |
+| `range` | int | person | Attack range in tiles (melee = 1). The npc's own ranged reach is its `npc_hybrid.tsv` row (api/combat); a boss who changes npc (transmog) needs the same reach on every form, or a form without it fights as a melee npc whose reach from his spawn is 7 + 1 (Hydra: `HydraFormsEditor`, and his test checks every form). |
 | `speed` | int | wiki | Ticks between attacks. |
 | `weight` | int | person | Pick weight among the attacks in range (default 1). A `quest_boss` with a single `[[attacks]]` takes it without a roll. |
 | `anim` | seq | cache | The attack animation. |
