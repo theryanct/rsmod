@@ -6,6 +6,7 @@ import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.queues as queueTypes
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
@@ -25,6 +26,7 @@ import org.rsmod.content.bosses.spec.SpecEffect
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossHookEvent
 import org.rsmod.content.bosses.toolkit.BossMoveEvent
+import org.rsmod.content.bosses.toolkit.BossStandardAttackEvent
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -82,6 +84,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val queues: WorldQueueList,
     private val eventBus: EventBus,
+    private val death: NpcDeath,
 ) : PluginScript() {
     private val fights get() = AraxxorBrood.fights
 
@@ -94,6 +97,9 @@ constructor(
         BossArenas.onSpawn(KEY) { boss -> start(boss) }
         BossArenas.onReset(KEY) { for (boss in fights.keys.toList()) end(boss) }
         for (egg in AraxxorNpcs.eggs) onNpcQueue(egg, queueTypes.com_retaliate_player) {}
+        // Eggs and araxytes drop nothing (they have no drop table; the Wiki pages aren't in our copy: unsourced here).
+        // Without this NpcDeath would leave its default bones; the kill still counts (NpcKilledEvent).
+        for (type in AraxxorNpcs.eggs + AraxxorNpcs.araxytes) onNpcQueue(type, queueTypes.death) { death.deathNoDrops(this) }
         NpcAttackChoosers.register(RUPTURA) { _, _ -> NpcAttackChoice.Special(ARAXYTE_SPEED) { npc, target -> explode(npc, target) } }
         onModifyNpcHit(AraxxorNpcs.boss) { redirect(npc, hit) }
         onModifyNpcHit(AraxxorNpcs.mirrorback) { meleeRecoil(npc, hit) }
@@ -220,6 +226,9 @@ constructor(
         boss.say("Skree!")
         val tiles = cleaveTiles(boss, target.coords)
         standardAttack(boss, target)
+        // A standard attack for his special too ("every six standard attacks": no exception for the enrage). As a
+        // special it publishes no NpcAttackHitEvent: the engine counts it from this event.
+        eventBus.publish(BossStandardAttackEvent(boss))
         queues.add(CLEAVE_LAND_TICKS) {
             if (!boss.isSlotAssigned || boss.hitpoints <= 0) return@add
             for (player in players) {
@@ -227,6 +236,8 @@ constructor(
                 var damage = random.of(0, CLEAVE_MAX)
                 if (player.vars[varbits.protect_from_melee] == 1) damage = damage * (100 - CLEAVE_PRAYER_BLOCKS) / 100
                 player.queueHit(boss, 0, HitType.Typeless, damage)
+                // "Araxxor's attacks can inflict venom" (Strategies): the cleave too, at his spec's rate (estimate).
+                if (damage > 0 && random.of(VENOM_ONE_IN) == 0) player.applyVenom()
             }
             for (tile in tiles) pool(boss, target, tile)
         }
@@ -291,62 +302,62 @@ constructor(
 
     private fun inChamber(c: CoordGrid): Boolean = c.level == 0 && c.x in CHAMBER_X && c.z in CHAMBER_Z
 
-    internal companion object {
-        const val KEY = "araxxor"
-        const val MAIN = "araxxor"
-        const val ACIDIC = "araxxor_minion_venom"
-        const val MIRRORBACK = "araxxor_minion_mirrorback"
-        const val RUPTURA = "araxxor_minion_explode"
+    public companion object {
+        public const val KEY: String = "araxxor"
+        public const val MAIN: String = "araxxor"
+        public const val ACIDIC: String = "araxxor_minion_venom"
+        public const val MIRRORBACK: String = "araxxor_minion_mirrorback"
+        public const val RUPTURA: String = "araxxor_minion_explode"
 
         /** "After three standard attacks, the first egg will hatch", then "every six standard attacks". */
-        const val FIRST_HATCH = 3
-        const val HATCH_EVERY = 6
+        public const val FIRST_HATCH: Int = 3
+        public const val HATCH_EVERY: Int = 6
         /** Infoboxes: an egg has 65 hitpoints, each araxyte 58. */
-        const val EGG_HP = 65
-        const val ARAXYTE_HP = 58
+        public const val EGG_HP: Int = 65
+        public const val ARAXYTE_HP: Int = 58
         /** Infoboxes: attack speed 6 (the ruptura's explosion waits as long). */
-        const val ARAXYTE_SPEED = 6
+        public const val ARAXYTE_SPEED: Int = 6
         /** Eggs and araxytes are removed with him or the reset; this caps them (an hour). */
-        const val LIFE_TICKS = 6000
+        public const val LIFE_TICKS: Int = 6000
 
         /** Strategies: "his Defence level increases by 35", and Magic +28, Ranged +31. */
-        const val ENRAGE_DEFENCE = 35
-        const val ENRAGE_MAGIC = 28
-        const val ENRAGE_RANGED = 31
+        public const val ENRAGE_DEFENCE: Int = 35
+        public const val ENRAGE_MAGIC: Int = 28
+        public const val ENRAGE_RANGED: Int = 31
 
         /** "Up to 38", Protect from Melee "~66%". The ticks before it lands: estimate (another server's). */
-        const val CLEAVE_MAX = 38
-        const val CLEAVE_PRAYER_BLOCKS = 66
-        const val CLEAVE_LAND_TICKS = 2
+        public const val CLEAVE_MAX: Int = 38
+        public const val CLEAVE_PRAYER_BLOCKS: Int = 66
+        public const val CLEAVE_LAND_TICKS: Int = 2
 
         /** "20% of the damage ... redirected", "50% of the redirected damage is recoiled". */
-        const val REDIRECT_PERCENT = 20
-        const val RECOIL_PERCENT = 50
+        public const val REDIRECT_PERCENT: Int = 20
+        public const val RECOIL_PERCENT: Int = 50
 
         /** The ruptura's explosion by distance: to a player (0 = under it), and to Araxxor and his brood. */
-        val RUPTURA_PLAYER = intArrayOf(70, 49, 28, 7)
-        val RUPTURA_NPC = intArrayOf(80, 64, 48, 33)
+        public val RUPTURA_PLAYER: IntArray = intArrayOf(70, 49, 28, 7)
+        public val RUPTURA_NPC: IntArray = intArrayOf(80, 64, 48, 33)
 
         /** The acidic araxyte's death: pools in the 7x7 round it; how many: estimate (another server's 13). */
-        const val ACID_SPREAD = 3
-        const val ACID_POOLS = 13
+        public const val ACID_SPREAD: Int = 3
+        public const val ACID_POOLS: Int = 13
         /** Venom: 1 in 3 of the hits that deal damage (estimate, as his own in the spec). */
-        const val VENOM_ONE_IN = 3
+        public const val VENOM_ONE_IN: Int = 3
 
         /** The drip's pool (specs/araxxor.toml acid_drip), formed at once. */
-        val POOL: Map<String, Any?> = mapOf("loc" to "araxxor_acidpool", "delay_ticks" to 0, "ticks" to 100, "damage" to listOf(4, 6))
+        public val POOL: Map<String, Any?> = mapOf("loc" to "araxxor_acidpool", "delay_ticks" to 0, "ticks" to 100, "damage" to listOf(4, 6))
 
         /** His chamber (specs/araxxor.toml arena). */
-        val CHAMBER_X = 3615..3647
-        val CHAMBER_Z = 9795..9832
+        public val CHAMBER_X: IntRange = 3615..3647
+        public val CHAMBER_Z: IntRange = 9795..9832
 
         /** The eggs' tiles round the middle of his chamber, clockwise from the south-east one (estimate, another server's). */
-        val EGG_CENTRE = CoordGrid(3631, 9814, 0)
-        val EGG_OFFSETS = listOf(12 to -9, 6 to -12, -1 to -11, -6 to -8, -11 to -1, -10 to 8, -2 to 13, 6 to 13, 13 to 9)
+        public val EGG_CENTRE: CoordGrid = CoordGrid(3631, 9814, 0)
+        public val EGG_OFFSETS: List<Pair<Int, Int>> = listOf(12 to -9, 6 to -12, -1 to -11, -6 to -8, -11 to -1, -10 to 8, -2 to 13, 6 to 13, 13 to 9)
         /** Red (ruptura), green (acidic), white (mirrorback), round and round. */
-        val EGG_ORDER: List<NpcType> by lazy { listOf(AraxxorNpcs.egg_ruptura, AraxxorNpcs.egg_acidic, AraxxorNpcs.egg_mirrorback) }
+        public val EGG_ORDER: List<NpcType> by lazy { listOf(AraxxorNpcs.egg_ruptura, AraxxorNpcs.egg_acidic, AraxxorNpcs.egg_mirrorback) }
 
-        val NO_MODIFIER = NpcHitModifier {}
+        public val NO_MODIFIER: NpcHitModifier = NpcHitModifier {}
     }
 }
 
@@ -387,6 +398,7 @@ internal object AraxxorNpcs : NpcReferences() {
     val acidic = find("araxxor_minion_venom")
 
     val eggs: List<NpcType> get() = listOf(egg_mirrorback, egg_ruptura, egg_acidic)
+    val araxytes: List<NpcType> get() = listOf(mirrorback, ruptura, acidic)
 
     fun hatchesTo(egg: String?): NpcType? =
         when (egg) {

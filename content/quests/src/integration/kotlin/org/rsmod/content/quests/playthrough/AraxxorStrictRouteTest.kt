@@ -17,6 +17,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.araxxor.AraxxorBrood
@@ -89,6 +90,18 @@ class AraxxorStrictRouteTest {
                         assertTrue(AraxxorMultiwayScript.multi(tile)) { "$tile in his chamber is not multi-combat" }
                     }
                     assertTrue(!AraxxorMultiwayScript.multi(EXIT_LAND)) { "$EXIT_LAND in the cave is multi-combat" }
+                    // A stretch from afar first (Strategies: "Magic or ranged attacks will be used if the player is more than
+                    // two tiles away from him"): he is aggressive (infobox), so the player waits by the tunnel until his
+                    // ranged drains Defence or his magic drains Prayer (9% each).
+                    val defence = player.stat(stats.defence)
+                    val prayer = player.stat(stats.prayer)
+                    var far = 0
+                    while (player.stat(stats.defence) == defence && player.stat(stats.prayer) == prayer && far < FAR_TICKS) {
+                        scope.advance()
+                        far++
+                    }
+                    check(far < FAR_TICKS) { "no drain from afar in $FAR_TICKS ticks: player at ${player.coords}, he at ${npc.coords}" }
+                    println("ARAXXOR-ROUTE-AFAR $far ticks: defence $defence -> ${player.stat(stats.defence)}, prayer $prayer -> ${player.stat(stats.prayer)}")
                     val fight = RealFight(scope, food = KIT.gear.food)
                     fight.fight(npc, KIT.pray, maxTicks = MAX_TICKS)
                     var waited = 0
@@ -147,6 +160,8 @@ class AraxxorStrictRouteTest {
         val SPAWN = CoordGrid(3630, 9813, 0)
 
         const val SPAWN_TICKS = 10
+        /** His walk into range and a few of his far attacks (6 ticks each), with room. */
+        const val FAR_TICKS = 60
         /** His 1020 health at a rapier's pace, with room to spare. */
         const val MAX_TICKS = 3000
         /** His death sequence, then the fight's end clears what he summoned. */
@@ -159,12 +174,21 @@ internal const val ARAXXOR_MULTI = "Araxxor (estimate: Araxxor/Strategies)"
 
 /**
  * Marks multiway.json's area for his chamber ([MultiwayJson]) tile by tile in the test world's area index, as the live
- * boot does from the cache; [multi] reads it back as the combat scripts do (AreaIndex, no zone-wide marks).
+ * boot does from the cache (test worlds from GameTestScope get an empty index; a tile that holds exactly multiway is
+ * left, anything else fails); [multi] reads it back as the combat scripts do (AreaIndex, no zone-wide marks).
  */
 class AraxxorMultiwayScript @Inject constructor(private val index: AreaIndex) : PluginScript() {
     override fun ScriptContext.startup() {
         val id = listOf(areas.multiway.id.toShort())
-        for (tile in MultiwayJson.tiles(MultiwayJson.box(ARAXXOR_MULTI))) index.registerAll(tile, id.iterator())
+        val found = ShortArrayList()
+        for (tile in MultiwayJson.tiles(MultiwayJson.box(ARAXXOR_MULTI))) {
+            found.clear()
+            index.putAreas(tile, found)
+            // Exactly multiway already (the base test world, from the installed cache): the index takes each key once.
+            if (found.size == 1 && found.getShort(0).toInt() == areas.multiway.id) continue
+            check(found.isEmpty()) { "tile $tile already has areas $found" }
+            index.registerAll(tile, id.iterator())
+        }
         indexed = index
     }
 

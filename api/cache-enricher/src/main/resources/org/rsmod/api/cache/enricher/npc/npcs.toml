@@ -52669,28 +52669,58 @@ examine = 'A seriously dead spider.'
 [[config]]
 npc = 'araxxor_minion_egg_mirrorback'
 examine = 'Egg!'
+# The egg rig (skeleton 2301; npc_anim_skeletons.py): its own death; an egg never attacks and its rig has no block,
+# so both are its idle. Without them the human punch, block and death played on an egg.
+attack_anim = 11507
+defend_anim = 11507
+death_anim = 11508
 
 [[config]]
 npc = 'araxxor_minion_mirrorback'
 examine = 'A colourful spider.'
+# The araxyte rig (skeleton 1800; npc_anim_skeletons.py): its attack and death; the rig has no block, so defend is
+# its idle. Without them the human punch, block and death played on a spider.
+attack_anim = 9140
+defend_anim = 9137
+death_anim = 9141
 slayer_req = 92
 
 [[config]]
 npc = 'araxxor_minion_egg_explode'
 examine = 'Egg.'
+# The egg rig (skeleton 2301; npc_anim_skeletons.py): its own death; an egg never attacks and its rig has no block,
+# so both are its idle. Without them the human punch, block and death played on an egg.
+attack_anim = 11507
+defend_anim = 11507
+death_anim = 11508
 
 [[config]]
 npc = 'araxxor_minion_explode'
 examine = 'A colourful spider.'
+# The araxyte rig (skeleton 1800; npc_anim_skeletons.py): its attack and death; the rig has no block, so defend is
+# its idle. Without them the human punch, block and death played on a spider.
+attack_anim = 9140
+defend_anim = 9137
+death_anim = 9141
 slayer_req = 92
 
 [[config]]
 npc = 'araxxor_minion_egg_venom'
 examine = 'Egg?'
+# The egg rig (skeleton 2301; npc_anim_skeletons.py): its own death; an egg never attacks and its rig has no block,
+# so both are its idle. Without them the human punch, block and death played on an egg.
+attack_anim = 11507
+defend_anim = 11507
+death_anim = 11508
 
 [[config]]
 npc = 'araxxor_minion_venom'
 examine = 'A colourful spider.'
+# The araxyte rig (skeleton 1800; npc_anim_skeletons.py): its attack and death; the rig has no block, so defend is
+# its idle. Without them the human punch, block and death played on a spider.
+attack_anim = 9140
+defend_anim = 9137
+death_anim = 9141
 slayer_req = 92
 
 [[config]]

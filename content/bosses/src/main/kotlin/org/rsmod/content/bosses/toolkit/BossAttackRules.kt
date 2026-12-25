@@ -35,6 +35,17 @@ public object BossAttackRules {
     /** Nobody measured: 1 next to the player, otherwise out of any `melee_reach`. */
     internal fun tilesWhen(close: Boolean): Int = if (close) 1 else Int.MAX_VALUE
 
+    /**
+     * A boss that is no `quest_boss` with a `melee_reach` attack (Araxxor): while one of the [usable] attacks with a
+     * `melee_reach` reaches the player [tiles] off, his `distance = "far"` attacks wait (Strategies: "Magic or ranged
+     * attacks will be used if the player is more than two tiles away"). Any other spec: [usable] as it is.
+     */
+    public fun farWaits(spec: BossSpec, usable: List<SpecAttack>, tiles: Int): List<SpecAttack> {
+        if (spec.questBoss || spec.attacks.none { it.meleeReach != null }) return usable
+        if (usable.none { it.meleeReach != null && tiles <= it.meleeReach }) return usable
+        return usable.filter { it.distance != "far" }
+    }
+
     /** Whether the boss uses [attack] against a player who [prays] against these (`melee`, `ranged`, `magic`). */
     public fun suits(attack: SpecAttack, prays: (String) -> Boolean): Boolean =
         (attack.whenPrayer == null || prays(attack.whenPrayer)) && (attack.unlessPrayer == null || !prays(attack.unlessPrayer))
@@ -317,9 +328,14 @@ public object BossAttackRules {
         val problems = ArrayList<String>()
         val reach = checkNotNull(attack.meleeReach)
         if (!attack.style.startsWith("melee")) problems += "melee_reach is for a melee style"
-        if (reach < 2) problems += "melee_reach is a number from 2"
-        if (attack.distance != null || attack.special != null) problems += "melee_reach can't go with distance or special"
-        if (spec.npc.fromAfar != BossAttackOrders.EVERY_ATTACK) {
+        if (reach < 1) problems += "melee_reach is a number from 1"
+        if (attack.distance != null) problems += "melee_reach can't go with distance"
+        // A quest boss's special runs by its own order; another boss's (Araxxor's cleave) is picked as an attack.
+        if (spec.questBoss && attack.special != null) problems += "melee_reach can't go with a special on a quest_boss"
+        // 1 = beside him, diagonals too: he never has to stop further off than beside the player for it.
+        if (reach < 2) return problems.map { "attack ${attack.name}: $it" }
+        // A quest boss only stops next to the player without from_afar; another boss's chooser measures each tick.
+        if (spec.questBoss && spec.npc.fromAfar != BossAttackOrders.EVERY_ATTACK) {
             problems += "melee_reach needs from_afar = every_attack: otherwise he only stops next to the player"
         } else if (spec.attacks.none { reaches(it, close = false) && it.range >= reach }) {
             problems += "melee_reach is further than he attacks from afar"

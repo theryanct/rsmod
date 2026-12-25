@@ -9,18 +9,20 @@
 #   4)". Built: the Acid Drip ("leaving them dripping in venom and leaving pools behind as they move for 6 ticks"), as a
 #   pool on the player's tile.
 # - Slayer 92 to damage him (his npc's slayer_req, as Thermy's and Cerberus's). Priest in Peril to reach Morytania
-#   (requires.quest). No Slayer task check (Ryan: the task gate is waived).
+#   (requires.quest). No Slayer task check (the owner waived the task gate).
 # BUILT here and in araxxor/Araxxor.kt: the enrage below 25% (speed 4, +35 Defence, +28 Magic, +31 Ranged, the
 #   cleave in place of his melee); his ranged hit's 9% Defence drain and his magic hit's 9% Prayer drain; venom on his
 #   hits (rate estimated); the nine eggs and their three araxytes (Araxxor.kt's KDoc has each one's tick table).
 # NOT BUILT (rsmod-backlog#1482): the Acid Ball and Acid Splatter (the egg colour picks one special per fight: the
 #   eggs here always start red, so his special is the drip, the one built); pool damage that grows the longer one
-#   stands in it, and its venom; the cleave's range of 2, its step-under self-hit and its pools' other shapes; magic
+#   stands in it, and its venom; the cleave's step-under self-hit and its pools' other shapes; magic
 #   or ranged by the player's lower defence roll (here an even pick); aranea boots (his ranged and cleave); the
 #   45-level Defence drain cap; the corpse's Harvest / Destroy (Destroy: the pet at 1/1500, no loot but the elite
 #   clue, its "don't ask again" prompt, approved 12-22 as a new saved field once built): until then his drops fall on
 #   the ground; the Coagulated venom (kill under 1:15); the halberd pieces' no-duplicate rule; the Konar brimstone
-#   key; the instance. The tunnel's toggleable warning (Wiki, Web tunnel; no text or varbit for it:
+#   key; the instance; the supplies as one roll (Wiki, about 1/8: a venom sac or super combat(1), a prayer
+#   potion(4) and 2-3 wild pies or sharks together; the drop table rolls each on its own at the Wiki's rate: a
+#   drop_tables row kind for a bundle, backlog). The tunnel's toggleable warning (Wiki, Web tunnel; no text or varbit for it:
 #   rsmod-backlog#1483).
 # Estimates are in the comments, each beside the Wiki's words.
 key = "araxxor"
@@ -72,7 +74,9 @@ max_hit = 38
 range = 1
 speed = 6
 anim = "npc_araxxor_01_attack_melee_01"
-distance = "near"
+# Strategies: "Araxxor is capable of attacking diagonally, in which case he will use melee" (melee_reach 1: beside
+# him, diagonals included; his magic and ranged are "far", so not there).
+melee_reach = 1
 prayer_blocks = 86
 
 # Out of melee range, magic or ranged: "whichever of the player's defensive rolls is lower" (not built: an even pick).
@@ -101,8 +105,10 @@ projectile = "araxxor_ranged_projectile"
 distance = "far"
 prayer_blocks = 45
 
-# The enrage's cleave, in place of his melee below 25% (Strategies: "a cleave attack that has an attack range of 2"; here
-# next to him only, the range of 2 isn't built: magic or ranged from 2 tiles). The araxxor_cleave hook
+# The enrage's cleave, in place of his melee below 25% (Strategies: "a cleave attack that has an attack range of 2,
+# although he will still try to close the gap. Magic or ranged attacks will be used if the player is more than two tiles
+# away": melee_reach 2, and his far attacks wait within it). It lands without an accuracy roll: the player can step
+# out of its line (estimate: the Wiki says nothing of its accuracy). The araxxor_cleave hook
 # (araxxor/Araxxor.kt): "Skree!", then the 1x3 line across the blow at the player's tile, up to 38, Protect from
 # Melee "reducing the damage by ~66%", and acid pools on the line.
 [[attacks]]
@@ -112,7 +118,7 @@ max_hit = 38
 range = 1
 speed = 4
 anim = "npc_araxxor_01_attack_melee_enraged_01"
-distance = "near"
+melee_reach = 2
 special = "cleave"
 
 [[specials]]

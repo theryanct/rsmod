@@ -660,11 +660,33 @@ class BossSpecLoadTest {
         check(swings(text) == listOf(1) && swings(reach) == listOf(1, 2)) { "without ${swings(text)}, with ${swings(reach)}" }
         fun problems(boss: String) = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
         check(problems(reach) == "") { problems(reach) }
+        // 1: beside him, diagonals too (Araxxor), with no from_afar; without it a diagonal tile is out of reach.
+        val beside = text.replace("distance = \"near\"", "melee_reach = 1").replace("from_afar = \"every_attack\"\n", "")
+        check(problems(beside) == "") { problems(beside) }
+        check(swings(beside) == listOf(1)) { "melee_reach 1: ${swings(beside)}" }
+        val diagonal = BossSpecLoader.parseText("quest", beside).attacks.single { it.name == "swing" }
+        check(BossAttackRules.reaches(diagonal, close = false, tiles = 1)) { "melee_reach 1 doesn't reach a diagonal tile" }
+        val plain = BossSpecLoader.parseText("quest", text).attacks.single { it.name == "swing" }
+        check(!BossAttackRules.reaches(plain, close = false, tiles = 1)) { "without melee_reach a diagonal tile is in reach" }
+        // A boss that is no quest_boss (Araxxor): within a melee_reach his "far" attacks wait; out of it, and in any
+        // other spec (a quest_boss, or no melee_reach), they are used as before.
+        val far = text.replace("quest_boss = true\n", "").replace("from_afar = \"every_attack\"\n", "").replace("range = 10\n", "range = 10\ndistance = \"far\"\n")
+        fun used(boss: String, tiles: Int, reachOf: Int) = BossSpecLoader.parseText("quest", boss.replace("distance = \"near\"", "melee_reach = $reachOf")).let { spec ->
+            BossAttackRules.farWaits(spec, spec.attacks.filter { BossAttackRules.reaches(it, close = false, tiles = tiles) }, tiles).map { it.name }
+        }
+        check(used(far, tiles = 1, reachOf = 1) == listOf("swing")) { "beside, melee_reach 1: ${used(far, 1, 1)}" }
+        check(used(far, tiles = 2, reachOf = 2) == listOf("swing")) { "two off, melee_reach 2: ${used(far, 2, 2)}" }
+        check(used(far, tiles = 2, reachOf = 1) == listOf("spell")) { "two off, melee_reach 1: ${used(far, 2, 1)}" }
+        check(used(far, tiles = 3, reachOf = 2) == listOf("spell")) { "three off, melee_reach 2: ${used(far, 3, 2)}" }
+        val questFar = far.replace("key = \"quest\"\n", "key = \"quest\"\nquest_boss = true\n").replace("[npc]\nmain = \"x\"\n", "[npc]\nmain = \"x\"\nfrom_afar = \"every_attack\"\n")
+        check(used(questFar, tiles = 2, reachOf = 2) == listOf("spell", "swing")) { "a quest_boss changed: ${used(questFar, 2, 2)}" }
+        check(problems(far.replace("distance = \"near\"", "melee_reach = 2\nspecial = \"s\"")).let { "can't go with a special" !in it }) { "a special refused with melee_reach on a boss that is no quest_boss" }
         val bad =
             mapOf(
-                reach.replace("melee_reach = 2", "melee_reach = 1") to "a number from 2",
+                reach.replace("melee_reach = 2", "melee_reach = 0") to "a number from 1",
                 reach.replace("melee_reach = 2", "melee_reach = 2\ndistance = \"near\"") to "can't go with distance",
                 reach.replace("melee_reach = 2", "melee_reach = 11") to "further than he attacks from afar",
+                reach.replace("melee_reach = 2", "melee_reach = 2\nspecial = \"s\"") to "can't go with a special on a quest_boss",
                 reach.replace("melee_crush", "ranged") to "for a melee style",
                 reach.replace("from_afar = \"every_attack\"\n", "") to "melee_reach needs from_afar",
                 text.replace("every_attack\"\n", "once\"\nstands_until_moved = true\n") to "stands_until_moved needs from_afar",

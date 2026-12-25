@@ -907,7 +907,8 @@ constructor(
             // [[phases]] and his hook's limit: everything limited away, he waits (no walking up to melee).
             val allowed = allowedAttacks(npc, target)
             if (allowed != null && allowed.isEmpty()) return@register null
-            val usable = if (allowed == null) reachable else reachable.filter { it.name in allowed }
+            val usable =
+                BossAttackRules.farWaits(spec, if (allowed == null) reachable else reachable.filter { it.name in allowed }, tiles)
             val forced = BossSpecEngine.forceSpecial?.let { name -> usable.firstOrNull { it.special == name } }
             // every_attacks: on its attack the due special is the attack (out of its reach, a plain one); its
             // attack is never picked by weight.

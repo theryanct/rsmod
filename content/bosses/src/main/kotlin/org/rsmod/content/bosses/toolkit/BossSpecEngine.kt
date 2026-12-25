@@ -12,6 +12,7 @@ import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SpecSpecial
+import org.rsmod.events.UnboundEvent
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
@@ -92,6 +93,8 @@ constructor(
             delayed.countAttack(npc, target)
             attacks.attackEffect(npc, target, damage, accurate, type)
         }
+        // A hook's special that is one of his standard attacks (Araxxor's cleave): every_attacks counts it too.
+        onEvent<BossStandardAttackEvent> { attacks.countFightAttack(npc) }
         if (hitModifiers.isNotEmpty()) PlayerHitModifiers.register { target -> modifyHit(this, target) }
         delayed.runByDefault(this)
         val held = HashSet<String>()
@@ -186,6 +189,12 @@ constructor(
 }
 
 /** Test seams for the generated spec tests. */
+/**
+ * [npc]'s special attack, run by his own hook, counts as one of his standard attacks for `every_attacks` (a special
+ * publishes no NpcAttackHitEvent, where plain attacks are counted).
+ */
+public data class BossStandardAttackEvent(val npc: Npc) : UnboundEvent
+
 public object BossSpecEngine {
     /** Every special fired, as "boss:special" (tests assert each fires). */
     public val fired: MutableList<String> = ArrayList()
