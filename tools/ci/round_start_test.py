@@ -364,8 +364,8 @@ def by_switch(value):
     import contextlib
     import io
     g = Fake()
-    real = (r.FullGh, r.checkout_facts, os.environ.get(r.SWITCH_ENV))
-    r.FullGh, r.checkout_facts = (lambda: g), (lambda root: FACTS)
+    real = (r.FullGh, r.checkout_facts, os.environ.get(r.SWITCH_ENV), r.head_of)
+    r.FullGh, r.checkout_facts, r.head_of = (lambda: g), (lambda root: FACTS), (lambda root: SHA)
     if value is None:
         os.environ.pop(r.SWITCH_ENV, None)
     else:
@@ -375,7 +375,7 @@ def by_switch(value):
         with contextlib.redirect_stdout(buf):
             rc = r.main([SHA])
     finally:
-        r.FullGh, r.checkout_facts = real[0], real[1]
+        r.FullGh, r.checkout_facts, r.head_of = real[0], real[1], real[3]
         if real[2] is None:
             os.environ.pop(r.SWITCH_ENV, None)
         else:
@@ -488,8 +488,37 @@ mods, pats = r.tools_only.standard_set()
 want("must fail: mode=full by hand with no changed test class: the standard set, never an empty dispatch",
      x["action"] == "dispatch" and x["focused"] == {"module": " ".join(mods), "tests": ",".join(pats)}
      and any("the standard set (never an empty dispatch)" in w for w in x["why"]))
-x = d(**dict(DUKE_CTX, changed=[p for p in DUKE if "content/quests/src/main" not in p]))
-want("mode=full by hand, no quest file changed: the standard strict", x["strict"] == r.STANDARD_STRICT)
+x = d(**dict(DUKE_CTX, changed=[p for p in DUKE if "content/quests/" not in p],
+             present=[p for p in DUKE_PRESENT if "content/quests/" not in p]))
+want("mode=full by hand, nothing under content/quests/ changed: the standard strict", x["strict"] == r.STANDARD_STRICT
+     and x["action"] == "dispatch")
+# Review B2 (manager's ruling 12-25): a quest file is ANY file under content/quests/, tests included.
+nq = [p for p in DUKE if "content/quests/src/main" not in p]
+x = d(**dict(DUKE_CTX, changed=nq, present=[p for p in nq if not p.endswith("ShutTest.kt")]))
+want("must fail (B2): mode=full by hand, quest tests changed but no quest package/spec/playthrough: refused, never"
+     " the standard strict", x["action"] == "refuse" and x["strict"] is None and x["ticket"] is False
+     and any("under content/quests/" in w and "refused" in w for w in x["why"]))
+PT = "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/Q7PlaythroughTest.kt"
+x = d(**dict(DUKE_CTX, changed=nq + [PT], present=[p for p in nq if not p.endswith("ShutTest.kt")] + [PT]))
+want("must fail (B2): mode=full by hand, a changed XPlaythroughTest.kt: strict is that class, never the standard",
+     x["action"] == "dispatch" and x["strict"] == "Q7PlaythroughTest")
+x = d(by_hand=True, trusted=None, changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt", PT],
+      present=[PT])
+want("must fail (B2): by hand, affected path, a changed XPlaythroughTest.kt: strict is that class, never the standard",
+     x["action"] == "dispatch" and x["strict"] == "Q7PlaythroughTest")
+x = d(by_hand=True, trusted=None, changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt",
+                                            "content/quests/build.gradle.kts"])
+want("must fail (B2): by hand, affected path, the quests build file changed: refused, never the standard strict",
+     x["action"] == "refuse" and x["strict"] is None and any("content/quests/build.gradle.kts" in w for w in x["why"]))
+x = d(by_hand=True, trusted=None, changed=BASE["changed"] + [PT], present=[PT])
+want("by hand: a quest package and a playthrough both changed: both are filter pieces",
+     x["strict"] == "q3,Q7PlaythroughTest")
+x = d(changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt", PT], present=[PT])
+want("not by hand: the SHIP-time round is unchanged (a playthrough alone gives no strict)", x["strict"] is None
+     and x["action"] == "dispatch")
+x = d(**dict(DUKE_CTX, changed=nq + [PT.replace("Q7", "Gone")], present=[p for p in nq if not p.endswith("ShutTest.kt")]))
+want("must fail (B2): a DELETED playthrough is no filter piece (refused, not the standard)",
+     x["action"] == "refuse" and x["strict"] is None)
 huge = [f"content/quests/src/integration/kotlin/org/rsmod/content/quests/p/Q{i:05d}AVeryLongTestClassNameTest.kt"
         for i in range(2500)]
 x = d(**dict(DUKE_CTX, present=huge))
@@ -553,24 +582,28 @@ rc, out = go(g, facts=(DUKE, "full", [], QUESTS, PLAYS, DUKE_PRESENT))
 want("must fail: start NOT by hand on mode=full stays red, nothing dispatched", rc == 1 and g.sent == [])
 
 
-def by_hand_main(switch, extra=()):
+def by_hand_main(switch, extra=(), head=SHA, actions=None):
+    """main([SHA, --by-hand, *extra]) with a fake gh and checkout at `head`; GITHUB_ACTIONS set to `actions`
+    (None = unset, so the case means the same on a runner, where it is "true")."""
     g = Fake(statuses=[])
-    real = (r.FullGh, r.checkout_facts, os.environ.get(r.SWITCH_ENV))
-    r.FullGh, r.checkout_facts = (lambda: g), (lambda root: FACTS)
-    if switch is None:
-        os.environ.pop(r.SWITCH_ENV, None)
-    else:
-        os.environ[r.SWITCH_ENV] = switch
+    real = (r.FullGh, r.checkout_facts, r.head_of, os.environ.get(r.SWITCH_ENV), os.environ.get("GITHUB_ACTIONS"))
+    r.FullGh, r.checkout_facts, r.head_of = (lambda: g), (lambda root: FACTS), (lambda root: head)
+    for k, v in ((r.SWITCH_ENV, switch), ("GITHUB_ACTIONS", actions)):
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
             rc = r.main([SHA, "--by-hand", *extra])
     finally:
-        r.FullGh, r.checkout_facts = real[0], real[1]
-        if real[2] is None:
-            os.environ.pop(r.SWITCH_ENV, None)
-        else:
-            os.environ[r.SWITCH_ENV] = real[2]
+        r.FullGh, r.checkout_facts, r.head_of = real[0], real[1], real[2]
+        for k, v in ((r.SWITCH_ENV, real[3]), ("GITHUB_ACTIONS", real[4])):
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
     return rc, g.sent, buf.getvalue()
 
 
@@ -580,6 +613,52 @@ for sw in (None, "off", "on"):
          rc == 0 and len(sent) == 3 and "ROUND-START by hand" in txt and "switch off" not in txt)
 rc, sent, txt = by_hand_main(None, ["--dry-run"])
 want("main --by-hand --dry-run: prints, dispatches nothing", rc == 0 and sent == [] and "would dispatch" in txt)
+rc, sent, txt = by_hand_main("on", head="c" * 40)
+want("must fail (B1): main --by-hand in a checkout whose HEAD is not the sha: refused, nothing dispatched",
+     rc == 1 and sent == [] and "is at cccccccccccc, not aaaaaaaaaaaa" in txt)
+rc, sent, txt = by_hand_main("on", actions="true")
+want("must fail (S4): main --by-hand with GITHUB_ACTIONS=true: refused, nothing dispatched",
+     rc == 1 and sent == [] and "never runs on GitHub Actions" in txt)
+rc, sent, txt = by_hand_main("on", actions="false")
+want("main --by-hand with GITHUB_ACTIONS other than 'true' (a laptop shell): runs", rc == 0 and len(sent) == 3)
+yml = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows", "round-start.yml")
+want("wiring (S4): round-start.yml never passes --by-hand",
+     os.path.isfile(yml) and "--by-hand" not in open(yml, encoding="utf-8").read())
+
+
+# Review S6: checkout_facts' git calls, with a fake run (no checkout, no affected_tests).
+class Done:
+    def __init__(self, out="", rc=0):
+        self.stdout, self.returncode = out, rc
+
+
+calls = []
+
+
+def fake_run(cmd, **k):
+    calls.append(cmd)
+    if cmd[:2] == ["git", "-C"] and "--diff-filter=d" in cmd:
+        return Done("a/src/integration/kotlin/p/KeptTest.kt\n")
+    if cmd[:2] == ["git", "-C"] and cmd[3] == "diff":
+        return Done("a/src/integration/kotlin/p/KeptTest.kt\na/src/integration/kotlin/p/GoneTest.kt\n")
+    if cmd[:2] == ["git", "-C"] and cmd[3] == "rev-parse":
+        return Done(SHA + "\n")
+    return Done("mode=none\n")
+
+
+real_qc = r.base_checks.quest_classes
+r.base_checks.quest_classes = lambda: ["org.x.APlaythroughTest", "org.x.BTest"]
+try:
+    facts = r.checkout_facts(".", run=fake_run)
+finally:
+    r.base_checks.quest_classes = real_qc
+want("checkout_facts (S6): present = the diff with --no-renames --diff-filter=d against origin/main...HEAD (a deleted"
+     " test is not in it); changed keeps it; mode read",
+     facts[0] == ["a/src/integration/kotlin/p/KeptTest.kt", "a/src/integration/kotlin/p/GoneTest.kt"]
+     and facts[1] == "none" and facts[4] == ["org.x.APlaythroughTest"]
+     and facts[5] == ["a/src/integration/kotlin/p/KeptTest.kt"]
+     and ["git", "-C", ".", "diff", "--name-only", "--no-renames", "--diff-filter=d", "origin/main...HEAD"] in calls)
+want("head_of: git rev-parse HEAD of the checkout, stripped", r.head_of(".", run=fake_run) == SHA)
 
 print(f"ROUND-START-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)

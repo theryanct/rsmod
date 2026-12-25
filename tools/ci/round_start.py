@@ -25,8 +25,10 @@ By hand (12-25, the content entry round at the R push, before any SHIP), from th
     python3 -I <main>/tools/ci/round_start.py <R sha> --by-hand [--dry-run]
 
 skips ONLY the SHIP-trust check and reads no repo variable (the flag is the switch); every other rule above is the same
-code. On top: the sha must be the tip of exactly one item/ branch (a pushed R; none is refused, not green); when no quest
-file changed, the small standard strict run (STANDARD_STRICT) is dispatched, because short_release rule 3 needs a green
+code. On top: the checkout's HEAD must be the sha and GITHUB_ACTIONS must not be "true"; the sha must be the tip of
+exactly one item/ branch (a pushed R; none is refused, not green); strict also takes every changed *PlaythroughTest, and
+when NOTHING under content/quests/ changed (tests included; a change there that names no quest is refused), the small
+standard strict run (STANDARD_STRICT) is dispatched, because short_release rule 3 needs a green
 strict run on every item and R; and ticket-checks.yml is dispatched on the same ref, so the ticket's rows come from CI.
 A mode=full CONTENT release by hand is not refused (12-25, manager): its round is the release's changed and new test
 classes (*Test.kt in the diff that still exist: the standing "small run = all changed tests of the item"), or the
@@ -74,6 +76,7 @@ NEVER_FOCUSED = ("StrictQuestReportTest",)
 TOOLING_RX = re.compile(r"(tools/|\.github/|docs/|\.claude/)|.*\.md$")
 QUEST_SRC_RX = re.compile(r"content/quests/src/main/(?:kotlin|resources)/org/rsmod/content/quests/(\w+)/")
 QUEST_SPEC_RX = re.compile(r"content/quests/specs/(\w+)\.toml$")
+QUEST_PLAY_RX = re.compile(r"content/quests/src/integration/kotlin/(?:[\w.-]+/)*(\w+PlaythroughTest)\.kt$")
 GH_TIMEOUT = 60  # one gh call; past it the call is unreadable (red), never an empty answer
 STRICT_DEFAULTS = "|1||"  # warm_up=1, order_seed='', ambient_seed='' as strict-quests.yml's key job joins them
 
@@ -106,6 +109,28 @@ def strict_filter(changed):
         if m:
             pieces.add(m.group(1))
     return ",".join(sorted(pieces))
+
+
+def hand_strict(changed, present, done):
+    """By hand: the strict filter, or None and the reason to refuse. (12-25, manager) A quest file is ANY file under
+    content/quests/, tests included: the quest packages and specs (strict_filter), plus every changed and still present
+    *PlaythroughTest under content/quests/src/integration; the standard strict ONLY when nothing under content/quests/
+    changed. Something changed there that names no quest: refused (an unrelated green strict run must not stand in).
+    -> (filter or None, [notes])"""
+    pieces = [p for p in strict_filter(changed).split(",") if p]
+    pieces += sorted({m.group(1) for p in present for m in [QUEST_PLAY_RX.match(p)] if m} - set(pieces))
+    if pieces:
+        return ",".join(pieces), []
+    quests = [c for c in changed if c.startswith("content/quests/")]
+    if quests:
+        return None, [f"by hand: {len(quests)} changed file(s) under content/quests/ (e.g. {quests[0]}) name no quest"
+                      " package, spec or *PlaythroughTest: no strict filter can be read from them, and the standard"
+                      " strict would stand in for an unrelated quest: refused; start strict for it by its own name"]
+    if done(STRICT, STANDARD_STRICT + STRICT_DEFAULTS):
+        return STANDARD_STRICT, ["nothing under content/quests/ changed; the standard strict already ran or runs on this"
+                                 " tree"]
+    return STANDARD_STRICT, [f"nothing under content/quests/ changed: the standard strict ({STANDARD_STRICT}), so"
+                             " short_release rule 3 has a strict run on this sha"]
 
 
 def decide(ctx):
@@ -186,17 +211,25 @@ def decide(ctx):
         return out
     tests = ",".join("*" + c for c in classes)
     module = " ".join(tasks)
-    bad = base_checks.scope_problems(module, tests, ctx.get("quest_classes") or [])
-    flt = strict_filter(changed)
-    if flt:
-        bad += [f"strict: {x}" for x in base_checks.scope_problems("", flt, ctx.get("playthroughs") or [], strict=True)]
-    if bad:
-        out["why"] += bad
-        return out
     existing = ctx.get("existing") or []
 
     def done(wf, what):
         return [r for r in existing if r["workflow"] == wf and r.get("what") == what and r.get("conclusion") != "cancelled"]
+
+    bad = base_checks.scope_problems(module, tests, ctx.get("quest_classes") or [])
+    if by_hand:
+        flt, notes = hand_strict(changed, ctx.get("present") or [], done)
+        if flt is None:
+            out["why"] += notes
+            return out
+    else:
+        flt, notes = strict_filter(changed), []
+    if flt and flt != STANDARD_STRICT:
+        bad += [f"strict: {x}" for x in base_checks.scope_problems("", flt, ctx.get("playthroughs") or [], strict=True)]
+    if bad:
+        out["why"] += bad
+        return out
+    out["why"] += notes
 
     if done(FOCUSED, f"{module}|{tests}"):
         out["why"].append(f"focused already ran or runs with this selection on this tree: {[r.get('id') for r in done(FOCUSED, f'{module}|{tests}')]}")
@@ -204,16 +237,10 @@ def decide(ctx):
         out["focused"] = {"module": module, "tests": tests}
     if flt:
         if done(STRICT, flt + STRICT_DEFAULTS):
-            out["why"].append("strict already ran or runs with this filter on this tree")
+            if flt != STANDARD_STRICT or not by_hand:
+                out["why"].append("strict already ran or runs with this filter on this tree")
         else:
             out["strict"] = flt
-    elif by_hand:
-        if done(STRICT, STANDARD_STRICT + STRICT_DEFAULTS):
-            out["why"].append("no quest file changed; the standard strict already ran or runs on this tree")
-        else:
-            out["strict"] = STANDARD_STRICT
-            out["why"].append(f"no quest file changed: the standard strict ({STANDARD_STRICT}), so short_release rule 3"
-                              " has a strict run on this sha")
     else:
         out["why"].append("no quest file changed: no strict run")
     out["action"] = "dispatch" if out["focused"] or out["strict"] else "nothing"
@@ -243,16 +270,16 @@ def _full_by_hand(ctx, out, changed):
             return out
         out["why"].append("mode=full by hand: no changed test class: the standard set (never an empty dispatch)")
     module, tests = " ".join(tasks), ",".join(pats)
-    flt = strict_filter(changed)
-    if flt:
+    flt, notes = hand_strict(changed, ctx.get("present") or [], done)
+    if flt is None:
+        out["why"] += notes
+        return out
+    if flt != STANDARD_STRICT:
         bad = base_checks.scope_problems("", flt, ctx.get("playthroughs") or [], strict=True)
         if bad:
             out["why"] += [f"strict: {x}" for x in bad]
             return out
-    else:
-        flt = STANDARD_STRICT
-        out["why"].append(f"no quest file changed: the standard strict ({STANDARD_STRICT}), so short_release rule 3"
-                          " has a strict run on this sha")
+    out["why"] += notes
     size = len(module) + len(tests) + len(flt)
     if size > DISPATCH_MAX:
         out["why"].append(f"the round's inputs are {size} characters, over DISPATCH_MAX {DISPATCH_MAX}: not dispatched"
@@ -263,7 +290,8 @@ def _full_by_hand(ctx, out, changed):
     else:
         out["focused"] = {"module": module, "tests": tests}
     if done(STRICT, flt + STRICT_DEFAULTS):
-        out["why"].append("strict already ran or runs with this filter on this tree")
+        if flt != STANDARD_STRICT:
+            out["why"].append("strict already ran or runs with this filter on this tree")
     else:
         out["strict"] = flt
     out["action"] = "dispatch" if out["focused"] or out["strict"] else "nothing"
@@ -339,6 +367,10 @@ class Gh:
         for k, v in fields.items():
             args += ["-f", f"{k}={v}"]
         self._run(*args)
+
+
+def head_of(root, run=subprocess.run):
+    return run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 
 
 def checkout_facts(root, run=subprocess.run):
@@ -438,12 +470,27 @@ def main(argv):
         print(__doc__)
         return 2
     root = os.environ.get("ROUND_CHECKOUT", ".")
+    by_hand = "--by-hand" in argv
+    if by_hand and os.environ.get("GITHUB_ACTIONS") == "true":
+        # Review S4: --by-hand skips the SHIP-trust check; it is for the laptop at the R push, never a workflow.
+        print("ROUND-START refuse: --by-hand is for the laptop at the R push; it never runs on GitHub Actions")
+        return 1
+    # Review B1: every fact below is read from the checkout, so the checkout must BE the sha (in the workflow it is by
+    # construction; by hand it is not).
+    try:
+        head = head_of(root)
+    except (subprocess.CalledProcessError, OSError) as e:
+        print(f"ROUND-START refuse: the checkout can't be read: {e}")
+        return 1
+    if head != argv[0]:
+        print(f"ROUND-START refuse: the checkout {root} is at {head[:12] or '?'}, not {argv[0][:12]}: its changed paths,"
+              " picks and strict filter would come from another tree")
+        return 1
     try:
         facts = checkout_facts(root)
     except (subprocess.CalledProcessError, OSError) as e:
         print(f"ROUND-START refuse: the checkout can't be read: {e}")
         return 1
-    by_hand = "--by-hand" in argv
     if by_hand:
         print("ROUND-START by hand: the repo variable ROUND_START is not read; the SHIP-trust check is skipped")
         live = True
