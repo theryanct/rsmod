@@ -208,6 +208,10 @@ class MulticannonFiresTest {
     @Test
     fun GameTestState.`cannon never fires at Duke Sucellus`() = assertNeverFires("duke_sucellus_awake")
 
+    /** Wiki infobox immunecannon = Yes (Kraken.infobox, the whirlpool he sleeps as and him). */
+    @Test
+    fun GameTestState.`cannon never fires at the Kraken`() = assertNeverFires("slayer_kraken_boss")
+
     /** Wiki infobox immunecannon = Yes (Brutus.infobox). */
     @Test
     fun GameTestState.`cannon never fires at Brutus`() = assertNeverFires("cowboss")
@@ -418,12 +422,18 @@ class MulticannonFiresTest {
                 Triple("Callisto's Den", CoordGrid(3356, 10318), "It doesn't seem safe to set up a cannon here."),
                 Triple("Vet'ion's Rest", CoordGrid(3295, 10203, 1), "It doesn't seem safe to set up a cannon here."),
                 Triple("the Silk Chasm", CoordGrid(3421, 10201, 2), "It doesn't seem safe to set up a cannon here."),
+                // The bridge in front of the Kraken (his spawn is the whirlpool, in the water).
+                Triple("Kraken Cove", CoordGrid(2280, 10030), "Lieve McCracken won't be happy if you set up a cannon here."),
+                // Out in the cove, where his room's exit lands (specs/kraken.toml arena exit).
+                Triple("Kraken Cove (the cove)", CoordGrid(2280, 10016), "Lieve McCracken won't be happy if you set up a cannon here."),
                 // Inside, by the way in (his spawn is where he stands).
                 Triple("Scurrius' Lair", CoordGrid(3291, 9867), "It's far too damp for you to set up a cannon in here."),
                 // Inside, by the portcullis (her spawn is where she sits).
                 Triple("Cerberus' Lair", CoordGrid(1240, 1230), "Your cannon would melt if you set it up here."),
                 // Inside, on her chamber's landing (AmoxliatlRouteTest walks it).
                 Triple("Amoxliatl's room", CoordGrid(1376, 4511), "An ancient magical force won't let you set up a cannon here."),
+                // Inside, by the door (his spawn is where he stands).
+                Triple("the Alchemical Hydra's chamber", CoordGrid(1358, 10259), "The electricity bursting through this part of the cavern would render the cannon useless."),
             )
 
         const val BLOCKS_SIGHT =
