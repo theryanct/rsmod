@@ -82,7 +82,7 @@ class ThermyFightTest {
                 player.setBaseLevel(stat, 99)
                 player.setCurrentLevel(stat, 99)
             }
-            val spec = BossSpecLoader.loadAll().single { it.key == ThermyScript.KEY }
+            val spec = BossSpecLoader.load(ThermyScript.KEY)
             val attack = spec.attacks.single { it.name == "smoke" }
             val effect = spec.specials.single { it.name == "smoke_hit" }.effects.single { it.effect == "hits" }
             val hit = BossAttackRules.hits(attack, effect.params).single()
@@ -303,8 +303,9 @@ class ThermyFightTest {
          */
         const val KILL_TICKS = 300
         /**
-         * Defence and magic 99: about 74% land in Ahrim's top and legs, about 85% in rune plate (and 83% / 60% by a
-         * plain ranged roll). 2000 rolls put the 11-point gap about 6 standard deviations above the ROLLS / 20 it needs.
+         * Defence and magic 99, his ranged roll (310 + 9) x 64: against magic defence 70% land in Ahrim's top and legs
+         * (magic +52) and 86% in rune plate (magic -10); a plain ranged roll would land 83% and 49% (ranged 0 and +129).
+         * 2000 rolls put the 16-point gap about 8 standard deviations above the ROLLS / 20 it needs.
          */
         const val ROLLS = 2000
         /** From the killing blow to his drop: his death seq, with room to spare. */

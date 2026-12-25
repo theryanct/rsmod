@@ -102,7 +102,7 @@ class KrakenFightTest {
                 player.setBaseLevel(stat, 99)
                 player.setCurrentLevel(stat, 99)
             }
-            val spec = BossSpecLoader.loadAll().single { it.key == KrakenScript.KEY }
+            val spec = BossSpecLoader.load(KrakenScript.KEY)
             val attack = spec.attacks.single { it.name == "fire_wave" }
             val effect = spec.specials.single { it.name == attack.special }.effects.single { it.effect == "hits" }
             val hit = BossAttackRules.hits(attack, effect.params).single()
