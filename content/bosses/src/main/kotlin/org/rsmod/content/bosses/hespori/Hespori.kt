@@ -37,6 +37,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -84,6 +85,11 @@ constructor(
         BossArenas.onSpawn(KEY) { boss -> start(boss) }
         BossArenas.onReset(KEY) { for (boss in fights.keys.toList()) end(boss) }
         onNpcTimer(HesporiTimers.tick) { tick(npc) }
+        // Plants: he and his flowers never walk (their types' default Wander would take a flower 5 tiles from its spot,
+        // out of reach of a melee player, and he is immune while one is open).
+        for (type in listOf(HesporiNpcs.boss, HesporiNpcs.flower_open, HesporiNpcs.flower_closed)) {
+            NpcWanderRules.holdInPlace(type.id)
+        }
         // He leaves nothing on the floor: his loot is the patch's, at Clear. Owed at once, before his death animation:
         // a cave emptied during it resets the arena, which ends this queue with him.
         onNpcQueue(HesporiNpcs.boss, queues.death) {

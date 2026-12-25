@@ -86,6 +86,20 @@ class HesporiFightTest {
         }
 
     @Test
+    fun GameTestState.`he and his flowers, open or closed, never leave their spots`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val home = boss.coords
+            val spots = HesporiScript.FLOWER_SPOTS.map { (dx, dz) -> home.translate(dx, dz) }.toSet()
+            assertTrue(open(deps).map { it.coords }.toSet() == spots) { "open flowers: ${open(deps).map { it.coords }}, spots $spots" }
+            // Their types' default Wander (range 5) would have moved some of four flowers by now.
+            stayPut(deps, boss, home, spots)
+            killFlower(open(deps).first())
+            assertTrue(closed(deps).size == 1) { "closed flowers: ${closed(deps).map { it.coords }}" }
+            stayPut(deps, boss, home, spots)
+        }
+
+    @Test
     fun GameTestState.`the flowers open again at 66 and at 33 percent, once each`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = enter(deps)
@@ -437,6 +451,18 @@ class HesporiFightTest {
         }
     }
 
+    /** [STAY_TICKS] ticks, the player kept alive: he on [home], every flower, open or closed, on one of [spots]. */
+    private fun GameTestScope.stayPut(deps: Deps, boss: Npc, home: CoordGrid, spots: Set<CoordGrid>) {
+        repeat(STAY_TICKS) { tick ->
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            advance(ticks = 1)
+            assertTrue(boss.coords == home) { "tick $tick: he moved to ${boss.coords} from $home" }
+            for (flower in open(deps) + closed(deps)) {
+                assertTrue(flower.coords in spots) { "tick $tick: ${flower.type.internalName} at ${flower.coords}, spots $spots" }
+            }
+        }
+    }
+
     /** A miss (0) is enough: any hit kills a flower. */
     private fun GameTestScope.killFlower(flower: Npc) {
         flower.queueHit(player, 1, HitType.Melee, 0)
@@ -525,6 +551,8 @@ class HesporiFightTest {
         const val MULTIPLIER = 3
         const val CLOCK_WARMUP = 10
         const val WAIT_TICKS = 20
+        /** Long enough for a wandering npc to walk off: most step within a few dozen idle ticks. */
+        const val STAY_TICKS = 100
         const val OP_TICKS = 6
         /** The arena's inside check (4 ticks) and the reset, with room. */
         const val RESET_TICKS = 8
