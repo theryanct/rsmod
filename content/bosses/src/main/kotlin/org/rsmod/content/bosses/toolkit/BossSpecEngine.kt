@@ -202,8 +202,19 @@ public object BossSpecEngine {
     /** Every `aoe_target` `split` thrown so far (tests: the first landing threw its further things). */
     public var aoeSplits: Int = 0
 
-    /** The tiles of every `aoe_target` throw, a `split`'s too, in order (tests: where they land). */
+    /**
+     * The tiles of the last [AOE_THROWS_KEPT] `aoe_target` throws, a `split`'s too, in order (tests: where they land).
+     * Kept short: the live server throws for as long as it runs.
+     */
     public val aoeThrows: MutableList<List<CoordGrid>> = ArrayList()
+
+    public const val AOE_THROWS_KEPT: Int = 16
+
+    /** Adds [tiles] to [aoeThrows], dropping the oldest past [AOE_THROWS_KEPT]. */
+    public fun recordThrow(tiles: List<CoordGrid>) {
+        aoeThrows += tiles
+        while (aoeThrows.size > AOE_THROWS_KEPT) aoeThrows.removeAt(0)
+    }
 
     public data class RelocationAnim(val seq: String?, val at: CoordGrid)
 

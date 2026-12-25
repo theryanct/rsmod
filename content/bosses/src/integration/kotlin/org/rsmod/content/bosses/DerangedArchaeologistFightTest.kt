@@ -38,7 +38,13 @@ import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -148,6 +154,65 @@ class DerangedArchaeologistFightTest {
             advance(ticks = LAND_TICKS + 2)
             assertTrue(BossSpecEngine.aoeLandings == landings) { "the Crazy archaeologist's rain landed after his death" }
         }
+
+    /**
+     * edge_damage and stacking in the world: the player steps onto a tile beside two of the three books (on none of
+     * them) before they land; each book beside him queues its own edge hit (at most 18), and his hitpoints drop by
+     * them. A roll can be 0, so it is tried with a new archaeologist until the books took some hitpoints.
+     */
+    @Test
+    fun GameTestState.`two books beside the player each take his hitpoints with an edge hit`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            var shown = false
+            var tries = 0
+            while (!shown && tries++ < ATTEMPTS) {
+                val (boss, books) = fireOnce(deps)
+                val beside = besideTwo(books)
+                if (beside == null) {
+                    finish(boss)
+                    continue
+                }
+                player.placeAt(beside)
+                val hp = player.hitpoints
+                val hits = TypelessHits.during(player) { advance(ticks = LAND_TICKS + 2) }
+                val want = AoeTarget.edgeHits(beside, books, 1, 0..56, 0..18)
+                check(want.size >= 2 && want.all { it == 0..18 }) { "the tile picked $beside is not beside two books $books: $want" }
+                assertTrue(hits.size == want.size && hits.all { it in 0..18 }) { "edge hits $hits at $beside, books $books (want ${want.size} of 0..18)" }
+                assertTrue(hp - player.hitpoints >= hits.sum()) { "hitpoints $hp -> ${player.hitpoints} after the hits $hits" }
+                shown = hits.sum() > 0
+                finish(boss)
+            }
+            assertTrue(shown) { "in $ATTEMPTS throws no two books beside the player took any of his hitpoints" }
+        }
+
+    /** lands_after_death in the world: he dies between the throw and the landing; the books still take the player's hitpoints. */
+    @Test
+    fun GameTestState.`books thrown before his death still take the player's hitpoints`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            var shown = false
+            var tries = 0
+            while (!shown && tries++ < ATTEMPTS) {
+                val (boss, books) = fireOnce(deps)
+                boss.hitpoints = 0
+                val hp = player.hitpoints
+                val hits = TypelessHits.during(player) { advance(ticks = LAND_TICKS + 2) }
+                assertTrue(hits.isNotEmpty()) { "no book hit the player on ${player.coords} after his death; books $books" }
+                assertTrue(hp - player.hitpoints >= hits.sum()) { "hitpoints $hp -> ${player.hitpoints} after the hits $hits" }
+                shown = hits.sum() > 0
+                finish(boss)
+            }
+            assertTrue(shown) { "in $ATTEMPTS throws no book that landed after his death took any of the player's hitpoints" }
+        }
+
+    /** The live server keeps throwing: [BossSpecEngine.aoeThrows] keeps only the last [BossSpecEngine.AOE_THROWS_KEPT]. */
+    @Test
+    fun `the recorded throws stay short`() {
+        BossSpecEngine.aoeThrows.clear()
+        repeat(BossSpecEngine.AOE_THROWS_KEPT + 9) { BossSpecEngine.recordThrow(listOf(CoordGrid(3200 + it, 3200))) }
+        check(BossSpecEngine.aoeThrows.size == BossSpecEngine.AOE_THROWS_KEPT) { "${BossSpecEngine.aoeThrows.size} kept" }
+        check(BossSpecEngine.aoeThrows.last() == listOf(CoordGrid(3200 + BossSpecEngine.AOE_THROWS_KEPT + 8, 3200))) { "the newest is gone" }
+        BossSpecEngine.aoeThrows.clear()
+    }
 
     /** edge_damage: each book its own tile and the eight beside it; two books on one tile stack. Without it: one area. */
     @Test
@@ -259,6 +324,67 @@ class DerangedArchaeologistFightTest {
         return boss
     }
 
+    /** A new archaeologist beside the player, Protect from Missiles on, "Learn to Read!" forced: him and the three books' tiles. */
+    private fun GameTestScope.fireOnce(deps: Deps): Pair<Npc, List<CoordGrid>> {
+        val boss = setUp(DERANGED)
+        VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
+        BossSpecEngine.aoeThrows.clear()
+        forced {
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ FIRED in BossSpecEngine.fired && BossSpecEngine.aoeThrows.isNotEmpty() }, timeoutTicks = FIGHT_TICKS) {
+                "never threw; ${state(boss)}"
+            }
+        }
+        return boss to BossSpecEngine.aoeThrows.first()
+    }
+
+    /** Ends a try: he dies, the player is far off while what is left lands, then back to full health. */
+    private fun GameTestScope.finish(boss: Npc) {
+        boss.hitpoints = 0
+        player.placeAt(SPOT.translate(0, DODGE * 2))
+        advance(ticks = LAND_TICKS + SPLIT_TICKS + 2)
+        // Out of the world, so the next try's archaeologist is the only one (the death script may have taken him already).
+        runCatching { npcRepo.del(boss, Int.MAX_VALUE) }
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+    }
+
+    /** A tile beside two or more of [books] and on none of them, if there is one. */
+    private fun besideTwo(books: List<CoordGrid>): CoordGrid? {
+        val around = books.flatMap { b -> (-1..1).flatMap { dx -> (-1..1).map { dz -> b.translate(dx, dz) } } }.toSet() - books.toSet()
+        return around.firstOrNull { t -> books.count { it.chebyshevDistance(t) == 1 } >= 2 }
+    }
+
+    /** Typeless hits an npc queued at a player (his books' hits), recorded while [during]'s block runs. */
+    private class TypelessHits(private val of: Player) : CombatListener {
+        val damage = ArrayList<Int>()
+
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+            if (target === of && hit.isFromNpc && hit.type == HitType.Typeless) damage += hit.damage
+        }
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
+
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) = Unit
+
+        override fun attackDelay(player: Player, cycles: Int) = Unit
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) = Unit
+
+        companion object {
+            fun during(of: Player, block: () -> Unit): List<Int> {
+                val hits = TypelessHits(of)
+                val previous = CombatHooks.listener
+                CombatHooks.listener = hits
+                try {
+                    block()
+                } finally {
+                    CombatHooks.listener = previous
+                }
+                return hits.damage
+            }
+        }
+    }
+
     private fun assertTrue(ok: Boolean, message: () -> String) = check(ok, message)
 
     private fun GameTestScope.state(boss: Npc): String =
@@ -299,6 +425,8 @@ class DerangedArchaeologistFightTest {
         /** Wiki: respawn 50; a 25-tick cooldown, 8 of his 3-tick attacks. */
         const val RESPAWN_TICKS = 50
         const val COOLDOWN_ATTACKS = 8
+        /** Throws tried before a test gives up on a roll above 0 (each edge roll is 0 one time in 19). */
+        const val ATTEMPTS = 12
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =

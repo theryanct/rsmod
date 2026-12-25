@@ -392,7 +392,7 @@ constructor(
             repeat(count - 1) { landings += from.translate(rng.of(-spread, spread), rng.of(-spread, spread)) }
         }
         run.landings = landings
-        BossSpecEngine.aoeThrows += landings.toList()
+        BossSpecEngine.recordThrow(landings.toList())
         animNamed(npc, p["anim"])
         (p["tile_spotanim"] as? String)?.let { name -> for (c in landings) worldRepo.spotanimMap(attacks.spot(name), c) }
         run.waitUntil = now + landTicks
@@ -436,7 +436,7 @@ constructor(
         val next = AoeTarget.distinctLandings(from, more, spread, onFrom = false, exclude = landings.toSet()) { random.of(it) }
         if (next.isEmpty()) return
         BossSpecEngine.aoeSplits++
-        BossSpecEngine.aoeThrows += next
+        BossSpecEngine.recordThrow(next)
         (p["tile_spotanim"] as? String)?.let { name -> for (c in next) worldRepo.spotanimMap(attacks.spot(name), c) }
         later(ticks) { worldLand(npc, run, next, first = false) }
     }

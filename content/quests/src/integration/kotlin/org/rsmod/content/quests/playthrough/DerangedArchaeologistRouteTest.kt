@@ -6,8 +6,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
-import org.rsmod.api.config.refs.stats
-import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
@@ -18,11 +19,16 @@ import org.rsmod.routefinder.StepValidator
 
 /**
  * The Deranged archaeologist's lair on the real map with every live script (bosses specs/deranged_archaeologist.toml
- * [arena]): from where the Sticky Swamp mushtree lands (travel/mushtrees MyceliumNetwork) the player walks south through
- * the Tar Swamp to the decaying trunk, whose Climb lands inside his lair; the world's own Deranged archaeologist (the
- * boss module's spawns.toml) takes the player's blows; the trunk's Climb leads back out. Every move is a real click or a
- * strict walk. Also, from the real map's collision: every tile a player can walk to from his spawn without the trunk is
- * in the spec's arena box, and the outside landing is not one of them (the lair is closed but for the trunk). Prints
+ * [arena]). From where the Sticky Swamp mushtree lands (travel/mushtrees MyceliumNetwork) the player walks south through
+ * the Tar Swamp. The Wiki: "An axe is required to chop a swamp vine in order to reach him". The thick vine at 3678,3743
+ * is chopped with a bronze axe and carries the player across (tar-swamp TarSwamp.CROSSINGS). The decaying trunk's Climb
+ * lands inside his lair. The world's own Deranged archaeologist (the boss module's spawns.toml) is beaten in a real fight
+ * ([RealFight]: Attack clicked, food eaten, Protect from Missiles kept on, nothing refilled). Then the trunk's Climb
+ * leads back out, the same vine, grown back by then, is chopped from the other side, and the player walks to the
+ * mushtree and uses it. Every move is a real click or a strict walk: no teleport, no opened wall.
+ *
+ * Also, from the real map's collision: every tile a player can walk to from his spawn without the trunk is in the
+ * spec's arena box, and the outside landing is not one of them (the lair is closed but for the trunk). Prints
  * DERANGED-LAIR: the walkable tiles' box as found.
  */
 @Isolated
@@ -34,59 +40,47 @@ class DerangedArchaeologistRouteTest {
     }
 
     @Test
-    fun GameTestState.`strict - through the swamp and over the trunk, a fight with the world's archaeologist, and back out`() {
+    fun GameTestState.`strict - over the vine and the trunk, a real fight with the world's archaeologist, and back to the mushtree`() {
         PlaythroughMode.strict = true
         assertTrue(WorldNpcSpawns.all.any { it.npc == BOSS && it.coords == SPAWN }, "no world spawn of $BOSS at $SPAWN")
         var world: GameTestScope? = null
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
-                standAt(MUSHTREE_LAND, teleport = true)
-                server("combat stats 99, hitpoints 99") { player ->
-                    for (stat in listOf(stats.attack, stats.strength, stats.defence)) {
-                        player.statMap.setBaseLevel(stat, 99.toByte())
-                        player.statMap.setCurrentLevel(stat, 99.toByte())
-                    }
-                    with(checkNotNull(world)) {
-                        player.setBaseLevel(stats.hitpoints, HELD_HP)
-                        player.setCurrentLevel(stats.hitpoints, HELD_HP)
-                    }
+                combat = true
+                setVarp("option_nodef", 1)
+                server("the boss as the Wiki has him, and no prayer flicked for the player") { player ->
+                    player.setBossDifficulty(BossDifficulty.Normal)
+                    player.setBossAutoPrayer(false)
                 }
+                with(KIT) { pack() }
+                give(AXE)
+                standAt(MUSHTREE_LAND, teleport = true)
+                // The way in: the thick vine, from its east side (the mushtree's part of the swamp).
+                locOp(VINE, "Chop", near = VINE_AT, radius = 0)
+                expectNear(WEST_OF_VINE, radius = 0, walkable = true)
                 locOp(TRUNK, "Climb", near = TRUNK_AT, radius = 0)
                 expectNear(LAIR_LAND, radius = 0, walkable = true)
                 worldNpc(BOSS, SPAWN)
                 expectNpc(BOSS, near = SPAWN, radius = 0)
-                server("the player's blows land on the one Deranged archaeologist at his spawn") { player ->
+                server("the Deranged archaeologist is beaten with $KIT") { _ ->
                     val scope = checkNotNull(world)
                     val found = scope.npcRepo.findAll(ZoneKey.from(SPAWN), 3).filter { it.type.internalName == BOSS }.toList()
                     check(found.size == 1 && found[0].coords == SPAWN) { "want one archaeologist at $SPAWN, found ${found.map { it.coords }}" }
-                    val boss = found[0]
-                    val start = boss.hitpoints
-                    with(scope) {
-                        player.setCurrentLevel(stats.hitpoints, HELD_HP)
-                        player.opNpc2(boss)
-                    }
-                    var t = 0
-                    var resends = 0
-                    while (boss.hitpoints >= start && t++ < FIGHT_TICKS) {
-                        with(scope) {
-                            player.setCurrentLevel(stats.hitpoints, HELD_HP)
-                            if (player.interaction == null) {
-                                resends++
-                                player.opNpc2(boss)
-                            }
-                        }
-                        scope.advance()
-                    }
-                    println("DERANGED-ROUTE-FIGHT $t ticks, attack sent again $resends times")
-                    check(boss.hitpoints < start) {
-                        "no blow of the player's hurt him in $FIGHT_TICKS ticks; he is at ${boss.coords} hp ${boss.hitpoints}, " +
-                            "the player at ${player.coords} hp ${player.hitpoints}, interaction ${player.interaction}"
-                    }
-                    check(resends <= MAX_RESENDS) { "the attack was sent again $resends times (at most $MAX_RESENDS)" }
-                    with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+                    val fight = RealFight(scope, food = KIT.gear.food)
+                    fight.fight(found[0], KIT.pray, maxTicks = MAX_TICKS)
+                    println("WON-FIGHT $BOSS: ${fight.result}; $KIT")
                 }
+                // The way out: the trunk, then the vine from its west side (grown back by now: the fight outlasts its
+                // 49 ticks), and on foot to the mushtree.
                 locOp(TRUNK, "Climb", near = TRUNK_AT, radius = 0)
                 expectNear(OUT_LAND, radius = 0, walkable = true)
+                locOp(VINE, "Chop", near = VINE_AT, radius = 0)
+                expectNear(EAST_OF_VINE, radius = 0, walkable = true)
+                // The tree's Use opens the network (MyceliumNetwork); "3. Sticky Swamp", this tree, is the one found.
+                locOp(MUSHTREE, "Use", near = MUSHTREE_AT, radius = 0, settle = false)
+                pauseButton("fossil_mushtrees:button3", -1)
+                idle(TRIP_TICKS)
+                expectNear(MUSHTREE_LAND, radius = 0, walkable = true)
             }
         ) {
             world = this
@@ -113,7 +107,10 @@ class DerangedArchaeologistRouteTest {
             }
             val xs = seen.map { it.x }
             val zs = seen.map { it.z }
-            println("DERANGED-LAIR ${seen.size} tiles, x ${xs.min()}..${xs.max()}, z ${zs.min()}..${zs.max()}; in it: lair land ${LAIR_LAND in seen}, out land ${OUT_LAND in seen}")
+            println(
+                "DERANGED-LAIR ${seen.size} tiles, x ${xs.min()}..${xs.max()}, z ${zs.min()}..${zs.max()}; " +
+                    "in it: lair land ${LAIR_LAND in seen}, out land ${OUT_LAND in seen}"
+            )
             assertTrue(seen.size < MAX_TILES) { "${seen.size} tiles walkable from his spawn: the lair is open to the swamp" }
             assertTrue(LAIR_LAND in seen) { "the trunk's inside landing $LAIR_LAND isn't walkable from his spawn" }
             assertTrue(OUT_LAND !in seen) { "the trunk's outside landing $OUT_LAND is walkable from his spawn without the trunk" }
@@ -125,9 +122,17 @@ class DerangedArchaeologistRouteTest {
     private companion object {
         const val TRUNK = "fossil_flora_swamp_fallen_trunk"
         const val BOSS = "fossil_crazy_archaeologist"
+        const val VINE = "fossil_flora_swamp_tarpit_obstacle_03_active"
+        const val MUSHTREE = "fossil_magic_mushtree_trunk3"
+        const val AXE = "bronze_axe"
         /** The trunk's one placement (cache: 1x2, rotation 3). */
         val TRUNK_AT = CoordGrid(3682, 3716, 0)
-        /** travel/mushtrees MyceliumNetwork: where "3. Sticky Swamp" lands. */
+        /** The thick vine (cache: 2x1, rotation 2) and the tiles its chop carries the player between (TarSwamp.CROSSINGS). */
+        val VINE_AT = CoordGrid(3678, 3743, 0)
+        val EAST_OF_VINE = CoordGrid(3680, 3743, 0)
+        val WEST_OF_VINE = CoordGrid(3677, 3743, 0)
+        /** travel/mushtrees MyceliumNetwork: the Sticky Swamp tree's placement and where "3. Sticky Swamp" lands. */
+        val MUSHTREE_AT = CoordGrid(3677, 3755, 0)
         val MUSHTREE_LAND = CoordGrid(3676, 3755, 0)
         /** specs/deranged_archaeologist.toml [arena]: entry land, exit land (also safe_logout), his spawn, the box. */
         val LAIR_LAND = CoordGrid(3682, 3715, 0)
@@ -138,8 +143,22 @@ class DerangedArchaeologistRouteTest {
         val CARDINALS = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)
         /** Far more than the arena box holds (27 x 22): reaching it means the lair is open. */
         const val MAX_TILES = 2000
-        const val FIGHT_TICKS = 60
-        const val MAX_RESENDS = 3
-        const val HELD_HP = 99
+        const val MAX_TICKS = 3000
+        /** MyceliumNetwork.TRAVEL_TICKS (6) and a little. */
+        const val TRIP_TICKS = 8
+
+        /**
+         * Wiki "Deranged archaeologist/Strategies": Protect from Missiles (40 Prayer), a few pieces of food and prayer
+         * potions; Magic from afar is the advice, but these fights are fought with Attack, so melee against his Stab
+         * and Slash defence of 20. Next to him he punches too (Crush, up to 25): the food is for that and his special.
+         */
+        val KIT =
+            FightKit(
+                CombatGear.MEDIUM_MELEE,
+                "Wiki, Deranged archaeologist/Strategies: Protect from Missiles, food and prayer potions; melee, his Stab and Slash defence 20",
+                food = 16,
+                pray = "protect_from_missiles",
+                restores = 4,
+            )
     }
 }

@@ -6,7 +6,8 @@
 # tile bursts into two more "after another delay"; they ignore defence and prayer and land even if he dies first.
 # Known gaps: he punches only beside him, not on the diagonals the Strategies page names (shared melee reach); the
 # rare 9x9 spread (no Wiki odds) is left out; the cooldown counts attacks (8 x 3 ticks = 24), so it runs slower while
-# he chases.
+# he chases. On the way (tar-swamp TarSwamp): the spine mushrooms on the swamp's paths (one at 3679,3736) don't sting
+# yet (Wiki "Tar Swamp": "up to 10 damage and inflicting poison").
 key = "deranged_archaeologist"
 index = 49
 display = "Deranged archaeologist"
