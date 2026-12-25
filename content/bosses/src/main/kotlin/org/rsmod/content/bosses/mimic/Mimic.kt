@@ -203,6 +203,10 @@ constructor(
         if ((dx == 0) == (dz == 0)) return
         val dest = sw.translate(dx, dz)
         for (x in 0 until size) for (z in 0 until size) if (!walkable(dest.translate(x, z))) return
+        // An npc on the row he steps onto (his minions fight the player from beside them) refuses the walk (StepFactory,
+        // BLOCK_NPCS): he stays in his fight instead of leaving it for a step that never comes.
+        val leading = (0 until size).map { i -> if (dz != 0) CoordGrid(sw.x + i, if (dz < 0) sw.z - 1 else sw.z + size, sw.level) else CoordGrid(if (dx < 0) sw.x - 1 else sw.x + size, sw.z + i, sw.level) }
+        if (leading.any { collision[it.x, it.z, it.level] and CollisionFlag.BLOCK_NPCS != 0 }) return
         // Out of his fight for the step (his chase would take him back off the player), then back in it. The step runs
         // in the npc's turn, before movement: the walk moves him next tick, and the re-op waits until it has (one tick
         // sooner, the re-op's route replaced the walk and he never stepped: run 51810172899).

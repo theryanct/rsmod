@@ -78,7 +78,7 @@ class MimicRouteTest {
                     check(found.size == 1 && found[0].coords == SPAWN) { "want one Mimic at $SPAWN, found ${found.map { it.coords }}" }
                     val boss = found[0]
                     check(MimicMultiway.covers(player.coords)) { "the player at ${player.coords} is outside ${MimicMultiway.box}" }
-                    val kills = player.collectionLog.kills[MimicScript.KEY] ?: 0
+                    val kills = player.collectionLog.kills[KC_KEY] ?: 0
                     // Played as the Wiki's strategy says: keep Protect from Melee on, walk off the tiles his sweets are
                     // falling on, and leave his Third Age minions alone (nothing is gained by killing them). His tip: step out
                     // at once from under him. Each is a click on the floor beside him; Attack is clicked again once the walk
@@ -117,8 +117,8 @@ class MimicRouteTest {
                         println("MIMIC-ROUTE-DAMAGE by source $taken; dodged sweets $dodged times")
                     }
                     var waited = 0
-                    while (player.collectionLog.kills[MimicScript.KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
-                    check(player.collectionLog.kills[MimicScript.KEY] == kills + 1) { "his kill didn't count: ${player.collectionLog.kills[MimicScript.KEY]}" }
+                    while (player.collectionLog.kills[KC_KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
+                    check(player.collectionLog.kills[KC_KEY] == kills + 1) { "his kill didn't count: ${player.collectionLog.kills}" }
                     println("MIMIC-ROUTE-FIGHT ${fight.result}; stepped out from under him $stepsOut times; $KIT")
                 }
                 // Noted drops are on by default (Feature.NotedDrops): his plank lies noted.
@@ -193,6 +193,11 @@ class MimicRouteTest {
         const val CASKET = "trail_mimic_enabler"
         const val KEYHOLE = "mimic_door_light"
         const val NOTED_PLANK = "cert_plank_mahogany"
+        /**
+         * His kill count's key: his npc name, lowercased (CollectionLogScript; specs/the_mimic.toml kc_key), not the
+         * spec's key "the_mimic" (run 51827378873: the kill was there, read under the wrong key).
+         */
+        const val KC_KEY = "the mimic"
         const val MAGE = "trail_mimic_spawn_mage"
         const val MAGIC_PRAYER = "protect_from_magic"
         /** Super attack and super strength, 4 doses each. */

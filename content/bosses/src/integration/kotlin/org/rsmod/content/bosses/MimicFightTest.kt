@@ -254,7 +254,7 @@ class MimicFightTest {
      * nearest player: he neither throws at the far one from where he is nor stays on the near one; he walks to his target.
      */
     @Test
-    fun GameTestState.`with another player beside him he still walks to the one he fights`() = approach(FAR, beside = STAND)
+    fun GameTestState.`with another player beside him he still walks to the one he fights`() = approach(FAR, beside = NORTH_SIDE)
 
     private fun GameTestState.approach(from: CoordGrid, beside: CoordGrid? = null) =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -388,6 +388,9 @@ class MimicFightTest {
             advanceUntil({ boss.coords != home }, timeoutTicks = WAIT_TICKS) {
                 "he never stepped: at ${boss.coords}, mode ${boss.mode}; his edges ${edges(deps, boss)}"
             }
+            // He stepped onto the player: out from under him, beside him again, or he only stomps (run 51827378873:
+            // no candy, the player under him).
+            player.placeAt(STAND.translate(0, -1))
             candy(deps, boss)
             advanceUntil({ MimicScript.live!!.minionsOf(boss).size == 3 }, timeoutTicks = WAIT_TICKS) { "no minions" }
             killNpc(boss)
@@ -595,6 +598,11 @@ class MimicFightTest {
         /** specs/the_mimic.toml exit land: beside the casket in Watson's house. */
         val OUTSIDE = CoordGrid(1645, 3570, 1)
         val MINIONS = setOf(MimicScript.WARRIOR, MimicScript.MAGE, MimicScript.RANGER)
+        /**
+         * Beside his north side at his spawn, off his way south-west to [FAR]: at [STAND] his first step covered the second
+         * player, who then held him there (a player under him does; run 51827378873).
+         */
+        val NORTH_SIDE = CoordGrid(2720, 4322, 1)
         /** In his step's leading row (z 4316, x 2718-2722), beside the player at [STAND]. */
         val BLOCKER = CoordGrid(2719, 4316, 1)
         /** His attack speed after the refused step, and a tick for the attack to show. */
