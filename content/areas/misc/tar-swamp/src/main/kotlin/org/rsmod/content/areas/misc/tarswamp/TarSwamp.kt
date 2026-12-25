@@ -40,9 +40,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * stumps are `blockwalk=yes` in the cache (30647 2x1, 30649 3x3), so a chopped thick vine(s)
  * still blocks its tiles and the chop opens no sourced path; the op is kept for its xp and stump.
  *
- * Decaying trunk 31842 Climb is NOT bound (theryanct/rsmod-backlog#1199): the cache gives a plain
- * blockwalk loc (1x2, shape 10, one placement at 3682,3716 rotation 3; no multiloc, no dest) and
- * there is no Wiki page or Shortest Path row, so no source gives its far side.
+ * Decaying trunk 31842 Climb is the Deranged archaeologist's way in and out of his lair (content/bosses
+ * specs/deranged_archaeologist.toml [arena]); its landings are checked on the real map there.
  *
  * Unsourced, tagged: the bellshroom area's [INSIDE] and the entry point [OUTSIDE] (Authored,
  * read off the cache map); the 3-tick chop/rake (Authored); cleared vines and

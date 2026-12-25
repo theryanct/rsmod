@@ -199,6 +199,12 @@ public object BossSpecEngine {
     /** Every `aoe_target` landing so far (tests: a special cut short must not land). */
     public var aoeLandings: Int = 0
 
+    /** Every `aoe_target` `split` thrown so far (tests: the first landing threw its further things). */
+    public var aoeSplits: Int = 0
+
+    /** The tiles of every `aoe_target` throw, a `split`'s too, in order (tests: where they land). */
+    public val aoeThrows: MutableList<List<CoordGrid>> = ArrayList()
+
     public data class RelocationAnim(val seq: String?, val at: CoordGrid)
 
     /** Tests: every chance roll succeeds and after_attacks specials come on the first attack. */

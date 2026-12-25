@@ -403,6 +403,7 @@ public object BossAttackRules {
                     problems += "effect ${effect.effect}: unless_prayer is a list of ${PROTECTION_STYLES.joinToString()}"
                 }
             }
+            if (effect.effect == "aoe_target") problems += AoeTarget.problems(effect.params).map { "effect aoe_target: $it" }
             val needed = NEEDS_ONE_OF[effect.effect].orEmpty()
             // A number above 0, or for a name key (sweeping_hazards' and gaze's npc, the qte's interface) a name.
             if (needed.isNotEmpty() && needed.none { given(it, effect.params[it]) }) {
@@ -809,7 +810,7 @@ public object BossAttackRules {
             "charge" to setOf("anim", "tiles", "damage", "damage_percent", "repeats"),
             "aoe_tiles" to setOf("anim", "damage", "damage_percent", "repeats"),
             "aoe_target" to
-                setOf("anim", "count", "spread", "radius", "land_ticks", "tile_spotanim", "damage", "damage_percent", "repeats"),
+                setOf("anim", "count", "spread", "radius", "land_ticks", "tile_spotanim", "damage", "damage_percent", "repeats") + AoeTarget.KEYS,
             "stat_drain" to setOf("stat", "stats", "amount", "percent", "percent_left", "down_to_percent", "only_above", "unless_lowered", "message"),
             "energy_drain" to setOf("percent", "message"),
             "special_energy_drain" to setOf("percent", "message"),

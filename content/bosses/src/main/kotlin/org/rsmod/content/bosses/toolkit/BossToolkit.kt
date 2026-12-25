@@ -519,6 +519,19 @@ public object Bosses {
                         "Kill his dark energy core quickly: it leeches your hitpoints to heal him.",
                     ),
             ),
+            BossDef(
+                index = 49,
+                display = "Deranged archaeologist",
+                kcName = "deranged archaeologist",
+                npcs = listOf("fossil_crazy_archaeologist"),
+                // He throws books from a distance; he punches only beside him.
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Protect from Missiles stops his thrown books; stay out of melee range or he punches too.",
+                        "When he shouts \"Learn to Read!\", move away: his books ignore prayer, and the one on your tile bursts into two more.",
+                    ),
+            ),
         )
 }
 
