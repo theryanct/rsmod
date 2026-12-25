@@ -24,6 +24,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
+import org.rsmod.api.death.NpcRespawnTicks
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
@@ -39,6 +40,7 @@ import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.kraken.KrakenScript
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
@@ -51,6 +53,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
@@ -192,6 +195,37 @@ class KrakenFightTest {
             assertTrue(gone >= RESPAWN_MIN) { "back $gone ticks after he went, under $RESPAWN_MIN" }
             assertTrue(kraken.transmog?.internalName == WHIRLPOOL) { "back as ${kraken.transmog?.internalName}, not asleep" }
             println("KRAKEN-SPELL-KILL $ticks ticks, $casts casts, back after $gone ticks")
+        }
+
+    /**
+     * `[npc] respawn_ticks` (SCHEMA.md), the other half: only the npcs of specs that set it above 0 have a row
+     * (api/death NpcRespawnTicks), and the rest respawn on their type's own rate as before: Obor (his spec says 0) and
+     * a man (no spec), each killed and timed.
+     */
+    @Test
+    fun GameTestState.`npcs whose spec has no respawn_ticks respawn on their type's own rate`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            enter(deps)
+            val asked = BossSpecLoader.loadAll().filter { it.npc.respawnTicks > 0 }.flatMap { it.npc.names }.toSet()
+            check(NpcRespawnTicks.names() == asked) { "respawn_ticks rows ${NpcRespawnTicks.names()}, specs ask for $asked" }
+            for ((i, name) in listOf(OBOR, "man").withIndex()) {
+                val type = npcTypes.values.first { it.internalName == name }
+                val npc = Npc(type, BRIDGE.translate(-4 - 4 * i, -4))
+                deps.npcRepo.add(npc, Int.MAX_VALUE)
+                npc.infoProtocol = ObservedNpcInfo
+                check(npc.respawns) { "$name doesn't respawn" }
+                check(NpcRespawnTicks.of(npc) == null) { "$name has respawn ticks ${NpcRespawnTicks.of(npc)}, its spec asks none" }
+                npc.heroPoints(player, KILL_HIT)
+                npc.queueHit(player, 1, HitType.Typeless, KILL_HIT)
+                advanceUntil({ !npc.isVisible }, timeoutTicks = WAIT_TICKS) { "$name never died: hp ${npc.hitpoints}" }
+                var gone = 0
+                while (!npc.isVisible) {
+                    check(gone <= type.respawnRate + 1) { "$name not back ${gone} ticks after it went (its rate ${type.respawnRate})" }
+                    advance(ticks = 1)
+                    gone++
+                }
+                check(gone in type.respawnRate..type.respawnRate + 1) { "$name back after $gone ticks, its rate ${type.respawnRate}" }
+            }
         }
 
     /**
@@ -369,6 +403,10 @@ class KrakenFightTest {
         /** Wiki infobox: respawn 10-14 ticks. */
         const val RESPAWN_MIN = 10
         const val RESPAWN_MAX = 14
+        /** Obor's npc (specs/obor.toml: no respawn_ticks). */
+        const val OBOR = "hillgiant_boss"
+        /** Over any npc's hitpoints here. */
+        const val KILL_HIT = 1000
         /** An arrow fired from the bridge lands within this. */
         const val LAND_TICKS = 4
 

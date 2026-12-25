@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.toolkit
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.NpcDeathTicks
+import org.rsmod.api.death.NpcRespawnTicks
 import org.rsmod.api.death.NpcDropReach
 import org.rsmod.api.death.NpcDropRolls
 import org.rsmod.api.death.NpcDropsEvent
@@ -547,6 +548,13 @@ constructor(
         for (spec in BossSpecLoader.loadAll()) {
             val ticks = spec.npc.deathTicks ?: continue
             for (name in listOf(spec.npc.main) + spec.npc.variants) NpcDeathTicks.register(name, ticks)
+        }
+        // `[npc] respawn_ticks` above 0: his natural respawn takes that long (0: his type's own rate, as before).
+        NpcRespawnTicks.clear()
+        for (spec in BossSpecLoader.loadAll()) {
+            val ticks = spec.npc.respawnTicks
+            if (ticks <= 0) continue
+            for (name in spec.npc.names) NpcRespawnTicks.register(name, ticks)
         }
         for (boss in Bosses.all) {
             for (name in boss.npcs) {
