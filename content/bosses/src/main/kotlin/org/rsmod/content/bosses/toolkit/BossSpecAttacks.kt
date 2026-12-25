@@ -592,7 +592,7 @@ constructor(
                 (p["message"] as? String)?.let { target.mes(it) }
             }
             "heal_by_damage" -> {
-                if (damage > 0) npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + damage)
+                if (damage > 0) npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + BossSolo.heal(npc, damage))
             }
             // Every prayer off at once (Amoxliatl's Icicle Crash): the player may pray again straight away.
             "prayers_off" -> {

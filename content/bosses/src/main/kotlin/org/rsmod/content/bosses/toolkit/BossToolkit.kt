@@ -505,6 +505,21 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 41,
+                display = "Corporeal Beast",
+                kcName = "corporeal beast",
+                npcs = listOf("corp_beast"),
+                // He melees only beside him; from a distance every attack is a spell.
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Only a corpbane weapon on stab hurts him fully: anything else does half. Magic hurts him fully but rarely hits.",
+                        "Protect from Magic takes a third off each of his spells; stand away from him to stop his melee.",
+                        "Don't stand under him: he stomps whoever does, through any prayer.",
+                        "Kill his dark energy core quickly: it leeches your hitpoints to heal him.",
+                    ),
+            ),
+            BossDef(
                 index = 45,
                 display = "Araxxor",
                 kcName = "araxxor",

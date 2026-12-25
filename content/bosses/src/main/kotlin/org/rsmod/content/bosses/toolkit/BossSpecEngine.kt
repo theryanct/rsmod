@@ -168,7 +168,7 @@ constructor(
         val max = npc.baseHitpointsLvl
         val amount =
             (p["amount"] as? Number)?.toInt() ?: ((p["percent"] as? Number)?.toInt() ?: 0) * max / 100
-        npc.hitpoints = (npc.hitpoints + amount).coerceAtMost(max)
+        npc.hitpoints = (npc.hitpoints + BossSolo.heal(npc, amount)).coerceAtMost(max)
     }
 
     private companion object {
