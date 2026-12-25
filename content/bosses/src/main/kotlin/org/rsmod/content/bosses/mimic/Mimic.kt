@@ -78,6 +78,8 @@ constructor(
         var steps = 0
         /** Candy throws (tests). */
         var candies = 0
+        /** Where thrown candies are still in flight (tests: a player steps off them). */
+        val falling = ArrayList<CoordGrid>()
         /** Ticks in a row each player has stood under him. */
         val under = IdentityHashMap<Player, Int>()
         /** His Third Age minions, by candy colour. */
@@ -141,7 +143,11 @@ constructor(
             val proj = ProjAnim.fromNpcToCoord(npc, tile, colour.travel.id, type)
             world.projAnim(proj.copy(endTime = CANDY_LAND_TICKS * CYCLES_PER_TICK))
             // Hits are queued a tick before they show.
-            worldQueues.add(CANDY_LAND_TICKS - 1) { land(fight, tile, colour, target) }
+            fight.falling += tile
+            worldQueues.add(CANDY_LAND_TICKS - 1) {
+                fight.falling.remove(tile)
+                land(fight, tile, colour, target)
+            }
         }
     }
 
@@ -278,6 +284,13 @@ constructor(
 
     /** How many times [npc] has thrown his candies this fight (tests). */
     public fun candiesOf(npc: Npc): Int = fights[npc]?.candies ?: -1
+
+    /** The tiles [npc]'s candies are still falling on (tests). */
+    public fun fallingOf(npc: Npc): List<CoordGrid> = fights[npc]?.falling?.toList() ?: emptyList()
+
+    /** [npc]'s minions still up (tests). */
+    public fun minionsOf(npc: Npc): List<Npc> =
+        fights[npc]?.minions?.values?.filter { it.isSlotAssigned && it.hitpoints > 0 } ?: emptyList()
 
     /** How many stomp checks [npc]'s fight has run (tests). */
     public fun stepsOf(npc: Npc): Int = fights[npc]?.steps ?: -1

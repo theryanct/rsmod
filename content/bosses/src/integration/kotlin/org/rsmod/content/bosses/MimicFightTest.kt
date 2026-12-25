@@ -195,7 +195,8 @@ class MimicFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = enter(deps)
             player.placeAt(from)
-            val near = beside?.let { registerPlayer(coords = it) }
+            // A login inside the arena is moved to its safe logout tile (BossArena): put the second player back.
+            val near = beside?.let { registerPlayer(coords = it).apply { placeAt(it) } }
             if (near != null) check(NpcAttackChoosers.meleeReach(boss, near)) { "the second player at $beside isn't beside him at ${boss.coords}" }
             BossSpecEngine.fired.clear()
             KillLog.melees.clear()
@@ -203,14 +204,23 @@ class MimicFightTest {
             boss.actionDelay = boss.currentMapClock
             boss.opPlayer2(player, deps.ai)
             var ticks = 0
+            // His state each tick, for a failure: where he is, his mode, his interaction and route, his clocks.
+            val trail = ArrayList<String>()
+            fun state() =
+                "${boss.coords.x},${boss.coords.z} mode=${boss.mode} int=${boss.interaction?.let { "${it::class.simpleName} ap=${it.apRange}" }} " +
+                    "route=${boss.routeRequest?.let { it::class.simpleName }} frozen=${boss.frozenUntil} delay=${boss.actionDelay} " +
+                    "clock=${boss.currentMapClock} range=${boss.visType.attackRange} chase=${boss.visType.giveChase} max=${boss.visType.maxRange}"
             while (!NpcAttackChoosers.meleeReach(boss, player) && ticks++ < APPROACH_TICKS) {
+                if (trail.size < TRAIL) trail += state()
                 check(MimicScript.live!!.candiesOf(boss) == candies) { "he threw candies from ${boss.coords} at $from instead of coming in" }
                 check(KillLog.melees.none { it === boss }) { "he swung from ${boss.coords}, not beside the player at ${player.coords}" }
                 hold()
                 near?.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 advance(ticks = 1)
             }
-            check(NpcAttackChoosers.meleeReach(boss, player)) { "he never came beside the player at $from: he at ${boss.coords}" }
+            check(NpcAttackChoosers.meleeReach(boss, player)) {
+                "he never came beside the player at $from: he at ${boss.coords}; ticks:\n${trail.joinToString("\n")}\nnow ${state()}"
+            }
             advanceUntil({ KillLog.melees.any { it === boss } || "${MimicScript.KEY}:step" in BossSpecEngine.fired }, timeoutTicks = APPROACH_TICKS) {
                 "beside the player he never fought: he at ${boss.coords}, fired ${BossSpecEngine.fired}"
             }
@@ -472,6 +482,8 @@ class MimicFightTest {
         /** Diagonal off his south-west corner (his 5x5 at 2718-2722 x 4317-4321). */
         val CORNER = CoordGrid(2717, 4316, 1)
         const val APPROACH_TICKS = 40
+        /** Ticks of his state kept for a failure. */
+        const val TRAIL = 12
         const val PLAYER_HP = 99
         const val LOW_HP = 30
         const val STOMPS = 7

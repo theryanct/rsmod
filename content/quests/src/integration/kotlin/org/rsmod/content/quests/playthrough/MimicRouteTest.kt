@@ -22,6 +22,13 @@ import org.rsmod.content.bosses.mimic.MimicScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.game.area.AreaIndex
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
+import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -65,22 +72,38 @@ class MimicRouteTest {
                     val boss = found[0]
                     check(MimicMultiway.covers(player.coords)) { "the player at ${player.coords} is outside ${MimicMultiway.box}" }
                     val kills = player.collectionLog.kills[MimicScript.KEY] ?: 0
-                    // His tip: step out at once from under him (his step onto the player, then a stomp a tick), by a click
-                    // on the floor beside him; Attack is clicked again once the walk ends.
+                    // Played as the Wiki's strategy says: keep Protect from Melee on, walk off the tiles his sweets are
+                    // falling on, and leave his Third Age minions alone (nothing is gained by killing them). His tip: step out
+                    // at once from under him. Each is a click on the floor beside him; Attack is clicked again once the walk
+                    // ends.
                     var stepsOut = 0
+                    var dodged = 0
+                    val mimic = checkNotNull(MimicScript.live)
+                    val taken = HashMap<String, Int>()
+                    val previous = CombatHooks.listener
+                    CombatHooks.listener = HitsBySource(player, boss, mimic, taken)
                     val fight =
                         RealFight(
                             scope,
                             food = KIT.gear.food,
                             tick = {
+                                val falling = mimic.fallingOf(boss)
                                 if (under(boss.coords, player.coords)) {
                                     stepsOut++
-                                    with(scope) { player.moveGameClick(outFrom(boss.coords)) }
+                                    with(scope) { player.moveGameClick(besideAvoiding(boss.coords, falling, player.coords)) }
+                                } else if (player.coords in falling) {
+                                    dodged++
+                                    with(scope) { player.moveGameClick(besideAvoiding(boss.coords, falling, player.coords)) }
                                 }
                                 scope.advance()
                             },
                         )
-                    fight.fight(boss, KIT.pray, maxTicks = KILL_TICKS)
+                    try {
+                        fight.fight(boss, KIT.pray, maxTicks = KILL_TICKS)
+                    } finally {
+                        CombatHooks.listener = previous
+                        println("MIMIC-ROUTE-DAMAGE by source $taken; dodged sweets $dodged times")
+                    }
                     var waited = 0
                     while (player.collectionLog.kills[MimicScript.KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
                     check(player.collectionLog.kills[MimicScript.KEY] == kills + 1) { "his kill didn't count: ${player.collectionLog.kills[MimicScript.KEY]}" }
@@ -110,10 +133,44 @@ class MimicRouteTest {
     private fun under(sw: CoordGrid, at: CoordGrid): Boolean =
         at.level == sw.level && at.x in sw.x until sw.x + SIZE && at.z in sw.z until sw.z + SIZE
 
-    /** The middle tile beside one of his sides that is on his room's floor: south first, as the entry is. */
-    private fun outFrom(sw: CoordGrid): CoordGrid {
-        val sides = listOf(sw.translate(SIZE / 2, -1), sw.translate(SIZE / 2, SIZE), sw.translate(-1, SIZE / 2), sw.translate(SIZE, SIZE / 2))
-        return sides.first { it.x in FLOOR_X && it.z in FLOOR_Z }
+    /**
+     * A floor tile beside one of his sides (not a diagonal: his melee and the player's reach there), not [from], and no
+     * sweet falling on it; the nearest to [from] first.
+     */
+    private fun besideAvoiding(sw: CoordGrid, falling: List<CoordGrid>, from: CoordGrid): CoordGrid {
+        val beside =
+            (0 until SIZE).flatMap { i -> listOf(sw.translate(i, -1), sw.translate(i, SIZE), sw.translate(-1, i), sw.translate(SIZE, i)) }
+        return beside
+            .filter { it.x in FLOOR_X && it.z in FLOOR_Z && it != from && it !in falling }
+            .minByOrNull { it.chebyshevDistance(from) }
+            ?: error("no free tile beside him at $sw (sweets on $falling)")
+    }
+
+    /** Every hit queued on [player] in the fight, by its source: his own by type, his minions by their npc. */
+    private class HitsBySource(
+        private val player: Player,
+        private val boss: Npc,
+        private val mimic: MimicScript,
+        private val taken: MutableMap<String, Int>,
+    ) : CombatListener {
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+            if (target !== player || hit.damage <= 0) return
+            val source =
+                when {
+                    !hit.isFromNpc -> "other"
+                    hit.hitmark.npcSlot == boss.slotId -> if (hit.type == HitType.Typeless) "mimic sweets/stomp" else "mimic ${hit.type}"
+                    else -> mimic.minionsOf(boss).firstOrNull { it.slotId == hit.hitmark.npcSlot }?.type?.internalName ?: "npc ${hit.hitmark.npcSlot}"
+                }
+            taken.merge(source, hit.damage, Int::plus)
+        }
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {}
+
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {}
+
+        override fun attackDelay(player: Player, cycles: Int) {}
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {}
     }
 
     private companion object {
