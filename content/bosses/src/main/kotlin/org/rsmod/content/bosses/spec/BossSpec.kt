@@ -239,7 +239,9 @@ public object BossSpecFiles {
             "vardorvis",
             "amoxliatl",
             "demonic_gorilla",
+            "alchemical_hydra",
             "duke_sucellus",
+            "kraken",
             "corporeal_beast",
         )
 

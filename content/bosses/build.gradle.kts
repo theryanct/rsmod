@@ -31,6 +31,9 @@ dependencies {
     integrationImplementation(projects.content.interfaces.collectionLog)
     integrationImplementation(projects.engine.routefinder)
     integrationImplementation(projects.api.registry)
+    // AlchemicalHydraAnimRigsTest: each seq his script plays, on his form's rig (SeqSkeletons reads the cache).
+    integrationImplementation(projects.content.other.animLog)
+    integrationImplementation(libs.openrs2.cache)
 }
 
 // The boss specs live beside the module (content/bosses/specs) and ship as resources.

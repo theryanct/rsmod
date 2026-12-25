@@ -20,6 +20,8 @@ loc	41031	op5	Build	out of scope, Ryan 12-13: POH League hall space poh_leagueha
 loc	41032	op5	Build	out of scope, Ryan 12-13: POH League hall space poh_leaguehall_rug_side_hotspot
 loc	41033	op5	Build	out of scope, Ryan 12-13: POH League hall space poh_leaguehall_rug_corner_hotspot
 loc	41034	op5	Build	out of scope, Ryan 12-13: POH League hall space poh_leaguehall_accomplishment_scroll_hotspot
+loc	30179	op1	Climb-down	Kraken Cove's roped hole west of his room: Wiki Kraken_Cove, currently inaccessible to players (no in-game line known)
+npc	493	op2	Disturb	Kraken Cove's cave kraken whirlpool: default combat runs it (PvNCombatScript.kt:46, onDefaultOpNpc2), labelled Disturb, not Attack
 loc	14830	op1	Activate	bound at runtime: WildernessObelisks.kt:93 (bind(ObeliskLocs.level_19), a helper the static scan can't follow; wilderness_portal_stone_4), rsmod-backlog#1532
 loc	14830	op2	Teleport to Destination	bound at runtime: WildernessObelisks.kt:97 (bind(ObeliskLocs.level_19), a helper the static scan can't follow; wilderness_portal_stone_4), rsmod-backlog#1532
 loc	14830	op3	Set Destination	bound at runtime: WildernessObelisks.kt:101 (bind(ObeliskLocs.level_19), a helper the static scan can't follow; wilderness_portal_stone_4), rsmod-backlog#1532
