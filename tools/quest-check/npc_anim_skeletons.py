@@ -88,9 +88,12 @@ def seq_delays(d):
 
 
 def server_ticks(delays):
-    """SeqType.tickDuration as the server computes it: delays are read into a ShortArray, so a
-    delay over 32767 (a "hold" frame, e.g. 34464) turns negative and is NOT dropped as > 30."""
-    v = [x - 0x10000 if x > 0x7FFF else x for x in delays]
+    """SeqType.tickDuration as the server computes it: each delay read unsigned (`and 0xFFFF`), so a
+    "hold" last frame over 32767 (e.g. 34464) is dropped as > 30 with the 5-frame buffer (3993
+    swan_queen_death: 4 ticks), not summed as a negative number. Until the engine line reads it the
+    same way, no npcs.toml row may use one of the 8 seqs with such a frame (2893 3993 4305 4338 4775
+    5449 5456 9006): this lint would pass a death the server cannot play."""
+    v = [x & 0xFFFF for x in delays]
     while v and v[-1] > 30: v.pop()
     buf = 5 if len(v) != len(delays) else 0
     return math.ceil((sum(v) + buf) * 20 / 600)

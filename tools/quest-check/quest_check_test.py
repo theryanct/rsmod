@@ -733,6 +733,17 @@ def case_importer_exports():
     return bool(used) and r.stdout.strip() == "[]", f"used={used} missing={r.stdout.strip()} {r.stderr[-200:]}"
 
 
+def case_anim_server_ticks_hold_frame():
+    """npc_anim_skeletons.server_ticks reads delays unsigned like SeqType.tickDuration: 3993
+    swan_queen_death ([5 x19, 34464]) is 4 ticks; an ordinary seq is unchanged; a delay of -31072
+    (the same frame through a signed read) counts as 34464."""
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import npc_anim_skeletons as n; "
+            "print(n.server_ticks([5] * 19 + [34464]), n.server_ticks([4, 4, 4, 4]), "
+            "n.server_ticks([3] * 10 + [40]), n.server_ticks([5] * 19 + [-31072]))")
+    r = subprocess.run([PY, "-I", "-c", code, HERE], capture_output=True, text=True)
+    return r.stdout.split() == ["4", "1", "2", "4"], f"{r.stdout.strip()} {r.stderr[-200:]}"
+
+
 def case_silent_progress_negated_wants():
     """silent_progress_npcs reads `wants = { !player.isQuestComplete(Q) }`: a mid-quest state the
     registration wants is not a silent window (Doric's Quest was a false positive before)."""
@@ -892,6 +903,7 @@ def case_runtime_spawn_known():
 
 
 CASES = [
+    ("npc_anim_skeletons: server_ticks reads a hold frame unsigned (3993 = 4 ticks), other seqs unchanged", case_anim_server_ticks_hold_frame),
     ("silent_progress_npcs: a negated wants (!isQuestComplete) is read, state 10 is not a silent window", case_silent_progress_negated_wants),
     ("silent_progress_npcs: a looped npc list is silent unless every npc is a dialogue vendor", case_silent_vendor_loop),
     ("transport_ap_shadow: pass: the ap-bound loc has no transport row", case_ap_shadow_clean_passes),
