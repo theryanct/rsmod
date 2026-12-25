@@ -21,11 +21,11 @@ import org.rsmod.map.zone.ZoneKey
 
 /**
  * The Gauntlet and the Crystalline Hunllef on the real map with every live script (bosses specs/crystalline_hunllef.toml,
- * hunllef/Hunllef.kt, hunllef/HunllefGauntlet.kt): from the lobby the Teleport Platform's Channel lands by Prifddinas'
+ * hunllef/Hunllef.kt, hunllef/HunllefGauntlet.kt): from the lobby the Teleport Platform's Channel lands by the Prifddinas
  * portal and the portal's Enter lands back in the lobby; the entrance's Enter, with nothing carried or worn, gives the
  * kit and lands in his room, where the arena spawns him; an egniol potion drinks down to nothing; the kit's bow fights
  * him for real until he dies (his hitpoints lowered once a blow has landed), which puts the player in the lobby without
- * the kit; the chest's Open pays the shards. The second test leaves by the barrier's Escape instead.
+ * the kit; the chest's Open pays the shards. The second test leaves by the barrier (Escape) instead.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -124,7 +124,7 @@ class HunllefRouteTest {
     }
 
     @Test
-    fun GameTestState.`strict - in by the entrance and out by the barrier's Escape, the kit taken`() {
+    fun GameTestState.`strict - in by the entrance and out by the barrier, the kit taken`() {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
         runPlaythrough(
@@ -172,9 +172,11 @@ class HunllefRouteTest {
         return found[0]
     }
 
-    private fun fight(boss: Npc, p: Player): String =
-        "he is at ${boss.coords} as ${boss.visType.internalName} hp ${boss.hitpoints}, the player at ${p.coords} " +
-            "hp ${p.hitpoints}, interaction ${p.interaction}"
+    private fun fight(boss: Npc, p: Player): String {
+        val him = "he is at ${boss.coords} as ${boss.visType.internalName} hp ${boss.hitpoints}"
+        val them = "the player at ${p.coords} hp ${p.hitpoints}, interaction ${p.interaction}"
+        return "$him, $them"
+    }
 
     private fun GameTestState.owed(p: Player): Int =
         p.vars[checkNotNull(cacheTypes.varps.values.firstOrNull { it.internalName == "hunllef_owed" }) { "no varp hunllef_owed" }]
@@ -194,7 +196,7 @@ class HunllefRouteTest {
         val ENTRANCE_AT = CoordGrid(3032, 6128, 1)
         val PLATFORM_AT = CoordGrid(3032, 6123, 1)
         val CHEST_AT = CoordGrid(3027, 6123, 1)
-        /** Prifddinas' Gauntlet Portal (map probe). */
+        /** The Gauntlet Portal in Prifddinas (map probe). */
         val PRIF_OUT = CoordGrid(3229, 6114, 0)
         /** specs/crystalline_hunllef.toml [arena]: the entry's land, his spawn; the room's south barrier. */
         val ROOM_LAND = CoordGrid(1911, 5682, 1)

@@ -236,8 +236,9 @@ class HunllefFightTest {
 
     private fun GameTestScope.state(h: Npc): String {
         val p = script().prayerSwitch
-        return "hunllef as ${h.visType.internalName} hp=${h.hitpoints} prays=${p.protecting(h)} hits=${p.hits(h)} " +
-            "style=${script().style(h)} inStyle=${script().inStyle(h)}; player hp=${player.hitpoints} at ${player.coords}"
+        val him = "hunllef as ${h.visType.internalName} hp=${h.hitpoints} prays=${p.protecting(h)} hits=${p.hits(h)}"
+        val style = "style=${script().style(h)} inStyle=${script().inStyle(h)}"
+        return "$him $style; player hp=${player.hitpoints} at ${player.coords}"
     }
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
