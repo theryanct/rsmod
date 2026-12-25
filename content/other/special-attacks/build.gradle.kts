@@ -21,4 +21,5 @@ dependencies {
     integrationImplementation(projects.api.spells)
     integrationImplementation(projects.content.generic.genericPoison)
     integrationImplementation(libs.rsprot.api)
+    integrationImplementation(projects.api.net)
 }
