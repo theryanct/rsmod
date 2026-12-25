@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
@@ -31,6 +32,7 @@ class FoodRulesEatTest {
     fun GameTestState.`purple sweets heal 1 to 3 and give 10 percent run energy`() =
         runGameTest(Eating::class) {
             player.setBaseLevel(stats.hitpoints, 99)
+            val gain = constants.run_max_energy / 10
             val seen = HashSet<Int>()
             repeat(SWEETS) {
                 player.setCurrentLevel(stats.hitpoints, 10)
@@ -39,9 +41,19 @@ class FoodRulesEatTest {
                 val heal = player.hitpoints - 10
                 assertTrue(heal in 1..3) { "purple sweets healed $heal" }
                 seen += heal
-                assertEquals(constants.run_max_energy / 10, player.runEnergy) { "run energy after purple sweets" }
+                // eat() waits 3 ticks, and standing regains 15 + Agility / 10 a tick on top.
+                assertTrue(player.runEnergy in gain..gain + 3 * (15 + 99 / 10)) { "run energy ${player.runEnergy}" }
             }
             assertTrue(seen.size > 1) { "$SWEETS purple sweets always healed $seen" }
+        }
+
+    @Test
+    fun GameTestState.`a stack of purple sweets loses one a click`() =
+        runGameTest(Eating::class) {
+            player.setBaseLevel(stats.hitpoints, 99)
+            player.setCurrentLevel(stats.hitpoints, 10)
+            eat("trail_sweets", count = 3)
+            assertEquals(2, player.inv[0]?.count) { "a stack of 3 after one click" }
         }
 
     @Test
@@ -63,13 +75,56 @@ class FoodRulesEatTest {
             assertTrue(3 + level * 7 / 100 in seen && 6 + level * 14 / 100 in seen) { "$KEBABS kebabs healed only $seen" }
         }
 
-    private fun GameTestScope.eat(name: String) {
+    @Test
+    fun GameTestState.`the amazing kebab raises melee by 2 through Eating`() =
+        runGameTest(Eating::class) {
+            player.setBaseLevel(stats.hitpoints, 99)
+            player.setCurrentLevel(stats.hitpoints, 10)
+            for (stat in listOf(stats.attack, stats.strength, stats.defence)) {
+                player.setBaseLevel(stat, 50)
+                player.setCurrentLevel(stat, 50)
+            }
+            // The Effects roll (0 of 0..31: the amazing kebab).
+            eat("kebab") { random.next = 0 }
+            for (stat in listOf(stats.attack, stats.strength, stats.defence)) {
+                assertEquals(52, player.stat(stat)) { "$stat after the amazing kebab" }
+            }
+            assertEquals(10 + 7 + 99 * 24 / 100, player.hitpoints)
+            assertMessageSent(FoodRules.AMAZING)
+        }
+
+    @Test
+    fun GameTestState.`a dodgy kebab drains the random skill by 3 through Eating, not under 2`() =
+        runGameTest(Eating::class) {
+            player.setBaseLevel(stats.hitpoints, 99)
+            player.setBaseLevel(stats.attack, 10)
+            player.setCurrentLevel(stats.attack, 10)
+            // The Effects roll (30: a random skill drained by 3), then the skill (0: Attack).
+            eat("kebab") {
+                random.next = 30
+                random.then = 0
+            }
+            assertEquals(7, player.stat(stats.attack)) { "Attack 10 after the dodgy kebab" }
+            assertMessageSent(FoodRules.DODGY)
+            assertMessageSent("Eating the kebab has damaged your Attack stat.")
+            player.setBaseLevel(stats.attack, 2)
+            player.setCurrentLevel(stats.attack, 2)
+            eat("kebab") {
+                random.next = 30
+                random.then = 0
+            }
+            assertEquals(2, player.stat(stats.attack)) { "Attack 2 is not drained" }
+        }
+
+    /** One Eat click on [name] (a stack of [count]) in slot 0; [pin] runs just before the click. */
+    private fun GameTestScope.eat(name: String, count: Int = 1, pin: GameTestScope.() -> Unit = {}) {
         val food = objTypes.values.first { it.internalName == name }
         val op = food.iop.indexOfFirst { it.equals("Eat", ignoreCase = true) } + 1
         assertTrue(op > 0) { "$name has no Eat op: ${food.iop.toList()}" }
-        player.inv[0] = InvObj(food)
+        player.inv[0] = InvObj(food, count)
         // Eating refuses while the player's clock is below 0, as it is before the first tick.
         advance(ticks = 1)
+        pin()
         player.withProtectedAccess {
             when (op) {
                 1 -> opHeld1(0)
@@ -81,7 +136,7 @@ class FoodRulesEatTest {
         }
         // Past the 3-tick eat delay before the next bite.
         advance(ticks = 3)
-        assertEquals(null, player.inv[0]) { "the $name wasn't eaten" }
+        if (count == 1) assertEquals(null, player.inv[0]) { "the $name wasn't eaten" }
     }
 
     private companion object {

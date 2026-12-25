@@ -73,8 +73,8 @@ food	cooked_mystery_meat	5	eat	-	0
 food	cooked_oomlie	14	eat	-	0
 food	cooked_rabbit	5	eat	-	0
 food	cooked_ugthanki_meat	3	eat	-	0
-food	cup_damiana_tea	3	drink	-	0
-food	cup_damiana_tea_milky	3	drink	-	0
+food	cup_damiana_tea	4	drink	-	0
+food	cup_damiana_tea_milky	4	drink	-	0
 food	cup_of_nettletea	3	drink	-	0
 food	cup_of_nettletea_milky	3	drink	-	0
 food	cup_of_tea	3	drink	cup_empty	0
@@ -317,7 +317,7 @@ food	triangle_sandwich	6	eat	-	0
 food	trout	7	eat	-	0
 food	tuna	10	eat	-	0
 food	ugthanki_kebab	19	eat	-	0
-food	ugthanki_kebab_bad	19	eat	-	0
+food	ugthanki_kebab_bad	0	eat	-	0
 food	varlamorian_kebab	4	eat	-	0
 food	veg_ball	12	eat	-	0
 food	vegetable_batta	11	eat	-	0

@@ -75,9 +75,60 @@ class FoodRulesTest {
     }
 
     @Test
+    fun `the page ranges of frog spawn, snail meats and slimy eel`() {
+        val pages =
+            listOf(
+                "giant_frogspawn" to 3..6,
+                "snail_corpse_cooked1" to 5..7,
+                "snail_corpse_cooked2" to 5..8,
+                "snail_corpse_cooked3" to 7..9,
+                "mort_slimey_eel_cooked" to 6..10,
+            )
+        for ((obj, range) in pages) {
+            assertEquals(range.first, heal(obj, 99, low)) { "$obj's lowest" }
+            assertEquals(range.last, heal(obj, 99, high)) { "$obj's highest" }
+        }
+    }
+
+    @Test
+    fun `a kebab drain leaves a stat at 2 or less alone and never takes one under 2`() {
+        // Wiki "Kebab": "Does not drain the stat under level 2."
+        for ((level, after) in listOf(1 to 1, 2 to 2, 3 to 2, 4 to 2, 5 to 2, 6 to 3, 99 to 96)) {
+            assertEquals(after, FoodRules.drained(level, 3)) { "level $level drained by 3" }
+        }
+        assertEquals(2, FoodRules.drained(5, 4))
+    }
+
+    @Test
+    fun `the kebab messages are the Effects table's`() {
+        assertEquals(listOf(FoodRules.AMAZING), FoodRules.kebab(0, 50).say)
+        assertEquals(listOf(FoodRules.GOOD), FoodRules.kebab(1, 50).say)
+        assertTrue(FoodRules.kebab(9, 50).say.isEmpty()) { "3 + 7% says the plain heal line" }
+        assertEquals(listOf("That kebab didn't seem to do a lot."), FoodRules.kebab(29, 50).say)
+        assertEquals(listOf(FoodRules.DODGY, FoodRules.DAMAGED), FoodRules.kebab(30, 50).ill)
+        assertEquals(2, FoodRules.kebab(31, 50).ill.size)
+        assertEquals(FoodRules.EXTRA_HOT, FoodRules.superKebab(0, 50).eatText)
+        assertEquals(listOf(FoodRules.DODGY, FoodRules.DAMAGED), FoodRules.superKebab(31, 50).ill)
+    }
+
+    @Test
+    fun `a Varlamorian kebab is 3, 8, 20 and 1 of 32 and never drains`() {
+        val all = (0..31).map { FoodRules.varlamorianKebab(it, 99) }
+        assertEquals(3, all.count { it.melee == 2 && it.heal == 7 + 23 })
+        assertEquals(8, all.count { it.heal == 6 + 13 })
+        assertEquals(20, all.count { it.heal == 3 + 6 })
+        assertEquals(1, all.count { it.heal == 0 })
+        assertTrue(all.none { it.drainRandom > 0 || it.melee < 0 })
+    }
+
+    @Test
     fun `every ruled food is a food tsv row, and the rest keep their number`() {
         val objs = FoodData.foods.map { it.obj }.toSet()
         assertTrue(FoodRules.objs.all { it in objs }) { "not in food.tsv: ${FoodRules.objs - objs}" }
         assertEquals(tsv("shark"), heal("shark", 99, high))
+        // Wiki: a cup of damiana tea "restores 4 hitpoints"; a strange-smelling ugthanki kebab "will usually heal nothing".
+        assertEquals(4, tsv("cup_damiana_tea"))
+        assertEquals(4, tsv("cup_damiana_tea_milky"))
+        assertEquals(0, tsv("ugthanki_kebab_bad"))
     }
 }

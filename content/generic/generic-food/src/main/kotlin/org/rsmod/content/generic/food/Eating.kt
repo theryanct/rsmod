@@ -12,6 +12,7 @@ import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
@@ -23,6 +24,8 @@ import org.rsmod.content.generic.food.FoodData.Food
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.stat.StatType
+import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -40,7 +43,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class Eating
 @Inject
-constructor(private val objTypes: ObjTypeList, private val diaries: AchievementDiaries) : PluginScript() {
+constructor(
+    private val objTypes: ObjTypeList,
+    private val statTypes: StatTypeList,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     private val logger = InlineLogger()
 
     /** Map clock of each player's next allowed normal / combo bite, by player uid. */
@@ -113,10 +120,12 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         }
         for (stat in MELEE) {
             if (eaten.melee > 0) statBoost(stat, eaten.melee, 0)
-            if (eaten.melee < 0) statDrain(stat, -eaten.melee, 0)
+            if (eaten.melee < 0) drain(stat, -eaten.melee)
         }
+        var drainedName: String? = null
         if (eaten.drainRandom > 0) {
-            statDrain(NOT_HITPOINTS[random.of(0, NOT_HITPOINTS.size - 1)], eaten.drainRandom, 0)
+            val stat = NOT_HITPOINTS[random.of(0, NOT_HITPOINTS.size - 1)]
+            if (drain(stat, eaten.drainRandom)) drainedName = statTypes[stat].displayName
         }
         if (eaten.energyPercent > 0) {
             val gain = constants.run_max_energy * eaten.energyPercent / 100
@@ -128,11 +137,26 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
             mes("You eat the oomlie meat; it tastes very gamy.")
             diaries.complete(player, DiaryTask.KaramjaOomlie)
         } else {
-            mes(EatingHooks.text(food.obj) ?: if (food.drink) "You drink the $name." else "You eat the $name.")
+            val plain = if (food.drink) "You drink the $name." else "You eat the $name."
+            mes(eaten.eatText ?: EatingHooks.text(food.obj) ?: plain)
         }
-        if (player.hitpoints > max(before, 0) && !food.drink) {
-            mes("It heals some health.")
+        val healed = player.hitpoints > max(before, 0)
+        when {
+            !healed && eaten.fullSay != null -> mes(eaten.fullSay)
+            eaten.say.isNotEmpty() -> eaten.say.forEach { mes(it) }
+            healed && !food.drink -> mes("It heals some health.")
         }
+        // "Only the first message is displayed if the random stat is level 2 or less" (Kebab).
+        if (drainedName != null) eaten.ill.forEach { mes(it.format(drainedName)) }
+        return true
+    }
+
+    /** A kebab's drain of [stat] by [by] (FoodRules.drained: never under 2); true if it took anything. */
+    private fun ProtectedAccess.drain(stat: StatType, by: Int): Boolean {
+        val level = player.stat(stat)
+        val loss = level - FoodRules.drained(level, by)
+        if (loss <= 0) return false
+        statDrain(stat, loss, 0)
         return true
     }
 
