@@ -278,6 +278,7 @@ public object BossSpecFiles {
             "the_mimic",
             "phantom_muspah",
             "blue_moon",
+            "eclipse_moon",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
