@@ -1161,9 +1161,10 @@ main = { type = "string", source = "person" }
 
 ["attacks[]"]
 name = { type = "string", source = "person" }
-style = { type = "enum", source = "wiki", values = ["melee_crush", "melee_stab", "magic", "ranged"] }
+style = { type = "enum", source = "wiki", values = ["melee_crush", "melee_stab", "magic", "ranged", "typeless"] }
 max_hit = { type = "int", source = "wiki" }
 speed = { type = "int", source = "wiki" }
+when = { type = "string", source = "person" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }
@@ -1188,13 +1189,13 @@ class BossSpecTool(unittest.TestCase):
     NPC = '[npc]\nmain = "jelly"\n'
     EFFECTS = '[[specials]]\nname = "s"\n[[specials.effects]]\neffect = "freeze"\nparams = { ticks = 2 }\n'
 
-    def check(self, spec, styles="[[Magic]]", max_hit="7", more=""):
+    def check(self, spec, styles="[[Magic]]", max_hit="7", more="", npcs="1\tjelly\n"):
         """(passed, what it printed)"""
         d = tempfile.mkdtemp(prefix="bossspec-")
         try:
             page = "{{Infobox Monster\n|name = Jelly\n|max hit = %s\n|attack style = %s\n%s}}\n" % (max_hit, styles, more)
             for name, text in (("schema.toml", BOSS_SCHEMA), ("jelly.toml", spec), ("Jelly.wiki", page),
-                               ("npc.sym", "1\tjelly\n"), ("seq.sym", "")):
+                               ("npc.sym", npcs), ("seq.sym", "")):
                 with open(os.path.join(d, name), "w", encoding="utf-8") as fh:
                     fh.write(text)
             tool = os.path.join(REPO, "tools", "bosses", "wiki_boss_spec.py")
@@ -1215,6 +1216,52 @@ class BossSpecTool(unittest.TestCase):
 
     def attack(self, style, max_hit):
         return self.QUEST + self.NPC + '[[attacks]]\nname = "a"\nstyle = "%s"\nmax_hit = %d\n' % (style, max_hit)
+
+    def test_an_attack_of_a_form_takes_that_forms_max_hits(self):
+        """The Phantom Muspah's shielded form (Infobox version 2 here) hits 72/79 where his first form hits 61/72: an
+        attack `when` that form is checked against its own version, the others against the boss's."""
+        box = dict(styles="[[Ranged]], [[Magic]]", max_hit="61 ([[Ranged]]), 72 ([[Magic]])",
+                   more="|id1 = 1\n|id2 = 2\n|max hit2 = 72 ([[Ranged]]), 79 ([[Magic]])\n", npcs="1\tjelly\n2\tjelly_shielded\n")
+        spec = self.QUEST + self.NPC + ('[[attacks]]\nname = "a"\nstyle = "ranged"\nmax_hit = 61\n'
+                                        '[[attacks]]\nname = "b"\nstyle = "ranged"\nmax_hit = %d\nwhen = "jelly_shielded"\n')
+        self.passes(spec % 72, **box)
+        self.fails("attacks.max_hit: 61 -> 72", spec % 61, **box)
+
+    def form_box(self, max_hit2, styles2="[[Stab]]"):
+        """The Phantom Muspah's first two versions: 61/72 for Ranged and Magic, then his melee form (Stab)."""
+        return dict(styles="[[Ranged]], [[Magic]]", max_hit="61 ([[Ranged]]), 72 ([[Magic]])",
+                    more="|id1 = 1\n|id2 = 2\n|max hit2 = %s\n|attack style2 = %s\n" % (max_hit2, styles2),
+                    npcs="1\tjelly\n2\tjelly_melee\n")
+
+    def form_spec(self, style, max_hit):
+        return self.QUEST + self.NPC + ('[[attacks]]\nname = "a"\nstyle = "ranged"\nmax_hit = 61\n'
+                                        '[[attacks]]\nname = "b"\nstyle = "%s"\nmax_hit = %d\nwhen = "jelly_melee"\n' % (style, max_hit))
+
+    def test_a_forms_one_unlabelled_max_hit_is_checked(self):
+        """The Phantom Muspah's melee form (version 2 here): "34", no label. It was never compared, so any number passed."""
+        self.passes(self.form_spec("melee_stab", 34), **self.form_box("34"))
+        self.fails("attacks.max_hit: 33 -> 34", self.form_spec("melee_stab", 33), **self.form_box("34"))
+
+    def test_a_form_without_a_max_hit_for_the_style_is_red(self):
+        """A form's version labels other styles only, or gives no max hit at all: red, never a silent pass."""
+        why = "gives no max hit for it"
+        self.fails(why, self.form_spec("melee_stab", 34), **self.form_box("40 ([[Magic]])"))
+        self.fails(why, self.form_spec("melee_stab", 34), **self.form_box("Unknown"))
+        # The same spec with the style's own label passes (the cases above are not dead).
+        self.passes(self.form_spec("melee_stab", 34), **self.form_box("34 ([[Melee]]), 40 ([[Magic]])"))
+
+    def test_a_forms_max_hits_by_other_labels_bound_the_attack(self):
+        """The Alchemical Hydra's forms: "35 (default), 52 (empowered)", labels that are no style. Vet'ion's enraged form:
+        one "44" for Slash and Magic. Neither pins a style, so the attack may hit no more than the highest; more is red,
+        and a typeless hit (no Infobox style) is not compared."""
+        box = self.form_box("35 (default), 52 (empowered)", "[[Ranged]], [[Magic]]")
+        self.passes(self.form_spec("ranged", 35), **box)
+        self.passes(self.form_spec("ranged", 52), **box)
+        self.fails("53 is above the Infobox's version 2 highest", self.form_spec("ranged", 53), **box)
+        self.passes(self.form_spec("typeless", 99), **box)
+        two = self.form_box("44", "[[Slash]], [[Magic]]")
+        self.passes(self.form_spec("melee_stab", 35), **two)
+        self.fails("45 is above the Infobox's version 2 highest", self.form_spec("melee_stab", 45), **two)
 
     def test_two_hits_of_seven(self):
         """Karamel's box: "20 (Ranged), 7x2 (Magic)" was read as 2."""
