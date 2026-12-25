@@ -86,6 +86,25 @@ class HunterMeatsTest {
         }
 
     @Test
+    fun GameTestState.`many players' second heals land on the same tick`() =
+        runGameTest(Eating::class) {
+            val meat = objTypes.values.first { it.internalName == "kyatt_cooked" }
+            val op = meat.iop.indexOfFirst { it.equals("Eat", ignoreCase = true) } + 1
+            val players = listOf(player) + (1 until CROWD).map { registerPlayer(player.coords.translate(it % 8, it / 8)) }
+            for (p in players) {
+                p.setBaseLevel(stats.hitpoints, 99)
+                p.setCurrentLevel(stats.hitpoints, LOW)
+                p.inv[0] = InvObj(meat)
+            }
+            advance(ticks = 1)
+            // All bite on one tick: all second heals are due on one tick.
+            for (p in players) p.withProtectedAccess { if (op == 1) opHeld1(0) else opHeld2(0) }
+            advance(ticks = HunterMeats.DELAY + 2)
+            val wrong = players.filter { it.hitpoints != LOW + 9 + 8 }.map { it.hitpoints }
+            assertTrue(wrong.isEmpty()) { "${wrong.size} of $CROWD without both heals: $wrong" }
+        }
+
+    @Test
     fun GameTestState.`a second heal pending at logout never lands`() =
         runGameTest(Eating::class) {
             low()
@@ -132,6 +151,8 @@ class HunterMeatsTest {
 
     private companion object {
         const val LOW = 10
+        /** Players whose second heals land on one tick. */
+        const val CROWD = 24
         /** The most a tick's own run energy recovery gives (PlayerRunUpdateProcessor: 15 + agility/10, no graceful). */
         const val RECOVERY = 25
         /** Wiki "Food/All food" notes (rsmod-backlog#1546): the second number of each. */

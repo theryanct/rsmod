@@ -93,7 +93,9 @@ constructor(
     private fun landSecondHeals() {
         if (pendingMeat.isEmpty()) return
         val now = clock.cycle
-        for ((player, meat) in pendingMeat.entries.filter { it.value.at <= now }) {
+        // A copy first: the loop removes from the map, and an IdentityHashMap's entries are live.
+        val due = pendingMeat.entries.map { it.key to it.value }.filter { it.second.at <= now }
+        for ((player, meat) in due) {
             pendingMeat.remove(player)
             if (!player.isSlotAssigned || player.hitpoints <= 0) continue
             player.statHeal(stats.hitpoints, meat.second.heal, 0)
