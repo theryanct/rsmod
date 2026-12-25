@@ -137,9 +137,5 @@ cata_boss_altar_open_w	attack_anim	Skotizo's awakened altar never attacks (Wiki:
 ds2_dragon_head_lit	attack_anim	DS2 forge's dragon head: a spell target only (no Attack op, never fights or dies); human default kept
 ds2_dragon_head_lit	defend_anim	DS2 forge's dragon head: a spell target only (no Attack op, never fights or dies); human default kept
 ds2_dragon_head_lit	death_anim	DS2 forge's dragon head: a spell target only (no Attack op, never fights or dies); human default kept
-rat_boss_instance	death_anim	His own death npc_rat_boss_death_01 (skeleton 2191, his idle rig) has no frame data, so 0 ticks: the boss spec [npc] death_ticks = 6 (estimate, jmaow) times it in NpcDeath
-vardorvis	death_anim	His own death npc_vardorvis_01_death_01 (skeleton 2151, his idle rig) has no frame data, so 0 ticks: the boss spec [npc] death_ticks = 5 (estimate, the fork's barrier delay) times it in NpcDeath
-amoxliatl	death_anim	Her own death amoxliatl_death (skeleton 2244, her idle rig) has no frame data, so 0 ticks: the boss spec [npc] death_ticks = 5 (estimate, unsourced) times it in NpcDeath
-duke_sucellus_awake	death_anim	His own death npc_duke_sucellus01_death_01 (skeleton 2134, his idle rig) has no frame data, so 0 ticks: the boss spec [npc] death_ticks = 5 (estimate, as Vardorvis and Amoxliatl) times it in NpcDeath
 dark_core	attack_anim	Corp dark energy core: never attacks (Wiki attack style None; its leech is the boss script, no anim); its rig 354 has only idle and walk
 dark_core	death_anim	Corp dark energy core: no death seq on its rig 354 (idle and walk only); the human default only times its 2-tick death, then its ashes
