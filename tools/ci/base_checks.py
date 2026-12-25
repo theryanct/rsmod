@@ -442,6 +442,80 @@ def changed_files(base="origin/main"):
     return affected_tests.git("diff", "--name-only", f"{base}...HEAD").splitlines()
 
 
+MUST_PICK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "must_pick.tsv")
+CLASS_RX = re.compile(r"(?:[a-z][a-z0-9_]*\.)+[A-Z][A-Za-z0-9_]*")
+QUEST_TASK = ":content:quests:integration"
+
+
+def must_changed(base="origin/main"):
+    """The changed files for must_pick.tsv, renames as delete + add (a renamed file still meets its row by its old path).
+    Raises when git can't tell (no repository, no base ref)."""
+    return affected_tests.git("diff", "--no-renames", "--name-only", f"{base}...HEAD").splitlines()
+
+
+def must_rows(text):
+    """([(path, class, why)], problems) of must_pick.tsv's text: three tab cells, a path, a class with its package, a
+    reason. A row it can't read is a problem, never skipped."""
+    rows, bad = [], []
+    for i, x in enumerate(text.splitlines(), 1):
+        if not x.strip() or x.startswith("#"):
+            continue
+        c = x.split("\t")
+        if len(c) != 3 or not c[0].strip() or c[0] != c[0].strip() or not CLASS_RX.fullmatch(c[1]) or not c[2].strip():
+            bad.append(f"must_pick.tsv line {i}: not <path> TAB <package.Class> TAB <why>: {x[:120]!r}")
+        else:
+            rows.append(tuple(c))
+    return rows, bad
+
+
+def test_task(cls, root="."):
+    """The Gradle task that runs [cls]: its one source file under <module>/src/integration or src/test, or None."""
+    rel = cls.replace(".", "/") + ".kt"
+    hits = []
+    for top in PROJECT_ROOTS:
+        for d, subs, files in os.walk(os.path.join(root, top)):
+            subs[:] = [s for s in subs if s not in ("build", ".gradle", "node_modules")]
+            for kind, task in (("integration", "integration"), ("test", "test")):
+                tail = os.path.join("src", kind, "kotlin")
+                if d.replace("\\", "/").endswith("/" + tail.replace("\\", "/")) and os.path.isfile(os.path.join(d, rel)):
+                    module = os.path.relpath(d, root).replace("\\", "/")[: -len("/src/" + kind + "/kotlin")]
+                    hits.append(":" + module.replace("/", ":") + ":" + task)
+    return hits[0] if len(hits) == 1 else None
+
+
+def must_add(tasks_text, tests, changed, rows, task_of):
+    """(tasks, tests, notes, problems): what the focused run runs once must_pick.tsv's rows for the changed files are in.
+    It only ADDS: a missing module's task joins the tasks; with --tests patterns, the class joins them (with none, the
+    added module runs whole). Every module and pattern given stays. A class no task can be found for, or the whole quest
+    module added to a run without patterns (that is a full run, which needs base), is a problem."""
+    tasks = tasks_text.split()
+    pats = [x.strip() for x in tests.split(",") if x.strip()]
+    given = (list(tasks), list(pats))
+    notes, bad = [], []
+    for path, cls, why in rows:
+        hit = [c for c in changed if c == path or (path.endswith("/") and c.startswith(path))]
+        if not hit:
+            continue
+        task = task_of(cls)
+        if task is None:
+            bad.append(f"must_pick.tsv: {cls}: no one test source of that name under {', '.join(PROJECT_ROOTS)}")
+            continue
+        added = []
+        if task not in tasks:
+            if not pats and task == QUEST_TASK:
+                bad.append(f"must_pick.tsv: {cls} would add the whole quest module to a run without patterns (a full run)")
+                continue
+            tasks.append(task)
+            added.append(f"task {task}")
+        if pats and cls not in pats:
+            pats.append(cls)
+            added.append(f"tests {cls}")
+        if added:
+            notes.append(f"MUST-PICK added {' and '.join(added)}: {hit[0]} changed ({why})")
+    return (tasks_text if tasks == given[0] else " ".join(tasks),
+            tests if pats == given[1] else ",".join(pats), notes, bad)
+
+
 def left_out(changed, read=lambda c: open(PLAYTHROUGHS + c + ".kt", encoding="utf-8").read()):
     """The sweeps base leaves to the full run: all but those whose own file or named data file changed."""
     data = {os.path.basename(c) for c in changed if not c.endswith((".kt", ".kts"))}
@@ -729,10 +803,33 @@ def main(argv):
         return 1 if bad else 0
     if cmd == "split" and len(argv) == 3:
         import json
+        # must_pick.tsv (run 51823390774): a changed file with a row adds its test. A diff or a list that can't be read
+        # stops the run (fail closed), it is never skipped.
+        # The step writes what this prints into $GITHUB_OUTPUT: a line break in an input could add a parts= or count= line.
+        broken = [n for n, v in (("modules", argv[1]), ("tests", argv[2])) if "\r" in v or "\n" in v]
+        if broken:
+            print(f"::error::split: the {' and '.join(broken)} input holds a line break", file=sys.stderr)
+            return 1
+        try:
+            changed = must_changed()
+            with open(MUST_PICK, encoding="utf-8") as f:
+                rows, bad_rows = must_rows(f.read())
+        except (OSError, subprocess.CalledProcessError) as e:
+            why = (e.stderr or "").strip()[-200:] if isinstance(e, subprocess.CalledProcessError) else str(e)
+            print(f"::error::split: must_pick: can't read the changed files (git diff origin/main...HEAD, needs a checkout"
+                  f" with origin/main) or must_pick.tsv: {why}", file=sys.stderr)
+            return 1
+        tasks_text, tests, notes, bad_pick = must_add(argv[1], argv[2], changed, rows, test_task)
+        for x in notes:
+            print(x, file=sys.stderr)  # stderr: stdout is the job's $GITHUB_OUTPUT
+        if bad_rows or bad_pick:
+            for x in bad_rows + bad_pick:
+                print("::error::split: " + x, file=sys.stderr)  # the log: stdout goes to a file the step reads on success
+            return 1
         times = test_times()
-        parts = split_parts(argv[1], argv[2], times)
-        bad = parts_problems(argv[2], parts, times)
-        pats = list(dict.fromkeys(x.strip() for x in argv[2].split(",") if x.strip()))
+        parts = split_parts(tasks_text, tests, times)
+        bad = parts_problems(tests, parts, times)
+        pats = list(dict.fromkeys(x.strip() for x in tests.split(",") if x.strip()))
         unread = [p for p, s in selects(pats, times).items() if s is None]
         if unread and len(pats) > 1:  # 12-24 review S3: say which pattern kept the run together, never silently
             print(f"SPLIT-UNREAD {', '.join(unread)[:300]}: which classes they select can't be told, so each shares a part "
@@ -743,6 +840,8 @@ def main(argv):
             return 1
         print("parts=" + json.dumps([{"n": i + 1, "tests": x} for i, x in enumerate(parts)]))
         print(f"count={len(parts)}")
+        print(f"modules={tasks_text}")
+        print(f"tests={tests}")
         return 0
     if cmd == "merge-parts" and len(argv) != 5:
         print("::error::merge: merge-parts <src> <dst> <count> <attempt>")

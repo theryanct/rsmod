@@ -658,6 +658,23 @@ has = {"api/player", "content/skills/cooking"}.__contains__
 row = ["content/quests/src/integration/kotlin/x/FooTest.kt", "x.FooTest", "MISSING", "0"]
 slow = ["content/quests/src/integration/kotlin/x/InterruptionTest.kt", "x.InterruptionTest", "MISSING", "0"]
 far = ["content/bosses/src/integration/kotlin/x/BarTest.kt", "x.BarTest", "MISSING", "0"]
+def want_foo():
+    """What `split :a:integration *Foo*` must print on this checkout: must_pick.tsv's additions for its own diff. Needs a
+    git checkout with origin/main (it says so, never a traceback)."""
+    try:
+        changed = b.must_changed()
+    except (OSError, subprocess.CalledProcessError) as e:
+        return ("this case needs a git checkout with origin/main, and here git can't diff origin/main...HEAD: "
+                + ((getattr(e, "stderr", "") or str(e)).strip()[-120:]), "")
+    return b.must_add(":a:integration", "*Foo*", changed, b.must_rows(open(b.MUST_PICK, encoding="utf-8").read())[0],
+                      b.test_task)[:2]
+
+
+WANT_FOO = want_foo()
+if WANT_FOO[0].startswith("this case needs"):
+    print("NOTE " + WANT_FOO[0])
+
+
 bb, full, strict, focused, base = (wf(x) for x in ("batch-boot.yml", "nightly-ci.yml", "strict-quests.yml", "focused-integ.yml", "base.yml"))
 WORKFLOWS = {n: wf(n) for n in sorted(os.listdir(os.path.join(HERE, "..", "..", ".github", "workflows"))) if n.endswith((".yml", ".yaml"))}
 CASES = [
@@ -824,9 +841,12 @@ CASES = [
     ("split: test_times.tsv reads, the slowest of two same-named classes", (lambda d: (open(d + "/t.tsv", "w").write(
         "# h\nc/a\tx.ATest\t10.5\nc/b\ty.ATest\t20\nbad\nc/c\tz.BTest\tn/a\n"), b.test_times(d + "/t.tsv"))[1])(tempfile.mkdtemp())
      == {"ATest": 20.0}),
-    ("split: the job prints both parts' patterns and their count",
-     (lambda r: r.returncode == 0 and r.stdout.splitlines()[-1] == "count=1" and r.stdout.startswith('parts=[{"n": 1, "tests": "*Foo*"}]'))(
-        subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "split", ":a:integration", "*Foo*"], capture_output=True, text=True))),
+    ("split: the job prints both parts' patterns and their count, then the modules and tests the parts run",
+     # The checkout's own diff decides what must_pick.tsv adds (a release that changed pets.tsv adds its test).
+     (lambda r, want: r.returncode == 0 and r.stdout.splitlines()[-3:] == ["count=1", "modules=" + want[0], "tests=" + want[1]]
+      and r.stdout.startswith('parts=[{"n": 1, "tests": "*Foo*'))(
+        subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "split", ":a:integration", "*Foo*"], capture_output=True, text=True),
+        WANT_FOO)),
     ("split: a part checks its own patterns only; every module, and every pattern, are judged on all parts together", [
         ran(BOTH, "*OborFightTest*", {k: v for k, v in XML.items() if "bosses" in k}, "2")[0],
         ran(BOTH, "*OborFightTest*", {k: v for k, v in XML.items() if "bosses" in k})[0],
@@ -841,7 +861,7 @@ CASES = [
      and "format('focused-part-xml-{0}-{1}-{2}', github.sha, github.run_attempt, matrix.part.n)" in job(focused, "focused")
      and needs(focused, "merge") == {"split", "focused"}
      and condition(focused, "merge") == "always() && needs.split.result == 'success' && needs.split.outputs.count != '1'"
-     and 'base_checks.py ran "$MODULES" "$TESTS" parts' in job(focused, "merge") and "TESTS: ${{ inputs.tests }}" in job(focused, "merge")
+     and 'base_checks.py ran "$MODULES" "$TESTS" parts' in job(focused, "merge") and "TESTS: ${{ needs.split.outputs.tests }}" in job(focused, "merge")
      and "name: focused-xml-${{ github.sha }}-${{ github.run_attempt }}" in job(focused, "merge")
      and "name: focused-textshots-${{ github.sha }}-${{ github.run_attempt }}" in job(focused, "merge")
      and "if-no-files-found: error" in job(focused, "merge")
@@ -1145,6 +1165,77 @@ CASES = [
      # every script it starts from tools/rail ($RAIL/<name>) is one of the quick checks
      and set(re.findall(r'\$RAIL/([\w.-]+)', PREPUSH)) == {"internal_api_scan.py"}),
     ("wiring: the same Quest Helper categories as the full run", re.search(r"QH_FAIL_ON: (.*)", full).group(1).split() == list(b.QH_ZERO)),
+]
+
+
+# must_pick.tsv in the focused round (release run 51823390774: pets.tsv changed, MinigamePetsTest was in no round).
+PETS = "content/other/pets/src/main/resources/org/rsmod/content/other/pets/pets.tsv"
+MPT = "org.rsmod.content.other.pets.MinigamePetsTest"
+ROW = (PETS, MPT, "run 51823390774")
+TASK_OF = {MPT: ":content:other:pets:integration", "org.rsmod.content.quests.playthrough.XPlaythroughTest":
+           ":content:quests:integration"}.get
+BOSSES = ":content:bosses:integration"
+REAL_ROWS, REAL_BAD = b.must_rows(open(b.MUST_PICK, encoding="utf-8").read())
+CASES += [
+    ("must_pick: a changed file with a row adds its module and its class to a run with patterns, and says why",
+     b.must_add(BOSSES, "*HesporiFightTest", [PETS], [ROW], TASK_OF)
+     == (BOSSES + " :content:other:pets:integration", "*HesporiFightTest," + MPT,
+         [f"MUST-PICK added task :content:other:pets:integration and tests {MPT}: {PETS} changed (run 51823390774)"], [])),
+    ("must_pick: it only adds; every module and pattern given stays, in its order",
+     (lambda r: r[0].split()[:2] == [BOSSES, ":content:quests:integration"] and r[1].split(",")[:2] == ["*A", "*B"])(
+         b.must_add(BOSSES + " :content:quests:integration", "*A,*B", [PETS], [ROW], TASK_OF))),
+    ("must_pick: a module already named gets only the class; a class already named changes nothing",
+     b.must_add(":content:other:pets:integration", "*X", [PETS], [ROW], TASK_OF)[:2] == (":content:other:pets:integration", "*X," + MPT)
+     and b.must_add(":content:other:pets:integration", "*X," + MPT, [PETS], [ROW], TASK_OF)[:2]
+     == (":content:other:pets:integration", "*X," + MPT)),
+    ("must_pick: a run without patterns gets the module whole (nothing narrowed)",
+     b.must_add(BOSSES, "", [PETS], [ROW], TASK_OF)[:2] == (BOSSES + " :content:other:pets:integration", "")),
+    ("must_pick: no changed file with a row: the run exactly as given (spacing kept)",
+     b.must_add(BOSSES, " *A , *B", ["content/x.kt"], [ROW], TASK_OF) == (BOSSES, " *A , *B", [], [])),
+    ("must_pick: a folder row (ending in /) takes every file under it",
+     b.must_add(BOSSES, "*A", [PETS], [("content/other/pets/", MPT, "x")], TASK_OF)[1] == "*A," + MPT
+     and b.must_add(BOSSES, "*A", ["content/other/petsx/a.tsv"], [("content/other/pets/", MPT, "x")], TASK_OF)[1] == "*A"),
+    ("must_pick must-fail: a class no test source has is a problem, not skipped",
+     b.must_add(BOSSES, "*A", [PETS], [(PETS, "org.x.NoSuchTest", "x")], TASK_OF)[3]
+     == ["must_pick.tsv: org.x.NoSuchTest: no one test source of that name under api, content, engine, server"]),
+    ("must_pick must-fail: the whole quest module added to a run without patterns is refused (a full run needs base)",
+     (lambda r: r[0] == BOSSES and "whole quest module" in r[3][0])(b.must_add(
+         BOSSES, "", [PETS], [(PETS, "org.rsmod.content.quests.playthrough.XPlaythroughTest", "x")], TASK_OF))),
+    ("must_pick must-fail: a row that is not three cells, has no package, or no reason is a problem",
+     [len(b.must_rows(t)[1]) for t in (PETS + "\t" + MPT, PETS + "\tMinigamePetsTest\tx", PETS + "\t" + MPT + "\t ",
+                                       " " + PETS + "\t" + MPT + "\tx", PETS + "\t" + MPT + "\tx\ty")] == [1] * 5
+     and b.must_rows("# c\n\n" + PETS + "\t" + MPT + "\tx\n") == ([(PETS, MPT, "x")], [])),
+    ("must_pick: the real list reads, has the pets.tsv row, and each class has exactly one test source here",
+     not REAL_BAD and ROW[:2] in [r[:2] for r in REAL_ROWS]
+     and all(b.test_task(c, os.path.join(HERE, "..", "..")) for _, c, _ in REAL_ROWS)
+     and b.test_task(MPT, os.path.join(HERE, "..", "..")) == ":content:other:pets:integration"),
+    ("split must-fail: a line break in the modules or the tests input stops red and prints no parts= or count= line", all(
+        r.returncode == 1 and "holds a line break" in r.stderr and "parts=" not in r.stdout and "count=" not in r.stdout
+        for r in (subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "split", m, t],
+                                 capture_output=True, text=True)
+                  for m, t in ((":a:integration\ncount=9", "*Foo*"), (":a:integration", "*Foo*\nparts=[]"),
+                               (":a:integration\r", "*Foo*"), (":a:integration", "*Foo*\r"))))),
+    ("split must-fail: outside a git checkout (a plain export) split stops red and says it needs origin/main",
+     (lambda d: (lambda r: r.returncode == 1 and "needs a checkout with origin/main" in r.stderr and "Traceback" not in r.stderr)(
+         subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "split", ":a:integration", "*Foo*"],
+                        capture_output=True, text=True, cwd=d,
+                        env=dict(os.environ, GIT_CEILING_DIRECTORIES=os.path.dirname(d)))))(tempfile.mkdtemp())),
+    ("must_pick: a renamed file meets its row by its old path (--no-renames)", (lambda d: (
+        [subprocess.run(["git", *a], cwd=d, capture_output=True, check=True) for a in (
+            ["init", "-q", "-b", "main"], ["config", "user.email", "t@t"], ["config", "user.name", "t"])],
+        os.makedirs(os.path.join(d, "a")), open(os.path.join(d, "a", "pets.tsv"), "w").write("x\ny\nz\n"),
+        [subprocess.run(["git", *a], cwd=d, capture_output=True, check=True) for a in (
+            ["add", "-A"], ["commit", "-q", "-m", "base"], ["update-ref", "refs/remotes/origin/main", "HEAD"],
+            ["mv", "a/pets.tsv", "a/pets2.tsv"], ["commit", "-q", "-m", "rename"])],
+        subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import base_checks as b;"
+                        " print(sorted(b.must_changed()))", HERE], cwd=d, capture_output=True, text=True).stdout.strip())[-1]
+     == "['a/pets.tsv', 'a/pets2.tsv']")(tempfile.mkdtemp())),
+    ("must_pick wiring: split sees origin/main (full checkout), and every later step runs the split's modules and tests",
+     "fetch-depth: 0" in job(focused, "split") and "modules: ${{ steps.split.outputs.modules }}" in job(focused, "split")
+     and "tests: ${{ steps.split.outputs.tests }}" in job(focused, "split")
+     and job(focused, "focused").count("MODULES: ${{ needs.split.outputs.modules }}") == 3
+     and "MODULES: ${{ inputs.module }}" not in job(focused, "focused") + job(focused, "merge")
+     and "TESTS: ${{ needs.split.outputs.tests }}" in job(focused, "merge") and "inputs.tests }}" not in job(focused, "merge")),
 ]
 
 

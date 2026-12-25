@@ -35,6 +35,18 @@ def body(text, fn):
     return None
 
 
+# invAddGatheredOrDrop (api/player/.../NotedGathering.kt) adds through invAddGathered, then drops what doesn't fit.
+GATHERED = re.compile(r"\binvAddGathered(?:OrDrop)?\(")
+
+
+def gathered(scope):
+    return GATHERED.search(scope) is not None
+
+
+# The reader itself: both calls count, a raw invAdd or a name that only looks alike does not.
+assert gathered("invAddGathered(ore)") and gathered("invAddGatheredOrDrop(objTypes, objRepo, nest)")
+assert not gathered("invAdd(inv, nest)") and not gathered("invAddGatheredLater(nest)")
+
 failed = 0
 for rel, fn, product in CHECKS:
     text = open(os.path.join(SK, rel), encoding="utf-8").read()
@@ -44,7 +56,7 @@ for rel, fn, product in CHECKS:
         failed += 1
         continue
     raw = [l.strip() for l in scope.splitlines() if "invAdd(" in l and product in l]
-    if raw or "invAddGathered(" not in scope:
+    if raw or not gathered(scope):
         print(f"FAIL {rel}{'::' + fn if fn else ''}: raw invAdd of {product!r}: {raw}")
         failed += 1
 print(f"noted gathering: {len(CHECKS) - failed}/{len(CHECKS)} ok")
