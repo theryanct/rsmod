@@ -10,6 +10,7 @@ import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.events.NpcHitEvents
+import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
@@ -28,6 +29,7 @@ import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossHolds
 import org.rsmod.content.bosses.toolkit.contains
 import org.rsmod.content.bosses.toolkit.grid
 import org.rsmod.game.MapClock
@@ -91,6 +93,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val npcTypes: NpcTypeList,
     private val mapClock: MapClock,
+    private val ai: AiPlayerInteractions,
 ) : PluginScript() {
     public enum class State {
         Ranged,
@@ -156,6 +159,10 @@ constructor(
         onEvent<NpcHitEvents.AnyImpact> { if (isMuspah(npc)) impact(npc, hit) }
         onEvent<NpcAttackHitEvent> { if (isMuspah(npc)) attacked(npc, target, type, damage, accurate) }
         for (type in MuspahNpcs.undying) onNpcQueue(type, queues.death) { holdOn() }
+        // Wiki: in his clouds he only teleports; a player's hit then is answered once they end.
+        for (type in MuspahNpcs.undying + MuspahNpcs.final) {
+            BossHolds.holdRetaliation(this, type, ai) { fights[it]?.state == State.Clouds }
+        }
         onEvent<GameLifecycle.StartCycle> { tick() }
         live = this@PhantomMuspahScript
     }
@@ -521,7 +528,7 @@ constructor(
         show(fight, State.Clouds)
         fight.cloudHopsLeft = CLOUD_HOPS
         fight.nextHopAt = clock() + 1
-        fight.npc.actionDelay = Int.MAX_VALUE
+        BossHolds.hold(fight.npc, clock())
         fight.npc.abortRoute()
     }
 
@@ -629,6 +636,7 @@ constructor(
             }
             if (fight.clouds.isNotEmpty()) driftClouds(fight)
             if (fight.state == State.Clouds && fight.nextHopAt in 0..now) hop(fight)
+            if (fight.state == State.Clouds) BossHolds.hold(npc, now)
             if (fight.state == State.Windup) {
                 val since = now - fight.windupAt
                 if (since == SHOCKWAVE_TICKS) shockwave(fight)

@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
-import org.rsmod.api.combat.commons.npc.combatDefaultRetaliateOp
-import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.interact.AiPlayerInteractions
@@ -14,7 +12,6 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
-import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onNpcQueueWithArgs
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.SpecSpecial
@@ -77,9 +74,7 @@ constructor(
      * would re-engage (and move) him and reset his attack delay.
      */
     internal fun holdRetaliation(script: ScriptContext, type: NpcType) {
-        script.onNpcQueue(type, queues.com_retaliate_player) {
-            if (isRunning(npc)) npc.queue(queues.com_retaliate_player, 1) else npc.combatDefaultRetaliateOp(aiInteractions)
-        }
+        BossHolds.holdRetaliation(script, type, aiInteractions) { isRunning(it) }
     }
 
     internal fun start(npc: Npc, spec: BossSpec, special: SpecSpecial, target: Player?): Unit =

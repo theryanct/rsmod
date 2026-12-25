@@ -408,8 +408,10 @@ class PhantomMuspahFightTest {
             script.force(boss, State.Ranged)
             val fight = checkNotNull(script.fightOf(boss))
             boss.actionDelay = 0
-            player.setBaseLevel(stats.attack, 99)
-            player.setCurrentLevel(stats.attack, 99)
+            for (stat in listOf(stats.attack, stats.strength)) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
             script.force(boss, State.Clouds)
             attacks.clear()
             val start = boss.hitpoints
