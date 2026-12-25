@@ -22,8 +22,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Lieve McCracken, by the Kraken Cove's entrance (Wiki "Lieve McCracken", "Transcript:Lieve McCracken"). Talk-to runs her
  * dialogue. Kraken tentacles used on her (noted too) are kept for the player, never given back (varbit
  * kraken_cove_tentaclesstored). A trident of the seas or of the swamp, charged or not, used on her with 10 stored
- * becomes its enhanced form, charges kept (20,000 at most, PoweredStaffSpecs); a "full" trident becomes the charged
- * one with its 2,500.
+ * becomes its enhanced form (20,000 charges at most, PoweredStaffSpecs).
+ * Estimates (not on the Wiki pages read): its charges are kept; a "full" trident becomes the enhanced one with 2,500
+ * charges; ornamented tridents are taken too and keep their ornament.
  * Not here: her stopping a player off a Slayer task from attacking the cove's monsters (her "leave m' Kraken alone!"
  * lines); the transcript's "don't stick that too near the waterfiends" line, whose condition the Wiki doesn't know.
  * The transcript's "Bit early to be drinking" branch ends there (`{{tact|other}}`: no next line given).
@@ -254,15 +255,15 @@ class LieveMcCrackenScript @Inject constructor(private val charges: ObjChargeMan
     }
 }
 
-internal object LieveNpcs : NpcReferences() {
+object LieveNpcs : NpcReferences() {
     val lieve = find("slayer_kraken_cove_lieve")
 }
 
-internal object LieveVarBits : VarBitReferences() {
+object LieveVarBits : VarBitReferences() {
     val tentacles_stored = find("kraken_cove_tentaclesstored")
 }
 
-internal object LieveObjs : ObjReferences() {
+object LieveObjs : ObjReferences() {
     val kraken_tentacle = find("kraken_tentacle")
     val cert_kraken_tentacle = find("cert_kraken_tentacle")
     val abyssal_tentacle = find("abyssal_tentacle")
