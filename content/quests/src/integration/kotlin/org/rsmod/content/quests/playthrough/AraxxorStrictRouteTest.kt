@@ -74,6 +74,7 @@ class AraxxorStrictRouteTest {
                 // stays in the pack: 28 slots with the food and doses).
                 give("infernal_cape")
                 with(KIT) { pack() }
+                give(VENOM_CURE + "4", VENOM_CURE_POTIONS)
                 server("the boss as the Wiki has him, no prayer flicked for the player, Slayer 92") { player ->
                     with(checkNotNull(world)) {
                         player.setBossDifficulty(BossDifficulty.Normal)
@@ -130,13 +131,22 @@ class AraxxorStrictRouteTest {
                     val probe = FightProbe(scope, npc)
                     val dodge = Dodge(scope)
                     val fight =
-                        RealFight(scope, food = KIT.gear.food, tick = { scope.advance(); probe.ticked() }, react = dodge::react)
+                        RealFight(
+                            scope,
+                            food = KIT.gear.food,
+                            tick = { scope.advance(); probe.ticked() },
+                            react = dodge::react,
+                            eatBelow = EAT_BELOW,
+                            venomCure = VENOM_CURE,
+                        )
                     val previous = CombatHooks.listener
                     CombatHooks.listener = probe
                     try {
                         fight.fight(npc, KIT.pray, maxTicks = MAX_TICKS)
                     } finally {
                         CombatHooks.listener = previous
+                        val food = player.inv.count(fight.obj(KIT.gear.food))
+                        println("ARAXXOR-ROUTE-SUPPLIES ${fight.result}; food left $food, venom cures drunk ${fight.cures}; taken by source ${probe.bySource}")
                     }
                     var waited = 0
                     while (AraxxorBrood.summoned(npc).isNotEmpty() && waited++ < DEATH_TICKS) scope.advance()
@@ -166,36 +176,62 @@ class AraxxorStrictRouteTest {
         private val pool = scope.findLocTypes { it.internalName == POOL }.map { it.id }.toSet()
         private var stepTo: CoordGrid? = null
         private var stepTicks = 0
-        private var onRuptura: Npc? = null
+        private var onMinion: Npc? = null
 
         private fun acid(c: CoordGrid): Boolean = scope.findLocs(c).any { it.id in pool }
 
         fun react(boss: Npc): Boolean {
             val p = scope.player
-            val ruptura = AraxxorBrood.araxytes(boss).firstOrNull { it.type.internalName == RUPTURA && it.hitpoints > 0 }
-            if (ruptura != null) {
-                if (onRuptura !== ruptura || p.interaction == null) {
-                    println("ARAXXOR-REACT ${scope.mapClock.cycle}: attack the ruptura at ${ruptura.coords} from ${p.coords}")
-                    scope.clickAttack(ruptura)
-                    onRuptura = ruptura
-                    stepTo = null
-                }
-                return true
-            }
-            onRuptura = null
+            val brood = AraxxorBrood.araxytes(boss).filter { it.hitpoints > 0 }
+            val ruptura = brood.firstOrNull { it.type.internalName == RUPTURA }
+            if (ruptura != null) return attack(ruptura, "ruptura")
             val going = stepTo
             if (going != null) {
                 if (p.coords != going && ++stepTicks <= STEP_TICKS) return true
                 stepTo = null
             }
-            if (!acid(p.coords)) return false
-            val free = besideHim(boss).filter { it != p.coords && !acid(it) }.minByOrNull { it.chebyshevDistance(p.coords) } ?: return false
-            println("ARAXXOR-REACT ${scope.mapClock.cycle}: off the acid at ${p.coords} to $free")
+            if (acid(p.coords)) return step(boss, "off the acid")
+            // Strategies: the acidic araxyte's ranged "can deal up to 15"; the mirrorback takes a fifth of each hit on
+            // him and recoils half of it. Both are killed (the acidic one first: it hits from afar; its death leaves acid,
+            // stepped off above).
+            val other = brood.firstOrNull { it.type.internalName == ACIDIC } ?: brood.firstOrNull { it.type.internalName == MIRRORBACK }
+            if (other != null) return attack(other, other.type.internalName)
+            onMinion = null
+            if (nearRupturaEgg(boss, p.coords)) return step(boss, "away from a ruptura egg")
+            return false
+        }
+
+        private fun attack(minion: Npc, what: String): Boolean {
+            val p = scope.player
+            if (onMinion !== minion || p.interaction == null) {
+                println("ARAXXOR-REACT ${scope.mapClock.cycle}: attack the $what at ${minion.coords} from ${p.coords}")
+                scope.clickAttack(minion)
+                onMinion = minion
+                stepTo = null
+            }
+            return true
+        }
+
+        /** To the nearest tile beside him with no acid and no unhatched ruptura egg near it. */
+        private fun step(boss: Npc, why: String): Boolean {
+            val p = scope.player
+            val free =
+                besideHim(boss).filter { it != p.coords && !acid(it) && !nearRupturaEgg(boss, it) }.minByOrNull { it.chebyshevDistance(p.coords) }
+                    ?: return false
+            println("ARAXXOR-REACT ${scope.mapClock.cycle}: $why at ${p.coords} to $free")
             with(scope) { p.moveGameClick(free) }
             stepTo = free
             stepTicks = 0
             return true
         }
+
+        /**
+         * Within [EGG_GAP] of an unhatched ruptura egg: the ruptura walks at the player as it hatches, and from that close
+         * it explodes before two hits kill it (the Wiki gives no timing for it; ours walks and can blow from the tick after
+         * it hatches: a gap).
+         */
+        private fun nearRupturaEgg(boss: Npc, at: CoordGrid): Boolean =
+            AraxxorBrood.eggs(boss).any { it.type.internalName == RUPTURA_EGG && it.coords.chebyshevDistance(at) <= EGG_GAP }
 
         /** The ring of tiles around his body: within his melee reach. */
         private fun besideHim(boss: Npc): List<CoordGrid> {
@@ -208,8 +244,13 @@ class AraxxorStrictRouteTest {
         private companion object {
             const val POOL = "araxxor_acidpool"
             const val RUPTURA = "araxxor_minion_explode"
+            const val ACIDIC = "araxxor_minion_venom"
+            const val MIRRORBACK = "araxxor_minion_mirrorback"
+            const val RUPTURA_EGG = "araxxor_minion_egg_explode"
             /** A step of a few tiles, then back to attacking. */
             const val STEP_TICKS = 4
+            /** Tiles kept from an unhatched ruptura egg (estimate: its blast reaches 3, and a hit or two to kill it). */
+            const val EGG_GAP = 4
         }
     }
 
@@ -256,9 +297,14 @@ class AraxxorStrictRouteTest {
             hp = p.hitpoints
         }
 
+        /** Damage queued on the player, by source: his style, a minion's kind, or venom/poison ("no npc"). */
+        val bySource = sortedMapOf<String, Int>()
+
         override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
             if (target !== scope.player) return
             val from = if (hit.isFromNpc) source(hit.hitmark.npcSlot) else "no npc"
+            val kind = if (from == "araxxor") "araxxor ${hit.type}" else from.substringBefore('@')
+            bySource.merge(kind, hit.damage, Int::plus)
             out("ARAXXOR-HIT ${now()}: ${hit.type} ${hit.damage} (after prayer) from $from in $delay; prayer=${prayers()} at ${scope.player.coords} pool=${onPool()}")
         }
 
@@ -317,6 +363,20 @@ class AraxxorStrictRouteTest {
             )
 
         const val SLAYER_LEVEL = 92
+
+        /**
+         * His fight only (other RealFights eat below half): an anglerfish is eaten once it wastes none of its 22, so the
+         * player stays above his largest unprayed hit (ranged 34, Wiki "Araxxor/Strategies") with venom and a pool tick on
+         * top. Our estimate of how a player eats here.
+         */
+        const val EAT_BELOW = 77
+
+        /**
+         * Strategies: "his attacks can inflict venom". Anti-venom+ ("immunity to venom for three minutes", Wiki
+         * "Anti-venom+"), two potions: the inventory is the cape, 18 food, 6 restores and these, 27 of 28 slots.
+         */
+        const val VENOM_CURE = "antivenom+"
+        const val VENOM_CURE_POTIONS = 2
 
         /** loc_transports.tsv: the cave's entrance (araxyte_cave_entry, 3657,3407) and exit, and their landings. */
         const val CAVE_ENTRY = "araxyte_cave_entry"

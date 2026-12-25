@@ -17,7 +17,7 @@ internal object FoodData {
      * the importer's misreading of the Wiki's formula (it keeps the first number of the cell): this wins over it.
      * Wiki "Anglerfish": heals floor(x/10) + 2*floor(x/25) + 5*floor(x/93) + 2, x = Hitpoints level (22 at 93-99), and
      * "may also heal above your maximum hitpoints up to the amount restored, with a maximum of 121 hitpoints" at 99;
-     * not in the Wilderness.
+     * not "if the player is in combat in a PvP area" (Eating refuses it in the whole Wilderness: an estimate).
      */
     val scaled: Map<String, (Int) -> Int> = mapOf("anglerfish" to { x -> x / 10 + 2 * (x / 25) + 5 * (x / 93) + 2 })
 

@@ -24,7 +24,7 @@ class AnglerfishHealTest {
             for ((level, heal) in listOf(10 to 3, 25 to 6, 92 to 17, 93 to 22, 99 to 22)) {
                 player.setBaseLevel(stats.hitpoints, level)
                 player.setCurrentLevel(stats.hitpoints, 1)
-                eatAnglerfish()
+                eat("anglerfish")
                 assertEquals(1 + heal, player.hitpoints) { "an anglerfish at Hitpoints $level" }
             }
         }
@@ -34,9 +34,9 @@ class AnglerfishHealTest {
         runGameTest(Eating::class) {
             player.setBaseLevel(stats.hitpoints, 99)
             player.setCurrentLevel(stats.hitpoints, 99)
-            eatAnglerfish()
+            eat("anglerfish")
             assertEquals(121, player.hitpoints) { "first anglerfish at full health" }
-            eatAnglerfish()
+            eat("anglerfish")
             assertEquals(121, player.hitpoints) { "second anglerfish above the maximum" }
         }
 
@@ -46,8 +46,19 @@ class AnglerfishHealTest {
             player.teleport(WILDERNESS)
             player.setBaseLevel(stats.hitpoints, 99)
             player.setCurrentLevel(stats.hitpoints, 90)
-            eatAnglerfish()
+            eat("anglerfish")
             assertEquals(99, player.hitpoints) { "an anglerfish in the Wilderness at 90 of 99" }
+        }
+
+    @Test
+    fun GameTestState.`a shark above the maximum is eaten and heals nothing`() =
+        runGameTest(Eating::class) {
+            player.setBaseLevel(stats.hitpoints, 99)
+            player.setCurrentLevel(stats.hitpoints, 121)
+            // eat() checks the shark is gone. Before, statHeal threw here (coerceIn on an empty range); the test that fails
+            // without the fix is StatOperationsTest's, which calls statHeal itself.
+            eat("shark")
+            assertEquals(121, player.hitpoints) { "a shark at 121 of 99" }
         }
 
     @Test
@@ -56,7 +67,7 @@ class AnglerfishHealTest {
             player.setBaseLevel(stats.hitpoints, 99)
             player.setCurrentLevel(stats.hitpoints, 99)
             relog()
-            eatAnglerfish()
+            eat("anglerfish")
             assertEquals(121, player.hitpoints) { "overheal" }
             advance(ticks = constants.stat_boost_restore_interval)
             assertEquals(120, player.hitpoints) { "a minute later" }
@@ -80,10 +91,10 @@ class AnglerfishHealTest {
             assertEquals(99, player.hitpoints) { "five minutes: still the maximum" }
         }
 
-    private fun GameTestScope.eatAnglerfish() {
-        val fish = objTypes.values.first { it.internalName == "anglerfish" }
+    private fun GameTestScope.eat(name: String) {
+        val fish = objTypes.values.first { it.internalName == name }
         val op = fish.iop.indexOfFirst { it.equals("Eat", ignoreCase = true) } + 1
-        assertTrue(op > 0) { "anglerfish has no Eat op: ${fish.iop.toList()}" }
+        assertTrue(op > 0) { "$name has no Eat op: ${fish.iop.toList()}" }
         player.inv[0] = InvObj(fish)
         player.withProtectedAccess {
             when (op) {
@@ -94,9 +105,9 @@ class AnglerfishHealTest {
                 else -> opHeld5(0)
             }
         }
-        assertEquals(null, player.inv[0]) { "the anglerfish wasn't eaten" }
-        // Past the 3-tick eat delay before the next bite.
+        // The click runs on the tick; past the 3-tick eat delay before the next bite.
         advance(ticks = 3)
+        assertEquals(null, player.inv[0]) { "the $name wasn't eaten" }
     }
 
     private companion object {

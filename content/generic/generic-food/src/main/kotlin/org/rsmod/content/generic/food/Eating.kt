@@ -10,6 +10,7 @@ import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.wilderness.Wilderness
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
@@ -21,7 +22,6 @@ import org.rsmod.content.generic.food.FoodData.Food
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
-import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -108,8 +108,10 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         val before = player.hitpoints
         val heal = FoodData.heal(food, player.baseHitpointsLvl)
         if (heal > 0) {
-            // An overheal (anglerfish) goes up to the maximum plus what it heals: statBoost's cap. Not in the Wilderness.
-            if (FoodData.overheals(food) && !inWilderness(player.coords)) {
+            // An overheal (anglerfish) goes up to the maximum plus what it heals: statBoost's cap. Not in the whole
+            // Wilderness: our estimate. The Wiki refuses it only "if the player is in combat in a PvP area", and we
+            // keep no PvP-combat timer to tell.
+            if (FoodData.overheals(food) && !Wilderness.inside(player.coords)) {
                 statBoost(stats.hitpoints, heal, 0)
             } else {
                 statHeal(stats.hitpoints, heal, 0)
@@ -128,9 +130,6 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         }
         return true
     }
-
-    /** Surface Wilderness (x 2944-3391, z 3520-3967) and its dungeons (z 9920-10367), as the jewellery's levels. */
-    private fun inWilderness(c: CoordGrid): Boolean = c.x in 2944..3391 && (c.z in 3520..3967 || c.z in 9920..10367)
 
     private companion object {
         const val OOMLIE_WRAP = "cooked_oomlie"

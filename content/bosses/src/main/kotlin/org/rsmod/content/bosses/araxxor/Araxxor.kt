@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import java.util.IdentityHashMap
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
+import org.rsmod.api.combat.manager.PlayerAccuracyOverrides
 import org.rsmod.api.config.refs.queues as queueTypes
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.NpcDeath
@@ -13,8 +14,10 @@ import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.bonus.WornBonuses
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.poison.applyVenom
+import org.rsmod.api.player.righthand
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
@@ -37,6 +40,7 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -89,6 +93,8 @@ constructor(
     private val eventBus: EventBus,
     private val death: NpcDeath,
     private val collision: CollisionFlagMap,
+    private val bonuses: WornBonuses,
+    private val objTypes: ObjTypeList,
 ) : PluginScript() {
     private val fights get() = AraxxorBrood.fights
 
@@ -105,6 +111,7 @@ constructor(
         // Without this NpcDeath would leave its default bones; the kill still counts (NpcKilledEvent).
         for (type in AraxxorNpcs.eggs + AraxxorNpcs.araxytes) onNpcQueue(type, queueTypes.death) { death.deathNoDrops(this) }
         NpcAttackChoosers.register(RUPTURA) { _, _ -> NpcAttackChoice.Special(ARAXYTE_SPEED) { npc, target -> explode(npc, target) } }
+        PlayerAccuracyOverrides.registerMaxHit(KEY) { player, npc, style, type -> alwaysMax(player, npc, style, type) }
         onModifyNpcHit(AraxxorNpcs.boss) { redirect(npc, hit) }
         onModifyNpcHit(AraxxorNpcs.mirrorback) { meleeRecoil(npc, hit) }
     }
@@ -256,6 +263,31 @@ constructor(
 
     /* The araxytes */
 
+    /**
+     * Wiki "Araxxor/Strategies": "Players will always max hit when attacking the hatched araxytes with a noxious
+     * halberd, crush weapons, or heavy Ranged weapon (such as a crossbow or ballista) if crush or ranged is their highest
+     * accuracy style respectively. Attacking the hatched eggs with anything else - or attacking the unhatched eggs - does
+     * not guarantee a max hit". Hatched araxytes only: never an egg, never Araxxor. Read here as:
+     * - the noxious halberd: any melee attack with it (the sentence's condition names only crush and ranged);
+     * - "crush weapons": a crush attack, while the worn crush attack bonus is the highest of the five attack bonuses;
+     * - "heavy Ranged weapon": a ranged attack of the heavy type (crossbows, ballistae; chinchompas are heavy too), while
+     *   the ranged attack bonus is the highest of the five.
+     * "Highest accuracy style" as the highest worn attack bonus is our reading (estimate); the Wiki doesn't say which
+     * number. Max hit = the player's own max hit for that attack, a miss included (PlayerAccuracyOverrides.registerMaxHit).
+     */
+    private fun alwaysMax(player: Player, npc: Npc, style: String, type: String?): Boolean {
+        if (npc.type.internalName !in ARAXYTE_NAMES) return false
+        if (style == "melee" && player.righthand?.let { objTypes[it].internalName } == NOXIOUS_HALBERD) return true
+        val crush = bonuses.offensiveCrushBonus(player)
+        val ranged = bonuses.offensiveRangedBonus(player)
+        val highest = maxOf(bonuses.offensiveStabBonus(player), bonuses.offensiveSlashBonus(player), crush, ranged, bonuses.offensiveMagicBonus(player))
+        return when {
+            style == "melee" && type == "crush" -> crush == highest
+            style == "ranged" && type == "heavy" -> ranged == highest
+            else -> false
+        }
+    }
+
     private fun acidPools(fight: Fight, at: CoordGrid) {
         val target = players.firstOrNull { inChamber(it.coords) } ?: return
         val tiles = ArrayList<CoordGrid>()
@@ -317,6 +349,10 @@ constructor(
         public const val ACIDIC: String = "araxxor_minion_venom"
         public const val MIRRORBACK: String = "araxxor_minion_mirrorback"
         public const val RUPTURA: String = "araxxor_minion_explode"
+        /** The hatched araxytes (not the eggs, not him). */
+        public val ARAXYTE_NAMES: Set<String> = setOf(ACIDIC, MIRRORBACK, RUPTURA)
+        /** Obj noxious_halberd (rev 243 dump.obj). */
+        public const val NOXIOUS_HALBERD: String = "noxious_halberd"
 
         /** "After three standard attacks, the first egg will hatch", then "every six standard attacks". */
         public const val FIRST_HATCH: Int = 3

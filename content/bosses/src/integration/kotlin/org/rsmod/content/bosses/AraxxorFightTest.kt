@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.combat.commons.types.MeleeAttackType
+import org.rsmod.api.combat.commons.types.RangedAttackType
+import org.rsmod.api.combat.manager.PlayerAttackManager
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
@@ -52,6 +55,8 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
@@ -78,6 +83,7 @@ class AraxxorFightTest {
         val index: AreaIndex,
         val npcs: NpcList,
         val collision: CollisionFlagMap,
+        val attacks: PlayerAttackManager,
     )
 
     @Test
@@ -530,6 +536,90 @@ class AraxxorFightTest {
             }
         }
 
+    @Test
+    fun GameTestState.`a crush or heavy ranged attack on a hatched araxyte always deals the player's max hit`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            prepare(deps)
+            // Attack 1: his normal roll misses often, so a miss turned into a max hit shows.
+            player.setBaseLevel(stats.attack, 1)
+            player.setCurrentLevel(stats.attack, 1)
+            player.setBaseLevel(stats.ranged, 1)
+            player.setCurrentLevel(stats.ranged, 1)
+            player.setBaseLevel(stats.strength, 99)
+            player.setCurrentLevel(stats.strength, 99)
+            for (name in listOf(AraxxorScript.ACIDIC, AraxxorScript.MIRRORBACK, AraxxorScript.RUPTURA)) {
+                val araxyte = spawnNpc(SPOT.translate(-3, 0), npcTypes.values.first { it.internalName == name })
+                val melee = meleeRolls(deps, araxyte, MeleeAttackType.Crush)
+                val max = deps.attacks.calculateMeleeMaxHit(player, araxyte, MeleeAttackType.Crush, null, 1.0)
+                check(max > 1 && melee.all { it == max }) { "$name, crush (no gear: crush ties highest): max $max, rolled ${melee.toSet()}" }
+                val ranged = rangedRolls(deps, araxyte, RangedAttackType.Heavy)
+                val rangedMax = deps.attacks.calculateRangedMaxHit(player, araxyte, RangedAttackType.Heavy, null, 1.0, 0)
+                check(ranged.all { it == rangedMax }) { "$name, heavy ranged: max $rangedMax, rolled ${ranged.toSet()}" }
+                // Not crush, not heavy: the normal rolls, misses among them.
+                val stab = meleeRolls(deps, araxyte, MeleeAttackType.Stab)
+                check(0 in stab) { "$name, stab: never missed at Attack 1 in ${ROLLS} rolls: ${stab.toSet()}" }
+                val standard = rangedRolls(deps, araxyte, RangedAttackType.Standard)
+                check(0 in standard) { "$name, standard ranged: never missed in ${ROLLS} rolls: ${standard.toSet()}" }
+                npcRepo.del(araxyte, Int.MAX_VALUE)
+            }
+        }
+
+    @Test
+    fun GameTestState.`the max hit needs crush as the highest attack bonus, except with the noxious halberd`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            prepare(deps)
+            player.setBaseLevel(stats.attack, 1)
+            player.setCurrentLevel(stats.attack, 1)
+            player.setBaseLevel(stats.strength, 99)
+            player.setCurrentLevel(stats.strength, 99)
+            val ruptura = spawnNpc(SPOT.translate(-3, 0), npcTypes.values.first { it.internalName == AraxxorScript.RUPTURA })
+            // A dragon dagger: stab and slash above crush, so a crush attack with it rolls as normal.
+            player.worn[Wearpos.RightHand.slot] = InvObj(objTypes.values.first { it.internalName == "dragon_dagger" })
+            val dagger = meleeRolls(deps, ruptura, MeleeAttackType.Crush)
+            check(0 in dagger) { "crush below stab and slash: never missed: ${dagger.toSet()}" }
+            // The noxious halberd: every melee attack, its stab included.
+            val halberd = objTypes.values.firstOrNull { it.internalName == AraxxorScript.NOXIOUS_HALBERD }
+            checkNotNull(halberd) { "no ${AraxxorScript.NOXIOUS_HALBERD} in the obj types" }
+            player.worn[Wearpos.RightHand.slot] = InvObj(halberd)
+            val max = deps.attacks.calculateMeleeMaxHit(player, ruptura, MeleeAttackType.Stab, null, 1.0)
+            val stab = meleeRolls(deps, ruptura, MeleeAttackType.Stab)
+            check(stab.all { it == max }) { "noxious halberd, stab: max $max, rolled ${stab.toSet()}" }
+        }
+
+    @Test
+    fun GameTestState.`eggs and Araxxor himself are never max hit`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            prepare(deps)
+            player.setBaseLevel(stats.attack, 1)
+            player.setCurrentLevel(stats.attack, 1)
+            player.setBaseLevel(stats.strength, 99)
+            player.setCurrentLevel(stats.strength, 99)
+            val egg = spawnNpc(SPOT.translate(-3, 0), npcTypes.values.first { it.internalName == "araxxor_minion_egg_explode" })
+            val onEgg = meleeRolls(deps, egg, MeleeAttackType.Crush)
+            check(0 in onEgg) { "an egg, crush: never missed: ${onEgg.toSet()}" }
+            val boss = spawnBoss()
+            val onHim = meleeRolls(deps, boss, MeleeAttackType.Crush)
+            check(0 in onHim) { "Araxxor, crush: never missed: ${onHim.toSet()}" }
+        }
+
+    /** [ROLLS] melee attacks of [type] as PlayerAttackManager.rollMeleeDamage rolls them: 0 for a miss. */
+    private fun GameTestScope.meleeRolls(deps: Deps, target: Npc, type: MeleeAttackType): List<Int> =
+        with(deps.attacks) {
+            (1..ROLLS).map {
+                val hit = rollMeleeAccuracy(player, target, type, null, type, 1.0)
+                if (hit) rollMeleeMaxHit(player, target, type, null, 1.0) else 0
+            }
+        }
+
+    /** [ROLLS] ranged attacks of [type] as PlayerAttackManager.rollRangedDamage rolls them: 0 for a miss. */
+    private fun GameTestScope.rangedRolls(deps: Deps, target: Npc, type: RangedAttackType): List<Int> =
+        with(deps.attacks) {
+            (1..ROLLS).map {
+                val hit = rollRangedAccuracy(player, target, type, null, type, 1.0)
+                if (hit) rollRangedMaxHit(player, target, type, null, 1.0, 0) else 0
+            }
+        }
+
     private fun GameTestScope.inside(): Boolean = player.coords.x in 3615..3647 && player.coords.z in 9795..9832
 
     private fun GameTestScope.locType(name: String) = findLocTypes { it.internalName == name }.first()
@@ -694,6 +784,8 @@ class AraxxorFightTest {
         const val POOL_MAX = 6
         /** His respawn_ticks (15), with room. */
         const val RESPAWN_TICKS = 30
+        /** Attacks rolled per case: at Attack 1, a normal roll misses at least once in these. */
+        const val ROLLS = 200
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =

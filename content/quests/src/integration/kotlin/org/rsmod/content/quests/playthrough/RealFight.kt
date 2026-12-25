@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
@@ -79,6 +80,10 @@ internal class RealFight(
      * minion); true: it holds up the Attack click on him this tick, as eating does.
      */
     private val react: (Npc) -> Boolean = { false },
+    /** Eats below this many hitpoints; null: below half the maximum (every fight but those that pass one). */
+    private val eatBelow: Int? = null,
+    /** A venom cure ("antivenom+": its 1- to 4-dose objs), drunk by the inventory click when venomed; null: none. */
+    private val venomCure: String? = null,
     /** What led up to it, for a failure (last: callers pass it as a trailing lambda). */
     private val story: () -> String = { "" },
 ) {
@@ -92,6 +97,9 @@ internal class RealFight(
     private var eaten = 0
     private var doses = 0
     private var prayed = 0
+    /** Venom cure doses drunk ([venomCure]). */
+    var cures = 0
+        private set
     private var busyUntil = 0
     private var packed = false
     private var neverAttacked = false
@@ -162,10 +170,19 @@ internal class RealFight(
             val reacting = npc.isSlotAssigned && npc.hitpoints > 0 && react(npc)
             watch.ticked(busy = ticks < busyUntil || reacting)
             watch.checkStyle()
-            if (now * 2 < player.baseHitpointsLvl && ticks >= busyUntil && holds(food)) {
+            val hungry = if (eatBelow != null) now < eatBelow else now * 2 < player.baseHitpointsLvl
+            if (hungry && ticks >= busyUntil && holds(food)) {
                 held(food, "Eat")
                 eaten++
                 busyUntil = ticks + BUSY
+            }
+            if (venomCure != null && player.isVenomed && ticks >= busyUntil) {
+                val cure = (1..4).map { "$venomCure$it" }.firstOrNull(::holds)
+                if (cure != null) {
+                    held(cure, "Drink")
+                    cures++
+                    busyUntil = ticks + BUSY
+                }
             }
             if (!reacting && npc.isSlotAssigned && npc.hitpoints > 0 && player.interaction == null && !player.isDelayed) attack(npc)
         }
