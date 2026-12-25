@@ -106,8 +106,8 @@ constructor(
         onOpLoc1(HesporiLocs.cave_entrance) { enterCave() }
         onOpLoc1(HesporiLocs.plant_dead) { clear() }
         for (weeds in HesporiLocs.weeds) onOpLoc1(weeds) { mes(RAKE_MESSAGE) }
-        for ((child, text) in HesporiLocs.inspect) {
-            onOpLoc2(child) { mes(text) }
+        for (child in HesporiLocs.patch) {
+            onOpLoc2(child) { mes(HesporiLocs.inspectText(child)) }
             onOpLoc4(child) { openSkillGuide(SkillGuideIds.FARMING, GUIDE_TAB) }
         }
         onPlayerLogin { showPatch(player) }
@@ -328,17 +328,33 @@ internal object HesporiLocs : LocReferences() {
 
     private const val PATCH = "This is a Hespori patch. The soil has not been treated."
 
-    /** Each of the patch's children and its Inspect text. */
-    val inspect: List<Pair<LocType, String>> =
+    /** The patch's children (each binds Inspect and Guide; a plain list, as [weeds], so the op scan sees the loop). */
+    val patch: List<LocType> =
         listOf(
-            find("hespori_patch_weeds_3") to "$PATCH The patch needs weeding.",
-            find("hespori_patch_weeds_2") to "$PATCH The patch needs weeding.",
-            find("hespori_patch_weeds_1") to "$PATCH The patch needs weeding.",
-            find("hespori_patch_weeded") to "$PATCH The patch is empty and weeded.",
-            find("hespori_patch_seed") to "$PATCH The patch has something growing in it.",
-            find("hespori_plant_1") to "$PATCH The patch has something growing in it.",
-            find("hespori_plant_2") to "$PATCH The patch has something growing in it.",
-            find("hespori_plant_fullygrown") to "$PATCH The patch is fully grown.",
-            find("hespori_plant_dead") to "$PATCH Hespori lies dead in it: clear it to collect its seeds.",
+            find("hespori_patch_weeds_3"),
+            find("hespori_patch_weeds_2"),
+            find("hespori_patch_weeds_1"),
+            find("hespori_patch_weeded"),
+            find("hespori_patch_seed"),
+            find("hespori_plant_1"),
+            find("hespori_plant_2"),
+            find("hespori_plant_fullygrown"),
+            find("hespori_plant_dead"),
         )
+
+    /** Each child's Inspect text, by its place in [patch]. */
+    private val inspectTexts: List<String> =
+        listOf(
+            "$PATCH The patch needs weeding.",
+            "$PATCH The patch needs weeding.",
+            "$PATCH The patch needs weeding.",
+            "$PATCH The patch is empty and weeded.",
+            "$PATCH The patch has something growing in it.",
+            "$PATCH The patch has something growing in it.",
+            "$PATCH The patch has something growing in it.",
+            "$PATCH The patch is fully grown.",
+            "$PATCH Hespori lies dead in it: clear it to collect its seeds.",
+        )
+
+    fun inspectText(child: LocType): String = inspectTexts[patch.indexOfFirst { it.id == child.id }]
 }
