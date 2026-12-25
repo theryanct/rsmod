@@ -551,6 +551,8 @@ public object CannonImmuneNpcs {
             "slayer_kraken_boss", "slayer_kraken_boss_whirlpool",
             // Hespori.infobox: immunecannon = Yes.
             "hespori",
+            // Phantom_Muspah.infobox: immunecannon = Yes (all five forms he changes between).
+            "muspah", "muspah_melee", "muspah_teleport", "muspah_soulsplit", "muspah_final",
         )
 
     public fun immune(npc: Npc): Boolean = npc.type.internalName in names || npc.visType.internalName in names

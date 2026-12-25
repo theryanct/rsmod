@@ -85,8 +85,9 @@ public data class SpecNpc(
     val respawnTicks: Int,
     val aggressive: Boolean,
     /**
-     * `death_ticks`: how long his death takes, for a death seq the cache has no frames for (0 ticks: NpcDeath would
-     * refuse it and he would never die); null = the seq's own length (api/death NpcDeathTicks).
+     * `death_ticks`: how long his death takes, for a death seq the cache gives no length, no frame delays and no
+     * keyframe range (0 ticks: NpcDeath would refuse it and he would never die); null = the seq's own length, a
+     * keyframe seq's from its keyframe range (api/death NpcDeathTicks).
      */
     val deathTicks: Int? = null,
     /** `every_attack` or `once`: he stops to attack from where he stands (BossAttackOrders); null = the npc's own way. */
@@ -264,6 +265,7 @@ public object BossSpecFiles {
             "hespori",
             "crystalline_hunllef",
             "the_mimic",
+            "phantom_muspah",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */

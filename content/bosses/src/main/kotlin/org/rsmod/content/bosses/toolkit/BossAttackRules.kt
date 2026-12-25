@@ -813,7 +813,9 @@ public object BossAttackRules {
             val blocks = hit["prayer_blocks"]
             if (blocks != null && (blocks !is Number || blocks.toInt() !in 0..99)) problems += "a hit's prayer_blocks is a share from 0 to 99"
             if (blocks != null && hit["through_prayer"] == true) problems += "a hit is through_prayer or prayer_blocks, not both"
-            if (hit["prayer_at_landing"] == true && ((hit["delay"] as? Number)?.toInt() ?: 0) < 2) problems += "a prayer_at_landing hit needs a delay from 2"
+            if (hit["prayer_at_landing"] == true && ((hit["delay"] as? Number)?.toInt() ?: if (attack.projectile != null) 2 else 0) < 2) {
+                problems += "a prayer_at_landing hit needs a delay from 2, or none and the attack's projectile"
+            }
             if (hit["prayer_at_landing"] == true && hit["through_prayer"] == true) problems += "a hit is through_prayer or prayer_at_landing, not both"
             if ("unless_hidden" in hit && hit["unless_hidden"] !is Boolean) problems += "a hit's unless_hidden is true or false"
             if (hit["unless_hidden"] == true && ((hit["delay"] as? Number)?.toInt() ?: 0) < 2) {

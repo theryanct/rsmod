@@ -654,6 +654,22 @@ public object Bosses {
                         "Don't stand under him: every tick there hurts more, up to 6. Step out at once.",
                     ),
             ),
+            BossDef(
+                index = 53,
+                display = "Phantom Muspah",
+                kcName = "phantom muspah",
+                // His spec's main and variants: his five forms.
+                npcs = listOf("muspah", "muspah_melee", "muspah_teleport", "muspah_soulsplit", "muspah_final"),
+                // Ranged is his most common attack (Strategies: "more common"); his melee form never reaches a player who
+                // keeps away.
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Pray against his style: Protect from Missiles in his ranged form, swap to Magic when he charges a purple orb; keep away from his melee form.",
+                        "He changes form after 100 damage in ranged form and 80 in melee. Never stand on a spike.",
+                        "Below 127 hide behind a spike from his shockwave; Smite drains his prayer shield faster.",
+                    ),
+            ),
         )
 }
 
