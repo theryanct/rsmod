@@ -14,7 +14,9 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
@@ -100,8 +102,12 @@ class DukeSucellusRouteTest {
                         player.statMap.setBaseLevel(stat, 99.toByte())
                         player.statMap.setCurrentLevel(stat, 99.toByte())
                     }
-                    // Above his max hit, as DukeSucellusGatesTest holds it: at 99 he killed the player in CI 51723598185.
-                    with(checkNotNull(world)) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+                    // A slash weapon (his def_slash is 45), as DukeSucellusKillTest fights him.
+                    with(checkNotNull(world)) {
+                        // Above his max hit for the walk to him, as DukeSucellusGatesTest holds it.
+                        player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                        player.worn[Wearpos.RightHand.slot] = InvObj(objTypes.values.first { it.internalName == "abyssal_whip" })
+                    }
                 }
                 locOp(BOSS_GATES, "Open", near = BOSS_GATES_AT, radius = 0)
                 expectNear(ARENA_LAND, radius = 0, walkable = true)
@@ -109,7 +115,6 @@ class DukeSucellusRouteTest {
                 // The arena's own Duke (spawn_mode on_entry), not a staged copy: he has no world spawn, so an npcOp
                 // without `at` would stage a new one beside the player (review B1).
                 expectNpc(DUKE, near = DUKE_SPAWN, radius = 0)
-                npcOp(DUKE, "Attack", at = DUKE_SPAWN, from = BESIDE_HIM, scripted = true, expectDialogue = false)
                 server("the player's melee blows land on the arena's one Duke from beside him, without moving") { player ->
                     val scope = checkNotNull(world)
                     val dukes = scope.npcRepo.findAll(ZoneKey.from(DUKE_SPAWN), 3).filter { it.type.internalName == DUKE }.toList()
@@ -117,6 +122,13 @@ class DukeSucellusRouteTest {
                         "want one Duke at $DUKE_SPAWN, found ${dukes.map { it.coords }}"
                     }
                     val duke = dukes[0]
+                    check(duke.hitpoints == duke.baseHitpointsLvl) { "he is hurt before the fight: hp ${duke.hitpoints}" }
+                    // The click here, not as an npcOp step: that step ticks until the interaction ends, i.e. until
+                    // the player dies, before any hold (review B2). Held above his max hit, as DukeSucellusGatesTest.
+                    with(scope) {
+                        player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                        player.opNpc2(duke)
+                    }
                     var t = 0
                     while (duke.hitpoints >= duke.baseHitpointsLvl && t++ < FIGHT_TICKS) {
                         with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
