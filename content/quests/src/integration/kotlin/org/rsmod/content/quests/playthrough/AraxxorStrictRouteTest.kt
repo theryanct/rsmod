@@ -71,7 +71,7 @@ class AraxxorStrictRouteTest {
                 // collection log, so the later relogs find the counts already up (CollectionLogScript at login).
                 // The kit's one collection-log item (the infernal cape, untradeable) comes before its first Wear, whose check
                 // is the first server step: the warm-up relog counts it there. The kit then gives it again (worn; this one
-                // stays in the pack: 28 slots with the food and doses).
+                // stays in the pack: with 21 food, 4 restores and 2 anti-venom, all 28 slots).
                 give("infernal_cape")
                 with(KIT) { pack() }
                 give(VENOM_CURE + "4", VENOM_CURE_POTIONS)
@@ -359,7 +359,7 @@ class AraxxorStrictRouteTest {
                 "Wiki, Araxxor/Strategies: melee with a crush weapon and Protect from Melee; the end game set is 99 (supplies an estimate)",
                 food = 18,
                 pray = "protect_from_melee",
-                restores = 6,
+                restores = 4,
             )
 
         const val SLAYER_LEVEL = 92
@@ -373,7 +373,8 @@ class AraxxorStrictRouteTest {
 
         /**
          * Strategies: "his attacks can inflict venom". Anti-venom+ ("immunity to venom for three minutes", Wiki
-         * "Anti-venom+"), two potions: the inventory is the cape, 18 food, 6 restores and these, 27 of 28 slots.
+         * "Anti-venom+"), two potions: the inventory is the spare cape, putOn's 3 anglerfish, 18 more food, 4 restores and these,
+         * all 28 slots.
          */
         const val VENOM_CURE = "antivenom+"
         const val VENOM_CURE_POTIONS = 2
