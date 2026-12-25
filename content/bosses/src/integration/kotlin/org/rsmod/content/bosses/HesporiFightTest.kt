@@ -127,6 +127,7 @@ class HesporiFightTest {
             try {
                 boss.actionDelay = boss.currentMapClock
                 val tiles = AROUND.map { walkableNear(deps, it) }
+                assertEquals(PICKED, tiles)
                 // The player's hit from afar and his retaliation, as when a player attacks (the hit alone started no
                 // fight, CI 51798265006); he keeps the player as his target while they move.
                 player.placeAt(tiles.first())
@@ -151,7 +152,7 @@ class HesporiFightTest {
         val candidates =
             (-AIM_SLACK..AIM_SLACK).flatMap { dx -> (-AIM_SLACK..AIM_SLACK).map { dz -> aim.translate(dx, dz) } }
                 .filter { it.x !in SPAWN.x..SPAWN.x + 2 || it.z !in SPAWN.z..SPAWN.z + 2 }
-                .filter { deps.collision[it.x, it.z, it.level] and CollisionFlag.BLOCK_WALK == 0 }
+                .filter { deps.collision[it.x, it.z, it.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) == 0 }
         return checkNotNull(candidates.minByOrNull { maxOf(kotlin.math.abs(it.x - aim.x), kotlin.math.abs(it.z - aim.z)) }) {
             "no walkable tile within $AIM_SLACK of $aim"
         }
@@ -632,6 +633,8 @@ class HesporiFightTest {
          * the real map (the first picks were rock).
          */
         val AROUND = listOf(CoordGrid(1255, 10087), CoordGrid(1239, 10087), CoordGrid(1247, 10094), CoordGrid(1247, 10080))
+        /** The tiles [walkableNear] must pick for [AROUND] (a scan of the cache's map: no loc, no blocked floor). */
+        val PICKED = listOf(CoordGrid(1254, 10086), CoordGrid(1240, 10087), CoordGrid(1247, 10094), CoordGrid(1247, 10080))
         /** How far from an aim of [AROUND] a walkable tile may be. */
         const val AIM_SLACK = 2
         const val MOVE_TICKS = 12
