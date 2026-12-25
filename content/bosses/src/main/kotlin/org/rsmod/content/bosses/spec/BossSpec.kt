@@ -420,7 +420,8 @@ public object BossSpecLoader {
                     undying = npc["undying"] == true,
                     shieldedBy = npc.strList("shielded_by"),
                     flatArmour = (npc["flat_armour"] as? Number)?.toInt(),
-                    hitHook = npc["hit_hook"] as? String,
+                    hitHook =
+                        npc["hit_hook"]?.let { it as? String ?: throw BossSpecException("[npc] hit_hook names one of his hooks: $it") },
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),

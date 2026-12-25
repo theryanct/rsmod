@@ -40,6 +40,7 @@ heal_percent = { type = "int", source = "wiki" }
 hp_scaled = { type = "table", source = "wiki", keys = ["attack", "strength", "defence", "magic", "ranged"] }
 undying = { type = "bool", source = "person" }
 flat_armour = { type = "int", source = "person" }
+hit_hook = { type = "string", source = "person" }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
