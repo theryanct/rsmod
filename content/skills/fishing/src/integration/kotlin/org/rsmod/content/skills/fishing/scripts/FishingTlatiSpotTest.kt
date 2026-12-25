@@ -40,7 +40,10 @@ class FishingTlatiSpotTest {
     }
 
     private fun GameTestScope.caught(spot: Npc, op: Int, fish: List<String>) {
-        val ids = fish.map { name -> firstObjType { it.internalName == name }.id }.toSet()
+        // A catch comes noted under the server's noted gathering (cert_<fish>), else as the fish.
+        val names = fish.flatMap { listOf(it, "cert_$it") }.toSet()
+        val ids = objTypes.values.filter { it.internalName in names }.map { it.id }.toSet()
+        check(ids.size == names.size) { "fish types: ${objTypes.values.filter { it.internalName in names }.map { it.internalName }}" }
         if (op == 1) player.opNpc1(spot) else player.opNpc3(spot)
         advance(ticks = 1)
         random.next = 0 // Pass the catch roll.

@@ -149,8 +149,8 @@ class GemstoneCrabTest {
             // Sixteen players who dealt more than a 17th: only the 17th is left out.
             val others = (1..17).map { Player() }
             for ((i, other) in others.withIndex()) deps.top.add(crab, other, 100 - i)
-            val anim = burrow(deps, crab)
-            val heard = client.mapOf(MessageGame::message)
+            val heard = mutableListOf<String>()
+            val anim = burrow(deps, crab, heard)
             check(deps.state.nest != first) { "he comes up at the nest he left, ${deps.state.nest}" }
             check(!under(crab, player.coords)) { "the player under him wasn't shoved out: at ${player.coords}" }
             check("The burrowing crab forces you out of its way." in heard) { "no shove message: $heard" }
@@ -197,8 +197,7 @@ class GemstoneCrabTest {
             val shell = checkNotNull(deps.state.shell) { "no shell" }
             // He never hit this crab: refused.
             player.opNpc1(shell)
-            advance(ticks = MINE_WAIT)
-            val refused = client.mapOf(MessageGame::message)
+            val refused = ticks(MINE_WAIT)
             check(refused.any { "not great enough to mine its shell" in it }) { "no refusal: $refused" }
             check(gems() == 0) { "mined without a share" }
             // At the next nest he hits the crab: three gems from that shell, once.
@@ -270,14 +269,16 @@ class GemstoneCrabTest {
                 fighter.setBossAutoPrayer(false)
             }
             var t = 0
+            // The player's messages of every tick (the captured ones last a tick); the other's damage shows below.
+            val heard = mutableListOf<String>()
             while (t++ < FIGHT_TICKS && (deps.top.damage(crab, player) == 0 || deps.top.damage(crab, other) == 0)) {
                 for (fighter in listOf(player, other)) {
                     fighter.setCurrentLevel(stats.hitpoints, 99)
                     if (fighter.interaction == null) fighter.opNpc2(crab)
                 }
                 advance(ticks = 1)
+                heard += client.mapOf(MessageGame::message)
             }
-            val heard = client.mapOf(MessageGame::message)
             check("Someone else is fighting that." !in heard) { "single combat at his nest: $heard" }
             check(deps.top.damage(crab, player) > 0 && deps.top.damage(crab, other) > 0) {
                 "in $FIGHT_TICKS ticks: the player dealt ${deps.top.damage(crab, player)}, the other ${deps.top.damage(crab, other)}"
@@ -335,15 +336,23 @@ class GemstoneCrabTest {
      * His stay ends: he starts to burrow, is still there while his animation plays, and goes when it is done. The ticks
      * of the animation.
      */
-    private fun GameTestScope.burrow(deps: Deps, crab: Npc): Int {
+    /** His burrow, through to his going; the player's messages of each of its ticks go into [heard]. */
+    private fun GameTestScope.burrow(deps: Deps, crab: Npc, heard: MutableList<String> = mutableListOf()): Int {
         deps.state.ticks = GemstoneCrabState.STAY_TICKS - 1
-        advance(ticks = 1)
+        heard += ticks(1)
         val anim = deps.state.leaving
         check(anim > 0 && crab.isSlotAssigned && deps.state.crab === crab) { "he went in the tick he started to burrow" }
-        advance(ticks = anim)
+        heard += ticks(anim)
         check(deps.state.crab == null && !crab.isSlotAssigned) { "he didn't go $anim ticks after he started to burrow" }
         return anim
     }
+
+    /** [n] ticks, one at a time, with the player's messages of each (the captured ones last a tick). */
+    private fun GameTestScope.ticks(n: Int): List<String> =
+        (1..n).flatMap {
+            advance(ticks = 1)
+            client.mapOf(MessageGame::message)
+        }
 
     /** The [CombatHooks] hits he queued on the player while [block] ran. */
     private fun GameTestScope.hitsOnPlayer(crab: Npc, block: () -> Unit): Int {
