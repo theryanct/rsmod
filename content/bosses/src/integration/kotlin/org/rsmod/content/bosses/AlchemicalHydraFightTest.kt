@@ -357,6 +357,10 @@ class AlchemicalHydraFightTest {
             val pHazard = IntArray(4)
             var lastHydraHp = hydra.hitpoints
             val geysers = ArrayList<String>()
+            // The tile the player lures him from this phase (its vat first, a re-lure's tile after); misses in a row; re-lures.
+            var lure: CoordGrid? = null
+            var misses = 0
+            val relures = IntArray(3)
             while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < REAL_KILL_TICKS) {
                 val fight = script().fightOf(hydra)
                 val hazards = script().specials().pools(hydra) + script().specials().flames(hydra)
@@ -364,11 +368,13 @@ class AlchemicalHydraFightTest {
                 // off it (a dodge, his fire special's push) with nothing burning there: walk back, as a real player re-lures.
                 if (fight != null && fight.phase != phase) {
                     phase = fight.phase
-                    if (phase < AlchemicalHydraScript.ENRAGED) walking = walkTo(deps, lureTile(phase))
+                    misses = 0
+                    lure = if (phase < AlchemicalHydraScript.ENRAGED) lureTile(phase) else null
+                    lure?.let { walking = walkTo(deps, it) }
                 } else if (fight != null && fight.shielded && !fight.changing && phase in 0 until AlchemicalHydraScript.ENRAGED &&
-                    walking == null && player.coords != lureTile(phase) && lureTile(phase) !in hazards && !player.isFrozen()
+                    walking == null && lure != null && player.coords != lure && lure !in hazards && !player.isFrozen()
                 ) {
-                    walking = walkTo(deps, lureTile(phase))
+                    walking = walkTo(deps, lure!!)
                 }
                 if (walking != null) longestWalk = maxOf(longestWalk, ++walkTicks)
                 if (walking != null && (player.coords == walking || player.isFrozen())) {
@@ -436,6 +442,23 @@ class AlchemicalHydraFightTest {
                     geysers += "HYDRA-GEYSER t$ticks clock=$clock phase=$phase vent=$colour ${vent.x},${vent.z} sw=${sw.x},${sw.z}->${hydra.coords.x},${hydra.coords.z} " +
                         "under=${AlchemicalHydraScript.under(hydra.coords, vent)} player=${stood.x},${stood.z}->${player.coords.x},${player.coords.z} " +
                         "shielded=$shieldedBefore->${now?.shielded} counted=${shieldedBefore == true && now?.shielded == false}"
+                    // A real player sees him stand beside the vent: after two judgements in a row, he lures him again.
+                    if (clock == AlchemicalHydraScript.VENT_JUDGED && now != null && now.shielded && !now.changing) {
+                        if (!AlchemicalHydraScript.under(hydra.coords, vent)) misses++ else misses = 0
+                    }
+                    if (misses >= 2 && walking == null && !player.isFrozen()) {
+                        check(relures[phase] < RELURES_MAX) {
+                            "phase $phase: the right vent not under him after $RELURES_MAX re-lures\n" + geysers.takeLast(TRACE_LINES).joinToString("\n")
+                        }
+                        val to = checkNotNull(relureTile(deps, hydra.coords, vent, hazards)) {
+                            "phase $phase: no tile to lure him onto $vent from ${hydra.coords}\n" + geysers.takeLast(TRACE_LINES).joinToString("\n")
+                        }
+                        relures[phase]++
+                        misses = 0
+                        lure = to
+                        walking = walkTo(deps, to)
+                        geysers += "HYDRA-RELURE t$ticks phase=$phase sw=${hydra.coords.x},${hydra.coords.z} to=${to.x},${to.z}"
+                    }
                 }
                 pTaken[at] += maxOf(0, hpBefore - player.hitpoints)
                 if (hydra.isSlotAssigned) {
@@ -458,7 +481,7 @@ class AlchemicalHydraFightTest {
             geysers.forEach(::println)
             for (ph in 0..3) {
                 println(
-                    "HYDRA-PHASE $ph ticks=${pTicks[ph]} sharks=${pSharks[ph]} dealt=${pDealt[ph]} taken=${pTaken[ph]} " +
+                    "HYDRA-PHASE $ph ticks=${pTicks[ph]} sharks=${pSharks[ph]} dealt=${pDealt[ph]} taken=${pTaken[ph]} relures=${if (ph < 3) relures[ph] else 0} " +
                         "hazardTicks=${pHazard[ph]} vent=${ph < 3 && sprayed and (1 shl ph) != 0} vat=${ph < 3 && atVat and (1 shl ph) != 0}"
                 )
             }
@@ -740,6 +763,34 @@ class AlchemicalHydraFightTest {
         return tile
     }
 
+    /**
+     * A re-lure's tile, from what a player sees (his 6x6 at [sw], the [vent]): the nearest tile the player can walk to,
+     * off [hazards] and out from under him, from which his chase (a step toward it each tick, stopping within
+     * [AlchemicalHydraScript.APPROACH] of his 6x6) ends with the vent under him. Null: none in the chamber.
+     */
+    private fun GameTestScope.relureTile(deps: Deps, sw: CoordGrid, vent: CoordGrid, hazards: Collection<CoordGrid>): CoordGrid? {
+        val routes = RouteFinding(deps.collision)
+        return (CHAMBER_X).flatMap { x -> CHAMBER_Z.map { z -> CoordGrid(x, z, sw.level) } }
+            .filter { AlchemicalHydraScript.inChamber(it) && it !in hazards && !AlchemicalHydraScript.under(sw, it) && it != player.coords }
+            .filter { AlchemicalHydraScript.under(chaseEnd(sw, it), vent) }
+            .sortedBy { it.chebyshevDistance(player.coords) }
+            .firstOrNull { routes.findRoute(sw.level, player.coords.x, player.coords.z, it.x, it.z, moveNear = false).success }
+    }
+
+    /** Where his chase of a player standing on [target] stops: a step toward it each tick until within reach. */
+    private fun chaseEnd(sw: CoordGrid, target: CoordGrid): CoordGrid {
+        var at = sw
+        repeat(CHASE_STEPS) {
+            val dx = target.x - at.x
+            val dz = target.z - at.z
+            val gapX = if (dx < 0) -dx else maxOf(0, dx - (HYDRA_SIZE - 1))
+            val gapZ = if (dz < 0) -dz else maxOf(0, dz - (HYDRA_SIZE - 1))
+            if (maxOf(gapX, gapZ) <= AlchemicalHydraScript.APPROACH) return at
+            at = at.translate(if (gapX > AlchemicalHydraScript.APPROACH) Integer.signum(dx) else 0, if (gapZ > AlchemicalHydraScript.APPROACH) Integer.signum(dz) else 0)
+        }
+        return at
+    }
+
     /** [to] is one step from [from] with nothing between (a route of one tile). */
     private fun oneStep(deps: Deps, from: CoordGrid, to: CoordGrid): Boolean {
         val route = RouteFinding(deps.collision).findRoute(from.level, from.x, from.z, to.x, to.z, moveNear = false)
@@ -824,6 +875,13 @@ class AlchemicalHydraFightTest {
         val DEAD_PAIR_PLAYER = CoordGrid(1361, 10279, 0)
         /** Inside his north wall, beside the probe's tile; and the Alchemical door's inside landing. */
         val NORTH_WALL_TILE = CoordGrid(1361, 10278, 0)
+        /** Re-lures a phase before the solo kill fails (a boss fault must not hide behind retries). */
+        const val RELURES_MAX = 3
+        /** His 6x6, and the chamber's box (inChamber is the check; these only list its tiles). */
+        const val HYDRA_SIZE = 6
+        val CHAMBER_X = 1356..1379
+        val CHAMBER_Z = 10251..10279
+        const val CHASE_STEPS = 40
         /** The Wiki's first threshold: 75% of 1100. */
         const val FIRST_THRESHOLD = 825
         val DOOR_INSIDE = CoordGrid(1356, 10259, 0)
