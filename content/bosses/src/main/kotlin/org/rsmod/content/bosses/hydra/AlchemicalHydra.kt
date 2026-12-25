@@ -59,10 +59,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - The vents (phases 1-3): until the vent of the colour that beats his sprays him, he takes [SHIELD_KEEPS] of
  *   [SHIELD_OF] of the damage ("reduces incoming damage by 75%"); any other vent empowers him (the *_empowered attacks,
  *   the infobox's empowered max hits) until the right one sprays him. The Wiki gives no vent timing: the fork's
- *   (rsprox) every [VENT_EVERY] ticks of the map clock, judged [VENT_JUDGED] ticks into it, off at [VENT_OFF].
+ *   (recorded) every [VENT_EVERY] ticks of the map clock, judged [VENT_JUDGED] ticks into it, off at [VENT_OFF].
  * - His walk: "lured over" the vents (Strategies: stand beside the vat behind the vent and he comes onto it). He
  *   walks toward his target until within [APPROACH] tiles of his 6x6, and attacks from there (NpcApRanges; his type's
- *   reach 10 stays, for his leash). The Wiki gives no number: the fork's (rsprox) CLOSE_IN.
+ *   reach 10 stays, for his leash). The Wiki gives no number: the fork's CLOSE_IN (recorded).
  * - His death: only the enraged form dies; any other at 0 waits at 1 hitpoint for its change.
  * The specials (`hydra_poison`, `hydra_lightning`, `hydra_fire`) are [HydraSpecials].
  */
@@ -468,7 +468,7 @@ constructor(
 
         public fun shieldedDamage(damage: Int): Int = damage * SHIELD_KEEPS / SHIELD_OF
 
-        /** The fork's (rsprox): a head falls off over 2, 1 and 2 ticks; his first attack 6 (enraged 4) ticks later. */
+        /** The fork's (recorded): a head falls off over 2, 1 and 2 ticks; his first attack 6 (enraged 4) ticks later. */
         private val TRANSITION_TICKS = listOf(2, 1, 2)
         private const val FIRST_ATTACK = 6
         private const val FIRST_ENRAGED_ATTACK = 4
@@ -478,7 +478,7 @@ constructor(
         private const val DEATH_START_TICKS = 3
         private const val DEATH_TICKS = 7
 
-        /** The fork's (rsprox) CLOSE_IN: he walks until his 6x6 is this close to his target. */
+        /** The fork's CLOSE_IN (recorded): he walks until his 6x6 is this close to his target. */
         public const val APPROACH: Int = 4
         /** Standing this long unable to hit his target, he walks to a spot he can (no Wiki or fork number: soon). */
         public const val BLIND_TICKS: Int = 2

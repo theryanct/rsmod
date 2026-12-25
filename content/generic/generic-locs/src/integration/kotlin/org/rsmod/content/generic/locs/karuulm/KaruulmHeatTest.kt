@@ -91,7 +91,7 @@ class KaruulmHeatTest {
         /** North of the chamber's north stepover (HydraRouteTest ROCKS_NORTH). */
         val BEYOND_CHAMBER = CoordGrid(1311, 10216, 0)
 
-        /** The Hydra's spawn (jmaow HydraFight). */
+        /** The Hydra's spawn (the fork's fight script). */
         val HYDRA_CHAMBER = CoordGrid(1364, 10265, 0)
 
         /** The Forsaken Tower's basement, inside the dungeon's level 0 box: between its prison doors (1378,10223/10227). */

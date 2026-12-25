@@ -31,7 +31,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * The Alchemical Hydra's specials (AlchemicalHydraScript runs them on his special attacks): `hydra_poison`,
- * `hydra_lightning` and `hydra_fire`. Wiki "Alchemical Hydra/Strategies"; where it gives no number, the fork's (rsprox):
+ * `hydra_lightning` and `hydra_fire`. Wiki "Alchemical Hydra/Strategies"; where it gives no number, the fork's (recorded):
  * - Poison: "damaging poison blobs on and around the player's location which form poison pools"; "a 3x3 splatter
  *   effect dealing up to 7"; pools "up to 12 poison damage per tick"; poisoned for 6 by the targeted blob, else 4.
  *   Enraged: "a possibility of one poison blob being launched rather than five ... mostly guaranteed if any fires
@@ -198,7 +198,7 @@ constructor(
         state.spreadAt = npc.currentMapClock + LIGHTNING_SPREAD_AFTER
     }
 
-    /** The ball splits: one current to a random tile of each corner's block, a tick apart (rsprox). */
+    /** The ball splits: one current to a random tile of each corner's block, a tick apart (recorded). */
     private fun spread(state: State, now: Int) {
         val corners = CURRENT_CORNERS.toMutableList()
         for (i in corners.indices.reversed()) {
@@ -490,7 +490,7 @@ constructor(
         public const val POISON_NEAR: Int = 4
 
         public val LIGHTNING_CENTRE: CoordGrid = CoordGrid(1367, 10267, 0)
-        /** The 3x3 blocks the four currents start in, one a corner (rsprox). */
+        /** The 3x3 blocks the four currents start in, one a corner (recorded). */
         private val CURRENT_CORNERS =
             listOf(
                 (1360..1362) to (10261..10263),
@@ -535,7 +535,7 @@ constructor(
         public const val BURNING: String = "You continue to suffer from the burn."
         public const val BURN_CLEARED: String = "The burn clears up."
 
-        /** Compass steps, and each diagonal's two sides, clockwise first (rsprox). */
+        /** Compass steps, and each diagonal's two sides, clockwise first (recorded). */
         private val STEPS: Map<String, Pair<Int, Int>> =
             mapOf(
                 "N" to (0 to 1),

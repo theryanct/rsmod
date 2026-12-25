@@ -9,7 +9,7 @@
 #   *_empowered attacks: the infobox's empowered max hits) until the right one does.
 # - The specials: poison (serpentine, enraged), lightning (electric), fire (flame).
 # The dungeon's heat is generic-locs karuulm/KaruulmHeat.kt. Not instanced: his chamber in the dungeon is the arena. "Only on a hydra
-# Slayer task" (Wiki) is a per-visit rule, which Ryan rules out; his 95 Slayer stays (npcs.toml slayer_req).
+# Slayer task" (Wiki) is a per-visit rule, which is ruled out here; his 95 Slayer stays (npcs.toml slayer_req).
 key = "alchemical_hydra"
 index = 46
 display = "Alchemical Hydra"

@@ -236,7 +236,7 @@ shortcut	mount_karuulm_shortcut_rocks_low	29	0	human_reachforladder	5	1324,3777,
 shortcut	mount_karuulm_shortcut_rocks	62	0	human_reachforladder	5	1324,3787,0	1324,3795,0
 # Karuulm Slayer Dungeon "Rocks" (Climb; no Agility level on the Wiki, which names no shortcut here): the three out of
 # the Tasakaal's chamber, and the one up to the Alchemical Hydra's door. Sides: the cache map's walkable tiles either
-# side of each 2x1 rock (Hydra route check, worker 1 12-23); the anim and ticks are ours (as the Mount Karuulm rocks).
+# side of each 2x1 rock (Hydra route check, 12-23); the anim and ticks are ours (as the Mount Karuulm rocks).
 shortcut	karuulm_safe_stepover	1	0	human_reachforladder	3	1311,10214,0	1311,10216,0
 shortcut	karuulm_safe_stepover	1	0	human_reachforladder	3	1303,10205,0	1301,10205,0
 shortcut	karuulm_safe_stepover	1	0	human_reachforladder	3	1320,10205,0	1322,10205,0

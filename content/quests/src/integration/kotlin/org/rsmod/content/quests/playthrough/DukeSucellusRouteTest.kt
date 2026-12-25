@@ -113,7 +113,7 @@ class DukeSucellusRouteTest {
                 expectNear(ARENA_LAND, radius = 0, walkable = true)
                 standAt(BESIDE_HIM)
                 // The arena's own Duke (spawn_mode on_entry), not a staged copy: he has no world spawn, so an npcOp
-                // without `at` would stage a new one beside the player (review B1).
+                // without `at` would stage a new one beside the player.
                 expectNpc(DUKE, near = DUKE_SPAWN, radius = 0)
                 server("the player's melee blows land on the arena's one Duke from beside him, without moving") { player ->
                     val scope = checkNotNull(world)
@@ -124,7 +124,7 @@ class DukeSucellusRouteTest {
                     val duke = dukes[0]
                     check(duke.hitpoints == duke.baseHitpointsLvl) { "he is hurt before the fight: hp ${duke.hitpoints}" }
                     // The click here, not as an npcOp step: that step ticks until the interaction ends, i.e. until
-                    // the player dies, before any hold (review B2). Held above his max hit, as DukeSucellusGatesTest.
+                    // the player dies, before any hold. Held above his max hit, as DukeSucellusGatesTest.
                     with(scope) {
                         player.setCurrentLevel(stats.hitpoints, HELD_HP)
                         player.opNpc2(duke)
