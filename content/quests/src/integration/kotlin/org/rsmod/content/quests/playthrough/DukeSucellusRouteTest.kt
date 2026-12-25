@@ -16,6 +16,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 
 /**
  * The way from the Salt Mine under Weiss to Duke Sucellus's gates and back (generic-locs loc_transports_hand.tsv, the
@@ -103,13 +104,25 @@ class DukeSucellusRouteTest {
                 locOp(BOSS_GATES, "Open", near = BOSS_GATES_AT, radius = 0)
                 expectNear(ARENA_LAND, radius = 0, walkable = true)
                 standAt(BESIDE_HIM)
-                npcOp(DUKE, "Attack", expectDialogue = false)
-                server("the player's melee blows land from beside him, without moving") { player ->
-                    val start = player.statMap.getFineXP(stats.hitpoints)
-                    checkNotNull(world).advanceUntil({
+                // The arena's own Duke (spawn_mode on_entry), not a staged copy: he has no world spawn, so an npcOp
+                // without `at` would stage a new one beside the player (review B1).
+                expectNpc(DUKE, near = DUKE_SPAWN, radius = 0)
+                npcOp(DUKE, "Attack", at = DUKE_SPAWN, from = BESIDE_HIM, scripted = true, expectDialogue = false)
+                server("the player's melee blows land on the arena's one Duke from beside him, without moving") { player ->
+                    val scope = checkNotNull(world)
+                    val dukes = scope.npcRepo.findAll(ZoneKey.from(DUKE_SPAWN), 3).filter { it.type.internalName == DUKE }.toList()
+                    check(dukes.size == 1 && dukes[0].coords == DUKE_SPAWN) {
+                        "want one Duke at $DUKE_SPAWN, found ${dukes.map { it.coords }}"
+                    }
+                    val duke = dukes[0]
+                    var t = 0
+                    while (duke.hitpoints >= duke.baseHitpointsLvl && t++ < FIGHT_TICKS) {
                         player.statMap.setCurrentLevel(stats.hitpoints, 99.toByte())
-                        player.statMap.getFineXP(stats.hitpoints) > start
-                    }, timeoutTicks = FIGHT_TICKS) { "no blow of the player's landed in $FIGHT_TICKS ticks; at ${player.coords}" }
+                        scope.advance()
+                    }
+                    check(duke.hitpoints < duke.baseHitpointsLvl) {
+                        "no blow of the player's hurt him in $FIGHT_TICKS ticks; he is at ${duke.coords} hp ${duke.hitpoints}, the player at ${player.coords}"
+                    }
                     check(player.coords == BESIDE_HIM) { "the player moved to fight him: at ${player.coords}" }
                 }
                 locOp(BOSS_GATES, "Open", near = BOSS_GATES_AT, radius = 0)
@@ -230,6 +243,8 @@ class DukeSucellusRouteTest {
         const val DUKE = "duke_sucellus_awake"
         val BOSS_GATES_AT = CoordGrid(3039, 6433, 0)
         val ARENA_LAND = CoordGrid(3039, 6435, 0)
+        /** specs/duke_sucellus.toml [arena] spawn: where the arena puts its one Duke as the player enters. */
+        val DUKE_SPAWN = CoordGrid(3036, 6452, 0)
         /** The tile beside him the boss tests fight from (DukeSucellusGatesTest BESIDE). */
         val BESIDE_HIM = CoordGrid(3039, 6451, 0)
         const val FIGHT_TICKS = 60
