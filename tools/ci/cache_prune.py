@@ -60,6 +60,31 @@ def size_after(keep, failed):
     return gb, gb > LIMIT_GB
 
 
+def delete_all(delete, run, repo, apply, out=print):
+    """Delete each planned entry. run(args) -> (returncode, stderr text). -> (failed, gone).
+    12-25: GitHub evicts and expires entries on its own; one gone between the list and the DELETE answers
+    404 Not Found. That entry is gone (said, not failed): it neither turns the run red nor counts toward the limit."""
+    failed, gone = [], []
+    for e in delete:
+        out(f"{'delete' if apply else 'would delete'} {e['size_in_bytes'] // 1_000_000:>5} MB  {e['key'][:90]}")
+        if not apply:
+            continue
+        rc, err = run(["gh", "api", "-X", "DELETE", f"repos/{repo}/actions/caches/{e['id']}"])
+        if rc == 0:
+            continue
+        if "HTTP 404" in (err or ""):
+            out(f"gone (404: evicted or expired since the list) {e['key'][:90]}")
+            gone.append(e)
+        else:
+            failed.append(e)
+    return failed, gone
+
+
+def _gh(args):
+    r = subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    return r.returncode, r.stderr
+
+
 def self_test():
     now = datetime(2026, 12, 11, 18, 0, tzinfo=timezone.utc)
 
@@ -106,6 +131,22 @@ def self_test():
     big = [sized(1, 7.0), sized(2, 2.0)]
     check("pass: a prune that brings 9 GB down to 7 GB",
           size_after([big[0]], [])[1] is False and size_after(big, [])[1])
+    # 12-25: an entry gone between the list and the DELETE (404) is gone, not failed; any other error still fails.
+    ents = [sized(1, 3.0) | {"key": "gradle-home-a"}, sized(2, 2.0) | {"key": "gradle-home-b"},
+            sized(3, 1.0) | {"key": "gradle-home-c"}]
+    answers = {1: (0, ""), 2: (1, "gh: Not Found (HTTP 404)"), 3: (1, "gh: Server Error (HTTP 500)")}
+    sent, said = [], []
+    failed, gone = delete_all(ents, lambda a: sent.append(a) or answers[int(a[-1].rsplit("/", 1)[1])], "o/r", True,
+                              said.append)
+    check("404 on delete: gone, said, not failed", [x["id"] for x in gone] == [2]
+          and any(s.startswith("gone (404") for s in said))
+    check("must fail: a 500 on delete is still failed (the run is red)", [x["id"] for x in failed] == [3])
+    check("a gone entry does not count toward the limit", size_after([], failed)[0] == 1.0)
+    check("must fail: a non-404 error naming 404 elsewhere is not gone",
+          delete_all(ents[:1], lambda a: (1, "gh: HTTP 403: rate limit (404 retries)"), "o/r", True, said.append)[0] == ents[:1])
+    sent.clear()
+    check("dry run: deletes nothing", delete_all(ents, lambda a: sent.append(a) or (0, ""), "o/r", False, said.append)
+          == ([], []) and sent == [])
     print(f"CACHE-PRUNE-FIXTURES cases={cases} ok={ok}")
     return 0 if ok == cases else 1
 
@@ -120,18 +161,13 @@ def main():
          "--jq", ".actions_caches[]"], text=True)
     entries = [json.loads(line) for line in out.splitlines() if line.strip()]
     delete, keep = plan(entries, datetime.now(timezone.utc))
-    apply, failed = "--apply" in sys.argv, []
-    for e in delete:
-        print(f"{'delete' if apply else 'would delete'} {e['size_in_bytes'] // 1_000_000:>5} MB  {e['key'][:90]}")
-        if apply and subprocess.run(
-                ["gh", "api", "-X", "DELETE", f"repos/{repo}/actions/caches/{e['id']}"],
-                stdout=subprocess.DEVNULL).returncode != 0:
-            failed.append(e)
+    apply = "--apply" in sys.argv
+    failed, gone = delete_all(delete, _gh, repo, apply)
     mb = lambda xs: sum(x["size_in_bytes"] for x in xs) // 1_000_000
     # Dry run: the size the repo WOULD hold after an apply (the deletes are planned, not failed).
     gb, over = size_after(keep, failed)
     print(f"CACHE-PRUNE entries={len(entries)} delete={len(delete)} delete_mb={mb(delete)} "
-          f"keep={len(keep)} keep_mb={mb(keep)} applied={int(apply)} failed={len(failed)} "
+          f"keep={len(keep)} keep_mb={mb(keep)} applied={int(apply)} failed={len(failed)} gone={len(gone)} "
           f"kept_gb={gb:.2f} limit_gb={LIMIT_GB}")
     if not entries:
         sys.exit("CACHE-PRUNE: the cache list came back empty (token or API problem)")
