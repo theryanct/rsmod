@@ -11,6 +11,8 @@ dependencies {
     implementation(projects.content.other.pets)
     implementation(projects.api.registry)
     implementation(projects.api.spells)
+    // The ring's alchemy asks the spells' AlchemyHooks.
+    implementation(projects.content.skills.magic.utility)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.content.quests)

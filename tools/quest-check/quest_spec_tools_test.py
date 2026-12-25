@@ -1280,6 +1280,11 @@ class BossSpecTool(unittest.TestCase):
         self.fails("tips does nothing for a quest_boss", self.QUEST + self.NPC + "[tips]\nlines = []\n")
         # [stats.solo] scales a listed boss's fight (the toolkit's); a quest runs its own.
         self.fails("stats.solo does nothing for a quest_boss", self.QUEST + self.NPC + "[stats.solo]\nhp_percent = 30\n")
+        # [top_damage_reward] is the toolkit's (BossTopDamage starts only for listed bosses).
+        self.fails(
+            "top_damage_reward does nothing for a quest_boss",
+            self.QUEST + self.NPC + '[top_damage_reward]\ncount = 16\nremains = "x"\nticks = 150\n',
+        )
 
     def test_listed_boss_needs_index_and_kc_key(self):
         self.passes(self.LISTED + self.NPC)

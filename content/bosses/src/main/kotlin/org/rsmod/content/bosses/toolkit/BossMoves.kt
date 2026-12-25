@@ -12,7 +12,12 @@ import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.disablePrayers
+import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.freeze.freeze
+import org.rsmod.api.player.freeze.stun
+import org.rsmod.api.player.freeze.unfreeze
+import org.rsmod.api.player.freeze.unstun
+import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
@@ -31,6 +36,8 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcQueue
+import org.rsmod.api.script.onNpcTimer
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
@@ -129,6 +136,23 @@ constructor(
 
     private val qtes = IdentityHashMap<Player, Qte>()
 
+    /** Players held by an entangle: until (clock), clicks so far, the last tick one counted, their action delay before. */
+    private class Hold(
+        val fight: Fight,
+        val npc: Npc,
+        val spec: BossSpec,
+        val p: Map<String, Any?>,
+        val until: Int,
+        val actionDelayBefore: Int,
+        val actionDelaySet: Int,
+        var clicks: Int = 0,
+    )
+
+    private val holds = IdentityHashMap<Player, Hold>()
+
+    /** Held players, for tests. */
+    public fun heldPlayers(): Set<Player> = holds.keys.toSet()
+
     override fun ScriptContext.startup() {
         events = eventBus
         for (spec in BossSpecLoader.loadAll()) {
@@ -148,6 +172,9 @@ constructor(
         onEvent<GameLifecycle.StartCycle> { tickLasting() }
         if (specs.isEmpty()) return
         onEvent<BossMoveEvent> { start(npc, target, effect) }
+        // entangle: each tick of the boss's timer (the npc phase, after the players' clicks became routes) and his death.
+        onNpcTimer(BossMoveTimers.entangle) { entangleTick(npc) }
+        onEvent<NpcKilledEvent> { releaseAll(npc) }
         AreaBlocks.register(
             AreaBlocks.Block(owner = "boss_moves_gaze", teleport = false, prayer = true) { player ->
                 (prayerLocked[player] ?: return@Block false) > clock.cycle
@@ -213,6 +240,12 @@ constructor(
                 problems += "lasting_pool's below_hp_percent is from 1 to 99"
             }
         }
+        if (move.effect == "entangle") {
+            if (((p["ticks"] as? Number)?.toInt() ?: 0) < 1) problems += "entangle's ticks is a number from 1"
+            if ("damage" in p && ((p["damage"] as? Number)?.toInt() ?: -1) < 0) problems += "entangle's damage is a number from 0"
+            if ("loosen" in p && ((p["loosen"] as? Number)?.toInt() ?: -1) < 0) problems += "entangle's loosen is a number from 0"
+            if ("loosen" in p && p["loosen_message"] !is String) problems += "entangle's loosen needs its loosen_message"
+        }
         if (move.effect == "qte") {
             if (iface(p["interface"] as? String) == null) problems += "unknown interface '${p["interface"]}'"
             val most = (p["most"] as? Number)?.toInt() ?: 0
@@ -261,6 +294,7 @@ constructor(
                 later(fight, npc, ticks(p, "delay_ticks", 0)) { pool(fight, npc, listOf(at), p, onFloor = true) }
             }
             "breakable_blocks" -> blocks(spec, fight, npc, target, effect.params)
+            "entangle" -> entangle(spec, fight, npc, target, effect.params)
         }
     }
 
@@ -277,6 +311,8 @@ constructor(
         for ((tile, pool) in fight.pools) pool.loc?.let { loc -> locRepo.findExact(tile, loc)?.let { locRepo.del(it, Int.MAX_VALUE) } }
         fight.pools.clear()
         for ((player, qte) in qtes.entries.toList()) if (qte.fight === fight) finishQte(player, qte, hurt = false)
+        for ((player, hold) in holds.entries.toList()) if (hold.fight === fight) release(player, hold)
+        if (npc.isSlotAssigned) npc.clearTimer(BossMoveTimers.entangle)
     }
 
     private fun endFights(spec: BossSpec) {
@@ -426,6 +462,7 @@ constructor(
         val now = clock.cycle
         if (fights.isNotEmpty()) for ((npc, fight) in fights.entries.toList()) poolTick(fight, npc, now)
         if (bleeds.isNotEmpty()) for ((player, bleed) in bleeds.entries.toList()) bleedTick(player, bleed, now)
+        if (holds.isNotEmpty()) for ((player, hold) in holds.entries.toList()) if (holdGone(player, hold)) release(player, hold)
     }
 
     /**
@@ -717,6 +754,91 @@ constructor(
         }
     }
 
+    /* entangle */
+
+    /**
+     * Holds [target] `ticks` ticks (Wiki "Hespori": the vines hold the player, "preventing movement and attacks"): a
+     * freeze for the walk, the action delay for the attacks, a stun for Auto Retaliate. Each click on a tile or an npc
+     * while held counts in [entangleTick]; still held at the end, `damage`.
+     */
+    private fun entangle(spec: BossSpec, fight: Fight, npc: Npc, target: Player, p: Map<String, Any?>) {
+        if (target in holds || !target.isValidTarget()) return
+        val ticks = ticks(p, "ticks", 10)
+        // The npc is the source: his death ends the freeze; the range is the arena's, not the freeze's default 12.
+        if (!target.freeze(ticks + 1, source = npc, immunityTicks = 0, range = ENTANGLE_RANGE)) return
+        val now = clock.cycle
+        val delay = maxOf(target.actionDelay, now + ticks + 1)
+        holds[target] = Hold(fight, npc, spec, p, until = now + ticks, actionDelayBefore = target.actionDelay, actionDelaySet = delay)
+        target.stun(ticks)
+        target.actionDelay = delay
+        target.abortRoute()
+        target.clearInteraction()
+        (p["message"] as? String)?.let { target.mes(it) }
+        val flight = spot(p["projectile"] as? String)?.let { world.projAnim(npc, target, it, projanims.magic_spell).durations }
+        spot(p["spotanim"] as? String)?.let { if (flight != null) target.spotanim(it, delay = flight.clientDelay) else target.spotanim(it) }
+        npc.timer(BossMoveTimers.entangle, 1)
+    }
+
+    /** Each tick of [npc]'s entangle timer: his held players' clicks, the end of each hold, and every way out. */
+    private fun entangleTick(npc: Npc) {
+        val now = clock.cycle
+        for ((player, hold) in holds.entries.toList()) {
+            if (hold.npc !== npc) continue
+            if (holdGone(player, hold)) {
+                release(player, hold)
+                continue
+            }
+            // A click this tick: a walk (the route phase made it a route) or an op on an npc, Attack included (Wiki:
+            // "clicking repeatedly on either a new tile or the Hespori"; its strategy: "clicking to move or attack").
+            // Counted once a tick, and dropped: the player stays put and doesn't attack. Authored: an op on another npc
+            // (a flower) counts too.
+            val clicked = player.routeRequest != null || player.routeDestination.isNotEmpty() || player.interaction != null
+            if (clicked) {
+                player.abortRoute()
+                player.clearInteraction()
+                hold.clicks++
+                val loosen = ticks(hold.p, "loosen", 5)
+                if (hold.clicks > loosen) {
+                    release(player, hold)
+                    (hold.p["free_message"] as? String)?.let { player.mes(it) }
+                    continue
+                }
+                (hold.p["loosen_message"] as? String)?.let { player.mes(it) }
+            }
+            if (now >= hold.until) {
+                release(player, hold)
+                player.queueHit(1, HitType.Typeless, ticks(hold.p, "damage", 0))
+            }
+        }
+        if (holds.values.none { it.npc === npc }) npc.clearTimer(BossMoveTimers.entangle)
+    }
+
+    /**
+     * Every way out of a hold but the clicks and its end: the player left the arena, died or logged out, or his fight
+     * ended or he died or is gone. Checked each tick from [tickLasting] too, which needs no one near him: with nobody
+     * left in the cave his npc sleeps (region sleep) and his entangle timer stops, so a player who left would stay held.
+     */
+    private fun holdGone(player: Player, hold: Hold): Boolean {
+        val npc = hold.npc
+        return !player.isValidTarget() || !hold.spec.contains(player.coords) || fights[npc] !== hold.fight ||
+            !npc.isSlotAssigned || npc.hitpoints <= 0
+    }
+
+    /** Frees [player]: no freeze, stun or held action delay is left behind. */
+    private fun release(player: Player, hold: Hold) {
+        if (holds[player] !== hold) return
+        holds.remove(player)
+        player.unfreeze(clearImmunity = true)
+        player.unstun()
+        // Back to what it was, unless something else has set it since.
+        if (player.actionDelay == hold.actionDelaySet) player.actionDelay = maxOf(hold.actionDelayBefore, clock.cycle)
+    }
+
+    /** His death frees whoever he holds. */
+    private fun releaseAll(npc: Npc) {
+        for ((player, hold) in holds.entries.toList()) if (hold.npc === npc) release(player, hold)
+    }
+
     /* Lookups */
 
     private fun spot(name: String?): SpotanimType? = name?.let { n -> types.spotanims.types.values.firstOrNull { it.internalName == n } }
@@ -738,7 +860,10 @@ constructor(
 
     public companion object {
         /** The effects this script runs (BossSpecAttacks passes them on as [BossMoveEvent]s). */
-        public val EFFECTS: Set<String> = setOf("dash_strikes", "sweeping_hazards", "gaze", "qte", "scatter_strikes", "lasting_pool", "breakable_blocks")
+        public val EFFECTS: Set<String> =
+            setOf("dash_strikes", "sweeping_hazards", "gaze", "qte", "scatter_strikes", "lasting_pool", "breakable_blocks", "entangle")
+        /** How far from him an entangle holds (his arena's reach; leaving the arena frees the player anyway). */
+        private const val ENTANGLE_RANGE: Int = 64
         /** The effects whose count, damage and heal are [lo, hi] ranges (Amoxliatl's). */
         private val RANGED_EFFECTS: Set<String> = setOf("scatter_strikes", "lasting_pool", "breakable_blocks")
         /** scatter_strikes' `style`: the protection prayer it meets. */
@@ -757,4 +882,9 @@ constructor(
             return rows.firstOrNull { hitpoints > it[0] }?.get(1) ?: rows.lastOrNull()?.get(1) ?: 1
         }
     }
+}
+
+/** Custom timer 65736 (world range): a boss's entangle, each tick while he holds a player. */
+internal object BossMoveTimers : TimerReferences() {
+    val entangle = find("boss_moves_entangle")
 }

@@ -394,7 +394,10 @@ constructor(
         val damage = if (hit) random.of(0, maxHit) else 0
         val delay = max(1, 1 + target.coords.chebyshevDistance(cannon.centre) / 3)
         // Xp follows the queued hit, after the npc's hit modifiers (an immune npc's hit is 0).
-        val queued = target.queueHit(owner, delay, HitType.Ranged, damage, hitModifier)
+        // Its ball as the hit's ammo: the hit is the cannon's, not the weapon in the owner's hand (weapon poison and
+        // venom read it).
+        val ball = if (cannon.granite) CannonObjs.granite else CannonObjs.steel
+        val queued = target.queueHit(owner, delay, HitType.Ranged, damage, hitModifier, sourceSecondary = ball)
         val capped = min(queued.damage, target.hitpoints)
         if (capped > 0) {
             owner.statAdvance(
@@ -509,7 +512,16 @@ public object CannonNoGoAreas {
             // Wiki Dwarf multicannon, Prohibited areas: "Ruins of Tapoyauik ... An ancient magical force won't let you set up
             // a cannon here." Only her room is boxed here (the spec's arena area); the rest of the ruins isn't built (#1473).
             Area("Amoxliatl's room", "amoxliatl", CoordGrid(1348, 4494, 0), CoordGrid(1376, 4528, 0), "An ancient magical force won't let you set up a cannon here."),
+            // Wiki Dwarf multicannon, Prohibited areas: "Gemstone Crab's current location - You can't set up a cannon here."
+            // His three nests (bosses gemstonecrab/GemstoneCrabState.NESTS: south-west tiles of his 5x5), each with 3 tiles round
+            // him (an estimate: the Wiki gives no box). Gap: all three nests always, not only the one he is at now (this
+            // module can't see where he is). No spec arena box for him (he moves), so boss = null.
+            Area("the Gemstone Crab's north nest", null, CoordGrid(1268, 3168, 0), CoordGrid(1278, 3178, 0), "You can't set up a cannon here."),
+            Area("the Gemstone Crab's east nest", null, CoordGrid(1348, 3107, 0), CoordGrid(1358, 3117, 0), "You can't set up a cannon here."),
+            Area("the Gemstone Crab's south nest", null, CoordGrid(1234, 3039, 0), CoordGrid(1244, 3049, 0), "You can't set up a cannon here."),
             Area("the Alchemical Hydra's chamber", "alchemical_hydra", CoordGrid(1356, 10251, 0), CoordGrid(1379, 10279, 0), "The electricity bursting through this part of the cavern would render the cannon useless."),
+            // Wiki Dwarf multicannon, Prohibited areas: "Hespori - It's far too damp down here to set up a cannon." His cave.
+            Area("Hespori's cave", "hespori", CoordGrid(1236, 10074, 0), CoordGrid(1260, 10100, 0), "It's far too damp down here to set up a cannon."),
         )
 
     public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }
@@ -519,7 +531,7 @@ public object CannonNoGoAreas {
  * Npcs a cannon never fires at, by internal name (the npc it spawned as and the one it shows): the Wiki infobox's
  * `immunecannon = Yes`. The demonic gorillas (Wiki "Demonic gorilla": they "cannot be damaged with a Dwarf
  * multicannon"), all six combat ids, as each is one of the prayers a gorilla changes between; the Tormented Demon (all
- * four infobox ids), Vardorvis, Amoxliatl and Brutus (cowboss, its three infobox ids) (tools/bosses/wiki_snapshot
+ * four infobox ids), Vardorvis, Amoxliatl, Brutus (cowboss, its three infobox ids) and Araxxor (tools/bosses/wiki_snapshot
  * infoboxes). A boss spec's `cannon = false` only
  * keeps a cannon out of a lair with a Wiki message (CannonNoGoAreas); this keeps the cannon off the boss.
  */
@@ -532,8 +544,13 @@ public object CannonImmuneNpcs {
             "vardorvis", "amoxliatl", "cowboss", "cowboss_unnamed", "cowboss_routefind",
             // Duke_Sucellus.infobox: immunecannon = Yes (the fight's form, the one his spec spawns).
             "duke_sucellus_awake",
+            // Gemstone_Crab.infobox: immunecannon = Yes.
+            "gemstone_crab",
+            "araxxor",
             // Kraken.infobox: immunecannon = Yes, both versions (the whirlpool he sleeps as, and him).
             "slayer_kraken_boss", "slayer_kraken_boss_whirlpool",
+            // Hespori.infobox: immunecannon = Yes.
+            "hespori",
         )
 
     public fun immune(npc: Npc): Boolean = npc.type.internalName in names || npc.visType.internalName in names

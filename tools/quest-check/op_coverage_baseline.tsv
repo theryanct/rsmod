@@ -1097,7 +1097,6 @@ loc	31806	op1	Enter	7821	Cave
 loc	31825	op1	Reminisce	9772	Pool of Dreams
 loc	31826	op1	Read	9772	Dream List
 loc	31826	op2	Reset-time	9772	Dream List
-loc	31842	op1	Climb	14650	Decaying trunk
 loc	31843	op1	Talk-to	15008	<col=ffff00>Annette</col>
 loc	31843	op3	Nets	15008	<col=ffff00>Annette</col>
 loc	31846	op1	Read	14907	Notice board
@@ -1203,7 +1202,6 @@ loc	34056	op1	Prune	4922	Diseased Redwood tree
 loc	34057	op1	Prune	4922	Diseased Redwood tree
 loc	34058	op1	Prune	4922	Diseased Redwood tree
 loc	34059	op1	Prune	4922	Diseased Redwood tree
-loc	34499	op1	Enter	4922	Cave
 loc	34500	op1	Search	4921	Chicken coop
 loc	34501	op1	Search	5178	Bed
 loc	34513	op1	Activate	5179	Elevator controls

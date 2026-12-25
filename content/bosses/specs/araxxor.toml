@@ -1,0 +1,250 @@
+# Araxxor (the Morytania Spider Cave). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Facts: wiki-cache "Araxxor" + "Araxxor/Strategies"; another server's Araxxor code where the Wiki is silent.
+# - "He spawns in the centre of his chamber and primarily attacks with melee. If the player is outside melee range,
+#   Araxxor will close the distance and attack with either magic or ranged, selecting whichever targets the player's
+#   lower Defence roll." Melee up to 38 (Protect from Melee leaves at most 5), ranged up to 34 (Protect from Missiles
+#   ~45% less), magic up to 21 (Protect from Magic ~50% less), every 6 ticks; "calculated upon start".
+# - "Every six standard attacks, Araxxor will use the same one of three possible special attacks for the remainder of
+#   the fight"; all of them leave acid pools, which "inflict venom and deal increasingly larger damage (starting from
+#   4)". Built: the Acid Drip ("leaving them dripping in venom and leaving pools behind as they move for 6 ticks"), as a
+#   pool on the player's tile.
+# - Slayer 92 to damage him (his npc's slayer_req, as Thermy's and Cerberus's). Priest in Peril to reach Morytania
+#   (requires.quest). No Slayer task check (the owner waived the task gate).
+# BUILT here and in araxxor/Araxxor.kt: the enrage below 25% (speed 4, +35 Defence, +28 Magic, +31 Ranged, the
+#   cleave in place of his melee); his ranged hit's 9% Defence drain and his magic hit's 9% Prayer drain; venom on his
+#   hits (rate estimated); the nine eggs and their three araxytes (Araxxor.kt's KDoc has each one's tick table).
+# NOT BUILT (rsmod-backlog#1482): the Acid Ball and Acid Splatter (the egg colour picks one special per fight: the
+#   eggs here always start red, so his special is the drip, the one built); pool damage that grows the longer one
+#   stands in it, and its venom; the cleave's step-under self-hit and its pools' other shapes; magic
+#   or ranged by the player's lower defence roll (here an even pick); aranea boots (his ranged and cleave); the
+#   45-level Defence drain cap; the corpse's Harvest / Destroy (Destroy: the pet at 1/1500, no loot but the elite
+#   clue, its "don't ask again" prompt, approved 12-22 as a new saved field once built): until then his drops fall on
+#   the ground; the Coagulated venom (kill under 1:15); the halberd pieces' no-duplicate rule; the Konar brimstone
+#   key; the instance; the supplies as one roll (Wiki, about 1/8: a venom sac or super combat(1), a prayer
+#   potion(4) and 2-3 wild pies or sharks together; the drop table rolls each on its own at the Wiki's rate: a
+#   drop_tables row kind for a bundle, backlog). The tunnel's toggleable warning (Wiki, Web tunnel; no text or varbit for it:
+#   rsmod-backlog#1483).
+# Estimates are in the comments, each beside the Wiki's words.
+key = "araxxor"
+index = 45
+display = "Araxxor"
+kc_key = "araxxor"
+wiki_page = "Araxxor"
+hooks = ["spec_attacks", "araxxor_enrage", "araxxor_cleave", "araxxor_venom"]
+
+[npc]
+main = "araxxor"
+variants = []
+size = 7
+respawn_ticks = 15
+# His hunt range is 18 from his south-west tile (an estimate: the Wiki gives none; araxxor/Araxxor.kt HUNT_RANGE).
+# Gap: an npc hunts only while a player sees it, within 15 tiles, and the tunnel's landing is 17 off, so he comes
+# for a player a couple of steps into the chamber, not on the landing.
+aggressive = true
+
+[stats.normal]
+hitpoints = 1020
+attack = 320
+strength = 320
+defence = 135
+magic = 190
+ranged = 210
+attack_bonus = 218
+strength_bonus = 10
+magic_bonus = 260
+ranged_bonus = 283
+def_stab = 160
+def_slash = 75
+def_crush = 15
+def_magic = 237
+def_light = 218
+def_standard = 218
+def_heavy = 218
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# "The melee attack can deal up to 38 damage, and using Protect from Melee will significantly reduce the damage up to a
+# max of 5": 86% blocked (38 * 14 / 100 = 5: PartialPrayerHitModifier rounds down; 87% would give 4).
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 38
+range = 1
+speed = 6
+anim = "npc_araxxor_01_attack_melee_01"
+# Strategies: "Araxxor is capable of attacking diagonally, in which case he will use melee" (melee_reach 1: beside
+# him, diagonals included; his magic and ranged are "far", so not there).
+melee_reach = 1
+prayer_blocks = 86
+
+# Out of melee range, magic or ranged: "whichever of the player's defensive rolls is lower" (not built: an even pick).
+# "Protect from Magic reducing the damage by ~50%".
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 21
+range = 10
+speed = 6
+anim = "npc_araxxor_01_attack_magic_01"
+projectile = "araxxor_magic_projectile"
+impact_spotanim = "araxxor_magic_impact"
+distance = "far"
+prayer_blocks = 50
+
+# "Protect from Missiles reduces the damage by ~45%".
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 34
+range = 10
+speed = 6
+anim = "npc_araxxor_01_acid_cannon_01"
+projectile = "araxxor_ranged_projectile"
+distance = "far"
+prayer_blocks = 45
+
+# The enrage's cleave, in place of his melee below 25% (Strategies: "a cleave attack that has an attack range of 2,
+# although he will still try to close the gap. Magic or ranged attacks will be used if the player is more than two tiles
+# away": melee_reach 2, and his far attacks wait within it). It lands without an accuracy roll: the player can step
+# out of its line (estimate: the Wiki says nothing of its accuracy). The araxxor_cleave hook
+# (araxxor/Araxxor.kt): "Skree!", then the 1x3 line across the blow at the player's tile, up to 38, Protect from
+# Melee "reducing the damage by ~66%", and acid pools on the line.
+[[attacks]]
+name = "cleave"
+style = "melee_crush"
+max_hit = 38
+range = 1
+speed = 4
+anim = "npc_araxxor_01_attack_melee_enraged_01"
+melee_reach = 2
+special = "cleave"
+
+[[specials]]
+name = "cleave"
+trigger = { passive = true }   # Run by its [[attacks]] entry, picked by weight as a plain attack in the enrage.
+immediate = true
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "araxxor_cleave" }
+
+# "When Araxxor reaches 25% health, he enters an enrage phase ... his Defence level increases by 35 and his attack speed
+# increases from 6 ticks to 4 ticks. He also replaces his melee attack with a cleave attack for the remainder of the
+# fight." Strategies: "below 255 health" (25% of 1020) and also Magic +28 and Ranged +31, "drained stats will carry
+# over": the araxxor_enrage hook adds them to his levels (a respawn's fresh stats take them off again).
+[[phases]]
+attacks = ["melee", "magic", "ranged", "acid_drip"]
+
+[[phases]]
+below_hp_percent = 25
+attacks = ["cleave", "magic", "ranged", "acid_drip"]
+speed = 4
+on_enter = "araxxor_enrage"
+
+# Strategies: "A successful ranged attack will additionally drain 9% of the player's Defence level" and "A successful
+# magic attack additionally drains 9% of the player's Prayer" (of the base level).
+[[specials]]
+name = "defence_drain"
+trigger = { on_attack_percent = 100, after_style = "ranged", needs_hit = true }
+
+[[specials.effects]]
+effect = "stat_drain"
+params = { stat = "defence", percent = 9 }
+
+[[specials]]
+name = "prayer_drain"
+trigger = { on_attack_percent = 100, after_style = "magic", needs_hit = true }
+
+[[specials.effects]]
+effect = "stat_drain"
+params = { stat = "prayer", percent = 9 }
+
+# "As with all araxytes, Araxxor's attacks can inflict venom": no rate on the Wiki. Estimate: 1 in 3 of his hits that
+# deal damage (another server's code). The araxxor_venom hook venoms the player (PlayerPoison.applyVenom).
+[[specials]]
+name = "venom"
+trigger = { on_attack_percent = 33, needs_damage = true }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "araxxor_venom" }
+
+# The special, after every six standard attacks: the Acid Drip. Style magic so that it goes from wherever the player
+# stands (a melee style only reaches a player cardinally next to him; the Wiki names no such limit). It deals no hit of
+# its own (it runs instead of a plain hit), only its pool, so the style and max hit only decide where it can go from;
+# max_hit is the Wiki's magic max hit (21), which the importer checks for a magic attack.
+# Not built: in the enrage it keeps speed 6 (the Wiki: his attack speed is 4 there); a phase's speed is only for plain
+# attacks.
+[[attacks]]
+name = "acid_drip"
+style = "magic"
+max_hit = 21
+range = 10
+speed = 6
+anim = "npc_araxxor_01_attack_acid_leak_01"
+special = "acid_drip"
+
+# "Every six standard attacks": six plain attacks, then the drip (every_attacks counts plain and special attacks
+# alike, so 7: his 7th attack, his 14th...; the eggs count only his standard attacks, not the drip). A pool on the player's tile: the drip's pools follow the
+# player for 6 ticks (estimate: one pool, where they stand as it lands). Its damage: from 4 (the Wiki: it grows; here
+# 4-6, estimate); it forms 1 tick later and lasts 100 ticks (estimates: another server keeps them for the fight). Its message:
+# another server's (the Wiki quotes none).
+[[specials]]
+name = "acid_drip"
+trigger = { every_attacks = 7, at = 0 }
+immediate = true
+
+[[specials.effects]]
+effect = "lasting_pool"
+params = { loc = "araxxor_acidpool", delay_ticks = 1, ticks = 100, damage = [4, 6] }
+
+[arena]
+# His chamber: the static map's copy of the OSRS instance's template (region 14489, walls round x 3619-3647, z 9797-9832).
+# His spawn: the Wiki's (LocLine x 3630, y 9813). In through the web tunnel north-west of the cave entrance (the boss
+# tunnel, 3655,9814), out through the tunnel on the chamber's side of it (3648,9814). Lands: the walkable tile past
+# each tunnel (unsourced, no Wiki tile; AraxxorRouteTest walks them on the real map).
+# Multi-combat: his chamber's floor (x 3619-3647, z 9801-9828, the walkable tiles reached from his spawn on the real
+# map; the tunnel and the cave stay single) is multiway.json's "Araxxor" area. An estimate: no source lists it as
+# multi-combat (the Wiki's "Multicombat area" list doesn't name it, another server's code sets nothing), but Strategies'
+# fight needs it: acidic araxytes "attack off-tick from Araxxor", Protect from Missiles "to completely negate the
+# araxytes' ranged attacks", and the player kills araxytes while he fights.
+area = [[3615, 9795], [3647, 9832], 0]
+spawn = [3630, 9813, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "araxxor_boss_tunnel_op", op = "Squeeze-through", land = [3647, 9814, 0] }
+exit = { kind = "loc_op", target = "araxxor_cave_outer_tunnel_op_4", op = "Squeeze-through", land = [3658, 9814, 0] }
+safe_logout = [3658, 9814, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+requires = { quest = "priestperil >= 60" }
+# Stand-ins: the boss tunnel's form for the player (varbit tobquest_in_instanced_cave = 0, outside A Night at the Theatre) is araxxor_cave_outer_tunnel_op, the same loc as
+# the cave's other web tunnels (shortcuts, not the boss), so its own op form is placed; the chamber's tunnel's form
+# (araxxor_cave_outer_tunnel_op_4) is placed too, so the way out never hangs on the varbit.
+# The cache stores both forms sign-extended (rsmod-backlog#1479): the server reads them right, this doesn't rely on it.
+# His scoreboard by the tunnel is a multiloc on varp total_araxxor_kills (0: a blank scroll; else the Scoreboard's
+# Read), which nothing of ours writes (it would be a new saved field): its Read form is placed, so it reads 0 before
+# his first kill where the game shows the blank scroll.
+stand_ins = [
+  { from = "araxxor_boss_tunnel_multi", into = "araxxor_boss_tunnel_op", at = [3655, 9814, 0] },
+  { from = "araxxor_cave_outer_tunnel_multi_4", into = "araxxor_cave_outer_tunnel_op_4", at = [3648, 9814, 0] },
+  { from = "araxxor_scoreboard_multi", into = "araxxor_scoreboard", at = [3658, 9813, 0] },
+]
+# The scoreboard: the kill count; deaths and best times aren't kept ("-"); the global column is the player's own.
+notices = [
+  { loc = "araxxor_scoreboard", op = "Read", scoreboard = "araxxor_scoreboard" },
+]
+
+[drops]
+table = "13668"
+
+[tips]
+lines = [
+  "Stay next to him and pray melee: out of reach he uses magic or ranged instead.",
+  "After every six standard attacks he covers you in venom: step off the acid pool it leaves.",
+  "You need 92 Slayer to damage him.",
+]

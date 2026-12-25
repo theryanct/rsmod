@@ -155,7 +155,12 @@ public class WornBonuses @Inject constructor(private val objTypes: ObjTypeList) 
             slayerMeleeOnly = type.param(params.bonus_slayer_meleeonly)
         }
 
-        // TODO: Apply toxic blowpipe dart bonuses.
+        // The loaded blowpipe's dart: its ranged strength on top of the blowpipe's own (Wiki "Toxic blowpipe": "using
+        // dragon darts on the charged blowpipe will increase its Ranged strength to +55"). Darts give no ranged attack.
+        val worn = player.righthand
+        if (Blowpipes.isLoaded(worn)) {
+            Blowpipes.dartType(worn)?.let { rangedStr += objTypes[it].param(params.ranged_strength) }
+        }
 
         if (EquipmentChecks.isTumekensShadow(player.righthand)) {
             // TODO: 4.0 while in tombs of amascut. This is purely for the visual bonus, the actual

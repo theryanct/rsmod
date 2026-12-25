@@ -4,16 +4,19 @@ import java.io.File
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.inv.HeldOpScript
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.generic.poison.WeaponPoison
 import org.rsmod.content.other.multicannon.CannonImmuneNpcs
 import org.rsmod.content.other.multicannon.CannonNoGoAreas
 import org.rsmod.content.other.multicannon.Multicannon
@@ -28,6 +31,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.flag.CollisionFlag
 
@@ -212,9 +216,62 @@ class MulticannonFiresTest {
     @Test
     fun GameTestState.`cannon never fires at the Kraken`() = assertNeverFires("slayer_kraken_boss")
 
+    /** Wiki infobox immunecannon = Yes (Hespori.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at Hespori`() = assertNeverFires("hespori")
+
     /** Wiki infobox immunecannon = Yes (Brutus.infobox). */
     @Test
     fun GameTestState.`cannon never fires at Brutus`() = assertNeverFires("cowboss")
+
+    /** Wiki infobox immunecannon = Yes (Gemstone_Crab.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at the Gemstone Crab`() = assertNeverFires("gemstone_crab")
+
+    /** Wiki Dwarf multicannon, Prohibited areas: "Gemstone Crab's current location - You can't set up a cannon here." */
+    @Test
+    fun `no cannon at any of the gemstone crab's nests`() {
+        for ((x, z) in listOf(1271 to 3171, 1351 to 3110, 1237 to 3042)) {
+            val area = CannonNoGoAreas.at(org.rsmod.map.CoordGrid(x + 2, z + 2, 0))
+            assertEquals("You can't set up a cannon here.", area?.message, "the nest at $x,$z")
+        }
+    }
+
+    /** Wiki infobox immunecannon = Yes (Araxxor.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at Araxxor`() = assertNeverFires("araxxor")
+
+    /**
+     * A real cannon hit, a toxic blowpipe worn and the venom roll forced: the hit names its cannonball (Multicannon's
+     * shoot, `sourceSecondary`), so it is the cannon's and never the blowpipe's ranged hit; the man is never envenomed.
+     * Without the ball on the hit, the first damaging shot would envenom him (the blowpipe's own style is ranged).
+     */
+    @Test
+    fun GameTestState.`a cannon's hit doesn't envenom with a toxic blowpipe worn`() =
+        runInjectedGameTest(
+            PlaythroughDeps::class,
+            StrictScripts.childModule(all = false, extra = CombatScripts.MODULES),
+            *(SCRIPTS + WeaponPoison::class),
+        ) { deps ->
+            val man = setUp(deps)
+            assertOpenGround(deps)
+            player.setBaseLevel(stats.ranged, 99)
+            player.setCurrentLevel(stats.ranged, 99)
+            player.worn[Wearpos.RightHand.slot] = InvObj(obj("toxic_blowpipe_loaded"))
+            WeaponPoison.forceRoll = true
+            try {
+                watching(man) { hits ->
+                    load()
+                    var ticks = 0
+                    while (hits.none { it > 0 } && ticks++ < MAX_TICKS * 2) advance(ticks = 1)
+                    assertTrue(hits.any { it > 0 }) { "no damaging cannon hit in ${MAX_TICKS * 2} ticks: $hits" }
+                    advance(ticks = LAND_TICKS)
+                    assertNull(WeaponPoison.venomOf(man), "a cannon hit envenomed the man: hits $hits")
+                }
+            } finally {
+                WeaponPoison.forceRoll = false
+            }
+        }
 
     /** The cannon loaded next to [npc] never hits it, and Empty gives back every cannonball. */
     private fun GameTestState.assertNeverFires(npc: String) =
@@ -378,6 +435,8 @@ class MulticannonFiresTest {
 
         /** One full turn is 8 ticks (45 degrees a tick); the first north-east shot comes on tick 1. */
         const val MAX_TICKS = 20
+        /** A queued cannon hit lands and its venom roll runs (hit delay and a margin). */
+        const val LAND_TICKS = 4
         const val TWO_TURNS = 16
         const val DWARF_CANNON_DONE = 11
         const val ROC = "myarm_giant_roc"
@@ -434,6 +493,8 @@ class MulticannonFiresTest {
                 Triple("Amoxliatl's room", CoordGrid(1376, 4511), "An ancient magical force won't let you set up a cannon here."),
                 // Inside, by the door (his spawn is where he stands).
                 Triple("the Alchemical Hydra's chamber", CoordGrid(1358, 10259), "The electricity bursting through this part of the cavern would render the cannon useless."),
+                // Inside, where the guild's entrance lands (hespori/Hespori.kt CAVE_IN).
+                Triple("Hespori's cave", CoordGrid(1247, 10081), "It's far too damp down here to set up a cannon."),
             )
 
         const val BLOCKS_SIGHT =

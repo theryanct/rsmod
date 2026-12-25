@@ -2509,6 +2509,40 @@ main	3008	1	1	0	3	128	# 4dose1energy
 
 table	3021	# Deadly red spider
 
+table	7806	# Deranged archaeologist
+# Hand-added 2026-12-25 (Deranged archaeologist boss) from the Wiki table (x/131). Fossils: Template:FossilDropLines fossil=12 numulite=28, read as Herbiboar.kt and Sulliuscep.kt read it (numulite 9*fossil/175, 5 to numulite+4; fossils fossil/350, /700, /875, /3500), as independent rolls. Brimstone key (Konar task only): not here.
+always	526	1	1	0	# bones
+main	30895	1	1	0	3	131	# steel_ring
+main	2503	1	1	0	6	131	# black_dragonhide_body
+main	1319	1	1	0	3	131	# rune_2h_sword
+main	1289	1	1	0	4	131	# rune_sword
+main	555	100	100	0	6	131	# waterrune
+main	4698	40	40	0	6	131	# mudrune
+main	868	25	25	0	6	131	# rune_knife
+main	11212	60	60	0	1	131	# dragon_arrow
+main	2	80	80	0	4	131	# mcannonball
+sharedref	treeherbseed	1	131
+main	217	4	4	1	8	131	# unidentified_dwarf_weed
+main	239	10	10	1	7	131	# white_berries
+main	9431	1	1	0	5	131	# xbows_crossbow_limbs_runite
+main	1747	8	8	1	5	131	# dragonhide_black
+main	444	10	10	1	6	131	# gold_ore
+main	1617	5	5	1	5	131	# uncut_diamond
+main	9194	6	6	0	6	131	# xbows_bolt_tips_onyx
+main	2297	2	2	0	4	131	# anchovie_pizza
+main	139	1	1	0	8	131	# 3doseprayerrestore
+main	6705	3	3	0	8	131	# potato_cheese
+main	385	2	2	0	8	131	# shark
+main	989	1	1	0	7	131	# crystal_key
+main	10976	1	1	0	2	131	# dorgesh_construction_bone
+sharedref	rdt	6	131
+sharedref	gem	6	131
+tertiary	21555	5	32	0	108	175	# fossil_numulite
+tertiary	21562	1	1	0	12	350	# fossil_small_unid
+tertiary	21564	1	1	0	12	700	# fossil_medium_unid
+tertiary	21566	1	1	0	12	875	# fossil_large_unid
+tertiary	21568	1	1	0	12	3500	# fossil_rare_unid
+
 table	459,12003	# Desert Lizard
 always	526	1	1	0	# bones
 main	4115	1	1	0	1	589	# mystic_gloves_light
@@ -10718,3 +10752,103 @@ main	12819	1	1	0	1	4095	# elysian_sigil
 # Dark energy core (Corporeal Beast's; Wiki "Dark energy core" Drops: Ashes, 1, Always), by hand
 table	320	# Dark energy core
 always	592	1	1	0	# ashes
+# Gemstone Crab Shell (Wiki "Gemstone Crab" Drops, the shell's three rolls of one uncut gem each), by hand. Each roll: an
+# uncut dragonstone 1/500, else one of the seven by the Wiki's 32nds (they add up to 32/32: always a gem, as the Wiki says).
+shared	gemstone_crab_gems
+main	1625	1	1	0	9	32	# uncut_opal
+main	1627	1	1	0	9	32	# uncut_jade
+main	1629	1	1	0	6	32	# uncut_red_topaz
+main	1623	1	1	0	3	32	# uncut_sapphire
+main	1621	1	1	0	2	32	# uncut_emerald
+main	1619	1	1	0	2	32	# uncut_ruby
+main	1617	1	1	0	1	32	# uncut_diamond
+
+table	14780	# Gemstone Crab Shell
+rolls	3
+sharedref	gemstone_crab_gems	499	500
+main	1631	1	1	0	1	500	# uncut_dragonstone
+
+# Generated 2026-12-22 by tools/drop-tables/wiki_drops_to_tsv.py from the Wiki page "Araxxor" (wiki-cache), only this table taken, then two hand changes: the Supplies section (venom sac, super combat(1), prayer(4), sharks, wild pies: "Araxxor can potentially drop up to six items at once") is its own rolls (tertiary), not part of the main table, and the main table keeps the Wiki rates unscaled (the tool had scaled all of it by 1/1.266). Not here: the noxious halberd pieces' no-duplicate rule and the Coagulated venom (kill under 1:15), the Konar-only brimstone key (rsmod-backlog#1482).
+table	13668	# Araxxor
+main	29794	1	1	0	1	200	# noxious_halberd_part_3
+main	29790	1	1	0	1	200	# noxious_halberd_part_1
+main	29792	1	1	0	1	200	# noxious_halberd_part_2
+main	29799	1	1	0	1	600	# araxyte_fang
+main	1201	2	2	1	8	115	# rune_kiteshield
+main	1079	2	2	1	8	115	# rune_platelegs
+main	1434	2	2	0	6	115	# dragon_mace
+main	1319	5	5	1	1	115	# rune_2h_sword
+main	4087	2	2	0	1	115	# dragon_platelegs
+main	560	250	250	0	1	23	# deathrune
+main	561	80	80	0	2	115	# naturerune
+main	4698	100	100	0	1	115	# mudrune
+main	565	180	180	0	1	115	# bloodrune
+main	5315	1	1	0	4	115	# yew_seed
+main	5296	4	4	0	3	115	# toadflax_seed
+main	5295	3	3	0	1	115	# ranarr_seed
+main	5300	3	3	0	1	115	# snapdragon_seed
+main	5316	2	2	0	1	115	# magic_tree_seed
+sharedref	treeherbseed	1	115
+main	453	120	120	1	4	115	# coal
+main	449	85	85	1	4	115	# adamantite_ore
+main	383	21	21	1	4	115	# raw_shark
+main	1515	70	70	1	3	115	# yew_logs
+main	451	12	12	1	2	115	# runite_ore
+main	383	100	100	1	1	115	# raw_shark
+main	7944	120	120	1	1	115	# raw_monkfish
+main	7936	1200	1200	1	1	115	# blankrune_high
+main	29782	3	3	0	8	115	# teleportscroll_spidercave
+main	575	45	45	1	6	115	# earth_orb
+main	29784	6	6	0	1	23	# araxyte_venom_sack
+main	2970	24	24	1	4	115	# mortmyremushroom
+main	5954	6	6	1	4	115	# antidote++3
+main	245	8	8	1	3	115	# wine_of_zamorak
+main	223	40	40	1	2	115	# red_spiders_eggs
+main	29784	12	12	0	2	115	# araxyte_venom_sack
+main	3239	15	15	1	1	115	# hollow_bark
+main	29788	1	1	0	1	250	# poh_araxyte_head
+main	29786	1	1	0	1	1500	# jar_of_venom
+sharedref	rdt	1	115
+tertiary	29784	1	1	0	1	16	# araxyte_venom_sack
+tertiary	12701	1	1	0	1	16	# 1dose2combat
+tertiary	2434	1	1	0	1	8	# 4doseprayerrestore
+tertiary	385	2	3	0	1	16	# shark
+tertiary	7208	2	3	0	1	16	# wild_pie
+
+# Hespori (Wiki "Hespori", Drops), by hand: given at Clear by hespori/Hespori.kt, which rolls this table once and the
+# anima seeds (one of three, 1-2) itself. The seed table is the main roll (80ths); the pre-roll's bottomless compost
+# bucket (1/35) is its own roll, so a tertiary row.
+table	8583	# Hespori
+main	5321	10	20	0	2	80	# watermelon_seed
+main	22879	6	16	0	2	80	# snape_grass_seed
+main	22887	8	18	0	5	80	# white_lily_seed
+main	5100	6	14	0	2	80	# limpwurt_seed
+main	5311	10	20	0	2	80	# wildblood_hop_seed
+main	5105	10	16	0	2	80	# whiteberry_bush_seed
+main	5106	8	16	0	2	80	# poisonivy_bush_seed
+main	5297	2	8	0	3	80	# irit_seed
+main	5298	2	5	0	3	80	# avantoe_seed
+main	5299	2	5	0	3	80	# kwuarm_seed
+main	5296	2	5	0	3	80	# toadflax_seed
+main	5301	2	5	0	3	80	# cadantine_seed
+main	5302	2	5	0	3	80	# lantadyme_seed
+main	5303	2	5	0	3	80	# dwarf_weed_seed
+main	5295	1	2	0	2	80	# ranarr_seed
+main	5300	1	1	0	2	80	# snapdragon_seed
+main	5304	1	1	0	2	80	# torstol_seed
+main	5314	2	4	0	4	80	# maple_seed
+main	5313	2	5	0	3	80	# willow_seed
+main	5315	1	1	0	2	80	# yew_seed
+main	5316	1	1	0	1	80	# magic_tree_seed
+main	5287	3	6	0	3	80	# pineapple_tree_seed
+main	5288	1	3	0	3	80	# papaya_tree_seed
+main	5289	1	3	0	3	80	# palm_tree_seed
+main	22877	1	1	0	2	80	# dragonfruit_tree_seed
+main	21486	2	5	0	4	80	# teak_seed
+main	21488	1	3	0	3	80	# mahogany_seed
+main	5280	4	14	0	2	80	# cactus_seed
+main	22873	4	14	0	2	80	# potato_cactus_seed
+main	22869	1	1	0	2	80	# celastrus_tree_seed
+main	5317	1	1	0	1	80	# spirit_tree_seed
+main	22871	1	1	0	1	80	# redwood_tree_seed
+tertiary	22994	1	1	0	1	35	# bottomless_compost_bucket
