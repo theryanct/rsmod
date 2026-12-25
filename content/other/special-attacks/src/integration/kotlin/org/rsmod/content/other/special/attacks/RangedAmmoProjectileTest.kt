@@ -6,6 +6,7 @@ import com.google.inject.multibindings.Multibinder
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV2
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -20,6 +21,8 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.registry.zone.ZoneUpdateMap
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.specials.SpecialAttackMap
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
@@ -37,42 +40,63 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * Ammunition that a weapon accepts can be fired: PvNCombat stops with "You are unable to fire your ammunition." when
  * the ammo (or the thrown weapon) has no `proj_travel` spotanim (objs.toml's `projectile_travel`). Broad bolts had none,
- * so a rune crossbow loaded with them did nothing. Each value comes from the cache's named spotanims; what the cache
- * names none for is a gap, listed here by name.
+ * so a rune crossbow loaded with them did nothing; "The bow fails to fire." without an attack anim. Each value comes
+ * from the cache's named spotanims and seqs, but the brutal arrows': the cache names none of their own, so they take the
+ * ogre arrow's (242/243), unproven. What can't be fired yet is a gap, listed here by name with what it lacks.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class RangedAmmoProjectileTest {
-    class Deps @Inject constructor()
+    class Deps @Inject constructor(val world: WorldRepository)
 
-    /** A rune crossbow shoots broad bolts and amethyst broad bolts at an npc: a roll that hurts, a bolt used up. */
+    /**
+     * A rune crossbow shoots broad bolts and amethyst broad bolts, a comp ogre bow brutal arrows, and amethyst darts are
+     * thrown, at an npc: each sends its own travel projectile, a roll hurts it, and the ammunition is used up.
+     */
     @Test
-    fun GameTestState.`a rune crossbow fires both broad bolts, and amethyst darts are thrown`() {
+    fun GameTestState.`each shot of the list is fired with its own projectile`() {
         val state = this
         for (shot in SHOTS) {
-            runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
                 val npc = setUp(state, shot)
+                val zones = zoneUpdates(deps.world)
+                val fired = state.cacheTypes.objs.values.first { it.internalName == (shot.ammo ?: shot.weapon) }
+                val travel = checkNotNull(fired.paramOrNull(params.proj_travel)) { "${shot.label}: no travel spotanim" }.id
+                zones.clear()
                 val before = ammoCount(shot)
                 val hp = npc.hitpoints
                 val heard = ArrayList<String>()
+                val sent = ArrayList<Int>()
                 player.opNpc2(npc)
                 var ticks = 0
-                while (ticks++ < FIGHT_TICKS && npc.hitpoints == hp) {
+                while (ticks++ < FIGHT_TICKS && (npc.hitpoints == hp || travel !in sent)) {
                     advance(ticks = 1)
                     heard += client.mapOf(MessageGame::message)
+                    for (zone in zones.updatedZones.values) for (update in zone) if (update is MapProjAnimV2) sent += update.id
+                    zones.clear()
                     check(heard.none { it.startsWith("You are unable to") || it.startsWith("The bow fails") }) { "${shot.label}: $heard" }
                 }
+                check(travel in sent) { "${shot.label}: no projectile $travel in $FIGHT_TICKS ticks; sent $sent; heard $heard" }
                 check(npc.hitpoints < hp) { "${shot.label}: no damage in $FIGHT_TICKS ticks; heard $heard" }
                 check(ammoCount(shot) < before) { "${shot.label}: nothing used up (${ammoCount(shot)} of $before)" }
+                println("AMMO-SHOT ${shot.label}: projectiles $sent, npc ${npc.hitpoints} of $hp, ammo ${ammoCount(shot)} of $before")
             }
         }
     }
 
+    /** The list projectiles are sent to: the test world's own, not shared, so read from the world (as BossFightLog). */
+    private fun zoneUpdates(world: WorldRepository): ZoneUpdateMap {
+        val field = WorldRepository::class.java.getDeclaredField("zoneUpdates")
+        field.isAccessible = true
+        return field.get(world) as ZoneUpdateMap
+    }
+
     /**
-     * Every ammunition a crossbow, bow or ballista in the game accepts, and every thrown weapon, has a travel spotanim,
-     * but for [GAPS]: no spotanim of its own named in the cache, or a weapon handled apart from the generic path.
+     * Every ammunition a crossbow, bow or ballista in the game accepts has a travel spotanim, and every thrown weapon a
+     * travel spotanim, a projectile type and an attack anim (PvNCombat refuses a shot without any of them), but for
+     * [GAPS], each with exactly what it lacks.
      */
     @Test
-    fun GameTestState.`every accepted ammunition and thrown weapon has a travel spotanim, but the named gaps`() {
+    fun GameTestState.`every accepted ammunition and thrown weapon can be fired, but the named gaps`() {
         val objs = cacheTypes.objs.values.filter { !it.isCert && !it.isPlaceholder }
         val crossbows = objs.filter { it.isCategoryType(categories.crossbow) }
         val bows = objs.filter { it.isCategoryType(categories.bow) }
@@ -88,11 +112,19 @@ class RangedAmmoProjectileTest {
             }
         val thrown = objs.filter { it.isCategoryType(categories.throwing_weapon) && it.wearpos1 == Wearpos.RightHand.slot }
         check(accepted.any { it.internalName == "slayer_broad_bolt" }) { "broad bolts aren't among the accepted: the check reads nothing" }
-        val missing = (accepted + thrown).filter { it.paramOrNull(params.proj_travel) == null }.map(::name).toSortedSet()
-        val newGaps = missing - GAPS
-        val stale = GAPS - missing
-        check(newGaps.isEmpty()) { "accepted, no travel spotanim, not a named gap: $newGaps" }
-        check(stale.isEmpty()) { "named gaps that have one now (take them out): $stale" }
+        fun lacks(obj: UnpackedObjType, thrownWeapon: Boolean): Set<String> =
+            buildSet {
+                if (obj.paramOrNull(params.proj_travel) == null) add(TRAVEL)
+                if (thrownWeapon && obj.paramOrNull(params.proj_type) == null) add(PROJ_TYPE)
+                if (thrownWeapon && obj.paramOrNull(params.attack_anim_stance1) == null) add(ANIM)
+            }
+        val missing = sortedMapOf<String, Set<String>>()
+        for (obj in accepted) lacks(obj, thrownWeapon = false).takeIf { it.isNotEmpty() }?.let { missing[name(obj)] = it }
+        for (obj in thrown) lacks(obj, thrownWeapon = true).takeIf { it.isNotEmpty() }?.let { missing[name(obj)] = it }
+        val newGaps = missing.filter { (obj, lack) -> GAPS[obj] != lack }
+        val stale = GAPS.filterKeys { it !in missing }
+        check(newGaps.isEmpty()) { "can't be fired, not named so (named: ${newGaps.keys.associateWith { GAPS[it] }}): $newGaps" }
+        check(stale.isEmpty()) { "named gaps that can be fired now (take them out): $stale" }
     }
 
     private fun name(obj: UnpackedObjType): String = obj.internalName ?: "obj_${obj.id}"
@@ -114,7 +146,9 @@ class RangedAmmoProjectileTest {
             player.worn[Wearpos.RightHand.slot] = InvObj(obj(shot.weapon))
             player.worn[Wearpos.Quiver.slot] = InvObj(obj(shot.ammo), count = COUNT)
         }
-        advance(ticks = 2)
+        // Near clock 0 a fresh player reads as in combat ("I'm already under attack.", PvNCombatScript), as
+        // StandardRangedSpecialTest waits out.
+        advance(ticks = 10)
         val type = state.cacheTypes.npcs.values.first { it.internalName == "man" }
         val npc = spawnNpc(player.coords.translate(-type.size - 2, 0), type)
         npc.infoProtocol = ObservedNpcInfo
@@ -155,29 +189,55 @@ class RangedAmmoProjectileTest {
             listOf(
                 Shot("broad bolts", "xbows_crossbow_runite", "slayer_broad_bolt"),
                 Shot("amethyst broad bolts", "xbows_crossbow_runite", "slayer_broad_bolt_amethyst"),
+                Shot("brutal arrows", "zogre_bow", "zogre_brutal_rune"),
                 Shot("amethyst darts", "amethyst_dart", null),
             )
 
+        const val TRAVEL = "travel spotanim"
+        const val PROJ_TYPE = "projectile type"
+        const val ANIM = "attack anim"
+
+        private fun gaps(lack: Set<String>, vararg names: String) = names.map { it to lack }
+
         /**
-         * No travel spotanim of their own named in the cache: unlit fire arrows (lit ones fire), the seeking, fake and
-         * Castle Wars arrows, the grapples, the Spine, the Sage's axe, Morrigan's throwing axe (bh). Handled apart from
-         * the generic path (WeaponRegistry): the blowpipes, Tonalztics of Ralos.
+         * Can't be fired today, each with what it lacks:
+         * - No travel spotanim of their own named in the cache: unlit fire arrows (lit ones fire), the seeking, fake and
+         *   Castle Wars arrows, the grapples.
+         * - The Spine: the cache's venator talon spotanims (3988/3990) may be its own, not proven, and nothing names an
+         *   attack anim or a projectile type for it either. Blisterwood stake, the hunter's spear, holy water: no attack
+         *   anim of their own named in the cache (the stake no projectile type either).
+         * - Open: the blowpipes and Tonalztics of Ralos. No WeaponMap handles them (the only ones are Virulence,
+         *   Tumeken's shadow, the powered staves and the dark bow), so a loaded toxic blowpipe takes the generic path
+         *   and is refused.
          */
-        val GAPS: Set<String> =
-            sortedSetOf(
-                "unlitarrow", "iron_unlitarrow", "steel_unlitarrow", "mithril_unlitarrow", "adamant_unlitarrow",
-                "rune_unlitarrow", "amethyst_unlitarrow", "dragon_unlitarrow",
-                "fake_bronze_arrow", "fake_iron_arrow", "fake_steel_arrow", "fake_mithril_arrow", "fake_adamant_arrow",
-                "fake_rune_arrow", "fake_amethyst_arrow", "fake_dragon_arrow",
-                "seeking_bronze_arrow", "seeking_iron_arrow", "seeking_steel_arrow", "seeking_mithril_arrow",
-                "seeking_adamant_arrow", "seeking_rune_arrow", "seeking_amethyst_arrow", "seeking_dragon_arrow",
-                "seeking_slayer_broad_arrows", "castlewars_arrow",
-                "hallowed_grapple", "xbows_grapple_tip_bolt_mithril_rope",
-                "sotfa_forest_talon", "league_executioner_weapon", "morrigans_thrownaxe_bh",
-                "camphor_blowpipe", "camphor_blowpipe_empty", "drygore_blowpipe", "drygore_blowpipe_loaded",
-                "ironwood_blowpipe", "ironwood_blowpipe_empty", "rosewood_blowpipe", "rosewood_blowpipe_empty",
-                "toxic_blowpipe", "toxic_blowpipe_loaded", "toxic_blowpipe_loaded_ornament", "toxic_blowpipe_ornament",
-                "tonalztics_of_ralos_charged", "tonalztics_of_ralos_uncharged",
+        val GAPS: Map<String, Set<String>> =
+            sortedMapOf(
+                *(gaps(
+                        setOf(TRAVEL),
+                        "unlitarrow", "iron_unlitarrow", "steel_unlitarrow", "mithril_unlitarrow", "adamant_unlitarrow",
+                        "rune_unlitarrow", "amethyst_unlitarrow", "dragon_unlitarrow",
+                        "fake_bronze_arrow", "fake_iron_arrow", "fake_steel_arrow", "fake_mithril_arrow",
+                        "fake_adamant_arrow", "fake_rune_arrow", "fake_amethyst_arrow", "fake_dragon_arrow",
+                        "seeking_bronze_arrow", "seeking_iron_arrow", "seeking_steel_arrow", "seeking_mithril_arrow",
+                        "seeking_adamant_arrow", "seeking_rune_arrow", "seeking_amethyst_arrow", "seeking_dragon_arrow",
+                        "seeking_slayer_broad_arrows", "castlewars_arrow",
+                        "hallowed_grapple", "xbows_grapple_tip_bolt_mithril_rope",
+                        "tonalztics_of_ralos_charged", "tonalztics_of_ralos_uncharged",
+                        "toxic_blowpipe_loaded", "toxic_blowpipe_loaded_ornament",
+                    ) +
+                    gaps(setOf(TRAVEL, PROJ_TYPE, ANIM), "sotfa_forest_talon") +
+                    gaps(setOf(PROJ_TYPE, ANIM), "blisterwood_stake") +
+                    gaps(setOf(ANIM), "hg_hunter_spear", "holy_water") +
+                    gaps(
+                        setOf(TRAVEL, PROJ_TYPE, ANIM),
+                        "camphor_blowpipe", "camphor_blowpipe_empty", "ironwood_blowpipe", "ironwood_blowpipe_empty",
+                        "rosewood_blowpipe", "rosewood_blowpipe_empty",
+                    ) +
+                    gaps(
+                        setOf(TRAVEL, ANIM),
+                        "drygore_blowpipe", "drygore_blowpipe_loaded", "toxic_blowpipe", "toxic_blowpipe_ornament",
+                    ))
+                    .toTypedArray()
             )
 
         @Suppress("UNCHECKED_CAST")
