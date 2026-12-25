@@ -8,11 +8,14 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.interact.NpcApRanges
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.spam
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
@@ -31,12 +34,16 @@ import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.util.Bounds
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
@@ -69,6 +76,9 @@ constructor(
     private val locRepo: LocRepository,
     private val npcDeath: NpcDeath,
     private val specials: HydraSpecials,
+    private val lines: RayCastValidator,
+    private val collision: CollisionFlagMap,
+    private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
 
     /** One fight: his phase, his style and counts, his shield. */
@@ -84,6 +94,16 @@ constructor(
         public var changing: Boolean = false
         /** The map clock of the last counted attack (two heads publish two hits of one attack). */
         internal var countedAt: Int = -1
+        /** Ticks he has stood with a target he can't hit from there. */
+        internal var blind: Int = 0
+        /** Where he walks, out of his fight, to hit his target again; null when he isn't. */
+        internal var reposition: Reposition? = null
+    }
+
+    /** A walk to [to], from where he can hit [target]. */
+    internal class Reposition(val to: CoordGrid, val target: Player) {
+        var still: Int = 0
+        var last: CoordGrid? = null
     }
 
     private val fights = IdentityHashMap<Npc, Fight>()
@@ -216,7 +236,92 @@ constructor(
             VENT_JUDGED -> if (!fight.changing && fight.phase < ENRAGED) judgeVents(npc, fight)
         }
         specials.tick(npc)
+        reach(npc, fight)
     }
+
+    /* His reach (12-25, probe 51752126889) */
+
+    /**
+     * He can't hit his target from where he stands (no line from them to his 6x6, or too far): he keeps moving until he
+     * can, whatever the distance. The engine's chase stops at [APPROACH] tiles with or without a line, and steps
+     * straight at the target, so a player on 1361,10279 (his 6x6 at 1362,10272) had a boss that never attacked again,
+     * for good. He walks out of his fight (no mode, as for his fire special) to the nearest spot he can hit from, then
+     * picks the target up again; stopped on the way for [STUCK_TICKS], he picks them up where he is.
+     */
+    private fun reach(npc: Npc, fight: Fight) {
+        if (fight.changing || specials.firing(npc)) {
+            fight.blind = 0
+            fight.reposition = null
+            return
+        }
+        fight.reposition?.let { trip ->
+            if (npc.coords == trip.last) trip.still++ else trip.still = 0
+            trip.last = npc.coords
+            val target = trip.target
+            val on = target.isSlotAssigned && inChamber(target.coords)
+            if (on && npc.coords != trip.to && !canHit(npc.coords, target.coords) && trip.still < STUCK_TICKS) {
+                npc.noneMode()
+                if (!npc.hasMovedPreviousCycle) npc.walk(trip.to)
+                return
+            }
+            fight.reposition = null
+            fight.blind = 0
+            if (on) npc.opPlayer2(target, aiInteractions)
+            return
+        }
+        val target = (npc.interaction as? InteractionPlayer)?.target
+        if (target == null || !inChamber(target.coords) || npc.hasMovedPreviousCycle || canHit(npc.coords, target.coords)) {
+            fight.blind = 0
+            return
+        }
+        if (++fight.blind < BLIND_TICKS) return
+        val to = spotFor(npc.coords, target.coords) ?: return
+        fight.reposition = Reposition(to, target)
+        npc.noneMode()
+        npc.walk(to)
+    }
+
+    /** His attack reaches [target] from [sw]: within [APPROACH] of his 6x6 and a line from them to it (the engine's). */
+    public fun canHit(sw: CoordGrid, target: CoordGrid): Boolean =
+        sw.level == target.level &&
+            Bounds(sw, SIZE, SIZE).isWithinDistance(Bounds(target, 1, 1), APPROACH) &&
+            !under(sw, target) &&
+            lines.hasLineOfSight(target, sw, destWidth = SIZE, destLength = SIZE, extraFlag = CollisionFlag.BLOCK_PLAYERS)
+
+    /** The nearest south-west tile, his 6x6 all in the chamber and on open floor, from which he can hit [target]. */
+    public fun spotFor(from: CoordGrid, target: CoordGrid): CoordGrid? {
+        var best: CoordGrid? = null
+        var bestDistance = Int.MAX_VALUE
+        for (x in MIN_X..MAX_X - SIZE + 1) {
+            for (z in MIN_Z..MAX_Z - SIZE + 1) {
+                val sw = CoordGrid(x, z, from.level)
+                val d = maxOf(kotlin.math.abs(x - from.x), kotlin.math.abs(z - from.z))
+                if (d >= bestDistance || !open(sw) || !canHit(sw, target)) continue
+                best = sw
+                bestDistance = d
+            }
+        }
+        return best
+    }
+
+    /** Tests: every tile with a collision flag in the box from [target] to his 6x6 at [sw], for a failure's message. */
+    public fun flagsBetween(sw: CoordGrid, target: CoordGrid): String {
+        val xs = minOf(sw.x, target.x)..maxOf(sw.x + SIZE - 1, target.x)
+        val zs = minOf(sw.z, target.z)..maxOf(sw.z + SIZE - 1, target.z)
+        val set = xs.flatMap { x -> zs.map { z -> Triple(x, z, collision[x, z, sw.level]) } }.filter { it.third != 0 }
+        return "canHit=${canHit(sw, target)} flags: " + set.joinToString(" ") { "${it.first},${it.second}=0x${Integer.toHexString(it.third)}" }
+    }
+
+    /** Tests (the real map): every chamber tile a player can stand on from which no spot of his can hit them. */
+    public fun deadTiles(level: Int = 0): List<CoordGrid> =
+        (MIN_X..MAX_X).flatMap { x -> (MIN_Z..MAX_Z).map { z -> CoordGrid(x, z, level) } }
+            .filter { collision[it.x, it.z, it.level] and FLOOR_TAKEN == 0 }
+            .filter { spotFor(CoordGrid(MIN_X, MIN_Z, level), it) == null }
+
+    private fun open(sw: CoordGrid): Boolean =
+        (0 until SIZE).all { dx ->
+            (0 until SIZE).all { dz -> collision[sw.x + dx, sw.z + dz, sw.level] and FLOOR_TAKEN == 0 }
+        }
 
     private fun animateVents(seq: org.rsmod.game.type.seq.SeqType) {
         for ((type, at) in VENTS) {
@@ -349,6 +454,12 @@ constructor(
 
         /** The fork's (rsprox) CLOSE_IN: he walks until his 6x6 is this close to his target. */
         public const val APPROACH: Int = 4
+        /** Standing this long unable to hit his target, he walks to a spot he can (no Wiki or fork number: soon). */
+        public const val BLIND_TICKS: Int = 2
+        /** Stopped this long on that walk (a player in the way), he picks the target up where he is. */
+        public const val STUCK_TICKS: Int = 3
+        /** A tile his 6x6 can't cover: a wall's floor, a loc, a blocked floor (players and npcs may step aside). */
+        private const val FLOOR_TAKEN: Int = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC or CollisionFlag.GROUND_DECOR
 
         public const val VENT_EVERY: Int = 8
         public const val VENT_JUDGED: Int = 2

@@ -5,6 +5,8 @@ import java.util.IdentityHashMap
 import kotlin.math.abs
 import kotlin.math.sign
 import org.rsmod.api.config.refs.projanims
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
@@ -52,6 +54,7 @@ constructor(
     private val world: WorldRepository,
     private val locRepo: LocRepository,
     private val collision: CollisionFlagMap,
+    private val aiInteractions: AiPlayerInteractions,
 ) {
     private class Pool(val tile: CoordGrid, val from: Int, val until: Int)
 
@@ -83,8 +86,10 @@ constructor(
         val trackers = ArrayList<Tracker>()
         val burns = IdentityHashMap<Player, Burn>()
         val lastTiles = IdentityHashMap<Player, CoordGrid>()
-        /** The fire special's blockers over his 6x6: removed when he is released, his phase changes or his fight ends. */
+        /** The fire special's blockers over his 6x6: removed when the side fires end, his phase changes or his fight ends. */
         val blockers = ArrayList<LocInfo>()
+        /** The map tick his blockers go: [FIRE_TICKS] after the breath starts, as the side fires. */
+        var blockedUntil = 0
     }
 
     private val states = IdentityHashMap<Npc, State>()
@@ -118,6 +123,7 @@ constructor(
         state.spreadAt = NONE
         state.lightningTarget = null
         state.currents.clear()
+        state.fire?.let { reengage(npc, it) }
         state.fire = null
         state.trackers.clear()
         unblock(state)
@@ -244,6 +250,24 @@ constructor(
     private fun startFire(npc: Npc, state: State, target: Player) {
         state.fire = FireSpecial(target, FireStage.Walk, npc.currentMapClock)
         holdAttacks(npc)
+        leaveFight(npc)
+        npc.walk(CENTRE)
+    }
+
+    /**
+     * Out of his fight while the special runs (12-25, probe 51752126889: npc.walk under his player interaction never
+     * moved him, he breathed where he stood; Wiki: he "will occasionally walk to the centre of the chamber"). No mode,
+     * so his chase never takes the walk's route; set again each tick, as the hunt engages him again (Scurrius' travel).
+     */
+    private fun leaveFight(npc: Npc) {
+        npc.noneMode()
+    }
+
+    /** The special is over (released, or ended by a phase change): he picks the player up again. */
+    private fun reengage(npc: Npc, special: FireSpecial) {
+        if (special.target.isSlotAssigned && AlchemicalHydraScript.inChamber(special.target.coords)) {
+            npc.opPlayer2(special.target, aiInteractions)
+        }
     }
 
     /** He makes no attack while the special runs (released when it ends). */
@@ -270,6 +294,8 @@ constructor(
         }
         burn(npc, state, now)
         state.flames.removeAll { now >= it.until }
+        // The side fires are out: he is no longer solid (the fork's blockedUntil). Phase change and end take them too.
+        if (state.blockers.isNotEmpty() && now >= state.blockedUntil) unblock(state)
         if (state.flames.isEmpty()) state.lastTiles.clear()
     }
 
@@ -277,6 +303,7 @@ constructor(
         val there = npc.coords.x == CENTRE.x && npc.coords.z == CENTRE.z
         if (!there && now - special.since < FIRE_WALK_MAX) {
             holdAttacks(npc)
+            leaveFight(npc)
             if (!npc.hasMovedPreviousCycle) npc.walk(CENTRE)
             return
         }
@@ -288,13 +315,15 @@ constructor(
         block(npc, state)
     }
 
-    /** Solid while he breathes: blockers over his 6x6 until he is released; anyone under him is put out at random (Wiki). */
+    /** Solid while his side fires burn: blockers over his 6x6 for [FIRE_TICKS]; anyone under him is put out at random (Wiki). */
     private fun block(npc: Npc, state: State) {
         val sw = npc.coords
+        state.blockedUntil = npc.currentMapClock + FIRE_TICKS
         for (z in 0 until SIZE) {
             for (x in 0 until SIZE) {
                 state.blockers +=
-                    locRepo.add(sw.translate(x, z), HydraBlockLocs.blocking, FIRE_TICKS, LocAngle.West, LocShape.CentrepieceStraight)
+                    // One tick past blockedUntil: tickFire takes them while they stand, never after the repo did.
+                    locRepo.add(sw.translate(x, z), HydraBlockLocs.blocking, FIRE_TICKS + 1, LocAngle.West, LocShape.CentrepieceStraight)
             }
         }
         for (player in players) {
@@ -331,12 +360,14 @@ constructor(
             k >= FIRE_EVERY * 3 + FIRE_NEXT_ATTACK -> {
                 state.fire = null
                 npc.actionDelay = now
-                // Released: his own step and the far side's shots are free again (the blockers outlived this by ~40 ticks).
-                unblock(state)
+                reengage(npc, special)
+                // Released; he stays solid while his side fires burn (Wiki: "For the duration of the side fires, the
+                // Hydra also becomes a solid NPC"; the fork: until FIRE_TICKS after the breath). tickFire takes them.
                 return
             }
         }
         holdAttacks(npc)
+        leaveFight(npc)
     }
 
     /** A wall of fire [WALL_WIDTH] wide and [WALL_LENGTH] long out of one side of him. */

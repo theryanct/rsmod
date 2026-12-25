@@ -48,6 +48,7 @@ import org.rsmod.content.interfaces.prayer.tab.PrayerRepository
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerDrainScript
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
@@ -90,6 +91,7 @@ class AlchemicalHydraFightTest {
         val modifier: NpcHitModifier,
         val prayers: PrayerRepository,
         val locs: LocRepository,
+        val npcs: NpcList,
     )
 
     @Test
@@ -343,6 +345,8 @@ class AlchemicalHydraFightTest {
                 }
                 if (fight != null && !fight.shielded && phase < AlchemicalHydraScript.ENRAGED) sprayed = sprayed or (1 shl phase)
                 if (ticks == 0) player.opNpc2(hydra)
+                // A player whose attack stopped (no line to him from there) clicks him again, as a real one does.
+                else if (fight != null && player.interaction == null && !player.isFrozen()) player.opNpc2(hydra)
                 clickProtect(deps, fight?.style ?: HitType.Ranged)
                 // Off a pool or a fire, one tile at a time.
                 val hazards = script().specials().pools(hydra) + script().specials().flames(hydra)
@@ -451,13 +455,132 @@ class AlchemicalHydraFightTest {
             check(lit) { "no fires" }
             // Released, he may attack at once (then his speed holds the next one); held, he'd wait out the special's long hold.
             check(hydra.actionDelay <= hydra.currentMapClock + ATTACK_SPEED) { "his attacks still held: ${hydra.actionDelay} at ${hydra.currentMapClock}" }
-            // His blockers stand while he breathes and go when he is released (review 12-25: they outlived it by ~40 ticks,
-            // blocking his own step and giving a far-side player free shots); his fight's end takes them too (W2).
+            // Solid while his side fires burn (Wiki Strategies: "For the duration of the side fires, the Hydra also becomes
+            // a solid NPC"; the fork: FIRE_TICKS from the breath), so still there at his release, and gone when they end.
             check(blocked == 36) { "blockers over his 6x6: $blocked" }
+            check(script().specials().blockers(hydra) == 36) { "blockers gone at his release: ${script().specials().blockers(hydra)}" }
             val under = hydra.coords.translate(2, 2)
-            check(script().specials().blockers(hydra) == 0) { "blockers outlived his release: ${script().specials().blockers(hydra)}" }
-            check(!deps.locs.findAll(under).any()) { "a blocker outlived his release at $under" }
+            advanceUntil({ script().specials().blockers(hydra) == 0 }, timeoutTicks = HydraSpecials.FIRE_TICKS) {
+                "blockers outlived his side fires: ${script().specials().blockers(hydra)}"
+            }
+            check(!deps.locs.findAll(under).any()) { "a blocker outlived his side fires at $under" }
         }
+
+    @Test
+    fun GameTestState.`his fire blockers go on a phase change`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val hydra = setUp(HydraSpecials.CENTRE)
+            val under = hydra.coords.translate(2, 2)
+            breatheUntilBlocked(hydra)
+            // A phase change ends the special and takes them (the fork's phase change; Wiki: "it ends abruptly").
+            script().specials().phaseChanged(hydra)
+            check(script().specials().blockers(hydra) == 0) { "blockers outlived the phase change" }
+            check(!deps.locs.findAll(under).any()) { "a blocker outlived the phase change at $under" }
+        }
+
+    @Test
+    fun GameTestState.`his fire blockers go when the player leaves mid-fire, so nothing solid waits for the next fight`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
+            // setUp's player; its own Hydra stands outside the chamber, out of this (no fight of his starts).
+            setUp(CoordGrid(1311, 10200, 0))
+            // The arena's own spawn, as a player gets him (the on_entry path; its reset is what logout and death use too).
+            player.placeAt(HydraSpecials.CENTRE.translate(-3, -3))
+            BossArenas.enter(player, AlchemicalHydraScript.KEY)
+            advance(ticks = 1)
+            val hydra = checkNotNull(deps.npcs.firstOrNull { it.type.internalName == AlchemicalHydraScript.MAIN && it.coords == SPAWN }) {
+                "no arena Hydra spawned"
+            }
+            val under = hydra.coords.translate(2, 2)
+            breatheUntilBlocked(hydra)
+            // Teleported out (on_leave): the arena resets, his fight ends and its blockers go with it.
+            player.placeAt(CoordGrid(1311, 10188, 0))
+            advanceUntil({ script().specials().blockers(hydra) == 0 }, timeoutTicks = ARENA_CHECK_WAIT) {
+                "blockers outlived the arena's reset: ${script().specials().blockers(hydra)}"
+            }
+            check(!deps.locs.findAll(under).any()) { "a blocker outlived the arena's reset at $under" }
+            check(script().fightOf(hydra) == null) { "his fight outlived the arena's reset" }
+        }
+
+    @Test
+    fun GameTestState.`after his fire special he still hits a player on 1361,10279 (probe 51752126889: he never attacked again)`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            // The probe's order: his fight from 1362,10272, the fire special, its release, the player on 1361,10279.
+            val hydra = setUp(DEAD_PAIR_HYDRA)
+            val fight = script().startFight(hydra)
+            player.placeAt(DEAD_PAIR_PLAYER)
+            hydra.opPlayer2(player, deps.ai)
+            script().specials().run(hydra, player, HydraSpecials.FIRE, 2)
+            advanceUntil({
+                holdPlayer()
+                player.placeAt(DEAD_PAIR_PLAYER)
+                !script().specials().firing(hydra)
+            }, timeoutTicks = FIRE_WAIT) { "the special never ended: ${state(hydra)}" }
+            val before = fight.attacks
+            println("HYDRA-DEAD-PAIR release ${hydra.coords} blockers=${script().specials().blockers(hydra)} " + script().flagsBetween(hydra.coords, player.coords))
+            var t = 0
+            while (fight.attacks == before && t++ < REACH_WAIT) {
+                holdPlayer()
+                advance(ticks = 1)
+                if (t % 4 == 0) println("HYDRA-DEAD-PAIR t+$t ${hydra.coords} ${hydra.interaction} blockers=${script().specials().blockers(hydra)} " + script().flagsBetween(hydra.coords, player.coords))
+            }
+            check(fight.attacks > before) {
+                "no attack in $REACH_WAIT ticks on the player at ${player.coords}: ${state(hydra)}; " +
+                    script().flagsBetween(hydra.coords, player.coords)
+            }
+            check(script().canHit(hydra.coords, player.coords)) { "he attacked from where he can't hit: ${state(hydra)}" }
+        }
+
+    @Test
+    fun GameTestState.`he hits a player on 1361,10279 from 1362,10272 or moves until he can (the probe's dead pair, no special)`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val hydra = setUp(DEAD_PAIR_HYDRA)
+            val fight = script().startFight(hydra)
+            player.placeAt(DEAD_PAIR_PLAYER)
+            hydra.opPlayer2(player, deps.ai)
+            println("HYDRA-DEAD-PAIR plain ${hydra.coords} " + script().flagsBetween(hydra.coords, player.coords))
+            val before = fight.attacks
+            var t = 0
+            while (fight.attacks == before && t++ < REACH_WAIT) {
+                holdPlayer()
+                player.placeAt(DEAD_PAIR_PLAYER)
+                advance(ticks = 1)
+            }
+            check(fight.attacks > before) {
+                "no attack in $REACH_WAIT ticks on the player at ${player.coords}: ${state(hydra)}; " +
+                    script().flagsBetween(hydra.coords, player.coords)
+            }
+        }
+
+    @Test
+    fun GameTestState.`he walks to the centre for his fire special and picks the player up after it`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            // Off the centre with a live fight of his (the probe: he breathed where he stood, every time).
+            val hydra = setUp(DEAD_PAIR_HYDRA)
+            script().startFight(hydra)
+            player.placeAt(HydraSpecials.CENTRE.translate(-3, -3))
+            hydra.opPlayer2(player, deps.ai)
+            advance(ticks = 1)
+            script().specials().run(hydra, player, HydraSpecials.FIRE, 2)
+            var centred = false
+            advanceUntil({
+                holdPlayer()
+                if (script().specials().blockers(hydra) > 0) centred = centred || hydra.coords == HydraSpecials.CENTRE
+                !script().specials().firing(hydra)
+            }, timeoutTicks = FIRE_WAIT) { "the special never ended: ${state(hydra)}" }
+            check(centred) { "he breathed off the centre ${HydraSpecials.CENTRE}: at ${hydra.coords}" }
+            val target = (hydra.interaction as? org.rsmod.game.interact.InteractionPlayer)?.target
+            check(target === player) { "after the special he has no player to fight: ${hydra.interaction}" }
+        }
+
+    private fun GameTestScope.breatheUntilBlocked(hydra: Npc) {
+        script().startFight(hydra)
+        player.placeAt(HydraSpecials.CENTRE.translate(-3, -3))
+        script().specials().run(hydra, player, HydraSpecials.FIRE, 2)
+        advanceUntil({
+            holdPlayer()
+            script().specials().blockers(hydra) == 36
+        }, timeoutTicks = FIRE_WAIT) { "never blocked: ${state(hydra)}" }
+    }
 
     @Test
     fun GameTestState.`the ring pieces come eye fang heart and the count is saved over a logout`() =
@@ -565,6 +688,13 @@ class AlchemicalHydraFightTest {
         const val CHANGE_WAIT = 30
         /** The walk (up to 15), the bind and three breaths (9) and the 7 after. */
         const val FIRE_WAIT = 40
+        /** The arena's inside check (every 4 ticks) and its reset, with room. */
+        const val ARENA_CHECK_WAIT = 12
+        /** The probe's dead pair (51752126889): his south-west tile and the player's. */
+        val DEAD_PAIR_HYDRA = CoordGrid(1362, 10272, 0)
+        val DEAD_PAIR_PLAYER = CoordGrid(1361, 10279, 0)
+        /** Two of his attacks (speed 6), his blind wait and a walk across, with room. */
+        const val REACH_WAIT = 30
         /** His attack speed in forms 1-3 (spec speed 6). */
         const val ATTACK_SPEED = 6
         /** 1100 hitpoints at 100 a blow every 2 ticks, four changes and his death between. */
