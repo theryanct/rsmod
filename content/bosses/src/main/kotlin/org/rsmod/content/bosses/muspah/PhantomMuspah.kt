@@ -30,6 +30,7 @@ import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.contains
 import org.rsmod.content.bosses.toolkit.grid
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -89,6 +90,7 @@ constructor(
     private val locRepo: LocRepository,
     private val npcRepo: NpcRepository,
     private val npcTypes: NpcTypeList,
+    private val mapClock: MapClock,
 ) : PluginScript() {
     public enum class State {
         Ranged,
@@ -323,7 +325,7 @@ constructor(
     }
 
     private fun corrupt(fight: Fight, target: Player, drains: List<Int>) {
-        val now = clock(fight.npc)
+        val now = clock()
         fight.corruption[target] = Corruption(now + CORRUPTION_TICKS, ArrayDeque(drains))
     }
 
@@ -336,8 +338,8 @@ constructor(
         npc.abortRoute()
         spec.arena.spawn?.let { npc.telejump(collision, it.grid()) }
         npc.anim(MuspahSeqs.explosion)
-        fight.windupAt = clock(npc)
-        npc.actionDelay = clock(npc) + VULNERABLE_TICKS + 1
+        fight.windupAt = clock()
+        npc.actionDelay = clock() + VULNERABLE_TICKS + 1
     }
 
     private fun shockwave(fight: Fight) {
@@ -368,7 +370,7 @@ constructor(
         show(fight, State.Shielded)
         fight.shield = SHIELD
         npc.defenceLvl = SHIELD_DEFENCE
-        npc.actionDelay = clock(npc) + 1
+        npc.actionDelay = clock() + 1
     }
 
     private fun postShield(fight: Fight) {
@@ -473,7 +475,7 @@ constructor(
             val moving = locRepo.add(tile, MuspahLocs.homing, Int.MAX_VALUE, LocAngle.West, LocShape.CentrepieceStraight)
             fight.homing += Homing(tile, moving)
         }
-        fight.homingUntil = clock(npc) + HOMING_TICKS
+        fight.homingUntil = clock() + HOMING_TICKS
         if (fight.homing.isEmpty()) fight.homingUntil = -1
         target.mes("The spikes come for you!")
     }
@@ -518,7 +520,7 @@ constructor(
         fight.beforeClouds = fight.state
         show(fight, State.Clouds)
         fight.cloudHopsLeft = CLOUD_HOPS
-        fight.nextHopAt = clock(fight.npc) + 1
+        fight.nextHopAt = clock() + 1
         fight.npc.actionDelay = Int.MAX_VALUE
         fight.npc.abortRoute()
     }
@@ -541,7 +543,7 @@ constructor(
             npcRepo.add(cloud, CLOUD_LIFE)
             fight.clouds += Cloud(cloud, dx, dz, random.of(CLOUD_DRIFT_MIN, CLOUD_DRIFT_MAX))
         }
-        fight.nextHopAt = clock(npc) + CLOUD_HOP_TICKS
+        fight.nextHopAt = clock() + CLOUD_HOP_TICKS
     }
 
     /** Where his 5x5 can land: every tile walkable floor, no spike, no player. */
@@ -594,7 +596,7 @@ constructor(
         fight.nextHopAt = -1
         if (toForm) {
             show(fight, fight.beforeClouds)
-            fight.npc.actionDelay = clock(fight.npc) + 1
+            fight.npc.actionDelay = clock() + 1
             specials(fight)
         }
     }
@@ -606,12 +608,7 @@ constructor(
 
     private fun tick() {
         if (fights.isEmpty()) return
-        inTick = true
-        try {
-            tickFights()
-        } finally {
-            inTick = false
-        }
+        tickFights()
     }
 
     private fun tickFights() {
@@ -622,7 +619,7 @@ constructor(
                 end(fight)
                 continue
             }
-            val now = clock(npc)
+            val now = clock()
             if (npc.defenceLvl < DEFENCE_FLOOR) npc.defenceLvl = DEFENCE_FLOOR
             corruptionTick(fight, now)
             standingOnSpikes(fight)
@@ -657,15 +654,13 @@ constructor(
 
     /* Helpers */
 
-    /** True while [tick] runs: at the start of a tick, where the map clock still reads the tick before. */
-    private var inTick = false
-
     /**
-     * This tick, wherever it is read: from [tick] (the start of the tick) the map clock is still the last tick's, so it
-     * is one more there. Every tick count of his (action delays, the windup, the clouds, the homing spikes, the
-     * corruption) is set from it, so "+ 1" is the next tick from a hit and from [tick] alike.
+     * This tick, wherever it is read. The map clock moves on after the world queue and the npcs (GameCycle), so it is
+     * this tick's from [tick] (the start of the tick), from a hit landing from the world queue and from an npc's own
+     * turn alike, where an npc's clock is still the last tick's before its turn. Every tick count of his (action
+     * delays, the windup, the clouds, the homing spikes, the corruption) is set from it.
      */
-    private fun clock(npc: Npc): Int = npc.currentMapClock + if (inTick) 1 else 0
+    private fun clock(): Int = mapClock.cycle
 
     private fun inside(): List<Player> = players.filter { it.isValidTarget() && spec.contains(it.coords) }
 

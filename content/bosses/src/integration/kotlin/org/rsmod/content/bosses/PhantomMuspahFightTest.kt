@@ -290,18 +290,33 @@ class PhantomMuspahFightTest {
     fun GameTestState.`his magic corrupts 3, 6 and 9 prayer ten ticks apart`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = enter(deps)
+            val script = live()
+            val spec = BossSpecLoader.load(PhantomMuspahScript.KEY)
+            val attack = spec.attacks.single { it.name == "magic" }
+            val orb = spec.specials.single { it.name == "magic_orb" }
             player.setBaseLevel(stats.prayer, 99)
+            // His real orb, from the world queue where it lands: thrown until one is accurate.
+            var thrown = 0
+            while (script.corruptionOf(boss, player).isEmpty() && thrown++ < THROWS) {
+                player.setCurrentLevel(stats.prayer, 99)
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                deps.attacks.runHits(boss, player, attack, orb)
+                var waited = 0
+                while (script.corruptionOf(boss, player).isEmpty() && waited++ < ORB_LANDS) advance(ticks = 1)
+            }
+            check(script.corruptionOf(boss, player).isNotEmpty()) { "no orb landed in $THROWS throws" }
+            // The tick it landed on is behind; each drain is due CORRUPTION_TICKS after the one before, the first after the landing.
             player.setCurrentLevel(stats.prayer, 99)
-            deps.events.publish(NpcAttackHitEvent(boss, player, HitType.Magic, 10, accurate = true))
-            val drops = ArrayList<Int>()
+            val drops = ArrayList<Pair<Int, Int>>()
             var last = 99
-            repeat(PhantomMuspahScript.CORRUPTION_TICKS * 3 + 2) {
+            for (tick in 1..PhantomMuspahScript.CORRUPTION_TICKS * 3 + 2) {
                 advance(ticks = 1)
                 val now = player.stat(stats.prayer)
-                if (now != last) drops += last - now
+                if (now != last) drops += tick to last - now
                 last = now
             }
-            check(drops == PhantomMuspahScript.CORRUPTION) { "drains $drops" }
+            val due = PhantomMuspahScript.CORRUPTION.indices.map { (it + 1) * PhantomMuspahScript.CORRUPTION_TICKS }
+            check(drops == due.zip(PhantomMuspahScript.CORRUPTION)) { "drains (tick after the landing to amount) $drops, not ${due.zip(PhantomMuspahScript.CORRUPTION)}" }
         }
 
     @Test

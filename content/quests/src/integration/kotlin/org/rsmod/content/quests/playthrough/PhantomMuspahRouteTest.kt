@@ -28,7 +28,6 @@ import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
-import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -104,11 +103,12 @@ class PhantomMuspahRouteTest {
                         CombatHooks.listener = previous
                         println("MUSPAH-ROUTE-SUPPLIES ${fight.result}; food left ${player.inv.count(fight.obj(KIT.gear.food))}; " +
                             "his attacks ${probe.styles}; hid ${hide.hid} times; stepped round spikes ${hide.stepped} times; " +
-                            "spike hits ${probe.spikeHits}; forms seen ${probe.forms}; hp ${player.hitpoints}")
+                            "forms seen ${probe.forms}; hp ${player.hitpoints}")
                     }
                     var waited = 0
                     while (player.collectionLog.kills[KC_KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
-                    check(player.collectionLog.kills[KC_KEY] == kills + 1) { "his kill didn't count" }
+                    check(player.collectionLog.kills[KC_KEY] == kills + 1) { "his kill didn't count: ${player.collectionLog.kills}" }
+                    println("MUSPAH-ROUTE-DEATH his kill counted $waited ticks after the fight's last tick")
                     check(script.spikesOf(npc).isEmpty()) { "spikes left after his death: ${script.spikesOf(npc)}" }
                     check(SHIELDED in probe.forms) { "the kill never went through his shield: ${probe.forms}" }
                     // His loot (specs/phantom_muspah.toml [drops] table 12077) on the lair's floor, where the player can
@@ -250,8 +250,6 @@ class PhantomMuspahRouteTest {
         private val boss: Npc,
         private val script: PhantomMuspahScript,
     ) : CombatListener {
-        var spikeHits = 0
-            private set
         private var last = "ranged"
         val styles = sortedMapOf<String, Int>()
         val forms = linkedSetOf<String>()
@@ -275,7 +273,6 @@ class PhantomMuspahRouteTest {
             if (target !== p) return
             val spikes = script.spikesOf(boss)
             val near = spikes.count { it.chebyshevDistance(p.coords) <= 1 }
-            if (hit.type == HitType.Typeless && near > 0) spikeHits++
             println("MUSPAH-HIT ${scope.mapClock.cycle}: ${hit.type} ${hit.damage} at ${p.coords} (spikes within 1: $near) " +
                 "his form ${boss.visType.internalName} at ${boss.coords}")
         }
