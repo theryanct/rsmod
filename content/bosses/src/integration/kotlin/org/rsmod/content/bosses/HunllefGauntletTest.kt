@@ -1,5 +1,7 @@
 package org.rsmod.content.bosses
 
+import com.google.inject.AbstractModule
+import jakarta.inject.Inject
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -22,10 +24,12 @@ import org.rsmod.content.bosses.hunllef.HunllefGauntletScript
 import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.FULL_MESSAGE
 import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.ITEMS_MESSAGE
 import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.LOBBY
+import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.OUT_MESSAGE
 import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.OWED_MESSAGE
 import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.ROOM_LAND
 import org.rsmod.content.bosses.hunllef.HunllefScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -47,7 +51,7 @@ import org.rsmod.plugin.scripts.PluginScript
 class HunllefGauntletTest {
     @Test
     fun GameTestState.`the entry refuses anything carried or worn and then gives the kit`() =
-        runGameTest(*KILL_SCRIPTS) {
+        killTest {
             setUp()
             player.inv[0] = InvObj(obj("coins"), 5)
             enter()
@@ -101,7 +105,7 @@ class HunllefGauntletTest {
 
     @Test
     fun GameTestState.`a logout takes the kit and a login sweeps any kit left`() =
-        runGameTest(*KILL_SCRIPTS) {
+        killTest {
             setUp()
             enter()
             advance()
@@ -120,7 +124,7 @@ class HunllefGauntletTest {
 
     @Test
     fun GameTestState.`a kill owes the chest once, kept over a relog, and the chest pays it once`() =
-        runGameTest(*KILL_SCRIPTS) {
+        killTest {
             setUp()
             enter()
             advance()
@@ -153,7 +157,7 @@ class HunllefGauntletTest {
 
     @Test
     fun GameTestState.`the boss drop multiplier rolls the chest that many times`() =
-        runGameTest(*KILL_SCRIPTS) {
+        killTest {
             setUp()
             player.setBossDropMultiplier(3)
             enter()
@@ -166,7 +170,7 @@ class HunllefGauntletTest {
 
     @Test
     fun GameTestState.`dying as he dies owes nothing`() =
-        runGameTest(*KILL_SCRIPTS) {
+        killTest {
             setUp()
             enter()
             advance()
@@ -180,7 +184,7 @@ class HunllefGauntletTest {
     /** Wiki: the barrier's Escape leaves the room; on the killing blow's own tick the reward stays owed. */
     @Test
     fun GameTestState.`an escape on the killing blow's tick keeps the reward`() =
-        runGameTest(*KILL_SCRIPTS) {
+        killTest {
             setUp()
             enter()
             advance()
@@ -194,7 +198,7 @@ class HunllefGauntletTest {
     /** Owed when the killing blow lands, not when it is fired: a shot in flight as its player escapes owes nothing. */
     @Test
     fun GameTestState.`an escape with the lethal shot still in flight owes nothing`() =
-        runGameTest(*KILL_SCRIPTS) {
+        killTest {
             setUp()
             enter()
             advance()
@@ -213,7 +217,7 @@ class HunllefGauntletTest {
 
     @Test
     fun GameTestState.`an escape during his death animation keeps the reward`() =
-        runGameTest(*KILL_SCRIPTS) {
+        killTest {
             setUp()
             enter()
             advance()
@@ -227,7 +231,7 @@ class HunllefGauntletTest {
 
     @Test
     fun GameTestState.`a logout on the killing blow's tick or during his death keeps the reward`() =
-        runGameTest(*KILL_SCRIPTS) {
+        killTest {
             setUp()
             enter()
             advance()
@@ -251,7 +255,31 @@ class HunllefGauntletTest {
             check(owed(back)) { "a logout during his death lost the reward" }
         }
 
+    @Test
+    fun GameTestState.`while a Hunllef is in his room the entry refuses a second fight`() =
+        killTest {
+            setUp()
+            val out = spawnNpc(SPAWN, npcTypes.values.first { it.internalName == "crystal_hunllef_melee" })
+            enter()
+            assertMessageSent(OUT_MESSAGE)
+            check(player.coords == START) { "let in beside the Hunllef out: ${player.coords}" }
+            check(noKit(player)) { "the refused entry gave the kit: ${kit()}" }
+            check(out.isSlotAssigned) { "the Hunllef already out went away" }
+        }
+
     /* Helpers */
+
+    /** The boss toolkit's script needs prayer (BossToolkit's protect checks): the game's prayer module, as the boot has it. */
+    private object GauntletModule : AbstractModule() {
+        override fun configure() {
+            install(PrayerModule())
+        }
+    }
+
+    class Deps @Inject constructor()
+
+    private fun GameTestState.killTest(block: GameTestScope.() -> Unit) =
+        runInjectedGameTest(Deps::class, GauntletModule, *KILL_SCRIPTS) { _ -> block() }
 
     private fun GameTestScope.setUp() {
         for (c in listOf(START, ROOM_LAND, LOBBY, CHEST)) for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(c.translate(dx, dz))

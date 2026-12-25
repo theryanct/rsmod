@@ -60,7 +60,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - In his magic style "a chance" to disable prayers (Estimate one in four, then 20 ticks without): the orb still hits.
  * - Tornadoes: every 8-11 of his attacks (Estimate) the attack is a summon of 1, 2 or 3 (by his hitpoints, Estimate)
  *   that chase the player and hit those they reach, and "always last for 20 ticks". A summon is one of the four, never
- *   the fourth (Wiki "Corrupted Hunllef", the same cycle).
+ *   the fourth (Wiki "Corrupted Hunllef", the same cycle). A tornado on the player's tile hits every second tick: it
+ *   rests the tick after a hit (Estimate; the Wiki gives no rate).
  * - The floor lights blue, then orange: on orange the player takes damage each tick (patterns and timings Estimate).
  * - His prayer: "Every sixth off-prayer attack ... including attacks which deal zero damage" ([PRAYER], countsZeros);
  *   his id shows it ([FORMS]). A hit into his prayer does nothing.
@@ -320,7 +321,10 @@ constructor(
         }
     }
 
-    /** One tick of [tornado]: it ends after its 20 ticks or without its target, else hits on its tile or steps closer. */
+    /**
+     * One tick of [tornado]: it ends after its 20 ticks or without its target, else hits on its tile or steps closer.
+     * After a hit it rests one tick, so it hits every second tick (Estimate).
+     */
     private fun chase(fight: Fight, tornado: Tornado) {
         val npc = tornado.npc
         val target = tornado.target
