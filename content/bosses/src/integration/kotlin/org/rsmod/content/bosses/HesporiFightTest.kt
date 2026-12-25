@@ -405,6 +405,27 @@ class HesporiFightTest {
             check("entangle's loosen needs its loosen_message" in changed("loosen_message" to null)) { changed("loosen_message" to null) }
         }
 
+    /** The patch's Inspect gives its own text and its Guide opens the Farming guide (a floater, as other patches'). */
+    @Test
+    fun GameTestState.`the patch answers Inspect and Guide`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            prepare()
+            val grown = placeMapLoc(PATCH, findLocTypes { it.internalName == "hespori_plant_fullygrown" }.first())
+            player.placeAt(STAND)
+            player.opLoc2(grown)
+            var heard = false
+            repeat(OP_TICKS) {
+                advance(ticks = 1)
+                heard = heard || runCatching { assertMessageSent(GROWN_INSPECT) }.isSuccess
+            }
+            assertTrue(heard) { "no '$GROWN_INSPECT'" }
+            val before = player.ui.overlays.backing.values.toSet()
+            player.opLoc4(grown)
+            advanceUntil({ player.ui.overlays.backing.values.any { it !in before } }, timeoutTicks = OP_TICKS) {
+                "Guide opened no floater: overlays ${player.ui.overlays.backing.values}"
+            }
+        }
+
     /** Condition 2: the same answer as every on_entry boss's, and no second Hespori. */
     @Test
     fun GameTestState.`a second player's Harvest while he is out is refused`() =
@@ -607,6 +628,7 @@ class HesporiFightTest {
         /** specs/hespori.toml: his spawn (the patch's south-west tile); the player south of him, inside the cave. */
         val SPAWN = CoordGrid(1246, 10086)
         val PATCH = CoordGrid(1246, 10086)
+        const val GROWN_INSPECT = "This is a Hespori patch. The soil has not been treated. The patch is fully grown."
         val STAND = CoordGrid(1247, 10081)
         /** specs/hespori.toml exit land: outside the cave. */
         val OUTSIDE = CoordGrid(1231, 3727)
