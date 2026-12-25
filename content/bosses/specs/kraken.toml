@@ -3,7 +3,7 @@
 # - He sleeps as the large whirlpool, with four small whirlpools (Enormous Tentacles) around him. Disturbing a small
 #   one raises its tentacle; the large one rises only once all four are up. A fishing explosive used on the large one
 #   raises all five at once. The kraken_whirlpools hook (kraken/Kraken.kt) does both. The small whirlpools' tiles: from
-#   another server's code (openrune KrakenInstance: region locals 35,50 35,54 44,50 44,54 round his 38,50), no Wiki tile.
+#   another server's code (its instance: region locals 35,50 35,54 44,50 44,54 round his 38,50), no Wiki tile.
 # - Only magic hurts him fully: ranged does 1/7 of its damage (a roll of 0 stays 0, else at least 1: Mod Ash), melee
 #   can't hurt him.
 # - He and the tentacles attack with typeless magic: protection prayers don't help.
