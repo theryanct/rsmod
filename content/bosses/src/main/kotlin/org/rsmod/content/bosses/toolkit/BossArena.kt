@@ -2,15 +2,19 @@ package org.rsmod.content.bosses.toolkit
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import java.util.Collections
+import java.util.IdentityHashMap
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.BossRewards
+import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -97,6 +101,12 @@ constructor(
     /** `spawn_mode = on_entry` bosses currently out, by spec key (one at a time). */
     private val spawned = HashMap<String, Npc>()
 
+    /** on_entry arenas whose reset waits for their dying boss ([reset]), by spec key: his map clock to give up at. */
+    private val waiting = HashMap<String, Int>()
+
+    /** Spawned bosses whose death is over (their NpcKilledEvent came), until they come up again or go. */
+    private val deathsOver: MutableSet<Npc> = Collections.newSetFromMap(IdentityHashMap())
+
     override fun ScriptContext.startup() {
         val loaded = BossSpecLoader.loadAll()
         val arenas = loaded.filter { it.arena.southWest != null }
@@ -152,7 +162,13 @@ constructor(
      */
     private fun ScriptContext.bindSpawnHooks() {
         onEvent<NpcStateEvents.Create> { BossArenas.spawned(npc) }
-        onEvent<NpcRespawnedEvent> { BossArenas.spawned(npc) }
+        onEvent<NpcRespawnedEvent> {
+            deathsOver.remove(npc)
+            BossArenas.spawned(npc)
+        }
+        // A dying on_entry boss's reset waits for his death to be over ([reset], [resolveWaiting]).
+        onEvent<NpcKilledEvent> { if (spawned.values.any { it === npc }) deathsOver += npc }
+        onEvent<GameLifecycle.StartCycle> { resolveWaiting() }
     }
 
     /*
@@ -555,9 +571,19 @@ constructor(
      * `world` bosses: heals every live form inside the arena and puts it back on its spawn.
      * `on_entry` bosses: despawns the one that is out.
      */
-    internal fun reset(spec: BossSpec) {
+    internal fun reset(spec: BossSpec, force: Boolean = false) {
         if (spec.arena.spawnMode == "on_entry") {
+            // A dying boss keeps his death: NpcDeath counts the kill and drops the loot only once his death sequence is
+            // over, and a delete now would cancel both (a player who left as he fell lost them). The reset waits for it
+            // ([resolveWaiting]; [force]: its wait is over).
+            val dying = spawned[spec.key]?.takeIf { !force && isDying(it) }
+            if (dying != null) {
+                if (spec.key !in waiting) waiting[spec.key] = dying.currentMapClock + DEATH_WAIT_TICKS
+                return
+            }
+            waiting.remove(spec.key)
             spawned.remove(spec.key)?.let { npc ->
+                deathsOver.remove(npc)
                 BossArenas.owned -= npc
                 runCatching { npcRepo.del(npc, Int.MAX_VALUE) }
             }
@@ -577,12 +603,37 @@ constructor(
         BossArenas.resetHooks[spec.key]?.forEach { it() }
     }
 
+    /** Fallen (no hitpoints) and his death not yet over: still in the world, and no NpcKilledEvent of his. */
+    private fun isDying(npc: Npc): Boolean = npc.isSlotAssigned && npc.hitpoints <= 0 && npc !in deathsOver
+
+    /**
+     * The resets that wait for a dying boss ([reset]): each tick, once his death is over (his NpcKilledEvent) or its
+     * wait ran out, the arena is reset if it is still empty. A player back in meanwhile keeps him: he comes up again for
+     * them as after any death.
+     */
+    private fun resolveWaiting() {
+        if (waiting.isEmpty()) return
+        for ((key, deadline) in waiting.entries.toList()) {
+            val spec = BossArenas.specs.firstOrNull { it.key == key }
+            val npc = spawned[key]
+            if (spec == null || npc == null) {
+                waiting.remove(key)
+                continue
+            }
+            if (isDying(npc) && npc.currentMapClock < deadline) continue
+            waiting.remove(key)
+            if (players.none { spec.contains(it.coords) }) reset(spec, force = true)
+        }
+    }
+
     private fun bossNpcs(spec: BossSpec, names: Set<String>): List<Npc> =
         npcList.filter { it.type.internalName in names && it.hitpoints > 0 && spec.contains(it.coords) }
 
     private companion object {
         const val KBD_KEY = "king_black_dragon"
         const val CHECK_TICKS = 4
+        /** At most this long for a dying boss's death to be over (the longest death seq is 17 ticks, the death-anim lint). */
+        const val DEATH_WAIT_TICKS = 30
         /** `"<varbit or stat> >= <value>"`. */
         val REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
     }
