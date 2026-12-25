@@ -2292,6 +2292,112 @@ def legs_cases():
     yield "legs (must fail): report's gate step not reading the shards' result", no_shard != n and probes_problems(no_shard) != []
 
 
+def daily_proof_cases():
+    """Item D (12-25): a green full release run on main's tree, newer than the red daily, stands for a green daily.
+    The runs are tonight's real ones: red daily 51543678680 (6fe90ce63, 12-24 08:16Z) and Batch boot 51702256729 on
+    #409's R 6f3e8cbb7, whose tree a17721c29 is main 8505864ca's; its jobs and key log lines as GitHub served them."""
+    import short_release as sr
+    now = datetime.datetime(2026, 12, 25, 3, 30, tzinfo=datetime.timezone.utc)
+    tree, sha = "a17721c291ec895c2d37bc595145a484e1a7ba1a", "6f3e8cbb7d1329417404803da4705e2ef459e4ae"
+    red = {"databaseId": 51543678680, "status": "completed", "conclusion": "failure", "createdAt": "2026-12-24T08:16:08Z",
+           "updatedAt": "2026-12-24T08:28:26Z"}
+    full = {"id": 51702256729, "path": ".github/workflows/batch-boot.yml", "head_sha": sha, "head_branch": "integ/duke-prep-tools",
+            "event": "push", "status": "completed", "conclusion": "success", "created_at": "2026-12-25T01:31:18Z",
+            "run_started_at": "2026-12-25T01:31:18Z", "updated_at": "2026-12-25T01:45:40Z", "head_commit": {"tree_id": tree},
+            "head_repository": {"full_name": "theryanct/rsmod"}}
+    names = {159826229786: "scope", 159826576491: "reused", 159826576631: "base / unit", 159826576673: "base / static",
+             159826576718: "boot", 159826578487: "base / ingame", 159827167104: "base / verdict",
+             159827249656: "integ / unlock-probes", 159827249720: "integ / shard (2)", 159827249736: "integ / shard (5)",
+             159827249749: "integ / shard (6)", 159827249750: "integ / shard (3)", 159827249828: "integ / shard (4)",
+             159827249845: "integ / shard (1)", 159827250476: "full", 159827250974: "integ / base",
+             159831527718: "integ / report", 159832103888: "failures", 159832103892: "rail-gate"}
+    skipped = {"base / ingame", "full", "integ / base"}
+    jobs = [{"id": i, "name": n, "status": "completed", "conclusion": "skipped" if n in skipped else "success"}
+            for i, n in names.items()]
+    st = "2026-12-25T01:45:30.1234567Z "
+    logs = {159826229786: st + "mode=full (daily run 51543678680, 17 h ago, was red though every test passed: a report check failed)",
+            159832103892: st + "RAIL-GATE scope=success code=true boot=success mode=full base=success full=skipped integ=success"
+            " reuse= reused=success ref=refs/heads/integ/duke-prep-tools\n" + st + "RAIL-GATE pass",
+            159831527718: st + "RAN-ONCE parts=6 classes=798 in the source=798 problems=0\n" + st
+            + "FAILURES 0: no failed test, check or compile error was reported by any job"}
+
+    def proof(cands=None, main_tree=tree, same_sha=None, js=None, lg=None, ann=(), red_run=red):
+        cs = [full] if cands is None else cands
+        j = jobs if js is None else js
+        lgs = logs if lg is None else lg
+        return daily.full_proof(main_tree, red_run, cs, lambda s: same_sha if same_sha is not None else
+                                [c for c in cs if c.get("head_sha") == s], lambda rid: j, lambda jid: lgs.get(jid, ""),
+                                lambda rid: list(ann), now)
+
+    def with_log(jid, text):
+        return {**logs, jid: text}
+
+    got = proof()
+    yield "daily proof: tonight's real full release run 51702256729 on main's tree, after red daily 51543678680, stands", (
+        got[0] == 51702256729 and got[1].startswith("full release run 51702256729 on main's tree a17721c29, newer than red"
+                                                    " daily run 51543678680: full mode"))
+    ok, text = sr.daily_green([red], now, proof=lambda r: proof(red_run=r))
+    yield "short rule 4: a red daily + that run: green, and the reason names the proof", (
+        ok and "daily run 51543678680, 19 h ago: failure; proof: full release run 51702256729 on main's tree" in text)
+    kind, text, extra = daily.rule([red], now, lambda r: (set(), 0), lambda r: proof(red_run=r))
+    yield "daily.rule: a red daily + that run: ok, its text names the proof", (
+        kind == "ok" and extra == [] and "was red; proof: full release run 51702256729" in text)
+    kind, text, _ = daily.rule([red], now, lambda r: (RED, 0), lambda r: (None, "no green full release run"))
+    yield "daily.rule: a red daily with a real failure and no proof: still adds its failed tests", kind == "add"
+    seen = []
+    ok, text = sr.daily_green([run(5, "success")], NOW, proof=lambda r: seen.append(r) or (1, "x"))
+    yield "short rule 4: a green daily is the proof itself, named 'daily'; the full runs are not read", (
+        ok and text.endswith("green (proof: daily)") and seen == [])
+    yield "daily.rule: a green daily is named 'daily'", daily.rule([run(5, "success")], NOW, None, lambda r: (1, "x"))[1].endswith(
+        "was green (proof: daily)")
+    old = dict(red, updatedAt="2026-12-23T02:00:00Z", createdAt="2026-12-23T01:50:00Z")
+    yield "must-fail: a red daily older than 48 hours: no proof is asked, still red / full", (
+        sr.daily_green([old], now, proof=lambda r: (1, "x"))[0] is False
+        and daily.rule([old], now, lambda r: (set(), 0), lambda r: (1, "x"))[0] == "full")
+    shard3 = 159827249750
+    refusals = [
+        ("a full run on a different tree", proof(main_tree="d" * 40)),
+        ("an affected run", proof(lg=with_log(159826229786, st + "mode=affected (3 classes)"))),
+        ("a short run", proof(lg=with_log(159826229786, st + "mode=short (the short runs passed)"))),
+        ("a tools-only run", proof(lg=with_log(159826229786, st + "mode=short (tools only)"))),
+        ("a run older than the red daily", proof(cands=[dict(full, created_at="2026-12-24T08:00:00Z")])),
+        ("a run created the same second as the red daily", proof(cands=[dict(full, created_at=red["createdAt"])])),
+        ("a skipped part", proof(js=[dict(j, conclusion="skipped") if j["id"] == shard3 else j for j in jobs])),
+        ("a missing part", proof(js=[j for j in jobs if j["id"] != shard3])),
+        ("a red part", proof(js=[dict(j, conclusion="failure") if j["id"] == shard3 else j for j in jobs])),
+        ("a cancelled run", proof(cands=[dict(full, conclusion="cancelled")])),
+        ("a run of a fork / another repo", proof(cands=[dict(full, head_repository={"full_name": "someone/rsmod"})])),
+        ("a run without its repository", proof(cands=[dict(full, head_repository=None)])),
+        ("another workflow's run", proof(cands=[dict(full, path=".github/workflows/focused-integ.yml")])),
+        ("RAN-ONCE problems=1", proof(lg=with_log(159831527718, st + "RAN-ONCE parts=6 classes=798 in the source=798"
+                                                  " problems=1\n" + st + "FAILURES 0"))),
+        ("no FAILURES 0 line", proof(lg=with_log(159831527718, st + "RAN-ONCE parts=6 classes=798 in the source=798 problems=0"))),
+        ("FAILURES 2", proof(lg=with_log(159831527718, st + "RAN-ONCE parts=6 classes=798 in the source=798 problems=0\n"
+                                         + st + "FAILURES 2 in 2 classes"))),
+        ("an echoed FAILURES 0", proof(lg=with_log(159831527718, st + "RAN-ONCE parts=6 classes=798 in the source=798"
+                                                   " problems=0\n" + st + 'echo "FAILURES 0"'))),
+        ("no rail-gate pass", proof(lg=with_log(159832103892, st + "RAIL-GATE scope=success mode=full"))),
+        ("an error annotation", proof(ann=[{"job": "integ / shard (2)", "level": "failure", "message": "x"}])),
+        ("a newer red run on the same sha", proof(same_sha=[full, dict(full, id=51702256800, created_at="2026-12-25T02:00:00Z",
+                                                                       conclusion="failure")])),
+        ("a red daily without its start time", proof(red_run=dict(red, createdAt=None))),
+        ("main's tree unread", proof(main_tree=None)),
+        ("no candidate at all", proof(cands=[])),
+    ]
+    yield ("must-fail: each of these is no proof (still red): " + ", ".join(n for n, _ in refusals),
+           [g[0] for _, g in refusals] == [None] * len(refusals))
+    yield "must-fail: the refusal says which run and why", (
+        "(51702256729: Batch boot 51702256729 is cancelled)" in dict(refusals)["a cancelled run"][1]
+        and dict(refusals)["a full run on a different tree"][1] == "no green full release run on main's tree newer than the red daily")
+
+    def boom(rid):
+        raise RuntimeError("rate limited")
+    yield "must-fail: an unreadable run is no proof", daily.full_proof(
+        tree, red, [full], lambda s: [full], boom, lambda j: "", lambda r: [], now)[0] is None
+    ok, text = sr.daily_green([red], now, proof=lambda r: proof(red_run=r, main_tree="d" * 40))
+    yield "short rule 4: a red daily and no proof: red, with the reason", (not ok) and "no green full release run" in text
+
+
 def main():
     # The made-up game's handful of tests would count as a large bundle by its own times: the real table is used, as in CI.
     at_always = at.REGISTRY_TESTS | at.SPAWN_TESTS
@@ -2315,7 +2421,7 @@ def main():
         cases += list(short_cases(d))
     real_src = uses.Sources(os.path.join(HERE, "..", ".."))
     cases += list(real_lists(real_src)) + list(standard_real(real_src))
-    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases()) + list(legs_cases())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases()) + list(legs_cases()) + list(daily_proof_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)
