@@ -61,10 +61,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Each npc he summons, tick by tick (t = the tick it appears):
  * | npc | appears | visible | first attack | dies | he dies | the player leaves |
  * |---|---|---|---|---|---|---|
- * | egg (3 kinds) | his spawn | at once | never (no retaliation) | destroyed: its slot is skipped | removed that tick | removed (the arena resets) |
- * | acidic araxyte | the egg's hatch, on its tile | at once | its next ranged turn (aggressive, speed 6) | 13 pools (estimate) in the 7x7 round it, 1 tick later | removed that tick | removed |
- * | mirrorback araxyte | hatch | at once | its next melee turn (aggressive, speed 6) | no more redirect | removed that tick | removed |
- * | ruptura araxyte | hatch | at once | walks to the player; beside them it explodes and is gone | killed: no explosion | removed that tick | removed |
+ * | egg (3 kinds) | his spawn | at once | never (no retaliation) | destroyed: its slot is skipped | removed once his death animation ends | removed (the arena resets) |
+ * | acidic araxyte | the egg's hatch, on its tile | at once | its next ranged turn (aggressive, speed 6) | 13 pools (estimate) in the 7x7 round it, 1 tick later | removed once his death animation ends | removed |
+ * | mirrorback araxyte | hatch | at once | its next melee turn (aggressive, speed 6) | no more redirect | removed once his death animation ends | removed |
+ * | ruptura araxyte | hatch | at once | walks to the player; beside them it explodes and is gone | killed: no explosion | removed once his death animation ends | removed |
  * The araxytes hunt and fight back (Wiki: aggressive); eggs never do. All of them are in [Fight.eggs] / [Fight.minions]
  * and none is left once he has died or the arena has reset.
  *
@@ -266,7 +266,7 @@ constructor(
         val redirected = hit.damage * REDIRECT_PERCENT / 100
         if (redirected <= 0) return
         hit.damage -= redirected
-        mirrorback.queueHit(attacker, 0, HitType.Typeless, redirected, NO_MODIFIER)
+        mirrorback.queueHit(attacker, 1, HitType.Typeless, redirected, NO_MODIFIER)
         val recoil = redirected * RECOIL_PERCENT / 100
         if (recoil > 0) attacker.queueHit(0, HitType.Typeless, recoil)
     }
@@ -293,7 +293,7 @@ constructor(
             for (other in brood) {
                 if (other === ruptura || !other.isSlotAssigned || other.hitpoints <= 0) continue
                 val d = ruptura.distanceTo(other)
-                if (d < RUPTURA_NPC.size) other.queueHit(ruptura, 0, HitType.Typeless, RUPTURA_NPC[d] * hp / ARAXYTE_HP, NO_MODIFIER)
+                if (d < RUPTURA_NPC.size) other.queueHit(ruptura, 1, HitType.Typeless, RUPTURA_NPC[d] * hp / ARAXYTE_HP, NO_MODIFIER)
             }
             fight.minions.remove(ruptura)
         }

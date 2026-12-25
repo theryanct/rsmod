@@ -690,7 +690,7 @@ class BossSpecLoadTest {
         check(!BossAttackRules.reaches(plain, close = false, tiles = 1)) { "without melee_reach a diagonal tile is in reach" }
         // A boss that is no quest_boss (Araxxor): within a melee_reach his "far" attacks wait; out of it, and in any
         // other spec (a quest_boss, or no melee_reach), they are used as before.
-        val far = text.replace("quest_boss = true\n", "").replace("from_afar = \"every_attack\"\n", "").replace("range = 10\n", "range = 10\ndistance = \"far\"\n")
+        val far = text.replace("quest_boss = true\n", "index = 99\nkc_key = \"quest\"\n").replace("from_afar = \"every_attack\"\n", "").replace("range = 10\n", "range = 10\ndistance = \"far\"\n")
         fun used(boss: String, tiles: Int, reachOf: Int) = BossSpecLoader.parseText("quest", boss.replace("distance = \"near\"", "melee_reach = $reachOf")).let { spec ->
             BossAttackRules.farWaits(spec, spec.attacks.filter { BossAttackRules.reaches(it, close = false, tiles = tiles) }, tiles).map { it.name }
         }
@@ -701,6 +701,17 @@ class BossSpecLoadTest {
         val questFar = far.replace("key = \"quest\"\n", "key = \"quest\"\nquest_boss = true\n").replace("[npc]\nmain = \"x\"\n", "[npc]\nmain = \"x\"\nfrom_afar = \"every_attack\"\n")
         check(used(questFar, tiles = 2, reachOf = 2) == listOf("spell", "swing")) { "a quest_boss changed: ${used(questFar, 2, 2)}" }
         check(problems(far.replace("distance = \"near\"", "melee_reach = 2\nspecial = \"s\"")).let { "can't go with a special" !in it }) { "a special refused with melee_reach on a boss that is no quest_boss" }
+        // A boss that is no quest_boss stops as far off as npc_hybrid.tsv says: from 2 he needs a row there (araxxor
+        // has one, the made-up npc x none); and never with a special that comes on a count of his attacks.
+        val noRow = problems(far.replace("distance = \"near\"", "melee_reach = 2"))
+        check("needs his npc_hybrid.tsv row" in noRow) { noRow }
+        check("npc_hybrid" !in problems(far.replace("distance = \"near\"", "melee_reach = 2").replace("main = \"x\"", "main = \"araxxor\""))) { "araxxor's row isn't read" }
+        check("npc_hybrid" !in problems(far.replace("distance = \"near\"", "melee_reach = 1"))) { "melee_reach 1 asked for a row" }
+        for (trigger in listOf("every_attacks = 3", "between_attacks = [2, 4]")) {
+            val counted = far.replace("distance = \"near\"", "melee_reach = 1\nspecial = \"s\"") +
+                "[[specials]]\nname = \"s\"\nimmediate = true\ntrigger = { $trigger }\neffect = \"hits\"\nparams = { hits = [{ delay = 1 }] }\n"
+            check("can't go with an every_attacks or between_attacks special" in problems(counted)) { "$trigger: ${problems(counted)}" }
+        }
         val bad =
             mapOf(
                 reach.replace("melee_reach = 2", "melee_reach = 0") to "a number from 1",
@@ -740,12 +751,12 @@ class BossSpecLoadTest {
             check(stands == listOf(NpcMode.ApPlayer2, walks, walks)) { "stands, the player moves, and goes back: $stands" }
         }
 
-    /** Both are off for everyone else: who may use what from where is what it was before them. */
+    /** Both are off for everyone else (Araxxor's melee_reach is his own): who may use what from where is what it was before them. */
     @Test
-    fun `only the jungle demon stands still or reaches two tiles`() {
+    fun `only the jungle demon and araxxor stand still or reach two tiles`() {
         val specs = BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()
         val using = specs.filter { spec -> spec.npc.standsUntilMoved || spec.attacks.any { it.meleeReach != null } }
-        check(using.map { it.key } == listOf("jungle_demon")) { "${using.map { it.key }}" }
+        check(using.map { it.key }.sorted() == listOf("araxxor", "jungle_demon")) { "${using.map { it.key }}" }
         for (spec in specs - using.toSet()) {
             for (attack in spec.attacks) {
                 val upClose = attack.style.startsWith("melee") || attack.range <= 1 || attack.distance == "near"

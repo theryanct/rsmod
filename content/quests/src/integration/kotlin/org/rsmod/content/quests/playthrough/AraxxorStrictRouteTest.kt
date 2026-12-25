@@ -58,6 +58,9 @@ class AraxxorStrictRouteTest {
                 // specs/araxxor.toml requires: Priest in Peril (Morytania); his npc's Slayer 92.
                 completeOtherQuest(PRIEST_IN_PERIL)
                 setVarp("option_nodef", 1)
+                // The kit before the first server step: the strict warm-up relog then logs its untradeable items in the
+                // collection log, so the later relogs find the counts already up (CollectionLogScript at login).
+                with(KIT) { pack() }
                 server("the boss as the Wiki has him, no prayer flicked for the player, Slayer 92") { player ->
                     with(checkNotNull(world)) {
                         player.setBossDifficulty(BossDifficulty.Normal)
@@ -66,7 +69,6 @@ class AraxxorStrictRouteTest {
                         player.setCurrentLevel(stats.slayer, SLAYER_LEVEL)
                     }
                 }
-                with(KIT) { pack() }
                 standAt(SURFACE_LAND, teleport = true)
                 locOp(CAVE_ENTRY, "Enter", near = CAVE_ENTRY_AT, radius = 2)
                 expectNear(CAVE_LAND, radius = 1, walkable = true)

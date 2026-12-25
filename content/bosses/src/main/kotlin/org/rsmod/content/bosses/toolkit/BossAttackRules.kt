@@ -332,8 +332,18 @@ public object BossAttackRules {
         if (attack.distance != null) problems += "melee_reach can't go with distance"
         // A quest boss's special runs by its own order; another boss's (Araxxor's cleave) is picked as an attack.
         if (spec.questBoss && attack.special != null) problems += "melee_reach can't go with a special on a quest_boss"
+        // farWaits holds back his far attacks whenever this one reaches, also while such a special isn't due: he would
+        // only walk up.
+        val trigger = spec.specials.firstOrNull { it.name == attack.special }?.trigger.orEmpty()
+        if ("every_attacks" in trigger || "between_attacks" in trigger) {
+            problems += "melee_reach can't go with an every_attacks or between_attacks special: his far attacks would wait while it isn't due"
+        }
         // 1 = beside him, diagonals too: he never has to stop further off than beside the player for it.
         if (reach < 2) return problems.map { "attack ${attack.name}: $it" }
+        // Another boss stops as far off as his npc's attack range, which npc_hybrid.tsv (api/combat) gives.
+        if (!spec.questBoss && spec.npc.main !in hybridNpcs) {
+            problems += "melee_reach from 2 needs his npc_hybrid.tsv row (api/combat): without it he never stops that far off"
+        }
         // A quest boss only stops next to the player without from_afar; another boss's chooser measures each tick.
         if (spec.questBoss && spec.npc.fromAfar != BossAttackOrders.EVERY_ATTACK) {
             problems += "melee_reach needs from_afar = every_attack: otherwise he only stops next to the player"
@@ -341,6 +351,12 @@ public object BossAttackRules {
             problems += "melee_reach is further than he attacks from afar"
         }
         return problems.map { "attack ${attack.name}: $it" }
+    }
+
+    /** The npcs of api/combat's npc_hybrid.tsv (`hybrid <npc> <attack range>`), read from the classpath. */
+    private val hybridNpcs: Set<String> by lazy {
+        val input = checkNotNull(BossAttackRules::class.java.getResourceAsStream("/org/rsmod/api/combat/npc_hybrid.tsv")) { "npc_hybrid.tsv not found" }
+        input.bufferedReader().use { it.readLines() }.filter { it.startsWith("hybrid\t") }.map { it.split('\t')[1] }.toSet()
     }
 
     private fun lastBlowProblems(spec: BossSpec): List<String> {

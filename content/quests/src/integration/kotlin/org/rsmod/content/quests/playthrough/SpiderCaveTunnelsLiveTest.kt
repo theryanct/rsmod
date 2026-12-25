@@ -67,6 +67,11 @@ class SpiderCaveTunnelsLiveTest {
             val start = bot.beside(BOSS_TUNNEL)
             bot.run("tele ${start.x} ${start.z} 0")
             check(player.coords == start) { "no tele to $start: at ${player.coords}" }
+            // Stand-ins are placed at startup and on login, and this world copies a zone's locs only as the zone loads (the
+            // tele above): a relog places it, as AraxxorStrictRouteTest does.
+            relog()
+            repeat(2) { advance() }
+            check(player.coords == start) { "the relog moved the player to ${player.coords}" }
             // The world's own loc there: the spec's stand-in (araxxor_boss_tunnel_op), not the cache's multiloc.
             val tunnel = findLocs(BOSS_TUNNEL).firstOrNull { it.coords == BOSS_TUNNEL && locTypes[it].internalName == BOSS_TUNNEL_OP }
             checkNotNull(tunnel) { "no $BOSS_TUNNEL_OP at $BOSS_TUNNEL: ${findLocs(BOSS_TUNNEL).map { locTypes[it].internalName }}" }

@@ -171,18 +171,22 @@ trigger = { on_attack_percent = 33, needs_damage = true }
 effect = "hook"
 params = { name = "araxxor_venom" }
 
-# The special, after every six standard attacks: the Acid Drip.
+# The special, after every six standard attacks: the Acid Drip. Style magic so that it goes from wherever the player
+# stands (a melee style only reaches a player cardinally next to him; the Wiki names no such limit). It deals no hit of
+# its own (it runs instead of a plain hit), only its pool, so the style and max hit only decide where it can go from.
+# Not built: in the enrage it keeps speed 6 (the Wiki: his attack speed is 4 there); a phase's speed is only for plain
+# attacks.
 [[attacks]]
 name = "acid_drip"
-style = "melee_crush"
-max_hit = 38   # His melee's; the drip deals no hit of its own (it runs instead of a plain hit), only its pool.
+style = "magic"
+max_hit = 38
 range = 10
 speed = 6
 anim = "npc_araxxor_01_attack_acid_leak_01"
 special = "acid_drip"
 
 # "Every six standard attacks": six plain attacks, then the drip (every_attacks counts plain and special attacks
-# alike, so 7: his 7th attack, his 14th...; the eggs count the same way). A pool on the player's tile: the drip's pools follow the
+# alike, so 7: his 7th attack, his 14th...; the eggs count only his standard attacks, not the drip). A pool on the player's tile: the drip's pools follow the
 # player for 6 ticks (estimate: one pool, where they stand as it lands). Its damage: from 4 (the Wiki: it grows; here
 # 4-6, estimate); it forms 1 tick later and lasts 100 ticks (estimates: another server keeps them for the fight). Its message:
 # another server's (the Wiki quotes none).

@@ -188,13 +188,13 @@ constructor(
     }
 }
 
-/** Test seams for the generated spec tests. */
 /**
  * [npc]'s special attack, run by his own hook, counts as one of his standard attacks for `every_attacks` (a special
  * publishes no NpcAttackHitEvent, where plain attacks are counted).
  */
 public data class BossStandardAttackEvent(val npc: Npc) : UnboundEvent
 
+/** Test seams for the generated spec tests. */
 public object BossSpecEngine {
     /** Every special fired, as "boss:special" (tests assert each fires). */
     public val fired: MutableList<String> = ArrayList()
