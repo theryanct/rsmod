@@ -298,7 +298,6 @@ class ShortcutBindingsTest {
             linkedMapOf(
                 // Wiki agility shortcut, not built yet (backlog: needs Wiki level/xp + landing tiles)
                 "elves_overpass_sc_rocks_falloff" to "scenery beside the Arandar rocks (top/bottom are bound)",
-                "fossil_flora_swamp_fallen_trunk" to "Wiki agility shortcut, not built yet",
                 "zeah_cata_stepstone" to "Wiki agility shortcut, not built yet",
                 "champions_guild_stepstone" to "Wiki agility shortcut, not built yet",
                 "karuulm_wall_tunnel" to "Wiki agility shortcut, not built yet",

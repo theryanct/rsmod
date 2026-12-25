@@ -24,6 +24,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
@@ -45,6 +46,7 @@ constructor(
     private val mapClock: MapClock,
     private val aiInteractions: AiPlayerInteractions,
     private val worldRepo: WorldRepository,
+    private val worldQueues: WorldQueueList,
 ) {
     private lateinit var attacks: BossSpecAttacks
 
@@ -127,6 +129,8 @@ constructor(
         /** A quest's boss: the direction he warned in. Null: he aims when he moves. */
         var aim: Pair<Int, Int>? = null
         var landings: List<CoordGrid> = emptyList()
+        /** `aoe_target` with `split` or `lands_after_death` ([AoeTarget]): the world queue lands it, not his own. */
+        var onWorld = false
         var spots: List<CoordGrid> = emptyList()
 
         val relocates: Boolean
@@ -381,22 +385,83 @@ constructor(
         val rng = this@BossDelayedSpecials.random
         val from = target.coords
         val landings = ArrayList<CoordGrid>()
-        landings += from
-        repeat(count - 1) { landings += from.translate(rng.of(-spread, spread), rng.of(-spread, spread)) }
+        if (p[AoeTarget.DISTINCT] == true) {
+            landings += AoeTarget.distinctLandings(from, count, spread, onFrom = true, exclude = emptySet()) { rng.of(it) }
+        } else {
+            landings += from
+            repeat(count - 1) { landings += from.translate(rng.of(-spread, spread), rng.of(-spread, spread)) }
+        }
         run.landings = landings
+        BossSpecEngine.recordThrow(landings.toList())
         animNamed(npc, p["anim"])
         (p["tile_spotanim"] as? String)?.let { name -> for (c in landings) worldRepo.spotanimMap(attacks.spot(name), c) }
         run.waitUntil = now + landTicks
+        // split / lands_after_death: the world queue lands them, so they still land if he dies (his own queue
+        // stops with him); he is still held until the first landing, as before.
+        if (AoeTarget.split(p) != null || p[AoeTarget.LANDS_AFTER_DEATH] == true) {
+            run.onWorld = true
+            val boss = npc
+            later(landTicks) { worldLand(boss, run, landings, first = true) }
+        }
     }
 
     private fun StandardNpcAccess.land(run: PendingSpecial): Step {
         if (npc.hitpoints <= 0) return Step.Done
+        // The world queue lands it (throwAoe): his hold ends here.
+        if (run.onWorld) return Step.Next
         BossSpecEngine.aoeLandings++
-        val radius = (run.resolved.params["radius"] as? Number)?.toInt() ?: 1
-        val tiles = HashSet<CoordGrid>()
-        for (c in run.landings) for (dx in -radius..radius) for (dz in -radius..radius) tiles += c.translate(dx, dz)
-        damagePlayersOn(npc, run.target, tiles, run)
+        strike(npc, run.landings, run)
         return Step.Next
+    }
+
+    /** [action] [ticks] ticks from now, on the world queue: it runs whether or not he is alive. */
+    private fun later(ticks: Int, action: () -> Unit) {
+        worldQueues.add(maxOf(1, ticks)) { action() }
+    }
+
+    /**
+     * A world-queue landing ([PendingSpecial.onWorld]): without `lands_after_death` nothing lands once he is dead.
+     * The [first] landing throws `split`'s further things from its first tile (the player's), onto tiles none of
+     * [landings] hit.
+     */
+    private fun worldLand(npc: Npc, run: PendingSpecial, landings: List<CoordGrid>, first: Boolean) {
+        val p = run.resolved.params
+        if (npc.hitpoints <= 0 && p[AoeTarget.LANDS_AFTER_DEATH] != true) return
+        BossSpecEngine.aoeLandings++
+        strike(npc, landings, run)
+        if (!first) return
+        val (more, ticks) = AoeTarget.split(p) ?: return
+        val from = landings.firstOrNull() ?: return
+        val spread = (p["spread"] as? Number)?.toInt() ?: 2
+        val next = AoeTarget.distinctLandings(from, more, spread, onFrom = false, exclude = landings.toSet()) { random.of(it) }
+        if (next.isEmpty()) return
+        BossSpecEngine.aoeSplits++
+        BossSpecEngine.recordThrow(next)
+        (p["tile_spotanim"] as? String)?.let { name -> for (c in next) worldRepo.spotanimMap(attacks.spot(name), c) }
+        later(ticks) { worldLand(npc, run, next, first = false) }
+    }
+
+    /**
+     * Each landing hits: without `edge_damage` everyone within `radius` of any of them takes one `damage` hit (one area);
+     * with it each landing hits on its own, `damage` on its tile and `edge_damage` around it, and the hits stack.
+     */
+    private fun strike(npc: Npc, landings: List<CoordGrid>, run: PendingSpecial) {
+        val params = run.resolved.params
+        val radius = (params["radius"] as? Number)?.toInt() ?: 1
+        val edge = AoeTarget.range(params[AoeTarget.EDGE_DAMAGE])
+        if (edge == null) {
+            val tiles = HashSet<CoordGrid>()
+            for (c in landings) for (dx in -radius..radius) for (dz in -radius..radius) tiles += c.translate(dx, dz)
+            damagePlayersOn(npc, run.target, tiles, run)
+            return
+        }
+        val damage = AoeTarget.range(params["damage"]) ?: return
+        for (player in players) {
+            if (run.spec.questBoss && player !== run.target) continue
+            for (hit in AoeTarget.edgeHits(player.coords, landings, radius, damage, edge)) {
+                player.queueHit(npc, 0, HitType.Typeless, random.of(hit.first, hit.last))
+            }
+        }
     }
 
     /** Everyone on [tiles]; a quest's boss hurts only the player whose boss he is ([target]). */

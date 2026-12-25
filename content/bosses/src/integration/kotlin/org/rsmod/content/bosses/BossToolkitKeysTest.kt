@@ -21,6 +21,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SpecEffect
+import org.rsmod.content.bosses.toolkit.AoeTarget
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossMovesScript
@@ -54,6 +55,20 @@ class BossToolkitKeysTest {
         for ((key, text) in listOf("after_style" to AFTER_STYLE, "unless_hidden" to HIDDEN, "scatter style" to SCATTER, "lasting_pool" to POOL)) {
             check(usesNewKeys(BossSpecLoader.parseText("keys", text))) { "the usage check misses $key" }
         }
+    }
+
+    /**
+     * aoe_target's opt-in keys (AoeTarget: distinct, edge_damage, split, lands_after_death): only the Deranged
+     * archaeologist uses them, so every other aoe_target boss (Crazy archaeologist, Chaos Fanatic, Vet'ion, ..) keeps
+     * the old way. What each does is in DerangedArchaeologistFightTest.
+     */
+    @Test
+    fun `only the deranged archaeologist uses aoe_target's opt-in keys`() {
+        val users =
+            (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses())
+                .filter { s -> s.specials.any { sp -> sp.effects.any { e -> e.params.keys.any { it in AoeTarget.KEYS } } } }
+                .map { it.key }
+        check(users == listOf("deranged_archaeologist")) { "bosses with aoe_target's opt-in keys: $users" }
     }
 
     /** after_style melee: only after a melee attack (here his as_attack icicles); without the key after any attack. */
