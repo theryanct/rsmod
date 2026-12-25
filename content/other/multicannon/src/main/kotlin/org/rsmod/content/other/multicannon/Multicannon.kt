@@ -517,6 +517,8 @@ public object CannonNoGoAreas {
             Area("the Gemstone Crab's east nest", null, CoordGrid(1348, 3107, 0), CoordGrid(1358, 3117, 0), "You can't set up a cannon here."),
             Area("the Gemstone Crab's south nest", null, CoordGrid(1234, 3039, 0), CoordGrid(1244, 3049, 0), "You can't set up a cannon here."),
             Area("the Alchemical Hydra's chamber", "alchemical_hydra", CoordGrid(1356, 10251, 0), CoordGrid(1379, 10279, 0), "The electricity bursting through this part of the cavern would render the cannon useless."),
+            // Wiki Dwarf multicannon, Prohibited areas: "Hespori - It's far too damp down here to set up a cannon." His cave.
+            Area("Hespori's cave", "hespori", CoordGrid(1236, 10074, 0), CoordGrid(1260, 10100, 0), "It's far too damp down here to set up a cannon."),
         )
 
     public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }
@@ -544,6 +546,8 @@ public object CannonImmuneNpcs {
             "araxxor",
             // Kraken.infobox: immunecannon = Yes, both versions (the whirlpool he sleeps as, and him).
             "slayer_kraken_boss", "slayer_kraken_boss_whirlpool",
+            // Hespori.infobox: immunecannon = Yes.
+            "hespori",
         )
 
     public fun immune(npc: Npc): Boolean = npc.type.internalName in names || npc.visType.internalName in names

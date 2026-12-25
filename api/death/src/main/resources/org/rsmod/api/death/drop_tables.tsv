@@ -10814,3 +10814,41 @@ tertiary	12701	1	1	0	1	16	# 1dose2combat
 tertiary	2434	1	1	0	1	8	# 4doseprayerrestore
 tertiary	385	2	3	0	1	16	# shark
 tertiary	7208	2	3	0	1	16	# wild_pie
+
+# Hespori (Wiki "Hespori", Drops), by hand: given at Clear by hespori/Hespori.kt, which rolls this table once and the
+# anima seeds (one of three, 1-2) itself. The seed table is the main roll (80ths); the pre-roll's bottomless compost
+# bucket (1/35) is its own roll, so a tertiary row.
+table	8583	# Hespori
+main	5321	10	20	0	2	80	# watermelon_seed
+main	22879	6	16	0	2	80	# snape_grass_seed
+main	22887	8	18	0	5	80	# white_lily_seed
+main	5100	6	14	0	2	80	# limpwurt_seed
+main	5311	10	20	0	2	80	# wildblood_hop_seed
+main	5105	10	16	0	2	80	# whiteberry_bush_seed
+main	5106	8	16	0	2	80	# poisonivy_bush_seed
+main	5297	2	8	0	3	80	# irit_seed
+main	5298	2	5	0	3	80	# avantoe_seed
+main	5299	2	5	0	3	80	# kwuarm_seed
+main	5296	2	5	0	3	80	# toadflax_seed
+main	5301	2	5	0	3	80	# cadantine_seed
+main	5302	2	5	0	3	80	# lantadyme_seed
+main	5303	2	5	0	3	80	# dwarf_weed_seed
+main	5295	1	2	0	2	80	# ranarr_seed
+main	5300	1	1	0	2	80	# snapdragon_seed
+main	5304	1	1	0	2	80	# torstol_seed
+main	5314	2	4	0	4	80	# maple_seed
+main	5313	2	5	0	3	80	# willow_seed
+main	5315	1	1	0	2	80	# yew_seed
+main	5316	1	1	0	1	80	# magic_tree_seed
+main	5287	3	6	0	3	80	# pineapple_tree_seed
+main	5288	1	3	0	3	80	# papaya_tree_seed
+main	5289	1	3	0	3	80	# palm_tree_seed
+main	22877	1	1	0	2	80	# dragonfruit_tree_seed
+main	21486	2	5	0	4	80	# teak_seed
+main	21488	1	3	0	3	80	# mahogany_seed
+main	5280	4	14	0	2	80	# cactus_seed
+main	22873	4	14	0	2	80	# potato_cactus_seed
+main	22869	1	1	0	2	80	# celastrus_tree_seed
+main	5317	1	1	0	1	80	# spirit_tree_seed
+main	22871	1	1	0	1	80	# redwood_tree_seed
+tertiary	22994	1	1	0	1	35	# bottomless_compost_bucket

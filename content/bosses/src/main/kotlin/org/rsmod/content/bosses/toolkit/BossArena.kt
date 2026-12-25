@@ -587,7 +587,7 @@ constructor(
 
     private companion object {
         const val KBD_KEY = "king_black_dragon"
-        const val CHECK_TICKS = 4
+        const val CHECK_TICKS = BossArenas.INSIDE_CHECK_TICKS
         /** `"<varbit or stat> >= <value>"`. */
         val REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
     }
@@ -685,6 +685,17 @@ public object BossArenas {
     public fun enter(player: Player, key: String) {
         val spec = specs.firstOrNull { it.key == key } ?: return // BossArenaScript not loaded (tests)
         enterAction?.invoke(player, spec)
+    }
+
+    /** How often a player inside an arena is checked for having left it (the leave resets). */
+    internal const val INSIDE_CHECK_TICKS: Int = 4
+
+    /**
+     * A player is in [key]'s arena without its entry (Hespori's cave, entered before the Harvest that is the entry):
+     * their leaving is checked as an entered player's, so the last one out resets the boss.
+     */
+    public fun watchInside(player: Player) {
+        player.softTimer(ArenaTimers.inside, INSIDE_CHECK_TICKS)
     }
 
     /** Run after a player leaves [key]'s arena through its exit (never cleared: register any time). */

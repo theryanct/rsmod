@@ -300,6 +300,7 @@ public object BossAttackRules {
             if (spec.forms.isNotEmpty()) problems += "hurt_by under [npc] can't go with [[forms]], which have their own"
         }
         problems += hurtLessProblems(spec.npc)
+        problems += shieldProblems(spec)
         if (spec.startsItself && !spec.questBoss) problems += "starts_itself needs a quest_boss: the boss engine starts the others"
         spec.npc.sight?.let { tiles ->
             if (!spec.questBoss) problems += "sight needs a quest_boss: the boss engine doesn't read it"
@@ -360,6 +361,23 @@ public object BossAttackRules {
     private val hybridNpcs: Set<String> by lazy {
         val input = checkNotNull(BossAttackRules::class.java.getResourceAsStream("/org/rsmod/api/combat/npc_hybrid.tsv")) { "npc_hybrid.tsv not found" }
         input.bufferedReader().use { it.readLines() }.filter { it.startsWith("hybrid\t") }.map { it.split('\t')[1] }.toSet()
+    }
+
+    /**
+     * `shielded_by`: the engine's own rule for hits on him (one per npc), so not with another (`hurt_by`, `[[forms]]`, a
+     * quest's), and never his own names (he would shield himself).
+     */
+    internal fun shieldProblems(spec: BossSpec): List<String> {
+        val shields = spec.npc.shieldedBy
+        if (shields.isEmpty()) return emptyList()
+        val problems = ArrayList<String>()
+        if (spec.questBoss) problems += "shielded_by can't go with a quest_boss: the quest has the rule for hits on him"
+        if (spec.npc.hurtBy.isNotEmpty() || spec.forms.isNotEmpty()) {
+            problems += "shielded_by can't go with hurt_by or [[forms]]: one rule for hits on him"
+        }
+        if (shields.any { it in spec.npc.names }) problems += "shielded_by names the boss himself"
+        if (shields.distinct() != shields) problems += "shielded_by names an npc twice"
+        return problems
     }
 
     private fun lastBlowProblems(spec: BossSpec): List<String> {
@@ -868,6 +886,7 @@ public object BossAttackRules {
             "scatter_strikes" to setOf("count", "radius", "land_ticks", "damage", "spotanim", "style", "prayer_blocks"),
             "lasting_pool" to setOf("loc", "delay_ticks", "ticks", "damage", "at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent"),
             "breakable_blocks" to setOf("npc", "count", "radius", "ticks", "heal", "message", "pool"),
+            "entangle" to setOf("ticks", "damage", "loosen", "projectile", "spotanim", "message", "loosen_message", "free_message"),
         )
 
     /** Without one of these the effect would do nothing, and nobody would see why. */
@@ -885,6 +904,7 @@ public object BossAttackRules {
             "scatter_strikes" to listOf("land_ticks"),
             "lasting_pool" to listOf("ticks"),
             "breakable_blocks" to listOf("npc"),
+            "entangle" to listOf("ticks"),
         )
 
     private val PROTECTION_STYLES = setOf("melee", "ranged", "magic")

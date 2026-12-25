@@ -35812,10 +35812,19 @@ examine = 'They chant in a mysterious tongue.'
 npc = 'hespori'
 examine = 'A big angry plant.'
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Hespori; Hespori (Echo))
+# His own rig's seqs: hespori_attack_ranged, hespori_ready (no block seq of his: his ready seq stands in), hespori_death.
+attack_anim = 8224
+defend_anim = 8222
+death_anim = 8225
 
 [[config]]
 npc = 'hespori_healer_active'
 examine = 'The open flower of a nasty creeping plant.'
+# A flower never attacks (no attack seq on its rig: hespori_healer_ready stands in, and for the block); it closes as
+# it dies (hespori_healer_alive_to_dead).
+attack_anim = 8227
+defend_anim = 8227
+death_anim = 8228
 
 [[config]]
 npc = 'hespori_healer_inactive'

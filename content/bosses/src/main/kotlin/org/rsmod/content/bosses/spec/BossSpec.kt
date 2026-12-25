@@ -119,6 +119,11 @@ public data class SpecNpc(
     val spawnsAs: List<String> = emptyList(),
     /** `undying`: no blow kills him; each leaves him at full hitpoints (BossUndying). His own code says when he leaves. */
     val undying: Boolean = false,
+    /**
+     * `shielded_by`: npcs that keep him from harm: while one of them lives in his arena (around him without one), every
+     * hit on him does 0 (Hespori's flowers; the boss's hook spawns them). Empty = none.
+     */
+    val shieldedBy: List<String> = emptyList(),
 ) {
     /** [main] and [spawnsAs]: the base npcs fought as this boss. */
     val fought: List<String>
@@ -256,6 +261,7 @@ public object BossSpecFiles {
             "gemstone_crab",
             "deranged_archaeologist",
             "araxxor",
+            "hespori",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
@@ -396,6 +402,7 @@ public object BossSpecLoader {
                     hpScaled = npc.table("hp_scaled").mapValues { (k, v) -> (v as? Number)?.toInt() ?: throw BossSpecException("[npc] hp_scaled.$k is a level") },
                     spawnsAs = npc.strList("spawns_as"),
                     undying = npc["undying"] == true,
+                    shieldedBy = npc.strList("shielded_by"),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
