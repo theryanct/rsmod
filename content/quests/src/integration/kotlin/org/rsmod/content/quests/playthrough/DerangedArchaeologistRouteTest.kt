@@ -77,7 +77,7 @@ class DerangedArchaeologistRouteTest {
                     val found = scope.npcRepo.findAll(ZoneKey.from(SPAWN), 3).filter { it.type.internalName == BOSS }.toList()
                     check(found.size == 1 && found[0].coords == SPAWN) { "want one archaeologist at $SPAWN, found ${found.map { it.coords }}" }
                     val dodge = Dodge(scope, found[0], collision)
-                    val fight = RealFight(scope, food = KIT.gear.food, react = dodge::react)
+                    val fight = RealFight(scope, food = KIT.gear.food, react = dodge::react, eatBelow = EAT_BELOW)
                     val previous = CombatHooks.listener
                     CombatHooks.listener = dodge
                     try {
@@ -228,6 +228,11 @@ class DerangedArchaeologistRouteTest {
         const val RUN_TILES = 8
         /** The first books land 4 ticks after the throw, the two more 4 after that (the spec's land_ticks): and 2 more. */
         const val AWAY_TICKS = 10
+        /**
+         * Eats below 50 of 70 hitpoints, not below half: beside him he punches up to 25 (Crush, unprayed) and throws up
+         * to 25, so a pair of them lands at once; at half health that left as little as 15 (an earlier run).
+         */
+        const val EAT_BELOW = 50
         val DIRECTIONS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, 1 to -1, -1 to 1, -1 to -1)
         const val TRUNK = "fossil_flora_swamp_fallen_trunk"
         const val BOSS = "fossil_crazy_archaeologist"
