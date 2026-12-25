@@ -27,6 +27,7 @@ import org.rsmod.api.player.bonus.Blowpipes
 import org.rsmod.api.player.bonus.WornBonuses
 import org.rsmod.api.player.interact.HeldUInteractions
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.ui.IfOverlayButtonT
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.specials.SpecialAttackMap
 import org.rsmod.api.spells.MagicSpellModule
@@ -34,10 +35,13 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.api.weapons.WeaponMap
 import org.rsmod.api.weapons.WeaponModule
+import org.rsmod.content.other.diaries.LumbridgeEasyScript
 import org.rsmod.content.other.special.attacks.ranged.ToxicBlowpipe
 import org.rsmod.content.other.special.attacks.ranged.ToxicBlowpipeScript
 import org.rsmod.content.other.special.attacks.ranged.ToxicBlowpipeSpecialAttack
 import org.rsmod.content.other.special.attacks.ranged.ToxicBlowpipeWeapons
+import org.rsmod.content.skills.magic.utility.MagicUtilityScript
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
@@ -45,6 +49,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.game.ui.Component
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -63,7 +68,48 @@ class ToxicBlowpipeTest {
         val heldU: HeldUInteractions,
         val bonuses: WornBonuses,
         val resume: ResumePauseButtonHandler,
+        val bus: EventBus,
     )
+
+    /** High Level Alchemy on a loaded one is refused by the real spell button: the pipe and its load stay. */
+    @Test
+    fun GameTestState.`high alchemy refuses a loaded one and keeps its load`() {
+        val alch = component("magic_spellbook:high_alchemy")
+        val items = component("inventory:items")
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, MagicUtilityScript::class) { deps ->
+            setUp()
+            player.setBaseLevel(stats.magic, 99)
+            player.setCurrentLevel(stats.magic, 99)
+            val pipe = loaded(deps, "toxic_blowpipe_loaded", scales = 300, dart = "rune_dart", darts = 40)
+            player.inv[0] = pipe
+            player.inv[1] = InvObj(obj(deps, "firerune"), 5)
+            player.inv[2] = InvObj(obj(deps, "naturerune"), 1)
+            deps.bus.publish(IfOverlayButtonT(player, -1, null, 0, deps.objTypes[pipe], alch, items))
+            assertMessageSent(ToxicBlowpipeScript.NO_ALCHEMY)
+            assertEquals(pipe, player.inv[0], "the pipe and its load")
+            assertEquals(1, count(deps, "naturerune"), "no cast")
+            assertEquals(0, count(deps, "coins"))
+        }
+    }
+
+    /** The Explorer's ring's free alchemy asks the same hooks: a loaded one is refused there too. */
+    @Test
+    fun GameTestState.`the explorer's ring refuses a loaded one and keeps its load`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, LumbridgeEasyScript::class) { deps ->
+            setUp()
+            player.setBaseLevel(stats.magic, 99)
+            player.setCurrentLevel(stats.magic, 99)
+            val pipe = loaded(deps, "toxic_blowpipe_loaded", scales = 300, dart = "rune_dart", darts = 40)
+            player.inv[0] = pipe
+            player.inv[1] = InvObj(obj(deps, "lumbridge_ring_easy"))
+            use(deps, 0, 1)
+            assertMessageSent(ToxicBlowpipeScript.NO_ALCHEMY)
+            assertEquals(pipe, player.inv[0], "the pipe and its load")
+            assertEquals(0, count(deps, "coins"))
+        }
+
+    private fun GameTestState.component(name: String): Component =
+        cacheTypes.components.values.first { it.internalName == name }.let { Component(it.interfaceId, it.component) }
 
     @Test
     fun GameTestState.`what it holds is kept in the cache's varobj bits`() =

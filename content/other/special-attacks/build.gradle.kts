@@ -9,6 +9,9 @@ dependencies {
     implementation(projects.api.weapons)
     implementation(projects.content.skills.magic.utility)
     integrationImplementation(projects.api.pluginCommons)
+    // ToxicBlowpipeTest: High Alchemy and the Explorer's ring refuse a loaded one.
+    integrationImplementation(projects.content.skills.magic.utility)
+    integrationImplementation(projects.content.other.achievementDiaries)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.specials)
     integrationImplementation(projects.api.weapons)
