@@ -111,26 +111,47 @@ def strict_filter(changed):
     return ",".join(sorted(pieces))
 
 
-def hand_strict(changed, present, done):
+QUEST_TEST_RX = re.compile(r"content/quests/src/(?:integration|test)/kotlin/(?:[\w.-]+/)*(\w+Test)\.kt$")
+TESTS_ONLY_SAY = ("ROUND-START by hand: quest folder change is tests only (no quest package, no playthrough): standard"
+                  " strict; the changed tests run in the focused run")
+
+
+def hand_strict(changed, present, done, focused_tests=""):
     """By hand: the strict filter, or None and the reason to refuse. (12-25, manager) A quest file is ANY file under
     content/quests/, tests included: the quest packages and specs (strict_filter), plus every changed and still present
-    *PlaythroughTest under content/quests/src/integration; the standard strict ONLY when nothing under content/quests/
-    changed. Something changed there that names no quest: refused (an unrelated green strict run must not stand in).
-    -> (filter or None, [notes])"""
+    *PlaythroughTest under content/quests/src/integration. When none of those changed:
+      - nothing under content/quests/ changed: the standard strict;
+      - only test classes there (route tests of a boss or area, e.g. DukeSucellusRouteTest): the standard strict, said
+        (TESTS_ONLY_SAY), and each such still-present class must be in the focused dispatch (focused_tests), else refused;
+      - a deleted *PlaythroughTest, or any other file there (build.gradle.kts, ...): refused (no quest can be named, and
+        an unrelated green strict run must not stand in).
+    -> (filter or None, [notes], [say lines])"""
     pieces = [p for p in strict_filter(changed).split(",") if p]
     pieces += sorted({m.group(1) for p in present for m in [QUEST_PLAY_RX.match(p)] if m} - set(pieces))
     if pieces:
-        return ",".join(pieces), []
+        return ",".join(pieces), [], []
     quests = [c for c in changed if c.startswith("content/quests/")]
+    say = []
     if quests:
-        return None, [f"by hand: {len(quests)} changed file(s) under content/quests/ (e.g. {quests[0]}) name no quest"
-                      " package, spec or *PlaythroughTest: no strict filter can be read from them, and the standard"
-                      " strict would stand in for an unrelated quest: refused; start strict for it by its own name"]
+        gone = [c for c in quests if QUEST_PLAY_RX.match(c) and c not in present]
+        other = [c for c in quests if not QUEST_TEST_RX.match(c)]
+        if gone or other:
+            return None, [f"by hand: changed under content/quests/ and naming no quest package, spec or present"
+                          f" *PlaythroughTest: {(gone + other)[0]}" + (f" and {len(gone + other) - 1} more" if len(gone + other) > 1 else "")
+                          + ("" if not gone else " (a deleted playthrough)") + ": no strict filter can be read, and the"
+                          " standard strict would stand in for an unrelated quest: refused"], []
+        picked = {p.lstrip("*") for p in focused_tests.split(",") if p}
+        tests = sorted({m.group(1) for c in quests if c in present for m in [QUEST_TEST_RX.match(c)] if m})
+        missing = [t for t in tests if t not in picked]
+        if missing:
+            return None, [f"by hand: the quest folder change is tests only, but {missing} are not in the focused"
+                          " dispatch: they would run nowhere; refused"], []
+        say = [TESTS_ONLY_SAY]
+    why = "only test classes under content/quests/ changed" if quests else "nothing under content/quests/ changed"
     if done(STRICT, STANDARD_STRICT + STRICT_DEFAULTS):
-        return STANDARD_STRICT, ["nothing under content/quests/ changed; the standard strict already ran or runs on this"
-                                 " tree"]
-    return STANDARD_STRICT, [f"nothing under content/quests/ changed: the standard strict ({STANDARD_STRICT}), so"
-                             " short_release rule 3 has a strict run on this sha"]
+        return STANDARD_STRICT, [f"{why}; the standard strict already ran or runs on this tree"], say
+    return STANDARD_STRICT, [f"{why}: the standard strict ({STANDARD_STRICT}), so short_release rule 3 has a strict run"
+                             " on this sha"], say
 
 
 def decide(ctx):
@@ -218,10 +239,12 @@ def decide(ctx):
 
     bad = base_checks.scope_problems(module, tests, ctx.get("quest_classes") or [])
     if by_hand:
-        flt, notes = hand_strict(changed, ctx.get("present") or [], done)
+        flt, notes, say = hand_strict(changed, ctx.get("present") or [], done, tests)
         if flt is None:
             out["why"] += notes
             return out
+        if say:
+            out["say"] = say
     else:
         flt, notes = strict_filter(changed), []
     if flt and flt != STANDARD_STRICT:
@@ -270,10 +293,11 @@ def _full_by_hand(ctx, out, changed):
             return out
         out["why"].append("mode=full by hand: no changed test class: the standard set (never an empty dispatch)")
     module, tests = " ".join(tasks), ",".join(pats)
-    flt, notes = hand_strict(changed, ctx.get("present") or [], done)
+    flt, notes, say = hand_strict(changed, ctx.get("present") or [], done, tests)
     if flt is None:
         out["why"] += notes
         return out
+    out["say"] += say
     if flt != STANDARD_STRICT:
         bad = base_checks.scope_problems("", flt, ctx.get("playthroughs") or [], strict=True)
         if bad:
@@ -371,6 +395,13 @@ class Gh:
 
 def head_of(root, run=subprocess.run):
     return run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def dirty_of(root, run=subprocess.run):
+    """Tracked files changed in the checkout (staged or not); untracked ones are not read by any fact."""
+    out = run(["git", "-C", root, "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True,
+              check=True).stdout
+    return [x[3:] for x in out.splitlines() if x.strip()]
 
 
 def checkout_facts(root, run=subprocess.run):
@@ -486,6 +517,17 @@ def main(argv):
         print(f"ROUND-START refuse: the checkout {root} is at {head[:12] or '?'}, not {argv[0][:12]}: its changed paths,"
               " picks and strict filter would come from another tree")
         return 1
+    if by_hand:
+        # Review N2: by hand, tracked files edited in the checkout would change the picks without being in the sha.
+        try:
+            dirty = dirty_of(root)
+        except (subprocess.CalledProcessError, OSError) as e:
+            print(f"ROUND-START refuse: the checkout can't be read: {e}")
+            return 1
+        if dirty:
+            print(f"ROUND-START refuse: the checkout {root} has {len(dirty)} changed tracked file(s) (e.g. {dirty[0]}):"
+                  " the picks would not be the sha's")
+            return 1
     try:
         facts = checkout_facts(root)
     except (subprocess.CalledProcessError, OSError) as e:
