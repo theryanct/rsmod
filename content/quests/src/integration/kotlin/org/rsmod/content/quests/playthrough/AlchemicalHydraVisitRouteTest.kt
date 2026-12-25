@@ -103,9 +103,14 @@ class AlchemicalHydraVisitRouteTest {
                 }
                 server("on the real map, from every chamber tile a player can stand on, he has a spot he can hit them from") { _ ->
                     val script = checkNotNull(AlchemicalHydraScript.live) { "Hydra script not booted" }
-                    val dead = script.deadTiles()
-                    println("HYDRA-CHAMBER-REACH dead=${dead.size} pair=${script.flagsBetween(DEAD_PAIR_HYDRA, DEAD_PAIR_PLAYER)}")
-                    check(dead.isEmpty()) { "chamber tiles he can hit from nowhere: $dead" }
+                    // From his spawn: every spot counted is one his 6x6 can walk to on the real map.
+                    val sweep = script.sweep(SPAWN, DOOR_INSIDE)
+                    val report = "HYDRA-CHAMBER-REACH reached=${sweep.reached} outside=${sweep.outside.size} ${sweep.outside} dead=${sweep.dead} " +
+                        "notFromSpawn=${sweep.notFromSpawn} probeTileReached=${DEAD_PAIR_PLAYER !in sweep.outside}"
+                    println(report)
+                    check(sweep.reached >= MIN_STANDABLE) { "only ${sweep.reached} chamber tiles reached from the door (at least $MIN_STANDABLE): $report" }
+                    check(DEAD_PAIR_PLAYER in sweep.outside) { "the probe's tile $DEAD_PAIR_PLAYER is reached from his door: $report" }
+                    check(sweep.dead.isEmpty()) { "chamber tiles a player reaches that he can hit from no spot he can walk to: $report" }
                 }
                 // Out: the door from his side, the Rocks down, the chamber's Rocks, the cave exit.
                 locOp(DOOR, "Open", near = DOOR_AT, radius = 0, from = DOOR_INSIDE)
@@ -168,6 +173,8 @@ class AlchemicalHydraVisitRouteTest {
         /** The fight test's probe pair (51752126889), shown on the real map: his south-west tile and the player's. */
         val DEAD_PAIR_HYDRA = CoordGrid(1362, 10272, 0)
         val DEAD_PAIR_PLAYER = CoordGrid(1361, 10279, 0)
+        /** The chamber box (24 x 29 = 696 tiles) less its walls and vents: well over half stands open. */
+        const val MIN_STANDABLE = 300
         const val FIGHT_TICKS = 80
         const val MAX_RESENDS = 3
         /** Base and current, held each tick: above any one of his hits (his empowered magic, 17 x 2 heads). */

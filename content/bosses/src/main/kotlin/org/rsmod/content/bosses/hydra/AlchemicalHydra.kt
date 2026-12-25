@@ -42,6 +42,7 @@ import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.util.Bounds
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 import org.rsmod.plugin.scripts.ScriptContext
@@ -80,6 +81,8 @@ constructor(
     private val collision: CollisionFlagMap,
     private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
+    private val routes = RouteFinding(collision)
+
 
     /** One fight: his phase, his style and counts, his shield. */
     public class Fight {
@@ -186,6 +189,10 @@ constructor(
             npc.anim(HydraSeqs.rises[to - 1])
             fight.changing = false
             if (to == ENRAGED) inside().forEach { it.spam(ENRAGED_MESSAGE) }
+            // Without a target (dropped at 0 hitpoints) he picks up the nearest player in his chamber again.
+            if (npc.interaction == null) {
+                inside().minByOrNull { npc.coords.chebyshevDistance(it.coords) }?.let { npc.opPlayer2(it, aiInteractions) }
+            }
         }
     }
 
@@ -230,6 +237,10 @@ constructor(
     private fun tick(npc: Npc) {
         val fight = fights[npc] ?: return
         if (npc.hitpoints <= 0 || !npc.isSlotAssigned) return
+        // The Wiki (Alchemical_Hydra.wiki: "When the Alchemical Hydra reaches or falls below 75%, 50%, and 25% ... it will
+        // lose one of its heads"): at the threshold, shielded or not, with or without a target. The boss engine's phase
+        // hook runs only when he attacks, so a hydra that lost his target at 0 (held at 1) never changed (51758130369).
+        if (!fight.changing && phaseByHp(npc) > fight.phase) phase(npc)
         when (Math.floorMod(npc.currentMapClock, VENT_EVERY)) {
             0 -> animateVents(HydraSeqs.geyser)
             VENT_OFF -> animateVents(HydraSeqs.geyserOff)
@@ -261,7 +272,7 @@ constructor(
             val on = target.isSlotAssigned && inChamber(target.coords)
             if (on && npc.coords != trip.to && !canHit(npc.coords, target.coords) && trip.still < STUCK_TICKS) {
                 npc.noneMode()
-                if (!npc.hasMovedPreviousCycle) npc.walk(trip.to)
+                npc.walk(trip.to)   // each tick, at his full pace (Scurrius' walk)
                 return
             }
             fight.reposition = null
@@ -290,19 +301,21 @@ constructor(
 
     /** The nearest south-west tile, his 6x6 all in the chamber and on open floor, from which he can hit [target]. */
     public fun spotFor(from: CoordGrid, target: CoordGrid): CoordGrid? {
-        var best: CoordGrid? = null
-        var bestDistance = Int.MAX_VALUE
+        val spots = ArrayList<CoordGrid>()
         for (x in MIN_X..MAX_X - SIZE + 1) {
             for (z in MIN_Z..MAX_Z - SIZE + 1) {
                 val sw = CoordGrid(x, z, from.level)
-                val d = maxOf(kotlin.math.abs(x - from.x), kotlin.math.abs(z - from.z))
-                if (d >= bestDistance || !open(sw) || !canHit(sw, target)) continue
-                best = sw
-                bestDistance = d
+                if (open(sw) && canHit(sw, target)) spots += sw
             }
         }
-        return best
+        spots.sortBy { maxOf(kotlin.math.abs(it.x - from.x), kotlin.math.abs(it.z - from.z)) }
+        // Nearest first; only one he can walk to (a 6x6 route on the map, walls and locs counted).
+        return spots.firstOrNull { it == from || walkable(from, it) }
     }
+
+    /** His 6x6 can walk from [from] to [to] (the route finder, no move-near). */
+    public fun walkable(from: CoordGrid, to: CoordGrid): Boolean =
+        routes.findRoute(from.level, from.x, from.z, to.x, to.z, srcSize = SIZE, moveNear = false).success
 
     /** Tests: every tile with a collision flag in the box from [target] to his 6x6 at [sw], for a failure's message. */
     public fun flagsBetween(sw: CoordGrid, target: CoordGrid): String {
@@ -312,11 +325,19 @@ constructor(
         return "canHit=${canHit(sw, target)} flags: " + set.joinToString(" ") { "${it.first},${it.second}=0x${Integer.toHexString(it.third)}" }
     }
 
-    /** Tests (the real map): every chamber tile a player can stand on from which no spot of his can hit them. */
-    public fun deadTiles(level: Int = 0): List<CoordGrid> =
-        (MIN_X..MAX_X).flatMap { x -> (MIN_Z..MAX_Z).map { z -> CoordGrid(x, z, level) } }
+    /** Tests (the real map): the chamber's tiles a player can stand on, and those from which no spot of his he can walk
+     *  to from [from] (his spawn) can hit them. */
+    public fun sweep(from: CoordGrid, door: CoordGrid): Sweep {
+        val open = (MIN_X..MAX_X).flatMap { x -> (MIN_Z..MAX_Z).map { z -> CoordGrid(x, z, from.level) } }
             .filter { collision[it.x, it.z, it.level] and FLOOR_TAKEN == 0 }
-            .filter { spotFor(CoordGrid(MIN_X, MIN_Z, level), it) == null }
+        // Only what a player walks to from his door (the route finder, walls counted): the box's rim lies outside them.
+        val (reached, outside) = open.partition { it == door || routes.findRoute(door.level, door.x, door.z, it.x, it.z, moveNear = false).success }
+        return Sweep(reached.size, outside, reached.filter { spotFor(from, it) == null }, reached.count { !canHit(from, it) })
+    }
+
+    /** [reached]: tiles a player walks to from his door; [outside]: open tiles of the box no player reaches; [dead]:
+     *  reached tiles with no spot he can walk to and hit from; [notFromSpawn]: reached tiles he can't hit from his spawn. */
+    public class Sweep(public val reached: Int, public val outside: List<CoordGrid>, public val dead: List<CoordGrid>, public val notFromSpawn: Int)
 
     private fun open(sw: CoordGrid): Boolean =
         (0 until SIZE).all { dx ->

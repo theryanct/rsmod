@@ -304,7 +304,8 @@ constructor(
         if (!there && now - special.since < FIRE_WALK_MAX) {
             holdAttacks(npc)
             leaveFight(npc)
-            if (!npc.hasMovedPreviousCycle) npc.walk(CENTRE)
+            // Each tick (Scurrius' walk): a guard on last tick's step halved his pace, so from far off he breathed off the centre.
+            npc.walk(CENTRE)
             return
         }
         special.stage = FireStage.Breath

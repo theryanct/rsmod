@@ -49,6 +49,8 @@ import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerDrainScript
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
+import org.rsmod.routefinder.RouteFinding
+import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
@@ -92,6 +94,7 @@ class AlchemicalHydraFightTest {
         val prayers: PrayerRepository,
         val locs: LocRepository,
         val npcs: NpcList,
+        val collision: CollisionFlagMap,
     )
 
     @Test
@@ -333,31 +336,52 @@ class AlchemicalHydraFightTest {
             var drained = 0
             var lastPrayer = player.prayerLvl
             val trace = ArrayList<String>()
+            var reclicks = 0
+            var lastAttacks = -1
+            var quiet = 0
+            var longestQuiet = 0
+            var lowest = player.hitpoints
+            var walking: CoordGrid? = null
             while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < REAL_KILL_TICKS) {
                 val fight = script().fightOf(hydra)
-                // Each phase: stand beside its vat, so his walk to the player takes him over its vent.
+                val hazards = script().specials().pools(hydra) + script().specials().flames(hydra)
+                // Each phase: walk to its vat, so his walk to the player takes him over its vent; still shielded and
+                // off it (a dodge, his fire special's push) with nothing burning there: walk back, as a real player re-lures.
                 if (fight != null && fight.phase != phase) {
                     phase = fight.phase
-                    if (phase < AlchemicalHydraScript.ENRAGED) {
-                        standAt(lureTile(phase))
-                        player.opNpc2(hydra)
-                    }
+                    if (phase < AlchemicalHydraScript.ENRAGED) walking = walkTo(deps, lureTile(phase))
+                } else if (fight != null && fight.shielded && !fight.changing && phase in 0 until AlchemicalHydraScript.ENRAGED &&
+                    walking == null && player.coords != lureTile(phase) && lureTile(phase) !in hazards && !player.isFrozen()
+                ) {
+                    walking = walkTo(deps, lureTile(phase))
+                }
+                if (walking != null && (player.coords == walking || player.isFrozen())) {
+                    walking = null
+                    player.opNpc2(hydra)
                 }
                 if (fight != null && !fight.shielded && phase < AlchemicalHydraScript.ENRAGED) sprayed = sprayed or (1 shl phase)
                 if (ticks == 0) player.opNpc2(hydra)
                 // A player whose attack stopped (no line to him from there) clicks him again, as a real one does.
-                else if (fight != null && player.interaction == null && !player.isFrozen()) player.opNpc2(hydra)
+                else if (walking == null && fight != null && player.interaction == null && !player.isFrozen()) {
+                    reclicks++
+                    player.opNpc2(hydra)
+                }
+                // The re-click must not hide a boss that stopped fighting: his own attacks keep coming.
+                if (fight == null || fight.changing || script().specials().firing(hydra) || fight.attacks != lastAttacks) {
+                    lastAttacks = fight?.attacks ?: lastAttacks
+                    quiet = 0
+                } else if (++quiet > longestQuiet) longestQuiet = quiet
                 clickProtect(deps, fight?.style ?: HitType.Ranged)
-                // Off a pool or a fire, one tile at a time.
-                val hazards = script().specials().pools(hydra) + script().specials().flames(hydra)
+                // Off a pool or a fire: one real step to a tile beside it (no wall between), then the attack again.
                 if (player.coords in hazards && !player.isFrozen()) {
                     val safe = STEPS.map { (dx, dz) -> player.coords.translate(dx, dz) }
-                        .firstOrNull { it !in hazards && AlchemicalHydraScript.inChamber(it) && !AlchemicalHydraScript.under(hydra.coords, it) }
-                    if (safe != null) {
-                        standAt(safe)
-                        player.opNpc2(hydra)
-                    }
+                        .firstOrNull {
+                            it !in hazards && AlchemicalHydraScript.inChamber(it) && !AlchemicalHydraScript.under(hydra.coords, it) &&
+                                oneStep(deps, player.coords, it)
+                        }
+                    if (safe != null) walking = walkTo(deps, safe)
                 }
+                lowest = minOf(lowest, player.hitpoints)
                 if (player.hitpoints < EAT_BELOW) {
                     sharks++
                     player.setCurrentLevel(stats.hitpoints, minOf(LEVEL, player.hitpoints + SHARK_HEALS))
@@ -388,6 +412,10 @@ class AlchemicalHydraFightTest {
             check(player.collectionLog.kills["alchemical hydra"] == 1) {
                 "no kill in $REAL_KILL_TICKS ticks ($sharks sharks, $doses doses, vents $vents); ${state(hydra)}\n" +
                     trace.takeLast(TRACE_LINES).joinToString("\n")
+            }
+            println("Hydra real-gear: the player clicked him again $reclicks times; his longest stretch without an attack $longestQuiet ticks; lowest hp $lowest")
+            check(longestQuiet <= PASSIVE_MAX) {
+                "he went $longestQuiet ticks without an attack outside a change or a fire special (at most $PASSIVE_MAX; re-clicks $reclicks)"
             }
             check(drained > 0) { "the prayers never drained: not clicked on" }
             check(vents == AlchemicalHydraScript.ENRAGED) { "the right vent sprayed him in $vents of 3 phases" }
@@ -502,60 +530,88 @@ class AlchemicalHydraFightTest {
         }
 
     @Test
-    fun GameTestState.`after his fire special he still hits a player on 1361,10279 (probe 51752126889, he never attacked again)`() =
+    fun GameTestState.`shielded and without a target he still changes at 825 and fights on (the Wiki's thresholds, 51758130369)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            // The probe's order: his fight from 1362,10272, the fire special, its release, the player on 1361,10279.
+            // 51758130369: at 0 he lost his target, held at 1, and never changed: his phase was read only on his attacks.
+            val hydra = setUp(SPAWN)
+            val fight = script().startFight(hydra)
+            player.placeAt(HydraSpecials.CENTRE.translate(-3, -3))
+            check(fight.shielded && fight.phase == 0) { "not shielded in his first phase: ${state(hydra)}" }
+            hydra.noneMode()
+            hydra.hitpoints = FIRST_THRESHOLD - 1
+            advanceUntil({
+                holdPlayer()
+                fight.phase == 1 && !fight.changing
+            }, timeoutTicks = CHANGE_WAIT) { "no change at ${FIRST_THRESHOLD - 1} hitpoints with no target: ${state(hydra)}" }
+            val before = fight.attacks
+            var t = 0
+            while (fight.attacks == before && t++ < REACH_WAIT) {
+                holdPlayer()
+                advance(ticks = 1)
+            }
+            check(fight.attacks > before) { "after his change he never attacked again: ${state(hydra)}" }
+        }
+
+    @Test
+    fun GameTestState.`the probe's tile 1361,10279 lies behind his north wall, so no player walks there`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            // 51758130369's dump: 1361,10278 has a wall and a projectile wall on its north side, 1361,10279 on its south.
+            // The probe's player stood there only because the test's dodge teleported across it.
+            setUp(SPAWN)
+            val routes = RouteFinding(deps.collision)
+            val inside = routes.findRoute(0, DOOR_INSIDE.x, DOOR_INSIDE.z, NORTH_WALL_TILE.x, NORTH_WALL_TILE.z, moveNear = false)
+            check(inside.success) { "the tile inside his north wall $NORTH_WALL_TILE is not reached from his door $DOOR_INSIDE" }
+            val behind = routes.findRoute(0, DOOR_INSIDE.x, DOOR_INSIDE.z, DEAD_PAIR_PLAYER.x, DEAD_PAIR_PLAYER.z, moveNear = false)
+            check(!behind.success) { "the probe's tile $DEAD_PAIR_PLAYER is reached from his door: ${script().flagsBetween(DEAD_PAIR_HYDRA, DEAD_PAIR_PLAYER)}" }
+        }
+
+    @Test
+    fun GameTestState.`after his fire special he hits a player on 1361,10278 inside his north wall from 1362,10272`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            // The probe's order on a tile a player reaches: his fight, the fire special, its blockers gone, then his 6x6
+            // put back on 1362,10272 (he breathes on the centre now) and the player on 1361,10278.
             val hydra = setUp(DEAD_PAIR_HYDRA)
             val fight = script().startFight(hydra)
-            player.placeAt(DEAD_PAIR_PLAYER)
+            player.placeAt(NORTH_WALL_TILE)
             hydra.opPlayer2(player, deps.ai)
             script().specials().run(hydra, player, HydraSpecials.FIRE, 2)
             advanceUntil({
                 holdPlayer()
-                player.placeAt(DEAD_PAIR_PLAYER)
-                !script().specials().firing(hydra)
-            }, timeoutTicks = FIRE_WAIT) { "the special never ended: ${state(hydra)}" }
-            val before = fight.attacks
-            println("HYDRA-DEAD-PAIR release ${hydra.coords} blockers=${script().specials().blockers(hydra)} " + script().flagsBetween(hydra.coords, player.coords))
-            var t = 0
-            while (fight.attacks == before && t++ < REACH_WAIT) {
-                holdPlayer()
-                advance(ticks = 1)
-                if (t % 4 == 0) println("HYDRA-DEAD-PAIR t+$t ${hydra.coords} ${hydra.interaction} blockers=${script().specials().blockers(hydra)} " + script().flagsBetween(hydra.coords, player.coords))
+                player.placeAt(NORTH_WALL_TILE)
+                !script().specials().firing(hydra) && script().specials().blockers(hydra) == 0
+            }, timeoutTicks = FIRE_WAIT + HydraSpecials.FIRE_TICKS) { "the special and its blockers never ended: ${state(hydra)}" }
+            hydra.telejump(deps.collision, DEAD_PAIR_HYDRA)
+            advance(ticks = 1)
+            check(hydra.coords == DEAD_PAIR_HYDRA && player.coords == NORTH_WALL_TILE) {
+                "the case does not start where it should: he is at ${hydra.coords}, the player at ${player.coords}"
             }
-            check(fight.attacks > before) {
-                "no attack in $REACH_WAIT ticks on the player at ${player.coords}: ${state(hydra)}; " +
-                    script().flagsBetween(hydra.coords, player.coords)
-            }
-            check(script().canHit(hydra.coords, player.coords)) { "he attacked from where he can't hit: ${state(hydra)}" }
-        }
-
-    @Test
-    fun GameTestState.`he hits a player on 1361,10279 from 1362,10272 or moves until he can (the probe's dead pair, no special)`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val hydra = setUp(DEAD_PAIR_HYDRA)
-            val fight = script().startFight(hydra)
-            player.placeAt(DEAD_PAIR_PLAYER)
-            hydra.opPlayer2(player, deps.ai)
-            println("HYDRA-DEAD-PAIR plain ${hydra.coords} " + script().flagsBetween(hydra.coords, player.coords))
+            println("HYDRA-NORTH-WALL start " + script().flagsBetween(hydra.coords, player.coords))
             val before = fight.attacks
             var t = 0
             while (fight.attacks == before && t++ < REACH_WAIT) {
                 holdPlayer()
-                player.placeAt(DEAD_PAIR_PLAYER)
                 advance(ticks = 1)
             }
             check(fight.attacks > before) {
-                "no attack in $REACH_WAIT ticks on the player at ${player.coords}: ${state(hydra)}; " +
-                    script().flagsBetween(hydra.coords, player.coords)
+                "no attack in $REACH_WAIT ticks on the player at ${player.coords}: ${state(hydra)}; " + script().flagsBetween(hydra.coords, player.coords)
             }
         }
 
     @Test
     fun GameTestState.`he walks to the centre for his fire special and picks the player up after it`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps -> centreFrom(deps, DEAD_PAIR_HYDRA) }
+
+    @Test
+    fun GameTestState.`from more than 7 tiles off he still reaches the centre before he breathes (a step every tick)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            // Off the centre with a live fight of his (the probe: he breathed where he stood, every time).
-            val hydra = setUp(DEAD_PAIR_HYDRA)
+            val far = maxOf(kotlin.math.abs(FAR_HYDRA.x - HydraSpecials.CENTRE.x), kotlin.math.abs(FAR_HYDRA.z - HydraSpecials.CENTRE.z))
+            check(far > 7) { "the case is not far: $far tiles" }
+            centreFrom(deps, FAR_HYDRA)
+        }
+
+    /** Off the centre with a live fight of his (the probe: he breathed where he stood, every time). */
+    private fun GameTestScope.centreFrom(deps: Deps, start: CoordGrid) {
+            val hydra = setUp(start)
             script().startFight(hydra)
             player.placeAt(HydraSpecials.CENTRE.translate(-3, -3))
             hydra.opPlayer2(player, deps.ai)
@@ -566,11 +622,11 @@ class AlchemicalHydraFightTest {
                 holdPlayer()
                 if (script().specials().blockers(hydra) > 0) centred = centred || hydra.coords == HydraSpecials.CENTRE
                 !script().specials().firing(hydra)
-            }, timeoutTicks = FIRE_WAIT) { "the special never ended: ${state(hydra)}" }
-            check(centred) { "he breathed off the centre ${HydraSpecials.CENTRE}: at ${hydra.coords}" }
+            }, timeoutTicks = FIRE_WAIT + FIRE_WALK) { "the special never ended: ${state(hydra)}" }
+            check(centred) { "he breathed off the centre ${HydraSpecials.CENTRE} (from $start): at ${hydra.coords}" }
             val target = (hydra.interaction as? org.rsmod.game.interact.InteractionPlayer)?.target
             check(target === player) { "after the special he has no player to fight: ${hydra.interaction}" }
-        }
+    }
 
     private fun GameTestScope.breatheUntilBlocked(hydra: Npc) {
         script().startFight(hydra)
@@ -617,6 +673,22 @@ class AlchemicalHydraFightTest {
 
     private fun GameTestScope.standAt(tile: CoordGrid) {
         player.placeAt(tile)
+    }
+
+    /** A real walk to [tile]: the route finder's waypoints on the map (walls counted); returns [tile]. */
+    private fun GameTestScope.walkTo(deps: Deps, tile: CoordGrid): CoordGrid {
+        val route = RouteFinding(deps.collision).findRoute(player.coords.level, player.coords.x, player.coords.z, tile.x, tile.z, moveNear = false)
+        check(route.success) { "no walk from ${player.coords} to $tile" }
+        player.walk(tile)
+        player.routeDestination.clear()
+        route.waypoints.forEach { player.routeDestination.add(CoordGrid(it.x, it.z, it.level)) }
+        return tile
+    }
+
+    /** [to] is one step from [from] with nothing between (a route of one tile). */
+    private fun oneStep(deps: Deps, from: CoordGrid, to: CoordGrid): Boolean {
+        val route = RouteFinding(deps.collision).findRoute(from.level, from.x, from.z, to.x, to.z, moveNear = false)
+        return route.success && route.waypoints.size == 1 && maxOf(kotlin.math.abs(to.x - from.x), kotlin.math.abs(to.z - from.z)) == 1
     }
 
     /** Beside phase [phase]'s chemical vat, behind its vent. */
@@ -693,6 +765,17 @@ class AlchemicalHydraFightTest {
         /** The probe's dead pair (51752126889): his south-west tile and the player's. */
         val DEAD_PAIR_HYDRA = CoordGrid(1362, 10272, 0)
         val DEAD_PAIR_PLAYER = CoordGrid(1361, 10279, 0)
+        /** Inside his north wall, beside the probe's tile; and the Alchemical door's inside landing. */
+        val NORTH_WALL_TILE = CoordGrid(1361, 10278, 0)
+        /** The Wiki's first threshold: 75% of 1100. */
+        const val FIRST_THRESHOLD = 825
+        val DOOR_INSIDE = CoordGrid(1356, 10259, 0)
+        /** 9 tiles off the centre (1364,10265), his 6x6 in the chamber's north-east. */
+        val FAR_HYDRA = CoordGrid(1373, 10273, 0)
+        /** HydraSpecials' FIRE_WALK_MAX: his walk to the centre's limit. */
+        const val FIRE_WALK = 15
+        /** His longest stretch without an attack in the real-gear kill outside a change or a fire special (speed 6). */
+        const val PASSIVE_MAX = 36
         /** Two of his attacks (speed 6), his blind wait and a walk across, with room. */
         const val REACH_WAIT = 30
         /** His attack speed in forms 1-3 (spec speed 6). */
