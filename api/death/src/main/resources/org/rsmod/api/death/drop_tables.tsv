@@ -10892,3 +10892,77 @@ main	389	15	15	1	193859	1000000	# raw_mantaray
 # The Mimic's Third Age minions (Wiki Third_Age_Warrior/Ranger/Mage: they "drop nothing"): an empty table, so not
 # the default bones.
 table	8635,8636,8637	# Third Age Warrior, Ranger, Mage
+
+# Phantom Muspah (Wiki "Phantom Muspah", Drops), by hand: the unique roll once a kill (alwaysref), then two rolls of
+# the secondary table (x/235, all rolls=2), and the supplies (2/9) as three rolls of their own, one per pair. Known
+# differences (the format can't say them): the supplies come on their own (2/9 each pair), not all three together and in
+# place of one secondary roll; a Venator shard doesn't clear the rest of the loot; the essence's multiples of 5 and 10;
+# the tree-herb seed table's tripled quantity (multiplier=3); the rare drop table's nature talisman. Clues in
+# clue_drops.tsv, the pet in pets.tsv; the brimstone key (Konar only) and the charged ice (a kill under 3:00): not here.
+table	12077	# Phantom Muspah
+alwaysref	muspahunique
+alwaysref	muspahfood
+alwaysref	muspahpotion
+alwaysref	muspahrestore
+rolls	2
+main	1201	3	3	1	10	235	# rune_kiteshield
+main	4585	1	1	0	5	235	# dragon_plateskirt
+main	1079	3	3	1	5	235	# rune_platelegs
+main	2503	1	1	0	5	235	# black_dragonhide_body
+main	4087	2	2	0	4	235	# dragon_platelegs
+main	1289	1	1	0	1	235	# rune_sword (Wiki: rune shortsword)
+main	563	146	146	0	10	235	# lawrune
+main	566	380	380	0	10	235	# soulrune
+main	560	428	428	0	10	235	# deathrune
+main	4697	314	314	0	15	235	# smokerune
+main	562	480	480	0	5	235	# chaosrune
+main	554	1964	1964	0	5	235	# firerune
+main	2	670	670	0	5	235	# mcannonball (steel cannonball)
+main	3049	40	40	1	3	235	# unidentified_toadflax
+main	213	6	6	1	5	752	# unidentified_kwuarm
+main	217	6	6	1	4	752	# unidentified_dwarf_weed
+main	215	6	6	1	4	752	# unidentified_cadantine
+main	2485	6	6	1	3	752	# unidentified_lantadyme
+main	5315	2	2	0	5	235	# yew_seed
+main	5304	2	2	0	5	235	# torstol_seed
+main	5289	2	2	0	5	235	# palm_tree_seed
+main	5295	3	3	0	5	235	# ranarr_seed
+main	5300	5	5	0	4	235	# snapdragon_seed
+main	5295	5	5	0	3	235	# ranarr_seed
+main	5317	1	1	0	2	235	# spirit_tree_seed
+sharedref	treeherbseed	5	235	# the tree-herb seed table (its x3 quantity not built)
+main	449	22	22	1	10	235	# adamantite_ore
+main	444	180	180	1	10	235	# gold_ore
+main	8780	22	22	1	10	235	# plank_teak
+main	1775	89	89	1	15	235	# molten_glass
+main	7936	2314	2314	1	5	235	# blankrune_high (pure essence)
+main	453	163	163	1	5	235	# coal
+main	451	18	18	1	3	235	# runite_ore
+main	442	101	101	1	2	235	# silver_ore
+main	571	21	21	1	15	235	# water_orb
+main	21930	89	89	0	10	235	# dragon_bolts_unfeathered
+main	225	21	21	1	3	235	# limpwurt_root
+main	383	28	28	1	3	188	# raw_shark
+main	30900	56	56	0	3	188	# shark_lure
+main	391	28	28	1	1	94	# mantaray
+sharedref	rdt	5	235	# the rare drop table
+
+shared	muspahunique
+main	27616	540	599	0	60	100	# ancient_essence
+main	27616	885	995	0	23	100	# ancient_essence
+main	27616	1970	2060	0	10	100	# ancient_essence
+main	27622	1	1	0	4	100	# frozen_cache
+main	27627	1	1	0	2	100	# ancient_icon
+main	27614	1	1	0	1	100	# venator_shard
+
+shared	muspahfood
+main	385	4	6	0	1	9	# shark
+main	7218	4	6	0	1	9	# summer_pie
+
+shared	muspahpotion
+main	26342	1	2	0	1	9	# 3doseancientbrew
+main	169	1	3	0	1	9	# 3doserangerspotion
+
+shared	muspahrestore
+main	3026	2	3	0	1	9	# 3dose2restore (super restore)
+main	139	2	3	0	1	9	# 3doseprayerrestore

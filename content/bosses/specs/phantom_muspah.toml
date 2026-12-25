@@ -1,0 +1,192 @@
+# The Phantom Muspah (his lair under the Ghorrock Dungeon), post-quest. Format: SCHEMA.md. [wiki]/[cache] keys are
+# importer-owned. Wiki "Phantom Muspah" (infobox, five versions) and "Phantom Muspah/Strategies" (Forms, Fight overview).
+# His own parts are his script (muspah/PhantomMuspah.kt):
+# - His forms (Strategies "Forms"): he switches between Ranged and Melee after 100 damage in Ranged or 80 in Melee;
+#   after the first switch, also only after at least four hits (hits of 0 don't count: Wiki Changes, 5 August 2026).
+#   Thrall damage doesn't count. Each switch slams spikes around the arena, one on the player's tile.
+# - At 637 and 425 hitpoints (Fight overview) his two specials: lightning clouds (the Teleporting form) and homing
+#   spikes; the form he spawned in decides which comes first.
+# - Below 127 (Shielded phase): he teleports to the middle, his shockwave (80 unless a spike is between), then the
+#   Shielded form (a prayer shield of 75, -2 after each of his attacks, Smite drains it; Soul Split heals him half of
+#   what he deals); the shield skip (0 hitpoints before the shield: 1 hitpoint, no shield). Then Post-shield: spikes
+#   every four attacks.
+# - His magic attack corrupts (prayer 3, 6 and 9, every 6 seconds).
+# His magic and melee are plain attacks: a spec `special` takes the place of the attack's own hit, so the corruption is
+# his script's, after the hit. Cache and Wiki differ on attack speed (the cache: 6 for every form but Melee; the Wiki:
+# Ranged 6, the rest 5): the Wiki's, below.
+# Not built (rsmod-backlog): the effects of enchanted bolts, sapphire bolts (e)'s drain of his shield among them
+# (#1453; his script takes a shield drain for it); his melee growing while he stands still (the Wiki gives no number);
+# Ward of Arceuus against corruption; the charged ice (a kill in under 3:00); Secrets of the North's gate (not built:
+# the lair is open, as Duke Sucellus's way is).
+key = "phantom_muspah"
+index = 53
+display = "Phantom Muspah"
+kc_key = "phantom muspah"
+wiki_page = "Phantom_Muspah"
+# His own moves, each in his script (muspah/PhantomMuspah.kt): the form switch, the spikes, the two specials, the final
+# stand with the shield, and the corruption.
+hooks = ["spec_attacks", "muspah_forms", "muspah_spikes", "muspah_specials", "muspah_final_stand", "muspah_corruption"]
+
+[npc]
+main = "muspah"
+# His Melee, Teleporting, Shielded and Post-shield forms (infobox id2-id5).
+variants = ["muspah_melee", "muspah_teleport", "muspah_soulsplit", "muspah_final"]
+size = 5
+respawn_ticks = 50
+aggressive = true
+
+[stats.normal]
+hitpoints = 850
+attack = 280
+strength = 280
+defence = 200
+magic = 150
+ranged = 280
+attack_bonus = 393
+strength_bonus = 11
+magic_bonus = 280
+ranged_bonus = 64
+def_stab = 185
+def_slash = 134
+def_crush = 120
+def_magic = 437
+def_light = 56
+def_standard = 56
+def_heavy = 56
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Ranged: "Ranged attacks are more common and calculated on attack start" (Strategies): up to 61; magic "occasionally",
+# up to 72, its damage on impact. The ranged/magic weights 3:1 are an estimate (the Wiki says only "more common").
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 61
+range = 10
+speed = 6
+anim = "npc_muspah_attack_ranged_01"
+projectile = "projectile_muspah_attack_ranged_01"
+when = "muspah"
+weight = 3
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 72
+range = 10
+speed = 6
+anim = "npc_muspah_attack_magic_01"
+projectile = "projectile_muspah_attack_magic_01"
+impact_spotanim = "impact_muspah_attack_magic_01"
+when = "muspah"
+weight = 1
+special = "magic_orb"
+
+# Melee: stab, up to 34, every 5 ticks (infobox version 2).
+[[attacks]]
+name = "melee"
+style = "melee_stab"
+max_hit = 34
+range = 1
+speed = 5
+anim = "npc_muspah_attack_melee_01"
+when = "muspah_melee"
+
+# Shielded and Post-shield (infobox versions 4 and 5): 72 ranged, 79 magic, every 5 ticks.
+[[attacks]]
+name = "shielded_ranged"
+style = "ranged"
+max_hit = 72
+range = 10
+speed = 5
+anim = "npc_muspah_attack_ranged_01"
+projectile = "projectile_muspah_attack_ranged_01"
+when = "muspah_soulsplit"
+weight = 3
+special = "shielded_shot"
+
+[[attacks]]
+name = "shielded_magic"
+style = "magic"
+max_hit = 79
+range = 10
+speed = 5
+anim = "npc_muspah_attack_magic_01"
+projectile = "projectile_muspah_attack_magic_01"
+impact_spotanim = "impact_muspah_attack_magic_01"
+when = "muspah_soulsplit"
+weight = 1
+special = "magic_orb"
+
+[[attacks]]
+name = "final_ranged"
+style = "ranged"
+max_hit = 72
+range = 10
+speed = 5
+anim = "npc_muspah_attack_ranged_01"
+projectile = "projectile_muspah_attack_ranged_01"
+when = "muspah_final"
+weight = 3
+
+[[attacks]]
+name = "final_magic"
+style = "magic"
+max_hit = 79
+range = 10
+speed = 5
+anim = "npc_muspah_attack_magic_01"
+projectile = "projectile_muspah_attack_magic_01"
+impact_spotanim = "impact_muspah_attack_magic_01"
+when = "muspah_final"
+weight = 1
+special = "magic_orb"
+
+# His magic: "fully blocked by quickly switching to Protect from Magic" (Strategies), its damage on impact: the prayer is
+# judged as the orb lands (prayer_at_landing, with his projectile's flight). Told as an attack as it lands, with what the
+# prayer left of it: his corruption, his shield's drain and his post-shield count read it.
+[[specials]]
+name = "magic_orb"
+immediate = true
+trigger = { passive = true }
+effect = "hits"
+params = { hits = [{ accuracy = true, prayer_at_landing = true }], as_attack = true }
+
+# His shielded ranged: judged as he throws it ("calculated on attack start"), as a plain shot; through hits so his
+# Soul Split heals from the damage the prayer leaves (Wiki "Soul Split": half the damage inflicted).
+[[specials]]
+name = "shielded_shot"
+immediate = true
+trigger = { passive = true }
+effect = "hits"
+params = { hits = [{ accuracy = true }], as_attack = true }
+
+[arena]
+# His lair (the cache map, region 11330): the floor x 2836-2858, z 4248-4267. In by the crevice in the Ghorrock
+# Dungeon (ghorrock_dungeon_cave_entry, 2908,10316-10318), out by the crevice in the lair (ghorrock_dungeon_cave_exit,
+# 2860,4258-4260): the landings of the old loc_transports_hand.tsv rows. His spawn: the middle of the Wiki's shockwave
+# tiles (Module:Tile markers/Phantom Muspah, the ring round 2847,4258), his 5x5's south-west tile.
+area = [[2835, 4247], [2859, 4270], 0]
+spawn = [2845, 4256, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "ghorrock_dungeon_cave_entry", op = "Enter", land = [2858, 4259, 0] }
+exit = { kind = "loc_op", target = "ghorrock_dungeon_cave_exit", op = "Enter", land = [2909, 10317, 0] }
+safe_logout = [2909, 10317, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+# Infobox: immunecannon = Yes.
+cannon = false
+
+[drops]
+table = "12077"
+
+[tips]
+lines = [
+  "Pray against his style: Protect from Missiles in his ranged form, swap to Magic when he charges a purple orb; keep away from his melee form.",
+  "He changes form after 100 damage in ranged form and 80 in melee. Never stand on a spike.",
+  "Below 127 hide behind a spike from his shockwave; Smite drains his prayer shield faster.",
+]
