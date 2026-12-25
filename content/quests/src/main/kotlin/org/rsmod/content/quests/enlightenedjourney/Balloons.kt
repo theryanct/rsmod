@@ -25,9 +25,9 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 /**
  * The balloon transport system (OSRS Wiki "Balloon transport system"): six stations; Entrana and
  * Taverley open with the quest, the other four by flying there from Entrana with 10 of their logs
- * (3 magic) and the Firemaking level, for 2,000 Firemaking xp. An opened route costs 1 log of the
- * destination's type from any opened station. 40 kg weight limit; trips to Entrana search you for
- * weapons and armour.
+ * (3 magic) and the Firemaking level, for 2,000 Firemaking xp. An opened route costs no logs from
+ * any opened station (this server's choice; the Wiki's trip costs 1 log of the destination's type).
+ * 40 kg weight limit; trips to Entrana search you for weapons and armour.
  *
  * The flight itself (the Wiki's three-screen obstacle course) is simplified to one choice per
  * screen: the Wiki's route solution for that screen among two other screens' solutions, plus Bail.
@@ -180,12 +180,6 @@ internal class Balloons(
         if (!weightOk()) return
         if (dest == Station.ENTRANA && !searched(npc, speaker)) return
         if (isOpen(dest)) {
-            if (!carries(dest.log())) {
-                // Wiki (assistant transcripts): "You need 1 [type] logs to make this trip."
-                mes("You need 1 ${dest.logName} logs to make this trip.")
-                return
-            }
-            invDel(inv, dest.log(), 1)
             leaving(here)
             arrive(dest)
             // Varrock Medium: "Use the balloon to travel from Varrock."

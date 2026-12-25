@@ -531,15 +531,18 @@ constructor(
         }
     }
 
+    /** Taken when the option is picked: the last one moves the stage on there, as a chat closed after it still counts. */
     private fun ProtectedAccess.handIn(obj: ObjType, count: Int, varbit: VarBitType, value: Int) {
         invDel(inv, obj, count)
         setBit(varbit, value)
+        if (state == EXPEDITION && allHandedIn()) setState(HANDED_IN)
     }
 
     /* The basket and the first flight */
 
     private suspend fun ProtectedAccess.weaveBasket() {
-        if (state != HANDED_IN) {
+        // A character left at 70 with all five handed in (a chat closed after the last, before the stage moved there).
+        if (state != HANDED_IN && !(state == EXPEDITION && allHandedIn())) {
             // Authored (not Wiki): the frame waits for the other materials.
             mes("Auguste still needs the other materials for the balloon.")
             return
@@ -702,12 +705,8 @@ constructor(
             )
         runQuestSection(npc, dialogue, "Talking to Auguste again before he is replaced with Assistant Stan", hooks, speakers)
         if (!fly) return
-        if (!carries(EjObjs.logs)) {
-            mes("You need 1 normal logs to make this trip.") // Wiki (assistant transcripts).
-            return
-        }
+        // An opened route costs no logs (see Balloons).
         with(balloons) { if (!weightOk()) return }
-        invDel(inv, EjObjs.logs, 1)
         setBit(EjVarBits.piccard, 2)
         with(balloons) { arrive(Balloons.Station.ENTRANA) }
     }

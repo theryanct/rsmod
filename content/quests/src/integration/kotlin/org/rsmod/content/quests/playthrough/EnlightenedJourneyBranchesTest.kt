@@ -97,7 +97,49 @@ class EnlightenedJourneyBranchesTest {
             }
         )
 
+    /** An opened route costs no logs (this server's choice): Entrana to Taverley with none, then with one kept. */
+    @Test
+    fun GameTestState.`an opened balloon route flies with no logs and takes none when carried`() =
+        runPlaythrough(
+            playthrough(ENLIGHTENED_JOURNEY, EnlightenedJourney::class) {
+                forceState(EnlightenedJourney.COMPLETE)
+                setLevel("firemaking", 99)
+                setVarbit("zep_multi_basket", 2)
+                locOp("zep_basket_entrana", "Use", near = AUGUSTE, radius = 10, options = listOf("Taverley"), expectDialogue = true)
+                expectMessage("You arrive safely in Taverley.")
+                expectNear(TAVERLEY, radius = 8)
+                // Back with Auguste at Taverley ("Yes."), a log carried: it stays.
+                setVarbit("zep_multi_piccard", 1)
+                give("logs")
+                talk("zep_multi_piccard", at = TAVERLEY, options = listOf("Yes."))
+                expectMessage("You arrive safely in Entrana.")
+                expectNear(AUGUSTE, radius = 10)
+                expectCarrying("logs", 1)
+                locOp("zep_basket_entrana", "Use", near = AUGUSTE, radius = 10, options = listOf("Taverley"), expectDialogue = true)
+                expectMessage("You arrive safely in Taverley.")
+                expectCarrying("logs", 1)
+            }
+        )
+
+    /** A route not yet opened still takes its logs: the Crafting Guild without 10 oak logs isn't flown. */
+    @Test
+    fun GameTestState.`a balloon route not yet opened still needs its logs`() =
+        runPlaythrough(
+            playthrough(ENLIGHTENED_JOURNEY, EnlightenedJourney::class) {
+                forceState(EnlightenedJourney.COMPLETE)
+                setLevel("firemaking", 99)
+                setVarbit("zep_multi_basket", 2)
+                give("oak_logs", 9)
+                locOp("zep_basket_entrana", "Use", near = AUGUSTE, radius = 10, options = listOf("Crafting Guild"), expectDialogue = true)
+                expectMessage("You need 10 oak logs to make this trip.")
+                expectCarrying("oak_logs", 9)
+                expectNear(AUGUSTE, radius = 10)
+            }
+        )
+
     private companion object {
+        /** The Taverley balloon multinpc (Auguste at `zep_multi_piccard` 1). */
+        val TAVERLEY = coords("0_45_53_57_30")
         val AUGUSTE = coords("0_43_52_58_28")
 
         const val HOW = "How do you make the origami balloon?"
