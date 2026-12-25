@@ -1,3 +1,5 @@
+@file:OptIn(InternalApi::class)
+
 package org.rsmod.content.bosses
 
 import com.google.inject.AbstractModule
@@ -7,6 +9,7 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
@@ -150,7 +153,7 @@ class MimicFightTest {
 
     /**
      * Wiki: only his melee is "if you are standing beside it"; the candies are thrown at you. Frozen, with the player
-     * across his room, he still throws them (nothing forced: from there they are the only attack he has).
+     * across his room, he still throws them at the player he fights (mimic/Mimic.kt frozenThrow; nothing forced).
      */
     @Test
     fun GameTestState.`frozen, he still throws his candies at a player across the room`() =
@@ -158,11 +161,11 @@ class MimicFightTest {
             val boss = enter(deps)
             player.placeAt(FAR)
             boss.frozenUntil = boss.currentMapClock + FROZEN_TICKS
-            BossSpecEngine.fired.clear()
+            val before = MimicScript.live!!.candiesOf(boss)
             boss.actionDelay = boss.currentMapClock
             boss.opPlayer2(player, deps.ai)
-            advanceUntil({ "${MimicScript.KEY}:candy" in BossSpecEngine.fired }, timeoutTicks = WAIT_TICKS) {
-                "no candies at $FAR while frozen: fired ${BossSpecEngine.fired}, he at ${boss.coords}"
+            advanceUntil({ MimicScript.live!!.candiesOf(boss) > before }, timeoutTicks = WAIT_TICKS) {
+                "no candies at $FAR while frozen: he at ${boss.coords}, interaction ${boss.interaction}"
             }
             boss.actionDelay = Int.MAX_VALUE
             check(boss.coords == SPAWN) { "he moved while frozen: ${boss.coords}" }
@@ -181,18 +184,30 @@ class MimicFightTest {
     @Test
     fun GameTestState.`from his corner he steps beside the player and fights there`() = approach(CORNER)
 
-    private fun GameTestState.approach(from: CoordGrid) =
+    /**
+     * Two players: he fights the one across the room while another stands beside him. His own target counts, not the
+     * nearest player: he neither throws at the far one from where he is nor stays on the near one; he walks to his target.
+     */
+    @Test
+    fun GameTestState.`with another player beside him he still walks to the one he fights`() = approach(FAR, beside = STAND)
+
+    private fun GameTestState.approach(from: CoordGrid, beside: CoordGrid? = null) =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = enter(deps)
             player.placeAt(from)
+            val near = beside?.let { registerPlayer(coords = it) }
+            if (near != null) check(NpcAttackChoosers.meleeReach(boss, near)) { "the second player at $beside isn't beside him at ${boss.coords}" }
             BossSpecEngine.fired.clear()
             KillLog.melees.clear()
+            val candies = MimicScript.live!!.candiesOf(boss)
             boss.actionDelay = boss.currentMapClock
             boss.opPlayer2(player, deps.ai)
             var ticks = 0
             while (!NpcAttackChoosers.meleeReach(boss, player) && ticks++ < APPROACH_TICKS) {
-                check("${MimicScript.KEY}:candy" !in BossSpecEngine.fired) { "he threw candies from ${boss.coords} at $from instead of coming in" }
+                check(MimicScript.live!!.candiesOf(boss) == candies) { "he threw candies from ${boss.coords} at $from instead of coming in" }
+                check(KillLog.melees.none { it === boss }) { "he swung from ${boss.coords}, not beside the player at ${player.coords}" }
                 hold()
+                near?.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 advance(ticks = 1)
             }
             check(NpcAttackChoosers.meleeReach(boss, player)) { "he never came beside the player at $from: he at ${boss.coords}" }

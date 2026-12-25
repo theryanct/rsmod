@@ -7,7 +7,6 @@ import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.npc.interact.AiPlayerInteractions
-import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
@@ -16,11 +15,11 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
-import org.rsmod.content.bosses.toolkit.BossAttackLimits
 import org.rsmod.content.bosses.toolkit.BossHookEvent
 import org.rsmod.content.bosses.toolkit.contains
 import org.rsmod.game.entity.Npc
@@ -28,6 +27,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcType
@@ -76,6 +76,8 @@ constructor(
         var over = false
         /** Stomp checks run (tests: once a tick). */
         var steps = 0
+        /** Candy throws (tests). */
+        var candies = 0
         /** Ticks in a row each player has stood under him. */
         val under = IdentityHashMap<Player, Int>()
         /** His Third Age minions, by candy colour. */
@@ -119,8 +121,6 @@ constructor(
     private fun end(fight: Fight) {
         fight.over = true
         fights.remove(fight.npc)
-        NpcApRanges.clear(fight.npc)
-        BossAttackLimits.limit(fight.npc, null)
         for (minion in fight.minions.values) {
             if (minion.isSlotAssigned) runCatching { npcRepo.del(minion, Int.MAX_VALUE) }
         }
@@ -132,6 +132,7 @@ constructor(
 
     private fun candy(npc: Npc, target: Player) {
         val fight = fights[npc] ?: return
+        fight.candies++
         val tiles = candyTiles(npc, target.coords)
         val colours = shuffled(CANDIES).take(tiles.size)
         // Estimate: the flight's shape (heights, arc) is the standard spell's; the cache's candy spotanims fly on it.
@@ -214,39 +215,28 @@ constructor(
         if (fights.isEmpty()) return
         for (fight in fights.values.toList()) {
             stomp(fight)
-            reach(fight)
+            frozenThrow(fight)
         }
     }
 
     /**
-     * His reach, set each tick. Wiki: only a freeze keeps him from his melee; his candies are thrown "at you". Frozen, or
-     * beside the player (not diagonally), he has his whole reach (npc_hybrid.tsv) and any attack; otherwise his reach is
-     * 1 and only his melee and step are his: he walks in, also off a corner (a diagonal is no melee reach), instead of
-     * standing off and throwing.
+     * Frozen, he still throws (Wiki: only his melee is "if you are standing beside it"; a freeze keeps him from his melee
+     * and stomp, not from his candies). He fights as a melee npc, walking in to a tile beside the player (never a
+     * diagonal: his combat op only triggers there), so a frozen Mimic would do nothing: here his candies go at the player
+     * he fights (his own target), when his next attack is due and the player is in his room, off his tiles and not
+     * beside him (beside him his own attacks go on). Each throw is his attack: the next waits [ATTACK_TICKS].
      */
-    private fun reach(fight: Fight) {
+    private fun frozenThrow(fight: Fight) {
         val npc = fight.npc
         if (fight.over || !alive(npc)) return
-        val target = players.filter { it.isValidTarget() && spec.contains(it.coords) }.minByOrNull { NpcAttackChoosers.tilesApart(npc, it) }
-        if (target == null) {
-            NpcApRanges.clear(npc)
-            BossAttackLimits.limit(npc, null)
-            return
-        }
-        val frozen = npc.frozenUntil > npc.currentMapClock + 1
-        if (frozen || NpcAttackChoosers.meleeReach(npc, target)) {
-            setReach(npc, HYBRID_REACH)
-            BossAttackLimits.limit(npc, null)
-        } else {
-            setReach(npc, 1)
-            BossAttackLimits.limit(npc, CLOSE_ATTACKS)
-        }
-    }
-
-    /** Kept in [NpcApRanges] (his mode rebuilds the interaction every tick) and set on the live one for this tick. */
-    private fun setReach(npc: Npc, range: Int) {
-        NpcApRanges[npc] = range
-        npc.interaction?.apRange = range
+        val now = npc.currentMapClock + 1
+        if (npc.frozenUntil <= now || npc.actionDelay > now) return
+        val target = (npc.interaction as? InteractionPlayer)?.target ?: return
+        if (!target.isValidTarget() || !spec.contains(target.coords) || under(npc, target.coords)) return
+        if (NpcAttackChoosers.meleeReach(npc, target) || NpcAttackChoosers.tilesApart(npc, target) > THROW_REACH) return
+        npc.actionDelay = now + ATTACK_TICKS
+        npc.anim(MimicSeqs.charge)
+        candy(npc, target)
     }
 
     private fun stomp(fight: Fight) {
@@ -285,6 +275,9 @@ constructor(
 
     /** Starts a fight of [npc]'s as his arena's spawn does (tests: a second Mimic at once). */
     public fun track(npc: Npc): Unit = start(npc)
+
+    /** How many times [npc] has thrown his candies this fight (tests). */
+    public fun candiesOf(npc: Npc): Int = fights[npc]?.candies ?: -1
 
     /** How many stomp checks [npc]'s fight has run (tests). */
     public fun stepsOf(npc: Npc): Int = fights[npc]?.steps ?: -1
@@ -362,10 +355,8 @@ constructor(
         private const val HOLD_TICKS = 2
         /** The step's walk has had its movement phase (the step runs before movement, on the tick of the attack). */
         private const val STEP_REOP_TICKS = 2
-        /** api/combat npc_hybrid.tsv's reach for him (Estimate: his room); the candies' range in the spec. */
-        private const val HYBRID_REACH = 10
-        /** The spec's attacks beside the player: his melee and his step onto them. */
-        private val CLOSE_ATTACKS = setOf("melee", "step")
+        /** Estimate (the Wiki gives no range): frozen, he throws at a player this many tiles off him, his room across. */
+        public const val THROW_REACH: Int = 10
         public const val STOMP_MAX: Int = 6
         private const val CYCLES_PER_TICK = 30
 
@@ -379,6 +370,11 @@ internal object MimicNpcs : NpcReferences() {
     val warrior = find(MimicScript.WARRIOR)
     val mage = find(MimicScript.MAGE)
     val ranger = find(MimicScript.RANGER)
+}
+
+internal object MimicSeqs : SeqReferences() {
+    /** The spec's candy attack anim. */
+    val charge = find("mimic_charge_ranged")
 }
 
 internal object MimicSpots : SpotanimReferences() {

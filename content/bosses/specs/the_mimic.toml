@@ -66,14 +66,14 @@ weight = 4
 anim = "mimic_melee"
 impact_delay = 0
 
-# The candies: the hook throws them and hurts whoever stands where they fall (the Wiki's "about 10"). Thrown "at you",
-# from beside him or across the room (only his melee is "if you are standing beside it"): a frozen Mimic still throws.
-# Estimate: range 10 covers his room (npc_hybrid.tsv gives him the same reach).
+# The candies: the hook throws them and hurts whoever stands where they fall (the Wiki's "about 10"). He fights as a
+# melee npc beside the player; frozen, his script throws them across the room (only his melee is "if you are standing
+# beside it"): mimic/Mimic.kt frozenThrow.
 [[attacks]]
 name = "candy"
 style = "typeless"
 max_hit = 10
-range = 10
+range = 1
 speed = 3
 weight = 1
 anim = "mimic_charge_ranged"
