@@ -30,6 +30,7 @@ import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.hespori.HesporiClears
+import org.rsmod.content.bosses.hespori.HesporiReachEditor
 import org.rsmod.content.bosses.hespori.HesporiScript
 import org.rsmod.content.bosses.hespori.HesporiVarbits
 import org.rsmod.content.bosses.hespori.HesporiVarps
@@ -45,9 +46,13 @@ import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -98,6 +103,55 @@ class HesporiFightTest {
             assertTrue(closed(deps).size == 1) { "closed flowers: ${closed(deps).map { it.coords }}" }
             stayPut(deps, boss, home, spots)
         }
+
+    /**
+     * In combat he stays rooted, also against a player who keeps moving several tiles away: his reach covers the cave
+     * (HesporiReachEditor). With his type's default reach of 1 he walked up to the player like a melee npc and took his
+     * flowers with him, out of a melee player's reach (HesporiRouteTest, CI 51796930075: he stood 5 east, 1 north).
+     */
+    @Test
+    fun GameTestState.`in combat he attacks a player who moves about the cave and never leaves his spawn tile`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val home = boss.coords
+            check(home == SPAWN) { "he rose at $home, not $SPAWN" }
+            for (flower in open(deps)) killFlower(flower)
+            val attacks = ArrayList<CoordGrid>()
+            val previous = CombatHooks.listener
+            CombatHooks.listener = HitsOn(player) { attacks += boss.coords }
+            try {
+                boss.actionDelay = boss.currentMapClock
+                // The player's hit from afar: he turns on them (his retaliation), as when a player attacks.
+                player.placeAt(AROUND.first())
+                boss.queueHit(player, 1, HitType.Magic, 0)
+                for (tick in 0 until AROUND.size * MOVE_TICKS) {
+                    if (tick % MOVE_TICKS == 0) player.placeAt(AROUND[tick / MOVE_TICKS])
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    advance(ticks = 1)
+                    assertTrue(boss.coords == home) { "tick $tick: he walked to ${boss.coords} from $home (player at ${player.coords})" }
+                }
+            } finally {
+                CombatHooks.listener = previous
+            }
+            assertTrue(attacks.size >= MIN_ATTACKS) { "he attacked ${attacks.size} times in ${AROUND.size * MOVE_TICKS} ticks" }
+            assertTrue(attacks.all { it == home }) { "attacked from ${attacks.toSet()}" }
+            assertTrue(boss.type.attackRange >= HesporiReachEditor.REACH) { "his reach ${boss.type.attackRange}" }
+        }
+
+    /** Counts the npc hits queued on [player]. */
+    private class HitsOn(private val player: Player, private val onHit: () -> Unit) : CombatListener {
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+            if (target === player && hit.isFromNpc) onHit()
+        }
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {}
+
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {}
+
+        override fun attackDelay(player: Player, cycles: Int) {}
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {}
+    }
 
     @Test
     fun GameTestState.`the flowers open again at 66 and at 33 percent, once each`() =
@@ -553,6 +607,14 @@ class HesporiFightTest {
         const val WAIT_TICKS = 20
         /** Long enough for a wandering npc to walk off: most step within a few dozen idle ticks. */
         const val STAY_TICKS = 100
+        /**
+         * Where the player stands in turn, 6 to 9 tiles from his 3x3 (1246-1248, 10086-10088), inside his reach of 10:
+         * east, north-west, north, south-east.
+         */
+        val AROUND = listOf(CoordGrid(1256, 10087), CoordGrid(1240, 10091), CoordGrid(1247, 10097), CoordGrid(1254, 10079))
+        const val MOVE_TICKS = 12
+        /** His attacks come every 6 ticks: 48 ticks hold 8, a few go to the turn and to the first hit. */
+        const val MIN_ATTACKS = 4
         const val OP_TICKS = 6
         /** The arena's inside check (4 ticks) and the reset, with room. */
         const val RESET_TICKS = 8

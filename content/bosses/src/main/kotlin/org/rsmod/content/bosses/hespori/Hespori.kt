@@ -23,6 +23,7 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -193,7 +194,8 @@ constructor(
         fight.opened = opened
         for (i in FLOWER_SPOTS.indices) {
             fight.flowers[i]?.let(::remove)
-            val flower = place(HesporiNpcs.flower_open, boss.coords.translate(FLOWER_SPOTS[i].first, FLOWER_SPOTS[i].second))
+            // From his spawn tile, not where he stands: wherever anything put him, his flowers keep their spots.
+            val flower = place(HesporiNpcs.flower_open, boss.spawnCoords.translate(FLOWER_SPOTS[i].first, FLOWER_SPOTS[i].second))
             if (opened > 1) flower.anim(HesporiSeqs.healer_dead_to_alive)
             fight.flowers[i] = flower
         }
@@ -294,6 +296,20 @@ internal object HesporiNpcs : NpcReferences() {
     val boss = find("hespori")
     val flower_open = find("hespori_healer_active")
     val flower_closed = find("hespori_healer_inactive")
+}
+
+/**
+ * His reach: he is rooted in his patch (the Wiki's strategy fights him from anywhere in the cave) and never walks, so
+ * his type's default reach of 1 would have him walk up to a player like a melee npc, and take his flowers with him.
+ * [REACH] covers the whole cave from his spawn: its walls (x 1236-1260, z 10074-10100) are at most 12 tiles from his
+ * 3x3 edge (1246-1248, 10086-10088).
+ */
+public object HesporiReachEditor : NpcEditor() {
+    public const val REACH: Int = 12
+
+    init {
+        edit(HesporiNpcs.boss) { attackRange = REACH }
+    }
 }
 
 internal object HesporiSeqs : SeqReferences() {
