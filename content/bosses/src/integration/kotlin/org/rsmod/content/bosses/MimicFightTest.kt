@@ -264,11 +264,12 @@ class MimicFightTest {
             // Base and current hitpoints together: a current far above the base overflowed his headbar's fill (run
             // 51825559492: startFill 2910, at most 255).
             val near =
-                beside?.let {
-                    registerPlayer(coords = it).apply {
-                        placeAt(it)
-                        setBaseLevel(stats.hitpoints, PLAYER_HP)
-                        setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                beside?.let { at ->
+                    // Not `apply`: inside it `stats` is the player's own, not the stat refs.
+                    registerPlayer(coords = at).also { second ->
+                        second.placeAt(at)
+                        second.setBaseLevel(stats.hitpoints, PLAYER_HP)
+                        second.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                     }
                 }
             if (near != null) check(NpcAttackChoosers.meleeReach(boss, near)) { "the second player at $beside isn't beside him at ${boss.coords}" }
