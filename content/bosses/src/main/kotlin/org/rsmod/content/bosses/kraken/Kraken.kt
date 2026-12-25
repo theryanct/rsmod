@@ -14,6 +14,8 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onApNpcU
+import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -63,6 +65,10 @@ constructor(
         onNpcQueue(KrakenNpcs.boss, queues.com_retaliate_player) { if (!asleep(npc)) npc.combatDefaultRetaliateOp(ai) }
         onNpcQueue(KrakenNpcs.tentacle, queues.com_retaliate_player) { if (!asleep(npc)) npc.combatDefaultRetaliateOp(ai) }
         NpcAttackChoosers.register(TENTACLE) { npc, _ -> if (asleep(npc)) IDLE else tentacleAttack }
+        // The cove's own cave, south-west of the Piscatoris Fishing Colony (Wiki "Kraken Cove": members, no other
+        // requirement). By loc, not tile: each lands where the other one stands.
+        onOpLoc1(KrakenLocs.cove_entrance) { telejump(COVE_IN) }
+        onOpLoc1(KrakenLocs.cove_exit) { telejump(COVE_OUT) }
         // From the bridge: the whirlpool is out in the water (an ap trigger, thrown from range).
         onApNpcU(KrakenNpcs.whirlpool, KrakenObjs.fishing_explosive) {
             val kraken = it.npc
@@ -150,6 +156,13 @@ constructor(
          */
         public val TENTACLE_SPOTS: List<Pair<Int, Int>> = listOf(-3 to -3, 5 to -3, -3 to 3, 5 to 3)
 
+        /**
+         * Where the cove's cave entrance (loc 30177, "Enter") and exit (30178, "Leave") land: beside the other one, inside
+         * and on the surface. Estimates from another server's code, proved on the real map by KrakenRouteTest.
+         */
+        public val COVE_IN: CoordGrid = CoordGrid(2276, 9988, 0)
+        public val COVE_OUT: CoordGrid = CoordGrid(2278, 3610, 0)
+
         /** Tentacles live until killed, the next sleep or the arena's reset (an hour as a cap). */
         private const val TENTACLE_TICKS = 6000
         private val IDLE = NpcAttackChoice.Special(TENTACLE_SPEED) { _, _ -> }
@@ -164,6 +177,11 @@ internal object KrakenNpcs : NpcReferences() {
     val whirlpool = find("slayer_kraken_boss_whirlpool")
     val tentacle = find("slayer_kraken_boss_tentacle")
     val tentacle_whirlpool = find("slayer_kraken_boss_tentacle_whirlpool")
+}
+
+internal object KrakenLocs : LocReferences() {
+    val cove_entrance = find("slayer_cave_kraken_maincave_entrance")
+    val cove_exit = find("slayer_cave_kraken_maincave_exit")
 }
 
 internal object KrakenObjs : ObjReferences() {

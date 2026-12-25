@@ -18,11 +18,13 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
 /**
- * The Kraken's room on the real map with every live script (bosses specs/kraken.toml [arena]): from the cove, where
- * his room's exit lands, the crevice's Enter lands in his room and the arena spawns him (on_entry) with his four
+ * The way to the Kraken on the real map with every live script (bosses specs/kraken.toml [arena], kraken/Kraken.kt's
+ * cave handlers): from the surface by Kraken Cove's cave (found by its loc near the Wiki's spot), on foot through the
+ * cove to his room's crevice, whose Enter lands in his room, and the arena spawns him (on_entry) with his four
  * tentacles. Earth Wave by hand, from where the player walks to (the spell's range): each small whirlpool raises its
- * tentacle, then the large one raises him, and a cast hurts him. The crevice's Use leads back out to the cove.
- * Not walked: the cove's own cave from the surface (its entrance and exit locs have no transport rows yet).
+ * tentacle, then the large one raises him, and a cast hurts him. The crevice's Use leads back to the cove, and the
+ * cave's exit, beside where its entrance landed, back to the surface. Prints KRAKEN-CAVE: the caves' tiles and
+ * landings as found on the map.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -33,13 +35,15 @@ class KrakenRouteTest {
     }
 
     @Test
-    fun GameTestState.`strict - into his room by the crevice, his tentacles and him raised by spells, and back out`() {
+    fun GameTestState.`strict - by the cove's cave and his crevice, his tentacles and him raised by spells, and back out`() {
         PlaythroughMode.strict = true
         val earthWave = cacheTypes.components.values.first { it.internalName == EARTH_WAVE }
         var world: GameTestScope? = null
+        var caveIn = "?"
+        var caveOut = "?"
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
-                standAt(COVE_LAND, teleport = true)
+                standAt(SURFACE_LAND, teleport = true)
                 server("magic 99, slayer 87, hitpoints 99, Earth Wave's runes, Auto Retaliate off") { player ->
                     with(checkNotNull(world)) {
                         for (stat in listOf(stats.magic, stats.hitpoints)) {
@@ -55,6 +59,13 @@ class KrakenRouteTest {
                         }
                     }
                 }
+                // The cove's cave, found by its loc near the Wiki's spot (2278,3611), walked to and entered.
+                locOp(CAVE, "Enter", near = CAVE_AT, radius = CAVE_RADIUS)
+                expectNear(COVE_IN, radius = 0, walkable = true)
+                server("where the cave entrance stands and where it landed") { player ->
+                    caveIn = "${checkNotNull(world).locNear(CAVE, CAVE_AT)} landed ${player.coords}"
+                }
+                // Through the cove on foot to his room's crevice.
                 locOp(ENTRANCE, "Enter", near = ENTRANCE_AT, radius = 1)
                 expectNear(ROOM_LAND, radius = 0, walkable = true)
                 server("each tentacle, then he, rises to a spell; then a spell hurts him") { player ->
@@ -94,14 +105,38 @@ class KrakenRouteTest {
                 }
                 locOp(EXIT, "Use", near = EXIT_AT, radius = 1)
                 expectNear(COVE_LAND, radius = 0, walkable = true)
+                // Back on foot to the cave's exit, which stands beside where the entrance landed.
+                locOp(CAVE_EXIT, "Leave", near = COVE_IN, radius = CAVE_RADIUS)
+                expectNear(SURFACE_LAND, radius = 0, walkable = true)
+                server("where the cave exit stands and where it landed") { player ->
+                    caveOut = "${checkNotNull(world).locNear(CAVE_EXIT, COVE_IN)} landed ${player.coords}"
+                }
             }
         ) {
             world = this
         }
+        println("KRAKEN-CAVE in=$caveIn out=$caveOut")
         assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
     }
 
+    /** The tile of the nearest [name] loc within [CAVE_RADIUS] of [at] in the world's locs, or "not found". */
+    private fun GameTestScope.locNear(name: String, at: CoordGrid): String {
+        for (r in 0..CAVE_RADIUS) for (dx in -r..r) for (dz in -r..r) {
+            val tile = at.translate(dx, dz)
+            if (findLocs(tile).any { locTypes[it].internalName == name }) return "$name at $tile"
+        }
+        return "$name not found within $CAVE_RADIUS of $at"
+    }
+
     private companion object {
+        /** The cove's cave (Wiki "Kraken Cove": south-west of the Piscatoris Fishing Colony, 2278,3611). */
+        const val CAVE = "slayer_cave_kraken_maincave_entrance"
+        const val CAVE_EXIT = "slayer_cave_kraken_maincave_exit"
+        val CAVE_AT = CoordGrid(2278, 3611, 0)
+        const val CAVE_RADIUS = 4
+        /** kraken/Kraken.kt COVE_IN and COVE_OUT: where the entrance and exit land. */
+        val COVE_IN = CoordGrid(2276, 9988, 0)
+        val SURFACE_LAND = CoordGrid(2278, 3610, 0)
         const val ENTRANCE = "slayer_cave_kraken_boss_entrance"
         const val EXIT = "slayer_cave_kraken_boss_exit"
         const val KRAKEN = "slayer_kraken_boss"
