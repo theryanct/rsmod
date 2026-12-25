@@ -241,6 +241,7 @@ public object BossSpecFiles {
             "demonic_gorilla",
             "alchemical_hydra",
             "duke_sucellus",
+            "kraken",
             "corporeal_beast",
         )
 

@@ -646,7 +646,7 @@ constructor(
         }
         val rolled =
             BossAttackRules.hits(attack, p).map { hit ->
-                val landed = lands && (!hit.accuracy || accurate(npc, target, hit.type))
+                val landed = lands && rollsIn(npc, target, hit)
                 val damage =
                     when {
                         !landed -> 0
@@ -702,9 +702,19 @@ constructor(
     /** [npc] can't see [target]: no line of sight from the player's tile to his footprint (another level: hidden). */
     internal fun hidden(npc: Npc, target: Player): Boolean = bossHiddenFrom(lines, npc.coords, npc.visType.size, target.coords)
 
-    private fun accurate(npc: Npc, target: Player, type: HitType): Boolean =
+    /**
+     * Whether [hit] of [npc] gets through [target]'s defence: always, unless it has `accuracy`; then by his accuracy
+     * roll for its style (`against_magic_defence`: his ranged against their magic defence). The `hits` effect asks this
+     * of each hit; public for the tests that count it over many rolls.
+     */
+    public fun rollsIn(npc: Npc, target: Player, hit: BossAttackRules.Hit): Boolean =
+        !hit.accuracy || accurate(npc, target, hit.type, hit.againstMagicDefence)
+
+    private fun accurate(npc: Npc, target: Player, type: HitType, againstMagicDefence: Boolean): Boolean =
         when (type) {
-            HitType.Ranged -> accuracy.rollRangedAccuracy(npc, target, random)
+            // Magical ranged (Thermy, Wiki infobox): his ranged attack against the player's magic defence.
+            HitType.Ranged ->
+                if (againstMagicDefence) accuracy.rollMagicalRangedAccuracy(npc, target, random) else accuracy.rollRangedAccuracy(npc, target, random)
             HitType.Magic -> accuracy.rollMagicAccuracy(npc, target, random)
             else -> error("accuracy of a $type hit")
         }
