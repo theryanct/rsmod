@@ -46566,10 +46566,9 @@ elemental_weakness_percent = 65
 [[config]]
 npc = 'muspah_melee'
 examine = 'Imagination gone wild.'
-# His own rig (npc_anim_skeletons.py): his melee punch; his rig has no block seq, so defend is his idle. His death npc_muspah_death_01 has no frame data: his spec's death_ticks times it.
+# His own rig (npc_anim_skeletons.py): his melee punch; his rig has no block seq, so defend is his idle. No death_anim: this form never dies (he is one npc, his base type muspah, shown as this form; NpcDeath plays the base type's death_anim).
 attack_anim = 9920
 defend_anim = 9913
-death_anim = 9939
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
 defence_light = 261 # Wiki infobox dlight/dstandard/dheavy
 defence_standard = 261
@@ -46581,10 +46580,9 @@ elemental_weakness_percent = 65
 [[config]]
 npc = 'muspah_soulsplit'
 examine = 'Imagination gone wild.'
-# His own rig (npc_anim_skeletons.py): his shielded form's attack; his rig has no block seq, so defend is his idle. His death npc_muspah_death_01 has no frame data: his spec's death_ticks times it.
+# His own rig (npc_anim_skeletons.py): his shielded form's attack; his rig has no block seq, so defend is his idle. No death_anim: this form never dies (he is one npc, his base type muspah, shown as this form; NpcDeath plays the base type's death_anim).
 attack_anim = 9918
 defend_anim = 9913
-death_anim = 9939
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
 defence_light = 56 # Wiki infobox dlight/dstandard/dheavy
 defence_standard = 56
@@ -46596,10 +46594,9 @@ elemental_weakness_percent = 65
 [[config]]
 npc = 'muspah_final'
 examine = 'Imagination gone wild.'
-# His own rig (npc_anim_skeletons.py): his post-shield form's attack; his rig has no block seq, so defend is his idle. His death npc_muspah_death_01 has no frame data: his spec's death_ticks times it.
+# His own rig (npc_anim_skeletons.py): his post-shield form's attack; his rig has no block seq, so defend is his idle. No death_anim: this form never dies (he is one npc, his base type muspah, shown as this form; NpcDeath plays the base type's death_anim).
 attack_anim = 9918
 defend_anim = 9913
-death_anim = 9939
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
 defence_light = 56 # Wiki infobox dlight/dstandard/dheavy
 defence_standard = 56
@@ -46615,10 +46612,9 @@ examine = 'A creature of nightmares.'
 [[config]]
 npc = 'muspah_teleport'
 examine = 'Imagination gone wild.'
-# His own rig (npc_anim_skeletons.py): his teleport form's attack; his rig has no block seq, so defend is his teleport appear. His death npc_muspah_death_01 has no frame data: his spec's death_ticks times it.
+# His own rig (npc_anim_skeletons.py): his teleport form's attack; his rig has no block seq, so defend is his teleport appear. No death_anim: this form never dies (he is one npc, his base type muspah, shown as this form; NpcDeath plays the base type's death_anim).
 attack_anim = 9930
 defend_anim = 9932
-death_anim = 9939
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
 defence_light = 56 # Wiki infobox dlight/dstandard/dheavy
 defence_standard = 56

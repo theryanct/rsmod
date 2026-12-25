@@ -29,6 +29,7 @@ import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
@@ -260,7 +261,7 @@ class PhantomMuspahFightTest {
         }
 
     @Test
-    fun GameTestState.`Soul Split heals from the damage dealt: none through Protect from Missiles`() =
+    fun GameTestState.`Soul Split heals from the damage dealt, so none through Protect from Missiles`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = enter(deps)
             val script = live()
