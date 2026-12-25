@@ -91,6 +91,28 @@ def changed_tests(present):
                 out.append(t)
     return out
 NEVER_FOCUSED = ("StrictQuestReportTest",)
+# 12-25 (manager, Corp's long run 51743621206: BossSafeLogoutTileTest red, never in his round): a new or changed boss spec
+# reaches every test that reads all the specs, which no changed test class names. Those tests are affected_tests'
+# EVERY_SPEC_TESTS (one list, read from there), all in the bosses module; the round names them, never the whole module.
+BOSS_SPEC_RX = re.compile(r"content/bosses/specs/\w+\.toml$")
+EVERY_SPEC_TASK = ":content:bosses:integration"
+EVERY_SPEC_SAY = "ROUND-START: a boss spec changed: the tests over every boss spec added (affected_tests EVERY_SPEC_TESTS)"
+
+
+def every_spec_tests():
+    """affected_tests.EVERY_SPEC_TESTS, sorted: the one list (imported here, never copied)."""
+    import affected_tests  # noqa: PLC0415  (only when a spec changed)
+    return sorted(affected_tests.EVERY_SPEC_TESTS)
+
+
+def with_every_spec(changed, tasks, pats):
+    """-> (tasks, pats, added): EVERY_SPEC_TESTS and their module put after [tasks]/[pats] when a boss spec changed."""
+    specs = [c for c in changed if BOSS_SPEC_RX.match(c)]
+    if not specs:
+        return list(tasks), list(pats), []
+    new = [p for p in ("*" + c for c in every_spec_tests()) if p not in pats]
+    tasks = list(tasks) + ([EVERY_SPEC_TASK] if EVERY_SPEC_TASK not in tasks else [])
+    return tasks, list(pats) + new, new
 TOOLING_RX = re.compile(r"(tools/|\.github/|docs/|\.claude/)|.*\.md$")
 QUEST_SRC_RX = re.compile(r"content/quests/src/main/(?:kotlin|resources)/org/rsmod/content/quests/(\w+)/")
 QUEST_SPEC_RX = re.compile(r"content/quests/specs/(\w+)\.toml$")
@@ -251,6 +273,10 @@ def decide(ctx):
     tasks, pats, added = with_interruption(changed, tasks, ["*" + c for c in classes])
     if added:
         out["why"].append(INTERRUPTION_SAY)
+    tasks, pats, added = with_every_spec(changed, tasks, pats)
+    if added:
+        out["say"] = [EVERY_SPEC_SAY]
+        out["why"].append(f"a boss spec changed: + {len(added)} test(s) over every boss spec: {', '.join(added)}")
     tests = ",".join(pats)
     module = " ".join(tasks)
     existing = ctx.get("existing") or []
@@ -265,7 +291,7 @@ def decide(ctx):
             out["why"] += notes
             return out
         if say:
-            out["say"] = say
+            out["say"] = out.get("say", []) + say
     else:
         flt, notes = strict_filter(changed), []
     if flt and flt != STANDARD_STRICT:
@@ -316,6 +342,10 @@ def _full_by_hand(ctx, out, changed):
     tasks, pats, added = with_interruption(changed, tasks, pats)
     if added:
         out["why"].append(INTERRUPTION_SAY)
+    tasks, pats, added = with_every_spec(changed, tasks, pats)
+    if added:
+        out["say"].append(EVERY_SPEC_SAY)
+        out["why"].append(f"a boss spec changed: + {len(added)} test(s) over every boss spec: {', '.join(added)}")
     module, tests = " ".join(tasks), ",".join(pats)
     flt, notes, say = hand_strict(changed, ctx.get("present") or [], done, tests)
     if flt is None:
