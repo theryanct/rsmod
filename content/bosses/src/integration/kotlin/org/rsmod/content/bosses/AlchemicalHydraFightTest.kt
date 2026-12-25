@@ -82,7 +82,11 @@ class AlchemicalHydraFightTest {
 
     @AfterEach
     fun removeHydras() {
-        for ((repo, npc) in spawned) if (npc.isSlotAssigned) repo.del(npc, Int.MAX_VALUE)
+        for ((repo, npc) in spawned) {
+            // His fire special's blockers sit in the shared collision map: they go before he does.
+            AlchemicalHydraScript.live?.specials()?.end(npc)
+            if (npc.isSlotAssigned) repo.del(npc, Int.MAX_VALUE)
+        }
         spawned.clear()
     }
 
@@ -342,6 +346,9 @@ class AlchemicalHydraFightTest {
             var longestQuiet = 0
             var lowest = player.hitpoints
             var walking: CoordGrid? = null
+            var walkTicks = 0
+            var longestWalk = 0
+            var atVat = 0
             while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < REAL_KILL_TICKS) {
                 val fight = script().fightOf(hydra)
                 val hazards = script().specials().pools(hydra) + script().specials().flames(hydra)
@@ -355,10 +362,13 @@ class AlchemicalHydraFightTest {
                 ) {
                     walking = walkTo(deps, lureTile(phase))
                 }
+                if (walking != null) longestWalk = maxOf(longestWalk, ++walkTicks)
                 if (walking != null && (player.coords == walking || player.isFrozen())) {
                     walking = null
+                    walkTicks = 0
                     player.opNpc2(hydra)
                 }
+                if (phase in 0 until AlchemicalHydraScript.ENRAGED && player.coords == lureTile(phase)) atVat = atVat or (1 shl phase)
                 if (fight != null && !fight.shielded && phase < AlchemicalHydraScript.ENRAGED) sprayed = sprayed or (1 shl phase)
                 if (ticks == 0) player.opNpc2(hydra)
                 // A player whose attack stopped (no line to him from there) clicks him again, as a real one does.
@@ -413,12 +423,17 @@ class AlchemicalHydraFightTest {
                 "no kill in $REAL_KILL_TICKS ticks ($sharks sharks, $doses doses, vents $vents); ${state(hydra)}\n" +
                     trace.takeLast(TRACE_LINES).joinToString("\n")
             }
-            println("Hydra real-gear: the player clicked him again $reclicks times; his longest stretch without an attack $longestQuiet ticks; lowest hp $lowest")
+            val vats = (0 until AlchemicalHydraScript.ENRAGED).count { atVat and (1 shl it) != 0 }
+            println(
+                "Hydra real-gear: the player clicked him again $reclicks times; his longest stretch without an attack $longestQuiet ticks; " +
+                    "lowest hp $lowest; at the vat in $vats of 3 phases, longest walk $longestWalk ticks"
+            )
+            check(vats == AlchemicalHydraScript.ENRAGED) { "the player stood at the vat in $vats of 3 phases (longest walk $longestWalk ticks)" }
             check(longestQuiet <= PASSIVE_MAX) {
                 "he went $longestQuiet ticks without an attack outside a change or a fire special (at most $PASSIVE_MAX; re-clicks $reclicks)"
             }
             check(drained > 0) { "the prayers never drained: not clicked on" }
-            check(vents == AlchemicalHydraScript.ENRAGED) { "the right vent sprayed him in $vents of 3 phases" }
+            check(vents == AlchemicalHydraScript.ENRAGED) { "the right vent sprayed him in $vents of 3 phases ($ticks ticks, $sharks sharks, lowest hp $lowest, longest gap $longestQuiet)" }
         }
 
     @Test
@@ -581,6 +596,8 @@ class AlchemicalHydraFightTest {
                 !script().specials().firing(hydra) && script().specials().blockers(hydra) == 0
             }, timeoutTicks = FIRE_WAIT + HydraSpecials.FIRE_TICKS) { "the special and its blockers never ended: ${state(hydra)}" }
             hydra.telejump(deps.collision, DEAD_PAIR_HYDRA)
+            // The telejump clears his target (the probe's hydra walked back with it): give it back.
+            hydra.opPlayer2(player, deps.ai)
             advance(ticks = 1)
             check(hydra.coords == DEAD_PAIR_HYDRA && player.coords == NORTH_WALL_TILE) {
                 "the case does not start where it should: he is at ${hydra.coords}, the player at ${player.coords}"
@@ -623,7 +640,9 @@ class AlchemicalHydraFightTest {
                 if (script().specials().blockers(hydra) > 0) centred = centred || hydra.coords == HydraSpecials.CENTRE
                 !script().specials().firing(hydra)
             }, timeoutTicks = FIRE_WAIT + FIRE_WALK) { "the special never ended: ${state(hydra)}" }
-            check(centred) { "he breathed off the centre ${HydraSpecials.CENTRE} (from $start): at ${hydra.coords}" }
+            check(centred) {
+                "he breathed off the centre ${HydraSpecials.CENTRE} (from $start): at ${hydra.coords}; " + script().flagsBetween(hydra.coords, HydraSpecials.CENTRE)
+            }
             val target = (hydra.interaction as? org.rsmod.game.interact.InteractionPlayer)?.target
             check(target === player) { "after the special he has no player to fight: ${hydra.interaction}" }
     }
@@ -675,13 +694,11 @@ class AlchemicalHydraFightTest {
         player.placeAt(tile)
     }
 
-    /** A real walk to [tile]: the route finder's waypoints on the map (walls counted); returns [tile]. */
+    /** A real walk to [tile]: the player's own click on it (drops his attack, routes round the walls); returns [tile]. */
     private fun GameTestScope.walkTo(deps: Deps, tile: CoordGrid): CoordGrid {
         val route = RouteFinding(deps.collision).findRoute(player.coords.level, player.coords.x, player.coords.z, tile.x, tile.z, moveNear = false)
         check(route.success) { "no walk from ${player.coords} to $tile" }
-        player.walk(tile)
-        player.routeDestination.clear()
-        route.waypoints.forEach { player.routeDestination.add(CoordGrid(it.x, it.z, it.level)) }
+        player.moveGameClick(tile)
         return tile
     }
 
@@ -721,6 +738,8 @@ class AlchemicalHydraFightTest {
         player.setBaseLevel(stats.slayer, SLAYER_LEVEL)
         player.setCurrentLevel(stats.slayer, SLAYER_LEVEL)
         advance(ticks = 10)
+        val left = script().locTilesUnder(HydraSpecials.CENTRE)
+        check(left.isEmpty()) { "loc flags under his centre 6x6 before the case starts (an earlier case's blockers?): $left" }
         val hydra = spawnNpc(at, npcTypes.values.first { it.internalName == AlchemicalHydraScript.MAIN })
         spawned += npcRepo to hydra
         hydra.infoProtocol = ObservedNpcInfo

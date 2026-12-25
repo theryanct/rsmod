@@ -317,6 +317,11 @@ constructor(
     public fun walkable(from: CoordGrid, to: CoordGrid): Boolean =
         routes.findRoute(from.level, from.x, from.z, to.x, to.z, srcSize = SIZE, moveNear = false).success
 
+    /** Tests: the tiles of his 6x6 at [sw] with a loc's collision flag. */
+    public fun locTilesUnder(sw: CoordGrid): List<CoordGrid> =
+        (0 until SIZE).flatMap { dx -> (0 until SIZE).map { dz -> sw.translate(dx, dz) } }
+            .filter { collision[it.x, it.z, it.level] and CollisionFlag.LOC != 0 }
+
     /** Tests: every tile with a collision flag in the box from [target] to his 6x6 at [sw], for a failure's message. */
     public fun flagsBetween(sw: CoordGrid, target: CoordGrid): String {
         val xs = minOf(sw.x, target.x)..maxOf(sw.x + SIZE - 1, target.x)
