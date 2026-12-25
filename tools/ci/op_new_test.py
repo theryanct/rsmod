@@ -888,6 +888,60 @@ getattr(o, "type_level_area", lambda b: None)(AP)
 want("type_level_area: a type bind still counts, a content bind no longer does, has() is not touched",
      AP.any_type("loc", 1) and not AP.any_type("loc", 70, "content") and not AP.any_type("loc", 2) and not hasattr(AP, "has"))
 
+# TYPE_SWEEPS: Cooking.kt's and DepositBoxScript.kt's loops over every loc type, bound as the game binds them. The two
+# Gauntlet lobby locs (cache: 36077 'Range' [Cook], 36086 'Bank Deposit Box' [Deposit]) pass; what a loop does not take
+# (another name, another label) is still reported; without the rows, or with a loop changed, nothing is bound.
+class TB:
+    def __init__(self): self.got = set()
+    def add(self, kind, key, slot, source): self.got.add((key[1], slot))
+
+
+TS_TYPES = {"loc": {
+    36077: {"name": "Range", "ops": ["Cook", None, None, None, None]},
+    36086: {"name": "Bank Deposit Box", "ops": ["Deposit", None, None, None, None]},
+    900: {"name": "Bank chest", "ops": ["Deposit", None, None, None, None]},           # the right label, another name
+    901: {"name": "Bank Deposit Box", "ops": ["Deposit-all", None, None, None, None]},  # the right name, another label
+    902: {"name": "Fire", "ops": ["Light", None, None, None, None]},
+    903: {"name": "Deposit box", "ops": [None, " deposit ", None, None, None]},         # trimmed, case ignored: slot 2
+    904: {"name": "Range", "ops": ["Cook-at", None, None, None, None]},
+    905: {"name": None, "ops": ["Deposit", None, None, None, None]},                   # no name: not a deposit box
+    906: {"name": "Stove", "ops": ["Use", "Cook", "Cook", None, None]},                # only the first Cook: slot 2
+}}
+REAL_TS = o.type_sweeps(HERE_ROOT)
+want("type sweeps: both loops are in the real code, with their labels and the deposit box's three names",
+     REAL_TS == [("Cook", None), ("deposit", {"bank deposit box", "deposit box", "bank deposit chest"})])
+tb = TB()
+o.bind_type_sweeps(HERE_ROOT, tb, TS_TYPES)
+want("type sweeps: 36077 Cook and 36086 Deposit are bound in slot 1", {(36077, 1), (36086, 1)} <= tb.got)
+want("type sweeps: a 'Deposit' on another name, 'Deposit-all', 'Cook-at', no name and another label are not bound",
+     not {k for k, _ in tb.got} & {900, 901, 902, 904, 905})
+want("type sweeps: the game's slot (trimmed, case ignored; the first match only)",
+     (903, 2) in tb.got and (906, 2) in tb.got and (906, 3) not in tb.got)
+saved = o.TYPE_SWEEPS
+try:
+    o.TYPE_SWEEPS = []
+    tb0 = TB()
+    o.bind_type_sweeps(HERE_ROOT, tb0, TS_TYPES)
+    want("type sweeps must-fail: without the rows 36077 and 36086 are not bound (op_new reports them)", not tb0.got)
+finally:
+    o.TYPE_SWEEPS = saved
+with tempfile.TemporaryDirectory() as d:
+    for path, marks, label, _names in o.TYPE_SWEEPS:
+        real = open(os.path.join(HERE_ROOT, path), encoding="utf-8", newline="").read()
+        os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
+        # One line of the loop changed (its first mark's last character dropped): the loop no longer counts.
+        with open(os.path.join(d, path), "w", encoding="utf-8", newline="") as f:
+            f.write(real.replace(marks[-1], marks[-1][:-1] + " ", 1))
+    want("type sweeps must-fail: a loop with one line changed binds nothing", o.type_sweeps(d) == [])
+    tbc = TB()
+    o.bind_type_sweeps(d, tbc, TS_TYPES)
+    want("type sweeps must-fail: with the loops changed, 36077 and 36086 are not bound", not tbc.got)
+    for path, marks, label, _names in o.TYPE_SWEEPS:
+        real = open(os.path.join(HERE_ROOT, path), encoding="utf-8", newline="").read()
+        with open(os.path.join(d, path), "w", encoding="utf-8", newline="") as f:
+            f.write(real.replace(marks[2], "// " + marks[2], 1))
+    want("type sweeps must-fail: a loop line commented out binds nothing", o.type_sweeps(d) == [])
+
 with tempfile.TemporaryDirectory() as d:
     def call(args, cwd=None, timeout=0):
         return subprocess.CompletedProcess(args, 1, "", "boom")

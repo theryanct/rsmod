@@ -60,6 +60,53 @@ SWEEPS = [
 ]
 
 
+# Loops over every loc type that bind an option by its label, bound here as the game binds them: the first option whose
+# trimmed text equals the label, case ignored (game_slot), on each type the loop takes, and only while every line of the
+# loop is in the code. (source file, lines that must all be in it, label, display names the loop takes: None = any)
+# Cooking.kt: every loc type with a "Cook" option has it bound (bindHeatSources; one that isn't a known heat source is
+# taken as a range), unless a script already bound that slot, which then has its own handler.
+# DepositBoxScript.kt: a loc type whose display name, lowercased, is one of three, has its "deposit" option bound unless
+# that slot is already claimed. The display name is the cache's (types[...]["name"]), not the internal name.
+TYPE_SWEEPS = [
+    ("content/skills/cooking/src/main/kotlin/org/rsmod/content/skills/cooking/scripts/Cooking.kt",
+     ("bindHeatSources()", "private fun ScriptContext.bindHeatSources() {", "for (type in locTypes.values) {",
+      'val cookOp = type.op.indexOfFirst { it?.trim().equals("Cook", ignoreCase = true) }',
+      "val heat = type.heatSource() ?: if (cookOp >= 0) HeatSource.Range else continue",
+      "if (cookOp >= 0) {", "bindCookOp(type, cookOp + 1, heat, bonus)",
+      *(f"{n} -> if (!isLocOpBound(type, {n})) onOpLoc{n}(type) {{ cookFromInventory(it.loc, it.type, heat, bonus) }}"
+        for n in range(1, 6))),
+     "Cook", None),
+    ("content/interfaces/bank/src/main/kotlin/org/rsmod/content/interfaces/bank/scripts/DepositBoxScript.kt",
+     ("for (type in locTypes.values) {", "if (!type.name.isDepositBoxName()) {",
+      'val op = type.op.indexOfFirst { it?.trim().equals("deposit", ignoreCase = true) } + 1',
+      "if (op > 0 && bindLocOp(type, op)) {", "val name = lowercase()",
+      'return name == "bank deposit box" || name == "deposit box" || name == "bank deposit chest"',
+      *(f"{n} -> onOpLoc{n}(type) {{ open() }}" for n in range(1, 6))),
+     "deposit", {"bank deposit box", "deposit box", "bank deposit chest"}),
+]
+
+
+def type_sweeps(root):
+    """[(label, display names or None)] of the TYPE_SWEEPS whose every line is in the code (comments stripped)."""
+    out = []
+    for path, marks, label, names in TYPE_SWEEPS:
+        code = read_code(root, path)
+        if code is not None and all(m in code for m in marks):
+            out.append((label, names))
+    return out
+
+
+def bind_type_sweeps(root, b, types):
+    """The loops of TYPE_SWEEPS, bound on every loc type of the cache they take."""
+    for label, names in type_sweeps(root):
+        for tid, t in types["loc"].items():
+            if names is not None and (t.get("name") or "").lower() not in names:
+                continue
+            slot = game_slot(t.get("ops"), label)
+            if slot:
+                b.add("loc", ("loc", tid), slot, "type sweep: " + label)
+
+
 def code_only(text):
     """Kotlin without its comments: a commented-out sweep binds nothing."""
     return re.sub(r"(?m)(?:^|(?<=\s))//.*$", "", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
@@ -614,6 +661,7 @@ def scan(root, cache, out):
         for kind, tid, slot, f in binds:
             b.add(kind, (kind, tid), slot, f)
         bind_agility(root, b, types, syms, unread)
+        bind_type_sweeps(root, b, types)
         type_level_area(b)
         return n
 
