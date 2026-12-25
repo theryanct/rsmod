@@ -66,10 +66,12 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   to the player furthest north (east breaks a tie), and every [LEECH_TICKS] ticks steals [LEECH_MIN]-[LEECH_MAX] from
  *   each player within a tile of it, healing him by that. With nobody beside it, it jumps again every other tick.
  * Every heal of his goes through [BossSolo.heal] (the spec's heal_percent).
- * Killed on the ground the core drops its ashes and may come again; killed during a jump, it never comes back that fight
- * (Wiki "Dark energy core"). Killed mid-jump its ashes fall on the tile it jumped from (it is hidden there in flight).
- * Not built: the poisoned core's slow leech, the elysian and spectral spirit shields' effects on his hits, his attack
- * waiting after the core goes out, the top-damager and the 8+ player rules (see the spec).
+ * In flight the core is hidden where it jumped from (no attack can start on it, and a hidden npc runs no queues: a hit
+ * already on its way lands once it is shown, on its new tile). Killed, it drops its ashes and may come again.
+ * Not built: "killed during a jump, it will not respawn for the remaining duration of the fight" (Wiki "Dark energy
+ * core"): with the flight hidden, no hit lands mid-jump here; the poisoned core's slow leech, the elysian and
+ * spectral spirit shields' effects on his hits, his attack waiting after the core goes out, the top-damager and the
+ * 8+ player rules (see the spec).
  */
 public class CorporealBeastScript
 @Inject
@@ -89,8 +91,6 @@ constructor(
         var ticks = 0
         var emptyHeals = 0
         var core: Core? = null
-        /** The core was killed during a jump: "it will not respawn for the remaining duration of the fight" (Wiki). */
-        var coreGone = false
         /** The fight tick of the last player hit on him (his full heal comes [FULL_HEAL_TICKS] after it). */
         var lastAttackedAt = 0
     }
@@ -278,7 +278,7 @@ constructor(
 
     private fun maybeCore(npc: Npc) {
         val fight = fights[npc] ?: return
-        if (fight.core != null || fight.coreGone || !alive(npc)) return
+        if (fight.core != null || !alive(npc)) return
         if (!alwaysCore && random.of(CORE_ODDS) != 0) return
         val target = coreTarget(roomPlayers()) ?: return
         val origin = centreOf(npc.coords)
@@ -291,15 +291,15 @@ constructor(
         // Kept before the jump: a core that fails to jump is still the fight's (tendCore tidies it), never left behind.
         val kept = Core(core)
         fight.core = kept
-        jump(kept, origin, target.coords)
+        // His clock, not the new core's: it has had no tick yet (its own clock is still -1).
+        jump(kept, origin, target.coords, npc.currentMapClock)
     }
 
     private fun tendCore(npc: Npc, fight: Fight) {
         val core = fight.core ?: return
         if (!core.npc.isSlotAssigned || core.npc.hitpoints <= 0) {
-            // Killed on the ground it drops its ashes (drop table 320) and may come again; killed mid-jump (a cannon,
-            // a spell or arrow already flying), never again this fight.
-            if (core.target != null) fight.coreGone = true
+            // Killed (on the ground: hidden in flight it runs no queues, so a hit on its way lands after it is shown) it
+            // drops its ashes (drop table 320) and may come again.
             fight.core = null
             return
         }
@@ -332,19 +332,22 @@ constructor(
             }
             return
         }
-        if (core.ticks % 2 == 0) coreTarget(inRoom)?.let { jump(core, core.npc.coords, it.coords) }
+        if (core.ticks % 2 == 0) coreTarget(inRoom)?.let { jump(core, core.npc.coords, it.coords, now) }
     }
 
-    /** Off it flies to [to], out of sight until it lands. */
-    private fun jump(core: Core, from: CoordGrid, to: CoordGrid) {
-        val cycles = estimate("core_jump_base") + (chebyshev(from, to) + 2) / 3 * estimate("core_jump_per_3")
+    /**
+     * Off it flies to [to], out of sight until it lands: jumping at [now] (his clock), it lands at now + [flightTicks]
+     * (tendCore moves it then) and is shown a tick later (NpcRepository's reveal, the same map clock).
+     */
+    private fun jump(core: Core, from: CoordGrid, to: CoordGrid, now: Int) {
+        val cycles = jumpCycles(from, to)
         val proj = ProjAnim.fromCoordToCoord(from, to, CorpSpots.core_jump.id, projAnimTypes[projanims.magic_spell])
         world.projAnim(proj.copy(startTime = 0, endTime = cycles, startHeight = 0, endHeight = 0))
-        val ticks = (cycles + CYCLES_PER_TICK - 1) / CYCLES_PER_TICK + 1
+        val ticks = flightTicks(from, to)
         // Out of sight until it lands, where it stands: hidden, not moved a level up (that level of his cave has no map,
         // and a move there threw). Shown again a tick after tendCore moves it onto the target's tile.
         npcRepo.hide(core.npc, ticks + 1)
-        core.landsAt = core.npc.currentMapClock + ticks
+        core.landsAt = now + ticks
         core.target = to
     }
 
@@ -432,6 +435,13 @@ constructor(
         private val ESTIMATES: Map<String, Any> by lazy { BossSpecLoader.loadAll().first { it.key == KEY }.estimates }
 
         private fun estimate(name: String): Int = (ESTIMATES.getValue(name) as Number).toInt()
+
+        /** The core's jump in client cycles: the spec's estimate, a base and so much a 3 tiles. */
+        private fun jumpCycles(from: CoordGrid, to: CoordGrid): Int =
+            estimate("core_jump_base") + (chebyshev(from, to) + 2) / 3 * estimate("core_jump_per_3")
+
+        /** Ticks from the jump to its landing: the flight rounded up, and a tick (tests read it). */
+        public fun flightTicks(from: CoordGrid, to: CoordGrid): Int = (jumpCycles(from, to) + CYCLES_PER_TICK - 1) / CYCLES_PER_TICK + 1
     }
 }
 

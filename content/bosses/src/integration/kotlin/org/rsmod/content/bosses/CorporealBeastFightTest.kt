@@ -23,7 +23,6 @@ import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
-import org.rsmod.api.npc.queueDeath
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.features.setBossAutoPrayer
@@ -45,6 +44,7 @@ import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.game.entity.npc.NpcInfoProtocol
@@ -71,7 +71,7 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class CorporealBeastFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions, val index: AreaIndex)
+    class Deps @Inject constructor(val ai: AiPlayerInteractions, val index: AreaIndex, val npcs: NpcList)
 
     @Test
     fun GameTestState.`he spawns with 30 percent of the wiki's hitpoints, scaled for one player`() =
@@ -165,11 +165,12 @@ class CorporealBeastFightTest {
         }
 
     /**
-     * The dark energy core (Wiki "Dark energy core"): below half his hitpoints his attack brings it; it lands on the
-     * player and steals life for him. Killed during a jump it "will not respawn for the remaining duration of the fight".
+     * The dark energy core (Wiki "Dark energy core"): below half his hitpoints his attack brings it. Its first jump
+     * lands [CorporealBeastScript.flightTicks] after it (his clock: the new core has had no tick of its own), it is
+     * shown a tick after landing, and only then does it steal life: never while it is hidden.
      */
     @Test
-    fun GameTestState.`the core steals life beside the player, and killed mid-jump it never comes back`() =
+    fun GameTestState.`the core lands after its flight, is shown, and only then steals life`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp(deps, AWAY)
             boss.hitpoints = CORE_HP
@@ -182,73 +183,103 @@ class CorporealBeastFightTest {
                     "no core below half; ${state(boss)}"
                 }
                 val core = checkNotNull(corp.coreOf(boss))
-                var stole = false
-                repeat(40) {
-                    if (stole) return@repeat
-                    val before = boss.hitpoints
-                    // Keep the player in place and alive: the core lands on their tile and leeches.
+                val jumpedAt = boss.currentMapClock
+                val flight = CorporealBeastScript.flightTicks(CorporealBeastScript.centreOf(boss.coords), player.coords)
+                check(!core.isVisible) { "the core is in sight at its jump; ${state(boss)}" }
+                var landedAt = -1
+                var shownAt = -1
+                var stoleAt = -1
+                repeat(flight + LEECH_WAIT) {
+                    if (stoleAt >= 0) return@repeat
+                    // Keep the player in place and alive: the core lands on their tile.
                     player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                     advance(ticks = 1)
-                    stole = runCatching { assertMessageSent(LEECH_MESSAGE) }.isSuccess && boss.hitpoints > before
+                    val now = boss.currentMapClock
+                    if (landedAt < 0 && !corp.coreJumping(boss)) landedAt = now
+                    if (shownAt < 0 && core.isVisible) shownAt = now
+                    val stole = runCatching { assertMessageSent(LEECH_MESSAGE) }.isSuccess
+                    check(!stole || core.isVisible) { "the core stole life while hidden at ${now - jumpedAt} ticks; ${state(boss)}" }
+                    if (stole) stoleAt = now
                 }
-                check(stole) { "the core never stole life for him; core at ${core.coords}; ${state(boss)}" }
-                // Step away: with nobody beside it, it jumps; kill it in the air.
-                player.placeAt(LOBBY_SIDE)
-                advanceUntil({ corp.coreJumping(boss) }, timeoutTicks = 10) { "the core never jumped; core at ${core.coords}" }
-                core.hitpoints = 0
-                core.queueDeath()
-                advanceUntil({ corp.coreOf(boss) == null }, timeoutTicks = 5) { "the core lived on mid-jump" }
-                player.placeAt(AWAY)
-                repeat(60) {
-                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
-                    advance(ticks = 1)
-                    check(corp.coreOf(boss) == null) { "a core came back after one died mid-jump; ${state(boss)}" }
+                check(landedAt == jumpedAt + flight) {
+                    "jumped at $jumpedAt with a $flight-tick flight, landed at $landedAt; ${state(boss)}"
                 }
+                check(shownAt == landedAt + 1) { "landed at $landedAt, shown at $shownAt" }
+                check(stoleAt > shownAt) { "shown at $shownAt, stole life at $stoleAt; core at ${core.coords}" }
             } finally {
                 CorporealBeastScript.alwaysCore = false
             }
         }
 
     /**
-     * The core has no attack of its own (Wiki "Dark energy core": attack style None; its damage is the leech): hit by
-     * the player it never fights back, and it never hunts. The world's aggressive_npcs.tsv gives it a melee hunt
-     * (WikiAggression, not loaded here): the test sets that rule itself.
+     * The core has no attack of its own (Wiki "Dark energy core": attack style None; its damage is the leech). The
+     * world's aggressive_npcs.tsv gives it a melee hunt (WikiAggression, not loaded here: the test sets that rule): it
+     * still never hunts the player beside it. Observed like him (a Noop info protocol is skipped by the hunt).
      */
     @Test
-    fun GameTestState.`the core never fights back or hunts, even with the world's melee hunt rule`() =
+    fun GameTestState.`the core never hunts, even with the world's melee hunt rule`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val boss = setUp(deps, AWAY)
-            boss.hitpoints = CORE_HP
-            val corp = checkNotNull(CorporealBeastScript.live)
-            val coreType = npcTypes.values.first { it.internalName == "dark_core" }.id
+            val coreType = npcTypes.values.first { it.internalName == CORE }.id
             NpcHuntRules.setHunt(coreType, huntmodes.constant_melee.id, CORE_HUNT_RANGE)
-            val hits = PlayerHitModifiers.snapshot()
-            var meleeFromCore = 0
-            CorporealBeastScript.alwaysCore = true
             try {
-                boss.opPlayer2(player, deps.ai)
-                advanceUntil({ corp.coreOf(boss) != null }, timeoutTicks = 40) {
-                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
-                    "no core below half; ${state(boss)}"
-                }
-                val core = checkNotNull(corp.coreOf(boss))
-                PlayerHitModifiers.register {
-                    if (isFromNpc && sourceSlot == core.slotId && type == HitType.Melee) meleeFromCore++
-                }
-                advanceUntil({ !corp.coreJumping(boss) }, timeoutTicks = 10) { "the core never landed" }
-                repeat(CORE_WATCH_TICKS) { t ->
-                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
-                    if (t % REENGAGE == 0 && core.isSlotAssigned) player.opNpc2(core)
-                    advance(ticks = 1)
-                    check(core.mode !in PLAYER_MODES) { "the core took ${core.mode} at t$t; ${state(boss)}" }
-                }
-                check(meleeFromCore == 0) { "the core dealt $meleeFromCore melee hit(s)" }
+                watchCore(deps, attack = false)
             } finally {
-                CorporealBeastScript.alwaysCore = false
                 NpcHuntRules.clearHunt(coreType)
-                PlayerHitModifiers.restore(hits)
             }
         }
+
+    /** Hit by the player, the core never fights back (its retaliation queue does nothing). */
+    @Test
+    fun GameTestState.`the core never fights back when hit`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps -> watchCore(deps, attack = true) }
+
+    /**
+     * A landed, shown core beside the player, watched [CORE_WATCH_TICKS] ticks: it never takes a player mode and deals
+     * no melee hit. With [attack] the player attacks it, and their hits must land.
+     */
+    private fun GameTestScope.watchCore(deps: Deps, attack: Boolean) {
+        val boss = setUp(deps, AWAY)
+        boss.hitpoints = CORE_HP
+        val corp = checkNotNull(CorporealBeastScript.live)
+        for (stat in listOf(stats.attack, stats.strength)) {
+            player.setBaseLevel(stat, 99)
+            player.setCurrentLevel(stat, 99)
+        }
+        val hits = PlayerHitModifiers.snapshot()
+        var meleeFromCore = 0
+        CorporealBeastScript.alwaysCore = true
+        try {
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ corp.coreOf(boss) != null }, timeoutTicks = 40) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                "no core below half; ${state(boss)}"
+            }
+            val core = checkNotNull(corp.coreOf(boss))
+            core.infoProtocol = ObservedNpcInfo
+            PlayerHitModifiers.register {
+                if (isFromNpc && sourceSlot == core.slotId && type == HitType.Melee) meleeFromCore++
+            }
+            advanceUntil({ !corp.coreJumping(boss) && core.isVisible }, timeoutTicks = 12) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                "the core never landed in sight"
+            }
+            val full = core.hitpoints
+            var hurt = false
+            repeat(CORE_WATCH_TICKS) { t ->
+                if (!core.isSlotAssigned || core.hitpoints <= 0) return@repeat
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                if (attack && t % REENGAGE == 0) player.opNpc2(core)
+                advance(ticks = 1)
+                hurt = hurt || core.hitpoints < full
+                check(core.mode !in PLAYER_MODES) { "the core took ${core.mode} at t$t; ${state(boss)}" }
+            }
+            check(meleeFromCore == 0) { "the core dealt $meleeFromCore melee hit(s)" }
+            if (attack) check(hurt) { "no hit of the player's landed on the core in $CORE_WATCH_TICKS ticks" }
+        } finally {
+            CorporealBeastScript.alwaysCore = false
+            PlayerHitModifiers.restore(hits)
+        }
+    }
 
     /**
      * His share of a hit is taken of the whole hit and capped at the player's hitpoints after: his stomp (30-51,
@@ -292,6 +323,7 @@ class CorporealBeastFightTest {
             var drainCounter = 0
             var ticks = 0
             var lowest = PLAYER_HP
+            var coreSeen = false
             while (boss.isSlotAssigned && boss.hitpoints > 0) {
                 check(ticks < KILL_TIMEOUT && player.hitpoints > 0) {
                     "no solo kill: ${if (player.hitpoints <= 0) "the player died" else "timed out"} after $ticks ticks, " +
@@ -331,17 +363,27 @@ class CorporealBeastFightTest {
                 advance(ticks = 1)
                 ticks++
                 lowest = minOf(lowest, player.hitpoints)
+                val cores = cores(deps)
+                check(cores <= 1) { "$cores cores in the world at tick $ticks; ${state(boss)}" }
+                if (cores == 1) coreSeen = true
             }
             // Killed, not gone some other way (a despawn also ends the loop).
             check(boss.hitpoints <= 0) { "the loop ended with him alive; ${state(boss)}" }
+            // His death takes his core with it (NpcKilledEvent), once his death is played out.
+            advanceUntil({ cores(deps) == 0 }, timeoutTicks = DEATH_TICKS) {
+                "${cores(deps)} core(s) left in the world after his death; ${state(boss)}"
+            }
             // The kill's record ([stats.solo] is set by it): read from the run's output.
             println(
                 "CORP-SOLO-KILL $ticks ticks, sharks ${SHARKS - sharks}/$SHARKS, prayer doses ${DOSES - doses}/$DOSES, " +
-                    "lowest hp $lowest, magic ${player.magicLvl}/99"
+                    "lowest hp $lowest, magic ${player.magicLvl}/99, core seen $coreSeen"
             )
         }
 
     private fun GameTestScope.obj(name: String) = objTypes.values.first { it.internalName == name }
+
+    /** Dark cores in the world (any, hidden or shown). */
+    private fun cores(deps: Deps): Int = deps.npcs.count { it.type.internalName == CORE }
 
     private fun GameTestScope.setUp(deps: Deps, at: CoordGrid): Npc {
         for (dx in -40..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
@@ -398,7 +440,6 @@ class CorporealBeastFightTest {
         const val FULL_HEAL_TICKS = 300
         const val LEECH_MESSAGE = "The dark core creature steals some life from you for its master."
         /** In his room, far from him and the player's spot (the core jumps when nobody is beside it). */
-        val LOBBY_SIDE = CoordGrid(2976, 4246, 2)
         const val TIMER = 7
         const val PLAYER_HP = 99
         const val PRAYER = 70
@@ -415,8 +456,13 @@ class CorporealBeastFightTest {
         const val REENGAGE = 4
         /** The hunt range the test gives the core's melee hunt rule (it lands on the player: any range finds them). */
         const val CORE_HUNT_RANGE = 5
-        /** Ticks the landed core is watched while the player attacks it (several of its 2-tick leeches). */
-        const val CORE_WATCH_TICKS = 16
+        /** Ticks the landed core is watched (several of its 2-tick leeches, and the player's attacks on it). */
+        const val CORE_WATCH_TICKS = 24
+        const val CORE = "dark_core"
+        /** His death played out and his NpcKilledEvent (which removes his core) well within this. */
+        const val DEATH_TICKS = 20
+        /** Ticks past the flight to see the core shown and its first leech (a tick, then its 2-tick wait, and one). */
+        const val LEECH_WAIT = 5
         /** The modes of an npc that is fighting, following or running from a player. */
         val PLAYER_MODES: Set<NpcMode> =
             NpcMode.entries.filter { it.name.startsWith("OpPlayer") || it.name.startsWith("ApPlayer") }.toSet() +

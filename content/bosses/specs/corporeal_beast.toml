@@ -8,7 +8,8 @@
 # portal leads into his public room at no cost (no instances; corp/CorporealBeast.kt); the passage's Peek counts the room.
 # Not built: the ironman room's brazier (rsmod-backlog#1481), the damage overlay, the top-damager rule (one player), the
 # 8+ player regen,
-# a poisoned dark core's slower leech (generic-poison keeps npc poison to itself).
+# a poisoned dark core's slower leech (generic-poison keeps npc poison to itself), a core killed mid-jump never coming
+# back that fight (the core is hidden in flight here and a hidden npc runs no queues: no hit lands mid-jump).
 key = "corporeal_beast"
 index = 41
 display = "Corporeal Beast"
