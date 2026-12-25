@@ -1278,6 +1278,8 @@ class BossSpecTool(unittest.TestCase):
         self.fails("index does nothing for a quest_boss", "index = 3\n" + self.QUEST + self.NPC)
         self.fails("kc_key does nothing for a quest_boss", 'kc_key = "jelly"\n' + self.QUEST + self.NPC)
         self.fails("tips does nothing for a quest_boss", self.QUEST + self.NPC + "[tips]\nlines = []\n")
+        # [stats.solo] scales a listed boss's fight (the toolkit's); a quest runs its own.
+        self.fails("stats.solo does nothing for a quest_boss", self.QUEST + self.NPC + "[stats.solo]\nhp_percent = 30\n")
 
     def test_listed_boss_needs_index_and_kc_key(self):
         self.passes(self.LISTED + self.NPC)
