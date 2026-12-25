@@ -15,13 +15,16 @@ from the visible type, death from the base type), and npc names content code fin
   default  an in-scope npc with an Attack op and no attack_anim / defend_anim / death_anim gets
            the human defaults (human_unarmedpunch / human_unarmedblock / human_death): ERROR on a
            non-human rig. --fix falls back to the npc's ready seq for a rig with no block seq.
-  length   a death_anim whose server tick duration is outside 1..17 (keyframe-only seqs are 0):
+  length   a death_anim whose server tick duration is outside 1..17 (a keyframe-only seq plays its
+           keyframe range, end - start client cycles rounded up to ticks; with no range it is 0):
            ERROR, NpcDeath would throw and the npc never dies (Swan Song sea troll queen,
            2026-11-29). Delays are unsigned 16-bit: each delay read unsigned (`and 0xFFFF`), so a
            "hold" last frame over 32767 (e.g. 34464) is dropped as > 30 with the 5-frame buffer,
            not summed (server_ticks). SeqType.kt reads it so from Kraken's release on; until that
            is on main, no npc row may use one of the 8 hold seqs (2893 3993 4305 4338 4775 5449
            5456 9006).
+  spec     a boss spec's [npc] death_ticks while its main npc's death seq has a length: ERROR (the
+           line stands in only for a death the server times at 0).
 Out-of-scope npcs with wrong-rig defaults are only counted. Seqs with no frames and no keyframe
 set are WARN; npcs with no ready/walk seq are skipped (nothing to compare against).
 
@@ -75,28 +78,43 @@ def words(s): return {w for w in re.split(r"[_\d\s()'.-]+", s.lower()) if len(w)
 
 def seq_delays(d):
     """A seq's frame delays (opcode 1), [] for a keyframe-only ("maya") seq."""
+    return seq_timing(d)[0]
+
+
+def seq_timing(d):
+    """A seq's frame delays (opcode 1) and its keyframe range (opcode 15: start, end in client
+    cycles), None when it has none. A keyframe-only ("maya") seq has no delays."""
     b = cache_dump.Buf(d)
+    delays, krange = [], None
     while True:
+        if b.p >= len(b.d): return delays, krange
         op = b.u8()
-        if op == 0: return []
-        if op == 1: return [b.u16() for _ in range(b.u16())]
-        if op in (2, 6, 7): b.u16()
-        elif op == 3: b.p += b.u8()
+        if op == 0: return delays, krange
+        if op == 1:
+            n = b.u16(); delays = [b.u16() for _ in range(n)]; b.p += 4 * n
+        # A count is read into its own name first: `b.p += b.u8()` reads b.p before the u8 moves it.
+        elif op in (2, 6, 7): b.u16()
+        elif op == 3: n = b.u8(); b.p += n
         elif op in (5, 8, 9, 10, 11, 16): b.u8()
-        elif op == 12: b.p += 4 * b.u8()
-        elif op == 13 or op == 15: b.p += 4
-        elif op == 14: b.p += 8 * b.u16()
-        elif op == 17: b.p += b.u8()
+        elif op == 12: n = b.u8(); b.p += 4 * n
+        elif op == 13: b.p += 4
+        elif op == 15: krange = (b.u16(), b.u16())
+        elif op == 14: n = b.u16(); b.p += 8 * n
+        elif op == 17: n = b.u8(); b.p += n
         elif op == 18: b.string()
-        elif op not in (4, 19): return []
+        elif op not in (4, 19): return delays, krange
 
 
-def server_ticks(delays):
+def server_ticks(delays, krange=None):
     """SeqType.tickDuration as the server computes it: each delay read unsigned (`and 0xFFFF`), so a
     "hold" last frame over 32767 (e.g. 34464) is dropped as > 30 with the 5-frame buffer (3993
     swan_queen_death: 4 ticks), not summed as a negative number. Until the engine line reads it the
     same way, no npcs.toml row may use one of the 8 seqs with such a frame (2893 3993 4305 4338 4775
-    5449 5456 9006): this lint would pass a death the server cannot play."""
+    5449 5456 9006): this lint would pass a death the server cannot play.
+    A seq with no delays and a keyframe range plays end - start client cycles (20 ms each), rounded
+    up to whole ticks: npc_muspah_death_01 0..210 is 7 ticks."""
+    if not delays and krange and krange[1] > krange[0]:
+        return math.ceil((krange[1] - krange[0]) * 20 / 600)
     v = [x & 0xFFFF for x in delays]
     while v and v[-1] > 30: v.pop()
     buf = 5 if len(v) != len(delays) else 0
@@ -125,7 +143,7 @@ def decode(cache_dir):
             return ("error", -3)
         return ("none", -1)
 
-    seqs = {sid: skeleton(*cache_dump.decode_seq(d)) + (server_ticks(seq_delays(d)),)
+    seqs = {sid: skeleton(*cache_dump.decode_seq(d)) + (server_ticks(*seq_timing(d)),)
             for sid, d in c.group_files(cache_dump.CONFIG, cache_dump.SEQ_GROUP).items()}
     npcs = {}
     for nid, d in c.group_files(cache_dump.CONFIG, cache_dump.NPC_GROUP).items():
@@ -136,6 +154,19 @@ def decode(cache_dir):
             print(f"npc {nid}: {e}", file=sys.stderr); continue
         npcs[nid] = (name, ready, walk, ops, sorted(set(info["multi"])), info["desc"])
     return seqs, npcs
+
+
+def stale_death_ticks(fn, text, main, config, seqs, seq_ids, seq_names):
+    """A boss spec's [npc] death_ticks stands in only for a death the server times at 0: NpcDeath
+    plays the base type's (the spec's main npc's) death_anim, the human death when it sets none.
+    Once that seq has a length, the line is false: one ERROR row, else none."""
+    dt = re.search(r'^death_ticks = (\d+)', text, re.M)
+    if not dt: return []
+    sid = config.get(main, (None, {}))[1].get("death_anim", seq_ids.get(DEFAULTS["death_anim"]))
+    ticks = seqs.get(sid, ("", -1, 0))[2]
+    if ticks < 1: return []
+    return [(main, "spec " + fn, "ERROR", "death_ticks", f"{seq_names.get(sid, sid)} ({ticks} ticks)",
+             "", f"drop death_ticks = {dt.group(1)}: the death seq has its own length")]
 
 
 def content_scan():
@@ -316,6 +347,8 @@ def main():
         for key, seq in re.findall(r'^(\w*anim\w*) = "([^"]+)"', text, re.M):
             if "spotanim" in key: continue
             extra += [(n, seq, "spec " + fn) for n in who]
+        for row in stale_death_ticks(fn, text, who[0], config, seqs, seq_ids, seq_names):
+            rows.append(row); errors += 1
     df_kt = os.path.join(ROOT, "api/combat/combat-scripts/src/main/kotlin/org/rsmod/api/combat/Dragonfire.kt")
     df_tsv = os.path.join(ROOT, "api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/scripts/dragonfire.tsv")
     if os.path.isfile(df_kt) and os.path.isfile(df_tsv):

@@ -744,6 +744,38 @@ def case_anim_server_ticks_hold_frame():
     return r.stdout.split() == ["4", "1", "2", "4"], f"{r.stdout.strip()} {r.stderr[-200:]}"
 
 
+def case_anim_keyframe_range_ticks():
+    """npc_anim_skeletons: a keyframe-only seq plays its keyframe range, end - start client cycles
+    (20 ms) rounded up to ticks: 0..210 is 7, 0..60 is 2, 0..1 is 1; no range is 0; delays win over a
+    range. seq_timing reads the range after a sounds block (opcode 14 before 15: its count is read
+    before the skip) and keeps a frame seq's delays."""
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import npc_anim_skeletons as n; "
+            "kf = bytes([1, 0, 0, 13, 1, 2, 3, 4, 14, 0, 1, 0, 9, 19, 57, 100, 1, 15, 0, 15, 0, 0, 0, 150, 0]); "
+            "fr = bytes([1, 0, 2, 0, 4, 0, 4, 0, 1, 0, 2, 0, 3, 0, 3, 3, 2, 9, 9, 0]); "
+            "print(n.server_ticks([], (0, 210)), n.server_ticks([], (0, 60)), n.server_ticks([], (0, 1)), "
+            "n.server_ticks([], None), n.server_ticks([], (5, 5)), n.server_ticks([4, 4, 4, 4], (0, 210)), "
+            "n.seq_timing(kf), n.seq_timing(fr))")
+    r = subprocess.run([PY, "-I", "-c", code, HERE], capture_output=True, text=True)
+    want = "7 2 1 0 0 1 ([], (0, 150)) ([4, 4], None)"
+    return r.stdout.strip() == want, f"{r.stdout.strip()} {r.stderr[-300:]}"
+
+
+def case_anim_stale_death_ticks():
+    """npc_anim_skeletons: a spec's death_ticks fails once its main npc's death seq has a length
+    (config death_anim, else the human death); a 0-tick death keeps it; no death_ticks, no row."""
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import npc_anim_skeletons as n; "
+            "seqs = {1: ('keyframe', 9, 7), 2: ('keyframe', 9, 0), 3: ('frames', 0, 2)}; "
+            "ids = {'human_death': 3}; names = {1: 'boss_death', 2: 'boss_death_maya', 3: 'human_death'}; "
+            "spec = 'main = \"boss\"\\ndeath_ticks = 5\\n'; "
+            "a = n.stale_death_ticks('b.toml', spec, 'boss', {'boss': (1, {'death_anim': 1})}, seqs, ids, names); "
+            "b = n.stale_death_ticks('b.toml', spec, 'boss', {'boss': (1, {'death_anim': 2})}, seqs, ids, names); "
+            "c = n.stale_death_ticks('b.toml', spec, 'boss', {}, seqs, ids, names); "
+            "d = n.stale_death_ticks('b.toml', 'main = \"boss\"\\n', 'boss', {'boss': (1, {'death_anim': 1})}, seqs, ids, names); "
+            "print(len(a), a[0][2] if a else '-', len(b), len(c), len(d), 'drop death_ticks = 5' in a[0][6])")
+    r = subprocess.run([PY, "-I", "-c", code, HERE], capture_output=True, text=True)
+    return r.stdout.split() == ["1", "ERROR", "0", "1", "0", "True"], f"{r.stdout.strip()} {r.stderr[-300:]}"
+
+
 def case_silent_progress_negated_wants():
     """silent_progress_npcs reads `wants = { !player.isQuestComplete(Q) }`: a mid-quest state the
     registration wants is not a silent window (Doric's Quest was a false positive before)."""
@@ -904,6 +936,8 @@ def case_runtime_spawn_known():
 
 CASES = [
     ("npc_anim_skeletons: server_ticks reads a hold frame unsigned (3993 = 4 ticks), other seqs unchanged", case_anim_server_ticks_hold_frame),
+    ("npc_anim_skeletons: a keyframe-only seq plays its keyframe range (0..210 = 7 ticks), delays win", case_anim_keyframe_range_ticks),
+    ("npc_anim_skeletons: a spec's death_ticks fails once the main's death seq has a length", case_anim_stale_death_ticks),
     ("silent_progress_npcs: a negated wants (!isQuestComplete) is read, state 10 is not a silent window", case_silent_progress_negated_wants),
     ("silent_progress_npcs: a looped npc list is silent unless every npc is a dialogue vendor", case_silent_vendor_loop),
     ("transport_ap_shadow: pass: the ap-bound loc has no transport row", case_ap_shadow_clean_passes),
