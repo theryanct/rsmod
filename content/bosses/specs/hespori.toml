@@ -16,7 +16,8 @@
 # - How often he entangles: after 8 to 11 plain attacks (Strategies: "if the fight lasts longer than 30-40 seconds",
 #   6-tick attacks: 50-67 ticks).
 # - Ranged and magic come equally often (no ratio given).
-# - His reach, 10.
+# - His attacks' range, 10 (below); his type's reach is 12 (HesporiReachEditor: the cave's walls are at most 12 tiles
+#   from his edge), so he never walks to a player.
 # - His magic plays hespori_attack_ranged: the cache has no seq of his for magic.
 # - The flowers' tiles (another server's code), three tiles out from his corners.
 # The owner's rules (not OSRS): no seed, no wait, no Farming level for the fight itself (the west wing's door still

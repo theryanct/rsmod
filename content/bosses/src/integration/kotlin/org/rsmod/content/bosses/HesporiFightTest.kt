@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
@@ -18,8 +19,6 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
-import org.rsmod.api.npc.interact.AiPlayerInteractions
-import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -58,6 +57,8 @@ import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Hespori (specs/hespori.toml, hespori/Hespori.kt, the toolkit's `shielded_by` and `entangle`) in his cave, spawned by
@@ -74,7 +75,7 @@ import org.rsmod.plugin.scripts.PluginScript
 class HesporiFightTest {
     class Deps
     @Inject
-    constructor(val npcs: NpcList, val moves: BossMovesScript, val objRepo: ObjRepository, val ai: AiPlayerInteractions)
+    constructor(val npcs: NpcList, val moves: BossMovesScript, val objRepo: ObjRepository, val collision: CollisionFlagMap)
 
     /** Red without `shielded_by` (his hp drops with the flowers open). */
     @Test
@@ -125,12 +126,14 @@ class HesporiFightTest {
             CombatHooks.listener = HitsOn(player) { attacks += boss.coords }
             try {
                 boss.actionDelay = boss.currentMapClock
-                // He targets the player (as the other boss tests start a fight; a 0-damage hit started none, CI
-                // 51798265006), and keeps the target as they move.
-                player.placeAt(AROUND.first())
-                boss.opPlayer2(player, deps.ai)
-                for (tick in 0 until AROUND.size * MOVE_TICKS) {
-                    if (tick % MOVE_TICKS == 0) player.placeAt(AROUND[tick / MOVE_TICKS])
+                val tiles = AROUND.map { walkableNear(deps, it) }
+                // The player's hit from afar and his retaliation, as when a player attacks (the hit alone started no
+                // fight, CI 51798265006); he keeps the player as his target while they move.
+                player.placeAt(tiles.first())
+                boss.queueHit(player, 1, HitType.Magic, 0)
+                boss.queueCombatRetaliate(player)
+                for (tick in 0 until tiles.size * MOVE_TICKS) {
+                    if (tick % MOVE_TICKS == 0) player.placeAt(tiles[tick / MOVE_TICKS])
                     player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                     advance(ticks = 1)
                     assertTrue(boss.coords == home) { "tick $tick: he walked to ${boss.coords} from $home (player at ${player.coords})" }
@@ -142,6 +145,17 @@ class HesporiFightTest {
             assertTrue(attacks.all { it == home }) { "attacked from ${attacks.toSet()}" }
             assertTrue(boss.type.attackRange >= HesporiReachEditor.REACH) { "his reach ${boss.type.attackRange}" }
         }
+
+    /** The walkable tile of the real map nearest [aim] (within [AIM_SLACK]), off his 3x3. */
+    private fun walkableNear(deps: Deps, aim: CoordGrid): CoordGrid {
+        val candidates =
+            (-AIM_SLACK..AIM_SLACK).flatMap { dx -> (-AIM_SLACK..AIM_SLACK).map { dz -> aim.translate(dx, dz) } }
+                .filter { it.x !in SPAWN.x..SPAWN.x + 2 || it.z !in SPAWN.z..SPAWN.z + 2 }
+                .filter { deps.collision[it.x, it.z, it.level] and CollisionFlag.BLOCK_WALK == 0 }
+        return checkNotNull(candidates.minByOrNull { maxOf(kotlin.math.abs(it.x - aim.x), kotlin.math.abs(it.z - aim.z)) }) {
+            "no walkable tile within $AIM_SLACK of $aim"
+        }
+    }
 
     /** Counts the npc hits queued on [player]. */
     private class HitsOn(private val player: Player, private val onHit: () -> Unit) : CombatListener {
@@ -613,10 +627,13 @@ class HesporiFightTest {
         /** Long enough for a wandering npc to walk off: most step within a few dozen idle ticks. */
         const val STAY_TICKS = 100
         /**
-         * Where the player stands in turn, 6 to 9 tiles from his 3x3 (1246-1248, 10086-10088), inside his reach of 10:
-         * east, north-west, north, south-east.
+         * Where the player stands in turn, about 6 to 7 tiles from his 3x3 (1246-1248, 10086-10088), inside his attacks'
+         * range of 10: east, west, north, south. Each is only an aim: [walkableNear] takes the nearest walkable tile of
+         * the real map (the first picks were rock).
          */
-        val AROUND = listOf(CoordGrid(1256, 10087), CoordGrid(1240, 10091), CoordGrid(1247, 10097), CoordGrid(1254, 10079))
+        val AROUND = listOf(CoordGrid(1255, 10087), CoordGrid(1239, 10087), CoordGrid(1247, 10094), CoordGrid(1247, 10080))
+        /** How far from an aim of [AROUND] a walkable tile may be. */
+        const val AIM_SLACK = 2
         const val MOVE_TICKS = 12
         /** His attacks come every 6 ticks: 48 ticks hold 8, a few go to the turn and to the first hit. */
         const val MIN_ATTACKS = 4
