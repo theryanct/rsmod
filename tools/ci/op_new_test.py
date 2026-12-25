@@ -888,6 +888,103 @@ getattr(o, "type_level_area", lambda b: None)(AP)
 want("type_level_area: a type bind still counts, a content bind no longer does, has() is not touched",
      AP.any_type("loc", 1) and not AP.any_type("loc", 70, "content") and not AP.any_type("loc", 2) and not hasattr(AP, "has"))
 
+# TYPE_SWEEPS: Cooking.kt's and DepositBoxScript.kt's loops over every loc type, bound as the game binds them. The two
+# Gauntlet lobby locs (cache: 36077 'Range' [Cook], 36086 'Bank Deposit Box' [Deposit]) pass; what a loop does not take
+# (another name, another label) is still reported; without the rows, or with a loop changed, nothing is bound.
+class TB:
+    def __init__(self): self.got = set()
+    def add(self, kind, key, slot, source): self.got.add((key[1], slot))
+
+
+TS_TYPES = {"loc": {
+    36077: {"name": "Range", "ops": ["Cook", None, None, None, None]},
+    36086: {"name": "Bank Deposit Box", "ops": ["Deposit", None, None, None, None]},
+    900: {"name": "Bank chest", "ops": ["Deposit", None, None, None, None]},           # the right label, another name
+    901: {"name": "Bank Deposit Box", "ops": ["Deposit-all", None, None, None, None]},  # the right name, another label
+    902: {"name": "Fire", "ops": ["Light", None, None, None, None]},
+    903: {"name": "Deposit box", "ops": [None, " deposit ", None, None, None]},         # trimmed, case ignored: slot 2
+    904: {"name": "Range", "ops": ["Cook-at", None, None, None, None]},
+    905: {"name": None, "ops": ["Deposit", None, None, None, None]},                   # no name: not a deposit box
+    906: {"name": "Stove", "ops": ["Use", "Cook", "Cook", None, None]},                # only the first Cook: slot 2
+}}
+REAL_TS = o.type_sweeps(HERE_ROOT)
+want("type sweeps: both loops are in the real code, with their labels and the deposit box's three names",
+     REAL_TS == [("Cook", None), ("deposit", {"bank deposit box", "deposit box", "bank deposit chest"})])
+tb = TB()
+o.bind_type_sweeps(HERE_ROOT, tb, TS_TYPES)
+want("type sweeps: 36077 Cook and 36086 Deposit are bound in slot 1", {(36077, 1), (36086, 1)} <= tb.got)
+want("type sweeps: a 'Deposit' on another name, 'Deposit-all', 'Cook-at', no name and another label are not bound",
+     not {k for k, _ in tb.got} & {900, 901, 902, 904, 905})
+want("type sweeps: the game's slot (trimmed, case ignored; the first match only)",
+     (903, 2) in tb.got and (906, 2) in tb.got and (906, 3) not in tb.got)
+saved = o.TYPE_SWEEPS
+try:
+    o.TYPE_SWEEPS = []
+    tb0 = TB()
+    o.bind_type_sweeps(HERE_ROOT, tb0, TS_TYPES)
+    want("type sweeps must-fail: without the rows 36077 and 36086 are not bound (op_new reports them)", not tb0.got)
+finally:
+    o.TYPE_SWEEPS = saved
+COOK_KT, DEPOSIT_KT = (p for p, *_ in o.TYPE_SWEEPS)
+
+
+def real_lf(path):
+    with open(os.path.join(HERE_ROOT, path), encoding="utf-8", newline="") as f:
+        return f.read().replace("\r\n", "\n")
+
+
+def swept_with(changes):
+    """type_sweeps on a copy of the two real sources, each with its (old, new) replacements made exactly once."""
+    with tempfile.TemporaryDirectory() as d:
+        for path in (COOK_KT, DEPOSIT_KT):
+            text = real_lf(path)
+            for old, new in changes.get(path, ()):
+                if text.count(old) != 1:
+                    return f"the case's text is in {path} {text.count(old)} times"
+                text = text.replace(old, new)
+            os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
+            with open(os.path.join(d, path), "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+        return o.type_sweeps(d)
+
+
+want("type sweeps: an unchanged copy of both sources keeps both loops", swept_with({}) == REAL_TS)
+want("type sweeps: CRLF sources keep both loops",
+     (lambda d: [os.makedirs(os.path.dirname(os.path.join(d, p)), exist_ok=True) or
+                 open(os.path.join(d, p), "w", encoding="utf-8", newline="").write(real_lf(p).replace("\n", "\r\n"))
+                 for p in (COOK_KT, DEPOSIT_KT)] and o.type_sweeps(d))(tempfile.mkdtemp()) == REAL_TS)
+# The call at startup() taken out: the definition still reads "bindHeatSources()", the call line is what counts.
+want("type sweeps must-fail: Cooking's startup() without the bindHeatSources() call binds no Cook",
+     swept_with({COOK_KT: [("    override fun ScriptContext.startup() {\n        bindHeatSources()\n",
+                            "    override fun ScriptContext.startup() {\n")]})
+     == [("deposit", {"bank deposit box", "deposit box", "bank deposit chest"})])
+# A line added inside a loop's head (a new skip): the block is broken, the loop counts no more.
+want("type sweeps must-fail: a `continue` added in Cooking's loop binds no Cook",
+     swept_with({COOK_KT: [("            val heat = type.heatSource()",
+                            "            if (type.id < 0) continue\n            val heat = type.heatSource()")]})
+     == [("deposit", {"bank deposit box", "deposit box", "bank deposit chest"})])
+want("type sweeps must-fail: a `continue` added in the deposit box loop binds no deposit",
+     swept_with({DEPOSIT_KT: [("            val op = type.op.indexOfFirst",
+                               "            if (type.id < 0) continue\n            val op = type.op.indexOfFirst")]})
+     == [("Cook", None)])
+want("type sweeps must-fail: an early return in bindCookOp, above its `when (op)`, binds no Cook",
+     swept_with({COOK_KT: [("    ) {\n        when (op) {\n            1 -> if (!isLocOpBound",
+                            "    ) {\n        if (op > 0) return\n        when (op) {\n            1 -> if (!isLocOpBound")]})
+     == [("deposit", {"bank deposit box", "deposit box", "bank deposit chest"})])
+want("type sweeps must-fail: an early return in bindLocOp, above its isClaimed check, binds no deposit",
+     swept_with({DEPOSIT_KT: [("            }\n        if (eventBus.isClaimed(event, type.id)) {",
+                               "            }\n        if (op > 0) return false\n        if (eventBus.isClaimed(event, type.id)) {")]})
+     == [("Cook", None)])
+want("type sweeps must-fail: a fourth deposit box name (a changed line) binds no deposit",
+     swept_with({DEPOSIT_KT: [('|| name == "bank deposit chest"', '|| name == "bank deposit chest" || name == "bank chest"')]})
+     == [("Cook", None)])
+want("type sweeps must-fail: a loop line commented out binds nothing",
+     swept_with({COOK_KT: [("            if (cookOp >= 0) {\n", "            // if (cookOp >= 0) {\n")],
+                 DEPOSIT_KT: [("                bound++\n", "                // bound++\n")]}) == [])
+want("type sweeps: a comment or blank line added inside a block changes nothing",
+     swept_with({COOK_KT: [("            if (cookOp >= 0) {\n", "\n            // note\n            if (cookOp >= 0) {\n")]})
+     == REAL_TS)
+
 with tempfile.TemporaryDirectory() as d:
     def call(args, cwd=None, timeout=0):
         return subprocess.CompletedProcess(args, 1, "", "boom")

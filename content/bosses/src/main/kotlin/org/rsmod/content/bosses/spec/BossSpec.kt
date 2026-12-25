@@ -262,6 +262,8 @@ public object BossSpecFiles {
             "deranged_archaeologist",
             "araxxor",
             "hespori",
+            "crystalline_hunllef",
+            "the_mimic",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */

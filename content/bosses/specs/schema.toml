@@ -183,3 +183,20 @@ lava_antifire_percent = { type = "int", source = "estimate", probe = '(?is)antif
 soul_first_ticks = { type = "int", source = "estimate", probe = '(?is)souls?.{0,160}?first.{0,60}?(\d+ ticks)' }
 soul_gap_ticks = { type = "int", source = "estimate", probe = '(?is)souls?.{0,160}?(\d+ ticks) apart' }
 turn_attacks = { type = "int", source = "estimate", probe = '(?is)(?:turns?|rotates?|switch(?:es)?) (?:to )?(?:a |another |the next )?(?:quadrant|side|direction).{0,80}?(?:every|after) (\d+)' }
+unprayed_max_t0 = { type = "int", source = "estimate", probe = '(?is)hunllef.{0,200}?(?:without|no) (?:protection )?prayer.{0,120}?max(?:imum)? hit (?:of )?(\d+)' }
+unprayed_max_t3 = { type = "int", source = "estimate", probe = '(?is)hunllef.{0,200}?(?:without|no) (?:protection )?prayer.{0,200}?T1.{0,80}?(\d+)' }
+unprayed_max_t6 = { type = "int", source = "estimate", probe = '(?is)hunllef.{0,200}?(?:without|no) (?:protection )?prayer.{0,200}?T2.{0,80}?(\d+)' }
+unprayed_max_t9 = { type = "int", source = "estimate", probe = '(?is)hunllef.{0,200}?(?:without|no) (?:protection )?prayer.{0,200}?T3.{0,80}?(\d+)' }
+tornado_every_min = { type = "int", source = "estimate", probe = '(?is)tornado(?:es)?.{0,200}?every (\d+)(?: ?- ?\d+)? attacks' }
+tornado_every_max = { type = "int", source = "estimate", probe = '(?is)tornado(?:es)?.{0,200}?every \d+ ?- ?(\d+) attacks' }
+prayer_off_one_in = { type = "int", source = "estimate", probe = '(?is)(?:turns off|disabl\w+) prayers?.{0,200}?(1/\d+|\d+%)' }
+prayer_off_cooldown_ticks = { type = "int", source = "estimate", probe = '(?is)(?:turns off|disabl\w+) prayers?.{0,200}?(?:cooldown|again for) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+floor_first_ticks = { type = "int", source = "estimate", probe = '(?is)floor.{0,200}?first.{0,80}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+floor_warn_ticks_1 = { type = "int", source = "estimate", probe = '(?is)(?:blue|highlighted).{0,160}?(?:for|after) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+floor_cycle_ticks_1 = { type = "int", source = "estimate", probe = '(?is)orange.{0,160}?(?:for|lasts?) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+floor_warn_ticks_2 = { type = "int", source = "estimate", probe = '(?is)(?:blue|highlighted).{0,160}?(?:for|after) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+floor_cycle_ticks_2 = { type = "int", source = "estimate", probe = '(?is)orange.{0,160}?(?:for|lasts?) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+floor_warn_ticks_3 = { type = "int", source = "estimate", probe = '(?is)(?:blue|highlighted).{0,160}?(?:for|after) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+floor_cycle_ticks_3 = { type = "int", source = "estimate", probe = '(?is)orange.{0,160}?(?:for|lasts?) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+floor_damage_min = { type = "int", source = "estimate", probe = '(?is)orange tiles?.{0,200}?(\d+) ?(?:-|to) ?\d+ damage' }
+floor_damage_max = { type = "int", source = "estimate", probe = '(?is)orange tiles?.{0,200}?\d+ ?(?:-|to) ?(\d+) damage' }

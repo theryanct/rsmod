@@ -12,8 +12,10 @@ import org.rsmod.game.hit.HitType
  * Built with the Tormented Demon (Wiki: "Every 150 health lost since their last prayer swap ... they will change their
  * protection prayer to the last combat style they were damaged with, and will stop attacking for 6 ticks"); demonic
  * gorillas take it with [minHits] 4 and 70 damage (Wiki: they switch "when they have been dealt damage at least four
- * times, and been dealt 70 or more damage"), and the Hunllef with its own numbers. The caller owns the npc's hit modifier and
- * calls [blocks] there and [hurt] for each hit that dealt damage, [start] on spawn and [stop] when he dies or resets.
+ * times, and been dealt 70 or more damage"), and the Hunllef with [countsZeros] (Wiki: "Every sixth off-prayer attack
+ * ... including attacks which deal zero damage"). The caller owns the npc's hit modifier and calls [blocks] there and
+ * [hurt] for each hit that dealt damage (with [countsZeros]: each hit his prayer didn't block), [start] on spawn and
+ * [stop] when he dies or resets.
  */
 public class BossPrayerSwitch(
     private val styles: List<HitType>,
@@ -21,12 +23,23 @@ public class BossPrayerSwitch(
     private val pauseTicks: Int,
     /** Hits that dealt damage needed since his last switch, as well as [switchAfterDamage]; 1: damage alone (TD). */
     private val minHits: Int = 1,
+    /**
+     * Opt-in: a hit of 0 counts too, so he switches after [minHits] hits however much they dealt; then
+     * [switchAfterDamage] must be 0. Off (TD, the gorillas): only hits that dealt damage count. Before [show], so a
+     * caller's trailing lambda stays [show].
+     */
+    private val countsZeros: Boolean = false,
     /** How his prayer shows: null, the overhead icon; else this (demonic gorillas change npc id, BossStyleForms). */
     private val show: ((Npc, HitType) -> Unit)? = null,
 ) {
     init {
         require(styles.isNotEmpty() && HitType.Typeless !in styles) { "a prayer switch protects melee, ranged or magic" }
-        require(switchAfterDamage > 0) { "switchAfterDamage must be above 0" }
+        if (countsZeros) {
+            require(switchAfterDamage == 0) { "a switch that counts zeros goes by minHits alone: switchAfterDamage 0" }
+            require(minHits > 1) { "a switch that counts zeros needs minHits above 1" }
+        } else {
+            require(switchAfterDamage > 0) { "switchAfterDamage must be above 0" }
+        }
         require(pauseTicks >= 0) { "pauseTicks can't be negative" }
         require(minHits >= 1) { "minHits must be at least 1" }
     }
@@ -62,8 +75,10 @@ public class BossPrayerSwitch(
      * True: he switched.
      */
     public fun hurt(npc: Npc, type: HitType, damage: Int): Boolean {
-        if (damage <= 0 || npc !in protecting) return false
-        val total = (taken[npc] ?: 0) + damage
+        if ((damage <= 0 && !countsZeros) || npc !in protecting) return false
+        // A hit into his prayer never counts (TD and the gorillas zero those already, so it's the same for them).
+        if (blocks(npc, type)) return false
+        val total = (taken[npc] ?: 0) + maxOf(damage, 0)
         val count = (hits[npc] ?: 0) + 1
         if (total < switchAfterDamage || count < minHits) {
             taken[npc] = total
