@@ -199,13 +199,13 @@ class PhantomMuspahRouteTest {
     private companion object {
         /**
          * Wiki "Phantom Muspah/Strategies": ranged is the style to use (the twisted bow among its gear); the end game set is
-         * 99s. Food and doses: an estimate of a trip (21 anglerfish and 6 prayer potions fill the inventory).
+         * 99s. Food and doses: an estimate of a trip (putOn's 3 anglerfish, 19 more and 6 prayer potions fill the inventory).
          */
         val KIT =
             FightKit(
                 CombatGear.END_GAME_RANGED,
                 "Wiki, Phantom Muspah/Strategies: ranged with Protect from Missiles, Magic against his orb (supplies an estimate)",
-                food = 21,
+                food = 19,
                 pray = MISSILES_PRAYER,
                 restores = 6,
             )

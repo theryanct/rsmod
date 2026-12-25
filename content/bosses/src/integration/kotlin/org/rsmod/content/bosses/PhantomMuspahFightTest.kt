@@ -189,6 +189,8 @@ class PhantomMuspahFightTest {
             script.force(boss, State.Shielded)
             boss.actionDelay = Int.MAX_VALUE
             val fight = checkNotNull(script.fightOf(boss))
+            // Below his maximum, so his Soul Split heal shows (it stops at his base hitpoints).
+            boss.hitpoints = HURT_HP
             val hp = boss.hitpoints
             hit(boss, 40)
             check(boss.hitpoints == hp && fight.shield == PhantomMuspahScript.SHIELD) { "hp ${boss.hitpoints} shield ${fight.shield}" }
@@ -369,6 +371,7 @@ class PhantomMuspahFightTest {
         const val PLAYER_HP = 99
         const val CLOCK_WARMUP = 10
         const val SLAMS = 8
+        const val HURT_HP = 100
         const val FREE_SAMPLE = 40
         /** The arena's inside check (4 ticks) and the reset, with room. */
         const val RESET_TICKS = 8

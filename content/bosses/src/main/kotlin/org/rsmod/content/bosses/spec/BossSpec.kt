@@ -262,6 +262,7 @@ public object BossSpecFiles {
             "deranged_archaeologist",
             "araxxor",
             "hespori",
+            "phantom_muspah",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
