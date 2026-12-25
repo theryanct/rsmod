@@ -230,7 +230,16 @@ class MimicFightTest {
             val boss = enter(deps)
             player.placeAt(from)
             // A login inside the arena is moved to its safe logout tile (BossArena): put the second player back.
-            val near = beside?.let { registerPlayer(coords = it).apply { placeAt(it) } }
+            // Base and current hitpoints together: a current far above the base overflowed his headbar's fill (run
+            // 51825559492: startFill 2910, at most 255).
+            val near =
+                beside?.let {
+                    registerPlayer(coords = it).apply {
+                        placeAt(it)
+                        setBaseLevel(stats.hitpoints, PLAYER_HP)
+                        setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    }
+                }
             if (near != null) check(NpcAttackChoosers.meleeReach(boss, near)) { "the second player at $beside isn't beside him at ${boss.coords}" }
             BossSpecEngine.fired.clear()
             KillLog.melees.clear()
@@ -334,18 +343,21 @@ class MimicFightTest {
 
     /**
      * The live game's side of CI 51824329984 (npc blocks west and south of him): our code leaves none behind. After his
-     * minions came, his step onto the player, his death and the room's reset, no tile of his room carries an npc block.
+     * step onto the player, his minions, his death and the room's reset, no tile of his room carries an npc block. The
+     * step comes first: with the minions up they fight the player from the tiles beside them, which are his step's
+     * leading row, and the npc blocks there refuse the step (run 51825559492: he never stepped).
      */
     @Test
     fun GameTestState.`his step, his death and the reset leave no npc block in his room`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = enter(deps)
+            val home = boss.coords
+            forced(deps, boss, "step")
+            advanceUntil({ boss.coords != home }, timeoutTicks = WAIT_TICKS) {
+                "he never stepped: at ${boss.coords}, mode ${boss.mode}; his edges ${edges(deps, boss)}"
+            }
             candy(deps, boss)
             advanceUntil({ MimicScript.live!!.minionsOf(boss).size == 3 }, timeoutTicks = WAIT_TICKS) { "no minions" }
-            val home = boss.coords
-            player.placeAt(STAND)
-            forced(deps, boss, "step")
-            advanceUntil({ boss.coords != home }, timeoutTicks = WAIT_TICKS) { "he never stepped: at ${boss.coords}" }
             killNpc(boss)
             player.teleport(OUTSIDE)
             awaitReset(deps)

@@ -60,7 +60,8 @@ class MimicRouteTest {
                 standAt(STREET, teleport = true)
                 with(KIT) { pack() }
                 // Wiki Strategies, melee: "The player should enter the fight fully potted up", with Super strength and
-                // Super attack potions; drunk outside the casket, as a player does before the Search.
+                // Super attack potions; drunk outside the casket, as a player does before the Search (after the pack,
+                // which sets the levels).
                 for (potion in BOOSTS) {
                     give(potion)
                     heldOp(potion, "Drink")
@@ -214,12 +215,15 @@ class MimicRouteTest {
         const val KILL_TICKS = 800
         /** His death sequence and the kill's count (NpcDeath, then the collection log). */
         const val DEATH_TICKS = 12
-        /** Estimate (unsourced): a normal trip's food, after the end game set's own. */
+        /**
+         * Estimate (unsourced): a normal trip's food, after the end game set's own; 18, so the two potions fit (with 20 the
+         * pack was full: run 51825559492).
+         */
         val KIT =
             FightKit(
                 CombatGear.END_GAME_MELEE,
                 "Wiki The Mimic/Strategies: a high-levelled player in high-end gear; the end game set; his tip: pray melee",
-                food = 20,
+                food = 18,
                 pray = "protect_from_melee",
                 restores = 4,
             )
