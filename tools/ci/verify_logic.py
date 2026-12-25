@@ -543,3 +543,30 @@ def suite(run_id, event, conclusion, prefix, jobs, found, artifact, counts, ev_r
             problems.append("integration test files without results (integ_evidence)")
     detail = f"run {run_id} {prefix.strip(' /')} suite" + (f": {'; '.join(problems)}" if problems else " green")
     return (not problems), lines, detail
+
+
+# A short release run stands its boot job's static steps down on a BOOTSTATIC twin (focused-integ.yml's boot-static job, the
+# same tree): the signal lines those steps print are then in the twin's log, not the head's (12-25, carrier c3c51b5a9 / run
+# 51723858694). local_check.py prints them there as `LOCAL-CHECK-SIGNAL <step>: <line>`, only for a step that ran green.
+SIGNAL_PREFIX = "LOCAL-CHECK-SIGNAL "
+TWIN_JOB = "boot-static"
+
+
+def short_twin_signals(found, mode, reuse_state, twin_log, hit):
+    """found {signal: text or None} from the head's own log (job boot). In mode=short, with reuse_lines.check ok and a
+    BOOTSTATIC twin (green, same tree, a real source: reuse_lines decides all three), a missing signal counts when the
+    twin's boot-static job printed it on a LOCAL-CHECK-SIGNAL line. hit = verify_modes.signal_hit (echo lines never count).
+    twin_log [(job, text)] or None. Anything else leaves every missing signal missing. -> found, with those filled."""
+    out = dict(found)
+    if mode != "short" or not reuse_state or reuse_state[0] is not True or twin_log is None:
+        return out
+    twin = (reuse_state[2] or {}).get("BOOTSTATIC")
+    if not twin:
+        return out
+    texts = [t for j, t in twin_log if j == TWIN_JOB and t.startswith(SIGNAL_PREFIX)]
+    for s, v in found.items():
+        if v is None:
+            t = next((t for t in texts if hit(s, t)), None)
+            if t is not None:
+                out[s] = f"twin run {twin['run']} {TWIN_JOB}: {t}"
+    return out

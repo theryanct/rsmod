@@ -261,8 +261,15 @@ class Run:
         return hits[-1] if hits else None
 
     def signals(self, signals, job=None):
-        return {s: next((t for j, t in self.log() if (job is None or j.startswith(job)) and vm.signal_hit(s, t)), None)
-                for s in signals}
+        found = {s: next((t for j, t in self.log() if (job is None or j.startswith(job)) and vm.signal_hit(s, t)), None)
+                 for s in signals}
+        if job == rl.BOOT_JOB and any(v is None for v in found.values()) and self.mode() == "short":
+            # A short release's boot steps stood down on a BOOTSTATIC twin: their signal lines are in the twin's log.
+            state = self.reuse()
+            twin = (state[2] or {}).get("BOOTSTATIC") if state and state[0] is True else None
+            log = Run({"databaseId": int(twin["run"]), "status": "completed"}).own_log() if twin else None
+            found = vl.short_twin_signals(found, "short", state, log, vm.signal_hit)
+        return found
 
     def xml(self, names, tmp):
         """First artifact of `names` that downloads with >= 1 TEST-*.xml -> (dir, name)."""
