@@ -326,6 +326,9 @@ constructor(
     /** The heals of her running Frost Storm so far (null: none running). */
     public fun stormHeals(fight: Fight): Int? = blue.specialOf(fight)?.takeIf { !it.full }?.heals
 
+    /** The storms of her running Frost Storm. */
+    public fun storms(fight: Fight): List<Npc> = blue.specialOf(fight)?.storms?.map { it.npc }.orEmpty()
+
     /** The fight whose chamber [player] stands in. */
     public fun fightOf(player: Player): Fight? = fights.values.firstOrNull { specs.getValue(it.moon).contains(player.coords) }
 
@@ -346,11 +349,13 @@ constructor(
         public const val CURSE_MAX: Int = 127
         public const val CURSE_DECAY: Int = 2
         public const val CURSE_DECAY_TICKS: Int = 5
+        /** Estimate (the Wiki gives no number): the ticks from her kill until the player stands in the next camp. */
         public const val LEAVE_TICKS: Int = 7
 
         /** South-west tile of each 2x2 sigil from the Moon's south-west tile, new moon first, clockwise (estimate). */
         public val GLYPH_OFFSETS: List<Pair<Int, Int>> = listOf(3 to -2, 0 to -2, -2 to 0, -2 to 3, 0 to 5, 3 to 5, 5 to 3, 5 to 0)
 
+        /** Estimates: a walkable tile by each campsite's cooking stove (the Wiki names the caverns, not the tiles). */
         public val ANCIENT_PRISON_CAMP: CoordGrid = CoordGrid(1351, 9582, 0)
         public val STREAMBOUND_CAMP: CoordGrid = CoordGrid(1512, 9692, 0)
         public val EARTHBOUND_CAMP: CoordGrid = CoordGrid(1376, 9709, 0)

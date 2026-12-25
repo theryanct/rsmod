@@ -50532,6 +50532,9 @@ examine = 'Yours might be somewhere in there...'
 # The Weapon Freeze's ice block's own rig (skel 2234): the shard's strike as its attack (it never attacks), its forming as its defend.
 attack_anim = 11040
 defend_anim = 11029
+# No seq named death on this rig, so its shatter plays (vfx_djinn_blue_ice_block_explode_01, skel 2234, 2 ticks);
+# the block never dies in the fight (hits on it do 0; the fight removes it).
+death_anim = 11035
 
 [[config]]
 npc = 'pmoon_boss_icicle_2'
@@ -50539,6 +50542,9 @@ examine = 'Yours might be somewhere in there...'
 # The Weapon Freeze's ice block's own rig (skel 2234): the shard's strike as its attack (it never attacks), its forming as its defend.
 attack_anim = 11040
 defend_anim = 11029
+# No seq named death on this rig, so its shatter plays (vfx_djinn_blue_ice_block_explode_01, skel 2234, 2 ticks);
+# the block never dies in the fight (hits on it do 0; the fight removes it).
+death_anim = 11035
 
 [[config]]
 npc = 'pmoon_boss_icicle_3'
@@ -50546,13 +50552,19 @@ examine = 'Yours might be somewhere in there...'
 # The Weapon Freeze's ice block's own rig (skel 2234): the shard's strike as its attack (it never attacks), its forming as its defend.
 attack_anim = 11040
 defend_anim = 11029
+# No seq named death on this rig, so its shatter plays (vfx_djinn_blue_ice_block_explode_01, skel 2234, 2 ticks);
+# the block never dies in the fight (hits on it do 0; the fight removes it).
+death_anim = 11035
 
 [[config]]
 npc = 'pmoon_boss_icicle_uncracked'
 examine = 'Yours might be somewhere in there...'
-# The Weapon Freeze's ice block's own rig (skel 2234): the shard's strike as its attack (it never attacks), its forming as its defend.
+# The Weapon Freeze's ice block's own rig (skel 2234): the shard's strike as its attack (it never attacks), its uncracked look as its defend.
 attack_anim = 11040
 defend_anim = 11033
+# No seq named death on this rig, so its shatter plays (vfx_djinn_blue_ice_block_explode_01, skel 2234, 2 ticks);
+# the block never dies in the fight (hits on it do 0; the fight removes it).
+death_anim = 11035
 
 [[config]]
 npc = 'pmoon_boss_icicle_cracked'
@@ -50560,6 +50572,9 @@ examine = "Your weapon isn't in there anymore!"
 # The Weapon Freeze's ice block's own rig (skel 2234): the shard's strike as its attack (it never attacks), its forming as its defend.
 attack_anim = 11040
 defend_anim = 11029
+# No seq named death on this rig, so its shatter plays (vfx_djinn_blue_ice_block_explode_01, skel 2234, 2 ticks);
+# the block never dies in the fight (hits on it do 0; the fight removes it).
+death_anim = 11035
 
 [[config]]
 npc = 'moss_lizard'

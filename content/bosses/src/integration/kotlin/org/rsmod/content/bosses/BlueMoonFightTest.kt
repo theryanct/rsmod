@@ -25,6 +25,8 @@ import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.setActiveMoveSpeed
+import org.rsmod.api.player.vars.varMoveSpeed
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -32,10 +34,14 @@ import org.rsmod.content.bosses.moons.BlueMoon
 import org.rsmod.content.bosses.moons.LunarChestScript
 import org.rsmod.content.bosses.moons.Moon
 import org.rsmod.content.bosses.moons.MoonsOfPerilScript
+import org.rsmod.content.bosses.spec.BossSpecException
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossHitLandsEvent
 import org.rsmod.content.bosses.toolkit.BossMovesScript
+import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
@@ -47,6 +53,9 @@ import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.movement.MoveSpeed
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.varbit.VarBitTypeList
@@ -70,7 +79,14 @@ import org.rsmod.routefinder.flag.CollisionFlag
 class BlueMoonFightTest {
     class Deps
     @Inject
-    constructor(val npcs: NpcList, val collision: CollisionFlagMap, val clock: MapClock, val varbits: VarBitTypeList)
+    constructor(
+        val npcs: NpcList,
+        val collision: CollisionFlagMap,
+        val clock: MapClock,
+        val varbits: VarBitTypeList,
+        val attacks: BossSpecAttacks,
+        val locTypes: LocTypeList,
+    )
 
     @Test
     fun GameTestState.`her hits reach a player on the glyph and nothing of hers lands off it`() =
@@ -248,7 +264,7 @@ class BlueMoonFightTest {
         }
 
     /**
-     * The ice blocks never die (npc_anim_skeletons_allow.tsv: their rig has no death seq): every hit on them is zeroed.
+     * The ice blocks never die: every hit on them is zeroed (their death_anim, their rig's shatter, never plays here).
      * Every way a player damages them here is a queued hit of these four types: melee, ranged and magic attacks, their
      * specials, a thrall's hit (typeless) and a cannon's (ranged) go through the same npc hit modifier, so a big hit of
      * each type stands for them all. They go when the freeze ends.
@@ -303,6 +319,119 @@ class BlueMoonFightTest {
             relog()
             advance(ticks = RESET_TICKS)
             check(blocks.none { it.isSlotAssigned }) { "a block stayed after the player logged out" }
+        }
+
+    @Test
+    fun GameTestState.`a storm's walk gives back the player's own run setting, off or on`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            boss.actionDelay = Int.MAX_VALUE
+            for (before in listOf(MoveSpeed.Walk, MoveSpeed.Run)) {
+                player.setActiveMoveSpeed(before)
+                fight.fullMoonNext = false
+                script().special(fight)
+                var waited = 0
+                while (script().storms(fight).isEmpty() && waited++ < STORM_WAIT) advance(ticks = 1)
+                val storm = checkNotNull(script().storms(fight).firstOrNull()) { "no storm came" }
+                player.placeAt(storm.coords)
+                advance(ticks = 1)
+                check(player.varMoveSpeed == MoveSpeed.Walk) { "the storm's hit didn't make the player walk" }
+                player.placeAt(script().glyph(fight))
+                advance(ticks = BlueMoon.FORCED_WALK_TICKS + 2)
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                check(player.varMoveSpeed == before) { "run setting ${player.varMoveSpeed} after the storm's walk, before $before" }
+                // The storm's end, for the next round.
+                waited = 0
+                while (fight.special && waited++ < STORM_WAIT) {
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    advance(ticks = 1)
+                }
+            }
+        }
+
+    /**
+     * With no room in the pack for the weapon (the Wiki says nothing of a full pack): it stays worn, never dropped or
+     * lost, and the player's hits on the glyph's block count as punches.
+     */
+    @Test
+    fun GameTestState.`weapon freeze with a full pack keeps the weapon worn and its hits break the block`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            boss.actionDelay = Int.MAX_VALUE
+            val sword = objTypes.values.first { it.internalName == "bronze_sword" }
+            val filler = objTypes.values.first { it.internalName == "bones" }
+            player.worn[Wearpos.RightHand.slot] = InvObj(sword)
+            for (i in 0 until player.inv.size) player.inv[i] = InvObj(filler)
+            fight.fullMoonNext = true
+            script().special(fight)
+            assertMessageSent(BlueMoon.FULL_PACK_MESSAGE)
+            check(player.worn[Wearpos.RightHand.slot]?.id == sword.id) { "the weapon left the hand with a full pack" }
+            check(player.inv.count(filler) == player.inv.size) { "the pack changed" }
+            val block = checkNotNull(script().iceBlocks(fight).second) { "no block on the glyph" }
+            repeat(BLOCK_PUNCHES) {
+                block.queueHit(player, 1, HitType.Melee, 1)
+                advance(ticks = 2)
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            }
+            check(script().freezeOf(fight, player)?.second == true) { "the kept weapon's hits didn't break the block: ${script().freezeOf(fight, player)}" }
+            check(player.worn[Wearpos.RightHand.slot]?.id == sword.id) { "the weapon left the hand" }
+        }
+
+    @Test
+    fun GameTestState.`flat armour -5 makes a player's real melee hit on her 5 higher`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            boss.actionDelay = Int.MAX_VALUE
+            val before = boss.hitpoints
+            boss.queueHit(player, 1, HitType.Melee, MELEE_HIT)
+            advance(ticks = 2)
+            check(before - boss.hitpoints == MELEE_HIT + 5) { "a $MELEE_HIT melee hit took ${before - boss.hitpoints}" }
+        }
+
+    @Test
+    fun `a chain's miss makes every hit after it miss, unrolled`() {
+        var rolled = 0
+        fun stack(chain: Boolean, rolls: List<Boolean>): List<Boolean> {
+            var missed = false
+            return rolls.map { roll ->
+                BossAttackRules.chainLands(chain, missed) { rolled++; roll }.also { if (!it) missed = true }
+            }
+        }
+        check(stack(chain = true, listOf(true, false, true)) == listOf(true, false, false)) { "chain: a hit after a miss landed" }
+        check(rolled == 2) { "a hit after the miss was rolled: $rolled rolls" }
+        check(stack(chain = false, listOf(true, false, true)) == listOf(true, false, true)) { "without chain each hit rolls by itself" }
+    }
+
+    @Test
+    fun GameTestState.`lands_if is refused for a quest boss, whose hooks nothing answers`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val listed = BossSpecLoader.load(BlueMoon.KEY)
+            deps.attacks.check(listed)
+            val refused = runCatching { deps.attacks.check(listed.copy(questBoss = true)) }.exceptionOrNull()
+            check(refused is BossSpecException && "lands_if is for a listed boss" in refused.message!!) { "$refused" }
+        }
+
+    @Test
+    fun GameTestState.`her subdued mark survives a relog and the chest pays it once`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            boss.actionDelay = Int.MAX_VALUE
+            player.placeAt(script().glyph(fight(boss)))
+            kill(boss)
+            val subdued = varbit(deps, "pmoon_boss_blue_dead")
+            check(player.vars[subdued] == 1) { "she isn't subdued" }
+            advance(ticks = MoonsOfPerilScript.LEAVE_TICKS + 2)
+            relog()
+            check(player.vars[subdued] == 1) { "her subdued mark didn't survive the relog" }
+            claim(deps)
+            check(player.vars[subdued] == 0) { "the claim left her mark" }
+            val paid = player.inv.occupiedSpace()
+            check(paid > 0) { "the claim paid nothing" }
+            claim(deps)
+            assertMessageSent(LunarChestScript.EMPTY_MESSAGE)
+            check(player.inv.occupiedSpace() == paid) { "a second claim paid again" }
         }
 
     class ChestDeps @Inject constructor(val chest: LunarChestScript)
@@ -384,6 +513,21 @@ class BlueMoonFightTest {
         for (i in 0 until player.inv.size) if (player.inv[i]?.id == obj.id) player.inv[i] = null
     }
 
+    /** The Lunar Chest's Claim, from beside it (its op as the chest's loc type has it). */
+    private fun GameTestScope.claim(deps: Deps) {
+        val type = deps.locTypes.values.first { it.internalName == CHEST }
+        val chest = checkNotNull(findLoc(CHEST_NEAR, type)) { "no $CHEST by $CHEST_NEAR" }
+        val bound = BoundLocInfo(chest, type)
+        player.placeAt(CHEST_NEAR)
+        when (type.op.indexOfFirst { it.equals("Claim", ignoreCase = true) } + 1) {
+            1 -> player.opLoc1(bound)
+            2 -> player.opLoc2(bound)
+            3 -> player.opLoc3(bound)
+            else -> error("$CHEST has no Claim: ${type.op.toList()}")
+        }
+        advance(ticks = CLAIM_TICKS)
+    }
+
     private fun GameTestScope.kill(boss: Npc) {
         boss.hitpoints = 1
         boss.queueHit(player, 1, HitType.Magic, 1)
@@ -463,6 +607,11 @@ class BlueMoonFightTest {
         const val RESET_TICKS = 8
         /** The Neypotzli antechamber, outside her chamber. */
         val OUTSIDE = CoordGrid(1440, 9653, 0)
+        const val MELEE_HIT = 10
+        const val CHEST = "chest_sun01_default01"
+        /** Beside the Lunar Chest (BlueMoonRouteTest stands there to claim). */
+        val CHEST_NEAR = CoordGrid(1512, 9579, 0)
+        const val CLAIM_TICKS = 6
         val BURNS = listOf(1, 2, 4, 8, 16, 16)
 
         @Suppress("UNCHECKED_CAST")

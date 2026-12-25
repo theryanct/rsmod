@@ -195,8 +195,11 @@ class BlueMoonRouteTest {
         /** A brazier still out (its multiloc shows Light to this player): its Light. */
         private fun light(p: Player): Boolean {
             if (scope.mapClock.cycle - clickedAt < CLICK_EVERY) return false
-            val unlit = braziers.firstOrNull { (at, varbit) -> p.vars[varbit] == 1 && scope.locRepo.findAll(at).any() } ?: return false
-            val loc = scope.locRepo.findAll(unlit.first).first()
+            // findLocs gives the whole zone: the brazier is the loc on its own tile.
+            val loc =
+                braziers.firstNotNullOfOrNull { (at, varbit) ->
+                    if (p.vars[varbit] != 1) null else scope.findLocs(at).firstOrNull { it.coords == at }
+                } ?: return false
             with(scope) { p.opLoc1(BoundLocInfo(loc, locTypes[loc])) }
             clickedAt = scope.mapClock.cycle
             lit++

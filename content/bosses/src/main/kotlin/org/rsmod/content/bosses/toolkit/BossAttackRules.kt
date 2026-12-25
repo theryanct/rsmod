@@ -196,6 +196,13 @@ public object BossAttackRules {
         return maxOf(0, damage - armour)
     }
 
+    /**
+     * `chain` ([hits]): whether a hit lands, [roll] being its own accuracy roll. With [chain], once a hit before it
+     * missed ([missedBefore]) it misses too, unrolled (the Moons of Peril: "Once the boss misses one of the hits, the
+     * remaining hits in the stack will automatically miss", Wiki "Eclipse Moon").
+     */
+    public fun chainLands(chain: Boolean, missedBefore: Boolean, roll: () -> Boolean): Boolean = if (chain && missedBefore) false else roll()
+
     private fun flatArmourProblems(spec: BossSpec): List<String> {
         val armour = spec.npc.flatArmour ?: return emptyList()
         val problems = ArrayList<String>()
