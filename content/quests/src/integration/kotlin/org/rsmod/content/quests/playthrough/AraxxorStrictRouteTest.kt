@@ -17,7 +17,6 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
-import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.araxxor.AraxxorBrood
@@ -85,7 +84,7 @@ class AraxxorStrictRouteTest {
                     }
                     val npc = checkNotNull(boss) { "he never came at $SPAWN" }
                     assertEquals(SPAWN, npc.coords, "his spawn")
-                    assertEquals(npc.baseHitpointsLvl, npc.hitpoints, "his hitpoints before the fight")
+                    assertEquals(npc.type.hitpoints, npc.hitpoints, "his hitpoints before the fight")
                     for (tile in listOf(SPAWN, ENTRY_LAND, player.coords)) {
                         assertTrue(AraxxorMultiwayScript.multi(tile)) { "$tile in his chamber is not multi-combat" }
                     }
