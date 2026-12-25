@@ -10639,6 +10639,6 @@ tertiary	25521	1	1	0	1	1000	# jar_of_spirits
 main	12823	1	1	0	3	4095	# spectral_sigil
 main	12827	1	1	0	3	4095	# arcane_sigil
 main	12819	1	1	0	1	4095	# elysian_sigil
-# Dark energy core (Corporeal Beast's; Wiki "Dark energy core" Drops: Ashes, 1, Always), by hand (worker 1 12-23)
+# Dark energy core (Corporeal Beast's; Wiki "Dark energy core" Drops: Ashes, 1, Always), by hand
 table	320	# Dark energy core
 always	592	1	1	0	# ashes

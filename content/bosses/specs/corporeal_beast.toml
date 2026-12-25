@@ -3,7 +3,7 @@
 # Hooks corp_drain and corp_split (content/bosses corp/CorporealBeast.kt), with the same script: his draining and splitting spells, the stomp and his
 # heals on their shared 7-tick timer, stat restore, and the dark energy core. The 50% cut on hits that aren't a
 # corpbane weapon on stab is the engine's own (api/combat NpcAttr.CorporealBeast).
-# Scaled for one player (Ryan 12-22: group bosses so one player can fight them): [stats.solo].
+# Scaled for one player (group bosses so one player can fight them): [stats.solo].
 # Not built: the ironman room (the z 4382 copy) and its brazier (rsmod-backlog#1481), the private-instance portal (no
 # instances), the damage overlay, the top-damager rule (one player), the 8+ player regen,
 # a poisoned dark core's slower leech (generic-poison keeps npc poison to itself).
@@ -42,8 +42,8 @@ def_heavy = 100
 immune_poison = true
 immune_venom = true
 
-# One player (each beside the Wiki's), in Ryan's order (hitpoints, then heals, then hits), PROPOSED pending the probe
-# kill and the manager's call: hitpoints 600 of the Wiki's 2000; every heal half (his draining spell's half of its
+# One player (each beside the Wiki's), scaled hitpoints first, then heals, then hits, as far as the solo kill needs
+# (CorporealBeastFightTest, the Strategies' budget melee kit): hitpoints 600 of the Wiki's 2000; every heal half (his draining spell's half of its
 # damage, the empty-room regen's 75 + 10 a time, the dark core's 5-13 a leech); every hit of his a quarter (melee 33,
 # magic 65, draining 55, splitting 40/30 and 30/20, stomp 30-51 on the Wiki). The solo-kill test records a kill.
 [stats.solo]
@@ -122,7 +122,7 @@ effect = "hook"
 params = { name = "corp_split" }
 
 [estimates]
-# The core's jump: 30 client cycles plus 30 a 3 tiles (jmaow's capture; the Wiki only says it jumps).
+# The core's jump: 30 client cycles plus 30 a 3 tiles (an estimate from a capture; the Wiki only says it jumps).
 core_jump_base = 30
 core_jump_per_3 = 30
 

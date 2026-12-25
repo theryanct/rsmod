@@ -46,7 +46,7 @@ import org.rsmod.routefinder.flag.CollisionFlag
 /**
  * The Corporeal Beast's own parts (specs/corporeal_beast.toml runs his stats, his melee and plain spell, the attack
  * weights, drops, the arena and [stats.solo]). Wiki "Corporeal Beast" and "Corporeal Beast/Strategies"; the shapes and
- * timings are jmaow's (CorpAttacks.kt, CorporealBeast.kt), each checked against the Wiki:
+ * timings follow a reference build, each checked against the Wiki:
  * - `corp_drain`: his draining spell, up to [DRAIN_MAX]. When it lands (a 0 included) it drains Magic or Prayer by 1-2
  *   ("Your ... has been slightly drained!") and heals him half its damage.
  * - `corp_split`: his splitting spell at the player's tile, up to [SPLIT_MAX] there and [SPLIT_NEAR_MAX] beside it;

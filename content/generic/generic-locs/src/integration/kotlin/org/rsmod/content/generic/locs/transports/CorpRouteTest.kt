@@ -15,8 +15,8 @@ import org.rsmod.routefinder.reach.ReachStrategy
 /**
  * The way to the Corporeal Beast and back, on the booted server's real map. The cache has two copies of his lair (level
  * 2): the Wiki's public one at z 4254 (his LocLine 2993,4254; the games necklace's 2967,4254; the ironman brazier in its
- * lobby) and the ironman-only one at z 4382 (Shortest Path's cave rows land there, CorpCave sends the cave to the
- * public copy instead). From the Wilderness east of Ferox Enclave to the cave entrance (678); its landing in the lobby
+ * lobby) and the ironman-only one at z 4382 (Shortest Path's cave rows land there, the boss arena's entry, specs/corporeal_beast.toml,
+ * sends the cave to the public copy instead; quests CorporealBeastRouteTest clicks it). From the Wilderness east of Ferox Enclave to the cave entrance (678); its landing in the lobby
  * walks to the passage (677, 3 wide by 5 long, x 2971-2973) and to the cave exit (679); the passage's Go-through lands
  * on its other side's middle tile; from inside his room the passage is reached again; the exit lands beside the
  * entrance, which is reached again. Each walk is a route that ends in the loc's reach, no fallback (printed).
@@ -103,7 +103,7 @@ class CorpRouteTest {
          */
         val FEROX = CoordGrid(3165, 3640, 0)
         val CAVE = CoordGrid(3201, 3679, 0)
-        /** CorpCave: Enter lands here (the public copy, where Shortest Path's ironman row lands in its copy), Exit on [SURFACE_LAND]. */
+        /** The arena's entry: Enter lands here (the public copy, where Shortest Path's ironman row lands in its copy), Exit on [SURFACE_LAND]. */
         val LOBBY_LAND = CoordGrid(2964, 4254, 2)
         val SURFACE_LAND = CoordGrid(3206, 3681, 0)
         val CAVE_EXIT = CoordGrid(2963, 4254, 2)

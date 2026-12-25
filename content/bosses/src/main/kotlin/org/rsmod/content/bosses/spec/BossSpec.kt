@@ -50,7 +50,7 @@ public data class BossSpec(
 }
 
 /**
- * `[stats.solo]` (Ryan 12-22: group bosses scaled so one player can fight them): shares, in percent, of his
+ * `[stats.solo]` (group bosses scaled so one player can fight them): shares, in percent, of his
  * [stats.normal] hitpoints ([hpPercent]), of everything that heals him ([healPercent]: his own heals and his
  * minions' for him), and of the damage he deals ([damagePercent]). Applied on top of [stats.normal], which stays the
  * Wiki's (the importer's drift check reads it).

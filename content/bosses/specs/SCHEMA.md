@@ -97,10 +97,10 @@ def_heavy, immune_poison, immune_venom`
 `damage_percent` (Story 50, Hard 125) and `hp_percent` (default 100). Only the multipliers are
 stored, so Normal stays exact Wiki.
 
-## `[stats.solo]` (person; a group boss scaled for one player, Ryan 12-22)
+## `[stats.solo]` (person; a group boss scaled for one player)
 Opt-in: a spec without it is unchanged (all 100). Each share runs from 1 to 100 of the Wiki's, and the drift check still
 reads `[stats.normal]`. Put each number's Wiki value beside it in a comment. Scale in this order, and only as far as the
-solo-kill test needs: hitpoints, then healing, then max hits (Corporeal Beast: 50 / 50 / 100).
+solo-kill test needs: hitpoints, then healing, then max hits (Corporeal Beast: 30 / 50 / 25).
 - `hp_percent`: his hitpoints at each spawn and respawn; a reset heals him to the scaled full.
 - `heal_percent`: every heal of his (rounded down, never below 1): the toolkit's (`[npc] heal_percent`, `heal_by_damage`,
   `heal`, breakable blocks) and his own script's, which must go through `BossSolo.heal`.

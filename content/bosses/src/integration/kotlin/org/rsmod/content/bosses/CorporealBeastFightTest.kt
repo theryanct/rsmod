@@ -252,10 +252,11 @@ class CorporealBeastFightTest {
                 ticks++
                 lowest = minOf(lowest, player.hitpoints)
             }
-            check(!PROBE) {
-                "PROBE solo kill: $ticks ticks, sharks ${SHARKS - sharks}/$SHARKS, prayer doses ${DOSES - doses}/$DOSES, " +
+            // The kill's record ([stats.solo] is set by it): read from the run's output.
+            println(
+                "CORP-SOLO-KILL $ticks ticks, sharks ${SHARKS - sharks}/$SHARKS, prayer doses ${DOSES - doses}/$DOSES, " +
                     "lowest hp $lowest, magic ${player.magicLvl}/99"
-            }
+            )
         }
 
     private fun GameTestScope.obj(name: String) = objTypes.values.first { it.internalName == name }
@@ -296,9 +297,6 @@ class CorporealBeastFightTest {
     }
 
     private companion object {
-        /** One run to read the kill's numbers; then false. */
-        const val PROBE = true
-
         /** His spawn (Wiki LocLine, the public copy), level 2; the lobby west of the passage; tiles in his room. */
         val SPAWN = CoordGrid(2993, 4254, 2)
         val LOBBY = CoordGrid(2966, 4254, 2)
