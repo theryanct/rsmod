@@ -23,14 +23,15 @@ import sys
 # the imports again and is red when a module is added or left out, so an edit to a helper can't judge unseen.
 ENTRY = ("verify", "early_boot", "short_release", "bundle_check", "rail_rows", "judge_files")
 JUDGE_CODE = (
-    "tools/ci/affected_tests.py", "tools/ci/baseline_ratchet.py", "tools/ci/bundle_check.py", "tools/ci/early_boot.py",
-    "tools/ci/file_trace.py", "tools/ci/gh_logs.py", "tools/ci/integ_evidence.py", "tools/ci/judge_files.py",
+    "tools/ci/affected_tests.py", "tools/ci/baseline_ratchet.py", "tools/ci/bundle_check.py", "tools/ci/daily.py",
+    "tools/ci/early_boot.py", "tools/ci/file_trace.py", "tools/ci/full_count.py", "tools/ci/gh_logs.py", "tools/ci/integ_evidence.py", "tools/ci/judge_files.py",
     "tools/ci/list_keys.py", "tools/ci/op_new.py", "tools/ci/rail_rows.py", "tools/ci/release_evidence.py",
     "tools/ci/reuse_lines.py", "tools/ci/short_release.py", "tools/ci/stage_invisible.py", "tools/ci/ticket_checks.py",
     "tools/ci/tools_only.py", "tools/ci/uses.py", "tools/ci/verify.py", "tools/ci/verify_logic.py", "tools/ci/verify_modes.py",
 )
 # 12-24 (the eight release-3 tips merged): A1's release_evidence.py imports ticket_checks, which imports op_new and
 # file_trace; so they judge too (judge_files_test's closure case went red on the merged tree, as it should).
+# 12-25 (#414): short_release imports daily, which imports full_count; so they judge too.
 # 3.6 D5: the data those modules read that decides (signal strings, sweeps, picks, baselines, allow lists). judge_files_test.py
 # finds every tools/ci or tools/quest-check .tsv/.toml/.txt a JUDGE_CODE module names and is red when one is left out.
 JUDGE_DATA = (

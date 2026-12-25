@@ -2304,7 +2304,7 @@ def daily_proof_cases():
     full = {"id": 51702256729, "path": ".github/workflows/batch-boot.yml", "head_sha": sha, "head_branch": "integ/duke-prep-tools",
             "event": "push", "status": "completed", "conclusion": "success", "created_at": "2026-12-25T01:31:18Z",
             "run_started_at": "2026-12-25T01:31:18Z", "updated_at": "2026-12-25T01:45:40Z", "head_commit": {"tree_id": tree},
-            "head_repository": {"full_name": "theryanct/rsmod"}}
+            "head_repository": {"full_name": "theryanct/rsmod"}, "run_attempt": 1}
     names = {159826229786: "scope", 159826576491: "reused", 159826576631: "base / unit", 159826576673: "base / static",
              159826576718: "boot", 159826578487: "base / ingame", 159827167104: "base / verdict",
              159827249656: "integ / unlock-probes", 159827249720: "integ / shard (2)", 159827249736: "integ / shard (5)",
@@ -2380,6 +2380,10 @@ def daily_proof_cases():
         ("an error annotation", proof(ann=[{"job": "integ / shard (2)", "level": "failure", "message": "x"}])),
         ("a newer red run on the same sha", proof(same_sha=[full, dict(full, id=51702256800, created_at="2026-12-25T02:00:00Z",
                                                                        conclusion="failure")])),
+        ("F2: a re-run (attempt 2)", proof(cands=[dict(full, run_attempt=2)])),
+        ("F2: attempt True", proof(cands=[dict(full, run_attempt=True)])),
+        ("F2: attempt '1'", proof(cands=[dict(full, run_attempt="1")])),
+        ("F2: no attempt", proof(cands=[{k: v for k, v in full.items() if k != "run_attempt"}])),
         ("a red daily without its start time", proof(red_run=dict(red, createdAt=None))),
         ("main's tree unread", proof(main_tree=None)),
         ("no candidate at all", proof(cands=[])),

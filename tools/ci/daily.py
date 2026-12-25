@@ -55,6 +55,10 @@ def full_proof(main_tree, red, candidates, runs_of_sha, jobs_of, log_of, annotat
             continue
         if (c.get("head_commit") or {}).get("tree_id") != main_tree:
             continue
+        # Post-merge review F2 (12-25): a re-run attempt is no proof; only a first attempt that went green by itself.
+        if type(c.get("run_attempt")) is not int or c.get("run_attempt") != 1:
+            tried.append(f"{c.get('id')}: attempt {c.get('run_attempt')!r}, not a first attempt")
+            continue
         made = utc(c.get("created_at"))
         if made is None or made <= after:
             continue
