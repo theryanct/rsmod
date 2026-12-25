@@ -146,7 +146,7 @@ class GemstoneCrabTest {
             player.placeAt(centre(crab))
             player.setBossAutoPrayer(false)
             deps.top.add(crab, player, 500)
-            // Sixteen players who dealt more than a 17th: only the 17th is left out.
+            // The player and the first 15 others are the top 16; the 17th and 18th (others[15] and [16]) are left out.
             val others = (1..17).map { Player() }
             for ((i, other) in others.withIndex()) deps.top.add(crab, other, 100 - i)
             val heard = mutableListOf<String>()
@@ -160,7 +160,8 @@ class GemstoneCrabTest {
             check(shell.coords == crab.coords) { "the shell at ${shell.coords}, he was at ${crab.coords}" }
             check(deps.top.mayTake(shell, player)) { "the top player may not mine" }
             check(others.take(15).all { deps.top.mayTake(shell, it) }) { "one of the next 15 may not mine" }
-            check(!deps.top.mayTake(shell, others.last())) { "the 17th may mine" }
+            check(!deps.top.mayTake(shell, others[15])) { "the 17th (the first one past the top 16) may mine" }
+            check(!deps.top.mayTake(shell, others.last())) { "the 18th may mine" }
             // "about 18 seconds (or 30 ticks) to burrow away ... and respawn", from the start of the burrow.
             val away = GemstoneCrabState.BURROW_TICKS + 1 - anim
             advance(ticks = away)
