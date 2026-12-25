@@ -62,8 +62,9 @@ class BossLootOnLeaveTest {
             repeat(DEATH_WAIT) { advance(ticks = 1) }
             check(KillLog.killed.any { it === boss }) { "his death never ended: hp ${boss.hitpoints}, in the world ${boss.isSlotAssigned}" }
             check(player.collectionLog.kills[KC] == kills + 1) { "the kill didn't count: ${player.collectionLog.kills[KC]}" }
-            val floor = floorNear(deps, at)
-            check(floor.isNotEmpty()) { "no loot where he fell" }
+            // Where he fell, or (NpcDeath: a boss's loot the hero can't reach goes to their tile) under the player outside.
+            val floor = floorNear(deps, at) + floorNear(deps, player.coords)
+            check(floor.isNotEmpty()) { "no loot where he fell ($at) nor under the player (${player.coords})" }
             check(bossesAlive(deps).isEmpty()) { "he is still out with the room empty: ${bossesAlive(deps).map { it.coords }}" }
         }
 
