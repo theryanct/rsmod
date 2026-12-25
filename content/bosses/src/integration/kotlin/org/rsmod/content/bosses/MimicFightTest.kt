@@ -7,16 +7,19 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
@@ -36,12 +39,14 @@ import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -57,7 +62,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class MimicFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions, val npcs: NpcList, val objRepo: ObjRepository)
+    class Deps @Inject constructor(val ai: AiPlayerInteractions, val npcs: NpcList, val objRepo: ObjRepository, val index: AreaIndex)
 
     @Test
     fun `the stomp's damage climbs 1-1-1-2-2-2-3 and stops at 6`() {
@@ -165,6 +170,37 @@ class MimicFightTest {
             check(hurt.isNotEmpty() && hurt.first() in MimicScript.CANDY_MIN..MimicScript.CANDY_MAX) { "candy hits at $FAR: $hurt" }
         }
 
+    /**
+     * Not frozen, he doesn't stand off and throw: he walks in beside the player (not diagonally) and fights there, his
+     * melee or his step onto them; no candy comes while he is away from them.
+     */
+    @Test
+    fun GameTestState.`unfrozen, he walks in from across the room and fights beside the player`() = approach(FAR)
+
+    /** A diagonal off his corner is no melee reach: he steps beside the player instead of throwing from there. */
+    @Test
+    fun GameTestState.`from his corner he steps beside the player and fights there`() = approach(CORNER)
+
+    private fun GameTestState.approach(from: CoordGrid) =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            player.placeAt(from)
+            BossSpecEngine.fired.clear()
+            KillLog.melees.clear()
+            boss.actionDelay = boss.currentMapClock
+            boss.opPlayer2(player, deps.ai)
+            var ticks = 0
+            while (!NpcAttackChoosers.meleeReach(boss, player) && ticks++ < APPROACH_TICKS) {
+                check("${MimicScript.KEY}:candy" !in BossSpecEngine.fired) { "he threw candies from ${boss.coords} at $from instead of coming in" }
+                hold()
+                advance(ticks = 1)
+            }
+            check(NpcAttackChoosers.meleeReach(boss, player)) { "he never came beside the player at $from: he at ${boss.coords}" }
+            advanceUntil({ KillLog.melees.any { it === boss } || "${MimicScript.KEY}:step" in BossSpecEngine.fired }, timeoutTicks = APPROACH_TICKS) {
+                "beside the player he never fought: he at ${boss.coords}, fired ${BossSpecEngine.fired}"
+            }
+        }
+
     /** His minions go for the player and hurt them (he waits meanwhile, and nobody stands under him). */
     @Test
     fun GameTestState.`his minions hurt the player`() =
@@ -241,9 +277,10 @@ class MimicFightTest {
             val boss = enter(deps)
             val at = boss.coords
             killNpc(boss)
+            // Noted drops are on by default: the plank may lie noted.
             val floor = floorNear(deps, at)
-            check(PLANK in floor) { "no plank: $floor" }
-            check((floor - PLANK).size == 1) { "want one roll of the main table beside the plank: $floor" }
+            check(PLANK in floor || NOTED_PLANK in floor) { "no plank: $floor" }
+            check((floor - PLANK - NOTED_PLANK).size == 1) { "want one roll of the main table beside the plank: $floor" }
         }
 
     @Test
@@ -256,8 +293,17 @@ class MimicFightTest {
 
     /* Helpers */
 
-    private fun GameTestScope.prepare() {
+    private fun GameTestScope.prepare(deps: Deps) {
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+        // The live map marks his room multi-combat (multiway.json "The Mimic"); the test map has no areas. Without it his
+        // minions never attacked a player he was fighting (run 51813608728).
+        val zones = HashSet<ZoneKey>()
+        for (x in (ROOM_X step 8) + ROOM_X.last) for (z in (ROOM_Z step 8) + ROOM_Z.last) zones += ZoneKey.from(CoordGrid(x, z, SPAWN.level))
+        // Once per world (the index takes each zone once; a test may enter twice).
+        if (marked !== deps.index) {
+            for (zone in zones) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
+            marked = deps.index
+        }
         allocZoneCollision(OUTSIDE)
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
@@ -268,7 +314,7 @@ class MimicFightTest {
 
     /** In by the arena (on_entry), beside him to the south; he doesn't attack until a test lets him. */
     private fun GameTestScope.enter(deps: Deps): Npc {
-        prepare()
+        prepare(deps)
         player.placeAt(STAND)
         BossArenas.enter(player, MimicScript.KEY)
         player.placeAt(STAND)
@@ -342,11 +388,15 @@ class MimicFightTest {
     class KillLog : PluginScript() {
         override fun ScriptContext.startup() {
             killed.clear()
+            melees.clear()
             onEvent<NpcKilledEvent> { killed += npc }
+            onEvent<NpcAttackHitEvent> { if (type == HitType.Melee) melees += npc }
         }
 
         companion object {
             val killed = ArrayList<Npc>()
+            /** Npcs whose melee attack hit (or missed) the player. */
+            val melees = ArrayList<Npc>()
         }
     }
 
@@ -398,6 +448,15 @@ class MimicFightTest {
         val OUTSIDE = CoordGrid(1645, 3570, 1)
         val MINIONS = setOf(MimicScript.WARRIOR, MimicScript.MAGE, MimicScript.RANGER)
         const val PLANK = "plank_mahogany"
+        const val NOTED_PLANK = "cert_plank_mahogany"
+        /** The area index whose zones [prepare] marked. */
+        var marked: AreaIndex? = null
+        /** multiway.json "The Mimic": x 2710-2729, z 4311-4326, level 1. */
+        val ROOM_X = 2710..2729
+        val ROOM_Z = 4311..4326
+        /** Diagonal off his south-west corner (his 5x5 at 2718-2722 x 4317-4321). */
+        val CORNER = CoordGrid(2717, 4316, 1)
+        const val APPROACH_TICKS = 40
         const val PLAYER_HP = 99
         const val LOW_HP = 30
         const val STOMPS = 7

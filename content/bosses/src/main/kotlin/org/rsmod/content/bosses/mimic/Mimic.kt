@@ -2,10 +2,12 @@ package org.rsmod.content.bosses.mimic
 
 import jakarta.inject.Inject
 import java.util.IdentityHashMap
+import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
@@ -18,6 +20,7 @@ import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackLimits
 import org.rsmod.content.bosses.toolkit.BossHookEvent
 import org.rsmod.content.bosses.toolkit.contains
 import org.rsmod.game.entity.Npc
@@ -116,6 +119,8 @@ constructor(
     private fun end(fight: Fight) {
         fight.over = true
         fights.remove(fight.npc)
+        NpcApRanges.clear(fight.npc)
+        BossAttackLimits.limit(fight.npc, null)
         for (minion in fight.minions.values) {
             if (minion.isSlotAssigned) runCatching { npcRepo.del(minion, Int.MAX_VALUE) }
         }
@@ -207,7 +212,41 @@ constructor(
 
     private fun stompTicks() {
         if (fights.isEmpty()) return
-        for (fight in fights.values.toList()) stomp(fight)
+        for (fight in fights.values.toList()) {
+            stomp(fight)
+            reach(fight)
+        }
+    }
+
+    /**
+     * His reach, set each tick. Wiki: only a freeze keeps him from his melee; his candies are thrown "at you". Frozen, or
+     * beside the player (not diagonally), he has his whole reach (npc_hybrid.tsv) and any attack; otherwise his reach is
+     * 1 and only his melee and step are his: he walks in, also off a corner (a diagonal is no melee reach), instead of
+     * standing off and throwing.
+     */
+    private fun reach(fight: Fight) {
+        val npc = fight.npc
+        if (fight.over || !alive(npc)) return
+        val target = players.filter { it.isValidTarget() && spec.contains(it.coords) }.minByOrNull { NpcAttackChoosers.tilesApart(npc, it) }
+        if (target == null) {
+            NpcApRanges.clear(npc)
+            BossAttackLimits.limit(npc, null)
+            return
+        }
+        val frozen = npc.frozenUntil > npc.currentMapClock + 1
+        if (frozen || NpcAttackChoosers.meleeReach(npc, target)) {
+            setReach(npc, HYBRID_REACH)
+            BossAttackLimits.limit(npc, null)
+        } else {
+            setReach(npc, 1)
+            BossAttackLimits.limit(npc, CLOSE_ATTACKS)
+        }
+    }
+
+    /** Kept in [NpcApRanges] (his mode rebuilds the interaction every tick) and set on the live one for this tick. */
+    private fun setReach(npc: Npc, range: Int) {
+        NpcApRanges[npc] = range
+        npc.interaction?.apRange = range
     }
 
     private fun stomp(fight: Fight) {
@@ -323,6 +362,10 @@ constructor(
         private const val HOLD_TICKS = 2
         /** The step's walk has had its movement phase (the step runs before movement, on the tick of the attack). */
         private const val STEP_REOP_TICKS = 2
+        /** api/combat npc_hybrid.tsv's reach for him (Estimate: his room); the candies' range in the spec. */
+        private const val HYBRID_REACH = 10
+        /** The spec's attacks beside the player: his melee and his step onto them. */
+        private val CLOSE_ATTACKS = setOf("melee", "step")
         public const val STOMP_MAX: Int = 6
         private const val CYCLES_PER_TICK = 30
 

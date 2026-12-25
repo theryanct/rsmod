@@ -65,15 +65,30 @@ class MimicRouteTest {
                     val boss = found[0]
                     check(MimicMultiway.covers(player.coords)) { "the player at ${player.coords} is outside ${MimicMultiway.box}" }
                     val kills = player.collectionLog.kills[MimicScript.KEY] ?: 0
-                    val fight = RealFight(scope, food = KIT.gear.food)
-                    fight.fight(boss, maxTicks = KILL_TICKS)
+                    // His tip: step out at once from under him (his step onto the player, then a stomp a tick), by a click
+                    // on the floor beside him; Attack is clicked again once the walk ends.
+                    var stepsOut = 0
+                    val fight =
+                        RealFight(
+                            scope,
+                            food = KIT.gear.food,
+                            tick = {
+                                if (under(boss.coords, player.coords)) {
+                                    stepsOut++
+                                    with(scope) { player.moveGameClick(outFrom(boss.coords)) }
+                                }
+                                scope.advance()
+                            },
+                        )
+                    fight.fight(boss, KIT.pray, maxTicks = KILL_TICKS)
                     var waited = 0
                     while (player.collectionLog.kills[MimicScript.KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
                     check(player.collectionLog.kills[MimicScript.KEY] == kills + 1) { "his kill didn't count: ${player.collectionLog.kills[MimicScript.KEY]}" }
-                    println("MIMIC-ROUTE-FIGHT ${fight.result}; $KIT")
+                    println("MIMIC-ROUTE-FIGHT ${fight.result}; stepped out from under him $stepsOut times; $KIT")
                 }
-                pickUp(PLANK, near = MIDDLE, radius = LOOT_RADIUS, placeIfMissing = false)
-                expectCarrying(PLANK)
+                // Noted drops are on by default (Feature.NotedDrops): his plank lies noted.
+                pickUp(NOTED_PLANK, near = MIDDLE, radius = LOOT_RADIUS, placeIfMissing = false)
+                expectCarrying(NOTED_PLANK)
                 locOp(KEYHOLE, "Exit", near = KEYHOLE_AT, radius = 1)
                 expectNear(OUT_LAND, radius = 0, walkable = true)
                 standAt(STREET)
@@ -91,10 +106,24 @@ class MimicRouteTest {
         assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
     }
 
+    /** [at] is under his 5x5 with its south-west tile [sw]. */
+    private fun under(sw: CoordGrid, at: CoordGrid): Boolean =
+        at.level == sw.level && at.x in sw.x until sw.x + SIZE && at.z in sw.z until sw.z + SIZE
+
+    /** The middle tile beside one of his sides that is on his room's floor: south first, as the entry is. */
+    private fun outFrom(sw: CoordGrid): CoordGrid {
+        val sides = listOf(sw.translate(SIZE / 2, -1), sw.translate(SIZE / 2, SIZE), sw.translate(-1, SIZE / 2), sw.translate(SIZE, SIZE / 2))
+        return sides.first { it.x in FLOOR_X && it.z in FLOOR_Z }
+    }
+
     private companion object {
+        /** His size, and his room's floor (specs/the_mimic.toml [arena]: x 2713-2726, z 4314-4323). */
+        const val SIZE = 5
+        val FLOOR_X = 2713..2726
+        val FLOOR_Z = 4314..4323
         const val CASKET = "trail_mimic_enabler"
         const val KEYHOLE = "mimic_door_light"
-        const val PLANK = "plank_mahogany"
+        const val NOTED_PLANK = "cert_plank_mahogany"
         /** The cache's map: the casket on Watson's first floor, over his front door (1645,3569); the keyhole in the room. */
         val CASKET_AT = CoordGrid(1645, 3569, 1)
         val KEYHOLE_AT = CoordGrid(2719, 4311, 1)
@@ -117,8 +146,10 @@ class MimicRouteTest {
         val KIT =
             FightKit(
                 CombatGear.END_GAME_MELEE,
-                "Wiki The Mimic/Strategies: a high-levelled player in high-end gear; the end game set",
+                "Wiki The Mimic/Strategies: a high-levelled player in high-end gear; the end game set; his tip: pray melee",
                 food = 20,
+                pray = "protect_from_melee",
+                restores = 4,
             )
     }
 }
