@@ -12323,6 +12323,10 @@ block_anim = 424
 equipment_sound = 2232
 projectile_travel = 1319
 projectile_launch = 1320
+proj_anim = 'thrown'
+speed = 5
+range = 4
+weapon_category = 'Thrown'
 
 [[config]]
 obj = 'birthday_balloons'
@@ -16715,6 +16719,8 @@ proj_anim = 'thrown'
 speed = 5
 range = 4
 weapon_category = 'Thrown'
+projectile_travel = 1623
+projectile_launch = 1624
 
 [[config]]
 obj = 'morrigans_javelin_bh'
@@ -18332,30 +18338,44 @@ equipment_sound = 2242
 [[config]]
 obj = 'zogre_brutal_bronze'
 equipment_sound = 2244
+projectile_travel = 242
+projectile_launch = 243
 
 [[config]]
 obj = 'zogre_brutal_iron'
 equipment_sound = 2244
+projectile_travel = 242
+projectile_launch = 243
 
 [[config]]
 obj = 'zogre_brutal_steel'
 equipment_sound = 2244
+projectile_travel = 242
+projectile_launch = 243
 
 [[config]]
 obj = 'zogre_brutal_black'
 equipment_sound = 2244
+projectile_travel = 242
+projectile_launch = 243
 
 [[config]]
 obj = 'zogre_brutal_mithril'
 equipment_sound = 2244
+projectile_travel = 242
+projectile_launch = 243
 
 [[config]]
 obj = 'zogre_brutal_adamant'
 equipment_sound = 2244
+projectile_travel = 242
+projectile_launch = 243
 
 [[config]]
 obj = 'zogre_brutal_rune'
 equipment_sound = 2244
+projectile_travel = 242
+projectile_launch = 243
 
 [[config]]
 obj = 'barrows_dharok_head_100'
@@ -31474,6 +31494,8 @@ proj_anim = 'thrown'
 speed = 3
 range = 5
 weapon_category = 'Thrown'
+projectile_travel = 2600
+projectile_launch = 2601
 
 [[config]]
 obj = 'league_ruinous_powers_book'
