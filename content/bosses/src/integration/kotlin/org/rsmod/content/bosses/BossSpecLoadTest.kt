@@ -26,6 +26,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * checked by tools/bosses/wiki_boss_spec.py --check --offline in batch-boot.
  */
 class BossSpecLoadTest {
+    /** `undying` and `[top_damage_reward]` (BossUndying, BossTopDamage): his keys, no other boss's (GemstoneCrabTest). */
+    @Test
+    fun `only the gemstone crab uses undying and top_damage_reward`() {
+        val users = BossSpecLoader.loadAll().filter { it.npc.undying || it.topDamageReward != null }.map { it.key }.toSet()
+        check(users == setOf("gemstone_crab")) { "bosses using undying or top_damage_reward: $users" }
+    }
+
     @Test
     fun GameTestState.`every spec loads and its cache names resolve`() = runGameTest {
         val specs = BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()

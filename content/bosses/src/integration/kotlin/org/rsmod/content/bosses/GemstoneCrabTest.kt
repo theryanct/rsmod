@@ -54,9 +54,7 @@ class GemstoneCrabTest {
     class Deps @Inject constructor(val state: GemstoneCrabState, val top: BossTopDamage)
 
     @Test
-    fun `only the gemstone crab uses undying and top_damage_reward`() {
-        val users = BossSpecLoader.loadAll().filter { it.npc.undying || it.topDamageReward != null }.map { it.key }.toSet()
-        check(users == setOf(GEMSTONE_CRAB)) { "bosses using undying or top_damage_reward: $users" }
+    fun `his spec has undying and his top_damage_reward (no other boss's: BossSpecLoadTest)`() {
         val crab = BossSpecLoader.load(GEMSTONE_CRAB)
         check(crab.npc.undying) { "his spec lost undying" }
         val reward = checkNotNull(crab.topDamageReward) { "his spec lost top_damage_reward" }

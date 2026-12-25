@@ -14,6 +14,7 @@ falador_gardener
 farming_tools_leprechaun
 filliman_tarlock_spirit
 fossil_hoopsnake_stunned  # Tar Swamp: a world-spawned fossil_hoopsnake transmogs into it when stunned (HoopSnakes)
+gemstone_crab_remains  # Gemstone Crab: his shell where he burrowed, for 150 ticks (BossTopDamage.leave)
 ghast_vis
 giant_lobster
 skull_skeleton
