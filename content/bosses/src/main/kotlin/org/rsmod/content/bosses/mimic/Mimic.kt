@@ -53,8 +53,9 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   not diagonally), when the tiles there can be walked and he isn't frozen; the stomp below does the rest.
  * - The stomp, his own timer, every tick: "For every tick that you stand under The Mimic, you will receive damage. The
  *   damage scales as follows: 1-1-1-2-2-2-3-... and so on, capping out at 6 damage. Simply step away from The Mimic to
- *   stop and reset the damage counter." A player under him holds him there (he doesn't step off them), and each stomp is
- *   his attack: the next one, of any kind, waits his attack speed from the last stomp ([ATTACK_TICKS]).
+ *   stop and reset the damage counter." Everyone under him is stomped. The player he fights, under him, holds him there
+ *   (he doesn't step off them), and each stomp of theirs is his attack: the next one, of any kind, waits his attack speed
+ *   from the last stomp ([ATTACK_TICKS]). Our rule, not the Wiki's; another player under him holds nothing.
  * His minions go when he dies (the killing blow) and with his arena's reset (the player left, died or logged out).
  * Estimates (the Wiki gives none): [CANDY_SPREAD], [CANDY_LAND_TICKS], the candies' damage round the Wiki's "about 10",
  * [MINION_TICKS]; the spec's attack weights.
@@ -82,6 +83,8 @@ constructor(
         val falling = ArrayList<CoordGrid>()
         /** Ticks in a row each player has stood under him. */
         val under = IdentityHashMap<Player, Int>()
+        /** The player he steps onto, from his step until its re-op (he has no interaction meanwhile). */
+        var stepTarget: Player? = null
         /** His Third Age minions, by candy colour. */
         val minions = HashMap<Candy, Npc>()
     }
@@ -128,6 +131,7 @@ constructor(
         }
         fight.minions.clear()
         fight.under.clear()
+        fight.stepTarget = null
     }
 
     /* The candies */
@@ -210,9 +214,18 @@ constructor(
         // Out of his fight for the step (his chase would take him back off the player), then back in it. The step runs
         // in the npc's turn, before movement: the walk moves him next tick, and the re-op waits until it has (one tick
         // sooner, the re-op's route replaced the walk and he never stepped: run 51810172899).
+        // Until the re-op his fight has no interaction: [Fight.stepTarget] stays the player he fights, for the stomp.
+        val fight = fights[npc]
+        fight?.stepTarget = target
         npc.noneMode()
         npc.walk(dest)
-        worldQueues.add(STEP_REOP_TICKS) { if (alive(npc) && target.isValidTarget()) npc.opPlayer2(target, aiInteractions) }
+        worldQueues.add(STEP_REOP_TICKS) {
+            if (fight != null && fight.stepTarget === target) fight.stepTarget = null
+            if (!alive(npc)) return@add
+            // The player died or left in those ticks: back to his own mode (he picks up another player in his room),
+            // not left in mode None, idle for good.
+            if (target.isValidTarget() && spec.contains(target.coords)) npc.opPlayer2(target, aiInteractions) else npc.resetMode()
+        }
     }
 
     /*
@@ -262,7 +275,9 @@ constructor(
         // Only the player he fights holds him and has the stomp count as his attack (our rule, not the Wiki's: it says
         // only that the stomp hurts each tick under him). Any player under him held him once, and pushed his next attack
         // back: a second player standing under him kept him from walking to and attacking the one who killed him.
-        val target = (npc.interaction as? InteractionPlayer)?.target
+        // Out of his fight for a step (no interaction until the re-op), the player he fights is the step's target: else
+        // the first stomp after his step held nobody, and the engine walked him off an idle player again.
+        val target = (npc.interaction as? InteractionPlayer)?.target ?: fight.stepTarget
         if (target != null && target in victims) {
             npc.frozenUntil = maxOf(npc.frozenUntil, now + HOLD_TICKS)
             npc.actionDelay = maxOf(npc.actionDelay, now + ATTACK_TICKS)

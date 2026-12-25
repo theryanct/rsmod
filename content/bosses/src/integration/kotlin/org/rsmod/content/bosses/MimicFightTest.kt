@@ -46,6 +46,7 @@ import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.junit.jupiter.api.AfterEach
@@ -203,6 +204,55 @@ class MimicFightTest {
             check(stomped > 0) { "the other player under him was never stomped" }
         }
 
+    /**
+     * His step onto a player who clicks nothing (eating, standing): held from his first stomp, and he stays on them. The
+     * fault this guards: out of his fight for the step he has no interaction until the re-op, so his first stomp held
+     * nobody (no freeze, no attack wait) and the engine walked him off the player again.
+     */
+    @Test
+    fun GameTestState.`after his step an idle player under him holds him from the first stomp`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val home = boss.coords
+            val stepped = home.translate(0, -1)
+            forced(deps, boss, "step")
+            advanceUntil({ boss.coords != home }, timeoutTicks = WAIT_TICKS) { "he never stepped: at ${boss.coords}" }
+            check(boss.coords == stepped) { "stepped to ${boss.coords} from $home" }
+            // The stomp runs as the tick starts: the first one after his walk.
+            hold()
+            advance(ticks = 1)
+            check(MimicScript.live!!.underTicks(boss, player) >= 1) { "no stomp after his step" }
+            check(boss.frozenUntil > boss.currentMapClock) {
+                "the first stomp held him not (frozen until ${boss.frozenUntil} at ${boss.currentMapClock}, mode ${boss.mode})"
+            }
+            repeat(HOLD_WATCH) { tick ->
+                hold()
+                advance(ticks = 1)
+                check(boss.coords == stepped) { "tick $tick: he moved off the idle player to ${boss.coords}" }
+            }
+        }
+
+    /**
+     * The player he stepped onto leaves before the re-op, a second player in his room: he isn't left in mode None (idle
+     * for good, with someone in his room), he goes back to his own mode.
+     */
+    @Test
+    fun GameTestState.`when the player he steps onto leaves before the re-op he leaves mode None`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val home = boss.coords
+            registerPlayer(coords = FAR).also { second ->
+                second.placeAt(FAR)
+                second.setBaseLevel(stats.hitpoints, PLAYER_HP)
+                second.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            }
+            forced(deps, boss, "step")
+            advanceUntil({ boss.mode == NpcMode.None }, timeoutTicks = WAIT_TICKS) { "he never left his fight for the step" }
+            player.placeAt(OUTSIDE)
+            advance(ticks = REOP_WATCH)
+            check(boss.mode != NpcMode.None) { "left in mode None after his step (at ${boss.coords} from $home)" }
+        }
+
     @Test
     fun GameTestState.`his step moves him one tile onto a player beside him, and the stomp follows`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -226,17 +276,20 @@ class MimicFightTest {
             val boss = enter(deps)
             val home = boss.coords
             val blocker = spawnNpc(BLOCKER, npcTypes.values.first { it.internalName == MimicScript.WARRIOR })
-            forced(deps, boss, "step")
+            // Not parked after the forced step (run 51828484478: forced() set his next attack to never, and no attack
+            // came): the refused step is his attack, and the next waits his attack speed from it.
+            forced(deps, boss, "step", park = false)
             KillLog.melees.clear()
             BossSpecEngine.fired.clear()
             var ticks = 0
-            while (KillLog.melees.none { it === boss } && "${MimicScript.KEY}:step" !in BossSpecEngine.fired && ticks++ < NEXT_ATTACK_TICKS) {
+            fun attacked() = KillLog.melees.any { it === boss } || BossSpecEngine.fired.any { it.startsWith("${MimicScript.KEY}:") }
+            while (!attacked() && ticks++ < NEXT_ATTACK_TICKS) {
                 check(boss.interaction != null) { "he dropped his fight ${ticks} ticks after the refused step (mode ${boss.mode})" }
                 check(boss.coords == home) { "he stepped onto the minion's row: at ${boss.coords}" }
                 hold()
                 advance(ticks = 1)
             }
-            check(KillLog.melees.any { it === boss } || "${MimicScript.KEY}:step" in BossSpecEngine.fired) {
+            check(attacked()) {
                 "no attack in the $NEXT_ATTACK_TICKS ticks after the refused step: mode ${boss.mode}, fired ${BossSpecEngine.fired}"
             }
             npcRepo.del(blocker, Int.MAX_VALUE)
@@ -499,8 +552,11 @@ class MimicFightTest {
         return boss
     }
 
-    /** His attack with [special], once: then he waits again. */
-    private fun GameTestScope.forced(deps: Deps, boss: Npc, special: String) {
+    /**
+     * His attack with [special], once: then he waits again ([park]: for good; else his own wait, his attack speed from
+     * that attack, as the engine set it).
+     */
+    private fun GameTestScope.forced(deps: Deps, boss: Npc, special: String, park: Boolean = true) {
         BossSpecEngine.forceSpecial = special
         BossSpecEngine.fired.clear()
         try {
@@ -512,11 +568,16 @@ class MimicFightTest {
         } finally {
             BossSpecEngine.forceSpecial = null
         }
-        boss.actionDelay = Int.MAX_VALUE
+        if (park) boss.actionDelay = Int.MAX_VALUE
     }
 
+    /**
+     * His candies, the player beside the middle of his south side wherever he stands ([STAND] at his spawn). [STAND]
+     * itself, after his step south, is under his 5x5 (run 51828484478: he at 2718,4316 covers z 4316-4320; the player
+     * at 2720,4316 under him, no candy).
+     */
     private fun GameTestScope.candy(deps: Deps, boss: Npc) {
-        player.placeAt(STAND)
+        player.placeAt(boss.coords.translate(boss.visType.size / 2, -1))
         forced(deps, boss, "candy")
     }
 
@@ -657,6 +718,8 @@ class MimicFightTest {
         const val STOMPS = 7
         const val STOMP_WATCH = 4
         const val HOLD_WATCH = 10
+        /** His step's re-op (Mimic.kt STEP_REOP_TICKS 2) and two ticks more. */
+        const val REOP_WATCH = 4
         const val MINION_WATCH = 20
         const val CLOCK_WARMUP = 10
         const val WAIT_TICKS = 20

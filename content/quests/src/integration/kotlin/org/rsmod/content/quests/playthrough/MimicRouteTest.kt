@@ -221,14 +221,15 @@ class MimicRouteTest {
         /** His death sequence and the kill's count (NpcDeath, then the collection log). */
         const val DEATH_TICKS = 12
         /**
-         * Estimate (unsourced): a normal trip's food, after the end game set's own; 18, so the two potions fit (with 20 the
-         * pack was full: run 51825559492).
+         * Estimate (unsourced): a normal trip's food, after the end game set's own; 16, so the two potions fit (with 20 the
+         * pack was full: run 51825559492) and, with his plank picked up, a slot is left for the way down (with 18 the
+         * inventory was full at the walk out, where the route takes a necklace of skills: run 51828484478).
          */
         val KIT =
             FightKit(
                 CombatGear.END_GAME_MELEE,
                 "Wiki The Mimic/Strategies: a high-levelled player in high-end gear; the end game set; his tip: pray melee",
-                food = 18,
+                food = 16,
                 pray = "protect_from_melee",
                 restores = 4,
             )

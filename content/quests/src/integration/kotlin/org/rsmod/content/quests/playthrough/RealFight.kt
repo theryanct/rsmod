@@ -74,10 +74,10 @@ internal class RealFight(
     private val unarmed: Boolean = false,
     /** He can't be hit just now, by a rule of his own ([FightWatch]). */
     private val safe: (Npc) -> Boolean = { false },
-    /** What led up to it, for a failure. */
-    private val story: () -> String = { "" },
     /** The prayer kept on this tick, from the fight's own (a swap the strategy calls for, e.g. once a mage is up). */
     private val prayNow: (String) -> String = { it },
+    /** What led up to it, for a failure. Last: callers pass it as a trailing lambda (RfdRealFightsTest). */
+    private val story: () -> String = { "" },
 ) {
     private val player
         get() = scope.player
