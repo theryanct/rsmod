@@ -14,6 +14,7 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.kraken.KrakenScript
