@@ -416,10 +416,95 @@ for br in ([], ["main"], ["xitem/a"]):
          x["action"] == "refuse" and x["ticket"] is False and any("tip of exactly one pushed item/ branch" in w for w in x["why"]))
 x = d(by_hand=True, trusted=None, branches=["item/a", "item/b"])
 want("must fail: by hand on the tip of two item/ branches: refused", x["action"] == "refuse")
-x = d(by_hand=True, trusted=None, mode="full")
-want("must fail: by hand on a mode=full release: refused, and the long path applies",
-     x["action"] == "refuse" and x["focused"] is None and x["ticket"] is False
-     and any("never a full run from here; the long path applies" in w for w in x["why"]))
+x = d(mode="full")
+want("must fail: not by hand, mode=full is still refused (the SHIP-time round never runs a full release)",
+     x["action"] == "refuse" and x["focused"] is None and "say" not in x)
+
+# mode=full by hand, from Duke B's real R d12e74dc6 (main 8505864ca..R: 39 paths; 16 *Test.kt, one of them deleted)
+DUKE = """api/cache-enricher/src/main/resources/org/rsmod/api/cache/enricher/npc/npcs.toml
+api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_hybrid.tsv
+api/death/src/main/resources/org/rsmod/api/death/clue_drops.tsv
+api/death/src/main/resources/org/rsmod/api/death/drop_tables.tsv
+content/areas/misc/world-spawns/src/main/kotlin/org/rsmod/content/areas/misc/worldspawns/StationaryNpcs.kt
+content/bosses/specs/duke_sucellus.toml
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/BossStandInsMapTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/BossToolkitKeysTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DropTableWeightsTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DukeSucellusDropsTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DukeSucellusFightTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DukeSucellusGatesTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DukeSucellusKillTest.kt
+content/bosses/src/integration/kotlin/org/rsmod/content/bosses/DukeSucellusShutTest.kt
+content/bosses/src/main/kotlin/org/rsmod/content/bosses/spec/BossSpec.kt
+content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossSpecAttacks.kt
+content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossToolkit.kt
+content/generic/generic-locs/src/integration/kotlin/org/rsmod/content/generic/locs/ghorrock/GhorrockGatesTest.kt
+content/generic/generic-locs/src/integration/kotlin/org/rsmod/content/generic/locs/transports/QuestStandInsMapTest.kt
+content/generic/generic-locs/src/integration/kotlin/org/rsmod/content/generic/locs/transports/SpiderCaveWebTunnelsTest.kt
+content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/ghorrock/GhorrockMedallionGate.kt
+content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/transports/QuestStandIns.kt
+content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/transports/SpiderCaveWebTunnels.kt
+content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/loc_transports.tsv
+content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv
+content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/quest_stand_ins.tsv
+content/other/multicannon/src/main/kotlin/org/rsmod/content/other/multicannon/Multicannon.kt
+content/other/pets/src/integration/kotlin/org/rsmod/content/other/pets/MinigamePetsTest.kt
+content/other/pets/src/main/resources/org/rsmod/content/other/pets/pets.tsv
+content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/DukeSucellusRouteTest.kt
+content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/MulticannonFiresTest.kt
+content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/SpiderCaveTunnelsLiveTest.kt
+content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/WeissBoatTest.kt
+content/quests/src/main/kotlin/org/rsmod/content/quests/coldwar/ColdWar.kt
+content/quests/src/main/kotlin/org/rsmod/content/quests/coldwar/ColdWarConfigs.kt
+tools/ci/sweeps.tsv
+tools/quest-check/npc_anim_skeletons_allow.tsv
+tools/quest-check/op_coverage_baseline.tsv
+tools/quest-check/stage_invisible_baseline.tsv""".split()
+DUKE_PRESENT = [p for p in DUKE if not p.endswith("DukeSucellusShutTest.kt")]  # --diff-filter=d: the deleted one is gone
+DUKE_CTX = dict(by_hand=True, trusted=None, branches=["item/duke-sucellus"], changed=DUKE, present=DUKE_PRESENT,
+                mode="full", lines=[])
+x = d(**DUKE_CTX)
+DUKE_TASKS = ":content:bosses:integration :content:generic:generic-locs:integration :content:other:pets:integration" \
+             " :content:quests:integration"
+DUKE_PATS = ["*BossStandInsMapTest", "*BossToolkitKeysTest", "*DropTableWeightsTest", "*DukeSucellusDropsTest",
+             "*DukeSucellusFightTest", "*DukeSucellusGatesTest", "*DukeSucellusKillTest", "*GhorrockGatesTest",
+             "*QuestStandInsMapTest", "*SpiderCaveWebTunnelsTest", "*MinigamePetsTest", "*DukeSucellusRouteTest",
+             "*MulticannonFiresTest", "*SpiderCaveTunnelsLiveTest", "*WeissBoatTest"]
+want("Duke's real R, mode=full by hand: focused = its 15 changed/new test classes in 4 modules, strict coldwar,"
+     " ticket-checks, and the say line",
+     x["action"] == "dispatch" and x["ref"] == "item/duke-sucellus" and x["ticket"] is True
+     and x["focused"] == {"module": DUKE_TASKS, "tests": ",".join(DUKE_PATS)} and x["strict"] == "coldwar"
+     and x["say"] == [r.FULL_SAY]
+     and r.FULL_SAY == "ROUND-START by hand: mode=full, round = changed tests only; the long run covers the rest")
+want("must fail: Duke's deleted test (DukeSucellusShutTest) is never in its round", "Shut" not in x["focused"]["tests"])
+want("changed_tests: only *Test.kt under src/integration or src/test, task per module and kind",
+     r.changed_tests(["content/quests/src/test/kotlin/org/rsmod/content/quests/x/YTest.kt",
+                      "content/quests/src/main/kotlin/org/rsmod/content/quests/x/ZTest.kt",
+                      "content/quests/src/integration/kotlin/org/rsmod/content/quests/x/Helper.kt",
+                      "tools/ci/a_test.py"]) == [(":content:quests:test", "YTest")])
+no_tests = [p for p in DUKE_PRESENT if "Test.kt" not in p]
+x = d(**dict(DUKE_CTX, present=no_tests))
+mods, pats = r.tools_only.standard_set()
+want("must fail: mode=full by hand with no changed test class: the standard set, never an empty dispatch",
+     x["action"] == "dispatch" and x["focused"] == {"module": " ".join(mods), "tests": ",".join(pats)}
+     and any("the standard set (never an empty dispatch)" in w for w in x["why"]))
+x = d(**dict(DUKE_CTX, changed=[p for p in DUKE if "content/quests/src/main" not in p]))
+want("mode=full by hand, no quest file changed: the standard strict", x["strict"] == r.STANDARD_STRICT)
+huge = [f"content/quests/src/integration/kotlin/org/rsmod/content/quests/p/Q{i:05d}AVeryLongTestClassNameTest.kt"
+        for i in range(2500)]
+x = d(**dict(DUKE_CTX, present=huge))
+want("must fail: inputs over DISPATCH_MAX: refused with the size, nothing cut or dispatched",
+     x["action"] == "refuse" and x["focused"] is None and x["strict"] is None and x["ticket"] is False
+     and any("over DISPATCH_MAX" in w and "not cut" in w for w in x["why"]))
+D_WHAT = DUKE_TASKS + "|" + ",".join(DUKE_PATS)
+x = d(**dict(DUKE_CTX, existing=[{"id": 7, "workflow": r.FOCUSED, "status": "completed", "conclusion": "success",
+                                  "what": D_WHAT},
+                                 {"id": 8, "workflow": r.STRICT, "status": "in_progress", "conclusion": None,
+                                  "what": "coldwar" + r.STRICT_DEFAULTS}]))
+want("must fail: mode=full by hand twice on the same tree: the second is a no-op", x["action"] == "nothing"
+     and x["ticket"] is False)
+x = d(**dict(DUKE_CTX, branches=[]))
+want("must fail: mode=full by hand on a sha that is not a pushed R tip: refused", x["action"] == "refuse")
 x = d(by_hand=True, trusted=None, lines=[":content:quests:integration " + many])
 want("must fail: by hand keeps the 1/3 limit", x["action"] == "refuse" and any("reaches" in w for w in x["why"]))
 x = d(by_hand=True, trusted=None, existing=both)
@@ -458,10 +543,14 @@ g = Fake(statuses=[], runs={r.FOCUSED: [{"id": 5, "workflow": r.FOCUSED, "status
 rc, out = go_hand(g)
 want("must fail: start by hand twice through GitHub: the second dispatches nothing (no ticket-checks either)",
      rc == 0 and g.sent == [])
-g = Fake(statuses=[])
-rc, out = go_hand(g, facts=(BASE["changed"], "full", [], QUESTS, PLAYS))
-want("must fail: start by hand on mode=full: red, nothing dispatched, the long path named",
-     rc == 1 and g.sent == [] and any("the long path applies" in x for x in out))
+g = Fake(statuses=[], branches=("item/duke-sucellus",))
+rc, out = go_hand(g, facts=(DUKE, "full", [], QUESTS, PLAYS, DUKE_PRESENT))
+want("start by hand on Duke's mode=full R: the say line first, then focused, strict, ticket-checks on its branch",
+     rc == 0 and out[0] == r.FULL_SAY and [s[0] for s in g.sent] == [r.FOCUSED, r.STRICT, r.TICKET]
+     and g.sent[0][2] == {"module": DUKE_TASKS, "tests": ",".join(DUKE_PATS)} and g.sent[1][2] == {"filter": "coldwar"})
+g = Fake()
+rc, out = go(g, facts=(DUKE, "full", [], QUESTS, PLAYS, DUKE_PRESENT))
+want("must fail: start NOT by hand on mode=full stays red, nothing dispatched", rc == 1 and g.sent == [])
 
 
 def by_hand_main(switch, extra=()):
