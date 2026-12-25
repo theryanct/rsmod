@@ -95,7 +95,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/tree_reuse.py" = ["tools/ci/tree_reuse_test.py"]
 "tools/ci/reuse_lines.py" = ["tools/ci/reuse_lines_test.py", "tools/ci/reuse_lines_mutants_test.py"]
 # A mode=full release's count: its long run (release-count.yml, 3.2 12-24).
-"tools/ci/full_count.py" = ["tools/ci/full_count_test.py"]
+"tools/ci/full_count.py" = ["tools/ci/full_count_test.py", "tools/ci/release_count_test.py", "tools/ci/release_evidence_test.py", "tools/ci/release_plan_test.py"]
 # The one job-log reader (gh 2.107.0's escape refusal, 12-24).
 "tools/ci/gh_logs.py" = ["tools/ci/gh_logs_test.py"]
 "tools/ci/tools_only.py" = ["tools/ci/tools_only_test.py", "tools/ci/release_plan_test.py"]

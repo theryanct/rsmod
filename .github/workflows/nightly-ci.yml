@@ -108,6 +108,11 @@ jobs:
       # report job can restore them at their module paths.
       - name: Collect JUnit XML
         if: always()
+        # Each part's list starts with its index and the matrix's declared total (12-24, ten parts step 1): the report
+        # reads the number of parts from these, never from a number written there.
+        env:
+          RAN_ONCE_PART: ${{ matrix.shard }}
+          RAN_ONCE_TOTAL: ${{ strategy.job-total }}
         run: |
           mkdir -p ci-xml
           find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
@@ -265,11 +270,11 @@ jobs:
         continue-on-error: true
         run: python3 -I tools/ci/integ_evidence.py . --out .data/integ/evidence.tsv
 
-      # No test class in two parts (or in none: the step above).
+      # No test class in two parts (or in none: the step above). The number of parts is the one the parts declared.
       - name: Every class in one part only
         id: once
         continue-on-error: true
-        run: python3 -I tools/ci/ran_once.py check ci-xml/.data/integ 6
+        run: python3 -I tools/ci/ran_once.py check ci-xml/.data/integ
 
       # Quest Helper semantic sync (world). Findings are report-only except the QH_FAIL_ON categories. The EVIDENCE is
       # gated: >= 125 quests checked and > 2000 QH-TRACE lines in the shards' JUnit XML (printed by the

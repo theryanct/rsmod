@@ -1179,6 +1179,75 @@ def part_cases():
 
 A, B = ("m", "x.ATest"), ("m", "x.BTest")
 BOT = ("content/quests", "x.BotServerTest")
+with open(os.path.join(HERE, "..", "..", ".github", "workflows", "nightly-ci.yml"), encoding="utf-8") as _f:
+    NIGHTLY = _f.read().replace("\r\n", "\n")
+
+
+def heads(total, ks=None):
+    """{ran-part-<k>: its first line} of a run whose matrix declared `total` parts, lists from parts ks (default 1..total)."""
+    return {f"ran-part-{k}": f"#part\t{k}\tof\t{total}" for k in (range(1, total + 1) if ks is None else ks)}
+
+
+def quiet(f, argv):
+    """(f(argv), whether it said the total is never an argument), its output kept out of the log (an ::error:: line
+    there would be an error annotation on the run)."""
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        rc = f(argv)
+    return rc, "never from an argument" in out.getvalue()
+
+
+def ran_once_check():
+    """ran_once check through main(), on lists written to a temp folder (the source's classes stood in by the lists'
+    own, so only the parts decide): [(exit 0, the line wanted is in the output, an ::error:: line)] for six good
+    lists, a list without its first line, 9 lists of a declared 10, two totals."""
+    import shutil
+    rows = lambda k: f"m\tx.C{k}Test\t2\n"  # noqa: E731
+    sets = [({k: f"#part\t{k}\tof\t6\n" for k in range(1, 7)}, "parts=6"),
+            ({**{k: f"#part\t{k}\tof\t6\n" for k in range(1, 7)}, 2: ""}, "declare its part"),
+            ({k: f"#part\t{k}\tof\t10\n" for k in range(1, 10)}, "declared 10 parts"),
+            ({**{k: f"#part\t{k}\tof\t10\n" for k in range(1, 11)}, 3: "#part\t3\tof\t6\n"}, "2 totals")]
+    out, keep = [], ran_once.expected
+    try:
+        for heads_, want in sets:
+            d = tempfile.mkdtemp(prefix="ran-once-check-")
+            for k, h in heads_.items():
+                with open(os.path.join(d, f"ran-part-{k}.tsv"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write(h + rows(k))
+            ran_once.expected = lambda repo=".", ks=tuple(heads_): {("m", f"x.C{k}Test") for k in ks}
+            with contextlib.redirect_stdout(io.StringIO()) as o:
+                rc = ran_once.main(["check", d])
+            text = o.getvalue()
+            out.append((rc == 0, want in text, "::error::" in text))
+            shutil.rmtree(d, ignore_errors=True)
+    finally:
+        ran_once.expected = keep
+    return out
+
+
+def ran_once_list():
+    """ran_once list, for real, into a temp folder: (the list's first line with part 4 of 10, the exit code without the
+    total set, whether that run wrote a list)."""
+    d = tempfile.mkdtemp(prefix="ran-once-")
+    out, keep = os.path.join(d, "out", "ran-part-4.tsv"), {k: os.environ.get(k) for k in (ran_once.PART_ENV, ran_once.TOTAL_ENV)}
+    try:
+        os.environ.update({ran_once.PART_ENV: "4", ran_once.TOTAL_ENV: "10"})
+        with contextlib.redirect_stdout(io.StringIO()):
+            ran_once.main(["list", d, out])
+        with open(out, encoding="utf-8") as f:
+            first = f.readline()
+        os.remove(out)
+        os.environ.pop(ran_once.TOTAL_ENV)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = ran_once.main(["list", d, out])
+        return first, rc, os.path.exists(out)
+    finally:
+        for k, v in keep.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        import shutil
+        shutil.rmtree(d, ignore_errors=True)
 TABLE = {A: (5, {"golem"}), B: (0, set())}
 CASES = [
     *((f"comments: {a[:40]!r}", uses.code_of(a).replace(" ", "") == b) for a, b in CODE),
@@ -1213,6 +1282,26 @@ CASES = [
     ("once: two classes in one file are two", ran_once.classes_of(
         "package x\n\ninternal class ATest(x: Int) : Base() {\n    @Test\n    fun a() {}\n}\n\nclass Helper {\n    fun b() {}\n}\n\n@Tag(\"x\")\nclass BTest {\n"
         "    @ParameterizedTest\n    fun c() {}\n    class Inner {\n        @Test\n        fun d() {}\n    }\n}\n\nabstract class Base {\n    @Test\n    fun e() {}\n}\n") == ["ATest", "BTest"]),
+    # Ten parts, step 1 (12-24): the number of parts is the run's own, from each list's first line, 6 or 10.
+    ("once: 6 lists declaring 6, and 10 declaring 10, are the run's total", [ran_once.declared(heads(n)) for n in (6, 10)] == [(6, []), (10, [])]),
+    ("once (must-fail): the matrix declared 10 parts but 9 lists came", ran_once.declared(heads(10, range(1, 10)))[0] is None
+     and "declared 10 parts, but lists came from parts [1, 2, 3, 4, 5, 6, 7, 8, 9]" in ran_once.declared(heads(10, range(1, 10)))[1][0]),
+    ("once (must-fail): parts=7 (7 lists declaring 7) is no allowed total", ran_once.declared(heads(7)) == (None, ["the matrix declared 7 parts, not one of 6/10"])),
+    ("once (must-fail): two totals, a list without its line, a list whose line names another part, a gap",
+     [ran_once.declared(h)[0] for h in (dict(heads(10), **{"ran-part-3": "#part\t3\tof\t6"}), dict(heads(6), **{"ran-part-2": "m\tx.ATest\t2"}),
+                                        dict(heads(6), **{"ran-part-2": "#part\t5\tof\t6"}), heads(6, [1, 2, 3, 5, 6, 7]))] == [None] * 4),
+    ("once (must-fail): a class in two parts of a ten-part run is still found", ran_once.problems({f"ran-part-{k}": ({A, B} if k == 4 else {A} if k == 9 else {("m", f"x.C{k}")})
+                                                                                                 for k in range(1, 11)}, 10)[-1] == "x.ATest (m) ran in 2 parts: ran-part-4, ran-part-9"),
+    ("once (must-fail): the total from an argument instead of the run: check <folder> <n> is refused, before anything is read",
+     quiet(ran_once.main, ["check", "/nonexistent-ran-once", "6"]) == (2, True)
+     and quiet(ran_once.main, ["check", "/nonexistent-ran-once", "10"]) == (2, True)),
+    ("once: check through main() on real lists: six good ones say parts=6; no first line, 9 of 10, two totals are red",
+     ran_once_check() == [(True, True, False), (False, True, True), (False, True, True), (False, True, True)]),
+    ("once: a part's list starts with its part and the matrix's total; no total set is an error, no list",
+     ran_once_list() == ("#part\t4\tof\t10\n", 2, False)),
+    ("once: wiring: each part's list takes its index and the matrix's own total; check takes no number",
+     'RAN_ONCE_PART: ${{ matrix.shard }}' in NIGHTLY and 'RAN_ONCE_TOTAL: ${{ strategy.job-total }}' in NIGHTLY
+     and "ran_once.py check ci-xml/.data/integ\n" in NIGHTLY and "ran_once.py check ci-xml/.data/integ " not in NIGHTLY),
     ("picked: exactly the picks ran", bc.picked_problems({A, B}, {A: (2, 0, 5), B: (1, 0, 0)}, {A}) == ([], [])),
     ("picked: a class whose every test is switched off did not run", len(bc.picked_problems({A, B}, {A: (2, 0, 5), B: (2, 2, 0)}, {A})[0]) == 1),
     ("picked: a listed one may be off beside one that ran, but not alone", [len(bc.picked_problems(p, {k: r for k, r in {A: (2, 0, 5), BOT: (1, 1, 0)}.items() if k in p}, {A})[0])

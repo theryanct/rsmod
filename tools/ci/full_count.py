@@ -12,11 +12,13 @@ The newest Batch boot run (by created_at, then id) of all those GitHub lists for
             - workflow file .github/workflows/batch-boot.yml, head_sha == sha, tree == the sha's tree (read by the
               caller from the release checkout), event push, branch integ/*;
             - completed/success, started (run_started_at), and updated_at no later than now + COUNT_SLACK_S;
-            - jobs scope, boot, rail-gate, integ / report and integ / shard (1)..(6): each exactly once, each success;
+            - jobs scope, boot, rail-gate, integ / report and integ / shard (1)..(N): each exactly once, each success,
+              N read from the run (the shard jobs present: exactly 1..N, no gap) and one of PARTS_ALLOWED (6, 10);
             - scope's log has exactly one `mode=` line, and it is mode=full (a short or affected run posing as full
               is refused);
             - rail-gate's log has exactly one `RAIL-GATE scope=...` line with mode=full, and a `RAIL-GATE pass` line;
-            - integ / report's log has one `RAN-ONCE parts=6 classes=N in the source=N problems=0` line, N > 0;
+            - integ / report's log has one `RAN-ONCE parts=N classes=C in the source=C problems=0` line, C > 0, its N the
+              shard jobs' N;
             - no failure-level check-run annotation in any job (the release count's own rule, 3.2 (a)).
   failure   anything else, including no run, a run on another sha or tree, or anything unreadable (fails closed).
 """
@@ -33,13 +35,40 @@ import gh_logs  # noqa: E402
 REPO = "theryanct/rsmod"
 WORKFLOW = ".github/workflows/batch-boot.yml"
 COUNT_SLACK_S = 5
-SHARDS = 6
-NEED_JOBS = ("scope", "boot", "rail-gate", "integ / report") + tuple(f"integ / shard ({i})" for i in range(1, SHARDS + 1))
+# The long run's parts (ten parts, step 1, 12-24): no number is pinned here. The count is read from the run itself, the
+# `integ / shard (k)` jobs that ran, and judged strictly: exactly 1..N, each once, N one of PARTS_ALLOWED, and the
+# report's RAN-ONCE parts= equal to N. release_count.py and ran_once.py read the same set from here.
+PARTS_ALLOWED = (6, 10)
+SHARD_PREFIX = "integ / shard"
+SHARD_RX = re.compile(r"integ / shard \(([1-9][0-9]*)\)")
+NEED_JOBS = ("scope", "boot", "rail-gate", "integ / report")
 STAMP_RX = re.compile(r"^\ufeff?(?:\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z )?")
 MODE_LINE = re.compile(r"mode=(\S+)(?: .*)?")
 GATE_LINE = re.compile(r"RAIL-GATE scope=\S+ .*")
 GATE_MODE = re.compile(r"\bmode=(\S+)")
-RAN_ONCE = re.compile(r"RAN-ONCE parts=(\d+) classes=(\d+) in the source=(\d+) problems=(\d+)\s*")
+RAN_ONCE = re.compile(r"RAN-ONCE parts=([0-9]+) classes=([0-9]+) in the source=([0-9]+) problems=([0-9]+)\s*")
+
+
+def parts_total(total):
+    """None when total is an allowed number of parts, else why not."""
+    return None if total in PARTS_ALLOWED else f"{total} parts, not one of {'/'.join(map(str, PARTS_ALLOWED))}"
+
+
+def shard_count(names):
+    """names: every job name of the run. -> (N, None) when the shard jobs are exactly integ / shard (1)..(N), each once,
+    N allowed; else (None, why). A job that starts like a shard job but is not one by its exact name is refused."""
+    names = [str(n) for n in names if str(n).startswith(SHARD_PREFIX)]
+    odd = sorted(n for n in names if not SHARD_RX.fullmatch(n))
+    if odd:
+        return None, f"shard jobs with names that are no part's: {odd[:3]}"
+    got = sorted(int(SHARD_RX.fullmatch(n).group(1)) for n in names)
+    if not got:
+        return None, "no integ / shard (k) job"
+    n = got[-1]  # a shard twice or a gap makes got differ from 1..n
+    if got != list(range(1, n + 1)):
+        return None, f"shard jobs {got} are not 1..{n} (highest {n}, {len(got)} ran)"
+    why = parts_total(n)
+    return (None, f"the run's shard jobs: {why}") if why else (n, None)
 
 
 def lines(text):
@@ -82,6 +111,13 @@ def judge(sha, tree, runs, jobs_of, log_of, annotations_of, now):
             return "failure", f"run {rid} has {len(got)} '{n}' jobs, not one"
         if got[0].get("status") != "completed" or got[0].get("conclusion") != "success":
             return "failure", f"run {rid}: {n} is {got[0].get('status')}/{got[0].get('conclusion')}"
+    shards, why = shard_count([j.get("name") for j in jobs])
+    if why:
+        return "failure", f"run {rid}: {why}"
+    for k in range(1, shards + 1):
+        j = (by.get(f"integ / shard ({k})") or [{}])[0]
+        if j.get("status") != "completed" or j.get("conclusion") != "success":
+            return "failure", f"run {rid}: integ / shard ({k}) is {j.get('status')}/{j.get('conclusion')}"
     modes = [m.group(1) for x in lines(log_of(by["scope"][0]["id"])) for m in [MODE_LINE.fullmatch(x)] if m]
     if modes != ["full"]:
         return "failure", f"run {rid}: scope says mode {modes or 'nothing'}, not one mode=full"
@@ -94,8 +130,9 @@ def judge(sha, tree, runs, jobs_of, log_of, annotations_of, now):
     if len(ro) != 1:
         return "failure", f"run {rid}: integ / report has {len(ro)} RAN-ONCE summary lines, not one"
     parts, classes, source, problems = (int(x) for x in ro[0])
-    if parts != SHARDS or classes <= 0 or classes != source or problems:
-        return "failure", f"run {rid}: RAN-ONCE parts={parts} classes={classes} in the source={source} problems={problems}"
+    if parts != shards or classes <= 0 or classes != source or problems:
+        return "failure", (f"run {rid}: RAN-ONCE parts={parts} classes={classes} in the source={source} problems={problems}"
+                           f" ({shards} shard jobs ran)")
     bad = [a for a in annotations_of(rid) if a.get("level") == "failure"]
     if bad:
         return "failure", f"run {rid}: {len(bad)} error annotation(s), e.g. {bad[0].get('job')}: {str(bad[0].get('message'))[:60]}"

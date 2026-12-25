@@ -317,10 +317,39 @@ def must_fail_all(name, changes, needle):
 
 
 must_fail_all("full: one shard missing", (full_mode, lambda e: e["integ"]["jobs"].pop(2)), "integ / shard (3) missing")
+must_fail_all("full: one shard missing, the reason", (full_mode, lambda e: e["integ"]["jobs"].pop(2)), "shard jobs [1, 2, 4, 5, 6] are not 1..6")
+must_fail_all("full: the last shard missing (5 ran)", (full_mode, lambda e: e["integ"]["jobs"].pop(5)), "5 parts, not one of 6/10")
+
+
+# Ten parts, step 1 (12-24): the number of parts is the run's own, 6 or 10, judged strictly.
+def ten(e, ran=range(1, 11), parts=10):
+    full_mode(e)
+    e["integ"]["jobs"] = ([{"name": f"integ / shard ({k})", "conclusion": "success"} for k in ran]
+                          + [j for j in e["integ"]["jobs"] if not j["name"].startswith("integ / shard")])
+    e["boot"]["lines"][-1] = f"RAN-ONCE parts={parts} classes=2 in the source=2 problems=0"
+
+
+ok, line, probs, _ = run_all(ten)
+want("ten parts: 10 shard jobs and RAN-ONCE parts=10 are a green count", ok and not probs)
+must_fail_all("ten parts: parts=10 declared but 9 shard jobs ran", (lambda e: ten(e, ran=range(1, 10)),),
+              "9 parts, not one of 6/10")
+must_fail_all("ten parts: 10 shard jobs, RAN-ONCE parts=6", (lambda e: ten(e, parts=6),), "parts=6, but 10 shard jobs ran")
+must_fail_all("ten parts: 6 shard jobs, RAN-ONCE parts=10", (lambda e: ten(e, ran=range(1, 7)),), "parts=10, but 6 shard jobs ran")
+must_fail_all("parts=7: 7 shard jobs and RAN-ONCE parts=7", (lambda e: ten(e, ran=range(1, 8), parts=7),),
+              "7 parts, not one of 6/10")
+must_fail_all("ten parts: a gap (no shard 4)", (lambda e: ten(e, ran=[k for k in range(1, 11) if k != 4]),),
+              "are not 1..10")
+must_fail_all("ten parts: shard 7 twice", (lambda e: ten(e, ran=list(range(1, 11)) + [7]),), "shard jobs [1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 10] are not 1..10")
+must_fail_all("ten parts: shard 10 red", (lambda e: (ten(e), e["integ"]["jobs"][9].update(conclusion="failure")),),
+              "integ / shard (10) failure")
+must_fail_all("a shard job by another name", (full_mode, lambda e: e["integ"]["jobs"].append(
+    {"name": "integ / shard (07)", "conclusion": "success"})), "names that are no part's")
+want("the count takes no total from outside the run: release_count has no SHARDS and its evidence no parts key read",
+     not hasattr(rc, "SHARDS") and run_all(ten, lambda e: e.update(parts=6))[0] and not run_all(lambda e: ten(e, ran=range(1, 10)), lambda e: e.update(parts=9))[0])
 must_fail_all("full: a shard red", (full_mode, lambda e: e["integ"]["jobs"][0].update(conclusion="failure")),
               "integ / shard (1) failure")
 must_fail_all("full: a seventh shard", (full_mode, lambda e: e["integ"]["jobs"].append(
-    {"name": "integ / shard (7)", "conclusion": "success"})), "shard jobs beyond 6")
+    {"name": "integ / shard (7)", "conclusion": "success"})), "7 parts, not one of 6/10")
 must_fail_all("full: the report red", (full_mode, lambda e: e["integ"]["jobs"][6].update(conclusion="failure")),
               "integ / report failure")
 must_fail_all("full: a class counted twice in the JUnit", (full_mode, lambda e: e["integ"]["suites"].append(
@@ -330,7 +359,7 @@ must_fail_all("full: a red class in the JUnit", (full_mode, lambda e: e["integ"]
 must_fail_all("full: no JUnit", (full_mode, lambda e: e["integ"].__setitem__("suites", [])), "holds no suite")
 must_fail_all("full: no RAN-ONCE line", (full_mode, lambda e: e["boot"]["lines"].remove(RAN_ONCE)), "no 'RAN-ONCE parts=' line")
 must_fail_all("full: RAN-ONCE over 5 parts", (full_mode, lambda e: e["boot"]["lines"].__setitem__(
-    -1, "RAN-ONCE parts=5 classes=2 in the source=2 problems=0")), "parts=5, not 6")
+    -1, "RAN-ONCE parts=5 classes=2 in the source=2 problems=0")), "parts=5, but 6 shard jobs ran")
 must_fail_all("full: RAN-ONCE misses a class of the source", (full_mode, lambda e: e["boot"]["lines"].__setitem__(
     -1, "RAN-ONCE parts=6 classes=1 in the source=2 problems=0")), "classes=1, the source has 2")
 must_fail_all("full: no integ evidence at all", (full_mode, lambda e: e.pop("integ")), "integ / shard (1) missing")
