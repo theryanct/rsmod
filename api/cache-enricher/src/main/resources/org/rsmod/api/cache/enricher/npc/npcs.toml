@@ -1602,10 +1602,21 @@ examine = "Isn't so annoying when in pet form."
 [[config]]
 npc = 'corp_beast'
 examine = 'A vision of supernatural horror.'
+# His own rig (skeleton 304; npc_anim_skeletons): his melee swipe (the spec's melee anim), block and death. Without them
+# the human punch, block and death played on him.
+attack_anim = 1683
+defend_anim = 1677
+death_anim = 1676
+# Wiki Corporeal Beast infobox: elemental weakness Earth, 10% (rsmod-backlog#1477).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 10
 
 [[config]]
 npc = 'dark_core'
 examine = 'A small being of dark energy.'
+# Its rig (skeleton 354) has only an idle and a walk: defend is its idle (the lint's fallback). Attack and death:
+# npc_anim_skeletons_allow.tsv (it never attacks; no death seq on its rig).
+defend_anim = 1688
 
 [[config]]
 npc = 'macro_mime'

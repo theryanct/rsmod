@@ -71,3 +71,5 @@ hybrid	duke_sucellus_awake	12
 # Kraken: he and his Enormous Tentacles cast from the water at the bridge (Wiki: typeless magic; specs/kraken.toml); 10 is an estimate: no source gives their range.
 hybrid	slayer_kraken_boss	10
 hybrid	slayer_kraken_boss_tentacle	10
+# The Corporeal Beast: his crush beside the player, his three spells from afar (Wiki); 15 is the spec's magic range (spec corporeal_beast).
+hybrid	corp_beast	15

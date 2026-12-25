@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.hitmark_groups
 import org.rsmod.api.player.hit.configs.hit_queues
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
+import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
 import org.rsmod.api.player.hit.processor.DamageOnlyPlayerHitProcessor
 import org.rsmod.api.player.hit.processor.InstantPlayerHitProcessor
@@ -35,7 +36,8 @@ import org.rsmod.game.type.obj.ObjType
  *
  * **Notes:**
  * - [damage] is capped to this [Player]'s current health at the time this function is called. This
- *   ensures that the "tick-eating" mechanic is possible.
+ *   ensures that the "tick-eating" mechanic is possible. For a [source] registered with
+ *   [PlayerHitModifiers.capAfterModifiers] the cap comes after [modifier] instead.
  * - [StandardPlayerHitProcessor] is invoked when the cycle [delay] completes and the hit takes
  *   effect. It is responsible for reducing ths [Player]'s health, handling armour degradation,
  *   recoil damage, displaying the hitsplat, and other related mechanics. This behavior **cannot be
@@ -72,7 +74,9 @@ public fun Player.queueHit(
     modifier: PlayerHitModifier = StandardPlayerHitModifier,
 ): Hit {
     if (!source.isSlotAssigned) return droppedHit(type, hitmark, specific)
-    val cappedDamage = min(hitpoints, damage)
+    // A source registered with PlayerHitModifiers.capAfterModifiers: modified first, capped after.
+    val capLast = PlayerHitModifiers.capsLast(source)
+    val cappedDamage = if (capLast) damage else min(hitpoints, damage)
     val builder =
         InternalPlayerHits.createBuilder(
             source = source,
@@ -84,7 +88,7 @@ public fun Player.queueHit(
             clientDelay = 0,
             specific = specific,
         )
-    return modifyAndStrongQueueHit(delay, builder, modifier)
+    return modifyAndStrongQueueHit(delay, builder, modifier, capLast)
 }
 
 /**
@@ -207,8 +211,10 @@ private fun Player.modifyAndStrongQueueHit(
     delay: Int,
     builder: HitBuilder,
     modifier: PlayerHitModifier,
+    capLast: Boolean = false,
 ): Hit {
     modifier.modify(builder, this)
+    if (capLast) builder.damage = min(hitpoints, builder.damage)
     val hit = builder.build()
     // Queues need >= 1 cycle; 23 content callers pass 0 ("hit now") and threw (Dwarf Cannon's
     // failed railing repair, Mort Myre, Scorpion Catcher stings, ...).
