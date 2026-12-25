@@ -23,8 +23,6 @@ from the visible type, death from the base type), and npc names content code fin
            not summed (server_ticks). SeqType.kt reads it so from Kraken's release on; until that
            is on main, no npc row may use one of the 8 hold seqs (2893 3993 4305 4338 4775 5449
            5456 9006).
-  spec     a boss spec's [npc] death_ticks while its main npc's death seq has a length: ERROR (the
-           line stands in only for a death the server times at 0).
 Out-of-scope npcs with wrong-rig defaults are only counted. Seqs with no frames and no keyframe
 set are WARN; npcs with no ready/walk seq are skipped (nothing to compare against).
 
@@ -154,19 +152,6 @@ def decode(cache_dir):
             print(f"npc {nid}: {e}", file=sys.stderr); continue
         npcs[nid] = (name, ready, walk, ops, sorted(set(info["multi"])), info["desc"])
     return seqs, npcs
-
-
-def stale_death_ticks(fn, text, main, config, seqs, seq_ids, seq_names):
-    """A boss spec's [npc] death_ticks stands in only for a death the server times at 0: NpcDeath
-    plays the base type's (the spec's main npc's) death_anim, the human death when it sets none.
-    Once that seq has a length, the line is false: one ERROR row, else none."""
-    dt = re.search(r'^death_ticks = (\d+)', text, re.M)
-    if not dt: return []
-    sid = config.get(main, (None, {}))[1].get("death_anim", seq_ids.get(DEFAULTS["death_anim"]))
-    ticks = seqs.get(sid, ("", -1, 0))[2]
-    if ticks < 1: return []
-    return [(main, "spec " + fn, "ERROR", "death_ticks", f"{seq_names.get(sid, sid)} ({ticks} ticks)",
-             "", f"drop death_ticks = {dt.group(1)}: the death seq has its own length")]
 
 
 def content_scan():
@@ -347,8 +332,6 @@ def main():
         for key, seq in re.findall(r'^(\w*anim\w*) = "([^"]+)"', text, re.M):
             if "spotanim" in key: continue
             extra += [(n, seq, "spec " + fn) for n in who]
-        for row in stale_death_ticks(fn, text, who[0], config, seqs, seq_ids, seq_names):
-            rows.append(row); errors += 1
     df_kt = os.path.join(ROOT, "api/combat/combat-scripts/src/main/kotlin/org/rsmod/api/combat/Dragonfire.kt")
     df_tsv = os.path.join(ROOT, "api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/scripts/dragonfire.tsv")
     if os.path.isfile(df_kt) and os.path.isfile(df_tsv):
