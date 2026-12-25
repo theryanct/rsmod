@@ -115,6 +115,19 @@ QUEST_FREE_DIRECTIONS = {
     (3944, "enter", "2386", "3333"): "Huge Gate exit from Arandar is free before Regicide",
 }
 
+# Skill levels the OSRS Wiki gives and SP doesn't record, by (loc id, SP option, origin x, z) -> level.
+WIKI_SKILLS = {
+    # Weiss's cliff path, upward only. Rockslide (Weiss).wiki: "Each of the three rockslides require level 68
+    # Agility when attempting to climb upwards"; going down "no level requirement is set". Ledge (Weiss).wiki:
+    # 68 Agility going up, none going down. Tree (Weiss).wiki: the rope too, 68 going up (its stand-in form is a
+    # hand row; this is the multiloc's own row, for when the stand-in comes out).
+    (33184, "climb", "2852", "3966"): "68 agility",
+    (33185, "climb", "2852", "3964"): "68 agility",
+    (33190, "cross", "2853", "3961"): "68 agility",
+    (33191, "climb", "2859", "3962"): "68 agility",
+    (33328, "climb", "2855", "3964"): "68 agility",
+}
+
 # SP section headers ("# <name>") whose rows are left out: Tutorial Island and group minigames.
 EXCLUDED_SECTIONS = ("tutorial island", "castle wars", "soul wars", "pest control", "barbarian assault",
                      "theatre of blood", "chambers of xeric", "tombs of amascut", "last man standing",
@@ -189,6 +202,9 @@ def write_ungated(src, out):
         if skills is None:
             skipped += 1
             continue
+        wiki = WIKI_SKILLS.get((int(loc_id), option.lower(), origin[0], origin[1]))
+        if wiki and wiki not in skills:
+            skills.append(wiki)
         duration = p[8].strip() or "1"
         rows.append((loc_id, option, *origin, *dest, ";".join(skills), duration, target))
     out.parent.mkdir(parents=True, exist_ok=True)
