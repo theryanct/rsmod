@@ -64,6 +64,22 @@ class AnglerfishHealTest {
             assertEquals(119, player.hitpoints) { "two minutes later" }
         }
 
+    @Test
+    fun GameTestState.`the decay stops at the maximum, never below`() =
+        runGameTest(StatRegenScript::class) {
+            player.setBaseLevel(stats.hitpoints, 99)
+            player.setCurrentLevel(stats.hitpoints, 101)
+            relog()
+            advance(ticks = constants.stat_boost_restore_interval - 1)
+            assertEquals(101, player.hitpoints) { "before the first minute" }
+            advance(ticks = 1)
+            assertEquals(100, player.hitpoints) { "one minute" }
+            advance(ticks = constants.stat_boost_restore_interval)
+            assertEquals(99, player.hitpoints) { "two minutes: at the maximum" }
+            advance(ticks = constants.stat_boost_restore_interval * 3)
+            assertEquals(99, player.hitpoints) { "five minutes: still the maximum" }
+        }
+
     private fun GameTestScope.eatAnglerfish() {
         val fish = objTypes.values.first { it.internalName == "anglerfish" }
         val op = fish.iop.indexOfFirst { it.equals("Eat", ignoreCase = true) } + 1
