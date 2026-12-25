@@ -178,6 +178,16 @@ entry = { kind = "loc_op", target = "ghorrock_dungeon_cave_entry", op = "Enter",
 exit = { kind = "loc_op", target = "ghorrock_dungeon_cave_exit", op = "Enter", land = [2909, 10317, 0] }
 safe_logout = [2909, 10317, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+# By the crevice in the Ghorrock Dungeon. His scoreboard (2914,10317) is a multiloc (muspah_scoreboard_multi) on his kill
+# count's varp, which nothing of ours writes (it would be a new saved field): its Read form muspah_scoreboard is placed,
+# so it reads 0 before his first kill where the game shows the blank scroll.
+stand_ins = [
+  { from = "muspah_scoreboard_multi", into = "muspah_scoreboard", at = [2914, 10317, 0] },
+]
+# The scoreboard: the kill count; deaths and best times aren't kept ("-"); the global column is the player's own.
+notices = [
+  { loc = "muspah_scoreboard", op = "Read", scoreboard = "muspah_scoreboard" },
+]
 # Infobox: immunecannon = Yes.
 cannon = false
 

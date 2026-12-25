@@ -23,7 +23,7 @@ class MiningEmptyRockTest {
     @Test
     fun GameTestState.`mine on the standard empty rocks gives only the no ore message`() =
         runGameTest(Mining::class) {
-            val names = listOf("rocks1", "rocks2", "rocks3", "prif_mine_rocks1_empty")
+            val names = listOf("rocks1", "rocks2", "rocks3", "prif_mine_rocks1_empty", "ancient_essence_rock_empty")
             for ((i, name) in names.withIndex()) {
                 setUpPlayer()
                 val type = findLocTypes { it.internalName == name }.first()
