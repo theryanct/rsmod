@@ -101,7 +101,7 @@ class HunllefRouteTest {
                                 check(slot >= 0) { "he prays ranged and the staff isn't carried" }
                                 val staff = checkNotNull(p.inv[slot])
                                 p.inv[slot] = p.worn[Wearpos.RightHand.slot]
-                                p.worn[Wearpos.RightHand.slot] = InvObj(staff.id, 1)
+                                p.worn[Wearpos.RightHand.slot] = InvObj(staff)
                                 staffed = true
                                 p.opNpc2(boss)
                             }
