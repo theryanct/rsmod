@@ -129,7 +129,7 @@ class AraxxorStrictRouteTest {
                     }
                     println("ARAXXOR-ROUTE-AFAR $far ticks: defence $defence -> ${player.stat(stats.defence)}, prayer $prayer -> ${player.stat(stats.prayer)}")
                     val probe = FightProbe(scope, npc)
-                    val dodge = Dodge(scope)
+                    val dodge = Dodge(scope, probe)
                     val fight =
                         RealFight(
                             scope,
@@ -169,60 +169,131 @@ class AraxxorStrictRouteTest {
 
     /**
      * What a player does in his fight besides attacking him (Wiki "Araxxor/Strategies"), by real clicks: a ruptura araxyte
-     * that hatched is killed before it reaches them (its explosion hurts within 3 tiles); standing on acid, they walk to a
-     * free tile beside him and attack again. His numbers are untouched.
+     * that hatched is killed before it reaches them (its explosion hurts within 3 tiles); the acidic and the mirrorback
+     * are killed, each kept as the target until it is dead. A walk through acid is finished; a player standing still on
+     * acid steps to the nearest free tile beside his target (or, beside him, then anywhere near without acid) and attacks
+     * again. His numbers are untouched. A guard prints ARAXXOR-GUARD when the player stands in acid or doesn't attack for
+     * long.
      */
-    private class Dodge(private val scope: GameTestScope) {
+    private class Dodge(private val scope: GameTestScope, private val probe: FightProbe) {
         private val pool = scope.findLocTypes { it.internalName == POOL }.map { it.id }.toSet()
         private var stepTo: CoordGrid? = null
         private var stepTicks = 0
         private var onMinion: Npc? = null
+        private var last: CoordGrid? = null
+        private var onAcidTicks = 0
+        private var guardedAcid = false
+        private var guardedIdle = false
+        /** A walk ended the attack on the kept target: click it again. */
+        private var reclick = false
 
-        private fun acid(c: CoordGrid): Boolean = scope.findLocs(c).any { it.id in pool }
+        /** A pool on [c] itself (findLocs gives the whole zone's locs). */
+        private fun acid(c: CoordGrid): Boolean = scope.findLocs(c).any { it.id in pool && it.coords == c }
+
+        private fun alive(npc: Npc): Boolean = npc.isSlotAssigned && npc.hitpoints > 0
 
         fun react(boss: Npc): Boolean {
             val p = scope.player
-            val brood = AraxxorBrood.araxytes(boss).filter { it.hitpoints > 0 }
+            // Standing still: on the same tile as the tick before (a walk through acid moves every tick).
+            val still = p.coords == last
+            last = p.coords
+            val onAcid = acid(p.coords)
+            val brood = AraxxorBrood.araxytes(boss).filter { alive(it) }
             val ruptura = brood.firstOrNull { it.type.internalName == RUPTURA }
-            if (ruptura != null) return attack(ruptura, "ruptura")
-            val going = stepTo
-            if (going != null) {
-                if (p.coords != going && ++stepTicks <= STEP_TICKS) return true
-                stepTo = null
-            }
-            if (acid(p.coords)) return step(boss, "off the acid")
             // Strategies: the acidic araxyte's ranged "can deal up to 15"; the mirrorback takes a fifth of each hit on
-            // him and recoils half of it. Both are killed (the acidic one first: it hits from afar; its death leaves acid,
-            // stepped off above).
-            val other = brood.firstOrNull { it.type.internalName == ACIDIC } ?: brood.firstOrNull { it.type.internalName == MIRRORBACK }
-            if (other != null) return attack(other, other.type.internalName.orEmpty())
+            // him and recoils half of it. Both are killed, the acidic one first (it hits from afar); a chosen one stays the
+            // target until it is dead, and a ruptura goes ahead of it.
+            val chosen = onMinion?.takeIf { alive(it) && it in brood }
+            val target =
+                ruptura ?: chosen ?: brood.firstOrNull { it.type.internalName == ACIDIC } ?: brood.firstOrNull { it.type.internalName == MIRRORBACK }
+            guard(boss, target, onAcid)
+            if (target != null) {
+                if (target !== ruptura && pending()) return true
+                // Still in a pool beside it (or with no way on): to the nearest free tile beside it, then attack again.
+                if (target !== ruptura && onAcid && still && stepTo == null) {
+                    val free = around(target.coords, target.size).filter { it != p.coords && !acid(it) }.minByOrNull { it.chebyshevDistance(p.coords) }
+                    if (free != null) return walk(free, "off the acid beside the ${target.type.internalName}")
+                }
+                return attack(target, target.type.internalName.orEmpty())
+            }
             onMinion = null
-            if (nearRupturaEgg(boss, p.coords)) return step(boss, "away from a ruptura egg")
+            if (pending()) return true
+            if (onAcid && still) return step(boss, "off the acid")
+            if (nearRupturaEgg(boss, p.coords)) return step(boss, "away from a ruptura egg", strict = true)
+            return false
+        }
+
+        /** A step under way: true while it is still going (a few ticks at most). */
+        private fun pending(): Boolean {
+            val going = stepTo ?: return false
+            if (scope.player.coords != going && ++stepTicks <= STEP_TICKS) return true
+            stepTo = null
             return false
         }
 
         private fun attack(minion: Npc, what: String): Boolean {
             val p = scope.player
-            if (onMinion !== minion || p.interaction == null) {
+            if (onMinion !== minion || p.interaction == null || reclick) {
                 println("ARAXXOR-REACT ${scope.mapClock.cycle}: attack the $what at ${minion.coords} from ${p.coords}")
                 scope.clickAttack(minion)
                 onMinion = minion
                 stepTo = null
+                reclick = false
             }
             return true
         }
 
-        /** To the nearest tile beside him with no acid and no unhatched ruptura egg near it. */
-        private fun step(boss: Npc, why: String): Boolean {
+        /** A walk to [to]; it ends the attack, so the target (kept) is clicked again once there. */
+        private fun walk(to: CoordGrid, why: String): Boolean {
             val p = scope.player
-            val free =
-                besideHim(boss).filter { it != p.coords && !acid(it) && !nearRupturaEgg(boss, it) }.minByOrNull { it.chebyshevDistance(p.coords) }
-                    ?: return false
-            println("ARAXXOR-REACT ${scope.mapClock.cycle}: $why at ${p.coords} to $free")
-            with(scope) { p.moveGameClick(free) }
-            stepTo = free
+            println("ARAXXOR-REACT ${scope.mapClock.cycle}: $why at ${p.coords} to $to")
+            with(scope) { p.moveGameClick(to) }
+            stepTo = to
             stepTicks = 0
+            reclick = true
             return true
+        }
+
+        /**
+         * To the nearest tile beside him with no acid ([strict]: and no unhatched ruptura egg near it). With none: beside
+         * him without the egg rule, then the nearest tile without acid within [FALLBACK_TILES]; he follows by himself.
+         */
+        private fun step(boss: Npc, why: String, strict: Boolean = false): Boolean {
+            val p = scope.player
+            val ring = besideHim(boss).filter { it != p.coords && !acid(it) }
+            val near = { tiles: List<CoordGrid> -> tiles.minByOrNull { it.chebyshevDistance(p.coords) } }
+            val free = near(ring.filter { !nearRupturaEgg(boss, it) }) ?: if (strict) null else near(ring) ?: near(clearNear(boss))
+            if (free == null) {
+                println("ARAXXOR-REACT ${scope.mapClock.cycle}: $why at ${p.coords}: no free tile")
+                return false
+            }
+            return walk(free, why)
+        }
+
+        /** Tiles within [FALLBACK_TILES] of the player with no acid, off his body. */
+        private fun clearNear(boss: Npc): List<CoordGrid> {
+            val p = scope.player.coords
+            return (-FALLBACK_TILES..FALLBACK_TILES).flatMap { dx -> (-FALLBACK_TILES..FALLBACK_TILES).map { dz -> p.translate(dx, dz) } }
+                .filter { it != p && !acid(it) && !underHim(boss, it) }
+        }
+
+        /** One line when the player is on acid more than [GUARD_ACID] ticks in a row, or hasn't attacked for [GUARD_IDLE]. */
+        private fun guard(boss: Npc, target: Npc?, onAcid: Boolean) {
+            val now = scope.mapClock.cycle
+            val p = scope.player
+            onAcidTicks = if (onAcid) onAcidTicks + 1 else 0
+            val aim = target ?: boss
+            if (onAcidTicks > GUARD_ACID && !guardedAcid) {
+                guardedAcid = true
+                println("ARAXXOR-GUARD $now: $onAcidTicks ticks on acid at ${p.coords}; target ${aim.type.internalName}@${aim.coords}; step to $stepTo")
+            }
+            if (!onAcid) guardedAcid = false
+            val idle = now - probe.lastPlayerAttack
+            if (probe.lastPlayerAttack >= 0 && idle > GUARD_IDLE && alive(aim) && !guardedIdle) {
+                guardedIdle = true
+                println("ARAXXOR-GUARD $now: no attack for $idle ticks at ${p.coords}; target ${aim.type.internalName}@${aim.coords}; interaction ${p.interaction}")
+            }
+            if (idle <= GUARD_IDLE) guardedIdle = false
         }
 
         /**
@@ -234,12 +305,15 @@ class AraxxorStrictRouteTest {
             AraxxorBrood.eggs(boss).any { it.type.internalName == RUPTURA_EGG && it.coords.chebyshevDistance(at) <= EGG_GAP }
 
         /** The ring of tiles around his body: within his melee reach. */
-        private fun besideHim(boss: Npc): List<CoordGrid> {
-            val c = boss.coords
-            val s = boss.size
-            return (c.x - 1..c.x + s).flatMap { x -> (c.z - 1..c.z + s).map { z -> CoordGrid(x, z, c.level) } }
-                .filter { it.x !in c.x until c.x + s || it.z !in c.z until c.z + s }
-        }
+        private fun besideHim(boss: Npc): List<CoordGrid> = around(boss.coords, boss.size)
+
+        /** The ring of tiles round a body of [size] with its south-west tile at [c]. */
+        private fun around(c: CoordGrid, size: Int): List<CoordGrid> =
+            (c.x - 1..c.x + size).flatMap { x -> (c.z - 1..c.z + size).map { z -> CoordGrid(x, z, c.level) } }
+                .filter { it.x !in c.x until c.x + size || it.z !in c.z until c.z + size }
+
+        private fun underHim(boss: Npc, at: CoordGrid): Boolean =
+            at.x in boss.coords.x until boss.coords.x + boss.size && at.z in boss.coords.z until boss.coords.z + boss.size
 
         private companion object {
             const val POOL = "araxxor_acidpool"
@@ -251,6 +325,11 @@ class AraxxorStrictRouteTest {
             const val STEP_TICKS = 4
             /** Tiles kept from an unhatched ruptura egg (estimate: its blast reaches 3, and a hit or two to kill it). */
             const val EGG_GAP = 4
+            /** With no free tile beside him: a tile without acid this far off at most; he follows. */
+            const val FALLBACK_TILES = 8
+            /** The guard's lines: ticks in a row on acid, and ticks without an attack of the player's. */
+            const val GUARD_ACID = 8
+            const val GUARD_IDLE = 20
         }
     }
 
@@ -284,7 +363,15 @@ class AraxxorStrictRouteTest {
             return if (on.isEmpty()) "none" else on.joinToString("+")
         }
 
-        private fun onPool(): Boolean = scope.findLocs(scope.player.coords).any { it.id in pool }
+        /** A pool on the player's own tile (findLocs gives the whole zone's locs). */
+        private fun onPool(): Boolean {
+            val at = scope.player.coords
+            return scope.findLocs(at).any { it.id in pool && it.coords == at }
+        }
+
+        /** The map cycle of the player's last attack roll; -1 before the first. */
+        var lastPlayerAttack = -1
+            private set
 
         private fun brood(): String =
             AraxxorBrood.araxytes(boss).joinToString(prefix = "[", postfix = "]") {
@@ -309,6 +396,7 @@ class AraxxorStrictRouteTest {
         }
 
         override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {
+            if (source === scope.player) lastPlayerAttack = now()
             if (source === boss && target === scope.player) out("ARAXXOR-ROLL ${now()}: $style ${if (success) "hit" else "miss"}")
         }
 
