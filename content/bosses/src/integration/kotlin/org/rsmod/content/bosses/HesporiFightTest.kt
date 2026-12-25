@@ -375,8 +375,8 @@ class HesporiFightTest {
             for (flower in open(deps)) killFlower(flower)
             dieNow(boss)
             player.teleport(OUTSIDE)
-            advance(ticks = RESET_TICKS)
-            assertTrue(!boss.isSlotAssigned) { "he stayed" }
+            // The reset waits for his death to be over (BossArena DEATH_WAIT_TICKS 30, after the 4-tick inside check).
+            advanceUntil({ !boss.isSlotAssigned }, timeoutTicks = DEATH_RESET_TICKS) { "he stayed" }
             assertTrue(dead(player) == 1) { "owed ${dead(player)} after leaving during his death" }
             // Logging out.
             boss = enter(deps)
@@ -665,6 +665,8 @@ class HesporiFightTest {
         const val OP_TICKS = 6
         /** The arena's inside check (4 ticks) and the reset, with room. */
         const val RESET_TICKS = 8
+        /** The reset of a dying boss: the inside check, then at most BossArena DEATH_WAIT_TICKS (30) for his death. */
+        const val DEATH_RESET_TICKS = 35
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
