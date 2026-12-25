@@ -2521,6 +2521,8 @@ slayer_req = 87
 # Wiki Kraken infobox: elemental weakness Earth, 50%.
 elemental_weakness_type = 'Earth'
 elemental_weakness_percent = 50
+# Wiki Kraken infobox: respawn 10-14 ticks (the low end; the engine's default is 100).
+respawn_rate = 10
 
 [[config]]
 npc = 'poh_venenatis_pet'

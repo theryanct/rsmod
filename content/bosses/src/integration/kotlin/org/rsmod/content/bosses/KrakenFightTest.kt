@@ -23,6 +23,7 @@ import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
@@ -146,53 +147,51 @@ class KrakenFightTest {
             }
         }
 
+    /**
+     * A real kill (Wiki "Kraken/Strategies": magic, Auto Retaliate off, a fishing explosive to start): Earth Wave cast
+     * by hand at him from the bridge until he dies. The kill counts, his drop is there within 2 ticks of it, and he
+     * comes back as the large whirlpool 10-14 ticks after he goes (Wiki infobox: respawn 10-14 ticks).
+     */
     @Test
-    fun GameTestState.`killing him counts the kill and drops from his table`() =
+    fun GameTestState.`a spell kill counts, drops, and he comes back asleep 10 to 14 ticks later`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, CollectionLogScript::class) { deps ->
+            val earthWave = cacheTypes.components.values.first { it.internalName == "magic_spellbook:earth_wave" }
             val kraken = enter(deps)
-            for (tentacle in tentacles(deps)) disturb(tentacle)
-            disturb(kraken)
+            player.setBaseLevel(stats.magic, 99)
+            player.setCurrentLevel(stats.magic, 99)
+            // Auto Retaliate off: the tentacles' hits don't turn the player onto them.
+            player.setVarp(varps.option_nodef, 1)
+            val explosive = objTypes.values.first { it.internalName == "fishing_explosive" }
+            player.inv[0] = InvObj(explosive, 1)
+            player.inv[1] = InvObj(obj("earthrune"), RUNES)
+            player.inv[2] = InvObj(obj("airrune"), RUNES)
+            player.inv[3] = InvObj(obj("bloodrune"), RUNES)
+            deps.npcT.interact(player, kraken, components.inv_items, 0, explosive)
+            advanceUntil({ kraken.transmog == null }, timeoutTicks = WAIT_TICKS) { "the explosive didn't raise him; ${state(kraken)}" }
             val spot = kraken.coords
             var ticks = 0
-            val arrows = arrowsLeft()
-            val seen = ArrayList<String>()
-            player.opNpc2(kraken)
-            // Probe (manager, 12-22): does the attack drop after each shot? Click again when it does, and say what
-            // he looked like at that tick: a real player would have to click again too (a game bug), or not.
-            val drops = ArrayList<String>()
-            val trace = ArrayList<String>()
-            var last = ""
-            while (player.collectionLog.kills["kraken"] != 1 && ticks < KILL_TICKS) {
-                if (kraken.hitpoints > 1) kraken.hitpoints = 1
+            var casts = 0
+            while (player.collectionLog.kills[KrakenScript.KEY] != 1) {
+                check(ticks < KILL_TICKS) { "no kill in $KILL_TICKS ticks ($casts casts); ${state(kraken)}" }
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                if (player.interaction == null && kraken.hitpoints > 0) {
+                    deps.npcT.interact(player, kraken, earthWave, -1, null)
+                    casts++
+                }
                 advance(ticks = 1)
                 ticks++
-                seen += messages()
-                // Last probe (manager): each change of the player's attack state, his range and the Kraken's.
-                val now =
-                    "inter=${player.interaction?.javaClass?.simpleName} wait=${player.actionDelay - player.currentMapClock} " +
-                        "shot=${arrows - arrowsLeft()} at=${player.coords} in7=${player.isWithinDistance(kraken, 7)} " +
-                        "k=${kraken.coords} size=${kraken.type.size}/${kraken.visType.size} mode=${kraken.mode} " +
-                        "kdelay=${kraken.actionDelay - kraken.currentMapClock} hp=${kraken.hitpoints}"
-                if (now != last) trace += "t$ticks $now"
-                last = now
-                if (player.interaction == null && kraken.hitpoints > 0) {
-                    drops += "t$ticks shot=${arrows - arrowsLeft()} delayed=${!kraken.isNotDelayed} visible=${kraken.isVisible} " +
-                        "targetable=${kraken.isTargetable} mode=${kraken.mode} shown=${kraken.transmog?.internalName} " +
-                        "hp=${kraken.hitpoints}"
-                    player.opNpc2(kraken)
-                }
             }
-            check(drops.isEmpty()) {
-                "PROBE: the attack dropped ${drops.size}x, killed=${player.collectionLog.kills["kraken"] == 1}: $drops; trace: ${trace.joinToString(" | ")}"
+            advanceUntil({ droppedAt(deps, spot).isNotEmpty() }, timeoutTicks = DROP_TICKS) { "no Kraken drop near $spot" }
+            advanceUntil({ !kraken.isVisible }, timeoutTicks = WAIT_TICKS) { "he never went after his death; ${state(kraken)}" }
+            var gone = 0
+            while (!kraken.isVisible) {
+                check(gone <= RESPAWN_MAX) { "not back ${RESPAWN_MAX + 1} ticks after he went; ${state(kraken)}" }
+                advance(ticks = 1)
+                gone++
             }
-            assertTrue(player.collectionLog.kills["kraken"] == 1) {
-                "kill count not +1: ${player.collectionLog.kills}; ${state(kraken)}; arrows shot ${arrows - arrowsLeft()}; " +
-                    "player interaction=${player.interaction} delayed=${player.isDelayed}; kraken targetable=${kraken.isTargetable} " +
-                    "slot=${kraken.isSlotAssigned} mode=${kraken.mode}; messages by tick: ${seen.filter { it != "[])" && it.isNotBlank() }.distinct()}"
-            }
-            advance(ticks = 2)
-            assertTrue(droppedAt(deps, spot).isNotEmpty()) { "no Kraken drop near $spot" }
+            assertTrue(gone >= RESPAWN_MIN) { "back $gone ticks after he went, under $RESPAWN_MIN" }
+            assertTrue(kraken.transmog?.internalName == WHIRLPOOL) { "back as ${kraken.transmog?.internalName}, not asleep" }
+            println("KRAKEN-SPELL-KILL $ticks ticks, $casts casts, back after $gone ticks")
         }
 
     /**
@@ -295,6 +294,8 @@ class KrakenFightTest {
         return seen
     }
 
+    private fun GameTestScope.obj(name: String) = objTypes.values.first { it.internalName == name }
+
     private fun GameTestScope.arrowsLeft(): Int = player.worn[Wearpos.Quiver.slot]?.count ?: 0
 
     private fun GameTestScope.droppedAt(deps: Deps, spot: CoordGrid): Set<String> {
@@ -360,7 +361,14 @@ class KrakenFightTest {
         /** A short respawn for the test (as BossSpawnHookTest). */
         const val RESPAWN_TICKS = 3
         const val FIGHT_TICKS = 40
-        const val KILL_TICKS = 80
+        /** Earth Wave every 5 ticks at his (solo-scaled) hitpoints: well within this. */
+        const val KILL_TICKS = 400
+        const val RUNES = 1000
+        /** His drop is on the ground within this of the kill. */
+        const val DROP_TICKS = 2
+        /** Wiki infobox: respawn 10-14 ticks. */
+        const val RESPAWN_MIN = 10
+        const val RESPAWN_MAX = 14
         /** An arrow fired from the bridge lands within this. */
         const val LAND_TICKS = 4
 
