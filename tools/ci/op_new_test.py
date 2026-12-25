@@ -19,6 +19,31 @@ def want(name, cond):
         bad.append(name)
 
 
+def second_count(text):
+    """BossSpecFiles.all read a second way, for the real-file pins below instead of a number set by hand (12-25: a boss
+    release then never touches tools/ci). Independent of op_new.spec_keys/raw_list: no regex, no comment stripping,
+    line by line on the raw text. From the one line `    public val all: List<String> = listOf(` to the first line
+    `        )`, every line must be exactly `            "<name>",` (a-z, 0-9, _). Anything else: None, no count."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    starts = [i for i, line in enumerate(lines) if line == "    public val all: List<String> = listOf("]
+    if len(starts) != 1:
+        return None
+    names = []
+    for line in lines[starts[0] + 1:]:
+        if line == "        )":
+            return names
+        name = line[len('            "'):-len('",')] if line.startswith('            "') and line.endswith('",') else ""
+        if not name or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789_" for c in name):
+            return None
+        names.append(name)
+    return None
+
+
+def counts_agree(reader, second):
+    """The pin: the reader under test and the second count name the same keys, in the same order, at least one."""
+    return reader is not None and second is not None and len(second) > 0 and list(reader) == list(second)
+
+
 def row(name, i, op, label, n=1, kind="loc"):
     return "\t".join((kind, str(i), op, label)), {"name": name, "id": str(i), "kind": kind, "op": op, "label": label,
                                                   "n": n, "at": "1,2,0"}
@@ -85,6 +110,12 @@ def tree(root, change=lambda t: t):
         0: 'for (type in locTypes.values) {\nif (!label.equals("Pray-at", ignoreCase = true)) x\nbind(type, index + 1)\n}',
         1: 'for ((web, slashed) in WaLocs.webs) onLocOpLabel(locTypes, web, "Slash") { }\nfind("web1") to find("cut1"),\nfind("other")',
         2: 'for ((npc, tier) in TanningNpcs.tiers) {\nonOpNpc3(npc) { open(tier, npc) }\n}\nprivate val eodan = find("eodan")',
+        3: 'for (type in npcTypes.values) {\nif (!name.equals("Fishing spot", ignoreCase = true)) continue\n'
+           'if (UNSUPPORTED_SPOTS.any { type.internalName.orEmpty().contains(it) }) continue\n'
+           'if (type.internalName.orEmpty().startsWith(CONTEST_SPOT_PREFIX)) continue\n'
+           'val method = FishingMethod.resolve(op, ops, type.internalName.orEmpty()) ?: continue\n'
+           'registerOp(type, index + 1, method)\n}\n"harpoon" ->\n'
+           'if ("big net" in spotOps || internalName.contains("memberfish")) SharkHarpoon\n"big net" -> BigNet',
     }
     for i, s in enumerate(o.SWEEPS):
         p = os.path.join(root, s[0])
@@ -103,10 +134,29 @@ with tempfile.TemporaryDirectory() as d:
          and not o.swept("loc", "other (4)", "Slash", f))
     want("web: only its own option", not o.swept("loc", "web1 (2)", "Peek", f))
     want("tanner", o.swept("npc", "eodan (5)", "Tan-hides", f) and not o.swept("npc", "eodan (5)", "Talk-to", f))
+    want("fishing: a memberfish spot's Big Net and Harpoon",
+         o.swept("npc", "0_19_49_memberfish (14523)", "Big Net", f) and o.swept("npc", "0_19_49_memberfish (14523)", "Harpoon", f))
+    want("fishing must-fail: a memberfish spot's other option stays red",
+         not any(o.swept("npc", "0_19_49_memberfish (14523)", x, f) for x in ("Net", "Lure", "Bait", "Cage", "Talk-to")))
+    want("fishing must-fail: another spot's Big Net or Harpoon stays red (only memberfish is taught)",
+         not o.swept("npc", "0_37_59_tuna (5821)", "Big Net", f) and not o.swept("npc", "0_37_59_tuna (5821)", "Harpoon", f))
+    want("fishing must-fail: a contest or unsupported spot named memberfish stays red",
+         not o.swept("npc", "0_41_53_memberfish (1)", "Harpoon", f) and not o.swept("npc", "tempoross_memberfish (2)", "Harpoon", f))
+    want("fishing must-fail: a loc, not an npc, stays red", not o.swept("loc", "0_19_49_memberfish (14523)", "Harpoon", f))
+    for gone in ('"big net" -> BigNet', 'internalName.contains("memberfish")) SharkHarpoon', "UNSUPPORTED_SPOTS.any",
+                 "startsWith(CONTEST_SPOT_PREFIX)", "registerOp(type, index + 1, method)"):
+        tree(d, lambda t: t.replace(gone, "x"))
+        want(f"fishing must-fail: without `{gone}` the sweep counts for nothing",
+             not o.swept("npc", "0_19_49_memberfish (14523)", "Harpoon", o.sweeps(d)))
     tree(d, lambda t: "\n".join("// " + x for x in t.split("\n")))
     want("a commented-out sweep counts for nothing", o.sweeps(d) == [])
-    tree(d, lambda t: t.replace("in locTypes.values", "in mine").replace("webs)", "few)").replace("tiers)", "few)"))
+    tree(d, lambda t: t.replace("in locTypes.values", "in mine").replace("webs)", "few)").replace("tiers)", "few)")
+         .replace("in npcTypes.values", "in mine"))
     want("a changed sweep counts for nothing", o.sweeps(d) == [])
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+want("real Fishing.kt: the fishing sweep is read and holds (a new shape: read the code, then teach the marks)",
+     o.swept("npc", "0_19_49_memberfish (1)", "Harpoon", o.sweeps(ROOT)))
 
 with tempfile.TemporaryDirectory() as d:
     want("no BossArena.kt, no parts", o.arena_parts(d) == set())
@@ -203,8 +253,9 @@ TYPES = {"loc": {1: {"ops": [None, "Jump-over", "Peek"]}, 2: {"ops": ["Cross"]},
 SYMS = {"loc": {"floor": 1, "log": 2, "blank": 3, "door": 4, "tablet": 5, "shrine": 6}, "npc": {}}
 PLACED = []
 class B:
-    def __init__(self): self.got = set()
+    def __init__(self): self.got, self.by = set(), {}
     def add(self, kind, key, slot, source): self.got.add((key, slot))
+    def any_type(self, kind, tid, level="type"): return False
 def slot_of(types, kind, tid, label):
     ops = types[kind][tid]["ops"]
     return next((i + 1 for i, x in enumerate(ops) if x == label), None)
@@ -512,8 +563,8 @@ with tempfile.TemporaryDirectory() as d:
             want(f"spec_keys must-fail: {why}{' (CRLF)' if eol != chr(10) else ''}: no spec counts",
                  got[0] is None and "BossSpecFiles" in got[1] and needle in got[1])
     real_kt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", o.SPEC_KT), encoding="utf-8", newline="").read()
-    want("spec_keys: the real BossSpec.kt's region reads on the raw text (40 names, its KDoc line allowed exactly)",
-         o.raw_list(real_kt)[1] is None and len(o.raw_list(real_kt)[0]) == 40)
+    want("spec_keys: the real BossSpec.kt's region reads on the raw text (the second count's names, its KDoc line allowed exactly)",
+         o.raw_list(real_kt)[1] is None and counts_agree(o.raw_list(real_kt)[0], second_count(real_kt)))
     # 12-24 review 5: a decoy copy of the object the reader could take for the real one (the game loads [b])
     decoy_obj = "public object BossSpecFiles {\n    public val all: List<String> = listOf(\n            \"a\",\n            \"b\",\n        )\n}\n"
     real_b = spec_kt(["b"])
@@ -619,8 +670,12 @@ want("game_binds: a peek on an entry that is no loc_op binds first (bindPeek rea
 # Real files (12-24 review 5): the repo's BossSpec.kt, BossArena.kt and the two spec files with notices on main.
 HERE_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 REAL_KEYS, why = o.spec_keys(HERE_ROOT)
-want("real BossSpec.kt: BossSpecFiles.all reads, 40 keys, each file there; the six drafts are not in it",
-     REAL_KEYS is not None and len(REAL_KEYS) == 40 and all(os.path.isfile(os.path.join(HERE_ROOT, o.SPECS, k + ".toml")) for k in REAL_KEYS)
+with open(os.path.join(HERE_ROOT, o.SPEC_KT), encoding="utf-8", newline="") as f:
+    SECOND = second_count(f.read())
+print(f"real BossSpec.kt: the second count reads {len(SECOND) if SECOND is not None else None} keys")
+want("real BossSpec.kt: BossSpecFiles.all reads the second count's keys (no number set by hand), each file there; the"
+     " six drafts are not in it",
+     counts_agree(REAL_KEYS, SECOND) and all(os.path.isfile(os.path.join(HERE_ROOT, o.SPECS, k + ".toml")) for k in REAL_KEYS)
      and not {"commander_zilyana", "general_graardor", "kreearra", "kril_tsutsaroth", "vorkath", "zulrah"} & set(REAL_KEYS))
 # The real declaration's shape, pinned (12-24 review 2): op_new reads one exact shape, so a change of it on the tree
 # must show here first, by name, not as a silent "no spec counts".
@@ -630,7 +685,36 @@ REAL_DECL = o.re.search(r"object BossSpecFiles \{\n    public val all: List<Stri
                       r"        \)\n\s*public val quest: List<String> =\n", REAL_CODE)
 want("real BossSpec.kt: BossSpecFiles.all is still `public val all: List<String> = listOf(` + one name a line + `)`, then"
      " `public val quest` (a new shape: teach op_new.py's spec_keys and this pin together)",
-     REAL_DECL is not None and len(REAL_DECL.group(1).splitlines()) == 40)
+     REAL_DECL is not None and SECOND is not None and len(REAL_DECL.group(1).splitlines()) == len(SECOND))
+# The self-count may not be weaker than the pin it replaces (12-25): each way the two readers can part goes red.
+REAL_TEXT = open(os.path.join(HERE_ROOT, o.SPEC_KT), encoding="utf-8", newline="").read()
+want("self-count must-fail: the reader misses a key -> red",
+     SECOND is not None and len(SECOND) > 1 and not counts_agree(SECOND[:-1], SECOND) and not counts_agree(SECOND[1:], SECOND))
+want("self-count must-fail: the reader reads an extra key -> red",
+     SECOND is not None and not counts_agree(SECOND + ["ghost"], SECOND) and not counts_agree(["ghost"] + SECOND, SECOND))
+want("self-count must-fail: the same keys in another order -> red",
+     SECOND is not None and len(SECOND) > 1 and not counts_agree(list(reversed(SECOND)), SECOND))
+want("self-count must-fail: the reader reads nothing (None) or an empty list -> red",
+     not counts_agree(None, SECOND) and not counts_agree([], []))
+_extra = REAL_TEXT.replace("    public val all: List<String> = listOf(\n",
+                           "    public val all: List<String> = listOf(\n            \"ghost_boss\",\n", 1)
+_extra_crlf = REAL_TEXT.replace("    public val all: List<String> = listOf(\r\n",
+                                "    public val all: List<String> = listOf(\r\n            \"ghost_boss\",\r\n", 1)
+_extra = _extra if _extra != REAL_TEXT else _extra_crlf
+want("self-count: a key added to the real file is counted by the second reader (one more, the new one first)",
+     SECOND is not None and second_count(_extra) == ["ghost_boss"] + SECOND)
+want("self-count must-fail: the real file with one key more, against the real file's keys -> red (a pin that moves by"
+     " itself still catches a reader that stops at the old list)",
+     not counts_agree(SECOND, second_count(_extra)) and counts_agree(o.raw_list(_extra)[0], second_count(_extra)))
+_first = f'            "{SECOND[0]}",' if SECOND else "?"
+_last = f'            "{SECOND[-1]}",' if SECOND else "?"
+for _why, _bad in (("an indented start line", REAL_TEXT.replace("    public val all", "     public val all", 1)),
+                   ("a trailing comment on a name line", REAL_TEXT.replace(_first, _first + " // x", 1)),
+                   ("two names on one line", REAL_TEXT.replace(_first, _first + ' "x",', 1)),
+                   ("two start lines", REAL_TEXT + "\n    public val all: List<String> = listOf(\n        )\n"),
+                   ("no closing line after the list", REAL_TEXT.replace(_last + "\n        )", _last + "\n         )", 1)
+                    .replace(_last + "\r\n        )", _last + "\r\n         )", 1))):
+    want(f"self-count must-fail: {_why}: the second reader gives no count", _bad != REAL_TEXT and second_count(_bad) is None)
 
 
 def real_spec(key):
@@ -684,6 +768,125 @@ want("notices must-fail (scan): no map placements read (an op_coverage without l
                                           fake=FAKE.replace("    load_map(None)\n", "").replace("def load_map", "def no_map"))[1]))
 MANY = [row(f"n{i}", i, "op1", "Go") for i in range(20)]
 want("what the check can't read comes first, before a long list", "TEACH" in o.judge(S(OLD), S(OLD, *MANY, unread=["TEACH"]), {}, {}, set())[1])
+
+# The built area (type_level_area, long run 51763787443): a stand-in op_coverage.py whose main() has the old area loop
+# (`if sq in sq_b: continue`) and a gap loop. Square 256 holds, in this order: a loc only content-group scripted (it put
+# the square in B first), the cave entrance (type-bound, on the head only), and Lieve (npc 7, Talk-to, no handler).
+# Square 512 holds an old gap the base has too.
+AREA = """
+import collections
+PLACED = [("loc", 1282, 64, 0), ("loc", 30177, 65, 0), ("npc", 7, 66, 0), ("loc", 9, 128, 0), ("loc", 5, 129, 0)]
+TYPES = {"loc": {1282: {"ops": ["Use"], "content": 70}, 30177: {"ops": ["Enter"], "content": None},
+                 9: {"ops": ["Open"], "content": None}, 5: {"ops": ["Pull"], "content": None}},
+         "npc": {7: {"ops": ["Talk-to"], "content": None}}}
+SYMS = {"loc": {"spade": 1282, "cave_entrance": 30177, "chest": 9, "lever": 5}, "npc": {"lieve": 7}}
+MISSING = None
+class Binds:
+    def __init__(self):
+        self._by = collections.defaultdict(lambda: collections.defaultdict(list))
+        if MISSING != "by":
+            self.by = self._by
+    def add(self, kind, target, slot, site, level="type"):
+        self._by[(kind, level, target[1])][slot].append(site)
+    def has(self, kind, level, tid, slot):
+        return slot in self._by.get((kind, level, tid), {})
+    def any_type(self, kind, tid, level="type"):
+        return bool(self._by.get((kind, level, tid)))
+if MISSING == "any_type":
+    del Binds.any_type
+def slot_of(types, kind, tid, label): return None
+def scan_specs(b, resolver, types, syms): return 0
+def main(args):
+    b = Binds()
+    b.add("loc", ("content", 70), 1, "content.kt", "content")
+    b.add("loc", ("loc", 5), 1, "lever.kt")
+    if HEAD:
+        b.add("loc", ("loc", 30177), 1, "Kraken.kt")
+    scan_specs(b, None, TYPES, SYMS)
+    def scripted(kind, tid, with_content):
+        return b.any_type(kind, tid) or with_content and b.any_type(kind, TYPES[kind][tid]["content"], "content")
+    sq_a, sq_b = set(), set()
+    for kind, tid, x, z in PLACED:
+        sq = ((x >> 6) << 8) | (z >> 6)
+        if sq in sq_b:
+            continue
+        if scripted(kind, tid, False):
+            sq_a.add(sq); sq_b.add(sq)
+        elif scripted(kind, tid, True):
+            sq_b.add(sq)
+    names = {k: {i: n for n, i in SYMS[k].items()} for k in SYMS}
+    with open(args[args.index("--tsv") + 1], "w", encoding="utf-8") as f:
+        f.write("head\\n")
+        for kind, tid, x, z in PLACED:
+            sq = ((x >> 6) << 8) | (z >> 6)
+            for s, op in enumerate(TYPES[kind][tid]["ops"], 1):
+                if sq in sq_a and not b.has(kind, "type", tid, s) and not b.has(kind, "content", TYPES[kind][tid]["content"], s):
+                    f.write("\\t".join((kind, f"{names[kind][tid]} ({tid})", f"op{s}", op, "1", f"{x},{z},0", "")) + "\\n")
+    return 0
+"""
+
+
+def area_scan(head, patched=True, missing=None):
+    """scan() on the AREA stand-in: its JSON, or the text it stopped with; patched=False: the old op_new's way."""
+    with tempfile.TemporaryDirectory() as d:
+        write(d, "tools/quest-check/op_coverage.py", f"HEAD = {head}\n" + AREA.replace("MISSING = None", f"MISSING = {missing!r}"))
+        agility(d, [])
+        sys.modules.pop("op_coverage", None)
+        keep, real = list(sys.path), getattr(o, "type_level_area", None)  # absent on the old op_new.py
+        if not patched:
+            o.type_level_area = lambda b: None
+        try:
+            o.scan(d, d, os.path.join(d, "out.json"))
+        except SystemExit as e:
+            return str(e)
+        finally:
+            sys.path[:] = keep
+            if real is None:
+                o.__dict__.pop("type_level_area", None)
+            else:
+                o.type_level_area = real
+        with open(os.path.join(d, "out.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+
+AH, AB = area_scan(True), area_scan(False)
+
+
+def area_names(r):
+    return sorted(x["name"] for x in r["rows"].values()) if isinstance(r, dict) else r
+
+
+want("area: a square a type bind makes built is judged though a content-only placement came first (Lieve listed)",
+     area_names(AH) == ["chest", "lieve"])
+want("area must-fail: the old way (the scan's own old loop) never judges that square: no Lieve",
+     "lieve" not in area_names(area_scan(True, patched=False)))
+want("area: without the release's bind the square is not built: no Lieve on the base", "lieve" not in area_names(AB))
+want("area: a square with only a content-group-scripted loc stays out (as the running server's area A)",
+     isinstance(AH, dict) and all(x["at"] != "64,0,0" for x in AH["rows"].values()))
+AJ = o.judge(AB, AH, {}, {}, set()) if isinstance(AH, dict) and isinstance(AB, dict) else (True, "")
+want("area: the release that newly builds the square is RED and names her option",
+     AJ[0] is False and "lieve (7) op1 'Talk-to' at 66,0,0" in AJ[1])
+LK = ("npc", "7", "op1", "Talk-to")
+want("area: ... ok once the repo's gap list has her in that square",
+     isinstance(AH, dict) and isinstance(AB, dict) and o.judge(AB, AH, {}, {LK: {"256"}}, set())[0])
+want("area: ... ok when nothing new is built (base against base)", isinstance(AB, dict) and o.judge(AB, AB, {}, {}, set())[0])
+for gone in ("by", "any_type"):
+    got = area_scan(True, missing=gone)
+    want(f"area must-fail: a Binds without `{gone}` stops the scan (fail closed)", isinstance(got, str) and "teach op_new.py" in got)
+
+
+class Plain:
+    def __init__(self):
+        self.by = {("loc", "type", 1): {1: ["a"]}, ("loc", "content", 70): {1: ["b"]}}
+
+    def any_type(self, kind, tid, level="type"):
+        return bool(self.by.get((kind, level, tid)))
+
+
+AP = Plain()
+getattr(o, "type_level_area", lambda b: None)(AP)
+want("type_level_area: a type bind still counts, a content bind no longer does, has() is not touched",
+     AP.any_type("loc", 1) and not AP.any_type("loc", 70, "content") and not AP.any_type("loc", 2) and not hasattr(AP, "has"))
 
 with tempfile.TemporaryDirectory() as d:
     def call(args, cwd=None, timeout=0):
