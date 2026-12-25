@@ -107,6 +107,42 @@ def walk_order_free():
             os.walk, op_coverage.ROOT = real_walk, root
 
 
+class FakeBinds:
+    """Binds as built_areas asks it: any_type(kind, id, level) over {(kind, level, id)}."""
+    def __init__(self, *keys):
+        self.keys = set(keys)
+
+    def any_type(self, kind, tid, level="type"):
+        return (kind, level, tid) in self.keys
+
+
+def built(placed, *binds):
+    """built_areas over loc types 1282 (content group 70), 30177, 9, and npc 7, all in square 256 unless placed
+    elsewhere. -> (A, B)"""
+    types = {"loc": {1282: {"content": 70, "multi": []}, 30177: {"content": None, "multi": []},
+                     9: {"content": None, "multi": []}},
+             "npc": {7: {"content": None, "multi": []}}, "obj": {}}
+    return op_coverage.built_areas(placed, types, FakeBinds(*binds))
+
+
+def area_cases():
+    """The static built area, per placement (long run 51763787443: Lieve McCracken's square 9016)."""
+    content_first = [("loc", 1282, 64, 0, 0, 10), ("loc", 30177, 65, 0, 0, 10), ("npc", 7, 66, 0, 0, 0)]
+    cave = ("loc", "type", 30177)
+    group = ("loc", "content", 70)
+    return [
+        ("must-pass: a type-bound placement after a content-only one makes the square A (square 9016)",
+         built(content_first, cave, group) == ({256}, {256})),
+        ("must-pass: ... in either order", built(content_first[::-1], cave, group) == ({256}, {256})),
+        ("must-pass: content-group only: B, not A", built(content_first, group) == (set(), {256})),
+        ("must-pass: nothing scripted: neither", built(content_first) == (set(), set())),
+        ("must-pass: a second square is judged on its own",
+         built(content_first + [("loc", 9, 128, 0, 0, 10)], cave, group, ("loc", "type", 9)) == ({256, 512}, {256, 512})),
+        ("must-pass: obj placements and unknown types count for nothing",
+         built([("obj", 30177, 64, 0, 0, 10), ("loc", 4242, 64, 0, 0, 10)], cave) == (set(), set())),
+    ]
+
+
 def check(name, got, want):
     ok = got[0] == want
     print(f"{'ok  ' if ok else 'FAIL'} {name}: exit {got[0]} (want {want})")
@@ -167,7 +203,7 @@ def main():
         check("uncovered: a gated row 7 tiles away claims nothing", gated_cover(2517, 3494), None),
         check("uncovered: a gated row claims only its own label", gated_cover(2511, 3494, "Inspect"), None),
         check("must-pass: the scan does not depend on the file system's listing order", (walk_order_free(), ""), True),
-    ]
+    ] + [check(name, (ok, ""), True) for name, ok in area_cases()]
     print(f"OP-COVERAGE-FIXTURES cases={len(results)} passed={sum(results)}")
     return 0 if all(results) else 1
 

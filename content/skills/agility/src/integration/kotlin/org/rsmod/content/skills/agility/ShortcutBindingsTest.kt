@@ -303,7 +303,6 @@ class ShortcutBindingsTest {
                 "champions_guild_stepstone" to "Wiki agility shortcut, not built yet",
                 "karuulm_wall_tunnel" to "Wiki agility shortcut, not built yet",
                 "karuulm_lava_jump" to "Wiki agility shortcut, not built yet",
-                "karuulm_safe_stepover" to "Wiki agility shortcut, not built yet",
                 "karam_dungeon_pipe" to "Wiki agility shortcut, not built yet",
                 "eaglepeak_vines_patch" to "Wiki agility shortcut, not built yet",
                 "wildclimbingrock" to "Wiki agility shortcut, not built yet",
