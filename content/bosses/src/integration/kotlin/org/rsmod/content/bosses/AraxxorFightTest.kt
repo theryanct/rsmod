@@ -1,3 +1,5 @@
+@file:OptIn(InternalApi::class)
+
 package org.rsmod.content.bosses
 
 import com.google.inject.AbstractModule
@@ -7,6 +9,7 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
@@ -18,12 +21,14 @@ import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.freeze.stun
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
@@ -115,6 +120,10 @@ class AraxxorFightTest {
                     BossSpecEngine.alwaysTrigger = false
                     BossSpecEngine.forceSpecial = null
                 }
+                // Where he stood as it fired: he may have walked up, so the gap is checked then, not from the start.
+                val (dx, dz) = gap(boss, player.coords)
+                if (at == DIAGONAL) check(dx == 1 && dz == 1) { "the drip fired with the player $dx,$dz off him, not diagonal" }
+                else check(maxOf(dx, dz) >= FAR_GAP) { "the drip fired with the player $dx,$dz off him, not $FAR_GAP or more" }
                 advanceUntil({ findLocs(at).any { it.id == pool().id } }, timeoutTicks = POOL_TICKS) {
                     holdPlayer()
                     "no acid pool under the player at $at; ${state(boss)}"
@@ -134,6 +143,8 @@ class AraxxorFightTest {
             advanceUntil({ AraxxorBrood.araxytes(boss).isNotEmpty() }, timeoutTicks = ATTACK_TICKS * 3) { holdPlayer(); "no hatch; ${state(boss)}" }
             val acidic = AraxxorBrood.araxytes(boss).single()
             check(acidic.type.internalName == AraxxorScript.ACIDIC) { "hatched ${acidic.type.internalName}, not the acidic" }
+            // Stunned so it can't step before the hit lands: the pools are counted round this tile.
+            check(acidic.stun(DEATH_TICKS)) { "the acidic araxyte couldn't be stunned" }
             val at = acidic.coords
             acidic.queueHit(player, 1, HitType.Typeless, AraxxorScript.ARAXYTE_HP)
             fun pools(): Int {
@@ -144,6 +155,7 @@ class AraxxorFightTest {
                 holdPlayer()
                 "${pools()} acid pools round $at, not ${AraxxorScript.ACID_POOLS}; ${state(boss)}"
             }
+            check(acidic.coords == at) { "the acidic araxyte stepped from $at to ${acidic.coords} before it died" }
         }
 
     @Test
@@ -226,7 +238,7 @@ class AraxxorFightTest {
     /**
      * The cleave: a 1x3 line across his target (west of him: the tiles north and south too) for 0-38, and its pools.
      * Two more players stand on the line's side tiles, one with Protect from Melee: over [CLEAVES] cleaves the one
-     * without takes real damage, and the prayer cuts it (66%). Both stand on the same pools, so the difference is the
+     * without takes real damage, and the prayer cuts it (66%) but lets some through. Both stand on the same pools, so the difference is the
      * cleave's. The eggs go first, so no araxyte joins in.
      */
     @Test
@@ -238,6 +250,8 @@ class AraxxorFightTest {
             val north = sidePlayer(SPOT.translate(0, 1))
             val south = sidePlayer(SPOT.translate(0, -1))
             VarPlayerIntMapSetter.set(south, varbits.protect_from_melee, 1)
+            // No venom on the side tiles: its hits would pass for a cleave's below.
+            for (side in listOf(north, south)) side.cureVenom(CLEAVE_TICKS * 2)
             boss.opPlayer2(player, deps.ai)
             advanceUntil({ "araxxor:cleave" in BossSpecEngine.fired }, timeoutTicks = ATTACK_TICKS * 2) { holdPlayer(); "no cleave; ${state(boss)}" }
             for (egg in AraxxorBrood.eggs(boss)) egg.queueHit(player, 1, HitType.Typeless, AraxxorScript.EGG_HP)
@@ -245,27 +259,31 @@ class AraxxorFightTest {
             var bare = 0
             var prayed = 0
             var biggest = 0
+            // Ticks the prayed side took more than a pool can deal (one pool a tile): only a cleave does that.
+            var prayedCleaves = 0
+            fun tick() {
+                holdPlayer()
+                advance(ticks = 1)
+                val n = 99 - north.hitpoints
+                val s = 99 - south.hitpoints
+                bare += n
+                prayed += s
+                biggest = maxOf(biggest, n)
+                if (s > POOL_MAX) prayedCleaves++
+                for (side in listOf(north, south)) side.setCurrentLevel(stats.hitpoints, 99)
+            }
             var ticks = 0
             while (BossSpecEngine.fired.count { it == "araxxor:cleave" } < CLEAVES + 1 && ticks < CLEAVE_TICKS) {
-                holdPlayer()
-                advance(ticks = 1)
+                tick()
                 ticks++
-                val n = 99 - north.hitpoints
-                bare += n
-                prayed += 99 - south.hitpoints
-                biggest = maxOf(biggest, n)
-                for (side in listOf(north, south)) side.setCurrentLevel(stats.hitpoints, 99)
             }
-            repeat(AraxxorScript.CLEAVE_LAND_TICKS + 1) {
-                holdPlayer()
-                advance(ticks = 1)
-                bare += 99 - north.hitpoints
-                prayed += 99 - south.hitpoints
-                for (side in listOf(north, south)) side.setCurrentLevel(stats.hitpoints, 99)
-            }
+            repeat(AraxxorScript.CLEAVE_LAND_TICKS + 1) { tick() }
             check(AraxxorBrood.araxytes(boss).isEmpty()) { "an araxyte joined in: ${AraxxorBrood.araxytes(boss)}" }
             check(biggest <= AraxxorScript.CLEAVE_MAX + POOL_MAX) { "one tick took $biggest on the side tile" }
             check(bare - prayed >= CLEAVES * 4) { "over $CLEAVES cleaves: $bare on the side tile, $prayed with Protect from Melee" }
+            // The prayer cuts the cleave, it doesn't stop it: a prayed cleave of 7+ (a roll of 21+ of 38, 18 in 39)
+            // shows over the pool's 6. Missed by all 12: (21/39)^12, about 1 in 1700.
+            check(prayedCleaves >= 1) { "the cleave never got through Protect from Melee in $CLEAVES cleaves ($prayed in all, pools included)" }
             val pooled = line.filter { t -> findLocs(t).any { it.id == pool().id } }
             check(pooled == line) { "pools on the line: $pooled of $line; ${state(boss)}" }
         }
@@ -548,6 +566,14 @@ class AraxxorFightTest {
         return other
     }
 
+    /** How far [at] is from [boss]'s footprint along x and z (1, 1: diagonal to a corner; 0 on an axis it overlaps). */
+    private fun gap(boss: Npc, at: CoordGrid): Pair<Int, Int> {
+        val x = boss.coords.x
+        val z = boss.coords.z
+        val far = boss.size - 1
+        return maxOf(x - at.x, at.x - (x + far), 0) to maxOf(z - at.z, at.z - (z + far), 0)
+    }
+
     private fun GameTestScope.prepare(deps: Deps) {
         ObservedNpcInfo.said.clear()
         allocArena()
@@ -636,8 +662,10 @@ class AraxxorFightTest {
         val LAIR_X = 3619..3647
         val LAIR_Z = 9801..9828
         /** Cleaves counted for the side tiles, and the most ticks they may take (every 4 ticks, picked by weight). */
-        const val CLEAVES = 4
-        const val CLEAVE_TICKS = 200
+        /** The far drip's least gap to him (his footprint), well past a melee reach. */
+        const val FAR_GAP = 4
+        const val CLEAVES = 12
+        const val CLEAVE_TICKS = 400
         /** An acid pool's damage a tick, at most (specs/araxxor.toml). */
         const val POOL_MAX = 6
         /** His respawn_ticks (15), with room. */

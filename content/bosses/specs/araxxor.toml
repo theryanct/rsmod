@@ -173,13 +173,14 @@ params = { name = "araxxor_venom" }
 
 # The special, after every six standard attacks: the Acid Drip. Style magic so that it goes from wherever the player
 # stands (a melee style only reaches a player cardinally next to him; the Wiki names no such limit). It deals no hit of
-# its own (it runs instead of a plain hit), only its pool, so the style and max hit only decide where it can go from.
+# its own (it runs instead of a plain hit), only its pool, so the style and max hit only decide where it can go from;
+# max_hit is the Wiki's magic max hit (21), which the importer checks for a magic attack.
 # Not built: in the enrage it keeps speed 6 (the Wiki: his attack speed is 4 there); a phase's speed is only for plain
 # attacks.
 [[attacks]]
 name = "acid_drip"
 style = "magic"
-max_hit = 38
+max_hit = 21
 range = 10
 speed = 6
 anim = "npc_araxxor_01_attack_acid_leak_01"
