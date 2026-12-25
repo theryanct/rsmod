@@ -139,7 +139,7 @@ spawn_mode = "world"
 # Shortest Path's cave rows land in the ironman copy (loc_transports.tsv 678/679): the arena's own entry and exit win.
 entry = { kind = "loc_op", target = "corp_cave_entrance", op = "Enter", land = [2964, 4254, 2] }
 exit = { kind = "loc_op", target = "corp_cave_exit", op = "Exit", land = [3206, 3681, 0] }
-safe_logout = [2964, 4254, 2]
+safe_logout = [3206, 3681, 0]   # The owner's rule: outside, where his exit lands (outside every arena).
 # No reset: he stays as he is, and heals on his own while nobody is in his room (the hook, Strategies).
 reset = []
 cannon = true
