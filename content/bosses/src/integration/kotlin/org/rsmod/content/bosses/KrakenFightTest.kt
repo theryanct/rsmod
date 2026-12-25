@@ -5,6 +5,7 @@ package org.rsmod.content.bosses
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import java.io.File
 import java.util.EnumSet
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
@@ -23,7 +24,6 @@ import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
-import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.NpcRespawnTicks
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
@@ -40,7 +40,6 @@ import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.kraken.KrakenScript
-import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
@@ -133,8 +132,9 @@ class KrakenFightTest {
         }
 
     /**
-     * Wiki "Multicombat area": "Inner Kraken Cove" (our multiway.json: x 2270-2290, z 10022-10044, his room). The four
-     * tentacles are woken one after another and the player is never refused ("I'm already under attack.").
+     * Wiki "Multicombat area": "Inner Kraken Cove" (multiway.json's "Kraken" box, [RoomMultiway]: he, his tentacles and the
+     * bridge are inside it). The four tentacles are woken one after another and the player is never refused ("I'm
+     * already under attack.").
      */
     @Test
     fun GameTestState.`all four tentacles are woken one after another in his multi-combat room`() =
@@ -142,6 +142,8 @@ class KrakenFightTest {
             enter(deps)
             val tentacles = tentacles(deps)
             assertTrue(tentacles.size == 4) { "tentacles: ${tentacles.map { it.coords }}" }
+            val outside = tentacles.filter { !RoomMultiway.covers(it.coords, it.size) } + listOf(player).filter { !RoomMultiway.covers(it.coords, 1) }
+            assertTrue(outside.isEmpty()) { "outside multiway.json's Kraken area ${RoomMultiway.box}: ${outside.map { it.coords }}" }
             for (tentacle in tentacles) {
                 val heard = disturb(tentacle)
                 assertTrue(heard.none { REFUSED in it }) { "refused at ${tentacle.coords}: $heard" }
@@ -170,36 +172,25 @@ class KrakenFightTest {
         }
 
     /**
-     * A real kill (Wiki "Kraken/Strategies": magic, Auto Retaliate off, a fishing explosive to start): Earth Wave cast
-     * by hand at him from the bridge until he dies. The kill counts, his drop is there within 2 ticks of it, and he
-     * comes back as the large whirlpool 10-14 ticks after he goes (Wiki infobox: respawn 10-14 ticks).
+     * A kill (raised by a fishing explosive, then one magic hit for all his health): it counts, his drop is there within
+     * 2 ticks of it, and he comes back as the large whirlpool 10-14 ticks after he goes (Wiki infobox: respawn 10-14
+     * ticks). The kill by real casts, with the live spell wiring, is KrakenRouteTest's (quests' strict world).
      */
     @Test
-    fun GameTestState.`a spell kill counts, drops, and he comes back asleep 10 to 14 ticks later`() =
+    fun GameTestState.`a kill counts, drops, and he comes back asleep 10 to 14 ticks later`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, CollectionLogScript::class) { deps ->
-            val earthWave = cacheTypes.components.values.first { it.internalName == "magic_spellbook:earth_wave" }
             val kraken = enter(deps)
-            player.setBaseLevel(stats.magic, 99)
-            player.setCurrentLevel(stats.magic, 99)
-            // Auto Retaliate off: the tentacles' hits don't turn the player onto them.
-            player.setVarp(varps.option_nodef, 1)
             val explosive = objTypes.values.first { it.internalName == "fishing_explosive" }
             player.inv[0] = InvObj(explosive, 1)
-            player.inv[1] = InvObj(obj("earthrune"), RUNES)
-            player.inv[2] = InvObj(obj("airrune"), RUNES)
-            player.inv[3] = InvObj(obj("bloodrune"), RUNES)
             deps.npcT.interact(player, kraken, components.inv_items, 0, explosive)
             advanceUntil({ kraken.transmog == null }, timeoutTicks = WAIT_TICKS) { "the explosive didn't raise him; ${state(kraken)}" }
             val spot = kraken.coords
+            kraken.heroPoints(player, KRAKEN_HP)
+            kraken.queueHit(player, 1, HitType.Magic, KRAKEN_HP)
             var ticks = 0
-            var casts = 0
             while (player.collectionLog.kills[KrakenScript.KEY] != 1) {
-                check(ticks < KILL_TICKS) { "no kill in $KILL_TICKS ticks ($casts casts); ${state(kraken)}" }
+                check(ticks < WAIT_TICKS) { "no kill $WAIT_TICKS ticks after the hit; ${state(kraken)}" }
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
-                if (player.interaction == null && kraken.hitpoints > 0) {
-                    deps.npcT.interact(player, kraken, earthWave, -1, null)
-                    casts++
-                }
                 advance(ticks = 1)
                 ticks++
             }
@@ -213,20 +204,20 @@ class KrakenFightTest {
             }
             assertTrue(gone >= RESPAWN_MIN) { "back $gone ticks after he went, under $RESPAWN_MIN" }
             assertTrue(kraken.transmog?.internalName == WHIRLPOOL) { "back as ${kraken.transmog?.internalName}, not asleep" }
-            println("KRAKEN-SPELL-KILL $ticks ticks, $casts casts, back after $gone ticks")
+            println("KRAKEN-KILL counted $ticks ticks after the hit, back after $gone ticks")
         }
 
     /**
-     * `[npc] respawn_ticks` (SCHEMA.md), the other half: only the npcs of specs that set it above 0 have a row
-     * (api/death NpcRespawnTicks), and the rest respawn on their type's own rate as before: Obor (his spec says 0) and
-     * a man (no spec), each killed and timed.
+     * `[npc] respawn_ticks` (SCHEMA.md), the other half: his spec's 10 has its row (api/death NpcRespawnTicks), and
+     * the npcs without one respawn on their type's own rate as before: Obor (his spec says 0) and a man (no spec), each
+     * killed and timed.
      */
     @Test
     fun GameTestState.`npcs whose spec has no respawn_ticks respawn on their type's own rate`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            enter(deps)
-            val asked = BossSpecLoader.loadAll().filter { it.npc.respawnTicks > 0 }.flatMap { it.npc.names }.toSet()
-            check(NpcRespawnTicks.names() == asked) { "respawn_ticks rows ${NpcRespawnTicks.names()}, specs ask for $asked" }
+            val kraken = enter(deps)
+            // His own spec only (a test over every spec belongs on affected_tests.py's EVERY_SPEC_TESTS).
+            check(NpcRespawnTicks.of(kraken) == RESPAWN_MIN) { "his respawn ticks ${NpcRespawnTicks.of(kraken)}, his spec asks $RESPAWN_MIN" }
             for ((i, name) in listOf(OBOR, "man").withIndex()) {
                 val type = npcTypes.values.first { it.internalName == name }
                 val npc = Npc(type, BRIDGE.translate(-4 - 4 * i, -4))
@@ -302,10 +293,8 @@ class KrakenFightTest {
     private fun GameTestScope.enter(deps: Deps): Npc {
         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
         // The map's area index marks multiway zones at boot from multiway.json; the test map has none, so mark his
-        // room's zones (multiway.json: x 2270-2290, z 10022-10044) as SweepingMeleeSpecialTest does.
-        val zones = HashSet<ZoneKey>()
-        for (x in ROOM_X) for (z in ROOM_Z) zones += ZoneKey.from(CoordGrid(x, z))
-        for (zone in zones) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
+        // room's zones, read from the file itself (RoomMultiway), as SweepingMeleeSpecialTest does.
+        for (zone in RoomMultiway.zones()) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
         player.placeAt(BRIDGE)
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
@@ -352,8 +341,6 @@ class KrakenFightTest {
         advance(ticks = LAND_TICKS)
         return seen
     }
-
-    private fun GameTestScope.obj(name: String) = objTypes.values.first { it.internalName == name }
 
     private fun GameTestScope.arrowsLeft(): Int = player.worn[Wearpos.Quiver.slot]?.count ?: 0
 
@@ -411,18 +398,12 @@ class KrakenFightTest {
         const val SLAYER_LEVEL = 87
         /** Past isInPvpCombat's 8 ticks from clock 0 (OborFightTest waits 10 the same way). */
         const val CLOCK_WARMUP = 10
-        /** multiway.json's polygon for his room, x 2270-2290 and z 10022-10044. */
-        val ROOM_X = 2270..2290
-        val ROOM_Z = 10022..10044
         const val REFUSED = "I'm already under attack."
         const val ARROWS = 500
         const val WAIT_TICKS = 30
         /** A short respawn for the test (as BossSpawnHookTest). */
         const val RESPAWN_TICKS = 3
         const val FIGHT_TICKS = 40
-        /** Earth Wave every 5 ticks at his (solo-scaled) hitpoints: well within this. */
-        const val KILL_TICKS = 400
-        const val RUNES = 1000
         /** His drop is on the ground within this of the kill. */
         const val DROP_TICKS = 2
         /** Wiki infobox: respawn 10-14 ticks. */
@@ -456,4 +437,36 @@ class KrakenFightTest {
                 KrakenScript::class,
             )
     }
+}
+
+/**
+ * multiway.json's "Kraken" area (the cache enricher's, which the live boot marks multiway), read from the file itself.
+ * The same reader as KrakenRouteTest's KrakenMultiway (quests' integration tests can't share this module's).
+ */
+private object RoomMultiway {
+    private const val FILE = "api/cache-enricher/src/main/resources/org/rsmod/api/cache/enricher/map/area/multiway.json"
+
+    /** Its x and z, from the polygon's corners (it must be one box). */
+    val box: Pair<IntRange, IntRange> by lazy {
+        val cwd = File(System.getProperty("user.dir")).absoluteFile
+        val root = generateSequence(cwd) { it.parentFile }.firstOrNull { File(it, FILE).isFile } ?: error("no $FILE above $cwd")
+        val text = File(root, FILE).readText()
+        val start = text.indexOf("\"name\" : \"Kraken\"")
+        check(start >= 0) { "no Kraken area in $FILE" }
+        val end = text.indexOf("\"name\" :", start + 1).let { if (it < 0) text.length else it }
+        val corners =
+            Regex("\"x\"\\s*:\\s*(\\d+),\\s*\"z\"\\s*:\\s*(\\d+)").findAll(text.substring(start, end))
+                .map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
+                .toList()
+        val xs = corners.map { it.first }.toSet()
+        val zs = corners.map { it.second }.toSet()
+        check(corners.size == 4 && xs.size == 2 && zs.size == 2) { "the Kraken area isn't one box: $corners" }
+        xs.min()..xs.max() to zs.min()..zs.max()
+    }
+
+    /** Every tile of a [size]-wide entity at [at] is inside it. */
+    fun covers(at: CoordGrid, size: Int): Boolean =
+        at.x >= box.first.first && at.x + size - 1 <= box.first.last && at.z >= box.second.first && at.z + size - 1 <= box.second.last
+
+    fun zones(): Set<ZoneKey> = box.first.flatMap { x -> box.second.map { z -> ZoneKey.from(CoordGrid(x, z)) } }.toSet()
 }

@@ -42,7 +42,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Asleep, none of them fights back. Tentacles stay after he dies (they "continue to attack the player after it has
  *   been killed"); the arena's reset removes them.
  * - Tentacles: typeless magic, max 2, every 4 ticks (protection prayers don't help).
- * Estimates (no source): where the four small whirlpools are ([TENTACLE_SPOTS]); a tentacle's hit always lands, 0-2.
+ * Estimates: where the four small whirlpools are ([TENTACLE_SPOTS], another server's); a tentacle's hit always lands,
+ * 0-2 (no source).
  */
 public class KrakenScript
 @Inject
@@ -152,10 +153,12 @@ constructor(
         public const val LIVE_LEVEL: Int = 1
 
         /**
-         * Estimate: the four small whirlpools, from his south-west tile (he is 4 wide, they are 2): two in front by the
-         * bridge's end and two behind ("a range of 7 or more tiles is needed to reach the back two from the bridge").
+         * The four small whirlpools, from his south-west tile (he is 4 wide): one each side of him level with it and one
+         * each side 4 tiles behind ("a range of 7 or more tiles is needed to reach the back two from the bridge"). From
+         * another server's code (its instance spawns them at region locals 35,50 35,54 44,50 44,54 round his 38,50); no
+         * Wiki tile.
          */
-        public val TENTACLE_SPOTS: List<Pair<Int, Int>> = listOf(-3 to -3, 5 to -3, -3 to 3, 5 to 3)
+        public val TENTACLE_SPOTS: List<Pair<Int, Int>> = listOf(-3 to 0, -3 to 4, 6 to 0, 6 to 4)
 
         /**
          * Where the cove's cave entrance (loc 30177, "Enter") and exit (30178, "Leave") land: beside the other one, inside
