@@ -119,6 +119,10 @@ class BlueMoonFightTest {
             val fight = fight(boss)
             player.placeAt(script().glyph(fight))
             boss.opPlayer2(player, deps.ai)
+            for (stat in listOf(stats.attack, stats.strength)) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
             for (full in listOf(true, false)) {
                 fight.fullMoonNext = full
                 script().special(fight)
@@ -128,6 +132,8 @@ class BlueMoonFightTest {
                 val block = script().iceBlocks(fight).second
                 var ticks = 0
                 var punched = false
+                // Any drop in her hitpoints on any tick: the storm heals her 20 every 6 ticks, capped at base.
+                var hit = false
                 while (fight.special && ticks < SPECIAL_WAIT) {
                     // Her first, by op 2 (a real attack); in the freeze, the glyph's block after some ticks.
                     if (ticks % CLICK_TICKS == 0) {
@@ -140,10 +146,12 @@ class BlueMoonFightTest {
                     }
                     ticks++
                     player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    val before = boss.hitpoints
                     advance(ticks = 1)
+                    if (boss.hitpoints < before) hit = true
                 }
                 check(!fight.special) { "her special (full $full) didn't end in $SPECIAL_WAIT ticks" }
-                check(boss.hitpoints < boss.baseHitpointsLvl) { "the player's attacks never hit her in her special (full $full)" }
+                check(hit) { "the player's attacks never hit her in her special (full $full)" }
                 if (full) check(punched) { "the glyph's block was never attacked" }
                 check(attacks.isEmpty()) { "an attack during her special (full $full): ${attacks.map { it.npc.type.internalName }}" }
                 check(fight.allAttacks == chains) { "a chain of hers during her special (full $full)" }
@@ -163,7 +171,7 @@ class BlueMoonFightTest {
     /** Every plain attack of hers or her ice blocks' (NvPCombat's NpcAttackHitEvent): her chain is a spec special, not one. */
     class AttackRecorder : PluginScript() {
         override fun ScriptContext.startup() {
-            onEvent<NpcAttackHitEvent> { if (npc.type.internalName.startsWith(MOON_NPCS)) attacks += this }
+            onEvent<NpcAttackHitEvent> { if (npc.type.internalName?.startsWith(MOON_NPCS) == true) attacks += this }
         }
     }
 
