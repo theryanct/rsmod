@@ -85,6 +85,12 @@ def tree(root, change=lambda t: t):
         0: 'for (type in locTypes.values) {\nif (!label.equals("Pray-at", ignoreCase = true)) x\nbind(type, index + 1)\n}',
         1: 'for ((web, slashed) in WaLocs.webs) onLocOpLabel(locTypes, web, "Slash") { }\nfind("web1") to find("cut1"),\nfind("other")',
         2: 'for ((npc, tier) in TanningNpcs.tiers) {\nonOpNpc3(npc) { open(tier, npc) }\n}\nprivate val eodan = find("eodan")',
+        3: 'for (type in npcTypes.values) {\nif (!name.equals("Fishing spot", ignoreCase = true)) continue\n'
+           'if (UNSUPPORTED_SPOTS.any { type.internalName.orEmpty().contains(it) }) continue\n'
+           'if (type.internalName.orEmpty().startsWith(CONTEST_SPOT_PREFIX)) continue\n'
+           'val method = FishingMethod.resolve(op, ops, type.internalName.orEmpty()) ?: continue\n'
+           'registerOp(type, index + 1, method)\n}\n"harpoon" ->\n'
+           'if ("big net" in spotOps || internalName.contains("memberfish")) SharkHarpoon\n"big net" -> BigNet',
     }
     for i, s in enumerate(o.SWEEPS):
         p = os.path.join(root, s[0])
@@ -103,10 +109,29 @@ with tempfile.TemporaryDirectory() as d:
          and not o.swept("loc", "other (4)", "Slash", f))
     want("web: only its own option", not o.swept("loc", "web1 (2)", "Peek", f))
     want("tanner", o.swept("npc", "eodan (5)", "Tan-hides", f) and not o.swept("npc", "eodan (5)", "Talk-to", f))
+    want("fishing: a memberfish spot's Big Net and Harpoon",
+         o.swept("npc", "0_19_49_memberfish (14523)", "Big Net", f) and o.swept("npc", "0_19_49_memberfish (14523)", "Harpoon", f))
+    want("fishing must-fail: a memberfish spot's other option stays red",
+         not any(o.swept("npc", "0_19_49_memberfish (14523)", x, f) for x in ("Net", "Lure", "Bait", "Cage", "Talk-to")))
+    want("fishing must-fail: another spot's Big Net or Harpoon stays red (only memberfish is taught)",
+         not o.swept("npc", "0_37_59_tuna (5821)", "Big Net", f) and not o.swept("npc", "0_37_59_tuna (5821)", "Harpoon", f))
+    want("fishing must-fail: a contest or unsupported spot named memberfish stays red",
+         not o.swept("npc", "0_41_53_memberfish (1)", "Harpoon", f) and not o.swept("npc", "tempoross_memberfish (2)", "Harpoon", f))
+    want("fishing must-fail: a loc, not an npc, stays red", not o.swept("loc", "0_19_49_memberfish (14523)", "Harpoon", f))
+    for gone in ('"big net" -> BigNet', 'internalName.contains("memberfish")) SharkHarpoon', "UNSUPPORTED_SPOTS.any",
+                 "startsWith(CONTEST_SPOT_PREFIX)", "registerOp(type, index + 1, method)"):
+        tree(d, lambda t: t.replace(gone, "x"))
+        want(f"fishing must-fail: without `{gone}` the sweep counts for nothing",
+             not o.swept("npc", "0_19_49_memberfish (14523)", "Harpoon", o.sweeps(d)))
     tree(d, lambda t: "\n".join("// " + x for x in t.split("\n")))
     want("a commented-out sweep counts for nothing", o.sweeps(d) == [])
-    tree(d, lambda t: t.replace("in locTypes.values", "in mine").replace("webs)", "few)").replace("tiers)", "few)"))
+    tree(d, lambda t: t.replace("in locTypes.values", "in mine").replace("webs)", "few)").replace("tiers)", "few)")
+         .replace("in npcTypes.values", "in mine"))
     want("a changed sweep counts for nothing", o.sweeps(d) == [])
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+want("real Fishing.kt: the fishing sweep is read and holds (a new shape: read the code, then teach the marks)",
+     o.swept("npc", "0_19_49_memberfish (1)", "Harpoon", o.sweeps(ROOT)))
 
 with tempfile.TemporaryDirectory() as d:
     want("no BossArena.kt, no parts", o.arena_parts(d) == set())

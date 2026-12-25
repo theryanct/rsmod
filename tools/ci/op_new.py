@@ -45,6 +45,18 @@ SWEEPS = [
     ("content/skills/crafting/src/main/kotlin/org/rsmod/content/skills/crafting/Tanning.kt",
      ("for ((npc, tier) in TanningNpcs.tiers)", "onOpNpc3(npc) { open(tier, npc) }"),
      "npc", ("trade", "tan-hides"), r'val \w+ = find\("(\w+)"\)'),
+    # Fishing binds every "Fishing spot" npc type's ops by FishingMethod.resolve. Taught narrow: only the "memberfish"
+    # spots' Big Net and Harpoon (generic(): big net -> BigNet; harpoon -> SharkHarpoon for memberfish), and only while
+    # the loop, the skips and both rules are in the code. The names are cache types, so a pattern ("like", regex) on the
+    # internal name, without the Fishing Contest's and the unsupported spots.
+    ("content/skills/fishing/src/main/kotlin/org/rsmod/content/skills/fishing/scripts/Fishing.kt",
+     ("for (type in npcTypes.values)", 'name.equals("Fishing spot", ignoreCase = true)',
+      "UNSUPPORTED_SPOTS.any { type.internalName.orEmpty().contains(it) }",
+      "type.internalName.orEmpty().startsWith(CONTEST_SPOT_PREFIX)",
+      "FishingMethod.resolve(op, ops, type.internalName.orEmpty()) ?: continue", "registerOp(type, index + 1, method)",
+      '"big net" -> BigNet', 'if ("big net" in spotOps || internalName.contains("memberfish")) SharkHarpoon'),
+     "npc", ("big net", "harpoon"),
+     ("like", r"^(?!0_41_53_)(?!.*(?:minnow|camdozaal|tempoross|lanternfish|fairy2_fakefish|aldarin_special)).*memberfish")),
 ]
 
 
@@ -74,7 +86,10 @@ def sweeps(root):
         if code is None:
             continue  # missing, or comments that can't be stripped safely: no sweep counts (fails closed)
         if all(m in code for m in marks):
-            out.append((kind, labels, None if names is None else set(re.findall(names, code))))
+            if isinstance(names, tuple):  # ("like", regex): the types whose internal name it matches
+                out.append((kind, labels, re.compile(names[1])))
+            else:
+                out.append((kind, labels, None if names is None else set(re.findall(names, code))))
     return out
 
 
@@ -504,7 +519,15 @@ def bare(name):
 
 def swept(kind, name, label, found, child_names=()):
     names = {bare(name), *child_names}
-    return any(kind == k and label.strip().lower() in labels and (only is None or names & only) for k, labels, only in found)
+
+    def named(only):
+        if only is None:
+            return True
+        if isinstance(only, re.Pattern):
+            return any(only.search(n) for n in names)
+        return bool(names & only)
+
+    return any(kind == k and label.strip().lower() in labels and named(only) for k, labels, only in found)
 
 
 def square(at):
