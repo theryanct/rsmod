@@ -107,7 +107,7 @@ damage = [0, 56]
 edge_damage = [0, 18]
 distinct = true
 lands_after_death = true
-split = { count = 2, land_ticks = 4 }   # Wiki: two more books; the delay is the fork's (the Wiki gives none)
+split = { count = 2, land_ticks = 4 }   # Wiki: two more books; the delay is Authored (the Wiki gives none)
 
 [arena]
 # His lair at the south end of the Tar Swamp, behind the decaying trunk (fossil_flora_swamp_fallen_trunk, 1x2 at

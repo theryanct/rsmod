@@ -259,6 +259,8 @@ class DerangedArchaeologistFightTest {
         return boss
     }
 
+    private fun assertTrue(ok: Boolean, message: () -> String) = check(ok, message)
+
     private fun GameTestScope.state(boss: Npc): String =
         "player hp=${player.hitpoints} at ${player.coords}; boss hp=${boss.hitpoints} at ${boss.coords}"
 
@@ -286,7 +288,7 @@ class DerangedArchaeologistFightTest {
         const val PLAYER_HP = 99
         const val GAP = 3
         const val FIGHT_TICKS = 40
-        /** Wiki: four ticks after he speaks; the burst's delay is the fork's (no Wiki number). */
+        /** Wiki: four ticks after he speaks; the burst's delay is Authored (no Wiki number). */
         const val LAND_TICKS = 4
         const val SPLIT_TICKS = 4
         const val SPREAD = 2
