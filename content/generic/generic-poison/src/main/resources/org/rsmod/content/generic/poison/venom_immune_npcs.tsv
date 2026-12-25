@@ -1,7 +1,8 @@
-# Npc forms immune to venom but not to poison, that the cache's venom_immunity param doesn't mark (VenomImmunityTest
+# Npc forms immune to venom but not to poison, that the cache's venom_immunity param doesn't mark (NpcVenomTest
 # checks each row: param 0, poisonable). A venom weapon's successful roll poisons these instead. Source: OSRS Wiki
 # "Venom", "List of non-raid bosses immune to venom but susceptible to poison", and each page's Infobox Monster
-# (venomresistance = Poison) for the ids. Columns: internal name, wiki page, its Infobox id.
+# (venomresistance = Poison) for the ids. Columns: internal name, wiki page, its Infobox id. Left out: Doom's
+# shielded form (14708), poison-immune in the cache (CI 51801521107), so a venom roll does nothing to it.
 chaoselemental	Chaos Elemental	2054
 dagcave_magic_boss	Dagannoth Prime	2266
 dagcave_melee_boss	Dagannoth Rex	2267
@@ -13,7 +14,6 @@ mm2_demon_gorilla_2_melee	Demonic gorilla	7147
 mm2_demon_gorilla_2_ranged	Demonic gorilla	7148
 mm2_demon_gorilla_2_magic	Demonic gorilla	7149
 dom_boss	Doom of Mokhaiotl	14707
-dom_boss_shielded	Doom of Mokhaiotl	14708
 duke_sucellus_awake	Duke Sucellus	12191
 duke_sucellus_awake_quest	Duke Sucellus	12195
 mole_giant	Giant Mole	5779

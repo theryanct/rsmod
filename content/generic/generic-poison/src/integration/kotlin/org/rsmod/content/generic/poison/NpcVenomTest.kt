@@ -83,7 +83,7 @@ class NpcVenomTest {
     @Test
     fun GameTestState.`the venom table adds only what the cache's param misses`() = runBasicGameTest {
         val byName = cacheTypes.npcs.values.associateBy { it.internalName }
-        assertEquals(23, VenomImmunity.names.size)
+        assertEquals(22, VenomImmunity.names.size)
         for (name in VenomImmunity.names) {
             val type = checkNotNull(byName[name]) { "$name is no cache npc" }
             assertEquals(0, type.paramOrNull(params.venom_immunity) ?: 0, "$name: the param already marks it")
