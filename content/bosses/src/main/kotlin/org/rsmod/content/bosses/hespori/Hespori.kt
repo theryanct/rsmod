@@ -35,6 +35,7 @@ import org.rsmod.content.interfaces.skill.guides.openSkillGuide
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -68,6 +69,7 @@ constructor(
     private val dropTables: NpcDropTables,
     private val objRepo: ObjRepository,
     private val random: GameRandom,
+    private val players: PlayerList,
 ) : PluginScript() {
     private lateinit var events: EventBus
 
@@ -81,9 +83,11 @@ constructor(
         BossArenas.onSpawn(KEY) { boss -> start(boss) }
         BossArenas.onReset(KEY) { for (boss in fights.keys.toList()) end(boss) }
         onNpcTimer(HesporiTimers.tick) { tick(npc) }
-        // He leaves nothing on the floor: his loot is the patch's, at Clear.
+        // He leaves nothing on the floor: his loot is the patch's, at Clear. Owed at once, before his death animation:
+        // a cave emptied during it resets the arena, which ends this queue with him.
         onNpcQueue(HesporiNpcs.boss, queues.death) {
             npc.respawns = false
+            findHero(players)?.let(::owe)
             npcDeath.deathNoDrops(this)
         }
         onEvent<NpcKilledEvent> { if (npc.type.internalName == MAIN) killed(npc, hero) }
@@ -114,11 +118,14 @@ constructor(
         if (player.vars[HesporiVarbits.patch] != shown) VarPlayerIntMapSetter.set(player, HesporiVarbits.patch, shown)
     }
 
-    private fun killed(boss: Npc, hero: Player) {
-        end(boss)
-        // A count, not a flag: a hero who still owes a Clear (a kill in someone else's fight) keeps both.
+    /** A count, not a flag: a hero who still owes a Clear (a kill in someone else's fight) keeps both. */
+    private fun owe(hero: Player) {
         hero.hesporiDead = minOf(hero.hesporiDead + 1, MAX_OWED)
         showPatch(hero)
+    }
+
+    private fun killed(boss: Npc, hero: Player) {
+        end(boss)
         // The kill count message (BossToolkit), with no drops: they come at Clear.
         events.publish(NpcDropsEvent(boss, hero, emptyList()))
     }
@@ -258,11 +265,12 @@ internal object HesporiVarpBuilds : VarpBuilder() {
     }
 }
 
-internal object HesporiVarps : VarpReferences() {
+/** Public for HesporiFightTest (the saved count and the patch's view). */
+public object HesporiVarps : VarpReferences() {
     val dead = find("hespori_dead")
 }
 
-internal object HesporiVarbits : VarBitReferences() {
+public object HesporiVarbits : VarBitReferences() {
     val patch = find("farming_transmit_j")
 }
 

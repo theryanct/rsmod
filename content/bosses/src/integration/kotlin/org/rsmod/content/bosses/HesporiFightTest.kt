@@ -30,6 +30,8 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.hespori.HesporiClears
 import org.rsmod.content.bosses.hespori.HesporiScript
+import org.rsmod.content.bosses.hespori.HesporiVarbits
+import org.rsmod.content.bosses.hespori.HesporiVarps
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
@@ -230,6 +232,45 @@ class HesporiFightTest {
             assertTrue(dead(player) == 0) { "still owed ${dead(player)}" }
         }
 
+    /** Red with the count written at NpcKilledEvent (after his death animation): the cave's reset ended it with him. */
+    @Test
+    fun GameTestState.`leaving or logging out during his death animation keeps the kill owed`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, CollectionLogScript::class) { deps ->
+            // Leaving.
+            var boss = enter(deps)
+            for (flower in open(deps)) killFlower(flower)
+            dieNow(boss)
+            player.teleport(OUTSIDE)
+            advance(ticks = RESET_TICKS)
+            assertTrue(!boss.isSlotAssigned) { "he stayed" }
+            assertTrue(dead(player) == 1) { "owed ${dead(player)} after leaving during his death" }
+            // Logging out.
+            boss = enter(deps)
+            for (flower in open(deps)) killFlower(flower)
+            dieNow(boss)
+            val back = relog()
+            advance(ticks = RESET_TICKS)
+            assertTrue(dead(back) == 2) { "owed ${dead(back)} after a logout during his death" }
+        }
+
+    /** The `entangle` move's values, refused as boot refuses them. */
+    @Test
+    fun GameTestState.`bad entangle values are refused`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val effect = BossSpecLoader.load(HesporiScript.KEY).specials.single { it.name == "entangle" }.effects.single()
+            check(deps.moves.moveProblems(effect).isEmpty()) { deps.moves.moveProblems(effect) }
+            fun changed(vararg change: Pair<String, Any?>): List<String> {
+                val params = effect.params.toMutableMap()
+                for ((k, v) in change) if (v == null) params.remove(k) else params[k] = v
+                return deps.moves.moveProblems(effect.copy(params = params))
+            }
+            check("entangle's ticks is a number from 1" in changed("ticks" to 0L)) { changed("ticks" to 0L) }
+            check("entangle's ticks is a number from 1" in changed("ticks" to null)) { changed("ticks" to null) }
+            check("entangle's damage is a number from 0" in changed("damage" to -1L)) { changed("damage" to -1L) }
+            check("entangle's loosen is a number from 0" in changed("loosen" to -1L)) { changed("loosen" to -1L) }
+            check("entangle's loosen needs its loosen_message" in changed("loosen_message" to null)) { changed("loosen_message" to null) }
+        }
+
     /** Condition 2: the same answer as every on_entry boss's, and no second Hespori. */
     @Test
     fun GameTestState.`a second player's Harvest while he is out is refused`() =
@@ -265,13 +306,13 @@ class HesporiFightTest {
     @Test
     fun GameTestState.`shielded_by is refused beside hurt_by, forms or a quest boss`() = runGameTest {
         val spec = BossSpecLoader.load(HesporiScript.KEY)
-        check(BossAttackRules.shieldProblems(spec).isEmpty()) { BossAttackRules.shieldProblems(spec) }
-        val hurtBy = BossAttackRules.shieldProblems(spec.copy(npc = spec.npc.copy(hurtBy = listOf("magic"))))
-        check(hurtBy.any { "hurt_by" in it }) { "$hurtBy" }
-        val quest = BossAttackRules.shieldProblems(spec.copy(questBoss = true))
-        check(quest.any { "quest_boss" in it }) { "$quest" }
-        val self = BossAttackRules.shieldProblems(spec.copy(npc = spec.npc.copy(shieldedBy = listOf(HesporiScript.MAIN))))
-        check(self.any { "himself" in it }) { "$self" }
+        check(BossAttackRules.problems(spec).none { "shielded_by" in it }) { BossAttackRules.problems(spec) }
+        val hurtBy = BossAttackRules.problems(spec.copy(npc = spec.npc.copy(hurtBy = listOf("magic"))))
+        check(hurtBy.any { "shielded_by can't go with hurt_by" in it }) { "$hurtBy" }
+        val quest = BossAttackRules.problems(spec.copy(questBoss = true))
+        check(quest.any { "shielded_by can't go with a quest_boss" in it }) { "$quest" }
+        val self = BossAttackRules.problems(spec.copy(npc = spec.npc.copy(shieldedBy = listOf(HesporiScript.MAIN))))
+        check(self.any { "shielded_by names the boss himself" in it }) { "$self" }
     }
 
     /* Helpers */
@@ -343,6 +384,15 @@ class HesporiFightTest {
         advance(ticks = 1)
     }
 
+    /** The killing hit lands and his death queue starts (his death animation), and no more. */
+    private fun GameTestScope.dieNow(boss: Npc) {
+        boss.heroPoints(player, HESPORI_HP)
+        boss.queueHit(player, 1, HitType.Magic, boss.hitpoints)
+        advanceUntil({ boss.hitpoints <= 0 }, timeoutTicks = WAIT_TICKS) { "the killing hit never landed: hp ${boss.hitpoints}" }
+        advance(ticks = 1)
+        check(boss.isSlotAssigned) { "his death animation already ended" }
+    }
+
     private fun GameTestScope.clearPatch(clicks: Int = 1) {
         allocZoneCollision(PATCH)
         val dead = placeMapLoc(PATCH, findLocTypes { it.internalName == "hespori_plant_dead" }.first())
@@ -351,9 +401,9 @@ class HesporiFightTest {
         advance(ticks = OP_TICKS)
     }
 
-    private fun GameTestScope.dead(who: Player): Int = who.vars[cacheTypes.varps.values.first { it.internalName == "hespori_dead" }]
+    private fun dead(who: Player): Int = who.vars[HesporiVarps.dead]
 
-    private fun GameTestScope.patch(who: Player): Int = who.vars[cacheTypes.varbits.values.first { it.internalName == "farming_transmit_j" }]
+    private fun patch(who: Player): Int = who.vars[HesporiVarbits.patch]
 
     private fun GameTestScope.invNames(): List<String?> = player.inv.objs.filterNotNull().map { objTypes[it].internalName }
 
