@@ -407,6 +407,19 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 36,
+                display = "Kraken",
+                kcName = "kraken",
+                npcs = listOf("slayer_kraken_boss"),
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "Disturb the four small whirlpools first, or use a fishing explosive on the large one.",
+                        "Use magic: ranged does a seventh of its damage, and melee can't reach him.",
+                        "Protection prayers don't block his or the tentacles' attacks.",
+                    ),
+            ),
+            BossDef(
                 index = 37,
                 display = "Scurrius",
                 kcName = "scurrius",

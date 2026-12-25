@@ -2512,7 +2512,15 @@ slayer_req = 87
 [[config]]
 npc = 'slayer_kraken_boss'
 examine = "We'll fight, until world's end."
+# His rig (skeleton 666): swan_queen_attack/defend/death. The death seq ends on a hold frame (34464): 4 ticks with
+# SeqType.tickDuration reading delays unsigned (before that, his death threw and he never died).
+attack_anim = 3991
+defend_anim = 3990
+death_anim = 3993
 slayer_req = 87
+# Wiki Kraken infobox: elemental weakness Earth, 50%.
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'poh_venenatis_pet'
@@ -24440,6 +24448,10 @@ slayer_req = 87
 [[config]]
 npc = 'slayer_kraken_boss_tentacle'
 examine = "We'll fight, until world's end."
+# Its rig (skeleton 416): tentacle_monster_attack/block/death.
+attack_anim = 3618
+defend_anim = 3619
+death_anim = 3620
 slayer_req = 87
 
 [[config]]

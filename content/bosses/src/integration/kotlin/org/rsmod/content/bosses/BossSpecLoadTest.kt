@@ -807,6 +807,9 @@ class BossSpecLoadTest {
                 "evil_chicken.attack" to (1 to 0),
                 "evil_chicken.strength" to (1 to 0),
                 "evil_chicken.ranged" to (1 to 0),
+                // The Kraken's infobox gives 1 for both (the live game's, kraken/Kraken.kt sleep); the cache keeps 150/390.
+                "kraken.defence" to (1 to 150),
+                "kraken.magic" to (1 to 390),
             )
 
         /**
