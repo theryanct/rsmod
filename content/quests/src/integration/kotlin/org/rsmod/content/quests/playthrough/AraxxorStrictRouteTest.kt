@@ -307,10 +307,16 @@ class AraxxorStrictRouteTest {
         /** The ring of tiles around his body: within his melee reach. */
         private fun besideHim(boss: Npc): List<CoordGrid> = around(boss.coords, boss.size)
 
-        /** The ring of tiles round a body of [size] with its south-west tile at [c]. */
+        /**
+         * The tiles beside a body of [size] with its south-west tile at [c], from which melee reaches it: the ring round it
+         * without its four corners (a melee weapon can't hit diagonally, so a step to a corner would walk on again).
+         */
         private fun around(c: CoordGrid, size: Int): List<CoordGrid> =
-            (c.x - 1..c.x + size).flatMap { x -> (c.z - 1..c.z + size).map { z -> CoordGrid(x, z, c.level) } }
-                .filter { it.x !in c.x until c.x + size || it.z !in c.z until c.z + size }
+            (c.x - 1..c.x + size).flatMap { x -> (c.z - 1..c.z + size).map { z -> CoordGrid(x, z, c.level) } }.filter {
+                val besideX = it.x in c.x until c.x + size
+                val besideZ = it.z in c.z until c.z + size
+                besideX != besideZ
+            }
 
         private fun underHim(boss: Npc, at: CoordGrid): Boolean =
             at.x in boss.coords.x until boss.coords.x + boss.size && at.z in boss.coords.z until boss.coords.z + boss.size
