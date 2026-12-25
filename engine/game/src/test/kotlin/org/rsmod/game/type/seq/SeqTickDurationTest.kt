@@ -22,4 +22,30 @@ class SeqTickDurationTest {
         assertEquals(2, ShortArray(11) { if (it < 10) 3 else 40 }.tickDuration())
         assertEquals(4, ShortArray(30) { 4 }.tickDuration())
     }
+
+    /**
+     * A keyframe ("maya") seq has no delays: it plays its keyframe range, end - start client cycles
+     * of 20 ms, rounded up to ticks. Before, it read 0 ticks, so NpcDeath refused a death on one.
+     */
+    @Test
+    fun `a keyframe seq plays its keyframe range`() {
+        // npc_muspah_death_01 (9939) 0..210: 4.2 s, 7 ticks.
+        assertEquals(7, seqTickDuration(ShortArray(0), 0, 210))
+        // npc_rat_boss_death_01 0..150: 5; npc_vardorvis_01_death_01 0..120: 4; amoxliatl_death 0..60: 2.
+        assertEquals(5, seqTickDuration(ShortArray(0), 0, 150))
+        assertEquals(4, seqTickDuration(ShortArray(0), 0, 120))
+        assertEquals(2, seqTickDuration(ShortArray(0), 0, 60))
+        // A part of a cycle's tick still counts: 1 cycle is 1 tick, 31 cycles are 2.
+        assertEquals(1, seqTickDuration(ShortArray(0), 0, 1))
+        assertEquals(2, seqTickDuration(ShortArray(0), 0, 31))
+        // A range not starting at 0 counts from its start.
+        assertEquals(1, seqTickDuration(ShortArray(0), 30, 60))
+    }
+
+    @Test
+    fun `no delays and no range is 0, and delays win over a range`() {
+        assertEquals(0, seqTickDuration(ShortArray(0), 0, 0))
+        assertEquals(0, seqTickDuration(ShortArray(0), 60, 60))
+        assertEquals(1, seqTickDuration(shortArrayOf(4, 4, 4, 4), 0, 210))
+    }
 }
