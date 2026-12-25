@@ -20,7 +20,7 @@
 # ESTIMATES (not on the Wiki, from the original's patterns): his unprayed max by tier sum (Wiki "50+"), the stomp's
 #   damage (his unprayed max, through prayer), the tornado rate (every 8-11 of his attacks, 1/2/3 by stage at 2/3 and
 #   1/3 of his hitpoints), the prayer-disabling share (1 in 4 of his magic attacks, then 20 ticks without), the floor's
-#   patterns and timings and its 10-20 a tick, and which prayer he spawns with (his first id, melee).
+#   patterns and timings, and which prayer he spawns with (his first id, melee). The floor's 10-25 a tick is the Wiki's.
 key = "crystalline_hunllef"
 index = 51
 display = "Crystalline Hunllef"

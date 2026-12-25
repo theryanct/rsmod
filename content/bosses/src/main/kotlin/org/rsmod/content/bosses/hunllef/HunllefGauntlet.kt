@@ -100,9 +100,9 @@ constructor(
             leave(player)
             VarPlayerIntMapSetter.set(player, GauntletVarBits.reward_available, if (owed(player)) 1 else 0)
         }
-        // Owed at the killing blow, as it lands: an Escape or a logout on that tick or during his death animation keeps
-        // the reward. His death queue (the tick after, at the soonest) takes it back from a player who died meanwhile,
-        // and owes the hero of a kill no blow reported. Npc queues go by the shown id: each of his three forms.
+        // Owed at the killing blow, as it lands (not when it is fired: a shot in flight owes nothing): an Escape or a
+        // logout on that tick or during his death animation keeps the reward. His death queue (the tick after, at the
+        // soonest) takes it back from a player who died meanwhile, and owes the hero of a kill no blow reported. Npc queues go by the shown id: each of his three forms.
         HunllefScript.killingBlow = { npc, hero -> blowLanded(npc, hero) }
         for (form in HunllefNpcs.forms) {
             onNpcQueue(form, queues.death) {
@@ -186,6 +186,8 @@ constructor(
     private fun owe(hero: Player): Boolean {
         // Wiki: "If the player dies as the boss dies, kill count credit will not be awarded."
         if (hero.hitpoints <= 0) return false
+        // A shot still in flight when its player left the room (an Escape) kills nothing of theirs.
+        if (!inRoom(hero.coords)) return false
         VarPlayerIntMapSetter.set(hero, GauntletVarps.owed, 1)
         VarPlayerIntMapSetter.set(hero, GauntletVarBits.reward_available, 1)
         return true

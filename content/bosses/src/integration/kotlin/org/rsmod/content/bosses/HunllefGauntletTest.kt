@@ -190,6 +190,26 @@ class HunllefGauntletTest {
             check(owed(player) && player.vars[varbit("gauntlet_reward_available")] == 1) { "the escape lost the reward" }
         }
 
+    /** Owed when the killing blow lands, not when it is fired: a shot in flight as its player escapes owes nothing. */
+    @Test
+    fun GameTestState.`an escape with the lethal shot still in flight owes nothing`() =
+        runGameTest(*KILL_SCRIPTS) {
+            setUp()
+            enter()
+            advance()
+            val type = npcTypes.values.first { it.internalName == "crystal_hunllef_melee" }
+            val boss = spawnNpc(SPAWN, type)
+            boss.heroPoints(player, boss.hitpoints)
+            boss.queueHit(player, IN_FLIGHT, HitType.Ranged, boss.hitpoints)
+            advance()
+            check(boss.hitpoints > 0) { "the shot landed before the escape" }
+            player.placeAt(LOBBY)
+            finish(boss)
+            check(!owed(player) && player.vars[varbit("gauntlet_reward_available")] == 0) {
+                "owed for a shot that landed after the escape"
+            }
+        }
+
     @Test
     fun GameTestState.`an escape during his death animation keeps the reward`() =
         runGameTest(*KILL_SCRIPTS) {
@@ -302,6 +322,8 @@ class HunllefGauntletTest {
     private companion object {
         val START = CoordGrid(3032, 6120, 1)
         val SPAWN = CoordGrid(1909, 5686, 1)
+        /** The lethal shot's flight: it lands this many ticks after it is fired. */
+        const val IN_FLIGHT = 3
         /** A real killing blow: his hit modifier reports it, the npc hit script lands it. */
         val KILL_SCRIPTS: Array<KClass<out PluginScript>> = arrayOf(HunllefGauntletScript::class, HunllefScript::class, NpcHitScript::class)
         /** The lobby's reward chest (map probe). */

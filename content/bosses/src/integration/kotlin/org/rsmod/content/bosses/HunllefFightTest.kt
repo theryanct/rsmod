@@ -149,6 +149,40 @@ class HunllefFightTest {
             check(s.inStyle(h) == before) { "a stomp counted: ${state(h)}" }
         }
 
+    /** Played out: a stomp uses up his attack; stepping out after it, the next one waits his attack speed. */
+    @Test
+    fun GameTestState.`after a stomp, stepping out, he doesn't attack again before his attack speed`() =
+        fight {
+            val h = setUp()
+            val s = script()
+            s.noTornadoes(h)
+            s.noPrayerOff(h)
+            s.floorOff(h)
+            val under = h.coords.translate(2, 2)
+            player.placeAt(under)
+            var stomped = false
+            var ticks = 0
+            while (!stomped && ticks++ < STOMP_WAIT) {
+                advance()
+                stomped = client.mapOf<MessageGame, String> { m -> m.message }.contains(HunllefScript.STOMP_MESSAGE)
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                if (player.coords != under) player.placeAt(under)
+            }
+            check(stomped) { "no stomp in $STOMP_WAIT ticks under him: ${state(h)}" }
+            val spot = h.coords.translate(2, -AFAR)
+            player.placeAt(spot)
+            val inStyle = s.inStyle(h)
+            val style = s.style(h)
+            repeat(HunllefScript.ATTACK_TICKS - 1) { t ->
+                advance()
+                // His attacks count in inStyle as they start (the stomp's own hit may still land: hitpoints say nothing).
+                check(s.inStyle(h) == inStyle && s.style(h) == style) {
+                    "he attacked ${t + 1} tick(s) after the stomp: ${state(h)}"
+                }
+                if (player.coords != spot) player.placeAt(spot)
+            }
+        }
+
     @Test
     fun GameTestState.`every sixth off-prayer hit switches his prayer, zeros included, and blocked hits count for nothing`() =
         fight {

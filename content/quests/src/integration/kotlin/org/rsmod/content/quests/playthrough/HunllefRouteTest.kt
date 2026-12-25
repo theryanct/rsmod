@@ -16,6 +16,8 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
@@ -79,7 +81,7 @@ class HunllefRouteTest {
                     val scope = checkNotNull(world)
                     val boss = hunllef(scope)
                     with(scope) {
-                        for (stat in listOf(stats.ranged, stats.hitpoints, stats.defence)) {
+                        for (stat in listOf(stats.ranged, stats.magic, stats.hitpoints, stats.defence)) {
                             p.setBaseLevel(stat, 99)
                             p.setCurrentLevel(stat, 99)
                         }
@@ -87,11 +89,22 @@ class HunllefRouteTest {
                     }
                     val start = boss.hitpoints
                     var lowered = false
+                    var staffed = false
                     var t = 0
                     var resends = 0
                     while (p.coords != LOBBY && t++ < FIGHT_TICKS) {
                         with(scope) {
                             p.setCurrentLevel(stats.hitpoints, 99)
+                            // Once he prays ranged the bow does nothing: the kit's staff takes over, as a player would.
+                            if (!staffed && boss.visType.internalName == PRAYS_RANGED) {
+                                val slot = p.inv.objs.indexOfFirst { it != null && objTypes[it].internalName == STAFF }
+                                check(slot >= 0) { "he prays ranged and the staff isn't carried" }
+                                val staff = checkNotNull(p.inv[slot])
+                                p.inv[slot] = p.worn[Wearpos.RightHand.slot]
+                                p.worn[Wearpos.RightHand.slot] = InvObj(staff.id, 1)
+                                staffed = true
+                                p.opNpc2(boss)
+                            }
                             if (!lowered && boss.hitpoints < start) {
                                 boss.hitpoints = 1
                                 lowered = true
@@ -103,7 +116,7 @@ class HunllefRouteTest {
                         }
                         scope.advance()
                     }
-                    println("HUNLLEF-ROUTE-FIGHT $t ticks, lowered=$lowered, attack sent again $resends times")
+                    println("HUNLLEF-ROUTE-FIGHT $t ticks, lowered=$lowered, staff=$staffed, attack sent again $resends times")
                     check(lowered) { "no blow of the bow hurt him in $FIGHT_TICKS ticks: ${fight(boss, p)}" }
                     check(p.coords == LOBBY) { "the kill didn't put the player in the lobby: ${fight(boss, p)}" }
                     check(resends <= MAX_RESENDS) { "the attack was sent again $resends times (at most $MAX_RESENDS)" }
@@ -232,6 +245,8 @@ class HunllefRouteTest {
         const val BARRIER = "gauntlet_blockade_escape"
         const val CHEST = "gauntlet_chest_closed"
         const val HUNLLEF = "crystal_hunllef_melee"
+        /** His form while he protects from ranged. */
+        const val PRAYS_RANGED = "crystal_hunllef_ranged"
         const val POTION_3 = "gauntlet_potion_3"
         const val POTION_2 = "gauntlet_potion_2"
         const val POTION_1 = "gauntlet_potion_1"

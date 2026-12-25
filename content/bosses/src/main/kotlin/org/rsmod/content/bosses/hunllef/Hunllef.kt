@@ -14,6 +14,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -89,8 +90,6 @@ constructor(
         val tornadoes = ArrayList<Npc>()
         var over = false
         var floorOn = true
-        /** The map clock of his last attack (a stomp included): the stomp timer waits his attack speed from it. */
-        var attackedAt = Int.MIN_VALUE / 2
     }
 
     private class Floor(var pattern: Set<CoordGrid>, var warn: Int, var cycle: Int) {
@@ -109,7 +108,16 @@ constructor(
             }, countsZeros = true)
         BossArenas.onSpawn(KEY) { npc -> spawned(npc) }
         BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight.npc) }
-        for (type in HunllefNpcs.forms) onModifyNpcHit(type) { playerHit(npc, hit) }
+        for (type in HunllefNpcs.forms) {
+            onModifyNpcHit(type) { playerHit(npc, hit) }
+            // The killing blow, as it lands (the modifier runs when the hit is queued, before it lands): the Gauntlet
+            // owes its chest from here, before his death queue runs.
+            onNpcHit(type) {
+                if (npc.hitpoints <= 0 && hit.isFromPlayer) {
+                    hit.resolvePlayerSource(players)?.let { killingBlow?.invoke(npc, it) }
+                }
+            }
+        }
         onEvent<BossHookEvent> {
             if (!isHunllef(npc)) return@onEvent
             when (name) {
@@ -144,7 +152,8 @@ constructor(
     /*
      * The stomp. A player on his tiles stops the engine's own attack (the npc interaction only steps him off a target
      * under him), so the stomp is a timer of its own, as the Corporeal Beast's: each tick, a living player under him
-     * holds him in place, and once his attack speed has passed since his last attack, he stomps.
+     * holds him in place, and when his attack is due (the engine's own attack delay), he stomps, and the stomp uses it
+     * up: his next attack, stomp or not, waits his attack speed.
      */
     private fun stompTick(fight: Fight) {
         worldQueues.add(1) {
@@ -154,8 +163,8 @@ constructor(
             if (victims.isNotEmpty()) {
                 // Held: he doesn't step off the player (his next tick's movement is refused).
                 npc.frozenUntil = maxOf(npc.frozenUntil, npc.currentMapClock + HOLD_TICKS)
-                if (npc.currentMapClock - fight.attackedAt >= ATTACK_TICKS) {
-                    fight.attackedAt = npc.currentMapClock
+                if (npc.actionDelay <= npc.currentMapClock + 1) {
+                    npc.actionDelay = npc.currentMapClock + 1 + ATTACK_TICKS
                     for (victim in victims) stomp(npc, victim)
                 }
             }
@@ -179,8 +188,6 @@ constructor(
     private fun playerHit(npc: Npc, hit: HitBuilder) {
         if (!hit.isFromPlayer || npc.hitpoints <= 0) return
         prayerHit(npc, hit)
-        // The killing blow, as it lands (before his death queue): the Gauntlet owes its chest from here.
-        if (hit.damage >= npc.hitpoints) hit.sourceSlot?.let { players[it] }?.let { killingBlow?.invoke(npc, it) }
     }
 
     private fun prayerHit(npc: Npc, hit: HitBuilder) {
@@ -196,7 +203,6 @@ constructor(
 
     private fun attack(npc: Npc, target: Player, chosen: HitType) {
         val fight = fights[npc] ?: return
-        fight.attackedAt = npc.currentMapClock
         if (under(npc, target)) {
             stomp(npc, target)
             return
