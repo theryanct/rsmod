@@ -20,6 +20,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcQueue
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.content.bosses.spec.SpecEffect
@@ -351,6 +352,9 @@ constructor(
         public val CHAMBER_X: IntRange = 3615..3647
         public val CHAMBER_Z: IntRange = 9795..9832
 
+        /** An araxyte's maxRange: more than the chamber's widest span (38 tiles), from any egg to any tile in it. */
+        public const val CHAMBER_RANGE: Int = 40
+
         /** The eggs' tiles round the middle of his chamber, clockwise from the south-east one (estimate, another server's). */
         public val EGG_CENTRE: CoordGrid = CoordGrid(3631, 9814, 0)
         public val EGG_OFFSETS: List<Pair<Int, Int>> = listOf(12 to -9, 6 to -12, -1 to -11, -6 to -8, -11 to -1, -10 to 8, -2 to 13, 6 to 13, 13 to 9)
@@ -407,6 +411,18 @@ internal object AraxxorNpcs : NpcReferences() {
             "araxxor_minion_egg_venom" -> acidic
             else -> null
         }
+}
+
+/**
+ * The araxytes follow a player anywhere in his chamber ([AraxxorScript.CHAMBER_RANGE]): without it an npc gives up on a
+ * target more than maxRange (7) + attackRange from its spawn, and the first ruptura's egg is 14 tiles from him.
+ */
+internal object AraxxorNpcEditor : NpcEditor() {
+    init {
+        for (type in listOf(AraxxorNpcs.mirrorback, AraxxorNpcs.ruptura, AraxxorNpcs.acidic)) {
+            edit(type) { maxRange = AraxxorScript.CHAMBER_RANGE }
+        }
+    }
 }
 
 internal object AraxxorSeqs : SeqReferences() {

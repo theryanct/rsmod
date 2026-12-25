@@ -698,7 +698,7 @@ class BossSpecLoadTest {
         check(used(far, tiles = 2, reachOf = 2) == listOf("swing")) { "two off, melee_reach 2: ${used(far, 2, 2)}" }
         check(used(far, tiles = 2, reachOf = 1) == listOf("spell")) { "two off, melee_reach 1: ${used(far, 2, 1)}" }
         check(used(far, tiles = 3, reachOf = 2) == listOf("spell")) { "three off, melee_reach 2: ${used(far, 3, 2)}" }
-        val questFar = far.replace("key = \"quest\"\n", "key = \"quest\"\nquest_boss = true\n").replace("[npc]\nmain = \"x\"\n", "[npc]\nmain = \"x\"\nfrom_afar = \"every_attack\"\n")
+        val questFar = far.replace("index = 99\nkc_key = \"quest\"\n", "quest_boss = true\n").replace("[npc]\nmain = \"x\"\n", "[npc]\nmain = \"x\"\nfrom_afar = \"every_attack\"\n")
         check(used(questFar, tiles = 2, reachOf = 2) == listOf("spell", "swing")) { "a quest_boss changed: ${used(questFar, 2, 2)}" }
         check(problems(far.replace("distance = \"near\"", "melee_reach = 2\nspecial = \"s\"")).let { "can't go with a special" !in it }) { "a special refused with melee_reach on a boss that is no quest_boss" }
         // A boss that is no quest_boss stops as far off as npc_hybrid.tsv says: from 2 he needs a row there (araxxor

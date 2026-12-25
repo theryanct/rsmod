@@ -60,6 +60,10 @@ class AraxxorStrictRouteTest {
                 setVarp("option_nodef", 1)
                 // The kit before the first server step: the strict warm-up relog then logs its untradeable items in the
                 // collection log, so the later relogs find the counts already up (CollectionLogScript at login).
+                // The kit's one collection-log item (the infernal cape, untradeable) comes before its first Wear, whose check
+                // is the first server step: the warm-up relog counts it there. The kit then gives it again (worn; this one
+                // stays in the pack: 28 slots with the food and doses).
+                give("infernal_cape")
                 with(KIT) { pack() }
                 server("the boss as the Wiki has him, no prayer flicked for the player, Slayer 92") { player ->
                     with(checkNotNull(world)) {

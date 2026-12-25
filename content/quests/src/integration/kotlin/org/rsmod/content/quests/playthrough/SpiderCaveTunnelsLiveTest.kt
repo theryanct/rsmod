@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import java.io.File
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -75,10 +76,17 @@ class SpiderCaveTunnelsLiveTest {
             // The world's own loc there: the spec's stand-in (araxxor_boss_tunnel_op), not the cache's multiloc.
             val tunnel = findLocs(BOSS_TUNNEL).firstOrNull { it.coords == BOSS_TUNNEL && locTypes[it].internalName == BOSS_TUNNEL_OP }
             checkNotNull(tunnel) { "no $BOSS_TUNNEL_OP at $BOSS_TUNNEL: ${findLocs(BOSS_TUNNEL).map { locTypes[it].internalName }}" }
+            // specs/araxxor.toml [arena] requires Priest in Peril done (priestperil 60): the player has it, as a real
+            // player who may go in does.
+            player.setVarp(PlaythroughTypes.varps.values.first { it.internalName == "priestperil" }, PRIEST_IN_PERIL_DONE)
             player.opLoc1(BoundLocInfo(tunnel, locTypes[tunnel]))
             var waited = 0
-            while (player.coords != CHAMBER_LAND && waited++ < CROSS_TICKS) advance()
-            check(player.coords == CHAMBER_LAND) { "Araxxor's tunnel, clicked from $start: at ${player.coords}, not $CHAMBER_LAND" }
+            val messages = ArrayList<String>()
+            while (player.coords != CHAMBER_LAND && waited++ < CROSS_TICKS) {
+                advance()
+                messages += client.filterIsInstance<MessageGame>().map { it.message }
+            }
+            check(player.coords == CHAMBER_LAND) { "Araxxor's tunnel, clicked from $start: at ${player.coords}, not $CHAMBER_LAND; messages $messages" }
             var boss = false
             repeat(WAIT_TICKS) {
                 if (!boss) boss = npcRepo.findAll(ZoneKey.from(SPAWN), 2).any { it.type.internalName == ARAXXOR && it.coords == SPAWN }
@@ -146,6 +154,8 @@ class SpiderCaveTunnelsLiveTest {
         const val ARAXXOR = "araxxor"
         /** The walk from the other end's landing (a few tiles) plus the squeeze's 2 ticks, with room. */
         const val CROSS_TICKS = 16
+        /** priestperil: 60 is the quest done (quest journal). */
+        const val PRIEST_IN_PERIL_DONE = 60
         const val WAIT_TICKS = 10
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
