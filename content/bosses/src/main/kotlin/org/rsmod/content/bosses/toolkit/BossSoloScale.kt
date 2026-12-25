@@ -13,7 +13,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * `[stats.solo]` (SCHEMA.md): a group boss scaled for one player, only for the specs that have the block.
  * - `hp_percent`: his hitpoints are that share of the cache's (the Wiki's), set at each spawn and respawn; a reset
  *   heals him to the scaled full.
- * - `damage_percent`: every hit of his on a player, after the difficulty's share.
+ * - `damage_percent`: every hit of his on a player, after the difficulty's share, and only then capped at the
+ *   player's hitpoints.
  * - `heal_percent`: read by whatever heals him ([BossSolo.heal]: his own heals and his minions' for him).
  */
 public class BossSoloScaleScript @Inject constructor(private val npcList: NpcList) : PluginScript() {
@@ -31,6 +32,9 @@ public class BossSoloScaleScript @Inject constructor(private val npcList: NpcLis
                 val scale = BossSolo.of(npc) ?: return@register
                 if (scale.damagePercent != 100 && damage > 0) damage = maxOf(1, damage * scale.damagePercent / 100)
             }
+            // The share is of his whole hit: capped at the player's hitpoints after it, not before (else below 8
+            // hitpoints every hit of a 25% boss would do 1).
+            PlayerHitModifiers.capAfterModifiers { npc -> BossSolo.of(npc)?.let { it.damagePercent != 100 } == true }
         }
     }
 }

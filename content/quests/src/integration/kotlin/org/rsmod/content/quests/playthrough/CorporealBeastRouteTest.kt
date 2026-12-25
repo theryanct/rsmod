@@ -40,12 +40,15 @@ class CorporealBeastRouteTest {
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
                 standAt(SURFACE_LAND, teleport = true)
-                server("combat stats 99, a Zamorakian spear, hitpoints held above his hits") { player ->
+                server("combat stats 99, a Zamorakian spear, hitpoints 99") { player ->
                     for (stat in listOf(stats.attack, stats.strength, stats.defence)) {
                         player.statMap.setBaseLevel(stat, 99.toByte())
                         player.statMap.setCurrentLevel(stat, 99.toByte())
                     }
                     with(checkNotNull(world)) {
+                        // Base and current both: the health bar is current * 30 / base, and over 255 it throws on
+                        // every hit (the error's recovery cancels the player's attack).
+                        player.setBaseLevel(stats.hitpoints, HELD_HP)
                         player.setCurrentLevel(stats.hitpoints, HELD_HP)
                         // A spear on stab: the corpbane rule (api/combat NpcAttr.CorporealBeast), his def_stab 25.
                         player.worn[Wearpos.RightHand.slot] = InvObj(objTypes.values.first { it.internalName == SPEAR })
@@ -69,12 +72,16 @@ class CorporealBeastRouteTest {
                     }
                     var t = 0
                     while (beast.hitpoints >= start && t++ < FIGHT_TICKS) {
-                        with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+                        with(scope) {
+                            player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                            // As a player clicks again once an attack ends (CountDraynorFightTest).
+                            if (player.interaction == null) player.opNpc2(beast)
+                        }
                         scope.advance()
                     }
                     check(beast.hitpoints < start) {
                         "no blow of the player's hurt him in $FIGHT_TICKS ticks; he is at ${beast.coords} hp ${beast.hitpoints}, " +
-                            "the player at ${player.coords} hp ${player.hitpoints}"
+                            "the player at ${player.coords} hp ${player.hitpoints}, interaction ${player.interaction}"
                     }
                     with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
                 }
@@ -107,7 +114,7 @@ class CorporealBeastRouteTest {
         val ROOM_LAND = CoordGrid(2974, 4256, 2)
         val OUT_LAND = CoordGrid(2970, 4256, 2)
         const val FIGHT_TICKS = 60
-        /** Above any of his hits (stomp 51, magic 65 on the Wiki, before [stats.solo]). */
-        const val HELD_HP = 250
+        /** Base and current, held each tick: above any of his hits after [stats.solo]'s 25% (16 at most, his spell). */
+        const val HELD_HP = 99
     }
 }

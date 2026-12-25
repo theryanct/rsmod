@@ -61,6 +61,10 @@ class CorpRouteTest {
             leg("out: deep in his room to the passage", ROOM, PASSAGE, PASSAGE_ID)
             leg("out: the passage's lobby-side landing to the cave exit", OUT_LAND, CAVE_EXIT, CAVE_EXIT_ID)
             leg("back: the surface landing to the cave entrance", SURFACE_LAND, CAVE, CAVE_ID)
+            // The ironman copy (z + 128): its passage has the same two hand rows, so whoever stands there gets through.
+            for (land in listOf(IRON_ROOM_LAND, IRON_OUT_LAND)) if (!walkable(real, land)) problems += "the ironman passage lands on $land: blocked"
+            leg("ironman copy: the passage's lobby-side landing to its passage", IRON_OUT_LAND, IRON_PASSAGE, PASSAGE_ID)
+            leg("ironman copy: the passage's room-side landing to its passage", IRON_ROOM_LAND, IRON_PASSAGE, PASSAGE_ID)
             check(problems.isEmpty()) { problems.joinToString("\n") }
         }
 
@@ -115,6 +119,10 @@ class CorpRouteTest {
         val ROOM = CoordGrid(2990, 4256, 2)
         /** jewellery.tsv / the Wiki: the games necklace's Corporeal Beast landing. */
         val NECKLACE_LAND = CoordGrid(2967, 4254, 2)
+        /** The ironman copy's passage (op_new placed 677 at 2971,4382) and its landings, the public ones 128 north. */
+        val IRON_PASSAGE = CoordGrid(2971, 4382, 2)
+        val IRON_ROOM_LAND = CoordGrid(2974, 4384, 2)
+        val IRON_OUT_LAND = CoordGrid(2970, 4384, 2)
         const val WIDE = 320
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }

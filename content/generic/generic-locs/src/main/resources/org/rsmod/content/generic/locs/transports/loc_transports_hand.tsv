@@ -316,7 +316,10 @@
 46598	Enter	2859	4259	0	2909	10317	0		1	ghorrock_dungeon_cave_exit
 49091	Enter	2927	10353	0	3039	6418	0		2	dt2_ghorrock_entry_op
 49101	Climb	3039	6417	0	2927	10353	0		2	dt2_ghorrock_asylum_exit
-# Corporeal Beast's Lair, the public copy (Wiki LocLine 2993,4254; z 4382 is the ironman room, not built): the
+# Corporeal Beast's Lair, the public copy (Wiki LocLine 2993,4254; z 4382 is the ironman room, rows below): the
 # passage (677, x 2971-2973, z 4254-4258) from the lobby side's middle tile to the room side's and back (CorpRouteTest).
 677	Go-through	2970	4256	2	2974	4256	2		1	corp_beast_entrance
 677	Go-through	2974	4256	2	2970	4256	2		1	corp_beast_entrance
+# The ironman copy's passage (677 at 2971,4382), the same two rows 128 north; its cave exit is loc_transports.tsv's 679.
+677	Go-through	2970	4384	2	2974	4384	2		1	corp_beast_entrance
+677	Go-through	2974	4384	2	2970	4384	2		1	corp_beast_entrance

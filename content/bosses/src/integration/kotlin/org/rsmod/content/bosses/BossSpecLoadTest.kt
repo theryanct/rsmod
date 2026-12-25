@@ -406,7 +406,7 @@ class BossSpecLoadTest {
     @Test
     fun `stats solo scales only the specs that have it, by shares from 1 to 100`() {
         val corp = BossSpecLoader.load("corporeal_beast")
-        check(corp.solo == SoloScale(50, 50, 100)) { "corporeal_beast solo ${corp.solo}" }
+        check(corp.solo == SoloScale(30, 50, 25)) { "corporeal_beast solo ${corp.solo}" }
         val scaled = BossSpecLoader.loadAll().filter { it.solo != SoloScale.NONE }.map { it.key }
         check(scaled == listOf("corporeal_beast")) { "specs scaled for one player: $scaled" }
         check(!SoloScale.NONE.scales && SoloScale.NONE.heal(17) == 17) { "NONE changes something" }

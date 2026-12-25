@@ -11,6 +11,7 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
@@ -37,12 +38,14 @@ import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
@@ -52,16 +55,20 @@ import org.rsmod.plugin.scripts.PluginScript
  * - His draining spell lowers Magic or Prayer and heals him; his splitting spell hits the player standing on its tile.
  * - One player kills him: the Strategies' budget melee kit (a Zamorakian spear on stab, the corpbane rule's weapon, not
  *   best in slot), sharks and prayer potions, Protect from Magic on, no god mode. The kill's ticks and the food it took
- *   are in the failure message.
+ *   are printed as CORP-SOLO-KILL. Its flat map has no walls, and the potion's boost is held (it doesn't wear off).
+ * - Every hit of his is a quarter of the Wiki's and capped at the player's hitpoints only after that: a player on 5
+ *   hitpoints under him still dies to his stomp.
+ * The test map loads no multiway areas: [setUp] marks his room's zones multi-combat as the live map does (multiway.json
+ * "Corp cave", x 2960-2999, z 4240-4271), and waits past the fresh clock's 8 ticks of "in combat".
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class CorporealBeastFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions)
+    class Deps @Inject constructor(val ai: AiPlayerInteractions, val index: AreaIndex)
 
     @Test
     fun GameTestState.`he spawns with 30 percent of the wiki's hitpoints, scaled for one player`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
-            val boss = setUp(LOBBY)
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(deps, LOBBY)
             check(boss.baseHitpointsLvl == SOLO_HP && boss.hitpoints == SOLO_HP) {
                 "hitpoints ${boss.hitpoints}/${boss.baseHitpointsLvl}, expected $SOLO_HP (30% of ${boss.type.hitpoints})"
             }
@@ -69,8 +76,8 @@ class CorporealBeastFightTest {
 
     @Test
     fun GameTestState.`with nobody in his room he heals half of 75, then half of 85`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
-            val boss = setUp(LOBBY)
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(deps, LOBBY)
             boss.hitpoints = HURT_HP
             // His timer started at spawn: wait for the next 7th tick, then measure two in a row.
             advanceUntil({ boss.hitpoints >= HURT_HP + 37 }, timeoutTicks = TIMER + 1) { "no empty-room heal: ${state(boss)}" }
@@ -84,16 +91,25 @@ class CorporealBeastFightTest {
     @Test
     fun GameTestState.`his draining spell lowers magic or prayer and heals him`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val boss = setUp(AWAY)
+            val boss = setUp(deps, AWAY)
             boss.hitpoints = HURT_HP
             BossSpecEngine.forceSpecial = "drain"
             BossSpecEngine.fired.clear()
             try {
                 boss.opPlayer2(player, deps.ai)
-                advanceUntil({ (player.magicLvl < 99 || player.prayerLvl < 99) && boss.hitpoints >= HURT_HP + 3 }, timeoutTicks = 80) {
+                // A drain that lands lowers a stat and heals him in the same tick: half of what it took (after his
+                // 25%), by heal_percent; at 2 or more taken that is at least 1. Read tick by tick, so the engine's
+                // own regeneration in another tick doesn't count.
+                var healedWithDrain = false
+                var ticks = 0
+                while (!healedWithDrain && ticks++ < DRAIN_TICKS) {
+                    val levels = player.magicLvl + player.prayerLvl
+                    val hp = boss.hitpoints
                     player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
-                    "no drain and heal; fired=${BossSpecEngine.fired}; ${state(boss)}"
+                    advance(ticks = 1)
+                    healedWithDrain = player.magicLvl + player.prayerLvl < levels && boss.hitpoints > hp
                 }
+                check(healedWithDrain) { "no drain with a heal in $DRAIN_TICKS ticks; fired=${BossSpecEngine.fired}; ${state(boss)}" }
             } finally {
                 BossSpecEngine.forceSpecial = null
             }
@@ -102,7 +118,7 @@ class CorporealBeastFightTest {
     @Test
     fun GameTestState.`his splitting spell hits the player standing on its tile`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val boss = setUp(AWAY)
+            val boss = setUp(deps, AWAY)
             BossSpecEngine.forceSpecial = "split"
             BossSpecEngine.fired.clear()
             try {
@@ -123,8 +139,8 @@ class CorporealBeastFightTest {
      */
     @Test
     fun GameTestState.`three minutes after his last hit he heals to full`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
-            val boss = setUp(AWAY)
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(deps, AWAY)
             boss.hitpoints = HURT_HP
             repeat(FULL_HEAL_TICKS - 10) {
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
@@ -147,7 +163,7 @@ class CorporealBeastFightTest {
     @Test
     fun GameTestState.`the core steals life beside the player, and killed mid-jump it never comes back`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val boss = setUp(AWAY)
+            val boss = setUp(deps, AWAY)
             boss.hitpoints = CORE_HP
             val corp = checkNotNull(CorporealBeastScript.live)
             CorporealBeastScript.alwaysCore = true
@@ -185,10 +201,25 @@ class CorporealBeastFightTest {
             }
         }
 
+    /**
+     * His share of a hit is taken of the whole hit and capped at the player's hitpoints after: his stomp (30-51,
+     * through any prayer) is 7-12 after his 25%, so a player under him on [LOW_HP] dies at the next timer. Capped first,
+     * it would be 5 x 25% = 1.
+     */
+    @Test
+    fun GameTestState.`a player low on hitpoints under him dies to his stomp`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(deps, SPAWN)
+            player.setCurrentLevel(stats.hitpoints, LOW_HP)
+            advanceUntil({ player.hitpoints == 0 }, timeoutTicks = TIMER + 2) {
+                "a player on $LOW_HP hitpoints lived through his stomp; ${state(boss)}"
+            }
+        }
+
     @Test
     fun GameTestState.`one player in ordinary good gear kills him with food and prayer`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
-            val boss = setUp(BESIDE)
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(deps, BESIDE)
             val corp = checkNotNull(CorporealBeastScript.live)
             // 99s, a super combat potion's boost (5 + 15%: Wiki "Super combat potion").
             for (stat in listOf(stats.attack, stats.strength, stats.defence)) {
@@ -252,6 +283,8 @@ class CorporealBeastFightTest {
                 ticks++
                 lowest = minOf(lowest, player.hitpoints)
             }
+            // Killed, not gone some other way (a despawn also ends the loop).
+            check(boss.hitpoints <= 0) { "the loop ended with him alive; ${state(boss)}" }
             // The kill's record ([stats.solo] is set by it): read from the run's output.
             println(
                 "CORP-SOLO-KILL $ticks ticks, sharks ${SHARKS - sharks}/$SHARKS, prayer doses ${DOSES - doses}/$DOSES, " +
@@ -261,8 +294,12 @@ class CorporealBeastFightTest {
 
     private fun GameTestScope.obj(name: String) = objTypes.values.first { it.internalName == name }
 
-    private fun GameTestScope.setUp(at: CoordGrid): Npc {
+    private fun GameTestScope.setUp(deps: Deps, at: CoordGrid): Npc {
         for (dx in -40..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+        // The live map marks the lair multi-combat (multiway.json "Corp cave"); the test map has no areas.
+        val zones = HashSet<ZoneKey>()
+        for (x in LAIR_X step 8) for (z in LAIR_Z step 8) zones += ZoneKey.from(CoordGrid(x, z, SPAWN.level))
+        for (zone in zones) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
         player.placeAt(at)
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
@@ -272,7 +309,9 @@ class CorporealBeastFightTest {
         player.setCurrentLevel(stats.prayer, 99)
         player.setBaseLevel(stats.magic, 99)
         player.setCurrentLevel(stats.magic, 99)
-        advance(ticks = 2)
+        // Past the fresh clock's 8 ticks in which the player counts as in combat (isInPvpCombat), as the other boss
+        // fight tests wait.
+        advance(ticks = CLOCK_WARMUP)
         val boss = spawnNpc(SPAWN, npcTypes.values.first { it.internalName == CorporealBeastScript.BEAST })
         boss.infoProtocol = ObservedNpcInfo
         advance(ticks = 1)
@@ -326,6 +365,15 @@ class CorporealBeastFightTest {
         const val BOOSTED = 118
         const val REENGAGE = 4
         const val KILL_TIMEOUT = 6000
+        /** Past isInPvpCombat's 8 ticks from clock 0 (OborFightTest and KrakenFightTest wait 10 the same way). */
+        const val CLOCK_WARMUP = 10
+        /** As the drain case waited before (80): every attack of his a drain (forceSpecial). */
+        const val DRAIN_TICKS = 80
+        /** multiway.json's "Corp cave" polygon, x 2960-2999 and z 4240-4271. */
+        val LAIR_X = 2960..2999
+        val LAIR_Z = 4240..4271
+        /** A player this low still dies to his stomp: 30 x 25% = 7 at least, capped at the hitpoints only after. */
+        const val LOW_HP = 5
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =

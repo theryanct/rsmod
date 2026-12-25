@@ -20,6 +20,9 @@ import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onOpLoc2
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
@@ -119,6 +122,12 @@ constructor(
             answer()
         }
         onEvent<NpcKilledEvent> { if (isCorp(npc)) end(npc) }
+        // The passage's Peek (Wiki update notes: it shows "the number of other players currently in the boss room").
+        onOpLoc2(CorpLocs.passage) { mes(BossArenas.peekMessage(players.count { inRoom(it.coords) })) }
+        // The private portal: on the live game 200,000 coins open an instance of his room for a clan (Wiki). Here
+        // bosses cost nothing to enter and one player is the room's only visitor: it leads into his room, as the
+        // passage does. Its Exit (the same option, shown inside an instance) never shows here.
+        onOpLoc1(CorpLocs.private_portal) { telejump(ROOM_LAND) }
         live = this@CorporealBeastScript
     }
 
@@ -141,13 +150,16 @@ constructor(
         val landed = accuracy.rollMagicAccuracy(npc, target, random)
         val damage = prayed(target, if (landed) random.of(0, DRAIN_MAX) else 0)
         land(ticks) {
-            if (!target.isValidTarget()) return@land
-            target.queueHit(npc, 1, HitType.Typeless, minOf(damage, target.hitpoints))
+            // Not on a player who has left his room, nor from a dead beast (Wiki: since 21 September 2022 his spells
+            // no longer follow a player out).
+            if (!alive(npc) || !target.isValidTarget() || !inRoom(target.coords)) return@land
+            // The hit as dealt (his solo share and the difficulty's taken, then capped at the player's hitpoints).
+            val dealt = target.queueHit(npc, 1, HitType.Typeless, damage).damage
             if (!landed) return@land
             val prayer = random.of(2) == 0
             target.statSub(if (prayer) stats.prayer else stats.magic, random.of(DRAIN_LEVELS_MIN, DRAIN_LEVELS_MAX), 0)
             target.mes("Your ${if (prayer) "Prayer" else "Magic"} has been slightly drained!")
-            heal(npc, damage / 2)
+            heal(npc, dealt / 2)
         }
     }
 
@@ -182,7 +194,7 @@ constructor(
             val reach = chebyshev(victim.coords, tile)
             if (reach > 1) continue
             val rolled = if (accuracy.rollMagicAccuracy(npc, victim, random)) random.of(0, if (reach == 0) max else nearMax) else 0
-            victim.queueHit(npc, 1, HitType.Typeless, minOf(prayed(victim, rolled), victim.hitpoints))
+            victim.queueHit(npc, 1, HitType.Typeless, prayed(victim, rolled))
         }
     }
 
@@ -234,7 +246,7 @@ constructor(
         if (victims.isEmpty()) return
         npc.anim(CorpSeqs.stomp)
         for (victim in victims) {
-            victim.queueHit(npc, 1, HitType.Typeless, minOf(random.of(STOMP_MIN, STOMP_MAX), victim.hitpoints))
+            victim.queueHit(npc, 1, HitType.Typeless, random.of(STOMP_MIN, STOMP_MAX))
         }
     }
 
@@ -301,9 +313,10 @@ constructor(
             if (now < core.leechAt) return
             core.leechAt = now + LEECH_TICKS
             for (player in beside) {
-                val amount = minOf(player.hitpoints, random.of(LEECH_MIN, LEECH_MAX))
+                if (player.hitpoints <= 0) continue
+                // Dealt as his (the beast the source): his solo share and the difficulty's apply as to his own hits.
+                val amount = player.queueHit(npc, 1, HitType.Typeless, random.of(LEECH_MIN, LEECH_MAX)).damage
                 if (amount <= 0) continue
-                player.queueHit(delay = 1, type = HitType.Typeless, damage = amount)
                 heal(npc, amount)
                 player.mes("The dark core creature steals some life from you for its master.")
             }
@@ -390,6 +403,9 @@ constructor(
         private const val CYCLES_PER_TICK = 30
         private const val SIZE = 5
 
+        /** The passage's landing on his side (loc_transports_hand.tsv): where the private portal leads too. */
+        public val ROOM_LAND: CoordGrid = CoordGrid(2974, 4256, 2)
+
         /** His room, east of the passage (the lobby, x 2964-2970, is outside it). */
         public fun inRoom(c: CoordGrid): Boolean = c.level == 2 && c.x in 2974..2998 && c.z in 4243..4268
 
@@ -404,6 +420,12 @@ constructor(
 
         private fun estimate(name: String): Int = (ESTIMATES.getValue(name) as Number).toInt()
     }
+}
+
+internal object CorpLocs : LocReferences() {
+    /** The passage between the lobby and his room (Go-through: loc_transports_hand.tsv; Peek: here). */
+    val passage = find("corp_beast_entrance")
+    val private_portal = find("corp_privateportal")
 }
 
 internal object CorpNpcs : NpcReferences() {
