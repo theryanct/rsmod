@@ -86,13 +86,12 @@ class FoodRulesEatTest {
                 player.setCurrentLevel(stat, 50)
             }
             // The Effects roll (0 of 0..31: the amazing kebab).
-            eat("kebab") { random.next = 0 }
+            // Wiki "Kebab", Effects.
+            eat("kebab", says = listOf("Wow, that was an amazing kebab! You feel really invigorated.")) { random.next = 0 }
             for (stat in listOf(stats.attack, stats.strength, stats.defence)) {
                 assertEquals(52, player.stat(stat)) { "$stat after the amazing kebab" }
             }
             assertEquals(10 + 7 + 99 * 24 / 100, player.hitpoints)
-            // Wiki "Kebab", Effects.
-            assertMessageSent("Wow, that was an amazing kebab! You feel really invigorated.")
         }
 
     @Test
@@ -102,13 +101,12 @@ class FoodRulesEatTest {
             player.setBaseLevel(stats.attack, 10)
             player.setCurrentLevel(stats.attack, 10)
             // The Effects roll (30: a random skill drained by 3), then the skill (0: Attack).
-            eat("kebab") {
+            val dodgy = listOf("That tasted a bit dodgy. You feel a bit ill.", "Eating the kebab has damaged your Attack stat.")
+            eat("kebab", says = dodgy) {
                 random.next = 30
                 random.then = 0
             }
             assertEquals(7, player.stat(stats.attack)) { "Attack 10 after the dodgy kebab" }
-            assertMessageSent("That tasted a bit dodgy. You feel a bit ill.")
-            assertMessageSent("Eating the kebab has damaged your Attack stat.")
             player.setBaseLevel(stats.attack, 2)
             player.setCurrentLevel(stats.attack, 2)
             eat("kebab") {
@@ -118,8 +116,17 @@ class FoodRulesEatTest {
             assertEquals(2, player.stat(stats.attack)) { "Attack 2 is not drained" }
         }
 
-    /** One Eat click on [name] (a stack of [count]) in slot 0; [pin] runs just before the click. */
-    private fun GameTestScope.eat(name: String, count: Int = 1, pin: GameTestScope.() -> Unit = {}) {
+    /**
+     * One Eat click on [name] (a stack of [count]) in slot 0; [pin] runs just before the click. Each of [says] must be
+     * told by the click or on one of the 3 ticks after it: advance() clears the captured messages before each tick, so
+     * they are looked for after the click and after every tick, not at the end.
+     */
+    private fun GameTestScope.eat(
+        name: String,
+        count: Int = 1,
+        says: List<String> = emptyList(),
+        pin: GameTestScope.() -> Unit = {},
+    ) {
         val food = objTypes.values.first { it.internalName == name }
         val op = food.iop.indexOfFirst { it.equals("Eat", ignoreCase = true) } + 1
         assertTrue(op > 0) { "$name has no Eat op: ${food.iop.toList()}" }
@@ -136,8 +143,15 @@ class FoodRulesEatTest {
                 else -> opHeld5(0)
             }
         }
+        val told = HashSet<String>()
+        fun look() = says.filterTo(told) { runCatching { assertMessageSent(it) }.isSuccess }
+        look()
         // Past the 3-tick eat delay before the next bite.
-        advance(ticks = 3)
+        repeat(3) {
+            advance(ticks = 1)
+            look()
+        }
+        assertEquals(says.toSet(), told) { "the $name's messages" }
         if (count == 1) assertEquals(null, player.inv[0]) { "the $name wasn't eaten" }
     }
 
