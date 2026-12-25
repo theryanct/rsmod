@@ -240,7 +240,7 @@ CLUE_LOAD_MARKS = ("ClueDrops.load", "clue_drops.tsv")
 EVERY_SPEC_MARK = re.compile(r"\bBossSpecLoader\s*\.\s*(?:loadAll|loadQuestBosses)\s*\(")
 EVERY_SPEC_TESTS = frozenset({
     "BossEveryAttacksTest", "BossRegistryTest", "BossSafeLogoutTileTest", "BossSpecFightTest", "BossSpecLoadTest",
-    "BossSpecQueuedHitsTest", "BossToolkitKeysTest", "CrashSiteFenceTest", "DemonicGorillaFightTest", "DukeSucellusShutTest",
+    "BossSpecQueuedHitsTest", "BossStandInsMapTest", "BossToolkitKeysTest", "CrashSiteFenceTest", "DemonicGorillaFightTest",
     "GiantMoleBurrowTest", "ScurriusFightTest", "SelfStartingBossesTest",
 })
 
