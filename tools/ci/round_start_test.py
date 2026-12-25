@@ -393,5 +393,104 @@ want("wiring: round-start.yml passes the repo variable ROUND_START as ROUND_STAR
                                                                         "..", ".github", "workflows", "round-start.yml"),
                                                            encoding="utf-8").read())
 
+# ---- by hand (12-25): the content entry round at the R push, from the laptop -----------------------------------
+x = d(by_hand=True, trusted=None)
+want("by hand: no SHIP status needed; focused + strict + ticket-checks, and it says only the trust check is skipped",
+     x["action"] == "dispatch" and x["ticket"] is True and x["strict"] == "q3"
+     and x["focused"] == {"module": ":content:bosses:integration :content:quests:integration", "tests": "*XFightTest"}
+     and any("SHIP-trust check is skipped, and only that" in w for w in x["why"]))
+x = d(trusted=None)
+want("must fail: without --by-hand the trust check still stands (no read back: refused, no ticket-checks)",
+     x["action"] == "refuse" and x["ticket"] is False)
+x = d(by_hand="yes", trusted=None)
+want("must fail: by_hand must be exactly True (a truthy look-alike leaves the trust check on)", x["action"] == "refuse")
+x = d(by_hand=True, trusted=None, changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt"])
+want("by hand, no quest file changed: the standard strict, with the reason (rule 3)",
+     x["action"] == "dispatch" and x["strict"] == r.STANDARD_STRICT
+     and any("the standard strict" in w and "rule 3" in w for w in x["why"]))
+x = d(changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt"])
+want("not by hand, no quest file changed: still no strict (the SHIP-time round is unchanged)", x["strict"] is None)
+for br in ([], ["main"], ["xitem/a"]):
+    x = d(by_hand=True, trusted=None, branches=br)
+    want(f"must fail: by hand on a sha that is not a pushed R tip ({br or 'no branch'}): refused, not green",
+         x["action"] == "refuse" and x["ticket"] is False and any("tip of exactly one pushed item/ branch" in w for w in x["why"]))
+x = d(by_hand=True, trusted=None, branches=["item/a", "item/b"])
+want("must fail: by hand on the tip of two item/ branches: refused", x["action"] == "refuse")
+x = d(by_hand=True, trusted=None, mode="full")
+want("must fail: by hand on a mode=full release: refused, and the long path applies",
+     x["action"] == "refuse" and x["focused"] is None and x["ticket"] is False
+     and any("never a full run from here; the long path applies" in w for w in x["why"]))
+x = d(by_hand=True, trusted=None, lines=[":content:quests:integration " + many])
+want("must fail: by hand keeps the 1/3 limit", x["action"] == "refuse" and any("reaches" in w for w in x["why"]))
+x = d(by_hand=True, trusted=None, existing=both)
+want("must fail: by hand twice on the same tree: the second is a no-op (nothing, no ticket-checks)",
+     x["action"] == "nothing" and x["focused"] is None and x["strict"] is None and x["ticket"] is False)
+STD_WHAT = r.STANDARD_STRICT + r.STRICT_DEFAULTS
+x = d(by_hand=True, trusted=None, changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt"],
+      existing=[both[0], {"id": 3, "workflow": r.STRICT, "status": "completed", "conclusion": "success", "what": STD_WHAT}])
+want("must fail: by hand twice, standard strict case: the second is a no-op too", x["action"] == "nothing" and x["ticket"] is False)
+x = d(by_hand=True, trusted=None, changed=["tools/ci/verify.py"])
+want("by hand on a tooling-only diff: nothing (the tools entry round applies)", x["action"] == "nothing" and x["ticket"] is False)
+
+
+def go_hand(g, facts=FACTS, dry=False):
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = []
+        rc = r.start(SHA, g, facts, dry_run=dry, wait=10, sleep=lambda s: None, out=out.append, by_hand=True)
+    return rc, out
+
+
+g = Fake(statuses=[])
+rc, out = go_hand(g)
+want("start by hand: no SHIP status at all; focused, strict, then ticket-checks on the item branch, all listed",
+     rc == 0 and [s[0] for s in g.sent] == [r.FOCUSED, r.STRICT, r.TICKET] and all(s[1] == "item/boss-x" for s in g.sent)
+     and g.sent[2][2] == {} and any("listed" in x for x in out))
+g = Fake(statuses=[], fail={"statuses"})
+rc, out = go_hand(g)
+want("start by hand never reads the statuses (an unreadable one changes nothing)", rc == 0 and len(g.sent) == 3)
+g = Fake(statuses=[], branches=("main",))
+rc, out = go_hand(g)
+want("must fail: start by hand on the tip of no item/ branch: red, nothing dispatched",
+     rc == 1 and g.sent == [] and f"ROUND-START refuse {SHA[:9]}" in out)
+g = Fake(statuses=[], runs={r.FOCUSED: [{"id": 5, "workflow": r.FOCUSED, "status": "in_progress", "conclusion": None}],
+                            r.STRICT: [{"id": 6, "workflow": r.STRICT, "status": "queued", "conclusion": None}]},
+         whats={5: F_WHAT, 6: S_WHAT})   # the first by-hand round's runs as GitHub lists them, with their key jobs' WHAT
+rc, out = go_hand(g)
+want("must fail: start by hand twice through GitHub: the second dispatches nothing (no ticket-checks either)",
+     rc == 0 and g.sent == [])
+g = Fake(statuses=[])
+rc, out = go_hand(g, facts=(BASE["changed"], "full", [], QUESTS, PLAYS))
+want("must fail: start by hand on mode=full: red, nothing dispatched, the long path named",
+     rc == 1 and g.sent == [] and any("the long path applies" in x for x in out))
+
+
+def by_hand_main(switch, extra=()):
+    g = Fake(statuses=[])
+    real = (r.FullGh, r.checkout_facts, os.environ.get(r.SWITCH_ENV))
+    r.FullGh, r.checkout_facts = (lambda: g), (lambda root: FACTS)
+    if switch is None:
+        os.environ.pop(r.SWITCH_ENV, None)
+    else:
+        os.environ[r.SWITCH_ENV] = switch
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            rc = r.main([SHA, "--by-hand", *extra])
+    finally:
+        r.FullGh, r.checkout_facts = real[0], real[1]
+        if real[2] is None:
+            os.environ.pop(r.SWITCH_ENV, None)
+        else:
+            os.environ[r.SWITCH_ENV] = real[2]
+    return rc, g.sent, buf.getvalue()
+
+
+for sw in (None, "off", "on"):
+    rc, sent, txt = by_hand_main(sw)
+    want(f"main --by-hand with the repo variable {sw!r}: dispatches the same, reads no variable",
+         rc == 0 and len(sent) == 3 and "ROUND-START by hand" in txt and "switch off" not in txt)
+rc, sent, txt = by_hand_main(None, ["--dry-run"])
+want("main --by-hand --dry-run: prints, dispatches nothing", rc == 0 and sent == [] and "would dispatch" in txt)
+
 print(f"ROUND-START-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)

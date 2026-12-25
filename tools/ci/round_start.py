@@ -19,6 +19,15 @@ It decides, then dispatches at most ONE focused run and ONE strict run on that s
     means that one is not dispatched again.
 Nothing is dispatched unless the repo variable ROUND_START is exactly "on" (env ROUND_START_SWITCH); otherwise it is a
 dry run that prints what it would dispatch.
+
+By hand (12-25, the content entry round at the R push, before any SHIP), from the laptop in a checkout of the pushed R:
+
+    python3 -I <main>/tools/ci/round_start.py <R sha> --by-hand [--dry-run]
+
+skips ONLY the SHIP-trust check and reads no repo variable (the flag is the switch); every other rule above is the same
+code. On top: the sha must be the tip of exactly one item/ branch (a pushed R; none is refused, not green); when no quest
+file changed, the small standard strict run (STANDARD_STRICT) is dispatched, because short_release rule 3 needs a green
+strict run on every item and R; and ticket-checks.yml is dispatched on the same ref, so the ticket's rows come from CI.
 Exit 0 when it dispatched or there was nothing to do; 1 when it refused (the job goes red and says why).
 Its cases: python3 -I tools/ci/round_start_test.py (a fake gh).
 """
@@ -35,7 +44,10 @@ import gh_logs  # noqa: E402  (scope_problems, reach: the one 1/3 limit)
 import ship_status  # noqa: E402
 
 REPO = "theryanct/rsmod"
-FOCUSED, STRICT = "focused-integ.yml", "strict-quests.yml"
+FOCUSED, STRICT, TICKET = "focused-integ.yml", "strict-quests.yml", "ticket-checks.yml"
+# By hand, when no quest file changed: the tools entry round's strict inputs (stones strict run 51457359570's WHAT), so
+# short_release rule 3 sees a green strict run on the sha. Small: two quests, the default warm-up and seeds.
+STANDARD_STRICT = "FamilyPest,HisFaithfulServants"
 NEVER_FOCUSED = ("StrictQuestReportTest",)
 TOOLING_RX = re.compile(r"(tools/|\.github/|docs/|\.claude/)|.*\.md$")
 QUEST_SRC_RX = re.compile(r"content/quests/src/main/(?:kotlin|resources)/org/rsmod/content/quests/(\w+)/")
@@ -77,15 +89,25 @@ def strict_filter(changed):
 def decide(ctx):
     """ctx: trusted (ok, why), branches [names whose tip is the sha], changed [paths vs main], mode, lines, quest_classes
     [qualified], playthroughs [qualified *PlaythroughTest], existing [{workflow, status, conclusion, what}].
-    -> {"action": dispatch|nothing|refuse, "why": [...], "ref", "focused": {module, tests}|None, "strict": filter|None}"""
-    out = {"action": "refuse", "why": [], "ref": None, "focused": None, "strict": None}
-    ok, why = ctx.get("trusted") or (False, "no read back")
-    if not ok:
-        out["why"].append(f"the SHIP status is not trusted: {why}")
-        return out
+    by_hand (exactly True: --by-hand from the laptop at the R push; the trust check is skipped, nothing else).
+    -> {"action": dispatch|nothing|refuse, "why": [...], "ref", "focused": {module, tests}|None, "strict": filter|None,
+        "ticket": True when by hand and something is dispatched (ticket-checks.yml on the same ref)}"""
+    out = {"action": "refuse", "why": [], "ref": None, "focused": None, "strict": None, "ticket": False}
+    by_hand = ctx.get("by_hand") is True
+    if by_hand:
+        out["why"].append("by hand (at the R push): the SHIP-trust check is skipped, and only that")
+    else:
+        ok, why = ctx.get("trusted") or (False, "no read back")
+        if not ok:
+            out["why"].append(f"the SHIP status is not trusted: {why}")
+            return out
     names = list(ctx.get("branches") or [])
     # The prefix exactly at the start of the name, and a name after it ("xitem/a" or "item/" alone is no item branch).
     items = [b for b in names if b.startswith("item/") and len(b) > len("item/")]
+    if not items and by_hand:
+        out["why"].append(f"by hand: the sha must be the tip of exactly one pushed item/ branch (its R, pushed and read"
+                          f" back); it is the tip of none (branches that point at it: {names})")
+        return out
     if not items:
         # 12-24 (manager): a tools release records a SHIP on the item commit AND on its release commit R; the item
         # commit is then the tip of no item/ branch (R is). That is no error: nothing to start, green. (It sits after
@@ -118,7 +140,8 @@ def decide(ctx):
         return out
     mode = ctx.get("mode")
     if mode == "full":
-        out["why"].append("affected_tests says mode=full: never a full run from here")
+        out["why"].append("affected_tests says mode=full: never a full run from here"
+                          + ("; the long path applies (its long run is the release's test)" if by_hand else ""))
         return out
     if mode == "none":
         out["action"] = "nothing"
@@ -161,9 +184,17 @@ def decide(ctx):
             out["why"].append("strict already ran or runs with this filter on this tree")
         else:
             out["strict"] = flt
+    elif by_hand:
+        if done(STRICT, STANDARD_STRICT + STRICT_DEFAULTS):
+            out["why"].append("no quest file changed; the standard strict already ran or runs on this tree")
+        else:
+            out["strict"] = STANDARD_STRICT
+            out["why"].append(f"no quest file changed: the standard strict ({STANDARD_STRICT}), so short_release rule 3"
+                              " has a strict run on this sha")
     else:
         out["why"].append("no quest file changed: no strict run")
     out["action"] = "dispatch" if out["focused"] or out["strict"] else "nothing"
+    out["ticket"] = by_hand and out["action"] == "dispatch"
     return out
 
 
@@ -260,9 +291,9 @@ def checkout_facts(root, run=subprocess.run):
     return changed, mode, lines, quest, [c for c in quest if c.endswith("PlaythroughTest")]
 
 
-def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print):
+def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print, by_hand=False):
     try:
-        trusted = ship_status.judge(gh.statuses(sha), gh.owner())
+        trusted = None if by_hand else ship_status.judge(gh.statuses(sha), gh.owner())
         branches = gh.branches(sha)
         tree = gh.tree(sha)
         existing = []
@@ -279,7 +310,7 @@ def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print):
         return 1
     changed, mode, lines, quest, plays = facts
     d = decide({"sha": sha, "trusted": trusted, "branches": branches, "changed": changed, "mode": mode, "lines": lines,
-                "quest_classes": quest, "playthroughs": plays, "existing": existing})
+                "quest_classes": quest, "playthroughs": plays, "existing": existing, "by_hand": by_hand is True})
     for w in d["why"]:
         out(f"ROUND-START note: {w}")
     if d["action"] != "dispatch":
@@ -290,6 +321,8 @@ def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print):
         plan.append((FOCUSED, d["focused"]))
     if d["strict"]:
         plan.append((STRICT, {"filter": d["strict"]}))
+    if d.get("ticket"):
+        plan.append((TICKET, {}))
     for wf, fields in plan:
         out(f"ROUND-START {'would dispatch' if dry_run else 'dispatch'} {wf} on {d['ref']} {sha[:9]}: {fields}")
         if not dry_run:
@@ -330,11 +363,16 @@ def main(argv):
     except (subprocess.CalledProcessError, OSError) as e:
         print(f"ROUND-START refuse: the checkout can't be read: {e}")
         return 1
-    live = switch_on(os.environ.get(SWITCH_ENV))
+    by_hand = "--by-hand" in argv
+    if by_hand:
+        print("ROUND-START by hand: the repo variable ROUND_START is not read; the SHIP-trust check is skipped")
+        live = True
+    else:
+        live = switch_on(os.environ.get(SWITCH_ENV))
     if not live:
         print(f"ROUND-START switch off: repo variable ROUND_START is {os.environ.get(SWITCH_ENV)!r}, not 'on': "
               "a dry run, it only prints what it would dispatch")
-    return start(argv[0], FullGh(), facts, dry_run="--dry-run" in argv or not live)
+    return start(argv[0], FullGh(), facts, dry_run="--dry-run" in argv or not live, by_hand=by_hand)
 
 
 # The off switch (12-23 release 2 review): nothing is dispatched unless the repo variable ROUND_START is exactly "on"
