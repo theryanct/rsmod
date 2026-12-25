@@ -15,6 +15,7 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.areas
+import org.rsmod.api.config.refs.huntmodes
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
@@ -24,6 +25,7 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.npc.queueDeath
 import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.hitpoints
@@ -44,7 +46,10 @@ import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.entity.npc.NpcMode
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
@@ -201,6 +206,47 @@ class CorporealBeastFightTest {
                 }
             } finally {
                 CorporealBeastScript.alwaysCore = false
+            }
+        }
+
+    /**
+     * The core has no attack of its own (Wiki "Dark energy core": attack style None; its damage is the leech): hit by
+     * the player it never fights back, and it never hunts. The world's aggressive_npcs.tsv gives it a melee hunt
+     * (WikiAggression, not loaded here): the test sets that rule itself.
+     */
+    @Test
+    fun GameTestState.`the core never fights back or hunts, even with the world's melee hunt rule`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(deps, AWAY)
+            boss.hitpoints = CORE_HP
+            val corp = checkNotNull(CorporealBeastScript.live)
+            val coreType = npcTypes.values.first { it.internalName == "dark_core" }.id
+            NpcHuntRules.setHunt(coreType, huntmodes.constant_melee.id, CORE_HUNT_RANGE)
+            val hits = PlayerHitModifiers.snapshot()
+            var meleeFromCore = 0
+            CorporealBeastScript.alwaysCore = true
+            try {
+                boss.opPlayer2(player, deps.ai)
+                advanceUntil({ corp.coreOf(boss) != null }, timeoutTicks = 40) {
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    "no core below half; ${state(boss)}"
+                }
+                val core = checkNotNull(corp.coreOf(boss))
+                PlayerHitModifiers.register {
+                    if (isFromNpc && sourceSlot == core.slotId && type == HitType.Melee) meleeFromCore++
+                }
+                advanceUntil({ !corp.coreJumping(boss) }, timeoutTicks = 10) { "the core never landed" }
+                repeat(CORE_WATCH_TICKS) { t ->
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    if (t % REENGAGE == 0 && core.isSlotAssigned) player.opNpc2(core)
+                    advance(ticks = 1)
+                    check(core.mode !in PLAYER_MODES) { "the core took ${core.mode} at t$t; ${state(boss)}" }
+                }
+                check(meleeFromCore == 0) { "the core dealt $meleeFromCore melee hit(s)" }
+            } finally {
+                CorporealBeastScript.alwaysCore = false
+                NpcHuntRules.clearHunt(coreType)
+                PlayerHitModifiers.restore(hits)
             }
         }
 
@@ -367,6 +413,14 @@ class CorporealBeastFightTest {
         /** 99 + 5 + 15% of 99 (Wiki "Super combat potion"). */
         const val BOOSTED = 118
         const val REENGAGE = 4
+        /** The hunt range the test gives the core's melee hunt rule (it lands on the player: any range finds them). */
+        const val CORE_HUNT_RANGE = 5
+        /** Ticks the landed core is watched while the player attacks it (several of its 2-tick leeches). */
+        const val CORE_WATCH_TICKS = 16
+        /** The modes of an npc that is fighting, following or running from a player. */
+        val PLAYER_MODES: Set<NpcMode> =
+            NpcMode.entries.filter { it.name.startsWith("OpPlayer") || it.name.startsWith("ApPlayer") }.toSet() +
+                setOf(NpcMode.PlayerFollow, NpcMode.PlayerEscape)
         const val KILL_TIMEOUT = 6000
         /** Past isInPvpCombat's 8 ticks from clock 0 (OborFightTest and KrakenFightTest wait 10 the same way). */
         const val CLOCK_WARMUP = 10

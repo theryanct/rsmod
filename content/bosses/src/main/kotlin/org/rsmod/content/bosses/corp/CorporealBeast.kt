@@ -5,6 +5,7 @@ import java.util.IdentityHashMap
 import kotlin.math.abs
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.config.refs.projanims
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.NpcKilledEvent
@@ -20,6 +21,7 @@ import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -122,6 +124,8 @@ constructor(
             answer()
         }
         onEvent<NpcKilledEvent> { if (isCorp(npc)) end(npc) }
+        // The dark core never fights back when hit (it has no attack; maybeCore).
+        onNpcQueue(CorpNpcs.dark_core, queues.com_retaliate_player) {}
         // The passage's Peek (Wiki update notes: it shows "the number of other players currently in the boss room").
         onOpLoc2(CorpLocs.passage) { mes(BossArenas.peekMessage(players.count { inRoom(it.coords) })) }
         // The private portal: on the live game 200,000 coins open an instance of his room for a clan (Wiki). Here
@@ -280,6 +284,9 @@ constructor(
         val origin = centreOf(npc.coords)
         val core = Npc(npcTypes[CorpNpcs.dark_core], origin)
         npcRepo.add(core, CORE_LIFE_TICKS)
+        // It has no attack of its own (Wiki "Dark energy core": attack style None; its damage is the leech): no hunt
+        // (the world's aggressive_npcs.tsv row would hunt and punch) and no retaliation (startup).
+        core.setHunt(0)
         core.mode = NpcMode.None
         fight.core = Core(core).also { jump(it, origin, target.coords) }
     }
