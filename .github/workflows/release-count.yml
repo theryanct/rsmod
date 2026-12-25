@@ -1,0 +1,105 @@
+name: Release count
+
+# The release count as the commit status "release-count" on a release's pull request (release-events design, item 4):
+# each time one of the runs the count reads finishes, tools/ci/release_evidence.py collects every run on the release's
+# tree and tools/ci/release_count.py judges it, the same count the manager did by hand. A workflow_run job's own check
+# lands on main's commit, not the PR's, so the verdict goes out as a commit status on the release sha.
+# Runs only for a sha that heads an open pull request into main. Every script comes from main's checkout; the release
+# commit is only read (affected_tests' inputs), never run. A run still going: "pending", never a green.
+on:
+  workflow_run:
+    workflows: ["Focused integration", "Strict quests", "Batch boot", "Ticket checks"]
+    types: [completed]
+
+concurrency:
+  # The newest event decides: each one recounts everything, so an older count in flight is not needed.
+  group: release-count-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      checks: read  # 3.2 (a): release_evidence reads the counted runs' check-run annotations
+      pull-requests: read
+      statuses: write
+    steps:
+      - name: A release under review?
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" --jq '[.[] | select(.state == "open" and .base.ref == "main" and .head.sha == env.SHA)] | length')
+          echo "RELEASE-COUNT-PR sha=$SHA open_prs=$n"
+          echo "release=$([ "$n" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout main (the scripts)
+        if: steps.pr.outputs.release == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-ci
+          sparse-checkout: tools/ci
+          persist-credentials: false
+
+      - name: Checkout the release commit (read only)
+        if: steps.pr.outputs.release == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: release
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Count
+        if: steps.pr.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          post() { gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state="$1" -f context=release-count -f description="$2" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null; }
+          trap 'post failure "the count did not finish: see this run"' ERR
+          # The release is data: main's scripts write into it (.data/ci/), so a symbolic link in its tree could point a
+          # write at main's own scripts. The repository holds none; a release that adds one is not read (12-24).
+          # No pipe (12-24 should-fix): under pipefail an early `grep -q` or a failed ls-tree made the test false, so a
+          # link passed. The tree of exactly $SHA goes to a file first; a failed ls-tree is the ERR trap's failure.
+          git -C release ls-tree -r "$SHA" > release-tree.txt
+          if grep -q '^120000 ' release-tree.txt; then
+            echo "RELEASE-COUNT-STATUS state=failure"; post failure "the release holds a symbolic link: not read here"; exit 1
+          fi
+          git -C release fetch -q origin main:refs/remotes/origin/main
+          (cd release && python3 -I ../main-ci/tools/ci/affected_tests.py origin/main) | tee affected.txt
+          # mode=full writes no selection: its long run is the count (tools/ci/full_count.py, 3.2 12-24: success only from
+          # the finished, green full Batch boot run on exactly this sha and tree; pending while it runs). mode=none, or no
+          # mode, is red (never an empty selection).
+          if [ ! -s release/.data/ci/affected-tests.txt ]; then
+            if [ "$(grep -m1 -o '^mode=[a-z]*' affected.txt || true)" = mode=full ]; then
+              tree=$(git -C release rev-parse "$SHA^{tree}")
+              rc=0  # an `||` list never fires the ERR trap: a red or pending count is posted as itself, once
+              python3 -I main-ci/tools/ci/full_count.py "$SHA" "$tree" > full.txt || rc=$?
+              cat full.txt
+              state=failure
+              if [ "$rc" -eq 0 ]; then state=success; elif [ "$rc" -eq 3 ]; then state=pending; fi
+              echo "RELEASE-COUNT-STATUS state=$state"
+              post "$state" "$(head -n 1 full.txt | sed 's/^FULL-COUNT state=[a-z]* //' | cut -c1-140)"
+              exit 0
+            fi
+            post failure "no selection: $(grep -m1 -o 'mode=[a-z]*' affected.txt || echo 'affected_tests gave none')"; exit 1
+          fi
+          python3 -I main-ci/tools/ci/release_evidence.py "$SHA" --out evidence.json --work "$RUNNER_TEMP/ev" \
+            --selection release/.data/ci/affected-tests.txt --root release --short-from-boot \
+            --exception "StrictQuestReportTest=switched off in CI (the strict run's own report)"
+          set +e
+          python3 -I main-ci/tools/ci/release_count.py evidence.json | tee count.txt
+          rc=${PIPESTATUS[0]}
+          set -e
+          state=failure
+          if [ "$rc" -eq 0 ]; then state=success; elif grep -q "has not finished" count.txt; then state=pending; fi
+          desc=$(head -n 1 count.txt | cut -c1-140)
+          echo "RELEASE-COUNT-STATUS state=$state"
+          post "$state" "$desc"

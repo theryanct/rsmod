@@ -219,6 +219,7 @@ public object BossSpecFiles {
             "vardorvis",
             "amoxliatl",
             "demonic_gorilla",
+            "duke_sucellus",
             "araxxor",
         )
 

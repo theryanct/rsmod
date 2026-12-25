@@ -59,6 +59,15 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
+ * A boss of [size] at [boss] (his south-west tile) can't see a player at [player]: no line of sight from the player's
+ * tile to his footprint over [lines]' map (another level: hidden). `hits` with `unless_hidden`; the real-map test too.
+ */
+public fun bossHiddenFrom(lines: RayCastValidator, boss: CoordGrid, size: Int, player: CoordGrid): Boolean {
+    if (boss.level != player.level) return true
+    return !lines.hasLineOfSight(player, boss, destWidth = size, destLength = size)
+}
+
+/**
  * A boss spec's `[[attacks]]` and what its attacks do to the player (`on_attack_percent`).
  *
  * Everyone who runs bosses has an own instance, which knows only the bosses registered with it: the engine
@@ -225,70 +234,109 @@ constructor(
      * between_attacks: after lo..hi plain attacks (rolled again each time) his next attack is one of these specials,
      * the first at random, then each in turn; one whose `not_in` box holds the target is passed over (Amoxliatl: Unstable
      * Ice has no room on the pathway to her platform, so there she only uses Icicle Crash).
+     * `group`: each group of specials has its own count of the plain attacks (Duke Sucellus: his gaze and his gas
+     * flare); `first_after` the group's first count, `by_hp` its count below a share of his hitpoints, `not_after` never
+     * as the attack straight after one of those specials (it stays due). Of two groups due at once the spec's order picks.
      */
 
-    /** Bosses with `between_attacks` specials (by main npc), in the spec's order. */
-    private val betweenSpecials = HashMap<String, List<SpecSpecial>>()
+    /** Bosses with `between_attacks` specials (by main npc): each group's specials, in the spec's order. */
+    private val betweenSpecials = HashMap<String, List<List<SpecSpecial>>>()
 
-    /** Plain attacks since the last such special, how many are due, the last one used and the one picked for now. */
+    /** Plain attacks since the group's last special, how many are due, the last one used and the one picked for now. */
     private class Between(var plain: Int, var due: Int, var last: String?, var pick: String?)
 
-    private val between = java.util.IdentityHashMap<Npc, Between>()
+    /** Per boss: each group's count (by its first special's name), and whether his last attack was a special (which). */
+    private class BetweenFight(val groups: LinkedHashMap<String, Between> = LinkedHashMap(), var lastSpecial: String? = null)
+
+    private val between = java.util.IdentityHashMap<Npc, BetweenFight>()
 
     /** [spec]'s `between_attacks` specials ([registerAttacks] does it; tests may alone). */
     public fun registerBetween(spec: BossSpec) {
         val list = spec.specials.filter { BossAttackRules.BETWEEN_ATTACKS in it.trigger }
         if (list.isEmpty()) return
-        betweenSpecials[spec.npc.main] = list
+        betweenSpecials[spec.npc.main] = list.groupBy { it.trigger[BossAttackRules.GROUP] as? String }.values.toList()
         BossArenas.onReset(spec.key) { between.keys.removeIf { it.type.internalName == spec.npc.main } }
         BossArenas.onSpawn(spec.key) { npc -> between.remove(npc) }
     }
 
-    private fun betweenOf(npc: Npc, list: List<SpecSpecial>): Between =
-        between.getOrPut(npc) { Between(0, rollBetween(list[0]), null, null) }
+    private fun betweenOf(npc: Npc, group: List<SpecSpecial>): Between =
+        between.getOrPut(npc) { BetweenFight() }.groups.getOrPut(group[0].name) {
+            val first = (group[0].trigger[BossAttackRules.FIRST_AFTER] as? Number)?.toInt()
+            Between(0, first ?: rollBetween(group[0]), null, null)
+        }
 
     private fun rollBetween(special: SpecSpecial): Int {
         val (lo, hi) = (special.trigger.getValue(BossAttackRules.BETWEEN_ATTACKS) as List<*>).map { (it as Number).toInt() }
         return random.of(lo, hi)
     }
 
-    /** One plain attack of [npc]'s (NpcAttackHitEvent). */
-    public fun countBetween(npc: Npc) {
-        val list = betweenSpecials[npc.type.internalName ?: return] ?: return
-        betweenOf(npc, list).plain++
+    /** The count due now: `by_hp`'s below his share of hitpoints (the lowest that holds), else the rolled one. */
+    private fun dueNow(npc: Npc, group: List<SpecSpecial>, state: Between): Int {
+        val rows = BossAttackRules.betweenByHp(group[0].trigger[BossAttackRules.BY_HP]) ?: return state.due
+        val max = npc.baseHitpointsLvl.takeIf { it > 0 } ?: return state.due
+        val percent = npc.hitpoints * 100 / max
+        // A group's first count (`first_after`) stands as given.
+        if (state.last == null && BossAttackRules.FIRST_AFTER in group[0].trigger) return state.due
+        return rows.lastOrNull { percent < it.first }?.second ?: state.due
     }
 
-    /** Plain attacks [npc] has made since his last `between_attacks` special (tests). */
-    public fun plainSinceSpecial(npc: Npc): Int = between[npc]?.plain ?: 0
+    /** One plain attack of [npc]'s (NpcAttackHitEvent). */
+    public fun countBetween(npc: Npc) {
+        val groups = betweenSpecials[npc.type.internalName ?: return] ?: return
+        for (group in groups) betweenOf(npc, group).plain++
+        between[npc]?.lastSpecial = null
+    }
+
+    /** Plain attacks [npc] has made since his last `between_attacks` special (tests; the first group's count). */
+    public fun plainSinceSpecial(npc: Npc): Int = between[npc]?.groups?.values?.firstOrNull()?.plain ?: 0
+
+    /** Plain attacks [npc] has made since the last special of [special]'s group (tests). */
+    public fun plainSince(npc: Npc, special: String): Int {
+        val group = betweenSpecials[npc.type.internalName ?: return 0]?.firstOrNull { g -> g.any { it.name == special } } ?: return 0
+        return between[npc]?.groups?.get(group[0].name)?.plain ?: 0
+    }
 
     /**
      * The `between_attacks` special due as [npc]'s next attack at [target], or null: a plain one. The chooser asks every
      * tick, so the pick stays until it is used or the target steps into its `not_in` box.
      */
     public fun dueBetween(npc: Npc, target: Player): SpecSpecial? {
-        val list = betweenSpecials[npc.type.internalName ?: return null] ?: return null
-        val state = betweenOf(npc, list)
-        if (state.plain < state.due && !BossSpecEngine.alwaysTrigger) return null
-        val open = list.filter { !BossAttackRules.inBox(it.trigger[BossAttackRules.NOT_IN], target.coords) }
-        if (open.isEmpty()) return null
-        open.firstOrNull { it.name == state.pick }?.let { return it }
-        val forced = BossSpecEngine.forceSpecial?.let { name -> open.firstOrNull { it.name == name } }
-        val last = list.indexOfFirst { it.name == state.last }
-        val next =
-            forced
-                ?: if (last < 0) open[random.of(open.size)]
-                else (1..list.size).map { list[(last + it) % list.size] }.first { it in open }
-        state.pick = next.name
-        return next
+        val groups = betweenSpecials[npc.type.internalName ?: return null] ?: return null
+        for (group in groups) {
+            val state = betweenOf(npc, group)
+            if (state.plain < dueNow(npc, group, state) && !BossSpecEngine.alwaysTrigger) continue
+            val lastSpecial = between[npc]?.lastSpecial
+            val open =
+                group.filter {
+                    !BossAttackRules.inBox(it.trigger[BossAttackRules.NOT_IN], target.coords) &&
+                        (lastSpecial == null || lastSpecial !in notAfter(it))
+                }
+            if (open.isEmpty()) continue
+            open.firstOrNull { it.name == state.pick }?.let { return it }
+            val forced = BossSpecEngine.forceSpecial?.let { name -> open.firstOrNull { it.name == name } }
+            val last = group.indexOfFirst { it.name == state.last }
+            val next =
+                forced
+                    ?: if (last < 0) open[random.of(open.size)]
+                    else (1..group.size).map { group[(last + it) % group.size] }.first { it in open }
+            state.pick = next.name
+            return next
+        }
+        return null
     }
 
-    /** [special] (`between_attacks`) is [npc]'s attack: the count starts again (the chooser's attack does it; tests may). */
+    private fun notAfter(special: SpecSpecial): List<String> =
+        (special.trigger[BossAttackRules.NOT_AFTER] as? List<*>)?.mapNotNull { it as? String }.orEmpty()
+
+    /** [special] (`between_attacks`) is [npc]'s attack: its group's count starts again (the chooser's attack does it; tests may). */
     public fun usedBetween(npc: Npc, special: SpecSpecial) {
-        val state = betweenOf(npc, betweenSpecials[npc.type.internalName ?: return] ?: return)
+        val group = betweenSpecials[npc.type.internalName ?: return]?.firstOrNull { g -> g.any { it.name == special.name } } ?: return
+        val state = betweenOf(npc, group)
         state.plain = 0
         state.due = rollBetween(special)
         state.last = special.name
         state.pick = null
+        between[npc]?.lastSpecial = special.name
     }
 
     /** [spec]'s `every_attacks` specials ([registerAttacks] does it; tests may alone). */
@@ -318,9 +366,35 @@ constructor(
 
     /**
      * One `[[phases]]` entry: below [belowPercent] of his hitpoints only [attacks] (null: all), [onEnter] as he enters.
-     * [belowPercent] null: his first phase, above every threshold (Scurrius: tail and bricks only).
+     * [belowPercent] null: his first phase, above every threshold (Scurrius: tail and bricks only). [speed]: every plain
+     * attack in the phase takes that many ticks instead of its own (Duke Sucellus's enrage: 4); null: their own.
      */
-    public class BossPhase(public val belowPercent: Int?, public val attacks: Set<String>?, public val onEnter: String?)
+    public class BossPhase(
+        public val belowPercent: Int?,
+        public val attacks: Set<String>?,
+        public val onEnter: String?,
+        public val speed: Int? = null,
+    )
+
+    /** Bosses whose last pick was a plain melee in a phase with a `speed`: that speed (its hit event applies it). */
+    private val meleeSpeed = java.util.IdentityHashMap<Npc, Int>()
+
+    /** The phase `speed` of [npc] now, or null: his attacks' own. */
+    public fun phaseSpeed(npc: Npc): Int? {
+        val list = phases[npc.type.internalName ?: return null] ?: return null
+        val now = phaseOf(npc)
+        return if (now < 0) null else list[now].speed
+    }
+
+    /**
+     * A plain melee of [npc]'s has just been swung (NpcAttackHitEvent, the tick it was): in a phase with a `speed`, his
+     * next attack waits that long instead of his npc's own attack rate. A ranged or magic one already took it (the
+     * chooser's choice carries it); a special keeps its own.
+     */
+    public fun meleeSwung(npc: Npc) {
+        val speed = meleeSpeed.remove(npc) ?: return
+        npc.actionDelay = npc.currentMapClock + speed
+    }
 
     /** Bosses with `[[phases]]` (by main npc), highest threshold first. */
     private val phases = HashMap<String, List<BossPhase>>()
@@ -353,6 +427,7 @@ constructor(
                 belowPercent = (p["below_hp_percent"] as? Number)?.toInt(),
                 attacks = (p["attacks"] as? List<*>)?.map { it as String }?.toSet(),
                 onEnter = p["on_enter"] as? String,
+                speed = (p["speed"] as? Number)?.toInt(),
             )
         }
 
@@ -432,10 +507,14 @@ constructor(
         specialCooldown.computeIfPresent(npc) { _, left -> if (left > 1) left - 1 else null }
     }
 
-    public fun attackEffect(npc: Npc, target: Player, damage: Int, accurate: Boolean) {
+    /** [type]: the attack's hit type, for `after_style` (null: unknown, so an `after_style` special doesn't follow it). */
+    public fun attackEffect(npc: Npc, target: Player, damage: Int, accurate: Boolean, type: HitType? = null) {
         val (spec, specials) = attackEffects[npc.type.internalName ?: return] ?: return
         if (!BossArenas.isBoss(npc) || npc.hitpoints <= 0) return
         for (special in specials) {
+            // `after_style`: only after his attacks of that style (Duke Sucellus's slam after his melee icicles).
+            val style = special.trigger[BossAttackRules.AFTER_STYLE] as? String
+            if (style != null && BossAttackRules.STYLE_HITS[style] != type) continue
             if (special.trigger["needs_damage"] == true && damage <= 0) continue
             // Wiki "per successful hit": the accuracy roll passed (prayer-blocked and 0 rolls count).
             if (special.trigger["needs_hit"] == true && !accurate) continue
@@ -584,6 +663,22 @@ constructor(
             val delay = hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay)
             // `prayer_at_landing`: the player's prayer is judged as it lands, not as it is thrown (a hit is judged as it
             // is queued): Amoxliatl's icicle, thrown as her prayers go off ("Protect from Magic, put back on, negates it").
+            // `unless_hidden`: judged as it lands, `delay` ticks after the attack (the attack's tick is 0): a player the
+            // boss can't see then (a pillar between them, the real map's line of sight to his footprint) is missed, with
+            // `hidden_message` (Duke Sucellus's Freezing Gaze, Wiki: "not standing directly behind a pillar 5 ticks (3
+            // seconds) after the attack is initiated"). Where the player stands as that tick begins counts: the world
+            // queue runs before players move, and the hit queued then lands in the same tick.
+            if (hit.unlessHidden && delay > 1) {
+                queues.add(delay) {
+                    if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !target.isSlotAssigned) return@add
+                    if (hidden(npc, target)) {
+                        hit.hiddenMessage?.let { target.mes(it) }
+                    } else {
+                        target.queueHit(npc, 1, hit.type, damage, modifier = hit.modifier)
+                    }
+                }
+                continue
+            }
             if (hit.prayerAtLanding && delay > 1) {
                 queues.add(delay - 1) {
                     if (npc.isSlotAssigned && npc.hitpoints > 0 && target.isSlotAssigned) target.queueHit(npc, 1, hit.type, damage, modifier = hit.modifier)
@@ -595,6 +690,17 @@ constructor(
         }
         if (asAttack) target.combatPlayDefendAnim(types.objs)
     }
+
+    /**
+     * The `hits` effects of [special] at [target], as they run when [attack] (which names it) is [npc]'s attack. Tests
+     * only (a made-up spec, without a fight): boot never calls it.
+     */
+    public fun runHits(npc: Npc, target: Player, attack: SpecAttack, special: SpecSpecial) {
+        for (effect in special.effects) if (effect.effect == "hits") hits(npc, target, attack, effect.params)
+    }
+
+    /** [npc] can't see [target]: no line of sight from the player's tile to his footprint (another level: hidden). */
+    internal fun hidden(npc: Npc, target: Player): Boolean = bossHiddenFrom(lines, npc.coords, npc.visType.size, target.coords)
 
     private fun accurate(npc: Npc, target: Player, type: HitType): Boolean =
         when (type) {
@@ -829,7 +935,20 @@ constructor(
             }
             // Something reaches: his own reach again.
             if (spec.byDistance && !spec.questBoss) NpcApRanges.clear(npc)
-            choices.first { it.first === attack }.second
+            val choice = choices.first { it.first === attack }.second
+            // A phase's `speed`: a plain attack takes it instead of its own; a special keeps its own.
+            val speed = phaseSpeed(npc)
+            meleeSpeed.remove(npc)
+            when {
+                speed == null -> choice
+                choice is NpcAttackChoice.Ranged -> choice.copy(speed = speed)
+                choice is NpcAttackChoice.Magic -> choice.copy(speed = speed)
+                choice === NpcAttackChoice.Melee || choice === NpcAttackChoice.LongMelee -> {
+                    meleeSpeed[npc] = speed
+                    choice
+                }
+                else -> choice
+            }
         }
     }
 

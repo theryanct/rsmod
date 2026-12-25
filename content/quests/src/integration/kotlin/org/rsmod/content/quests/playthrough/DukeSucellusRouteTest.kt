@@ -21,12 +21,15 @@ import org.rsmod.map.CoordGrid
  * Ghorrock block; bosses specs/duke_sucellus.toml), and the Phantom Muspah's lair crevices. Every move is a real click
  * or a strict walk, on the real map with every live script, so each row is the one TransportFallback loaded, used from
  * the tile the game's reach takes, landing where the row says:
- * - the Salt Mine's cave (its Enter form, sotn from 53) to the dungeon, and the dungeon's exit crevice back;
+ * - the Salt Mine's cave (its Enter form, placed by specs/duke_sucellus.toml stand_ins) to the dungeon, and the
+ *   dungeon's exit crevice back;
  * - the metal gate on the way to the door room, opened by DoorFallback from each side (it has no row);
- * - the Heavy Door's Enter (its Enter form, dt2_ghorrock not 0) to the asylum stairs, which walk to his gates, and the
+ * - the Heavy Door's Enter (its Enter form, a stand-in too) to the asylum stairs, which walk to his gates, and the
  *   stairs' Climb back to the door;
  * - the south-west crevice into the lair and the lair's crevice back.
- * Neither quest is built, so the tests set the two varbits; the last test is the shut state a player has today.
+ * Neither quest (Secrets of the North, Desert Treasure II) is built: the stand-ins show both Enter forms to every
+ * player with no quest varbit set, and the strict tests click those placed forms by name. The last test is the
+ * must-fail: without the stand-ins the multilocs show no Enter at quest varbit 0.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -42,14 +45,13 @@ class DukeSucellusRouteTest {
         var world: GameTestScope? = null
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
-                setVarbit(SOTN, SOTN_OPEN)
-                setVarbit(DT2_GHORROCK, 1)
                 standAt(SALT_MINE_LAND, teleport = true)
-                locOp(SALT_CAVE, "Enter", near = SALT_CAVE_AT, radius = 0)
+                locOp(SALT_CAVE_ENTER, "Enter", near = SALT_CAVE_AT, radius = 0)
                 expectNear(DUNGEON_LAND, radius = 0, walkable = true)
                 locOp(GATE, "Open", near = GATE_AT, radius = 0)
                 server("the metal gate stands open") { checkNotNull(world).checkGateOpen() }
-                locOp(HEAVY_DOOR, "Enter", near = HEAVY_DOOR_AT, radius = 0)
+                standInsAt(HEAVY_DOOR_AT)
+                locOp(HEAVY_DOOR_ENTER, "Enter", near = HEAVY_DOOR_AT, radius = 0)
                 expectNear(ASYLUM_LAND, radius = 0, walkable = true)
                 standAt(GATES_FRONT)
             }
@@ -95,11 +97,11 @@ class DukeSucellusRouteTest {
     }
 
     /**
-     * Today's state (neither quest built: both varbits 0): the Salt Mine's cave is a wall and the Heavy Door its noop
-     * form, so neither offers its row's Enter. Must-fail: past the gate value each shows its Enter form, the row's loc.
+     * Without the stand-ins (the multilocs themselves, both quest varbits 0) the Salt Mine's cave is a wall and the
+     * Heavy Door its noop form, so neither offers its row's Enter; past the gate value each shows its Enter form.
      */
     @Test
-    fun GameTestState.`without the quests the salt mine cave and the heavy door offer no enter`() =
+    fun GameTestState.`without the stand-ins the salt mine cave and the heavy door offer no enter`() =
         runInjectedGameTest(PlaythroughDeps::class) { deps ->
             for ((name, row, varbit, open) in
                 listOf(
@@ -117,6 +119,16 @@ class DukeSucellusRouteTest {
                 VarPlayerIntMapSetter.set(player, type, 0)
             }
         }
+
+    /**
+     * The test world copies the real map zone by zone as the player comes near, and the stand-ins (the spec's,
+     * quest_stand_ins.tsv) are placed at startup and on each login, where their loc is (live: the whole map at startup).
+     * So the zones around [at] are copied and the player logs in again, as the live server has them from the start.
+     */
+    private fun PlaythroughBuilder.standInsAt(at: CoordGrid) {
+        preloadZone(at, radius = 2)
+        relog()
+    }
 
     private data class Gate(val loc: String, val row: String, val varbit: String, val open: Int)
 

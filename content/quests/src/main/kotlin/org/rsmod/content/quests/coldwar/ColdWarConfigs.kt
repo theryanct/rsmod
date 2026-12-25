@@ -44,9 +44,10 @@ internal object CwNpcs : NpcReferences() {
 }
 
 internal object CwLocs : LocReferences() {
+    /** Rellekka's boat's three-option form (Travel, Iceberg, Weiss: `my2arm_status` from 35, or its stand-in). */
+    val boat_3ops = find("peng_boat_3ops")
     /** Rellekka's boat (multiloc on `my2arm_status`; 0-34 shows the Travel child) and the iceberg's. */
-    val boats =
-        listOf(find("peng_boat_rell"), find("peng_boat_ice"), find("peng_boat_3ops"), find("peng_row_boat_clickzone"))
+    val boats = listOf(find("peng_boat_rell"), find("peng_boat_ice"), boat_3ops, find("peng_row_boat_clickzone"))
     val hides =
         listOf(
             find("peng_observer_cabin_multiloc"),

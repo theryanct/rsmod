@@ -201,6 +201,63 @@ def merged_range_heads():
 MERGED_B, MERGED_C, CHARGED_C, NAMED_D, GENERAL_D = merged_range_heads()
 
 
+def tools_list_through_verify():
+    """B2 (12-24 review): S2 through the REAL verify path, on a real git repo: verify.rail_inputs reads the rows, then
+    ratchet_guard judges them. Before the fix verify read rows only for shrink-only lists, so every added line of the
+    tools-only list was refused, named or not. -> {case: ratchet_guard's ok}."""
+    import subprocess
+    import tempfile
+    import shutil
+    import types
+
+    sys.modules.setdefault("check_record", types.ModuleType("check_record"))
+    import verify
+
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+               GIT_COMMITTER_EMAIL="t@t", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    repo = tempfile.mkdtemp(prefix="rrt-to-")
+    lst = rr.TOOLS_LIST
+
+    def g(*a):
+        return subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True, check=True, env=env).stdout.strip()
+
+    def commit(text, msg):
+        full = os.path.join(repo, lst)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "a", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        g("add", lst)
+        g("commit", "-q", "-m", msg)
+        return g("rev-parse", "HEAD")
+
+    class Run:
+        def signals(self, names, prefix):
+            return {n: None for n in names}
+
+    named = f"ratchet-guard: {lst}: tools | tools/ci/new.py | reads only: {WHY}"
+    cwd, out = os.getcwd(), {}
+    try:
+        g("init", "-q", "-b", "main")
+        base = commit("full\ttools/ci/gate.py\tdecides\n", "m0")
+        g("branch", "start")
+        os.chdir(repo)
+        for case, text, ship in (
+                ("tools row, named", "tools\ttools/ci/new.py\treads only\n", named),
+                ("tools row, a general reason only", "tools\ttools/ci/new.py\treads only\n", f"ratchet-guard: {WHY}"),
+                ("tools row, no line", "tools\ttools/ci/new.py\treads only\n", ""),
+                ("full row only, no line", "full\ttools/ci/other_gate.py\tdecides\n", ""),
+                ("comments only, no line", "# a note\n\n", "")):
+            g("checkout", "-q", "-B", "w", "start")
+            sha = commit(text, case)
+            i = verify.rail_inputs(base, sha, Run(), ship)
+            out[case] = (rr.ratchet_guard(i["added"], i["ship"], i["features_added"], i["exempt_added"])[0],
+                         i["added"].rows.get(lst))
+    finally:
+        os.chdir(cwd)
+        shutil.rmtree(repo, ignore_errors=True)
+    return out
+
+
 
 # verify.main end to end on a short release, as content-a3 (495b4967e, run 50724387266) really was: its boot and scope
 # lines, its changed paths and the classes affected_tests picked. GitHub, git and the ticket are made up; every row
@@ -252,6 +309,9 @@ def sh(*a, check=True):
     if a[:3] == ("gh", "run", "view") and a[3] == str(FOCUSED):
         return json.dumps({"databaseId": FOCUSED, "status": "completed", "conclusion": "success", "headSha": SHA,
                            "attempt": 1})
+    if a[:3] == ("gh", "run", "view") and a[-2:] == ("--json", "jobs"):  # 3.4 reader: job boot's steps (all ran here)
+        return json.dumps({"jobs": [{"name": n, "conclusion": c, "status": "completed", "steps": []}
+                                    for n, c in v.Run.own_jobs(None)]})
     if a[:3] == ("gh", "run", "download") and a[3] == str(FOCUSED) and a[a.index("-n") + 1] == f"focused-xml-{SHA}-1":
         d = a[a.index("-D") + 1]
         os.makedirs(d, exist_ok=True)
@@ -267,8 +327,8 @@ v.push_runs = lambda sha: [{"databaseId": RUN, "status": "completed", "conclusio
 BOOT = ["mode=short (decided in scope)", "BOOT-OK"]
 SCOPE = ["SCOPE code=true (main/integ)", "mode=short (every merge clean, no harness, CI or gate file, every item and"
          " the release commit green in focused and strict runs, the daily run green)"]
-v.Run.log = lambda self: [("scope", t) for t in SCOPE] + [("boot", t) for t in BOOT]
-v.Run.jobs = lambda self: [(j, "success") for j in ("scope", "base / static", "base / unit", "boot", "rail-gate")] + [
+v.Run.own_log = lambda self: [("scope", t) for t in SCOPE] + [("boot", t) for t in BOOT]
+v.Run.own_jobs = lambda self: [(j, "success") for j in ("scope", "base / static", "base / unit", "boot", "rail-gate")] + [
     ("base / ingame", "skipped")]
 def run(cmd, **k):
     os.makedirs(os.path.dirname(v.at.OUT), exist_ok=True)
@@ -313,7 +373,71 @@ def run_modes():
     return got
 
 
+def run_reused():
+    """A short release run that reused an early run (12-23): verify.py reads that run's boot and base, its own mode, and
+    only from a push run of the same sha on early/**."""
+    import types
+    sys.modules.setdefault("check_record", types.ModuleType("check_record"))
+    import verify
+    real, got = verify.sh, []
+    try:
+        for early_sha, event, branch in (("a", "push", "early/r"), ("b", "push", "early/r"), ("a", "workflow_dispatch", "early/r"),
+                                         ("a", "push", "item/r")):
+            verify.sh = lambda *a, check=True, s=early_sha, e=event, b=branch: json.dumps(
+                {"databaseId": int(a[3]), "status": "completed", "conclusion": "success", "headBranch": b if a[3] == "9" else "integ/r",
+                 "event": e if a[3] == "9" else "push", "headSha": s if a[3] == "9" else "a"})
+            run = verify.Run({"databaseId": 1, "status": "completed"})
+            run._log = [("scope", "x"), ("reused", "mode=short (decided in scope)"), ("reused", "REUSED-BOOT run=9")]
+            run._jobs = [("scope", "success"), ("boot", "skipped"), ("base", "skipped"), ("reused", "success")]
+            try:
+                e = run.early()
+            except RuntimeError:
+                got.append("raises")
+                continue
+            e._log, e._jobs = [("boot", "mode=early (decided in scope)"), ("boot", "BOOT-OK")], [("boot", "success"), ("base / unit", "success")]
+            e._raw = [{"name": n, "conclusion": c, "steps": []} for n, c in e._jobs]  # 3.4: its job boot ran every step
+            got.append((e.id, run.mode(), run.jobs(), [t for j, t in run.log() if j == "boot"]))
+    finally:
+        verify.sh = real
+    return got
+
+
+def bundle_reused(red=None):
+    """verify's bundle row on a short release run that reused an early run (12-23 review H3): bundle_check's run rule must
+    read the release run's own mode=short, not the early boot's mode=early. red: an early-run job that failed."""
+    import types
+    sys.modules.setdefault("check_record", types.ModuleType("check_record"))
+    import verify
+    import bundle_check
+    real = verify.sh
+    try:
+        verify.sh = lambda *a, check=True: json.dumps(
+            {"databaseId": int(a[3]), "status": "completed", "conclusion": "success", "headBranch": "early/r" if a[3] == "9" else "integ/r",
+             "event": "push", "headSha": "a"})
+        run = verify.Run({"databaseId": 1, "status": "completed"})
+        run._log = [("scope", "x"), ("reused", "mode=short (decided in scope)"), ("reused", "REUSED-BOOT run=9")]
+        run._jobs = [("scope", "success"), ("boot", "skipped"), ("base", "skipped"), ("reused", "success"), ("rail-gate", "success")]
+        e = run.early()
+        e._log = [("boot", "mode=early (decided in scope)"), ("boot", "op_coverage: ok 3 quests")]
+        e._jobs = [("boot", "success")] + [(n, "failure" if n == red else "success")
+                                           for n in ("base / static", "base / unit", "base / verdict")] + [("base / ingame", "skipped")]
+        e._raw = [{"name": n, "conclusion": c, "steps": []} for n, c in e._jobs]  # 3.4: its job boot ran every step
+        info = {"databaseId": 1, "status": "completed", "conclusion": "success", "event": "push", "headBranch": "integ/r"}
+        return verify.bundle_boot(run)[-1], bundle_check.run_problems(info, run.jobs(), verify.bundle_boot(run))
+    finally:
+        verify.sh = real
+
+
 CASES = [
+    ("verify bundle row (12-23 review H3): a reused early run is judged by the release run's own mode=short, base green from"
+     " the early run: no problem",
+     bundle_reused(), ("mode=short (decided in scope)", [])),
+    ("verify bundle row: the reused early run's base / unit red is a problem of the bundle run",
+     bundle_reused("base / unit"), ("mode=short (decided in scope)",
+                                    ["mode=short, but base (static checks and unit tests, no in-game tests) is not green"])),
+    ("verify (12-23): a reused early run's boot and base stand in; the mode is the release run's own; only the same sha, pushed to early/**",
+     run_reused(), [(9, "short", [("scope", "success"), ("reused", "success"), ("boot", "success"), ("base / unit", "success")],
+                     ["mode=early (decided in scope)", "BOOT-OK"]), "raises", "raises", "raises"]),
     ("short e2e (content-a3): the short plan, and selected-tests read from the ticket's focused run, all 61 picked classes there",
      (lambda r: r and (r[0], "61 class(es)" in r[1]))(short_ok("all")), ("pass", True)),
     ("short e2e: a3 as it really was, its focused run held 8 chosen classes of the 61 picked: selected-tests fails",
@@ -646,6 +770,75 @@ CASES += [
      rr.list_keys.added_rows("\n".join([
          f"diff --git a/{GAPS} b/{GAPS}", f"--- a/{GAPS}", f"+++ b/{GAPS}", "@@ -1,0 +1,2 @@", "+++ b/odd\trow", "+questb\tafter"])),
      {GAPS: ["++ b/odd\trow", "questb\tafter"]}),
+]
+
+
+# B1 (12-24): the tools-only list and the standard set need their fixture in the same diff, like a gate script.
+TO_LIST, TO_SET, TO_TEST = "tools/ci/tools_only_paths.tsv", "tools/ci/standard_set.txt", "tools/ci/tools_only_test.py"
+TO_GMAP = {TO_LIST: [TO_TEST], TO_SET: [TO_TEST]}
+TO_FIX = {TO_TEST: "TOOLS-ONLY-FIXTURES cases="}
+TO_FOUND = {"TOOLS-ONLY-FIXTURES cases=": True}
+NP_GMAP = {"tools/ci/notice_places_allow.tsv": ["tools/ci/op_new_test.py"]}
+NP_FIX = {"tools/ci/op_new_test.py": "OP-NEW-FIXTURES cases="}
+NP_FOUND = {"OP-NEW-FIXTURES cases=": True}
+CASES += [
+    ("gate data: the tools-only list changed alone (the reviewer's flip) is red",
+     rail([TO_LIST], gmap=TO_GMAP, fixtures=TO_FIX, found=TO_FOUND), False),
+    ("gate data: the standard set changed alone is red", rail([TO_SET], gmap=TO_GMAP, fixtures=TO_FIX, found=TO_FOUND), False),
+    ("gate data: the list with its pinned test in the diff passes",
+     rail([TO_LIST, TO_TEST], gmap=TO_GMAP, fixtures=TO_FIX, found=TO_FOUND), True),
+    ("gate data: an unmapped list is red (no fixture to ask)", rail([TO_LIST, TO_TEST], gmap={}, fixtures=TO_FIX, found=TO_FOUND), False),
+    ("gate data: its fixture's signal missing from boot is red",
+     rail([TO_LIST, TO_TEST], gmap=TO_GMAP, fixtures=TO_FIX, found={}), False),
+    ("gate data: the list needs the ci-rail line too",
+     rail([TO_LIST, TO_TEST], ship=rr.parse_ship(""), gmap=TO_GMAP, fixtures=TO_FIX, found=TO_FOUND), False),
+    ("gate data (3.5): the boss-notice places list changed alone is red; with op_new_test.py in the diff it passes",
+     (rail(["tools/ci/notice_places_allow.tsv"], gmap=NP_GMAP, fixtures=NP_FIX, found=NP_FOUND),
+      rail(["tools/ci/notice_places_allow.tsv", "tools/ci/op_new_test.py"], gmap=NP_GMAP, fixtures=NP_FIX, found=NP_FOUND)),
+     (False, True)),
+    ("gate data: the real features.toml maps every file of GATE_DATA (the places list too)",
+     all(rr.tomllib.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features.toml"), encoding="utf-8")
+         .read())["gates"].get(p) for p in rr.GATE_DATA), True),
+    # S2 (12-24): a new tools row (or a full row turned tools) is an allow-list row: named, like a grown baseline row
+    ("ratchet-guard S2 fail: a new tools row, with no ratchet-guard line at all",
+     rg({TO_LIST: ["tools\ttools/ci/new.py\treads only"]}, []), False),
+    ("ratchet-guard S2 fail: a new tools row, a general reason only",
+     rg({TO_LIST: ["tools\ttools/ci/new.py\treads only"]}, [f"ratchet-guard: {WHY}"]), False),
+    ("ratchet-guard S2 pass: a new tools row named by its columns",
+     rg({TO_LIST: ["tools\ttools/ci/new.py\treads only"]}, [f"ratchet-guard: {TO_LIST}: tools | tools/ci/new.py | reads only: {WHY}"]), True),
+    ("ratchet-guard S2 fail: a full row turned tools (the reviewer's flip): its new tools row needs its own line",
+     rg({TO_LIST: ["tools\t.github/workflows/core-ci.yml\tr"]}, [f"ratchet-guard: {WHY}"]), False),
+    ("ratchet-guard S2 fail: a row of another class (`tool`) is not a full row, so it is named too (fail closed)",
+     rg({TO_LIST: ["tool\ttools/ci/new.py\tr"]}, [f"ratchet-guard: {WHY}"]), False),
+    ("ratchet-guard S2 pass: only a full row added (stricter): no ratchet-guard line needed",
+     rg({TO_LIST: ["full\ttools/ci/new_gate.py\tdecides"]}, []), True),
+    ("ratchet-guard S2 pass: comments only added to the list, no line needed", rg({TO_LIST: []}, [], {TO_LIST: 2}), True),
+]
+TO_VERIFY = tools_list_through_verify()
+CASES += [
+    ("B2 verify on git: a new tools row named in the SHIP passes (verify reads the list's rows)",
+     TO_VERIFY["tools row, named"], (True, ["tools\ttools/ci/new.py\treads only"])),
+    ("B2 verify on git: a new tools row with a general reason only fails",
+     TO_VERIFY["tools row, a general reason only"][0], False),
+    ("B2 verify on git: a new tools row with no ratchet-guard line fails", TO_VERIFY["tools row, no line"][0], False),
+    ("B2 verify on git: only a full row added passes with no line", TO_VERIFY["full row only, no line"][0], True),
+    ("B2 verify on git: comments only added pass with no line (read, no rows)", TO_VERIFY["comments only, no line"], (True, [])),
+    ("ratchet-guard S2 fail: the list grew, its rows unread (fail closed)",
+     rr.ratchet_guard(rr.AddedLines({TO_LIST: 1}, {}), rr.parse_ship(f"ratchet-guard: {WHY}"))[0], False),
+    ("ratchet-guard S2 fail: a tools row and a full row added, only the full row named",
+     rg({TO_LIST: ["full\ttools/ci/g.py\tr", "tools\ttools/ci/n.py\tr"]}, [f"ratchet-guard: {TO_LIST}: full | tools/ci/g.py | r: {WHY}"]), False),
+    ("ratchet-guard S2 pass: a tools row and a full row added, the tools row named (the full row needs no line)",
+     rg({TO_LIST: ["full\ttools/ci/g.py\tr", "tools\ttools/ci/n.py\tr"]}, [f"ratchet-guard: {TO_LIST}: tools | tools/ci/n.py | r: {WHY}"]), True),
+    # S1 (12-24): ci-rail takes any one mapped fixture, so a second name (release_plan_test.py) let "list flipped + a
+    # comment in release_plan_test.py" pass. The list and the set map to the file that pins them, alone.
+    ("gate data S1: the real features.toml maps the list and the set to tools_only_test.py alone",
+     [rr.tomllib.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features.toml"), encoding="utf-8")
+      .read())["gates"].get(p) for p in (TO_LIST, TO_SET)], [[TO_TEST], [TO_TEST]]),
+    ("gate data S1: the list with only release_plan_test.py beside it is red under the real map",
+     rail([TO_LIST, "tools/ci/release_plan_test.py"], gmap={p: v for p, v in rr.tomllib.loads(open(os.path.join(
+         os.path.dirname(os.path.abspath(__file__)), "features.toml"), encoding="utf-8").read())["gates"].items()},
+          fixtures=dict(TO_FIX, **{"tools/ci/release_plan_test.py": "RELEASE-PLAN-FIXTURES cases="}),
+          found=dict(TO_FOUND, **{"RELEASE-PLAN-FIXTURES cases=": True})), False),
 ]
 
 

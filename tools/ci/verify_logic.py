@@ -3,6 +3,7 @@
 I/O (git, gh, artifact downloads, the record write); tools/ci/verify_logic_test.py pins each
 decision with must-fail and must-pass cases in Batch boot. Messages are verify.py's own.
 """
+import re
 
 RAIL_ROWS = ("ratchet-guard", "ci-rail", "diff-requires", "scenario-test")  # tools/ci/rail_rows.py; enforced on workers
 FULL_JOB = "full / "
@@ -16,16 +17,24 @@ def plan_rows(rows, fmap, route, branch, ci_mode, local_mode, row_signals):
     rows = {n: dict(f) for n, f in rows.items()}
     if route == "docs":  # Q6: the only row
         return "docs", None, {"docs-only": {"check": "docs-only"}}
+    if route == "early":  # 3.6 writer: a short release vouched for by its early run, no integ/ run (gate_eval early_problems)
+        rows.pop("integration", None)
+        for k in ("bundle", "short-release", "ticket", "release-count", "early-run", "recompute"):
+            rows[k] = {"check": k}
+        return "early", None, rows
     if branch.startswith("integ/"):
         rows["bundle"] = {"check": "bundle"}
         if ci_mode == "short":  # a release that skipped its release run (Ryan 2026-12-20): what CI can't see is checked here
             rows.pop("integration", None)
             rows["short-release"] = {"check": "short-release"}
             rows["ticket"] = {"check": "ticket"}
+            rows["release-count"] = {"check": "release-count"}  # (D) 12-23: the manager's hand count, as a status
             return "short", None, rows
         if ci_mode == "affected":  # a release that ran only the tests it touches: the choice is recomputed here
             rows.pop("integration", None)
             rows["test-mode"] = {"check": "test-mode"}
+            rows["release-count"] = {"check": "release-count"}
+        # mode=full (bundle): release-count.yml posts full_count.py's verdict on the long run; the integ suite row decides.
             rows.setdefault("selected-tests", {"check": "nothing picked"})  # no rule decides that: it fails
             return "affected", None, rows
         return "bundle", INTEG_JOB, rows
@@ -59,7 +68,8 @@ def run_gate(run_id, status, sha):
 
 def dispatch(name, check, mode):
     """Which rule decides a row. "none" = no rule: the row fails (never passes by default)."""
-    if check in ("test-mode", "docs-only", "non-empty-diff", "bundle", "short-release", "ticket") + RAIL_ROWS:
+    if check in ("test-mode", "docs-only", "non-empty-diff", "bundle", "short-release", "ticket",
+                 "release-count", "reused-checks", "early-run", "recompute") + RAIL_ROWS:
         return check
     if name == "integration":
         return "suite" if mode in ("full", "bundle") else "none"
@@ -79,6 +89,145 @@ def ticket(record, sha):
     if record.get("ok") is not True:
         return False, f"the ticket for {sha[:9]} did not pass: {(record.get('missing') or ['?'])[0]}"
     return True, f"ticket passed for {sha[:9]} (focused {record.get('focused')}, strict {record.get('strict')})"
+
+
+# 3.6 writer: the early record format this verify writes; it is written only when the installed gate_eval declares the same.
+EARLY_ROUTE = 1
+
+
+def early_version(text):
+    """EARLY_ROUTE of a gate_eval.py source, read with ast (never imported): exactly one top-level `EARLY_ROUTE = <int>`,
+    else None (the route stays shut)."""
+    import ast
+    try:
+        tree = ast.parse(text or "")
+    except (SyntaxError, ValueError):
+        return None
+    binds = [n for n in tree.body if isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign))
+             and any(isinstance(x, ast.Name) and x.id == "EARLY_ROUTE"
+                     for t in (n.targets if isinstance(n, ast.Assign) else [n.target]) for x in ast.walk(t))]
+    if len(binds) != 1:
+        return None
+    n = binds[0]
+    ok = (isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name)
+          and isinstance(n.value, ast.Constant) and type(n.value.value) is int)
+    return n.value.value if ok else None
+
+
+EARLY_MAX_RUNS = 5  # gate_eval's: over this many early runs of a commit, the gate reads none (verify_logic_test pins it)
+
+
+def rail_attempt(jobs):
+    """The attempt of the run's newest rail-gate job (jobs: GitHub's filter=latest job objects), or None: none, two, or
+    no plain int >= 1 (3.6 review (4); the same as gate_eval.rail_attempt)."""
+    a = [j.get("run_attempt") for j in jobs if j.get("name") == "rail-gate"]
+    return a[0] if len(a) == 1 and type(a[0]) is int and a[0] >= 1 else None
+
+
+def early_short_mark(names, sha, main, attempt):
+    """The early run left main's short_release yes for exactly [sha] on exactly [main], in rail-gate's newest attempt
+    (batch-boot.yml names the mark early-short-<sha>-<main>-a<attempt>; the same name gate_eval.short_mark reads). An
+    earlier attempt's mark stays listed after a rerun and is not this one; an unknown attempt is no mark (3.6 review (4))."""
+    if type(attempt) is not int or attempt < 1:
+        return False
+    return f"early-short-{sha}-{main}-a{attempt}" in names
+
+
+# Main's short_release.py reasons that no later run can change, for this commit on this main (rule 1: the release line;
+# its merges; rule 2: a blocked path; nothing to judge; not built on main). Whole lines, exactly as it prints them.
+EARLY_SHORT_DEFINITE = tuple(re.compile(p) for p in (
+    r"[0-9a-f]{9} is a commit of its own on the release line, not a merge of a reviewed item",
+    r"merge [0-9a-f]{9} is not clean: a conflict was resolved by hand, or something came in",
+    r"\S+: (CI|CI and its gates|the gates|the quest gates|the quest tools the gates use"
+    r"|the test harness \(in-game test code or data that is not a test class\))",
+    r"no item and no release commit to judge",
+    r"affected_tests\.py says mode=full: the focused runs can't stand in for the release run",
+    r"[0-9a-f]{9} is not built on \S+",
+))
+
+
+# Reasons that are no NOW and that only a new run, not the wait, could change: a red focused or strict run (the early
+# run does not rerun it), the daily run on main red or too old. Known, so the wait ends (no mark), as before 3.6's fix.
+EARLY_SHORT_NOW = tuple(re.compile(p) for p in (
+    r".*: (focused-integ|strict-quests)\.yml: run \d+ on [0-9a-f]{9} is (failure|timed_out|startup_failure|action_required)"
+    r", and .*",
+    r"the daily run on main: .*",
+))
+# The texts that mean "wait": a run of this commit not finished, or none there yet; or affected_tests.py failing once
+# on the runner (mode=unknown: the next read may give a mode, so it is never definite; 3.6 review). Known, so not unknown.
+EARLY_SHORT_WAIT = re.compile(r".*: (focused-integ|strict-quests)\.yml: (no finished run on this commit or one with the "
+                              r"same files|run \d+ on [0-9a-f]{9} is \S+: not finished)"
+                              r"|affected_tests\.py says mode=unknown: the focused runs can't stand in for the release run")
+
+
+def core_line(line, core):
+    """A reason line `<path>: <why>` that main's short_release prints for a file on affected_tests' core list (rule 2):
+    it comes from the diff's paths, so no run can change it (3.6 review). core: [(path or folder/, why)], core_paths.tsv."""
+    return any(line.endswith(": " + w) and (line[:-len(w) - 2] == p or p.endswith("/") and line[:-len(w) - 2].startswith(p))
+               for p, w in core)
+
+
+def early_short_answer(out, core=()):
+    """What batch-boot.yml's early wait does with main's short_release.py output, whose first line is not a yes:
+    "definite" (a reason no later run can change: stop at once, no mark), "now" (only reasons it knows that waiting does
+    not change: stop, no mark), "wait" (a run not finished or not there yet, every line known) or "wait-unknown" (a
+    text it does not know: no `SHORT-RELEASE no` first line, no reason, or a line it does not know; the workflow waits
+    the short limit and prints main's text in a named line). Fails toward waiting, never toward a stop or a yes (3.6
+    writer review, rail-gate time). Only main's own `SHORT-RELEASE yes` first line, read in the workflow before this,
+    leaves the mark. core: affected_tests' core list, whose reason lines are definite too (core_line)."""
+    lines = (out or "").splitlines()
+    if not lines or lines[0].strip() != "SHORT-RELEASE no":
+        return "wait-unknown"
+    why = [x.strip() for x in lines[1:] if x.strip()]
+    if any(p.fullmatch(x) for x in why for p in EARLY_SHORT_DEFINITE) or any(core_line(x, core) for x in why):
+        return "definite"
+    if why and all(any(p.fullmatch(x) for p in EARLY_SHORT_NOW) for x in why):
+        return "now"
+    known = EARLY_SHORT_NOW + (EARLY_SHORT_WAIT,)
+    if why and all(any(p.fullmatch(x) for p in known) for x in why):
+        return "wait"
+    return "wait-unknown"
+
+
+def early_recompute(local_mode):
+    """-> (ok, detail) for the `recompute` row of the early route: affected_tests.py must have run cleanly here, as on
+    every other route a failed recompute fails a row (3.6 review (1))."""
+    if local_mode == "unknown":
+        return False, "affected_tests.py failed here (or wrote no list): the commit's own selection could not be recomputed"
+    return True, f"recomputed mode={local_mode}"
+
+
+def early_row(run_id, pick, pick_why, early_main, main, short, behind, count):
+    """-> (ok, detail) for the `early-run` row: the early run this record names is the one the gate will pick (the NEWEST
+    early run of the commit, finished, green, every needed job green, judged on this main), it left main's short_release
+    yes for this commit on this main (the mark), and R lacks none of main's commits (GitHub's compare). The gate reads each
+    of these again itself; this row only says no first."""
+    out = []
+    if type(main) is not str or not re.fullmatch(r"[0-9a-f]{40}", main):  # 3.6 review: a failed row, never a crash
+        out.append(f"GitHub's main could not be read ({main!r})")
+    if type(count) is not int or count > EARLY_MAX_RUNS:
+        out.append(f"{count!r} early runs of this commit: the gate reads at most {EARLY_MAX_RUNS}, so it would take none")
+    if pick is None:
+        out.append(f"no early run the gate would take: {pick_why}")
+    elif pick != run_id:
+        out.append(f"the gate would take early run {pick}, not {run_id}")
+    if early_main != main:
+        out.append(f"the early run was judged on main {str(early_main)[:9]}, main is {str(main)[:9]}")
+    if short is not True:
+        out.append("the early run left no mark of main's short_release yes on this main")
+    if type(behind) is not int or behind != 0:
+        out.append(f"R is not built on main ({behind!r} commit(s) of main missing)")
+    if out:
+        return False, "; ".join(out)
+    return True, f"early run {run_id} booted this commit on main {main[:9]}, main's short_release said yes, behind_by 0"
+
+
+def early_record(sha, main, run_id, early_main, ticket_record, judge_blobs, version):
+    """The `early` part of the check record gate_eval.early_problems reads (EARLY_FIELDS, nothing else)."""
+    t = ticket_record if isinstance(ticket_record, dict) else {}
+    return {"sha": sha, "main": main, "early_run": run_id, "early_main": early_main,
+            "ticket": {k: t.get(k) for k in ("sha", "ok", "at", "integ_shape")}, "judge_blobs": judge_blobs,
+            "version": version}
 
 
 def test_mode(ci_mode, local_mode):
@@ -101,7 +250,7 @@ def junit_source(mode, sha, run_id, conclusion, ticket_record=None):
     green focused runs, the ones its passed ticket names (content-a3 50724387266 failed here for want of this)."""
     if conclusion != "success":
         return "fail", f"run {run_id} {conclusion}"
-    if mode == "short":
+    if mode in ("short", "early"):  # 3.6: an early-route release ran no in-game tests either
         ok, detail = ticket(ticket_record, sha)
         if not ok:
             return "fail", detail
@@ -117,7 +266,7 @@ def junit_source(mode, sha, run_id, conclusion, ticket_record=None):
 def bundle_counts_source(mode):
     """Where the bundle row's scenario-class counts come from: "focused" (the ticket's focused runs) only for a short
     release, which ran no in-game tests and so has no JUnit XML of its own (#371); "run" (the release run's XML) else."""
-    return "focused" if mode == "short" else "run"
+    return "focused" if mode in ("short", "early") else "run"
 
 
 def short_focused(record, sha, sha_tree, runs):
@@ -186,17 +335,166 @@ def recomputed(rc, mode, listed):
     return mode if rc == 0 and mode and (mode != "affected" or listed) else "unknown"
 
 
-def junit(classes, counts, name):
-    """counts: {class: (tests that ran, failures+errors)}. A selected helper class (a test file's non-test
-    class) has no testcases of its own; every *Test class must have run, and none may be red. A class of
-    SWITCHED_OFF may have a result without a test that ran, as long as another class did run."""
+REUSED = "REUSED-BOOT run="
+
+
+def reused_from(log):
+    """The early run a run's `reused` job names (its log as (job, text)), or None. Two different ones: an error."""
+    ids = {int(t.strip()[len(REUSED):]) for j, t in log
+           if j == "reused" and t.strip().startswith(REUSED) and t.strip()[len(REUSED):].isdigit()}
+    if len(ids) > 1:
+        raise RuntimeError(f"a reused job names {len(ids)} runs")
+    return ids.pop() if ids else None
+
+
+REUSED_TREE = "REUSED-TREE run="
+
+
+def reused_tree_from(log):
+    """The release run main's `reused` job names (`REUSED-TREE run=<id> sha=<sha>`, tree_reuse.py), or None. Two
+    different ones: an error. -> (id, sha)."""
+    got = set()
+    for j, t in log:
+        t = t.strip()
+        if j != "reused" or not t.startswith(REUSED_TREE):
+            continue
+        parts = t[len(REUSED_TREE):].split()
+        if len(parts) == 2 and parts[0].isdigit() and parts[1].startswith("sha=") and len(parts[1]) == 44:
+            got.add((int(parts[0]), parts[1][4:]))
+    if len(got) > 1:
+        raise RuntimeError(f"a reused job names {len(got)} release runs")
+    return got.pop() if got else None
+
+
+def _stands(name):
+    return name in ("boot", "base") or name.startswith("base / ")  # "base": the whole called workflow, skipped
+
+
+def with_reused(own, early):
+    """A run's jobs [(name, conclusion)] with the early run's boot and base jobs in place of its own (skipped) ones."""
+    if early is None:
+        return own
+    return [x for x in own if not _stands(x[0])] + [x for x in early if _stands(x[0])]
+
+
+def with_reused_log(own, early):
+    """The same for the log [(job, text)]: the early run's boot and base lines first, then this run's other lines."""
+    if early is None:
+        return own
+    return [x for x in early if _stands(x[0])] + [x for x in own if not _stands(x[0])]
+
+
+def selection_problems(classes, counts):
+    """The picked classes that didn't pass in these results (verify.py's selected-tests row and short_release rule 5
+    judge alike). counts: {class: (tests that ran, failures+errors)}. A selected helper class (a test file's non-test
+    class) has no testcases of its own; every *Test class must have run, and none may be red. A class of SWITCHED_OFF
+    may have no test that ran, or no result at all (12-23: focused runs leave StrictQuestReportTest out, it is the strict
+    run's own report), as long as another picked class did run. Any other class without a result is red."""
     get = lambda c: counts.get(c, (0, 0))  # noqa: E731
     bad = [c for c in classes if (c.endswith("Test") and get(c)[0] < 1) or get(c)[1] > 0]
     if any(get(c)[0] for c in classes):
-        bad = [c for c in bad if not (c in SWITCHED_OFF and counts.get(c) == (0, 0))]
+        bad = [c for c in bad if not (c in SWITCHED_OFF and get(c) == (0, 0))]
+    return bad
+
+
+def junit(classes, counts, name):
+    """counts: {class: (tests that ran, failures+errors)}; selection_problems() judges."""
+    get = lambda c: counts.get(c, (0, 0))  # noqa: E731
+    bad = selection_problems(classes, counts)
     lines = [f"artifact {name}"] + [f"{c}: tests={get(c)[0]} failures={get(c)[1]}" for c in classes]
     lines += [f"{c} is switched off: {SWITCHED_OFF[c]}" for c in classes if c in SWITCHED_OFF and not get(c)[0]]
     return (not bad), lines, f"{len(classes)} class(es) from {name}" + (f"; not run/red: {bad}" if bad else "")
+
+
+COUNT_CONTEXT = "release-count"
+COUNT_WORKFLOW = ".github/workflows/release-count.yml"
+COUNT_POSTER = "github-actions[bot]"  # who posts with a workflow's GITHUB_TOKEN
+COUNT_LOOKBACK_H = 24  # runs created this long before the count are read: a job ends within 6 h (GitHub's limit)
+COUNTED_WORKFLOWS = ("Focused integration", "Strict quests", "Batch boot", "Ticket checks")  # release-count.yml's `on:`
+COUNT_RX = re.compile(r"RELEASE-COUNT ok sha=([0-9a-f]{9}) classes=(\d+)/(\d+) exceptions=(\d+) tests=(\d+) "
+                      r"strict=(\d+)/(\d+)")
+
+
+COUNT_SLACK_S = 5  # seconds of clock difference allowed between a status's time and its run's start/end
+
+
+def _utc(x):
+    """Epoch seconds of a GitHub `YYYY-MM-DDTHH:MM:SSZ` time, or None."""
+    import datetime
+    try:
+        return datetime.datetime.strptime(x, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def count_statuses(statuses):
+    """The release-count statuses, oldest first by (time, id): two in one second go by id, never by the API's order
+    (3.2 review L1). verify.py reads its target from the last one."""
+    return sorted((s for s in statuses if s.get("context") == COUNT_CONTEXT),
+                  key=lambda s: (s.get("created_at") or "", s.get("id") or 0))
+
+
+def release_count(sha, statuses, runs, target):
+    """(D) 12-23: the release-count status replaces the manager's hand count. -> (ok, lines, detail).
+    statuses: the commit's statuses (GitHub API, any order); runs: the workflow runs on sha [{name, status, updated_at,
+    id}]; target: the run the newest count links to ({path, event, head_branch} or None when it can't be read).
+    Refused: no count; not success; a count of another sha or without its numbers; a count not made by
+    release-count.yml on main (a status anyone with a token posts is not one); a counted run still going; a count
+    older than the newest counted run (it can't have seen that run)."""
+    mine = count_statuses(statuses)
+    if not mine:
+        return False, [], f"no {COUNT_CONTEXT} status on {sha[:9]}: the count has not run"
+    s = mine[-1]
+    desc, at = s.get("description") or "", s.get("created_at") or ""
+    lines = [f"status {s.get('state')} at {at} by {(s.get('creator') or {}).get('login')}: {desc}",
+             f"target {s.get('target_url')}: {({k: v for k, v in (target or {}).items() if k != 'log'}) if target else None}"]
+    if s.get("state") != "success":
+        return False, lines, f"{COUNT_CONTEXT} is {s.get('state')}: {desc[:120]}"
+    m = COUNT_RX.match(desc)
+    if not m:
+        return False, lines, f"{COUNT_CONTEXT} success without its numbers: {desc[:120]!r}"
+    if m.group(1) != sha[:9]:
+        return False, lines, f"{COUNT_CONTEXT} counted {m.group(1)}, not {sha[:9]}"
+    if (s.get("creator") or {}).get("login") != COUNT_POSTER:
+        # 12-24 review prep: a personal token can post this context with a real run's target_url; only the workflow's
+        # GITHUB_TOKEN posts as github-actions[bot].
+        return False, lines, f"{COUNT_CONTEXT} was posted by {(s.get('creator') or {}).get('login')!r}, not {COUNT_POSTER}"
+    t = {k: v for k, v in (target or {}).items() if k != "log"}
+    if not target or target.get("path") != COUNT_WORKFLOW or target.get("event") != "workflow_run" \
+            or target.get("head_branch") != "main" or target.get("status") != "completed" \
+            or target.get("conclusion") != "success":
+        return False, lines, f"{COUNT_CONTEXT} was not posted by a finished green {COUNT_WORKFLOW} run on main: {t}"
+    # The linked run must be the one that counted THIS sha and posted THIS verdict (its own log says so).
+    log = [x.strip() for x in (target.get("log") or "").splitlines()]
+    tied = (any(x.startswith(f"RELEASE-COUNT-PR sha={sha} open_prs=") for x in log)
+            and any(x.startswith(desc) for x in log) and "RELEASE-COUNT-STATUS state=success" in log)
+    if not tied:
+        return False, lines, (f"run {s.get('target_url', '').rsplit('/', 1)[-1]} did not count {sha[:9]} to this verdict "
+                              "(no RELEASE-COUNT-PR line for it, the verdict line or STATUS state=success in its log)")
+    counted, picked, exc, tests, sok, sall = (int(x) for x in m.groups()[1:])
+    if not tests or not counted:
+        return False, lines, f"{COUNT_CONTEXT} counted nothing: classes={counted}/{picked} tests={tests}"
+    ours = [r for r in runs if r.get("name") in COUNTED_WORKFLOWS]
+    going = [r for r in ours if r.get("status") != "completed"]
+    if going:
+        return False, lines, f"run {going[0].get('id')} ({going[0].get('name')}) on {sha[:9]} is still {going[0].get('status')}"
+    # B2 (3.2 review): the poster picks the status's time, so the count is aged by its run. The status must have been
+    # posted while the target run ran (a replay of an old green status, posted later by any workflow token, is refused),
+    # and every counted run must have ended before the counting run STARTED (it collected at its start).
+    started, ended, posted = (_utc(x) for x in (target.get("run_started_at"), target.get("updated_at"), at))
+    if None in (started, ended, posted):
+        return False, lines, f"{COUNT_CONTEXT}: no time for the count or its run (started {target.get('run_started_at')}, " \
+                             f"ended {target.get('updated_at')}, posted {at})"
+    if not (started - COUNT_SLACK_S <= posted <= ended + COUNT_SLACK_S):
+        return False, lines, (f"{COUNT_CONTEXT} was posted at {at}, outside its run's {target.get('run_started_at')} to "
+                              f"{target.get('updated_at')} (a replayed status)")
+    newer = [r for r in ours if _utc(r.get("updated_at")) is None or _utc(r.get("updated_at")) > started + COUNT_SLACK_S]
+    if newer:
+        n = max(newer, key=lambda r: r.get("updated_at") or "9")
+        return False, lines, (f"the count (run started {target.get('run_started_at')}) is older than run {n.get('id')} "
+                              f"({n.get('name')}, {n.get('updated_at')})")
+    return True, lines, (f"counted {sha[:9]}: classes={counted}/{picked} exceptions={exc} tests={tests} "
+                         f"strict={sok}/{sall}, newer than every counted run ({len(ours)})")
 
 
 BASE_PARTS = ("base / static", "base / unit", "base / verdict")

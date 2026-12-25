@@ -1,0 +1,1380 @@
+{
+ "boot": {
+  "annotations": [
+   {
+    "job": "scope",
+    "level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+   },
+   {
+    "job": "boot",
+    "level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+   },
+   {
+    "job": "boot",
+    "level": "warning",
+    "message": "setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5."
+   },
+   {
+    "job": "base / unit",
+    "level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+   },
+   {
+    "job": "base / unit",
+    "level": "warning",
+    "message": "setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5."
+   },
+   {
+    "job": "base / static",
+    "level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+   },
+   {
+    "job": "failures",
+    "level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+   },
+   {
+    "job": "rail-gate",
+    "level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+   }
+  ],
+  "conclusion": "success",
+  "lines": [
+   "BOOT OK after 18s: Loaded 714 scripts",
+   "op_coverage: 5175 gaps in area A (types 3599, instances 28364); allow 53, baseline 5122, NEW 0; stale baseline rows 50, stale allow rows 0",
+   "BOOT-STATIC steps=65 ran=65 red=0",
+   "BASE-EVIDENCE unit testcases=1805",
+   "SHORT-RELEASE yes",
+   "RAIL-GATE scope=success code=true boot=success mode=short base=success full=skipped integ=skipped reuse= reused=success ref=refs/heads/integ/tools-prune-gone"
+  ],
+  "own_lines": [
+   "BOOT OK after 18s: Loaded 714 scripts",
+   "op_coverage: 5175 gaps in area A (types 3599, instances 28364); allow 53, baseline 5122, NEW 0; stale baseline rows 50, stale allow rows 0",
+   "BOOT-STATIC steps=65 ran=65 red=0",
+   "BASE-EVIDENCE unit testcases=1805",
+   "SHORT-RELEASE yes",
+   "RAIL-GATE scope=success code=true boot=success mode=short base=success full=skipped integ=skipped reuse= reused=success ref=refs/heads/integ/tools-prune-gone"
+  ],
+  "reused": null,
+  "run": 51532513290,
+  "tree": "1df94db9d6051f2e369b587a1c6352c04f15e40b"
+ },
+ "collect_problems": [],
+ "exceptions": {
+  "StrictQuestReportTest": "switched off in CI (the strict run's own report)"
+ },
+ "files": [
+  "tools/ci/branch_prune.py",
+  "tools/ci/branch_prune_test.py"
+ ],
+ "focused": [
+  {
+   "annotations": [
+    {
+     "job": "split",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+     "job": "boot-static",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+     "job": "static",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+     "job": "focused (3/3)",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+     "job": "focused (3/3)",
+     "level": "warning",
+     "message": "setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5."
+    },
+    {
+     "job": "focused (1/3)",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+     "job": "focused (1/3)",
+     "level": "warning",
+     "message": "setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5."
+    },
+    {
+     "job": "focused (2/3)",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+     "job": "focused (2/3)",
+     "level": "warning",
+     "message": "setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5."
+    },
+    {
+     "job": "merge",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    }
+   ],
+   "conclusion": "success",
+   "run": 51528634261,
+   "suites": [
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.areas.misc.worldspawns.MultiNpcCombatTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:42:46.784Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.areas.misc.worldspawns.WallBeastsTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:43:14.514Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.areas.misc.worldspawns.WikiAggressionTest",
+     "skipped": 0,
+     "tests": 7,
+     "timestamp": "2026-12-24T06:42:50.907Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.areas.misc.worldspawns.WikiInstanceMapSpawnsTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:16.612Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.doors.DoorFallbackTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:42:44.608Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.manholes.TrapdoorFallbackTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:42:45.908Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.manholes.TrapdoorPartnersTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:14.494Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.signpost.test.SignReadTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:43:15.854Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.transports.AmoxliatlRouteTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:42:46.087Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.transports.ApeAtollWatchtowersTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:42:46.326Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.transports.CrashSiteCavernTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:42:46.047Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.transports.RantzCaveTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:42:47.063Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.transports.ScarRouteTest",
+     "skipped": 0,
+     "tests": 5,
+     "timestamp": "2026-12-24T06:42:47.328Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.transports.ServedClimbsTest",
+     "skipped": 0,
+     "tests": 8,
+     "timestamp": "2026-12-24T06:42:47.834Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.transports.SoulWarsPortalTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:16.627Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.transports.StranglewoodRouteTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:42:46.191Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.transports.WaterbirthRouteTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:42:49.195Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.transports.test.GatedTransportsTest",
+     "skipped": 0,
+     "tests": 6,
+     "timestamp": "2026-12-24T06:42:46.265Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.transports.test.MultilocTransportTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:42:49.267Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.generic.locs.water.WaterSourcesTest",
+     "skipped": 0,
+     "tests": 5,
+     "timestamp": "2026-12-24T06:42:46.854Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.minigames.gotr.CatalyticGuardianTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:42:45.092Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.framework.QuestEquipRequirementsTest",
+     "skipped": 0,
+     "tests": 5,
+     "timestamp": "2026-12-24T06:43:16.234Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.framework.test.QuestGatedTransportsTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:43:16.449Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.AgrithNaarFightTest",
+     "skipped": 0,
+     "tests": 7,
+     "timestamp": "2026-12-24T06:43:27.795Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.AnotherCooksQuestPlaythroughTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:30.783Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.AscentOfArceuusPlaythroughTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:46.661Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.BankStonesLiveTest",
+     "skipped": 0,
+     "tests": 8,
+     "timestamp": "2026-12-24T06:43:16.841Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.BiohazardPlaythroughTest",
+     "skipped": 0,
+     "tests": 5,
+     "timestamp": "2026-12-24T06:43:48.611Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.BlackKnightsFortressPlaythroughTest",
+     "skipped": 0,
+     "tests": 5,
+     "timestamp": "2026-12-24T06:43:32.341Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.CulinaromancersChestTest",
+     "skipped": 0,
+     "tests": 7,
+     "timestamp": "2026-12-24T06:43:33.632Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.DepthsOfDespairPlaythroughTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:49.771Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.DesertDiaryEasyTest",
+     "skipped": 0,
+     "tests": 11,
+     "timestamp": "2026-12-24T06:43:50.215Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.DialogueTreeWalkTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:44:10.264Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.DiaryGapsArdFalTest",
+     "skipped": 0,
+     "tests": 8,
+     "timestamp": "2026-12-24T06:43:34.739Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.DiaryGapsFremLumTest",
+     "skipped": 0,
+     "tests": 5,
+     "timestamp": "2026-12-24T06:43:35.199Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.DiaryGapsMoryTest",
+     "skipped": 0,
+     "tests": 6,
+     "timestamp": "2026-12-24T06:43:35.405Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.DorgeshCourseQuestGateTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:35.835Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest",
+     "skipped": 0,
+     "tests": 13,
+     "timestamp": "2026-12-24T06:43:34.636Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.DreamMentorPlaythroughTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:51.003Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.DreamVialTest",
+     "skipped": 0,
+     "tests": 6,
+     "timestamp": "2026-12-24T06:43:39.468Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.EagleTransportQuestGateTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:35.874Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.EnlightenedJourneyBranchesTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:35.906Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.FaladorDiaryEasyTest",
+     "skipped": 0,
+     "tests": 21,
+     "timestamp": "2026-12-24T06:43:51.554Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.FaladorDiaryEliteTest",
+     "skipped": 0,
+     "tests": 6,
+     "timestamp": "2026-12-24T06:43:40.600Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.FaladorDiaryHardTest",
+     "skipped": 0,
+     "tests": 10,
+     "timestamp": "2026-12-24T06:43:36Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.FaladorDiaryMediumTest",
+     "skipped": 0,
+     "tests": 8,
+     "timestamp": "2026-12-24T06:43:52.588Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.FarmingGuildOpsTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:40.886Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.GertrudesCatPlaythroughTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:43:36.367Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.InterruptionTest",
+     "skipped": 0,
+     "tests": 47,
+     "timestamp": "2026-12-24T06:44:02.762Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.KaramjaDiaryEliteTest",
+     "skipped": 0,
+     "tests": 5,
+     "timestamp": "2026-12-24T06:43:41.009Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.KaramjaDiaryHardTest",
+     "skipped": 0,
+     "tests": 11,
+     "timestamp": "2026-12-24T06:43:41.306Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.KaramjaDiaryMediumTest",
+     "skipped": 0,
+     "tests": 27,
+     "timestamp": "2026-12-24T06:43:36.953Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.KourendDiaryEasyTest",
+     "skipped": 0,
+     "tests": 16,
+     "timestamp": "2026-12-24T06:43:38.271Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.KourendDiaryMediumTest",
+     "skipped": 0,
+     "tests": 13,
+     "timestamp": "2026-12-24T06:43:52.912Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.LandingFloorsTest",
+     "skipped": 0,
+     "tests": 7,
+     "timestamp": "2026-12-24T06:43:53.680Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.LegendsDarkPathTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:41.897Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.LegendsQuestPlaythroughTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:39.292Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.LumbridgeDiaryHardTest",
+     "skipped": 0,
+     "tests": 5,
+     "timestamp": "2026-12-24T06:43:40.076Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.MageArenaPlaythroughTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:42.088Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.MonksFriendPlaythroughTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:42.609Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.MorytaniaDiaryHardTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:42.760Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.MountainDaughterBranchesTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:43:54.219Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.NorthWestDiaryEasy2Test",
+     "skipped": 0,
+     "tests": 13,
+     "timestamp": "2026-12-24T06:43:40.365Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.NorthWestDiaryEasyTest",
+     "skipped": 0,
+     "tests": 21,
+     "timestamp": "2026-12-24T06:43:54.412Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.NorthWestDiaryElementalsTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:41.026Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.NpcReachSweepTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:45:32.690Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.NpcSpawnStackSweepTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:42.799Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.PersonalQuestBossTest",
+     "skipped": 0,
+     "tests": 27,
+     "timestamp": "2026-12-24T06:43:43.783Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.PlainQuestBossBaselineTest",
+     "skipped": 0,
+     "tests": 34,
+     "timestamp": "2026-12-24T06:43:41.059Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.QueenOfThievesPlaythroughTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:43:51.735Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.QuestCompletionVarsTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:43:59.633Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.QuestJournalCoverageTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:44:19.839Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.QuestRewardsCompletionTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:45:33.660Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RatcatchersPlaythroughTest",
+     "skipped": 0,
+     "tests": 8,
+     "timestamp": "2026-12-24T06:43:59.764Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RequirementsTest",
+     "skipped": 0,
+     "tests": 33,
+     "timestamp": "2026-12-24T06:45:41.571Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RfdAwowogeiPlaythroughTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:52.100Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RfdAwowogeiTest",
+     "skipped": 0,
+     "tests": 20,
+     "timestamp": "2026-12-24T06:43:55.571Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RfdEvilDavePlaythroughTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:52.290Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RfdFullPlaythroughTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:57.268Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RfdGoblinGeneralsPlaythroughTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:59.559Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RfdGoblinKitchenTest",
+     "skipped": 0,
+     "tests": 6,
+     "timestamp": "2026-12-24T06:43:59.815Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RfdLumbridgeGuidePlaythroughTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:44:00.746Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RfdMountainDwarfPlaythroughTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:52.492Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RfdPiratePetePlaythroughTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:43:52.637Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RfdSirAmikPlaythroughTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:44:00.856Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.RfdSkrachPlaythroughTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:43:53.181Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.ScarRouteLiveTest",
+     "skipped": 0,
+     "tests": 6,
+     "timestamp": "2026-12-24T06:43:53.775Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.ShadesOfMorttonPlaythroughTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:44:05.118Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.SharedNpcTalkTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:44:26.414Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.ShutInLandingsTest",
+     "skipped": 0,
+     "tests": 31,
+     "timestamp": "2026-12-24T06:44:05.717Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.SpecPlayAllTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:46:27.451Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.StationaryNpcSweepTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:44:01.125Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.StrictShantayGateTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:44:02.160Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.StrictWalkCorsairDeckTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:46:29.684Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.StrictWalkLegendsCaveExitTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:44:49.930Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.StrictWalkTwinsTest",
+     "skipped": 0,
+     "tests": 8,
+     "timestamp": "2026-12-24T06:46:40.340Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.StrongholdToApeAtollTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:44:02.304Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.VarrockDiaryEasyTest",
+     "skipped": 0,
+     "tests": 23,
+     "timestamp": "2026-12-24T06:44:00.524Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.VarrockDiaryHardTest",
+     "skipped": 0,
+     "tests": 6,
+     "timestamp": "2026-12-24T06:44:16.083Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.VarrockMuseumActivitiesTest",
+     "skipped": 0,
+     "tests": 12,
+     "timestamp": "2026-12-24T06:44:16.343Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.WesternDiaryEasyTest",
+     "skipped": 0,
+     "tests": 19,
+     "timestamp": "2026-12-24T06:44:01.971Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.WesternDiaryHardTest",
+     "skipped": 0,
+     "tests": 15,
+     "timestamp": "2026-12-24T06:44:08.322Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.WesternDiaryMediumTest",
+     "skipped": 0,
+     "tests": 15,
+     "timestamp": "2026-12-24T06:44:09.103Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.WildernessDiaryMediumTest",
+     "skipped": 1,
+     "tests": 13,
+     "timestamp": "2026-12-24T06:44:09.824Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.quests.playthrough.WildernessDitchWarningTest",
+     "skipped": 0,
+     "tests": 5,
+     "timestamp": "2026-12-24T06:44:17.401Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.AgilityCourseRunnerTest",
+     "skipped": 4,
+     "tests": 27,
+     "timestamp": "2026-12-24T06:42:48.842Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.AgilityCrossingTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:20.829Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.AgilityLandingTilesTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:29.105Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.AgilityLocReachSweepTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:29.165Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.AgilityMinigameRelogTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:42:53.106Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.AgilityShortcutRunnerTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:29.707Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.BootedInterceptorsTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:32.367Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.DorgeshCourseTilesTest",
+     "skipped": 0,
+     "tests": 1,
+     "timestamp": "2026-12-24T06:43:32.401Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.PalaceWindowShortcutTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:43:21.345Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.ShortcutBindingsTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:32.417Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.TrollStrongholdRocksShortcutTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:43:21.800Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.test.AsgarniaShortcutsTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:22.180Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.test.Cluster5ShortcutsTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:42:54.251Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.test.Cluster6ShortcutsTest",
+     "skipped": 0,
+     "tests": 4,
+     "timestamp": "2026-12-24T06:43:22.341Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.test.ForthosFloorShortcutTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:40.728Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.test.KandarinShortcutsTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:22.749Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.test.MorytaniaShortcutsTest",
+     "skipped": 0,
+     "tests": 2,
+     "timestamp": "2026-12-24T06:43:22.871Z"
+    },
+    {
+     "errors": 0,
+     "failures": 0,
+     "name": "org.rsmod.content.skills.agility.test.TrollheimShortcutsTest",
+     "skipped": 0,
+     "tests": 3,
+     "timestamp": "2026-12-24T06:42:54.426Z"
+    }
+   ],
+   "tree": "1df94db9d6051f2e369b587a1c6352c04f15e40b"
+  }
+ ],
+ "integ": {
+  "jobs": [],
+  "suites": []
+ },
+ "limits": {
+  "boot_max_s": 120,
+  "min_units": 1805
+ },
+ "runs": {
+  "boot": 51532513290,
+  "focused": 51528634261,
+  "strict": 51528639281,
+  "ticket": 51534374409
+ },
+ "selection": [
+  "AgilityCourseRunnerTest",
+  "AgilityCrossingTest",
+  "AgilityLandingTilesTest",
+  "AgilityLocReachSweepTest",
+  "AgilityMinigameRelogTest",
+  "AgilityShortcutRunnerTest",
+  "AgrithNaarFightTest",
+  "AmoxliatlRouteTest",
+  "AnotherCooksQuestPlaythroughTest",
+  "ApeAtollWatchtowersTest",
+  "AscentOfArceuusPlaythroughTest",
+  "AsgarniaShortcutsTest",
+  "BankStonesLiveTest",
+  "BiohazardPlaythroughTest",
+  "BlackKnightsFortressPlaythroughTest",
+  "BootedInterceptorsTest",
+  "CatalyticGuardianTest",
+  "Cluster5ShortcutsTest",
+  "Cluster6ShortcutsTest",
+  "CrashSiteCavernTest",
+  "CulinaromancersChestTest",
+  "DepthsOfDespairPlaythroughTest",
+  "DesertDiaryEasyTest",
+  "DialogueTreeWalkTest",
+  "DiaryGapsArdFalTest",
+  "DiaryGapsFremLumTest",
+  "DiaryGapsMoryTest",
+  "DoorFallbackTest",
+  "DorgeshCourseQuestGateTest",
+  "DorgeshCourseTilesTest",
+  "DragonSlayerIIPlaythroughTest",
+  "DreamMentorPlaythroughTest",
+  "DreamVialTest",
+  "EagleTransportQuestGateTest",
+  "EnlightenedJourneyBranchesTest",
+  "FaladorDiaryEasyTest",
+  "FaladorDiaryEliteTest",
+  "FaladorDiaryHardTest",
+  "FaladorDiaryMediumTest",
+  "FarmingGuildOpsTest",
+  "ForthosFloorShortcutTest",
+  "GatedTransportsTest",
+  "GertrudesCatPlaythroughTest",
+  "InterruptionTest",
+  "KandarinShortcutsTest",
+  "KaramjaDiaryEliteTest",
+  "KaramjaDiaryHardTest",
+  "KaramjaDiaryMediumTest",
+  "KourendDiaryEasyTest",
+  "KourendDiaryMediumTest",
+  "LandingFloorsTest",
+  "LegendsDarkPathTest",
+  "LegendsQuestPlaythroughTest",
+  "LumbridgeDiaryHardTest",
+  "MageArenaPlaythroughTest",
+  "MonksFriendPlaythroughTest",
+  "MorytaniaDiaryHardTest",
+  "MorytaniaShortcutsTest",
+  "MountainDaughterBranchesTest",
+  "MultiNpcCombatTest",
+  "MultilocTransportTest",
+  "NorthWestDiaryEasy2Test",
+  "NorthWestDiaryEasyTest",
+  "NorthWestDiaryElementalsTest",
+  "NpcReachSweepTest",
+  "NpcSpawnStackSweepTest",
+  "PalaceWindowShortcutTest",
+  "PersonalQuestBossTest",
+  "PlainQuestBossBaselineTest",
+  "QueenOfThievesPlaythroughTest",
+  "QuestCompletionVarsTest",
+  "QuestGatedTransportsTest",
+  "QuestJournalCoverageTest",
+  "QuestRewardsCompletionTest",
+  "RantzCaveTest",
+  "RatcatchersPlaythroughTest",
+  "RequirementsTest",
+  "RfdAwowogeiPlaythroughTest",
+  "RfdAwowogeiTest",
+  "RfdEvilDavePlaythroughTest",
+  "RfdFullPlaythroughTest",
+  "RfdGoblinGeneralsPlaythroughTest",
+  "RfdGoblinKitchenTest",
+  "RfdLumbridgeGuidePlaythroughTest",
+  "RfdMountainDwarfPlaythroughTest",
+  "RfdPiratePetePlaythroughTest",
+  "RfdSirAmikPlaythroughTest",
+  "RfdSkrachPlaythroughTest",
+  "ScarRouteLiveTest",
+  "ScarRouteTest",
+  "ServedClimbsTest",
+  "ShadesOfMorttonPlaythroughTest",
+  "SharedNpcTalkTest",
+  "ShortcutBindingsTest",
+  "ShutInLandingsTest",
+  "SignReadTest",
+  "SoulWarsPortalTest",
+  "SpecPlayAllTest",
+  "StationaryNpcSweepTest",
+  "StranglewoodRouteTest",
+  "StrictShantayGateTest",
+  "StrictWalkCorsairDeckTest",
+  "StrictWalkLegendsCaveExitTest",
+  "StrictWalkTwinsTest",
+  "StrongholdToApeAtollTest",
+  "TrapdoorFallbackTest",
+  "TrapdoorPartnersTest",
+  "TrollStrongholdRocksShortcutTest",
+  "TrollheimShortcutsTest",
+  "VarrockDiaryEasyTest",
+  "VarrockDiaryHardTest",
+  "VarrockMuseumActivitiesTest",
+  "WallBeastsTest",
+  "WaterSourcesTest",
+  "WaterbirthRouteTest",
+  "WesternDiaryEasyTest",
+  "WesternDiaryHardTest",
+  "WesternDiaryMediumTest",
+  "WikiAggressionTest",
+  "WikiInstanceMapSpawnsTest",
+  "WildernessDiaryMediumTest",
+  "WildernessDitchWarningTest"
+ ],
+ "selection_source": "affected-tests.txt",
+ "sha": "b353e4df87a80848079b42f24a4fb301e2018e0d",
+ "short": true,
+ "strict": [
+  {
+   "annotations": [
+    {
+     "job": "strict (0)",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+     "job": "strict (0)",
+     "level": "warning",
+     "message": "setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5."
+    },
+    {
+     "job": "strict (2)",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+     "job": "strict (2)",
+     "level": "warning",
+     "message": "setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5."
+    },
+    {
+     "job": "strict (3)",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+     "job": "strict (3)",
+     "level": "warning",
+     "message": "setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5."
+    },
+    {
+     "job": "strict (1)",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    },
+    {
+     "job": "strict (1)",
+     "level": "warning",
+     "message": "setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5."
+    },
+    {
+     "job": "gate",
+     "level": "warning",
+     "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    }
+   ],
+   "conclusion": "success",
+   "jobs": [
+    {
+     "conclusion": "success",
+     "name": "strict (0)"
+    },
+    {
+     "conclusion": "success",
+     "name": "strict (2)"
+    },
+    {
+     "conclusion": "success",
+     "name": "strict (3)"
+    },
+    {
+     "conclusion": "success",
+     "name": "strict (1)"
+    }
+   ],
+   "run": 51528639281,
+   "tree": "1df94db9d6051f2e369b587a1c6352c04f15e40b"
+  }
+ ],
+ "ticket": [
+  {
+   "attempt": 1,
+   "check": "cache_lints",
+   "line": "6 green: completion_vars (step), varbit_width (step), npc_placeholder_models (step), npc_anim_skeletons (step), loc_clickable_check (step), arrival_floors (step)",
+   "ok": true,
+   "rec_attempt": 1,
+   "rec_run": 51534374409,
+   "run": 51534374409,
+   "run_conclusion": "success",
+   "run_event": "workflow_dispatch",
+   "run_sha": "b353e4df87a80848079b42f24a4fb301e2018e0d",
+   "run_status": "completed",
+   "sha": "b353e4df87a80848079b42f24a4fb301e2018e0d",
+   "source": "ci"
+  },
+  {
+   "attempt": 1,
+   "check": "content_steps",
+   "line": "44 steps green (22 fixture steps of main's tools/ci/local_check_inputs.tsv left to Batch boot), 77 s",
+   "ok": true,
+   "rec_attempt": 1,
+   "rec_run": 51534374409,
+   "run": 51534374409,
+   "run_conclusion": "success",
+   "run_event": "workflow_dispatch",
+   "run_sha": "b353e4df87a80848079b42f24a4fb301e2018e0d",
+   "run_status": "completed",
+   "sha": "b353e4df87a80848079b42f24a4fb301e2018e0d",
+   "source": "ci"
+  },
+  {
+   "attempt": 1,
+   "check": "op_new",
+   "line": "no new menu option without a handler (3672 old ones; base scan 3672)",
+   "ok": true,
+   "rec_attempt": 1,
+   "rec_run": 51534374409,
+   "run": 51534374409,
+   "run_conclusion": "success",
+   "run_event": "workflow_dispatch",
+   "run_sha": "b353e4df87a80848079b42f24a4fb301e2018e0d",
+   "run_status": "completed",
+   "sha": "b353e4df87a80848079b42f24a4fb301e2018e0d",
+   "source": "ci"
+  }
+ ],
+ "tree": "1df94db9d6051f2e369b587a1c6352c04f15e40b"
+}

@@ -10,12 +10,26 @@ its own. Written after a full suite went red on something a six-second static ch
   xml <dir>       the full run's report-job checks on that run's results (JUnit XML also at module paths).
   picked <dir>    after a run of the tests affected_tests.py picked: did exactly those run, and the same report checks.
   focused <tasks> <tests>   may this focused run go without base? Prints game=true|false (false = unit tests only).
-  ran <tasks> <tests>       after a focused run: did every pattern find a test that ran, and every module run one?
+  ran <tasks> <tests> [dir] after a focused run: did every pattern find a test that ran, and every module run one? With dir:
+                            the results under dir (the parts of a split run, together).
+  ran-part <tasks> <tests>  one part of a split run: did every pattern of this part find a test that ran (the modules are
+                            judged with all parts together, by `ran ... dir`).
+  split <tasks> <tests>     how focused-integ.yml runs this: one machine, or two when the in-game tests come to over
+                            SPLIT_SECONDS by test_times.tsv (x SLOW_RUNNER, UNKNOWN_SECONDS for a class without a time).
+                            Prints parts=<json [{"n", "tests"}]> and count=<n>; every pattern in exactly one part, and
+                            patterns that can select one class in the same part.
+  merge-parts <src> <dst> <count> <attempt>   a split run's merge: each part's artifact folder under src into dst, one
+                            report per path; malformed XML is red, a report two parts wrote is counted once and red if
+                            either copy is or the copies disagree on what ran; parts 1..count exactly, each from its
+                            newest attempt up to this one. Exit 1 when red, 0 when green.
+  boot-static               focused-integ.yml's boot-static job: every build-free step of Batch boot's boot job (local_check.py,
+                            whole), then FOCUSED-BOOT-STATIC ran/planned; red if any step is red or did not run.
   strict <filter>           the same as focused for a filtered strict run. Names that reach over a third of the quest classes
                             would be a full run without base: refused.
 Exit 1 on any red check, on no tests, and on no quests compared.
 """
 import fnmatch
+import math
 import os
 import re
 import subprocess
@@ -124,13 +138,300 @@ def found(pattern, cls, test):
     return test.startswith("[") and any(rx[1].fullmatch(n) for n in names)  # `[1] ...`: the report lost the test's own name
 
 
-def ran_problems(tasks_text, tests, root="."):
+def switched_off_idle(task, root="."):
+    """Classes of verify_logic.SWITCHED_OFF (the one list verify judges by) that this task's results hold with nothing
+    run: each testcase skipped, as such a class is in CI. -> qualified class names."""
+    module, _, kind = task.rpartition(":")
+    folder = os.path.join(root, *module.strip(":").split(":"), "build", "test-results", kind)
+    out = set()
+    for fn in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if fn.startswith("TEST-") and fn.endswith(".xml"):
+            cases = list(ET.parse(os.path.join(folder, fn)).getroot().iter("testcase"))
+            for c in {t.get("classname") or "" for t in cases}:
+                mine = [t for t in cases if (t.get("classname") or "") == c]
+                if c.split(".")[-1] in verify_logic.SWITCHED_OFF and all(t.find("skipped") is not None for t in mine):
+                    out.add(c)
+    return out
+
+
+def ran_problems(tasks_text, tests, root=".", modules=True):
     by_task = {t: results(t, root) for t in tasks_text.split()}
     every = [x for r in by_task.values() for x in r]
+    idle = {c for t in tasks_text.split() for c in switched_off_idle(t, root)}
     print(f"FOCUSED-EVIDENCE testcases={len(every)} " + " ".join(f"{t}={len(r)}" for t, r in by_task.items()) + f" filter={tests!r}")
+    # A pattern for a switched-off class (verify excuses it when it is in the XML with nothing run) is not "no test ran".
     bad = [f"{p!r} matched no test that ran: is it spelled right?" for p in (x.strip() for x in tests.split(","))
-           if p and not any(found(p, *x) for x in every)]
+           if p and not any(found(p, *x) for x in every) and not any(found(p, c, "-") for c in idle)]
+    if not modules:  # one part of a split run: the modules are judged with all parts together
+        return bad
     return bad + [f"no test ran in {t}: leave it out if nothing in it was meant" for t, r in by_task.items() if not r]
+
+
+SPLIT_SECONDS = 300  # 12-23 (release-10min): over 5 minutes of in-game tests, two machines
+SLOW_RUNNER = 1.3  # a slow runner took x1.7-1.9 of a fast one on the same classes (Weiss 51320747694 vs 51321374123)
+UNKNOWN_SECONDS = 12  # a class test_times.tsv has no time for yet
+
+
+def test_times(path=None):
+    """{class simple name: seconds} of tools/ci/test_times.tsv (the slowest, when two modules share a name)."""
+    out = {}
+    for line in open(path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_times.tsv"), encoding="utf-8"):
+        cells = line.rstrip("\n").split("\t")
+        if line.startswith("#") or len(cells) < 3:
+            continue
+        try:
+            s = float(cells[2])
+        except ValueError:
+            continue
+        name = cells[1].rsplit(".", 1)[-1]
+        out[name] = max(out.get(name, 0.0), s)
+    return out
+
+
+CLASS_PATTERN = re.compile(r"\*([A-Za-z_$][\w$]*)\*?|(?:[a-z_][\w]*\.)+([A-Z_$][\w$]*)")
+
+
+def pattern_seconds(pattern, times):
+    """One class's pattern: `*Name` (what the selection writes), `*Name*` or `pkg.Name`: that class's time x SLOW_RUNNER.
+    Anything else (a method, a wildcard inside, a bare name), or a class without a time: UNKNOWN_SECONDS.
+    12-23: the selection's `*Name` used to count 12 s each, so a focused run was dealt by count (part 4/4 took 11.2 min
+    against 5.6-7.0: InterruptionTest and DialogueTreeWalkTest in one part)."""
+    m = CLASS_PATTERN.fullmatch(pattern.strip())
+    name = m and (m.group(1) or m.group(2))
+    return times[name] * SLOW_RUNNER if name and name in times else UNKNOWN_SECONDS
+
+
+MAX_PARTS = 4  # 12-23 (sub-10): each machine pays ~3-4 min fixed (setup, compile, configuration, install) before tests
+
+
+def part_count(seconds, patterns):
+    """Machines for a run of `seconds` of in-game tests: one per SPLIT_SECONDS started (600.4 s is three), at most
+    MAX_PARTS, never more than patterns (a part with no pattern would run its whole module)."""
+    return max(1, min(MAX_PARTS, patterns, math.ceil(seconds / SPLIT_SECONDS)))
+
+
+def pattern_rx(pattern):
+    """Gradle's --tests pattern as a regex over a class name (only * is special)."""
+    return re.compile(".*".join(map(re.escape, pattern.strip().split("*"))))
+
+
+def selects(pats, names=()):
+    """{pattern: the candidate class names it selects, or None = can't tell}. The candidates: every name the run knows
+    (test_times.tsv) and each pattern's own text with its stars taken out, whole and as its last dotted part."""
+    cands = set(names)
+    for x in pats:
+        bare = x.strip().replace("*", "")
+        cands |= {bare, bare.rsplit(".", 1)[-1]}
+    out = {}
+    for x in pats:
+        m = CLASS_PATTERN.fullmatch(x.strip())
+        # A lower-case name (`*shouldWalk`) is no class: Gradle matches it against method names of any class (12-24 review)
+        if m and (m.group(1) or m.group(2))[0].isupper():
+            rx = pattern_rx(x)
+            out[x] = {c for c in cands if rx.fullmatch(c)}
+        else:
+            out[x] = None
+    return out
+
+
+def overlaps(p, q, names=(), sel=None):
+    """Can one test class be selected by both patterns? `*GatedTransportsTest` and `*QuestGatedTransportsTest` both select
+    QuestGatedTransportsTest (run 51518701506). Fail-closed: a pattern that is not a plain `*Name`, `*Name*` or
+    `pkg.Name` (a method, a star inside) overlaps every other pattern."""
+    sel = sel or selects([p, q], names)
+    if sel[p] is None or sel[q] is None:
+        return True
+    return bool(sel[p] & sel[q])
+
+
+def overlap_groups(pats, names=()):
+    """The patterns in groups: two that can select one class are in one group (and so in one part)."""
+    sel = selects(pats, names)
+    group = {x: i for i, x in enumerate(pats)}
+    for i, p in enumerate(pats):
+        for q in pats[i + 1:]:
+            if group[p] != group[q] and overlaps(p, q, names, sel):
+                old, new = group[q], group[p]
+                for x in pats:
+                    if group[x] == old:
+                        group[x] = new
+    out = {}
+    for x in pats:
+        out.setdefault(group[x], []).append(x)
+    return list(out.values())
+
+
+def split_parts(tasks_text, tests, times):
+    """The --tests patterns of each machine: one part (all of them), or part_count parts of about equal time (the longest
+    first, each to the part with least so far, then the one with fewest patterns) when the run is in game, has two
+    patterns or more and comes to over SPLIT_SECONDS. Every pattern is in exactly one part, in its given order. Patterns
+    that can select one class stay in one part (overlap_groups): split, one class ran on two machines and the merge's
+    one folder kept the shorter report over the longer one (run 51518701506, 12-24)."""
+    # A pattern given twice counts once (12-23 review): else one part could get nothing and run its whole module.
+    pats = list(dict.fromkeys(x.strip() for x in tests.split(",") if x.strip()))
+    ingame = any(x.endswith(":integration") for x in tasks_text.split())
+    secs = {x: pattern_seconds(x, times) for x in pats}
+    if not ingame or len(pats) < 2 or sum(secs.values()) <= SPLIT_SECONDS:
+        return [tests]
+    groups = overlap_groups(pats, times)
+    n = part_count(sum(secs.values()), len(groups))
+    if n == 1:  # one group: the input as given, like any one-part run (spaces, a trailing comma and a repeat kept)
+        return [tests]
+    load, count, part = [0.0] * n, [0] * n, {}
+    gsecs = [sum(secs[x] for x in g) for g in groups]
+    for gi in sorted(range(len(groups)), key=lambda i: (-gsecs[i], pats.index(groups[i][0]))):
+        # fewest patterns breaks a tie: zero-time classes would otherwise all land on one part and leave another empty
+        k = min(range(n), key=lambda i: (load[i], count[i], i))
+        load[k], count[k] = load[k] + gsecs[gi], count[k] + len(groups[gi])
+        for x in groups[gi]:
+            part[x] = k
+    return [",".join(x for x in pats if part[x] == k) for k in range(n)]
+
+
+def parts_problems(tests, parts, names=()):
+    """Why a split is wrong (empty = right): more than MAX_PARTS, an empty part, a pattern in two parts or in none, one
+    that no input named, or two patterns in different parts that can select one class (overlaps). A one-part run must be
+    the patterns exactly as given."""
+    cross = []
+    if len(parts) > 1:
+        where = {x.strip(): i for i, p in enumerate(parts, 1) for x in p.split(",") if x.strip()}
+        pats = list(where)
+        sel = selects(pats, names)
+        for i, p in enumerate(pats):
+            for q in pats[i + 1:]:
+                if where[p] != where[q] and overlaps(p, q, names, sel):
+                    cross.append(f"{p} (part {where[p]}) and {q} (part {where[q]}) can select one class: one class on two machines")
+    return cross + _parts_shape(tests, parts)
+
+
+PART_DIR_RX = re.compile(r"focused-part-xml-[0-9a-f]{40}-(\d+)-(\d+)")
+
+
+def pick_parts(names, count, attempt):
+    """([folder per part 1..count], problems): each part's artifact from the newest attempt up to this one. A rerun of
+    the merge alone, or of failed parts only, finds the parts that did not run again under an earlier attempt's name
+    (job 159221928003 found 0 of 3 when it asked only its own attempt)."""
+    best = {}
+    for d in names:
+        m = PART_DIR_RX.fullmatch(d)
+        if not m:
+            return [], [f"{d}: not a focused-part-xml-<sha>-<attempt>-<part> folder"]
+        a, n = int(m.group(1)), int(m.group(2))
+        if a <= attempt and (n not in best or a > best[n][0]):
+            best[n] = (a, d)
+    want = list(range(1, count + 1))
+    bad = [f"part {n}: no results in attempts 1-{attempt}" for n in want if n not in best]
+    bad += [f"part {n}: results, but the run has {count} parts" for n in sorted(best) if n not in want]
+    return [best[n][1] for n in want if n in best], bad
+
+
+def merge_parts(src, dst, count, attempt):
+    """focused-integ.yml's merge (12-24, run 51518701506): each part's artifact in its own folder under [src], merged into
+    [dst] with one report per file path. Downloading every part into ONE folder let a shorter copy of a report land on a
+    longer one and leave its tail. Here every copy is read on its own first: a copy that is not well-formed XML is red;
+    the same report from two parts (one class on two machines) is counted once, and each copy must be green: a red copy
+    is red, and it is the copy kept; copies that disagree on what ran are red. Exactly parts 1..count, each from its
+    newest attempt up to [attempt] (pick_parts). -> (problems, lines)"""
+    import shutil
+    if os.path.exists(dst) and os.listdir(dst):
+        return [f"{dst} is not empty: the merge writes a fresh folder"], []
+    copies, lines = {}, []
+    parts = sorted(d for d in os.listdir(src) if os.path.isdir(os.path.join(src, d))) if os.path.isdir(src) else []
+    parts, bad = pick_parts(parts, count, attempt)
+    if bad:
+        return bad, []
+    lines.append("FOCUSED-PARTS " + " ".join(f"{i}={d.rsplit('-', 2)[1]}" for i, d in enumerate(parts, 1)) + f" (attempt per part, this is {attempt})")
+    for part in parts:
+        base = os.path.join(src, part)
+        for dirpath, _dirs, files in os.walk(base):
+            for fn in sorted(files):
+                if not (fn.startswith("TEST-") and fn.endswith(".xml")):
+                    continue
+                path = os.path.join(dirpath, fn)
+                rel = os.path.relpath(path, base).replace(os.sep, "/")
+                try:
+                    root = ET.parse(path).getroot()
+                except ET.ParseError as e:
+                    bad.append(f"{part}/{rel}: not well-formed XML ({e})")
+                    continue
+                cases = list(root.iter("testcase"))
+                red = any(t.find("failure") is not None or t.find("error") is not None for t in cases)
+                # what the copy says ran: each test by class and name, and whether it was skipped
+                said = sorted((t.get("classname") or "", t.get("name") or "", t.find("skipped") is not None) for t in cases)
+                copies.setdefault(rel, []).append((part, path, red, said))
+    for rel, cs in sorted(copies.items()):
+        if len(cs) > 1:
+            reds = [c[0] for c in cs if c[2]]
+            lines.append(f"FOCUSED-DUP {rel} parts={','.join(c[0] for c in cs)} tests={','.join(str(len(c[3])) for c in cs)} "
+                         f"red={','.join(reds) or 'none'} (counted once)")
+            if reds:
+                bad.append(f"{rel}: red in {', '.join(reds)} (the same class ran in {len(cs)} parts; a red copy is red)")
+            if len({tuple(c[3]) for c in cs}) > 1:  # 12-24 review: which copy is kept must never decide what ran
+                bad.append(f"{rel}: the copies disagree on what ran ("
+                           + "; ".join(f"{c[0]}: {len(c[3])} tests, {sum(s for _c, _n, s in c[3])} skipped" for c in cs)
+                           + "): the same class in two parts must report the same tests")
+        keep = next((c for c in cs if c[2]), cs[0])
+        out = os.path.join(dst, *rel.split("/"))
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        shutil.copyfile(keep[1], out)
+    lines.append(f"FOCUSED-MERGE parts={len(parts)} reports={len(copies)} copies={sum(map(len, copies.values()))} "
+                 f"dups={sum(len(c) > 1 for c in copies.values())} bad={len(bad)}")
+    return bad, lines
+
+
+def _parts_shape(tests, parts):
+    pats = list(dict.fromkeys(x.strip() for x in tests.split(",") if x.strip()))
+    if len(parts) == 1:
+        return [] if parts[0] == tests else [f"one part, but not the patterns as given: {parts[0]!r}"]
+    bad = [f"{len(parts)} parts, more than {MAX_PARTS}"] if len(parts) > MAX_PARTS else []
+    seen = {}
+    for i, p in enumerate(parts, 1):
+        got = [x for x in p.split(",") if x.strip()]
+        if not got:
+            bad.append(f"part {i} is empty (it would run its whole module)")
+        for x in got:
+            seen.setdefault(x, []).append(i)
+    bad += [f"{x} in parts {v}" for x, v in seen.items() if len(v) > 1]
+    bad += [f"{x} in no part" for x in pats if x not in seen]
+    bad += [f"{x} in part {seen[x]} but not asked for" for x in seen if x not in pats]
+    return bad
+
+
+def boot_static_problems(plan_text, run_text, rc):
+    """focused-integ.yml's boot-static job: local_check.py --list planned N run steps; the real run must have run all N,
+    none red, none scoped away, nothing unclassified, and exited 0. A step skipped without a word is red."""
+    planned = len(re.findall(r"^LOCAL-CHECK-PLAN run ", plan_text, re.M))
+    last = re.findall(r"^LOCAL-CHECK steps=(\d+) ran=(\d+) red=(\d+) skipped=(\d+) scoped=(\d+) unclassified=(\d+)", run_text, re.M)
+    if not last:
+        return planned, 0, ["boot static steps: local_check.py printed no summary line"]
+    _, ran, red, _, scoped, uncl = map(int, last[-1])
+    bad = []
+    if planned < 1:
+        bad.append("boot static steps: local_check.py --list planned no step")
+    if ran != planned:
+        bad.append(f"boot static steps: {ran} ran, {planned} planned")
+    if red or scoped or uncl:
+        bad.append(f"boot static steps: red={red} scoped={scoped} unclassified={uncl}")
+    if rc and not bad:
+        bad.append(f"boot static steps: local_check.py exit {rc}")
+    return planned, ran, bad
+
+
+def boot_static():
+    """-> exit code. Runs the boot job's static steps whole (never --changed) and checks the count."""
+    plan = subprocess.run([sys.executable, "-I", "tools/ci/local_check.py", "--list"], capture_output=True, text=True)
+    # Streamed line by line, so a job stopped at its timeout still shows the step that hung.
+    lines = []
+    with subprocess.Popen([sys.executable, "-I", "-u", "tools/ci/local_check.py"], stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True) as p:
+        for line in p.stdout:
+            print(line, end="", flush=True)
+            lines.append(line)
+    planned, ran, bad = boot_static_problems(plan.stdout, "".join(lines), p.returncode)
+    for x in bad:
+        print("::error::" + x)
+    print(f"FOCUSED-BOOT-STATIC {ran}/{planned} {'RED' if bad else 'green'}")
+    return 1 if bad else 0
 
 
 def quest_classes():
@@ -426,8 +727,45 @@ def main(argv):
         if cmd == "focused" and not bad:
             print("game=" + ("false" if argv[1].split() and all(t.endswith(":test") for t in argv[1].split()) else "true"))
         return 1 if bad else 0
-    if cmd == "ran" and len(argv) == 3:
-        bad = ran_problems(argv[1], argv[2])
+    if cmd == "split" and len(argv) == 3:
+        import json
+        times = test_times()
+        parts = split_parts(argv[1], argv[2], times)
+        bad = parts_problems(argv[2], parts, times)
+        pats = list(dict.fromkeys(x.strip() for x in argv[2].split(",") if x.strip()))
+        unread = [p for p, s in selects(pats, times).items() if s is None]
+        if unread and len(pats) > 1:  # 12-24 review S3: say which pattern kept the run together, never silently
+            print(f"SPLIT-UNREAD {', '.join(unread)[:300]}: which classes they select can't be told, so each shares a part "
+                  "with every other pattern", file=sys.stderr)  # stderr: stdout is the job's $GITHUB_OUTPUT
+        for x in bad:  # fail closed: a wrong split never reaches the machines
+            print("::error::split: " + x)
+        if bad:
+            return 1
+        print("parts=" + json.dumps([{"n": i + 1, "tests": x} for i, x in enumerate(parts)]))
+        print(f"count={len(parts)}")
+        return 0
+    if cmd == "merge-parts" and len(argv) != 5:
+        print("::error::merge: merge-parts <src> <dst> <count> <attempt>")
+        return 1
+    if cmd == "merge-parts":
+        try:
+            count, attempt = int(argv[3]), int(argv[4])
+        except ValueError:
+            print("::error::merge: count and attempt must be numbers")
+            return 1
+        bad, lines = merge_parts(argv[1], argv[2], count, attempt)
+        for x in lines:
+            print(x)
+        for x in bad:
+            print("::error::merge: " + x)
+        return 1 if bad else 0
+    if cmd == "ran-part" and len(argv) == 3:
+        bad = ran_problems(argv[1], argv[2], modules=False)
+        for x in bad:
+            print("::error::" + x)
+        return 1 if bad else 0
+    if cmd == "ran" and len(argv) in (3, 4):
+        bad = ran_problems(argv[1], argv[2], *argv[3:4])
         for x in bad:
             print("::error::" + x)
         return 1 if bad else 0
@@ -438,6 +776,8 @@ def main(argv):
             print("COMPILE-TESTS a build file names an unknown module: every test set", file=sys.stderr)
         print(" ".join(compile_tasks(changed_files(*argv[1:2]), graph=graph)))
         return 0
+    if cmd == "boot-static":
+        return boot_static()
     if cmd == "tasks":
         changed = changed_files(*argv[1:2])
         print(" ".join(tasks(changed, has_tests)))

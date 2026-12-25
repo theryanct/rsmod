@@ -1,0 +1,221 @@
+# Duke Sucellus (the Ghorrock Prison asylum), post-quest. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Facts: Wiki "Duke Sucellus" + "Duke Sucellus/Strategies" (battle phase):
+# - In melee range, diagonals too: icicles, "a standard attack", up to 11 (5 with Protect from Melee); "shortly
+#   afterwards" his slam on the icicles, 1x1, up to 56 (42 with it), always hits; it "does not reach diagonally".
+# - Out of melee range: a blue projectile up to 48, "slightly less damage with Protect from Magic" (the share:
+#   estimate).
+# - Freezing Gaze every fifth standard attack ("Duke Sucellus turns his gaze upon you..."): "If the player is not
+#   standing directly behind a pillar 5 ticks (3 seconds) after the attack is initiated, the player will take up to
+#   101 damage" (Duke Sucellus/Strategies); else "You manage to avoid Duke Sucellus' gaze." Counted from his attack's
+#   tick as 0: judged and landing on tick 5 (delay = 5), where the player stands as that tick begins. No word of
+#   distance or anything else changing it: 0 to 101, typeless.
+# - Gas Flare at the vent nearest the player: three standard attacks after the first gaze, then every 5 (above 75%),
+#   4 (above 25%), 3 (below); never straight after a gaze; one flare above 50% (242), two below. Up to 12.
+# - Below 25% (121) he enrages: one tick faster, a 4-tick cycle.
+# His melee rolled from his stats is 56 ((345 + 9) * (38 + 64) / 640), the infobox's melee: the slam's. The icicles'
+# own 11 is a special's as_attack hits, so they are his attack (the gaze and flare count them; the slam follows them).
+# Not built (rsmod-backlog#1485): the preparation phase (he sleeps until fed two arder-musca poisons; here he is awake
+# as the player enters), with its extremities' and falling ice's freeze; Awakened; the DT2 gate (DT2 isn't built; the
+# owner's call: unlocks stay; as Vardorvis); the perfect-kill loot; the slayer helmet and gas mask on the gas; the Ward
+# of Arceuus; his icicles at a diagonal (the template's reach is beside him only: there he casts magic) and over 3x3
+# (here the target only); the flares' quicker cycle from the next flare on at 75% and 25% (here at once); demonbane
+# weapons at 70% (Arclight +49%; here the full bonus: the npc config has no key for the demonbane_resistant param
+# yet, rsmod-backlog#1513); the gaze's warning as a game message (it is said overhead, as every telegraph_text).
+key = "duke_sucellus"
+index = 47
+display = "Duke Sucellus"
+kc_key = "duke sucellus"
+wiki_page = "Duke_Sucellus"
+hooks = ["spec_attacks"]
+
+[npc]
+main = "duke_sucellus_awake"
+variants = []
+size = 7
+respawn_ticks = 20
+# His own death (npc_duke_sucellus01_death_01, npcs.toml) has no frame data in the cache (rig 2134, all ten of his
+# seqs): estimate 5, as Vardorvis and Amoxliatl (the Wiki: he "remains 'dead' for a few seconds"). npc_anim_skeletons_allow.tsv
+# names this line.
+death_ticks = 5
+aggressive = true
+
+[stats.normal]
+hitpoints = 485
+attack = 300
+strength = 345
+defence = 275
+magic = 310
+ranged = 0
+attack_bonus = 200
+strength_bonus = 38
+magic_bonus = 150
+ranged_bonus = 0
+def_stab = 255
+def_slash = 45
+def_crush = 190
+def_magic = 440
+def_light = 320
+def_standard = 320
+def_heavy = 320
+# Wiki (awake): poison resistance 0, venom resistance "Poison" (venom poisons him instead).
+immune_poison = false
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Icicles: beside him (distance near; the Wiki's diagonals are not built, see above). Their own 11 (the row's max_hit is the infobox's melee, 56,
+# which is the slam's): Protect from Melee leaves 5 ("reduces the icicles' damage by 50%"; 55 so 11 -> 5).
+[[attacks]]
+name = "icicles"
+style = "melee_crush"
+max_hit = 56
+range = 1
+speed = 5
+anim = "npc_duke_sucellus01_attack_melee_01"
+distance = "near"
+special = "icicles"
+
+# Below 25%: the same icicles a tick faster (a special keeps its own speed; the phase's speed covers his magic).
+[[attacks]]
+name = "icicles_enraged"
+style = "melee_crush"
+max_hit = 56
+range = 1
+speed = 4
+anim = "npc_duke_sucellus01_attack_melee_01"
+distance = "near"
+special = "icicles"
+
+# Out of his reach: "deals slightly less damage with Protect from Magic" (25: estimate).
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 48
+range = 12
+speed = 5
+anim = "npc_duke_sucellus01_magic_attack_01"
+projectile = "vfx_duke_sucellus_attack_magic_projectile_01"
+impact_spotanim = "vfx_duke_sucellus_attack_magic_projectile_impact_01"
+distance = "far"
+prayer_blocks = 25
+
+# "This attack takes 6 ticks in total."
+[[attacks]]
+name = "freezing_gaze"
+style = "typeless"
+max_hit = 101
+range = 20
+speed = 6
+anim = "npc_duke_sucellus01_sight_attack_01"
+special = "freezing_gaze"
+
+[[attacks]]
+name = "gas_flare"
+style = "typeless"
+max_hit = 12
+range = 20
+speed = 5
+anim = "npc_duke_sucellus01_magic_attack_faster01"
+special = "gas_flare"
+
+[[phases]]
+attacks = ["icicles", "magic", "freezing_gaze", "gas_flare"]
+
+# Below 25% (121): "attacking one tick faster to start on a 2.4 second (4 tick) cycle".
+[[phases]]
+below_hp_percent = 25
+speed = 4
+attacks = ["icicles_enraged", "magic", "freezing_gaze", "gas_flare"]
+
+# "a standard attack and can occasionally miss": the player's defence counts (as_attack).
+[[specials]]
+name = "icicles"
+trigger = { passive = true }
+immediate = true
+
+[[specials.effects]]
+effect = "hits"
+params = { as_attack = true, hits = [{ style = "melee_crush", max_hit = 11, delay = 1, prayer_blocks = 55 }] }
+
+# The slam: after his melee only (the icicles), on the tile the player stood on, 2 ticks later (estimate: "shortly
+# afterwards"; the fork's 2), up to 56, 42 through Protect from Melee (25), always hits. He slams only after
+# icicles beside him, so never on a diagonal tile ("his slam attack does not reach diagonally").
+[[specials]]
+name = "slam"
+trigger = { on_attack_percent = 100, after_style = "melee" }
+
+[[specials.effects]]
+effect = "scatter_strikes"
+params = { count = [1, 1], radius = 0, land_ticks = 2, damage = [0, 56], style = "melee", prayer_blocks = 25, spotanim = "vfx_duke_sucellus_attack_melee_spotanim_tile_01" }
+
+# Every fifth standard attack. Behind a pillar (no line of sight from him on the real map) it misses.
+[[specials]]
+name = "freezing_gaze"
+trigger = { between_attacks = [5, 5], group = "gaze" }
+immediate = true
+telegraph_text = "<col=a53fff>Duke Sucellus turns his gaze upon you...</col>"
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ style = "typeless", max_hit = 101, delay = 5, unless_hidden = true, hidden_message = "<col=229628>You manage to avoid Duke Sucellus' gaze.</col>" }] }
+
+# The vents: the nine dt2_duke_floor_vent locs' middles (cache, 3036 + 3 col, 6442 + 4 row). The gas: 3x3 on the
+# vent, 10 ticks (estimate: "a few seconds"), up to 12 each tick, 4 prayer (the preparation phase's vents, Wiki). Its
+# cloud: the vent spotanims (no gas loc in the cache). The second flare, below 50%: the next nearest vent.
+[[specials]]
+name = "gas_flare"
+trigger = { between_attacks = [5, 5], group = "flare", first_after = 8, by_hp = [[75, 4], [25, 3]], not_after = ["freezing_gaze"] }
+immediate = true
+
+[[specials.effects]]
+effect = "lasting_pool"
+params = { at_nearest = [[3036, 6442], [3039, 6442], [3042, 6442], [3036, 6446], [3039, 6446], [3042, 6446], [3036, 6450], [3039, 6450], [3042, 6450]], nearest = 1, spread = 1, delay_ticks = 2, ticks = 10, damage = [0, 12], prayer_drain = 4, spotanim = "spotanim_duke_vent_01_spawn_01", end_spotanim = "spotanim_duke_vent_01_despawn_01" }
+
+[[specials.effects]]
+effect = "lasting_pool"
+params = { at_nearest = [[3036, 6442], [3039, 6442], [3042, 6442], [3036, 6446], [3039, 6446], [3042, 6446], [3036, 6450], [3039, 6450], [3042, 6450]], nearest = 2, spread = 1, delay_ticks = 2, ticks = 10, damage = [0, 12], prayer_drain = 4, below_hp_percent = 50, spotanim = "spotanim_duke_vent_01_spawn_01", end_spotanim = "spotanim_duke_vent_01_despawn_01" }
+
+[arena]
+# The asylum (cache): walkable 3030-3048 x 6435-6458; his alcove 3036-3042 x 6454-6458 (the fork's spawn 3036,6452,
+# size 7); pillars ghorrock_stone01_pillar06 (3x1) at x 3033/3043, z 6440/6444/6452. In and out through the asylum
+# gates (dt2_ghorrock_gate_boss, 3039,6433); the corridor south of them leads to the stairs up to the Ghorrock Dungeon.
+# The area starts at the gates' own tile, 6433: their wall is on its south edge, so the player opens them from
+# inside standing there (DukeSucellusFightTest, CI 51268238830: from 6433 the Open led back in).
+area = [[3029, 6433], [3049, 6458], 0]
+spawn = [3036, 6452, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "dt2_ghorrock_gate_boss", op = "Open", land = [3039, 6435, 0] }
+exit = { kind = "via_entry", land = [3039, 6431, 0] }
+safe_logout = [3039, 6431, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+# Stand-ins for quests that aren't built (multilocs whose option shows only as the quest goes on; their option forms
+# are placed, every player sees them, no quest varbit is written): the Salt Mine's cave exit shows Enter from Secrets of
+# the North 53 (rsmod-backlog#227), the dungeon's Heavy Door Enter and his tablet Read as Desert Treasure II goes on
+# (rsmod-backlog#229). Each comes out when its quest is built.
+stand_ins = [
+  { from = "my2arm_mine_wall_cave_exit_02", into = "my2arm_mine_wall_cave_exit_02_vis", at = [2845, 10332, 0] },
+  { from = "dt2_ghorrock_entry", into = "dt2_ghorrock_entry_op", at = [2926, 10354, 0] },
+  { from = "duke_sucellus_scoreboard", into = "duke_sucellus_scoreboard_op", at = [3041, 6430, 0] },
+]
+# His tablet (duke_sucellus_scoreboard 46091) is a multiloc with no options of its own: they are on its children, the
+# Read form 47563 (placed by the stand-in above) and the Awakened form 47564, so the notices name the children, as
+# Vardorvis's do. Read: his scoreboard with the player's kill count; Read (Awakened): the Awakened column, 0.
+notices = [
+  { loc = "duke_sucellus_scoreboard_op", op = "Read", scoreboard = "duke_sucellus_scoreboard" },
+  { loc = "duke_sucellus_scoreboard_op_awakened", op = "Read", scoreboard = "duke_sucellus_scoreboard" },
+  { loc = "duke_sucellus_scoreboard_op_awakened", op = "Read (Awakened)", scoreboard = "duke_sucellus_scoreboard", awakened = true },
+]
+
+[drops]
+table = "12191"
+
+[tips]
+lines = [
+  "In his reach he raises icicles, then slams the tile you stood on: step off it.",
+  "When he turns his gaze on you, get behind a pillar before it lands.",
+  "Move away from the vent he spits gas at: it hurts and drains your prayer every tick you stand in it.",
+]

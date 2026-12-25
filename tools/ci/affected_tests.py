@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
 """Which in-game tests does this change need? Used for item/ runs, worker branches and releases (integ/**).
 
-A release runs only the tests it touches (Ryan 2026-12-19); the daily run on main runs everything. From
+A release runs only the tests it touches (2026-12-19); the daily run on main runs everything. From
 `git diff --name-only <base>...HEAD`, every changed file must be covered by one of these rules:
-  core      tools/ci/core_paths.tsv (one list, one reason per line): everything runs.
+  tools     (#1531) every changed file is one tools_only.classify() calls "tools" (tools/ci/tools_only_paths.tsv, fail
+            closed: a file on no `tools` row, or on a `full` row, is not): the standard set (tools/ci/standard_set.txt,
+            the entry round's tests), each of its names found as a test class of one of its modules. This comes first:
+            a tool on the core list below that the list allows runs the standard set, not everything.
+  core      tools/ci/core_paths.tsv (one list, one reason per line): everything runs. One exception (#1530 item 9):
+            sweeps.tsv when its change only adds well-formed rows for tests the change adds (short_release.sweeps_form).
+  gate      (12-24, #396/#397) a changed file under tools/ or .github/ that short_release.blocked() blocks (its BLOCKED
+            rule and rule 2b, called here, never copied): everything runs. Such a release can't go short, and in any
+            other mode its count needs the laptop record (release_count), so the long run is its count (full_count).
+            Any error in that call: everything runs. sweeps.tsv keeps its own rule above.
   module    content/<...>/<module>: that module's own tests, plus every quest test that imports its packages
             (content/quests: the changed quest's package).
   uses      any Kotlin file in api/, content/ or server/: the tests that use it, directly or through one other file (uses.py).
@@ -30,6 +39,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tools_only  # noqa: E402
 import uses  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,10 +58,37 @@ PKG_RX = re.compile(r"^package\s+([\w.]+)", re.M)
 IMPORT_RX = re.compile(r"^import\s+([\w.]+)", re.M)
 CLASS_RX = re.compile(r"^(?:internal\s+|private\s+)?class\s+(\w+)", re.M)
 OUT = os.path.join(".data", "ci", "affected-tests.txt")
+SWEEPS = "tools/ci/sweeps.tsv"
 
 
 def git(*args):
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
+
+def gate_files(base, changed, sr=None):
+    """[(path, why)] of the changed files under tools/ or .github/ (sweeps.tsv aside: its own rule) that
+    short_release.blocked() blocks, on the real diff merge-base(base, HEAD)..HEAD with rule 2b's rows. Fails closed: any
+    error is one entry naming it, so everything runs."""
+    tooling = [c for c in changed if c.startswith(tools_only.PREFIXES) and c != SWEEPS]
+    if not tooling:
+        return []
+    try:
+        if sr is None:
+            import short_release as sr  # noqa: PLC0415 (its BLOCKED rule and rule 2b, never a copy)
+        mb = git("merge-base", base, "HEAD").strip()
+        mine = set(tooling)
+        every = sr.changes(mb, "HEAD")
+        rows = [x for x in every if x[0] in mine]
+        missing = mine - {p for p, _, _ in rows}
+        if missing:
+            return [(sorted(missing)[0], "not in the diff's numstat (can't be judged)")]
+        # rule 2b reads the release's own bosses and quests from EVERY changed path, as short_release.check() gives it
+        out = sr.blocked(rows, [], sr.row_rules(mb, "HEAD", [p for p, _, _ in every]))
+        if not isinstance(out, list):
+            return [(tooling[0], f"the gate rule gave no list ({type(out).__name__})")]
+        return out
+    except Exception as e:  # noqa: BLE001 - fail closed
+        return [(tooling[0], f"the gate rule could not be read ({type(e).__name__}: {str(e)[:80]})")]
 
 
 def module_of(path):
@@ -182,6 +219,295 @@ def name_hits(names):
     return pkgs, tests
 
 
+DEATH_RES = "api/death/src/main/resources/org/rsmod/api/death/"
+DROP_TABLES, CLUE_DROPS = DEATH_RES + "drop_tables.tsv", DEATH_RES + "clue_drops.tsv"
+HEADS = ("table", "shared")  # drop_tables.tsv: a block starts at `table <npc id>` or `shared <name>`
+
+
+NPC_SYMS = "content/other/gallery/src/main/resources/org/rsmod/content/other/gallery/npcs.tsv"  # id, symbol, name
+# What a drop_tables.tsv block holds besides its head (NpcDropTables.kt); any other kind of row: the wide pick.
+DROP_ROWS = ("main", "sharedref", "tertiary", "always", "alwaysref", "rolls")
+# The test that loads the whole real table. It shares api/death with both files, so the module's own tests pick it on
+# every change to them (no pick of its own here: release_plan_test's drop_rows_cases pin that it is picked).
+DROP_LOAD_TEST = "AmoxliatlDropTableTest"
+# clue_drops.tsv narrows only when the judged tree holds this test and it loads the real file through ClueDrops (review
+# 3a D): the picker's reading is then not the only guard. Until a content item brings it, a clue change is judged wide.
+CLUE_LOAD_TEST = "ClueDropsLoadTest"
+CLUE_LOAD_MARKS = ("ClueDrops.load", "clue_drops.tsv")
+# Tests that take every boss spec (they fight, place or load each boss, naming none): picked with every narrow drop pick,
+# since a new npc's table reaches them without its symbol (review 3a B). release_plan_test fails when a test reads every
+# spec and is not on this list.
+EVERY_SPEC_MARK = re.compile(r"\bBossSpecLoader\s*\.\s*(?:loadAll|loadQuestBosses)\s*\(")
+EVERY_SPEC_TESTS = frozenset({
+    "BossEveryAttacksTest", "BossRegistryTest", "BossSafeLogoutTileTest", "BossSpecFightTest", "BossSpecLoadTest",
+    "BossSpecQueuedHitsTest", "BossStandInsMapTest", "BossToolkitKeysTest", "CrashSiteFenceTest", "DemonicGorillaFightTest",
+    "GiantMoleBurrowTest", "ScurriusFightTest", "SelfStartingBossesTest",
+})
+
+
+def clue_load_test(files):
+    """The path of CLUE_LOAD_TEST in [files] ({path: source}) when it loads the real clue file through ClueDrops, else None."""
+    for p, k in files.items():
+        if k.is_test and os.path.basename(p) == CLUE_LOAD_TEST + ".kt" and all(m in k.text for m in CLUE_LOAD_MARKS):
+            return p
+    return None
+
+
+def _cells(text):
+    """The rows of a drop file as the loaders read them: comment cut, line trimmed, blank lines skipped, cells trimmed."""
+    # Lines end only at LF, CR or CRLF, as readLines() ends them (review 3a A): str.splitlines() also cuts at form feeds,
+    # U+0085, U+2028 and other characters the loader keeps inside a line.
+    return [[c.strip() for c in l.split("#", 1)[0].strip().split("\t")] for l in re.split(r"\r\n|\r|\n", text)
+            if l.split("#", 1)[0].strip()]
+
+
+PLAIN_RX = re.compile(r"[\t\n\r\x20-\x7e]*")
+
+
+def _int(cell):
+    """The cell as Kotlin's String.toInt() reads a plain id or count here, else None (unsure: the wide pick)."""
+    return int(cell) if re.fullmatch(r"\d{1,9}", cell) else None
+
+
+def _drop_blocks(text):
+    """drop_tables.tsv as NpcDropTables.kt reads it: [(head, rows)], a block running from its `table`/`shared` line to
+    the next one (blank lines and comments end nothing). head: ("table", (ids...)) / ("shared", name); rows before the
+    first head get head None. None when a head or a row can't be read the way the loader reads it."""
+    out = [(None, [])]
+    for r in _cells(text):
+        if r[0] in HEADS:
+            if len(r) < 2 or not r[1]:
+                return None
+            if r[0] == "table":
+                ids = tuple(_int(i) for i in r[1].split(","))
+                if None in ids:
+                    return None
+                out.append((("table", ids), []))
+            else:
+                out.append((("shared", r[1]), []))
+        elif r[0] in DROP_ROWS:
+            out[-1][1].append(tuple(r))
+        else:
+            return None
+    return out
+
+
+def _clue_rows(text):
+    """clue_drops.tsv's `clue` rows as ClueDrops.kt reads them: (tier, npc ids, num, den). None when one would not load
+    (fewer than five cells, an id, numerator or denominator that isn't a plain number, a denominator of 0)."""
+    out = []
+    for r in _cells(text):
+        if r[0] != "clue":
+            continue
+        if len(r) < 5:
+            return None
+        ids = tuple(_int(i) for i in r[2].split(","))
+        num, den = _int(r[3]), _int(r[4])
+        if None in ids or num is None or not den:
+            return None
+        out.append((r[1], ids, num, den))
+    return out
+
+
+def _added(old, new):
+    """The items of [new] that aren't [old]'s, when [new] is [old] in its order with items put in between; else None."""
+    added, i = [], 0
+    for x in new:
+        if i < len(old) and x == old[i]:
+            i += 1
+        else:
+            added.append(x)
+    return added if i == len(old) else None
+
+
+def npc_symbols(ids):
+    """{npc id: symbol} for [ids] from the gallery's npc list (the cache's names); an id it lacks is left out."""
+    want, out = {str(i) for i in ids}, {}
+    for l in re.split(r"\r\n|\r|\n", show("HEAD", NPC_SYMS)):  # lines end only at LF / CR (finding 4)
+        p = l.split("\t")
+        if len(p) > 1 and p[0] in want and p[1].strip():  # an empty symbol cell is no symbol (review 3a E)
+            out[int(p[0])] = p[1].strip()
+    return out
+
+
+def added_drop_keys(base, path, sources_text):
+    """#1530 item 10. drop_tables.tsv or clue_drops.tsv where the change only ADDS whole new entries -> {"ids": the new npc
+    ids, "names": their npc symbols, "shared": the new shared table names}. Both files are read the way their loaders
+    read them (NpcDropTables.kt, ClueDrops.kt), old and new: every old block (or clue row) must still be there with the
+    same rows in the same order, so nothing was edited, removed or put inside a block; every added head's ids (lists
+    split and trimmed) and every added clue row's ids are new to the file, and no two added entries share one; every
+    added row is of a kind the loader reads, clue rows with the numbers it reads. None otherwise, and None when an id
+    has no npc symbol or a main script names a new shared table: then the file is judged as before, by every name in
+    its changed rows. sources_text: [(path, text)] of the main (non-test) sources."""
+    mb = git("merge-base", base, "HEAD").strip()
+    old_text, new_text = show(mb, path), show("HEAD", path)
+    # Only tab, LF, CR and printable ASCII (SHIP 3.3 finding 1): any other character may trim, split or compare one way
+    # here and another in the Kotlin loader (U+0085: Python's strip() drops it, Kotlin's trim() keeps it). Such a file
+    # is judged wide, by every name in its changed rows; no table of look-alike whitespace to keep up.
+    if not all(PLAIN_RX.fullmatch(t) for t in (old_text, new_text)):
+        return None
+    ids, shared = [], []
+    if path == DROP_TABLES:
+        old, new = _drop_blocks(old_text), _drop_blocks(new_text)
+        added = None if old is None or new is None else _added(old, new)
+        if added is None:
+            return None
+        if any(head is None for head, _rows in added):
+            return None  # rows before the first head
+        had_ids = {i for head, _ in old if head and head[0] == "table" for i in head[1]}
+        had_shared = {head[1] for head, _ in old if head and head[0] == "shared"}
+        had_shared |= {r[1] for _h, rows in old for r in rows if r[0] in ("sharedref", "alwaysref") and len(r) > 1}
+        for (kind, key), _rows in added:
+            if kind == "table":
+                if set(key) & had_ids or len(set(key)) != len(key) or set(key) & set(ids):
+                    return None  # an npc that has a table already: the later block would replace it
+                ids += key
+            elif key in had_shared or key in shared:
+                return None
+            else:
+                shared.append(key)
+    elif path == CLUE_DROPS:
+        old, new = _clue_rows(old_text), _clue_rows(new_text)
+        added = None if old is None or new is None else _added(old, new)
+        if not added:
+            return None
+        had = {i for row in old for i in row[1]}
+        for _tier, row_ids, _n, _d in added:
+            if set(row_ids) & had:
+                return None  # an npc that has clue rows already
+            ids += [i for i in row_ids if i not in ids]
+    else:
+        return None
+    if not ids and not shared:
+        return None
+    names = npc_symbols(ids)
+    if len(names) != len(set(ids)):
+        return None  # an npc id without a symbol: its tests can't be found
+    if shared:
+        rx = re.compile(r"(?<![\w])(" + "|".join(sorted(map(re.escape, shared))) + r")(?![\w])")
+        if any(rx.search(t) for _p, t in sources_text):
+            return None  # a script reads a new shared table
+    return {"ids": set(ids), "names": set(names.values()), "shared": set(shared)}
+
+
+# Item A (owner 12-25, "fix those"): data rows keyed to their own npc reach that npc's tests, not every test of a file
+# that also names it among others. Each reading below returns None when the file isn't the plain form it reads: the
+# caller then judges the file as before, by every name in its changed rows (fail closed = wider).
+CONFIG_KEYS = ("npc", "obj", "loc")  # the key of a [[config]] block (the cache enricher's npcs.toml, objs.toml, locs.toml)
+TOML_KV_RX = re.compile(r"""^\s*([a-z][a-z0-9_]*)\s*=\s*(\S.*)$""")
+
+
+def _toml_code(line):
+    """The line without its comment: a # outside '...' or "..." starts it (no escapes are read: a backslash or an
+    unclosed quote gives None, and the file is judged as before)."""
+    q = None
+    for i, ch in enumerate(line):
+        if ch == "\\":
+            return None
+        if q:
+            q = None if ch == q else q
+        elif ch in "'\"":
+            q = ch
+        elif ch == "#":
+            return line[:i]
+    return None if q else line
+
+
+def _config_blocks(text):
+    """{(key kind, name): the block's lines without comments} of a file made only of [[config]] blocks, each with exactly
+    one npc/obj/loc = '<name>' line and `field = value` lines; None for any other shape (another table, a line before
+    the first block, two blocks of one name, a value written over two lines)."""
+    out, cur = {}, None
+    for line in re.split(r"\r\n|\r|\n", text):
+        code = _toml_code(line)
+        if code is None:
+            return None
+        t = code.strip()
+        if not t:
+            continue
+        if t.startswith("["):
+            if t != "[[config]]":
+                return None
+            cur = []
+            out.setdefault(None, []).append(cur)
+            continue
+        m = TOML_KV_RX.match(t)
+        if cur is None or not m:
+            return None
+        cur.append((m.group(1), m.group(2).strip()))
+    keyed = {}
+    for b in out.get(None, []):
+        keys = [(k, v) for k, v in b if k in CONFIG_KEYS]
+        if len(keys) != 1 or not re.fullmatch(r"""(['"])[a-z0-9_+]+\1""", keys[0][1]):  # + as in 'mmsnailround_red+black'
+            return None
+        name = (keys[0][0], keys[0][1][1:-1])
+        if name in keyed:
+            return None
+        keyed[name] = tuple(b)
+    return keyed
+
+
+def config_row_keys(base, path):
+    """The names (npc/obj/loc symbols) of the [[config]] blocks a change adds, removes or edits; None when either version
+    isn't the plain form, or a changed block uses a field the old file never used (a format change: its reader may be
+    new, so every name in the changed rows counts, as before)."""
+    mb = git("merge-base", base, "HEAD").strip()
+    old, new = _config_blocks(show(mb, path)), _config_blocks(show("HEAD", path))
+    if old is None or new is None:
+        return None
+    fields = {k for b in old.values() for k, _v in b}
+    changed = {n for n in set(old) | set(new) if old.get(n) != new.get(n)}
+    if any(k not in fields for n in changed for k, _v in new.get(n, ())):
+        return None
+    return {name for _kind, name in changed}
+
+
+def clue_row_keys(base):
+    """The npc symbols of every clue_drops.tsv `clue` row a change adds, removes or edits (by the row's npc ids), when
+    both versions read as ClueDrops.kt reads them, every changed line is a clue row, and every id has a symbol; None
+    otherwise. The tier (easy .. elite) is a value of the row, not a name: before, it reached every test that says "easy"."""
+    mb = git("merge-base", base, "HEAD").strip()
+    old_text, new_text = show(mb, CLUE_DROPS), show("HEAD", CLUE_DROPS)
+    if not all(PLAIN_RX.fullmatch(t) for t in (old_text, new_text)):
+        return None
+    old, new = _clue_rows(old_text), _clue_rows(new_text)
+    if old is None or new is None:
+        return None
+    if any(c and c[0] != "clue" for c in _cells("\n".join(changed_lines(base, CLUE_DROPS)))):
+        return None
+    ids = {i for row in set(old) ^ set(new) for i in row[1]}
+    names = npc_symbols(ids)
+    return set(names.values()) if ids and len(names) == len(ids) else None
+
+
+BOSS_SPEC_KT = "content/bosses/src/main/kotlin/org/rsmod/content/bosses/spec/BossSpec.kt"
+SPEC_ALL_RX = re.compile(r"(public val all: List<String> =\s*listOf\(\n)((?:[ \t]+\"[a-z0-9_]+\",\n)+)([ \t]*\))")
+
+
+def spec_list_added(base):
+    """The spec names a change only appends to (or puts into) BossSpecFiles.all, with every other byte of BossSpec.kt
+    the same; None otherwise. Such a change makes loadAll() read one more spec: what it can reach is a test over every
+    spec and that spec's own tests, not every user of BossSpec.kt's code (QuestBossFight reads the quest list)."""
+    mb = git("merge-base", base, "HEAD").strip()
+    old_text, new_text = show(mb, BOSS_SPEC_KT), show("HEAD", BOSS_SPEC_KT)
+    o, n = SPEC_ALL_RX.search(old_text), SPEC_ALL_RX.search(new_text)
+    if not o or not n or len(SPEC_ALL_RX.findall(old_text)) != 1 or len(SPEC_ALL_RX.findall(new_text)) != 1:
+        return None
+    if old_text[:o.start(2)] + old_text[o.end(2):] != new_text[:n.start(2)] + new_text[n.end(2):]:
+        return None
+    added = _added(o.group(2).splitlines(), n.group(2).splitlines())
+    names = [re.fullmatch(r'\s+"([a-z0-9_]+)",', x).group(1) for x in added or ()]
+    return set(names) if names and len(set(names)) == len(names) else None
+
+
+# A list in main code that names many npcs of one kind, with the mark of a test that takes the whole list. A row keyed
+# to one npc reaches, through such a list, only the tests that name that npc and the tests over the whole list; any
+# other file that names it is followed as before (its users).
+NPC_LISTS = {
+    "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossToolkit.kt": re.compile(r"\bBosses\s*\.\s*all\b"),
+}
+
+
 def core_paths():
     """[(path, reason)] of core_paths.tsv; a row without a reason is an error."""
     rows = []
@@ -304,11 +630,34 @@ def select(base, changed, src):
         for p in packages_:
             quest_pkgs.setdefault(p, set()).add(now[0])
 
-    def named(names, label):
-        """Who uses a file that names one of these; for a quest's own file, all tests of that quest."""
+    def named(names, label, own=False):
+        """Who uses a file that names one of these; for a quest's own file, all tests of that quest. Item A: through an
+        NPC_LISTS file (a list of many npcs whose code didn't change: a changed file never takes this path) only the
+        tests that name one of the names and the tests over that whole list. own: rows keyed to their own npc, so also
+        every test that names one of them, wherever it is."""
+        if not names:
+            return
         files = sorted(src.naming(names))
-        spread(files, label, 1)
+        lists = [p for p in files if p in NPC_LISTS and p not in changed]
+        spread([p for p in files if p not in lists], label, 1)
         quest(*{src.files[p].pkg for p in files if p.startswith(QUESTS_MAIN) and not p.startswith(QUESTS_MAIN + "framework/")} - {"org.rsmod.content.quests"})
+        if not lists and not own:
+            return
+        rx = re.compile(r"(?<![\w])(" + "|".join(sorted(map(re.escape, names))) + r")(?![\w])")
+        for p, k in src.files.items():
+            if not k.is_test:
+                continue
+            if rx.search(k.text):
+                pick(p, f"{label}: names {rx.search(k.text).group(1)}")
+            elif lists and (any(NPC_LISTS[x].search(k.text) for x in lists) or EVERY_SPEC_MARK.search(k.text)
+                            or any(cl.split(".")[-1] in EVERY_SPEC_TESTS for cl in src.test_classes(p))):
+                pick(p, f"{label}: a test over every one of {', '.join(os.path.basename(x) for x in lists)}")
+        if lists:
+            notes.append(f"{label}: through {', '.join(os.path.basename(x) for x in lists)} only the tests that name it and the tests over the whole list")
+
+    def keyed(names, label):
+        """Item A: rows keyed to their own npc (or obj, loc)."""
+        named(names, label, own=True)
 
     for c in changed:
         now[0] = c
@@ -347,6 +696,16 @@ def select(base, changed, src):
                 spread([c] if c in src.files else [], "tests")  # itself, who drives it by name, who uses this helper
                 continue
             lines = changed_lines(base, c)
+            added = spec_list_added(base) if c == BOSS_SPEC_KT else None
+            if added is not None:  # item A (3): a spec put into BossSpecFiles.all, nothing else
+                pick_module(m, f"module: {c}")
+                notes.append(f"BossSpec.kt: only BossSpecFiles.all gains {', '.join(sorted(added))}: the tests over every spec and its own")
+                rx = re.compile(r"(?<![\w])(" + "|".join(sorted(map(re.escape, added))) + r")(?![\w])")
+                for p, k in src.files.items():
+                    if k.is_test and (rx.search(k.text) or EVERY_SPEC_MARK.search(k.text)
+                                      or any(cl.split(".")[-1] in EVERY_SPEC_TESTS for cl in src.test_classes(p))):
+                        pick(p, f"BossSpecFiles.all gains {', '.join(sorted(added))[:40]}")
+                continue
             if m == "content/quests":
                 rest = c[len(QUESTS_MAIN):] if c.startswith(QUESTS_MAIN) else ""
                 quest("org.rsmod.content.quests" + ("." + rest.split("/")[0] if "/" in rest else ""))
@@ -373,7 +732,34 @@ def select(base, changed, src):
                 pick_module(m, f"module: {c}")
             if not changed_lines(base, c):
                 found.add(c)  # only its file mode changed
-            named(row_names(base, c), f"names in {name}")
+            clue_test = clue_load_test(src.files)
+            keys = added_drop_keys(base, c, [(p, k.text) for p, k in src.files.items()
+                                             if "/src/main/" in p]) if c in (DROP_TABLES, CLUE_DROPS) else None
+            if c == CLUE_DROPS and keys is not None and clue_test is None:
+                keys = None  # no test loads the real clue file through ClueDrops: judged wide (review 3a D)
+            if keys is not None:  # #1530 item 10: only new entries; their npcs' tests and the loader's, not every row name
+                # The new ids, shared names and npc symbols anywhere in a test's text, also inside a longer string (an
+                # inline spec's `main = \"duke_sucellus_awake\"`, review 3a B).
+                words = sorted({str(i) for i in keys["ids"]} | keys["shared"] | keys["names"])
+                rx = re.compile(r"(?<![\w])(" + "|".join(map(re.escape, words)) + r")(?![\w])")
+                for p, k in src.files.items():
+                    if k.is_test and rx.search(k.text):
+                        pick(p, f"keys in {name}: {', '.join(words)[:60]}")
+                    elif k.is_test and (EVERY_SPEC_MARK.search(k.text) or any(
+                            cl.split(".")[-1] in EVERY_SPEC_TESTS for cl in src.test_classes(p))):
+                        pick(p, f"{name}: a test over every boss spec")
+                if c == CLUE_DROPS:
+                    pick(clue_test, f"{name}: {CLUE_LOAD_TEST} loads it through ClueDrops")
+                named(keys["names"], f"npcs of {name}'s new entries: {', '.join(sorted(keys['names']))[:60]}")
+                notes.append(f"{name}: only new entries, for {len(keys['ids'])} new npc(s) and "
+                             f"{len(keys['shared'])} new shared table(s): {', '.join(sorted(keys['names']) + sorted(keys['shared']))[:80]}")
+            else:
+                rk = clue_row_keys(base) if c == CLUE_DROPS else config_row_keys(base, c) if c.endswith(".toml") else None
+                if rk is not None:
+                    notes.append(f"keys of {name}'s changed rows: {', '.join(sorted(rk))[:80] or 'none (comments only)'}")
+                    keyed(rk, f"keys of {name}")
+                else:
+                    named(row_names(base, c), f"names in {name}")
         if not c.endswith((".kt", ".java")):
             readers = src.in_string.get(name, set())
             folder = os.path.basename(os.path.dirname(c))
@@ -396,6 +782,38 @@ def select(base, changed, src):
     return picks, unknown, notes
 
 
+STANDARD = "tools-only: standard set"
+
+
+def standard_picks(src):
+    """({module: {class: STANDARD}}, [why not]) for tools_only.standard_set() = (modules as focused takes them,
+    ":a:b:integration"; patterns, "*Name"). As in the focused run, each pattern goes to each module: it picks every
+    declared test class of that simple name in any of them (a file may declare more than one). A pattern that picks
+    nothing, or a module that gets nothing, means the set is not what the entry round runs: nothing is picked (the
+    caller then runs everything)."""
+    try:
+        modules, patterns = tools_only.standard_set()
+    except tools_only.ListError as e:
+        return {}, [f"standard_set.txt: {e}"]
+    wanted = {t: t.strip(":").replace(":", "/").removesuffix("/integration") for t in modules}
+    found = {}
+    for p, k in src.files.items():
+        if k.is_test and module_of(p) in wanted.values():
+            for c in src.test_classes(p):
+                found.setdefault(c.split(".")[-1], set()).add((module_of(p), c))
+    picks, bad = {}, []
+    if not modules or not patterns:
+        bad.append("the standard set is empty")
+    for pat in patterns:
+        hits = found.get(pat.lstrip("*"), set()) if re.fullmatch(r"\*?\w+", pat) else set()
+        if not hits:
+            bad.append(f"{pat}: no test class of that name in {', '.join(sorted(wanted.values()))}")
+        for m, c in hits:
+            picks.setdefault(m, {})[c] = STANDARD
+    bad += [f"{t}: none of the standard names is a test class of it" for t, m in sorted(wanted.items()) if m not in picks]
+    return ({}, bad) if bad else (picks, [])
+
+
 def main(argv):
     base = argv[0] if argv else "origin/main"
     changed = [x for x in git("diff", "--name-only", "--no-renames", f"{base}...HEAD").splitlines() if x]
@@ -415,10 +833,33 @@ def main(argv):
             f.writelines("\t".join(r) + "\n" for r in rows)
         return 0
 
+    kind, _whys = tools_only.classify(changed) if changed else ("full", [])
+    if kind == "tools":
+        limit = limits()
+        picks, bad = standard_picks(uses.Sources(steps=int(limit["steps"]), hub=int(limit["hub"])))
+        if bad:
+            return done(f"mode=full (tools-only, but the standard set is not all found: {bad[0]})", [f"standard set: {x}" for x in bad])
+        table_rows = [(m, c, w) for m in sorted(picks) for c, w in sorted(picks[m].items())]
+        runs = [":" + m.replace("/", ":") + ":integration" + "".join(f" --tests {c}" for c in sorted(cs)) for m, cs in sorted(picks.items())]
+        lines = [f"tools-only: {c}" for c in changed] + [f"{m}: {c.split('.')[-1]} ({w})" for m, c, w in table_rows]
+        return done(f"mode=affected (tools-only: standard set, {len(changed)} path(s), list {tools_only.list_blob()})", lines, runs, table_rows)
     rows = core_paths()
-    core = [(c, core_reason(c, rows)) for c in changed if core_reason(c, rows)]
+    # #1530 item 9: sweeps.tsv changed only by added rows for test classes this change adds (short_release rule 2c's
+    # form, one function) is no core change: those tests are picked. Anything else in that file stays core.
+    sweep_rows, sweep_notes = [], []
+    if SWEEPS in changed:
+        import short_release  # noqa: PLC0415 (its rule 2c, never a copy)
+        _d, _n, (sweep_rows, why) = short_release.sweeps_form_at(git("merge-base", base, "HEAD").strip(), "HEAD")
+        if why:
+            sweep_rows = []
+            sweep_notes = [f"core {SWEEPS}: {w}" for w in why]
+    core = [(c, core_reason(c, rows)) for c in changed if core_reason(c, rows) and not (c == SWEEPS and sweep_rows)]
     if core:
-        return done(f"mode=full ({len(core)} core file(s), e.g. {core[0][0]}: {core[0][1]})", [f"core {c}: {r}" for c, r in core])
+        return done(f"mode=full ({len(core)} core file(s), e.g. {core[0][0]}: {core[0][1]})",
+                    sweep_notes + [f"core {c}: {r}" for c, r in core])
+    gate = gate_files(base, changed)
+    if gate:
+        return done(f"mode=full ({len(gate)} gate file(s), e.g. {gate[0][0]}: {gate[0][1]})", [f"gate {p}: {w}" for p, w in gate])
     limit = limits()
     src = uses.Sources(steps=int(limit["steps"]), hub=int(limit["hub"]))
     picks, unknown, notes = select(base, changed, src)

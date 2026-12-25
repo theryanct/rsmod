@@ -5,12 +5,11 @@ on:
   push:
     branches:
       - main
+  # No paths-ignore (12-23): `build` is a required check, so every PR must get a result. A docs-only PR ends green in
+  # seconds after the changed-files step below.
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
 
 concurrency:
   group: core-ci-${{ github.ref }}
@@ -21,20 +20,74 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    # 12-24 (main's run 51528088644, Konsist 10.2 min): no step may hold the runner for the 6 h default. The slowest
+    # green job of the last 15 was 12.8 min; a hung one ends here, red, and is seen.
+    timeout-minutes: 45
     permissions:
       contents: read
+      actions: read # tree_reuse.py reads Batch boot's runs and job logs
 
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # The tree this job really builds (a pull_request run checks out refs/pull/N/merge, not the head): a twin counts
+      # only for this tree (tools/ci/tree_reuse.py, release 3 B1).
+      - name: Tested tree
+        run: echo "TESTED-TREE $(git rev-parse 'HEAD^{tree}')"
+
+      # A PR that changes only **/*.md and docs/** needs no build. Anything else, a push, the daily run, or a diff that
+      # can't be read: the real build (fails closed).
+      - name: Changed files
+        id: changed
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          docs=false
+          if [ "$EVENT" = pull_request ] && files=$(git diff --name-only --no-renames "$BASE_SHA"...HEAD); then
+            other=$(printf '%s\n' "$files" | grep -v -E '(\.md$|^docs/)' | grep -c . || true)
+            if [ -n "$files" ] && [ "$other" = 0 ]; then docs=true; fi
+            echo "CHANGED files=$(printf '%s\n' "$files" | grep -c .) non-docs=$other"
+          fi
+          echo "CI-DOCS-ONLY $docs"
+          echo "docs=$docs" >> "$GITHUB_OUTPUT"
+
+      # A PR whose head tree Batch boot already built and unit-tested (base / unit ran `./gradlew test assemble`, green,
+      # and its run green): this job reuses it and says CI-REUSED (tools/ci/tree_reuse.py ci, 12-23). Judged by main's
+      # copy of the script, never the PR's. Anything else, or a push: the real build. While a Batch boot push run on the
+      # PR head commit itself is unfinished it waits for it (every 20 s, 45 min at most, 3.4); no such run: no wait. The
+      # step's own timeout is the backstop: on it, or any error, `reuse` stays empty and the real build runs.
+      # This job's concurrency group (core-ci-<PR ref>) is not Batch boot's: waiting here blocks and cancels nothing there.
+      - name: A tested tree
+        id: reuse
+        timeout-minutes: 50
+        continue-on-error: true
+        if: github.event_name == 'pull_request' && steps.changed.outputs.docs != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          main_ci="$RUNNER_TEMP/main-ci"
+          mkdir -p "$main_ci"
+          git archive origin/main tools/ci | tar -x -C "$main_ci"
+          if [ -f "$main_ci/tools/ci/tree_reuse.py" ]; then
+            python3 -I "$main_ci/tools/ci/tree_reuse.py" ci "$HEAD_SHA" "$EVENT" >> "$GITHUB_OUTPUT"
+          else
+            echo "CI-REUSED reuse=: main has no tree_reuse.py yet"
+          fi
 
       - name: Set up Java
+        if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
 
       - name: Set up Gradle
+        if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3 (v4.0.0 used the retired cache API: every save failed)
         env:
           # b208 build cache: every job shares core-ci "build"'s Gradle home (deps + build cache from
@@ -47,21 +100,39 @@ jobs:
       # Formatting (spotless) is not checked (2026-11-29): ~60 modules had drifted while it was red, a
       # repo-wide reformat would conflict with every open worker branch, and workers cannot run
       # spotlessApply on the laptop. Compile + unit tests + konsist below are the gate.
+      # Main's push builds for real even on a tree the PR already proved (12-23, release 3): this is the one job that WRITES
+      # the shared Gradle cache every other job reads, and it runs after the merge, off the release path. On a release PR it
+      # waits for R's own Batch boot run and reuses its base / unit (A tested tree, 3.4): PR CI is never a unit twin.
       - name: Build with Gradle Wrapper
+        if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         run: ./gradlew build -x spotlessCheck --continue --console=plain
 
-      # Run available meta test suites (konsistTest and docTest).
-      # These tests are expected to remain small, so they are combined into a single step.
-      # If they grow significantly in the future, consider splitting them into separate steps.
-      # REPORT-ONLY until the overnight cleanup batch (2026-11-29): 4 konsist style rules had drifted
-      # (enum casing, member order, stdlib Random) while this workflow was red on spotless.
-      - name: Run Meta Tests
+      # main only (12-23, F1): the in-game test classes too, so the shared build cache holds every integration source set
+      # and a focused machine compiles only what its change touched. A help for the cache: it can't turn main red.
+      - name: Compile the in-game tests (cache)
+        if: github.event_name == 'push'
         continue-on-error: true
-        run: |
-          ./gradlew konsistTest --rerun-tasks
-          ./gradlew docTest
+        run: ./gradlew integrationClasses --continue --console=plain
+
+      # Meta test suites, REPORT-ONLY (2026-11-29: 4 konsist style rules had drifted while this workflow was red on
+      # spotless). Off the PR path since 12-23 (4.3-6.0 min of every PR build, red rules every run): main's push here and
+      # the daily run (meta-daily.yml), each its own step. `--rerun` reruns konsist alone (it reads sources that
+      # are not task inputs), not the whole graph; docTest has declared inputs and may come from the cache.
+      # Each report-only step has its own bound (12-24): past it the step stops, is marked failed, and the job goes on
+      # (continue-on-error), so a slow Konsist can't hold main's CI. Konsist took 2.3-10.2 min in the last 15 runs.
+      - name: Konsist tests (report only)
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: ./gradlew :api:meta:konsistTest --rerun --continue --console=plain
+      - name: Doc tests (report only)
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: ./gradlew docTest --continue --console=plain
 
       - name: Run Unit Tests
+        if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         run: ./gradlew test
 
       - name: Create Meta Test Summary
@@ -71,14 +142,14 @@ jobs:
             **/test-results/konsistTest/TEST-*.xml
             **/test-results/docTest/TEST-*.xml
           output: meta-test-summary.md
-        if: always()
+        if: always() && github.event_name != 'pull_request'
 
       - name: Create Unit Test Summary
         uses: test-summary/action@v2
         with:
           paths: '**/test-results/test/TEST-*.xml'
           output: unit-test-summary.md
-        if: always()
+        if: always() && steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
 
       - name: Upload All Test Summaries
         uses: actions/upload-artifact@v4
@@ -87,30 +158,31 @@ jobs:
           path: |
             meta-test-summary.md
             unit-test-summary.md
-        if: always()
+          if-no-files-found: ignore
+        if: always() && steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
 
       - name: Upload Meta Test Summaries
         uses: actions/upload-artifact@v4
         with:
           name: meta-test-summary
           path: 'meta-test-summary.md'
-        if: always()
+        if: always() && github.event_name != 'pull_request'
 
       - name: Upload Unit Test Summaries
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-summary
           path: 'unit-test-summary.md'
-        if: always()
+        if: always() && steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
 
       - name: Show Meta Test Summary
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         run: |
           echo "### Meta Test Summary" >> $GITHUB_STEP_SUMMARY
           cat meta-test-summary.md >> $GITHUB_STEP_SUMMARY
 
       - name: Show Unit Test Summary
-        if: always()
+        if: always() && steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         run: |
           echo "### Unit Test Summary" >> $GITHUB_STEP_SUMMARY
           cat unit-test-summary.md >> $GITHUB_STEP_SUMMARY

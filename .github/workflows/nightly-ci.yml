@@ -15,6 +15,14 @@ on:
         type: boolean
         required: false
         default: false
+      compiled:
+        description: >-
+          How many compile results the caller's base handed on (base.yml's output). Exactly 0 = nothing was uploaded, so
+          the parts skip the download; anything else, also empty (unknown), and they download, so a package that was
+          handed on and then is missing stays an error marker.
+        type: string
+        required: false
+        default: ''
 
 concurrency:
   group: integration-${{ github.ref }}
@@ -68,8 +76,10 @@ jobs:
           cache-read-only: true
 
       # What base already compiled on this commit. The scheduled run has no base; it and a failed download just take longer.
+      # Base handed on 0 results (Gradle's cache had them all): nothing was uploaded, so no download and no error
+      # marker (long run 51482906489: 6 markers, one per part).
       - name: Classes compiled in base
-        if: github.event_name != 'schedule'
+        if: github.event_name != 'schedule' && !(inputs.base_done && inputs.compiled == '0') && !(!inputs.base_done && needs.base.outputs.compiled == '0')
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -98,6 +108,11 @@ jobs:
       # report job can restore them at their module paths.
       - name: Collect JUnit XML
         if: always()
+        # Each part's list starts with its index and the matrix's declared total (12-24, ten parts step 1): the report
+        # reads the number of parts from these, never from a number written there.
+        env:
+          RAN_ONCE_PART: ${{ matrix.shard }}
+          RAN_ONCE_TOTAL: ${{ strategy.job-total }}
         run: |
           mkdir -p ci-xml
           find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
@@ -138,8 +153,36 @@ jobs:
           retention-days: 3
           if-no-files-found: warn
 
+  # Quest unlock-gate coverage (REPORT-ONLY, M5 item 2): every gate site in src/main and whether a test hears it refuse
+  # (locked) and passes it with the quest done (open). Static, no XML needed: so it runs beside the shards, not after
+  # them (12-24, long-run legs), and the report job only takes its table. Never red: the step goes on on error.
+  unlock-probes:
+    needs: base
+    if: "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.base_done)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Unlock-gate probes (report)
+        continue-on-error: true
+        run: python3 -I tools/quest-check/unlock_probes.py --repo .
+
+      - name: Upload unlock-gate probes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unlock-probes-${{ github.sha }}-${{ github.run_id }}
+          path: .data/integ/unlock-probes.tsv
+          overwrite: true
+          retention-days: 3
+          if-no-files-found: warn
+
   report:
-    needs: shard
+    needs: [shard, unlock-probes]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -187,11 +230,15 @@ jobs:
         continue-on-error: true
         run: python3 -I tools/ci/specplayer_report.py ci-xml
 
-      # Quest unlock-gate coverage (REPORT-ONLY, M5 item 2): every gate site in src/main and whether a
-      # test hears it refuse (locked) and passes it with the quest done (open). Static, no XML needed.
-      - name: Unlock-gate probes (report)
+      # Quest unlock-gate coverage (REPORT-ONLY): run by its own job beside the shards (12-24, long-run legs: 69-105 s
+      # here were on the run's path). Its table lands where it always did: .data/integ/unlock-probes.tsv in this job's
+      # integ-report-* artifact; its UNLOCK-PROBES lines are in the unlock-probes job's log.
+      - name: Unlock-gate probes (from their own job)
         continue-on-error: true
-        run: python3 -I tools/quest-check/unlock_probes.py --repo .
+        uses: actions/download-artifact@v4
+        with:
+          name: unlock-probes-${{ github.sha }}-${{ github.run_id }}
+          path: .data/integ
 
       # Gate (2026-12-06): a step that clicks an npc a player cannot see (placeholder model or a
       # hidden multinpc) fails unless baselined in tools/quest-check/step_invisible_baseline.tsv.
@@ -223,11 +270,11 @@ jobs:
         continue-on-error: true
         run: python3 -I tools/ci/integ_evidence.py . --out .data/integ/evidence.tsv
 
-      # No test class in two parts (or in none: the step above).
+      # No test class in two parts (or in none: the step above). The number of parts is the one the parts declared.
       - name: Every class in one part only
         id: once
         continue-on-error: true
-        run: python3 -I tools/ci/ran_once.py check ci-xml/.data/integ 6
+        run: python3 -I tools/ci/ran_once.py check ci-xml/.data/integ
 
       # Quest Helper semantic sync (world). Findings are report-only except the QH_FAIL_ON categories. The EVIDENCE is
       # gated: >= 125 quests checked and > 2000 QH-TRACE lines in the shards' JUnit XML (printed by the
@@ -325,12 +372,21 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+      # Every other job's list from GitHub (failures-part-*, and base.yml's failures-static/-unit/-ingame on a dispatched
+      # run), this job's own (failures-report-*) from disk: a download never asks for an artifact this job uploaded (run
+      # 51543678680, 12-24: GitHub did not serve it yet, and the daily went red with no test failed). [!r] leaves out
+      # only failures-report-*; release_plan_test checks every failures-* name of every workflow against it.
       - name: Every failure, parts first
         if: always() && !inputs.base_done
         uses: actions/download-artifact@v4
         with:
-          pattern: failures-*-${{ github.sha }}-${{ github.run_id }}
+          pattern: failures-[!r]*-${{ github.sha }}-${{ github.run_id }}
           path: .data/all-failures
+      - name: This job's own failures
+        if: always() && !inputs.base_done
+        run: |
+          mkdir -p .data/all-failures/report
+          if [ -d .data/failures ]; then cp -R .data/failures/. .data/all-failures/report/; fi
       - name: Failure report
         if: always() && !inputs.base_done
         run: python3 -I tools/ci/failures.py show .data/all-failures
