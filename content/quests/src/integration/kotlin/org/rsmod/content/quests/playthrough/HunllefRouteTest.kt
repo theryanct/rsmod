@@ -36,7 +36,7 @@ class HunllefRouteTest {
     }
 
     @Test
-    fun GameTestState.`strict - portal, entrance, a real kill with the kit, the chest and back to Prifddinas`() {
+    fun GameTestState.`strict - portal, entrance, a real kill with the kit, the chest and back out by the platform`() {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
         runPlaythrough(
