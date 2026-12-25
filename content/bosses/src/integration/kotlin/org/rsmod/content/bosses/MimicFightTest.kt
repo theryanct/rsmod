@@ -13,6 +13,7 @@ import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
@@ -23,6 +24,7 @@ import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -41,6 +43,7 @@ import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * The Mimic (specs/the_mimic.toml, mimic/Mimic.kt) in his room on the cache's map, brought up by the arena (on_entry),
@@ -138,6 +141,43 @@ class MimicFightTest {
             check(boss.coords == home.translate(0, -1)) { "stepped to ${boss.coords} from $home, the player at $STAND" }
             val hurt = losses(STOMP_WATCH).filter { it > 0 }
             check(hurt.isNotEmpty() && hurt.first() == 1) { "no stomp after his step: $hurt" }
+        }
+
+    /**
+     * Wiki: only his melee is "if you are standing beside it"; the candies are thrown at you. Frozen, with the player
+     * across his room, he still throws them (nothing forced: from there they are the only attack he has).
+     */
+    @Test
+    fun GameTestState.`frozen, he still throws his candies at a player across the room`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            player.placeAt(FAR)
+            boss.frozenUntil = boss.currentMapClock + FROZEN_TICKS
+            BossSpecEngine.fired.clear()
+            boss.actionDelay = boss.currentMapClock
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ "${MimicScript.KEY}:candy" in BossSpecEngine.fired }, timeoutTicks = WAIT_TICKS) {
+                "no candies at $FAR while frozen: fired ${BossSpecEngine.fired}, he at ${boss.coords}"
+            }
+            boss.actionDelay = Int.MAX_VALUE
+            check(boss.coords == SPAWN) { "he moved while frozen: ${boss.coords}" }
+            val hurt = losses(MimicScript.CANDY_LAND_TICKS + 2).filter { it > 0 }
+            check(hurt.isNotEmpty() && hurt.first() in MimicScript.CANDY_MIN..MimicScript.CANDY_MAX) { "candy hits at $FAR: $hurt" }
+        }
+
+    /** His minions go for the player and hurt them (he waits meanwhile, and nobody stands under him). */
+    @Test
+    fun GameTestState.`his minions hurt the player`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            candy(deps, boss)
+            advanceUntil({ MimicScript.live!!.minionsOf(boss).size == 3 }, timeoutTicks = WAIT_TICKS) { "no minions" }
+            // A candy hit queued as they landed shows on the next tick.
+            losses(2)
+            val hurt = losses(MINION_HURT_TICKS).filter { it > 0 }
+            check(hurt.isNotEmpty()) {
+                "no minion hurt the player in $MINION_HURT_TICKS ticks: they at ${MimicScript.live!!.minionsOf(boss).map { it.coords }}, the player at ${player.coords}"
+            }
         }
 
     @Test
@@ -238,6 +278,10 @@ class MimicFightTest {
         check(boss.coords == SPAWN) { "he came up at ${boss.coords}, not $SPAWN" }
         boss.infoProtocol = ObservedNpcInfo
         boss.actionDelay = Int.MAX_VALUE
+        // His first tick: until then his clock is behind (-1), and a hold set from it is already past.
+        advance(ticks = 1)
+        player.placeAt(STAND)
+        check(boss.coords == SPAWN) { "he left his spawn on his first tick: ${boss.coords}" }
         return boss
     }
 
@@ -278,16 +322,32 @@ class MimicFightTest {
         player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
     }
 
+    /**
+     * Kills [npc] and waits for his kill ([KillLog]: NpcKilledEvent, as his drops spawn). Not for his slot to go: an
+     * on_entry boss keeps it, hidden, to come up again (run 51810172899).
+     */
     private fun GameTestScope.killNpc(npc: Npc) {
         npc.heroPoints(player, npc.hitpoints)
         npc.queueHit(player, 1, HitType.Magic, npc.hitpoints)
         var ticks = 0
-        while (npc.isSlotAssigned && ticks++ < DEATH_TICKS) {
+        while (KillLog.killed.none { it === npc } && ticks++ < DEATH_TICKS) {
             hold()
             advance(ticks = 1)
         }
-        check(!npc.isSlotAssigned) { "${npc.type.internalName} never died: hp ${npc.hitpoints}" }
+        check(KillLog.killed.any { it === npc }) { "${npc.type.internalName} never died: hp ${npc.hitpoints}" }
         advance(ticks = 1)
+    }
+
+    /** Records each npc killed (NpcKilledEvent comes as the drops spawn, after the death seq). */
+    class KillLog : PluginScript() {
+        override fun ScriptContext.startup() {
+            killed.clear()
+            onEvent<NpcKilledEvent> { killed += npc }
+        }
+
+        companion object {
+            val killed = ArrayList<Npc>()
+        }
     }
 
     /** specs/the_mimic.toml [arena] area. */
@@ -329,6 +389,10 @@ class MimicFightTest {
         val UNDER = CoordGrid(2720, 4319, 1)
         /** A second Mimic for two fights at once, clear of the first's 5x5 (off the player). */
         val SECOND = CoordGrid(2712, 4322, 1)
+        /** Across his room on its floor, 4 tiles west and 2 south of his 5x5. */
+        val FAR = CoordGrid(2714, 4315, 1)
+        const val FROZEN_TICKS = 40
+        const val MINION_HURT_TICKS = 30
         const val TWO_FIGHT_TICKS = 5
         /** specs/the_mimic.toml exit land: beside the casket in Watson's house. */
         val OUTSIDE = CoordGrid(1645, 3570, 1)
@@ -363,6 +427,7 @@ class MimicFightTest {
                 BossSpecEngineScript::class,
                 BossArenaScript::class,
                 MimicScript::class,
+                KillLog::class,
             )
     }
 }

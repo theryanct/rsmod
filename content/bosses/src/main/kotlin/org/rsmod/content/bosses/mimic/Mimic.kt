@@ -23,6 +23,7 @@ import org.rsmod.content.bosses.toolkit.contains
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.queue.WorldQueueList
@@ -84,6 +85,9 @@ constructor(
 
     override fun ScriptContext.startup() {
         spec = BossSpecLoader.load(KEY)
+        // He waits on his spawn for the player (the cache's wander range 5 would walk him onto the entry tile and stomp
+        // a player who stands still there).
+        NpcWanderRules.holdInPlace(MimicNpcs.mimic.id)
         BossArenas.onSpawn(KEY) { npc -> start(npc) }
         BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight) }
         onEvent<BossHookEvent> {
@@ -125,6 +129,7 @@ constructor(
         val fight = fights[npc] ?: return
         val tiles = candyTiles(npc, target.coords)
         val colours = shuffled(CANDIES).take(tiles.size)
+        // Estimate: the flight's shape (heights, arc) is the standard spell's; the cache's candy spotanims fly on it.
         val type = projAnimTypes[projanims.magic_spell]
         for ((tile, colour) in tiles.zip(colours)) {
             val proj = ProjAnim.fromNpcToCoord(npc, tile, colour.travel.id, type)
@@ -186,10 +191,12 @@ constructor(
         if ((dx == 0) == (dz == 0)) return
         val dest = sw.translate(dx, dz)
         for (x in 0 until size) for (z in 0 until size) if (!walkable(dest.translate(x, z))) return
-        // Out of his fight for the step (his chase would take him back off the player), then back in it.
+        // Out of his fight for the step (his chase would take him back off the player), then back in it. The step runs
+        // in the npc's turn, before movement: the walk moves him next tick, and the re-op waits until it has (one tick
+        // sooner, the re-op's route replaced the walk and he never stepped: run 51810172899).
         npc.noneMode()
         npc.walk(dest)
-        worldQueues.add(1) { if (alive(npc) && target.isValidTarget()) npc.opPlayer2(target, aiInteractions) }
+        worldQueues.add(STEP_REOP_TICKS) { if (alive(npc) && target.isValidTarget()) npc.opPlayer2(target, aiInteractions) }
     }
 
     /*
@@ -221,6 +228,7 @@ constructor(
             victim.queueHit(npc, 1, HitType.Typeless, stompDamage(ticks))
         }
     }
+
     private fun under(npc: Npc, at: CoordGrid): Boolean {
         val sw = npc.coords
         val size = npc.visType.size
@@ -308,8 +316,13 @@ constructor(
 
         /** The spec's speed of his attacks (Wiki attack speed 3): a stomp's wait for his next attack. */
         public const val ATTACK_TICKS: Int = 3
-        /** A player under him holds him this many ticks from now (renewed each tick they stay). */
+        /**
+         * Estimate (the Wiki says only that he doesn't step off you): a player under him holds him this many ticks from
+         * now, renewed each tick they stay.
+         */
         private const val HOLD_TICKS = 2
+        /** The step's walk has had its movement phase (the step runs before movement, on the tick of the attack). */
+        private const val STEP_REOP_TICKS = 2
         public const val STOMP_MAX: Int = 6
         private const val CYCLES_PER_TICK = 30
 
@@ -319,6 +332,7 @@ constructor(
 }
 
 internal object MimicNpcs : NpcReferences() {
+    val mimic = find(MimicScript.MAIN)
     val warrior = find(MimicScript.WARRIOR)
     val mage = find(MimicScript.MAGE)
     val ranger = find(MimicScript.RANGER)
