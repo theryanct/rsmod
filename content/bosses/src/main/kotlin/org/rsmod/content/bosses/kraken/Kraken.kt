@@ -117,7 +117,8 @@ constructor(
         if (!asleep(kraken)) return
         hit.damage = 0
         val player = attacker(hit) ?: return
-        if (tentacles[kraken].orEmpty().any(::asleep)) return
+        // A tentacle that is gone (its TENTACLE_TICKS ran out while it slept) no longer holds him down.
+        if (tentacles[kraken].orEmpty().any { it.isSlotAssigned && asleep(it) }) return
         rise(kraken, player)
     }
 

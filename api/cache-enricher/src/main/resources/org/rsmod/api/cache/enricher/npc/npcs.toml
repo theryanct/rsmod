@@ -24453,6 +24453,9 @@ attack_anim = 3618
 defend_anim = 3619
 death_anim = 3620
 slayer_req = 87
+# Wiki Enormous Tentacle infobox (version 2, the risen tentacle): elemental weakness Earth, 50%; the whirlpool has none.
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'poh_vetion_pet'

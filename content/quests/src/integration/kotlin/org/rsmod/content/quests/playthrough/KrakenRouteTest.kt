@@ -19,12 +19,12 @@ import org.rsmod.map.zone.ZoneKey
 
 /**
  * The way to the Kraken on the real map with every live script (bosses specs/kraken.toml [arena], kraken/Kraken.kt's
- * cave handlers): from the surface by Kraken Cove's cave (found by its loc near the Wiki's spot), on foot through the
- * cove to his room's crevice, whose Enter lands in his room, and the arena spawns him (on_entry) with his four
- * tentacles. Earth Wave by hand, from where the player walks to (the spell's range): each small whirlpool raises its
- * tentacle, then the large one raises him, and a cast hurts him. The crevice's Use leads back to the cove, and the
- * cave's exit, beside where its entrance landed, back to the surface. Prints KRAKEN-CAVE: the caves' tiles and
- * landings as found on the map.
+ * cave handlers): from the Piscatoris Hunter area on foot to Kraken Cove's cave (found by its loc near the Wiki's
+ * spot), through the cove to his room's crevice, whose Enter lands in his room, and the arena spawns him (on_entry)
+ * with his four tentacles. Earth Wave by hand, from where the player walks to (the spell's range): each small
+ * whirlpool raises its tentacle, then the large one raises him, and a cast hurts him. The crevice's Use leads back to
+ * the cove, and the cave's exit, beside where its entrance landed, back to the surface. Prints KRAKEN-CAVE: the caves'
+ * tiles and landings as found on the map.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -43,7 +43,8 @@ class KrakenRouteTest {
         var caveOut = "?"
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
-                standAt(SURFACE_LAND, teleport = true)
+                // A good way off on the surface, so the walk proves the cave joins the rest of the map.
+                standAt(SURFACE_START, teleport = true)
                 server("magic 99, slayer 87, hitpoints 99, Earth Wave's runes, Auto Retaliate off") { player ->
                     with(checkNotNull(world)) {
                         for (stat in listOf(stats.magic, stats.hitpoints)) {
@@ -137,6 +138,11 @@ class KrakenRouteTest {
         /** kraken/Kraken.kt COVE_IN and COVE_OUT: where the entrance and exit land. */
         val COVE_IN = CoordGrid(2276, 9988, 0)
         val SURFACE_LAND = CoordGrid(2278, 3610, 0)
+        /**
+         * The Piscatoris Hunter area, the middle of the Wiki's map of it (x 2329, y 3585), where fairy ring AKQ leads
+         * (Wiki "Eagles' Peak", "Copper longtail"): about 50 tiles from the cave, walked on foot.
+         */
+        val SURFACE_START = CoordGrid(2329, 3585, 0)
         const val ENTRANCE = "slayer_cave_kraken_boss_entrance"
         const val EXIT = "slayer_cave_kraken_boss_exit"
         const val KRAKEN = "slayer_kraken_boss"

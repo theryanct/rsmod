@@ -114,6 +114,25 @@ class KrakenFightTest {
         }
 
     /**
+     * A tentacle that ran out its time asleep (the script's hour cap, the same delete npcRepo does then) is gone and no
+     * longer holds him down: the other three raised, he rises to a disturb.
+     */
+    @Test
+    fun GameTestState.`a tentacle gone while asleep does not keep him asleep`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val kraken = enter(deps)
+            val tentacles = tentacles(deps)
+            assertTrue(tentacles.size == 4) { "tentacles: ${tentacles.map { it.coords }}" }
+            val gone = tentacles.first()
+            deps.npcRepo.del(gone, Int.MAX_VALUE)
+            advance(ticks = 1)
+            assertTrue(!gone.isSlotAssigned) { "the expired tentacle is still in the world" }
+            for (tentacle in tentacles.drop(1)) disturb(tentacle)
+            disturb(kraken)
+            assertTrue(kraken.transmog == null) { "three tentacles up, the fourth gone, and he still sleeps" }
+        }
+
+    /**
      * Wiki "Multicombat area": "Inner Kraken Cove" (our multiway.json: x 2270-2290, z 10022-10044, his room). The four
      * tentacles are woken one after another and the player is never refused ("I'm already under attack.").
      */
@@ -250,9 +269,15 @@ class KrakenFightTest {
             assertTrue(live()) { "after a respawn: ${levels()}" }
         }
 
-    /** Wiki infobox: Earth weakness 50%. An earth spell's max hit gains 50% of its base; a fire spell's doesn't. */
+    /**
+     * Wiki infoboxes: Earth weakness 50%, his and the risen Enormous Tentacle's. An earth spell's max hit gains 50% of
+     * its base; a fire spell's doesn't.
+     */
     @Test
     fun GameTestState.`an earth spell hits him harder and a fire spell does not`() = runGameTest {
+        val tentacle = npcTypes.values.first { it.internalName == KrakenScript.TENTACLE }
+        val tentaclePercent = tentacle.param(params.elemental_weakness_percent)
+        assertTrue(tentaclePercent == 50) { "tentacle weakness percent $tentaclePercent, not 50" }
         val type = npcTypes.values.first { it.internalName == KrakenScript.MAIN }
         val attributes = CombatNpcAttributeCollector().collect(type, currHp = KRAKEN_HP, maxHp = KRAKEN_HP, slayerTask = false)
         val percent = type.param(params.elemental_weakness_percent)
