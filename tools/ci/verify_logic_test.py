@@ -1007,6 +1007,49 @@ CASES += [
 ]
 
 
+# ---- short_twin_signals (12-25): the real carrier run 51723858694 (c3c51b5a9, mode=short) and its BOOTSTATIC twin
+# 51721391421 (focused-integ.yml:boot-static). Lines below are copied from those runs' logs.
+CP = "CACHE-PRUNE-FIXTURES cases="
+TWIN_OK = {"BOOTSTATIC": {"run": 51721391421, "job": 1, "sha": "c" * 40, "tree": "c" * 40,
+                          "source": "focused-integ.yml:boot-static"}}
+REAL_TWIN_LOG = [("boot-static", "LOCAL-CHECK ok rc=0 0.1s Metrics fixtures (M1)"),
+                 ("boot-static", "FOCUSED-BOOT-STATIC 68/68 green")]
+NEW_TWIN_LOG = REAL_TWIN_LOG + [("boot-static", "LOCAL-CHECK-SIGNAL Metrics fixtures (M1): CACHE-PRUNE-FIXTURES cases=12 ok=12")]
+
+
+def sts(found=None, mode="short", state=(True, [], TWIN_OK, []), log=NEW_TWIN_LOG):
+    got = vl.short_twin_signals(found if found is not None else {CP: None}, mode, state, log, vm.signal_hit)
+    return {k: (v is not None) for k, v in got.items()}
+
+
+CASES += [
+    ("short twin: the real run as it stands (twin step ok, no signal line printed) stays missing: step-ok is no evidence",
+     sts(log=REAL_TWIN_LOG), {CP: False}),
+    ("short twin: the twin's boot-static printed the signal line -> found", sts(), {CP: True}),
+    ("short twin: the line names the twin run", vl.short_twin_signals({CP: None}, "short", (True, [], TWIN_OK, []),
+                                                                       NEW_TWIN_LOG, vm.signal_hit)[CP].startswith("twin run 51721391421 boot-static: "), True),
+    ("short twin (must-fail): no twin (reuse None)", sts(state=None), {CP: False}),
+    ("short twin (must-fail): reuse_lines red (twin red, other tree or not a real source)",
+     sts(state=(False, ["REUSED-BOOTSTATIC: twin on another tree"], TWIN_OK, [])), {CP: False}),
+    ("short twin (must-fail): only a STATIC twin, no BOOTSTATIC", sts(state=(True, [], {"STATIC": TWIN_OK["BOOTSTATIC"]}, [])),
+     {CP: False}),
+    ("short twin (must-fail): mode=affected never reads a twin", sts(mode="affected"), {CP: False}),
+    ("short twin (must-fail): mode=full never reads a twin", sts(mode="full"), {CP: False}),
+    ("short twin (must-fail): the twin log could not be read", sts(log=None), {CP: False}),
+    ("short twin (must-fail): the signal in another job of the twin run",
+     sts(log=[("static", "LOCAL-CHECK-SIGNAL Metrics fixtures (M1): CACHE-PRUNE-FIXTURES cases=12 ok=12")]), {CP: False}),
+    ("short twin (must-fail): the signal on a line that is not a LOCAL-CHECK-SIGNAL line",
+     sts(log=[("boot-static", "CACHE-PRUNE-FIXTURES cases=12 ok=12")]), {CP: False}),
+    ("short twin (must-fail): an echoed script line never counts",
+     sts(log=[("boot-static", 'LOCAL-CHECK-SIGNAL x: echo "CACHE-PRUNE-FIXTURES cases=$n"')]), {CP: False}),
+    ("short twin (must-fail): a different signal in the twin does not stand for this one",
+     sts(log=[("boot-static", "LOCAL-CHECK-SIGNAL Metrics fixtures (M1): METRICS-CI-FIXTURES cases=9 ok=9")]), {CP: False}),
+    ("short twin: a signal already in the head's own log keeps the head's line",
+     {k: v for k, v in vl.short_twin_signals({CP: "CACHE-PRUNE-FIXTURES cases=3 ok=3"}, "short", (True, [], TWIN_OK, []),
+                                             NEW_TWIN_LOG, vm.signal_hit).items()}, {CP: "CACHE-PRUNE-FIXTURES cases=3 ok=3"}),
+]
+
+
 def main():
     good_n = 0
     for name, got, want in CASES:
