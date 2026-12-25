@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
@@ -14,7 +15,6 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
-import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -108,14 +108,13 @@ constructor(
             }, countsZeros = true)
         BossArenas.onSpawn(KEY) { npc -> spawned(npc) }
         BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight.npc) }
-        for (type in HunllefNpcs.forms) {
-            onModifyNpcHit(type) { playerHit(npc, hit) }
-            // The killing blow, as it lands (the modifier runs when the hit is queued, before it lands): the Gauntlet
-            // owes its chest from here, before his death queue runs.
-            onNpcHit(type) {
-                if (npc.hitpoints <= 0 && hit.isFromPlayer) {
-                    hit.resolvePlayerSource(players)?.let { killingBlow?.invoke(npc, it) }
-                }
+        for (type in HunllefNpcs.forms) onModifyNpcHit(type) { playerHit(npc, hit) }
+        // The killing blow, as it lands (the modifier runs when the hit is queued, before it lands): the Gauntlet owes
+        // its chest from here, before his death queue runs. AnyImpact, not onNpcHit: the boss toolkit binds that one
+        // for every boss, and an id takes one binding.
+        onEvent<NpcHitEvents.AnyImpact> {
+            if (isHunllef(npc) && npc.hitpoints <= 0 && hit.isFromPlayer) {
+                hit.resolvePlayerSource(players)?.let { killingBlow?.invoke(npc, it) }
             }
         }
         onEvent<BossHookEvent> {

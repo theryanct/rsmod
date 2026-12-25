@@ -25,6 +25,7 @@ import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.LOBBY
 import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.OWED_MESSAGE
 import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.ROOM_LAND
 import org.rsmod.content.bosses.hunllef.HunllefScript
+import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -324,8 +325,12 @@ class HunllefGauntletTest {
         val SPAWN = CoordGrid(1909, 5686, 1)
         /** The lethal shot's flight: it lands this many ticks after it is fired. */
         const val IN_FLIGHT = 3
-        /** A real killing blow: his hit modifier reports it, the npc hit script lands it. */
-        val KILL_SCRIPTS: Array<KClass<out PluginScript>> = arrayOf(HunllefGauntletScript::class, HunllefScript::class, NpcHitScript::class)
+        /**
+         * A real killing blow: the npc hit script lands it, and its impact reports it. The boss toolkit comes along: it
+         * binds every boss's hit too, so a second binding of his would fail here as it fails the boot.
+         */
+        val KILL_SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(HunllefGauntletScript::class, HunllefScript::class, NpcHitScript::class, BossToolkitScript::class)
         /** The lobby's reward chest (map probe). */
         val CHEST = CoordGrid(3027, 6123, 1)
         val WORN =
