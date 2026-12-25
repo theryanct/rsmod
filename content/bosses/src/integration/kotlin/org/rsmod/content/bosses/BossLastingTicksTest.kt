@@ -99,6 +99,21 @@ class BossLastingTicksTest {
             check(bleed.size == BLEED_TICKS) { "the bleed hurt on ${bleed.size} ticks, not $BLEED_TICKS: $bleed" }
         }
 
+    /** A bleed that is still running at a logout ends there: it never hits the player again, before or after the relog. */
+    @Test
+    @Timeout(value = TIMEOUT_SECONDS, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    fun GameTestState.`a bleed ends with a logout and never hits after the relog`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, BossMovesScript::class) { deps ->
+            val bleeding = fighter(player, PLAYER_A)
+            deps.moves.startBleed(bleeding, damage = 1, every = 1, ticks = BLEED_TICKS * 4)
+            val before = countHits(deps, listOf(bleeding), ticks = BLEED_TICKS)[bleeding].orEmpty()
+            check(before.size >= BLEED_TICKS - 1) { "the bleed hurt on ${before.size} ticks before the logout: $before" }
+            val back = relog(bleeding)
+            back.placeAt(PLAYER_A)
+            val after = countHits(deps, listOf(bleeding, back), ticks = BLEED_TICKS * 4)
+            check(after.isEmpty()) { "the bleed hit after the logout: $after" }
+        }
+
     /** [ticks] ticks, a world queue of the test's own after the others every tick: Typeless hits by player and cycle. */
     private fun GameTestScope.countHits(deps: Deps, on: List<Player>, ticks: Int = POOL_FORMS + CHECK_TICKS): Map<Player, Map<Int, Int>> {
         val hits = HashMap<Player, HashMap<Int, Int>>()

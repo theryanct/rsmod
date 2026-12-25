@@ -2,26 +2,33 @@ package org.rsmod.content.generic.food
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import java.util.IdentityHashMap
 import kotlin.math.max
 import kotlin.math.min
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.player.wilderness.Wilderness
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.content.generic.food.FoodData.Food
+import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
@@ -48,12 +55,18 @@ constructor(
     private val objTypes: ObjTypeList,
     private val statTypes: StatTypeList,
     private val diaries: AchievementDiaries,
+    private val clock: MapClock,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
     /** Map clock of each player's next allowed normal / combo bite, by player uid. */
     private val nextFood = HashMap<Int, Int>()
     private val nextCombo = HashMap<Int, Int>()
+
+    /** A hunter meat's second heal still to land ([HunterMeats]): one per player, the newest meat's. */
+    private class PendingMeat(val at: Int, val second: HunterMeats.Second)
+
+    private val pendingMeat = IdentityHashMap<Player, PendingMeat>()
 
     override fun ScriptContext.startup() {
         var bound = 0
@@ -72,6 +85,25 @@ constructor(
             bound++
         }
         logger.info { "Eating: bound $bound of ${FoodData.foods.size} food objs." }
+        onEvent<GameLifecycle.StartCycle> { landSecondHeals() }
+        onPlayerLogout { pendingMeat.remove(player) }
+    }
+
+    /** Once a tick: every hunter meat second heal that is due (Wiki "Hunter meat": 7 ticks after the bite). */
+    private fun landSecondHeals() {
+        if (pendingMeat.isEmpty()) return
+        val now = clock.cycle
+        // A copy first: the loop removes from the map, and an IdentityHashMap's entries are live.
+        val due = pendingMeat.entries.map { it.key to it.value }.filter { it.second.at <= now }
+        for ((player, meat) in due) {
+            pendingMeat.remove(player)
+            if (!player.isSlotAssigned || player.hitpoints <= 0) continue
+            player.statHeal(stats.hitpoints, meat.second.heal, 0)
+            if (meat.second.energyPercent > 0) {
+                val gain = constants.run_max_energy * meat.second.energyPercent / 100
+                player.runEnergy = min(constants.run_max_energy, player.runEnergy + gain)
+            }
+        }
     }
 
     private fun opEvent(op: Int): Class<out HeldObjEvents> =
@@ -159,6 +191,7 @@ constructor(
         }
         // "Only the first message is displayed if the random stat is level 2 or less" (Kebab).
         if (drainedName != null) eaten.ill.forEach { mes(it.format(drainedName)) }
+        HunterMeats.second[food.obj]?.let { pendingMeat[player] = PendingMeat(mapClock + HunterMeats.DELAY, it) }
         return true
     }
 
