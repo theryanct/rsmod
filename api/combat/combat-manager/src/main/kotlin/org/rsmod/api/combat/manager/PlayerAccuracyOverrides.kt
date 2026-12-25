@@ -44,15 +44,42 @@ public object PlayerAccuracyOverrides {
     public fun isMaxHit(source: Player, target: PathingEntity, style: String, type: String?): Boolean =
         target is Npc && maxHits.isNotEmpty() && maxHits.values.any { it(source, target, style, type) }
 
+    private val maxHitCuts = LinkedHashMap<String, (Player, Npc, String) -> Int>()
+
+    /**
+     * [rule]: how much lower [Player]'s max hit is for this one attack on that [Npc] (0: none). It is taken off where
+     * PlayerAttackManager works out a player's max hit on an npc, before the damage roll, so the attack's own max (its
+     * style, spell, special and bolt) is the one cut, also for the specials that roll their own damage from that max
+     * (the Eclipse Moon's glancing hits: "Glancing attacks reduce your max hit by 12", Wiki "Moons of
+     * Peril/Strategies"). The rule gets the attack's style ("melee", "ranged" or "magic"). It is asked once each time
+     * a max is worked out: once a roll, so each hit of a many-hit special by itself. Keyed by [owner] as
+     * [registerSureHit].
+     */
+    public fun registerMaxHitCut(owner: String, rule: (player: Player, npc: Npc, style: String) -> Int) {
+        maxHitCuts[owner] = rule
+    }
+
+    /**
+     * [max] less the largest cut a rule gives [source]'s [style] attack on [target]. Never above [max], and never below
+     * 1 while [max] is 1 or more: the rolls take 1..max, and a hit that lands deals 1 at least.
+     */
+    public fun cutMaxHit(source: Player, target: PathingEntity, style: String, max: Int): Int {
+        if (target !is Npc || maxHitCuts.isEmpty()) return max
+        val cut = maxHitCuts.values.maxOf { it(source, target, style) }.coerceAtLeast(0)
+        return (max - cut).coerceIn(minOf(1, max), max)
+    }
+
     /** Removes [owner]'s rules. */
     public fun remove(owner: String) {
         sureHits.remove(owner)
         maxHits.remove(owner)
+        maxHitCuts.remove(owner)
     }
 
     /** Tests: no rules. */
     public fun clear() {
         sureHits.clear()
         maxHits.clear()
+        maxHitCuts.clear()
     }
 }
