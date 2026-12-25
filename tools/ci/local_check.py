@@ -507,8 +507,9 @@ SIGNAL_MAX = 20  # signal lines printed per step at most
 
 
 def signals_of(root):
-    """Every signal verify reads in job boot: features.toml's static-gates and boot signals and every [fixtures] signal.
-    An unreadable file gives none (verify then finds them missing: red, never a pass)."""
+    """Every signal a static step makes that verify reads in job boot: features.toml's static-gates signals and every
+    [fixtures] signal (not the boot row's: no static step makes them). An unreadable file gives none (verify then finds
+    them missing: red, never a pass)."""
     try:
         import tomllib
         with open(os.path.join(root, FEATURES), "rb") as f:
@@ -516,7 +517,7 @@ def signals_of(root):
     except (OSError, ValueError, ImportError):
         return []
     feats = t.get("feature") or {}
-    sig = list((feats.get("static-gates") or {}).get("signals") or []) + list((feats.get("boot") or {}).get("signals") or [])
+    sig = list((feats.get("static-gates") or {}).get("signals") or [])
     sig += [v for v in (t.get("fixtures") or {}).values() if isinstance(v, str)]
     return sorted({s for s in sig if isinstance(s, str) and s.strip()})
 

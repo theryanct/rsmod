@@ -655,7 +655,7 @@ def case_signal_lines_capped():
 
 def case_signals_of_real_repo():
     s = lc.signals_of(os.path.join(HERE, "..", ".."))
-    return "CACHE-PRUNE-FIXTURES cases=" in s and "BASELINE-RATCHET " in s and "BOOT OK after " in s
+    return "CACHE-PRUNE-FIXTURES cases=" in s and "BASELINE-RATCHET " in s and "BOOT OK after " not in s
 
 
 CASES_SIGNALS = [
@@ -664,7 +664,7 @@ CASES_SIGNALS = [
     ("signals (must-fail): no features.toml, no signal lines (verify then finds them missing)", case_signal_lines_no_features),
     ("signals (must-fail): an echo line never carries a signal", case_signal_lines_echo_never),
     ("signals: at most SIGNAL_MAX lines per step", case_signal_lines_capped),
-    ("signals: the real features.toml gives the static-gates, boot and fixture signals", case_signals_of_real_repo),
+    ("signals: the real features.toml gives the static-gates and fixture signals, not the boot row's", case_signals_of_real_repo),
 ]
 
 

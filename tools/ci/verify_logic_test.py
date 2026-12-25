@@ -5,6 +5,7 @@ Usage: python3 -I tools/ci/verify_logic_test.py
 """
 import os
 import sys
+import tomllib
 import types
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1047,6 +1048,60 @@ CASES += [
     ("short twin: a signal already in the head's own log keeps the head's line",
      {k: v for k, v in vl.short_twin_signals({CP: "CACHE-PRUNE-FIXTURES cases=3 ok=3"}, "short", (True, [], TWIN_OK, []),
                                              NEW_TWIN_LOG, vm.signal_hit).items()}, {CP: "CACHE-PRUNE-FIXTURES cases=3 ok=3"}),
+]
+
+
+# ---- the WHOLE static-gates list on the real carrier run (review of f2625b766, blocker 1) ----
+def _real_fixture():
+    head, twin = [], []
+    with open(os.path.join(HERE, "fixtures", "short-twin-51723858694.txt"), encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("HEAD\t"):
+                head.append(("boot", line[5:].rstrip("\n")))
+            elif line.startswith("TWIN\t"):
+                twin.append(("boot-static", line[5:].rstrip("\n")))
+    return head, twin
+
+
+REAL_HEAD, REAL_TWIN = _real_fixture()
+GATES = tomllib.load(open(os.path.join(HERE, "features.toml"), "rb"))["feature"]["static-gates"]["signals"]
+REAL_STATE = (True, [], {"BOOTSTATIC": dict(TWIN_OK["BOOTSTATIC"], run=51721391421)}, [])
+
+
+def whole_list(head=REAL_HEAD, twin=REAL_TWIN, state=REAL_STATE, mode="short"):
+    own = {s: next((t for j, t in head if vm.signal_hit(s, t)), None) for s in GATES}
+    got = vl.short_twin_signals(own, mode, state, twin, vm.signal_hit, head)
+    return sorted(s for s, v in got.items() if v is None)
+
+
+def head_with(line):
+    return [(j, t) for j, t in REAL_HEAD if not t.startswith("BOOT-STATIC twin=")] + [("boot", line)]
+
+
+CASES += [
+    ("real run 51723858694: the head alone misses most static-gates signals (today's red)",
+     len(whole_list(twin=[], state=None)) > 30, True),
+    ("real run 51723858694 + its twin: the WHOLE static-gates list is found", whole_list(), []),
+    ("real run: BOOT-STATIC steps= stands on the head's own `twin=` line",
+     vl.short_twin_signals({vl.BOOT_STATIC: None}, "short", REAL_STATE, REAL_TWIN, vm.signal_hit,
+                           REAL_HEAD)[vl.BOOT_STATIC].startswith("head boot, steps by twin run 51721391421: "), True),
+    ("BOOT-STATIC (must-fail): the twin= id is another run", whole_list(
+        head=head_with("BOOT-STATIC twin=51721391422 steps=67 (all by run 51721391421)")), [vl.BOOT_STATIC]),
+    ("BOOT-STATIC (must-fail): the `all by run` id is another run", whole_list(
+        head=head_with("BOOT-STATIC twin=51721391421 steps=67 (all by run 51721391422)")), [vl.BOOT_STATIC]),
+    ("BOOT-STATIC (must-fail): steps=0", whole_list(
+        head=head_with("BOOT-STATIC twin=51721391421 steps=0 (all by run 51721391421)")), [vl.BOOT_STATIC]),
+    ("BOOT-STATIC (must-fail): a line with more after it is not whole", whole_list(
+        head=head_with("BOOT-STATIC twin=51721391421 steps=67 (all by run 51721391421) x")), [vl.BOOT_STATIC]),
+    ("BOOT-STATIC (must-fail): the twin= line in the twin's log does not count (only the head's boot)",
+     whole_list(head=head_with("x"), twin=REAL_TWIN + [("boot-static",
+                "LOCAL-CHECK-SIGNAL y: BOOT-STATIC twin=51721391421 steps=67 (all by run 51721391421)")]), [vl.BOOT_STATIC]),
+    ("BOOT-STATIC (must-fail): mode=affected never takes the twin= line", vl.BOOT_STATIC in whole_list(mode="affected"), True),
+    ("not from a twin (must-fail): a fixture test name `op_coverage: FAIL ...` never stands for op_coverage",
+     vl.short_twin_signals({"op_coverage: ": None}, "short", REAL_STATE,
+                           [("boot-static", "LOCAL-CHECK-SIGNAL Bundle check fixtures: ok   fail (iv): C1 FAIL line: got "
+                             "fail (1 constituent(s); bundle run: C1 failed: op_coverage: FAIL no runtime dump in x)")],
+                           vm.signal_hit)["op_coverage: "], None),
 ]
 
 

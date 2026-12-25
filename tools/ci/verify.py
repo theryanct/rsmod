@@ -268,7 +268,8 @@ class Run:
             state = self.reuse()
             twin = (state[2] or {}).get("BOOTSTATIC") if state and state[0] is True else None
             log = Run({"databaseId": int(twin["run"]), "status": "completed"}).own_log() if twin else None
-            found = vl.short_twin_signals(found, "short", state, log, vm.signal_hit)
+            found = vl.short_twin_signals(found, "short", state, log, vm.signal_hit,
+                                          [(j, t) for j, t in self.log() if j == rl.BOOT_JOB])
         return found
 
     def xml(self, names, tmp):
