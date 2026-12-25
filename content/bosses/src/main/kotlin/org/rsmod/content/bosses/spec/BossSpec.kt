@@ -240,6 +240,7 @@ public object BossSpecFiles {
             "amoxliatl",
             "demonic_gorilla",
             "duke_sucellus",
+            "kraken",
             "corporeal_beast",
             "araxxor",
         )

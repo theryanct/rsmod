@@ -154,8 +154,14 @@ public data class UnpackedSeqType(
     override fun hashCode(): Int = computeIdentityHash().toInt()
 }
 
-private fun ShortArray.tickDuration(): Int {
-    val validDelays = dropLastWhile { it > 30 }
+/**
+ * Server ticks a seq plays for. Each delay is read unsigned: the cache stores them as unsigned
+ * shorts, so a "hold the last pose" frame of 34464 must not turn into -31072 (swan_queen_death
+ * 3993: [5 x19, 34464]); like any trailing delay over 30 it is dropped for a 5-frame buffer.
+ */
+internal fun ShortArray.tickDuration(): Int {
+    val delays = map { it.toInt() and 0xFFFF }
+    val validDelays = delays.dropLastWhile { it > 30 }
     val buffer = if (validDelays.size != size) 5 else 0
     val duration = (validDelays.sum() + buffer) * 20
     return ceil(duration / 600.0).toInt()
