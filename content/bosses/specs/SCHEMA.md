@@ -74,6 +74,7 @@ aside after that is missed.
 | `hurt_less_divisor` | int? | person | With `hurt_less_by`, from 2. |
 | `heal_percent` | int? | wiki | He heals this share (1-100) of the damage each of his hits deals the player, rounded down, as it lands (Vardorvis: 50). |
 | `hp_scaled` | table? | wiki | `{ stat = level }` for `attack`, `strength`, `defence`, `magic`, `ranged`: that level goes in a straight line from his own at full hitpoints to this one at none, set as each hit lands on him, as he heals, spawns and resets (Vardorvis: `{ strength = 360, defence = 145 }`). |
+| `undying` | bool? | person | No blow kills him: each that lands leaves him at full hitpoints (`BossUndying`, through the toolkit's hit hooks). His own code says when he goes (the Gemstone Crab's timer). See `[top_damage_reward]`. |
 
 ## `[[forms]]` (only for a `quest_boss`; in the order he goes round them)
 A boss whose forms are each hurt by certain attacks only, like the Dagannoth Mother's colours. The first is `main`, and
@@ -201,6 +202,17 @@ player's Hitpoints level (not of what is left), where that is lower; each end by
 | `stand_ins` | [table] | `[{ from = "<multiloc>", into = "<its child>", at = [x,z,l] }, ..]`: at startup (and on each login) the placed multiloc `from` at `at` becomes its child `into`, same angle and shape, for good. Without `from`, `into` is placed at `at` (a centrepiece, `angle` 0-3, default 0) where the game places it only in an instance (Amoxliatl's exit barriers). For a loc on the way in whose option the cache only shows past a quest that isn't built (Vardorvis's rocks and the Stranglewood rowboat, DT2): every player sees it and no quest varbit is written. Each comes out when its quest is built. Read from every spec, with an arena `area` or not: a spec without one (the demonic gorillas, world spawns) has an `[arena]` holding only its stand-ins, and places those and nothing else. A swap two specs list is placed once. |
 | `notices` | [table] | `[{ loc, op, say } or { loc, op, scoreboard, awakened }, ..]`: an option of a loc by the arena that is neither way in nor out. `say`: one line (Authored). `scoreboard`: opens that `<boss>_scoreboard` interface with the player's kill count; deaths and best times aren't kept ("-") and the global column is the player's own. `awakened = true`: the Awakened column, 0. The label must be one of the loc's options (boot fails otherwise). |
 | `cannon` | bool | Whether a cannon can be set up; the message comes from the Wiki. |
+
+## `[top_damage_reward]` (person; a boss whose players share a reward by damage: the Gemstone Crab)
+| key | type | meaning |
+|---|---|---|
+| `count` | int | How many players, by damage dealt to him (1 to 64): the ranking is kept by the toolkit (`BossTopDamage`) from every hit that lands, not the 16-entry hero list. Ties: who hit him first. |
+| `remains` | npc | The npc left where he was when he goes (`BossTopDamage.leave`, called by his own code): only the ranked players may take its reward, once each; a player who logs out loses theirs. |
+| `ticks` | int | How long the remains stand. |
+
+All three are needed. With `[npc] undying = true` (no blow kills him: each leaves him at full hitpoints) his own code
+says when he goes; `undying` refuses `last_blow_back_to`, `gives_up_at`, `respawn_ticks`, `death_ticks` and `[drops]`,
+which need a death.
 
 ## `[drops]`
 `table = "<npc id>"` points to the generated block in `api/death/.../drop_tables.tsv`. It is

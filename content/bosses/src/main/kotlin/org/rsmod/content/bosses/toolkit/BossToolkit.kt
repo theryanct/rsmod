@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.NpcDeathTicks
 import org.rsmod.api.death.NpcRespawnTicks
@@ -54,6 +55,24 @@ public class BossDef(
  * npc internal name. Re-registering replaces (scripts start once per boot, tests reboot).
  */
 public object BossHitHooks {
+    private val hooks = HashMap<String, LinkedHashMap<String, NpcHitEvents.Impact.() -> Unit>>()
+
+    /** Adds [owner]'s hook on boss npc [npc]; re-registering the same owner replaces it. */
+    public fun register(npc: String, owner: String, hook: NpcHitEvents.Impact.() -> Unit) {
+        hooks.getOrPut(npc) { LinkedHashMap() }[owner] = hook
+    }
+
+    public operator fun get(npc: String): Collection<NpcHitEvents.Impact.() -> Unit> =
+        hooks[npc]?.values.orEmpty()
+}
+
+/**
+ * The toolkit's own hit hooks: the spec engine's `undying` and [BossTopDamage]'s count. One per server, not global as
+ * [BossHitHooks] is: a server booted without the engine has none of them, whatever an earlier boot in the same JVM ran
+ * (a test without the engine sees a plain npc). Run by the toolkit after the boss's own hooks.
+ */
+@Singleton
+public class BossToolkitHitHooks @Inject constructor() {
     private val hooks = HashMap<String, LinkedHashMap<String, NpcHitEvents.Impact.() -> Unit>>()
 
     /** Adds [owner]'s hook on boss npc [npc]; re-registering the same owner replaces it. */
@@ -552,6 +571,20 @@ public object Bosses {
                         "Kill his dark energy core quickly: it leeches your hitpoints to heal him.",
                     ),
             ),
+            BossDef(
+                index = 48,
+                display = "Gemstone Crab",
+                kcName = "gemstone crab",
+                npcs = listOf("gemstone_crab"),
+                // His one attack is a 1-damage melee claw on the side he faces.
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "The Gemstone Crab never dies: his bar shows the time left before he burrows to his next nest.",
+                        "He only hits the players on the side he faces, for 1; the centre tile under him is never hit.",
+                        "The 16 players who hurt him most may mine his shell for three gems. Logging out loses your share.",
+                    ),
+            ),
         )
 }
 
@@ -572,6 +605,7 @@ constructor(
     private val npcList: NpcList,
     private val players: PlayerList,
     private val prayers: PrayerRepository,
+    private val toolkitHooks: BossToolkitHitHooks,
 ) : PluginScript() {
     private val byNpc = HashMap<Int, BossDef>()
 
@@ -600,6 +634,7 @@ constructor(
                         hit.resolvePlayerSource(players)?.let { fighting(it, boss) }
                     }
                     for (hook in BossHitHooks[name]) hook()
+                    for (hook in toolkitHooks[name]) hook()
                 }
             }
         }

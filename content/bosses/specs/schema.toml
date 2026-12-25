@@ -37,6 +37,7 @@ hurt_less_by = { type = "enum_list", source = "person", values = ["melee", "rang
 hurt_less_divisor = { type = "int", source = "person" }
 heal_percent = { type = "int", source = "wiki" }
 hp_scaled = { type = "table", source = "wiki", keys = ["attack", "strength", "defence", "magic", "ranged"] }
+undying = { type = "bool", source = "person" }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
@@ -139,6 +140,12 @@ spawn_mode = { type = "enum", source = "person", values = ["world", "on_entry"] 
 [drops]
 table = { type = "string", source = "person" }
 
+# The players who dealt him the most damage may take a reward from his remains (an npc) when he leaves (see SCHEMA.md).
+[top_damage_reward]
+count = { type = "int", source = "person" }
+remains = { type = "npc", source = "person" }
+ticks = { type = "int", source = "person" }
+
 [tips]
 lines = { type = "list", source = "person" }
 
@@ -174,3 +181,4 @@ lava_land_ticks = { type = "int", source = "estimate", probe = '(?is)pools? form
 lava_antifire_percent = { type = "int", source = "estimate", probe = '(?is)antifire.{0,120}?(\d+%)' }
 soul_first_ticks = { type = "int", source = "estimate", probe = '(?is)souls?.{0,160}?first.{0,60}?(\d+ ticks)' }
 soul_gap_ticks = { type = "int", source = "estimate", probe = '(?is)souls?.{0,160}?(\d+ ticks) apart' }
+turn_attacks = { type = "int", source = "estimate", probe = '(?is)(?:turns?|rotates?|switch(?:es)?) (?:to )?(?:a |another |the next )?(?:quadrant|side|direction).{0,80}?(?:every|after) (\d+)' }

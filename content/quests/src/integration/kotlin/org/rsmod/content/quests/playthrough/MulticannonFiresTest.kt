@@ -216,6 +216,19 @@ class MulticannonFiresTest {
     @Test
     fun GameTestState.`cannon never fires at Brutus`() = assertNeverFires("cowboss")
 
+    /** Wiki infobox immunecannon = Yes (Gemstone_Crab.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at the Gemstone Crab`() = assertNeverFires("gemstone_crab")
+
+    /** Wiki Dwarf multicannon, Prohibited areas: "Gemstone Crab's current location - You can't set up a cannon here." */
+    @Test
+    fun `no cannon at any of the gemstone crab's nests`() {
+        for ((x, z) in listOf(1271 to 3171, 1351 to 3110, 1237 to 3042)) {
+            val area = CannonNoGoAreas.at(org.rsmod.map.CoordGrid(x + 2, z + 2, 0))
+            assertEquals("You can't set up a cannon here.", area?.message, "the nest at $x,$z")
+        }
+    }
+
     /** The cannon loaded next to [npc] never hits it, and Empty gives back every cannonball. */
     private fun GameTestState.assertNeverFires(npc: String) =
         runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->

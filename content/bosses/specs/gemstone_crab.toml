@@ -1,0 +1,93 @@
+# The Gemstone Crab, a world boss in the Tlati Rainforest (Varlamore). Format: SCHEMA.md. [wiki]/[cache] keys are
+# importer-owned. Wiki "Gemstone Crab" and "Gemstone Crab/Strategies".
+#
+# He never dies (`undying`): his hitpoints are "effectively infinite" (infobox: ∞), and his health bar shows the time
+# left at his nest, not damage. After about 10 minutes he burrows (about 30 ticks) to the next of his three nests and
+# sheds his shell, which the 16 players who dealt him the most damage may mine for three uncut gems
+# (`top_damage_reward`). His own Kotlin (gemstonecrab/GemstoneCrab.kt) has the nests, the timer and its bar, the
+# burrow, the caves, the shell's mining and his attack on the quadrant he faces.
+#
+# His nests: the Wiki's map pins are 1275,3160 / 1351,3110 / 1237,3042. On our map the first pin's tile is inside the
+# ore rocks of that mine, so no 5x5 crab fits there: he stands just north of it, beside the mine's cave entrance (an
+# estimate). The three south-west tiles are in GemstoneCrab.kt NESTS; GemstoneCrabNestRouteTest proves on the real map
+# that each 5x5 is free, that a player walks to each nest, and that each cave lands him on a free tile beside one.
+# Each nest is a multi-combat area (multiway.json, "Gemstone Crab nest"): a box 10 tiles round his 5x5, an estimate
+# (the Wiki names no box; a world boss for up to 16 top players must let them all fight him).
+#
+# No quest gate: the only requirement is Children of the Sun, for Varlamore itself, and our ways there don't ask it.
+key = "gemstone_crab"
+index = 48
+display = "Gemstone Crab"
+kc_key = "gemstone crab"
+wiki_page = "Gemstone_Crab"
+hooks = ["gemstone_crab_attacks"]
+
+[npc]
+main = "gemstone_crab"
+variants = []
+size = 5
+aggressive = true
+# He never dies: every blow leaves him at full hitpoints (the toolkit's `undying`).
+undying = true
+
+[stats.normal]
+# The infobox says ∞ (the importer reads no number from it): the cache's 300, which `undying` keeps full.
+hitpoints = 300
+attack = 1
+strength = 1
+defence = 1
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Strategies: "uses an area-of-effect melee attack that can only hit for 1 damage to players it is facing". His Kotlin
+# hits every player in the quadrant he faces (gemstone_crab_attacks); the spec's attack gives its numbers.
+[[attacks]]
+name = "claws"
+style = "melee_crush"
+max_hit = 1
+range = 1
+speed = 7
+anim = "crab_boss_attack"
+impact_delay = 0
+
+# The shell: the top 16 by damage may mine it for 90 seconds (Wiki: "The shell will remain for 90 seconds").
+[top_damage_reward]
+count = 16
+remains = "gemstone_crab_remains"
+ticks = 150
+
+[estimates]
+# How many of his attacks before he turns to another quadrant: the Wiki doesn't say.
+turn_attacks = 4
+
+[arena]
+# No arena: a world boss that moves between three open mines. No safe_logout: an open-field boss keeps the logout tile.
+spawn_mode = "world"
+cannon = false
+
+# No [drops]: he never dies. His shell's gems are its own table (drop_tables.tsv, 14780), rolled as it is mined.
+
+[tips]
+lines = [
+  "The Gemstone Crab never dies: his bar shows the time left before he burrows to his next nest.",
+  "He only hits the players on the side he faces, for 1; the centre tile under him is never hit.",
+  "The 16 players who hurt him most may mine his shell for three gems. Logging out loses your share.",
+]

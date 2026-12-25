@@ -36,6 +36,8 @@ public data class BossSpec(
     val forms: List<SpecForm> = emptyList(),
     /** `starts_itself`: a [questBoss] that no quest's code starts ([org.rsmod.content.bosses.toolkit.SelfStartingBosses]). */
     val startsItself: Boolean = false,
+    /** `[top_damage_reward]`: the players who dealt him the most damage may take a reward from his remains; null = none. */
+    val topDamageReward: TopDamageReward? = null,
 ) {
     /** Some attack says from where it is used (`distance`). */
     val byDistance: Boolean
@@ -66,6 +68,12 @@ public data class SoloScale(val hpPercent: Int, val healPercent: Int, val damage
         public val NONE: SoloScale = SoloScale(100, 100, 100)
     }
 }
+
+/**
+ * `[top_damage_reward]` (BossTopDamage): when he leaves, his [remains] npc stands where he was for [ticks]; only the
+ * [count] players who dealt him the most damage (ties: who hit him first) may take its reward.
+ */
+public data class TopDamageReward(val count: Int, val remains: String, val ticks: Int)
 
 /** [hurtBy]: the kinds of attack that hurt the boss while he shows [npc] (schema.toml has the names). */
 public data class SpecForm(val npc: String, val hurtBy: List<String>)
@@ -109,6 +117,8 @@ public data class SpecNpc(
      * the engine keys by [main] (attack chooser, specials, hit hooks). Unlike [variants], they are not forms of one npc.
      */
     val spawnsAs: List<String> = emptyList(),
+    /** `undying`: no blow kills him; each leaves him at full hitpoints (BossUndying). His own code says when he leaves. */
+    val undying: Boolean = false,
 ) {
     /** [main] and [spawnsAs]: the base npcs fought as this boss. */
     val fought: List<String>
@@ -243,6 +253,7 @@ public object BossSpecFiles {
             "duke_sucellus",
             "kraken",
             "corporeal_beast",
+            "gemstone_crab",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
@@ -382,6 +393,7 @@ public object BossSpecLoader {
                     healPercent = (npc["heal_percent"] as? Number)?.toInt(),
                     hpScaled = npc.table("hp_scaled").mapValues { (k, v) -> (v as? Number)?.toInt() ?: throw BossSpecException("[npc] hp_scaled.$k is a level") },
                     spawnsAs = npc.strList("spawns_as"),
+                    undying = npc["undying"] == true,
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
@@ -463,6 +475,10 @@ public object BossSpecLoader {
             questBoss = quest,
             startsItself = data["starts_itself"] == true,
             forms = data.tables("forms").map { SpecForm(npc = it.str("npc"), hurtBy = it.strList("hurt_by")) },
+            topDamageReward =
+                data.table("top_damage_reward").takeIf { it.isNotEmpty() }?.let {
+                    TopDamageReward(count = it.int("count"), remains = it.str("remains"), ticks = it.int("ticks"))
+                },
         )
     }
 
@@ -537,6 +553,23 @@ public object BossSpecLoader {
         for ((stat, level) in npcTable.table("hp_scaled")) {
             if (level !is Number || level.toInt() !in 1..5000) errors += "npc.hp_scaled.$stat is a level from 1"
         }
+        // undying (BossUndying): no blow kills him, so a key that acts on his last blow or his death can never happen.
+        if (npcTable["undying"] == true) {
+            for (k in listOf("last_blow_back_to", "gives_up_at", "respawn_ticks", "death_ticks")) {
+                if (k in npcTable) errors += "npc.undying: $k never happens, no blow kills him"
+            }
+            if ("drops" in data) errors += "npc.undying: [drops] never drop, he never dies (top_damage_reward rewards his players)"
+        }
+        // top_damage_reward (BossTopDamage): all three keys; a count up to MAX_REWARDED (BossTopDamage keeps its own
+        // count of every damager, not the npc's hero list of 16).
+        val reward = data.table("top_damage_reward")
+        if (reward.isNotEmpty()) {
+            for (k in listOf("count", "remains", "ticks")) if (k !in reward) errors += "top_damage_reward needs $k"
+            val count = reward["count"]
+            if (count != null && (count !is Number || count.toInt() !in 1..MAX_REWARDED)) errors += "top_damage_reward.count is from 1 to $MAX_REWARDED"
+            val ticks = reward["ticks"]
+            if (ticks != null && (ticks !is Number || ticks.toInt() <= 0)) errors += "top_damage_reward.ticks is above 0"
+        }
         if (data["quest_boss"] == true) {
             val stats = data.table("stats").keys.map { "stats.$it" }
             for (k in LISTED_BOSS_ONLY) if (k in data || k in stats) errors += "$k does nothing for a quest_boss"
@@ -553,7 +586,10 @@ public object BossSpecLoader {
 
     /** Keys and sections the toolkit and the arenas read, which know only the bosses of [BossSpecFiles.all]. */
     private val LISTED_BOSS_ONLY =
-        listOf("index", "kc_key", "hooks", "phases", "arena", "drops", "tips", "stats.story", "stats.hard", "stats.solo")
+        listOf("index", "kc_key", "hooks", "phases", "arena", "drops", "tips", "stats.story", "stats.hard", "stats.solo", "top_damage_reward")
+
+    /** `[top_damage_reward] count` at most: players ranked by damage, a few world-boss crowds' worth. */
+    private const val MAX_REWARDED = 64
 
     private fun coord(xz: Any?, level: Any? = null): SpecCoord {
         val l = xz as List<*>
