@@ -40,6 +40,8 @@ import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Araxxor's own hooks and his brood (specs/araxxor.toml; Wiki "Araxxor", "Araxxor/Strategies" and the three araxytes'
@@ -86,6 +88,7 @@ constructor(
     private val queues: WorldQueueList,
     private val eventBus: EventBus,
     private val death: NpcDeath,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private val fights get() = AraxxorBrood.fights
 
@@ -256,7 +259,12 @@ constructor(
     private fun acidPools(fight: Fight, at: CoordGrid) {
         val target = players.firstOrNull { inChamber(it.coords) } ?: return
         val tiles = ArrayList<CoordGrid>()
-        for (dx in -ACID_SPREAD..ACID_SPREAD) for (dz in -ACID_SPREAD..ACID_SPREAD) tiles += at.translate(dx, dz)
+        // Only floor tiles: the pool engine leaves out a wall or a loc's tile, so one picked there was a pool lost
+        // (CI 51763508758: 8 of 13 by the chamber's south wall).
+        for (dx in -ACID_SPREAD..ACID_SPREAD) for (dz in -ACID_SPREAD..ACID_SPREAD) {
+            val tile = at.translate(dx, dz)
+            if (collision[tile.x, tile.z, tile.level] and BLOCKED == 0) tiles += tile
+        }
         repeat(minOf(ACID_POOLS, tiles.size)) { pool(fight.boss, target, tiles.removeAt(random.of(tiles.size))) }
     }
 
@@ -341,6 +349,10 @@ constructor(
 
         /** The acidic araxyte's death: pools in the 7x7 round it; how many: estimate (another server's 13). */
         public const val ACID_SPREAD: Int = 3
+        /** His hunt range from his south-west tile (an estimate, noted at specs/araxxor.toml [npc] aggressive): the tunnel's landing is 17. */
+        public const val HUNT_RANGE: Int = 18
+        /** BossMoves' pools form only where neither flag is (its walkable()). */
+        public val BLOCKED: Int = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
         public const val ACID_POOLS: Int = 13
         /** Venom: 1 in 3 of the hits that deal damage (estimate, as his own in the spec). */
         public const val VENOM_ONE_IN: Int = 3
@@ -421,6 +433,13 @@ internal object AraxxorNpcEditor : NpcEditor() {
     init {
         for (type in listOf(AraxxorNpcs.mirrorback, AraxxorNpcs.ruptura, AraxxorNpcs.acidic)) {
             edit(type) { maxRange = AraxxorScript.CHAMBER_RANGE }
+        }
+        // Wiki infobox "aggressive = Yes": he comes for a player anywhere in his chamber, the tunnel's landing too (17 tiles
+        // from his south-west tile; the default hunt range of 5 never reached it, CI 51763508758). How far: an estimate.
+        // His chase too: past the default 7 + his reach from his spawn he would drop a player at the landing again.
+        edit(AraxxorNpcs.boss) {
+            huntRange = AraxxorScript.HUNT_RANGE
+            maxRange = AraxxorScript.CHAMBER_RANGE
         }
     }
 }

@@ -60,6 +60,7 @@ import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Araxxor (specs/araxxor.toml) with the real combat scripts, the boss engine and the toolkit's moves, in his chamber's
@@ -71,7 +72,13 @@ import org.rsmod.plugin.scripts.PluginScript
 class AraxxorFightTest {
     class Deps
     @Inject
-    constructor(val ai: AiPlayerInteractions, val varpTypes: VarpTypeList, val index: AreaIndex, val npcs: NpcList)
+    constructor(
+        val ai: AiPlayerInteractions,
+        val varpTypes: VarpTypeList,
+        val index: AreaIndex,
+        val npcs: NpcList,
+        val collision: CollisionFlagMap,
+    )
 
     @Test
     fun GameTestState.`his acid drip leaves an acid pool under the player`() =
@@ -139,17 +146,22 @@ class AraxxorFightTest {
             heldUntil({ AraxxorBrood.araxytes(boss).isNotEmpty() }, timeoutTicks = ATTACK_TICKS * 3) { "no hatch; ${state(boss)}" }
             val acidic = AraxxorBrood.araxytes(boss).single()
             check(acidic.type.internalName == AraxxorScript.ACIDIC) { "hatched ${acidic.type.internalName}, not the acidic" }
-            // Stunned so it can't step before the hit lands: the pools are counted round this tile.
+            // Stunned so it can't step before the hit lands: the pools are counted round this tile. Not in its hatch tick,
+            // where the stun did nothing and it stepped off (CI 51763508758).
+            advance(ticks = 1)
             check(acidic.stun(DEATH_TICKS)) { "the acidic araxyte couldn't be stunned" }
             val at = acidic.coords
             credit(acidic)
             acidic.queueHit(player, 1, HitType.Typeless, AraxxorScript.ARAXYTE_HP)
-            fun pools(): Int {
-                val s = AraxxorScript.ACID_SPREAD
-                return (-s..s).sumOf { dx -> (-s..s).count { dz -> poolAt(at.translate(dx, dz)) } }
-            }
-            heldUntil({ pools() >= AraxxorScript.ACID_POOLS }, timeoutTicks = DEATH_TICKS) {
-                "${pools()} acid pools round $at, not ${AraxxorScript.ACID_POOLS}; ${state(boss)}"
+            val s = AraxxorScript.ACID_SPREAD
+            val square = (-s..s).flatMap { dx -> (-s..s).map { dz -> at.translate(dx, dz) } }
+            fun pools(): Int = square.count { poolAt(it) }
+            // 13, or every floor tile of the square if it has fewer (by a wall a pool never forms off the floor).
+            val floor = square.count { deps.collision[it.x, it.z, it.level] and AraxxorScript.BLOCKED == 0 }
+            val owed = minOf(AraxxorScript.ACID_POOLS, floor)
+            check(owed > 0) { "no floor round $at" }
+            heldUntil({ pools() >= owed }, timeoutTicks = DEATH_TICKS) {
+                "${pools()} acid pools round $at, not $owed ($floor floor tiles); ${state(boss)}"
             }
             check(acidic.coords == at) { "the acidic araxyte stepped from $at to ${acidic.coords} before it died" }
         }

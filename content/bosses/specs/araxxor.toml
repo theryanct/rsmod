@@ -37,6 +37,8 @@ main = "araxxor"
 variants = []
 size = 7
 respawn_ticks = 15
+# He comes for a player anywhere in his chamber, the tunnel's landing included: his hunt range is 18 from his
+# south-west tile (an estimate: the Wiki gives none; araxxor/Araxxor.kt HUNT_RANGE).
 aggressive = true
 
 [stats.normal]
