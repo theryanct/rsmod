@@ -28,6 +28,7 @@ import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.OUT_MESS
 import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.OWED_MESSAGE
 import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.ROOM_LAND
 import org.rsmod.content.bosses.hunllef.HunllefScript
+import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.game.entity.Npc
@@ -311,12 +312,9 @@ class HunllefGauntletTest {
         finish(blow())
     }
 
-    /**
-     * [who]'s killing blow lands (its tick), no more, on the Hunllef the entry put out (the arena's own, which its reset
-     * removes); without one (a test that skips the entry) he is spawned here.
-     */
+    /** [who]'s killing blow lands (its tick), no more, on the Hunllef the entry put out (the arena's own, as live). */
     private fun GameTestScope.blow(who: Player = player): Npc {
-        val boss = out() ?: spawnNpc(SPAWN, npcTypes.values.first { it.internalName == "crystal_hunllef_melee" })
+        val boss = checkNotNull(out()) { "the entry put no Hunllef out" }
         boss.heroPoints(who, boss.hitpoints)
         boss.queueHit(who, 1, HitType.Ranged, boss.hitpoints)
         advanceUntil({ boss.hitpoints <= 0 }, timeoutTicks = 5) { "the killing blow never landed: hp ${boss.hitpoints}" }
@@ -371,10 +369,11 @@ class HunllefGauntletTest {
         const val IN_FLIGHT = 3
         /**
          * A real killing blow: the npc hit script lands it, and its impact reports it. The boss toolkit comes along: it
-         * binds every boss's hit too, so a second binding of his would fail here as it fails the boot.
+         * binds every boss's hit too, so a second binding of his would fail here as it fails the boot. The arena script
+         * puts him out at the entry and resets the room when it empties, as live.
          */
         val KILL_SCRIPTS: Array<KClass<out PluginScript>> =
-            arrayOf(HunllefGauntletScript::class, HunllefScript::class, NpcHitScript::class, BossToolkitScript::class)
+            arrayOf(HunllefGauntletScript::class, HunllefScript::class, NpcHitScript::class, BossToolkitScript::class, BossArenaScript::class)
         /** The lobby's reward chest (map probe). */
         val CHEST = CoordGrid(3027, 6123, 1)
         val WORN =
