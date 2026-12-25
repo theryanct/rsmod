@@ -1,11 +1,13 @@
-# The Corporeal Beast, his lair's public copy (level 2 Wilderness cave). Format: SCHEMA.md. [wiki]/[cache] keys are
+# The Corporeal Beast, his lair's public copy (a Wilderness cave, map plane 2). Format: SCHEMA.md. [wiki]/[cache] keys are
 # importer-owned. Wiki "Corporeal Beast" and "Corporeal Beast/Strategies".
 # Hooks corp_drain and corp_split (content/bosses corp/CorporealBeast.kt), with the same script: his draining and splitting spells, the stomp and his
 # heals on their shared 7-tick timer, stat restore, and the dark energy core. The 50% cut on hits that aren't a
 # corpbane weapon on stab is the engine's own (api/combat NpcAttr.CorporealBeast).
 # Scaled for one player (group bosses so one player can fight them): [stats.solo].
-# Not built: the ironman room (the z 4382 copy) and its brazier (rsmod-backlog#1481), the private-instance portal (no
-# instances), the damage overlay, the top-damager rule (one player), the 8+ player regen,
+# Built here but plain: the ironman room's passage (the z 4382 copy) works, but nothing spawns him there; the private
+# portal leads into his public room at no cost (no instances; corp/CorporealBeast.kt); the passage's Peek counts the room.
+# Not built: the ironman room's brazier (rsmod-backlog#1481), the damage overlay, the top-damager rule (one player), the
+# 8+ player regen,
 # a poisoned dark core's slower leech (generic-poison keeps npc poison to itself).
 key = "corporeal_beast"
 index = 41

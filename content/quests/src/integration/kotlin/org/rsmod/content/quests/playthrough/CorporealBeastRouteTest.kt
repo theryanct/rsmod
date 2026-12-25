@@ -36,6 +36,8 @@ class CorporealBeastRouteTest {
     @Test
     fun GameTestState.`strict - in by the cave and his passage, a fight with the world's beast, and back out`() {
         PlaythroughMode.strict = true
+        // The runner only warns and stages a copy when a world spawn is missing: the world's spawn must be there.
+        assertTrue(WorldNpcSpawns.all.any { it.npc == BEAST && it.coords == SPAWN }, "no world spawn of $BEAST at $SPAWN")
         var world: GameTestScope? = null
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
@@ -71,18 +73,26 @@ class CorporealBeastRouteTest {
                         player.opNpc2(beast)
                     }
                     var t = 0
+                    var resends = 0
                     while (beast.hitpoints >= start && t++ < FIGHT_TICKS) {
                         with(scope) {
                             player.setCurrentLevel(stats.hitpoints, HELD_HP)
                             // As a player clicks again once an attack ends (CountDraynorFightTest).
-                            if (player.interaction == null) player.opNpc2(beast)
+                            if (player.interaction == null) {
+                                resends++
+                                player.opNpc2(beast)
+                            }
                         }
                         scope.advance()
                     }
+                    println("CORP-ROUTE-FIGHT $t ticks, attack sent again $resends times")
                     check(beast.hitpoints < start) {
                         "no blow of the player's hurt him in $FIGHT_TICKS ticks; he is at ${beast.coords} hp ${beast.hitpoints}, " +
-                            "the player at ${player.coords} hp ${player.hitpoints}, interaction ${player.interaction}"
+                            "the player at ${player.coords} hp ${player.hitpoints}, interaction ${player.interaction}, " +
+                            "attack sent again $resends times"
                     }
+                    // A fault that clears the attack after each hit must not hide behind the clicks again.
+                    check(resends <= MAX_RESENDS) { "the attack was sent again $resends times (at most $MAX_RESENDS)" }
                     with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
                 }
                 locOp(PASSAGE, "Go-through", near = PASSAGE_AT, radius = 0)
@@ -114,6 +124,7 @@ class CorporealBeastRouteTest {
         val ROOM_LAND = CoordGrid(2974, 4256, 2)
         val OUT_LAND = CoordGrid(2970, 4256, 2)
         const val FIGHT_TICKS = 60
+        const val MAX_RESENDS = 3
         /** Base and current, held each tick: above any of his hits after [stats.solo]'s 25% (16 at most, his spell). */
         const val HELD_HP = 99
     }
