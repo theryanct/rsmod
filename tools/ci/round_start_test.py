@@ -607,9 +607,22 @@ want("must fail (S3): an older ticket-checks run on the tree is not taken for th
 g = Fake(statuses=[], runs={r.TICKET: [dict(OLD_TICKET)]})
 rc, out = go_hand(g)
 want("S3: an older ticket-checks run on the tree and the new one listed: green", rc == 0 and len(g.sent) == 3)
-g = Fake(statuses=[], fail={"runs"})
+class TicketUnread(Fake):
+    """Only the ticket-checks runs on the tree can't be read; focused and strict read fine."""
+    def runs_on_tree(self, wf, tree, sha=None):
+        if wf == r.TICKET:
+            raise r.GhError("rate limited")
+        return Fake.runs_on_tree(self, wf, tree, sha)
+
+
+g = TicketUnread(statuses=[])
 rc, out = go_hand(g)
-want("must fail (S3): the tree's runs unreadable: refused before any dispatch", rc == 1 and g.sent == [])
+want("must fail (S3): only the ticket-checks runs unreadable: refused before any dispatch, and said",
+     rc == 1 and g.sent == [] and any("ticket-checks runs on this tree could not be read" in x for x in out))
+g = TicketUnread(statuses=[])
+rc, out = go_hand(g, dry=True)
+want("S3: --dry-run never reads the ticket-checks runs (says what it would dispatch, sends nothing)",
+     rc == 0 and g.sent == [] and any("would dispatch " + r.TICKET in x for x in out))
 g = Fake(statuses=[], branches=("item/duke-sucellus",))
 rc, out = go_hand(g, facts=(DUKE, "full", [], QUESTS, PLAYS, DUKE_PRESENT))
 want("start by hand on Duke's mode=full R: the say line first, then focused, strict, ticket-checks on its branch",

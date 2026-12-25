@@ -467,6 +467,7 @@ def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print, b
     older_tickets = set()
     if d.get("ticket"):
         plan.append((TICKET, {}))
+    if d.get("ticket") and not dry_run:
         # Review S3 (12-25): an older ticket-checks run on the tree must not be taken for the one dispatched now.
         try:
             older_tickets = {r["id"] for r in gh.runs_on_tree(TICKET, tree, sha)}
