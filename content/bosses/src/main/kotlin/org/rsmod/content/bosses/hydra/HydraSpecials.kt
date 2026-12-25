@@ -83,7 +83,7 @@ constructor(
         val trackers = ArrayList<Tracker>()
         val burns = IdentityHashMap<Player, Burn>()
         val lastTiles = IdentityHashMap<Player, CoordGrid>()
-        /** The fire special's blockers over his 6x6: removed when his phase changes or his fight ends. */
+        /** The fire special's blockers over his 6x6: removed when he is released, his phase changes or his fight ends. */
         val blockers = ArrayList<LocInfo>()
     }
 
@@ -288,7 +288,7 @@ constructor(
         block(npc, state)
     }
 
-    /** Solid while the side fires stand: blockers over his 6x6; anyone under him is put out at random (Wiki). */
+    /** Solid while he breathes: blockers over his 6x6 until he is released; anyone under him is put out at random (Wiki). */
     private fun block(npc: Npc, state: State) {
         val sw = npc.coords
         for (z in 0 until SIZE) {
@@ -331,6 +331,8 @@ constructor(
             k >= FIRE_EVERY * 3 + FIRE_NEXT_ATTACK -> {
                 state.fire = null
                 npc.actionDelay = now
+                // Released: his own step and the far side's shots are free again (the blockers outlived this by ~40 ticks).
+                unblock(state)
                 return
             }
         }

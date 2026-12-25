@@ -451,12 +451,12 @@ class AlchemicalHydraFightTest {
             check(lit) { "no fires" }
             // Released, he may attack at once (then his speed holds the next one); held, he'd wait out the special's long hold.
             check(hydra.actionDelay <= hydra.currentMapClock + ATTACK_SPEED) { "his attacks still held: ${hydra.actionDelay} at ${hydra.currentMapClock}" }
-            // His blockers stand while the side fires do, and go with his fight (W2: a respawn landed on them).
+            // His blockers stand while he breathes and go when he is released (review 12-25: they outlived it by ~40 ticks,
+            // blocking his own step and giving a far-side player free shots); his fight's end takes them too (W2).
             check(blocked == 36) { "blockers over his 6x6: $blocked" }
             val under = hydra.coords.translate(2, 2)
-            check(deps.locs.findAll(under).any()) { "no blocker under him at $under" }
-            script().specials().end(hydra)
-            check(!deps.locs.findAll(under).any()) { "a blocker outlived his fight at $under" }
+            check(script().specials().blockers(hydra) == 0) { "blockers outlived his release: ${script().specials().blockers(hydra)}" }
+            check(!deps.locs.findAll(under).any()) { "a blocker outlived his release at $under" }
         }
 
     @Test
