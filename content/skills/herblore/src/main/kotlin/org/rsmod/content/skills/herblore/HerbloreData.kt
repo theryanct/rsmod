@@ -329,6 +329,8 @@ internal object HerbloreData {
         val effect: Effect,
         /** Chat message on each sip (default "You drink some of your <name>."). */
         val message: String? = null,
+        /** What the last dose leaves: [VIAL], or null for nothing (the Gauntlet's egniol potion). */
+        val empty: String? = HerbloreData.VIAL,
     )
 
     private fun doses(suffix: String) = (4 downTo 1).map { "${it}dose$suffix" }
@@ -466,6 +468,15 @@ internal object HerbloreData {
             ),
             // Prayer regeneration: 1 point every 12 ticks for 8 minutes, 66 in all.
             Drink("prayer regeneration potion", doses("1prayer_regeneration"), Effect.PrayerRegen(66, 12)),
+            // Wiki "Egniol potion" (the Gauntlet's): prayer floor(Prayer / 4) + 7, 40% run energy, and a stamina
+            // potion's effect. What the last dose leaves isn't on the Wiki: nothing (Authored), so no vial leaves the
+            // Gauntlet.
+            Drink(
+                "egniol potion",
+                (4 downTo 1).map { "gauntlet_potion_$it" },
+                Effect.Multi(listOf(Effect.Restore(listOf("prayer"), 7, 25), Effect.Energy(40), Effect.Stamina)),
+                empty = null,
+            ),
             // Timer varbits: the potion's own buff (cache struct_3094..3101, param_1281 = its obj).
             Drink(
                 "divine super attack potion",

@@ -626,6 +626,35 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 51,
+                display = "Crystalline Hunllef",
+                kcName = "crystalline hunllef",
+                // His three prayers' ids (his spawn is the melee one; BossStyleForms changes between them).
+                npcs = listOf("crystal_hunllef_melee", "crystal_hunllef_ranged", "crystal_hunllef_magic"),
+                // Ranged first, then magic every four attacks: Protect from Missiles for his opening style.
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "He changes style every four attacks, ranged first: switch your protection prayer with him.",
+                        "Every sixth hit he doesn't block makes him pray against it: switch between bow and staff.",
+                        "Step off the orange floor and away from the tornadoes, and never stand under him.",
+                    ),
+            ),
+            BossDef(
+                index = 52,
+                display = "The Mimic",
+                kcName = "the mimic",
+                npcs = listOf("trail_mimic_combat"),
+                // Strategies: "Always use Protect from Melee" (his candies and stomp go through prayers).
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Pray melee: his candies and stomp go through any prayer.",
+                        "When he throws candies, step off the tiles they fall on.",
+                        "Don't stand under him: every tick there hurts more, up to 6. Step out at once.",
+                    ),
+            ),
+            BossDef(
                 index = 53,
                 display = "Phantom Muspah",
                 kcName = "phantom muspah",

@@ -24,10 +24,6 @@ main = "amoxliatl"
 variants = []
 size = 3
 respawn_ticks = 29
-# Her own death (amoxliatl_death, npcs.toml) has no frame data in the cache: estimate 5, unsourced (the Wiki gives no
-# length, the fork plays none); 5 is the length of the boss deaths the cache does time (Araxxor, Tormented Demon,
-# Thermonuclear smoke devil). npc_anim_skeletons_allow.tsv names this line.
-death_ticks = 5
 aggressive = true
 
 [stats.normal]

@@ -203,17 +203,20 @@ class ScurriusFightTest {
         }
 
     /**
-     * His own death seq has no frame data (0 ticks), so NpcDeath used to refuse it and he never died: the spec's
-     * `[npc] death_ticks = 6` times it. He dies, his kill (and drops) come once, 6 ticks after his death begins.
+     * His own death seq is a keyframe seq with no frame delays: it used to read 0 ticks, so NpcDeath refused it and
+     * he never died. Its keyframe range (0..150 client cycles, 3 s) is now its length: 5 ticks, no `death_ticks`. He
+     * dies, his kill (and drops) come once, 5 ticks after his death begins.
      */
     @Test
-    fun GameTestState.`he dies on his own death seq, drops once, after six ticks`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, KillCounterScript::class) { _ ->
+    fun GameTestState.`he dies on his own death seq, drops once, after five ticks`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, KillCounterScript::class) { deps ->
             KillCounterScript.kills.clear()
             val boss = setUp()
-            check(NpcDeathTicks.of(boss) == DEATH_TICKS) { "his death_ticks: ${NpcDeathTicks.of(boss)}" }
+            check(NpcDeathTicks.of(boss) == null) { "his death_ticks: ${NpcDeathTicks.of(boss)}" }
+            val own = deps.seqs.types.getValue(RAT_BOSS_DEATH).tickDuration
+            check(own == DEATH_TICKS) { "his death seq is $own ticks, its keyframe range gives $DEATH_TICKS" }
             val took = killTicks(boss)
-            check(took in DEATH_TICKS..DEATH_TICKS + 2) { "his death took $took ticks, the spec says $DEATH_TICKS" }
+            check(took in DEATH_TICKS..DEATH_TICKS + 2) { "his death took $took ticks, his seq $DEATH_TICKS" }
             advance(ticks = 15)
             val his = KillCounterScript.kills.filter { it.first == ScurriusScript.MAIN }
             check(his.size == 1) { "${his.size} kills: ${KillCounterScript.kills}" }
@@ -475,8 +478,10 @@ class ScurriusFightTest {
         val LAIR_NE = CoordGrid(3309, 9878)
         val SPOT = CoordGrid(3294, 9867)
         const val PLAYER_HP = 99
-        /** specs/scurrius.toml [npc] death_ticks (estimate). */
-        const val DEATH_TICKS = 6
+        /** His death seq's keyframe range, 0..150 client cycles of 20 ms: 3 s, 5 ticks. */
+        const val DEATH_TICKS = 5
+        /** npc_rat_boss_death_01, his npcs.toml death_anim (a keyframe seq). */
+        const val RAT_BOSS_DEATH = 10705
         /** giant_rat_update_death, the rat's npcs.toml death_anim. */
         const val GIANT_RAT_DEATH = 4935
         /** 78% of 500: phase two. */

@@ -33,9 +33,6 @@ main = "muspah"
 variants = ["muspah_melee", "muspah_teleport", "muspah_soulsplit", "muspah_final"]
 size = 5
 respawn_ticks = 50
-# His death (npc_muspah_death_01, npcs.toml, all five forms) has no frame data in the cache, so it reads 0 ticks:
-# estimate 5, as Vardorvis's (the Wiki gives no length). npc_anim_skeletons_allow.tsv names this line.
-death_ticks = 5
 aggressive = true
 
 [stats.normal]

@@ -48,6 +48,10 @@ class BossClueDropsTest {
                 "Gemstone Crab",
                 // Wiki "Hespori", Drops: the anima seeds, the seed table and the Tangleroot pet; no clue scroll.
                 "Hespori",
+                // Wiki "Crystalline Hunllef": drops "Nothing"; the elite clue (1/25) is the Gauntlet's reward chest's.
+                "Crystalline Hunllef",
+                // Wiki The_Mimic: his drops are a reward casket's (no DropsLineClue): he comes out of a clue's casket.
+                "The Mimic",
             )
     }
 }

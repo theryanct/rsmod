@@ -63,7 +63,7 @@ public data class UnpackedSeqType(
     public val debugName: String?,
     public val crossWorldSound: Boolean,
     public val totalDelay: Int = delay.sum(),
-    public val tickDuration: Int = delay.tickDuration(),
+    public val tickDuration: Int = seqTickDuration(delay, keyframeRangeStart, keyframeRangeEnd),
     override var internalPriority: Int,
     override var internalId: Int?,
     override var internalName: String?,
@@ -153,6 +153,18 @@ public data class UnpackedSeqType(
 
     override fun hashCode(): Int = computeIdentityHash().toInt()
 }
+
+/** Server ticks a seq plays for: its frame delays ([tickDuration]), else its keyframe range. */
+internal fun seqTickDuration(delay: ShortArray, keyframeRangeStart: Int, keyframeRangeEnd: Int): Int =
+    if (delay.isEmpty()) keyframeTickDuration(keyframeRangeStart, keyframeRangeEnd) else delay.tickDuration()
+
+/**
+ * Server ticks a keyframe ("maya") seq plays for: it has no frame delays, and its keyframe range
+ * (cache opcode 15) runs from [start] to [end] in client cycles of 20 ms, rounded up to whole ticks
+ * as [tickDuration] rounds (npc_muspah_death_01 0..210: 4.2 s, 7 ticks). No range: 0.
+ */
+internal fun keyframeTickDuration(start: Int, end: Int): Int =
+    if (end <= start) 0 else ceil((end - start) * 20 / 600.0).toInt()
 
 /**
  * Server ticks a seq plays for. Each delay is read unsigned: the cache stores them as unsigned

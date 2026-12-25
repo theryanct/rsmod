@@ -46,9 +46,14 @@ jobs:
     outputs:
       parts: ${{ steps.split.outputs.parts }}
       count: ${{ steps.split.outputs.count }}
+      # What runs once tools/ci/must_pick.tsv's rows for the changed files are in (only added, never dropped).
+      modules: ${{ steps.split.outputs.modules }}
+      tests: ${{ steps.split.outputs.tests }}
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - id: split
         env:
           MODULES: ${{ inputs.module }}
@@ -175,7 +180,7 @@ jobs:
       - name: What to run
         id: what
         env:
-          MODULES: ${{ inputs.module }}
+          MODULES: ${{ needs.split.outputs.modules }}
           TESTS: ${{ matrix.part.tests }}
         run: |
           out=$(python3 -I tools/ci/base_checks.py focused "$MODULES" "$TESTS")
@@ -219,7 +224,7 @@ jobs:
 
       - name: Run focused tests
         env:
-          MODULES: ${{ inputs.module }}
+          MODULES: ${{ needs.split.outputs.modules }}
           TESTS: ${{ matrix.part.tests }}
           GAME: ${{ steps.what.outputs.game }}
           # Collect-all (12-09): failed expect steps are listed together instead of one per round;
@@ -245,7 +250,7 @@ jobs:
       - name: Tests actually ran
         if: always()
         env:
-          MODULES: ${{ inputs.module }}
+          MODULES: ${{ needs.split.outputs.modules }}
           TESTS: ${{ matrix.part.tests }}
           COUNT: ${{ needs.split.outputs.count }}
         run: |
@@ -319,8 +324,8 @@ jobs:
         run: python3 -I tools/ci/base_checks.py merge-parts part-dirs parts "$COUNT" "$ATTEMPT"
       - name: Tests actually ran (all parts together)
         env:
-          MODULES: ${{ inputs.module }}
-          TESTS: ${{ inputs.tests }}
+          MODULES: ${{ needs.split.outputs.modules }}
+          TESTS: ${{ needs.split.outputs.tests }}
         run: python3 -I tools/ci/base_checks.py ran "$MODULES" "$TESTS" parts
       - name: Textshot evidence
         if: always()
