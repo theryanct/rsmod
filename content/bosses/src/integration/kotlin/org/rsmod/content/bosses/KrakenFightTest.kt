@@ -41,7 +41,10 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.kraken.KrakenScript
 import org.rsmod.content.bosses.toolkit.BossArenaScript
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackRules
+import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.collection.CollectionLogScript
@@ -79,7 +82,33 @@ class KrakenFightTest {
         val npcRepo: NpcRepository,
         val npcT: NpcTInteractions,
         val index: AreaIndex,
+        val attacks: BossSpecAttacks,
     )
+
+    /**
+     * Strategies: "Kraken's attacks are fairly inaccurate": his real spec's hit rolls his accuracy (magic 1, risen),
+     * so of [ACCURACY_ROLLS] against a player with defence and magic 99 some miss. Red without `accuracy = true` (then
+     * every hit gets through).
+     */
+    @Test
+    fun GameTestState.`his attack can miss by his accuracy`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val kraken = enter(deps)
+            val explosive = objTypes.values.first { it.internalName == "fishing_explosive" }
+            player.inv[0] = InvObj(explosive, 1)
+            deps.npcT.interact(player, kraken, components.inv_items, 0, explosive)
+            advanceUntil({ kraken.transmog == null }, timeoutTicks = WAIT_TICKS) { "the explosive didn't raise him; ${state(kraken)}" }
+            for (stat in listOf(stats.defence, stats.magic)) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
+            val spec = BossSpecLoader.loadAll().single { it.key == KrakenScript.KEY }
+            val attack = spec.attacks.single { it.name == "fire_wave" }
+            val effect = spec.specials.single { it.name == attack.special }.effects.single { it.effect == "hits" }
+            val hit = BossAttackRules.hits(attack, effect.params).single()
+            val missed = (1..ACCURACY_ROLLS).count { !deps.attacks.rollsIn(kraken, player, hit) }
+            assertTrue(missed >= ACCURACY_ROLLS / 10) { "$missed of $ACCURACY_ROLLS missed; hit $hit; ${state(kraken)}" }
+        }
 
     @Test
     fun GameTestState.`he and four tentacles wait as whirlpools`() =
@@ -406,6 +435,8 @@ class KrakenFightTest {
         const val FIGHT_TICKS = 40
         /** His hits roll accuracy (about even against this player's level 1 defence): 20 of his attacks, with room. */
         const val HIT_TICKS = 80
+        /** Magic 1 against defence and magic 99: well over half miss, so a tenth of 400 is far below what he misses. */
+        const val ACCURACY_ROLLS = 400
         /** His drop is on the ground within this of the kill. */
         const val DROP_TICKS = 2
         /** Wiki infobox: respawn 10-14 ticks. */

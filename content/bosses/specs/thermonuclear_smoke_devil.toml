@@ -45,7 +45,8 @@ damage_percent = 50
 damage_percent = 125
 
 # Wiki: "magical ranged" with 100% prayer penetration: a ranged attack whose hit protection prayers don't weaken
-# (through_prayer). A plain attack: it rolls his accuracy (accuracy = true; the Wiki names no exception), then 0-8.
+# (through_prayer). A plain attack: it rolls his accuracy, his ranged against the player's magic defence (Wiki
+# infobox "Magical ranged": accuracy = true, against_magic_defence = true), then 0-8.
 [[attacks]]
 name = "smoke"
 style = "ranged"
@@ -63,7 +64,7 @@ name = "smoke_hit"
 immediate = true
 trigger = { passive = true }
 effect = "hits"
-params = { hits = [{ through_prayer = true, accuracy = true }] }
+params = { hits = [{ through_prayer = true, accuracy = true, against_magic_defence = true }] }
 
 [estimates]
 # The Smoke Devil Dungeon's smoke: the Wiki gives "periodic damage (every 20 ticks?)" and no number; the Smoke Dungeon's

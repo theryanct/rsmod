@@ -235,8 +235,9 @@ internal object KrakenMultiway {
 
 /**
  * Marks [KrakenMultiway]'s zones multiway in the test world's area index, as the live boot does from the cache. A zone
- * that holds exactly multiway already (the base test world, from the installed cache) is left as it is, as the index
- * takes each key once; anything else there fails with what it found. Test worlds get an empty index (GameTestScope).
+ * that holds exactly multiway already is left as it is, as the index takes each key once; anything else there fails
+ * with what it found. Which world holds what: a world made by GameTestScope (the strict test's) binds a fresh, empty
+ * index, so every zone is registered here; the shared base test world has the cache's areas, so its zones are kept.
  */
 class KrakenMultiwayScript @Inject constructor(private val index: AreaIndex) : PluginScript() {
     override fun ScriptContext.startup() {
