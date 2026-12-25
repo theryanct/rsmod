@@ -50,6 +50,8 @@ class BossClueDropsTest {
                 "Hespori",
                 // Wiki "Crystalline Hunllef": drops "Nothing"; the elite clue (1/25) is the Gauntlet's reward chest's.
                 "Crystalline Hunllef",
+                // Wiki The_Mimic: his drops are a reward casket's (no DropsLineClue): he comes out of a clue's casket.
+                "The Mimic",
             )
     }
 }

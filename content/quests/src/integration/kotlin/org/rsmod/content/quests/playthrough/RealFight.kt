@@ -91,6 +91,8 @@ internal class RealFight(
     private val prayFor: ((Npc) -> String?)? = null,
     /** Opt-in: prayers kept on beside the protection prayer, by the same clicks (Piety); none by default. */
     private val alsoPray: List<String> = emptyList(),
+    /** The prayer kept on this tick, from the one chosen above (a swap the strategy calls for, e.g. once a mage is up). */
+    private val prayNow: (String) -> String = { it },
     /** What led up to it, for a failure (last: callers pass it as a trailing lambda). */
     private val story: () -> String = { "" },
 ) {
@@ -164,7 +166,7 @@ internal class RealFight(
         attack(npc)
         while (npc.isSlotAssigned && !over(npc)) {
             val before = player.hitpoints
-            val praying = if (pray != null) prayFor?.invoke(npc) ?: pray else null
+            val praying = if (pray != null) prayNow(prayFor?.invoke(npc) ?: pray) else null
             if (praying != null) keepPraying(praying)
             for (extra in alsoPray) keepOn(extra)
             watch.refill()

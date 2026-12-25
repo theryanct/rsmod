@@ -640,6 +640,20 @@ public object Bosses {
                         "Step off the orange floor and away from the tornadoes, and never stand under him.",
                     ),
             ),
+            BossDef(
+                index = 52,
+                display = "The Mimic",
+                kcName = "the mimic",
+                npcs = listOf("trail_mimic_combat"),
+                // Strategies: "Always use Protect from Melee" (his candies and stomp go through prayers).
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Pray melee: his candies and stomp go through any prayer.",
+                        "When he throws candies, step off the tiles they fall on.",
+                        "Don't stand under him: every tick there hurts more, up to 6. Step out at once.",
+                    ),
+            ),
         )
 }
 
