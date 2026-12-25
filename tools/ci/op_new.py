@@ -6,6 +6,7 @@ origin/main's merge base and of the release, and only what the release ADDS coun
 
 The scan can't see every way a handler is attached. Taught here: the boss specs' [arena] options, agility.tsv, and SWEEPS. A sweep
 counts only while its code is still in the sources it judges. Anything else it can't see is RED: teach it here, with a test.
+The built area is judged per square as the running server's C1 does (type_level_area, 12-25: Lieve McCracken's Talk-to).
 
   op_new.py scan <sources> <cache> <out.json>    one scan, in a process of its own (the scan keeps global state)
 """
@@ -525,6 +526,26 @@ def new_gaps(base, head, known_base, known_head):
     return out
 
 
+def type_level_area(b):
+    """The built area as the running server's C1 judges it (area A: a square with a placed loc or npc whose type, or a
+    multi child, has a type-level handler), for every square, whatever the scanned tree's op_coverage.py.
+
+    Long run 51763787443 (12-25): the Kraken's cave entrance bind made map square 9016 built, and the running server
+    listed Lieve McCracken's Talk-to there; this scan said nothing. op_coverage.py's static loop took each square once
+    (`if sq in sq_b: continue`): a square whose first scripted placement is only content-group scripted went into B and
+    was never looked at again (on that release: 358 A squares where 633 qualify). op_coverage.built_areas no longer
+    does that, but a base tree from before that fix still would: both scans must judge alike, so this stays.
+
+    Called after every bind is in (scan_specs runs before that loop): from then on the scan's Binds answers any_type()
+    for type-level binds only, so the loop's B check is the A check. any_type() has no other caller; handled() asks
+    has(), untouched. Fails closed: a Binds without the `by` map or `any_type` this relies on stops the scan, and a
+    scan that stops is RED."""
+    by = getattr(b, "by", None)
+    if not isinstance(by, dict) or not callable(getattr(b, "any_type", None)):
+        raise SystemExit("op_coverage's Binds has no `by` map or no any_type(): the built area can't be read; teach op_new.py")
+    b.any_type = lambda kind, tid, level="type": level == "type" and bool(by.get((kind, level, tid)))
+
+
 def scan(root, cache, out):
     """In a process of its own: run the repo's scan with the arena options added; write rows and options it couldn't place."""
     tool = os.path.join(root, "tools", "quest-check")
@@ -570,6 +591,7 @@ def scan(root, cache, out):
         for kind, tid, slot, f in binds:
             b.add(kind, (kind, tid), slot, f)
         bind_agility(root, b, types, syms, unread)
+        type_level_area(b)
         return n
 
     oc.scan_specs = with_arenas

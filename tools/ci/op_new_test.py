@@ -203,8 +203,9 @@ TYPES = {"loc": {1: {"ops": [None, "Jump-over", "Peek"]}, 2: {"ops": ["Cross"]},
 SYMS = {"loc": {"floor": 1, "log": 2, "blank": 3, "door": 4, "tablet": 5, "shrine": 6}, "npc": {}}
 PLACED = []
 class B:
-    def __init__(self): self.got = set()
+    def __init__(self): self.got, self.by = set(), {}
     def add(self, kind, key, slot, source): self.got.add((key, slot))
+    def any_type(self, kind, tid, level="type"): return False
 def slot_of(types, kind, tid, label):
     ops = types[kind][tid]["ops"]
     return next((i + 1 for i, x in enumerate(ops) if x == label), None)
@@ -684,6 +685,125 @@ want("notices must-fail (scan): no map placements read (an op_coverage without l
                                           fake=FAKE.replace("    load_map(None)\n", "").replace("def load_map", "def no_map"))[1]))
 MANY = [row(f"n{i}", i, "op1", "Go") for i in range(20)]
 want("what the check can't read comes first, before a long list", "TEACH" in o.judge(S(OLD), S(OLD, *MANY, unread=["TEACH"]), {}, {}, set())[1])
+
+# The built area (type_level_area, long run 51763787443): a stand-in op_coverage.py whose main() has the old area loop
+# (`if sq in sq_b: continue`) and a gap loop. Square 256 holds, in this order: a loc only content-group scripted (it put
+# the square in B first), the cave entrance (type-bound, on the head only), and Lieve (npc 7, Talk-to, no handler).
+# Square 512 holds an old gap the base has too.
+AREA = """
+import collections
+PLACED = [("loc", 1282, 64, 0), ("loc", 30177, 65, 0), ("npc", 7, 66, 0), ("loc", 9, 128, 0), ("loc", 5, 129, 0)]
+TYPES = {"loc": {1282: {"ops": ["Use"], "content": 70}, 30177: {"ops": ["Enter"], "content": None},
+                 9: {"ops": ["Open"], "content": None}, 5: {"ops": ["Pull"], "content": None}},
+         "npc": {7: {"ops": ["Talk-to"], "content": None}}}
+SYMS = {"loc": {"spade": 1282, "cave_entrance": 30177, "chest": 9, "lever": 5}, "npc": {"lieve": 7}}
+MISSING = None
+class Binds:
+    def __init__(self):
+        self._by = collections.defaultdict(lambda: collections.defaultdict(list))
+        if MISSING != "by":
+            self.by = self._by
+    def add(self, kind, target, slot, site, level="type"):
+        self._by[(kind, level, target[1])][slot].append(site)
+    def has(self, kind, level, tid, slot):
+        return slot in self._by.get((kind, level, tid), {})
+    def any_type(self, kind, tid, level="type"):
+        return bool(self._by.get((kind, level, tid)))
+if MISSING == "any_type":
+    del Binds.any_type
+def slot_of(types, kind, tid, label): return None
+def scan_specs(b, resolver, types, syms): return 0
+def main(args):
+    b = Binds()
+    b.add("loc", ("content", 70), 1, "content.kt", "content")
+    b.add("loc", ("loc", 5), 1, "lever.kt")
+    if HEAD:
+        b.add("loc", ("loc", 30177), 1, "Kraken.kt")
+    scan_specs(b, None, TYPES, SYMS)
+    def scripted(kind, tid, with_content):
+        return b.any_type(kind, tid) or with_content and b.any_type(kind, TYPES[kind][tid]["content"], "content")
+    sq_a, sq_b = set(), set()
+    for kind, tid, x, z in PLACED:
+        sq = ((x >> 6) << 8) | (z >> 6)
+        if sq in sq_b:
+            continue
+        if scripted(kind, tid, False):
+            sq_a.add(sq); sq_b.add(sq)
+        elif scripted(kind, tid, True):
+            sq_b.add(sq)
+    names = {k: {i: n for n, i in SYMS[k].items()} for k in SYMS}
+    with open(args[args.index("--tsv") + 1], "w", encoding="utf-8") as f:
+        f.write("head\\n")
+        for kind, tid, x, z in PLACED:
+            sq = ((x >> 6) << 8) | (z >> 6)
+            for s, op in enumerate(TYPES[kind][tid]["ops"], 1):
+                if sq in sq_a and not b.has(kind, "type", tid, s) and not b.has(kind, "content", TYPES[kind][tid]["content"], s):
+                    f.write("\\t".join((kind, f"{names[kind][tid]} ({tid})", f"op{s}", op, "1", f"{x},{z},0", "")) + "\\n")
+    return 0
+"""
+
+
+def area_scan(head, patched=True, missing=None):
+    """scan() on the AREA stand-in: its JSON, or the text it stopped with; patched=False: the old op_new's way."""
+    with tempfile.TemporaryDirectory() as d:
+        write(d, "tools/quest-check/op_coverage.py", f"HEAD = {head}\n" + AREA.replace("MISSING = None", f"MISSING = {missing!r}"))
+        agility(d, [])
+        sys.modules.pop("op_coverage", None)
+        keep, real = list(sys.path), getattr(o, "type_level_area", None)  # absent on the old op_new.py
+        if not patched:
+            o.type_level_area = lambda b: None
+        try:
+            o.scan(d, d, os.path.join(d, "out.json"))
+        except SystemExit as e:
+            return str(e)
+        finally:
+            sys.path[:] = keep
+            if real is None:
+                o.__dict__.pop("type_level_area", None)
+            else:
+                o.type_level_area = real
+        with open(os.path.join(d, "out.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+
+AH, AB = area_scan(True), area_scan(False)
+
+
+def area_names(r):
+    return sorted(x["name"] for x in r["rows"].values()) if isinstance(r, dict) else r
+
+
+want("area: a square a type bind makes built is judged though a content-only placement came first (Lieve listed)",
+     area_names(AH) == ["chest", "lieve"])
+want("area must-fail: the old way (the scan's own old loop) never judges that square: no Lieve",
+     "lieve" not in area_names(area_scan(True, patched=False)))
+want("area: without the release's bind the square is not built: no Lieve on the base", "lieve" not in area_names(AB))
+want("area: a square with only a content-group-scripted loc stays out (as the running server's area A)",
+     isinstance(AH, dict) and all(x["at"] != "64,0,0" for x in AH["rows"].values()))
+AJ = o.judge(AB, AH, {}, {}, set()) if isinstance(AH, dict) and isinstance(AB, dict) else (True, "")
+want("area: the release that newly builds the square is RED and names her option",
+     AJ[0] is False and "lieve (7) op1 'Talk-to' at 66,0,0" in AJ[1])
+LK = ("npc", "7", "op1", "Talk-to")
+want("area: ... ok once the repo's gap list has her in that square",
+     isinstance(AH, dict) and isinstance(AB, dict) and o.judge(AB, AH, {}, {LK: {"256"}}, set())[0])
+want("area: ... ok when nothing new is built (base against base)", isinstance(AB, dict) and o.judge(AB, AB, {}, {}, set())[0])
+for gone in ("by", "any_type"):
+    got = area_scan(True, missing=gone)
+    want(f"area must-fail: a Binds without `{gone}` stops the scan (fail closed)", isinstance(got, str) and "teach op_new.py" in got)
+
+
+class Plain:
+    def __init__(self):
+        self.by = {("loc", "type", 1): {1: ["a"]}, ("loc", "content", 70): {1: ["b"]}}
+
+    def any_type(self, kind, tid, level="type"):
+        return bool(self.by.get((kind, level, tid)))
+
+
+AP = Plain()
+getattr(o, "type_level_area", lambda b: None)(AP)
+want("type_level_area: a type bind still counts, a content bind no longer does, has() is not touched",
+     AP.any_type("loc", 1) and not AP.any_type("loc", 70, "content") and not AP.any_type("loc", 2) and not hasattr(AP, "has"))
 
 with tempfile.TemporaryDirectory() as d:
     def call(args, cwd=None, timeout=0):
