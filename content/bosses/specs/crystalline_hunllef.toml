@@ -1,0 +1,143 @@
+# importer-owned. Wiki "Crystalline Hunllef", "The Gauntlet", "Reward Chest (The Gauntlet)":
+# - Two standard attacks, a ranged crystal and a magic orb, every 5 ticks; "alternate between the two attack styles
+#   every 4 attacks"; "Ranged as its first attack style". The stomp doesn't count.
+# - Stomp: "If a player is underneath the Hunllef when it tries to attack the player": instead of that attack.
+# - Prayer-disabling attack: only in his magic style, "a chance".
+# - Tornadoes that chase the player, more "as the Hunllef takes damage", always 20 ticks.
+# - The floor lights blue, then orange; on orange the player keeps taking damage.
+# - His prayer: "Every sixth off-prayer attack ... including attacks which deal zero damage" switches it to that
+#   attack's style (BossPrayerSwitch countsZeros; one npc per prayer, BossStyleForms).
+# - Max hits by the sum of crystal armour tiers worn ("2 T3 pieces provided the same damage reduction as a full set of
+#   T2"): prayed 12/10/8/6 and tornadoes 10-20/10-16/7-13/5-10 at sums 0/3/6/9.
+# - Drops "Nothing": the lobby's reward chest pays a kill. "If the player dies as the boss dies, kill count credit
+#   will not be awarded."
+# All of it is hunllef/Hunllef.kt (his hooks, tornadoes, floor) and hunllef/HunllefGauntlet.kt (lobby, kit, chest).
+# The way in (Authored): the player brings nothing (inventory and worn empty) and takes the Wiki's
+#   kit (The Gauntlet/Strategies): crystal helm, body and legs (basic), crystal bow and staff (perfected), two egniol
+#   potions (3) and 16 paddlefish. Every way out takes the kit back. No gathering, no prep room, no corrupted mode.
+# NOT BUILT: the prep dungeon and its points (a failed run scores 0, which the Wiki pays nothing for), the Corrupted
+#   Gauntlet, the scoreboard's deaths and the "audio indicators" before a style change.
+# ESTIMATES (not on the Wiki, from the original's patterns): his unprayed max by tier sum (Wiki "50+"), the stomp's
+#   damage (his unprayed max, through prayer), the tornado rate (every 8-11 of his attacks, 1/2/3 by stage at 2/3 and
+#   1/3 of his hitpoints), the prayer-disabling share (1 in 4 of his magic attacks, then 20 ticks without), the floor's
+#   patterns and timings, and which prayer he spawns with (his first id, melee). The floor's 10-25 a tick is the Wiki's.
+key = "crystalline_hunllef"
+index = 51
+display = "Crystalline Hunllef"
+kc_key = "crystalline hunllef"
+wiki_page = "Crystalline_Hunllef"
+hooks = ["spec_attacks", "hunllef_ranged", "hunllef_magic"]
+
+[npc]
+main = "crystal_hunllef_melee"
+# His other two prayers' ids (BossStyleForms transforms him between the three).
+variants = ["crystal_hunllef_ranged", "crystal_hunllef_magic"]
+size = 5
+aggressive = true
+
+[stats.normal]
+hitpoints = 600
+attack = 240
+strength = 240
+defence = 240
+magic = 240
+ranged = 240
+attack_bonus = 76
+strength_bonus = 64
+magic_bonus = 76
+ranged_bonus = 76
+def_stab = 20
+def_slash = 20
+def_crush = 20
+def_magic = 20
+def_light = 20
+def_standard = 20
+def_heavy = 20
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# His style decides (Hunllef.kt limits the choice to it). Each attack is his hook: the projectile, the game's own npc
+# accuracy roll, and the damage by armour and prayer (the max_hit here is the Wiki's "50+", never rolled).
+[[attacks]]
+name = "crystal"
+style = "ranged"
+max_hit = 50
+range = 10
+speed = 5
+anim = "hunllef_attack_ranged"
+special = "crystal"
+
+[[attacks]]
+name = "orb"
+style = "magic"
+max_hit = 50
+range = 10
+speed = 5
+anim = "hunllef_attack_ranged"
+special = "orb"
+
+[[specials]]
+name = "crystal"
+trigger = { passive = true }
+immediate = true
+effect = "hook"
+params = { name = "hunllef_ranged" }
+
+[[specials]]
+name = "orb"
+trigger = { passive = true }
+immediate = true
+effect = "hook"
+params = { name = "hunllef_magic" }
+
+[estimates]
+# His unprayed max by crystal armour tier sum 0/3/6/9 (the Wiki: "50+"); the sums between go in a straight line.
+unprayed_max_t0 = 51
+unprayed_max_t3 = 41
+unprayed_max_t6 = 34
+unprayed_max_t9 = 26
+# A tornado summon is his attack after this many of his attacks (rolled each time).
+tornado_every_min = 8
+tornado_every_max = 11
+# In his magic style one attack in this many disables prayers, then none for these ticks.
+prayer_off_one_in = 4
+prayer_off_cooldown_ticks = 20
+# The floor: its first pattern this many ticks after he appears; per stage (1 above 2/3 of his hitpoints, 2 above 1/3,
+# 3 below) the ticks a pattern shows blue and the ticks its whole turn lasts. Its damage a tick on orange is the Wiki's,
+# not an estimate: "10-25 damage per tick while standing on an orange tile" (The Gauntlet/Strategies). The 10-20 on the
+# Corrupted Hunllef page, marked uncertain there, is the Corrupted one's.
+floor_first_ticks = 7
+floor_warn_ticks_1 = 9
+floor_cycle_ticks_1 = 12
+floor_warn_ticks_2 = 6
+floor_cycle_ticks_2 = 11
+floor_warn_ticks_3 = 4
+floor_cycle_ticks_3 = 8
+floor_damage_min = 10
+floor_damage_max = 25
+
+[arena]
+# The Gauntlet's boss room on the static map (map probe, CI 51791228077): level 1, x 1904-1919, z 5680-5695; its four
+# barriers (gauntlet_blockade) at (1905,5687), (1918,5687), (1911,5681), (1911,5694); the fight floor x 1906-1917,
+# z 5682-5693, all walkable. Level 0 below has no collision (open air). The lobby is (3027-3039, 6117-6130, level 1).
+# In from the lobby's entrance (HunllefGauntlet.kt takes the entry: the empty-handed check, the kit, the barrier's
+# Escape form), out by the barriers' Escape.
+area = [[1904, 5680], [1919, 5695], 1]
+spawn = [1909, 5686, 1]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "gauntlet_entrance_hm_disabled", op = "Enter", land = [1911, 5682, 1] }
+exit = { kind = "loc_op", target = "gauntlet_blockade_escape", op = "Escape", land = [3032, 6127, 1] }
+safe_logout = [3032, 6127, 1]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+
+[tips]
+lines = [
+  "He changes style every four attacks, ranged first: switch your protection prayer with him.",
+  "Every sixth hit he doesn't block makes him pray against it: switch between bow and staff.",
+  "Step off the orange floor and away from the tornadoes, and never stand under him.",
+]

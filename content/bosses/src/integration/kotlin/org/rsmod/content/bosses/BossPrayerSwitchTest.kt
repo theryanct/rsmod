@@ -59,6 +59,31 @@ class BossPrayerSwitchTest {
         check(td.hurt(npc, HitType.Magic, 70)) { "the default needs more than one hit" }
     }
 
+    /**
+     * The Hunllef's (Wiki: "Every sixth off-prayer attack ... including attacks which deal zero damage"): with
+     * countsZeros, six hits switch him whatever they dealt, zeros included. Without it the same six zeros do nothing.
+     */
+    @Test
+    fun GameTestState.`counting zeros, the sixth hit switches him whatever it dealt`() = runGameTest {
+        val npc = anyNpc()
+        val switch = BossPrayerSwitch(listOf(HitType.Melee, HitType.Ranged, HitType.Magic), switchAfterDamage = 0, pauseTicks = 0, minHits = 6, countsZeros = true)
+        switch.start(npc, HitType.Magic)
+        // Hits into his prayer (magic) never count, zeros or not.
+        repeat(7) { check(!switch.hurt(npc, HitType.Magic, if (it % 2 == 0) 0 else 20)) { "a hit into his prayer switched him" } }
+        check(switch.hits(npc) == 0) { "hits into his prayer counted: ${switch.hits(npc)}" }
+        repeat(5) { check(!switch.hurt(npc, HitType.Ranged, 0)) { "switched on zero number ${it + 1}" } }
+        check(switch.hits(npc) == 5) { "5 zeros counted ${switch.hits(npc)}" }
+        check(switch.hurt(npc, HitType.Melee, 0) && switch.protecting(npc) == HitType.Melee) { "the sixth didn't switch him to its style" }
+        check(switch.hits(npc) == 0) { "the count didn't start again" }
+        val plain = BossPrayerSwitch(listOf(HitType.Melee, HitType.Ranged, HitType.Magic), switchAfterDamage = 1, pauseTicks = 0, minHits = 6)
+        plain.start(npc, HitType.Magic)
+        repeat(6) { check(!plain.hurt(npc, HitType.Melee, 0)) { "a zero counted without countsZeros" } }
+        check(plain.protecting(npc) == HitType.Magic && plain.hits(npc) == 0) { "zeros moved the plain switch" }
+        // Refused: countsZeros with a damage threshold, or with one hit.
+        check(runCatching { BossPrayerSwitch(listOf(HitType.Melee), 10, 0, minHits = 6, countsZeros = true) }.isFailure) { "damage threshold accepted" }
+        check(runCatching { BossPrayerSwitch(listOf(HitType.Melee), 0, 0, minHits = 1, countsZeros = true) }.isFailure) { "minHits 1 accepted" }
+    }
+
     private fun GameTestScope.anyNpc(): Npc {
         allocZoneCollision(SPOT)
         return spawnNpc(SPOT, npcTypes.values.first { it.internalName == "tormented_demon_quest_1" })
