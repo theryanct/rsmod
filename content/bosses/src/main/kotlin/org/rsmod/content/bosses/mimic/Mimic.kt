@@ -288,10 +288,6 @@ constructor(
     /** The tiles [npc]'s candies are still falling on (tests). */
     public fun fallingOf(npc: Npc): List<CoordGrid> = fights[npc]?.falling?.toList() ?: emptyList()
 
-    /** [npc]'s minions still up (tests). */
-    public fun minionsOf(npc: Npc): List<Npc> =
-        fights[npc]?.minions?.values?.filter { it.isSlotAssigned && it.hitpoints > 0 } ?: emptyList()
-
     /** How many stomp checks [npc]'s fight has run (tests). */
     public fun stepsOf(npc: Npc): Int = fights[npc]?.steps ?: -1
 
