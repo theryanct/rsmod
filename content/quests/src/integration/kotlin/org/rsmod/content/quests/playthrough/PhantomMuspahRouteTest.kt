@@ -1,0 +1,247 @@
+@file:OptIn(InternalApi::class)
+
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.rsmod.annotations.InternalApi
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.muspah.PhantomMuspahScript
+import org.rsmod.content.bosses.muspah.PhantomMuspahScript.State
+import org.rsmod.content.quests.cooksassistant.CooksAssistant
+import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
+import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
+
+/**
+ * The Phantom Muspah on the real map with every live script (bosses specs/phantom_muspah.toml, muspah/PhantomMuspah.kt):
+ * from the Ghorrock Dungeon through the south-west crevice into his lair, where the arena spawns him (on_entry) with his
+ * numbers as the spec has them. He is killed as a player kills him ([RealFight]: Attack clicked, food and prayer potions,
+ * nothing refilled but the arrows), through his forms, specials, shockwave and shield, and his kill counts. Out by the
+ * lair's crevice. Prints MUSPAH-ROUTE-FIGHT with the kill's ticks, food, doses and lowest health.
+ */
+@Isolated
+@Execution(ExecutionMode.SAME_THREAD)
+class PhantomMuspahRouteTest {
+    @AfterEach
+    fun reset() {
+        PlaythroughMode.reset()
+    }
+
+    @Test
+    fun GameTestState.`strict - into his lair, a real kill through his shield, and back out`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        var fought = "?"
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, ChildInjectorProbe::class) {
+                setVarp("option_nodef", 1)
+                with(KIT) { pack() }
+                server("the boss as the Wiki has him, no prayer flicked for the player") { player ->
+                    player.setBossDifficulty(BossDifficulty.Normal)
+                    player.setBossAutoPrayer(false)
+                }
+                standAt(DUNGEON_LAND, teleport = true)
+                locOp(LAIR_ENTRY, "Enter", near = LAIR_ENTRY_AT, radius = 0)
+                expectNear(LAIR_LAND, radius = 0, walkable = true)
+                server("he is killed as a player kills him, and his kill counts") { player ->
+                    val scope = checkNotNull(world)
+                    var boss: Npc? = null
+                    for (t in 1..SPAWN_TICKS) {
+                        boss = scope.npcRepo.findAll(ZoneKey.from(SPAWN), 2).firstOrNull { it.type.internalName == PhantomMuspahScript.MAIN }
+                        if (boss != null) break
+                        scope.advance()
+                    }
+                    val npc = checkNotNull(boss) { "he never came at $SPAWN" }
+                    // A test world shows no npc to anyone (NoopNpcInfo); live the player in his lair sees him.
+                    npc.infoProtocol = ShownNpcInfo
+                    assertEquals(SPAWN, npc.coords, "his spawn")
+                    // His numbers as the spec has them (specs/phantom_muspah.toml [stats.normal]).
+                    assertEquals(HITPOINTS, npc.hitpoints, "his hitpoints before the fight")
+                    assertEquals(DEFENCE, npc.defenceLvl, "his defence before the fight")
+                    val script = checkNotNull(PhantomMuspahScript.live) { "his script isn't running" }
+                    val kills = player.collectionLog.kills[PhantomMuspahScript.KEY] ?: 0
+                    val probe = Probe(scope, npc)
+                    val hide = Hide(scope, script, npc)
+                    val fight =
+                        RealFight(
+                            scope,
+                            food = KIT.gear.food,
+                            // While he teleports about in his clouds the player may not reach him.
+                            safe = { it.visType.internalName == TELEPORTING },
+                            react = hide::react,
+                            eatBelow = EAT_BELOW,
+                            prayFor = probe::prayer,
+                        )
+                    val previous = CombatHooks.listener
+                    CombatHooks.listener = probe
+                    try {
+                        fight.fight(npc, KIT.pray, maxTicks = MAX_TICKS)
+                    } finally {
+                        CombatHooks.listener = previous
+                        println("MUSPAH-ROUTE-SUPPLIES ${fight.result}; food left ${player.inv.count(fight.obj(KIT.gear.food))}; " +
+                            "his attacks ${probe.styles}; hid ${hide.hid} times; forms seen ${probe.forms}; hp ${player.hitpoints}")
+                    }
+                    var waited = 0
+                    while (player.collectionLog.kills[PhantomMuspahScript.KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
+                    check(player.collectionLog.kills[PhantomMuspahScript.KEY] == kills + 1) { "his kill didn't count" }
+                    check(script.spikesOf(npc).isEmpty()) { "spikes left after his death: ${script.spikesOf(npc)}" }
+                    check(SHIELDED in probe.forms) { "the kill never went through his shield: ${probe.forms}" }
+                    fought = "${fight.result}; $KIT"
+                    println("MUSPAH-ROUTE-FIGHT $fought")
+                }
+                locOp(LAIR_EXIT, "Enter", near = LAIR_EXIT_AT, radius = 0)
+                expectNear(LAIR_ENTRY_LAND, radius = 0, walkable = true)
+            }
+        ) {
+            world = this
+        }
+        println("MUSPAH-ROUTE $fought")
+        assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
+    }
+
+    /**
+     * Wiki "Phantom Muspah/Strategies": below 127 "players must hide behind a spike to avoid" his shockwave. Once he is in
+     * his windup, the player walks to the nearest tile with a spike on the line from his centre; with none near, stays.
+     */
+    private class Hide(private val scope: GameTestScope, private val script: PhantomMuspahScript, private val boss: Npc) {
+        private var going: CoordGrid? = null
+        private var ticks = 0
+        var hid = 0
+            private set
+
+        fun react(npc: Npc): Boolean {
+            val fight = script.fightOf(boss) ?: return false
+            val p = scope.player
+            if (fight.state != State.Windup) {
+                going = null
+                return false
+            }
+            val centre = boss.coords.translate(PhantomMuspahScript.SIZE / 2, PhantomMuspahScript.SIZE / 2)
+            if (script.blocked(fight, centre, p.coords)) return false
+            going?.let { to ->
+                if (p.coords != to && ++ticks <= WALK_TICKS) return true
+                going = null
+                return false
+            }
+            val spikes = script.spikesOf(boss)
+            val to =
+                (-HIDE_TILES..HIDE_TILES).flatMap { dx -> (-HIDE_TILES..HIDE_TILES).map { dz -> p.coords.translate(dx, dz) } }
+                    .filter { it !in spikes && inLair(it) && !under(it) && script.blocked(fight, centre, it) }
+                    .minByOrNull { it.chebyshevDistance(p.coords) } ?: return false
+            println("MUSPAH-HIDE ${scope.mapClock.cycle}: from ${p.coords} to $to behind a spike")
+            with(scope) { p.moveGameClick(to) }
+            going = to
+            ticks = 0
+            hid++
+            return true
+        }
+
+        private fun inLair(c: CoordGrid): Boolean = c.x in LAIR_SW.x..LAIR_NE.x && c.z in LAIR_SW.z..LAIR_NE.z
+
+        private fun under(c: CoordGrid): Boolean =
+            c.x in boss.coords.x until boss.coords.x + PhantomMuspahScript.SIZE &&
+                c.z in boss.coords.z until boss.coords.z + PhantomMuspahScript.SIZE
+    }
+
+    /**
+     * Tips (specs/phantom_muspah.toml): "Protect from Missiles in his ranged form, swap to Magic when he charges a purple
+     * orb". The player answers each attack he starts: after a magic one Protect from Magic, else Protect from Missiles;
+     * his melee form needs neither, the player is out of his reach. Counts his attacks by style and the forms seen.
+     */
+    private class Probe(private val scope: GameTestScope, private val boss: Npc) : CombatListener {
+        private var last = "ranged"
+        val styles = sortedMapOf<String, Int>()
+        val forms = linkedSetOf<String>()
+
+        fun prayer(npc: Npc): String {
+            forms += npc.visType.internalName.orEmpty()
+            return if (last == "magic") MAGIC_PRAYER else MISSILES_PRAYER
+        }
+
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {}
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {}
+
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
+            if (source !== boss || target !== scope.player) return
+            last = if (style.contains("magic", ignoreCase = true)) "magic" else "ranged"
+            styles.merge(style, 1, Int::plus)
+        }
+
+        override fun attackDelay(player: Player, cycles: Int) {}
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {}
+    }
+
+    private object ShownNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+    }
+
+    private companion object {
+        /**
+         * Wiki "Phantom Muspah/Strategies": ranged is the style to use (the twisted bow among its gear); the end game set is
+         * 99s. Food and doses: an estimate of a trip (21 anglerfish and 6 prayer potions fill the inventory).
+         */
+        val KIT =
+            FightKit(
+                CombatGear.END_GAME_RANGED,
+                "Wiki, Phantom Muspah/Strategies: ranged with Protect from Missiles, Magic against his orb (supplies an estimate)",
+                food = 21,
+                pray = MISSILES_PRAYER,
+                restores = 6,
+            )
+
+        const val MISSILES_PRAYER = "protect_from_missiles"
+        const val MAGIC_PRAYER = "protect_from_magic"
+
+        /**
+         * Our estimate of how a player eats here: above his shockwave (up to 80, Strategies) with room for his next
+         * attack, an anglerfish once it wastes little of its 22.
+         */
+        const val EAT_BELOW = 90
+
+        const val TELEPORTING = "muspah_teleport"
+        const val SHIELDED = "muspah_soulsplit"
+        const val HITPOINTS = 850
+        const val DEFENCE = 200
+
+        /** DukeSucellusRouteTest's Ghorrock Dungeon tiles: the crevice into the lair, its landing, the way back. */
+        const val LAIR_ENTRY = "ghorrock_dungeon_cave_entry"
+        const val LAIR_EXIT = "ghorrock_dungeon_cave_exit"
+        val DUNGEON_LAND = CoordGrid(2902, 10337, 0)
+        val LAIR_ENTRY_AT = CoordGrid(2908, 10316, 0)
+        val LAIR_ENTRY_LAND = CoordGrid(2909, 10317, 0)
+        val LAIR_EXIT_AT = CoordGrid(2860, 4258, 0)
+        /** specs/phantom_muspah.toml [arena]: the entry's land, his spawn and the floor's corners. */
+        val LAIR_LAND = CoordGrid(2858, 4259, 0)
+        val SPAWN = CoordGrid(2845, 4256, 0)
+        val LAIR_SW = CoordGrid(2836, 4248, 0)
+        val LAIR_NE = CoordGrid(2858, 4267, 0)
+
+        const val HIDE_TILES = 4
+        const val WALK_TICKS = 4
+        const val SPAWN_TICKS = 10
+        /** His 850 hitpoints, the shield's 75 points at 2 an attack (5 ticks), the clouds: with room. */
+        const val MAX_TICKS = 4000
+        const val DEATH_TICKS = 30
+    }
+}

@@ -1,3 +1,5 @@
+@file:OptIn(InternalApi::class)
+
 package org.rsmod.content.bosses
 
 import com.google.inject.AbstractModule
@@ -5,6 +7,7 @@ import com.google.inject.Scopes
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
+import org.rsmod.annotations.InternalApi
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
@@ -22,6 +25,7 @@ import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
@@ -214,7 +218,7 @@ class PhantomMuspahFightTest {
             var last = 99
             repeat(PhantomMuspahScript.CORRUPTION_TICKS * 3 + 2) {
                 advance(ticks = 1)
-                val now = player.statMap.getCurrentLevel(stats.prayer).toInt()
+                val now = player.stat(stats.prayer)
                 if (now != last) drops += last - now
                 last = now
             }
