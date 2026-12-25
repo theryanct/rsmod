@@ -639,10 +639,10 @@ constructor(
     private companion object {
         const val KBD_KEY = "king_black_dragon"
         const val CHECK_TICKS = BossArenas.INSIDE_CHECK_TICKS
-        /** At most this long for a dying boss's death to be over (the longest death seq is 17 ticks, the death-anim lint). */
-        const val DEATH_WAIT_TICKS = 30
         /** `"<varbit or stat> >= <value>"`. */
         val REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
+        /** At most this long for a dying boss's death to be over (the longest death seq is 17 ticks, the death-anim lint). */
+        const val DEATH_WAIT_TICKS = 30
     }
 }
 

@@ -12,6 +12,7 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.NpcDropsEvent
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
@@ -62,10 +63,38 @@ class BossLootOnLeaveTest {
             repeat(DEATH_WAIT) { advance(ticks = 1) }
             check(KillLog.killed.any { it === boss }) { "his death never ended: hp ${boss.hitpoints}, in the world ${boss.isSlotAssigned}" }
             check(player.collectionLog.kills[KC] == kills + 1) { "the kill didn't count: ${player.collectionLog.kills[KC]}" }
-            // Where he fell, or (NpcDeath: a boss's loot the hero can't reach goes to their tile) under the player outside.
-            val floor = floorNear(deps, at) + floorNear(deps, player.coords)
-            check(floor.isNotEmpty()) { "no loot where he fell ($at) nor under the player (${player.coords})" }
+            // NpcDeath (NpcDropReach): a boss's loot the hero can't walk to goes on the hero's own tile; they left, so it
+            // lies under them outside.
+            val under = deps.objRepo.findAll(player.coords).mapNotNull { objTypes[it].internalName }.toList()
+            check(under.isNotEmpty()) { "no loot under the player at ${player.coords}; round where he fell ($at): ${floorNear(deps, at)}" }
             check(bossesAlive(deps).isEmpty()) { "he is still out with the room empty: ${bossesAlive(deps).map { it.coords }}" }
+        }
+
+    /** A teleport far off (beyond the map squares a player keeps awake) on the killing blow's tick. */
+    @Test
+    fun GameTestState.`teleported far off on the killing tick, the kill counts and pays once`() = teleportAway(afterTicks = 0)
+
+    /** The same, a few ticks into his death animation. */
+    @Test
+    fun GameTestState.`teleported far off during his death, the kill counts and pays once`() = teleportAway(afterTicks = 3)
+
+    private fun GameTestState.teleportAway(afterTicks: Int) =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            allocZoneCollision(FAR_AWAY)
+            val kills = player.collectionLog.kills[KC] ?: 0
+            KillLog.paid.clear()
+            lethal(boss)
+            repeat(afterTicks) { advance(ticks = 1) }
+            check(boss.hitpoints <= 0 && KillLog.killed.none { it === boss }) { "his death was over before the teleport" }
+            player.teleport(FAR_AWAY)
+            repeat(DEATH_WAIT) { advance(ticks = 1) }
+            check(KillLog.killed.any { it === boss }) { "his death never ended: hp ${boss.hitpoints}, in the world ${boss.isSlotAssigned}" }
+            check(player.collectionLog.kills[KC] == kills + 1) { "the kill didn't count: ${player.collectionLog.kills[KC]}" }
+            check(KillLog.paid.count { it === boss } == 1) { "his drops came ${KillLog.paid.count { it === boss }} times" }
+            // NpcDeath (NpcDropReach): no route from the hero to where he fell, so the loot is under the hero.
+            val under = deps.objRepo.findAll(player.coords).mapNotNull { objTypes[it].internalName }.toList()
+            check(under.isNotEmpty()) { "no loot under the player at ${player.coords}; round where he fell: ${floorNear(deps, boss.coords)}" }
         }
 
     @Test
@@ -158,10 +187,13 @@ class BossLootOnLeaveTest {
         override fun ScriptContext.startup() {
             killed.clear()
             onEvent<NpcKilledEvent> { killed += npc }
+            onEvent<NpcDropsEvent> { paid += npc }
         }
 
         companion object {
             val killed = ArrayList<Npc>()
+            /** Each npc whose drops were rolled and paid out (NpcDropsEvent). */
+            val paid = ArrayList<Npc>()
         }
     }
 
@@ -186,6 +218,8 @@ class BossLootOnLeaveTest {
         val SPAWN = CoordGrid(3091, 9799, 0)
         val STAND = CoordGrid(3091, 9813, 0)
         val OUTSIDE = CoordGrid(3096, 9833, 0)
+        /** Far off: more than a map square from his (Lumbridge's square, region sleep keeps only nearby ones awake). */
+        val FAR_AWAY = CoordGrid(3222, 3218, 0)
         const val PLAYER_HP = 99
         const val CLOCK_WARMUP = 10
         const val HIT_WAIT = 5
