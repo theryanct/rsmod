@@ -44,6 +44,8 @@ class BossClueDropsTest {
                 "Karil the Tainted",
                 "Torag the Corrupted",
                 "Verac the Defiled",
+                // Wiki "Crystalline Hunllef": drops "Nothing"; the elite clue (1/25) is the Gauntlet's reward chest's.
+                "Crystalline Hunllef",
             )
     }
 }

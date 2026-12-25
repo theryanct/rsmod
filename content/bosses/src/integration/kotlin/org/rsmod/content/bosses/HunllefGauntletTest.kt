@@ -1,0 +1,235 @@
+package org.rsmod.content.bosses
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.events.BossEntryOverrides
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setBossDropMultiplier
+import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.hunllef.HunllefGauntletScript
+import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.FULL_MESSAGE
+import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.ITEMS_MESSAGE
+import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.LOBBY
+import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.OWED_MESSAGE
+import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.ROOM_LAND
+import org.rsmod.content.bosses.hunllef.HunllefScript
+import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.map.CoordGrid
+
+/**
+ * The Gauntlet around the Crystalline Hunllef (hunllef/HunllefGauntlet.kt; Wiki "The Gauntlet", "Reward Chest (The
+ * Gauntlet)"), on an empty test map: the entry's refusals and its kit, the kit taken back on every way out (the kill,
+ * death, logout and a sweep at login), the kill's reward flag (none when the player dies with him), and the chest:
+ * a free slot needed, paid once, rolled again for the boss drop multiplier. The real map's route is
+ * content/quests HunllefRouteTest.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class HunllefGauntletTest {
+    @Test
+    fun GameTestState.`the entry refuses anything carried or worn and then gives the kit`() =
+        runGameTest(HunllefGauntletScript::class) {
+            setUp()
+            player.inv[0] = InvObj(obj("coins"), 5)
+            enter()
+            assertMessageSent(ITEMS_MESSAGE)
+            check(player.coords == START) { "moved in carrying coins: ${player.coords}" }
+            player.clearInv()
+            player.worn[Wearpos.Hat.slot] = InvObj(obj("bronze_med_helm"))
+            advance()
+            enter()
+            assertMessageSent(ITEMS_MESSAGE)
+            check(player.coords == START) { "moved in wearing a helm" }
+            player.worn[Wearpos.Hat.slot] = null
+            player.setCurrentLevel(stats.attack, 110)
+            enter()
+            advance()
+            check(player.coords == ROOM_LAND) { "not in his room: ${player.coords}" }
+            for ((slot, name) in WORN) check(player.worn[slot.slot]?.id == obj(name).id) { "$slot: ${player.worn[slot.slot]}" }
+            check(count("gauntlet_magic_t3") == 1 && count("gauntlet_potion_3") == 2 && count("gauntlet_food") == 16) { kit() }
+            check(player.inv.occupiedSpace() == 19) { "the kit's 19 slots: ${kit()}" }
+            check(player.vars[varbit("gauntlet_boss_started")] == 1) { "the barriers don't show Escape" }
+            check(player.stat(stats.attack) == player.statBase(stats.attack)) { "the boost wasn't taken off: ${player.stat(stats.attack)}" }
+        }
+
+    @Test
+    fun GameTestState.`the kit can't be dropped or traded`() =
+        runGameTest {
+            for (name in WORN.map { it.second } + listOf("gauntlet_magic_t3", "gauntlet_potion_3", "gauntlet_food")) {
+                val type = obj(name)
+                check(type.iop.none { it.equals("Drop", ignoreCase = true) }) { "$name drops: ${type.iop.toList()}" }
+                check(!type.tradeable) { "$name is tradeable" }
+            }
+        }
+
+    @Test
+    fun GameTestState.`a death in his room ends in the lobby without the kit`() =
+        runGameTest(HunllefGauntletScript::class, PlayerHitScript::class, PlayerDeathScript::class) {
+            setUp()
+            enter()
+            advance()
+            check(player.coords == ROOM_LAND)
+            player.setFeature(Feature.InfiniteHealth, false)
+            player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
+            advance(ticks = 15)
+            check(player.coords.chebyshevDistance(LOBBY) <= 2) { "respawned at ${player.coords}, not the lobby" }
+            check(player.hitpoints == player.statBase(stats.hitpoints)) { "not respawned: ${player.hitpoints}" }
+            check(noKit(player)) { "the kit is still there: ${kit()}" }
+            check(player.vars[varbit("gauntlet_boss_started")] == 0)
+        }
+
+    @Test
+    fun GameTestState.`a logout takes the kit and a login sweeps any kit left`() =
+        runGameTest(HunllefGauntletScript::class) {
+            setUp()
+            enter()
+            advance()
+            check(player.coords == ROOM_LAND)
+            val back = relog()
+            check(noKit(back)) { "the kit came back from the save: ${back.inv.objs.toList()} ${back.worn.objs.toList()}" }
+            check(back.vars[varbit("gauntlet_boss_started")] == 0)
+            // Kit put back by hand (as a save made by an older build): the logout and the login take it, and nothing else.
+            back.inv[0] = InvObj(obj("gauntlet_food"))
+            back.inv[1] = InvObj(obj("coins"), 7)
+            back.worn[Wearpos.Torso.slot] = InvObj(obj("gauntlet_chestplate_t1"))
+            val again = relog(back)
+            check(noKit(again)) { "the login left kit: ${again.inv.objs.toList()} ${again.worn.objs.toList()}" }
+            check(again.inv.count(obj("coins")) == 7) { "the login took the player's own coins" }
+        }
+
+    @Test
+    fun GameTestState.`a kill owes the chest once, kept over a relog, and the chest pays it once`() =
+        runGameTest(HunllefGauntletScript::class) {
+            setUp()
+            enter()
+            advance()
+            kill()
+            check(player.coords == LOBBY) { "not put in the lobby: ${player.coords}" }
+            check(noKit(player)) { "the kit wasn't taken: ${kit()}" }
+            check(owed(player) && player.vars[varbit("gauntlet_reward_available")] == 1) { "no reward owed" }
+            // Owed: the entry is refused until the chest pays.
+            enter()
+            assertMessageSent(OWED_MESSAGE)
+            check(player.coords == LOBBY)
+            val back = relog()
+            check(owed(back) && back.vars[varbit("gauntlet_reward_available")] == 1) { "the relog lost the reward" }
+            val chest = chest()
+            back.clearInv()
+            repeat(back.inv.size) { back.inv[it] = InvObj(obj("bronze_med_helm")) }
+            open(back, chest)
+            assertMessageSent(FULL_MESSAGE, back)
+            check(owed(back)) { "a full inventory took the reward" }
+            back.clearInv()
+            open(back, chest)
+            val shards = back.inv.count(obj("prif_crystal_shard"))
+            check(shards in 5..9) { "shards $shards, want 5-9" }
+            check(!owed(back) && back.vars[varbit("gauntlet_reward_available")] == 0) { "still owed after paying" }
+            val paid = back.inv.occupiedSpace()
+            check(paid >= 3) { "shards and two rolls, ${back.inv.objs.toList()}" }
+            open(back, chest)
+            check(back.inv.occupiedSpace() == paid && back.inv.count(obj("prif_crystal_shard")) == shards) { "paid twice" }
+        }
+
+    @Test
+    fun GameTestState.`the boss drop multiplier rolls the chest that many times`() =
+        runGameTest(HunllefGauntletScript::class) {
+            setUp()
+            player.setBossDropMultiplier(3)
+            enter()
+            advance()
+            kill()
+            open(player, chest())
+            val shards = player.inv.count(obj("prif_crystal_shard"))
+            check(shards in 15..27) { "three chests' shards: $shards, want 15-27" }
+        }
+
+    @Test
+    fun GameTestState.`dying as he dies owes nothing`() =
+        runGameTest(HunllefGauntletScript::class) {
+            setUp()
+            enter()
+            advance()
+            player.setCurrentLevel(stats.hitpoints, 0)
+            kill()
+            check(!owed(player)) { "a same-tick death was owed the chest" }
+            check(player.coords == ROOM_LAND) { "the kill moved a dead player: ${player.coords}" }
+        }
+
+    /* Helpers */
+
+    private fun GameTestScope.setUp() {
+        for (c in listOf(START, ROOM_LAND, LOBBY, CHEST)) for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(c.translate(dx, dz))
+        player.placeAt(START)
+        player.clearInv()
+        for (slot in player.worn.indices) player.worn[slot] = null
+        advance()
+    }
+
+    /** The entrance's Enter, as the arena hands it over. */
+    private fun GameTestScope.enter() {
+        var claimed = false
+        player.withProtectedAccess { claimed = BossEntryOverrides.claim(HunllefScript.KEY, this) }
+        check(claimed) { "the entry override didn't take the click" }
+    }
+
+    private fun GameTestScope.kill() {
+        val type = npcTypes.values.first { it.internalName == "crystal_hunllef_melee" }
+        val boss = spawnNpc(CoordGrid(1909, 5686, 1), type)
+        eventBus.publish(NpcKilledEvent(boss, player))
+    }
+
+    private fun GameTestScope.chest(): BoundLocInfo =
+        placeMapLoc(CHEST, locTypes.values.first { it.internalName == "gauntlet_chest_closed" })
+
+    private fun GameTestScope.open(who: Player, chest: BoundLocInfo) {
+        who.placeAt(CHEST.translateZ(-2))
+        advance()
+        who.opLoc1(chest)
+        advance(ticks = 6)
+    }
+
+    private fun GameTestState.owed(p: Player): Boolean = p.vars[cacheTypes.varps.values.first { it.internalName == "hunllef_owed" }] != 0
+
+    private fun GameTestScope.noKit(p: Player): Boolean {
+        val kit = KIT.map { obj(it).id }.toSet()
+        return p.inv.objs.none { it != null && it.id in kit } && p.worn.objs.none { it != null && it.id in kit }
+    }
+
+    private fun GameTestScope.count(name: String): Int = player.inv.count(obj(name))
+
+    private fun GameTestScope.kit(): String = "inv ${player.inv.objs.mapNotNull { it?.let { o -> objTypes[o].internalName } }}"
+
+    private fun GameTestScope.obj(name: String): UnpackedObjType = objTypes.values.first { it.internalName == name }
+
+    private fun GameTestState.varbit(name: String) = cacheTypes.varbits.values.first { it.internalName == name }
+
+    private companion object {
+        val START = CoordGrid(3032, 6120, 1)
+        /** The lobby's reward chest (map probe). */
+        val CHEST = CoordGrid(3027, 6123, 1)
+        val WORN =
+            listOf(
+                Wearpos.Hat to "gauntlet_helmet_t1",
+                Wearpos.Torso to "gauntlet_chestplate_t1",
+                Wearpos.Legs to "gauntlet_platelegs_t1",
+                Wearpos.RightHand to "gauntlet_ranged_t3",
+            )
+        val KIT =
+            WORN.map { it.second } + listOf("gauntlet_magic_t3", "gauntlet_food", "gauntlet_vial_empty") + (1..4).map { "gauntlet_potion_$it" }
+    }
+}

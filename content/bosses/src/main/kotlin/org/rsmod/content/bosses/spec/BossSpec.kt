@@ -241,6 +241,7 @@ public object BossSpecFiles {
             "demonic_gorilla",
             "duke_sucellus",
             "corporeal_beast",
+            "crystalline_hunllef",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */

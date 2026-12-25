@@ -153,7 +153,7 @@ constructor(
         }
         for (drink in HerbloreData.drinks) {
             for ((index, dose) in drink.doses.withIndex()) {
-                val next = drink.doses.getOrNull(index + 1) ?: HerbloreData.VIAL
+                val next = drink.doses.getOrNull(index + 1) ?: drink.empty
                 val left = drink.doses.size - index - 1
                 onHeldOp(obj(dose), "drink") { drink(drink, dose, next, left) }
             }
@@ -402,7 +402,7 @@ constructor(
     private suspend fun ProtectedAccess.drink(
         drink: HerbloreData.Drink,
         dose: String,
-        next: String,
+        next: String?,
         left: Int,
     ) {
         val uid = player.uid.packed
@@ -416,7 +416,7 @@ constructor(
         }
         nextDrink[uid] = mapClock + DRINK_DELAY
         invDel(inv, obj(dose))
-        invAdd(inv, obj(next))
+        if (next != null) invAdd(inv, obj(next))
         anim(HerbloreSeqs.drink)
         mes(drink.message ?: "You drink some of your ${drink.name}.")
         applyEffect(drink.effect)
