@@ -60,6 +60,24 @@ DISPATCH_MAX = 60000
 TEST_FILE_RX = re.compile(r"^(?P<mod>(?:api|content|server)/[\w/.-]+?)/src/(?P<kind>integration|test)/kotlin/(?:[\w.-]+/)*"
                           r"(?P<cls>\w+Test)\.kt$")
 FULL_SAY = "ROUND-START by hand: mode=full, round = changed tests only; the long run covers the rest"
+# 12-25 (manager, after Duke's ticket was blocked): the ticket's interruption row wants every InterruptionTest @Test passed in
+# a focused run on the sha whenever quest_code() of the change is non-empty. That rule lives in the laptop hook
+# (full_run_gate.quest_code, read, never imported); this is its copy, so the round names the class up front.
+INTERRUPTION_TASK, INTERRUPTION_PAT = ":content:quests:integration", "*InterruptionTest"
+INTERRUPTION_SAY = "ROUND-START: quest or boss code changed: *InterruptionTest added to the focused run (the ticket's interruption row)"
+
+
+def quest_code(files):
+    """The hook's quest_code: content/quests/** and content/bosses/**, but not their src/test, nor bosses' src/integration."""
+    return [f for f in files if f.startswith(("content/quests/", "content/bosses/"))
+            and not f.startswith(("content/quests/src/test/", "content/bosses/src/test/", "content/bosses/src/integration/"))]
+
+
+def with_interruption(changed, tasks, pats):
+    """(tasks, pats, added): InterruptionTest and its module added when quest_code(changed) is non-empty."""
+    if not quest_code(changed) or INTERRUPTION_PAT in pats and INTERRUPTION_TASK in tasks:
+        return list(tasks), list(pats), False
+    return list(dict.fromkeys([*tasks, INTERRUPTION_TASK])), list(dict.fromkeys([*pats, INTERRUPTION_PAT])), True
 
 
 def changed_tests(present):
@@ -73,6 +91,28 @@ def changed_tests(present):
                 out.append(t)
     return out
 NEVER_FOCUSED = ("StrictQuestReportTest",)
+# 12-25 (manager, Corp's long run 51743621206: BossSafeLogoutTileTest red, never in his round): a new or changed boss spec
+# reaches every test that reads all the specs, which no changed test class names. Those tests are affected_tests'
+# EVERY_SPEC_TESTS (one list, read from there), all in the bosses module; the round names them, never the whole module.
+BOSS_SPEC_RX = re.compile(r"content/bosses/specs/\w+\.toml$")
+EVERY_SPEC_TASK = ":content:bosses:integration"
+EVERY_SPEC_SAY = "ROUND-START: a boss spec changed: the tests over every boss spec added (affected_tests EVERY_SPEC_TESTS)"
+
+
+def every_spec_tests():
+    """affected_tests.EVERY_SPEC_TESTS, sorted: the one list (imported here, never copied)."""
+    import affected_tests  # noqa: PLC0415  (only when a spec changed)
+    return sorted(affected_tests.EVERY_SPEC_TESTS)
+
+
+def with_every_spec(changed, tasks, pats):
+    """-> (tasks, pats, added): EVERY_SPEC_TESTS and their module put after [tasks]/[pats] when a boss spec changed."""
+    specs = [c for c in changed if BOSS_SPEC_RX.match(c)]
+    if not specs:
+        return list(tasks), list(pats), []
+    new = [p for p in ("*" + c for c in every_spec_tests()) if p not in pats]
+    tasks = list(tasks) + ([EVERY_SPEC_TASK] if EVERY_SPEC_TASK not in tasks else [])
+    return tasks, list(pats) + new, new
 TOOLING_RX = re.compile(r"(tools/|\.github/|docs/|\.claude/)|.*\.md$")
 QUEST_SRC_RX = re.compile(r"content/quests/src/main/(?:kotlin|resources)/org/rsmod/content/quests/(\w+)/")
 QUEST_SPEC_RX = re.compile(r"content/quests/specs/(\w+)\.toml$")
@@ -230,7 +270,14 @@ def decide(ctx):
     if not classes or not tasks:
         out["why"].append("the selection is empty: nothing would be counted")
         return out
-    tests = ",".join("*" + c for c in classes)
+    tasks, pats, added = with_interruption(changed, tasks, ["*" + c for c in classes])
+    if added:
+        out["why"].append(INTERRUPTION_SAY)
+    tasks, pats, added = with_every_spec(changed, tasks, pats)
+    if added:
+        out["say"] = [EVERY_SPEC_SAY]
+        out["why"].append(f"a boss spec changed: + {len(added)} test(s) over every boss spec: {', '.join(added)}")
+    tests = ",".join(pats)
     module = " ".join(tasks)
     existing = ctx.get("existing") or []
 
@@ -244,7 +291,7 @@ def decide(ctx):
             out["why"] += notes
             return out
         if say:
-            out["say"] = say
+            out["say"] = out.get("say", []) + say
     else:
         flt, notes = strict_filter(changed), []
     if flt and flt != STANDARD_STRICT:
@@ -292,6 +339,13 @@ def _full_by_hand(ctx, out, changed):
             out["why"].append(f"mode=full by hand, no changed test class, and the standard set can't be read: {e}")
             return out
         out["why"].append("mode=full by hand: no changed test class: the standard set (never an empty dispatch)")
+    tasks, pats, added = with_interruption(changed, tasks, pats)
+    if added:
+        out["why"].append(INTERRUPTION_SAY)
+    tasks, pats, added = with_every_spec(changed, tasks, pats)
+    if added:
+        out["say"].append(EVERY_SPEC_SAY)
+        out["why"].append(f"a boss spec changed: + {len(added)} test(s) over every boss spec: {', '.join(added)}")
     module, tests = " ".join(tasks), ",".join(pats)
     flt, notes, say = hand_strict(changed, ctx.get("present") or [], done, tests)
     if flt is None:
