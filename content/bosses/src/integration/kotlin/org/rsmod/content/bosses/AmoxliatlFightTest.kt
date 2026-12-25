@@ -3,8 +3,10 @@ package org.rsmod.content.bosses
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import java.util.concurrent.TimeUnit
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
@@ -75,11 +77,12 @@ class AmoxliatlFightTest {
         }
 
     /**
-     * BossMoves' pool tick queues its next tick from inside the world queue's walk; with another queue after it (a
+     * BossMoves' pool tick queued its next tick from inside the world queue's walk; with another queue after it (a
      * cleave, any later move) the walk came to that next tick in the same cycle and the pool hurt twice. Here a queue of
-     * the test's own stands after it every cycle: one pool hit a cycle, no more.
+     * the test's own stands after it every cycle: one pool hit a cycle, no more (BossLastingTicksTest: two at once).
      */
     @Test
+    @Timeout(value = 120, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     fun GameTestState.`an icy pool hurts once a tick, also with another world queue after its tick`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp(SPOT)
