@@ -68,6 +68,8 @@ class FoodRulesEatTest {
         val op = food.iop.indexOfFirst { it.equals("Eat", ignoreCase = true) } + 1
         assertTrue(op > 0) { "$name has no Eat op: ${food.iop.toList()}" }
         player.inv[0] = InvObj(food)
+        // Eating refuses while the player's clock is below 0, as it is before the first tick.
+        advance(ticks = 1)
         player.withProtectedAccess {
             when (op) {
                 1 -> opHeld1(0)
@@ -77,7 +79,7 @@ class FoodRulesEatTest {
                 else -> opHeld5(0)
             }
         }
-        // The click runs on the tick; past the 3-tick eat delay before the next bite.
+        // Past the 3-tick eat delay before the next bite.
         advance(ticks = 3)
         assertEquals(null, player.inv[0]) { "the $name wasn't eaten" }
     }
