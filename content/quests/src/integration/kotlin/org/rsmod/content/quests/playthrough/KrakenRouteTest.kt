@@ -1,3 +1,5 @@
+@file:OptIn(InternalApi::class)
+
 package org.rsmod.content.quests.playthrough
 
 import jakarta.inject.Inject
@@ -8,6 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
