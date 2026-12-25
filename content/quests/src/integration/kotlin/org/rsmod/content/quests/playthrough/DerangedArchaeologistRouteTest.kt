@@ -24,6 +24,7 @@ import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.StepValidator
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * The Deranged archaeologist's lair on the real map with every live script (bosses specs/deranged_archaeologist.toml
@@ -75,7 +76,7 @@ class DerangedArchaeologistRouteTest {
                     val scope = checkNotNull(world)
                     val found = scope.npcRepo.findAll(ZoneKey.from(SPAWN), 3).filter { it.type.internalName == BOSS }.toList()
                     check(found.size == 1 && found[0].coords == SPAWN) { "want one archaeologist at $SPAWN, found ${found.map { it.coords }}" }
-                    val dodge = Dodge(scope, found[0])
+                    val dodge = Dodge(scope, found[0], collision)
                     val fight = RealFight(scope, food = KIT.gear.food, react = dodge::react)
                     val previous = CombatHooks.listener
                     CombatHooks.listener = dodge
@@ -141,12 +142,14 @@ class DerangedArchaeologistRouteTest {
      * Wiki "Deranged archaeologist/Strategies": "It can be easily dodged by reacting to his overhead text", and "If the
      * player begins moving on the first tick after the text appears, running in a straight line will take the player 8
      * tiles away from the centre book's target by the time the books detonate, which avoids all damage". So on his
-     * "Learn to Read!" the player runs (a ctrl-click, by the client's own run toggle) to the farthest tile up to
-     * [RUN_TILES] away in a straight line from him that the map lets them reach, and stays off him until the two
+     * "Learn to Read!" the player runs (a ctrl-click, by the client's own run toggle) up to [RUN_TILES] along the open
+     * straight line with the most room ([runTo]), and stays off him until the two
      * further books have landed too ([AWAY_TICKS]); then RealFight clicks Attack on him again. His numbers are
      * untouched. Prints DERANGED-RUN for each run and DERANGED-HIT for each hit on the player.
      */
-    private class Dodge(private val scope: GameTestScope, private val boss: Npc) : CombatListener {
+    private class Dodge(private val scope: GameTestScope, private val boss: Npc, collision: CollisionFlagMap) :
+        CombatListener {
+        private val steps = StepValidator(collision)
         private var shoutAt = -1
         private var awayUntil = -1
         var runs = 0
@@ -173,8 +176,9 @@ class DerangedArchaeologistRouteTest {
         }
 
         /**
-         * The farthest tile, up to [RUN_TILES], on a straight line inside his lair box, most directly away from him first;
-         * the click's route finds the way (the lair is open ground but for a few rocks).
+         * The end of the longest open straight line, up to [RUN_TILES], inside his lair box (each step open by the real
+         * map's collision): near a wall that is the direction with the most room, not one into it. Of equal lines, the
+         * one most directly away from him.
          */
         private fun runTo(from: CoordGrid): CoordGrid {
             val awayX = Integer.signum(from.x - boss.coords.x)
@@ -183,14 +187,16 @@ class DerangedArchaeologistRouteTest {
             var best = from
             for ((dx, dz) in dirs) {
                 var at = from
-                for (i in 1..RUN_TILES) {
+                while (at.chebyshevDistance(from) < RUN_TILES) {
                     val next = at.translate(dx, dz)
                     if (next.x !in AREA_X || next.z !in AREA_Z) break
+                    if (!steps.canTravel(at.level, at.x, at.z, dx, dz)) break
                     at = next
                 }
+                // Strictly longer only: the first (most away) of equal lines stays.
                 if (at.chebyshevDistance(from) > best.chebyshevDistance(from)) best = at
-                if (best.chebyshevDistance(from) >= RUN_TILES) break
             }
+            check(best != from) { "no open tile to run to from $from (he at ${boss.coords})" }
             return best
         }
 
@@ -223,7 +229,7 @@ class DerangedArchaeologistRouteTest {
         /** The first books land 4 ticks after the throw, the two more 4 after that (the spec's land_ticks): and 2 more. */
         const val AWAY_TICKS = 10
         val DIRECTIONS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, 1 to -1, -1 to 1, -1 to -1)
-        const val TRUNK ="fossil_flora_swamp_fallen_trunk"
+        const val TRUNK = "fossil_flora_swamp_fallen_trunk"
         const val BOSS = "fossil_crazy_archaeologist"
         const val VINE = "fossil_flora_swamp_tarpit_obstacle_03_active"
         const val MUSHTREE = "fossil_magic_mushtree_trunk3"
