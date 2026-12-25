@@ -1,5 +1,5 @@
 # Araxxor (the Morytania Spider Cave). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
-# Facts: wiki-cache "Araxxor" + "Araxxor/Strategies"; the openrune fork's Araxxor (fork-reference, FINDINGS: MOSTLY).
+# Facts: wiki-cache "Araxxor" + "Araxxor/Strategies"; another server's Araxxor code where the Wiki is silent.
 # - "He spawns in the centre of his chamber and primarily attacks with melee. If the player is outside melee range,
 #   Araxxor will close the distance and attack with either magic or ranged, selecting whichever targets the player's
 #   lower Defence roll." Melee up to 38 (Protect from Melee leaves at most 5), ranged up to 34 (Protect from Missiles
@@ -178,8 +178,8 @@ special = "acid_drip"
 # "Every six standard attacks": six plain attacks, then the drip (every_attacks counts plain and special attacks
 # alike, so 7: his 7th attack, his 14th...; the eggs count the same way). A pool on the player's tile: the drip's pools follow the
 # player for 6 ticks (estimate: one pool, where they stand as it lands). Its damage: from 4 (the Wiki: it grows; here
-# 4-6, estimate); it forms 1 tick later and lasts 100 ticks (estimates: the fork keeps them for the fight). Its message:
-# the fork's (the Wiki quotes none).
+# 4-6, estimate); it forms 1 tick later and lasts 100 ticks (estimates: another server keeps them for the fight). Its message:
+# another server's (the Wiki quotes none).
 [[specials]]
 name = "acid_drip"
 trigger = { every_attacks = 7, at = 0 }
@@ -194,6 +194,11 @@ params = { loc = "araxxor_acidpool", delay_ticks = 1, ticks = 100, damage = [4, 
 # His spawn: the Wiki's (LocLine x 3630, y 9813). In through the web tunnel north-west of the cave entrance (the boss
 # tunnel, 3655,9814), out through the tunnel on the chamber's side of it (3648,9814). Lands: the walkable tile past
 # each tunnel (unsourced, no Wiki tile; AraxxorRouteTest walks them on the real map).
+# Multi-combat: his chamber's floor (x 3619-3647, z 9801-9828, the walkable tiles reached from his spawn on the real
+# map; the tunnel and the cave stay single) is multiway.json's "Araxxor" area. An estimate: no source lists it as
+# multi-combat (the Wiki's "Multicombat area" list doesn't name it, another server's code sets nothing), but Strategies'
+# fight needs it: acidic araxytes "attack off-tick from Araxxor", Protect from Missiles "to completely negate the
+# araxytes' ranged attacks", and the player kills araxytes while he fights.
 area = [[3615, 9795], [3647, 9832], 0]
 spawn = [3630, 9813, 0]
 spawn_mode = "on_entry"
