@@ -447,6 +447,12 @@ CLASS_RX = re.compile(r"(?:[a-z][a-z0-9_]*\.)+[A-Z][A-Za-z0-9_]*")
 QUEST_TASK = ":content:quests:integration"
 
 
+def must_changed(base="origin/main"):
+    """The changed files for must_pick.tsv, renames as delete + add (a renamed file still meets its row by its old path).
+    Raises when git can't tell (no repository, no base ref)."""
+    return affected_tests.git("diff", "--no-renames", "--name-only", f"{base}...HEAD").splitlines()
+
+
 def must_rows(text):
     """([(path, class, why)], problems) of must_pick.tsv's text: three tab cells, a path, a class with its package, a
     reason. A row it can't read is a problem, never skipped."""
@@ -799,12 +805,19 @@ def main(argv):
         import json
         # must_pick.tsv (run 51823390774): a changed file with a row adds its test. A diff or a list that can't be read
         # stops the run (fail closed), it is never skipped.
+        # The step writes what this prints into $GITHUB_OUTPUT: a line break in an input could add a parts= or count= line.
+        broken = [n for n, v in (("modules", argv[1]), ("tests", argv[2])) if "\r" in v or "\n" in v]
+        if broken:
+            print(f"::error::split: the {' and '.join(broken)} input holds a line break", file=sys.stderr)
+            return 1
         try:
-            changed = changed_files()
+            changed = must_changed()
             with open(MUST_PICK, encoding="utf-8") as f:
                 rows, bad_rows = must_rows(f.read())
         except (OSError, subprocess.CalledProcessError) as e:
-            print(f"::error::split: must_pick: can't read the changed files or must_pick.tsv: {e}", file=sys.stderr)
+            why = (e.stderr or "").strip()[-200:] if isinstance(e, subprocess.CalledProcessError) else str(e)
+            print(f"::error::split: must_pick: can't read the changed files (git diff origin/main...HEAD, needs a checkout"
+                  f" with origin/main) or must_pick.tsv: {why}", file=sys.stderr)
             return 1
         tasks_text, tests, notes, bad_pick = must_add(argv[1], argv[2], changed, rows, test_task)
         for x in notes:

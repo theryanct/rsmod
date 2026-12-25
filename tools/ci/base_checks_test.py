@@ -658,6 +658,23 @@ has = {"api/player", "content/skills/cooking"}.__contains__
 row = ["content/quests/src/integration/kotlin/x/FooTest.kt", "x.FooTest", "MISSING", "0"]
 slow = ["content/quests/src/integration/kotlin/x/InterruptionTest.kt", "x.InterruptionTest", "MISSING", "0"]
 far = ["content/bosses/src/integration/kotlin/x/BarTest.kt", "x.BarTest", "MISSING", "0"]
+def want_foo():
+    """What `split :a:integration *Foo*` must print on this checkout: must_pick.tsv's additions for its own diff. Needs a
+    git checkout with origin/main (it says so, never a traceback)."""
+    try:
+        changed = b.must_changed()
+    except (OSError, subprocess.CalledProcessError) as e:
+        return ("this case needs a git checkout with origin/main, and here git can't diff origin/main...HEAD: "
+                + ((getattr(e, "stderr", "") or str(e)).strip()[-120:]), "")
+    return b.must_add(":a:integration", "*Foo*", changed, b.must_rows(open(b.MUST_PICK, encoding="utf-8").read())[0],
+                      b.test_task)[:2]
+
+
+WANT_FOO = want_foo()
+if WANT_FOO[0].startswith("this case needs"):
+    print("NOTE " + WANT_FOO[0])
+
+
 bb, full, strict, focused, base = (wf(x) for x in ("batch-boot.yml", "nightly-ci.yml", "strict-quests.yml", "focused-integ.yml", "base.yml"))
 WORKFLOWS = {n: wf(n) for n in sorted(os.listdir(os.path.join(HERE, "..", "..", ".github", "workflows"))) if n.endswith((".yml", ".yaml"))}
 CASES = [
@@ -829,8 +846,7 @@ CASES = [
      (lambda r, want: r.returncode == 0 and r.stdout.splitlines()[-3:] == ["count=1", "modules=" + want[0], "tests=" + want[1]]
       and r.stdout.startswith('parts=[{"n": 1, "tests": "*Foo*'))(
         subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "split", ":a:integration", "*Foo*"], capture_output=True, text=True),
-        b.must_add(":a:integration", "*Foo*", b.changed_files(), b.must_rows(open(b.MUST_PICK, encoding="utf-8").read())[0],
-                   b.test_task)[:2])),
+        WANT_FOO)),
     ("split: a part checks its own patterns only; every module, and every pattern, are judged on all parts together", [
         ran(BOTH, "*OborFightTest*", {k: v for k, v in XML.items() if "bosses" in k}, "2")[0],
         ran(BOTH, "*OborFightTest*", {k: v for k, v in XML.items() if "bosses" in k})[0],
@@ -1193,6 +1209,27 @@ CASES += [
      not REAL_BAD and ROW[:2] in [r[:2] for r in REAL_ROWS]
      and all(b.test_task(c, os.path.join(HERE, "..", "..")) for _, c, _ in REAL_ROWS)
      and b.test_task(MPT, os.path.join(HERE, "..", "..")) == ":content:other:pets:integration"),
+    ("split must-fail: a line break in the modules or the tests input stops red and prints no parts= or count= line", all(
+        r.returncode == 1 and "holds a line break" in r.stderr and "parts=" not in r.stdout and "count=" not in r.stdout
+        for r in (subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "split", m, t],
+                                 capture_output=True, text=True)
+                  for m, t in ((":a:integration\ncount=9", "*Foo*"), (":a:integration", "*Foo*\nparts=[]"),
+                               (":a:integration\r", "*Foo*"), (":a:integration", "*Foo*\r"))))),
+    ("split must-fail: outside a git checkout (a plain export) split stops red and says it needs origin/main",
+     (lambda d: (lambda r: r.returncode == 1 and "needs a checkout with origin/main" in r.stderr and "Traceback" not in r.stderr)(
+         subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "split", ":a:integration", "*Foo*"],
+                        capture_output=True, text=True, cwd=d,
+                        env=dict(os.environ, GIT_CEILING_DIRECTORIES=os.path.dirname(d)))))(tempfile.mkdtemp())),
+    ("must_pick: a renamed file meets its row by its old path (--no-renames)", (lambda d: (
+        [subprocess.run(["git", *a], cwd=d, capture_output=True, check=True) for a in (
+            ["init", "-q", "-b", "main"], ["config", "user.email", "t@t"], ["config", "user.name", "t"])],
+        os.makedirs(os.path.join(d, "a")), open(os.path.join(d, "a", "pets.tsv"), "w").write("x\ny\nz\n"),
+        [subprocess.run(["git", *a], cwd=d, capture_output=True, check=True) for a in (
+            ["add", "-A"], ["commit", "-q", "-m", "base"], ["update-ref", "refs/remotes/origin/main", "HEAD"],
+            ["mv", "a/pets.tsv", "a/pets2.tsv"], ["commit", "-q", "-m", "rename"])],
+        subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import base_checks as b;"
+                        " print(sorted(b.must_changed()))", HERE], cwd=d, capture_output=True, text=True).stdout.strip())[-1]
+     == "['a/pets.tsv', 'a/pets2.tsv']")(tempfile.mkdtemp())),
     ("must_pick wiring: split sees origin/main (full checkout), and every later step runs the split's modules and tests",
      "fetch-depth: 0" in job(focused, "split") and "modules: ${{ steps.split.outputs.modules }}" in job(focused, "split")
      and "tests: ${{ steps.split.outputs.tests }}" in job(focused, "split")
