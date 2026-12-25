@@ -21,6 +21,7 @@ import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.features.setBossDropMultiplier
 import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.freeze.isStunned
 import org.rsmod.api.player.stat.hitpoints
@@ -219,6 +220,21 @@ class HesporiFightTest {
             assertTrue(player.statMap.getFineXP(stats.farming) == farmingXp) { "Farming xp given" }
         }
 
+    /** The boss drop multiplier at Clear: x3 rolls one kill's loot three times (each roll 1 or 2 anima seeds, so 3+). */
+    @Test
+    fun GameTestState.`the boss drop multiplier rolls Clear's loot that many times`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, CollectionLogScript::class) { deps ->
+            val boss = enter(deps)
+            for (flower in open(deps)) killFlower(flower)
+            kill(boss)
+            assertTrue(dead(player) == 1) { "not owed after the kill" }
+            player.setBossDropMultiplier(MULTIPLIER)
+            clearPatch()
+            val seeds = player.inv.objs.filterNotNull().filter { objTypes[it].internalName in ANIMA }.sumOf { it.count }
+            assertTrue(seeds >= MULTIPLIER) { "$seeds anima seeds from $MULTIPLIER rolls: ${invNames()}" }
+            assertTrue(dead(player) == 0) { "still owed after Clear" }
+        }
+
     @Test
     fun GameTestState.`with a full inventory Clear puts the loot beside the player`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, CollectionLogScript::class) { deps ->
@@ -330,6 +346,27 @@ class HesporiFightTest {
             advance(ticks = RESET_TICKS)
             assertTrue(!boss.isSlotAssigned) { "he stayed" }
             assertTrue(open(deps).isEmpty() && closed(deps).isEmpty()) { "flowers stayed" }
+        }
+
+    /**
+     * A watcher in by the cave entrance, who never harvests: while they stay after the fighter left he stays; when they
+     * leave too, he goes (the cave entrance checks their leaving as the Harvest checks the fighter's).
+     */
+    @Test
+    fun GameTestState.`the last one out resets him, also a watcher who never harvested`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val watcher = registerPlayer(OUTSIDE)
+            allocZoneCollision(ENTRANCE)
+            val entrance = placeMapLoc(ENTRANCE, findLocTypes { it.internalName == "kebos_farming_guild_hespori_entrance" }.first())
+            watcher.opLoc1(entrance)
+            advanceUntil({ watcher.coords == HesporiScript.CAVE_IN }, timeoutTicks = WAIT_TICKS) { "the watcher never got in: ${watcher.coords}" }
+            player.teleport(OUTSIDE)
+            advance(ticks = RESET_TICKS)
+            assertTrue(boss.isSlotAssigned && boss.hitpoints > 0) { "he went with the watcher still inside" }
+            watcher.teleport(OUTSIDE)
+            advance(ticks = RESET_TICKS)
+            assertTrue(!boss.isSlotAssigned) { "he stayed after the last one, the watcher, left" }
         }
 
     /** `shielded_by` refused beside another rule for hits on him, and naming himself. */
@@ -473,6 +510,8 @@ class HesporiFightTest {
         val STAND = CoordGrid(1247, 10081)
         /** specs/hespori.toml exit land: outside the cave. */
         val OUTSIDE = CoordGrid(1231, 3727)
+        /** The guild's cave entrance (the cache's map), just north of [OUTSIDE]. */
+        val ENTRANCE = CoordGrid(1231, 3728)
         const val HESPORI_HP = 300
         const val PLAYER_HP = 99
         const val HIT = 20
@@ -483,6 +522,7 @@ class HesporiFightTest {
         const val ENTANGLE_MESSAGE = "<col=ef1020>Hespori entangles you in some vines!</col>"
         const val ALREADY_OUT = "Hespori is already out."
         val ANIMA = setOf("attas_seed", "iasor_seed", "kronos_seed")
+        const val MULTIPLIER = 3
         const val CLOCK_WARMUP = 10
         const val WAIT_TICKS = 20
         const val OP_TICKS = 6

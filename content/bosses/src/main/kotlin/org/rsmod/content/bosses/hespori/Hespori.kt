@@ -7,6 +7,7 @@ import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.death.NpcDropTables
 import org.rsmod.api.death.NpcDropsEvent
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.player.features.bossDropMultiplier
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarp
@@ -110,6 +111,8 @@ constructor(
     private fun ProtectedAccess.enterCave() {
         telejump(CAVE_IN)
         showPatch(player)
+        // In the arena before the Harvest (the entry): a watcher who never harvests is the last one out too.
+        BossArenas.watchInside(player)
     }
 
     /** Dead for the player whose kill waits to be cleared, else grown. */
@@ -140,7 +143,9 @@ constructor(
         player.hesporiDead = 0
         showPatch(player)
         HesporiClears.paid += owed
-        repeat(owed) {
+        // The boss drop multiplier (default 1x) rolls each kill's loot that many times, anima seed included, as
+        // Barrows' chest rolls the whole chest.
+        repeat(owed * player.bossDropMultiplier.coerceAtLeast(1)) {
             val anima = ANIMA[random.of(ANIMA.size)]
             give(HesporiObjs.anima.getValue(anima), random.of(1, 2))
             for ((type, count) in dropTables.roll(HESPORI_ID).orEmpty()) give(type, count)
