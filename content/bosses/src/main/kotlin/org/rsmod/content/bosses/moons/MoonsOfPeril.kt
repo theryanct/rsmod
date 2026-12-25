@@ -147,7 +147,10 @@ constructor(
         fight.marker = null
         for (player in fight.fighters.keys.toList()) leaveFight(fight, player)
         if (fight.moon == Moon.Blue) blue.end(fight)
-        if (fight.npc.isSlotAssigned) BossAttackLimits.limit(fight.npc, null)
+        if (fight.npc.isSlotAssigned) {
+            BossAttackLimits.limit(fight.npc, null)
+            if (fight.npc.actionDelay == Int.MAX_VALUE) fight.npc.actionDelay = clock() + 1
+        }
     }
 
     /** The glyph's marker (the threat circle npc) on the imbued sigil. */
@@ -203,6 +206,8 @@ constructor(
     public fun special(fight: Fight) {
         fight.special = true
         BossAttackLimits.limit(fight.npc, emptySet())
+        // Held: with no attack of hers allowed, the plain melee of her npc would still swing (with her reach).
+        fight.npc.actionDelay = Int.MAX_VALUE
         val full = fight.fullMoonNext
         fight.fullMoonNext = !full
         when (fight.moon) {
@@ -217,6 +222,7 @@ constructor(
         fight.special = false
         rotate(fight)
         BossAttackLimits.limit(fight.npc, null)
+        fight.npc.actionDelay = clock() + 1
     }
 
     /** Adds [stacks] to [player]'s curse (never above [CURSE_MAX]); each Moon's effect of it. */

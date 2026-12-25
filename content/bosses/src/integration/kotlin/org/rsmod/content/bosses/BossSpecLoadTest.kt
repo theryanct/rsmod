@@ -33,6 +33,18 @@ class BossSpecLoadTest {
         check(users == setOf("gemstone_crab")) { "bosses using undying or top_damage_reward: $users" }
     }
 
+    /**
+     * Only the spec_attacks hook runs an attack's `special`: a listed boss without it swings his npc's plain melee and
+     * the special never comes (the Blue Moon's chain, never run until the hook was added). A quest's boss runs his
+     * attacks through QuestBossFight, which needs no hook.
+     */
+    @Test
+    fun `a listed boss whose attacks name a special has the spec_attacks hook`() {
+        val missing =
+            BossSpecLoader.loadAll().filter { spec -> spec.attacks.any { it.special != null } && "spec_attacks" !in spec.hooks }.map { it.key }
+        check(missing.isEmpty()) { "attacks naming a special, without hooks = [\"spec_attacks\", ...]: $missing" }
+    }
+
     @Test
     fun GameTestState.`every spec loads and its cache names resolve`() = runGameTest {
         val specs = BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()

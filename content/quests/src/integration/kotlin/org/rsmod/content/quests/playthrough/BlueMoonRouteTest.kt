@@ -95,7 +95,9 @@ class BlueMoonRouteTest {
                         fight.fight(npc, KIT.pray, maxTicks = MAX_TICKS)
                     } finally {
                         println("BLUE-MOON-ROUTE-SUPPLIES ${fight.result}; food left ${player.inv.count(fight.obj(KIT.gear.food))}; " +
-                            "glyph steps ${glyph.steps}, punches ${glyph.punches}, wields ${glyph.wields}, braziers lit ${glyph.lit}; hp ${player.hitpoints}")
+                            "glyph steps ${glyph.steps}, punches ${glyph.punches}, wields ${glyph.wields}, braziers lit ${glyph.lit}; " +
+                            "chains ${script.fightOf(npc)?.allAttacks ?: glyph.chains}, specials ${glyph.specials} (freezes ${glyph.freezes}, " +
+                            "storms ${glyph.storms}); hp ${player.hitpoints}")
                     }
                     var waited = 0
                     while (player.collectionLog.kills[KC_KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
@@ -104,7 +106,15 @@ class BlueMoonRouteTest {
                     waited = 0
                     while (player.coords != MoonsOfPerilScript.ANCIENT_PRISON_CAMP && waited++ < CAMP_TICKS) scope.advance()
                     check(player.coords == MoonsOfPerilScript.ANCIENT_PRISON_CAMP) { "after her kill the player is at ${player.coords}" }
-                    check(glyph.punches > 0 || glyph.freezes == 0) { "a Weapon Freeze came and the glyph's block was never punched" }
+                    // Her specials come after six of her chains, Weapon Freeze first, then Frost Storm (moons/MoonsOfPeril.kt): every
+                    // kind she reached in the kill must have come, and each been answered.
+                    check(glyph.chains >= MoonsOfPerilScript.SPECIAL_AFTER) { "only ${glyph.chains} chains of hers in the kill: she never fought" }
+                    check(glyph.freezes > 0) { "no Weapon Freeze in a kill of ${glyph.chains} chains" }
+                    check(glyph.punches > 0) { "a Weapon Freeze came and the glyph's block was never punched" }
+                    if (glyph.specials >= 2) {
+                        check(glyph.storms > 0) { "${glyph.specials} specials and no Frost Storm" }
+                        check(glyph.lit > 0) { "a Frost Storm came and no brazier was lit" }
+                    }
                     fought = "${fight.result}; $KIT"
                     println("BLUE-MOON-ROUTE-FIGHT $fought")
                 }
@@ -152,18 +162,29 @@ class BlueMoonRouteTest {
             private set
         var freezes = 0
             private set
+        var storms = 0
+            private set
+        var specials = 0
+            private set
+        /** Her chains seen (her fight's count, kept as the kill ends it). */
+        var chains = 0
+            private set
         private var clickedAt = -CLICK_EVERY
-        private var inFreeze = false
+        private var inSpecial = false
 
         fun react(npc: Npc): Boolean {
             val fight = script.fightOf(boss) ?: return false
             val p = scope.player
             val now = scope.mapClock.cycle
-            val (_, block) = script.iceBlocks(fight)
+            chains = fight.allAttacks
+            val (blocks, block) = script.iceBlocks(fight)
+            if (fight.special && !inSpecial) {
+                specials++
+                if (blocks.isNotEmpty()) freezes++ else storms++
+            }
+            inSpecial = fight.special
             val frozen = script.freezeOf(fight, p)
             if (block != null && frozen != null && !frozen.second) {
-                if (!inFreeze) freezes++
-                inFreeze = true
                 if (now - clickedAt >= CLICK_EVERY) {
                     with(scope) { p.opNpc2(block) }
                     clickedAt = now
@@ -171,7 +192,6 @@ class BlueMoonRouteTest {
                 }
                 return true
             }
-            inFreeze = false
             if (p.worn[Wearpos.RightHand.slot] == null && wield(p)) return true
             if (fight.special) return light(p)
             val tile = attackTile(fight) ?: return false
