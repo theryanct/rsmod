@@ -262,7 +262,10 @@ class AraxxorStrictRouteTest {
             val p = scope.player
             val ring = besideHim(boss).filter { it != p.coords && !acid(it) }
             val near = { tiles: List<CoordGrid> -> tiles.minByOrNull { it.chebyshevDistance(p.coords) } }
-            val free = near(ring.filter { !nearRupturaEgg(boss, it) }) ?: if (strict) null else near(ring) ?: near(clearNear(boss))
+            // The last way out (his enrage can pool every tile beside him): the acid-free tile nearest to him, so the walk
+            // back to hit him is short.
+            val nearHim = { tiles: List<CoordGrid> -> tiles.minByOrNull { t -> besideHim(boss).minOf { it.chebyshevDistance(t) } } }
+            val free = near(ring.filter { !nearRupturaEgg(boss, it) }) ?: if (strict) null else near(ring) ?: nearHim(clearNear(boss))
             if (free == null) {
                 println("ARAXXOR-REACT ${scope.mapClock.cycle}: $why at ${p.coords}: no free tile")
                 return false
