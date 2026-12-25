@@ -19,6 +19,8 @@ import org.rsmod.content.other.special.attacks.melee.VirulenceSpecialAttack
 import org.rsmod.content.other.special.attacks.melee.VirulenceWeapon
 import org.rsmod.content.other.special.attacks.melee.VoidwakerSpecialAttack
 import org.rsmod.content.other.special.attacks.ranged.DarkBowSpecialAttack
+import org.rsmod.content.other.special.attacks.ranged.ToxicBlowpipeSpecialAttack
+import org.rsmod.content.other.special.attacks.ranged.ToxicBlowpipeWeapons
 import org.rsmod.api.weapons.WeaponMap
 import org.rsmod.plugin.module.PluginModule
 
@@ -44,5 +46,8 @@ class SpecialAttackModule : PluginModule() {
         addSetBinding<SpecialAttackMap>(BloodSacrificeSpecialAttack::class.java)
         // Virulence's buff rides on the noxious halberd's normal attack.
         addSetBinding<WeaponMap>(VirulenceWeapon::class.java)
+        // The loaded blowpipes fire their own darts and spend their scales.
+        addSetBinding<SpecialAttackMap>(ToxicBlowpipeSpecialAttack::class.java)
+        addSetBinding<WeaponMap>(ToxicBlowpipeWeapons::class.java)
     }
 }

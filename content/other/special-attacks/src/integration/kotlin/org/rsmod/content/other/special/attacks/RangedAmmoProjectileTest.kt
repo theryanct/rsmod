@@ -208,9 +208,10 @@ class RangedAmmoProjectileTest {
          *   anim of their own named in the cache (the stake no projectile type either). The Sage's axe: its spotanims
          *   are named (executioners_taxe), but of the two candidate anims, relics_executioner_attack (10649) and
          *   relics_executioner_attack_slower (10651), nothing proves which it uses.
-         * - Open: the blowpipes and Tonalztics of Ralos. No WeaponMap handles them (the only ones are Virulence,
-         *   Tumeken's shadow, the powered staves and the dark bow), so a loaded toxic blowpipe takes the generic path
-         *   and is refused.
+         * - Open: Tonalztics of Ralos. No WeaponMap handles it (the only ones are Virulence, Tumeken's shadow, the
+         *   powered staves, the dark bow and the loaded blowpipes).
+         * - The loaded toxic and blazing blowpipes have no travel spotanim of their own: they fire the loaded dart's
+         *   (ToxicBlowpipeWeapons), so they stay listed here for the obj's own params.
          */
         val GAPS: Map<String, Set<String>> =
             sortedMapOf(

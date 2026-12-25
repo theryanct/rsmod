@@ -165,6 +165,39 @@ class BankInvScriptTest {
             assertEquals(5, player.inv.occupiedSpace())
         }
 
+    /**
+     * A loaded toxic blowpipe holds its scales and darts in its vars; a full one (16,383 of each) has the top bit set,
+     * so its vars are negative. Deposited and withdrawn by the real buttons, two such pipes stay apart and keep them.
+     */
+    @Test
+    fun GameTestState.`deposit and withdraw full blowpipes keeps their negative vars`() =
+        runGameTest(BankInvScript::class) {
+            val pipe = objTypes.values.first { it.internalName == "toxic_blowpipe_loaded" }.id
+            val full = (FULL shl 18) or (FULL shl 4) or 1
+            val other = (FULL shl 18) or (1 shl 4) or 2
+            check(full < 0 && other < 0)
+            val bank = openBank(player)
+            player.inv[0] = InvObj(pipe, 1, full)
+            player.inv[1] = InvObj(pipe, 1, other)
+
+            player.ifButton(bank_components.side_inventory, comsub = 0, op = SIDE_INV_DEPOSIT_1)
+            advance()
+            player.ifButton(bank_components.side_inventory, comsub = 1, op = SIDE_INV_DEPOSIT_1)
+            advance()
+
+            assertEquals(InvObj(pipe, 1, full), bank[0])
+            assertEquals(InvObj(pipe, 1, other), bank[1])
+            assertTrue(player.inv.isEmpty())
+
+            player.ifButton(bank_components.main_inventory, comsub = 1, op = MAIN_INV_WITHDRAW_1)
+            advance()
+            player.ifButton(bank_components.main_inventory, comsub = 0, op = MAIN_INV_WITHDRAW_1)
+            advance()
+
+            assertEquals(setOf(InvObj(pipe, 1, full), InvObj(pipe, 1, other)), player.inv.objs.filterNotNull().toSet())
+            assertTrue(bank.isEmpty())
+        }
+
     @Test
     fun GameTestState.`deposit obj with MAX_VALUE count`() =
         runGameTest(BankInvScript::class) {
@@ -678,4 +711,9 @@ class BankInvScriptTest {
             assertEquals(2, player.bankTabSize2)
             assertEquals(1, player.bankTabSizeMain)
         }
+
+    private companion object {
+        /** A toxic blowpipe's 14-bit scales or darts field, full. */
+        const val FULL = 16383
+    }
 }

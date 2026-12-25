@@ -208,6 +208,48 @@ class BankInsertQueryTest {
         assertEquals(Obj(purple_sweets, vars = 16), inventory[11])
     }
 
+    /** Negative vars (a full toxic blowpipe's) insert one per slot, as any vars; never a stack. */
+    @Test
+    fun `insert var obj with negative vars`() {
+        val full = (16383 shl 18) or (16383 shl 4) or 9
+        check(full < 0)
+        val inventory = bank()
+        val transaction = transaction {
+            val bankInv = select(inventory)
+            insert {
+                into = bankInv
+                obj = purple_sweets
+                count = 2
+                vars = full
+                slot = 10
+                uncert = true
+            }
+        }
+        assertTrue(transaction.success)
+        assertEquals(2, inventory.occupiedSpace())
+        assertEquals(Obj(purple_sweets, vars = full), inventory[10])
+        assertEquals(Obj(purple_sweets, vars = full), inventory[11])
+    }
+
+    /** With a cert template, negative vars are refused as positive ones are. */
+    @Test
+    fun `insert negative var obj with cert template`() {
+        val inventory = bank()
+        val transaction = transaction {
+            val bankInv = select(inventory)
+            insert {
+                into = bankInv
+                obj = abyssal_whip
+                count = 1
+                vars = Int.MIN_VALUE
+                slot = 10
+                uncert = true
+            }
+        }
+        assertTrue(transaction.failure)
+        assertInstanceOf(TransactionResult.VarObjIncorrectlyHasCert::class.java, transaction.err)
+    }
+
     @Test
     fun `insert var obj with cert template`() {
         val inventory = bank()
