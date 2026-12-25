@@ -74,13 +74,13 @@ internal class RealFight(
     private val unarmed: Boolean = false,
     /** He can't be hit just now, by a rule of his own ([FightWatch]). */
     private val safe: (Npc) -> Boolean = { false },
-    /** What led up to it, for a failure. */
-    private val story: () -> String = { "" },
     /**
      * What a player does of their own each tick against [Npc]'s fight, by real clicks (stepping off acid, turning on a
      * minion); true: it holds up the Attack click on him this tick, as eating does.
      */
     private val react: (Npc) -> Boolean = { false },
+    /** What led up to it, for a failure (last: callers pass it as a trailing lambda). */
+    private val story: () -> String = { "" },
 ) {
     private val player
         get() = scope.player
