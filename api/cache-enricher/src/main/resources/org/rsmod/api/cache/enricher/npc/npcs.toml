@@ -46552,21 +46552,45 @@ examine = 'A creature of nightmares.'
 npc = 'muspah'
 examine = 'Imagination gone wild.'
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
+defence_light = 56 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 56
+defence_heavy = 56
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 65
 
 [[config]]
 npc = 'muspah_melee'
 examine = 'Imagination gone wild.'
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
+defence_light = 261 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 261
+defence_heavy = 261
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 65
 
 [[config]]
 npc = 'muspah_soulsplit'
 examine = 'Imagination gone wild.'
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
+defence_light = 56 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 56
+defence_heavy = 56
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 65
 
 [[config]]
 npc = 'muspah_final'
 examine = 'Imagination gone wild.'
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
+defence_light = 56 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 56
+defence_heavy = 56
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 65
 
 [[config]]
 npc = 'muspah_teleport_quest'
@@ -46576,6 +46600,12 @@ examine = 'A creature of nightmares.'
 npc = 'muspah_teleport'
 examine = 'Imagination gone wild.'
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
+defence_light = 56 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 56
+defence_heavy = 56
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 65
 
 [[config]]
 npc = 'muspah_projectile'
