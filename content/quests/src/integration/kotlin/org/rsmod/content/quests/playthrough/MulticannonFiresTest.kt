@@ -424,6 +424,8 @@ class MulticannonFiresTest {
                 Triple("the Silk Chasm", CoordGrid(3421, 10201, 2), "It doesn't seem safe to set up a cannon here."),
                 // The bridge in front of the Kraken (his spawn is the whirlpool, in the water).
                 Triple("Kraken Cove", CoordGrid(2280, 10030), "Lieve McCracken won't be happy if you set up a cannon here."),
+                // Out in the cove, where his room's exit lands (specs/kraken.toml arena exit).
+                Triple("Kraken Cove (the cove)", CoordGrid(2280, 10016), "Lieve McCracken won't be happy if you set up a cannon here."),
                 // Inside, by the way in (his spawn is where he stands).
                 Triple("Scurrius' Lair", CoordGrid(3291, 9867), "It's far too damp for you to set up a cannon in here."),
                 // Inside, by the portcullis (her spawn is where she sits).

@@ -499,8 +499,10 @@ public object CannonNoGoAreas {
             Area("Callisto's Den", "callisto", CoordGrid(3348, 10312, 0), CoordGrid(3370, 10339, 0), "It doesn't seem safe to set up a cannon here."),
             Area("Vet'ion's Rest", "vetion", CoordGrid(3284, 10186, 1), CoordGrid(3306, 10216, 1), "It doesn't seem safe to set up a cannon here."),
             Area("the Silk Chasm", "venenatis", CoordGrid(3415, 10184, 2), CoordGrid(3431, 10213, 2), "It doesn't seem safe to set up a cannon here."),
-            // The Wiki's message covers all of Kraken Cove; only his room (the spec's arena) is marked so far.
+            // Wiki "Kraken Cove": no cannon "within this dungeon". His room (the spec's arena), and the whole cove: its map
+            // square (2240-2303, 9984-10047) holds every spawn of the cove (25 cave krakens, 15 waterfiends) and no other.
             Area("Kraken Cove", "kraken", CoordGrid(2265, 10022, 0), CoordGrid(2295, 10045, 0), "Lieve McCracken won't be happy if you set up a cannon here."),
+            Area("Kraken Cove (the cove)", null, CoordGrid(2240, 9984, 0), CoordGrid(2303, 10047, 0), "Lieve McCracken won't be happy if you set up a cannon here."),
             Area("Scurrius' Lair", "scurrius", CoordGrid(3288, 9857, 0), CoordGrid(3309, 9878, 0), "It's far too damp for you to set up a cannon in here."),
             // The three rooms are alike, 64 tiles apart; only the west one is built (spec cerberus).
             Area("Cerberus' Lair", "cerberus", CoordGrid(1226, 1225, 0), CoordGrid(1253, 1257, 0), "Your cannon would melt if you set it up here."),
