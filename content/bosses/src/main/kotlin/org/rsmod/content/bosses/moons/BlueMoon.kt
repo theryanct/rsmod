@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.moons
 
 import java.util.IdentityHashMap
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.hitpoints
@@ -13,6 +14,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.content.bosses.moons.BlueMoon.COLD_MESSAGE
@@ -127,6 +129,8 @@ internal class BlueMoonSpecials(
     fun ScriptContext.bind() {
         onOpLoc1(MoonLocs.brazier_unlit) { light(player, it.loc.coords) }
         for (type in MoonNpcs.ice_blocks) {
+            // A block never fights back: it has no attack.
+            onNpcQueue(type, queues.com_retaliate_player) {}
             onModifyNpcHit(type) {
                 val from = if (hit.isFromPlayer) hit.sourceUid?.let { PlayerUid(it).resolve(players) } else null
                 if (from != null) punch(npc, from, hit.type)

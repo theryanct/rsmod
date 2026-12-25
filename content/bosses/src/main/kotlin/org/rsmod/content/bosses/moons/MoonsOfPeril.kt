@@ -2,7 +2,10 @@ package org.rsmod.content.bosses.moons
 
 import jakarta.inject.Inject
 import java.util.IdentityHashMap
+import org.rsmod.api.combat.commons.npc.combatDefaultRetaliateOp
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.features.bossDropMultiplier
 import org.rsmod.api.player.hit.queueHit
@@ -15,6 +18,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -75,6 +79,7 @@ constructor(
     private val mapClock: MapClock,
     private val unequipOp: WornUnequipOp,
     private val worldRepo: WorldRepository,
+    private val ai: AiPlayerInteractions,
 ) : PluginScript() {
     /** What one player has of a Moon's fight. */
     public class Fighter {
@@ -119,6 +124,11 @@ constructor(
                 continue
             }
             NpcWanderRules.holdInPlace(moon.npc(MoonNpcs).id)
+            // Hit in her special, she answers once it ends (as BossDelayedSpecials.holdRetaliation): the default
+            // retaliation would set her attack delay and she would swing her npc's plain melee through it.
+            onNpcQueue(moon.npc(MoonNpcs), queues.com_retaliate_player) {
+                if (fights[npc]?.special == true) npc.queue(queues.com_retaliate_player, 1) else npc.combatDefaultRetaliateOp(ai)
+            }
             BossArenas.onSpawn(moon.key) { npc -> start(npc, moon) }
             BossArenas.onReset(moon.key) { for (fight in fights.values.filter { it.moon == moon }) end(fight) }
         }
@@ -147,10 +157,7 @@ constructor(
         fight.marker = null
         for (player in fight.fighters.keys.toList()) leaveFight(fight, player)
         if (fight.moon == Moon.Blue) blue.end(fight)
-        if (fight.npc.isSlotAssigned) {
-            BossAttackLimits.limit(fight.npc, null)
-            if (fight.npc.actionDelay == Int.MAX_VALUE) fight.npc.actionDelay = clock() + 1
-        }
+        if (fight.npc.isSlotAssigned) BossAttackLimits.limit(fight.npc, null)
     }
 
     /** The glyph's marker (the threat circle npc) on the imbued sigil. */
@@ -206,8 +213,9 @@ constructor(
     public fun special(fight: Fight) {
         fight.special = true
         BossAttackLimits.limit(fight.npc, emptySet())
-        // Held: with no attack of hers allowed, the plain melee of her npc would still swing (with her reach).
-        fight.npc.actionDelay = Int.MAX_VALUE
+        // Held: with no attack of hers allowed, the plain melee of her npc would still swing (with her reach). A few ticks
+        // at a time, renewed each tick while the special runs ([tick]); her retaliation waits for its end (startup).
+        hold(fight)
         val full = fight.fullMoonNext
         fight.fullMoonNext = !full
         when (fight.moon) {
@@ -225,6 +233,11 @@ constructor(
         fight.npc.actionDelay = clock() + 1
     }
 
+    /** Her attack delay a few ticks on, never shortened (a finite hold: no clock sum can overflow). */
+    private fun hold(fight: Fight) {
+        fight.npc.actionDelay = maxOf(fight.npc.actionDelay, clock() + HOLD_TICKS)
+    }
+
     /** Adds [stacks] to [player]'s curse (never above [CURSE_MAX]); each Moon's effect of it. */
     public fun curse(fight: Fight, player: Player, stacks: Int) {
         val fighter = fighter(fight, player)
@@ -238,6 +251,7 @@ constructor(
         moveOn(now)
         for (fight in fights.values.toList()) {
             if (!fight.npc.isSlotAssigned || fight.npc.hitpoints <= 0) continue
+            if (fight.special) hold(fight)
             val inside = inside(fight)
             for (player in fight.fighters.keys.toList()) if (player !in inside) leaveFight(fight, player)
             for (player in inside) fighter(fight, player)
@@ -357,6 +371,8 @@ constructor(
         public const val CURSE_DECAY_TICKS: Int = 5
         /** Estimate (the Wiki gives no number): the ticks from her kill until the player stands in the next camp. */
         public const val LEAVE_TICKS: Int = 7
+        /** Her hold in a special, renewed each tick. */
+        public const val HOLD_TICKS: Int = 2
 
         /** South-west tile of each 2x2 sigil from the Moon's south-west tile, new moon first, clockwise (estimate). */
         public val GLYPH_OFFSETS: List<Pair<Int, Int>> = listOf(3 to -2, 0 to -2, -2 to 0, -2 to 3, 0 to 5, 3 to 5, 5 to 3, 5 to 0)

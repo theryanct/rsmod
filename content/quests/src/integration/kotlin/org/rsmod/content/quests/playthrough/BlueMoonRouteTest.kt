@@ -96,8 +96,9 @@ class BlueMoonRouteTest {
                     } finally {
                         println("BLUE-MOON-ROUTE-SUPPLIES ${fight.result}; food left ${player.inv.count(fight.obj(KIT.gear.food))}; " +
                             "glyph steps ${glyph.steps}, punches ${glyph.punches}, wields ${glyph.wields}, braziers lit ${glyph.lit}; " +
-                            "chains ${script.fightOf(npc)?.allAttacks ?: glyph.chains}, specials ${glyph.specials} (freezes ${glyph.freezes}, " +
-                            "storms ${glyph.storms}); hp ${player.hitpoints}")
+                            "chains ${glyph.chains}, specials ${glyph.specials} (freezes ${glyph.freezes}, ${glyph.freezesDone} done, " +
+                            "${glyph.freezesAnswered} punched; storms ${glyph.storms}, ${glyph.stormsDone} done, ${glyph.stormsAnswered} lit); " +
+                            "hp ${player.hitpoints}")
                     }
                     var waited = 0
                     while (player.collectionLog.kills[KC_KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
@@ -106,15 +107,17 @@ class BlueMoonRouteTest {
                     waited = 0
                     while (player.coords != MoonsOfPerilScript.ANCIENT_PRISON_CAMP && waited++ < CAMP_TICKS) scope.advance()
                     check(player.coords == MoonsOfPerilScript.ANCIENT_PRISON_CAMP) { "after her kill the player is at ${player.coords}" }
-                    // Her specials come after six of her chains, Weapon Freeze first, then Frost Storm (moons/MoonsOfPeril.kt): every
-                    // kind she reached in the kill must have come, and each been answered.
-                    check(glyph.chains >= MoonsOfPerilScript.SPECIAL_AFTER) { "only ${glyph.chains} chains of hers in the kill: she never fought" }
-                    check(glyph.freezes > 0) { "no Weapon Freeze in a kill of ${glyph.chains} chains" }
-                    check(glyph.punches > 0) { "a Weapon Freeze came and the glyph's block was never punched" }
-                    if (glyph.specials >= 2) {
-                        check(glyph.storms > 0) { "${glyph.specials} specials and no Frost Storm" }
-                        check(glyph.lit > 0) { "a Frost Storm came and no brazier was lit" }
-                    }
+                    // Her specials come after every six of her chains, Weapon Freeze first, then Frost Storm, in turn
+                    // (moons/MoonsOfPeril.kt). On every seed: each special her chains started came (the last may start as
+                    // she dies); each one that ran to its end was answered (punched, lit); one of six more chains after it
+                    // ran to its end.
+                    val after = MoonsOfPerilScript.SPECIAL_AFTER
+                    check(glyph.chains >= after) { "only ${glyph.chains} chains of hers in the kill: she never fought" }
+                    check(glyph.specials >= glyph.chains / after - 1) { "${glyph.specials} specials seen after ${glyph.chains} chains" }
+                    check(glyph.freezesAnswered == glyph.freezesDone) { "a Weapon Freeze ran out and its block was never punched" }
+                    check(glyph.stormsAnswered == glyph.stormsDone) { "a Frost Storm ran out and no brazier was lit" }
+                    if (glyph.chains >= 2 * after) check(glyph.freezesDone > 0) { "no Weapon Freeze ran out in ${glyph.chains} chains" }
+                    if (glyph.chains >= 3 * after) check(glyph.stormsDone > 0) { "no Frost Storm ran out in ${glyph.chains} chains" }
                     fought = "${fight.result}; $KIT"
                     println("BLUE-MOON-ROUTE-FIGHT $fought")
                 }
@@ -169,8 +172,20 @@ class BlueMoonRouteTest {
         /** Her chains seen (her fight's count, kept as the kill ends it). */
         var chains = 0
             private set
+        /** Specials that ran to their end (not cut by her kill), and of them those the player answered. */
+        var freezesDone = 0
+            private set
+        var freezesAnswered = 0
+            private set
+        var stormsDone = 0
+            private set
+        var stormsAnswered = 0
+            private set
         private var clickedAt = -CLICK_EVERY
         private var inSpecial = false
+        private var inFreeze = false
+        private var punchesAtStart = 0
+        private var litAtStart = 0
 
         fun react(npc: Npc): Boolean {
             val fight = script.fightOf(boss) ?: return false
@@ -180,7 +195,19 @@ class BlueMoonRouteTest {
             val (blocks, block) = script.iceBlocks(fight)
             if (fight.special && !inSpecial) {
                 specials++
-                if (blocks.isNotEmpty()) freezes++ else storms++
+                inFreeze = blocks.isNotEmpty()
+                if (inFreeze) freezes++ else storms++
+                punchesAtStart = punches
+                litAtStart = lit
+            }
+            if (!fight.special && inSpecial) {
+                if (inFreeze) {
+                    freezesDone++
+                    if (punches > punchesAtStart) freezesAnswered++
+                } else {
+                    stormsDone++
+                    if (lit > litAtStart) stormsAnswered++
+                }
             }
             inSpecial = fight.special
             val frozen = script.freezeOf(fight, p)

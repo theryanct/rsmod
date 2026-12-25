@@ -107,9 +107,13 @@ class BlueMoonFightTest {
             check(on.damage > 0) { "nothing of hers landed on the glyph over ${on.attacks} attacks" }
         }
 
-    /** Both specials: not one attack of hers while it lasts, nor its hold set by the test (her script holds her). */
+    /**
+     * Both specials: not one attack of hers while it lasts, nor its hold set by the test (her script holds her), while
+     * the player really attacks her (her retaliation waits for its end). In the Weapon Freeze the player also punches
+     * the glyph's block for real: a block never fights back either.
+     */
     @Test
-    fun GameTestState.`she makes no attack during either special`() =
+    fun GameTestState.`she makes no attack during either special, attacked for real, nor do her ice blocks`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, AttackRecorder::class) { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
@@ -120,13 +124,28 @@ class BlueMoonFightTest {
                 script().special(fight)
                 val chains = fight.allAttacks
                 attacks.clear()
+                boss.hitpoints = boss.baseHitpointsLvl
+                val block = script().iceBlocks(fight).second
                 var ticks = 0
-                while (fight.special && ticks++ < SPECIAL_WAIT) {
+                var punched = false
+                while (fight.special && ticks < SPECIAL_WAIT) {
+                    // Her first, by op 2 (a real attack); in the freeze, the glyph's block after some ticks.
+                    if (ticks % CLICK_TICKS == 0) {
+                        if (block != null && ticks >= BLOCK_AFTER_TICKS && block.isSlotAssigned) {
+                            player.opNpc2(block)
+                            punched = true
+                        } else {
+                            player.opNpc2(boss)
+                        }
+                    }
+                    ticks++
                     player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                     advance(ticks = 1)
                 }
                 check(!fight.special) { "her special (full $full) didn't end in $SPECIAL_WAIT ticks" }
-                check(attacks.isEmpty()) { "she attacked during her special (full $full): $attacks" }
+                check(boss.hitpoints < boss.baseHitpointsLvl) { "the player's attacks never hit her in her special (full $full)" }
+                if (full) check(punched) { "the glyph's block was never attacked" }
+                check(attacks.isEmpty()) { "an attack during her special (full $full): ${attacks.map { it.npc.type.internalName }}" }
                 check(fight.allAttacks == chains) { "a chain of hers during her special (full $full)" }
             }
             // And she attacks again after it.
@@ -141,10 +160,10 @@ class BlueMoonFightTest {
             check(fight.allAttacks > chains) { "no chain of hers in $MEASURE_TICKS ticks after her specials" }
         }
 
-    /** Every plain attack of hers (NvPCombat's NpcAttackHitEvent): her chain is a spec special, not one. */
+    /** Every plain attack of hers or her ice blocks' (NvPCombat's NpcAttackHitEvent): her chain is a spec special, not one. */
     class AttackRecorder : PluginScript() {
         override fun ScriptContext.startup() {
-            onEvent<NpcAttackHitEvent> { if (npc.type.internalName == MOON) attacks += this }
+            onEvent<NpcAttackHitEvent> { if (npc.type.internalName.startsWith(MOON_NPCS)) attacks += this }
         }
     }
 
@@ -585,7 +604,7 @@ class BlueMoonFightTest {
      */
     private fun GameTestScope.claim(deps: Deps, until: String? = null): Boolean {
         val type = deps.locTypes.values.first { it.internalName == CHEST }
-        val chest = checkNotNull(findLoc(CHEST_NEAR, type)) { "no $CHEST by $CHEST_NEAR" }
+        val chest = checkNotNull(findLocs(CHEST_AT).firstOrNull { it.coords == CHEST_AT && it.id == type.id }) { "no $CHEST at $CHEST_AT" }
         val bound = BoundLocInfo(chest, type)
         player.placeAt(CHEST_NEAR)
         advance(ticks = 1)
@@ -680,7 +699,11 @@ class BlueMoonFightTest {
         const val DEATH_TICKS = 10
         /** Either special's length and its end, with room (specs/blue_moon.toml freeze_ticks, storm_ticks 30). */
         const val SPECIAL_WAIT = 60
-        const val MOON = "pmoon_boss_blue_moon"
+        /** The Moons' own npcs (her, her ice blocks): their internal names' start. */
+        const val MOON_NPCS = "pmoon_"
+        /** The player clicks again every few ticks; in the freeze, the block from this tick on. */
+        const val CLICK_TICKS = 3
+        const val BLOCK_AFTER_TICKS = 12
         val attacks = mutableListOf<NpcAttackHitEvent>()
         const val BIG_HIT = 99
         /** specs/blue_moon.toml [estimates] freeze_ticks, and room. */
@@ -691,7 +714,8 @@ class BlueMoonFightTest {
         val OUTSIDE = CoordGrid(1440, 9653, 0)
         const val MELEE_HIT = 10
         const val CHEST = "chest_sun01_default01"
-        /** Beside the Lunar Chest, south of its 3x3 (1512,9579 is its own south-west tile), in its zone. */
+        /** The Lunar Chest's own (south-west) tile, and one beside it, south of its 3x3. */
+        val CHEST_AT = CoordGrid(1512, 9579, 0)
         val CHEST_NEAR = CoordGrid(1512, 9578, 0)
         const val CLAIM_TICKS = 6
         val BURNS = listOf(1, 2, 4, 8, 16, 16)
