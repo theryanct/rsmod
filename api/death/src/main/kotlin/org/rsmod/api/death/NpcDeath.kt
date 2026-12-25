@@ -180,7 +180,7 @@ public suspend fun StandardNpcAccess.death(
     if (ticks != null) delay(ticks) else delay(seqTypes[deathAnim])
 
     if (npc.respawns) {
-        npcRepo.despawn(npc, npc.type.respawnRate)
+        npcRepo.despawn(npc, NpcRespawnTicks.of(npc) ?: npc.type.respawnRate)
         return
     }
 

@@ -499,6 +499,10 @@ public object CannonNoGoAreas {
             Area("Callisto's Den", "callisto", CoordGrid(3348, 10312, 0), CoordGrid(3370, 10339, 0), "It doesn't seem safe to set up a cannon here."),
             Area("Vet'ion's Rest", "vetion", CoordGrid(3284, 10186, 1), CoordGrid(3306, 10216, 1), "It doesn't seem safe to set up a cannon here."),
             Area("the Silk Chasm", "venenatis", CoordGrid(3415, 10184, 2), CoordGrid(3431, 10213, 2), "It doesn't seem safe to set up a cannon here."),
+            // Wiki "Kraken Cove": no cannon "within this dungeon". His room (the spec's arena), and the whole cove: its map
+            // square (2240-2303, 9984-10047) holds every spawn of the cove (25 cave krakens, 15 waterfiends) and no other.
+            Area("Kraken Cove", "kraken", CoordGrid(2265, 10022, 0), CoordGrid(2295, 10045, 0), "Lieve McCracken won't be happy if you set up a cannon here."),
+            Area("Kraken Cove (the cove)", null, CoordGrid(2240, 9984, 0), CoordGrid(2303, 10047, 0), "Lieve McCracken won't be happy if you set up a cannon here."),
             Area("Scurrius' Lair", "scurrius", CoordGrid(3288, 9857, 0), CoordGrid(3309, 9878, 0), "It's far too damp for you to set up a cannon in here."),
             // The three rooms are alike, 64 tiles apart; only the west one is built (spec cerberus).
             Area("Cerberus' Lair", "cerberus", CoordGrid(1226, 1225, 0), CoordGrid(1253, 1257, 0), "Your cannon would melt if you set it up here."),
@@ -512,6 +516,7 @@ public object CannonNoGoAreas {
             Area("the Gemstone Crab's north nest", null, CoordGrid(1268, 3168, 0), CoordGrid(1278, 3178, 0), "You can't set up a cannon here."),
             Area("the Gemstone Crab's east nest", null, CoordGrid(1348, 3107, 0), CoordGrid(1358, 3117, 0), "You can't set up a cannon here."),
             Area("the Gemstone Crab's south nest", null, CoordGrid(1234, 3039, 0), CoordGrid(1244, 3049, 0), "You can't set up a cannon here."),
+            Area("the Alchemical Hydra's chamber", "alchemical_hydra", CoordGrid(1356, 10251, 0), CoordGrid(1379, 10279, 0), "The electricity bursting through this part of the cavern would render the cannon useless."),
         )
 
     public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }
@@ -536,6 +541,8 @@ public object CannonImmuneNpcs {
             "duke_sucellus_awake",
             // Gemstone_Crab.infobox: immunecannon = Yes.
             "gemstone_crab",
+            // Kraken.infobox: immunecannon = Yes, both versions (the whirlpool he sleeps as, and him).
+            "slayer_kraken_boss", "slayer_kraken_boss_whirlpool",
         )
 
     public fun immune(npc: Npc): Boolean = npc.type.internalName in names || npc.visType.internalName in names

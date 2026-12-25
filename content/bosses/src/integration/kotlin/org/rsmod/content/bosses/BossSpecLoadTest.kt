@@ -290,7 +290,13 @@ class BossSpecLoadTest {
                 good.replace("accuracy = true", "accuracy = true, always_max = true") to "accuracy can't go with always_max",
                 good.replace("accuracy = true", "accuracy = true, style = \"typeless\"") to "for a ranged or a magic hit",
                 good.replace("accuracy = true }] }", "accuracy = true }], lands_one_in = 2 }") to "accuracy can't go with lands_one_in",
+                good.replace("accuracy = true", "accuracy = true, against_magic_defence = 1") to "against_magic_defence is true or false",
+                good.replace("accuracy = true", "against_magic_defence = true") to "against_magic_defence is for a ranged hit with accuracy",
+                good.replace("accuracy = true", "accuracy = true, against_magic_defence = true, style = \"magic\"") to
+                    "against_magic_defence is for a ranged hit with accuracy",
             )
+        val magicalRanged = good.replace("accuracy = true", "accuracy = true, against_magic_defence = true")
+        check("against_magic_defence" !in problems(magicalRanged)) { problems(magicalRanged) }
         for ((spec, why) in bad) check(why in problems(spec)) { "expected '$why': '${problems(spec)}' for\n$spec" }
         val kind = runCatching { BossSpecLoader.parseText("quest", good.replace("air_spell", "ice_spell")) }.exceptionOrNull()
         check(kind is BossSpecException && "ice_spell" in kind.message!!) { "$kind" }
@@ -834,6 +840,9 @@ class BossSpecLoadTest {
                 "evil_chicken.attack" to (1 to 0),
                 "evil_chicken.strength" to (1 to 0),
                 "evil_chicken.ranged" to (1 to 0),
+                // The Kraken's infobox gives 1 for both (the live game's, kraken/Kraken.kt sleep); the cache keeps 150/390.
+                "kraken.defence" to (1 to 150),
+                "kraken.magic" to (1 to 390),
             )
 
         /**

@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.NpcDeathTicks
+import org.rsmod.api.death.NpcRespawnTicks
 import org.rsmod.api.death.NpcDropReach
 import org.rsmod.api.death.NpcDropRolls
 import org.rsmod.api.death.NpcDropsEvent
@@ -426,6 +427,19 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 36,
+                display = "Kraken",
+                kcName = "kraken",
+                npcs = listOf("slayer_kraken_boss"),
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "Disturb the four small whirlpools first, or use a fishing explosive on the large one.",
+                        "Use magic: ranged does a seventh of its damage, and melee can't reach him.",
+                        "Protection prayers don't block his or the tentacles' attacks.",
+                    ),
+            ),
+            BossDef(
                 index = 37,
                 display = "Scurrius",
                 kcName = "scurrius",
@@ -510,6 +524,25 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 46,
+                display = "Alchemical Hydra",
+                kcName = "alchemical hydra",
+                // His spec's main and variants: his four forms and the three he shows while a head falls off.
+                npcs =
+                    listOf(
+                        "hydraboss", "hydraboss_4", "hydraboss_3", "hydraboss_2",
+                        "hydraboss_p1_transition", "hydraboss_p2_transition", "hydraboss_p3_transition",
+                    ),
+                // Ranged and magic by turns: no one prayer covers him.
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "Lure him onto the vent of the colour that beats his: until it sprays him he takes a quarter of your damage.",
+                        "He changes style after every three attacks; enraged, after every one.",
+                        "Wear boots of stone in the dungeon: its heat burns without them.",
+                    ),
+            ),
+            BossDef(
                 index = 47,
                 display = "Duke Sucellus",
                 kcName = "duke sucellus",
@@ -583,6 +616,13 @@ constructor(
         for (spec in BossSpecLoader.loadAll()) {
             val ticks = spec.npc.deathTicks ?: continue
             for (name in listOf(spec.npc.main) + spec.npc.variants) NpcDeathTicks.register(name, ticks)
+        }
+        // `[npc] respawn_ticks` above 0: his natural respawn takes that long (0: his type's own rate, as before).
+        NpcRespawnTicks.clear()
+        for (spec in BossSpecLoader.loadAll()) {
+            val ticks = spec.npc.respawnTicks
+            if (ticks <= 0) continue
+            for (name in spec.npc.names) NpcRespawnTicks.register(name, ticks)
         }
         for (boss in Bosses.all) {
             for (name in boss.npcs) {

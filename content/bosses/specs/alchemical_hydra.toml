@@ -1,0 +1,309 @@
+# The Alchemical Hydra (Karuulm Slayer Dungeon, lower level). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Alchemical Hydra" and "Alchemical Hydra/Strategies". His own parts are his script (hydra/AlchemicalHydra.kt):
+# - Four phases, at 75%, 50% and 25% (the [[phases]] below): a head falls off, he changes form (the transition npc,
+#   then the next form) and does not attack meanwhile.
+# - The order of his attacks (BossAttackLimits names the next one): three basic attacks of a style, then the other
+#   style; the phase's special on its 4th attack and after every nine more; enraged, the style every attack, starting
+#   with the opposite of his last.
+# - Phases 1-3: 75% less damage until the vent of the right colour sprays him; any other vent empowers him (the
+#   *_empowered attacks: the infobox's empowered max hits) until the right one does.
+# - The specials: poison (serpentine, enraged), lightning (electric), fire (flame).
+# The dungeon's heat is generic-locs karuulm/KaruulmHeat.kt. Not instanced: his chamber in the dungeon is the arena. "Only on a hydra
+# Slayer task" (Wiki) is a per-visit rule, which is ruled out here; his 95 Slayer stays (npcs.toml slayer_req).
+key = "alchemical_hydra"
+index = 46
+display = "Alchemical Hydra"
+kc_key = "alchemical hydra"
+wiki_page = "Alchemical_Hydra"
+hooks = ["spec_attacks", "hydra_phase", "hydra_poison", "hydra_lightning", "hydra_fire"]
+
+[npc]
+main = "hydraboss"
+# His forms (electric, flame, enraged) and the three he shows while a head falls off.
+variants = ["hydraboss_4", "hydraboss_3", "hydraboss_2", "hydraboss_p1_transition", "hydraboss_p2_transition", "hydraboss_p3_transition"]
+size = 6
+respawn_ticks = 43
+aggressive = true
+
+[stats.normal]
+hitpoints = 1100
+attack = 100
+strength = 100
+defence = 100
+magic = 260
+ranged = 260
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 45
+ranged_bonus = 45
+def_stab = 75
+def_slash = 150
+def_crush = 150
+def_magic = 150
+def_light = 45
+def_standard = 45
+def_heavy = 45
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# "each one beginning upon each 25% health threshold": each phase's start runs hydra_phase (his first too, which
+# starts his fight).
+[[phases]]
+on_enter = "hydra_phase"
+
+[[phases]]
+below_hp_percent = 75
+on_enter = "hydra_phase"
+
+[[phases]]
+below_hp_percent = 50
+on_enter = "hydra_phase"
+
+[[phases]]
+below_hp_percent = 25
+on_enter = "hydra_phase"
+
+# One entry a form and style; his script names the one he uses next, and plays its anim (HydraAttackSeqs,
+# by form: every entry runs a special, and a special plays no npc default). The infobox max hits: serpentine 17x2 (empowered
+# 26x2), electric 35 (empowered 26x2), flame 35 (empowered 52), enraged 55. Each head is its own hit (one_head,
+# two_heads). Every 6 ticks, enraged 4. The specials' max_hit: the Strategies' (pools 12 a tick, lightning 22,
+# fire 25).
+[[attacks]]
+name = "serpentine_ranged"
+style = "ranged"
+max_hit = 17
+range = 10
+speed = 6
+projectile = "hydraboss_ranged_proj"
+when = "hydraboss"
+special = "two_heads"
+
+[[attacks]]
+name = "serpentine_magic"
+style = "magic"
+max_hit = 17
+range = 10
+speed = 6
+projectile = "hydraboss_magic_proj"
+when = "hydraboss"
+special = "two_heads"
+
+[[attacks]]
+name = "serpentine_ranged_empowered"
+style = "ranged"
+max_hit = 26
+range = 10
+speed = 6
+projectile = "hydraboss_ranged_proj"
+when = "hydraboss"
+special = "two_heads"
+
+[[attacks]]
+name = "serpentine_magic_empowered"
+style = "magic"
+max_hit = 26
+range = 10
+speed = 6
+projectile = "hydraboss_magic_proj"
+when = "hydraboss"
+special = "two_heads"
+
+[[attacks]]
+name = "serpentine_poison"
+style = "typeless"
+max_hit = 12
+range = 10
+speed = 6
+when = "hydraboss"
+special = "poison"
+
+[[attacks]]
+name = "electric_ranged"
+style = "ranged"
+max_hit = 35
+range = 10
+speed = 6
+projectile = "hydraboss_ranged_proj"
+when = "hydraboss_4"
+special = "one_head"
+
+[[attacks]]
+name = "electric_magic"
+style = "magic"
+max_hit = 35
+range = 10
+speed = 6
+projectile = "hydraboss_magic_proj"
+when = "hydraboss_4"
+special = "one_head"
+
+[[attacks]]
+name = "electric_ranged_empowered"
+style = "ranged"
+max_hit = 26
+range = 10
+speed = 6
+projectile = "hydraboss_ranged_proj"
+when = "hydraboss_4"
+special = "two_heads"
+
+[[attacks]]
+name = "electric_magic_empowered"
+style = "magic"
+max_hit = 26
+range = 10
+speed = 6
+projectile = "hydraboss_magic_proj"
+when = "hydraboss_4"
+special = "two_heads"
+
+[[attacks]]
+name = "electric_lightning"
+style = "typeless"
+max_hit = 22
+range = 10
+speed = 6
+when = "hydraboss_4"
+special = "lightning"
+
+[[attacks]]
+name = "flame_ranged"
+style = "ranged"
+max_hit = 35
+range = 10
+speed = 6
+projectile = "hydraboss_ranged_proj"
+when = "hydraboss_3"
+special = "one_head"
+
+[[attacks]]
+name = "flame_magic"
+style = "magic"
+max_hit = 35
+range = 10
+speed = 6
+projectile = "hydraboss_magic_proj"
+when = "hydraboss_3"
+special = "one_head"
+
+[[attacks]]
+name = "flame_ranged_empowered"
+style = "ranged"
+max_hit = 52
+range = 10
+speed = 6
+projectile = "hydraboss_ranged_proj"
+when = "hydraboss_3"
+special = "one_head"
+
+[[attacks]]
+name = "flame_magic_empowered"
+style = "magic"
+max_hit = 52
+range = 10
+speed = 6
+projectile = "hydraboss_magic_proj"
+when = "hydraboss_3"
+special = "one_head"
+
+[[attacks]]
+name = "flame_fire"
+style = "typeless"
+max_hit = 25
+range = 10
+speed = 6
+when = "hydraboss_3"
+special = "fire"
+
+[[attacks]]
+name = "enraged_ranged"
+style = "ranged"
+max_hit = 55
+range = 10
+speed = 4
+projectile = "hydraboss_ranged_proj"
+when = "hydraboss_2"
+special = "one_head"
+
+[[attacks]]
+name = "enraged_magic"
+style = "magic"
+max_hit = 55
+range = 10
+speed = 4
+projectile = "hydraboss_magic_proj"
+when = "hydraboss_2"
+special = "one_head"
+
+[[attacks]]
+name = "enraged_poison"
+style = "typeless"
+max_hit = 12
+range = 10
+speed = 4
+when = "hydraboss_2"
+special = "poison"
+
+# A head's hit: his accuracy against the player's defence, blocked by the matching protection prayer, landing with the
+# attack's projectile; told as his attack (the player defends, his script counts it).
+[[specials]]
+name = "one_head"
+trigger = { passive = true }   # Run by its [[attacks]] entries.
+immediate = true
+effect = "hits"
+params = { hits = [{ accuracy = true }], as_attack = true }
+
+[[specials]]
+name = "two_heads"
+trigger = { passive = true }   # Run by its [[attacks]] entries.
+immediate = true
+effect = "hits"
+params = { hits = [{ accuracy = true }, { accuracy = true }], as_attack = true }
+
+[[specials]]
+name = "poison"
+trigger = { passive = true }   # Run by its [[attacks]] entries.
+immediate = true
+effect = "hook"
+params = { name = "hydra_poison" }
+
+[[specials]]
+name = "lightning"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hook"
+params = { name = "hydra_lightning" }
+
+[[specials]]
+name = "fire"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hook"
+params = { name = "hydra_fire" }
+
+[arena]
+# His chamber (x 1356-1379, z 10251-10279), through the Alchemical door at x 1355 (two halves); from inside the door
+# leads back out (HydraRouteTest). His spawn: the Wiki's pin, his south-west tile.
+area = [[1356, 10251], [1379, 10279], 0]
+spawn = [1364, 10265, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = ["karuulm_hydra_room_door", "karuulm_hydra_room_door_m"], op = ["Open", "Quick-open"], land = [1356, 10259, 0] }
+exit = { kind = "via_entry", land = [1354, 10259, 0] }
+safe_logout = [1311, 10188, 0]   # The owner's rule: outside every arena; the elevator's landing in the cool entrance chamber, so logging in never burns a player without boots (KaruulmHeat).
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "8615"
+
+[tips]
+lines = [
+  "Lure him onto the vent of the colour that beats his (red, then green, then blue): until it sprays him he takes a quarter of your damage.",
+  "Any other vent empowers him. He changes style after every three attacks; enraged, after every one.",
+  "Step off his poison, run from the lightning, and stay out of his fire. Wear boots of stone in the dungeon.",
+]
