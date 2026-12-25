@@ -183,6 +183,37 @@ class MimicFightTest {
         }
 
     /**
+     * His minions fight the player from the tiles beside them, which are the leading row of his step onto the player:
+     * a step there is refused (an npc stands on it). He stays in his fight then, attacking at his own pace with no idle
+     * tick, and steps once the row is clear.
+     */
+    @Test
+    fun GameTestState.`with a minion in his way he keeps fighting, and steps once the way is clear`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val home = boss.coords
+            val blocker = spawnNpc(BLOCKER, npcTypes.values.first { it.internalName == MimicScript.WARRIOR })
+            forced(deps, boss, "step")
+            KillLog.melees.clear()
+            BossSpecEngine.fired.clear()
+            var ticks = 0
+            while (KillLog.melees.none { it === boss } && "${MimicScript.KEY}:step" !in BossSpecEngine.fired && ticks++ < NEXT_ATTACK_TICKS) {
+                check(boss.interaction != null) { "he dropped his fight ${ticks} ticks after the refused step (mode ${boss.mode})" }
+                check(boss.coords == home) { "he stepped onto the minion's row: at ${boss.coords}" }
+                hold()
+                advance(ticks = 1)
+            }
+            check(KillLog.melees.any { it === boss } || "${MimicScript.KEY}:step" in BossSpecEngine.fired) {
+                "no attack in the $NEXT_ATTACK_TICKS ticks after the refused step: mode ${boss.mode}, fired ${BossSpecEngine.fired}"
+            }
+            npcRepo.del(blocker, Int.MAX_VALUE)
+            player.placeAt(STAND)
+            forced(deps, boss, "step")
+            advanceUntil({ boss.coords != home }, timeoutTicks = WAIT_TICKS) { "the row clear, he never stepped: at ${boss.coords}, edges ${edges(deps, boss)}" }
+            check(boss.coords == home.translate(0, -1)) { "stepped to ${boss.coords} from $home" }
+        }
+
+    /**
      * Wiki: only his melee is "if you are standing beside it"; the candies are thrown at you. Frozen, with the player
      * across his room, he still throws them at the player he fights (mimic/Mimic.kt frozenThrow; nothing forced).
      */
@@ -563,6 +594,10 @@ class MimicFightTest {
         /** specs/the_mimic.toml exit land: beside the casket in Watson's house. */
         val OUTSIDE = CoordGrid(1645, 3570, 1)
         val MINIONS = setOf(MimicScript.WARRIOR, MimicScript.MAGE, MimicScript.RANGER)
+        /** In his step's leading row (z 4316, x 2718-2722), beside the player at [STAND]. */
+        val BLOCKER = CoordGrid(2719, 4316, 1)
+        /** His attack speed after the refused step, and a tick for the attack to show. */
+        const val NEXT_ATTACK_TICKS = MimicScript.ATTACK_TICKS + 2
         const val PLANK = "plank_mahogany"
         const val NOTED_PLANK = "cert_plank_mahogany"
         /** The area index whose zones [prepare] marked. */
