@@ -60,7 +60,7 @@ class AmoxliatlFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp(SPOT)
             boss.opPlayer2(player, deps.ai)
-            advanceUntil({ findLocs(SPOT).any { it.id == ice().id } }, timeoutTicks = POOL_TICKS) {
+            advanceUntil({ iceAt(SPOT) }, timeoutTicks = POOL_TICKS) {
                 holdPlayer()
                 "no icy pool under the player; ${state(boss)}"
             }
@@ -99,7 +99,7 @@ class AmoxliatlFightTest {
             // 16-25 a block (Wiki); the unarmed level-1 player's punches back take a few.
             check(boss.hitpoints >= HURT_HP + 16 * count - PUNCHES) { "healed ${boss.hitpoints - HURT_HP} for $count blocks (16-25 each)" }
             val frozen = spots.flatMap { s -> (-1..1).flatMap { dx -> (-1..1).map { dz -> s.translate(dx, dz) } } }
-            check(frozen.any { t -> findLocs(t).any { it.id == ice().id } }) { "no icy pool round a shattered block" }
+            check(frozen.any { iceAt(it) }) { "no icy pool round a shattered block" }
         }
 
     @Test
@@ -133,7 +133,7 @@ class AmoxliatlFightTest {
             relog()
             advance(ticks = 2)
             val barrierType = findLocTypes { it.internalName == "amoxliatl_exit" }.first()
-            val placed = findLocs(BARRIER).firstOrNull { it.id == barrierType.id }
+            val placed = findLocs(BARRIER).firstOrNull { it.id == barrierType.id && it.coords == BARRIER }
             check(placed != null) { "no ice barrier at $BARRIER after a login: ${findLocs(BARRIER).map { it.id }.toList()}" }
             val barrier = BoundLocInfo(placed, barrierType)
             advance(ticks = 8)
@@ -206,10 +206,13 @@ class AmoxliatlFightTest {
         }
     }
 
+    /** An icy pool on [tile] itself (findLocs gives the whole zone's locs). */
+    private fun GameTestScope.iceAt(tile: CoordGrid): Boolean = findLocs(tile).any { it.id == ice().id && it.coords == tile }
+
     private fun GameTestScope.state(boss: Npc): String =
         "player hp=${player.hitpoints} at ${player.coords}; amoxliatl hp=${boss.hitpoints} at ${boss.coords} " +
             "interaction=${boss.interaction} fired=${BossSpecEngine.fired} " +
-            "icy pools within 8: ${(-8..8).flatMap { dx -> (-8..8).map { dz -> player.coords.translate(dx, dz) } }.filter { t -> findLocs(t).any { it.id == ice().id } }}"
+            "icy pools within 8: ${(-8..8).flatMap { dx -> (-8..8).map { dz -> player.coords.translate(dx, dz) } }.filter { iceAt(it) }}"
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
