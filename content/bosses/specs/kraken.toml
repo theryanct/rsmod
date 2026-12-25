@@ -7,7 +7,7 @@
 # - Only magic hurts him fully: ranged does 1/7 of its damage (a roll of 0 stays 0, else at least 1: Mod Ash), melee
 #   can't hurt him.
 # - He and the tentacles attack with typeless magic: protection prayers don't help.
-# Not built: the tentacles' and his accuracy (each hit rolls 0 to its max); the 25,000-coin private instance; the
+# Not built: the tentacles' accuracy (each of their hits rolls 0 to 2; his own rolls); the 25,000-coin private instance; the
 #   Wiki's rule that he can only be fought on a Slayer task (no entry condition, by the owner's rule). The Wiki's
 #   task rule covers every monster in the cove (its cave krakens and the boss room), not only him: none of it is built.
 key = "kraken"
@@ -73,7 +73,8 @@ name = "magic_through_prayer"
 trigger = { passive = true }   # Run by its [[attacks]] entry.
 immediate = true
 effect = "hits"
-params = { hits = [{ through_prayer = true, delay = 1 }] }
+# Strategies: "Kraken's attacks are fairly inaccurate": his accuracy roll (magic 1, live) against the player's defence.
+params = { hits = [{ through_prayer = true, delay = 1, accuracy = true }] }
 
 [arena]
 # The boss room north of the crevice (real map: entrance 2280,10017 on its tile's south edge, exit 2280,10021 on its

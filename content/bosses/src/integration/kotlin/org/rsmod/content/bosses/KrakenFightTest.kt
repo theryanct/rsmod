@@ -166,7 +166,7 @@ class KrakenFightTest {
             player.setBaseLevel(stats.prayer, 99)
             player.setCurrentLevel(stats.prayer, 99)
             VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
-            advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) {
+            advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = HIT_TICKS) {
                 "no hit through Protect from Magic; ${state(kraken)}"
             }
         }
@@ -404,6 +404,8 @@ class KrakenFightTest {
         /** A short respawn for the test (as BossSpawnHookTest). */
         const val RESPAWN_TICKS = 3
         const val FIGHT_TICKS = 40
+        /** His hits roll accuracy (about even against this player's level 1 defence): 20 of his attacks, with room. */
+        const val HIT_TICKS = 80
         /** His drop is on the ground within this of the kill. */
         const val DROP_TICKS = 2
         /** Wiki infobox: respawn 10-14 ticks. */
