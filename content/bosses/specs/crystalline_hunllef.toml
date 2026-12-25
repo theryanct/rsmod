@@ -108,7 +108,9 @@ tornado_every_max = 11
 prayer_off_one_in = 4
 prayer_off_cooldown_ticks = 20
 # The floor: its first pattern this many ticks after he appears; per stage (1 above 2/3 of his hitpoints, 2 above 1/3,
-# 3 below) the ticks a pattern shows blue and the ticks its whole turn lasts; its damage a tick on orange.
+# 3 below) the ticks a pattern shows blue and the ticks its whole turn lasts. Its damage a tick on orange is the Wiki's,
+# not an estimate: "10-25 damage per tick while standing on an orange tile" (The Gauntlet/Strategies). The 10-20 on the
+# Corrupted Hunllef page, marked uncertain there, is the Corrupted one's.
 floor_first_ticks = 7
 floor_warn_ticks_1 = 9
 floor_cycle_ticks_1 = 12
@@ -117,7 +119,7 @@ floor_cycle_ticks_2 = 11
 floor_warn_ticks_3 = 4
 floor_cycle_ticks_3 = 8
 floor_damage_min = 10
-floor_damage_max = 20
+floor_damage_max = 25
 
 [arena]
 # The Gauntlet's boss room on the static map (map probe, CI 51791228077): level 1, x 1904-1919, z 5680-5695; its four

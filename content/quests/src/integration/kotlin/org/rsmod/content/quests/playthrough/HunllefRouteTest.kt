@@ -148,6 +148,50 @@ class HunllefRouteTest {
         assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
     }
 
+    /** Wiki "Crystal staff (perfected)": its own spell, no runes; wielded and clicked on him, it hurts him. */
+    @Test
+    fun GameTestState.`strict - the kit's staff wielded by a click casts at him and hurts him`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                standAt(LOBBY, teleport = true)
+                emptyHanded { world }
+                enterRoom()
+                heldOp(STAFF, "Wield")
+                server("the staff is wielded, the bow carried") { p ->
+                    val scope = checkNotNull(world)
+                    check(p.worn.objs.any { it != null && scope.objTypes[it].internalName == STAFF }) { "the staff isn't wielded" }
+                }
+                server("the staff's spell hurts him") { p ->
+                    val scope = checkNotNull(world)
+                    val boss = hunllef(scope)
+                    with(scope) {
+                        for (stat in listOf(stats.magic, stats.hitpoints, stats.defence)) {
+                            p.setBaseLevel(stat, 99)
+                            p.setCurrentLevel(stat, 99)
+                        }
+                        p.opNpc2(boss)
+                    }
+                    val start = boss.hitpoints
+                    var t = 0
+                    while (boss.hitpoints >= start && t++ < STAFF_TICKS) {
+                        with(scope) {
+                            p.setCurrentLevel(stats.hitpoints, 99)
+                            if (p.interaction == null && boss.isSlotAssigned) p.opNpc2(boss)
+                        }
+                        scope.advance()
+                    }
+                    println("HUNLLEF-ROUTE-STAFF $t ticks, his hp $start -> ${boss.hitpoints}")
+                    check(boss.hitpoints < start) { "the staff never hurt him in $STAFF_TICKS ticks: ${fight(boss, p)}" }
+                }
+            }
+        ) {
+            world = this
+        }
+        assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
+    }
+
     /** The Gauntlet takes nothing in: the start's items go. */
     private fun PlaythroughBuilder.emptyHanded(world: () -> GameTestScope?) {
         server("nothing carried or worn") { p ->
@@ -191,6 +235,9 @@ class HunllefRouteTest {
         const val POTION_3 = "gauntlet_potion_3"
         const val POTION_2 = "gauntlet_potion_2"
         const val POTION_1 = "gauntlet_potion_1"
+        const val STAFF = "gauntlet_magic_t3"
+        /** Its speed 4: ten casts' room for splashes. */
+        const val STAFF_TICKS = 40
         /** The lobby (level 1) and its locs (map probe). */
         val LOBBY = CoordGrid(3032, 6127, 1)
         val ENTRANCE_AT = CoordGrid(3032, 6128, 1)

@@ -1,7 +1,9 @@
 package org.rsmod.content.bosses.hunllef
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.death.ClueDrops
+import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.PlayerDeath
 import org.rsmod.api.player.area.AreaBlocks
@@ -16,6 +18,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -31,6 +34,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
@@ -59,9 +63,10 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   dropped or traded (the cache gives it no Drop and no trade), and every way out takes it back: the kill, the
  *   barrier's Escape, death (any death: only its own objs are taken), logout, and a sweep at login.
  * - Teleports don't work in the room; the only way out is the barrier's Escape. Death sends the player to the lobby.
- * - A kill with the player alive ("If the player dies as the boss dies, kill count credit will not be awarded") sets
- *   the saved varp hunllef_owed, closes the lobby's chest, takes the kit and puts the player in the lobby, all in one
- *   step. The chest (Open) needs a free slot (the Wiki's line), clears the flag first, then pays: 5-9 crystal shards,
+ * - The killing blow with the player alive in the room ("If the player dies as the boss dies, kill count credit will
+ *   not be awarded") sets the saved varp hunllef_owed and closes the lobby's chest at once; an Escape or a logout
+ *   during his death animation keeps it. When the animation ends, a player still in the room loses the kit and stands
+ *   in the lobby. The chest (Open) needs a free slot (the Wiki's line), clears the flag first, then pays: 5-9 crystal shards,
  *   two rolls of the regular table (each row 1/24), and the tertiaries. A failed run scores 0 points and pays nothing.
  */
 public class HunllefGauntletScript
@@ -75,7 +80,12 @@ constructor(
     private val statTypes: StatTypeList,
     private val collision: CollisionFlagMap,
     private val playerDeath: PlayerDeath,
+    private val npcDeath: NpcDeath,
+    private val players: PlayerList,
 ) : PluginScript() {
+    /** Each dying Hunllef's killing blow, until his death queue reads it. */
+    private val blows = java.util.IdentityHashMap<org.rsmod.game.entity.Npc, Player>()
+
     override fun ScriptContext.startup() {
         bindLocOp(GauntletLocs.prif_portal, "Enter") { telejumpNear(LOBBY, radius = 1) }
         bindLocOp(GauntletLocs.lobby_exit, "Channel") { telejumpNear(PRIF_OUT, radius = 2) }
@@ -89,6 +99,17 @@ constructor(
         onPlayerLogin {
             leave(player)
             VarPlayerIntMapSetter.set(player, GauntletVarBits.reward_available, if (owed(player)) 1 else 0)
+        }
+        // Owed at the killing blow, as it lands: an Escape or a logout on that tick or during his death animation keeps
+        // the reward. His death queue (the tick after, at the soonest) takes it back from a player who died meanwhile,
+        // and owes the hero of a kill no blow reported. Npc queues go by the shown id: each of his three forms.
+        HunllefScript.killingBlow = { npc, hero -> blowLanded(npc, hero) }
+        for (form in HunllefNpcs.forms) {
+            onNpcQueue(form, queues.death) {
+                val hero = blows.remove(npc) ?: findHero(players)?.takeIf { owe(it) }
+                if (hero != null && hero.isSlotAssigned && hero.hitpoints <= 0) unowe(hero)
+                npcDeath.deathNoDrops(this)
+            }
         }
         onEvent<NpcKilledEvent> { if (npc.type.internalName in HunllefScript.FORMS.names) won(hero) }
     }
@@ -158,11 +179,31 @@ constructor(
 
     /* The kill and the chest */
 
-    private fun won(hero: Player) {
+    /**
+     * The killing blow: the chest is owed to a living [hero] (only a player in his room can hit him; one who stepped
+     * out on that very tick keeps it). False when nothing was owed.
+     */
+    private fun owe(hero: Player): Boolean {
         // Wiki: "If the player dies as the boss dies, kill count credit will not be awarded."
-        if (hero.hitpoints <= 0 || !inRoom(hero.coords)) return
+        if (hero.hitpoints <= 0) return false
         VarPlayerIntMapSetter.set(hero, GauntletVarps.owed, 1)
         VarPlayerIntMapSetter.set(hero, GauntletVarBits.reward_available, 1)
+        return true
+    }
+
+    private fun blowLanded(npc: org.rsmod.game.entity.Npc, hero: Player) {
+        if (owe(hero)) blows[npc] = hero
+    }
+
+    /** A hero who died between the killing blow and his death queue: nothing is owed. */
+    private fun unowe(hero: Player) {
+        VarPlayerIntMapSetter.set(hero, GauntletVarps.owed, 0)
+        VarPlayerIntMapSetter.set(hero, GauntletVarBits.reward_available, 0)
+    }
+
+    /** His death animation is over: a [hero] owed the chest and still in the room goes to the lobby. */
+    private fun won(hero: Player) {
+        if (!owed(hero) || hero.hitpoints <= 0 || !inRoom(hero.coords)) return
         leave(hero)
         hero.clearInteraction()
         PathingEntityCommon.telejump(hero, collision, LOBBY)

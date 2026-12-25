@@ -102,17 +102,51 @@ class HunllefFightTest {
             check(h.coords == from) { "he walked from $from to ${h.coords} to attack: ${state(h)}" }
         }
 
+    /** Played out (the spec engine calls his hooks itself): four attacks from afar, then he throws orbs. */
     @Test
-    fun GameTestState.`under him the attack is a stomp and isn't one of the four`() =
+    fun GameTestState.`played out, his four crystals are followed by orbs`() =
         fight {
             val h = setUp()
             val s = script()
             s.noTornadoes(h)
-            player.placeAt(h.coords.translate(2, 2))
+            s.noPrayerOff(h)
+            s.floorOff(h)
+            val spot = h.coords.translate(2, -AFAR)
+            player.placeAt(spot)
+            var ticks = 0
+            while (s.style(h) == HitType.Ranged && ticks++ < SWITCH_WAIT) {
+                advance()
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                if (player.coords != spot) player.placeAt(spot)
+            }
+            check(s.style(h) == HitType.Magic && s.inStyle(h) == 0) { "no switch to magic in $SWITCH_WAIT ticks: ${state(h)}" }
+            check(ticks >= (HunllefScript.STYLE_EVERY - 1) * HunllefScript.ATTACK_TICKS) { "four attacks in $ticks ticks: faster than his speed" }
+            check(BossAttackLimits.of(h) == setOf("orb")) { "limit ${BossAttackLimits.of(h)}" }
+        }
+
+    /** Played out: the player stands under him and the ticks run, no hook called by hand. */
+    @Test
+    fun GameTestState.`under him he stomps, stays where he is, and the stomp isn't one of the four`() =
+        fight {
+            val h = setUp()
+            val s = script()
+            s.noTornadoes(h)
+            s.floorOff(h)
+            val from = h.coords
+            val spot = h.coords.translate(2, 2)
+            player.placeAt(spot)
             val before = s.inStyle(h)
-            hook(h, HunllefScript.RANGED_HOOK)
-            assertMessageSent(HunllefScript.STOMP_MESSAGE)
-            check(s.inStyle(h) == before) { "the stomp counted: ${state(h)}" }
+            var stomps = 0
+            repeat(STOMP_WAIT) {
+                advance()
+                if (client.mapOf<MessageGame, String> { m -> m.message }.contains(HunllefScript.STOMP_MESSAGE)) stomps++
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                if (player.coords != spot) player.placeAt(spot)
+            }
+            check(stomps >= 2) { "$stomps stomps in $STOMP_WAIT ticks under him: ${state(h)}" }
+            check(stomps <= STOMP_WAIT / HunllefScript.ATTACK_TICKS + 1) { "$stomps stomps: faster than his attack speed" }
+            check(h.coords == from) { "he stepped from $from to ${h.coords}" }
+            check(s.inStyle(h) == before) { "a stomp counted: ${state(h)}" }
         }
 
     @Test
@@ -326,6 +360,10 @@ class HunllefFightTest {
         const val AFAR = 4
         /** His first attacks (every 5 ticks), with room for misses and zeros. */
         const val AFAR_WAIT = 60
+        /** His first four attacks at his speed of 5, with the spawn's wait and room to spare. */
+        const val SWITCH_WAIT = 60
+        /** Ticks under him: room for at least two stomps at his speed of 5. */
+        const val STOMP_WAIT = 16
         const val FLOOR_LOC = "prif_gauntlet_floor_tile_01"
 
         @Suppress("UNCHECKED_CAST")

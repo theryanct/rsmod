@@ -1,11 +1,12 @@
 package org.rsmod.content.bosses
 
+import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.player.features.Feature
@@ -24,6 +25,7 @@ import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.LOBBY
 import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.OWED_MESSAGE
 import org.rsmod.content.bosses.hunllef.HunllefGauntletScript.Companion.ROOM_LAND
 import org.rsmod.content.bosses.hunllef.HunllefScript
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
@@ -31,6 +33,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * The Gauntlet around the Crystalline Hunllef (hunllef/HunllefGauntlet.kt; Wiki "The Gauntlet", "Reward Chest (The
@@ -43,7 +46,7 @@ import org.rsmod.map.CoordGrid
 class HunllefGauntletTest {
     @Test
     fun GameTestState.`the entry refuses anything carried or worn and then gives the kit`() =
-        runGameTest(HunllefGauntletScript::class) {
+        runGameTest(*KILL_SCRIPTS) {
             setUp()
             player.inv[0] = InvObj(obj("coins"), 5)
             enter()
@@ -73,8 +76,10 @@ class HunllefGauntletTest {
             for (name in WORN.map { it.second } + listOf("gauntlet_magic_t3", "gauntlet_potion_3", "gauntlet_food")) {
                 val type = obj(name)
                 check(type.iop.none { it.equals("Drop", ignoreCase = true) }) { "$name drops: ${type.iop.toList()}" }
-                check(!type.tradeable) { "$name is tradeable" }
             }
+            // Every obj of the kit, the doses and the vial too.
+            val tradeable = KIT.filter { obj(it).tradeable }
+            check(tradeable.isEmpty()) { "tradeable: $tradeable" }
         }
 
     @Test
@@ -95,7 +100,7 @@ class HunllefGauntletTest {
 
     @Test
     fun GameTestState.`a logout takes the kit and a login sweeps any kit left`() =
-        runGameTest(HunllefGauntletScript::class) {
+        runGameTest(*KILL_SCRIPTS) {
             setUp()
             enter()
             advance()
@@ -114,7 +119,7 @@ class HunllefGauntletTest {
 
     @Test
     fun GameTestState.`a kill owes the chest once, kept over a relog, and the chest pays it once`() =
-        runGameTest(HunllefGauntletScript::class) {
+        runGameTest(*KILL_SCRIPTS) {
             setUp()
             enter()
             advance()
@@ -131,8 +136,8 @@ class HunllefGauntletTest {
             val chest = chest()
             back.clearInv()
             repeat(back.inv.size) { back.inv[it] = InvObj(obj("bronze_med_helm")) }
-            open(back, chest)
-            assertMessageSent(FULL_MESSAGE, back)
+            // Each tick clears the messages before it runs: read them after every tick of the open.
+            check(open(back, chest, until = FULL_MESSAGE)) { "no full-inventory message" }
             check(owed(back)) { "a full inventory took the reward" }
             back.clearInv()
             open(back, chest)
@@ -147,7 +152,7 @@ class HunllefGauntletTest {
 
     @Test
     fun GameTestState.`the boss drop multiplier rolls the chest that many times`() =
-        runGameTest(HunllefGauntletScript::class) {
+        runGameTest(*KILL_SCRIPTS) {
             setUp()
             player.setBossDropMultiplier(3)
             enter()
@@ -160,14 +165,69 @@ class HunllefGauntletTest {
 
     @Test
     fun GameTestState.`dying as he dies owes nothing`() =
-        runGameTest(HunllefGauntletScript::class) {
+        runGameTest(*KILL_SCRIPTS) {
             setUp()
             enter()
             advance()
+            // The player is dead as the killing blow lands.
             player.setCurrentLevel(stats.hitpoints, 0)
             kill()
             check(!owed(player)) { "a same-tick death was owed the chest" }
             check(player.coords == ROOM_LAND) { "the kill moved a dead player: ${player.coords}" }
+        }
+
+    /** Wiki: the barrier's Escape leaves the room; on the killing blow's own tick the reward stays owed. */
+    @Test
+    fun GameTestState.`an escape on the killing blow's tick keeps the reward`() =
+        runGameTest(*KILL_SCRIPTS) {
+            setUp()
+            enter()
+            advance()
+            val boss = blow()
+            check(owed(player)) { "not owed at the killing blow" }
+            player.placeAt(LOBBY)
+            finish(boss)
+            check(owed(player) && player.vars[varbit("gauntlet_reward_available")] == 1) { "the escape lost the reward" }
+        }
+
+    @Test
+    fun GameTestState.`an escape during his death animation keeps the reward`() =
+        runGameTest(*KILL_SCRIPTS) {
+            setUp()
+            enter()
+            advance()
+            val boss = blow()
+            advance()
+            check(boss.isSlotAssigned) { "his death animation already ended" }
+            player.placeAt(LOBBY)
+            finish(boss)
+            check(owed(player)) { "the escape during his death lost the reward" }
+        }
+
+    @Test
+    fun GameTestState.`a logout on the killing blow's tick or during his death keeps the reward`() =
+        runGameTest(*KILL_SCRIPTS) {
+            setUp()
+            enter()
+            advance()
+            var boss = blow()
+            var back = relog()
+            finish(boss)
+            check(owed(back)) { "a logout on the killing blow's tick lost the reward" }
+            // Paid, then the same during his death animation.
+            open(back, chest())
+            check(!owed(back)) { "the chest didn't pay" }
+            back.clearInv()
+            back.placeAt(START)
+            advance()
+            var claimed = false
+            back.withProtectedAccess { claimed = BossEntryOverrides.claim(HunllefScript.KEY, this) }
+            check(claimed && back.coords == ROOM_LAND) { "not back in his room: ${back.coords}" }
+            boss = blow(back)
+            advance()
+            back = relog(back)
+            finish(boss)
+            check(owed(back)) { "a logout during his death lost the reward" }
         }
 
     /* Helpers */
@@ -187,20 +247,41 @@ class HunllefGauntletTest {
         check(claimed) { "the entry override didn't take the click" }
     }
 
+    /** A real kill: the killing blow lands, his death queue runs, his death animation ends. */
     private fun GameTestScope.kill() {
+        finish(blow())
+    }
+
+    /** He appears and [who]'s killing blow lands (its tick), no more. */
+    private fun GameTestScope.blow(who: Player = player): Npc {
         val type = npcTypes.values.first { it.internalName == "crystal_hunllef_melee" }
-        val boss = spawnNpc(CoordGrid(1909, 5686, 1), type)
-        eventBus.publish(NpcKilledEvent(boss, player))
+        val boss = spawnNpc(SPAWN, type)
+        boss.heroPoints(who, boss.hitpoints)
+        boss.queueHit(who, 1, HitType.Ranged, boss.hitpoints)
+        advanceUntil({ boss.hitpoints <= 0 }, timeoutTicks = 5) { "the killing blow never landed: hp ${boss.hitpoints}" }
+        return boss
+    }
+
+    /** Until his death animation is over and he is gone. */
+    private fun GameTestScope.finish(boss: Npc) {
+        advanceUntil({ !boss.isSlotAssigned }, timeoutTicks = 20) { "he never finished dying" }
+        advance()
     }
 
     private fun GameTestScope.chest(): BoundLocInfo =
         placeMapLoc(CHEST, locTypes.values.first { it.internalName == "gauntlet_chest_closed" })
 
-    private fun GameTestScope.open(who: Player, chest: BoundLocInfo) {
+    /** The chest's Open; with [until], true once that message was sent to [who] in one of the ticks. */
+    private fun GameTestScope.open(who: Player, chest: BoundLocInfo, until: String? = null): Boolean {
         who.placeAt(CHEST.translateZ(-2))
         advance()
         who.opLoc1(chest)
-        advance(ticks = 6)
+        var seen = false
+        repeat(6) {
+            advance()
+            if (until != null && !seen) seen = runCatching { assertMessageSent(until, who) }.isSuccess
+        }
+        return seen
     }
 
     private fun GameTestState.owed(p: Player): Boolean = p.vars[cacheTypes.varps.values.first { it.internalName == "hunllef_owed" }] != 0
@@ -220,6 +301,9 @@ class HunllefGauntletTest {
 
     private companion object {
         val START = CoordGrid(3032, 6120, 1)
+        val SPAWN = CoordGrid(1909, 5686, 1)
+        /** A real killing blow: his hit modifier reports it, the npc hit script lands it. */
+        val KILL_SCRIPTS: Array<KClass<out PluginScript>> = arrayOf(HunllefGauntletScript::class, HunllefScript::class, NpcHitScript::class)
         /** The lobby's reward chest (map probe). */
         val CHEST = CoordGrid(3027, 6123, 1)
         val WORN =

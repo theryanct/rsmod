@@ -22625,6 +22625,44 @@ obj = 'gauntlet_chestplate_t3'
 equipment_sound = 2241
 untradable = true
 
+# Wiki "Crystal legs (basic)", "(attuned)", "(perfected)": untradeable, as the helms and bodies above.
+[[config]]
+obj = 'gauntlet_platelegs_t1'
+untradable = true
+
+[[config]]
+obj = 'gauntlet_platelegs_t2'
+untradable = true
+
+[[config]]
+obj = 'gauntlet_platelegs_t3'
+untradable = true
+
+# The Gauntlet's paddlefish, egniol potions and their vial: nothing from the Gauntlet can be traded either.
+[[config]]
+obj = 'gauntlet_food'
+untradable = true
+
+[[config]]
+obj = 'gauntlet_potion_1'
+untradable = true
+
+[[config]]
+obj = 'gauntlet_potion_2'
+untradable = true
+
+[[config]]
+obj = 'gauntlet_potion_3'
+untradable = true
+
+[[config]]
+obj = 'gauntlet_potion_4'
+untradable = true
+
+[[config]]
+obj = 'gauntlet_vial_empty'
+untradable = true
+
 [[config]]
 obj = 'crystal_helmet'
 equipment_sound = 2240

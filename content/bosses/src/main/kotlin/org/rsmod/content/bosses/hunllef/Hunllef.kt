@@ -63,6 +63,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - His prayer: "Every sixth off-prayer attack ... including attacks which deal zero damage" ([PRAYER], countsZeros);
  *   his id shows it ([FORMS]). A hit into his prayer does nothing.
  * Everything that waits runs on the world queue, so it ends whether or not he is processed.
+ * Assumed: "never the last attack before switching" is stated only on the Corrupted Hunllef's page; the Crystalline one
+ * is taken to share it. Not built: "it will perform an animation before switching attack styles" (Corrupted page).
  */
 public class HunllefScript
 @Inject
@@ -87,6 +89,8 @@ constructor(
         val tornadoes = ArrayList<Npc>()
         var over = false
         var floorOn = true
+        /** The map clock of his last attack (a stomp included): the stomp timer waits his attack speed from it. */
+        var attackedAt = Int.MIN_VALUE / 2
     }
 
     private class Floor(var pattern: Set<CoordGrid>, var warn: Int, var cycle: Int) {
@@ -134,6 +138,29 @@ constructor(
         // his style's limit goes on the next tick, before his first attack.
         worldQueues.add(1) { if (!fight.over) BossAttackLimits.limit(npc, ATTACKS_OF.getValue(fight.style)) }
         worldQueues.add(estimate("floor_first_ticks")) { if (!fight.over) floorTurn(fight) }
+        stompTick(fight)
+    }
+
+    /*
+     * The stomp. A player on his tiles stops the engine's own attack (the npc interaction only steps him off a target
+     * under him), so the stomp is a timer of its own, as the Corporeal Beast's: each tick, a living player under him
+     * holds him in place, and once his attack speed has passed since his last attack, he stomps.
+     */
+    private fun stompTick(fight: Fight) {
+        worldQueues.add(1) {
+            val npc = fight.npc
+            if (fight.over || !npc.isSlotAssigned || npc.hitpoints <= 0) return@add
+            val victims = players.filter { it.hitpoints > 0 && under(npc, it) }
+            if (victims.isNotEmpty()) {
+                // Held: he doesn't step off the player (his next tick's movement is refused).
+                npc.frozenUntil = maxOf(npc.frozenUntil, npc.currentMapClock + HOLD_TICKS)
+                if (npc.currentMapClock - fight.attackedAt >= ATTACK_TICKS) {
+                    fight.attackedAt = npc.currentMapClock
+                    for (victim in victims) stomp(npc, victim)
+                }
+            }
+            stompTick(fight)
+        }
     }
 
     private fun end(npc: Npc) {
@@ -150,8 +177,14 @@ constructor(
     /* Player hits: his prayer */
 
     private fun playerHit(npc: Npc, hit: HitBuilder) {
-        if (!hit.isFromPlayer || hit.type == HitType.Typeless || npc.hitpoints <= 0) return
-        if (prayer.protecting(npc) == null) return
+        if (!hit.isFromPlayer || npc.hitpoints <= 0) return
+        prayerHit(npc, hit)
+        // The killing blow, as it lands (before his death queue): the Gauntlet owes its chest from here.
+        if (hit.damage >= npc.hitpoints) hit.sourceSlot?.let { players[it] }?.let { killingBlow?.invoke(npc, it) }
+    }
+
+    private fun prayerHit(npc: Npc, hit: HitBuilder) {
+        if (hit.type == HitType.Typeless || prayer.protecting(npc) == null) return
         if (prayer.blocks(npc, hit.type)) {
             hit.damage = 0
             return
@@ -163,6 +196,7 @@ constructor(
 
     private fun attack(npc: Npc, target: Player, chosen: HitType) {
         val fight = fights[npc] ?: return
+        fight.attackedAt = npc.currentMapClock
         if (under(npc, target)) {
             stomp(npc, target)
             return
@@ -371,7 +405,8 @@ constructor(
     /** The next attack is a tornado summon (tests: one of [attack]'s branches without waiting 8-11 attacks). */
     public fun tornadoNext(npc: Npc) {
         val fight = fights[npc] ?: return
-        fight.sinceTornado = fight.tornadoAfter - 1
+        fight.tornadoAfter = 1
+        fight.sinceTornado = 0
     }
 
     /** No tornado for a long while (tests that count his style attacks). */
@@ -400,6 +435,9 @@ constructor(
     public companion object {
         /** Tests: the script the game booted. */
         @Volatile public var live: HunllefScript? = null
+
+        /** Called with him and the player whose hit kills him, as it lands ([HunllefGauntletScript] sets it). */
+        @Volatile internal var killingBlow: ((Npc, Player) -> Unit)? = null
         public const val KEY: String = "crystalline_hunllef"
         public const val RANGED_HOOK: String = "hunllef_ranged"
         public const val MAGIC_HOOK: String = "hunllef_magic"
@@ -414,6 +452,10 @@ constructor(
         /** Estimate (the original's): tornadoes appear more than this many tiles from the player; the stomp lands after 2. */
         private const val TORNADO_SAFE_DISTANCE = 2
         private const val STOMP_DELAY = 2
+        /** The spec's speed of both his attacks: the stomp timer's wait. */
+        public const val ATTACK_TICKS: Int = 5
+        /** A player under him holds him this many ticks from now (renewed each tick they stay). */
+        private const val HOLD_TICKS = 2
         private const val IMPACT_HEIGHT = 124
         public const val LEVEL: Int = 1
 
