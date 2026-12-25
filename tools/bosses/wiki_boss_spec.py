@@ -86,12 +86,27 @@ def pick(box, key, n):
 
 def npc_id(path, spec):
     """The cache id of the spec's [npc] main, or None."""
-    main = tomllib.loads(spec).get("npc", {}).get("main")
+    return npc_id_of(path, tomllib.loads(spec).get("npc", {}).get("main"))
+
+
+def npc_id_of(path, name):
+    """The cache id of the npc [name], or None."""
     with open(path, encoding="utf-8") as f:
         for line in f:
             parts = line.rstrip("\n").split("\t")
-            if len(parts) >= 2 and parts[1] == main: return parts[0]
+            if len(parts) >= 2 and parts[1] == name: return parts[0]
     return None
+
+
+def attack_versions(box, spec, sym_path, default):
+    """Per [[attacks]] entry, in order: the Infobox version of its `when` form (an attack only while the boss shows
+    that npc, e.g. the Phantom Muspah's shielded form), else [default]."""
+    out = []
+    for attack in tomllib.loads(spec).get("attacks", []):
+        when = attack.get("when")
+        v = version_of(box, npc_id_of(sym_path, when)) if when else ""
+        out.append(v or default)
+    return out
 
 
 def version_of(box, npc):
@@ -224,14 +239,19 @@ def main():
     for wk, sk in STAT_KEYS.items():
         values[("stats.normal", sk)] = num(pick(box, wk, n))
 
+    # A `when` form's own max hits (its Infobox version): labelled by style, as the boss's.
+    versions = attack_versions(box, spec, os.path.join(sym_dir, "npc.sym"), n)
+    labelled_by_attack = [labelled if v == n else labelled_max_hits(pick(box, "max hit", v)) for v in versions]
     out, section, first_attack_done, changed = [], "", False, []
     cur_style = None
+    attack_index = -1
     for line in spec.split("\n"):
         h = re.match(r"^\s*\[\[?([\w.]+)\]\]?", line)
         if h:
             if section == "attacks": first_attack_done = True
             section = h.group(1)
             cur_style = None
+            if line.strip() == "[[attacks]]": attack_index += 1
         kv = re.match(r"^(\s*)(\w+)(\s*=\s*)([^#]*?)(\s*(#.*)?)$", line)
         if kv and not h:
             key = (section, kv.group(2))
@@ -239,7 +259,8 @@ def main():
             # Multi-style infoboxes ("30 (Magic), 32 (Melee)"): every attack's max_hit comes from
             # the value labelled with its style's category.
             if key == ("attacks", "max_hit") and labelled:
-                value = labelled.get(style_category(cur_style))
+                own_labels = labelled_by_attack[attack_index] if 0 <= attack_index < len(labelled_by_attack) else labelled
+                value = own_labels.get(style_category(cur_style))
             elif key == ("attacks", "style") and not first_attack_done and style:
                 value = f'"{style_like(pick(box, "attack style", n), kv.group(4).strip().strip(chr(34)))}"'
             elif section == "attacks" and first_attack_done:

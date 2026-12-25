@@ -1164,6 +1164,7 @@ name = { type = "string", source = "person" }
 style = { type = "enum", source = "wiki", values = ["melee_crush", "melee_stab", "magic", "ranged"] }
 max_hit = { type = "int", source = "wiki" }
 speed = { type = "int", source = "wiki" }
+when = { type = "string", source = "person" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }
@@ -1188,13 +1189,13 @@ class BossSpecTool(unittest.TestCase):
     NPC = '[npc]\nmain = "jelly"\n'
     EFFECTS = '[[specials]]\nname = "s"\n[[specials.effects]]\neffect = "freeze"\nparams = { ticks = 2 }\n'
 
-    def check(self, spec, styles="[[Magic]]", max_hit="7", more=""):
+    def check(self, spec, styles="[[Magic]]", max_hit="7", more="", npcs="1\tjelly\n"):
         """(passed, what it printed)"""
         d = tempfile.mkdtemp(prefix="bossspec-")
         try:
             page = "{{Infobox Monster\n|name = Jelly\n|max hit = %s\n|attack style = %s\n%s}}\n" % (max_hit, styles, more)
             for name, text in (("schema.toml", BOSS_SCHEMA), ("jelly.toml", spec), ("Jelly.wiki", page),
-                               ("npc.sym", "1\tjelly\n"), ("seq.sym", "")):
+                               ("npc.sym", npcs), ("seq.sym", "")):
                 with open(os.path.join(d, name), "w", encoding="utf-8") as fh:
                     fh.write(text)
             tool = os.path.join(REPO, "tools", "bosses", "wiki_boss_spec.py")
@@ -1215,6 +1216,16 @@ class BossSpecTool(unittest.TestCase):
 
     def attack(self, style, max_hit):
         return self.QUEST + self.NPC + '[[attacks]]\nname = "a"\nstyle = "%s"\nmax_hit = %d\n' % (style, max_hit)
+
+    def test_an_attack_of_a_form_takes_that_forms_max_hits(self):
+        """The Phantom Muspah's shielded form (Infobox version 2 here) hits 72/79 where his first form hits 61/72: an
+        attack `when` that form is checked against its own version, the others against the boss's."""
+        box = dict(styles="[[Ranged]], [[Magic]]", max_hit="61 ([[Ranged]]), 72 ([[Magic]])",
+                   more="|id1 = 1\n|id2 = 2\n|max hit2 = 72 ([[Ranged]]), 79 ([[Magic]])\n", npcs="1\tjelly\n2\tjelly_shielded\n")
+        spec = self.QUEST + self.NPC + ('[[attacks]]\nname = "a"\nstyle = "ranged"\nmax_hit = 61\n'
+                                        '[[attacks]]\nname = "b"\nstyle = "ranged"\nmax_hit = %d\nwhen = "jelly_shielded"\n')
+        self.passes(spec % 72, **box)
+        self.fails("attacks.max_hit: 61 -> 72", spec % 61, **box)
 
     def test_two_hits_of_seven(self):
         """Karamel's box: "20 (Ranged), 7x2 (Magic)" was read as 2."""
