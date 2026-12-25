@@ -67,8 +67,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   each player within a tile of it, healing him by that. With nobody beside it, it jumps again every other tick.
  * Every heal of his goes through [BossSolo.heal] (the spec's heal_percent).
  * Killed on the ground the core drops its ashes and may come again; killed during a jump, it never comes back that fight
- * (Wiki "Dark energy core"). Not built: no ashes for a mid-jump kill (they fall where it is, a level up, out of sight);
- * the poisoned core's slow leech, the elysian and spectral spirit shields' effects on his hits, his attack
+ * (Wiki "Dark energy core"). Killed mid-jump its ashes fall on the tile it jumped from (it is hidden there in flight).
+ * Not built: the poisoned core's slow leech, the elysian and spectral spirit shields' effects on his hits, his attack
  * waiting after the core goes out, the top-damager and the 8+ player rules (see the spec).
  */
 public class CorporealBeastScript
@@ -288,7 +288,10 @@ constructor(
         // (the world's aggressive_npcs.tsv row would hunt and punch) and no retaliation (startup).
         core.setHunt(0)
         core.mode = NpcMode.None
-        fight.core = Core(core).also { jump(it, origin, target.coords) }
+        // Kept before the jump: a core that fails to jump is still the fight's (tendCore tidies it), never left behind.
+        val kept = Core(core)
+        fight.core = kept
+        jump(kept, origin, target.coords)
     }
 
     private fun tendCore(npc: Npc, fight: Fight) {
@@ -332,13 +335,16 @@ constructor(
         if (core.ticks % 2 == 0) coreTarget(inRoom)?.let { jump(core, core.npc.coords, it.coords) }
     }
 
-    /** Off it flies to [to], out of sight (a level up) until it lands. */
+    /** Off it flies to [to], out of sight until it lands. */
     private fun jump(core: Core, from: CoordGrid, to: CoordGrid) {
         val cycles = estimate("core_jump_base") + (chebyshev(from, to) + 2) / 3 * estimate("core_jump_per_3")
         val proj = ProjAnim.fromCoordToCoord(from, to, CorpSpots.core_jump.id, projAnimTypes[projanims.magic_spell])
         world.projAnim(proj.copy(startTime = 0, endTime = cycles, startHeight = 0, endHeight = 0))
-        core.npc.teleport(collision, CoordGrid(from.x, from.z, (from.level + 1) and 3))
-        core.landsAt = core.npc.currentMapClock + (cycles + CYCLES_PER_TICK - 1) / CYCLES_PER_TICK + 1
+        val ticks = (cycles + CYCLES_PER_TICK - 1) / CYCLES_PER_TICK + 1
+        // Out of sight until it lands, where it stands: hidden, not moved a level up (that level of his cave has no map,
+        // and a move there threw). Shown again a tick after tendCore moves it onto the target's tile.
+        npcRepo.hide(core.npc, ticks + 1)
+        core.landsAt = core.npc.currentMapClock + ticks
         core.target = to
     }
 
