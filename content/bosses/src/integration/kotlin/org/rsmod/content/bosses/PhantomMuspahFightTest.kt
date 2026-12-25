@@ -32,6 +32,7 @@ import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.player.vars.varMoveSpeed
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -50,6 +51,7 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -318,6 +320,48 @@ class PhantomMuspahFightTest {
             check(!script.blocked(fight, centre, centre.translate(-6, -6))) { "blocked off the spike's line" }
         }
 
+    /**
+     * Wiki: his spikes "allow the player to run through them" (trivia), and "Standing on a spike will knock the player back
+     * to a clear tile" (Strategies). Running over a spike's tile in one tick, without ending the tick on it, does nothing.
+     */
+    @Test
+    fun GameTestState.`running across a spike without stopping on it does nothing`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val script = live()
+            val (from, spike, to) = row(deps, boss)
+            player.placeAt(from)
+            player.varMoveSpeed = MoveSpeed.Run
+            script.spikeAt(boss, spike)
+            player.moveGameClick(to)
+            advance(ticks = SPIKE_WATCH_TICKS)
+            check(player.coords == to) { "ran from $from over the spike on $spike to ${player.coords}, not $to" }
+            check(player.hitpoints == PLAYER_HP) { "running over the spike hurt: ${player.hitpoints} of $PLAYER_HP" }
+        }
+
+    /**
+     * Ending a tick on a spike: hit once and knocked to a clear tile beside it, where nothing hits again (one hit is at
+     * most [PhantomMuspahScript.SPIKE_MAX], two at least twice [PhantomMuspahScript.SPIKE_MIN]).
+     */
+    @Test
+    fun GameTestState.`stopping on a spike hits once and knocks the player off, not again where they land`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val script = live()
+            val (from, spike, _) = row(deps, boss)
+            player.placeAt(from)
+            player.varMoveSpeed = MoveSpeed.Walk
+            script.spikeAt(boss, spike)
+            player.moveGameClick(spike)
+            advance(ticks = SPIKE_WATCH_TICKS)
+            val lost = PLAYER_HP - player.hitpoints
+            check(player.coords != spike && player.coords !in script.spikesOf(boss)) { "still on a spike: ${player.coords}" }
+            check(player.coords.chebyshevDistance(spike) == 1) { "knocked to ${player.coords}, not beside $spike" }
+            check(lost in PhantomMuspahScript.SPIKE_MIN..PhantomMuspahScript.SPIKE_MAX) {
+                "lost $lost: want one spike hit (${PhantomMuspahScript.SPIKE_MIN}-${PhantomMuspahScript.SPIKE_MAX})"
+            }
+        }
+
     @Test
     fun GameTestState.`the clouds end with him in the north-east and his form back`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -412,6 +456,15 @@ class PhantomMuspahFightTest {
         return deps.locs.findAll(at).any { it.id in ids }
     }
 
+    /** Three walkable floor tiles in a row going east near [STAND], none under him: a start, a spike's tile, the far side. */
+    private fun row(deps: Deps, boss: Npc): Triple<CoordGrid, CoordGrid, CoordGrid> {
+        val starts =
+            (-AIM_SLACK..AIM_SLACK).flatMap { dx -> (-AIM_SLACK..AIM_SLACK).map { dz -> STAND.translate(dx, dz) } }
+                .filter { a -> (0..2).all { i -> a.translateX(i).let { walkable(deps, it) && !under(boss, it) } } }
+        val a = checkNotNull(starts.minByOrNull { it.chebyshevDistance(STAND) }) { "no three floor tiles in a row near $STAND" }
+        return Triple(a, a.translateX(1), a.translateX(2))
+    }
+
     private fun walkable(deps: Deps, at: CoordGrid): Boolean =
         deps.collision[at.x, at.z, at.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) == 0
 
@@ -450,6 +503,8 @@ class PhantomMuspahFightTest {
         val OUTSIDE = CoordGrid(2909, 10317)
         val AROUND = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, 1 to -1, -1 to 1, -1 to -1)
         const val AIM_SLACK = 3
+        /** The click's walk, the spike's check at the next tick's start, its hit a tick later, and room after. */
+        const val SPIKE_WATCH_TICKS = 6
         const val PLAYER_HP = 99
         const val CLOCK_WARMUP = 10
         const val SLAMS = 8

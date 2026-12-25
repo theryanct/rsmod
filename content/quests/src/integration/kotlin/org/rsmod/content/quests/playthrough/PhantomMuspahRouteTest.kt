@@ -28,8 +28,11 @@ import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
+import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * The Phantom Muspah on the real map with every live script (bosses specs/phantom_muspah.toml, muspah/PhantomMuspah.kt):
@@ -50,6 +53,7 @@ class PhantomMuspahRouteTest {
     fun GameTestState.`strict - into his lair, a real kill through his shield, and back out`() {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
+        val map = collision
         var fought = "?"
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, ChildInjectorProbe::class) {
@@ -80,8 +84,8 @@ class PhantomMuspahRouteTest {
                     val script = checkNotNull(PhantomMuspahScript.live) { "his script isn't running" }
                     val kills = player.collectionLog.kills[PhantomMuspahScript.KEY] ?: 0
                     val floorBefore = lairObjs(scope)
-                    val probe = Probe(scope, npc)
-                    val hide = Hide(scope, script, npc)
+                    val probe = Probe(scope, npc, script)
+                    val hide = Hide(scope, script, npc, map)
                     val fight =
                         RealFight(
                             scope,
@@ -99,7 +103,8 @@ class PhantomMuspahRouteTest {
                     } finally {
                         CombatHooks.listener = previous
                         println("MUSPAH-ROUTE-SUPPLIES ${fight.result}; food left ${player.inv.count(fight.obj(KIT.gear.food))}; " +
-                            "his attacks ${probe.styles}; hid ${hide.hid} times; forms seen ${probe.forms}; hp ${player.hitpoints}")
+                            "his attacks ${probe.styles}; hid ${hide.hid} times; stepped round spikes ${hide.stepped} times; " +
+                            "spike hits ${probe.spikeHits}; forms seen ${probe.forms}; hp ${player.hitpoints}")
                     }
                     var waited = 0
                     while (player.collectionLog.kills[PhantomMuspahScript.KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
@@ -127,20 +132,86 @@ class PhantomMuspahRouteTest {
     /**
      * Wiki "Phantom Muspah/Strategies": below 127 "players must hide behind a spike to avoid" his shockwave. Once he is in
      * his windup, the player walks to the nearest tile with a spike on the line from his centre; with none near, stays.
+     * Out of his reach otherwise, they step round his spikes to a tile in reach ([stepRound]) instead of walking into them.
      */
-    private class Hide(private val scope: GameTestScope, private val script: PhantomMuspahScript, private val boss: Npc) {
+    private class Hide(
+        private val scope: GameTestScope,
+        private val script: PhantomMuspahScript,
+        private val boss: Npc,
+        private val collision: CollisionFlagMap,
+    ) {
         private var going: CoordGrid? = null
         private var ticks = 0
         var hid = 0
             private set
 
+        var stepped = 0
+            private set
+
         fun react(npc: Npc): Boolean {
             val fight = script.fightOf(boss) ?: return false
-            val p = scope.player
             if (fight.state != State.Windup) {
                 going = null
-                return false
+                return stepRound()
             }
+            return hide(fight)
+        }
+
+        /**
+         * Out of his reach while spikes stand in the lair: a player doesn't walk into them (each one a tick ends on knocks
+         * them back and heals him), they step round them, one tile a click, on the shortest way without a spike to a tile
+         * he is in reach from. In reach, or no way round: nothing (Attack as before).
+         */
+        private fun stepRound(): Boolean {
+            val spikes = script.spikesOf(boss)
+            if (spikes.isEmpty()) return false
+            val p = scope.player
+            if (inReach(p.coords)) return false
+            val next = firstStep(p.coords, spikes) ?: return false
+            if (stepped++ % STEP_LOG_EVERY == 0) println("MUSPAH-STEP ${scope.mapClock.cycle}: from ${p.coords} to $next round ${spikes.size} spikes")
+            with(scope) { p.moveGameClick(next) }
+            return true
+        }
+
+        /** The first tile of the shortest way from [from] to a tile in reach, over walkable lair floor without a spike. */
+        private fun firstStep(from: CoordGrid, spikes: Set<CoordGrid>): CoordGrid? {
+            val came = HashMap<CoordGrid, CoordGrid>()
+            val queue = ArrayDeque<CoordGrid>()
+            queue += from
+            came[from] = from
+            while (queue.isNotEmpty()) {
+                val at = queue.removeFirst()
+                if (at != from && inReach(at)) {
+                    var step = at
+                    while (came.getValue(step) != from) step = came.getValue(step)
+                    return step
+                }
+                for (dx in -1..1) for (dz in -1..1) {
+                    if (dx == 0 && dz == 0) continue
+                    val to = at.translate(dx, dz)
+                    if (to in came || !open(to, spikes)) continue
+                    // A diagonal step needs both sides open, as the route finder has it.
+                    if (dx != 0 && dz != 0 && (!open(at.translate(dx, 0), spikes) || !open(at.translate(0, dz), spikes))) continue
+                    came[to] = at
+                    queue += to
+                }
+            }
+            return null
+        }
+
+        private fun open(c: CoordGrid, spikes: Set<CoordGrid>): Boolean =
+            inLair(c) && !under(c) && c !in spikes && collision.isZoneAllocated(c.x, c.z, c.level) &&
+                (collision[c.x, c.z, c.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0
+
+        /** Within his reach and the bow's: [REACH] tiles from his 5x5. */
+        private fun inReach(c: CoordGrid): Boolean {
+            val dx = maxOf(boss.coords.x - c.x, 0, c.x - (boss.coords.x + PhantomMuspahScript.SIZE - 1))
+            val dz = maxOf(boss.coords.z - c.z, 0, c.z - (boss.coords.z + PhantomMuspahScript.SIZE - 1))
+            return maxOf(dx, dz) <= REACH
+        }
+
+        private fun hide(fight: PhantomMuspahScript.Fight): Boolean {
+            val p = scope.player
             val centre = boss.coords.translate(PhantomMuspahScript.SIZE / 2, PhantomMuspahScript.SIZE / 2)
             if (script.blocked(fight, centre, p.coords)) return false
             going?.let { to ->
@@ -174,7 +245,13 @@ class PhantomMuspahRouteTest {
      * Magic, after a shot Protect from Missiles; in his melee form, which walks up and hits in reach, Protect from Melee.
      * Counts his attacks by style and the forms seen.
      */
-    private class Probe(private val scope: GameTestScope, private val boss: Npc) : CombatListener {
+    private class Probe(
+        private val scope: GameTestScope,
+        private val boss: Npc,
+        private val script: PhantomMuspahScript,
+    ) : CombatListener {
+        var spikeHits = 0
+            private set
         private var last = "ranged"
         val styles = sortedMapOf<String, Int>()
         val forms = linkedSetOf<String>()
@@ -189,7 +266,19 @@ class PhantomMuspahRouteTest {
             }
         }
 
-        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {}
+        /**
+         * Every hit queued on the player, with where they stand, whether a spike stands there or beside, and his form: a
+         * trace for a fight that goes wrong (MUSPAH-HIT).
+         */
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+            val p = scope.player
+            if (target !== p) return
+            val spikes = script.spikesOf(boss)
+            val near = spikes.count { it.chebyshevDistance(p.coords) <= 1 }
+            if (hit.type == HitType.Typeless && near > 0) spikeHits++
+            println("MUSPAH-HIT ${scope.mapClock.cycle}: ${hit.type} ${hit.damage} at ${p.coords} (spikes within 1: $near) " +
+                "his form ${boss.visType.internalName} at ${boss.coords}")
+        }
 
         override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {}
 
@@ -271,6 +360,9 @@ class PhantomMuspahRouteTest {
         val LAIR_NE = CoordGrid(2858, 4267, 0)
 
         const val HIDE_TILES = 4
+        /** His ranged reach (the spec's range 10) and the twisted bow's. */
+        const val REACH = 10
+        const val STEP_LOG_EVERY = 5
         const val WALK_TICKS = 4
         const val SPAWN_TICKS = 10
         /** His 850 hitpoints, the shield's 75 points at 2 an attack (5 ticks), the clouds: with room. */
