@@ -23,6 +23,7 @@ import org.rsmod.content.bosses.moons.BlueMoon.FREED_MESSAGE
 import org.rsmod.content.bosses.moons.BlueMoon.HEALS
 import org.rsmod.content.bosses.moons.BlueMoon.HEAL_PER_BRAZIER
 import org.rsmod.content.bosses.moons.BlueMoon.JOINTS_MESSAGE
+import org.rsmod.content.bosses.moons.BlueMoon.KEY
 import org.rsmod.content.bosses.moons.BlueMoon.LOCK_MESSAGE
 import org.rsmod.content.bosses.moons.BlueMoon.NO_WEAPON_MAX
 import org.rsmod.content.bosses.moons.BlueMoon.NO_WEAPON_MESSAGE
@@ -32,6 +33,7 @@ import org.rsmod.content.bosses.moons.BlueMoon.SHARD_RADIUS
 import org.rsmod.content.bosses.moons.BlueMoon.STORM_EXTRA_TICKS
 import org.rsmod.content.bosses.moons.BlueMoon.TOO_COLD_MESSAGE
 import org.rsmod.content.bosses.spec.BossSpec
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossSolo
 import org.rsmod.content.bosses.toolkit.contains
 import org.rsmod.game.MapClock
@@ -81,8 +83,10 @@ internal class BlueMoonSpecials(
     private val players: PlayerList,
     private val unequipOp: WornUnequipOp,
     private val worldRepo: WorldRepository,
-    private val spec: BossSpec,
 ) {
+    /** Her template: specs/blue_moon.toml (its [estimates] are her specials' numbers). */
+    private val spec: BossSpec = BossSpecLoader.load(KEY)
+
     /** A player in her Weapon Freeze: [punches] on their block so far; [broken] once it breaks. */
     class Frozen(var punches: Int = 0, var broken: Boolean = false, var told: Boolean = false)
 
@@ -341,6 +345,8 @@ internal class BlueMoonSpecials(
 
 /** The Blue Moon's numbers and lines ([BlueMoonSpecials]). */
 public object BlueMoon {
+    /** Her spec's key (specs/blue_moon.toml). */
+    public const val KEY: String = "blue_moon"
     public const val CURSE_FIRST: Int = 3
     public const val CURSE_SECOND: Int = 9
     public const val CURSE_LOCK: Int = 18

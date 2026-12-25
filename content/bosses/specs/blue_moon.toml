@@ -8,7 +8,7 @@
 # - Flat armour -5: "increases all hitsplats dealt to her by 5" (Strategies; [npc] flat_armour).
 # - "the boss's health is tied to individual players": here one health for everyone in her chamber, as for a player
 #   alone (rsmod-backlog: per-player health of the Moons).
-# - She drops nothing herself: the Lunar Chest pays each Moon subdued (moons/LunarChest.kt). "all Moons must be defeated
+# - She drops nothing herself: the Lunar Chest pays each Moon subdued (LunarChestScript, moons/MoonsOfPeril.kt). "all Moons must be defeated
 #   once in order to unlock the chest for the first time" is left out while the Blood and Eclipse Moons aren't built; it
 #   comes with the last of them (the Blood Moon's item).
 # - No self-damage of her attacks: rsmod-backlog#1554.

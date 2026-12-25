@@ -35,7 +35,7 @@ import org.rsmod.map.zone.ZoneKey
 
 /**
  * The Blue Moon on the real map with every live script (bosses specs/blue_moon.toml, moons/MoonsOfPeril.kt,
- * moons/BlueMoon.kt, moons/LunarChest.kt): from the Neypotzli antechamber by the blue statue's Use into her chamber,
+ * moons/BlueMoon.kt and its Lunar Chest): from the Neypotzli antechamber by the blue statue's Use into her chamber,
  * where the arena spawns her (on_entry) with her numbers as the spec has them, and out by the stairs' Quick-escape. In
  * again, she is killed as a player kills her ([RealFight]: Attack clicked, food eaten, nothing refilled), standing on
  * Eyatlalli's glyph as it moves, punching the weapon free of the glyph's ice and lighting the braziers in her storms. Her
