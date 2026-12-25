@@ -59,6 +59,12 @@ class MimicRouteTest {
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, MimicMultiwayScript::class) {
                 standAt(STREET, teleport = true)
                 with(KIT) { pack() }
+                // Wiki Strategies, melee: "The player should enter the fight fully potted up", with Super strength and
+                // Super attack potions; drunk outside the casket, as a player does before the Search.
+                for (potion in BOOSTS) {
+                    give(potion)
+                    heldOp(potion, "Drink")
+                }
                 server("the boss as the Wiki has him, no prayer flicked") { player ->
                     player.setBossDifficulty(BossDifficulty.Normal)
                     player.setBossAutoPrayer(false)
@@ -99,6 +105,9 @@ class MimicRouteTest {
                             },
                             // In a failure's message (a red's stdout isn't in the log).
                             story = { "damage taken by source $taken; dodged sweets $dodged times; stepped out $stepsOut times" },
+                            // The Wiki's melee setup (Strategies): Protect from Melee until his sweets bring the Third Age
+                            // Mage, then Protect from Magic (in run 51824329984 she gave 99 of the damage, the Ranger 29).
+                            prayNow = { kept -> if (mimic.minionsOf(boss).any { it.type.internalName == MAGE }) MAGIC_PRAYER else kept },
                         )
                     try {
                         fight.fight(boss, KIT.pray, maxTicks = KILL_TICKS)
@@ -183,6 +192,10 @@ class MimicRouteTest {
         const val CASKET = "trail_mimic_enabler"
         const val KEYHOLE = "mimic_door_light"
         const val NOTED_PLANK = "cert_plank_mahogany"
+        const val MAGE = "trail_mimic_spawn_mage"
+        const val MAGIC_PRAYER = "protect_from_magic"
+        /** Super attack and super strength, 4 doses each. */
+        val BOOSTS = listOf("4dose2attack", "4dose2strength")
         /** The cache's map: the casket on Watson's first floor, over his front door (1645,3569); the keyhole in the room. */
         val CASKET_AT = CoordGrid(1645, 3569, 1)
         val KEYHOLE_AT = CoordGrid(2719, 4311, 1)

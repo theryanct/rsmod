@@ -76,6 +76,8 @@ internal class RealFight(
     private val safe: (Npc) -> Boolean = { false },
     /** What led up to it, for a failure. */
     private val story: () -> String = { "" },
+    /** The prayer kept on this tick, from the fight's own (a swap the strategy calls for, e.g. once a mage is up). */
+    private val prayNow: (String) -> String = { it },
 ) {
     private val player
         get() = scope.player
@@ -144,7 +146,7 @@ internal class RealFight(
         attack(npc)
         while (npc.isSlotAssigned && !over(npc)) {
             val before = player.hitpoints
-            if (pray != null) keepPraying(pray)
+            if (pray != null) keepPraying(prayNow(pray))
             watch.refill()
             tick()
             ticks++

@@ -48,8 +48,11 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
+import org.junit.jupiter.api.AfterEach
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -74,7 +77,26 @@ class MimicFightTest {
         val objRepo: ObjRepository,
         val index: AreaIndex,
         val collision: CollisionFlagMap,
+        val repo: NpcRepository,
     )
+
+    /**
+     * Each test's world, with the repository that added its npcs. The test worlds share one collision map, but each
+     * test has its own npc list: a Mimic left there kept his 5x5 npc block, and the next test's Mimic could never
+     * step (CI 51824329984: 0x80000 on every tile west and south of him, the last test's Mimic one tile south-west,
+     * where his step onto a player puts him). His minions keep theirs the same way. They leave the way the game's npcs
+     * do, through the repository's del, which takes the block with them.
+     */
+    private val worlds = ArrayList<Pair<NpcRepository, NpcList>>()
+
+    @AfterEach
+    fun removeMimics() {
+        for ((repo, npcs) in worlds) {
+            val left = npcs.filter { it.isSlotAssigned && (it.type.internalName == MimicScript.MAIN || it.type.internalName in MINIONS) }
+            for (npc in left) repo.del(npc, Int.MAX_VALUE)
+        }
+        worlds.clear()
+    }
 
     @Test
     fun `the stomp's damage climbs 1-1-1-2-2-2-3 and stops at 6`() {
@@ -310,6 +332,32 @@ class MimicFightTest {
             check(minionsAlive(deps).isEmpty()) { "minions after the room emptied: ${minionsAlive(deps).map { it.type.internalName }}" }
         }
 
+    /**
+     * The live game's side of CI 51824329984 (npc blocks west and south of him): our code leaves none behind. After his
+     * minions came, his step onto the player, his death and the room's reset, no tile of his room carries an npc block.
+     */
+    @Test
+    fun GameTestState.`his step, his death and the reset leave no npc block in his room`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            candy(deps, boss)
+            advanceUntil({ MimicScript.live!!.minionsOf(boss).size == 3 }, timeoutTicks = WAIT_TICKS) { "no minions" }
+            val home = boss.coords
+            player.placeAt(STAND)
+            forced(deps, boss, "step")
+            advanceUntil({ boss.coords != home }, timeoutTicks = WAIT_TICKS) { "he never stepped: at ${boss.coords}" }
+            killNpc(boss)
+            player.teleport(OUTSIDE)
+            awaitReset(deps)
+            advanceUntil({ minionsAlive(deps).isEmpty() }, timeoutTicks = WAIT_TICKS) { "minions stayed" }
+            val blocked = ArrayList<CoordGrid>()
+            for (x in 2709..2730) for (z in 4309..4327) {
+                val tile = CoordGrid(x, z, SPAWN.level)
+                if (deps.collision[x, z, SPAWN.level] and CollisionFlag.BLOCK_NPCS != 0) blocked += tile
+            }
+            check(blocked.isEmpty()) { "npc blocks left in his room: ${blocked.take(30)} (${blocked.size})" }
+        }
+
     @Test
     fun GameTestState.`his kill drops a mahogany plank and one roll of the casket's table`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -333,6 +381,7 @@ class MimicFightTest {
     /* Helpers */
 
     private fun GameTestScope.prepare(deps: Deps) {
+        worlds += deps.repo to deps.npcs
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
         // The live map marks his room multi-combat (multiway.json "The Mimic"); the test map has no areas. Without it his
         // minions never attacked a player he was fighting (run 51813608728).
