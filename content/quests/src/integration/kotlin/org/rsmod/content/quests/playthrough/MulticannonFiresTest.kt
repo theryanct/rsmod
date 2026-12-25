@@ -4,16 +4,19 @@ import java.io.File
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.inv.HeldOpScript
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.generic.poison.WeaponPoison
 import org.rsmod.content.other.multicannon.CannonImmuneNpcs
 import org.rsmod.content.other.multicannon.CannonNoGoAreas
 import org.rsmod.content.other.multicannon.Multicannon
@@ -28,6 +31,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.flag.CollisionFlag
 
@@ -216,6 +220,38 @@ class MulticannonFiresTest {
     @Test
     fun GameTestState.`cannon never fires at Brutus`() = assertNeverFires("cowboss")
 
+    /**
+     * A real cannon hit, a toxic blowpipe worn and the venom roll forced: the hit names its cannonball (Multicannon's
+     * shoot, `sourceSecondary`), so it is the cannon's and never the blowpipe's ranged hit; the man is never envenomed.
+     * Without the ball on the hit, the first damaging shot would envenom him (the blowpipe's own style is ranged).
+     */
+    @Test
+    fun GameTestState.`a cannon's hit doesn't envenom with a toxic blowpipe worn`() =
+        runInjectedGameTest(
+            PlaythroughDeps::class,
+            StrictScripts.childModule(all = false, extra = CombatScripts.MODULES),
+            *(SCRIPTS + WeaponPoison::class),
+        ) { deps ->
+            val man = setUp(deps)
+            assertOpenGround(deps)
+            player.setBaseLevel(stats.ranged, 99)
+            player.setCurrentLevel(stats.ranged, 99)
+            player.worn[Wearpos.RightHand.slot] = InvObj(obj("toxic_blowpipe_loaded"))
+            WeaponPoison.forceRoll = true
+            try {
+                watching(man) { hits ->
+                    load()
+                    var ticks = 0
+                    while (hits.none { it > 0 } && ticks++ < MAX_TICKS * 2) advance(ticks = 1)
+                    assertTrue(hits.any { it > 0 }) { "no damaging cannon hit in ${MAX_TICKS * 2} ticks: $hits" }
+                    advance(ticks = LAND_TICKS)
+                    assertNull(WeaponPoison.venomOf(man), "a cannon hit envenomed the man: hits $hits")
+                }
+            } finally {
+                WeaponPoison.forceRoll = false
+            }
+        }
+
     /** The cannon loaded next to [npc] never hits it, and Empty gives back every cannonball. */
     private fun GameTestState.assertNeverFires(npc: String) =
         runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
@@ -378,6 +414,8 @@ class MulticannonFiresTest {
 
         /** One full turn is 8 ticks (45 degrees a tick); the first north-east shot comes on tick 1. */
         const val MAX_TICKS = 20
+        /** A queued cannon hit lands and its venom roll runs (hit delay and a margin). */
+        const val LAND_TICKS = 4
         const val TWO_TURNS = 16
         const val DWARF_CANNON_DONE = 11
         const val ROC = "myarm_giant_roc"

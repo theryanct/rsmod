@@ -91,7 +91,7 @@ class NpcVenomTest {
     @Test
     fun GameTestState.`the venom table adds only what the cache's param misses`() = runBasicGameTest {
         val byName = cacheTypes.npcs.values.associateBy { it.internalName }
-        assertEquals(40, VenomImmunity.names.size)
+        assertEquals(41, VenomImmunity.names.size)
         for (name in VenomImmunity.names) {
             val type = checkNotNull(byName[name]) { "$name is no cache npc" }
             assertEquals(0, type.paramOrNull(params.venom_immunity) ?: 0, "$name: the param already marks it")
@@ -146,7 +146,8 @@ class NpcVenomTest {
         WeaponPoison.forceRoll = false
         player.clearInteraction()
         player.placeAt(SPOT.translate(8, 0))
-        eventBus.subscribeUnbound(NpcHitEvents.Modify::class.java) {
+        // Modify is keyed by the npc's type; the handler checks this one npc, so it leaves every other man alone.
+        eventBus.subscribeKeyed(NpcHitEvents.Modify::class.java, npc.visType.id.toLong()) {
             if (this.npc === npc && hit.type == HitType.Typeless) hit.damage = 0
         }
         // A melee hit still on its way lands first.
