@@ -525,6 +525,8 @@ public object CannonImmuneNpcs {
             "mm2_demon_gorilla_2_melee", "mm2_demon_gorilla_2_ranged", "mm2_demon_gorilla_2_magic",
             "tormented_demon_1", "tormented_demon_2", "tormented_demon_quest_1", "tormented_demon_quest_2",
             "vardorvis", "amoxliatl", "cowboss", "cowboss_unnamed", "cowboss_routefind",
+            // Duke_Sucellus.infobox: immunecannon = Yes (the fight's form, the one his spec spawns).
+            "duke_sucellus_awake",
         )
 
     public fun immune(npc: Npc): Boolean = npc.type.internalName in names || npc.visType.internalName in names

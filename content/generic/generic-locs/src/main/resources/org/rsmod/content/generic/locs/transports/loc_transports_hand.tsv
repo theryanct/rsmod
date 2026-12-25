@@ -209,6 +209,29 @@
 # climbs both ways, with climbing boots worn and 15 Agility.
 3748	Climb	2856	3611	0	2856	3613	0		1	troll_climbingrocks
 3748	Climb	2857	3611	0	2857	3613	0		1	troll_climbingrocks
+# Larry's boat, Rellekka <-> Weiss (Shortest Path boats.tsv "Rellekka, Weiss": the same tiles; its quest Making Friends
+# with My Arm isn't built, rsmod-backlog#213, so these rows carry no quest gate). At Rellekka the Weiss option shows on
+# peng_boat_3ops, which quest_stand_ins.tsv places for everyone; at Weiss the boat is peng_boat_ice, whose Travel ColdWar.kt
+# binds (the type is shared with Cold War's boat) and sends to these rows' landing. WeissBoatTest clicks both on the real map.
+33182	Weiss	2707	3735	0	2849	3967	0		12	Boat
+33182	Weiss	2707	3736	0	2849	3967	0		12	Boat
+33182	Weiss	2711	3732	0	2849	3967	0		12	Boat
+21177	Travel	2848	3966	0	2706	3735	0		12	Boat
+21177	Travel	2849	3967	0	2706	3735	0		12	Boat
+#
+# Weiss's cliff path and its town (Making Friends with My Arm isn't built, rsmod-backlog#213: no quest gate). The rope's
+# forms are placed for everyone (quest_stand_ins.tsv), so their rows are keyed on them (Shortest Path keys the multilocs
+# 33327/33328, whose shown form has no option before my2arm_status 45); the tiles are Shortest Path's. The broken fence
+# east of the town (33219, Cross) is the quest's own way in (Wiki: "sneak in through the gap in the fence"); the Wiki
+# gives it no level and Shortest Path no row: the tiles are the map's, either side of its wall (north edge of 2890,3948).
+# Upward the cliff path needs 68 Agility, down nothing (the Wiki's object pages: Rockslide (Weiss), Tree (Weiss): "Attempting
+# to climb the rope upwards requires an Agility level of at least 68", "no level requirement is set to climb down the roped
+# tree", Ledge (Weiss)); the rope here, the rockslides and the ledge in the generated rows (tools/travel/transports_to_tsv.py
+# WIKI_SKILLS). Not built: failing an obstacle and its Agility experience. WeissBoatTest walks it both ways.
+33188	Climb	2855	3964	0	2853	3961	0	68 Agility	2	Rope
+33187	Climb	2853	3961	0	2855	3964	0		2	Roped tree
+33219	Cross	2890	3949	0	2890	3948	0		1	Broken fence
+33219	Cross	2890	3948	0	2890	3949	0		1	Broken fence
 # The Stranglewood rowboat (SP boats.tsv "Stranglewood, Mount Quidamortem"; Wiki Vardorvis: the rowboat that connects
 # the Kebos Lowlands to The Stranglewood). SP gates it on DT2 (dt2_stranglewood > 9); not built, so it's open here, and the
 # Kebos boat's option form is placed by specs/vardorvis.toml stand_ins (its multiloc shows it only as DT2 goes on).

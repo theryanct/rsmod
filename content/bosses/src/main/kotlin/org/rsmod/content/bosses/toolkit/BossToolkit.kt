@@ -490,6 +490,20 @@ public object Bosses {
                         "In ranged or magic he drops a boulder on your tile: step off it.",
                     ),
             ),
+            BossDef(
+                index = 47,
+                display = "Duke Sucellus",
+                kcName = "duke sucellus",
+                npcs = listOf("duke_sucellus_awake"),
+                // His icicles and slam in his reach, magic out of it: Protect from Melee where players fight him.
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "In his reach he raises icicles, then slams the tile you stood on: step off it.",
+                        "When he turns his gaze on you, get behind a pillar before it lands.",
+                        "Move away from the vent he spits gas at: it hurts and drains your prayer every tick you stand in it.",
+                    ),
+            ),
         )
 }
 

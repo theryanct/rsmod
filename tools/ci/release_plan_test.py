@@ -729,6 +729,11 @@ def real_lists(src):
     yield f"lists (3a B): every test that reads every boss spec is on EVERY_SPEC_TESTS {off}", not off and len(every) >= 10
     stale = sorted(at.EVERY_SPEC_TESTS - simple)
     yield f"lists (3a B): every test EVERY_SPEC_TESTS names exists {stale}", not stale
+    # 12-25 (Duke's ticket): both checks must-fail on the real tree, as the list gains and loses a name.
+    yield "lists (3a B) must-fail: a test that loads every spec, off the list, is found", (
+        sorted(set(every) - (at.EVERY_SPEC_TESTS - {"BossStandInsMapTest"})) == ["BossStandInsMapTest"])
+    yield "lists (3a B) must-fail: a name on the list with no test (one deleted) is found", (
+        sorted((at.EVERY_SPEC_TESTS | {"DukeSucellusShutTest"}) - simple) == ["DukeSucellusShutTest"])
     drop_load = [c for p, k in src.files.items() if k.is_test and os.path.basename(p) == at.DROP_LOAD_TEST + ".kt"
                  and "drop_tables.tsv" in k.text for c in src.test_classes(p)]
     yield f"lists (SHIP 3.3 #5): DROP_LOAD_TEST ({at.DROP_LOAD_TEST}) is one real test that names drop_tables.tsv {drop_load}", (

@@ -46920,6 +46920,11 @@ examine = "Looks like it's gotten through a lot of wood."
 [[config]]
 npc = 'duke_sucellus_awake'
 examine = "That's a lot of eyes..."
+# His own rig (skeleton 2134; npc_anim_skeletons.py): his melee (the icicles), his death (no frame data: his spec's
+# death_ticks times it); the rig has no block seq, so defend is his idle (the lint's fallback).
+attack_anim = 10176
+defend_anim = 10175
+death_anim = 10181
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Duke Sucellus)
 
 [[config]]

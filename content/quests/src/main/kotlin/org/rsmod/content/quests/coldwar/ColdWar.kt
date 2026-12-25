@@ -143,7 +143,11 @@ constructor(
         onPlayerLogin { loginReset(player) }
 
         // Travel.
-        for (boat in CwLocs.boats) onLocOpLabel(locTypes, boat, "Travel") { boatTravel() }
+        // peng_boat_ice is also the boat at Weiss, Making Friends with My Arm's: it isn't Cold War's (weissReturn).
+        for (boat in CwLocs.boats) onLocOpLabel(locTypes, boat, "Travel") { if (it.coords.inBox(WEISS_DOCK)) weissReturn() else boatTravel() }
+        // The Rellekka boat's three-option form (placed for everyone while Making Friends with My Arm isn't built,
+        // generic-locs quest_stand_ins.tsv): its Iceberg is Larry's trip, as its Travel, Larry's line before it.
+        onLocOpLabel(locTypes, CwLocs.boat_3ops, "Iceberg") { boatTravel() }
 
         // The bird hide.
         for (hide in CwLocs.hides) {
@@ -478,6 +482,16 @@ constructor(
 
     private suspend fun ProtectedAccess.larryTravel() {
         boatTravel()
+    }
+
+    /**
+     * Larry's boat at Weiss back to Rellekka (generic-locs loc_transports_hand.tsv, its Travel row: Shortest Path's tiles).
+     * Not Cold War's: the boat only shares its type with Cold War's, and Cold War's trips never start from Weiss. Its
+     * quest, Making Friends with My Arm, isn't built (rsmod-backlog#213), so there is no gate. No Wiki line: none said.
+     */
+    private suspend fun ProtectedAccess.weissReturn() {
+        delay(1)
+        telejump(WEISS_RETURN)
     }
 
     private suspend fun ProtectedAccess.boatTravel() {
@@ -1254,6 +1268,9 @@ constructor(
         /* Positions from the rev 243 map (tools/agility/maplocs.py) and its tile flags. */
         private val ZOO_ARRIVAL = CoordGrid(2597, 3265, 0)
         private val RELLEKKA_ARRIVAL = CoordGrid(2706, 3734, 0)
+        /** Larry's boat at Weiss (peng_boat_ice 2843,3967) and its Travel row's landing at Rellekka. */
+        private val WEISS_DOCK = Box(2840, 3964, 2846, 3970, level = 0)
+        private val WEISS_RETURN = CoordGrid(2706, 3735, 0)
         /** The iceberg surface is level 1 (Larry 2661,3990,1). */
         private val ICE_ARRIVAL = CoordGrid(2661, 3989, 1)
         private val HIDE = CoordGrid(2665, 3991, 1)
