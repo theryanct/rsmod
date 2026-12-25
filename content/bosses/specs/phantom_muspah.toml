@@ -33,6 +33,9 @@ main = "muspah"
 variants = ["muspah_melee", "muspah_teleport", "muspah_soulsplit", "muspah_final"]
 size = 5
 respawn_ticks = 50
+# His death (npc_muspah_death_01, npcs.toml, all five forms) has no frame data in the cache, so it reads 0 ticks:
+# estimate 5, as Vardorvis's (the Wiki gives no length). npc_anim_skeletons_allow.tsv names this line.
+death_ticks = 5
 aggressive = true
 
 [stats.normal]
@@ -85,6 +88,7 @@ projectile = "projectile_muspah_attack_magic_01"
 impact_spotanim = "impact_muspah_attack_magic_01"
 when = "muspah"
 weight = 1
+special = "magic_orb"
 
 # Melee: stab, up to 34, every 5 ticks (infobox version 2).
 [[attacks]]
@@ -107,6 +111,7 @@ anim = "npc_muspah_attack_ranged_01"
 projectile = "projectile_muspah_attack_ranged_01"
 when = "muspah_soulsplit"
 weight = 3
+special = "shielded_shot"
 
 [[attacks]]
 name = "shielded_magic"
@@ -119,6 +124,7 @@ projectile = "projectile_muspah_attack_magic_01"
 impact_spotanim = "impact_muspah_attack_magic_01"
 when = "muspah_soulsplit"
 weight = 1
+special = "magic_orb"
 
 [[attacks]]
 name = "final_ranged"
@@ -142,6 +148,26 @@ projectile = "projectile_muspah_attack_magic_01"
 impact_spotanim = "impact_muspah_attack_magic_01"
 when = "muspah_final"
 weight = 1
+special = "magic_orb"
+
+# His magic: "fully blocked by quickly switching to Protect from Magic" (Strategies), its damage on impact: the prayer is
+# judged as the orb lands (prayer_at_landing, with his projectile's flight). Told as an attack as it lands, with what the
+# prayer left of it: his corruption, his shield's drain and his post-shield count read it.
+[[specials]]
+name = "magic_orb"
+immediate = true
+trigger = { passive = true }
+effect = "hits"
+params = { hits = [{ accuracy = true, prayer_at_landing = true }], as_attack = true }
+
+# His shielded ranged: judged as he throws it ("calculated on attack start"), as a plain shot; through hits so his
+# Soul Split heals from the damage the prayer leaves (Wiki "Soul Split": half the damage inflicted).
+[[specials]]
+name = "shielded_shot"
+immediate = true
+trigger = { passive = true }
+effect = "hits"
+params = { hits = [{ accuracy = true }], as_attack = true }
 
 [arena]
 # His lair (the cache map, region 11330): the floor x 2836-2858, z 4248-4267. In by the crevice in the Ghorrock

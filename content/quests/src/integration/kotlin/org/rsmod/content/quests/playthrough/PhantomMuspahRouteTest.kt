@@ -79,6 +79,7 @@ class PhantomMuspahRouteTest {
                     assertEquals(DEFENCE, npc.defenceLvl, "his defence before the fight")
                     val script = checkNotNull(PhantomMuspahScript.live) { "his script isn't running" }
                     val kills = player.collectionLog.kills[PhantomMuspahScript.KEY] ?: 0
+                    val floorBefore = lairObjs(scope)
                     val probe = Probe(scope, npc)
                     val hide = Hide(scope, script, npc)
                     val fight =
@@ -105,6 +106,11 @@ class PhantomMuspahRouteTest {
                     check(player.collectionLog.kills[PhantomMuspahScript.KEY] == kills + 1) { "his kill didn't count" }
                     check(script.spikesOf(npc).isEmpty()) { "spikes left after his death: ${script.spikesOf(npc)}" }
                     check(SHIELDED in probe.forms) { "the kill never went through his shield: ${probe.forms}" }
+                    // His loot (specs/phantom_muspah.toml [drops] table 12077) on the lair's floor, where the player can
+                    // stand: not under a spike (none are left) and inside the lair.
+                    val loot = lairObjs(scope) - floorBefore
+                    check(loot.isNotEmpty()) { "no loot on the lair's floor after his death" }
+                    println("MUSPAH-ROUTE-LOOT $loot")
                     fought = "${fight.result}; $KIT"
                     println("MUSPAH-ROUTE-FIGHT $fought")
                 }
@@ -164,8 +170,9 @@ class PhantomMuspahRouteTest {
 
     /**
      * Tips (specs/phantom_muspah.toml): "Protect from Missiles in his ranged form, swap to Magic when he charges a purple
-     * orb". The player answers each attack he starts: after a magic one Protect from Magic, else Protect from Missiles;
-     * his melee form needs neither, the player is out of his reach. Counts his attacks by style and the forms seen.
+     * orb". The player answers each attack he starts: after his orb (his magic_orb, judged as it lands) Protect from
+     * Magic, after a shot Protect from Missiles; in his melee form, which walks up and hits in reach, Protect from Melee.
+     * Counts his attacks by style and the forms seen.
      */
     private class Probe(private val scope: GameTestScope, private val boss: Npc) : CombatListener {
         private var last = "ranged"
@@ -173,8 +180,13 @@ class PhantomMuspahRouteTest {
         val forms = linkedSetOf<String>()
 
         fun prayer(npc: Npc): String {
-            forms += npc.visType.internalName.orEmpty()
-            return if (last == "magic") MAGIC_PRAYER else MISSILES_PRAYER
+            val form = npc.visType.internalName.orEmpty()
+            forms += form
+            return when {
+                form == MELEE_FORM -> MELEE_PRAYER
+                last == "magic" -> MAGIC_PRAYER
+                else -> MISSILES_PRAYER
+            }
         }
 
         override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {}
@@ -189,7 +201,26 @@ class PhantomMuspahRouteTest {
 
         override fun attackDelay(player: Player, cycles: Int) {}
 
-        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {}
+        /** His orb and his shielded shot are specials (specs/phantom_muspah.toml): no maxHit is told for them. */
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
+            if (source !== boss) return
+            when (name) {
+                "${PhantomMuspahScript.KEY}:magic_orb" -> last = "magic"
+                "${PhantomMuspahScript.KEY}:shielded_shot" -> last = "ranged"
+                else -> return
+            }
+            styles.merge(name.substringAfter(':'), 1, Int::plus)
+        }
+    }
+
+    /** Every obj on his lair's floor, as (tile, obj type) pairs. */
+    private fun lairObjs(scope: GameTestScope): Set<Pair<CoordGrid, Int>> {
+        val out = HashSet<Pair<CoordGrid, Int>>()
+        for (x in LAIR_SW.x..LAIR_NE.x) for (z in LAIR_SW.z..LAIR_NE.z) {
+            val tile = CoordGrid(x, z, 0)
+            for (obj in scope.objRepo.findAll(tile)) out += tile to obj.type
+        }
+        return out
     }
 
     private object ShownNpcInfo : NpcInfoProtocol by NoopNpcInfo {
@@ -212,6 +243,8 @@ class PhantomMuspahRouteTest {
 
         const val MISSILES_PRAYER = "protect_from_missiles"
         const val MAGIC_PRAYER = "protect_from_magic"
+        const val MELEE_PRAYER = "protect_from_melee"
+        const val MELEE_FORM = "muspah_melee"
 
         /**
          * Our estimate of how a player eats here: above his shockwave (up to 80, Strategies) with room for his next

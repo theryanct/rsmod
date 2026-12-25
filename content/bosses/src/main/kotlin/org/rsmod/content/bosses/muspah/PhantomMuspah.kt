@@ -305,7 +305,9 @@ constructor(
         if (type == HitType.Magic && accurate) corrupt(fight, target, CORRUPTION)
         when (fight.state) {
             State.Shielded -> {
-                // Soul Split: half the damage, rounded down; then the shield's own drain.
+                // Soul Split: half the damage dealt (Wiki "Soul Split": "50% of the damage inflicted"), rounded down: his
+                // shielded attacks are `hits` with as_attack (specs/phantom_muspah.toml), told with what prayer left of
+                // them. Then the shield's own drain.
                 npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + damage / 2)
                 fight.shield -= SHIELD_DRAIN
                 if (fight.shield <= 0) postShield(fight)
@@ -411,14 +413,26 @@ constructor(
         return out
     }
 
-    /** A spike comes up under [player]: knocked to the clearest tile beside, hurt, and he heals ~75% of it. */
+    /**
+     * A spike under [player], new or standing: knocked to the clearest tile beside, hurt, and he heals ~75% of it
+     * (Strategies: "Standing on a spike will knock the player back to a clear tile and heal the boss"). A new one stays.
+     */
     private fun spikeOn(fight: Fight, player: Player) {
         val tile = player.coords
-        if (under(fight.npc, tile) || tile in fight.spikeTiles) return
+        if (under(fight.npc, tile)) return
         val to = clearTileBeside(fight, tile) ?: return
         PathingEntityCommon.telejump(player, collision, to)
         spikeHit(fight, player)
-        addSpike(fight, tile)
+        if (tile !in fight.spikeTiles) addSpike(fight, tile)
+    }
+
+    /**
+     * Each tick: a player who stands on a spike is knocked off it. They may run through spikes (Wiki trivia: they "allow
+     * the player to run through them"), so only the tile a tick ends on counts.
+     */
+    private fun standingOnSpikes(fight: Fight) {
+        if (fight.spikes.isEmpty()) return
+        for (player in inside()) if (player.coords in fight.spikes) spikeOn(fight, player)
     }
 
     private fun spikeHit(fight: Fight, player: Player) {
@@ -602,6 +616,7 @@ constructor(
             val now = npc.currentMapClock + 1
             if (npc.defenceLvl < DEFENCE_FLOOR) npc.defenceLvl = DEFENCE_FLOOR
             corruptionTick(fight, now)
+            standingOnSpikes(fight)
             if (fight.homing.isNotEmpty()) {
                 if (now >= fight.homingUntil) endHoming(fight)
                 else if ((fight.homingUntil - now) % HOMING_STEP_TICKS == 0) stepHoming(fight)

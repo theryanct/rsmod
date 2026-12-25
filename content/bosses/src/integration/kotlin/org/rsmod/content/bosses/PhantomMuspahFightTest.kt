@@ -20,8 +20,12 @@ import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -65,7 +69,9 @@ import org.rsmod.routefinder.flag.CollisionFlag
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class PhantomMuspahFightTest {
-    class Deps @Inject constructor(val npcs: NpcList, val collision: CollisionFlagMap, val events: EventBus, val hitModifier: NpcHitModifier)
+    class Deps
+    @Inject
+    constructor(val npcs: NpcList, val collision: CollisionFlagMap, val events: EventBus, val locs: LocRepository, val attacks: BossSpecAttacks, val hitModifier: NpcHitModifier)
 
     @Test
     fun GameTestState.`ranged form switches at 100 damage, melee at 80 and four hits, zeros and thralls not counted`() =
@@ -102,12 +108,12 @@ class PhantomMuspahFightTest {
             script.force(boss, State.Ranged)
             hit(boss, PhantomMuspahScript.RANGED_SWITCH_DAMAGE)
             val spikes = script.spikesOf(boss)
-            check(stood in spikes) { "no spike where the player stood $stood: $spikes" }
+            check(stood in spikes && spikeLoc(deps, stood)) { "no spike where the player stood $stood: $spikes" }
             check(player.coords != stood) { "the player stayed on the spike" }
             repeat(SLAMS) { script.slamNow(boss, PhantomMuspahScript.SLAM_SPIKES) }
             val all = script.spikesOf(boss)
             check(all.none { under(boss, it) }) { "a spike under him: ${all.filter { under(boss, it) }}" }
-            val out = AROUND.map { (dx, dz) -> player.coords.translate(dx, dz) }.filter { walkable(deps, it) }
+            val out = AROUND.map { (dx, dz) -> player.coords.translate(dx, dz) }.filter { walkable(deps, it) && !spikeLoc(deps, it) }
             check(out.isNotEmpty()) { "the player at ${player.coords} is boxed in by $all" }
         }
 
@@ -120,7 +126,9 @@ class PhantomMuspahFightTest {
             repeat(SLAMS) { script.slamNow(boss, PhantomMuspahScript.SLAM_SPIKES) }
             val spikes = script.spikesOf(boss)
             check(spikes.size >= PhantomMuspahScript.SLAM_SPIKES) { "spikes: $spikes" }
-            check(spikes.all { !walkable(deps, it) }) { "a spike that blocks nothing: ${spikes.filter { walkable(deps, it) }}" }
+            check(spikes.all { spikeLoc(deps, it) }) { "a spike with no loc: ${spikes.filter { !spikeLoc(deps, it) }}" }
+            // Wiki trivia: his spikes "allow the player to run through them": they never block walking.
+            check(spikes.all { walkable(deps, it) }) { "a spike blocks walking: ${spikes.filter { !walkable(deps, it) }}" }
             script.force(boss, State.Clouds)
             advance(ticks = PhantomMuspahScript.CLOUD_HOP_TICKS * 2 + 1)
             val clouds = script.cloudsOf(boss)
@@ -129,6 +137,7 @@ class PhantomMuspahFightTest {
             advance(ticks = RESET_TICKS)
             check(!boss.isSlotAssigned) { "he stayed" }
             check(clouds.none { it.isSlotAssigned }) { "a cloud stayed" }
+            check(spikes.none { spikeLoc(deps, it) }) { "spikes left after the reset: ${spikes.filter { spikeLoc(deps, it) }}" }
             check(spikes.all { walkable(deps, it) }) { "tiles still blocked: ${spikes.filter { !walkable(deps, it) }}" }
             check(freeBefore.all { walkable(deps, it) }) { "free tiles blocked after the reset" }
         }
@@ -144,7 +153,7 @@ class PhantomMuspahFightTest {
             boss.actionDelay = Int.MAX_VALUE
             hit(boss, boss.hitpoints)
             check(boss.hitpoints <= 0) { "he lived: ${boss.hitpoints}" }
-            check(spikes.all { walkable(deps, it) }) { "spikes left at his death: ${spikes.filter { !walkable(deps, it) }}" }
+            check(spikes.isNotEmpty() && spikes.none { spikeLoc(deps, it) }) { "spikes left at his death: ${spikes.filter { spikeLoc(deps, it) }}" }
         }
 
     @Test
@@ -175,7 +184,8 @@ class PhantomMuspahFightTest {
             check(fight.state == State.Windup) { "no final stand: ${fight.state}" }
             hit(boss, boss.hitpoints)
             hit(boss, 1)
-            advance(ticks = PhantomMuspahScript.VULNERABLE_TICKS + 1)
+            // Read as it goes up: his first shielded attack comes the tick after (shieldUp) and drains 2.
+            advanceUntil({ fight.state != State.Windup }, timeoutTicks = PhantomMuspahScript.VULNERABLE_TICKS + 1) { "still winding up" }
             check(fight.state == State.Shielded) { "after a failed skip: ${fight.state}" }
             check(fight.shield == PhantomMuspahScript.SHIELD) { "shield ${fight.shield}" }
             check(boss.defenceLvl == PhantomMuspahScript.SHIELD_DEFENCE) { "defence ${boss.defenceLvl}" }
@@ -207,6 +217,70 @@ class PhantomMuspahFightTest {
             boss.defenceLvl = 60
             advance(ticks = 2)
             check(boss.defenceLvl == PhantomMuspahScript.DEFENCE_FLOOR) { "defence ${boss.defenceLvl}" }
+        }
+
+    @Test
+    fun GameTestState.`a player standing on a spike is knocked off it, hurt, and he heals`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val script = live()
+            repeat(2) { script.slamNow(boss, PhantomMuspahScript.SLAM_SPIKES) }
+            val spike = script.spikesOf(boss).first()
+            boss.hitpoints = HURT_HP
+            player.placeAt(spike)
+            advance(ticks = 3)
+            check(player.coords != spike) { "the player stayed on the spike at $spike" }
+            check(player.hitpoints <= PLAYER_HP - PhantomMuspahScript.SPIKE_MIN) { "not hurt: ${player.hitpoints}" }
+            check(boss.hitpoints > HURT_HP) { "he didn't heal: ${boss.hitpoints}" }
+            check(spikeLoc(deps, spike)) { "the spike went" }
+        }
+
+    @Test
+    fun GameTestState.`Protect from Magic put on after his orb is thrown blocks it, and it still corrupts`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val script = live()
+            val spec = BossSpecLoader.load(PhantomMuspahScript.KEY)
+            val attack = spec.attacks.single { it.name == "magic" }
+            val orb = spec.specials.single { it.name == "magic_orb" }
+            player.setBaseLevel(stats.prayer, 99)
+            var thrown = 0
+            while (script.corruptionOf(boss, player).isEmpty() && thrown++ < THROWS) {
+                player.setCurrentLevel(stats.prayer, 99)
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 0)
+                deps.attacks.runHits(boss, player, attack, orb)
+                // The prayer goes on the tick after the throw, before the orb lands.
+                advance(ticks = 1)
+                VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+                advance(ticks = ORB_LANDS)
+                check(player.hitpoints == PLAYER_HP) { "throw $thrown: the orb hit ${PLAYER_HP - player.hitpoints} through the prayer" }
+            }
+            check(script.corruptionOf(boss, player).isNotEmpty()) { "no orb landed in $THROWS throws" }
+        }
+
+    @Test
+    fun GameTestState.`Soul Split heals from the damage dealt: none through Protect from Missiles`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val script = live()
+            script.force(boss, State.Shielded)
+            boss.actionDelay = Int.MAX_VALUE
+            val fight = checkNotNull(script.fightOf(boss))
+            val spec = BossSpecLoader.load(PhantomMuspahScript.KEY)
+            val attack = spec.attacks.single { it.name == "shielded_ranged" }
+            val shot = spec.specials.single { it.name == "shielded_shot" }
+            boss.hitpoints = HURT_HP
+            player.setBaseLevel(stats.prayer, 99)
+            player.setCurrentLevel(stats.prayer, 99)
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
+            repeat(SHOTS) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                deps.attacks.runHits(boss, player, attack, shot)
+                advance(ticks = ORB_LANDS + 1)
+            }
+            check(fight.shield == PhantomMuspahScript.SHIELD - SHOTS * PhantomMuspahScript.SHIELD_DRAIN) { "his shots weren't told: shield ${fight.shield}" }
+            check(boss.hitpoints == HURT_HP) { "Soul Split healed through the prayer: ${boss.hitpoints} from $HURT_HP" }
         }
 
     @Test
@@ -268,7 +342,7 @@ class PhantomMuspahFightTest {
             repeat(3) { script.slamNow(boss, PhantomMuspahScript.SLAM_SPIKES) }
             player.teleport(walkableNear(deps, FAR_STAND))
             script.homingNow(boss)
-            check(fight.homing.size in 0..PhantomMuspahScript.HOMING_MAX) { "homing ${fight.homing.size}" }
+            check(fight.homing.size in 1..PhantomMuspahScript.HOMING_MAX) { "homing ${fight.homing.size}" }
             repeat(PhantomMuspahScript.HOMING_TICKS + 2) {
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 advance(ticks = 1)
@@ -308,6 +382,8 @@ class PhantomMuspahFightTest {
             }
         boss.infoProtocol = ObservedNpcInfo
         boss.actionDelay = Int.MAX_VALUE
+        // No natural regen: a new npc's regenClock is 0, so he would heal 1 at once (NpcRegenProcessor).
+        boss.regenClock = Int.MAX_VALUE
         checkNotNull(live().fightOf(boss)) { "his arena's spawn started no fight" }
         return boss
     }
@@ -321,14 +397,19 @@ class PhantomMuspahFightTest {
 
     /** A thrall's hit as ThrallScript queues it: the player's, typeless, its resurrect spell as the secondary obj. */
     private fun GameTestScope.thrallHit(deps: Deps, boss: Npc, damage: Int) {
-        val spell = objTypes.values.first { it.internalName == "spell_resurrect_greater_ghost" }
-        boss.queueHit(player, 1, HitType.Typeless, damage, deps.hitModifier, sourceSecondary = spell)
+        boss.queueHit(player, 1, HitType.Typeless, damage, deps.hitModifier, sourceSecondary = objs.spell_resurrect_greater_ghost)
         advance(ticks = 2)
     }
 
     private fun under(boss: Npc, at: CoordGrid): Boolean =
         at.x in boss.coords.x until boss.coords.x + PhantomMuspahScript.SIZE &&
             at.z in boss.coords.z until boss.coords.z + PhantomMuspahScript.SIZE
+
+    /** A spike of his (standing or homing) stands on [at]: the loc itself, not his script's list. */
+    private fun GameTestScope.spikeLoc(deps: Deps, at: CoordGrid): Boolean {
+        val ids = locTypes.values.filter { it.internalName == "muspah_spike" || it.internalName == "muspah_spike_follow" }.map { it.id }.toSet()
+        return deps.locs.findAll(at).any { it.id in ids }
+    }
 
     private fun walkable(deps: Deps, at: CoordGrid): Boolean =
         deps.collision[at.x, at.z, at.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) == 0
@@ -372,6 +453,11 @@ class PhantomMuspahFightTest {
         const val CLOCK_WARMUP = 10
         const val SLAMS = 8
         const val HURT_HP = 100
+        /** Throws until one orb passes his accuracy roll; and his shielded shots, each told as an attack. */
+        const val THROWS = 30
+        const val SHOTS = 8
+        /** Past his projectile's flight from the player's tile (a few tiles off). */
+        const val ORB_LANDS = 5
         const val FREE_SAMPLE = 40
         /** The arena's inside check (4 ticks) and the reset, with room. */
         const val RESET_TICKS = 8
