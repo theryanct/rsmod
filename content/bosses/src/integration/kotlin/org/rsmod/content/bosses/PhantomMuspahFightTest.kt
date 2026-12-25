@@ -53,7 +53,9 @@ import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.script.onEvent
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
@@ -393,6 +395,43 @@ class PhantomMuspahFightTest {
             check(boss.coords.x >= SPAWN.x && boss.coords.z >= SPAWN.z) { "ended at ${boss.coords}, not north-east of $SPAWN" }
         }
 
+    /**
+     * Wiki "Phantom Muspah": in Lightning Clouds he "will rapidly teleport around the arena, leaving behind lightning
+     * clouds" (the Teleporting form's only max hit is the cloud's, 20): no attack of his own. A player attacking him
+     * for real (op 2) through the clouds gets none back until they end; his hold isn't the test's.
+     */
+    @Test
+    fun GameTestState.`attacked for real in his clouds he makes no attack until they end`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, AttackRecorder::class) { deps ->
+            val boss = enter(deps)
+            val script = live()
+            script.force(boss, State.Ranged)
+            val fight = checkNotNull(script.fightOf(boss))
+            boss.actionDelay = 0
+            player.setBaseLevel(stats.attack, 99)
+            player.setCurrentLevel(stats.attack, 99)
+            script.force(boss, State.Clouds)
+            attacks.clear()
+            val start = boss.hitpoints
+            var ticks = 0
+            while (fight.state == State.Clouds && ticks < CLOUD_TICKS) {
+                if (ticks % CLICK_TICKS == 0) player.opNpc2(boss)
+                ticks++
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+            }
+            check(fight.state != State.Clouds) { "the clouds never ended" }
+            check(attacks.isEmpty()) { "he attacked in his clouds: ${attacks.size}" }
+            check(boss.hitpoints < start) { "the player's attacks never hit him in the clouds" }
+        }
+
+    /** Every attack of his (NvPCombat's NpcAttackHitEvent). */
+    class AttackRecorder : PluginScript() {
+        override fun ScriptContext.startup() {
+            onEvent<NpcAttackHitEvent> { if (npc.type.internalName == PhantomMuspahScript.MAIN) attacks += this }
+        }
+    }
+
     @Test
     fun GameTestState.`the homing spikes harden after 34 ticks`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -517,6 +556,9 @@ class PhantomMuspahFightTest {
         /** specs/phantom_muspah.toml exit land: the Ghorrock Dungeon. */
         val OUTSIDE = CoordGrid(2909, 10317)
         val AROUND = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, 1 to -1, -1 to 1, -1 to -1)
+        val attacks = mutableListOf<NpcAttackHitEvent>()
+        /** The player's Attack click again every few ticks (he hops). */
+        const val CLICK_TICKS = 3
         const val AIM_SLACK = 3
         /** The click's walk, the spike's check at the next tick's start, its hit a tick later, and room after. */
         const val SPIKE_WATCH_TICKS = 6
