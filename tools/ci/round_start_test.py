@@ -591,6 +591,38 @@ g = Fake(statuses=[], runs={r.FOCUSED: [{"id": 5, "workflow": r.FOCUSED, "status
 rc, out = go_hand(g)
 want("must fail: start by hand twice through GitHub: the second dispatches nothing (no ticket-checks either)",
      rc == 0 and g.sent == [])
+class NoTicketAppears(Fake):
+    """ticket-checks is dispatched but never listed; focused and strict are."""
+    def dispatch(self, wf, ref, fields):
+        if wf != r.TICKET:
+            return Fake.dispatch(self, wf, ref, fields)
+        self.sent.append((wf, ref, dict(fields)))
+
+
+OLD_TICKET = {"id": 5, "workflow": r.TICKET, "status": "completed", "conclusion": "success"}
+g = NoTicketAppears(statuses=[], runs={r.TICKET: [dict(OLD_TICKET)]})
+rc, out = go_hand(g)
+want("must fail (S3): an older ticket-checks run on the tree is not taken for the new one: red when the new one is"
+     " never listed", rc == 1 and len(g.sent) == 3 and any("not listed yet" in x for x in out))
+g = Fake(statuses=[], runs={r.TICKET: [dict(OLD_TICKET)]})
+rc, out = go_hand(g)
+want("S3: an older ticket-checks run on the tree and the new one listed: green", rc == 0 and len(g.sent) == 3)
+class TicketUnread(Fake):
+    """Only the ticket-checks runs on the tree can't be read; focused and strict read fine."""
+    def runs_on_tree(self, wf, tree, sha=None):
+        if wf == r.TICKET:
+            raise r.GhError("rate limited")
+        return Fake.runs_on_tree(self, wf, tree, sha)
+
+
+g = TicketUnread(statuses=[])
+rc, out = go_hand(g)
+want("must fail (S3): only the ticket-checks runs unreadable: refused before any dispatch, and said",
+     rc == 1 and g.sent == [] and any("ticket-checks runs on this tree could not be read" in x for x in out))
+g = TicketUnread(statuses=[])
+rc, out = go_hand(g, dry=True)
+want("S3: --dry-run never reads the ticket-checks runs (says what it would dispatch, sends nothing)",
+     rc == 0 and g.sent == [] and any("would dispatch " + r.TICKET in x for x in out))
 g = Fake(statuses=[], branches=("item/duke-sucellus",))
 rc, out = go_hand(g, facts=(DUKE, "full", [], QUESTS, PLAYS, DUKE_PRESENT))
 want("start by hand on Duke's mode=full R: the say line first, then focused, strict, ticket-checks on its branch",
