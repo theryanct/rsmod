@@ -63,7 +63,15 @@ class KaruulmHeat @Inject constructor(private val diaries: AchievementDiaries) :
         /** The Tasakaal's chamber the elevator lands in (1311,10188): the one cool room. */
         private val ENTRANCE_CHAMBER = Box(1303, 1320, 10185, 10214, 0)
 
-        fun inHeat(coords: CoordGrid): Boolean = DUNGEON.any { it.contains(coords) } && !ENTRANCE_CHAMBER.contains(coords)
+        /**
+         * The Forsaken Tower's basement (x 1374-1390, z 10216-10231): a different place, a quest area, that level 0's
+         * box reaches into on its west side (x 1374-1380). Never part of the dungeon's heat.
+         */
+        private val FORSAKEN_TOWER_BASEMENT = Box(1374, 1390, 10216, 10231, 0)
+
+        private val COOL = listOf(ENTRANCE_CHAMBER, FORSAKEN_TOWER_BASEMENT)
+
+        fun inHeat(coords: CoordGrid): Boolean = DUNGEON.any { it.contains(coords) } && COOL.none { it.contains(coords) }
     }
 
     private class Box(val minX: Int, val maxX: Int, val minZ: Int, val maxZ: Int, val level: Int) {

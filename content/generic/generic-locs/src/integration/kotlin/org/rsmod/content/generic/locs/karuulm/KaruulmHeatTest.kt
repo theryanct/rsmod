@@ -19,7 +19,8 @@ import org.rsmod.map.CoordGrid
 /**
  * The Karuulm Slayer Dungeon's heat (Wiki "Karuulm Slayer Dungeon"): 4 damage every tick beyond the entrance
  * chamber, the Hydra's chamber too, unless the player wears boots of stone, boots of brimstone or granite boots, or
- * claimed the Elite Kourend & Kebos Diary's reward. The entrance chamber and the world outside never burn.
+ * claimed the Elite Kourend & Kebos Diary's reward. The entrance chamber, the Forsaken Tower's basement (a different
+ * place, beside the dungeon) and the world outside never burn.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class KaruulmHeatTest {
@@ -63,9 +64,9 @@ class KaruulmHeatTest {
         }
 
     @Test
-    fun GameTestState.`the entrance chamber and the world outside never burn`() =
+    fun GameTestState.`the entrance chamber, the Forsaken Tower basement and the world outside never burn`() =
         runGameTest(KaruulmHeat::class, PlayerHitScript::class) {
-            for (at in listOf(ELEVATOR_LANDING, LUMBRIDGE)) {
+            for (at in listOf(ELEVATOR_LANDING, FORSAKEN_TOWER_BASEMENT, LUMBRIDGE)) {
                 val lost = hpLost(at)
                 check(lost == 0) { "$at: lost $lost hp" }
             }
@@ -92,6 +93,9 @@ class KaruulmHeatTest {
 
         /** The Hydra's spawn (jmaow HydraFight). */
         val HYDRA_CHAMBER = CoordGrid(1364, 10265, 0)
+
+        /** The Forsaken Tower's basement, inside the dungeon's level 0 box: between its prison doors (1378,10223/10227). */
+        val FORSAKEN_TOWER_BASEMENT = CoordGrid(1377, 10225, 0)
 
         val LUMBRIDGE = CoordGrid(3222, 3218, 0)
     }
