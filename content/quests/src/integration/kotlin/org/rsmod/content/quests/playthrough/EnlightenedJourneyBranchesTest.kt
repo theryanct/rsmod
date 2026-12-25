@@ -46,6 +46,57 @@ class EnlightenedJourneyBranchesTest {
             }
         )
 
+    /**
+     * All five materials handed in, the chat closed at the menu after the last one: the items are gone, so the
+     * hand-in counts (stage 80) and the twelve willow branches weave the basket on the frame.
+     */
+    @Test
+    fun GameTestState.`the chat closed after the last hand-in still lets the frame take the branches`() =
+        runPlaythrough(
+            playthrough(ENLIGHTENED_JOURNEY, EnlightenedJourney::class) {
+                forceState(EnlightenedJourney.EXPEDITION)
+                give("yellowdye")
+                give("reddye")
+                give("zep_sandbag", 8)
+                give("silk", 10)
+                give("bowl_empty")
+                talk(
+                    "zep_piccard",
+                    at = AUGUSTE,
+                    options = listOf("Yes, I want to give you some items.", "Dye.", "Sandbags.", "Silk.", "Bowl."),
+                    closeAt = CloseAt.AfterPages(0),
+                )
+                expectVarbit("zep_bowl", 1)
+                expectNotCarrying("bowl_empty")
+                expectState(EnlightenedJourney.HANDED_IN)
+                give("willow_branch", 12)
+                useOnLoc("willow_branch", "zep_basket_metal_frame", near = AUGUSTE, radius = 10, expectDialogue = true)
+                expectState(EnlightenedJourney.BASKET)
+                expectNotCarrying("willow_branch")
+            }
+        )
+
+    /**
+     * A character saved at stage 70 with every material handed in (the chat closed after the last hand-in, before the
+     * fix): the frame takes the branches all the same.
+     */
+    @Test
+    fun GameTestState.`a character left at 70 with all five handed in can weave the basket`() =
+        runPlaythrough(
+            playthrough(ENLIGHTENED_JOURNEY, EnlightenedJourney::class) {
+                forceState(EnlightenedJourney.EXPEDITION)
+                setVarbit("zep_rdye", 1)
+                setVarbit("zep_ydye", 1)
+                setVarbit("zep_sandbags", 8)
+                setVarbit("zep_silk", 10)
+                setVarbit("zep_bowl", 1)
+                give("willow_branch", 12)
+                useOnLoc("willow_branch", "zep_basket_metal_frame", near = AUGUSTE, radius = 10, expectDialogue = true)
+                expectState(EnlightenedJourney.BASKET)
+                expectNotCarrying("willow_branch")
+            }
+        )
+
     private companion object {
         val AUGUSTE = coords("0_43_52_58_28")
 
