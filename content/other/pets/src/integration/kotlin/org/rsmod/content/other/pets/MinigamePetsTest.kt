@@ -58,7 +58,7 @@ class MinigamePetsTest {
 
     private companion object {
         /** Appended after the reward block: LATE_BOSS_PETS, LATE_REWARD_PETS (pets.py), then the bosses built since. */
-        val LATE_PETS = listOf("skotos", "herbi", "scurry", "butch", "moxi", "baron", "nid")
+        val LATE_PETS = listOf("skotos", "herbi", "scurry", "butch", "moxi", "baron", "nid", "muphin")
         val REWARD_PETS =
             listOf(
                 "pet_penance_queen",

@@ -33,10 +33,6 @@ main = "duke_sucellus_awake"
 variants = []
 size = 7
 respawn_ticks = 20
-# His own death (npc_duke_sucellus01_death_01, npcs.toml) has no frame data in the cache (rig 2134, all ten of his
-# seqs): estimate 5, as Vardorvis and Amoxliatl (the Wiki: he "remains 'dead' for a few seconds"). npc_anim_skeletons_allow.tsv
-# names this line.
-death_ticks = 5
 aggressive = true
 
 [stats.normal]

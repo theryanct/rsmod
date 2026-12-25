@@ -706,7 +706,11 @@ constructor(
             }
             if (hit.prayerAtLanding && delay > 1) {
                 queues.add(delay - 1) {
-                    if (npc.isSlotAssigned && npc.hitpoints > 0 && target.isSlotAssigned) target.queueHit(npc, 1, hit.type, damage, modifier = hit.modifier)
+                    if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !target.isSlotAssigned) return@add
+                    val sent = target.queueHit(npc, 1, hit.type, damage, modifier = hit.modifier)
+                    // With `as_attack`, told as it lands, with what the prayer then left of it (the Phantom Muspah's
+                    // magic). Amoxliatl's icicle, the only other one, has no `as_attack`: nothing changes for her.
+                    if (asAttack) eventBus.publish(NpcAttackHitEvent(npc, target, hit.type, sent.damage, landed))
                 }
                 continue
             }

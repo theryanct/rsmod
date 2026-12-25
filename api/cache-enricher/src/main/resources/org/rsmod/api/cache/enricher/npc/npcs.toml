@@ -46580,22 +46580,62 @@ examine = 'A creature of nightmares.'
 [[config]]
 npc = 'muspah'
 examine = 'Imagination gone wild.'
+# His own rig (npc_anim_skeletons.py): his magic attack (his ranged form attacks with it too); his rig has no block seq, so defend is his idle. His death npc_muspah_death_01 is a keyframe seq: its keyframe range, 0..210 client cycles, is 7 ticks.
+attack_anim = 9918
+defend_anim = 9913
+death_anim = 9939
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
+defence_light = 56 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 56
+defence_heavy = 56
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 65
 
 [[config]]
 npc = 'muspah_melee'
 examine = 'Imagination gone wild.'
+# His own rig (npc_anim_skeletons.py): his melee punch; his rig has no block seq, so defend is his idle. His death npc_muspah_death_01 is a keyframe seq: its keyframe range, 0..210 client cycles, is 7 ticks.
+attack_anim = 9920
+defend_anim = 9913
+death_anim = 9939
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
+defence_light = 261 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 261
+defence_heavy = 261
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 65
 
 [[config]]
 npc = 'muspah_soulsplit'
 examine = 'Imagination gone wild.'
+# His own rig (npc_anim_skeletons.py): his shielded form's attack; his rig has no block seq, so defend is his idle. His death npc_muspah_death_01 is a keyframe seq: its keyframe range, 0..210 client cycles, is 7 ticks.
+attack_anim = 9918
+defend_anim = 9913
+death_anim = 9939
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
+defence_light = 56 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 56
+defence_heavy = 56
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 65
 
 [[config]]
 npc = 'muspah_final'
 examine = 'Imagination gone wild.'
+# His own rig (npc_anim_skeletons.py): his post-shield form's attack; his rig has no block seq, so defend is his idle. His death npc_muspah_death_01 is a keyframe seq: its keyframe range, 0..210 client cycles, is 7 ticks.
+attack_anim = 9918
+defend_anim = 9913
+death_anim = 9939
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
+defence_light = 56 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 56
+defence_heavy = 56
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 65
 
 [[config]]
 npc = 'muspah_teleport_quest'
@@ -46604,7 +46644,17 @@ examine = 'A creature of nightmares.'
 [[config]]
 npc = 'muspah_teleport'
 examine = 'Imagination gone wild.'
+# His own rig (npc_anim_skeletons.py): his teleport form's attack; his rig has no block seq, so defend is his teleport appear. His death npc_muspah_death_01 is a keyframe seq: its keyframe range, 0..210 client cycles, is 7 ticks.
+attack_anim = 9930
+defend_anim = 9932
+death_anim = 9939
 freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
+defence_light = 56 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 56
+defence_heavy = 56
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 65
 
 [[config]]
 npc = 'muspah_projectile'
