@@ -71,6 +71,33 @@ class BankTransferQueryTest {
         assertEquals(Obj(purple_sweets, vars = 32), invInventory[0])
     }
 
+    /** Negative vars (a full toxic blowpipe: 16,383 scales in bits 18-31): withdrawn apart, vars kept. */
+    @Test
+    fun `transfer two objs with negative vars to inv keeps them apart`() {
+        val full = (16383 shl 18) or (16383 shl 4) or 9
+        val other = (8192 shl 18) or (1 shl 4) or 1
+        check(full < 0 && other < 0)
+        val bankInventory = bank()
+        val invInventory = inv()
+        bankInventory[2] = Obj(purple_sweets, vars = full)
+        bankInventory[3] = Obj(purple_sweets, vars = other)
+        val result = transaction {
+            val bank = select(bankInventory)
+            val inv = select(invInventory)
+            transfer {
+                from = bank
+                into = inv
+                fromSlot = 2
+                count = Int.MAX_VALUE
+            }
+        }
+        assertNull(result.err)
+        assertTrue(result.success)
+        assertEquals(Obj(purple_sweets, vars = full), invInventory[0])
+        assertEquals(Obj(purple_sweets, vars = other), invInventory[1])
+        assertEquals(2, invInventory.occupiedSpace())
+    }
+
     @Test
     fun `fail transfer when obj is not found`() {
         val bankInventory = bank()

@@ -17,6 +17,7 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
@@ -79,6 +80,23 @@ class ToxicBlowpipeTest {
             assertEquals("Darts: None. Scales: 10 (0.1%).", ToxicBlowpipe.checkText(none, deps.objTypes))
             assertTrue(runCatching { Blowpipes.vars(0, Blowpipes.MAX + 1, null, 0) }.isFailure) { "over 16,383 scales taken" }
             assertTrue(runCatching { Blowpipes.vars(0, 1, obj(deps, "rune_dart_p"), 1) }.isFailure) { "a poisoned dart taken" }
+        }
+
+    /**
+     * The cache as the Wiki has it: the loaded one is untradeable and off the Grand Exchange (Infobox: tradeable2 and
+     * exchange2 No), so the shops' "You can't sell this item." and the Exchange's refusal keep its load; the empty one
+     * trades. Both loaded ones ask 75 Ranged to wield ("requires 75 Ranged to wield").
+     */
+    @Test
+    fun GameTestState.`a loaded one never trades and asks 75 ranged, as the cache says`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            for (name in listOf("toxic_blowpipe_loaded", "toxic_blowpipe_loaded_ornament")) {
+                val type = obj(deps, name)
+                assertTrue(!type.tradeable && !type.stockmarket) { "$name tradeable ${type.tradeable} exchange ${type.stockmarket}" }
+                assertEquals(stats.ranged.id, type.paramOrNull(params.statreq1_skill)?.id, "$name: the skill it asks")
+                assertEquals(75, type.paramOrNull(params.statreq1_level), "$name: the level")
+            }
+            assertTrue(obj(deps, "toxic_blowpipe").stockmarket, "the empty one is on the Exchange")
         }
 
     @Test
@@ -246,15 +264,19 @@ class ToxicBlowpipeTest {
     private fun GameTestScope.slotOf(deps: Deps, name: String): Int? =
         player.inv.indices.firstOrNull { slot -> player.inv[slot]?.let { deps.objTypes[it].internalName } == name }
 
+    /*
+     * No tick after a click: these handlers run at once, and each tick (advance) starts by clearing the messages the
+     * client captured, so a tick here would drop the message the test then looks for.
+     */
+
     /** The inventory's Use of [selected] on [target]. */
     private fun GameTestScope.use(deps: Deps, selected: Int, target: Int) {
         val a = deps.objTypes[checkNotNull(player.inv[selected])]
         val b = deps.objTypes[checkNotNull(player.inv[target])]
         player.withProtectedAccess { deps.heldU.interact(this, player.inv, a, selected, b, target) }
-        advance(ticks = 2)
     }
 
-    /** The inventory's op [op] (1-5) on [slot]. */
+    /** The inventory's op [op] (3-5) on [slot]. */
     private fun GameTestScope.op(op: Int, slot: Int = 0) {
         player.withProtectedAccess {
             when (op) {
@@ -263,14 +285,13 @@ class ToxicBlowpipeTest {
                 else -> opHeld5(slot)
             }
         }
-        advance(ticks = 2)
     }
 
-    /** The chat menu's [option] (1 = the first). */
+    /** The chat menu's [option] (1 = the first): the answer is read in the next tick, whose messages stay. */
     private fun GameTestScope.answer(deps: Deps, option: Int) {
         val button = CombinedId(components.chatmenu_pbutton.interfaceId, components.chatmenu_pbutton.component)
         client.queue(deps.resume, ResumePauseButton(button, option))
-        advance(ticks = 2)
+        advance(ticks = 1)
     }
 
     private fun GameTestScope.varp(state: GameTestState, name: String, value: Int) =

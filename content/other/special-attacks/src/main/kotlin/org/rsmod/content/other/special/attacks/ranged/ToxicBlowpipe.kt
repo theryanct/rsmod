@@ -35,6 +35,7 @@ import org.rsmod.api.weapons.RangedWeapon
 import org.rsmod.api.weapons.WeaponAttackManager
 import org.rsmod.api.weapons.WeaponMap
 import org.rsmod.api.weapons.WeaponRepository
+import org.rsmod.content.skills.magic.utility.AlchemyHooks
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
@@ -70,8 +71,11 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *
  * Not built (the Wiki's, named): venom on the target (the npc venom item); PvP's attack speed of 4; the dragon darts'
  * own projectile from it (no spotanim for it in the cache's names); ammo picked up going back in, and the setting for
- * it; charges falling out at an unprotected death; the bank's Configure-Charges; the 1% scales and 100 darts warnings
- * (their text); 0 damage in Barbarian Assault. Authored (no source quoted): every message below; the heal when the
+ * it; Zulrah's scales picked up going in ("automatically be added ... when picked up"); making it from a tanzanite fang
+ * with a chisel (78 Fletching); charges falling out at an unprotected death; the bank's Configure-Charges; the 1% scales and 100 darts warnings
+ * (their text); 0 damage in Barbarian Assault. The loaded one never trades: the cache marks it untradeable and off
+ * the Grand Exchange, which the shops and the Exchange already refuse. Authored (no source quoted): every message below;
+ * alchemy refused on a loaded one (the Wiki is silent; it would take the load with it); the heal when the
  * special is fired, not when it lands; the blazing blowpipe's special plays its normal attack animation (the cache
  * names no special animation for it).
  */
@@ -154,7 +158,13 @@ internal class BlowpipeShooter(
             }
         }
         if (random.of(SCALE_SAVE) != 0) scales--
-        player.worn[Wearpos.RightHand.slot] = ToxicBlowpipe.holding(blowpipe, scales, dart, darts)
+        val after = ToxicBlowpipe.holding(blowpipe, scales, dart, darts)
+        if (after.id != blowpipe.id) {
+            // Emptied: the empty blowpipe in hand, and the player's look rebuilt for it.
+            player.righthand = after
+        } else {
+            player.worn[Wearpos.RightHand.slot] = after
+        }
     }
 
     private companion object {
@@ -297,6 +307,8 @@ constructor(private val objTypes: ObjTypeList, private val objRepo: ObjRepositor
         onOpHeld4(BlowpipeObjs.blazing_empty) { revert(it.slot) }
         onOpHeldU(BlowpipeObjs.kit, BlowpipeObjs.toxic_empty) { applyKit() }
         for (loaded in Blowpipes.LOADED) onOpHeldU(BlowpipeObjs.kit, loaded) { mes(KIT_NEEDS_EMPTY) }
+        // Alchemy would take the scales and darts with it: a loaded one is refused (an estimate, the Wiki is silent).
+        AlchemyHooks.override { _, obj, _ -> if (Blowpipes.LOADED.any { it.id == obj.id }) AlchemyHooks.Answer.Refuse(NO_ALCHEMY) else null }
     }
 
     /** The worn Check (the cache's wear op labelled Check). */
@@ -429,6 +441,7 @@ constructor(private val objTypes: ObjTypeList, private val objRepo: ObjRepositor
         public const val UNCHARGE_WARNING: String = "If you uncharge the blowpipe, all scales and darts will fall out."
         public const val DARTS_NEED_SCALES: String = "Your blowpipe needs to be charged with Zulrah's scales before you can load it with darts."
         public const val KIT_NEEDS_EMPTY: String = "The blowpipe must be emptied of scales and darts first."
+        public const val NO_ALCHEMY: String = "You need to uncharge the blowpipe before you can do that."
     }
 }
 

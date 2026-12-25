@@ -7,6 +7,7 @@ dependencies {
     implementation(projects.api.pluginCommons)
     implementation(projects.api.specials)
     implementation(projects.api.weapons)
+    implementation(projects.content.skills.magic.utility)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.specials)
