@@ -16,7 +16,9 @@ import json, os, re, sys
 
 allfood_path, ids_path, sym_dir, cache_dir, out_path, log_path = sys.argv[1:7]
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "npc-anims"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from jagcache import Cache
+from food_heals import BAD, heal_cell
 
 text = json.load(open(allfood_path, encoding="utf-8"))["parse"]["wikitext"]["*"]
 item_ids = json.load(open(ids_path, encoding="utf-8"))
@@ -27,7 +29,6 @@ for line in open(os.path.join(sym_dir, "obj.sym"), encoding="utf-8"):
         sym[int(p[0])] = p[1]
 by_name = {v: k for k, v in sym.items()}
 objs = Cache(cache_dir).group_files(2, 10)
-BAD = re.compile(r"placeholder|cert_|_cert|dummy|fake|league|deadman|br_|trail_|tut|^keg_|^brutal_")
 
 
 def iops(obj_id):
@@ -70,14 +71,15 @@ for row in re.split(r"\n\|-\n", text):
         continue
     name = m.group(1).strip()
     cells = row.split("\n|")
-    heal_cell = cells[1] if len(cells) > 1 else ""
-    heal_cell = re.sub(r"data-sort-value=[^|]*\|", "", heal_cell).strip()
-    hm = re.match(r"^(\d+)\s*(?:\D+\s*(\d+))?", heal_cell)
-    if not hm:
-        log.append(f"skip\t{name}\theal={heal_cell[:30]}")
+    cell = cells[1] if len(cells) > 1 else ""
+    read = heal_cell(cell)
+    if not read:
+        log.append(f"skip\t{name}\theal={cell.strip()[:30]}")
         continue
-    per_bite = int(hm.group(1))
-    bites = int(hm.group(2)) if hm.group(2) else 1
+    per_bite, bites, rule = read
+    if rule:
+        # A range, a share of the Hitpoints level or a formula: the lowest heal here, the real one in FoodRules.
+        log.append(f"rule\t{name}\theal={cell.strip()[:40]}")
     ids = item_ids.get(name) or item_ids.get(name[:1].upper() + name[1:]) or []
     matched = False
     for obj_id in ids:

@@ -6,6 +6,7 @@ origin/main's merge base and of the release, and only what the release ADDS coun
 
 The scan can't see every way a handler is attached. Taught here: the boss specs' [arena] options, agility.tsv, and SWEEPS. A sweep
 counts only while its code is still in the sources it judges. Anything else it can't see is RED: teach it here, with a test.
+The built area is judged per square as the running server's C1 does (type_level_area, 12-25: Lieve McCracken's Talk-to).
 
   op_new.py scan <sources> <cache> <out.json>    one scan, in a process of its own (the scan keeps global state)
 """
@@ -44,6 +45,18 @@ SWEEPS = [
     ("content/skills/crafting/src/main/kotlin/org/rsmod/content/skills/crafting/Tanning.kt",
      ("for ((npc, tier) in TanningNpcs.tiers)", "onOpNpc3(npc) { open(tier, npc) }"),
      "npc", ("trade", "tan-hides"), r'val \w+ = find\("(\w+)"\)'),
+    # Fishing binds every "Fishing spot" npc type's ops by FishingMethod.resolve. Taught narrow: only the "memberfish"
+    # spots' Big Net and Harpoon (generic(): big net -> BigNet; harpoon -> SharkHarpoon for memberfish), and only while
+    # the loop, the skips and both rules are in the code. The names are cache types, so a pattern ("like", regex) on the
+    # internal name, without the Fishing Contest's and the unsupported spots.
+    ("content/skills/fishing/src/main/kotlin/org/rsmod/content/skills/fishing/scripts/Fishing.kt",
+     ("for (type in npcTypes.values)", 'name.equals("Fishing spot", ignoreCase = true)',
+      "UNSUPPORTED_SPOTS.any { type.internalName.orEmpty().contains(it) }",
+      "type.internalName.orEmpty().startsWith(CONTEST_SPOT_PREFIX)",
+      "FishingMethod.resolve(op, ops, type.internalName.orEmpty()) ?: continue", "registerOp(type, index + 1, method)",
+      '"big net" -> BigNet', 'if ("big net" in spotOps || internalName.contains("memberfish")) SharkHarpoon'),
+     "npc", ("big net", "harpoon"),
+     ("like", r"^(?!0_41_53_)(?!.*(?:minnow|camdozaal|tempoross|lanternfish|fairy2_fakefish|aldarin_special)).*memberfish")),
 ]
 
 
@@ -73,7 +86,10 @@ def sweeps(root):
         if code is None:
             continue  # missing, or comments that can't be stripped safely: no sweep counts (fails closed)
         if all(m in code for m in marks):
-            out.append((kind, labels, None if names is None else set(re.findall(names, code))))
+            if isinstance(names, tuple):  # ("like", regex): the types whose internal name it matches
+                out.append((kind, labels, re.compile(names[1])))
+            else:
+                out.append((kind, labels, None if names is None else set(re.findall(names, code))))
     return out
 
 
@@ -503,7 +519,15 @@ def bare(name):
 
 def swept(kind, name, label, found, child_names=()):
     names = {bare(name), *child_names}
-    return any(kind == k and label.strip().lower() in labels and (only is None or names & only) for k, labels, only in found)
+
+    def named(only):
+        if only is None:
+            return True
+        if isinstance(only, re.Pattern):
+            return any(only.search(n) for n in names)
+        return bool(names & only)
+
+    return any(kind == k and label.strip().lower() in labels and named(only) for k, labels, only in found)
 
 
 def square(at):
@@ -523,6 +547,26 @@ def new_gaps(base, head, known_base, known_head):
         elif row["n"] > old["n"] and k in known_head and len(known_head[k]) <= len(known_base.get(k, ())):
             out.append({**row, "more": row["n"] - old["n"]})
     return out
+
+
+def type_level_area(b):
+    """The built area as the running server's C1 judges it (area A: a square with a placed loc or npc whose type, or a
+    multi child, has a type-level handler), for every square, whatever the scanned tree's op_coverage.py.
+
+    Long run 51763787443 (12-25): the Kraken's cave entrance bind made map square 9016 built, and the running server
+    listed Lieve McCracken's Talk-to there; this scan said nothing. op_coverage.py's static loop took each square once
+    (`if sq in sq_b: continue`): a square whose first scripted placement is only content-group scripted went into B and
+    was never looked at again (on that release: 358 A squares where 633 qualify). op_coverage.built_areas no longer
+    does that, but a base tree from before that fix still would: both scans must judge alike, so this stays.
+
+    Called after every bind is in (scan_specs runs before that loop): from then on the scan's Binds answers any_type()
+    for type-level binds only, so the loop's B check is the A check. any_type() has no other caller; handled() asks
+    has(), untouched. Fails closed: a Binds without the `by` map or `any_type` this relies on stops the scan, and a
+    scan that stops is RED."""
+    by = getattr(b, "by", None)
+    if not isinstance(by, dict) or not callable(getattr(b, "any_type", None)):
+        raise SystemExit("op_coverage's Binds has no `by` map or no any_type(): the built area can't be read; teach op_new.py")
+    b.any_type = lambda kind, tid, level="type": level == "type" and bool(by.get((kind, level, tid)))
 
 
 def scan(root, cache, out):
@@ -570,6 +614,7 @@ def scan(root, cache, out):
         for kind, tid, slot, f in binds:
             b.add(kind, (kind, tid), slot, f)
         bind_agility(root, b, types, syms, unread)
+        type_level_area(b)
         return n
 
     oc.scan_specs = with_arenas
