@@ -464,8 +464,15 @@ def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print, b
         plan.append((FOCUSED, d["focused"]))
     if d["strict"]:
         plan.append((STRICT, {"filter": d["strict"]}))
+    older_tickets = set()
     if d.get("ticket"):
         plan.append((TICKET, {}))
+        # Review S3 (12-25): an older ticket-checks run on the tree must not be taken for the one dispatched now.
+        try:
+            older_tickets = {r["id"] for r in gh.runs_on_tree(TICKET, tree, sha)}
+        except (GhError, KeyError, TypeError, ValueError) as e:
+            out(f"ROUND-START refuse {sha[:9]}: the ticket-checks runs on this tree could not be read: {e}")
+            return 1
     for wf, fields in plan:
         out(f"ROUND-START {'would dispatch' if dry_run else 'dispatch'} {wf} on {d['ref']} {sha[:9]}: {fields}")
         if not dry_run:
@@ -477,7 +484,7 @@ def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print, b
     if dry_run:
         return 0
     # Wait until GitHub lists them, so a second trigger (queued behind this one) sees them and starts nothing.
-    before = {r["id"] for r in existing}
+    before = {r["id"] for r in existing} | older_tickets
     for _ in range(max(1, wait // 5)):
         try:
             seen = {wf for wf, _ in plan if {x["id"] for x in gh.runs_on_tree(wf, tree, sha)} - before}
