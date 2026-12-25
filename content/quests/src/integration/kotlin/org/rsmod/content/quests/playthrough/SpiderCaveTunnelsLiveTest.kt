@@ -2,10 +2,10 @@ package org.rsmod.content.quests.playthrough
 
 import java.io.File
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.config.Constants
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -20,9 +20,9 @@ import org.rsmod.routefinder.reach.ReachStrategy
 /**
  * The Morytania Spider Cave's web tunnels (SpiderCaveWebTunnels), played for real: every live script loaded, the map's
  * own objects and collision. Each tunnel end is clicked from the other end's landing, beside the tunnel: the player
- * walks to it and lands past the pair, so every tunnel goes both ways. The maze tunnel (rancour's maze, not built) and
- * Araxxor's tunnel (his arena, a later item) are clicked from a tile in their reach: each says its line and moves
- * nobody.
+ * walks to it and lands past the pair, so every tunnel goes both ways. The maze tunnel (rancour's maze, not built) is
+ * clicked from a tile in its reach: it says its line and moves nobody. Araxxor's tunnel (bosses specs/araxxor.toml, its
+ * Squeeze-through form placed as a stand-in) takes the player into his chamber, where the arena spawns him.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class SpiderCaveTunnelsLiveTest {
@@ -63,19 +63,36 @@ class SpiderCaveTunnelsLiveTest {
         }
 
     @Test
-    fun GameTestState.`araxxor's tunnel says nothing interesting happens and moves nobody`() =
+    fun GameTestState.`araxxor's tunnel takes the player into his chamber, where he spawns`() =
         world { bot ->
             val start = bot.beside(BOSS_TUNNEL)
             bot.run("tele ${start.x} ${start.z} 0")
             check(player.coords == start) { "no tele to $start: at ${player.coords}" }
-            bot.press(BOSS_TUNNEL)
-            var told = false
-            repeat(WAIT_TICKS) {
+            // Stand-ins are placed at startup and on login, and this world copies a zone's locs only as the zone loads (the
+            // tele above): a relog places it, as AraxxorStrictRouteTest does.
+            relog()
+            repeat(2) { advance() }
+            check(player.coords == start) { "the relog moved the player to ${player.coords}" }
+            // The world's own loc there: the spec's stand-in (araxxor_boss_tunnel_op), not the cache's multiloc.
+            val tunnel = findLocs(BOSS_TUNNEL).firstOrNull { it.coords == BOSS_TUNNEL && locTypes[it].internalName == BOSS_TUNNEL_OP }
+            checkNotNull(tunnel) { "no $BOSS_TUNNEL_OP at $BOSS_TUNNEL: ${findLocs(BOSS_TUNNEL).map { locTypes[it].internalName }}" }
+            // specs/araxxor.toml [arena] requires Priest in Peril done (priestperil 60): the player has it, as a real
+            // player who may go in does.
+            player.setVarp(PlaythroughTypes.varps.values.first { it.internalName == "priestperil" }, PRIEST_IN_PERIL_DONE)
+            player.opLoc1(BoundLocInfo(tunnel, locTypes[tunnel]))
+            var waited = 0
+            val messages = ArrayList<String>()
+            while (player.coords != CHAMBER_LAND && waited++ < CROSS_TICKS) {
                 advance()
-                if (!told) told = runCatching { assertMessageSent(Constants.dm_default) }.isSuccess
+                messages += client.filterIsInstance<MessageGame>().map { it.message }
             }
-            check(told) { "no \"${Constants.dm_default}\" from Araxxor's tunnel, clicked from $start" }
-            check(player.coords == start) { "Araxxor's tunnel moved the player to ${player.coords}" }
+            check(player.coords == CHAMBER_LAND) { "Araxxor's tunnel, clicked from $start: at ${player.coords}, not $CHAMBER_LAND; messages $messages" }
+            var boss = false
+            repeat(WAIT_TICKS) {
+                if (!boss) boss = npcRepo.findAll(ZoneKey.from(SPAWN), 2).any { it.type.internalName == ARAXXOR && it.coords == SPAWN }
+                advance()
+            }
+            check(boss) { "no Araxxor at $SPAWN after the tunnel" }
         }
 
     private class Bot(val scope: GameTestScope, val session: BotSession, val real: LocRegistry, val map: CollisionFlagMap) {
@@ -129,10 +146,16 @@ class SpiderCaveTunnelsLiveTest {
     }
 
     private companion object {
-        /** Araxxor's tunnel on the cache map (araxxor_boss_tunnel_multi). */
+        /** Araxxor's tunnel on the cache map (araxxor_boss_tunnel_multi), its stand-in, where it lands, his spawn. */
         val BOSS_TUNNEL = CoordGrid(3655, 9814, 0)
+        const val BOSS_TUNNEL_OP = "araxxor_boss_tunnel_op"
+        val CHAMBER_LAND = CoordGrid(3647, 9814, 0)
+        val SPAWN = CoordGrid(3630, 9813, 0)
+        const val ARAXXOR = "araxxor"
         /** The walk from the other end's landing (a few tiles) plus the squeeze's 2 ticks, with room. */
         const val CROSS_TICKS = 16
+        /** priestperil: 60 is the quest done (quest journal). */
+        const val PRIEST_IN_PERIL_DONE = 60
         const val WAIT_TICKS = 10
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }

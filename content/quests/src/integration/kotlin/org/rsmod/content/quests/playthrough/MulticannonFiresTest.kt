@@ -229,6 +229,10 @@ class MulticannonFiresTest {
         }
     }
 
+    /** Wiki infobox immunecannon = Yes (Araxxor.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at Araxxor`() = assertNeverFires("araxxor")
+
     /** The cannon loaded next to [npc] never hits it, and Empty gives back every cannonball. */
     private fun GameTestState.assertNeverFires(npc: String) =
         runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->

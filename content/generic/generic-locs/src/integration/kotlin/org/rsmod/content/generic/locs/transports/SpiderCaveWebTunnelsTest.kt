@@ -68,8 +68,8 @@ class SpiderCaveWebTunnelsTest {
 
     /**
      * Araxxor's tunnel shows the same Squeeze-through form, but it leads into his boss arena, which isn't this script's:
-     * a click on it here moves nobody and gets the game's default line, so it never puts a player into an arena that
-     * isn't there.
+     * a click on the cave's form of it here moves nobody and gets the game's default line (his arena takes the spec's
+     * stand-in form, SpiderCaveTunnelsLiveTest), so it never squeezes a player to a wrong tile.
      */
     @Test
     fun GameTestState.`araxxor's boss tunnel is not one of these and moves nobody`() {

@@ -255,6 +255,7 @@ public object BossSpecFiles {
             "corporeal_beast",
             "gemstone_crab",
             "deranged_archaeologist",
+            "araxxor",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */

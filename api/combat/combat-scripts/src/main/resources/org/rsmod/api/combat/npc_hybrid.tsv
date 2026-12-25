@@ -76,3 +76,5 @@ hybrid	slayer_kraken_boss	10
 hybrid	slayer_kraken_boss_tentacle	10
 # The Corporeal Beast: his crush beside the player, his three spells from afar (Wiki); 15 is the spec's magic range (spec corporeal_beast).
 hybrid	corp_beast	15
+# Araxxor: melee beside the player (diagonals too), magic or ranged out of melee range (Wiki); 10 is his spec's range (spec araxxor).
+hybrid	araxxor	10

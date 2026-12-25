@@ -11029,6 +11029,24 @@
     } ]
   } ]
 }, {
+  "name" : "Araxxor (estimate: Araxxor/Strategies)",
+  "levels" : [ 0, 1, 2, 3 ],
+  "polygons" : [ {
+    "vertices" : [ {
+      "x" : 3619,
+      "z" : 9801
+    }, {
+      "x" : 3647,
+      "z" : 9801
+    }, {
+      "x" : 3647,
+      "z" : 9828
+    }, {
+      "x" : 3619,
+      "z" : 9828
+    } ]
+  } ]
+}, {
   "name" : "Giant mole",
   "levels" : [ 0, 1, 2, 3 ],
   "polygons" : [ {

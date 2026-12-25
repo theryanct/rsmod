@@ -46,9 +46,9 @@ import org.rsmod.map.CoordGrid
 class BossToolkitKeysTest {
     class Deps @Inject constructor(val attacks: BossSpecAttacks, val moves: BossMovesScript)
 
-    /** Only Duke Sucellus uses the new keys: every other boss takes the old way (the tests below show the old way is kept). */
+    /** Only Duke Sucellus and Araxxor (after_style) use the new keys: every other boss takes the old way (the tests below show the old way is kept). */
     @Test
-    fun `only duke sucellus uses the new keys`() {
+    fun `only duke sucellus and araxxor use the new keys`() {
         val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { usesNewKeys(it) }.map { it.key }.toSet()
         check(users == KEY_USERS) { "bosses using the new keys: $users, listed: $KEY_USERS" }
         // The check itself sees each key.
@@ -359,8 +359,8 @@ class BossToolkitKeysTest {
         /** The made-up specs' npc (7x7). */
         const val MAIN = "duke_sucellus_awake"
 
-        /** Boss specs that use a new key: the boss they were made for. */
-        val KEY_USERS: Set<String> = setOf("duke_sucellus")
+        /** Boss specs that use a new key: the boss they were made for, and Araxxor (after_style on his drains). */
+        val KEY_USERS: Set<String> = setOf("duke_sucellus", "araxxor")
 
         val NEW_TRIGGER_KEYS = setOf("after_style")
         val NEW_HIT_KEYS = setOf("unless_hidden", "hidden_message")
