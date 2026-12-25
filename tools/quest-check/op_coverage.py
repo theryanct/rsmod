@@ -961,7 +961,7 @@ def runtime(args, flags):
     print("--")
     print("out of scope: ground obj ops (the dump scans locs and npcs only); inventory iops; use-item-on"
           " (OpLocU/OpNpcU); sub-ops; instance maps. Needs a boot: not part of S1.")
-    print(f"built area A {a_n} squares, B {len(area)} squares (C1 uses {use}; the static scan found 336 A"
+    print(f"built area A {a_n} squares, B {len(area)} squares (C1 uses {use}; the static scan finds fewer A"
           f" squares: sweeps that bind by label over every type make the runtime A wider); dump rows {all_rows}")
     allow_rows = sum(1 for k in gaps if k[:4] in allow)
     print(f"op_coverage: {len(gaps)} gaps in area {use} (types {len({k[:2] for k in gaps})},"
@@ -988,6 +988,37 @@ def runtime(args, flags):
     for l in new[:60]:
         print("NEW\t" + l)
     return 1 if new else 0
+
+
+def built_areas(placed, types, binds):
+    """Built area -> (A, B) map squares. A: a placed loc/npc whose type (or a multi child) has a type-level handler;
+    B: A, plus squares where one has a content-group handler only. Each placement is judged on its own (12-25, long
+    run 51763787443): the loop used to skip a square once it was in B, so a square whose FIRST scripted placement was
+    content-group only (square 9016: loc 1282 at 2287,3634) never became A however many type-bound placements came
+    after it (the Kraken's cave entrance at 2277,3611), and Lieve McCracken's Talk-to there was never judged. The
+    running server's C1 has no such shortcut."""
+    def scripted(kind, tid, with_content):
+        ids = [tid] + children(types[kind], types[kind][tid])
+        for i in ids:
+            if binds.any_type(kind, i):
+                return True
+            if with_content and binds.any_type(kind, types[kind][i]["content"], "content"):
+                return True
+        return False
+
+    sq_a, sq_b = set(), set()
+    for kind, tid, x, z, lv, shape in placed:
+        if kind == "obj" or tid not in types[kind]:
+            continue
+        sq = ((x >> 6) << 8) | (z >> 6)
+        if sq in sq_a:
+            continue  # A is decided: nothing more to learn here
+        if scripted(kind, tid, False):
+            sq_a.add(sq)
+            sq_b.add(sq)
+        elif sq not in sq_b and scripted(kind, tid, True):
+            sq_b.add(sq)
+    return sq_a, sq_b
 
 
 def main(argv):
@@ -1028,28 +1059,7 @@ def main(argv):
     spec_binds = scan_specs(binds, resolver, types, syms)
     icpt = Interceptors(texts, types, inv_loc, placed)
 
-    # Built area: squares with a placed loc/npc whose type (or a multi child) has any handler.
-    def scripted(kind, tid, with_content):
-        ids = [tid] + children(types[kind], types[kind][tid])
-        for i in ids:
-            if binds.any_type(kind, i):
-                return True
-            if with_content and binds.any_type(kind, types[kind][i]["content"], "content"):
-                return True
-        return False
-
-    sq_a, sq_b = set(), set()
-    for kind, tid, x, z, lv, shape in placed:
-        if kind == "obj" or tid not in types[kind]:
-            continue
-        sq = ((x >> 6) << 8) | (z >> 6)
-        if sq in sq_b:
-            continue
-        if scripted(kind, tid, False):
-            sq_a.add(sq)
-            sq_b.add(sq)
-        elif scripted(kind, tid, True):
-            sq_b.add(sq)
+    sq_a, sq_b = built_areas(placed, types, binds)
 
     # Gaps per (kind, base id, vis id, slot, label).
     gaps = {"A": collections.defaultdict(list), "B": collections.defaultdict(list)}
