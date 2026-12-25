@@ -79,6 +79,29 @@ class HunllefFightTest {
             check(s.style(h) == HitType.Ranged) { "no change back: ${state(h)}" }
         }
 
+    /** The spec's range 10 on all three ids (HunllefReachEditor): he attacks from where he stands, never walking in. */
+    @Test
+    fun GameTestState.`he attacks from a distance without walking up`() =
+        fight {
+            val h = setUp()
+            val s = script()
+            s.noTornadoes(h)
+            s.floorOff(h)
+            val spot = h.coords.translate(2, -AFAR)
+            val from = h.coords
+            player.placeAt(spot)
+            var hurt = false
+            var ticks = 0
+            while (!hurt && ticks++ < AFAR_WAIT) {
+                advance()
+                if (player.hitpoints < PLAYER_HP) hurt = true
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                if (player.coords != spot) player.placeAt(spot)
+            }
+            check(hurt) { "no attack from $AFAR tiles in $AFAR_WAIT ticks: ${state(h)}" }
+            check(h.coords == from) { "he walked from $from to ${h.coords} to attack: ${state(h)}" }
+        }
+
     @Test
     fun GameTestState.`under him the attack is a stomp and isn't one of the four`() =
         fight {
@@ -264,6 +287,10 @@ class HunllefFightTest {
         val SPAWN = CoordGrid(1909, 5686, 1)
         val ROOM_LAND = CoordGrid(1911, 5682, 1)
         const val PLAYER_HP = 99
+        /** Tiles south of his south edge: inside his room, out of melee reach. */
+        const val AFAR = 4
+        /** His first attacks (every 5 ticks), with room for misses and zeros. */
+        const val AFAR_WAIT = 60
         const val FLOOR_LOC = "prif_gauntlet_floor_tile_01"
 
         @Suppress("UNCHECKED_CAST")
