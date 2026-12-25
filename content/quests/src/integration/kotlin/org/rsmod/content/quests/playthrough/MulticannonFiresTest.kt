@@ -432,6 +432,8 @@ class MulticannonFiresTest {
                 Triple("Cerberus' Lair", CoordGrid(1240, 1230), "Your cannon would melt if you set it up here."),
                 // Inside, on her chamber's landing (AmoxliatlRouteTest walks it).
                 Triple("Amoxliatl's room", CoordGrid(1376, 4511), "An ancient magical force won't let you set up a cannon here."),
+                // Inside, by the door (his spawn is where he stands).
+                Triple("the Alchemical Hydra's chamber", CoordGrid(1358, 10259), "The electricity bursting through this part of the cavern would render the cannon useless."),
             )
 
         const val BLOCKS_SIGHT =
