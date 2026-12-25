@@ -100,6 +100,8 @@ class DukeSucellusRouteTest {
                         player.statMap.setBaseLevel(stat, 99.toByte())
                         player.statMap.setCurrentLevel(stat, 99.toByte())
                     }
+                    // Above his max hit, as DukeSucellusGatesTest holds it: at 99 he killed the player in CI 51723598185.
+                    with(checkNotNull(world)) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
                 }
                 locOp(BOSS_GATES, "Open", near = BOSS_GATES_AT, radius = 0)
                 expectNear(ARENA_LAND, radius = 0, walkable = true)
@@ -117,7 +119,7 @@ class DukeSucellusRouteTest {
                     val duke = dukes[0]
                     var t = 0
                     while (duke.hitpoints >= duke.baseHitpointsLvl && t++ < FIGHT_TICKS) {
-                        player.statMap.setCurrentLevel(stats.hitpoints, 99.toByte())
+                        with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
                         scope.advance()
                     }
                     check(duke.hitpoints < duke.baseHitpointsLvl) {
@@ -248,5 +250,7 @@ class DukeSucellusRouteTest {
         /** The tile beside him the boss tests fight from (DukeSucellusGatesTest BESIDE). */
         val BESIDE_HIM = CoordGrid(3039, 6451, 0)
         const val FIGHT_TICKS = 60
+        /** The player's hitpoints, held above his max hit (DukeSucellusGatesTest HELD_HP). */
+        const val HELD_HP = 250
     }
 }
