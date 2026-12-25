@@ -23218,6 +23218,13 @@ weapon_category = 'Banner'
 
 [[config]]
 obj = 'amethyst_dart'
+anim_stance1 = 7554
+sound_stance1 = 2696
+anim_stance2 = 7554
+sound_stance2 = 2696
+anim_stance4 = 7554
+sound_stance4 = 2696
+block_anim = 424
 equipment_sound = 2244
 proj_anim = 'thrown'
 speed = 3
@@ -23228,6 +23235,13 @@ projectile_launch = 1937
 
 [[config]]
 obj = 'amethyst_dart_p'
+anim_stance1 = 7554
+sound_stance1 = 2696
+anim_stance2 = 7554
+sound_stance2 = 2696
+anim_stance4 = 7554
+sound_stance4 = 2696
+block_anim = 424
 equipment_sound = 2244
 proj_anim = 'thrown'
 speed = 3
@@ -23238,6 +23252,13 @@ projectile_launch = 1937
 
 [[config]]
 obj = 'amethyst_dart_p+'
+anim_stance1 = 7554
+sound_stance1 = 2696
+anim_stance2 = 7554
+sound_stance2 = 2696
+anim_stance4 = 7554
+sound_stance4 = 2696
+block_anim = 424
 equipment_sound = 2244
 proj_anim = 'thrown'
 speed = 3
@@ -23248,6 +23269,13 @@ projectile_launch = 1937
 
 [[config]]
 obj = 'amethyst_dart_p++'
+anim_stance1 = 7554
+sound_stance1 = 2696
+anim_stance2 = 7554
+sound_stance2 = 2696
+anim_stance4 = 7554
+sound_stance4 = 2696
+block_anim = 424
 equipment_sound = 2244
 proj_anim = 'thrown'
 speed = 3
