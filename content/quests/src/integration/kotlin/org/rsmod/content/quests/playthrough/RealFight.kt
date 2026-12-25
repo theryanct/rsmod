@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
@@ -74,7 +75,23 @@ internal class RealFight(
     private val unarmed: Boolean = false,
     /** He can't be hit just now, by a rule of his own ([FightWatch]). */
     private val safe: (Npc) -> Boolean = { false },
-    /** What led up to it, for a failure. */
+    /**
+     * What a player does of their own each tick against [Npc]'s fight, by real clicks (stepping off acid, turning on a
+     * minion); true: it holds up the Attack click on him this tick, as eating does.
+     */
+    private val react: (Npc) -> Boolean = { false },
+    /** Eats below this many hitpoints; null: below half the maximum (every fight but those that pass one). */
+    private val eatBelow: Int? = null,
+    /** A venom cure ("antivenom+": its 1- to 4-dose objs), drunk by the inventory click when venomed; null: none. */
+    private val venomCure: String? = null,
+    /**
+     * Opt-in: the protection prayer to keep on this tick against [Npc] (by the same clicks), in place of [fight]'s `pray`;
+     * null from it: `pray`. Not given: `pray` the whole fight.
+     */
+    private val prayFor: ((Npc) -> String?)? = null,
+    /** Opt-in: prayers kept on beside the protection prayer, by the same clicks (Piety); none by default. */
+    private val alsoPray: List<String> = emptyList(),
+    /** What led up to it, for a failure (last: callers pass it as a trailing lambda). */
     private val story: () -> String = { "" },
 ) {
     private val player
@@ -87,6 +104,9 @@ internal class RealFight(
     private var eaten = 0
     private var doses = 0
     private var prayed = 0
+    /** Venom cure doses drunk ([venomCure]). */
+    var cures = 0
+        private set
     private var busyUntil = 0
     private var packed = false
     private var neverAttacked = false
@@ -144,7 +164,9 @@ internal class RealFight(
         attack(npc)
         while (npc.isSlotAssigned && !over(npc)) {
             val before = player.hitpoints
-            if (pray != null) keepPraying(pray)
+            val praying = if (pray != null) prayFor?.invoke(npc) ?: pray else null
+            if (praying != null) keepPraying(praying)
+            for (extra in alsoPray) keepOn(extra)
             watch.refill()
             tick()
             ticks++
@@ -154,14 +176,24 @@ internal class RealFight(
             check(now > 0) { "the player died: ${state()}" }
             if (ticks - start > maxTicks) watch.checkLost()
             check(ticks - start <= maxTicks) { "not over after $maxTicks ticks: ${state()}" }
-            watch.ticked(busy = ticks < busyUntil)
+            val reacting = npc.isSlotAssigned && npc.hitpoints > 0 && react(npc)
+            watch.ticked(busy = ticks < busyUntil || reacting)
             watch.checkStyle()
-            if (now * 2 < player.baseHitpointsLvl && ticks >= busyUntil && holds(food)) {
+            val hungry = if (eatBelow != null) now < eatBelow else now * 2 < player.baseHitpointsLvl
+            if (hungry && ticks >= busyUntil && holds(food)) {
                 held(food, "Eat")
                 eaten++
                 busyUntil = ticks + BUSY
             }
-            if (npc.isSlotAssigned && npc.hitpoints > 0 && player.interaction == null && !player.isDelayed) attack(npc)
+            if (venomCure != null && player.isVenomed && ticks >= busyUntil) {
+                val cure = (1..4).map { "$venomCure$it" }.firstOrNull(::holds)
+                if (cure != null) {
+                    held(cure, "Drink")
+                    cures++
+                    busyUntil = ticks + BUSY
+                }
+            }
+            if (!reacting && npc.isSlotAssigned && npc.hitpoints > 0 && player.interaction == null && !player.isDelayed) attack(npc)
         }
         check(over(npc)) { "he left: ${state()}" }
         check(pray == null || prayed > prayedBefore) { "$pray was never on: ${state()}" }
@@ -182,6 +214,14 @@ internal class RealFight(
         if (player.vars[prayer.enabled] != 0) {
             prayed++
         } else if (player.stat(stats.prayer) > 0) {
+            scope.eventBus.publish(IfOverlayButton(player, button, -1, null, IfButtonOp.Op1))
+        }
+    }
+
+    /** Clicks [name] on when it is off and there are points ([alsoPray]). */
+    private fun keepOn(name: String) {
+        val (button, prayer) = prayer(name)
+        if (player.vars[prayer.enabled] == 0 && player.stat(stats.prayer) > 0) {
             scope.eventBus.publish(IfOverlayButton(player, button, -1, null, IfButtonOp.Op1))
         }
     }
@@ -220,16 +260,17 @@ internal class RealFight(
 
         /** The client's inventory buttons for an item's ops 1 to 5. */
         val HELD_OPS = listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
+    }
+}
 
-        fun GameTestScope.clickAttack(npc: Npc) {
-            when (val slot = npc.visType.op.toList().indexOfFirst { it.equals("Attack", ignoreCase = true) } + 1) {
-                1 -> player.opNpc1(npc)
-                2 -> player.opNpc2(npc)
-                3 -> player.opNpc3(npc)
-                4 -> player.opNpc4(npc)
-                5 -> player.opNpc5(npc)
-                else -> error("${npc.visType.internalName} has no Attack (slot $slot of ${npc.visType.op.toList()})")
-            }
-        }
+/** Clicks Attack on [npc], by the slot of its Attack option. */
+internal fun GameTestScope.clickAttack(npc: Npc) {
+    when (val slot = npc.visType.op.toList().indexOfFirst { it.equals("Attack", ignoreCase = true) } + 1) {
+        1 -> player.opNpc1(npc)
+        2 -> player.opNpc2(npc)
+        3 -> player.opNpc3(npc)
+        4 -> player.opNpc4(npc)
+        5 -> player.opNpc5(npc)
+        else -> error("${npc.visType.internalName} has no Attack (slot $slot of ${npc.visType.op.toList()})")
     }
 }

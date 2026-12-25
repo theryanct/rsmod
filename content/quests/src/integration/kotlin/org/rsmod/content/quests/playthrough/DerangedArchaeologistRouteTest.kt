@@ -9,10 +9,18 @@ import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.vars.varMoveSpeed
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
+import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.StepValidator
@@ -23,7 +31,8 @@ import org.rsmod.routefinder.StepValidator
  * the Tar Swamp. The Wiki: "An axe is required to chop a swamp vine in order to reach him". The thick vine at 3678,3743
  * is chopped with a bronze axe and carries the player across (tar-swamp TarSwamp.CROSSINGS). The decaying trunk's Climb
  * lands inside his lair. The world's own Deranged archaeologist (the boss module's spawns.toml) is beaten in a real fight
- * ([RealFight]: Attack clicked, food eaten, Protect from Missiles kept on, nothing refilled). Then the trunk's Climb
+ * ([RealFight]: Attack clicked, food eaten, Protect from Missiles kept on, nothing refilled), running from his "Learn to
+ * Read!" as the Wiki's Strategies page says ([Dodge]). Then the trunk's Climb
  * leads back out, the same vine, grown back by then, is chopped from the other side, and the player walks to the
  * mushtree and uses it. Every move is a real click or a strict walk: no teleport, no opened wall.
  *
@@ -66,8 +75,17 @@ class DerangedArchaeologistRouteTest {
                     val scope = checkNotNull(world)
                     val found = scope.npcRepo.findAll(ZoneKey.from(SPAWN), 3).filter { it.type.internalName == BOSS }.toList()
                     check(found.size == 1 && found[0].coords == SPAWN) { "want one archaeologist at $SPAWN, found ${found.map { it.coords }}" }
-                    val fight = RealFight(scope, food = KIT.gear.food)
-                    fight.fight(found[0], KIT.pray, maxTicks = MAX_TICKS)
+                    val dodge = Dodge(scope, found[0])
+                    val fight = RealFight(scope, food = KIT.gear.food, react = dodge::react)
+                    val previous = CombatHooks.listener
+                    CombatHooks.listener = dodge
+                    try {
+                        fight.fight(found[0], KIT.pray, maxTicks = MAX_TICKS)
+                    } finally {
+                        CombatHooks.listener = previous
+                        println("DERANGED-DODGES ${dodge.runs} runs from \"Learn to Read!\"; hits taken by kind ${dodge.taken}")
+                    }
+                    check(dodge.runs > 0) { "he never used \"Learn to Read!\" in the fight: nothing was dodged" }
                     println("WON-FIGHT $BOSS: ${fight.result}; $KIT")
                 }
                 // The way out: the trunk, then the vine from its west side (grown back by now: the fight outlasts its
@@ -119,8 +137,93 @@ class DerangedArchaeologistRouteTest {
         }
     }
 
+    /**
+     * Wiki "Deranged archaeologist/Strategies": "It can be easily dodged by reacting to his overhead text", and "If the
+     * player begins moving on the first tick after the text appears, running in a straight line will take the player 8
+     * tiles away from the centre book's target by the time the books detonate, which avoids all damage". So on his
+     * "Learn to Read!" the player runs (a ctrl-click, by the client's own run toggle) to the farthest tile up to
+     * [RUN_TILES] away in a straight line from him that the map lets them reach, and stays off him until the two
+     * further books have landed too ([AWAY_TICKS]); then RealFight clicks Attack on him again. His numbers are
+     * untouched. Prints DERANGED-RUN for each run and DERANGED-HIT for each hit on the player.
+     */
+    private class Dodge(private val scope: GameTestScope, private val boss: Npc) : CombatListener {
+        private var shoutAt = -1
+        private var awayUntil = -1
+        var runs = 0
+            private set
+        val taken = sortedMapOf<String, Int>()
+
+        private fun now(): Int = scope.mapClock.cycle
+
+        fun react(npc: Npc): Boolean {
+            if (npc !== boss) return false
+            val p = scope.player
+            if (shoutAt >= 0) {
+                shoutAt = -1
+                val to = runTo(p.coords)
+                // Ctrl flips the walk to a run for this click (MoveGameClickHandler, ctrlMoveSpeed).
+                val key = if (p.varMoveSpeed == MoveSpeed.Run) 0 else 1
+                with(scope) { p.moveGameClick(to, key) }
+                awayUntil = now() + AWAY_TICKS
+                runs++
+                println("DERANGED-RUN ${now()}: from ${p.coords} (he at ${boss.coords}) to $to")
+                return true
+            }
+            return now() < awayUntil
+        }
+
+        /**
+         * The farthest tile, up to [RUN_TILES], on a straight line inside his lair box, most directly away from him first;
+         * the click's route finds the way (the lair is open ground but for a few rocks).
+         */
+        private fun runTo(from: CoordGrid): CoordGrid {
+            val awayX = Integer.signum(from.x - boss.coords.x)
+            val awayZ = Integer.signum(from.z - boss.coords.z)
+            val dirs = DIRECTIONS.sortedByDescending { (dx, dz) -> dx * awayX + dz * awayZ }
+            var best = from
+            for ((dx, dz) in dirs) {
+                var at = from
+                for (i in 1..RUN_TILES) {
+                    val next = at.translate(dx, dz)
+                    if (next.x !in AREA_X || next.z !in AREA_Z) break
+                    at = next
+                }
+                if (at.chebyshevDistance(from) > best.chebyshevDistance(from)) best = at
+                if (best.chebyshevDistance(from) >= RUN_TILES) break
+            }
+            return best
+        }
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
+            if (source === boss && name.endsWith(LEARN_TO_READ)) {
+                shoutAt = now()
+                println("DERANGED-SHOUT ${now()}: player at ${scope.player.coords}, he at ${boss.coords}")
+            }
+        }
+
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+            if (target !== scope.player) return
+            val kind = if (hit.isFromNpc) "${hit.type}" else "other"
+            taken.merge(kind, hit.damage, Int::plus)
+            println("DERANGED-HIT ${now()}: ${hit.type} ${hit.damage} in $delay at ${scope.player.coords}, he at ${boss.coords}")
+        }
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {}
+
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {}
+
+        override fun attackDelay(player: Player, cycles: Int) {}
+    }
+
     private companion object {
-        const val TRUNK = "fossil_flora_swamp_fallen_trunk"
+        /** specs/deranged_archaeologist.toml: the special's name (CombatHooks names it "<spec key>:<name>"). */
+        const val LEARN_TO_READ = ":learn_to_read"
+        /** Strategies: 8 tiles in a straight line by the time the books land. */
+        const val RUN_TILES = 8
+        /** The first books land 4 ticks after the throw, the two more 4 after that (the spec's land_ticks): and 2 more. */
+        const val AWAY_TICKS = 10
+        val DIRECTIONS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, 1 to -1, -1 to 1, -1 to -1)
+        const val TRUNK ="fossil_flora_swamp_fallen_trunk"
         const val BOSS = "fossil_crazy_archaeologist"
         const val VINE = "fossil_flora_swamp_tarpit_obstacle_03_active"
         const val MUSHTREE = "fossil_magic_mushtree_trunk3"
