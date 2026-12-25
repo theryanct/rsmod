@@ -349,6 +349,14 @@ class AlchemicalHydraFightTest {
             var walkTicks = 0
             var longestWalk = 0
             var atVat = 0
+            // Per phase (0..3, 3 = enraged): ticks, sharks, his hitpoints lost, the player's lost, ticks on a pool or fire.
+            val pTicks = IntArray(4)
+            val pSharks = IntArray(4)
+            val pDealt = IntArray(4)
+            val pTaken = IntArray(4)
+            val pHazard = IntArray(4)
+            var lastHydraHp = hydra.hitpoints
+            val geysers = ArrayList<String>()
             while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < REAL_KILL_TICKS) {
                 val fight = script().fightOf(hydra)
                 val hazards = script().specials().pools(hydra) + script().specials().flames(hydra)
@@ -392,8 +400,12 @@ class AlchemicalHydraFightTest {
                     if (safe != null) walking = walkTo(deps, safe)
                 }
                 lowest = minOf(lowest, player.hitpoints)
+                val at = phase.coerceIn(0, 3)
+                pTicks[at]++
+                if (player.coords in hazards) pHazard[at]++
                 if (player.hitpoints < EAT_BELOW) {
                     sharks++
+                    pSharks[at]++
                     player.setCurrentLevel(stats.hitpoints, minOf(LEVEL, player.hitpoints + SHARK_HEALS))
                 }
                 drained += maxOf(0, lastPrayer - player.prayerLvl)
@@ -409,8 +421,27 @@ class AlchemicalHydraFightTest {
                         "form=${hydra.visType.internalName} hp=${hydra.hitpoints}"
                 if (doing.substringBefore(" hp=") != trace.lastOrNull()?.substringAfter(": ")?.substringBefore(" hp=")) trace += "t$ticks: $doing"
                 check(player.hitpoints > 0) { "the player died at tick $ticks ($sharks sharks); ${state(hydra)}" }
+                val hpBefore = player.hitpoints
+                val shieldedBefore = fight?.shielded
+                val sw = hydra.coords
+                val stood = player.coords
                 advance(ticks = 1)
                 ticks++
+                // The tick his vents are judged (map clock VENT_EVERY, at VENT_JUDGED): where he and the player stood.
+                val clock = Math.floorMod(hydra.currentMapClock, AlchemicalHydraScript.VENT_EVERY)
+                if (fight != null && phase in 0 until AlchemicalHydraScript.ENRAGED && clock in AlchemicalHydraScript.VENT_JUDGED..AlchemicalHydraScript.VENT_JUDGED + 1) {
+                    val vent = AlchemicalHydraScript.VENT_TILES[phase]
+                    val colour = listOf("red", "green", "blue")[phase]
+                    val now = script().fightOf(hydra)
+                    geysers += "HYDRA-GEYSER t$ticks clock=$clock phase=$phase vent=$colour ${vent.x},${vent.z} sw=${sw.x},${sw.z}->${hydra.coords.x},${hydra.coords.z} " +
+                        "under=${AlchemicalHydraScript.under(hydra.coords, vent)} player=${stood.x},${stood.z}->${player.coords.x},${player.coords.z} " +
+                        "shielded=$shieldedBefore->${now?.shielded} counted=${shieldedBefore == true && now?.shielded == false}"
+                }
+                pTaken[at] += maxOf(0, hpBefore - player.hitpoints)
+                if (hydra.isSlotAssigned) {
+                    pDealt[at] += maxOf(0, lastHydraHp - hydra.hitpoints)
+                    lastHydraHp = hydra.hitpoints
+                }
             }
             val potions = (doses + 3) / 4
             val vents = (0 until AlchemicalHydraScript.ENRAGED).count { sprayed and (1 shl it) != 0 }
@@ -424,6 +455,13 @@ class AlchemicalHydraFightTest {
                     trace.takeLast(TRACE_LINES).joinToString("\n")
             }
             val vats = (0 until AlchemicalHydraScript.ENRAGED).count { atVat and (1 shl it) != 0 }
+            geysers.forEach(::println)
+            for (ph in 0..3) {
+                println(
+                    "HYDRA-PHASE $ph ticks=${pTicks[ph]} sharks=${pSharks[ph]} dealt=${pDealt[ph]} taken=${pTaken[ph]} " +
+                        "hazardTicks=${pHazard[ph]} vent=${ph < 3 && sprayed and (1 shl ph) != 0} vat=${ph < 3 && atVat and (1 shl ph) != 0}"
+                )
+            }
             println(
                 "Hydra real-gear: the player clicked him again $reclicks times; his longest stretch without an attack $longestQuiet ticks; " +
                     "lowest hp $lowest; at the vat in $vats of 3 phases, longest walk $longestWalk ticks"
