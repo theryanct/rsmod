@@ -502,7 +502,7 @@ class AlchemicalHydraFightTest {
         }
 
     @Test
-    fun GameTestState.`after his fire special he still hits a player on 1361,10279 (probe 51752126889: he never attacked again)`() =
+    fun GameTestState.`after his fire special he still hits a player on 1361,10279 (probe 51752126889, he never attacked again)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             // The probe's order: his fight from 1362,10272, the fire special, its release, the player on 1361,10279.
             val hydra = setUp(DEAD_PAIR_HYDRA)
