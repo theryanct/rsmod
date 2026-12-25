@@ -22,6 +22,7 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	MarimGateTest	one gate in the world with every script; what it names leads to it
 -	-	MelzarMazeExitTest	one maze exit in the world with every script; what it names leads to it
 -	-	DukeSucellusRouteTest	the way from the Salt Mine to Duke Sucellus in the world with every script; what it names leads to it
+-	-	NeypotzliPassagesTest	every Neypotzli passage clicked in the world with every script; what it names leads to it
 -	-	KrakenRouteTest	the way from the surface to the Kraken, his tentacles and him raised by spells and back, in the world with every script; what it names leads to it
 -	-	HesporiRouteTest	the way into Hespori's cave, his patch's Harvest raising him and his flowers, and back out, in the world with every script; what it names leads to it
 -	-	CorporealBeastRouteTest	the way to the Corporeal Beast, a fight with him and back, in the world with every script; what it names leads to it

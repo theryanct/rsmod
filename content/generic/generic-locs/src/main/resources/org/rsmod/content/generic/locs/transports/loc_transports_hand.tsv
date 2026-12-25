@@ -324,43 +324,33 @@
 677	Go-through	2970	4384	2	2974	4384	2		1	corp_beast_entrance
 677	Go-through	2974	4384	2	2970	4384	2		1	corp_beast_entrance
 #
-# Neypotzli (the prison of the Moons of Peril, under Cam Torum): every pmoon_telebox* Entrance ("Pass-through") on the
-# cache map, both ways. Wiki "Cam Torum": the city is reached from the surface entrance north of the Quetzal landing
-# site; "Neypotzli ... is accessed from the northern end of the city". Cache map (loc, tile, level): pmoon_telebox
-# 51375, pmoon_telebox_diagonal 51376, pmoon_telebox_3x3 51377, pmoon_telebox_cave 51378. Each row's origin is the
-# loc's own tile; its landing is the open tile in front of the passage it pairs with (no Wiki tile: traced on the cache
-# map, and walked by the quests module's MoonsOfPerilRouteTest). Perilous Moons isn't built (rsmod-backlog#236): no
-# gate. Surface <-> Cam Torum's gate:
+# Neypotzli (the prison of the Moons of Peril, under Cam Torum): the pmoon_telebox* Entrances ("Pass-through")
+# loc_transports.tsv doesn't serve. That file's generated rows (from the Shortest Path table) serve the rest: Cam
+# Torum's gate side of the ruins, the caverns' passages between each other and to the Ancient Shrine, and the way back
+# from the Blood and Blue antechambers. The Shortest Path table has the rows below too, but behind its Perilous Moons
+# gates, which the generator drops. Perilous Moons isn't built (rsmod-backlog#236): no gate here.
+# Wiki "Neypotzli": the ruins have three entrances, north-east, north-west and south-west; the Ancient Shrine is
+# reached only by the Ancient Prison and the Streambound Cavern. So the cache map's passage between the ruins'
+# south-east corner and the shrine (pmoon_telebox_diagonal at 1458,9613,1 and pmoon_telebox_3x3 at 1493,9579) has no
+# row. Each row's origin is its loc's tile (cache map, server level). Landings: the Shortest Path table's where it has
+# one (all but the Eclipse antechamber's pair, traced on the cache map). generic-locs NeypotzliRouteTest walks these on
+# the real map (the way in from the surface, every passage's way back) and the quests module's
+# NeypotzliPassagesTest clicks every passage there.
+# Surface <-> Cam Torum's gate:
 51375	Pass-through	1435	3129	0	1439	9509	1		1	pmoon_telebox
 51375	Pass-through	1439	9507	1	1435	3128	0		1	pmoon_telebox
-# Cam Torum's north end <-> the ruins (Neypotzli's centre, the Monolith):
+# Cam Torum's north end -> the ruins (the way back is loc_transports.tsv's 51377):
 51375	Pass-through	1439	9600	1	1440	9615	1		1	pmoon_telebox
-51377	Pass-through	1439	9612	1	1439	9599	1		1	pmoon_telebox_3x3
-# The ruins' four corner passages <-> the caverns (south-west, north-west, north-east; south-east is the vault):
+# The ruins' three corner passages -> the caverns (their ways back are loc_transports.tsv's 51375): south-west to the
+# Ancient Prison, north-west to the Earthbound Cavern, north-east to the Streambound Cavern.
 51376	Pass-through	1421	9613	1	1388	9575	0		1	pmoon_telebox_diagonal
-51375	Pass-through	1388	9576	0	1423	9615	1		1	pmoon_telebox
 51376	Pass-through	1421	9650	1	1403	9717	0		1	pmoon_telebox_diagonal
-51375	Pass-through	1404	9716	0	1423	9649	1		1	pmoon_telebox
 51376	Pass-through	1458	9650	1	1481	9669	0		1	pmoon_telebox_diagonal
-51375	Pass-through	1480	9667	0	1457	9649	1		1	pmoon_telebox
-51376	Pass-through	1458	9613	1	1496	9580	0		1	pmoon_telebox_diagonal
-51377	Pass-through	1493	9579	0	1457	9615	1		1	pmoon_telebox_3x3
-# The caverns' passages between each other:
-51378	Pass-through	1521	9720	0	1390	9676	0		1	pmoon_telebox_cave
-51378	Pass-through	1389	9674	0	1522	9719	0		1	pmoon_telebox_cave
-51375	Pass-through	1345	9590	0	1374	9667	0		1	pmoon_telebox
-51377	Pass-through	1373	9664	0	1347	9590	0		1	pmoon_telebox_3x3
-51377	Pass-through	1527	9670	0	1513	9596	0		1	pmoon_telebox_3x3
-51377	Pass-through	1512	9597	0	1526	9672	0		1	pmoon_telebox_3x3
-51377	Pass-through	1512	9560	0	1355	9538	0		1	pmoon_telebox_3x3
-51375	Pass-through	1354	9536	0	1512	9563	0		1	pmoon_telebox
-51375	Pass-through	1356	9536	0	1512	9563	0		1	pmoon_telebox
-# The caverns <-> the three Moons' antechambers (each with her statue and the stairs out of her arena): Blood (west),
-# Blue (north), Eclipse (east).
+# The caverns -> the Moons' antechambers (each with her statue and her arena's stairs): Blood from the Ancient Prison,
+# Blue from the Earthbound Cavern (their ways back are loc_transports.tsv's 51377), Eclipse from the Streambound Cavern
+# and back.
 51375	Pass-through	1388	9589	0	1418	9632	0		1	pmoon_telebox
 51375	Pass-through	1388	9591	0	1418	9632	0		1	pmoon_telebox
-51377	Pass-through	1419	9631	0	1387	9589	0		1	pmoon_telebox_3x3
 51377	Pass-through	1404	9703	0	1440	9653	0		1	pmoon_telebox_3x3
-51377	Pass-through	1439	9650	0	1403	9705	0		1	pmoon_telebox_3x3
 51375	Pass-through	1509	9673	0	1461	9632	0		1	pmoon_telebox
 51377	Pass-through	1458	9631	0	1510	9675	0		1	pmoon_telebox_3x3
