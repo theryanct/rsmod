@@ -18,6 +18,8 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -70,7 +72,9 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class HesporiFightTest {
-    class Deps @Inject constructor(val npcs: NpcList, val moves: BossMovesScript, val objRepo: ObjRepository)
+    class Deps
+    @Inject
+    constructor(val npcs: NpcList, val moves: BossMovesScript, val objRepo: ObjRepository, val ai: AiPlayerInteractions)
 
     /** Red without `shielded_by` (his hp drops with the flowers open). */
     @Test
@@ -121,9 +125,10 @@ class HesporiFightTest {
             CombatHooks.listener = HitsOn(player) { attacks += boss.coords }
             try {
                 boss.actionDelay = boss.currentMapClock
-                // The player's hit from afar: he turns on them (his retaliation), as when a player attacks.
+                // He targets the player (as the other boss tests start a fight; a 0-damage hit started none, CI
+                // 51798265006), and keeps the target as they move.
                 player.placeAt(AROUND.first())
-                boss.queueHit(player, 1, HitType.Magic, 0)
+                boss.opPlayer2(player, deps.ai)
                 for (tick in 0 until AROUND.size * MOVE_TICKS) {
                     if (tick % MOVE_TICKS == 0) player.placeAt(AROUND[tick / MOVE_TICKS])
                     player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
