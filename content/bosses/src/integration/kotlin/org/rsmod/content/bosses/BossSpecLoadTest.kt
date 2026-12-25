@@ -3,6 +3,7 @@ package org.rsmod.content.bosses
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SoloScale
@@ -34,15 +35,28 @@ class BossSpecLoadTest {
     }
 
     /**
-     * Only the spec_attacks hook runs an attack's `special`: a listed boss without it swings his npc's plain melee and
-     * the special never comes (the Blue Moon's chain, never run until the hook was added). A quest's boss runs his
-     * attacks through QuestBossFight, which needs no hook.
+     * Only the spec_attacks hook (BossSpecAttacks.registerAttacks) reads an attack's `special`, `cooldown_attacks`,
+     * `distance`, `when_prayer`, `unless_prayer` and `melee_reach`, and runs a special's chained hits: a listed boss
+     * without it swings his npc's plain melee and none of them ever comes (the Blue Moon's chain, never run until the
+     * hook was added). A quest's boss runs his attacks through QuestBossFight, which needs no hook.
      */
     @Test
-    fun `a listed boss whose attacks name a special has the spec_attacks hook`() {
-        val missing =
-            BossSpecLoader.loadAll().filter { spec -> spec.attacks.any { it.special != null } && "spec_attacks" !in spec.hooks }.map { it.key }
-        check(missing.isEmpty()) { "attacks naming a special, without hooks = [\"spec_attacks\", ...]: $missing" }
+    fun `a listed boss using a key only spec_attacks reads has the spec_attacks hook`() {
+        fun uses(spec: BossSpec): List<String> {
+            val keys = ArrayList<String>()
+            for (a in spec.attacks) {
+                if (a.special != null) keys += "${a.name}.special"
+                if (a.cooldownAttacks != 0) keys += "${a.name}.cooldown_attacks"
+                if (a.distance != null) keys += "${a.name}.distance"
+                if (a.whenPrayer != null) keys += "${a.name}.when_prayer"
+                if (a.unlessPrayer != null) keys += "${a.name}.unless_prayer"
+                if (a.meleeReach != null) keys += "${a.name}.melee_reach"
+            }
+            for (s in spec.specials) if (s.effects.any { it.params["chain"] == true }) keys += "${s.name}.chain"
+            return keys
+        }
+        val missing = BossSpecLoader.loadAll().filter { "spec_attacks" !in it.hooks }.associate { it.key to uses(it) }.filterValues { it.isNotEmpty() }
+        check(missing.isEmpty()) { "keys only hooks = [\"spec_attacks\", ...] reads, without it: $missing" }
     }
 
     @Test
