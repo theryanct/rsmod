@@ -6,7 +6,9 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.setActiveMoveSpeed
+import org.rsmod.api.player.vars.varMoveSpeed
 import org.rsmod.api.player.worn.WornUnequipOp
+import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
@@ -20,6 +22,7 @@ import org.rsmod.content.bosses.moons.BlueMoon.CURSE_SECOND
 import org.rsmod.content.bosses.moons.BlueMoon.FAILED_MAX
 import org.rsmod.content.bosses.moons.BlueMoon.FORCED_WALK_TICKS
 import org.rsmod.content.bosses.moons.BlueMoon.FREED_MESSAGE
+import org.rsmod.content.bosses.moons.BlueMoon.FULL_PACK_MESSAGE
 import org.rsmod.content.bosses.moons.BlueMoon.HEALS
 import org.rsmod.content.bosses.moons.BlueMoon.HEAL_PER_BRAZIER
 import org.rsmod.content.bosses.moons.BlueMoon.JOINTS_MESSAGE
@@ -87,8 +90,12 @@ internal class BlueMoonSpecials(
     /** Her template: specs/blue_moon.toml (its [estimates] are her specials' numbers). */
     private val spec: BossSpec = BossSpecLoader.load(KEY)
 
-    /** A player in her Weapon Freeze: [punches] on their block so far; [broken] once it breaks. */
-    class Frozen(var punches: Int = 0, var broken: Boolean = false, var told: Boolean = false)
+    /**
+     * A player in her Weapon Freeze: [punches] on their block so far; [broken] once it breaks. [kept]: their pack had no
+     * room for the weapon, so they keep it and their hits on the block count as punches (the Wiki says nothing of a full
+     * pack; the weapon is never dropped or lost).
+     */
+    class Frozen(var punches: Int = 0, var broken: Boolean = false, var told: Boolean = false, var kept: Boolean = false)
 
     /** One running special of hers. */
     class Special(val full: Boolean, val startedAt: Int) {
@@ -105,15 +112,24 @@ internal class BlueMoonSpecials(
     class Storm(val npc: Npc, val dz: Int, val hit: MutableSet<Player> = mutableSetOf())
 
     private val specials = IdentityHashMap<MoonsOfPerilScript.Fight, Special>()
-    /** Players walking off a storm's hit, and the tick they may run again. */
-    private val walking = IdentityHashMap<Player, Int>()
+    /** A player a storm made walk: the tick they may run again, and their run setting from before the first hit. */
+    class Walking(var until: Int, val before: MoveSpeed)
+
+    /** Players walking off a storm's hit. */
+    private val walking = IdentityHashMap<Player, Walking>()
+
+    /** [player]'s run setting back as it was before the storm, if a storm made them walk. */
+    private fun restoreSpeed(player: Player) {
+        val walk = walking.remove(player) ?: return
+        if (player.isSlotAssigned) player.setActiveMoveSpeed(walk.before)
+    }
 
     fun ScriptContext.bind() {
         onOpLoc1(MoonLocs.brazier_unlit) { light(player, it.loc.coords) }
         for (type in MoonNpcs.ice_blocks) {
             onModifyNpcHit(type) {
                 val from = if (hit.isFromPlayer) hit.sourceUid?.let { PlayerUid(it).resolve(players) } else null
-                if (from != null && hit.type == HitType.Melee) punch(npc, from)
+                if (from != null) punch(npc, from, hit.type)
                 // The blocks' own health never counts: only the punches do.
                 hit.damage = 0
             }
@@ -131,11 +147,7 @@ internal class BlueMoonSpecials(
     }
 
     fun tick(fight: MoonsOfPerilScript.Fight, now: Int) {
-        walking.entries.removeIf { (player, until) ->
-            val done = until <= now
-            if (done && player.isSlotAssigned) player.setActiveMoveSpeed(MoveSpeed.Run)
-            done
-        }
+        for (player in walking.filterValues { it.until <= now }.keys) restoreSpeed(player)
         val special = specials[fight] ?: return
         val age = now - special.startedAt
         if (special.full) freezeTick(fight, special, age, now) else stormTick(fight, special, age)
@@ -166,7 +178,7 @@ internal class BlueMoonSpecials(
     fun left(fight: MoonsOfPerilScript.Fight, player: Player) {
         specials[fight]?.frozen?.remove(player)
         if (player.isSlotAssigned) braziers(player, lit = true)
-        walking.remove(player)?.let { if (player.isSlotAssigned) player.setActiveMoveSpeed(MoveSpeed.Run) }
+        restoreSpeed(player)
     }
 
     /* The curse */
@@ -209,16 +221,19 @@ internal class BlueMoonSpecials(
             if (player.worn[slot] == null) {
                 player.mes(NO_WEAPON_MESSAGE)
                 player.queueHit(fight.npc, 1, HitType.Typeless, random.of(NO_WEAPON_MIN, NO_WEAPON_MAX))
-            } else {
-                unequipOp.unequip(player, slot, player.worn, player.inv)
+            } else if (unequipOp.unequip(player, slot, player.worn, player.inv) != WornUnequipResult.Success) {
+                special.frozen.getValue(player).kept = true
+                player.mes(FULL_PACK_MESSAGE)
             }
         }
     }
 
-    private fun punch(block: Npc, player: Player) {
+    private fun punch(block: Npc, player: Player, type: HitType) {
         val special = specials.values.firstOrNull { block in it.blocks } ?: return
         val frozen = special.frozen[player] ?: return
-        if (frozen.broken || block !== special.theirs || player.worn[Wearpos.RightHand.slot] != null) return
+        if (frozen.broken || block !== special.theirs) return
+        // A punch: a melee hit with no weapon worn; one who kept their weapon (a full pack) hits the block with it.
+        if (!frozen.kept && (type != HitType.Melee || player.worn[Wearpos.RightHand.slot] != null)) return
         frozen.punches++
         if (frozen.punches >= estimate("block_punches")) {
             frozen.broken = true
@@ -228,11 +243,15 @@ internal class BlueMoonSpecials(
 
     private fun freezeTick(fight: MoonsOfPerilScript.Fight, special: Special, age: Int, now: Int) {
         for ((player, frozen) in special.frozen) {
-            if (frozen.broken || !player.isSlotAssigned) continue
-            // No weapon until the block breaks: one worn again goes back to the pack.
+            if (frozen.broken || frozen.kept || !player.isSlotAssigned) continue
+            // No weapon until the block breaks: one worn again goes back to the pack (with no room, it stays worn).
             val slot = Wearpos.RightHand.slot
             if (player.worn[slot] != null) {
-                unequipOp.unequip(player, slot, player.worn, player.inv)
+                if (unequipOp.unequip(player, slot, player.worn, player.inv) != WornUnequipResult.Success) {
+                    frozen.kept = true
+                    player.mes(FULL_PACK_MESSAGE)
+                    continue
+                }
                 if (!frozen.told) player.mes(TOO_COLD_MESSAGE)
                 frozen.told = true
             }
@@ -310,8 +329,11 @@ internal class BlueMoonSpecials(
         for (player in inside) {
             if (player.coords != npc.coords || !storm.hit.add(player)) continue
             player.queueHit(fight.npc, 1, HitType.Typeless, random.of(1, estimate("storm_max")))
+            val until = mapClock.cycle + FORCED_WALK_TICKS
+            val walk = walking[player]
+            // A second storm keeps the setting from before the first.
+            if (walk != null) walk.until = until else walking[player] = Walking(until, player.varMoveSpeed)
             player.setActiveMoveSpeed(MoveSpeed.Walk)
-            walking[player] = mapClock.cycle + FORCED_WALK_TICKS
         }
         val next = npc.coords.translate(0, storm.dz)
         if (!spec.contains(next) || collision.isWalkBlocked(next)) {
@@ -356,7 +378,9 @@ public object BlueMoon {
     public const val HEALS: Int = 5
     public const val HEAL_PER_BRAZIER: Int = 10
     public const val FORCED_WALK_TICKS: Int = 2
+    /** Estimate (the Wiki gives no number): how far around a player the shards fall. */
     public const val SHARD_RADIUS: Int = 2
+    /** Estimate: how long past the storm a storm npc may stay before it is removed (it is removed once off the room). */
     public const val STORM_EXTRA_TICKS: Int = 40
 
     private const val COLOUR = "<col=00e6e6>"
@@ -368,6 +392,7 @@ public object BlueMoon {
     public const val FREED_MESSAGE: String = "You break the ice: your hands can hold a weapon again."
     public const val TOO_COLD_MESSAGE: String = "Your hands are too cold to hold a weapon until the ice breaks."
     public const val RELIT_MESSAGE: String = "The brazier burns again."
+    public const val FULL_PACK_MESSAGE: String = "Your pack is full: you keep your weapon, so break the ice with it."
 }
 
 internal object MoonSpots : SpotanimReferences() {

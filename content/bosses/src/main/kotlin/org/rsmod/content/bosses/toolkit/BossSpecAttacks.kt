@@ -657,7 +657,7 @@ constructor(
         var missed = false
         val rolled =
             BossAttackRules.hits(attack, p).map { hit ->
-                val landed = lands && !(chain && missed) && rollsIn(npc, target, hit)
+                val landed = lands && BossAttackRules.chainLands(chain, missed) { rollsIn(npc, target, hit) }
                 if (!landed) missed = true
                 val damage =
                     when {
