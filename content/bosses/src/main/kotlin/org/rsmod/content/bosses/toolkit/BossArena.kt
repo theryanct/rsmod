@@ -54,6 +54,7 @@ import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.game.type.varbit.VarBitTypeList
+import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -87,6 +88,7 @@ constructor(
     private val interfaceTypes: InterfaceTypeList,
     private val npcTypes: NpcTypeList,
     private val varBitTypes: VarBitTypeList,
+    private val varpTypes: VarpTypeList,
     private val statTypes: StatTypeList,
     private val npcRepo: NpcRepository,
     private val locRepo: LocRepository,
@@ -453,14 +455,17 @@ constructor(
         enter(player, spec)
     }
 
-    /** `requires.quest = "<varbit> >= <value>"`. */
+    /** `requires.quest = "<varbit or varp> >= <value>"` (a varbit of that name first, else a varp: Priest in Peril's). */
     private fun meetsRequirements(player: Player, spec: BossSpec): Boolean {
         val quest = spec.arena.requires["quest"] as? String
         if (quest != null) {
             val m = REQ.matchEntire(quest.trim()) ?: error("boss spec ${spec.key}: bad requires.quest '$quest'")
-            val varbit = varBitTypes.values.firstOrNull { it.internalName == m.groupValues[1] }
-                ?: error("boss spec ${spec.key}: no varbit '${m.groupValues[1]}'")
-            if (player.vars[varbit] < m.groupValues[2].toInt()) return false
+            val name = m.groupValues[1]
+            val varbit = varBitTypes.values.firstOrNull { it.internalName == name }
+            val value =
+                if (varbit != null) player.vars[varbit]
+                else player.vars[varpTypes.values.firstOrNull { it.internalName == name } ?: error("boss spec ${spec.key}: no varbit or varp '$name'")]
+            if (value < m.groupValues[2].toInt()) return false
         }
         val skill = spec.arena.requires["skill"] as? String
         if (skill != null) {
@@ -582,7 +587,7 @@ constructor(
 
     private companion object {
         const val KBD_KEY = "king_black_dragon"
-        const val CHECK_TICKS = 4
+        const val CHECK_TICKS = BossArenas.INSIDE_CHECK_TICKS
         /** `"<varbit or stat> >= <value>"`. */
         val REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
     }
@@ -680,6 +685,17 @@ public object BossArenas {
     public fun enter(player: Player, key: String) {
         val spec = specs.firstOrNull { it.key == key } ?: return // BossArenaScript not loaded (tests)
         enterAction?.invoke(player, spec)
+    }
+
+    /** How often a player inside an arena is checked for having left it (the leave resets). */
+    internal const val INSIDE_CHECK_TICKS: Int = 4
+
+    /**
+     * A player is in [key]'s arena without its entry (Hespori's cave, entered before the Harvest that is the entry):
+     * their leaving is checked as an entered player's, so the last one out resets the boss.
+     */
+    public fun watchInside(player: Player) {
+        player.softTimer(ArenaTimers.inside, INSIDE_CHECK_TICKS)
     }
 
     /** Run after a player leaves [key]'s arena through its exit (never cleared: register any time). */

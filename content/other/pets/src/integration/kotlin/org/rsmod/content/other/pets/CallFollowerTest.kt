@@ -33,7 +33,15 @@ import org.rsmod.content.quests.doricsquest.DoricsQuest.Companion.DORICS_QUEST
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.skills.magic.utility.ThrallScript
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionNpcOp
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.map.CoordGrid
@@ -201,6 +209,71 @@ class CallFollowerTest {
             farThenCall(thrall.single(), "thrall")
         }
 
+    /**
+     * Gemstone_Crab.infobox immunethrall (npcs.toml thrall_immunity): a thrall never attacks the crab, while it does
+     * attack a man the player fights the same way.
+     */
+    @Test
+    fun GameTestState.`a thrall never attacks the gemstone crab but does attack a man`() =
+        runInjectedGameTest(
+            NoDependencies::class,
+            SpellTestModule,
+            EquipmentTabScript::class,
+            ThrallScript::class,
+            ComboRuneScript::class,
+            CompactRuneScript::class,
+            FakeRuneScript::class,
+            StaffSubstituteScript::class,
+            RuneSubstituteScript::class,
+            UnlimitedRuneScript::class,
+        ) {
+            openSquare()
+            player.setBaseLevel(stats.magic, 99)
+            player.setCurrentLevel(stats.magic, 99)
+            player.setBaseLevel(stats.prayer, 99)
+            player.setCurrentLevel(stats.prayer, 99)
+            VarPlayerIntMapSetter.set(player, varbits.spellbook, ARCEUUS)
+            val button =
+                cacheTypes.components.values.first { it.internalName == "magic_spellbook:resurrect_lesser_ghost" }
+            eventBus.publish(IfOverlayButton(player, button, -1, null, IfButtonOp.Op1))
+            advance(ticks = 2)
+            val crab = spawnNpc(START.translate(3, 0), npcTypes.values.first { it.internalName == "gemstone_crab" })
+            val man = spawnNpc(START.translate(-3, 0), npcTypes.values.first { it.internalName == "man" })
+            assertTrue(thrallHits(crab) == 0) { "the thrall attacked the gemstone crab" }
+            assertTrue(thrallHits(man) > 0) { "the thrall never attacked the man: is it there at all?" }
+        }
+
+    /** Typeless hits queued on [npc] while the player fights it for [THRALL_TICKS] (the thrall's attacks). */
+    private fun GameTestScope.thrallHits(npc: Npc): Int {
+        var hits = 0
+        val previous = CombatHooks.listener
+        CombatHooks.listener =
+            object : CombatListener {
+                override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+                    if (target === npc && hit.type == HitType.Typeless) hits++
+                }
+
+                override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {}
+
+                override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {}
+
+                override fun attackDelay(player: Player, cycles: Int) {}
+
+                override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {}
+            }
+        try {
+            repeat(THRALL_TICKS) {
+                // The fight as ThrallScript reads it: the player's interaction with the npc.
+                player.interaction = InteractionNpcOp(InteractionOp.Op2, npc, hasOpTrigger = true, hasApTrigger = false)
+                advance(ticks = 1)
+            }
+        } finally {
+            CombatHooks.listener = previous
+            player.interaction = null
+        }
+        return hits
+    }
+
     /* Helpers */
 
     private fun GameTestScope.openSquare() {
@@ -272,6 +345,8 @@ class CallFollowerTest {
         /** A map square with no cache map data: allocated zones are open floor. */
         val START = CoordGrid(0, 100, 100, 32, 32)
         const val ARCEUUS = 3
+        /** Five of the thrall's 4-tick attacks. */
+        const val THRALL_TICKS = 20
         const val LAB_PUPPY_OBJ = 34503
         const val LAB_PUPPY_NPC = 16433
         const val BROWN_CAT_NPC = 1621

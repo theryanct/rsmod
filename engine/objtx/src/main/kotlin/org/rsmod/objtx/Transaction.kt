@@ -167,10 +167,11 @@ public class Transaction<T>(
             capacity: Int,
         ): TransactionResult {
             val template = this@Transaction.certTemplate(obj)
-            if (template != null && vars > 0) {
+            // Not `> 0`: vars with the top bit set are negative (a toxic blowpipe with 8,192 or more scales).
+            if (template != null && vars != 0) {
                 return TransactionResult.VarObjIncorrectlyHasCert
             }
-            if (vars > 0) {
+            if (vars != 0) {
                 return insertIndividual(obj, count, capacity)
             }
             if (template != null && template.isCert) {

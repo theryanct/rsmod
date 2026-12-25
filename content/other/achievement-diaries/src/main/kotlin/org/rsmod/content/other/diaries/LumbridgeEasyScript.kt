@@ -22,6 +22,8 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.synth.SynthReferences
+import org.rsmod.content.skills.magic.utility.AlchemyHooks
+import org.rsmod.content.skills.magic.utility.AlchemyHooks.alchemyAnswer
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjTypeList
@@ -138,14 +140,21 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
             return
         }
         if (target.id == LumbObjs.explorers_ring_1.id) return
-        val coins = objTypes.uncert(target).cost * 2 / 5
+        // The same hooks as the spells (AlchemyHooks): an item another module refuses or prices is so here too.
+        val answer = alchemyAnswer(objTypes[target], high = false)
+        if (answer is AlchemyHooks.Answer.Refuse) {
+            mes(answer.message)
+            return
+        }
+        val pay = answer as? AlchemyHooks.Answer.Pay
+        val coins = pay?.count ?: (objTypes.uncert(target).cost * 2 / 5)
         val obj = inv[slot] ?: return
         if (obj.id != target.id) return
         anim(RingSeqs.low_alchemy)
         spotanim(RingSpots.low_alchemy, height = 92)
         soundSynth(RingSynths.low_alchemy)
         invDel(inv, objTypes[obj], 1, slot = slot)
-        if (coins > 0) invAdd(inv, LumbObjs.coins, coins)
+        if (coins > 0) invAdd(inv, pay?.coins ?: LumbObjs.coins, coins)
         vars[DailyVarBits.lumbridge_alchs_used] = used + 1
         delay(LOW_ALCH_DELAY)
     }

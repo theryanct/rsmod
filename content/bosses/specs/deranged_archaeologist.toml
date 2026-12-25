@@ -1,0 +1,134 @@
+# Deranged archaeologist. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Deranged archaeologist" + "/Strategies": books thrown with Ranged (max 25), Crush melee (max 25) only when the
+# player is next to him. "Learn to Read!" is a 1/3 chance instead of a normal attack, with a 25-tick cooldown, and can
+# be his first attack: three books land four ticks after he speaks, one on the player's tile, no two on the same tile;
+# each hits up to 56 on its own tile and 18 on the tiles beside it, the hits stack (max 92); the book on the player's
+# tile bursts into two more "after another delay"; they ignore defence and prayer and land even if he dies first.
+# Known gaps: he punches only beside him, not on the diagonals the Strategies page names (shared melee reach); the
+# rare 9x9 spread (no Wiki odds) is left out; the cooldown counts attacks (8 x 3 ticks = 24), so it runs slower while
+# he chases; the two burst books can land a tick early when other world-queue work stands behind them. On the way (tar-swamp TarSwamp): the spine mushrooms on the swamp's paths (one at 3679,3736) don't sting
+# yet (Wiki "Tar Swamp": "up to 10 damage and inflicting poison").
+key = "deranged_archaeologist"
+index = 49
+display = "Deranged archaeologist"
+kc_key = "deranged archaeologist"
+wiki_page = "Deranged_archaeologist"
+hooks = ["spec_attacks"]
+
+[npc]
+main = "fossil_crazy_archaeologist"
+variants = []
+size = 1
+respawn_ticks = 50
+aggressive = true
+
+[stats.normal]
+hitpoints = 200
+attack = 280
+strength = 160
+defence = 280
+magic = 1
+ranged = 320
+attack_bonus = 280
+strength_bonus = 30
+magic_bonus = 0
+ranged_bonus = 90
+def_stab = 20
+def_slash = 20
+def_crush = 50
+def_magic = 300
+def_light = 300
+def_standard = 300
+def_heavy = 300
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Weights: next to him melee 1, ranged 1, the special 1; away from him ranged 2, the special 1: the special is 1/3
+# everywhere (Wiki).
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 25
+range = 1
+speed = 3
+anim = "human_unarmedpunch"
+impact_delay = 0
+weight = 1
+distance = "near"
+
+[[attacks]]
+name = "book_near"
+style = "ranged"
+max_hit = 25
+range = 8
+speed = 3
+anim = "book_chuck"
+impact_delay = 2
+weight = 1
+distance = "near"
+
+[[attacks]]
+name = "book"
+style = "ranged"
+max_hit = 25
+range = 8
+speed = 3
+anim = "book_chuck"
+impact_delay = 2
+weight = 2
+distance = "far"
+
+[[attacks]]
+name = "learn_to_read"
+style = "ranged"
+max_hit = 25   # Wiki infobox; the special deals its own damage
+range = 8
+speed = 3
+anim = "book_chuck"
+weight = 1
+special = "learn_to_read"
+cooldown_attacks = 8   # Wiki: a 25-tick cooldown; 8 of his 3-tick attacks
+
+[[specials]]
+name = "learn_to_read"
+effect = "aoe_target"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+telegraph_text = "Learn to Read!"
+
+[specials.params]
+anim = "book_chuck"
+count = 3
+spread = 2   # Wiki: "typically ... a 5x5 area"
+radius = 1
+land_ticks = 4   # Wiki: "four ticks (2.4 seconds) after he speaks"
+damage = [0, 56]
+edge_damage = [0, 18]
+distinct = true
+lands_after_death = true
+split = { count = 2, land_ticks = 4 }   # Wiki: two more books; the delay is Authored (the Wiki gives none)
+
+[arena]
+# His lair at the south end of the Tar Swamp, behind the decaying trunk (fossil_flora_swamp_fallen_trunk, 1x2 at
+# 3682,3716); Wiki LocLine pin 3683,3706. Climb takes the player over it both ways. The box and both landings are
+# checked on the real map by DerangedArchaeologistRouteTest.
+area = [[3670, 3694], [3696, 3715], 0]
+spawn = [3683, 3706, 0]
+spawn_mode = "world"
+entry = { kind = "loc_op", target = "fossil_flora_swamp_fallen_trunk", op = "Climb", land = [3682, 3715, 0], message = "You climb over the decaying trunk." }   # Authored (not Wiki)
+exit = { kind = "via_entry", land = [3682, 3717, 0] }
+# A closed lair: a logout inside comes back outside the trunk.
+safe_logout = [3682, 3717, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = true
+
+[drops]
+table = "7806"
+
+[tips]
+lines = [
+  "Protect from Missiles stops his thrown books; stay out of melee range or he punches too.",
+  "When he shouts \"Learn to Read!\", move away: his books ignore prayer, and the one on your tile bursts into two more.",
+]

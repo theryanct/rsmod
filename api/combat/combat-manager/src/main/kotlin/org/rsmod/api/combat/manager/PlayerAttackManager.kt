@@ -523,7 +523,9 @@ constructor(
         blockType: MeleeAttackType?,
         multiplier: Double,
     ): Boolean {
-        val success = PlayerAccuracyOverrides.isSureHit(source, target) || when (target) {
+        val success = PlayerAccuracyOverrides.isSureHit(source, target) ||
+            PlayerAccuracyOverrides.isMaxHit(source, target, "melee", attackType?.name?.lowercase()) ||
+            when (target) {
             is Npc -> {
                 rollMeleeAccuracy(source, target, attackType, attackStyle, blockType, multiplier)
             }
@@ -594,6 +596,7 @@ constructor(
     ): Int {
         val maxHit = calculateMeleeMaxHit(source, target, attackType, attackStyle, multiplier)
         CombatHooks.notify { this.maxHit(source, target, "melee", maxHit) }
+        if (PlayerAccuracyOverrides.isMaxHit(source, target, "melee", attackType?.name?.lowercase())) return maxHit
         return random.of(1..maxHit)
     }
 
@@ -777,7 +780,9 @@ constructor(
         blockType: RangedAttackType?,
         multiplier: Double,
     ): Boolean {
-        val success = PlayerAccuracyOverrides.isSureHit(source, target) || when (target) {
+        val success = PlayerAccuracyOverrides.isSureHit(source, target) ||
+            PlayerAccuracyOverrides.isMaxHit(source, target, "ranged", attackType?.name?.lowercase()) ||
+            when (target) {
             is Npc -> {
                 rollRangedAccuracy(source, target, attackType, attackStyle, blockType, multiplier)
             }
@@ -855,6 +860,7 @@ constructor(
                 boltSpecDamage = boltSpecDamage,
             )
         CombatHooks.notify { this.maxHit(source, target, "ranged", maxHit) }
+        if (PlayerAccuracyOverrides.isMaxHit(source, target, "ranged", attackType?.name?.lowercase())) return maxHit
         return random.of(1..maxHit)
     }
 

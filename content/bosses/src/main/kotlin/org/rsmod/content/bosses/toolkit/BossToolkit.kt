@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.NpcDeathTicks
 import org.rsmod.api.death.NpcRespawnTicks
@@ -54,6 +55,24 @@ public class BossDef(
  * npc internal name. Re-registering replaces (scripts start once per boot, tests reboot).
  */
 public object BossHitHooks {
+    private val hooks = HashMap<String, LinkedHashMap<String, NpcHitEvents.Impact.() -> Unit>>()
+
+    /** Adds [owner]'s hook on boss npc [npc]; re-registering the same owner replaces it. */
+    public fun register(npc: String, owner: String, hook: NpcHitEvents.Impact.() -> Unit) {
+        hooks.getOrPut(npc) { LinkedHashMap() }[owner] = hook
+    }
+
+    public operator fun get(npc: String): Collection<NpcHitEvents.Impact.() -> Unit> =
+        hooks[npc]?.values.orEmpty()
+}
+
+/**
+ * The toolkit's own hit hooks: the spec engine's `undying` and [BossTopDamage]'s count. One per server, not global as
+ * [BossHitHooks] is: a server booted without the engine has none of them, whatever an earlier boot in the same JVM ran
+ * (a test without the engine sees a plain npc). Run by the toolkit after the boss's own hooks.
+ */
+@Singleton
+public class BossToolkitHitHooks @Inject constructor() {
     private val hooks = HashMap<String, LinkedHashMap<String, NpcHitEvents.Impact.() -> Unit>>()
 
     /** Adds [owner]'s hook on boss npc [npc]; re-registering the same owner replaces it. */
@@ -552,6 +571,60 @@ public object Bosses {
                         "Kill his dark energy core quickly: it leeches your hitpoints to heal him.",
                     ),
             ),
+            BossDef(
+                index = 45,
+                display = "Araxxor",
+                kcName = "araxxor",
+                npcs = listOf("araxxor"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Stay next to him and pray melee: out of reach he uses magic or ranged instead.",
+                        "After every six standard attacks he covers you in venom: step off the acid pool it leaves.",
+                        "You need 92 Slayer to damage him.",
+                    ),
+            ),
+            BossDef(
+                index = 48,
+                display = "Gemstone Crab",
+                kcName = "gemstone crab",
+                npcs = listOf("gemstone_crab"),
+                // His one attack is a 1-damage melee claw on the side he faces.
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "The Gemstone Crab never dies: his bar shows the time left before he burrows to his next nest.",
+                        "He only hits the players on the side he faces, for 1; the centre tile under him is never hit.",
+                        "The 16 players who hurt him most may mine his shell for three gems. Logging out loses your share.",
+                    ),
+            ),
+            BossDef(
+                index = 49,
+                display = "Deranged archaeologist",
+                kcName = "deranged archaeologist",
+                npcs = listOf("fossil_crazy_archaeologist"),
+                // He throws books from a distance; he punches only beside him.
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Protect from Missiles stops his thrown books; stay out of melee range or he punches too.",
+                        "When he shouts \"Learn to Read!\", move away: his books ignore prayer, and the one on your tile bursts into two more.",
+                    ),
+            ),
+            BossDef(
+                index = 50,
+                display = "Hespori",
+                kcName = "hespori",
+                npcs = listOf("hespori"),
+                // Ranged spores and a magic wave, equally often: no one prayer covers him.
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "His four flowers keep him from harm: kill them first, each time they open (at the start, 66% and 33%).",
+                        "Caught in his vines, click a tile or him again and again to break free before they hit you for 40.",
+                        "Fire spells hit him hard: he is weak to fire.",
+                    ),
+            ),
         )
 }
 
@@ -572,6 +645,7 @@ constructor(
     private val npcList: NpcList,
     private val players: PlayerList,
     private val prayers: PrayerRepository,
+    private val toolkitHooks: BossToolkitHitHooks,
 ) : PluginScript() {
     private val byNpc = HashMap<Int, BossDef>()
 
@@ -600,6 +674,7 @@ constructor(
                         hit.resolvePlayerSource(players)?.let { fighting(it, boss) }
                     }
                     for (hook in BossHitHooks[name]) hook()
+                    for (hook in toolkitHooks[name]) hook()
                 }
             }
         }

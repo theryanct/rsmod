@@ -6,12 +6,14 @@ import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SpecSpecial
+import org.rsmod.events.UnboundEvent
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
@@ -44,11 +46,17 @@ constructor(
     private val delayed: BossDelayedSpecials,
     private val npcTypes: NpcTypeList,
     private val forms: BossForms,
+    private val topDamage: BossTopDamage,
+    private val toolkitHooks: BossToolkitHitHooks,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         delayed.use(attacks)
+        topDamage.start(this, BossSpecLoader.loadAll())
         for (spec in BossSpecLoader.loadAll()) {
             attacks.check(spec)
+            // `undying`: each blow is undone as it lands (BossUndying). On this server's hooks, so a boot without the
+            // engine has no undying left over from another.
+            if (spec.npc.undying) for (n in spec.npc.fought) toolkitHooks.register(n, "undying:${spec.key}") { BossUndying.undo(npc) }
             for (special in spec.specials) {
                 for (effect in special.effects) {
                     if (effect.effect !in BUILT_EFFECTS) {
@@ -63,6 +71,8 @@ constructor(
             attacks.registerEffects(spec)
             // A quest boss's hurt_by is QuestBossFight's, with the quest's own rule after it.
             if (!spec.questBoss && spec.npc.hurtBy.isNotEmpty()) forms.startSingle(this, spec) { _, _ -> }
+            // `shielded_by` (BossAttackRules refuses it beside any other rule for hits on him).
+            if (spec.npc.shieldedBy.isNotEmpty()) shield(this, spec)
             val hitTime = spec.specials.filter { it.effect == "pierce" || it.effect == "damage_per_missing_hp" }
             if (hitTime.isNotEmpty()) for (n in spec.npc.fought) hitModifiers[n] = spec to hitTime
             delayed.register(spec)
@@ -92,6 +102,8 @@ constructor(
             delayed.countAttack(npc, target)
             attacks.attackEffect(npc, target, damage, accurate, type)
         }
+        // A hook's special that is one of his standard attacks (Araxxor's cleave): every_attacks counts it too.
+        onEvent<BossStandardAttackEvent> { attacks.countFightAttack(npc) }
         if (hitModifiers.isNotEmpty()) PlayerHitModifiers.register { target -> modifyHit(this, target) }
         delayed.runByDefault(this)
         val held = HashSet<String>()
@@ -107,6 +119,19 @@ constructor(
     }
 
     private val hitModifiers = HashMap<String, Pair<BossSpec, List<SpecSpecial>>>()
+
+    /** `shielded_by`: every hit on him does 0 while one of those npcs lives in his arena (BossShields). */
+    private fun shield(script: ScriptContext, spec: BossSpec) {
+        val byName = npcTypes.values.associateBy { it.internalName }
+        for (name in spec.npc.shieldedBy) {
+            if (name !in byName) throw BossSpecException("boss spec ${spec.key}: shielded_by: unknown npc '$name'")
+        }
+        val shields = spec.npc.shieldedBy.toSet()
+        for (name in spec.npc.names) {
+            val type = byName[name] ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '$name'")
+            script.onModifyNpcHit(type) { if (BossShields.shielded(npc, spec, shields, npcList)) hit.damage = 0 }
+        }
+    }
 
     /** Hit-time specials (on the queued hit, before it lands): pierce and damage_per_missing_hp. */
     private fun modifyHit(hit: HitBuilder, target: Player) {
@@ -185,6 +210,31 @@ constructor(
     }
 }
 
+/**
+ * [npc]'s special attack, run by his own hook, counts as one of his standard attacks for `every_attacks` (a special
+ * publishes no NpcAttackHitEvent, where plain attacks are counted).
+ */
+public data class BossStandardAttackEvent(val npc: Npc) : UnboundEvent
+
+/** `[npc] shielded_by` (SCHEMA.md). */
+public object BossShields {
+    /** How far from him a shield counts for a boss without an arena. */
+    public const val RANGE: Int = 16
+
+    /**
+     * Whether [boss] is shielded now: a live npc showing one of [shields] (its own type or a transmog) stands in [spec]'s
+     * arena, or within [RANGE] of him for a boss without one.
+     */
+    public fun shielded(boss: Npc, spec: BossSpec, shields: Set<String>, npcs: NpcList): Boolean =
+        npcs.any { other ->
+            other !== boss &&
+                other.isSlotAssigned &&
+                other.hitpoints > 0 &&
+                (other.visType.internalName in shields || other.type.internalName in shields) &&
+                if (spec.arena.southWest != null) spec.contains(other.coords) else other.coords.chebyshevDistance(boss.coords) <= RANGE
+        }
+}
+
 /** Test seams for the generated spec tests. */
 public object BossSpecEngine {
     /** Every special fired, as "boss:special" (tests assert each fires). */
@@ -198,6 +248,23 @@ public object BossSpecEngine {
 
     /** Every `aoe_target` landing so far (tests: a special cut short must not land). */
     public var aoeLandings: Int = 0
+
+    /** Every `aoe_target` `split` thrown so far (tests: the first landing threw its further things). */
+    public var aoeSplits: Int = 0
+
+    /**
+     * The tiles of the last [AOE_THROWS_KEPT] `aoe_target` throws, a `split`'s too, in order (tests: where they land).
+     * Kept short: the live server throws for as long as it runs.
+     */
+    public val aoeThrows: MutableList<List<CoordGrid>> = ArrayList()
+
+    public const val AOE_THROWS_KEPT: Int = 16
+
+    /** Adds [tiles] to [aoeThrows], dropping the oldest past [AOE_THROWS_KEPT]. */
+    public fun recordThrow(tiles: List<CoordGrid>) {
+        aoeThrows += tiles
+        while (aoeThrows.size > AOE_THROWS_KEPT) aoeThrows.removeAt(0)
+    }
 
     public data class RelocationAnim(val seq: String?, val at: CoordGrid)
 

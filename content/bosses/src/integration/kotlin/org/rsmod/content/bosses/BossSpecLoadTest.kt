@@ -26,6 +26,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * checked by tools/bosses/wiki_boss_spec.py --check --offline in batch-boot.
  */
 class BossSpecLoadTest {
+    /** `undying` and `[top_damage_reward]` (BossUndying, BossTopDamage): his keys, no other boss's (GemstoneCrabTest). */
+    @Test
+    fun `only the gemstone crab uses undying and top_damage_reward`() {
+        val users = BossSpecLoader.loadAll().filter { it.npc.undying || it.topDamageReward != null }.map { it.key }.toSet()
+        check(users == setOf("gemstone_crab")) { "bosses using undying or top_damage_reward: $users" }
+    }
+
     @Test
     fun GameTestState.`every spec loads and its cache names resolve`() = runGameTest {
         val specs = BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()
@@ -686,11 +693,44 @@ class BossSpecLoadTest {
         check(swings(text) == listOf(1) && swings(reach) == listOf(1, 2)) { "without ${swings(text)}, with ${swings(reach)}" }
         fun problems(boss: String) = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
         check(problems(reach) == "") { problems(reach) }
+        // 1: beside him, diagonals too (Araxxor), with no from_afar; without it a diagonal tile is out of reach.
+        val beside = text.replace("distance = \"near\"", "melee_reach = 1").replace("from_afar = \"every_attack\"\n", "")
+        check(problems(beside) == "") { problems(beside) }
+        check(swings(beside) == listOf(1)) { "melee_reach 1: ${swings(beside)}" }
+        val diagonal = BossSpecLoader.parseText("quest", beside).attacks.single { it.name == "swing" }
+        check(BossAttackRules.reaches(diagonal, close = false, tiles = 1)) { "melee_reach 1 doesn't reach a diagonal tile" }
+        val plain = BossSpecLoader.parseText("quest", text).attacks.single { it.name == "swing" }
+        check(!BossAttackRules.reaches(plain, close = false, tiles = 1)) { "without melee_reach a diagonal tile is in reach" }
+        // A boss that is no quest_boss (Araxxor): within a melee_reach his "far" attacks wait; out of it, and in any
+        // other spec (a quest_boss, or no melee_reach), they are used as before.
+        val far = text.replace("quest_boss = true\n", "index = 99\nkc_key = \"quest\"\n").replace("from_afar = \"every_attack\"\n", "").replace("range = 10\n", "range = 10\ndistance = \"far\"\n")
+        fun used(boss: String, tiles: Int, reachOf: Int) = BossSpecLoader.parseText("quest", boss.replace("distance = \"near\"", "melee_reach = $reachOf")).let { spec ->
+            BossAttackRules.farWaits(spec, spec.attacks.filter { BossAttackRules.reaches(it, close = false, tiles = tiles) }, tiles).map { it.name }
+        }
+        check(used(far, tiles = 1, reachOf = 1) == listOf("swing")) { "beside, melee_reach 1: ${used(far, 1, 1)}" }
+        check(used(far, tiles = 2, reachOf = 2) == listOf("swing")) { "two off, melee_reach 2: ${used(far, 2, 2)}" }
+        check(used(far, tiles = 2, reachOf = 1) == listOf("spell")) { "two off, melee_reach 1: ${used(far, 2, 1)}" }
+        check(used(far, tiles = 3, reachOf = 2) == listOf("spell")) { "three off, melee_reach 2: ${used(far, 3, 2)}" }
+        val questFar = far.replace("index = 99\nkc_key = \"quest\"\n", "quest_boss = true\n").replace("[npc]\nmain = \"x\"\n", "[npc]\nmain = \"x\"\nfrom_afar = \"every_attack\"\n")
+        check(used(questFar, tiles = 2, reachOf = 2) == listOf("spell", "swing")) { "a quest_boss changed: ${used(questFar, 2, 2)}" }
+        check(problems(far.replace("distance = \"near\"", "melee_reach = 2\nspecial = \"s\"")).let { "can't go with a special" !in it }) { "a special refused with melee_reach on a boss that is no quest_boss" }
+        // A boss that is no quest_boss stops as far off as npc_hybrid.tsv says: from 2 he needs a row there (araxxor
+        // has one, the made-up npc x none); and never with a special that comes on a count of his attacks.
+        val noRow = problems(far.replace("distance = \"near\"", "melee_reach = 2"))
+        check("needs his npc_hybrid.tsv row" in noRow) { noRow }
+        check("npc_hybrid" !in problems(far.replace("distance = \"near\"", "melee_reach = 2").replace("main = \"x\"", "main = \"araxxor\""))) { "araxxor's row isn't read" }
+        check("npc_hybrid" !in problems(far.replace("distance = \"near\"", "melee_reach = 1"))) { "melee_reach 1 asked for a row" }
+        for (trigger in listOf("every_attacks = 3", "between_attacks = [2, 4]")) {
+            val counted = far.replace("distance = \"near\"", "melee_reach = 1\nspecial = \"s\"") +
+                "[[specials]]\nname = \"s\"\nimmediate = true\ntrigger = { $trigger }\neffect = \"hits\"\nparams = { hits = [{ delay = 1 }] }\n"
+            check("can't go with an every_attacks or between_attacks special" in problems(counted)) { "$trigger: ${problems(counted)}" }
+        }
         val bad =
             mapOf(
-                reach.replace("melee_reach = 2", "melee_reach = 1") to "a number from 2",
+                reach.replace("melee_reach = 2", "melee_reach = 0") to "a number from 1",
                 reach.replace("melee_reach = 2", "melee_reach = 2\ndistance = \"near\"") to "can't go with distance",
                 reach.replace("melee_reach = 2", "melee_reach = 11") to "further than he attacks from afar",
+                reach.replace("melee_reach = 2", "melee_reach = 2\nspecial = \"s\"") to "can't go with a special on a quest_boss",
                 reach.replace("melee_crush", "ranged") to "for a melee style",
                 reach.replace("from_afar = \"every_attack\"\n", "") to "melee_reach needs from_afar",
                 text.replace("every_attack\"\n", "once\"\nstands_until_moved = true\n") to "stands_until_moved needs from_afar",
@@ -724,12 +764,12 @@ class BossSpecLoadTest {
             check(stands == listOf(NpcMode.ApPlayer2, walks, walks)) { "stands, the player moves, and goes back: $stands" }
         }
 
-    /** Both are off for everyone else: who may use what from where is what it was before them. */
+    /** Both are off for everyone else (Araxxor's melee_reach is his own): who may use what from where is what it was before them. */
     @Test
-    fun `only the jungle demon stands still or reaches two tiles`() {
+    fun `only the jungle demon and araxxor stand still or reach two tiles`() {
         val specs = BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()
         val using = specs.filter { spec -> spec.npc.standsUntilMoved || spec.attacks.any { it.meleeReach != null } }
-        check(using.map { it.key } == listOf("jungle_demon")) { "${using.map { it.key }}" }
+        check(using.map { it.key }.sorted() == listOf("araxxor", "jungle_demon")) { "${using.map { it.key }}" }
         for (spec in specs - using.toSet()) {
             for (attack in spec.attacks) {
                 val upClose = attack.style.startsWith("melee") || attack.range <= 1 || attack.distance == "near"

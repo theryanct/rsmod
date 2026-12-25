@@ -35,6 +35,17 @@ public object BossAttackRules {
     /** Nobody measured: 1 next to the player, otherwise out of any `melee_reach`. */
     internal fun tilesWhen(close: Boolean): Int = if (close) 1 else Int.MAX_VALUE
 
+    /**
+     * A boss that is no `quest_boss` with a `melee_reach` attack (Araxxor): while one of the [usable] attacks with a
+     * `melee_reach` reaches the player [tiles] off, his `distance = "far"` attacks wait (Strategies: "Magic or ranged
+     * attacks will be used if the player is more than two tiles away"). Any other spec: [usable] as it is.
+     */
+    public fun farWaits(spec: BossSpec, usable: List<SpecAttack>, tiles: Int): List<SpecAttack> {
+        if (spec.questBoss || spec.attacks.none { it.meleeReach != null }) return usable
+        if (usable.none { it.meleeReach != null && tiles <= it.meleeReach }) return usable
+        return usable.filter { it.distance != "far" }
+    }
+
     /** Whether the boss uses [attack] against a player who [prays] against these (`melee`, `ranged`, `magic`). */
     public fun suits(attack: SpecAttack, prays: (String) -> Boolean): Boolean =
         (attack.whenPrayer == null || prays(attack.whenPrayer)) && (attack.unlessPrayer == null || !prays(attack.unlessPrayer))
@@ -289,6 +300,7 @@ public object BossAttackRules {
             if (spec.forms.isNotEmpty()) problems += "hurt_by under [npc] can't go with [[forms]], which have their own"
         }
         problems += hurtLessProblems(spec.npc)
+        problems += shieldProblems(spec)
         if (spec.startsItself && !spec.questBoss) problems += "starts_itself needs a quest_boss: the boss engine starts the others"
         spec.npc.sight?.let { tiles ->
             if (!spec.questBoss) problems += "sight needs a quest_boss: the boss engine doesn't read it"
@@ -320,14 +332,52 @@ public object BossAttackRules {
         val problems = ArrayList<String>()
         val reach = checkNotNull(attack.meleeReach)
         if (!attack.style.startsWith("melee")) problems += "melee_reach is for a melee style"
-        if (reach < 2) problems += "melee_reach is a number from 2"
-        if (attack.distance != null || attack.special != null) problems += "melee_reach can't go with distance or special"
-        if (spec.npc.fromAfar != BossAttackOrders.EVERY_ATTACK) {
+        if (reach < 1) problems += "melee_reach is a number from 1"
+        if (attack.distance != null) problems += "melee_reach can't go with distance"
+        // A quest boss's special runs by its own order; another boss's (Araxxor's cleave) is picked as an attack.
+        if (spec.questBoss && attack.special != null) problems += "melee_reach can't go with a special on a quest_boss"
+        // farWaits holds back his far attacks whenever this one reaches, also while such a special isn't due: he would
+        // only walk up.
+        val trigger = spec.specials.firstOrNull { it.name == attack.special }?.trigger.orEmpty()
+        if ("every_attacks" in trigger || "between_attacks" in trigger) {
+            problems += "melee_reach can't go with an every_attacks or between_attacks special: his far attacks would wait while it isn't due"
+        }
+        // 1 = beside him, diagonals too: he never has to stop further off than beside the player for it.
+        if (reach < 2) return problems.map { "attack ${attack.name}: $it" }
+        // Another boss stops as far off as his npc's attack range, which npc_hybrid.tsv (api/combat) gives.
+        if (!spec.questBoss && spec.npc.main !in hybridNpcs) {
+            problems += "melee_reach from 2 needs his npc_hybrid.tsv row (api/combat): without it he never stops that far off"
+        }
+        // A quest boss only stops next to the player without from_afar; another boss's chooser measures each tick.
+        if (spec.questBoss && spec.npc.fromAfar != BossAttackOrders.EVERY_ATTACK) {
             problems += "melee_reach needs from_afar = every_attack: otherwise he only stops next to the player"
         } else if (spec.attacks.none { reaches(it, close = false) && it.range >= reach }) {
             problems += "melee_reach is further than he attacks from afar"
         }
         return problems.map { "attack ${attack.name}: $it" }
+    }
+
+    /** The npcs of api/combat's npc_hybrid.tsv (`hybrid <npc> <attack range>`), read from the classpath. */
+    private val hybridNpcs: Set<String> by lazy {
+        val input = checkNotNull(BossAttackRules::class.java.getResourceAsStream("/org/rsmod/api/combat/npc_hybrid.tsv")) { "npc_hybrid.tsv not found" }
+        input.bufferedReader().use { it.readLines() }.filter { it.startsWith("hybrid\t") }.map { it.split('\t')[1] }.toSet()
+    }
+
+    /**
+     * `shielded_by`: the engine's own rule for hits on him (one per npc), so not with another (`hurt_by`, `[[forms]]`, a
+     * quest's), and never his own names (he would shield himself).
+     */
+    internal fun shieldProblems(spec: BossSpec): List<String> {
+        val shields = spec.npc.shieldedBy
+        if (shields.isEmpty()) return emptyList()
+        val problems = ArrayList<String>()
+        if (spec.questBoss) problems += "shielded_by can't go with a quest_boss: the quest has the rule for hits on him"
+        if (spec.npc.hurtBy.isNotEmpty() || spec.forms.isNotEmpty()) {
+            problems += "shielded_by can't go with hurt_by or [[forms]]: one rule for hits on him"
+        }
+        if (shields.any { it in spec.npc.names }) problems += "shielded_by names the boss himself"
+        if (shields.distinct() != shields) problems += "shielded_by names an npc twice"
+        return problems
     }
 
     private fun lastBlowProblems(spec: BossSpec): List<String> {
@@ -406,6 +456,7 @@ public object BossAttackRules {
                     problems += "effect ${effect.effect}: unless_prayer is a list of ${PROTECTION_STYLES.joinToString()}"
                 }
             }
+            if (effect.effect == "aoe_target") problems += AoeTarget.problems(effect.params).map { "effect aoe_target: $it" }
             val needed = NEEDS_ONE_OF[effect.effect].orEmpty()
             // A number above 0, or for a name key (sweeping_hazards' and gaze's npc, the qte's interface) a name.
             if (needed.isNotEmpty() && needed.none { given(it, effect.params[it]) }) {
@@ -818,7 +869,7 @@ public object BossAttackRules {
             "charge" to setOf("anim", "tiles", "damage", "damage_percent", "repeats"),
             "aoe_tiles" to setOf("anim", "damage", "damage_percent", "repeats"),
             "aoe_target" to
-                setOf("anim", "count", "spread", "radius", "land_ticks", "tile_spotanim", "damage", "damage_percent", "repeats"),
+                setOf("anim", "count", "spread", "radius", "land_ticks", "tile_spotanim", "damage", "damage_percent", "repeats") + AoeTarget.KEYS,
             "stat_drain" to setOf("stat", "stats", "amount", "percent", "percent_left", "down_to_percent", "only_above", "unless_lowered", "message"),
             "energy_drain" to setOf("percent", "message"),
             "special_energy_drain" to setOf("percent", "message"),
@@ -835,6 +886,7 @@ public object BossAttackRules {
             "scatter_strikes" to setOf("count", "radius", "land_ticks", "damage", "spotanim", "style", "prayer_blocks"),
             "lasting_pool" to setOf("loc", "delay_ticks", "ticks", "damage", "at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent"),
             "breakable_blocks" to setOf("npc", "count", "radius", "ticks", "heal", "message", "pool"),
+            "entangle" to setOf("ticks", "damage", "loosen", "projectile", "spotanim", "message", "loosen_message", "free_message"),
         )
 
     /** Without one of these the effect would do nothing, and nobody would see why. */
@@ -852,6 +904,7 @@ public object BossAttackRules {
             "scatter_strikes" to listOf("land_ticks"),
             "lasting_pool" to listOf("ticks"),
             "breakable_blocks" to listOf("npc"),
+            "entangle" to listOf("ticks"),
         )
 
     private val PROTECTION_STYLES = setOf("melee", "ranged", "magic")

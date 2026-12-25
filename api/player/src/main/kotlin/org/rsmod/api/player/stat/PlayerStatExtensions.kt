@@ -245,7 +245,9 @@ public fun Player.statHeal(stat: StatType, constant: Int, percent: Int) {
     val base = statBase(stat)
     val current = stat(stat)
     val calculated = current + (constant + (base * percent) / 100)
-    val cappedLevel = calculated.coerceIn(current, base)
+    // Up to the base, never down: a stat already above it (an anglerfish's overheal, a brew) stays as it is.
+    // `coerceIn(current, base)` threw there, as its range is empty.
+    val cappedLevel = max(current, min(calculated, base))
 
     statMap.setCurrentLevel(stat, cappedLevel.toByte())
     updateStat(stat)

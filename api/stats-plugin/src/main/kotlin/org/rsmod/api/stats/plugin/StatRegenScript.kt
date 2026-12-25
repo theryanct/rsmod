@@ -60,6 +60,12 @@ public class StatRegenScript @Inject constructor(private val statTypes: StatType
                 statSub(stat, constant = 1, percent = 0)
             }
         }
+        // Hitpoints above the maximum (an anglerfish's overheal, a Saradomin brew) fall back too. Wiki "Hitpoints":
+        // "Boosted hitpoints levels above a player's maximum Hitpoints level decay at a rate of one per minute,
+        // identically to other temporary boosts." Below it, health_regen heals instead.
+        if (hitpoints > baseHitpointsLvl) {
+            statSub(stats.hitpoints, constant = 1, percent = 0)
+        }
     }
 
     private fun Player.healthRegen() {
