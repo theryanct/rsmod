@@ -37429,17 +37429,28 @@ examine = 'He seems to be looking for something.'
 npc = 'gauntlet_instructor'
 examine = 'He mans the Gauntlet.'
 
+# The three ids are his prayer, not his attack: each throws with hunllef_attack_ranged (the cache has no magic attack
+# seq; Estimate), stands for a defend (hunllef_ready) and dies by hunllef_death_part_a (all on his skeleton 1879).
 [[config]]
 npc = 'crystal_hunllef_melee'
 examine = 'A deadly predator formed from crystal.'
+attack_anim = 8419
+defend_anim = 8417
+death_anim = 8421
 
 [[config]]
 npc = 'crystal_hunllef_ranged'
 examine = 'A deadly predator formed from crystal.'
+attack_anim = 8419
+defend_anim = 8417
+death_anim = 8421
 
 [[config]]
 npc = 'crystal_hunllef_magic'
 examine = 'A deadly predator formed from crystal.'
+attack_anim = 8419
+defend_anim = 8417
+death_anim = 8421
 
 [[config]]
 npc = 'crystal_hunllef_death'

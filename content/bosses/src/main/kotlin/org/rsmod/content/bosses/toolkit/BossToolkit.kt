@@ -625,6 +625,21 @@ public object Bosses {
                         "Fire spells hit him hard: he is weak to fire.",
                     ),
             ),
+            BossDef(
+                index = 51,
+                display = "Crystalline Hunllef",
+                kcName = "crystalline hunllef",
+                // His three prayers' ids (his spawn is the melee one; BossStyleForms changes between them).
+                npcs = listOf("crystal_hunllef_melee", "crystal_hunllef_ranged", "crystal_hunllef_magic"),
+                // Ranged first, then magic every four attacks: Protect from Missiles for his opening style.
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "He changes style every four attacks, ranged first: switch your protection prayer with him.",
+                        "Every sixth hit he doesn't block makes him pray against it: switch between bow and staff.",
+                        "Step off the orange floor and away from the tornadoes, and never stand under him.",
+                    ),
+            ),
         )
 }
 
