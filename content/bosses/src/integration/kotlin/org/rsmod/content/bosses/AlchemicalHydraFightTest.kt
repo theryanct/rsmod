@@ -135,6 +135,43 @@ class AlchemicalHydraFightTest {
             check(fight.shielded) { "the electric form isn't shielded" }
         }
 
+    /**
+     * His last change ends with him at 0 hitpoints (a hit landed while his head fell): the enraged form still comes, and
+     * he dies. The change used to give up at 0 and leave him as the transition npc, who never dies (review 12-25).
+     */
+    @Test
+    fun GameTestState.`a change to enraged that ends at 0 hitpoints still brings the enraged form, who dies`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class, CollectionLogScript::class) { deps ->
+            val hydra = setUp(SPAWN)
+            fightBack(deps, hydra)
+            advanceUntil({ script().fightOf(hydra) != null }, timeoutTicks = START_WAIT) { "no fight: ${state(hydra)}" }
+            val fight = checkNotNull(script().fightOf(hydra))
+            fight.phase = AlchemicalHydraScript.ENRAGED - 1
+            hydra.hitpoints = hydra.baseHitpointsLvl * 20 / 100
+            advanceUntil({
+                holdPlayer()
+                fight.changing
+            }, timeoutTicks = CHANGE_WAIT) { "no change to enraged: ${state(hydra)}" }
+            hydra.hitpoints = 0
+            advanceUntil({
+                holdPlayer()
+                !fight.changing
+            }, timeoutTicks = CHANGE_WAIT) { "stuck in the change at 0 hitpoints: ${state(hydra)}" }
+            check(hydra.visType.internalName == "hydraboss_2") { "form ${hydra.visType.internalName}" }
+            check(hydra.hitpoints > 0) { "enraged at ${hydra.hitpoints} hitpoints" }
+            var ticks = 0
+            while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < KILL_TICKS) {
+                if (ticks % 2 == 0 && hydra.hitpoints > 0) {
+                    hydra.heroPoints(player, minOf(BLOW, hydra.hitpoints))
+                    hydra.queueHit(player, 1, HitType.Melee, BLOW, deps.modifier)
+                }
+                holdPlayer()
+                advance(ticks = 1)
+                ticks++
+            }
+            check(player.collectionLog.kills["alchemical hydra"] == 1) { "the enraged form never died: ${state(hydra)}" }
+        }
+
     /** Every later form and transition has his first form's reach, range and wander (the electric form's had 1, CI 51250724987). */
     @Test
     fun GameTestState.`every form has his first form's reach`() =

@@ -158,7 +158,10 @@ constructor(
         npc.actionDelay = npc.currentMapClock + ticks + if (to == ENRAGED) FIRST_ENRAGED_ATTACK else FIRST_ATTACK
         nameNext(npc, fight)
         worldQueues.add(ticks) {
-            if (fights[npc] !== fight || npc.hitpoints <= 0 || !npc.isSlotAssigned) return@add
+            if (fights[npc] !== fight || !npc.isSlotAssigned) return@add
+            // A hit that took him to 0 during the change: he never dies before the enraged form (holdOn), so he waits at 1
+            // and the change goes on. Giving up here left him as the transition npc, which never dies, for good.
+            if (npc.hitpoints <= 0) npc.hitpoints = 1
             npc.transmog(npcTypes[HydraNpcs.forms[to]], Int.MAX_VALUE)
             npc.anim(HydraSeqs.rises[to - 1])
             fight.changing = false
