@@ -66,6 +66,8 @@ hybrid	cerberus_attacking	10
 hybrid	vardorvis	12
 # Amoxliatl: magic from afar, and her specials (Wiki); 10 is ours (spec amoxliatl).
 hybrid	amoxliatl	10
+# Alchemical Hydra (specs/alchemical_hydra.toml): ranged and magic only, from his chamber's width; 10 is ours.
+hybrid	hydraboss	10
 # Duke Sucellus: icicles and his slam beside the player, magic out of melee range (Wiki); 12 covers his room (spec duke_sucellus).
 hybrid	duke_sucellus_awake	12
 # The Corporeal Beast: his crush beside the player, his three spells from afar (Wiki); 15 is the spec's magic range (spec corporeal_beast).

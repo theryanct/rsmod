@@ -505,6 +505,7 @@ public object CannonNoGoAreas {
             // Wiki Dwarf multicannon, Prohibited areas: "Ruins of Tapoyauik ... An ancient magical force won't let you set up
             // a cannon here." Only her room is boxed here (the spec's arena area); the rest of the ruins isn't built (#1473).
             Area("Amoxliatl's room", "amoxliatl", CoordGrid(1348, 4494, 0), CoordGrid(1376, 4528, 0), "An ancient magical force won't let you set up a cannon here."),
+            Area("the Alchemical Hydra's chamber", "alchemical_hydra", CoordGrid(1356, 10251, 0), CoordGrid(1379, 10279, 0), "The electricity bursting through this part of the cavern would render the cannon useless."),
         )
 
     public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }
