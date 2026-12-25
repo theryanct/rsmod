@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -74,6 +75,45 @@ class DukeSucellusRouteTest {
                 server("the metal gate stands open") { checkNotNull(world).checkGateOpen() }
                 locOp(DUNGEON_EXIT, "Enter", near = DUNGEON_EXIT_AT, radius = 0)
                 expectNear(SALT_MINE_LAND, radius = 0, walkable = true)
+            }
+        ) {
+            world = this
+        }
+        assertAllScripts()
+    }
+
+    /**
+     * The real map's gates (dt2_ghorrock_gate_boss, the cache's, not a placed copy): Open from the corridor leads in to
+     * the spec's entry land, a melee fight from beside him (3039,6451) lands blows without the player moving, and Open
+     * from inside leads out to the spec's exit land. Hitpoints are held at 99 in place of food; combat stats 99.
+     */
+    @Test
+    fun GameTestState.`strict - his gates on the real map lead in, a melee fight from beside him, and back out`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                standAt(GATES_FRONT, teleport = true)
+                server("combat stats 99") { player ->
+                    for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.hitpoints)) {
+                        player.statMap.setBaseLevel(stat, 99.toByte())
+                        player.statMap.setCurrentLevel(stat, 99.toByte())
+                    }
+                }
+                locOp(BOSS_GATES, "Open", near = BOSS_GATES_AT, radius = 0)
+                expectNear(ARENA_LAND, radius = 0, walkable = true)
+                standAt(BESIDE_HIM)
+                npcOp(DUKE, "Attack", expectDialogue = false)
+                server("the player's melee blows land from beside him, without moving") { player ->
+                    val start = player.statMap.getFineXP(stats.hitpoints)
+                    checkNotNull(world).advanceUntil({
+                        player.statMap.setCurrentLevel(stats.hitpoints, 99.toByte())
+                        player.statMap.getFineXP(stats.hitpoints) > start
+                    }, timeoutTicks = FIGHT_TICKS) { "no blow of the player's landed in $FIGHT_TICKS ticks; at ${player.coords}" }
+                    check(player.coords == BESIDE_HIM) { "the player moved to fight him: at ${player.coords}" }
+                }
+                locOp(BOSS_GATES, "Open", near = BOSS_GATES_AT, radius = 0)
+                expectNear(GATES_FRONT, radius = 0, walkable = true)
             }
         ) {
             world = this
@@ -185,5 +225,13 @@ class DukeSucellusRouteTest {
         val LAIR_LAND = CoordGrid(2858, 4259, 0)
         /** specs/duke_sucellus.toml: his gates' exit land (also safe_logout), south of his gates at 3039,6433. */
         val GATES_FRONT = CoordGrid(3039, 6431, 0)
+        /** specs/duke_sucellus.toml [arena]: entry = Open on his gates, landing at 3039,6435; he spawns at 3036,6452. */
+        const val BOSS_GATES = "dt2_ghorrock_gate_boss"
+        const val DUKE = "duke_sucellus_awake"
+        val BOSS_GATES_AT = CoordGrid(3039, 6433, 0)
+        val ARENA_LAND = CoordGrid(3039, 6435, 0)
+        /** The tile beside him the boss tests fight from (DukeSucellusGatesTest BESIDE). */
+        val BESIDE_HIM = CoordGrid(3039, 6451, 0)
+        const val FIGHT_TICKS = 60
     }
 }
