@@ -203,7 +203,7 @@ constructor(
 
         private fun c(x: Int, z: Int) = CoordGrid(x, z, 0)
 
-        private fun side(land: CoordGrid, vararg from: CoordGrid) = Crossing.Side(from.toSet(), land)
+        private fun side(land: CoordGrid, from: Set<CoordGrid>) = Crossing.Side(from, land)
 
         /**
          * Every thick vine(s) placement with open tiles on two sides (TarSwampTest has them all), by its
@@ -213,21 +213,21 @@ constructor(
         val CROSSINGS: Map<CoordGrid, Crossing> =
             listOf(
                 // Thick vine 30646 (2x1).
-                Crossing(c(3678, 3743), side(c(3677, 3743), c(3677, 3742), c(3677, 3743), c(3677, 3744), c(3678, 3742)),
-                    side(c(3680, 3743), c(3680, 3743), c(3680, 3744))),
-                Crossing(c(3672, 3801), side(c(3672, 3800), c(3672, 3800)), side(c(3672, 3803), c(3671, 3803), c(3672, 3803))),
+                Crossing(c(3678, 3743), side(c(3677, 3743), setOf(c(3677, 3742), c(3677, 3743), c(3677, 3744), c(3678, 3742))),
+                    side(c(3680, 3743), setOf(c(3680, 3743), c(3680, 3744)))),
+                Crossing(c(3672, 3801), side(c(3672, 3800), setOf(c(3672, 3800))), side(c(3672, 3803), setOf(c(3671, 3803), c(3672, 3803)))),
                 // Thick vines 30648 (2x2; their stump 30649 is 3x3, so some landings stand back a tile).
-                Crossing(c(3669, 3746), side(c(3668, 3748), c(3668, 3748), c(3669, 3748), c(3670, 3748)),
-                    side(c(3669, 3745), c(3669, 3745), c(3670, 3745), c(3671, 3745), c(3671, 3746), c(3671, 3747))),
-                Crossing(c(3671, 3760), side(c(3670, 3759), c(3670, 3759), c(3670, 3760), c(3671, 3759)),
-                    side(c(3672, 3763), c(3671, 3762), c(3672, 3762))),
-                Crossing(c(3672, 3764), side(c(3672, 3763), c(3672, 3763)),
-                    side(c(3674, 3767), c(3673, 3766), c(3674, 3764), c(3674, 3765), c(3674, 3766))),
-                Crossing(c(3672, 3780), side(c(3671, 3781), c(3671, 3781), c(3671, 3782), c(3672, 3782)),
-                    side(c(3673, 3779), c(3673, 3779), c(3674, 3779))),
-                Crossing(c(3666, 3788), side(c(3665, 3788), c(3665, 3788)), side(c(3666, 3791), c(3668, 3789), c(3668, 3790))),
-                Crossing(c(3670, 3792), side(c(3669, 3791), c(3669, 3791), c(3669, 3792), c(3669, 3793), c(3670, 3791)),
-                    side(c(3672, 3795), c(3671, 3794), c(3672, 3794))),
+                Crossing(c(3669, 3746), side(c(3668, 3748), setOf(c(3668, 3748), c(3669, 3748), c(3670, 3748))),
+                    side(c(3669, 3745), setOf(c(3669, 3745), c(3670, 3745), c(3671, 3745), c(3671, 3746), c(3671, 3747)))),
+                Crossing(c(3671, 3760), side(c(3670, 3759), setOf(c(3670, 3759), c(3670, 3760), c(3671, 3759))),
+                    side(c(3672, 3763), setOf(c(3671, 3762), c(3672, 3762)))),
+                Crossing(c(3672, 3764), side(c(3672, 3763), setOf(c(3672, 3763))),
+                    side(c(3674, 3767), setOf(c(3673, 3766), c(3674, 3764), c(3674, 3765), c(3674, 3766)))),
+                Crossing(c(3672, 3780), side(c(3671, 3781), setOf(c(3671, 3781), c(3671, 3782), c(3672, 3782))),
+                    side(c(3673, 3779), setOf(c(3673, 3779), c(3674, 3779)))),
+                Crossing(c(3666, 3788), side(c(3665, 3788), setOf(c(3665, 3788))), side(c(3666, 3791), setOf(c(3668, 3789), c(3668, 3790)))),
+                Crossing(c(3670, 3792), side(c(3669, 3791), setOf(c(3669, 3791), c(3669, 3792), c(3669, 3793), c(3670, 3791))),
+                    side(c(3672, 3795), setOf(c(3671, 3794), c(3672, 3794)))),
             ).associateBy { it.vine }
     }
 }
