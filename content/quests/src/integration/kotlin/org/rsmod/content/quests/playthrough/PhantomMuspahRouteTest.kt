@@ -82,7 +82,7 @@ class PhantomMuspahRouteTest {
                     assertEquals(HITPOINTS, npc.hitpoints, "his hitpoints before the fight")
                     assertEquals(DEFENCE, npc.defenceLvl, "his defence before the fight")
                     val script = checkNotNull(PhantomMuspahScript.live) { "his script isn't running" }
-                    val kills = player.collectionLog.kills[PhantomMuspahScript.KEY] ?: 0
+                    val kills = player.collectionLog.kills[KC_KEY] ?: 0
                     val floorBefore = lairObjs(scope)
                     val probe = Probe(scope, npc, script)
                     val hide = Hide(scope, script, npc, map)
@@ -107,8 +107,8 @@ class PhantomMuspahRouteTest {
                             "spike hits ${probe.spikeHits}; forms seen ${probe.forms}; hp ${player.hitpoints}")
                     }
                     var waited = 0
-                    while (player.collectionLog.kills[PhantomMuspahScript.KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
-                    check(player.collectionLog.kills[PhantomMuspahScript.KEY] == kills + 1) { "his kill didn't count" }
+                    while (player.collectionLog.kills[KC_KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
+                    check(player.collectionLog.kills[KC_KEY] == kills + 1) { "his kill didn't count" }
                     check(script.spikesOf(npc).isEmpty()) { "spikes left after his death: ${script.spikesOf(npc)}" }
                     check(SHIELDED in probe.forms) { "the kill never went through his shield: ${probe.forms}" }
                     // His loot (specs/phantom_muspah.toml [drops] table 12077) on the lair's floor, where the player can
@@ -359,6 +359,12 @@ class PhantomMuspahRouteTest {
         val LAIR_SW = CoordGrid(2836, 4248, 0)
         val LAIR_NE = CoordGrid(2858, 4267, 0)
 
+        /**
+         * His kill count's key: the collection log counts a kill under the npc's name in lower case (CollectionLogScript,
+         * NpcKilledEvent; his BossDef kcName), not his spec's key "phantom_muspah" (run 51849223069: the kill was there,
+         * read under the wrong key).
+         */
+        const val KC_KEY = "phantom muspah"
         const val HIDE_TILES = 4
         /** His ranged reach (the spec's range 10) and the twisted bow's. */
         const val REACH = 10
