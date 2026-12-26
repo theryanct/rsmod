@@ -214,6 +214,12 @@ constructor(
                 val share = p["prayer_blocks"]
                 if (share !is Number || share.toInt() !in 0..99) problems += "scatter_strikes' prayer_blocks is a share from 0 to 99"
             }
+            if ("stun_ticks" in p) {
+                val stun = p["stun_ticks"]
+                if (stun !is Number || stun.toDouble() != stun.toInt().toDouble() || stun.toInt() < 1) {
+                    problems += "scatter_strikes' stun_ticks is a number of ticks from 1"
+                }
+            }
         }
         for (pool in pools) {
             // A loc, or for a lasting_pool a spotanim instead (no loc in the cache: Duke Sucellus's gas), not both.
@@ -235,6 +241,13 @@ constructor(
                 else if (nth == null || nth !in 1..listed) problems += "lasting_pool's nearest is from 1 to the tiles in at_nearest ($listed)"
             }
             if ("spread" in p && "at_nearest" !in p) problems += "lasting_pool's spread needs at_nearest (on the player's tile it is one tile)"
+            // `loc_footprint`: one loc, as big as the square, on its south-west tile (Zulrah's 3x3 venom cloud).
+            if ("loc_footprint" in p) {
+                if (p["loc_footprint"] !is Boolean) problems += "lasting_pool's loc_footprint is true or false"
+                if (p["loc_footprint"] == true && (p["loc"] !is String || ((p["spread"] as? Number)?.toInt() ?: 0) < 1)) {
+                    problems += "lasting_pool's loc_footprint needs a loc and a spread from 1"
+                }
+            }
             if ("prayer_drain" in p && ((p["prayer_drain"] as? Number)?.toInt() ?: 0) < 1) problems += "lasting_pool's prayer_drain is a number from 1"
             if ("below_hp_percent" in p && ((p["below_hp_percent"] as? Number)?.toInt() ?: 0) !in 1..99) {
                 problems += "lasting_pool's below_hp_percent is from 1 to 99"
@@ -400,6 +413,8 @@ constructor(
         // that share off; without them, typeless as before.
         val type = STRIKE_STYLES[p["style"] as? String]
         val share = (p["prayer_blocks"] as? Number)?.toInt()
+        // `stun_ticks`: whoever it strikes is stunned too (Zulrah's tail: "20-30 damage and be stunned").
+        val stunTicks = (p["stun_ticks"] as? Number)?.toInt()
         later(fight, npc, ticks(p, "land_ticks", 3)) {
             for (player in players) {
                 if (player.coords !in tiles) continue
@@ -408,6 +423,10 @@ constructor(
                 } else {
                     val modifier = share?.let { PartialPrayerHitModifier(it) } ?: SpecialStandardHitModifier
                     player.queueHit(npc, 1, type, random.of(min, max), modifier = modifier)
+                }
+                if (stunTicks != null) {
+                    BossSpecAttacks.stunPlayer(npc, player, stunTicks)
+                    BossSpecEngine.strikeStuns++
                 }
             }
         }
@@ -443,11 +462,13 @@ constructor(
         val (min, max) = range(p["damage"])
         val drain = (p["prayer_drain"] as? Number)?.toInt() ?: 0
         val formed = ArrayList<CoordGrid>()
+        // `loc_footprint`: one loc covers the square, from its south-west tile; without it, one loc per tile.
+        val footprint = if (p["loc_footprint"] == true) tiles.minWithOrNull(compareBy({ it.x }, { it.z })) else null
         for (t in tiles) {
             if ((!onFloor && !walkable(t)) || t in fight.pools) continue
             fight.pools[t] = Pool(loc, clock.cycle, clock.cycle + ticks, min, max, drain)
             formed += t
-            if (loc != null) locRepo.add(t, loc, ticks, LocAngle.West, LocShape.CentrepieceStraight)
+            if (loc != null && (footprint == null || t == footprint)) locRepo.add(t, loc, ticks, LocAngle.West, LocShape.CentrepieceStraight)
         }
         if (loc == null && formed.isNotEmpty()) {
             // On the middle tile: the cloud covers the square.
