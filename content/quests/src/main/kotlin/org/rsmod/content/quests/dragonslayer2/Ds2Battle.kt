@@ -33,7 +33,8 @@ import org.rsmod.map.CoordGrid
  * cache map and checked on the server's collision by Ds2WreckPlaythroughTest. A crossing never fails and does no damage
  * (Simplified: the Wiki's Agility fails and fall damage are not done). The obstacle off each ship's deck opens only for
  * a player who has that ship's kill; past the third ship the player reaches the grand ship's rope (184) and climbing it
- * is the next checkpoint (185). A crossing may be taken back the way it came where both ends are on its own level.
+ * is the next checkpoint (185). A crossing may be taken back the way it came where both ends are on its own level and
+ * its landing is within the op's reach of it ([TAKE_OFF]); a longer one is one way, as the level-changing ones are.
  *
  * Every player who damaged a ship's dragon and is still near gets its kill when it dies (the spec's [[kills]], share),
  * if it is the one they need next; the dragon
@@ -78,9 +79,9 @@ constructor(
         val stage = ds2
         if (stage !in Ds2Voyage.WRECKED..LAST_BATTLE_STAGE) return
         val forward = step.kind == Kind.Stone || !mayGoBack(step) || player.coords.chebyshevDistance(step.from) <= player.coords.chebyshevDistance(step.land)
-        // The op runs from a distance (line of sight): only from beside the crossing's own take-off tile.
+        // The op runs from a distance (line of sight): only from the take-off side's level, within TAKE_OFF of the obstacle.
         val start = if (forward) step.from else step.land
-        if (player.coords.level != start.level || player.coords.chebyshevDistance(start) > TAKE_OFF) {
+        if (player.coords.level != start.level || fromObstacle(player.coords, loc) > TAKE_OFF) {
             mes(CANT_REACH)
             return
         }
@@ -96,6 +97,13 @@ constructor(
         } else {
             move(step, player.coords, step.from)
         }
+    }
+
+    /** Tiles from [c] to the nearest tile of [loc]'s footprint (0 on it), on any level. */
+    private fun fromObstacle(c: CoordGrid, loc: BoundLocInfo): Int {
+        val dx = maxOf(loc.coords.x - c.x, 0, c.x - (loc.coords.x + loc.adjustedWidth - 1))
+        val dz = maxOf(loc.coords.z - c.z, 0, c.z - (loc.coords.z + loc.adjustedLength - 1))
+        return maxOf(dx, dz)
     }
 
     private suspend fun ProtectedAccess.move(step: Step, from: CoordGrid, to: CoordGrid) {
@@ -114,13 +122,16 @@ constructor(
         val ship = FIRE[step.index] ?: return
         if (player.coords != step.land || ds2 >= ship.kill) return
         val dragon = dragonOf(ship) ?: return
-        fire.breathe(dragon, player)
-        // Still until the fire has landed: no hit during the next jump.
-        delay(FIRE_HOLD)
+        val lands = fire.breathe(dragon, player)
+        // Still until the fire has landed, from however far it flew (the tick it lands on too): no hit during the next jump.
+        delay(lands + 1)
     }
 
     private fun dragonOf(ship: Ship): Npc? =
         npcs.firstOrNull { it.type.id == ship.dragon.id && it.isSlotAssigned && it.hitpoints > 0 && it.coords.chebyshevDistance(ship.dragonAt) <= DECK_RANGE }
+
+    /** [ship]'s dragon on its deck, alive (tests). */
+    public fun dragonOn(ship: Ship): Npc? = dragonOf(ship)
 
     /** The battle's npcs fighting [player] (tests). */
     public fun chasing(player: Player): List<String> =
@@ -201,16 +212,15 @@ constructor(
         public const val NEED_BRUTAL: String = "You should slay the brutal green dragon before moving on." // Authored (not Wiki).
 
         /** The route's steps off each ship's deck, then the grand ship's rope. */
-        public val GATE_STEPS: List<Int> = listOf(13, 38, 50, 72)
+        public val GATE_STEPS: List<Int> = listOf(13, 38, 50, 71)
 
-        /** Quest Helper: 200 is the arrival scene, past Part IV. */
-        private const val LAST_BATTLE_STAGE = 199
-        /** How far from a crossing's take-off tile its op still works (the take-off ledge is a tile or two wide). */
-        private const val TAKE_OFF = 2
+        /** Quest Helper: 200 is the arrival scene, past Part IV; until it Torfinn is the battle's way back. */
+        public const val ARRIVAL_SCENE: Int = 200
+        private const val LAST_BATTLE_STAGE = ARRIVAL_SCENE - 1
+        /** The take-off area: tiles within this many of the obstacle's footprint, as far as its op reaches (the spec's `ap`). */
+        public const val TAKE_OFF: Int = 3
         private const val MOVE_TICKS = 2
         private const val CLIENT_CYCLES_PER_TICK = 30
-        /** Long enough for a breath from across the ships to land. */
-        private const val FIRE_HOLD = 4
         private const val DECK_RANGE = 8
 
         private fun c(x: Int, z: Int, level: Int) = CoordGrid(x, z, level)
@@ -254,8 +264,8 @@ constructor(
                 Step(MAP_LADDER, "Climb-down", c(1659, 5688, 2), c(1660, 5688, 1), c(1657, 5688, 2)),
                 Step("ds2_agility_jump_1x2", "Jump", c(1662, 5689, 1), c(1665, 5689, 0), c(1660, 5688, 1)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1668, 5689, 0), c(1668, 5689, 0), c(1665, 5689, 0)),
-                Step("ds2_agility_diagonal_hop_op", "Cross", c(1668, 5690, 0), c(1668, 5695, 0), c(1668, 5689, 0)),
-                Step(MAP_LADDER, "Climb-up", c(1668, 5698, 0), c(1668, 5699, 1), c(1668, 5695, 0)),
+                Step("ds2_agility_diagonal_hop_op", "Cross", c(1668, 5690, 0), c(1668, 5696, 0), c(1668, 5689, 0)),
+                Step(MAP_LADDER, "Climb-up", c(1668, 5698, 0), c(1668, 5699, 1), c(1668, 5696, 0)),
                 Step("ds2_agility_jump_2x1", "Jump", c(1668, 5704, 1), c(1668, 5707, 0), c(1668, 5699, 1)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1668, 5710, 0), c(1668, 5710, 0), c(1668, 5707, 0)),
                 Step("ds2_agility_diagonal_hop_op", "Cross", c(1669, 5710, 0), c(1672, 5710, 0), c(1668, 5710, 0)),
@@ -278,8 +288,7 @@ constructor(
                 Step("ds2_agility_jump_2x1", "Jump", c(1688, 5737, 0), c(1687, 5738, 0), c(1689, 5737, 0)),
                 Step("ds2_agility_jump_1x2", "Jump", c(1684, 5738, 0), c(1682, 5738, 0), c(1687, 5738, 0)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1679, 5738, 0), c(1679, 5738, 0), c(1682, 5738, 0)),
-                Step("ds2_agility_diagonal_hop_op", "Cross", c(1678, 5738, 0), c(1673, 5738, 0), c(1679, 5738, 0)),
-                Step("ds2_agility_stepping_stone", "Jump-to", c(1670, 5738, 0), c(1670, 5738, 0), c(1673, 5738, 0)),
+                Step("ds2_agility_diagonal_hop_op", "Cross", c(1678, 5738, 0), c(1670, 5738, 0), c(1679, 5738, 0)),
                 Step("ds2_agility_diagonal_hop_ap", "Cross", c(1669, 5737, 0), c(1666, 5734, 0), c(1670, 5738, 0)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1663, 5734, 0), c(1663, 5734, 0), c(1666, 5734, 0)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1660, 5734, 0), c(1660, 5734, 0), c(1663, 5734, 0)),
@@ -297,18 +306,19 @@ constructor(
                 Step("ds2_boat_mist_agility_climb", "Climb-up", c(1637, 5706, 0), c(1636, 5706, 2), c(1638, 5706, 0)),
             ).onEachIndexed { i, step -> step.index = i }
 
-        /** The four landings read from the map by hand (the route test checks them on the server's collision). */
-        public val HAND_LANDINGS: List<CoordGrid> = listOf(c(1632, 5666, 0), c(1640, 5681, 0), c(1690, 5708, 1), c(1696, 5737, 0))
-
         private val byLoc: Map<CoordGrid, Step> = ROUTE.filter { it.kind != Kind.Ladder }.associateBy { it.at }
 
-        /** Back the way it came only where the obstacle and both its ends are on one level. */
-        public fun mayGoBack(step: Step): Boolean = step.land.level == step.at.level && step.from.level == step.at.level
+        /**
+         * Back the way it came only where the obstacle and both its ends are on one level, and its landing is close enough to
+         * click it from ([TAKE_OFF] of its south-west tile, so of its footprint too).
+         */
+        public fun mayGoBack(step: Step): Boolean =
+            step.land.level == step.at.level && step.from.level == step.at.level && step.land.chebyshevDistance(step.at) <= TAKE_OFF
 
         public val SHIPS: List<Ship> by lazy {
             listOf(
                 Ship(Ds2BattleNpcs.red_dragon, c(1637, 5661, 2), RED_KILLED, listOf(Ds2BattleNpcs.wom to c(1638, 5669, 2), Ds2BattleNpcs.brundt to c(1640, 5669, 2)), "You have slain the red dragon."), // Authored (not Wiki).
-                Ship(Ds2BattleNpcs.iron_dragon, c(1675, 5712, 2), IRON_KILLED, listOf(Ds2BattleNpcs.achietties to c(1675, 5704, 2), Ds2BattleNpcs.jardric to c(1677, 5704, 2)), "You have slain the iron dragon."), // Authored (not Wiki).
+                Ship(Ds2BattleNpcs.iron_dragon, c(1675, 5712, 2), IRON_KILLED, listOf(Ds2BattleNpcs.achietties to c(1674, 5709, 2), Ds2BattleNpcs.jardric to c(1676, 5709, 2)), "You have slain the iron dragon."), // Authored (not Wiki).
                 Ship(Ds2BattleNpcs.brutal_green_dragon, c(1699, 5741, 2), BRUTAL_KILLED, listOf(Ds2BattleNpcs.oneiromancer to c(1700, 5731, 2), Ds2BattleNpcs.sir_tiffy to c(1702, 5731, 2)), "You have slain the brutal green dragon."), // Authored (not Wiki).
             )
         }
@@ -322,11 +332,12 @@ constructor(
                 13 to Gate(RED_KILLED, null, NEED_RED),
                 38 to Gate(IRON_KILLED, null, NEED_IRON),
                 50 to Gate(BRUTAL_KILLED, AT_GRAND_SHIP, NEED_BRUTAL),
-                72 to Gate(AT_GRAND_SHIP, Ds2Voyage.GRAND_SHIP, NEED_BRUTAL),
+                71 to Gate(AT_GRAND_SHIP, Ds2Voyage.GRAND_SHIP, NEED_BRUTAL),
             )
 
-        /** The fire tiles: a stone near each ship, on the way to it (route steps 10, 35, 47). */
-        private val FIRE: Map<Int, Ship> by lazy { mapOf(10 to SHIPS[0], 35 to SHIPS[1], 47 to SHIPS[2]) }
+        /** The fire tiles: a stone near each ship, on the way to it, by route step (one per ship, in order). */
+        public val FIRE_STEPS: List<Int> = listOf(10, 35, 47)
+        private val FIRE: Map<Int, Ship> by lazy { FIRE_STEPS.withIndex().associate { (i, step) -> step to SHIPS[i] } }
 
         /** Dragons on the decks, while one is fighting [player], stop (Escape mid-fight). */
         public fun release(npcs: NpcList, player: Player) {

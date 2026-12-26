@@ -288,8 +288,9 @@ constructor(
      * ([VorkathFire.LESSER]) hit up to 5 less; his purple one ([VorkathFire.CORRUPTING]) turns the player's prayers off
      * as it lands. [family]: a family by name for an npc that isn't in dragonfire.tsv (Vorkath, whose spec names his
      * fire and his own anim: that table is for npcs that breathe with the shared dragon anim), else the npc's row.
+     * Returns the ticks until its hit lands.
      */
-    public fun breathe(npc: Npc, target: Player, projectile: SpotanimType? = null, anim: SeqType? = null, family: String? = null) {
+    public fun breathe(npc: Npc, target: Player, projectile: SpotanimType? = null, anim: SeqType? = null, family: String? = null): Int {
         val kind =
             if (family != null) {
                 checkNotNull(anim) { "a named fire family needs the npc's own anim" }
@@ -325,6 +326,7 @@ constructor(
         }
         target.combatPlayDefendAnim(types.objs, defendDelay)
         eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Typeless, damage))
+        return delay
     }
 }
 

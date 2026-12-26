@@ -20,6 +20,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.framework.spec.QuestSpecs
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.interact.InteractionPlayer
@@ -81,8 +82,9 @@ class Ds2WreckPlaythroughTest {
     /**
      * The battle's squares (the wrecks, Varrock's grand ship and Galvek's, x 1600-1727, z 5632-5759) are the map's own
      * and used by nothing else: no spawn file of any module puts an npc in them but the quest's own (Brundt on the
-     * wreck, each ship's dragon and leaders), one row each, and their tiles, the wreck's and the grand ship's deck are
-     * loaded and walkable on the server's collision. A red names only the tile.
+     * wreck, each ship's dragon and leaders), one row each, and their tiles, the wreck's, the grand ship's deck and every
+     * landing of the route are loaded and walkable on the server's collision (the way on from each is the played route
+     * test's). Each crossing's [[interact]] reaches as far as the take-off area Ds2Battle checks. A red names only the tile.
      */
     @Test
     fun GameTestState.`dragon slayer ii the battle's squares are static and used by nothing else`() = runAdvancedGameTest { advanced ->
@@ -96,35 +98,45 @@ class Ds2WreckPlaythroughTest {
         check(spawns.isNotEmpty()) { "no spawn files read under $content" }
         val inside = spawns.filter { (s, _) -> s.second.x in SQUARES_X && s.second.z in SQUARES_Z }.map { it.first }
         assertEquals(QUEST_SPAWNS.sortedBy { it.toString() }, inside.sortedBy { it.toString() }) { "spawns in the battle's squares" }
-        for (tile in QUEST_SPAWNS.map { it.second } + listOf(Ds2VoyageHooks.WRECK, Ds2Battle.GRAND_SHIP_DECK)) {
+        val landings = Ds2Battle.ROUTE.map { it.land }
+        for (tile in QUEST_SPAWNS.map { it.second } + listOf(Ds2VoyageHooks.WRECK, Ds2Battle.GRAND_SHIP_DECK) + landings) {
             assertTrue(real.isZoneAllocated(tile.x, tile.z, tile.level)) { "no map at $tile" }
             assertTrue(real[tile.x, tile.z, tile.level] and BLOCKED == 0) { "$tile not ok" }
         }
+        val crossings = QuestSpecs.load(DRAGON_SLAYER_II_SPEC).interacts.filter { i -> i.rules.any { CROSS_HOOK in it.then } }
+        val routeLocs = Ds2Battle.ROUTE.filter { it.kind != Ds2Battle.Kind.Ladder }.map { it.loc }.toSet()
+        assertEquals(routeLocs, crossings.mapNotNull { it.loc }.toSet(), "the route's obstacles and the spec's crossings")
+        for (i in crossings) assertEquals(Ds2Battle.TAKE_OFF, i.ap, "${i.loc}'s op reach")
     }
 
     /**
-     * Part II's whole route, every crossing clicked through the real op path on the server's collision: from the wreck
-     * to Varrock's grand ship's rope, the engine walking the player to each obstacle from where the last one landed.
-     * Each landing is checked (the four read from the map by hand also walkable on the real map), each crossing that may
-     * be taken back is taken back and again, and each gate refuses until the player has that ship's kill (stages set by
-     * hand: the kills have their own test). The third ship left gives 184, the rope 185.
+     * Part II played for real from 180 to 185, no stage set: every crossing clicked through the real op path on the
+     * server's collision, the engine walking the player to each obstacle from where the last one landed, each ship's
+     * dragon breathing on its fire tile on the way, each gate off a deck refusing until that ship's dragon is fought to
+     * death on its deck (end-game melee with a dragonfire shield), and each crossing that may be taken back taken back
+     * and again. The third ship left gives 184, the rope 185.
      */
     @Test
-    fun GameTestState.`dragon slayer ii part ii's route from the wreck to the grand ship (kills set by hand)`() {
+    fun GameTestState.`dragon slayer ii part ii played from the wreck to the grand ship, kills and all`() {
         PlaythroughMode.strict = true
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *BATTLE_SCRIPTS) {
+                combat = true
                 onTheWreck()
+                armUp()
                 for (step in Ds2Battle.ROUTE) {
+                    val fire = Ds2Battle.FIRE_STEPS.indexOf(step.index)
+                    // The ship's dragon on its deck (its real world spawn) before its fire tile.
+                    if (fire >= 0) worldNpc(DRAGONS[fire], Ds2Battle.SHIPS[fire].dragonAt)
                     val gate = Ds2Battle.GATE_STEPS.indexOf(step.index)
-                    if (gate >= 0) {
-                        // Refused one stage short, then crossed with it.
-                        val need = GATE_NEEDS[gate]
-                        setVarbit("ds2", need - 1)
+                    if (gate in Ds2Battle.SHIPS.indices) {
+                        val ship = Ds2Battle.SHIPS[gate]
                         crossing(step)
                         expectMessage(GATE_REFUSALS[gate])
-                        expectState(need - 1)
-                        setVarbit("ds2", need)
+                        expectState(ship.kill - 1)
+                        fightToDeath(DRAGONS[gate], CombatStats.END_GAME, at = ship.dragonAt, spawned = true, food = FOOD)
+                        expectState(ship.kill)
+                        expectMessage(ship.killed)
                     }
                     cross(step)
                     if (step.kind != Ds2Battle.Kind.Stone && step.kind != Ds2Battle.Kind.Ladder && Ds2Battle.mayGoBack(step)) {
@@ -140,30 +152,28 @@ class Ds2WreckPlaythroughTest {
     }
 
     /**
-     * The ships: each leader tells the player which dragon to fight before its kill and where to go after; the dragon's
-     * kill goes to the player who fought it, at the stage before it only. Escape from a leader mid-fight puts the player
-     * at Torfinn's dock, the dragon no longer after them, the stage kept; Torfinn takes them back to the wreck.
+     * The ships, each reached from its deck's landing on foot: each leader tells the player which dragon to fight before
+     * its kill and where to go after; the dragon's kill goes to every player at the stage before it who damaged it and is
+     * within the spec's share range on its level (the first ship: one helper who did and gets it, one who did from beyond
+     * the range and one from the level below, who don't, and a bystander who never hit it), at that stage only. Escape from
+     * a leader mid-fight puts the player at Torfinn's dock, the dragon no longer after them, the stage kept; Torfinn takes
+     * them back to the wreck.
      */
     @Test
     fun GameTestState.`dragon slayer ii part ii's dragons give their kills and the leaders talk and escape`() {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
-        var bystander: Player? = null
+        val others = HashMap<String, Player>()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *BATTLE_SCRIPTS) {
                 combat = true
                 onTheWreck()
-                setCombatStats(CombatStats.END_GAME)
-                for (item in GEAR) {
-                    give(item)
-                    wear(item)
-                }
-                give(FOOD, FOOD_COUNT)
+                armUp()
                 for ((i, ship) in Ds2Battle.SHIPS.withIndex()) {
                     val dragon = DRAGONS[i]
-                    val deck = ship.leaders.first().second
                     setVarbit("ds2", ship.kill - 1)
-                    standAt(deck.translate(0, -1), teleport = true)
+                    // On the deck where the crossing onto it lands; the leaders are walked to from there.
+                    standAt(Ds2Battle.ROUTE[DECK_STEPS[i]].land, teleport = true)
                     for ((n, leader) in ship.leaders.withIndex()) {
                         worldNpc(LEADERS[i][n], leader.second)
                         talk(LEADERS[i][n], at = leader.second)
@@ -171,20 +181,30 @@ class Ds2WreckPlaythroughTest {
                     }
                     worldNpc(dragon, ship.dragonAt)
                     if (i == 0) {
-                        // A second player on the deck at the same stage who never hits the dragon: no kill for them.
-                        server("a bystander on the first deck") { _ ->
-                            val other = checkNotNull(world).registerPlayer(deck.translate(1, -1), uuid = Ds2VoyagePlaythroughTest.OTHER_UUID)
-                            other.setQuestState(DRAGON_SLAYER_II, ship.kill - 1)
-                            bystander = other
+                        server("other players at the same stage around the first dragon") { _ ->
+                            val scope = checkNotNull(world)
+                            val npc = checkNotNull(checkNotNull(Ds2Battle.live).dragonOn(ship)) { "no red dragon on its deck" }
+                            for ((name, at) in sharePlaces(ship)) {
+                                val other = scope.registerPlayer(at, uuid = SHARE_UUIDS.getValue(name))
+                                other.setQuestState(DRAGON_SLAYER_II, ship.kill - 1)
+                                // What the combat code records for a hit that lands on it (PlayerAttackManager).
+                                if (name != BYSTANDER) npc.heroPoints(other, HELPER_DAMAGE)
+                                others[name] = other
+                            }
                         }
                     }
                     fightToDeath(dragon, CombatStats.END_GAME, at = ship.dragonAt, spawned = true, food = FOOD)
                     expectState(ship.kill)
                     expectMessage(ship.killed)
                     if (i == 0) {
-                        server("the bystander got nothing") { _ ->
-                            val stage = checkNotNull(bystander).questState(DRAGON_SLAYER_II)
-                            check(stage == ship.kill - 1) { "a player who never hit the dragon got its kill: $stage" }
+                        server("the kill went to the helper only") { _ ->
+                            for ((name, at) in sharePlaces(ship)) {
+                                val other = others.getValue(name)
+                                check(other.coords == at) { "$name moved to ${other.coords}" }
+                                val want = if (name == HELPER) ship.kill else ship.kill - 1
+                                val stage = other.questState(DRAGON_SLAYER_II)
+                                check(stage == want) { "$name at ${other.coords}: stage $stage, not $want" }
+                            }
                         }
                     }
                     for ((n, leader) in ship.leaders.withIndex()) {
@@ -194,14 +214,14 @@ class Ds2WreckPlaythroughTest {
                 }
                 // A kill at the wrong stage gives nothing: the red dragon again at 183.
                 val red = Ds2Battle.SHIPS[0]
-                standAt(red.leaders.first().second.translate(0, -1), teleport = true)
+                standAt(Ds2Battle.ROUTE[DECK_STEPS[0]].land, teleport = true)
                 worldNpc(DRAGONS[0], red.dragonAt)
                 fightToDeath(DRAGONS[0], CombatStats.END_GAME, at = red.dragonAt, spawned = true, food = FOOD)
                 expectState(Ds2Battle.BRUTAL_KILLED)
                 // Escape mid-fight on the iron dragon's ship, at 181.
                 val iron = Ds2Battle.SHIPS[1]
                 setVarbit("ds2", Ds2Battle.RED_KILLED)
-                standAt(iron.leaders.first().second.translate(0, -1), teleport = true)
+                standAt(Ds2Battle.ROUTE[DECK_STEPS[1]].land, teleport = true)
                 worldNpc(DRAGONS[1], iron.dragonAt)
                 fightUntil(DRAGONS[1], "the iron dragon fights back", CombatStats.END_GAME, at = iron.dragonAt, spawned = true, food = FOOD) { player, npc ->
                     (npc.interaction as? InteractionPlayer)?.target === player
@@ -249,6 +269,13 @@ class Ds2WreckPlaythroughTest {
                 toTorfinn()
                 expectNear(Ds2VoyageHooks.WRECK, radius = 0)
                 expectState(Ds2Battle.RED_KILLED)
+                // The grand ship's rope holds at 183 too (crossing the third ship's gate gives 184).
+                val rope = Ds2Battle.ROUTE[Ds2Battle.GATE_STEPS.last()]
+                setVarbit("ds2", Ds2Battle.BRUTAL_KILLED)
+                standAt(rope.from, teleport = true)
+                crossing(rope)
+                expectMessage(GATE_REFUSALS.last())
+                expectState(Ds2Battle.BRUTAL_KILLED)
                 setVarbit("ds2", Ds2Voyage.GRAND_SHIP)
                 toTorfinn()
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
@@ -263,10 +290,30 @@ class Ds2WreckPlaythroughTest {
         locOp(loc, step.op, near = step.at, radius = 0, from = from)
     }
 
-    /** [step] crossed: the player on its landing (one read from the map by hand: walkable on the real map too). */
+    /** [step] crossed: the player on its landing, walkable on the real map. */
     private fun PlaythroughBuilder.cross(step: Ds2Battle.Step) {
         crossing(step)
-        expectNear(step.land, radius = 0, walkable = step.land in Ds2Battle.HAND_LANDINGS)
+        expectNear(step.land, radius = 0, walkable = true)
+    }
+
+    /** [GEAR] put on piece by piece, and [FOOD_COUNT] of [FOOD] in all. */
+    private fun PlaythroughBuilder.armUp() {
+        putOn(GEAR)
+        give(FOOD, FOOD_COUNT - CombatGear.FOOD)
+    }
+
+    /**
+     * Where the other players stand around [ship]'s dragon: the helper and the bystander on its deck, one on its level
+     * just beyond the share range and one on the level below the deck, right under the helper.
+     */
+    private fun sharePlaces(ship: Ds2Battle.Ship): List<Pair<String, CoordGrid>> {
+        val deck = ship.leaders.first().second.translate(1, -1)
+        return listOf(
+            HELPER to deck,
+            BYSTANDER to deck.translate(1, 0),
+            FAR to ship.dragonAt.translate(0, QuestSpecs.SHARE_RANGE + 1),
+            BELOW to CoordGrid(deck.x, deck.z, deck.level - 1),
+        )
     }
 
     private fun PlaythroughBuilder.toTorfinn() {
@@ -330,10 +377,28 @@ class Ds2WreckPlaythroughTest {
         val GATE_REFUSALS = listOf(Ds2Battle.NEED_RED, Ds2Battle.NEED_IRON, Ds2Battle.NEED_BRUTAL, Ds2Battle.NEED_BRUTAL)
         /** The route's landing past the first ship's mast (the bowsprit's far end), on the way to the second. */
         const val BETWEEN_SHIPS = 23
-        /** End-game melee with a dragonfire ward (the protection the fire tiles allow for). */
-        val GEAR = listOf("dragon_scimitar", "dragonfire_ward")
-        const val FOOD = "anglerfish"
+        /** End-game melee with a dragonfire shield in the defender's place (the protection the fire tiles allow for). */
+        val GEAR =
+            CombatGear(
+                "end game melee, dragonfire shield",
+                CombatStats.END_GAME,
+                weapon = CombatGear.END_GAME_MELEE.weapon,
+                armour = CombatGear.END_GAME_MELEE.armour.map { if (it == "infernal_defender") "dragonfire_shield" else it },
+                food = CombatGear.END_GAME_MELEE.food,
+            )
+        val FOOD = GEAR.food
         const val FOOD_COUNT = 20
+        /** The route steps that land on each ship's deck (the climbs up their hulls). */
+        val DECK_STEPS = listOf(12, 37, 49)
+        /** The other players around the first dragon ([sharePlaces]). */
+        const val HELPER = "the helper"
+        const val BYSTANDER = "the bystander"
+        const val FAR = "the one beyond the share range"
+        const val BELOW = "the one on the level below"
+        val SHARE_UUIDS = mapOf(HELPER to 778L, BYSTANDER to 779L, FAR to 780L, BELOW to 781L)
+        const val HELPER_DAMAGE = 10
+        const val DRAGON_SLAYER_II_SPEC = "dragon_slayer_ii"
+        const val CROSS_HOOK = "hook:battle_cross"
         /** Every spawn row the battle's squares hold: the quest's own. */
         val QUEST_SPAWNS: List<Pair<String, CoordGrid>> by lazy {
             listOf(BRUNDT to Ds2VoyageHooks.WRECK_BRUNDT) +
