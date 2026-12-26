@@ -823,24 +823,7 @@ constructor(
      * Wiki "Stun (status)": no walking and no attacking for [ticks], but eating and teleporting still work. The walk
      * is a freeze without immunity after it; the attack waits for the player's action delay, which eating only adds to.
      */
-    private fun stun(npc: Npc, target: Player, ticks: Int) {
-        target.abortRoute()
-        target.clearInteraction()
-        if (!target.freeze(ticks, source = npc, immunityTicks = 0)) {
-            // Already frozen, or immune after a freeze (the Ice Troll King's ice): a stun is no freeze and still holds
-            // him, so the hold lasts at least the stun, and any immunity he had runs on from its end.
-            val until = target.currentMapClock + ticks
-            if (target.frozenUntil < until) {
-                target.frozenUntil = until
-                target.freezeSource = npc
-                target.freezeRange = NPC_STUN_RANGE
-            }
-            target.freezeImmuneUntil = maxOf(target.freezeImmuneUntil, target.frozenUntil)
-        }
-        target.stun(ticks)
-        target.actionDelay = maxOf(target.actionDelay, target.currentMapClock + ticks)
-        target.spotanim(spotanims.stunned, height = STUN_HEIGHT)
-    }
+    private fun stun(npc: Npc, target: Player, ticks: Int): Unit = stunPlayer(npc, target, ticks)
 
     /** The step that moves [from] straight away from [npc]'s footprint (0,0 under him). */
     private fun awayFrom(npc: Npc, from: CoordGrid): Pair<Int, Int> {
@@ -1025,6 +1008,26 @@ constructor(
     }
 
     internal companion object {
+        /** The stun of every effect with `stun_ticks` (knockback, scatter_strikes): see [stun]. */
+        internal fun stunPlayer(npc: Npc, target: Player, ticks: Int) {
+            target.abortRoute()
+            target.clearInteraction()
+            if (!target.freeze(ticks, source = npc, immunityTicks = 0)) {
+                // Already frozen, or immune after a freeze (the Ice Troll King's ice): a stun is no freeze and still holds
+                // him, so the hold lasts at least the stun, and any immunity he had runs on from its end.
+                val until = target.currentMapClock + ticks
+                if (target.frozenUntil < until) {
+                    target.frozenUntil = until
+                    target.freezeSource = npc
+                    target.freezeRange = NPC_STUN_RANGE
+                }
+                target.freezeImmuneUntil = maxOf(target.freezeImmuneUntil, target.frozenUntil)
+            }
+            target.stun(ticks)
+            target.actionDelay = maxOf(target.actionDelay, target.currentMapClock + ticks)
+            target.spotanim(spotanims.stunned, height = STUN_HEIGHT)
+        }
+
         /** `against`'s names (BossAttackRules.MELEE_KINDS) as the accuracy formulae's melee kinds. */
         private val MELEE_TYPES = mapOf("stab" to MeleeAttackType.Stab, "slash" to MeleeAttackType.Slash, "crush" to MeleeAttackType.Crush)
         private const val AWAY_TRIES = 20

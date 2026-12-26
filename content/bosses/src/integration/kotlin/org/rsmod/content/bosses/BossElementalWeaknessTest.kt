@@ -58,6 +58,9 @@ class BossElementalWeaknessTest {
                 Triple("amoxliatl", CombatSpellAttributes.FireSpell, 30),
                 Triple("corp_beast", CombatSpellAttributes.EarthSpell, 10),
                 Triple("araxxor", CombatSpellAttributes.FireSpell, 50),
+                Triple("snakeboss_boss_ranged", CombatSpellAttributes.FireSpell, 50),
+                Triple("snakeboss_boss_melee", CombatSpellAttributes.FireSpell, 50),
+                Triple("snakeboss_boss_magic", CombatSpellAttributes.FireSpell, 50),
             ) +
                 listOf("1_melee", "1_ranged", "1_magic", "2_melee", "2_ranged", "2_magic").map {
                     Triple("mm2_demon_gorilla_$it", CombatSpellAttributes.WaterSpell, 35)

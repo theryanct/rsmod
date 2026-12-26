@@ -287,6 +287,9 @@ public object BossSpecEngine {
     /** Every `aoe_target` `split` thrown so far (tests: the first landing threw its further things). */
     public var aoeSplits: Int = 0
 
+    /** Every player a `scatter_strikes` with `stun_ticks` stunned so far (tests: the key stuns, and nothing else does). */
+    public var strikeStuns: Int = 0
+
     /**
      * The tiles of the last [AOE_THROWS_KEPT] `aoe_target` throws, a `split`'s too, in order (tests: where they land).
      * Kept short: the live server throws for as long as it runs.
