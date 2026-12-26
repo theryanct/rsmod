@@ -121,6 +121,32 @@ public fun rewriteMisuse(dialogue: QuestDialogue, hooks: QuestSpecHooks): String
 }
 
 /**
+ * The first entry of [spec]'s speakers tables (`[speakers]`, `[talk.speakers]`, `[interact.speakers]`) that names an
+ * npc [isNpc] doesn't know, or a speaker who says no line of [dialogue] (a typo shows no chathead), said as the bind's
+ * refusal; null if none.
+ */
+public fun speakersMisuse(spec: QuestSpec, dialogue: QuestDialogue, isNpc: (String) -> Boolean): String? {
+    val tables =
+        listOf("[speakers]" to spec.speakers) +
+            spec.talks.map { "[talk.speakers]" to it.speakers } +
+            spec.interacts.map { "[interact.speakers]" to it.speakers }
+    for ((table, names) in tables) {
+        for ((name, npc) in names) if (!isNpc(npc)) return "$table '$name': no npc '$npc'"
+    }
+    val named = tables.flatMap { it.second.keys }
+    if (named.isEmpty()) return null
+    val said = HashSet<String>()
+    fun walk(nodes: List<QuestDialogue.Node>) {
+        for (n in nodes) {
+            if (n is QuestDialogue.Node.Line) said += n.speaker
+            walk(n.children)
+        }
+    }
+    for (title in dialogue.titles()) walk(dialogue.peek(title).orEmpty())
+    return named.firstOrNull { it !in said }?.let { "[speakers] '$it' says no line in ${spec.dialogue}.dialogue" }
+}
+
+/**
  * The first `hook:` action of [spec] that is one of [hooks]' loc hooks ([QuestSpecHooks.ClickedLoc]) but is run
  * from somewhere with no clicked loc (a talk, an npc or held-item interact), said as the bind's refusal; null if none.
  */
@@ -131,7 +157,9 @@ public fun locHookMisuse(spec: QuestSpec, hooks: QuestSpecHooks): String? {
     val noLoc =
         spec.talks.flatMapIndexed { t, talk -> actions(talk.rules, talk.options).map { "talk[$t]" to it } } +
             spec.interacts.withIndex().filter { it.value.loc == null }
-                .flatMap { (i, it) -> actions(it.rules, it.options).map { a -> "interact[$i]" to a } }
+                .flatMap { (i, it) -> actions(it.rules, it.options).map { a -> "interact[$i]" to a } } +
+            // A hand-in's then runs wherever its hand_in action is (a talk too): never with a loc for certain.
+            spec.handIns.flatMap { h -> h.then.map { "hand_ins '${h.key}'" to it } }
     for ((where, a) in noLoc) {
         val name = a.takeIf { it.startsWith("hook:") }?.substringAfter(':') ?: continue
         if (name in hooks.locActions) return "$where runs loc hook '$name': only an [[interact]] loc rule has a loc for it"
@@ -205,29 +233,14 @@ constructor(
         }
         // A loc hook needs the clicked loc: run from a talk, an npc or a held-item rule it would have none.
         locHookMisuse(spec, hooks)?.let { throw QuestSpecException("$key: $it") }
-        fun speakerNpcs(table: String, names: Map<String, String>): Map<String, NpcType> =
-            names.mapValues { (name, npcName) ->
-                npcTypes.values.firstOrNull { it.internalName == npcName }
-                    ?: throw QuestSpecException("$key: $table '$name': no npc '$npcName'")
-            }
-        val speakers = speakerNpcs("[speakers]", spec.speakers)
+        fun npcNamed(npcName: String): NpcType? = npcTypes.values.firstOrNull { it.internalName == npcName }
+        fun speakerNpcs(names: Map<String, String>): Map<String, NpcType> = names.mapValues { (_, npcName) -> npcNamed(npcName)!! }
+        // An npc no type has is refused just below, once the dialogue (the bound's) can be read too.
+        val speakers = speakerNpcs(spec.speakers.filterValues { npcNamed(it) != null })
         val bound = Bound(quest, spec, anchor, spec.items.mapValues { (_, names) -> names.map(::obj) }, hooks, speakers)
-        val talkSpeakers = spec.talks.map { speakerNpcs("[talk.speakers]", it.speakers) }
-        val interactSpeakers = spec.interacts.map { speakerNpcs("[interact.speakers]", it.speakers) }
-        val named = speakers.keys + spec.talks.flatMap { it.speakers.keys } + spec.interacts.flatMap { it.speakers.keys }
-        if (named.isNotEmpty()) {
-            val said = HashSet<String>()
-            fun walk(nodes: List<QuestDialogue.Node>) {
-                for (n in nodes) {
-                    if (n is QuestDialogue.Node.Line) said += n.speaker
-                    walk(n.children)
-                }
-            }
-            for (title in bound.dialogue.titles()) walk(bound.dialogue.peek(title).orEmpty())
-            for (name in named) {
-                if (name !in said) throw QuestSpecException("$key: [speakers] '$name' says no line in ${spec.dialogue}.dialogue")
-            }
-        }
+        speakersMisuse(spec, bound.dialogue) { npcNamed(it) != null }?.let { throw QuestSpecException("$key: $it") }
+        val talkSpeakers = spec.talks.map { speakerNpcs(it.speakers) }
+        val interactSpeakers = spec.interacts.map { speakerNpcs(it.speakers) }
         rewriteMisuse(bound.dialogue, hooks)?.let { throw QuestSpecException("$key: $it of ${spec.dialogue}.dialogue") }
         // Resume points: each marks line is said by its section, each from line exactly once.
         QuestSpecs.resumeErrors(spec, bound.dialogue).firstOrNull()?.let { throw QuestSpecException("$key: $it") }

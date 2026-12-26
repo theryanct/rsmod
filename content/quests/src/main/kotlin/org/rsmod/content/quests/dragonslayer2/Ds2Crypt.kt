@@ -164,7 +164,7 @@ public class Ds2CryptHooks @Inject constructor(private val objRepo: ObjRepositor
 
     public fun addTo(hooks: QuestSpecHooks) {
         with(hooks) {
-            predicate("ds2_light") { player -> Ds2CryptObjs.lights.any { player.inv.count(it) + player.worn.count(it) > 0 } }
+            predicate("ds2_light") { player -> Ds2CryptObjs.lights.any { it in player.inv || it in player.worn } }
             action("crypt_dark") { mesbox("It's very dark down there. You'll need a light source to go in.") } // Authored (not Wiki).
             action("camorra_door", QuestSpecHooks.ClickedLoc) { passDoor(it) }
             action("inspect_tomb") { inspectTomb() }

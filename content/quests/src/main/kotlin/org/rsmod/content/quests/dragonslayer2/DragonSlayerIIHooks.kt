@@ -62,6 +62,7 @@ constructor(
     private val random: GameRandom,
     private val crypt: Ds2CryptHooks,
     private val maze: Ds2MazeHooks,
+    private val company: Ds2Company,
 ) {
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
 
@@ -107,7 +108,7 @@ constructor(
             action("reldo_tristan") { reldoTristan() }
             action("ava_key_piece") { avaKeyPiece() }
             predicate("ava_spare") { avaSpare.remove(it) != null }
-            predicate("ghostspeak") { it.worn.count(GaObjs.ghostspeak) + it.worn.count(GaObjs.ghostspeak_enchanted) > 0 }
+            predicate("ghostspeak") { GaObjs.ghostspeak in it.worn || GaObjs.ghostspeak_enchanted in it.worn }
             // Camorra's key piece: the Shayzien Crypts.
             crypt.addTo(this)
             // Robert's Karamjan key piece: the Karamjan Temple's maze.
@@ -122,6 +123,10 @@ constructor(
             action("talk_elsewhere") { npc -> if (npc != null) with(QuestTalk) { talkDefault(npc, npc.type) } }
             // Authored (not Wiki): the dining room is private until the meeting.
             action("dining_locked") { mesbox("The door is locked.") }
+            // The third leader's agreement moves the quest on at once (the option itself), so a chat closed after
+            // the topic can't leave all three agreed at 160; the again talks and Roald's call it too, for accounts
+            // already left there.
+            action("all_recruited") { company.gather(player) }
         }
 
     /* Reforging the key */

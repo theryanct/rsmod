@@ -12,6 +12,7 @@ import org.rsmod.content.quests.framework.spec.QuestSpecException
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.framework.spec.locHookMisuse
 import org.rsmod.content.quests.framework.spec.rewriteMisuse
+import org.rsmod.content.quests.framework.spec.speakersMisuse
 import org.rsmod.content.quests.framework.spec.QuestSpecs
 
 /**
@@ -173,6 +174,41 @@ class QuestSpecsTest {
         // Registered as a plain action, the same name is no loc hook.
         val plain = QuestSpecHooks().apply { action("greet") {}; action("plinth") {} }
         assertEquals(null, locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:plinth"]""")), plain))
+    }
+
+    /** A hand-in's then runs wherever its hand_in action runs (a talk too), so a loc hook there is refused as well. */
+    @Test
+    fun `a loc hook in a hand-in's then is refused`() {
+        fun spec(handThen: String) =
+            """
+            schema_version = 5
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            hooks = ["greet", "plinth"]
+            [[hand_ins]]
+            key = "beads"
+            items = [{ obj = "red_bead", mark = "imp:1" }]
+            then = $handThen
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            when = ["state=0"]
+            then = ["hand_in:beads"]
+            """.trimIndent()
+        val hooks = QuestSpecHooks().apply {
+            action("greet") {}
+            action("plinth", QuestSpecHooks.ClickedLoc) {}
+        }
+        assertEquals(null, locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:greet"]""")), hooks))
+        val refused = locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:plinth"]""")), hooks)
+        assertTrue(refused.orEmpty().startsWith("hand_ins 'beads' runs loc hook 'plinth'")) { refused.orEmpty() }
     }
 
     /**
@@ -505,6 +541,77 @@ class QuestSpecsTest {
         assertTrue("must be a table" in notTable.message.orEmpty()) { notTable.message.orEmpty() }
         val notNpc = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec("speakers = { \"Wizard Mizgog\" = 3 }")) }
         assertTrue("must name an npc" in notNpc.message.orEmpty()) { notNpc.message.orEmpty() }
+    }
+
+    /**
+     * `[interact.speakers]` loads as a talk's own does; the bind refuses a speaker in any of the three tables that names
+     * an npc no type has, or that says no line of the quest's dialogue.
+     */
+    @Test
+    fun `interact speakers load, and the bind refuses an unknown npc or a speaker who says nothing`() {
+        fun spec(quest: String = "", talk: String = "", interact: String = "") =
+            QuestSpecs.parseText(
+                "x",
+                """
+                schema_version = 5
+                [quest]
+                key = "x"
+                name = "X"
+                wiki_page = "X"
+                varp = "imp"
+                complete = 2
+                quest_points = 1
+                scroll_obj = "amulet_of_accuracy"
+                dialogue = "dragon_slayer_ii"
+                $quest
+                [[talk]]
+                npcs = ["king_roald"]
+                $talk
+                [[talk.rules]]
+                when = ["state=0"]
+                section = "Talking to King Roald"
+                [[interact]]
+                loc = "ds2_varrock_door"
+                op = "Open"
+                $interact
+                [[interact.rules]]
+                when = ["state=0"]
+                section = "Meeting Between Leaders"
+                """.trimIndent(),
+            )
+        val dialogue = QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii")
+        val npcs = setOf("ds2_meeting_king_roald", "ds2_meeting_jardric")
+        fun misuse(s: QuestSpec) = speakersMisuse(s, dialogue) { it in npcs }
+
+        val good = spec(interact = "speakers = { \"King Roald\" = \"ds2_meeting_king_roald\", \"Jardric\" = \"ds2_meeting_jardric\" }")
+        assertEquals(mapOf("King Roald" to "ds2_meeting_king_roald", "Jardric" to "ds2_meeting_jardric"), good.interacts.single().speakers)
+        assertEquals(emptyMap<String, String>(), good.talks.single().speakers)
+        assertEquals(null, misuse(good))
+        val notTable = assertThrows<QuestSpecException> { spec(interact = "speakers = \"ds2_meeting_king_roald\"") }
+        assertTrue("must be a table" in notTable.message.orEmpty()) { notTable.message.orEmpty() }
+
+        // An npc no type has, in each table.
+        assertEquals(
+            "[interact.speakers] 'King Roald': no npc 'ds2_meeting_roald'",
+            misuse(spec(interact = "speakers = { \"King Roald\" = \"ds2_meeting_roald\" }")),
+        )
+        assertEquals(
+            "[talk.speakers] 'King Roald': no npc 'ds2_meeting_roald'",
+            misuse(spec(talk = "speakers = { \"King Roald\" = \"ds2_meeting_roald\" }")),
+        )
+        assertEquals(
+            "[speakers] 'King Roald': no npc 'ds2_meeting_roald'",
+            misuse(spec(quest = "[speakers]\n\"King Roald\" = \"ds2_meeting_roald\"")),
+        )
+        // A speaker who says no line (a typo): the chathead would never show.
+        assertEquals(
+            "[speakers] 'King Rold' says no line in dragon_slayer_ii.dialogue",
+            misuse(spec(interact = "speakers = { \"King Rold\" = \"ds2_meeting_king_roald\" }")),
+        )
+        assertEquals(
+            "[speakers] 'King Rold' says no line in dragon_slayer_ii.dialogue",
+            misuse(spec(talk = "speakers = { \"King Rold\" = \"ds2_meeting_king_roald\" }")),
+        )
     }
 
     private fun specsDir(): File =

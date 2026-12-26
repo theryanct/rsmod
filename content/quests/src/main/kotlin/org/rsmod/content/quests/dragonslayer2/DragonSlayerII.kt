@@ -137,6 +137,8 @@ constructor(
         public const val TO_THE_FLEET: Int = 170
         /** Galvek dead, the battle won: tell Alec (Quest Helper talkToAlecToFinish 205/210). */
         public const val FINISHING: Int = 205
+        /** Alec has heard it all (the spec's marks on his welcome line), the quest completes (Quest Helper 210). */
+        public const val ALEC_TOLD: Int = 210
 
         /** The pieces found (each piece's own varbit at its "has the piece" value, as in Quest Helper). */
         internal fun piecesFound(player: Player): Int =

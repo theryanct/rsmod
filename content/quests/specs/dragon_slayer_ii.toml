@@ -72,6 +72,29 @@ step = 25
 when = ["state=105"]
 step = 24
 
+# The key pieces (125-129, the main state only counts them): the Quick guide takes them in its order (Karamja's maze
+# 31-33, Morytania 34-41, Ungael 42-49, Zeah's crypt 50-53), so the step shown is the first piece in that order not yet
+# found, and the pieces before it show as done. Nothing found yet: step 30, the four parts.
+[[journal]]
+when = ["state=125", "var:ds2_karam=0", "var:ds2_mory=0", "var:ds2_zeah=0", "var:ds2_frem<35"]
+step = 30
+
+[[journal]]
+when = ["state in 125..129", "var:ds2_karam<20"]
+step = 31
+
+[[journal]]
+when = ["state in 125..129", "var:ds2_mory<55"]
+step = 34
+
+[[journal]]
+when = ["state in 125..129", "var:ds2_frem<35"]
+step = 42
+
+[[journal]]
+when = ["state in 125..129", "var:ds2_zeah<35"]
+step = 50
+
 [speakers]
 "Alec Kincade" = "alec_kincade"
 "Dallas Jones" = "dallas_jones"
@@ -1251,6 +1274,13 @@ npcs = ["king_roald"]
 wants = ["state=160"]
 
 [[talk.rules]]
+# All three agreed but still at 160 (an account from before the gathering moved at the option): the section's
+# topic moves it on (the all_recruited hook, at the option), and the chat's end does too.
+when = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"]
+section = "Talking to King Roald after gathering the leaders"
+then = ["hook:all_recruited"]
+
+[[talk.rules]]
 when = ["state=160"]
 section = "Talking to King Roald again"
 
@@ -1261,6 +1291,7 @@ section = "Talking to King Roald again"
 "Ask about the mountain camp." = ["hook:talk_elsewhere"]
 "Ask about V's Shield." = ["hook:talk_elsewhere"]
 "Ask about anything else." = ["hook:talk_elsewhere"]
+"Talk about the dragon threat." = ["hook:all_recruited"]
 
 [talk.conditions]
 # Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
@@ -1290,13 +1321,20 @@ section = "Talking to King Roald again"
 
 [[talk]]
 npcs = ["king_roald"]
-wants = ["state in 161..164"]
+wants = ["state in 161..165"]
 
 [[talk.rules]]
 when = ["state in 161..164"]
+# Bob and Jardric by the dining room (temp npcs, gone after their lifetime: this talk brings them back).
+before = ["spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"]
 section = "Talking to King Roald after gathering the leaders"
-# Bob and Jardric by the dining room (temp npcs: a relog brings them back on this talk).
-then = ["spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"]
+
+[[talk.rules]]
+# After the meeting, before Bob's word outside: Bob back (his lifetime can run out online); Roald's word after
+# the meeting.
+when = ["state=165"]
+before = ["spawn:ds2_bob_varrock"]
+section = "King Roald"
 
 [talk.options]
 # A leader's other topics: their own talk.
@@ -1339,7 +1377,13 @@ wants = ["state in 160..164"]
 [[talk.rules]]
 when = ["state=160", "var:ds2_amik=0"]
 section = "Talking to Sir Amik Varze"
-after = [{ if = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"], do = ["set_state:161", "spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"] }]
+
+[[talk.rules]]
+# All three agreed but still at 160 (an account from before the gathering moved at the option): the section's
+# topic moves it on (the all_recruited hook, at the option), and the chat's end does too.
+when = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"]
+section = "Talking to Sir Amik Varze again"
+then = ["hook:all_recruited"]
 
 [[talk.rules]]
 when = ["state in 160..164"]
@@ -1352,7 +1396,7 @@ section = "Talking to Sir Amik Varze again"
 "Ask about the mountain camp." = ["hook:talk_elsewhere"]
 "Ask about V's Shield." = ["hook:talk_elsewhere"]
 "Ask about anything else." = ["hook:talk_elsewhere"]
-"Talk about the dragon threat." = ["set_var:ds2_amik=1"]
+"Talk about the dragon threat." = ["set_var:ds2_amik=1", "hook:all_recruited"]
 
 [talk.conditions]
 # Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
@@ -1387,7 +1431,6 @@ wants = ["state=160", "var:ds2_lathas=0"]
 [[talk.rules]]
 when = ["state=160", "var:ds2_lathas=0"]
 section = "King Lathas"
-after = [{ if = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"], do = ["set_state:161", "spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"] }]
 
 [talk.options]
 # A leader's other topics: their own talk.
@@ -1396,7 +1439,7 @@ after = [{ if = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_bru
 "Ask about the mountain camp." = ["hook:talk_elsewhere"]
 "Ask about V's Shield." = ["hook:talk_elsewhere"]
 "Ask about anything else." = ["hook:talk_elsewhere"]
-"Talk about the dragon threat." = ["set_var:ds2_lathas=1"]
+"Talk about the dragon threat." = ["set_var:ds2_lathas=1", "hook:all_recruited"]
 
 [talk.conditions]
 # Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
@@ -1431,7 +1474,13 @@ wants = ["state in 160..164"]
 [[talk.rules]]
 when = ["state=160", "var:ds2_brundt=0"]
 section = "Brundt the Chieftain"
-after = [{ if = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"], do = ["set_state:161", "spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"] }]
+
+[[talk.rules]]
+# All three agreed but still at 160 (an account from before the gathering moved at the option): the section's
+# topic moves it on (the all_recruited hook, at the option), and the chat's end does too.
+when = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"]
+section = "Talking to Brundt the Chieftain again"
+then = ["hook:all_recruited"]
 
 [[talk.rules]]
 when = ["state in 160..164"]
@@ -1444,7 +1493,7 @@ section = "Talking to Brundt the Chieftain again"
 "Ask about the mountain camp." = ["hook:talk_elsewhere"]
 "Ask about V's Shield." = ["hook:talk_elsewhere"]
 "Ask about anything else." = ["hook:talk_elsewhere"]
-"Ask about the dragon threat." = ["set_var:ds2_brundt=1"]
+"Ask about the dragon threat." = ["set_var:ds2_brundt=1", "hook:all_recruited"]
 
 [talk.conditions]
 # Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not

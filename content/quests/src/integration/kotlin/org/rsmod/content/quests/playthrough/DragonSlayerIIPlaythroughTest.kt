@@ -592,7 +592,7 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
-    /** Finishing up (205 -> complete): Alec hears everything; Galvek's battle (Ryan's call #3) is staged. */
+    /** Finishing up (205 -> complete): Alec hears everything; Galvek's battle (its own item) is staged. */
     @Test
     fun GameTestState.`dragon slayer ii finishing up`() =
         runPlaythrough(
@@ -713,7 +713,7 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
-    /** All four pieces (the Ungael one staged: Vorkath is Ryan's call #4): Dallas and Bob send you to forge the key. */
+    /** All four pieces (the Ungael one staged: Vorkath's fight is its own item): Dallas and Bob send you to forge the key. */
     @Test
     fun GameTestState.`dragon slayer ii four pieces then forge`() =
         runPlaythrough(
@@ -820,6 +820,10 @@ class DragonSlayerIIPlaythroughTest {
                 wear("twocats_amuletofcatspeak")
                 carriesOn(DragonSlayerII.FIND_BOB, "death_growncat_black", Ds2Dream.BOB_SPOT, DragonSlayerII.SOPHANEM, scripted = true)
                 closedAndRelogged(DragonSlayerII.SOPHANEM, "death_growncat_black", Ds2Dream.BOB_SPOT, scripted = true)
+                // 95's own step: the Sphinx (the carpet ride there is chapter 4's).
+                standAt(SPHINX.translate(0, -1), teleport = true)
+                talk("ics_little_sphinx", at = SPHINX, options = listOf("Ask the Sphinx for help with Bob's memories."))
+                expectState(DragonSlayerII.ONEIROMANCER)
                 standAt(ONEIROMANCER.translate(0, -1), teleport = true)
                 carriesOn(DragonSlayerII.ONEIROMANCER, "lunar_oneiromancer", ONEIROMANCER, DragonSlayerII.POTION, listOf("Speak about Dragon Slayer II", "No thanks."))
                 standAt(BY_BRAZIER_TILE, teleport = true)
