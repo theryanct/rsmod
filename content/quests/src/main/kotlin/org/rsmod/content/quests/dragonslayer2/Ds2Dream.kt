@@ -5,6 +5,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onAiTimer
