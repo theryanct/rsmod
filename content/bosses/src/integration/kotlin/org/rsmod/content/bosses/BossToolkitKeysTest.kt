@@ -50,7 +50,7 @@ class BossToolkitKeysTest {
     class Deps @Inject constructor(val attacks: BossSpecAttacks, val moves: BossMovesScript)
 
     /**
-     * Only Duke Sucellus, Araxxor (after_style), Zulrah and Robert the Strong (unless_hidden, prayers_off) use the new
+     * Only Duke Sucellus, Araxxor (after_style), Zulrah and Robert the Strong (unless_hidden, prayers_off, min_hit) use the new
      * keys: every other boss takes the old way (the tests below show the old way is kept).
      */
     @Test
@@ -187,6 +187,59 @@ class BossToolkitKeysTest {
                 "prayers_off needs unless_hidden" to PRAYERS_OFF.replace("unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\", ", ""),
             )
         for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+    }
+
+    /**
+     * min_hit (Robert the Strong's Strong Arrow, Wiki "50+", the quick guide "up to 60"): every hit that gets through rolls
+     * from it up to its max; without the key from 0 (the old way), so over 30 throws some fall below it.
+     */
+    @Test
+    fun GameTestState.`a min_hit hit rolls from it up to its max, without the key from 0`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(SPAWN)
+            val spec = BossSpecLoader.parseText("hidden", MIN_HIT)
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            val rolled = (1..THROWS).map { gaze(deps, boss, spec, at = VISIBLE).lost }
+            check(rolled.all { it in MIN_GAZE..GAZE_HIT }) { "with min_hit $MIN_GAZE: $rolled" }
+            val plain = BossSpecLoader.parseText("hidden", MIN_HIT.replace("min_hit = $MIN_GAZE, ", ""))
+            val old = (1..THROWS).map { gaze(deps, boss, plain, at = VISIBLE).lost }
+            check(old.all { it in 0..GAZE_HIT } && old.any { it < MIN_GAZE }) { "without min_hit: $old" }
+        }
+
+    @Test
+    fun `min_hit that could never work is refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("hidden", text)).joinToString("; ")
+        check(problems(MIN_HIT).isEmpty()) { "the good spec: ${problems(MIN_HIT)}" }
+        val range = "a hit's min_hit is a number from 1 up to its max_hit"
+        val bad =
+            listOf(
+                range to MIN_HIT.replace("min_hit = $MIN_GAZE", "min_hit = 0"),
+                range to MIN_HIT.replace("min_hit = $MIN_GAZE", "min_hit = ${GAZE_HIT + 1}"),
+                range to MIN_HIT.replace("min_hit = $MIN_GAZE", "min_hit = \"high\""),
+                "min_hit can't go with always_max" to MIN_HIT.replace("min_hit = $MIN_GAZE, ", "min_hit = $MIN_GAZE, always_max = true, "),
+            )
+        for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+    }
+
+    /**
+     * cooldown_first (Robert the Strong: his Strong Arrow never as his first attack; his fight's test shows it at work):
+     * one that isn't true or false fails the spec's load, and one without its attack's special and cooldown_attacks,
+     * which would do nothing, is refused.
+     */
+    @Test
+    fun `cooldown_first that could never work is refused`() {
+        val good = "[[attacks]]\nname = \"gaze_attack\"\nstyle = \"magic\"\nmax_hit = 0\nrange = 20\nspeed = 6\nspecial = \"gaze\"\n"
+        check(good in HIDDEN) { "HIDDEN's gaze attack changed" }
+        val first = HIDDEN.replace(good, good + "cooldown_attacks = 3\ncooldown_first = true\n")
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("hidden", text)).joinToString("; ")
+        check(problems(first).isEmpty()) { "the good spec: ${problems(first)}" }
+        check(BossSpecLoader.parseText("hidden", first).attacks.single { it.special == "gaze" }.cooldownFirst) { "cooldown_first not read" }
+        val word = runCatching { BossSpecLoader.parseText("hidden", first.replace("cooldown_first = true", "cooldown_first = \"yes\"")) }
+        check(word.exceptionOrNull()?.message?.contains("cooldown_first is true or false") == true) { "cooldown_first \"yes\": $word" }
+        val needs = "cooldown_first needs a special and cooldown_attacks"
+        check(needs in problems(first.replace("cooldown_attacks = 3\n", ""))) { "without cooldown_attacks: ${problems(first.replace("cooldown_attacks = 3\n", ""))}" }
+        val noSpecial = HEAD.replace("speed = 5\n", "speed = 5\ncooldown_attacks = 3\ncooldown_first = true\n")
+        check(needs in problems("key = \"plain\"\ndisplay = \"Plain\"\n$noSpecial")) { "without a special: ${problems("key = \"plain\"\ndisplay = \"Plain\"\n$noSpecial")}" }
     }
 
     @Test
@@ -692,12 +745,12 @@ class BossToolkitKeysTest {
 
         /**
          * Boss specs that use a new key: the boss they were made for, Araxxor (after_style on his drains), Zulrah (her
-         * tail and clouds) and Robert the Strong (his Strong Arrow's unless_hidden and prayers_off).
+         * tail and clouds) and Robert the Strong (his Strong Arrow's unless_hidden, prayers_off and min_hit).
          */
         val KEY_USERS: Set<String> = setOf("duke_sucellus", "araxxor", "zulrah", "robert_the_strong")
 
         val NEW_TRIGGER_KEYS = setOf("after_style")
-        val NEW_HIT_KEYS = setOf("unless_hidden", "hidden_message", "prayers_off")
+        val NEW_HIT_KEYS = setOf("unless_hidden", "hidden_message", "prayers_off", "min_hit")
         val NEW_SCATTER_KEYS = setOf("style", "prayer_blocks", "stun_ticks", "lands_after_death")
         val NEW_POOL_KEYS = setOf("at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent", "loc_footprint")
 
@@ -735,6 +788,8 @@ class BossToolkitKeysTest {
         const val HELD_HP = 250
         const val GAZE_HIT = 20
         const val GAZE_LANDS = 6
+        const val MIN_GAZE = 15
+        const val THROWS = 30
         const val STRIKE_HIT = 40
         const val STRIKE_TICKS = 4
         const val STUN_TICKS = 5
@@ -796,6 +851,9 @@ class BossToolkitKeysTest {
         /** [HIDDEN]'s gaze with prayers_off: it turns the player's prayers off as it lands. */
         val PRAYERS_OFF: String =
             HIDDEN.replace("unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\" }", "unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\", prayers_off = true }")
+
+        /** [HIDDEN]'s gaze rolled, not always its max: from [MIN_GAZE] up to [GAZE_HIT]. */
+        val MIN_HIT: String = HIDDEN.replace("max_hit = $GAZE_HIT, always_max = true, ", "max_hit = $GAZE_HIT, min_hit = $MIN_GAZE, ")
 
         /** A strike after his magic on the player's own tile: 40, melee, a quarter blocked by the prayer. */
         val SCATTER: String =

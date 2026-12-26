@@ -470,7 +470,9 @@ public object BossSpecLoader {
                         whenForm = it["when"] as? String,
                         special = it["special"] as? String,
                         cooldownAttacks = it.int("cooldown_attacks", 0),
-                        cooldownFirst = it["cooldown_first"] == true,
+                        cooldownFirst =
+                            it["cooldown_first"]?.let { v -> v as? Boolean ?: throw BossSpecException("attack ${it["name"]}: cooldown_first is true or false: $v") }
+                                ?: false,
                         distance = it["distance"] as? String,
                         missSpotanim = it["miss_spotanim"] as? String,
                         whenPrayer = it["when_prayer"] as? String,

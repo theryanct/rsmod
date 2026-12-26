@@ -386,6 +386,8 @@ constructor(
         fightAttacks.keys.removeIf { it.type.internalName in names }
         skipRolls.keys.removeIf { it.type.internalName in names }
         ownHitsLeft.keys.removeIf { it.type.internalName in names }
+        // `cooldown_first`: his next fight opens inside the window again.
+        cooledFirst.removeIf { it.type.internalName in names }
     }
 
     /* [[phases]]: the attacks he uses by his current hitpoints (Scurrius), and a hook as he enters one. */
@@ -591,7 +593,7 @@ constructor(
 
     /** It always lands, a tick after he swings. */
     internal fun sceneHit(npc: Npc, target: Player, hit: BossAttackRules.Hit) {
-        target.queueHit(npc, 1, hit.type, if (hit.alwaysMax) hit.maxHit else random.of(0..hit.maxHit), modifier = hit.modifier)
+        target.queueHit(npc, 1, hit.type, if (hit.alwaysMax) hit.maxHit else random.of(hit.minHit..hit.maxHit), modifier = hit.modifier)
     }
 
     /** One effect on the player. [damage]: of the attack it follows; [attack]: the one that runs it as a special. */
@@ -684,7 +686,8 @@ constructor(
                         hit.alwaysMax -> hit.maxHit
                         else -> {
                             val max = if (hit.type == HitType.Ranged) TrollRocks.maxHit(npc.type.internalName.orEmpty(), target, hit.maxHit) else hit.maxHit
-                            random.of(0..max)
+                            // `min_hit`: a hit that gets through deals at least that (never above what the max allows).
+                            random.of(minOf(hit.minHit, max)..max)
                         }
                     }
                 Triple(hit, landed, damage)
@@ -937,6 +940,13 @@ constructor(
         val betweens = spec.specials.filter { BossAttackRules.BETWEEN_ATTACKS in it.trigger }.map { it.name }.toSet()
         // `cooldown_first`: the fight opens inside that attack's window (his first special comes after it).
         val firstWindow = spec.attacks.filter { it.cooldownFirst }.maxOfOrNull { it.cooldownAttacks } ?: 0
+        if (firstWindow > 0) {
+            // A reset or a respawn (the same npc again) starts a new fight: inside the window again. A quest's boss is a
+            // new npc each time, whose fight opens inside it anyway.
+            val names = spec.npc.names
+            BossArenas.onReset(spec.key) { cooledFirst.removeIf { it.type.internalName in names } }
+            BossArenas.onSpawn(spec.key) { npc -> cooledFirst.remove(npc) }
+        }
         registerCounted(spec)
         registerBetween(spec)
         registerLimitClear(spec)

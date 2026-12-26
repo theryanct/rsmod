@@ -12,6 +12,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.content.bosses.toolkit.BossHitRulesScript
 import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
 import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.generic.locs.water.WaterSources
@@ -453,6 +454,26 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /**
+     * The way out of Bob's dream (Wiki "Dragon Slayer II/Quick guide": "leave to prepare by using the giant history book
+     * at the entrance, then rejoin the fight at any time by talking to Bob again"): out by the book to the brazier, and
+     * back in through Bob, the fight still ahead.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii the history book leaves the dream and bob takes the player back in`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
+                setVarbit("ds2", DragonSlayerII.ROBERT)
+                standAt(Ds2Dream.DREAM_ENTRY, teleport = true)
+                locOp("ds2_dream_plinth", "Read", near = Ds2Dream.DREAM_ENTRY, radius = 10)
+                expectNear(Ds2Dream.BY_BRAZIER, 2)
+                expectState(DragonSlayerII.ROBERT)
+                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER, options = listOf("Yes."))
+                expectNear(Ds2Dream.DREAM_ENTRY, 2)
+                expectState(DragonSlayerII.ROBERT)
+            }
+        )
+
     /** Tristan's (Morytania) key piece: Reldo, the census, Sarah Corvo, Ava's locator orb, the dig. */
     @Test
     fun GameTestState.`dragon slayer ii tristan's key piece`() =
@@ -792,8 +813,13 @@ class DragonSlayerIIPlaythroughTest {
          */
         val SCRIPTS = arrayOf<KClass<out PluginScript>>(DragonSlayerII::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class, DungeonLadderScript::class, TransportFallback::class)
 
-        /** Chapter 4 adds Bob (A Tail of Two Cats), the potion (Dream Mentor's spec) and the dream. */
-        val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class, MagicCarpets::class, ShantayPass::class, LunarDiplomacy::class)
+        /**
+         * Chapter 4 adds Bob (A Tail of Two Cats), the potion (Dream Mentor's spec) and the dream; BossHitRulesScript lets
+         * Protect from Missiles take only half of Robert's arrows (his spec's prayer_blocks), as the game's server does:
+         * without it the fight is against an easier Robert, whose arrows the prayer takes whole.
+         */
+        val CH4_SCRIPTS =
+            SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class, MagicCarpets::class, ShantayPass::class, LunarDiplomacy::class, BossHitRulesScript::class)
 
         val CRYPT_SCRIPTS = SCRIPTS + arrayOf(Ds2Crypt::class)
         val MAZE_SCRIPTS = SCRIPTS + arrayOf(Ds2Maze::class)

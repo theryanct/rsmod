@@ -5,16 +5,24 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.config.refs.varps
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.toolkit.BossHitRulesScript
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
 import org.rsmod.content.quests.dragonslayer2.Ds2Dream
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
+import org.rsmod.plugin.scripts.PluginScript
 
-/** Robert the Strong's fight (Wiki "Dragon Slayer II", spec robert_the_strong). Hiding behind a pillar: BossToolkitKeysTest. */
+/** Robert the Strong's fight (Wiki "Dragon Slayer II", spec robert_the_strong). The prayers_off key itself: BossToolkitKeysTest. */
 @Execution(ExecutionMode.SAME_THREAD)
 class RobertTheStrongFightTest {
     /** Wiki: the special comes "approximately every twenty-five seconds"; estimate: 9 arrows, never as his first attack. */
@@ -34,9 +42,12 @@ class RobertTheStrongFightTest {
             }
         }
 
-    /** Wiki: "a purple arrow ... which will deal 50+ damage and deactivate any current prayer(s) if it hits". */
+    /**
+     * Wiki: "a purple arrow ... which will deal 50+ damage and deactivate any current prayer(s) if it hits"; the quick
+     * guide: "it can deal up to 60 damage".
+     */
     @Test
-    fun GameTestState.`out in the open his strong arrow hits 50 through Protect from Missiles and turns it off`() =
+    fun GameTestState.`out in the open his strong arrow hits 50 to 60 through Protect from Missiles and turns it off`() =
         FinaleHits.recorded { hits ->
             withHim { boss ->
                 VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
@@ -49,15 +60,158 @@ class RobertTheStrongFightTest {
                     }
                 assertTrue(on, "the prayer went off before his strong arrow")
                 assertEquals(0, player.vars[varbits.protect_from_missiles], "the prayer after his strong arrow: $seen")
-                assertTrue(hits.all.any { it.damage == 50 }, "no hit of 50: ${hits.all.map { it.damage }}")
+                val strong = hits.all.filter { it.damage >= 50 }
+                assertEquals(1, strong.size, "one hit of 50 or more: ${hits.all.map { it.damage }}")
+                assertTrue(strong.all { it.damage in 50..60 }, "the strong arrow's hit: ${strong.map { it.damage }}")
             }
         }
 
-    private fun GameTestState.withHim(block: GameTestScope.(Npc) -> Unit) =
-        onBossField(ROBERT, Ds2Dream::class, distance = 5, block)
+    /**
+     * Wiki: his arrows are "only partially reduced by Protect from Missiles"; the share is ours (half: his spec's
+     * prayer_blocks 50), with the server's BossHitRulesScript, which the playthrough loads too. His max is 34, so with the
+     * prayer no arrow takes more than 17, and some take something.
+     */
+    @Test
+    fun GameTestState.`protect from missiles takes half of each of his arrows`() =
+        FinaleHits.recorded { hits ->
+            withHim(listOf(Ds2Dream::class, BossHitRulesScript::class)) { boss ->
+                VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
+                player.setBaseLevel(stats.prayer, 99)
+                // Shown to a client, so that he acts (no ticks yet).
+                fightsPlayer(boss, ticks = 0)
+                val lost = ArrayList<Int>()
+                for (tick in 1..80) {
+                    if (boss.interaction == null) boss.opPlayer2(player)
+                    player.setCurrentLevel(stats.hitpoints, 99)
+                    player.setCurrentLevel(stats.prayer, 99)
+                    advance()
+                    if (STRONG_ARROW in hits.specials) break
+                    if (player.hitpoints < 99) lost += 99 - player.hitpoints
+                }
+                assertTrue(hits.all.size >= 9, "his arrows before the strong arrow: ${hits.all.size}")
+                assertEquals(1, player.vars[varbits.protect_from_missiles], "the prayer went off")
+                assertTrue(lost.all { it <= HALF_MAX }, "an arrow through the prayer took more than $HALF_MAX: $lost")
+                assertTrue(lost.sum() > 0, "the prayer took all of his arrows (BossHitRulesScript's share not applied): $lost")
+            }
+        }
+
+    /**
+     * His fight starts over with a new guardian (the dream's book out, the barrier in again: a personal npc each time):
+     * 4 arrows from the first, he goes, and the next one's strong arrow is 9 arrows after he appears, not 5.
+     */
+    @Test
+    fun GameTestState.`a new guardian's strong arrow is nine arrows away again`() =
+        FinaleHits.recorded { hits ->
+            withHim { first ->
+                fightsPlayer(first, ticks = 40) { hits.all.size >= 4 }
+                assertEquals(4, hits.all.size, "the first guardian's arrows")
+                assertTrue(STRONG_ARROW !in hits.specials, "a strong arrow in his first four attacks")
+                val at = first.coords
+                npcRepo.del(first, Int.MAX_VALUE)
+                advance(ticks = 6)
+                val next = spawnNpc(at, npcTypes.values.first { it.internalName == ROBERT })
+                val from = hits.all.size
+                var after = -1
+                val seen =
+                    fightsPlayer(next, ticks = 80) {
+                        if (after < 0 && STRONG_ARROW in hits.specials) after = hits.all.size - from
+                        after >= 0
+                    }
+                assertEquals(9, after, "the new guardian's arrows before his strong arrow: $seen")
+            }
+        }
+
+    /** His fight is the owner's: a second player beside the fight takes none of his arrows, nor his strong arrow. */
+    @Test
+    fun GameTestState.`a second player beside his fight takes none of his hits`() =
+        FinaleHits.recorded { hits ->
+            withHim { boss ->
+                val other = registerPlayer(player.coords.translate(0, 2), uuid = OTHER_UUID)
+                other.setBaseLevel(stats.hitpoints, 99)
+                other.setCurrentLevel(stats.hitpoints, 99)
+                var hurt = false
+                var landedAfter = 0
+                val seen =
+                    fightsPlayer(boss, ticks = 90) {
+                        if (other.hitpoints < 99) hurt = true
+                        if (STRONG_ARROW in hits.specials) landedAfter++
+                        landedAfter > STRONG_ARROW_LANDS
+                    }
+                assertTrue(STRONG_ARROW in hits.specials, "no strong arrow: $seen")
+                assertTrue(!hurt, "the second player was hit: ${other.hitpoints} health")
+                assertEquals(99, other.hitpoints, "the second player's health")
+            }
+        }
+
+    /**
+     * Wiki: "Hide behind any of the four pillars to dodge the attack": in his real arena, the player behind a pillar
+     * (out of sight of his tile and the eight beside it) as he shouts takes nothing of the strong arrow, and their prayer
+     * stays on. Prints ROBERT-HIDDEN with where he and the player were each tick, for a failure.
+     */
+    @Test
+    fun GameTestState.`behind a pillar his strong arrow takes nothing and leaves the prayer on`() =
+        FinaleHits.recorded { hits ->
+            val map = collision
+            inHisArena { boss ->
+                VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
+                player.setBaseLevel(stats.prayer, 99)
+                var shout = -1
+                val trace = ArrayList<String>()
+                for (tick in 1..120) {
+                    if (shout < 0 && boss.interaction == null) boss.opPlayer2(player)
+                    player.setCurrentLevel(stats.prayer, 99)
+                    if (shout < 0) player.setCurrentLevel(stats.hitpoints, 99)
+                    advance()
+                    trace += "$tick: he at ${boss.coords}, the player at ${player.coords} with ${player.hitpoints} health"
+                    if (shout < 0 && STRONG_ARROW in hits.specials) {
+                        shout = hits.all.size
+                        player.setCurrentLevel(stats.hitpoints, 99)
+                        val tile = RobertPillarHide.hideTile(RayCastValidator(map), map, boss.coords, player.coords)
+                        player.placeAt(tile)
+                        trace += "$tick: he shouts; the player hides on $tile"
+                        repeat(STRONG_ARROW_LANDS + 2) { t ->
+                            player.setCurrentLevel(stats.prayer, 99)
+                            advance()
+                            trace += "${tick + t + 1}: he at ${boss.coords}, the player at ${player.coords} with ${player.hitpoints} health"
+                        }
+                        break
+                    }
+                }
+                println("ROBERT-HIDDEN\n" + trace.joinToString("\n"))
+                assertTrue(shout >= 0, "no strong arrow: $trace")
+                val after = hits.all.drop(shout).map { it.damage }
+                assertTrue(after.none { it >= 50 }, "a strong arrow got to the player behind the pillar: $after")
+                assertEquals(1, player.vars[varbits.protect_from_missiles], "the prayer went off behind the pillar")
+            }
+        }
+
+    private fun GameTestState.withHim(scripts: List<kotlin.reflect.KClass<out PluginScript>> = listOf(Ds2Dream::class), block: GameTestScope.(Npc) -> Unit) =
+        onBossField(ROBERT, scripts, distance = 5, block)
+
+    /** The player in the open, 5 tiles south of him in his real arena (between the pillars' columns), at 99 health. */
+    private fun GameTestState.inHisArena(block: GameTestScope.(Npc) -> Unit) {
+        val scripts = CombatScripts.scripts + listOf(FightWorld::class, TempSpawnsScript::class, Ds2Dream::class, BossHitRulesScript::class)
+        val modules = StrictScripts.childModule(all = false, extra = CombatScripts.MODULES)
+        runInjectedGameTest(PlainQuestBossBaselineTest.Deps::class, modules, *scripts.toTypedArray()) {
+            player.placeAt(Ds2Dream.ROBERT_AT.translate(0, -5))
+            player.setBaseLevel(stats.hitpoints, 99)
+            player.setCurrentLevel(stats.hitpoints, 99)
+            player.setVarp(varps.option_nodef, 1)
+            // In a new test world's first ticks everyone counts as just out of a fight, and an order to attack is dropped.
+            advance(ticks = 20)
+            val boss = spawnNpc(Ds2Dream.ROBERT_AT, npcTypes.values.first { it.internalName == ROBERT })
+            fightsPlayer(boss, ticks = 0)
+            block(boss)
+        }
+    }
 
     private companion object {
         const val ROBERT = "dream_robert_combat"
         const val STRONG_ARROW = "robert_the_strong:strong_arrow"
+        /** His spec: the strong arrow lands 6 ticks after his shout. */
+        const val STRONG_ARROW_LANDS = 6
+        /** Half of his max hit (34), rounded down. */
+        const val HALF_MAX = 17
+        const val OTHER_UUID = 778L
     }
 }

@@ -3,9 +3,10 @@
 # Wiki "Robert the Strong": ranged only, max hit 34, speed 4, aggressive; "only partially reduced by Protect from
 # Missiles". Wiki "Dragon Slayer II": his special "occurs after he says 'See if you can hide from this!' ... approximately
 # every twenty-five seconds. He fires a purple arrow at the player, which will deal 50+ damage and deactivate any current
-# prayer(s) if it hits. Hide behind any of the four pillars to dodge the attack."
-# Estimates (the Wiki has no numbers): Protect from Missiles blocks half of his arrows; the special comes after 9 plain
-# arrows (about 25 seconds at speed 4), never as his first; it hits exactly 50, landing 6 ticks after his shout (his bow
+# prayer(s) if it hits. Hide behind any of the four pillars to dodge the attack." Its hit: the infobox's "50+ (Special)"
+# and the quick guide's "it can deal up to 60 damage", so 50 to 60.
+# Estimates (no Wiki number for these): Protect from Missiles blocks half of his arrows; the special comes after 9 plain
+# arrows (about 25 seconds at speed 4), never as his first; it lands 6 ticks after his shout (his bow
 # charges first: ds2_robert_bow_charge); his bow anim and arrow are the human bow's and a rune arrow's. The four pillars
 # (ds2_dream_pillar, 2x2) block his line of sight on the real map.
 # Left out: "Face me you coward!" (he teleports a player who stays hidden back to him); the lightning on his bow
@@ -50,7 +51,7 @@ anim = "human_bow"
 projectile = "rune_arrow_travel"
 prayer_blocks = 50
 
-# The row's max_hit is the infobox's ranged one (34); the arrow's own 50 is its special's hit.
+# The row's max_hit is the infobox's ranged one (34); the arrow's own 50-60 is its special's hit.
 [[attacks]]
 name = "strong_arrow"
 style = "ranged"
@@ -72,4 +73,4 @@ telegraph_text = "See if you can hide from this!"
 
 [[specials.effects]]
 effect = "hits"
-params = { hits = [{ max_hit = 50, always_max = true, through_prayer = true, delay = 6, unless_hidden = true, prayers_off = true }] }
+params = { hits = [{ max_hit = 60, min_hit = 50, through_prayer = true, delay = 6, unless_hidden = true, prayers_off = true }] }

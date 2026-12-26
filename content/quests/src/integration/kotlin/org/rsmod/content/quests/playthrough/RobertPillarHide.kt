@@ -51,16 +51,7 @@ internal class RobertPillarHide(private val scope: GameTestScope, private val bo
         return now() < awayUntil
     }
 
-    /** The floor tile nearest [from] that his tile and the eight beside it can't see. */
-    private fun hideAt(from: CoordGrid): CoordGrid {
-        val his = (-1..1).flatMap { dx -> (-1..1).map { dz -> boss.coords.translate(dx, dz) } }
-        val best =
-            (ARENA_X).flatMap { x -> ARENA_Z.map { z -> CoordGrid(x, z, from.level) } }
-                .filter { (flags[it.x, it.z, it.level] and BLOCKS) == 0 }
-                .filter { tile -> his.all { bossHiddenFrom(lines, it, 1, tile) } }
-                .minByOrNull { it.chebyshevDistance(from) }
-        return checkNotNull(best) { "no tile behind a pillar from him at ${boss.coords}" }
-    }
+    private fun hideAt(from: CoordGrid): CoordGrid = hideTile(lines, flags, boss.coords, from)
 
     override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
         if (source === boss && name.endsWith(STRONG_ARROW)) {
@@ -81,7 +72,18 @@ internal class RobertPillarHide(private val scope: GameTestScope, private val bo
 
     override fun attackDelay(player: Player, cycles: Int) {}
 
-    private companion object {
+    companion object {
+        /** The floor tile of his arena nearest [from] that his tile ([him]) and the eight beside it can't see. */
+        fun hideTile(lines: RayCastValidator, flags: CollisionFlagMap, him: CoordGrid, from: CoordGrid): CoordGrid {
+            val his = (-1..1).flatMap { dx -> (-1..1).map { dz -> him.translate(dx, dz) } }
+            val best =
+                (ARENA_X).flatMap { x -> ARENA_Z.map { z -> CoordGrid(x, z, from.level) } }
+                    .filter { (flags[it.x, it.z, it.level] and BLOCKS) == 0 }
+                    .filter { tile -> his.all { bossHiddenFrom(lines, it, 1, tile) } }
+                    .minByOrNull { it.chebyshevDistance(from) }
+            return checkNotNull(best) { "no tile behind a pillar from him at $him" }
+        }
+
         /** specs/robert_the_strong.toml: the special's name (CombatHooks names it "<spec key>:<name>"). */
         const val STRONG_ARROW = ":strong_arrow"
         /** The spec's hit lands 6 ticks after the shout: and 2 more. */

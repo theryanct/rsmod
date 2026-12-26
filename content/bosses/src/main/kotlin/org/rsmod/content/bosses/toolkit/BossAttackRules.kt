@@ -147,6 +147,8 @@ public object BossAttackRules {
         val landsIf: String? = null,
         /** `prayers_off`, with [unlessHidden]: a hit that lands (the player not hidden) turns their prayers off. */
         val prayersOff: Boolean = false,
+        /** `min_hit`: a hit that gets through rolls from this up to [maxHit] (Robert the Strong's Strong Arrow, 50-60); 0 = from 0. */
+        val minHit: Int = 0,
     ) {
         /** How the hit meets the player's protection prayer. */
         public val modifier: PlayerHitModifier
@@ -265,6 +267,7 @@ public object BossAttackRules {
                 against = hit["against"] as? String,
                 landsIf = hit["lands_if"] as? String,
                 prayersOff = hit["prayers_off"] == true,
+                minHit = (hit["min_hit"] as? Number)?.toInt() ?: 0,
             )
         }
 
@@ -901,6 +904,12 @@ public object BossAttackRules {
             if ("prayers_off" in hit && hit["prayers_off"] !is Boolean) problems += "a hit's prayers_off is true or false"
             // As it lands, only on a player it reaches: the landing rule that says so is unless_hidden.
             if (hit["prayers_off"] == true && hit["unless_hidden"] != true) problems += "prayers_off needs unless_hidden: it goes off as the hit lands"
+            if ("min_hit" in hit) {
+                val min = (hit["min_hit"] as? Number)?.toInt()
+                val max = (hit["max_hit"] as? Number)?.toInt() ?: attack.maxHit
+                if (hit["min_hit"] !is Number || min == null || min !in 1..max) problems += "a hit's min_hit is a number from 1 up to its max_hit"
+                if (hit["always_max"] == true) problems += "min_hit can't go with always_max: that one has no roll"
+            }
             if ("hidden_message" in hit && hit["hidden_message"] !is String) problems += "a hit's hidden_message is a line"
             if ("lands_if" in hit) {
                 if (hit["lands_if"] !is String) problems += "a hit's lands_if names one of his hooks"
@@ -951,7 +960,7 @@ public object BossAttackRules {
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message", "against", "lands_if", "prayers_off")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message", "against", "lands_if", "prayers_off", "min_hit")
     /** `against`'s names: the player's melee defences. */
     internal val MELEE_KINDS: List<String> = listOf("stab", "slash", "crush")
 

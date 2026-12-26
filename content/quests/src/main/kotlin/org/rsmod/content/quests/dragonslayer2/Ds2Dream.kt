@@ -137,6 +137,11 @@ constructor(
         check(onLocOpLabel(locTypes, Ds2DreamLocs.barrier, "Pass-through") { passBarrier(it) }) {
             "DS2: ds2_dream_barrier has no 'Pass-through' op"
         }
+        // Wiki "Dragon Slayer II/Quick guide": "You may leave to prepare by using the giant history book at the entrance,
+        // then rejoin the fight at any time by talking to Bob again."
+        check(onLocOpLabel(locTypes, Ds2DreamLocs.plinth, "Read") { leaveDream() }) {
+            "DS2: ds2_dream_plinth has no 'Read' op"
+        }
         onEvent<NpcKilledEvent> { robertKilled(this) }
         // His bow and his Strong Arrow (specs/robert_the_strong.toml).
         fight.start(this, ROBERT_SPEC)
@@ -341,6 +346,16 @@ constructor(
         if (north && state == ROBERT) releaseRobert()
     }
 
+    /**
+     * The giant history book: out of the dream to the brazier, where Bob takes the player back in ("Re-entering the
+     * dream"). His guardian goes with them; the barrier lets out a new one. Authored (not Wiki): the tile (the win
+     * scene's) and that the fight starts over.
+     */
+    private fun ProtectedAccess.leaveDream() {
+        spawns.despawn(player, ROBERT_KEY)
+        telejump(BY_BRAZIER)
+    }
+
     private fun ProtectedAccess.releaseRobert() {
         val robert = spawns.spawn(player, ROBERT_KEY, Ds2DreamNpcs.robert, ROBERT_AT, ROBERT_LIFETIME, attack = true)
         robertOwners[robert] = player.ownerKey
@@ -407,6 +422,7 @@ internal object Ds2DreamNpcs : NpcReferences() {
 internal object Ds2DreamLocs : LocReferences() {
     val brazier = find("lunar_moonclan_brazier_multi")
     val barrier = find("ds2_dream_barrier")
+    val plinth = find("ds2_dream_plinth")
 }
 
 internal object Ds2DreamObjs : ObjReferences() {
