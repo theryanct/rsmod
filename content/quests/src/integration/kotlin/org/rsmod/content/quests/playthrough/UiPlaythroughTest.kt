@@ -207,6 +207,66 @@ class UiPlaythroughTest {
             },
         )
 
+    /** Ms. Hynn's riddle answered right, the chat closed on her answer: the room counts and her door opens. */
+    @Test
+    fun GameTestState.`recruitment drive hynn's right answer with the chat closed counts`() =
+        runPlaythroughWith(
+            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class, TempSpawnsScript::class) {
+                talk("sir_amik_varze", at = AMIK, options = listOf("Yes."))
+                expectState(RecruitmentDrive.STARTED)
+                talk(
+                    "rd_teleporter_guy",
+                    at = TIFFY,
+                    options = listOf("Yes, let's go!", "The wolves."),
+                    closeAt = CloseAt.AfterPages(0),
+                )
+                expectVarbit("rd_room7_complete", 1)
+                expectState(RecruitmentDrive.STARTED)
+                // On to the next room (1st of the six unsolved: Sir Spishyus).
+                locOp("rd_room7_exitdoor", "Open", near = HYNN_ARRIVAL, radius = 16, expectDialogue = true)
+                expectNear(SPISHYUS_ARRIVAL, radius = 8)
+            },
+            {
+                complete(BLACK_KNIGHTS_FORTRESS)
+                complete(DRUIDIC_RITUAL)
+                random.next = 6 // Sir Tiffy's first room: Ms. Hynn Terprett.
+                random.then = 4 // Her riddle 4 (the death sentence: "The wolves.").
+                random.then = 0 // After Hynn: Sir Spishyus.
+            },
+        )
+
+    /** Lady Table's right statue touched, the chat closed on her answer: the room counts and her door opens. */
+    @Test
+    fun GameTestState.`recruitment drive table's right statue with the chat closed counts`() =
+        runPlaythroughWith(
+            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class, TempSpawnsScript::class) {
+                talk("sir_amik_varze", at = AMIK, options = listOf("Yes."))
+                expectState(RecruitmentDrive.STARTED)
+                talk("rd_teleporter_guy", at = TIFFY, options = listOf("Yes, let's go!"))
+                talk("rd_observer_room_2", at = TABLE_ARRIVAL)
+                locOp(
+                    "rd_statue_multi_6",
+                    "Touch",
+                    near = TABLE_ARRIVAL,
+                    radius = 12,
+                    expectDialogue = true,
+                    closeAt = CloseAt.AfterPages(0),
+                )
+                expectVarbit("rd_room2_complete", 1)
+                expectState(RecruitmentDrive.STARTED)
+                // On to the next room (1st of the six unsolved: Sir Spishyus).
+                locOp("rd_room2_exitdoor", "Open", near = TABLE_ARRIVAL, radius = 16, expectDialogue = true)
+                expectNear(SPISHYUS_ARRIVAL, radius = 8)
+            },
+            {
+                complete(BLACK_KNIGHTS_FORTRESS)
+                complete(DRUIDIC_RITUAL)
+                random.next = 1 // Sir Tiffy's first room: Lady Table.
+                random.then = 1 // Her statue layout 1 (rd_statue_multi_6 missing).
+                random.then = 0 // After Lady Table: Sir Spishyus.
+            },
+        )
+
     /** Sir Tiffy refuses anyone carrying items, and nothing is taken or started. */
     @Test
     fun GameTestState.`recruitment drive tiffy refuses a full inventory`() =

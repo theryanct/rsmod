@@ -528,9 +528,14 @@ constructor(
                 conditions =
                     mapOf("If the statue is correct:" to { correct }, "If the statue is incorrect:" to { !correct }),
             )
+        // The right statue solves the room at once: a chat closed on her answer still counts it.
+        if (correct) {
+            tableMissing -= player
+            solve(TABLE)
+        }
         section("Touching a statue", hooks)
         tableMissing -= player
-        if (correct) solve(TABLE) else fail()
+        if (!correct) fail()
     }
 
     /* Room 3: Sir Kuam Ferentse and Sir Leye */
@@ -851,7 +856,14 @@ constructor(
         val riddle = vars[RdVarbits.hynn_riddle]
         var answer: Boolean? = null
         val conditions = HYNN_CONDITIONS.withIndex().associate { (i, text) -> text to { riddle == i + 1 } }
-        val options = HYNN_OPTIONS.mapValues { (_, right) -> suspend { answer = right } }
+        // The right pick solves the room at once: a chat closed after it still counts.
+        val options =
+            HYNN_OPTIONS.mapValues { (_, right) ->
+                suspend {
+                    answer = right
+                    if (right) solve(HYNN)
+                }
+            }
         section(ENTER_HYNN, SimpleQuestHooks(conditions = conditions, options = options))
         if (riddle == FINGERS_RIDDLE || riddle == DAUGHTER_RIDDLE) {
             val count = countDialog("Enter your answer:") // Authored prompt.
@@ -859,8 +871,9 @@ constructor(
         }
         val correct = answer ?: return
         if (correct) {
-            say("Ms. Hynn Terprett", EXCELLENT)
+            // Solved before her answer: a chat closed on it still counts.
             solve(HYNN)
+            say("Ms. Hynn Terprett", EXCELLENT)
         } else {
             say("Ms. Hynn Terprett", FAILED)
             fail()
