@@ -87,3 +87,8 @@ hybrid	pmoon_boss_blood_moon	20
 # Vorkath: melee only next to him, ranged, magic and his fires from anywhere in his crater (Wiki); he never walks (no
 # crater tile is over 8 from him): 10 is his spec's range (spec vorkath).
 hybrid	vorkath	10
+# Dragon Slayer II's Vorkath: the same crater and reach (spec vorkath_quest).
+hybrid	vorkath_quest	10
+# Robert the Strong (Dragon Slayer II): his bow, and his Strong Arrow from afar (spec robert_the_strong). 7, the ranged
+# reach npc_attacks.tsv's row gives him too: two editors setting one npc's range must agree, or the cache never packs.
+hybrid	dream_robert_combat	7

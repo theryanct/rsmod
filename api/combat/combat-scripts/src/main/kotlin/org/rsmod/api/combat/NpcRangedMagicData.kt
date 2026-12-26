@@ -46,6 +46,13 @@ internal object NpcRangedMagicData {
     /** OSRS npc attack ranges: most ranged attackers 7 tiles, casters 10. */
     const val RANGED_ATTACK_RANGE: Int = 7
     const val MAGIC_ATTACK_RANGE: Int = 10
+
+    /** The attack range [attack]'s npc gets ([NpcRangedMagicEditor]). */
+    fun range(attack: Attack): Int =
+        when (attack.style) {
+            Style.Ranged -> RANGED_ATTACK_RANGE
+            Style.Magic -> MAGIC_ATTACK_RANGE
+        }
 }
 
 internal object NpcRangedMagicNpcs : NpcReferences() {
@@ -62,13 +69,7 @@ internal object NpcRangedMagicEditor : NpcEditor() {
     init {
         for (attack in NpcRangedMagicData.attacks) {
             val type = NpcRangedMagicNpcs.byName.getValue(attack.npc)
-            edit(type) {
-                attackRange =
-                    when (attack.style) {
-                        NpcRangedMagicData.Style.Ranged -> NpcRangedMagicData.RANGED_ATTACK_RANGE
-                        NpcRangedMagicData.Style.Magic -> NpcRangedMagicData.MAGIC_ATTACK_RANGE
-                    }
-            }
+            edit(type) { attackRange = NpcRangedMagicData.range(attack) }
         }
     }
 }
@@ -78,10 +79,11 @@ internal object NpcRangedMagicEditor : NpcEditor() {
  * Lunar spell Monster Examine (max hit, attack speed, main style).
  */
 public object NpcAttackStats {
-    public class RangedMagic(public val magic: Boolean, public val maxHit: Int, public val speed: Int)
+    /** [range]: the attack range [NpcRangedMagicEditor] gives the npc's type. */
+    public class RangedMagic(public val magic: Boolean, public val maxHit: Int, public val speed: Int, public val range: Int)
 
     private val byName by lazy { NpcRangedMagicData.attacks.associateBy { it.npc } }
 
     public fun rangedMagic(npc: String): RangedMagic? =
-        byName[npc]?.let { RangedMagic(it.style == NpcRangedMagicData.Style.Magic, it.maxHit, it.speed) }
+        byName[npc]?.let { RangedMagic(it.style == NpcRangedMagicData.Style.Magic, it.maxHit, it.speed, NpcRangedMagicData.range(it)) }
 }
