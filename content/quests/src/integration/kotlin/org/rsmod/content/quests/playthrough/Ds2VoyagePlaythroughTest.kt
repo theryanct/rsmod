@@ -18,6 +18,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.RouteFinding
 
@@ -74,11 +75,13 @@ class Ds2VoyagePlaythroughTest {
                     expectMessage("You heal the warrior.")
                     idle(ROUND_TICKS)
                     // Round 3.
+                    restock()
                     locNearPlayer("ds2_viking_ship_leak", use = "ds2_swamppaste")
                     locNearPlayer("ds2_viking_ship_fire", op = "Douse")
                     locNearPlayer("ds2_viking_ship_soldier_hurt_m", use = "ds2_potion")
                     idle(ROUND_TICKS)
                     // Round 4: still at sea until the last one.
+                    restock()
                     locNearPlayer("ds2_viking_ship_mast_broken", use = "hammer")
                     locNearPlayer("ds2_viking_ship_fire", op = "Douse")
                     locNearPlayer("ds2_viking_ship_leak", op = "Fill")
@@ -123,7 +126,11 @@ class Ds2VoyagePlaythroughTest {
                     // Dropped, it is there to take again; with no room, the crate says so.
                     heldOp("hammer", "Drop")
                     expectNotCarrying("hammer")
-                    give("logs", FILL_REST)
+                    server("every free slot filled") { player ->
+                        val logs = cacheTypes.objs.values.first { it.internalName == "logs" }
+                        for (slot in player.inv.indices) if (player.inv[slot] == null) player.inv[slot] = InvObj(logs, 1)
+                        check(player.inv.freeSpace() == 0) { "slots still free: ${player.inv.freeSpace()}" }
+                    }
                     locNearPlayer("ds2_viking_ship_hammers", op = "Take")
                     expectMessage("You don't have enough inventory space.")
                     expectNotCarrying("hammer")
@@ -306,10 +313,12 @@ class Ds2VoyagePlaythroughTest {
         locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
         locNearPlayer("ds2_viking_ship_soldier_hurt", op = "Heal")
         idle(ROUND_TICKS)
+        restock()
         locNearPlayer("ds2_viking_ship_leak", op = "Fill")
         locNearPlayer("ds2_viking_ship_fire", op = "Douse")
         locNearPlayer("ds2_viking_ship_soldier_hurt_m", op = "Heal")
         idle(ROUND_TICKS)
+        restock()
         locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
         locNearPlayer("ds2_viking_ship_fire", op = "Douse")
         locNearPlayer("ds2_viking_ship_leak", op = "Fill")
@@ -319,6 +328,14 @@ class Ds2VoyagePlaythroughTest {
         } else {
             locOp("ds2_viking_ship_soldier_hurt", "Heal", near = last, radius = 0)
         }
+    }
+
+    /** The paste and potions again, before a round that uses them (the crate gives one if they don't stack). */
+    private fun PlaythroughBuilder.restock() {
+        locNearPlayer("ds2_viking_ship_paste", op = "Take")
+        expectCarrying("ds2_swamppaste")
+        locNearPlayer("ds2_viking_ship_potions", op = "Take")
+        expectCarrying("ds2_potion")
     }
 
     /** Nothing of a trip is left: no crew or dragon, and no damage on the deck. */
@@ -346,8 +363,6 @@ class Ds2VoyagePlaythroughTest {
         const val DEATH_TICKS = 12
         const val FATAL = 1000
         const val FILL_INV = 25
-        /** The rest of the inventory once the four crates' items are carried and the hammer dropped. */
-        const val FILL_REST = 21
         const val SHIP_RADIUS = 16
         val VOYAGE_NPCS =
             listOf("ds2_fleet_brundt", "ds2_fleet_thorvald", "ds2_fleet_koschei", "ds2_green_dragon_flying", "ds2_blue_dragon_flying", "ds2_red_dragon_flying")

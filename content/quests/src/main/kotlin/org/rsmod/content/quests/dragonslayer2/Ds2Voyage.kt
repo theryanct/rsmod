@@ -32,6 +32,7 @@ import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -86,7 +87,12 @@ class Ds2Voyage @Inject constructor(private val voyage: Ds2VoyageHooks, private 
 @Singleton
 public class Ds2VoyageHooks
 @Inject
-constructor(private val locRepo: LocRepository, private val spawns: TempSpawns, private val players: PlayerList) {
+constructor(
+    private val locRepo: LocRepository,
+    private val spawns: TempSpawns,
+    private val players: PlayerList,
+    private val objTypes: ObjTypeList,
+) {
     /** The one sailing: whose it is, its [round], the damage left in it, and each changed tile's map loc (or none). */
     private class Sailing(val owner: Long) {
         var round = 0
@@ -210,7 +216,8 @@ constructor(private val locRepo: LocRepository, private val spawns: TempSpawns, 
             mes("You don't have enough inventory space.")
             return
         }
-        invAdd(inv, crate.gives, crate.count)
+        // A crate's item takes one space (the Wiki's 4 for the four): several only if it stacks.
+        invAdd(inv, crate.gives, if (objTypes[crate.gives].isStackable) crate.count else 1)
         mes("You take ${crate.name}.")
     }
 
@@ -280,6 +287,12 @@ constructor(private val locRepo: LocRepository, private val spawns: TempSpawns, 
     /** Someone sails now (tests). */
     public val sailingNow: Boolean
         get() = sailing != null
+
+    /** Any damage on the deck's tiles (tests: none once a trip has ended). */
+    public fun damageLeft(): Boolean {
+        val broken = listOf(Ds2VoyageLocs.leak, Ds2VoyageLocs.fire, Ds2VoyageLocs.mast_broken, Ds2VoyageLocs.soldier_hurt, Ds2VoyageLocs.soldier_hurt_m)
+        return ROUND_TILES.flatten().any { at -> broken.any { locRepo.findExact(at, it) != null } }
+    }
 
     /** Ends [player]'s sailing, if theirs: its crew and dragons go, and every tile it changed gets the map's loc back. */
     public fun leaveShip(player: Player) {
