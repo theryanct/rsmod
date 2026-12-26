@@ -3667,11 +3667,6 @@ coords = '0_32_61_52_15'
 npc = 'lunar_moonclan_monk_watering'
 coords = '0_32_61_54_16'
 
-# Abyssal pathfinder
-[[spawn]]
-npc = 'leviathan_buff_npc'
-coords = '0_32_99_33_36'
-
 # Squirrel
 [[spawn]]
 npc = 'fai_squirrel_01'

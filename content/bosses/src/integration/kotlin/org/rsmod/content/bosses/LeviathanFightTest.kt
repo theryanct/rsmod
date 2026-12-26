@@ -21,12 +21,14 @@ import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.obj.plugin.ObjTakePlugin
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -51,11 +53,13 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.map.collision.isWalkBlocked
+import org.rsmod.game.map.collision.get
+import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * The Leviathan (specs/leviathan.toml, leviathan/Leviathan.kt) in its arena, spawned by the arena (on_entry), with the
@@ -71,14 +75,21 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - Its enrage at 180: the pathfinder in the north-west corner (the next clockwise with debris there), walking
  *   clockwise; ranged in its aura at 20% of the max or more.
  * - Every boulder (and its collision) and the pathfinder go on its death, the player's death, logout, a teleport out
- *   and the climb out; a second player who climbs in joins the fight under way.
+ *   and the climb out; a second player who climbs in joins the fight under way, and one leaving while another stays
+ *   keeps it. Poison and recoil on its wound side don't end the stun. Its kill drops loot the player picks up.
  * - Melee does nothing to it.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class LeviathanFightTest {
     class Deps
     @Inject
-    constructor(val npcs: NpcList, val collision: CollisionFlagMap, val maxHits: MaxHitFormulae, val npcHit: NpcHitModifier)
+    constructor(
+        val npcs: NpcList,
+        val collision: CollisionFlagMap,
+        val maxHits: MaxHitFormulae,
+        val npcHit: NpcHitModifier,
+        val objRepo: ObjRepository,
+    )
 
     @Test
     fun GameTestState.`its first volley is magic and ranged that the right prayers block fully`() =
@@ -87,11 +98,23 @@ class LeviathanFightTest {
             check(fight.stage == 0 && fight.shotsLeft == script().shots(0)) { "stage ${fight.stage}, ${fight.shotsLeft} shots" }
             VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
             VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
-            // Every shot but the last (its roar would hurt), and the last one's flight.
-            advanceUntil({ fight.shotsLeft <= 1 }, timeoutTicks = VOLLEY_TICKS) { "the volley stopped at ${fight.shotsLeft} shots" }
-            advance(ticks = FLIGHT_ROOM)
-            check(player.hitpoints == PLAYER_HP) { "an orb got through both prayers: hp ${player.hitpoints}" }
-            check(fight.stage == 0) { "the stage moved on before the volley's end: ${fight.stage}" }
+            // Its last shot roars in the same tick, and the roar's chip and debris land while that orb flies: hold the
+            // roar off (shots left kept high) to see every orb of the stage land on its own.
+            fight.shotsLeft = HELD_SHOTS
+            val seen = ArrayList<HitType>()
+            var ticks = 0
+            while (seen.size < script().shots(0) || ticks < LAST_LANDS) {
+                if (fight.orbs > seen.size) {
+                    seen += checkNotNull(fight.lastOrb)
+                    if (seen.size == script().shots(0)) ticks = 0
+                }
+                check(player.hitpoints == PLAYER_HP) { "an orb got through both prayers: hp ${player.hitpoints}, orbs $seen" }
+                check(fight.stage == 0) { "it roared with the roar held off: orbs $seen" }
+                check(++ticks <= VOLLEY_TICKS) { "${seen.size} orbs in $VOLLEY_TICKS ticks: $seen" }
+                advance(ticks = 1)
+            }
+            println("LEVIATHAN: first volley's orbs $seen, hp ${player.hitpoints}")
+            check(seen.all { it == HitType.Magic || it == HitType.Ranged }) { "an orb of neither magic nor ranged: $seen" }
         }
 
     @Test
@@ -120,7 +143,7 @@ class LeviathanFightTest {
             check(fight.shotsLeft == script().shots(1)) { "stage 2 has ${fight.shotsLeft} shots" }
             advanceUntil({ topUp(); stand in fight.boulders }, timeoutTicks = LAND_ROOM) { "no boulder landed on $stand: ${fight.boulders.keys}" }
             check(player.coords != stand) { "the player was left on the boulder's tile $stand" }
-            check(deps.collision.isWalkBlocked(stand)) { "the boulder at $stand has no collision" }
+            check(blocked(deps, stand)) { "the boulder at $stand has no collision" }
         }
 
     @Test
@@ -258,7 +281,7 @@ class LeviathanFightTest {
             boss.hitpoints = LeviathanScript.ENRAGE_AT
             advanceUntil({ fight.pathfinder != null }, timeoutTicks = 4) { "no enrage at ${boss.hitpoints}" }
             val pathfinder = checkNotNull(fight.pathfinder)
-            check(pathfinder.coords == LeviathanScript.CORNERS[0]) { "the pathfinder came at ${pathfinder.coords}" }
+            check(pathfinder.spawnCoords == LeviathanScript.CORNERS[0]) { "the pathfinder came at ${pathfinder.spawnCoords}" }
             advance(ticks = WALK_TICKS)
             topUp()
             check(pathfinder.coords.z == LeviathanScript.CORNERS[0].z && pathfinder.coords.x > LeviathanScript.CORNERS[0].x) {
@@ -375,6 +398,66 @@ class LeviathanFightTest {
             check(second in script().inside()) { "the second player isn't in the fight" }
         }
 
+    /** Poison, venom and recoil (typeless) on its wound side don't end the stun: only an attack on its back does. */
+    @Test
+    fun GameTestState.`a typeless hit on its wound side doesn't end the stun`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            hit(deps, boss, HitType.Magic, 0, objs.spell_shadow_rush)
+            advance(ticks = 1)
+            check(fight.stunnedUntil > 0 && fight.back == LeviathanScript.Side.East) { "not stunned facing west" }
+            player.placeAt(EAST)
+            val before = boss.hitpoints
+            hit(deps, boss, HitType.Typeless, BIG_HIT)
+            advance(ticks = 1)
+            check(fight.stunnedUntil > 0 && fight.special == null) { "a typeless hit on its wound side ended the stun" }
+            check(before - boss.hitpoints == LeviathanScript.STUN_CAP) { "the typeless hit took ${before - boss.hitpoints}, not the cap" }
+            hit(deps, boss, HitType.Magic, 1)
+            advance(ticks = 1)
+            check(fight.special != null && fight.stunnedUntil < 0) { "a magic hit on its back didn't end the stun" }
+        }
+
+    @Test
+    fun GameTestState.`its kill drops loot the player picks up`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, ObjTakePlugin::class) { deps ->
+            val boss = enter(deps)
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
+            boss.hitpoints = 1
+            boss.heroPoints(player, 1)
+            hit(deps, boss, HitType.Magic, 1)
+            advanceUntil({ topUp(); loot(deps).isNotEmpty() }, timeoutTicks = DEATH_TICKS) { "no loot in the arena after its death" }
+            val obj = loot(deps).minBy { it.coords.chebyshevDistance(player.coords) }
+            val name = objTypes[obj].internalName
+            player.opObj3(obj)
+            advanceUntil({ topUp(); player.inv.any { it?.id == obj.type } }, timeoutTicks = TAKE_TICKS) {
+                "$name at ${obj.coords} not picked up: the player is at ${player.coords}"
+            }
+            check(deps.objRepo.findAll(obj.coords).none { it === obj }) { "$name stayed on the floor" }
+        }
+
+    @Test
+    fun GameTestState.`one player leaving while another stays keeps the fight and its boulders`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = boulders(deps, boss)
+            val second = registerPlayer(SECOND)
+            prepare(second)
+            BossArenas.enter(second, LeviathanScript.KEY)
+            advance(ticks = 2)
+            player.teleport(ISLAND)
+            repeat(RESET_TICKS) {
+                second.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+            }
+            check(!fight.over && script().fightOf(boss) === fight && boss.isSlotAssigned) { "the fight ended with a player still inside" }
+            check(fight.boulders.keys.containsAll(PLACED)) { "boulders went: ${fight.boulders.keys}" }
+            for (tile in PLACED) check(blocked(deps, tile)) { "the boulder on $tile lost its collision" }
+            check(fight.pathfinder?.isSlotAssigned == true) { "the pathfinder went" }
+            check(player !in script().inside() && second in script().inside()) { "inside: ${script().inside().size}" }
+        }
+
     /* The hit_hook_raises key */
 
     /** Without the key a hook can only lower a hit (the Eclipse Moon's); with it, it may raise one (its wound). */
@@ -390,7 +473,7 @@ class LeviathanFightTest {
             check(raising.damage == 20) { "hit_hook_raises didn't raise 10 to 20: ${raising.damage}" }
             raising.damage = -3
             check(raising.damage == 0) { "a raised hit below 0: ${raising.damage}" }
-            val spec = BossSpecLoader.loadAll().first { it.key == LeviathanScript.KEY }
+            val spec = BossSpecLoader.load(LeviathanScript.KEY)
             check(spec.npc.hitHookRaises && spec.npc.hitHook == LeviathanScript.HIT_HOOK) { "its spec doesn't raise by its hook" }
         }
 
@@ -438,6 +521,19 @@ class LeviathanFightTest {
         return boss
     }
 
+    /** A boulder's collision: a placed loc sets LOC (BLOCK_WALK is the floor's own). */
+    private fun blocked(deps: Deps, tile: CoordGrid): Boolean =
+        deps.collision[tile] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) != 0
+
+    /** Every obj on the arena's floor. */
+    private fun loot(deps: Deps): List<Obj> {
+        val out = ArrayList<Obj>()
+        val sw = LeviathanScript.ARENA_SW
+        val ne = LeviathanScript.ARENA_NE
+        for (x in sw.x..ne.x) for (z in sw.z..ne.z) out += deps.objRepo.findAll(CoordGrid(x, z, sw.level))
+        return out
+    }
+
     private fun GameTestScope.topUp() {
         player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
     }
@@ -463,7 +559,7 @@ class LeviathanFightTest {
     private fun GameTestScope.boulders(deps: Deps, boss: Npc): LeviathanScript.Fight {
         val fight = fight(boss)
         for (tile in PLACED) check(script().place(fight, tile)) { "no boulder on $tile" }
-        for (tile in PLACED) check(deps.collision.isWalkBlocked(tile)) { "the boulder on $tile has no collision" }
+        for (tile in PLACED) check(blocked(deps, tile)) { "the boulder on $tile has no collision" }
         boss.hitpoints = LeviathanScript.ENRAGE_AT
         advanceUntil({ fight.pathfinder != null }, timeoutTicks = 4) { "no enrage" }
         topUp()
@@ -474,7 +570,7 @@ class LeviathanFightTest {
         check(fight.over) { "the fight is still on" }
         check(fight.boulders.isEmpty()) { "boulders stayed: ${fight.boulders.keys}" }
         for (tile in PLACED) {
-            check(!deps.collision.isWalkBlocked(tile)) { "$tile is still blocked" }
+            check(!blocked(deps, tile)) { "$tile is still blocked" }
             check(findLocs(tile).none { it.coords == tile }) { "a loc stayed on $tile" }
         }
         check(deps.npcs.none { it.type.internalName == PATHFINDER && it.isSlotAssigned }) { "the pathfinder stayed" }
@@ -512,6 +608,10 @@ class LeviathanFightTest {
         const val SPECIAL_HIT = 30
         /** specs/leviathan.toml: first_shot_ticks 5, six 3-tick shots, the roar, and room. */
         const val VOLLEY_TICKS = 40
+        /** Shots left while a test holds its roar off. */
+        const val HELD_SHOTS = 100
+        /** The last orb's flight after it is shot (flight_ticks 3), and room. */
+        const val LAST_LANDS = 5
         /** An orb's flight (flight_ticks 3) and room. */
         const val FLIGHT_ROOM = 5
         /** debris_land_ticks 3, and room. */
@@ -529,6 +629,8 @@ class LeviathanFightTest {
         /** Its death seq and the hit's tick, with room; the player's death and respawn. */
         const val DEATH_TICKS = 20
         const val CLIMB_TICKS = 8
+        /** A walk across the arena to the loot, and the take. */
+        const val TAKE_TICKS = 20
         val ARENA_ZONES_X = listOf(2064, 2072, 2080, 2088)
         val ARENA_ZONES_Z = listOf(6360, 6368, 6376)
         /** specs/leviathan.toml: its spawn, the island side of the handholds (exit land, safe logout). */

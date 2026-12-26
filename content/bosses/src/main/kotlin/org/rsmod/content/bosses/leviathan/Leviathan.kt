@@ -43,7 +43,7 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
-import org.rsmod.game.map.collision.isWalkBlocked
+import org.rsmod.game.map.collision.get
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -53,6 +53,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * The Leviathan's fight (specs/leviathan.toml runs its stats, arena and drops). Wiki "The Leviathan" and its
@@ -142,6 +143,9 @@ constructor(
         public var stage: Int = 0
         public var shotsLeft: Int = 0
         public var nextShotAt: Int = 0
+        /** Orbs shot so far, and the last one's style (at most one a tick). */
+        public var orbs: Int = 0
+        public var lastOrb: HitType? = null
         /** Stuns that set the volleys back: the next one sets them back to stage [resets] + 1. */
         public var resets: Int = 0
         /** Damage dealt to it since its volleys were last set back (or its spawn). */
@@ -271,6 +275,8 @@ constructor(
     private fun orb(fight: Fight, target: Player, style: HitType) {
         val npc = fight.npc
         val flight = flight(fight)
+        fight.orbs++
+        fight.lastOrb = style
         npc.anim(LeviathanSeqs.projectile)
         val spot =
             when (style) {
@@ -381,7 +387,7 @@ constructor(
 
     /** A walkable arena tile without a boulder, off the pool and off the landing by the handholds. */
     private fun open(fight: Fight, tile: CoordGrid): Boolean =
-        spec.contains(tile) && tile != ENTRY_LAND && tile !in fight.boulders && !inPool(tile) && !collision.isWalkBlocked(tile)
+        spec.contains(tile) && tile != ENTRY_LAND && tile !in fight.boulders && !inPool(tile) && collision[tile] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) == 0
 
     private fun freeTile(fight: Fight, offPool: Boolean = false): CoordGrid? {
         repeat(TILE_TRIES) {
@@ -419,7 +425,8 @@ constructor(
         val now = clock()
         when {
             fight.stunnedUntil >= 0 && now < fight.stunnedUntil ->
-                if (fight.back != null && side(attacker.coords) == fight.back) wound(fight, attacker, hit)
+                // Only an attack on its back ends the stun: poison, venom and recoil (typeless) are capped as any other hit.
+                if (hit.type != HitType.Typeless && fight.back != null && side(attacker.coords) == fight.back) wound(fight, attacker, hit)
                 else hit.damage = minOf(hit.damage, STUN_CAP)
             fight.special != null -> hit.damage = hit.damage * (100 - SPECIAL_REDUCTION) / 100
             fight.enraged -> if (fight.pathfinder != null && inAura(fight, attacker.coords)) boost(fight, attacker, hit, AURA_RANGED_MIN)
