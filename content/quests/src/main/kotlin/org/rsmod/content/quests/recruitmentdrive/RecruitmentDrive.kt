@@ -663,8 +663,10 @@ constructor(
                 conditions =
                     mapOf("If the answer is correct:" to { correct }, "If the answer is incorrect:" to { !correct }),
             )
+        // The right word solves the room at once: a chat closed on his answer still lets the door open.
+        if (correct) solve(REN)
         section("Entering the Combination Lock Door", hooks)
-        if (correct) solve(REN) else fail()
+        if (!correct) fail()
     }
 
     /* Room 6: Miss Cheevers */

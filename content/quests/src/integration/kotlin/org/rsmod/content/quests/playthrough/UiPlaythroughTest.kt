@@ -171,6 +171,42 @@ class UiPlaythroughTest {
             rdSetup,
         )
 
+    /**
+     * Sir Ren's combination door: the right word typed and the chat closed on his answer still solves the room, and the
+     * door then opens on to the next room (it asked for the word again before).
+     */
+    @Test
+    fun GameTestState.`recruitment drive ren's right word with the chat closed opens the door`() =
+        runPlaythroughWith(
+            playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class, TempSpawnsScript::class) {
+                talk("sir_amik_varze", at = AMIK, options = listOf("Yes."))
+                expectState(RecruitmentDrive.STARTED)
+                talk("rd_teleporter_guy", at = TIFFY, options = listOf("Yes, let's go!", "Can I have the clue for the door?"))
+                expectNear(REN_ARRIVAL, radius = 8)
+                locOp(
+                    "rd_room5_exitdoor",
+                    "Open",
+                    near = REN_ARRIVAL,
+                    radius = 16,
+                    options = listOf("\$BITE"),
+                    expectDialogue = true,
+                    closeAt = CloseAt.AfterPages(0),
+                )
+                expectVarbit("rd_room5_complete", 1)
+                expectState(RecruitmentDrive.STARTED)
+                // On to the next room (1st of the six unsolved: Sir Spishyus).
+                locOp("rd_room5_exitdoor", "Open", near = REN_ARRIVAL, radius = 16, expectDialogue = true)
+                expectNear(SPISHYUS_ARRIVAL, radius = 8)
+            },
+            {
+                complete(BLACK_KNIGHTS_FORTRESS)
+                complete(DRUIDIC_RITUAL)
+                random.next = 4 // Sir Tiffy's first room: Sir Ren Itchood.
+                random.then = 1 // His word 1, BITE.
+                random.then = 0 // After Ren: Sir Spishyus.
+            },
+        )
+
     /** Sir Tiffy refuses anyone carrying items, and nothing is taken or started. */
     @Test
     fun GameTestState.`recruitment drive tiffy refuses a full inventory`() =
@@ -747,6 +783,7 @@ class UiPlaythroughTest {
         val TIFFY = coords("0_46_52_53_45")
         /** RecruitmentDrive.ARRIVALS (one step inside each room's entrance portal). */
         val TINLEY_ARRIVAL = CoordGrid(2472, 4956, 0)
+        val REN_ARRIVAL = CoordGrid(2440, 4956, 0)
         val HYNN_ARRIVAL = CoordGrid(2451, 4936, 0)
         /** RecruitmentDrive.kt: Sir Leye's spawn, the room arrivals, the west end of the bridge. */
         val LEYE = CoordGrid(2460, 4963, 0)
