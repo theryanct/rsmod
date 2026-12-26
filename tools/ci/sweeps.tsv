@@ -44,6 +44,7 @@ api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_(hybrid|at
 -	-	Ds2UngaelKeyPlaythroughTest	Dragon Slayer II's Fremennik key piece: the quest's Vorkath fought in his crater in the world with every script, then the laboratory; what it names leads to it
 -	-	Ds2VoyagePlaythroughTest	Dragon Slayer II's voyage to Ungael on Brundt's ship where the map has it: Torfinn, the crates, four rounds of damage and the crash to the wreck, one sailing at a time, freed by a logout, a death and a teleport, in the world with every script; what it names leads to it
 -	-	QuestLeaveHooksTest	The quest template's leave_hooks as the game runs them: a logout, a login and a death each run a hook once, a quest without the key has none, and a hook that throws or sets a stage stops no logout or respawn and has its stage put back
+-	-	Ds2WreckPlaythroughTest	Dragon Slayer II past the wreck: Brundt's Escape back to Rellekka and Torfinn back to the wreck, the battle's squares static and used by nothing else, in the world with every script; what it names leads to it
 -	-	VorkathQuestRouteTest	the ice chunks leading a quest player to the quest's Vorkath, the boat back and Ungael's boat reached on foot, in the world with every script; what it names leads to it
 -	-	WeissBoatTest	Larry's boat to Weiss in the world with every script; what it names leads to it
 -	-	MelzarMazeDoorsTest	the maze's colour doors in the world with every script; what it names leads to it

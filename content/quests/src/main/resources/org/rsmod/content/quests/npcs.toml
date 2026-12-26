@@ -3980,3 +3980,9 @@ coords = '0_44_144_59_39'
 [[spawn]]
 npc = 'raidquest_library_horologist'
 coords = '0_24_159_14_54'
+
+# Dragon Slayer II: Brundt on the wreck of his ship (Ds2Voyage WRECK_BRUNDT, 1695,5662; server level 0 as the wreck).
+# Authored tile; his cache op Escape takes a player at 180-199 back to Rellekka.
+[[spawn]]
+npc = 'ds2_fleet_brundt'
+coords = '0_26_88_31_30'

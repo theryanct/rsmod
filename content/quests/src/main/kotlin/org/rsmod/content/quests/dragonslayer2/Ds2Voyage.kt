@@ -154,6 +154,7 @@ constructor(
             action("voyage_fix", QuestSpecHooks.ClickedLoc) { fix(it.coords) }
             // [quest.leave_hooks]: a logout, a login after a restart (nothing sails then) or a death at 175.
             leave("voyage_ashore") { ashore(it) }
+            action("wreck_escape") { escape() }
         }
         live = this
     }
@@ -162,6 +163,15 @@ constructor(
 
     private suspend fun ProtectedAccess.go() {
         if (ds2 >= Ds2Voyage.WRECKED) telejump(WRECK) else board()
+    }
+
+    /**
+     * Brundt's "Escape" (his cache op) on the wreck, 180-199: back to land at Torfinn's dock after a confirmation (the
+     * Wiki: the way to escape "has a confirmation"), the stage kept, so Torfinn takes you back to the checkpoint.
+     * Authored (not Wiki): the confirmation's lines and where it lands. Closing it changes nothing.
+     */
+    private suspend fun ProtectedAccess.escape() {
+        if (choice2(ESCAPE_YES, true, ESCAPE_NO, false, title = ESCAPE_TITLE)) telejump(Ds2Ungael.RELLEKKA)
     }
 
     /* Aboard */
@@ -352,6 +362,17 @@ constructor(
 
         /** Authored: the sailor sent ashore for being idle while someone else waits. */
         public const val IDLE_SENT_ASHORE: String = "You stood idle too long and the fleet sailed without you. Talk to Torfinn to try again."
+
+        /** Authored (not Wiki): Brundt's Escape confirmation on the wreck. */
+        public const val ESCAPE_TITLE: String = "Escape to Rellekka? You'll have to come back to the wreck." // Authored (not Wiki).
+        public const val ESCAPE_YES: String = "Yes, escape to Rellekka." // Authored (not Wiki).
+        public const val ESCAPE_NO: String = "No, stay and fight." // Authored (not Wiki).
+
+        /**
+         * Brundt on the wreck's deck (server level 0, as [WRECK]): a world spawn (the quests' npcs.toml), there for
+         * everyone; his Escape only does something at 180-199. Authored: the tile.
+         */
+        public val WRECK_BRUNDT: CoordGrid = CoordGrid(1695, 5662, 0)
 
         /** Authored: 5 minutes (500 ticks) without a crate or a repair frees the ship for someone who asks. */
         public const val IDLE_TICKS: Int = 500
