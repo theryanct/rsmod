@@ -771,7 +771,7 @@ class DragonSlayerIIPlaythroughTest {
                 standAt(SPHINX.translate(0, -2), teleport = true)
                 heldOp("growncatobject", "Drop", expectDialogue = false)
                 idle(2)
-                talk("growncat", at = SPHINX.translate(0, -2), options = listOf("How old are you now?"), scripted = true)
+                talk("growncat", at = SPHINX.translate(0, -2), options = listOf("How old are you now?"), scripted = true, closeAt = CloseAt.AfterPages(2))
                 expectHeard("I'm not too old, and not too young. In fact I think I'm just right.")
             }
         )
