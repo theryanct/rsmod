@@ -38,6 +38,15 @@ dependencies {
     // AlchemicalHydraAnimRigsTest: each seq his script plays, on his form's rig (SeqSkeletons reads the cache).
     integrationImplementation(projects.content.other.animLog)
     integrationImplementation(libs.openrs2.cache)
+    // LeviathanFightTest: the player picks up its loot (the default Take).
+    integrationImplementation(projects.api.objPlugin)
+    // LeviathanShadowCastTest: a real Shadow Rush through the client's cast path (OpNpcT), the spell and rune
+    // scripts and modules loaded by name as the spell suite's own tests do.
+    integrationImplementation(libs.rsprot.api)
+    integrationImplementation(projects.api.net)
+    integrationImplementation(projects.api.spellsRunes)
+    integrationImplementation(projects.content.skills.magic.spellAttacks)
+    integrationImplementation(projects.server.shared)
 }
 
 // The boss specs live beside the module (content/bosses/specs) and ship as resources.
