@@ -63,8 +63,9 @@ class GalvekArenaTest {
             val unloaded = body.filterNot { flags.isZoneAllocated(it.x, it.z, it.level) }
             val beside = deck.filter { c -> c !in body && body.any { b -> b.chebyshevDistance(c) == 1 && (b.x == c.x || b.z == c.z) } }
             val seen = deck.filter { c -> c !in body && !bossHiddenFrom(lines, at, SIZE, c) }
-            // A melee op's reach, as the engine judges it: the deck tile beside him, no wall between (the rail).
-            val reach = beside.filter { c -> ReachStrategy.reached(flags, LEVEL, c.x, c.z, at.x, at.z, SIZE, SIZE, srcSize = 1) }
+            // A melee op's reach, as the engine judges it for an entity (RouteFactory: locShape -2, the rectangle
+            // without its own tiles): the deck tile beside him, no wall between (the rail).
+            val reach = beside.filter { c -> ReachStrategy.reached(flags, LEVEL, c.x, c.z, at.x, at.z, SIZE, SIZE, srcSize = 1, locShape = ENTITY_SHAPE) }
             val onDeck = body.count { it in deck }
             println("GALVEK-ARENA $name at $at: unloaded ${unloaded.size}, on deck $onDeck of ${body.size}, beside ${beside.size}, melee reach ${reach.size} ${reach.sortedWith(compareBy({ it.z }, { it.x }))}, sight ${seen.size} of ${deck.size}")
             // Beside the deck he is partly over the sea, where the level has no map (an unallocated zone reads as every
@@ -168,5 +169,7 @@ class GalvekArenaTest {
         const val MAX_FILL = 2000
         const val MIN_DECK = 200
         const val STAY_TICKS = 10
+        /** RouteFactory's RECTANGLE_EXCLUSIVE_STRATEGY: how a route to an npc or player is reached. */
+        const val ENTITY_SHAPE = -2
     }
 }
