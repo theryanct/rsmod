@@ -116,7 +116,7 @@ class EnlightenedJourneyBranchesTest {
         )
 
     @Test
-    fun GameTestState.`the second experiment's items, the chat closed after the yes, go once; closed before it, stay`() =
+    fun GameTestState.`the second experiment's items, the chat closed after the yes, go once and closed before it stay`() =
         runPlaythrough(
             playthrough(ENLIGHTENED_JOURNEY, EnlightenedJourney::class) {
                 forceState(EnlightenedJourney.FIRST_TEST)
@@ -191,7 +191,10 @@ class EnlightenedJourneyBranchesTest {
             }
         )
 
-    /** A route not yet opened still takes its logs: the Crafting Guild without 10 oak logs isn't flown. */
+    /**
+     * A route not yet opened still takes its logs: the Crafting Guild without 10 oak logs isn't flown, and with 10 the
+     * unlocking flight takes them and opens the route.
+     */
     @Test
     fun GameTestState.`a balloon route not yet opened still needs its logs`() =
         runPlaythrough(
@@ -204,6 +207,19 @@ class EnlightenedJourneyBranchesTest {
                 expectMessage("You need 10 oak logs to make this trip.")
                 expectCarrying("oak_logs", 9)
                 expectNear(AUGUSTE, radius = 10)
+                // With the tenth the unlocking flight goes, and its 10 logs are taken.
+                give("oak_logs", 1)
+                locOp(
+                    "zep_basket_entrana",
+                    "Use",
+                    near = AUGUSTE,
+                    radius = 10,
+                    options = listOf("Crafting Guild") + CRAFTING_GUILD_PLANS,
+                    expectDialogue = true,
+                )
+                expectMessage("You arrive safely in Crafting Guild.")
+                expectNotCarrying("oak_logs")
+                expectVarbit("zep_multi_craft", 1)
             }
         )
 
@@ -214,6 +230,10 @@ class EnlightenedJourneyBranchesTest {
         /** The Taverley balloon multinpc (Auguste at `zep_multi_piccard` 1). */
         val TAVERLEY = coords("0_45_53_57_30")
         val AUGUSTE = coords("0_43_52_58_28")
+
+        /** The Crafting Guild flight's right plan on each of its three screens (Balloons.kt, its Station). */
+        val CRAFTING_GUILD_PLANS =
+            listOf("R3 L2 R2 X1 R4 L1 X1 R2 N1 R1 L1 R1", "R1 N1 R1 L1 R4 N1 R3 L1 R6", "R2 S1 R6 X1 R3 N1 R3 N1")
 
         const val HOW = "How do you make the origami balloon?"
         const val LOST = "I lost some items, what do I need again?"

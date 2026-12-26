@@ -425,6 +425,15 @@ class PhantomMuspahFightTest {
             check(fight.state != State.Clouds) { "the clouds never ended" }
             check(attacks.isEmpty()) { "he attacked in his clouds: ${attacks.size}" }
             check(boss.hitpoints < start) { "the player's attacks never hit him in the clouds" }
+            // Once they end he fights again: held only for the clouds.
+            var after = 0
+            while (attacks.isEmpty() && after < AFTER_CLOUD_TICKS) {
+                if (after % CLICK_TICKS == 0) player.opNpc2(boss)
+                after++
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+            }
+            check(attacks.isNotEmpty()) { "no attack of his in $AFTER_CLOUD_TICKS ticks after the clouds (state ${fight.state})" }
         }
 
     /** Every attack of his (NvPCombat's NpcAttackHitEvent). */
@@ -561,6 +570,8 @@ class PhantomMuspahFightTest {
         val attacks = mutableListOf<NpcAttackHitEvent>()
         /** The player's Attack click again every few ticks (he hops). */
         const val CLICK_TICKS = 3
+        /** The ticks after his clouds in which an attack of his must come (estimate: a few of his attack cycles). */
+        const val AFTER_CLOUD_TICKS = 30
         const val AIM_SLACK = 3
         /** The click's walk, the spike's check at the next tick's start, its hit a tick later, and room after. */
         const val SPIKE_WATCH_TICKS = 6

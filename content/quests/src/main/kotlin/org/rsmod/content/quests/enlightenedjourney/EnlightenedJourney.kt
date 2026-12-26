@@ -389,8 +389,8 @@ constructor(
             bit(EjVarBits.bowl) == 1
 
     private suspend fun ProtectedAccess.expedition(npc: Npc) {
-        runPreparation(npc, preparation)
-        if (allHandedIn()) setState(HANDED_IN)
+        // The stage moves on with the last hand-in also when the chat is closed after it.
+        commitOnClose({ if (allHandedIn()) setState(HANDED_IN) }) { runPreparation(npc, preparation) }
     }
 
     /**
@@ -544,11 +544,10 @@ constructor(
         }
     }
 
-    /** Taken when the option is picked: the last one moves the stage on there, as a chat closed after it still counts. */
+    /** Taken when the option is picked (a chat closed after it still counts; the stage moves in [expedition]). */
     private fun ProtectedAccess.handIn(obj: ObjType, count: Int, varbit: VarBitType, value: Int) {
         invDel(inv, obj, count)
         setBit(varbit, value)
-        if (state == EXPEDITION && allHandedIn()) setState(HANDED_IN)
     }
 
     /* The basket and the first flight */
