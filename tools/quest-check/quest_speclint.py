@@ -745,10 +745,11 @@ def registered_hooks(src, kinds=("action", "predicate")):
     return names
 
 
-def leave_hook_findings(hooks, leave_hooks, regs, leaves):
+def leave_hook_findings(hooks, leave_hooks, regs, leaves, others=()):
     """[quest].leave_hooks against the package's registrations, as (severity, rule, msg): a leave hook needs a
     `leave("x")` (an action or predicate of the name doesn't count); every other hook an action or predicate;
-    a `leave("x")` the spec's leave_hooks doesn't name is unused."""
+    a `leave("x")` that neither the spec's leave_hooks nor [others] (another spec of the package) names is red,
+    as the loader's bind refuses it."""
     out = []
     for h in sorted(hooks):
         if h in leave_hooks:
@@ -756,9 +757,33 @@ def leave_hook_findings(hooks, leave_hooks, regs, leaves):
                 out.append(("error", "hook_unregistered", f"leave hook '{h}' is not registered (hooks.leave(\"{h}\"))"))
         elif h not in regs:
             out.append(("error", "hook_unregistered", f"hook '{h}' is not registered (hooks.action/predicate(\"{h}\"))"))
-    for h in sorted(set(leaves) - set(leave_hooks)):
-        out.append(("warn", "hook_unused", f"leave(\"{h}\") is registered but [quest].leave_hooks doesn't name it"))
+    for h in sorted(set(leaves) - set(leave_hooks) - set(others)):
+        out.append(("error", "leave_hooks", f"leave(\"{h}\") is registered but [quest].leave_hooks doesn't name it"))
     return out
+
+
+def package_leave_hooks(repo, pkg):
+    """Every [quest].leave_hooks name of the specs whose anchor is package [pkg] (a package may bind more than one)."""
+    names = set()
+    for p in sorted(glob.glob(os.path.join(repo, SPEC_DIR, "*.toml"))):
+        try:
+            with open(p, "rb") as fh:
+                q = tomllib.load(fh).get("quest", {}) or {}
+        except (OSError, tomllib.TOMLDecodeError):
+            continue
+        lh = q.get("leave_hooks")
+        if not isinstance(lh, dict) or not lh:
+            continue
+        di = dialogue_index(repo, q["dialogue"]) if q.get("dialogue") else None
+        other = anchor_pkg(repo, di[0]) if di else spec_anchor_pkg(repo, q.get("key", ""))
+        if other and os.path.normcase(os.path.abspath(other)) == os.path.normcase(os.path.abspath(pkg)):
+            names |= set(lh)
+    return names
+
+
+def leave_hook_run_as_hook(leave_hooks, hooks_used):
+    """The leave hooks a rule, option or condition also runs as `hook:<name>` (the loader refuses them at bind)."""
+    return set(leave_hooks) & set(hooks_used)
 
 
 def leave_hook_shape(q):
@@ -780,7 +805,7 @@ def leave_hook_shape(q):
         if not strs(conds):
             out.append(("an empty list (it needs the stages it runs in)", w))
         for c in strs(conds):
-            if re.split(r"[=<> ]", str(c).strip(), maxsplit=1)[0] != "state":
+            if re.split(r"[=<> ]", str(c), maxsplit=1)[0] != "state":
                 out.append((f"'{c}' is not a stage condition (state=.., state in a..b)", w))
     return out
 
@@ -1284,11 +1309,16 @@ def lint_spec(path, repo, wiki, ctx):
         else:
             src = pkg_source(pkg)
             lh = q.get("leave_hooks") if isinstance(q.get("leave_hooks"), dict) else {}
-            for sev, rule, msg in leave_hook_findings(hooks, lh, registered_hooks(src), registered_hooks(src, ("leave",))):
+            leaves = registered_hooks(src, ("leave",))
+            # A leave() the package registers for another spec it binds is that spec's, not unnamed here.
+            others = package_leave_hooks(repo, pkg) if leaves - set(lh) else set()
+            for sev, rule, msg in leave_hook_findings(hooks, lh, registered_hooks(src), leaves, others):
                 (L.err if sev == "error" else L.warn)(rule, "[quest].hooks", f"{msg} in {os.path.relpath(pkg, repo)}")
     for msg, where in leave_hook_shape(q):
         L.err("leave_hooks", where, msg)
     if isinstance(q.get("leave_hooks"), dict):
+        for h in sorted(leave_hook_run_as_hook(q["leave_hooks"], hooks_used)):
+            L.err("leave_hooks", f"quest.leave_hooks.{h}", f"run as hook:{h}: a leave hook only runs on leaving")
         hooks_used |= set(q["leave_hooks"]) & hooks  # run on a logout, a login or a death, never as hook:
     for h in sorted(hooks - hooks_used):
         L.warn("hook_unused", "[quest].hooks", f"hook '{h}' is declared but no hook: expression uses it")

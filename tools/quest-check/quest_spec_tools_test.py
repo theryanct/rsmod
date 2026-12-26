@@ -1036,9 +1036,17 @@ class LeaveHooks(unittest.TestCase):
         got = SL.leave_hook_findings({"greet"}, {}, set(), {"greet"})
         self.assertIn(("error", "hook_unregistered", "hook 'greet' is not registered (hooks.action/predicate(\"greet\"))"), got)
 
-    def test_a_leave_the_spec_does_not_name_is_unused(self):
+    def test_a_leave_the_spec_does_not_name_is_red(self):
+        # The loader's bind refuses it (leaveHookMisuse), so the lint does too.
         got = SL.leave_hook_findings({"greet"}, {}, {"greet"}, {"other"})
-        self.assertEqual([("warn", "hook_unused", "leave(\"other\") is registered but [quest].leave_hooks doesn't name it")], got)
+        self.assertEqual([("error", "leave_hooks", "leave(\"other\") is registered but [quest].leave_hooks doesn't name it")], got)
+        # Named by another spec whose anchor is the same package: that spec's own.
+        self.assertEqual([], SL.leave_hook_findings({"greet"}, {}, {"greet"}, {"other"}, {"other"}))
+
+    def test_a_leave_hook_run_as_hook_is_red(self):
+        # Old lint: red (no action behind hook:ashore); the loader refuses it at bind.
+        self.assertEqual({"ashore"}, SL.leave_hook_run_as_hook({"ashore": ["state=1"]}, {"greet", "ashore"}))
+        self.assertEqual(set(), SL.leave_hook_run_as_hook({"ashore": ["state=1"]}, {"greet"}))
 
     def test_without_the_key_nothing_changes(self):
         self.assertEqual([], SL.leave_hook_findings({"greet"}, {}, {"greet"}, set()))
@@ -1050,6 +1058,7 @@ class LeaveHooks(unittest.TestCase):
             ({"hooks": [], "leave_hooks": {"ashore": ["state=1"]}}, "no such hook"),
             ({"hooks": ["ashore"], "leave_hooks": {"ashore": []}}, "an empty list"),
             ({"hooks": ["ashore"], "leave_hooks": {"ashore": ["carries:hammer"]}}, "not a stage condition"),
+            ({"hooks": ["ashore"], "leave_hooks": {"ashore": [" state=1"]}}, "not a stage condition"),
             ({"leave_hooks": ["ashore"]}, "must be a table"),
         ):
             self.assertTrue(any(says in m for m, _ in SL.leave_hook_shape(q)), (q, SL.leave_hook_shape(q)))
