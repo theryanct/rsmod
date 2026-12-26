@@ -240,8 +240,9 @@ cannon = false
 # 2641,3696, with DragonSlayerII's ds2 KEYS 125 and FORGE 130), kept equal by VorkathStrictRouteTest.
 
 # Torfinn on the Rellekka docks: his Talk-to offers the trip (Authored lines), except while the quest wants him there:
-# at its keys, before the forge, with the Fremennik part begun; and from the fleet's sailing to the wreck (170 to 184,
-# "Talking to Torfinn (2)", Ds2Voyage's TO_THE_FLEET until GRAND_SHIP). His "Ungael" where the cache shows it.
+# at its keys, before the forge, with the Fremennik part begun; and from the fleet's sailing until Galvek's arrival
+# (170 to 199, "Talking to Torfinn (2)": Ds2Voyage's TO_THE_FLEET until Ds2Battle's ARRIVAL_SCENE; the battle's
+# checkpoints take a player back through him). His "Ungael" where the cache shows it.
 [[arena.travel]]
 npcs = ["torfinn_rellekka", "torfinn_no_travel", "torfinn_travel_rellekka", "torfinn_collect_rellekka"]
 op = "Talk-to"
@@ -249,7 +250,7 @@ to = [2278, 4034, 0]
 offer = "I can sail you to Ungael, if you want to face the dragon there."
 options = ["Take me to Ungael.", "Not now."]
 unless = [{ varbit = "ds2", from = 125, until = 130 }, { varbit = "ds2_frem", from = 10 }]
-unless_also = [{ varbit = "ds2", from = 170, until = 185 }]
+unless_also = [{ varbit = "ds2", from = 170, until = 200 }]
 
 [[arena.travel]]
 # The docks' world spawn is the base torfinn_rellekka (its form only shows), so the base is listed too.

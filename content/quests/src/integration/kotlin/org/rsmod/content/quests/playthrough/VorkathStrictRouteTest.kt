@@ -30,6 +30,7 @@ import org.rsmod.content.bosses.vorkath.VorkathScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.dragonslayer2.Ds2Battle
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.game.area.AreaIndex
@@ -226,9 +227,9 @@ class VorkathStrictRouteTest {
             "the docks' talk yields while the quest wants him",
         )
         assertEquals(
-            listOf("$QUEST ${DragonSlayerII.TO_THE_FLEET}..${Ds2Voyage.GRAND_SHIP}"),
+            listOf("$QUEST ${DragonSlayerII.TO_THE_FLEET}..${Ds2Battle.ARRIVAL_SCENE}"),
             (docks["unless_also"] as List<*>).map(::range),
-            "the docks' talk yields from the fleet's sailing to the wreck (Ds2Voyage's Torfinn)",
+            "the docks' talk yields from the fleet's sailing until Galvek's arrival (Ds2Voyage's Torfinn)",
         )
         val island = row("torfinn_ungael", "Talk-to")
         assertEquals(listOf("$QUEST ${DragonSlayerII.KEYS}..null"), (island["unless"] as List<*>).map(::range), "Ungael's talk yields from the keys")
@@ -264,7 +265,9 @@ class VorkathStrictRouteTest {
                         Triple(DragonSlayerII.TO_THE_FLEET - 1, Ds2Ungael.DEFEATED, true),
                         Triple(DragonSlayerII.TO_THE_FLEET, Ds2Ungael.DEFEATED, false),
                         Triple(Ds2Voyage.GRAND_SHIP - 1, Ds2Ungael.DEFEATED, false),
-                        Triple(Ds2Voyage.GRAND_SHIP, Ds2Ungael.DEFEATED, true),
+                        Triple(Ds2Voyage.GRAND_SHIP, Ds2Ungael.DEFEATED, false),
+                        Triple(Ds2Battle.ARRIVAL_SCENE - 1, Ds2Ungael.DEFEATED, false),
+                        Triple(Ds2Battle.ARRIVAL_SCENE, Ds2Ungael.DEFEATED, true),
                         // Past the fleet (205 on) and the quest done: the boat's, as before the voyage was built.
                         Triple(AFTER_GALVEK, Ds2Ungael.DEFEATED, true),
                         Triple(DS2_COMPLETE, Ds2Ungael.DEFEATED, true),

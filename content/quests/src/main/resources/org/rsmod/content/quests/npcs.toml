@@ -4003,10 +4003,10 @@ npc = 'ds2_iron_dragon'
 coords = '2_26_89_11_16'
 [[spawn]]
 npc = 'ds2_battle_achietties'
-coords = '2_26_89_11_8'
+coords = '2_26_89_10_13'
 [[spawn]]
 npc = 'ds2_battle_jardric'
-coords = '2_26_89_13_8'
+coords = '2_26_89_12_13'
 [[spawn]]
 npc = 'ds2_brut_green_dragon'
 coords = '2_26_89_35_45'
