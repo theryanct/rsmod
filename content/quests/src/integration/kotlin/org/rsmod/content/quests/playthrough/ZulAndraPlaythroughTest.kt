@@ -107,6 +107,38 @@ class ZulAndraPlaythroughTest {
             }
         )
 
+    /** Zul-Cheray (Wiki "Transcript:Zul-Cheray"): proud of her son before the player takes his place, cross after. */
+    @Test
+    fun GameTestState.`zul-cheray talks of her son's sacrifice before and after the player takes his place`() =
+        runPlaythrough(
+            playthrough(REGICIDE, Regicide::class, ZulAndraScript::class, BossArenaScript::class) {
+                talk("snakeboss_gnome_1", at = CHERAY, options = listOf("How do you feel about that?", "Don't you mind that your son will die?"))
+                expectHeard("The extra large ration of sacred swamp eels will be nice too.")
+                setVarbit("snakeboss_info", ZulAndraScript.OFFERED)
+                talk("snakeboss_gnome_1", at = CHERAY, options = listOf("I'm sorry."))
+                expectHeard("You queue-jumper!")
+                expectHeard("Now get on with sacrificing yourself.")
+            }
+        )
+
+    /** The Sacrifice (Wiki "Transcript:Sacrifice"): the chosen one before, thankful after. */
+    @Test
+    fun GameTestState.`the sacrifice looks forward to zulrah before and thanks the player after`() =
+        runPlaythrough(
+            playthrough(REGICIDE, Regicide::class, ZulAndraScript::class, BossArenaScript::class) {
+                talk(
+                    "snakeboss_gnome_victim",
+                    at = VICTIM,
+                    options = listOf("Don't you care that you're going to die?", "Can I go and confront Zulrah myself?"),
+                )
+                expectHeard("I shall become one with my god.")
+                expectHeard("perhaps you should ask her.")
+                setVarbit("snakeboss_info", ZulAndraScript.OFFERED)
+                talk("snakeboss_gnome_victim", at = VICTIM, options = listOf("Don't you understand that I've saved your life?"))
+                expectHeard("Thank you for what you have done.")
+            }
+        )
+
     /** Her entry (content/bosses) reads Regicide's progress var itself: its camp-found value is the quest's. */
     @Test
     fun `the entry's regicide value is the quest's camp found`() {
@@ -140,6 +172,9 @@ class ZulAndraPlaythroughTest {
         val BOAT = CoordGrid(2214, 3056, 0)
         /** World spawn 0_34_47_17_48. */
         val HARCINQA = CoordGrid(2193, 3056, 0)
+        /** Wiki maps of Zul-Cheray (2204,3051) and the Sacrifice (2210,3056). */
+        val CHERAY = CoordGrid(2204, 3051, 0)
+        val VICTIM = CoordGrid(2210, 3056, 0)
         /** Wiki Tile markers/Zulrah: the shrine's start tile. */
         val SHRINE = CoordGrid(2268, 3069, 0)
     }

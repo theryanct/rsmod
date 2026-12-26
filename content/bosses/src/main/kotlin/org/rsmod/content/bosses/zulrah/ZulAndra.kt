@@ -33,6 +33,8 @@ public class ZulAndraScript : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(ZulAndraNpcs.harcinqa) { startDialogue(it.npc) { harcinqa() } }
         onOpNpc1(ZulAndraNpcs.gwenwynig) { startDialogue(it.npc) { gwenwynig() } }
+        onOpNpc1(ZulAndraNpcs.cheray) { startDialogue(it.npc) { cheray() } }
+        onOpNpc1(ZulAndraNpcs.victim) { startDialogue(it.npc) { victim() } }
         BossEntryOverrides[BOSS_KEY] = { board() }
     }
 
@@ -157,6 +159,92 @@ public class ZulAndraScript : PluginScript() {
 
     private suspend fun Dialogue.off() {
         chatPlayer(neutral, OFF)
+    }
+
+    /* Zul-Cheray and her son, the Sacrifice (Wiki "Transcript:Zul-Cheray", "Transcript:Sacrifice") */
+
+    private suspend fun Dialogue.cheray() {
+        if (access.info == 0) {
+            // "Talking to her before offering yourself as a sacrifice".
+            chatNpc(neutral, "Have you heard? My eldest son has been chosen as a sacrifice to the mighty Zulrah!")
+            if (!choice2(HOW_FEEL, true, OFF, false)) return off()
+            chatPlayer(quiz, HOW_FEEL)
+            chatNpc(
+                neutral,
+                "Oh, it's such an honour. He's so excited to be coming face-to-face with Zulrah, and offering himself on " +
+                    "behalf of the tribe.",
+            )
+            chatNpc(
+                neutral,
+                "Also, when the sacrifice is made, his brother and I will get an extra large ration of the sacred swamp " +
+                    "eels that Zul-Onan catches. I can't wait!",
+            )
+            if (!choice2(MIND, true, OFF, false)) return off()
+            chatPlayer(quiz, MIND)
+            chatNpc(neutral, "It's the greatest honour to which any of us can aspire! I only hope that the High Priestess will one day choose me.")
+            chatPlayer(neutral, "I see.")
+            chatNpc(neutral, "The extra large ration of sacred swamp eels will be nice too.")
+            return
+        }
+        // "Standard dialogue".
+        chatNpc(
+            neutral,
+            "You queue-jumper! My eldest son was chosen as a sacrifice to Zulrah, but now the priests say you're going to " +
+                "sacrifice yourself first.",
+        )
+        if (choice2(ANGRY, true, SORRY, false)) {
+            chatPlayer(quiz, ANGRY)
+            chatNpc(
+                neutral,
+                "The sacrifice is the greatest honour to which any of us can aspire! He was so excited to be coming " +
+                    "face-to-face with Zulrah, and offering himself on behalf of the tribe.",
+            )
+            chatNpc(neutral, "Also, I won't get the extra large ration of sacred swamp eels if my son doesn't make the sacrifice. Shame on you!")
+            chatPlayer(neutral, "I see.")
+        } else {
+            chatPlayer(neutral, SORRY)
+            chatNpc(neutral, "Quite right. Now get on with sacrificing yourself.")
+        }
+    }
+
+    private suspend fun Dialogue.victim() {
+        if (access.info == 0) {
+            // "Talking to him before offering yourself as a sacrifice": each question, then the others again.
+            chatNpc(
+                neutral,
+                "I am the chosen one. Soon I shall meet Zulrah face-to- face, and my sacrifice shall fulfil the sacred " +
+                    "contract that protects our tribe.",
+            )
+            val left = mutableListOf(CARE, CONFRONT)
+            // Both asked: nothing else to put to him but "I'm off.", so the talk ends there.
+            while (left.isNotEmpty()) {
+                val picked =
+                    if (left.size == 2) choice3(left[0], left[0], left[1], left[1], OFF, OFF) else choice2(left[0], left[0], OFF, OFF)
+                if (picked == OFF) return off()
+                chatPlayer(quiz, picked)
+                if (picked == CARE) {
+                    chatNpc(neutral, "In death, the nutrients of my lowly body shall nourish the mighty Zulrah. I shall become one with my god.")
+                } else {
+                    chatNpc(neutral, "The High Priestess has chosen me. I don't know how she decides these things, but perhaps you should ask her.")
+                }
+                left -= picked
+            }
+            return
+        }
+        // "Standard dialogue".
+        chatNpc(neutral, "The High Priestess says you're to be the sacrifice instead of me. I was so looking forward to meeting Zulrah.")
+        if (choice2(SAVED, true, SORRY, false)) {
+            chatPlayer(quiz, SAVED)
+            chatNpc(neutral, "In death, the nutrients of my lowly body were destined to nourish the mighty Zulrah. I would have become one with my god.")
+            chatNpc(neutral, "Still, it is nice to live a little longer. Thank you for what you have done.")
+        } else {
+            chatPlayer(neutral, SORRY)
+            chatNpc(
+                neutral,
+                "While I am saddened that my destiny has not been fulfilled, it is nice to live a little longer. Thank you " +
+                    "for what you have done.",
+            )
+        }
     }
 
     /* Priestess Zul-Gwenwynig and the sacrificial boat */
@@ -290,6 +378,13 @@ public class ZulAndraScript : PluginScript() {
         private const val REMIND = "Remind me how this ritual works."
         private const val RETURN = "Return to Zulrah's shrine?"
         private const val LEFT = "You left the shrine. Did Zulrah reject your sacrifice?"
+        private const val HOW_FEEL = "How do you feel about that?"
+        private const val MIND = "Don't you mind that your son will die?"
+        private const val ANGRY = "You're angry that I've saved your son's life?"
+        private const val SORRY = "I'm sorry."
+        private const val CARE = "Don't you care that you're going to die?"
+        private const val CONFRONT = "Can I go and confront Zulrah myself?"
+        private const val SAVED = "Don't you understand that I've saved your life?"
 
         private val RITUAL =
             listOf(
@@ -334,6 +429,8 @@ public class ZulAndraScript : PluginScript() {
 internal object ZulAndraNpcs : NpcReferences() {
     val harcinqa = find("snakeboss_highpriest")
     val gwenwynig = find("snakeboss_priest_1op")
+    val cheray = find("snakeboss_gnome_1")
+    val victim = find("snakeboss_gnome_victim")
 }
 
 internal object ZulAndraVarBits : VarBitReferences() {
