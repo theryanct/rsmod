@@ -508,6 +508,84 @@ class QuestSpecsTest {
         assertTrue("share must be true or false" in notBool) { notBool }
     }
 
+    /** v5 extension 11: a quest spec with an imp spawn, [quest] extra keys and a kill. */
+    private fun ext11Spec(quest: String, kill: String = "", spawn: String = "") =
+        """
+        schema_version = 5
+        [quest]
+        key = "x"
+        name = "X"
+        wiki_page = "X"
+        varp = "imp"
+        complete = 2
+        quest_points = 1
+        scroll_obj = "amulet_of_accuracy"
+        dialogue = "imp_catcher"
+        $quest
+        [[talk]]
+        npcs = ["wizard_mizgog_quest"]
+        [[talk.rules]]
+        when = ["state=0"]
+        then = ["mes:Authored test line."]
+        [[spawns]]
+        key = "imp_a"
+        npc = "imp"
+        at = [3200, 3200, 0]
+        $spawn
+        [[spawns]]
+        key = "imp_b"
+        npc = "imp"
+        at = [3202, 3200, 0]
+        $kill
+        """.trimIndent()
+
+    /** v5 extension 11: rounds hold only spawn:/despawn: of real keys; absent = none. */
+    @Test
+    fun `rounds load and anything but spawn or despawn is refused`() {
+        assertEquals(emptyMap<String, List<String>>(), QuestSpecs.parseText("x", ext11Spec("")).rounds)
+        val good = QuestSpecs.parseText("x", ext11Spec("rounds = { deck = [\"spawn:imp_a\", \"spawn:imp_b\"] }"))
+        assertEquals(mapOf("deck" to listOf("spawn:imp_a", "spawn:imp_b")), good.rounds)
+        for ((quest, says) in listOf(
+            "rounds = {}" to "rounds is empty",
+            "rounds = { deck = [] }" to "an empty round",
+            "rounds = { deck = [\"set_state:2\"] }" to "can't run in a round",
+            "rounds = { deck = [\"hook:greet\"] }" to "can't run in a round",
+            "rounds = { deck = [\"spawn:nope\"] }" to "names no [[spawns]] key",
+            "rounds = [\"spawn:imp_a\"]" to "must be a table",
+        )) {
+            val error = assertThrows<QuestSpecException>(quest) { QuestSpecs.parseText("x", ext11Spec(quest)) }
+            assertTrue(says in error.message.orEmpty()) { "$quest: ${error.message}" }
+        }
+    }
+
+    /** v5 extension 11: a kill may spawn the next and test killed:<key>; killed of a key with no spawn is refused. */
+    @Test
+    fun `kills may spawn and despawn, and killed names a spawn key`() {
+        val kill = "[[kills]]\nnpc = \"imp\"\nwhen = [\"state=1\", \"killed:imp_a\", \"killed:imp_b\"]\ndo = [\"set_state:2\", \"despawn:imp_a\", \"spawn:imp_b\"]"
+        val loaded = QuestSpecs.parseText("x", ext11Spec("", kill)).kills.single()
+        assertEquals(listOf("set_state:2", "despawn:imp_a", "spawn:imp_b"), loaded.actions)
+        fun bad(kill: String): String = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", ext11Spec("", kill)) }.message.orEmpty()
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = [\"killed:nope\"]\ndo = [\"set_state:2\"]").let { assertTrue("names no [[spawns]] key" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"spawn:nope\"]").let { assertTrue("names no [[spawns]] key" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"tele:1,2,0\"]").let { assertTrue("can't run on a kill" in it) { it } }
+    }
+
+    /** v5 extension 11: aggro_range is off unless set, a whole number of tiles in 1..MAX_AGGRO_RANGE. */
+    @Test
+    fun `spawns aggro_range is off by default and bounded`() {
+        val spawns = QuestSpecs.parseText("x", ext11Spec("", spawn = "aggro_range = 6")).spawns
+        assertEquals(listOf(6, null), spawns.map { it.aggroRange })
+        fun bad(range: String): String =
+            assertThrows<QuestSpecException> { QuestSpecs.parseText("x", ext11Spec("", spawn = "aggro_range = $range")) }.message.orEmpty()
+        mapOf(
+                "0" to "must be 1..${QuestSpecs.MAX_AGGRO_RANGE} tiles",
+                "${QuestSpecs.MAX_AGGRO_RANGE + 1}" to "must be 1..${QuestSpecs.MAX_AGGRO_RANGE} tiles",
+                "2.5" to "must be a whole number of tiles",
+                "\"6\"" to "must be a whole number of tiles",
+            )
+            .forEach { (range, want) -> bad(range).let { assertTrue(want in it) { "$range: $it" } } }
+    }
+
     /** v5 extension 10: `ap` is a loc op's reach in whole tiles, 1..MAX_AP; anything else fails the load. */
     @Test
     fun `interact ap loads on a loc op and is refused otherwise`() {

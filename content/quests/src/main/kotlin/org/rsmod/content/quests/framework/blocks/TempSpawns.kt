@@ -7,10 +7,13 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.InteractionPlayer
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
@@ -34,7 +37,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   the lifetime (never mid-fight);
  * - [despawn] is idempotent; the owner's logout despawns everything they own. Entries are keyed
  *   by userId (not the session uid: a relog onto a new slot is the same player), and the
- *   logout clears them first, so the next login starts clean and can spawn again.
+ *   logout clears them first, so the next login starts clean and can spawn again;
+ * - [killed] (v5 extension 11): which of the player's keys really died since [forget] last cleared them (a round's
+ *   start); a despawn never counts, the owner's logout clears them;
+ * - `aggro` (v5 extension 11, off by default): the spawn goes for its owner, only them, once they are that many tiles
+ *   from it on its level with line of sight and not in a chat, a jump or a scene (a modal or a delay).
  */
 @Singleton
 public class TempSpawns
@@ -43,6 +50,8 @@ constructor(
     private val npcRepo: NpcRepository,
     private val npcTypes: NpcTypeList,
     private val aiInteractions: AiPlayerInteractions,
+    private val worldQueues: WorldQueueList,
+    private val rayCast: RayCastValidator,
 ) {
     private class Entry(
         val npc: Npc,
@@ -51,6 +60,9 @@ constructor(
         val onKilled: (Player) -> Unit,
         val onGone: (Player) -> Unit,
     )
+
+    // transient: a round's kills, lost with the round (a logout, or its start again), as the Wiki's checkpoints lose the part.
+    private val killedKeys = ConcurrentHashMap<Long, MutableSet<String>>()
 
     // transient: these are temp npcs that the owner's logout despawns anyway; quests keep their
     // real progress in Perm varps and re-spawn on the next talk (Kolodion resumes the duel).
@@ -66,15 +78,61 @@ constructor(
         attack: Boolean = false,
         onKilled: (Player) -> Unit = {},
         onGone: (Player) -> Unit = {},
+        aggro: Int? = null,
     ): Npc {
         val id = player.ownerKey to key
         live[id]?.let { if (it.npc.isSlotAssigned) return it.npc }
         checkGone(player, key)
         val npc = Npc(npcTypes[type], at)
         npcRepo.add(npc, lifetime)
-        live[id] = Entry(npc, player.ownerKey, key, onKilled, onGone)
+        val entry = Entry(npc, player.ownerKey, key, onKilled, onGone)
+        live[id] = entry
         if (attack) npc.opPlayer2(player, aiInteractions)
+        if (aggro != null) watch(entry, player, aggro)
         return npc
+    }
+
+    /** Whether [player]'s spawn under [key] died (not despawned) since its keys were last [forget]-cleared. */
+    public fun killed(player: Player, key: String): Boolean = killedKeys[player.ownerKey]?.contains(key) == true
+
+    /** Clears what [player] killed under [keys]: a round starts again. */
+    public fun forget(player: Player, keys: Collection<String>) {
+        killedKeys[player.ownerKey]?.removeAll(keys.toSet())
+    }
+
+    /**
+     * Notes [npc]'s death under its owner's key now (the kill that is running counts itself), whichever of the
+     * NpcKilledEvent's handlers comes first; [killed] (the event's) notes it too. Idempotent.
+     */
+    public fun noteKilled(npc: Npc) {
+        val entry = live.values.firstOrNull { it.npc === npc } ?: return
+        killedKeys.getOrPut(entry.owner) { ConcurrentHashMap.newKeySet() } += entry.key
+    }
+
+    // transient: the owner of each spawn that just died, for the other handlers of its NpcKilledEvent ([ownerOfKilled]).
+    private val killedOwners = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Npc, Long>())
+
+    /** The [ownerKey] of a live or just-killed spawn of ours, or null (a world npc). */
+    internal fun ownerOfKilled(npc: Npc): Long? = live.values.firstOrNull { it.npc === npc }?.owner ?: killedOwners[npc]
+
+    /** Each tick while [entry] lives: it goes for [owner] once they come within [range] ([aggro]). */
+    private fun watch(entry: Entry, owner: Player, range: Int) {
+        worldQueues.add(1) {
+            val npc = entry.npc
+            if (live[entry.owner to entry.key] !== entry || !npc.isSlotAssigned || npc.hitpoints <= 0) return@add
+            if (sees(npc, owner, range) && (npc.interaction as? InteractionPlayer)?.target !== owner) npc.opPlayer2(owner, aiInteractions)
+            watch(entry, owner, range)
+        }
+    }
+
+    /** [owner] within [range] of [npc]'s footprint on its level, in its line of sight, and not in a chat, jump or scene. */
+    private fun sees(npc: Npc, owner: Player, range: Int): Boolean {
+        if (!owner.isSlotAssigned || owner.isAccessProtected || owner.coords.level != npc.coords.level) return false
+        val size = npc.type.size
+        val dx = maxOf(npc.coords.x - owner.coords.x, 0, owner.coords.x - (npc.coords.x + size - 1))
+        val dz = maxOf(npc.coords.z - owner.coords.z, 0, owner.coords.z - (npc.coords.z + size - 1))
+        if (maxOf(dx, dz) > range) return false
+        return rayCast.hasLineOfSight(npc.coords, owner.coords, srcWidth = size, srcLength = size)
     }
 
     /** [player]'s live spawn under [key], or null (runs a pending onGone first). */
@@ -93,6 +151,7 @@ constructor(
     }
 
     internal fun despawnAll(player: Player) {
+        killedKeys.remove(player.ownerKey)
         for (id in live.keys.filter { it.first == player.ownerKey }) {
             live.remove(id)?.let { if (it.npc.isSlotAssigned) npcRepo.del(it.npc, Int.MAX_VALUE) }
         }
@@ -100,6 +159,8 @@ constructor(
 
     internal fun killed(event: NpcKilledEvent) {
         val entry = live.values.firstOrNull { it.npc === event.npc } ?: return
+        noteKilled(event.npc)
+        killedOwners[event.npc] = entry.owner
         live.remove(entry.owner to entry.key)
         // Credit the owner only: someone else killing a personal spawn gets nothing.
         if (event.hero.ownerKey == entry.owner) entry.onKilled(event.hero)

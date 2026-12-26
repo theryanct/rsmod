@@ -66,6 +66,7 @@ Conditions (`when`, `if`, `[talk.conditions]` values) are strings; a list means 
 | `quest:<key>` / `quest_started:<key>` | another spec'd or built quest is complete / started |
 | `skill:<stat>>=<n>` | current level (`base:<stat>>=<n>` for unboosted) |
 | `follower:<key>` | the named follower is out |
+| `killed:<spawn key>` | the player's own spawn under that key died (not despawned) since its round started (v5 ext 11; in memory: a round start, a death or teleport via `endRound`, and a logout clear it; the kill that runs counts itself) |
 | `hook:<name>` | a Kotlin predicate registered under that name |
 | `!<predicate>` | negation |
 
@@ -224,6 +225,8 @@ are not built yet. A combination another plugin already binds fails the boot (fa
 ## `[[spawns]]`, `[[followers]]`, `[[passages]]`, `[[drops]]`, `[[hand_ins]]`, `[[diary]]`
 
 - `spawns`: `{ key, npc, at = [x,z,level], when = [...], despawn_when = [...] }` (TempSpawns, per player).
+  Extension 11: `aggro_range = <tiles>` (1..10, a whole number; absent = off): the spawn goes for its owner, only
+  them, once they are that close on its level with line of sight and not in a chat, a jump or a scene.
 - `followers`: `{ key, npc, when = [...], max_jump = 12, lost_section = "..." }` (Followers).
 - `passages`: `{ loc, when = [...], refuse = "<section or message>", to = [x,z,level] }` (LockedPassages).
 - `drops`: `{ npc, obj, when = [...], once = true }` (QuestDrops).
@@ -236,7 +239,12 @@ are not built yet. A combination another plugin already binds fails the boot (fa
 - `diary`: `{ task = "LumbKeldagrimTrain", on = "hook:<name>" | "loc:<loc>" | "npc:<npc>" , when = [...] }`.
 - `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds (`share = true`, extension 10: everyone who damaged it and is still near).
   `do` takes var actions only (set_state, which moves the stage forward only; set_flag, clear_flag, set_var,
-  add_var), at once, then lines (section, mes); anything else fails the load.
+  add_var), at once, then lines (section, mes); anything else fails the load. Extension 11: also `spawn:`/`despawn:`
+  (the next of a wave; nothing for a player gone in the same tick). A personal spawn's kill credits its owner only.
+- `[quest] rounds` (extension 11): `round name = [spawn:/despawn: actions]`. The anchor starts one by name only
+  (`hooks.startRound(player, "name")`, `hooks.endRound`): no other action can run, so the fight stays the spec's.
+  Starting it clears what the player killed of it (`killed:`) and spawns each npc not already alive (twice = once);
+  ending it takes them away. Refused at load: an empty table, an empty round, any other action, an unknown key.
 
 ## `[[external]]` (v5)
 
@@ -329,3 +337,7 @@ symbols are on different decks).
   default): every player who damaged the npc, is still within 15 tiles of it on its level and meets `when` gets the
   kill's actions, each once; without it only the hero, as before. Loader refusals and QuestSpecsTest; speclint reads
   `share` from the loader's built keys and checks no [[interact]] keys. Dragon Slayer II's battle uses both.
+- 5 (2026-12-26, extension 11): additive. `[[kills]] do` may run spawn:/despawn:, `[quest] rounds` (spawn lists the
+  anchor starts by name), the `killed:<spawn key>` predicate and `[[spawns]] aggro_range` (off by default), with
+  `hooks.leaveOn` (a leave hook told logout, login or death). Loader refusals and QuestSpecsTest; a quest without the
+  keys behaves as before. Dragon Slayer II's grand ship (185-199) uses them.

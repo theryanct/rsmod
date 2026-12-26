@@ -30,6 +30,7 @@ import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.blocks.QuestDrops
 import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -104,14 +105,35 @@ public class QuestSpecHooks {
     /** Marks an [action] that takes the clicked loc. */
     public object ClickedLoc
 
-    internal val leaves = HashMap<String, (Player) -> Unit>()
+    internal val leaves = HashMap<String, (Player, QuestLeaveHooks.Moment) -> Unit>()
 
     /**
      * A `[quest.leave_hooks]` clean-up hook ([QuestLeaveHooks]): run as a player in the stages the spec states for it
      * logs out, logs in or dies. It only cleans up (frees a place, puts the player off it): it never sets a stage.
      */
     public fun leave(name: String, block: (Player) -> Unit) {
+        leaves[name] = { player, _ -> block(player) }
+    }
+
+    /** [leave], told which it is (v5 extension 11): a login may start a `[quest.rounds]` round again ([startRound]). */
+    public fun leaveOn(name: String, block: (Player, QuestLeaveHooks.Moment) -> Unit) {
         leaves[name] = block
+    }
+
+    /** Set by the bind: runs a `[quest.rounds]` round's list (true) or takes its spawns away (false). */
+    internal var rounds: ((Player, String, Boolean) -> Unit)? = null
+
+    /**
+     * Starts `[quest.rounds]` round [name] for [player] (v5 extension 11): what they killed of it is forgotten and its
+     * spawn: actions run; a spawn still alive stays (none twice). Only the spec's list runs: a name it lacks throws.
+     */
+    public fun startRound(player: Player, name: String) {
+        checkNotNull(rounds) { "startRound('$name') before the spec is bound" }(player, name, true)
+    }
+
+    /** Ends round [name] for [player]: its spawns go and what they killed of it is forgotten (a death, a teleport). */
+    public fun endRound(player: Player, name: String) {
+        checkNotNull(rounds) { "endRound('$name') before the spec is bound" }(player, name, false)
     }
 }
 
@@ -296,7 +318,17 @@ constructor(
         for ((name, conditions) in spec.leaveHooks) {
             val applies = { player: Player -> conditions.all { test(bound, player, it) } }
             val block = hooks.leaves.getValue(name)
-            QuestLeaveHooks.register(QuestLeaveHooks.Entry(quest, name, applies) { player, _ -> block(player) })
+            QuestLeaveHooks.register(QuestLeaveHooks.Entry(quest, name, applies) { player, moment -> block(player, moment) })
+        }
+        hooks.rounds = { player, name, start ->
+            val actions = spec.rounds[name] ?: throw QuestSpecException("$key: no [quest.rounds] '$name'")
+            val keys = actions.map { it.substringAfter(':') }
+            tempSpawns.forget(player, keys)
+            if (start) {
+                for (a in actions) roundAction(bound, player, a)
+            } else {
+                keys.forEach { tempSpawns.despawn(player, it) }
+            }
         }
         if (spec.journal.isNotEmpty()) {
             JournalStages.register(quest) { player ->
@@ -322,8 +354,11 @@ constructor(
             val type = npc(k.npc)
             onEvent<NpcKilledEvent> {
                 if (npc.type.id != type.id) return@onEvent
-                // Only the player who got the kill; with share, everyone who damaged it and is still near.
-                val credited = if (k.share) sharers(npc) else listOf(hero)
+                // The kill that runs counts itself for `killed:` (v5 ext 11), whichever handler of the event comes first.
+                tempSpawns.noteKilled(npc)
+                // A personal spawn's kill is its owner's only; else the player who got it (share: all who damaged it, near).
+                val owner = tempSpawns.ownerOfKilled(npc)
+                val credited = if (owner != null) players.filter { it.ownerKey == owner } else if (k.share) sharers(npc) else listOf(hero)
                 for (player in credited) {
                     if (!k.whenAll.all { test(bound, player, it) }) continue
                     val lines = k.actions.filter { it.startsWith("section:") || it.startsWith("mes:") }
@@ -579,6 +614,7 @@ constructor(
                 compare(level, arg.removePrefix(name), bound.quest.complete)
             }
             expr.startsWith("follower:") -> followers.has(player, arg)
+            expr.startsWith("killed:") -> tempSpawns.killed(player, arg)
             expr.startsWith("owns:") -> {
                 val o = obj(arg)
                 player.inv.count(o) + player.worn.count(o) + (player.invMap[invs.bank]?.count(o) ?: 0) > 0
@@ -682,11 +718,7 @@ constructor(
                     hand.another?.let { runQuestSection(npc, bound.dialogue, it, hooks, bound.speakers) }
                 }
             }
-            "spawn" -> {
-                val s = bound.spec.spawns.first { it.key == arg }
-                val at = CoordGrid(s.at[0], s.at[1], s.at[2])
-                tempSpawns.spawn(player, s.key, npc(s.npc), at, s.lifetime, attack = s.attack)
-            }
+            "spawn" -> spawnFor(bound, player, arg)
             "despawn" -> tempSpawns.despawn(player, arg)
             "follow" -> followers.start(player, arg, npc(bound.spec.followers.first { it.key == arg }.npc))
             "unfollow" -> followers.stop(player, arg)
@@ -725,8 +757,28 @@ constructor(
                 val name = arg.takeWhile { it != '+' && it != '-' }
                 writeVar(player, name, readVar(player, name) + arg.removePrefix(name).toInt())
             }
+            "spawn", "despawn" -> roundAction(bound, player, expr)
             else -> throw QuestSpecException("${bound.spec.key}: action '$expr' can't run on a kill")
         }
+    }
+
+    /**
+     * A kill's or a round's spawn:/despawn: (v5 ext 11) for [player], who needs no dialogue for it; nothing for a player
+     * who is gone (a logout in the same tick as the kill: their spawns went with them).
+     */
+    private fun roundAction(bound: Bound, player: Player, expr: String) {
+        val arg = expr.substringAfter(':')
+        if (players.none { it === player }) return
+        when (expr.substringBefore(':')) {
+            "spawn" -> spawnFor(bound, player, arg)
+            "despawn" -> tempSpawns.despawn(player, arg)
+            else -> throw QuestSpecException("${bound.spec.key}: action '$expr' can't run in a round")
+        }
+    }
+
+    private fun spawnFor(bound: Bound, player: Player, key: String) {
+        val s = bound.spec.spawns.first { it.key == key }
+        tempSpawns.spawn(player, s.key, npc(s.npc), CoordGrid(s.at[0], s.at[1], s.at[2]), s.lifetime, attack = s.attack, aggro = s.aggroRange)
     }
 
     /** A var by name: varbit first (most quest flags), then varp. */
