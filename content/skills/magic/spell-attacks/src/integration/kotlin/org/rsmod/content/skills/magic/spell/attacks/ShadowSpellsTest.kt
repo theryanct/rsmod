@@ -72,7 +72,8 @@ import org.rsmod.plugin.scripts.PluginScript
  * - each lands a hit with xp and uses its Wiki runes (a [SpellHitEvent] for that spell: before they were bound, a cast
  *   did nothing);
  * - a hit lowers the target's Attack by 10% (Rush) of its base, and a second hit doesn't lower it again;
- * - Barrage in multi-combat hits the npc beside its target too; in single combat only the target.
+ * - Barrage in multi-combat hits the npc beside its target too; in single combat only the target;
+ * - on a large target, only the 3x3 centred on its south-west tile.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ShadowSpellsTest {
@@ -118,6 +119,30 @@ class ShadowSpellsTest {
             val hit = hits(objs.spell_shadow_barrage)
             castUntil(deps, spellButton("magic_spellbook:shadow_barrage"), target) { target in hit && beside in hit }
             assertTrue(beside in hit) { "the npc beside the target wasn't hit in multi-combat: $hit" }
+        }
+
+    /**
+     * Wiki (Ancient Magicks, "Multicombat area"): the 3x3 is centred on the target's south-west tile, whatever its
+     * size. Against a large target, an npc beside its east or north side is outside it; one beside its south-west tile
+     * is inside.
+     */
+    @Test
+    fun GameTestState.`shadow barrage on a large target hits the 3x3 round its south-west tile only`() =
+        runSpellTest { deps ->
+            deps.index.registerAll(ZoneKey.from(MULTI), listOf(areas.multiway.id.toShort()).iterator())
+            prepare(MULTI)
+            val big = npcType(LARGE_NPC)
+            assertTrue(big.size >= 2) { "$LARGE_NPC is size ${big.size}: the test needs a large npc" }
+            val at = MULTI.translateX(3)
+            val target = sturdy(spawnNpc(at, big))
+            val inside = sturdy(spawnNpc(at.translate(-1, 1), npcType("cow")))
+            val east = sturdy(spawnNpc(at.translate(big.size, 0), npcType("cow")))
+            val north = sturdy(spawnNpc(at.translate(0, big.size), npcType("cow")))
+            val hit = hits(objs.spell_shadow_barrage)
+            castUntil(deps, spellButton("magic_spellbook:shadow_barrage"), target) { target in hit && inside in hit }
+            advance(ticks = CAST_WINDOW)
+            assertTrue(east !in hit) { "the npc against the target's east side was hit" }
+            assertTrue(north !in hit) { "the npc against the target's north side was hit" }
         }
 
     @Test
@@ -289,6 +314,8 @@ class ShadowSpellsTest {
         val BURST_COST = mapOf("soulrune" to 2, "chaosrune" to 4, "airrune" to 1, "deathrune" to 2)
         val BLITZ_COST = mapOf("soulrune" to 2, "bloodrune" to 2, "airrune" to 2, "deathrune" to 2)
         val BARRAGE_COST = mapOf("airrune" to 4, "soulrune" to 3, "bloodrune" to 2, "deathrune" to 4)
+        /** A large npc with an Attack op (the size is checked in the test). */
+        const val LARGE_NPC = "black_demon"
         const val RUNE_SUPPLY = 200
         const val DRAIN_BASE = 50
         const val STURDY_HP = 2000
