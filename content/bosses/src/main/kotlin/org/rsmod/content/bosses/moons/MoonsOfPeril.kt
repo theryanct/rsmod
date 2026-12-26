@@ -23,6 +23,7 @@ import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -436,6 +437,19 @@ internal object MoonNpcs : NpcReferences() {
     val glyph = find("pmoon_boss_threat_circle")
     val ice_blocks = listOf(find("pmoon_boss_icicle_1"), find("pmoon_boss_icicle_2"), find("pmoon_boss_icicle_3"))
     val storm = find("pmoon_boss_winter_storm")
+}
+
+/**
+ * The Moons stand on their spawn: the glyph's tiles are fixed from it. Not wandering ([NpcWanderRules.holdInPlace]) isn't
+ * enough: with a player under her 5x5 she stepped away from them, and most glyph tiles then can't reach her in melee.
+ */
+internal object MoonNpcEditor : NpcEditor() {
+    init {
+        edit(MoonNpcs.blue) {
+            wanderRange = 0
+            moveRestrict = nomove
+        }
+    }
 }
 
 internal object MoonLocs : LocReferences() {
