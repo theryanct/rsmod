@@ -218,6 +218,10 @@ constructor(
         }
         // A respawn or a reset clears a limit: named again each tick while a special runs.
         BossAttackLimits.limit(npc, if (fight.phase == Phase.None) null else emptySet())
+        // While a special runs he has no attack on the player: with nothing allowed his chooser has none, and the combat
+        // script would make a plain one in its place. His attack ends (his timer runs before his mode, each tick), also
+        // one a hit on him gave him back; clearPhase takes the player up again.
+        if (fight.phase != Phase.None && npc.mode != null) npc.resetMode()
     }
 
     /* The bomb */
