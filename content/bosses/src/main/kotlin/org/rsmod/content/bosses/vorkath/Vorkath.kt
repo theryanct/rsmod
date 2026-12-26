@@ -1,0 +1,450 @@
+package org.rsmod.content.bosses.vorkath
+
+import jakarta.inject.Inject
+import java.util.IdentityHashMap
+import org.rsmod.api.combat.NpcAttackChoice
+import org.rsmod.api.combat.NpcAttackChoosers
+import org.rsmod.api.config.refs.objs
+import org.rsmod.api.config.refs.projanims
+import org.rsmod.api.config.refs.queues
+import org.rsmod.api.death.NpcDeath
+import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.freeze.freeze
+import org.rsmod.api.player.freeze.unfreeze
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.poison.applyVenom
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.route.StepFactory
+import org.rsmod.api.script.onAiTimer
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcQueue
+import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.spells.events.SpellHitEvent
+import org.rsmod.api.type.editors.npc.NpcEditor
+import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.spot.SpotanimReferences
+import org.rsmod.content.bosses.spec.BossSpec
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackLimits
+import org.rsmod.content.bosses.toolkit.BossHitOnHimEvent
+import org.rsmod.content.bosses.toolkit.BossHookEvent
+import org.rsmod.content.bosses.toolkit.contains
+import org.rsmod.events.EventBus
+import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.loc.LocShape
+import org.rsmod.game.map.collision.isWalkBlocked
+import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
+
+/**
+ * Vorkath's own parts (specs/vorkath.toml runs his stats, attacks, dragonfires, arena and drops). Wiki "Vorkath",
+ * "Vorkath/Strategies", "Zombified Spawn":
+ * - Asleep he shows `vorkath_sleeping`, whose only option is Poke: poked, he wakes and fights that player. Each time
+ *   he appears (on entry, and after each kill: "It can immediately be reawoken") he is asleep again.
+ * - The dragonfire bomb (`vorkath_bomb`): it "will land at the player's position when it was fired", 80-120 there and
+ *   "half damage if the player is one tile away", whatever their dragonfire protection.
+ * - The venomous dragonfire (`vorkath_venom`): it "Inflicts venom if not immune", protected or not.
+ * - The zombified spawn (`vorkath_zombie`): "an icy breath toward the player that freezes them in place"; the spawn
+ *   "always lands ten tiles away from the player", "has 38 Hitpoints and will walk towards the player. If it reaches
+ *   the player, it will explode, dealing damage based on its current Hitpoints; this can deal up to 60 damage".
+ *   "Vorkath is immune to damage as soon as the breath is launched, and remains as such until the spawn is killed or
+ *   explodes"; then the freeze wears off. A landed Crumble Undead kills it at once. A spawn left when he dies does
+ *   nothing ("Dead Vorkath": it deals 0).
+ * - The acid (`vorkath_acid`): "acid pools around the area (with one landing on where the player stood), then fire
+ *   dragonbreath every tick at the tile the player is standing on": 25-41 "regardless of the player's dragonfire
+ *   protection"; a pool "will deal up to 10 damage, which Vorkath will leech as health"; "a flat 50% damage reduction"
+ *   meanwhile.
+ * - His hits taken (`vorkath_hits`): none in the spawn's phase, half in the acid's; thralls and recoil none (infobox).
+ * While a special runs he makes no other attack (BossAttackLimits). His crater is multi-combat (multiway.json
+ * "Vorkath"), so the player can fight the spawn while he has them.
+ * One tick source: his engine timer (aiTimer, 1 tick) while he is awake.
+ * Estimates (the Wiki gives no number): the bomb's flight ([BOMB_TICKS]); the rapid fire's length ([RAPID_TICKS]);
+ * the acid pools' count and spread ([ACID_POOLS], [ACID_RADIUS]) and how long they stay; how long the spawn may walk
+ * ([ZOMBIE_TICKS]).
+ */
+public class VorkathScript
+@Inject
+constructor(
+    private val random: GameRandom,
+    private val npcRepo: NpcRepository,
+    private val locRepo: LocRepository,
+    private val npcTypes: NpcTypeList,
+    private val locTypes: LocTypeList,
+    private val worldRepo: WorldRepository,
+    private val death: NpcDeath,
+    private val collision: CollisionFlagMap,
+    private val steps: StepFactory,
+    private val aiInteractions: AiPlayerInteractions,
+    private val clock: MapClock,
+    private val eventBus: EventBus,
+) : PluginScript() {
+    public enum class Phase {
+        None,
+        Zombie,
+        Acid,
+    }
+
+    /** One fight of his, from his poke to his kill or the arena's reset. */
+    public class Fight(public val npc: Npc, public val target: Player) {
+        public var phase: Phase = Phase.None
+        public var spawn: Npc? = null
+        /** The tick the phase began (the spawn's walk, the rapid fire's count). */
+        public var since: Int = 0
+        public val acid: MutableSet<CoordGrid> = HashSet()
+        public val pools: MutableList<LocInfo> = ArrayList()
+        /** The tile the last rapid fireball flew at: it lands there next tick. */
+        public var aimed: CoordGrid? = null
+        /** Bombs in flight: the tick each lands, and where. */
+        public val bombs: MutableList<Pair<Int, CoordGrid>> = ArrayList()
+        public var bombsFired: Int = 0
+        public var fireballs: Int = 0
+    }
+
+    private val fights = IdentityHashMap<Npc, Fight>()
+    private val crumbled: MutableSet<Npc> = java.util.Collections.newSetFromMap(IdentityHashMap())
+    private lateinit var spec: BossSpec
+
+    /** The spawn only walks up to the player: it never attacks (it explodes beside them). */
+    private val walkOnly = NpcAttackChoice.Special(1, retaliate = false) { _, _ -> }
+
+    override fun ScriptContext.startup() {
+        spec = BossSpecLoader.load(KEY)
+        fights.clear()
+        crumbled.clear()
+        BossArenas.onSpawn(KEY) { npc -> sleep(npc) }
+        BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight) }
+        onOpNpc1(VorkathNpcs.sleeping) { poke(it.npc, player) }
+        onAiTimer(VorkathNpcs.vorkath) { tick(npc) }
+        onEvent<BossHookEvent> {
+            if (npc.type.internalName != MAIN) return@onEvent
+            when (name) {
+                BOMB_HOOK -> bomb(npc, target)
+                VENOM_HOOK -> target.applyVenom()
+                ZOMBIE_HOOK -> zombie(npc, target)
+                ACID_HOOK -> acid(npc, target)
+                else -> return@onEvent
+            }
+            answer()
+        }
+        onEvent<BossHitOnHimEvent> { if (name == HIT_HOOK) hitOnHim(this) }
+        onEvent<NpcKilledEvent> { if (npc.type.internalName == MAIN) fights[npc]?.let { end(it) } }
+        NpcAttackChoosers.register(SPAWN) { _, _ -> walkOnly }
+        onModifyNpcHit(VorkathNpcs.spawn) {
+            if (npc in crumbled) {
+                crumbled -= npc
+                hit.damage = npc.hitpoints
+            }
+        }
+        onEvent<SpellHitEvent> {
+            val npc = target as? Npc ?: return@onEvent
+            if (spell.id == objs.spell_crumble_undead.id && npc.type.internalName == SPAWN) crumbled += npc
+        }
+        // The spawn has no drop table, and an npc without one drops bones.
+        onNpcQueue(VorkathNpcs.spawn, queues.death) { death.deathNoDrops(this) }
+        live = this@VorkathScript
+    }
+
+    public fun fightOf(npc: Npc): Fight? = fights[npc]
+
+    /* Sleeping and waking */
+
+    private fun sleep(npc: Npc) {
+        fights[npc]?.let { end(it) }
+        npc.transmog(npcTypes[VorkathNpcs.sleeping], Int.MAX_VALUE)
+        npc.hitpoints = npc.baseHitpointsLvl
+    }
+
+    private fun poke(npc: Npc, player: Player) {
+        if (!BossArenas.isBoss(npc) || npc.transmog == null || npc in fights) return
+        if (!spec.contains(player.coords)) return
+        npc.resetTransmog()
+        fights[npc] = Fight(npc, player)
+        npc.aiTimer(1)
+        npc.opPlayer2(player, aiInteractions)
+    }
+
+    /** His fight is over (killed, or the arena reset): the spawn and pools go, the freeze ends, he may attack again. */
+    private fun end(fight: Fight) {
+        fights.remove(fight.npc)
+        clearPhase(fight)
+        fight.bombs.clear()
+    }
+
+    private fun clearPhase(fight: Fight) {
+        fight.spawn?.let { if (it.isSlotAssigned) runCatching { npcRepo.del(it, Int.MAX_VALUE) } }
+        fight.spawn = null
+        if (fight.phase == Phase.Zombie) fight.target.unfreeze(clearImmunity = true)
+        for (pool in fight.pools) runCatching { locRepo.del(pool, Int.MAX_VALUE) }
+        fight.pools.clear()
+        fight.acid.clear()
+        fight.aimed = null
+        val wasSpecial = fight.phase != Phase.None
+        fight.phase = Phase.None
+        BossAttackLimits.limit(fight.npc, null)
+        // While a special ran he had nothing to attack with: he takes the player up again.
+        val npc = fight.npc
+        if (wasSpecial && npc in fights && npc.hitpoints > 0 && here(fight.target)) npc.opPlayer2(fight.target, aiInteractions)
+    }
+
+    private fun tick(npc: Npc) {
+        val fight = fights[npc] ?: return
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
+        val now = clock.cycle
+        landBombs(fight, now)
+        when (fight.phase) {
+            Phase.None -> Unit
+            Phase.Zombie -> tickZombie(fight, now)
+            Phase.Acid -> tickAcid(fight, now)
+        }
+        // A respawn or a reset clears a limit: named again each tick while a special runs.
+        BossAttackLimits.limit(npc, if (fight.phase == Phase.None) null else emptySet())
+    }
+
+    /* The bomb */
+
+    private fun bomb(npc: Npc, target: Player) {
+        val fight = fights[npc] ?: return
+        val tile = target.coords
+        worldRepo.projAnim(npc, tile, VorkathSpots.bomb_travel, projanims.magic_spell)
+        fight.bombs += (clock.cycle + BOMB_TICKS) to tile
+        fight.bombsFired++
+        // One of his standard attacks: it counts toward his next special as the others do.
+        eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Typeless, 0))
+    }
+
+    private fun landBombs(fight: Fight, now: Int) {
+        if (fight.bombs.isEmpty()) return
+        val due = fight.bombs.filter { it.first <= now }
+        fight.bombs.removeAll(due)
+        val target = fight.target
+        for ((_, tile) in due) {
+            if (!target.isSlotAssigned || target.coords.level != tile.level) continue
+            when (target.coords.chebyshevDistance(tile)) {
+                0 -> target.queueHit(fight.npc, 0, HitType.Typeless, random.of(BOMB_MIN, BOMB_MAX))
+                1 -> target.queueHit(fight.npc, 0, HitType.Typeless, random.of(BOMB_MIN / 2, BOMB_MAX / 2))
+            }
+        }
+    }
+
+    /* The zombified spawn */
+
+    private fun zombie(npc: Npc, target: Player) {
+        val fight = fights[npc] ?: return
+        clearPhase(fight)
+        fight.phase = Phase.Zombie
+        fight.since = clock.cycle
+        BossAttackLimits.limit(npc, emptySet())
+        target.freeze(ZOMBIE_TICKS, source = npc, immunityTicks = 0, range = ARENA_REACH)
+        val at = spawnTile(npc, target)
+        worldRepo.projAnim(npc, at, VorkathSpots.spawn_travel, projanims.magic_spell)
+        val spawn = Npc(npcTypes[VorkathNpcs.spawn], at)
+        npcRepo.add(spawn, ZOMBIE_TICKS)
+        spawn.opPlayer2(target, aiInteractions)
+        fight.spawn = spawn
+    }
+
+    private fun tickZombie(fight: Fight, now: Int) {
+        val spawn = fight.spawn
+        val target = fight.target
+        if (spawn == null || !spawn.isSlotAssigned || spawn.hitpoints <= 0 || !here(target) || now - fight.since > ZOMBIE_TICKS) {
+            clearPhase(fight)
+            return
+        }
+        if (spawn.coords.chebyshevDistance(target.coords) <= 1 && spawn.coords.level == target.coords.level) {
+            val damage = EXPLOSION_MAX * spawn.hitpoints / spawn.baseHitpointsLvl.coerceAtLeast(1)
+            if (damage > 0) target.queueHit(spawn, 0, HitType.Typeless, damage)
+            clearPhase(fight)
+        }
+    }
+
+    /** A tile ten from the player (nearer if there is none) on the crater floor that the spawn walks from to them. */
+    private fun spawnTile(boss: Npc, target: Player): CoordGrid {
+        for (distance in ZOMBIE_DISTANCE downTo 1) {
+            val ring = ArrayList<CoordGrid>()
+            for (dx in -distance..distance) for (dz in -distance..distance) {
+                if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) != distance) continue
+                val c = target.coords.translate(dx, dz)
+                if (spec.contains(c) && walksTo(c, target.coords)) ring += c
+            }
+            if (ring.isNotEmpty()) return ring[random.of(ring.size)]
+        }
+        return target.coords
+    }
+
+    /** An npc steps straight at its target and stops at whatever is in the way: it doesn't route round it. */
+    private fun walksTo(from: CoordGrid, to: CoordGrid): Boolean {
+        if (collision.isWalkBlocked(from) || collision[from.x, from.z, from.level] and CollisionFlag.BLOCK_NPCS != 0) return false
+        var at = from
+        repeat(ZOMBIE_DISTANCE * 2) {
+            if (at.chebyshevDistance(to) <= 1) return true
+            at = steps.validated(at, to, extraFlag = CollisionFlag.BLOCK_NPCS)
+            if (at == CoordGrid.NULL) return false
+        }
+        return false
+    }
+
+    /* The acid and rapid fire */
+
+    private fun acid(npc: Npc, target: Player) {
+        val fight = fights[npc] ?: return
+        clearPhase(fight)
+        fight.phase = Phase.Acid
+        fight.since = clock.cycle
+        fight.fireballs = 0
+        BossAttackLimits.limit(npc, emptySet())
+        val loc = locTypes[VorkathLocs.acid]
+        for (tile in poolTiles(npc, target)) {
+            worldRepo.projAnim(npc, tile, VorkathSpots.acid_travel, projanims.magic_spell)
+            fight.acid += tile
+            fight.pools += locRepo.add(tile, loc, RAPID_TICKS + ACID_EXTRA_TICKS, LocAngle.West, LocShape.CentrepieceStraight)
+        }
+    }
+
+    private fun tickAcid(fight: Fight, now: Int) {
+        val target = fight.target
+        if (!here(target)) {
+            clearPhase(fight)
+            return
+        }
+        // Last tick's fireball lands on the tile it flew at: a player who moved off it is missed.
+        fight.aimed?.let { if (target.coords == it) target.queueHit(fight.npc, 0, HitType.Typeless, random.of(RAPID_MIN, RAPID_MAX)) }
+        fight.aimed = null
+        if (target.coords in fight.acid) {
+            val hurt = random.of(0, ACID_MAX)
+            target.queueHit(fight.npc, 0, HitType.Typeless, hurt)
+            fight.npc.hitpoints = minOf(fight.npc.baseHitpointsLvl, fight.npc.hitpoints + hurt)
+        }
+        if (fight.fireballs >= RAPID_TICKS) {
+            clearPhase(fight)
+            return
+        }
+        fight.fireballs++
+        fight.aimed = target.coords
+        fight.npc.anim(VorkathSeqs.ranged)
+        worldRepo.projAnim(fight.npc, target.coords, VorkathSpots.rapid_travel, projanims.magic_spell)
+    }
+
+    /** One pool on the player's tile; the others on free floor tiles round him. */
+    private fun poolTiles(boss: Npc, target: Player): Set<CoordGrid> {
+        val centre = boss.coords.translate(boss.visType.size / 2, boss.visType.size / 2)
+        val pools = LinkedHashSet<CoordGrid>()
+        pools += target.coords
+        var tries = 0
+        while (pools.size < ACID_POOLS && tries++ < ACID_POOLS * 4) {
+            val c = centre.translate(random.of(-ACID_RADIUS, ACID_RADIUS), random.of(-ACID_RADIUS, ACID_RADIUS))
+            if (spec.contains(c) && !collision.isWalkBlocked(c)) pools += c
+        }
+        return pools
+    }
+
+    /* His hits taken */
+
+    private fun hitOnHim(event: BossHitOnHimEvent) {
+        event.answer()
+        // Infobox: immune to thralls and recoil (a player's typeless hits).
+        if (event.type == HitType.Typeless) {
+            event.damage = 0
+            return
+        }
+        val fight = fights[event.npc] ?: return
+        when (fight.phase) {
+            Phase.Zombie -> event.damage = 0
+            Phase.Acid -> event.damage = event.damage / 2
+            Phase.None -> Unit
+        }
+    }
+
+    private fun here(p: Player): Boolean = p.isSlotAssigned && spec.contains(p.coords)
+
+    public companion object {
+        public const val KEY: String = "vorkath"
+        public const val MAIN: String = "vorkath"
+        public const val SLEEPING: String = "vorkath_sleeping"
+        public const val SPAWN: String = "vorkath_spawn"
+        public const val BOMB_HOOK: String = "vorkath_bomb"
+        public const val VENOM_HOOK: String = "vorkath_venom"
+        public const val ZOMBIE_HOOK: String = "vorkath_zombie"
+        public const val ACID_HOOK: String = "vorkath_acid"
+        public const val HIT_HOOK: String = "vorkath_hits"
+
+        /** Wiki: 80-120 on its tile, half one tile away. Estimate: it lands 3 ticks after it is thrown. */
+        public const val BOMB_MIN: Int = 80
+        public const val BOMB_MAX: Int = 120
+        public const val BOMB_TICKS: Int = 3
+
+        /** Wiki: up to 60 at full health; it lands ten tiles away. Estimate: how long it may walk (and the freeze). */
+        public const val EXPLOSION_MAX: Int = 60
+        public const val ZOMBIE_DISTANCE: Int = 10
+        public const val ZOMBIE_TICKS: Int = 50
+
+        /** Wiki: 25-41 a fireball, up to 10 a pool. Estimates: 25 fireballs; 40 pools within 8 of his middle. */
+        public const val RAPID_MIN: Int = 25
+        public const val RAPID_MAX: Int = 41
+        public const val ACID_MAX: Int = 10
+        public const val RAPID_TICKS: Int = 25
+        public const val ACID_EXTRA_TICKS: Int = 4
+        public const val ACID_POOLS: Int = 40
+        public const val ACID_RADIUS: Int = 8
+
+        /** How far from him the spawn's freeze holds: the crater. */
+        public const val ARENA_REACH: Int = 24
+
+        /** The running script (tests). */
+        @Volatile public var live: VorkathScript? = null
+    }
+}
+
+/**
+ * He never walks (he lies in the crater's middle); his spawn may follow the player across the whole crater (an npc
+ * drops a target beyond its max range from its spawn tile, 7 by default, less than the ten tiles it lands away).
+ */
+internal object VorkathNpcEditor : NpcEditor() {
+    init {
+        edit(VorkathNpcs.vorkath) {
+            wanderRange = 0
+            moveRestrict = nomove
+        }
+        edit(VorkathNpcs.spawn) { maxRange = 24 }
+    }
+}
+
+internal object VorkathNpcs : NpcReferences() {
+    val vorkath = find("vorkath")
+    val sleeping = find("vorkath_sleeping")
+    val spawn = find("vorkath_spawn")
+}
+
+internal object VorkathLocs : LocReferences() {
+    val acid = find("vorkath_acid")
+}
+
+internal object VorkathSeqs : SeqReferences() {
+    val ranged = find("ds2_vorkath_ranged")
+}
+
+internal object VorkathSpots : SpotanimReferences() {
+    val bomb_travel = find("vorkath_area_travel")
+    val rapid_travel = find("vorkath_area_small_travel")
+    val acid_travel = find("vorkath_acid_travel")
+    val spawn_travel = find("vorkath_spawn_travel")
+}

@@ -19,6 +19,8 @@ dependencies {
     implementation(projects.api.combat.combatFormulas)
     // Hespori's patch: its Guide option opens the Farming guide (skill guides).
     implementation(projects.content.interfaces.skillGuides)
+    // Vorkath's zombified spawn dies to a landed Crumble Undead (api/spells SpellHitEvent).
+    implementation(projects.api.spells)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.combat.combatScripts)
