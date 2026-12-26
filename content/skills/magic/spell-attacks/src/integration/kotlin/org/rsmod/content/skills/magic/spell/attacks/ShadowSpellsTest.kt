@@ -1,3 +1,5 @@
+@file:OptIn(InternalApi::class)
+
 package org.rsmod.content.skills.magic.spell.attacks
 
 import com.google.inject.AbstractModule
@@ -13,6 +15,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.components

@@ -3667,6 +3667,11 @@ coords = '0_32_61_52_15'
 npc = 'lunar_moonclan_monk_watering'
 coords = '0_32_61_54_16'
 
+# Abyssal pathfinder (leviathan_buff_npc): no world spawn. The Leviathan's fight
+# places him at its enrage, in a corner of the arena (content/bosses leviathan),
+# and takes him away when the fight ends; a spawn here would stand in the arena
+# outside every fight.
+
 # Squirrel
 [[spawn]]
 npc = 'fai_squirrel_01'
