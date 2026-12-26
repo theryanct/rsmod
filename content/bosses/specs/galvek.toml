@@ -12,10 +12,11 @@
 # - The tsunami: one wall across the deck with one gap (the toolkit's sweeping_hazards, 10 of the 11 columns).
 # "Deaths in this instance are considered safe, and the player will be returned outside the pool regardless of victory
 # or death": his script sends them back, and a death there restores stats and loses nothing.
-# - His hits taken (galvek_hits): "immune to reflect damage": no typeless hit of a player's lands (recoil, vengeance).
+# - His hits taken (galvek_hits): "immune to reflect damage": a vengeance lands nothing, nor a thrall's hit; every
+#   other hit of a player's lands, typeless ones too (Blood Sacrifice). Recoil isn't built in our hit processing.
 # Every number the Wiki doesn't give is an estimate, marked so beside it.
-# Left out for now: "Thralls cannot be summoned during the fight" (our thralls have no area refusal; a thrall's hit is
-# typeless, so it does nothing to him); the Dream List and its kill time.
+# Left out for now: "Thralls cannot be summoned during the fight" (our thralls have no area refusal; a thrall's hit
+# lands nothing on him, by its Resurrect spell); the Dream List and its kill time.
 key = "galvek"
 index = 58
 display = "Galvek"

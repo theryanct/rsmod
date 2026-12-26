@@ -2,6 +2,7 @@ package org.rsmod.content.bosses.galvek
 
 import jakarta.inject.Inject
 import java.util.IdentityHashMap
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
@@ -64,7 +65,9 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   of time has passed or if the player moves within one tile of it"; "if touched (bombs cover a 3x3 radius), will deal
  *   an incredible amount of damage, and will very likely instantly kill the player" (our reading: a roll of 0 to the
  *   infobox's 121). They can't go off in their first ticks, so a player standing where one appears walks out.
- * - His hits taken (`galvek_hits`): none typeless from a player ("immune to reflect damage": recoil, vengeance, thralls).
+ * - His hits taken (`galvek_hits`): "immune to reflect damage": a vengeance (its spell rides on the hit) lands nothing,
+ *   nor a thrall's hit (its Resurrect spell). Every other hit of a player's lands, typeless ones too (the Ancient
+ *   godsword's Blood Sacrifice). Recoil isn't built in our hit processing, so none comes.
  * - The tsunami: no second while one runs; out of phase 3, and at his death, waves still running end.
  * - Phase 2's gust (`galvek_wind`): it drains "the player's stats by 2 and run energy by 40%".
  * - Phase 4's earth projectile (`galvek_earth`): "if the player is caught in, will be bound for several seconds. This
@@ -144,7 +147,7 @@ constructor(
         onEvent<BossHitOnHimEvent> {
             if (name != HIT_HOOK) return@onEvent
             answer()
-            if (type == HitType.Typeless) damage = 0
+            if (REFLECTED.any { isSecondaryObj(it) }) damage = 0
         }
         onEvent<NpcKilledEvent> { fights[npc]?.let { won(it) } }
         // No drop (the Wiki lists none for the dream): his death in each form (an npc's queue goes by the form it shows).
@@ -196,12 +199,15 @@ constructor(
         limit(fight)
     }
 
-    /** After a bind only his fires; while a wave runs, no second wave (the bomb after it stays); else none. */
+    /**
+     * After a bind only his fires; while a wave runs, no second wave and no pull (it could take a player out of the gap
+     * just before the wave passes; the bomb after it stays); else none.
+     */
     private fun limit(fight: Fight) {
         val names =
             when {
                 fight.fireNext -> FIRES
-                fight.phase == WATER && waves(fight.npc).any() -> spec.attacks.map { it.name }.toSet() - WAVES
+                fight.phase == WATER && waves(fight.npc).any() -> spec.attacks.map { it.name }.toSet() - WAVES - PULL
                 else -> null
             }
         BossAttackLimits.limit(fight.npc, names)
@@ -220,8 +226,11 @@ constructor(
         val phase = phaseByHp(npc)
         val left = fight.phase
         fight.phase = phase
-        // Forced into the next phase, his traps go off where they lie.
-        if (left == 0 && phase > 0) for (trap in fight.traps.toList()) goOff(fight, trap)
+        // Forced into the next phase, his armed traps go off where they lie; one not yet armed (its warning not yet
+        // run) goes without a blast: none explodes unwarned.
+        if (left == 0 && phase > 0) {
+            for (trap in fight.traps.toList()) if (clock.cycle < trap.armedAt) defuse(fight, trap) else goOff(fight, trap)
+        }
         // Out of phase 3 his waves still running end where they are: none hits anyone once he has moved on (Dragon
         // Slayer II's changes: "Fixed an issue where Galvek's waves were killing safe players as he changed phases").
         if (left == WATER && phase > WATER) endWaves(npc)
@@ -285,6 +294,12 @@ constructor(
             val near = players.any { it.isSlotAssigned && it.coords.level == trap.centre.level && it.coords.chebyshevDistance(trap.centre) <= 1 }
             if (near || now >= trap.fuseEnds) goOff(fight, trap)
         }
+    }
+
+    /** [trap] goes without a blast. */
+    private fun defuse(fight: Fight, trap: Trap) {
+        if (!fight.traps.remove(trap)) return
+        trap.loc?.let { runCatching { locRepo.del(it, Int.MAX_VALUE) } }
     }
 
     private fun goOff(fight: Fight, trap: Trap) {
@@ -442,8 +457,19 @@ constructor(
         /** His two dragonfires (the spec's attack names): his attack after a bind. */
         public val FIRES: Set<String> = setOf("dragonfire", "pink_dragonfire")
 
+        /** Hits he takes nothing from: a vengeance, and a thrall's (each Resurrect spell, ThrallScript). */
+        private val REFLECTED =
+            listOf(
+                objs.spell_vengeance,
+                objs.spell_resurrect_lesser_ghost, objs.spell_resurrect_lesser_skeleton, objs.spell_resurrect_lesser_zombie,
+                objs.spell_resurrect_superior_ghost, objs.spell_resurrect_superior_skeleton, objs.spell_resurrect_superior_zombie,
+                objs.spell_resurrect_greater_ghost, objs.spell_resurrect_greater_skeleton, objs.spell_resurrect_greater_zombie,
+            )
+
         /** His two waves (the spec's attack names). */
         public val WAVES: Set<String> = setOf("tsunami_south", "tsunami_north")
+        /** His pull to his front (the spec's attack name). */
+        public const val PULL: String = "pull"
 
         /** The running script (tests). */
         @Volatile public var live: GalvekScript? = null

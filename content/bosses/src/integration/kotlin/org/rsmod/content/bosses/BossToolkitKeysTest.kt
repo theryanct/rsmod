@@ -32,6 +32,7 @@ import org.rsmod.content.bosses.toolkit.BossTravel
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -612,13 +613,21 @@ class BossToolkitKeysTest {
             val boss = spawnBoss(OPEN_BOSS)
             player.placeAt(OPEN)
             setUpPlayer()
+            check(TWO_WAVES != WAVE && "count_by_hp = [[0, 2]]" in TWO_WAVES) { "the two waves are not two: $TWO_WAVES" }
             val spec = BossSpecLoader.parseText("waves", TWO_WAVES)
             val effect = spec.specials.single().effects.single()
+            check((effect.params["paths"] as List<*>).size == 2) { "two paths: ${effect.params["paths"]}" }
             check(deps.moves.moveProblems(effect).isEmpty()) { "the two waves: ${deps.moves.moveProblems(effect)}" }
             fun lost(params: Map<String, Any?>): Int {
                 player.setCurrentLevel(stats.hitpoints, HELD_HP)
                 deps.moves.startMove(spec, boss, player, SpecEffect("sweeping_hazards", params))
-                advance(ticks = SWEEP_TICKS)
+                // Each hazard that runs, seen on the map as it goes (distinct npcs of the hazard's type).
+                val seen = HashSet<Npc>()
+                repeat(SWEEP_TICKS) {
+                    advance()
+                    npcRepo.findAll(ZoneKey.from(OPEN), 2).filter { it.isSlotAssigned && it.type.internalName == "vardorvis_axe" }.forEach { seen += it }
+                }
+                check(seen.size == 2) { "hazards that ran: ${seen.size}, not 2" }
                 return HELD_HP - player.hitpoints
             }
             val once = List(SWEEPS) { lost(effect.params + ("hit_once" to true)) }
@@ -955,10 +964,15 @@ class BossToolkitKeysTest {
                 "params = { npc = \"vardorvis_axe\", size = 1, paths = [[${OPEN.x - OPEN_BOSS.x}, ${OPEN.z - OPEN_BOSS.z - 6}, 0, 1]], " +
                 "steps = [2, 2, 2, 2], windup_ticks = 1, count_by_hp = [[0, 1]], max_hit = $WAVE_MAX, min_hit = $WAVE_MIN, style = \"typeless\" }\n"
 
-        /** [WAVE] twice over the same tiles: two hazards of one sweep, both over the player. */
+        /**
+         * [WAVE] and a second hazard in its column 2 tiles behind it (its own start tile): two hazards of one sweep, both
+         * passing over the player within [SWEEP_TICKS].
+         */
         val TWO_WAVES: String =
-            WAVE.replace("0, 1]], ", "0, 1], [${OPEN.x - OPEN_BOSS.x}, ${OPEN.z - OPEN_BOSS.z - 6}, 0, 1]], ")
-                .replace("count_by_hp = [[0, 1]]", "count_by_hp = [[0, 2]]")
+            WAVE.replace(
+                "paths = [[${OPEN.x - OPEN_BOSS.x}, ${OPEN.z - OPEN_BOSS.z - 6}, 0, 1]], ",
+                "paths = [[${OPEN.x - OPEN_BOSS.x}, ${OPEN.z - OPEN_BOSS.z - 6}, 0, 1], [${OPEN.x - OPEN_BOSS.x}, ${OPEN.z - OPEN_BOSS.z - 8}, 0, 1]], ",
+            ).replace("count_by_hp = [[0, 1]]", "count_by_hp = [[0, 2]]")
 
         /** A strike after his magic on the player's own tile: 40, melee, a quarter blocked by the prayer. */
         val SCATTER: String =

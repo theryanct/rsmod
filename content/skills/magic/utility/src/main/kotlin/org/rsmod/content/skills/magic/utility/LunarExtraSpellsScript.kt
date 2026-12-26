@@ -177,7 +177,9 @@ constructor(
         VarPlayerIntMapSetter.set(target, LunarExtraVarBits.vengeance, 0)
         target.say("Taste vengeance!")
         val damage = hit.damage * VENGEANCE_PERCENT / 100
-        if (damage > 0) npc.queueHit(target, 1, HitType.Typeless, damage, npcHitModifier)
+        // The spell rides as the hit's secondary obj (as a thrall's spell does): a boss immune to reflected damage
+        // knows it by that.
+        if (damage > 0) npc.queueHit(target, 1, HitType.Typeless, damage, npcHitModifier, sourceSecondary = LunarExtraObjs.spell_vengeance)
     }
 
     /** Back to the Lunar book if a swap is active (one spell cast, the timer, or a login). */
