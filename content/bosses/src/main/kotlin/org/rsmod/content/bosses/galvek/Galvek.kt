@@ -16,6 +16,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.random.GameRandom
@@ -234,14 +235,14 @@ constructor(
     /**
      * With nobody to attack he takes on a player on the deck, wherever they stand. The engine's hunt looks by line of
      * sight from his south-west tile, which on the west side lies in the zone [places] made (blocked): there it finds
-     * nobody. One closed deck: no sight is needed. As the hunt does, it passes over an invisible player and one with
-     * ::features "Monster aggression" off.
+     * nobody. One closed deck: no sight is needed. As the hunt does, it passes over a player who isn't a target (logging
+     * out, invisible, dead) and one with ::features "Monster aggression" off.
      */
     private fun takeOn(npc: Npc) {
-        if (npc.hasInteraction() || npc.isDelayed) return
+        if (npc.interaction != null || npc.isDelayed) return
         val near = ArrayList<Player>()
         for (player in players) {
-            if (!player.isSlotAssigned || player.isInvisible || player.hitpoints <= 0 || !spec.contains(player.coords)) continue
+            if (!player.isValidTarget() || !spec.contains(player.coords)) continue
             if (player.isFeatureOn(Feature.MonsterAggression)) near += player
         }
         if (near.isEmpty()) return

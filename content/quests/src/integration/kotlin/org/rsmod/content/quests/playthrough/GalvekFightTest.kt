@@ -378,23 +378,37 @@ class GalvekFightTest {
             with(scope) { player.moveGameClick(CoordGrid(column, FAR_Z, 2)) }
             // Each hit by its source: the wave's (a wave on the player's tile or the one before it as it was queued)
             // apart from the bomb's and his attacks' in the same ticks; none may pass the Wiki's figure for it.
+            val f = checkNotNull(script.fightOf(npc)) { "no fight of his" }
+            // The ticks his bombs land on, noted before each tick (a landed bomb leaves his fight's list).
+            val bombTicks = HashSet<Int>()
             val previous = CombatHooks.listener
             val heard =
-                HitsOn(previous, player, npc, { scope.mapClock.cycle }) {
+                HitsOn(previous, player, npc, { scope.mapClock.cycle }, { scope.mapClock.cycle in bombTicks }) {
                     waves(scope).any { it.coords.x == player.coords.x && abs(it.coords.z - player.coords.z) <= 1 }
                 }
             CombatHooks.listener = heard
             try {
-                repeat(WAVE_TICKS) { scope.advance() }
+                repeat(WAVE_TICKS) {
+                    bombTicks += f.bombs.map { it.first }
+                    scope.advance()
+                }
             } finally {
                 CombatHooks.listener = previous
             }
-            val wave = heard.hits.filter { it.wave }
-            val rest = heard.hits.filterNot { it.wave }
+            val wave = heard.hits.filter { it.source == WAVE }
             println("GALVEK-WAVE-HIT column $column, the wave's ${wave.map { it.damage }}; all hits ${heard.hits}")
             check(wave.size == 1 && wave[0].damage in WAVE_MIN..WAVE_MAX) { "the wave's hits: $wave; all hits ${heard.hits}" }
-            val over = rest.filter { it.damage > (if (it.type == HitType.Typeless) BOMB_ON_MAX else DRAGONFIRE_MAX) }
-            check(over.isEmpty()) { "hits above the Wiki's: $over; all hits ${heard.hits}" }
+            // The Wiki's figure for each: his plain hits 28, a bomb 115 on its tile and 57 beside it, his dragonfire 66.
+            val wrong =
+                heard.hits.filter {
+                    when (it.source) {
+                        PLAIN -> it.damage > PLAIN_MAX
+                        BOMB -> it.damage != BOMB_ON_MAX && it.damage != BOMB_BESIDE_MIN
+                        FIRE -> it.damage > DRAGONFIRE_MAX
+                        else -> false
+                    }
+                }
+            check(wrong.isEmpty()) { "hits off the Wiki's: $wrong; all hits ${heard.hits}" }
         }
 
     /** His death with a bomb and a wave out: neither hits anyone after it, and the fight is over. */
@@ -772,9 +786,10 @@ class GalvekFightTest {
                                         player.placeAt(tile)
                                     }
                                     scope.advance()
-                                    // The landing's rows, past the crossbow's reach in every phase: placed there by hand,
-                                    // not attacking, the player is still attacked within his speed (his reach is 22).
-                                    if (tile.z in LANDING_Z) {
+                                    // The landing's rows: past the crossbow's reach in phases 1-3 (placed there by hand,
+                                    // not attacking, the player is still attacked within his speed: his reach is 22); in
+                                    // phase 4, from the middle (z 5718, 6-7 tiles off), the crossbow's tiles as any other.
+                                    if (tile.z in LANDING_Z && phase != MIDDLE_PHASE) {
                                         val before = npc.actionDelay
                                         fun struck() = npc.actionDelay != before && npc.actionDelay - npc.currentMapClock >= SPEED - 1
                                         t = 0
@@ -796,6 +811,7 @@ class GalvekFightTest {
                                     }
                                     checked++
                                     checkedBy[phase]++
+                                    if (tile.z in LANDING_Z) landingBy[phase]++
                                     t = 0
                                     fun attacked() = his >= theirs || BossSpecEngine.fired.drop(seen).any { it.startsWith("${GalvekScript.KEY}:") }
                                     while (!attacked() && t++ < SPEED + 1) scope.advance()
@@ -868,19 +884,21 @@ class GalvekFightTest {
     }
 
     /**
-     * Passes everything on to [next]; records each hit queued on [player]: its tick, type, damage and delay, his last
-     * special then, and whether a wave stood on the player's tile or the one before it in its column ([waveOn]: the
-     * sweep queues its hit as its wave steps over the player; the bomb's, the traps' and his attacks' have no wave there).
+     * Passes everything on to [next]; records each hit queued on [player]: its tick, type, damage, delay, his last
+     * special then, and its source by the tick. A typeless hit is a bomb's if a bomb landed that tick ([bombNow]; it
+     * queues its hit as it lands), else the wave's if a wave stood on the player's tile or the one before it in its
+     * column ([waveOn]: the sweep queues its hit as it steps over the player), else his (a dragonfire's).
      */
     private class HitsOn(
         private val next: CombatListener?,
         private val player: Player,
         private val boss: Npc,
         private val now: () -> Int,
+        private val bombNow: () -> Boolean,
         private val waveOn: () -> Boolean,
     ) : CombatListener {
-        class Queued(val tick: Int, val type: HitType, val damage: Int, val delay: Int, val special: String?, val wave: Boolean) {
-            override fun toString(): String = "t$tick $type $damage in ${delay}t (last special $special${if (wave) ", the wave" else ""})"
+        class Queued(val tick: Int, val type: HitType, val damage: Int, val delay: Int, val special: String?, val source: String) {
+            override fun toString(): String = "t$tick $type $damage in ${delay}t ($source; last special $special)"
         }
 
         val hits = ArrayList<Queued>()
@@ -889,7 +907,14 @@ class GalvekFightTest {
         override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
             next?.hitQueued(target, hit, delay)
             if (target !== player || hit.isFromPlayer) return
-            hits += Queued(now(), hit.type, hit.damage, delay, lastSpecial, hit.type == HitType.Typeless && waveOn())
+            val source =
+                when {
+                    hit.type != HitType.Typeless -> PLAIN
+                    bombNow() -> BOMB
+                    waveOn() -> WAVE
+                    else -> FIRE
+                }
+            hits += Queued(now(), hit.type, hit.damage, delay, lastSpecial, source)
         }
 
         override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {
@@ -1401,9 +1426,16 @@ class GalvekFightTest {
         /** Health held above any one of his hits (a wave up to 120), so a hit is seen, not a death. */
         const val HELD_HP = 250
         const val WAVE_MAX = 120
-        /** Dragon Slayer II: the bomb's fixed 115 on its tile; his dragonfire's 66 (the spec's max_hit), his largest else. */
+        /** Infobox: his ranged, magic and slash hit 28 at most. */
+        const val PLAIN_MAX = 28
+        /** Dragon Slayer II: the bomb's fixed 115 on its tile; his dragonfire's 66 (the spec's max_hit). */
         const val BOMB_ON_MAX = 115
         const val DRAGONFIRE_MAX = 66
+        /** A hit's source in the wave test. */
+        const val PLAIN = "his plain attack"
+        const val BOMB = "a bomb"
+        const val WAVE = "the wave"
+        const val FIRE = "his dragonfire"
         /** A bomb beside a player hits 57 (Dragon Slayer II): anything that high after his death is a bomb's or a wave's. */
         const val BOMB_BESIDE_MIN = 57
         /** By the trap at [NEAR_TRAP] (within one tile of it), on the line beside it, and back beside it. */
@@ -1445,6 +1477,8 @@ class GalvekFightTest {
         val LANDING_Z = 5711..5712
         /** A landing tile's column: 1635,5711 is 22 from his south edge at the bow. */
         const val LANDING_X = 1635
+        /** Phase 4 (index 3): he stands in the middle, the landing in the crossbow's reach. */
+        const val MIDDLE_PHASE = 3
         /** Tiles the crossbow hits him from, at least, in each phase (our floor, under the 75 to 173 a run counted). */
         const val MIN_TILES = 60
         /** Bolts in the quiver for each phase of the every-tile test. */
