@@ -633,15 +633,24 @@ class ZulrahFightTest {
             pray()
             HerAttacks.seen.clear()
             val dived = LinkedHashSet<ZulrahScript.Form>()
+            val quiet = ArrayList<String>()
             var ticks = 0
             while (fight.forms.size < DIVES_SEEN + 1 && ticks++ < DIVES_WAIT) {
                 if (fight.diving) dived += fight.phase.form
+                // A tick that starts with her phase spent (her last shot made, before her dive) or with her under, and
+                // ends so too (not her surfacing, when she may attack at once): no attack of hers in it.
+                val wasQuiet = fight.spent || fight.diving
+                val form = fight.phase.form
+                val before = HerAttacks.seen.size
                 tick()
                 if (player.isVenomed) player.cureVenom()
+                val made = HerAttacks.seen.size - before
+                if (wasQuiet && (fight.spent || fight.diving) && made > 0) {
+                    quiet += "tick $ticks as $form (diving=${fight.diving}): ${HerAttacks.seen.takeLast(made)}"
+                }
             }
             check(dived == ZulrahScript.Form.entries.toSet()) { "she dived as $dived in $ticks ticks: ${state(boss)}" }
-            val under = HerAttacks.seen.filter { it.diving }
-            check(under.isEmpty()) { "${under.size} attacks of hers while she was under: $under" }
+            check(quiet.isEmpty()) { "${quiet.size} ticks with an attack of hers once her phase was spent or she was under: $quiet" }
         }
 
     /**
@@ -666,6 +675,7 @@ class ZulrahFightTest {
             fight.diving = true
             fight.surfaceAt = 0
             advanceUntil({ topUp(); fight.phase === blue && !fight.diving }, timeoutTicks = WAIT_TICKS) { "she didn't surface as blue: ${state(boss)}" }
+            check(!script().sees(boss, HIDDEN_FROM_MIDDLE)) { "she can see $HIDDEN_FROM_MIDDLE from ${boss.coords}" }
             HerAttacks.seen.clear()
             val spentBefore = fight.unseenSpent
             var ticks = 0
@@ -677,6 +687,48 @@ class ZulrahFightTest {
             check(fight.diving) { "behind the pillar she never dived in $HIDDEN_PHASE_TICKS ticks: ${state(boss)}" }
             check(fight.unseenSpent - spentBefore == blue.steps.size) { "${fight.unseenSpent - spentBefore} attacks spent unseen of ${blue.steps.size}" }
             check(HerAttacks.seen.isEmpty()) { "${HerAttacks.seen.size} attacks of hers reached the player behind the pillar: ${HerAttacks.seen}" }
+        }
+
+    /**
+     * Behind a pillar her barrages and orbs are still made: they land on the island, not on the player (rotation 1's
+     * green in the south: three barrages, four orbs). None of the phase is spent unseen, her clouds form, her orbs bring
+     * snakelings, and she dives on time.
+     */
+    @Test
+    fun GameTestState.`behind a pillar her clouds and orbs still come`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            val green = ZulrahScript.ROTATIONS[0][CLOUD_ORB_PHASE]
+            check(green.form == ZulrahScript.Form.Green && green.spot == ZulrahScript.Spot.South) { "rotation 1's phase $CLOUD_ORB_PHASE is ${green.form}/${green.spot}" }
+            advanceUntil({ topUp(); fight.attacks >= 1 && fight.target === player }, timeoutTicks = FIRST_ATTACK) { "no first attack: ${state(boss)}" }
+            player.teleport(HIDDEN_FROM_SOUTH)
+            fight.rotation = 0
+            fight.phaseIndex = CLOUD_ORB_PHASE - 1
+            fight.spent = false
+            fight.diving = true
+            fight.surfaceAt = 0
+            advanceUntil({ topUp(); fight.phase === green && !fight.diving }, timeoutTicks = WAIT_TICKS) { "she didn't surface as green in the south: ${state(boss)}" }
+            check(!script().sees(boss, HIDDEN_FROM_SOUTH)) { "she can see $HIDDEN_FROM_SOUTH from ${boss.coords}" }
+            val attacksBefore = fight.attacks
+            val spentBefore = fight.unseenSpent
+            // Her clouds are lasting pools (BossMoves): those that form now, not her opening's still lingering.
+            val oldPools = deps.moves.poolTiles(boss)
+            val newPools = HashSet<CoordGrid>()
+            var snakelings = 0
+            var ticks = 0
+            while (!fight.diving && ticks++ < HIDDEN_PHASE_TICKS * 2) {
+                tick()
+                if (player.isVenomed) player.cureVenom()
+                snakelings = maxOf(snakelings, fight.snakelings.size)
+                newPools += deps.moves.poolTiles(boss) - oldPools
+            }
+            check(fight.diving) { "behind the pillar she never dived: ${state(boss)}" }
+            check(fight.attacks - attacksBefore == green.steps.size) { "${fight.attacks - attacksBefore} of the phase's ${green.steps.size} steps made" }
+            check(fight.unseenSpent == spentBefore) { "${fight.unseenSpent - spentBefore} of her barrages or orbs were spent unseen" }
+            check(newPools.isNotEmpty()) { "no cloud formed while the player hid" }
+            advanceUntil({ topUp(); fight.snakelings.isNotEmpty() || snakelings > 0 }, timeoutTicks = WAIT_TICKS + ZulrahScript.ORB_LAND_TICKS) { "no snakeling from her orbs" }
         }
 
     /** Every attack of hers (NvPCombat's NpcAttackHitEvent), with whether she was under as she made it. */
@@ -871,6 +923,10 @@ class ZulrahFightTest {
         const val HIDDEN_PHASE_TICKS = 24
         /** On the island, out of her sight from her middle spot (a pillar between: the real map's line of sight). */
         val HIDDEN_FROM_MIDDLE = CoordGrid(2264, 3070, 0)
+        /** On the island, out of her sight from her south spot (the same check). */
+        val HIDDEN_FROM_SOUTH = CoordGrid(2272, 3073, 0)
+        /** Rotation 1's green in the south of barrages and orbs only: its index in ZulrahScript.ROTATIONS[0]. */
+        const val CLOUD_ORB_PHASE = 5
         /** How many of her last ticks a stalled phase's failure message shows. */
         const val TRACE_TICKS = 30
         /** Her rotation 1 Jad phase (Green at West): its index in ZulrahScript.ROTATIONS[0]. */
