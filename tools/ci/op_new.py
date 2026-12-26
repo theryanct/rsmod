@@ -57,6 +57,27 @@ SWEEPS = [
       '"big net" -> BigNet', 'if ("big net" in spotOps || internalName.contains("memberfish")) SharkHarpoon'),
      "npc", ("big net", "harpoon"),
      ("like", r"^(?!0_41_53_)(?!.*(?:minnow|camdozaal|tempoross|lanternfish|fairy2_fakefish|aldarin_special)).*memberfish")),
+    # The same loop gives Zul-Andra's sacred eel spot its Bait: SPECIAL_SPOTS maps the internal name to SacredEel before
+    # the generic mapping. Taught for that one spot, only while the loop, the skips, the special lookup and its row are in
+    # the code.
+    ("content/skills/fishing/src/main/kotlin/org/rsmod/content/skills/fishing/scripts/Fishing.kt",
+     ("for (type in npcTypes.values)", 'name.equals("Fishing spot", ignoreCase = true)',
+      "UNSUPPORTED_SPOTS.any { type.internalName.orEmpty().contains(it) }",
+      "type.internalName.orEmpty().startsWith(CONTEST_SPOT_PREFIX)",
+      "FishingMethod.resolve(op, ops, type.internalName.orEmpty()) ?: continue", "registerOp(type, index + 1, method)",
+      "val special = SPECIAL_SPOTS.entries.firstOrNull { internalName.contains(it.key) }", "return special.value[op]",
+      '"snakeboss_fishingspot" to mapOf("bait" to SacredEel)'),
+     "npc", ("bait",), ("like", r"^snakeboss_fishingspot$")),
+    # StashScript binds op1 (Build) and op2 (Search) on every emote clue step's STASH unit, read from the cache's
+    # cluehelper_clue_emote rows (hidey_hole_loc), at most 32 a tier. Taught for the one unit a release added: hh_master002
+    # (rev243 row cluehelper_emote_master_12, Zul-Andra, the master tier's 25 units), only while the loop, both binds, the
+    # emote filter and the unit row are in the code.
+    ("content/other/treasure-trails/src/main/kotlin/org/rsmod/content/other/trails/StashScript.kt",
+     ("for (stash in stashes) {", "val type = locTypes[stash.loc] ?: continue", "onOpLoc1(type) { build(stash) }",
+      "onOpLoc2(type) { search(stash) }",
+      ".filter { it.tier == tier && it.kind == ClueKind.Emote && it.stashLoc != null }",
+      "out += Stash(loc, tier, bit, byLoc.getValue(loc).outfit, varbit)"),
+     "loc", ("build", "search"), ("like", r"^hh_master002$")),
 ]
 
 
