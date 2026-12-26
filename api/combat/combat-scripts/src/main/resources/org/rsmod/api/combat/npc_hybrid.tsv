@@ -80,3 +80,5 @@ hybrid	corp_beast	15
 hybrid	araxxor	10
 # The Blue Moon: she never moves; her three hits reach a player anywhere in her chamber (Wiki); 20 is her spec's range (spec blue_moon).
 hybrid	pmoon_boss_blue_moon	20
+# The Eclipse Moon: as the Blue Moon, her three hits reach a player anywhere in her chamber (Wiki); 20 is her spec's range (spec eclipse_moon).
+hybrid	pmoon_boss_eclipse_moon	20

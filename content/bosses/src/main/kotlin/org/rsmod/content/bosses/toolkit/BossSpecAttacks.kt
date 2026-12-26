@@ -149,6 +149,8 @@ constructor(
             val hook = phase["on_enter"] as? String ?: continue
             problems += hookProblems(spec, hook, "phase hook")
         }
+        // `hit_hook`: only his own script can answer it (a quest boss is refused beside it by BossAttackRules).
+        spec.npc.hitHook?.let { if (!spec.questBoss) problems += hookProblems(spec, it, "hit_hook") }
         if (problems.isNotEmpty()) throw BossSpecException("boss spec ${spec.key}: " + problems.joinToString("; "))
     }
 

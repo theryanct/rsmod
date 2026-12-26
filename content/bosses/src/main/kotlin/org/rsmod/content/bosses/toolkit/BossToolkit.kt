@@ -684,6 +684,20 @@ public object Bosses {
                         "Her -5 flat armour makes every hit on her 5 higher: fast, many-hit weapons do well.",
                     ),
             ),
+            BossDef(
+                index = 55,
+                display = "Eclipse Moon",
+                kcName = "eclipse moon",
+                npcs = listOf("pmoon_boss_eclipse_moon"),
+                // Her three hits are typeless (Wiki infobox): no prayer stops them. Melee is the style they roll on.
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Stand on Eyatlalli's glyph while she attacks; off it the light burns more each tick.",
+                        "Walk behind her shield in Searing Rays; in her Clones click toward each clone as it appears.",
+                        "Her 6 flat armour (4 in her Clones) takes 6 off every hit: bring a slow, hard-hitting stab weapon.",
+                    ),
+            ),
         )
 }
 

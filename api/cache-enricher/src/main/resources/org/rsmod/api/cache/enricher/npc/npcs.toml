@@ -50512,6 +50512,17 @@ elemental_weakness_percent = 15
 [[config]]
 npc = 'pmoon_boss_eclipse_moon'
 examine = 'The blinding embodiment of an eclipse.'
+# Her own rig (the djinn_02 seqs; her idle is the cache's 11016): her three-hit combo; the rig has no block seq, so defend is her idle; her death is the ending seq.
+attack_anim = 11023
+defend_anim = 11016
+death_anim = 11024
+freeze_resistance = 100 # Wiki infobox freezeresistance
+defence_light = 500 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 500
+defence_heavy = 500
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 15
 
 [[config]]
 npc = 'pmoon_boss_eclipse_clone'

@@ -2,6 +2,7 @@ package org.rsmod.content.other.special.attacks.ranged
 
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.CombatAttack
+import org.rsmod.api.combat.manager.PlayerAccuracyOverrides
 import org.rsmod.api.combat.manager.RangedAmmoManager
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.params
@@ -128,9 +129,13 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
             manager.giveCombatXp(this, target, attack, hit.damage)
         }
 
-        /** A bow-spec hit: 1..max when it lands (as the engine's landed hits), 0 otherwise. */
-        fun ProtectedAccess.bowSpecDamage(ammo: Ammo, landed: Boolean): Int {
-            val max = bowSpecMaxHit(player.rangedLvl, ammo.type.param(params.ranged_strength))
+        /**
+         * A bow-spec hit on [target]: 1..max when it lands (as the engine's landed hits), 0 otherwise. Its max is cut
+         * as every ranged max is (PlayerAccuracyOverrides.cutMaxHit), as this roll doesn't go through the attack
+         * manager's max.
+         */
+        fun ProtectedAccess.bowSpecDamage(target: PathingEntity, ammo: Ammo, landed: Boolean): Int {
+            val max = bowSpecMax(player, target, player.rangedLvl, ammo.type.param(params.ranged_strength))
             return if (landed && max > 0) random.of(1, max) else 0
         }
     }
@@ -174,7 +179,7 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
                             attack.type,
                             SNAPSHOT_ACCURACY,
                         )
-                    fire(target, attack, ammo, bowSpecDamage(ammo, landed), projanim = projanim)
+                    fire(target, attack, ammo, bowSpecDamage(target, ammo, landed), projanim = projanim)
                 }
                 true
             }
@@ -191,7 +196,7 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
                 weaponAnim(attack)
                 val launch = ammo.type.paramOrNull(params.proj_launch)
                 spotanim(launch, height = 96, slot = constants.spotanim_slot_combat)
-                val damage = bowSpecDamage(ammo, landed = true)
+                val damage = bowSpecDamage(target, ammo, landed = true)
                 fire(target, attack, ammo, damage)
                 if (soulshot && damage > 0) drainMagic(target, damage)
                 if (slower) {
@@ -273,6 +278,10 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
         /** The Wiki's bow-spec max hit: floor(0.5 + (visible Ranged + 10) x (ammo ranged strength + 64) / 640). */
         fun bowSpecMaxHit(visibleRanged: Int, ammoRangedStrength: Int): Int =
             ((visibleRanged + 10) * (ammoRangedStrength + 64) + 320) / 640
+
+        /** [bowSpecMaxHit] for [source]'s bow spec on [target], less any max-hit cut a rule gives it. */
+        fun bowSpecMax(source: Player, target: PathingEntity, visibleRanged: Int, ammoRangedStrength: Int): Int =
+            PlayerAccuracyOverrides.cutMaxHit(source, target, "ranged", bowSpecMaxHit(visibleRanged, ammoRangedStrength))
     }
 }
 

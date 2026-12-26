@@ -130,6 +130,12 @@ public data class SpecNpc(
      * adds to it (Wiki "Flat armour"). Null = none ([org.rsmod.content.bosses.toolkit.BossAttackRules.armoured]).
      */
     val flatArmour: Int? = null,
+    /**
+     * `hit_hook`: one of his `hooks`; each player's hit on him goes to his own script first, which may lower it and
+     * set the armour it meets ([org.rsmod.content.bosses.toolkit.BossHitOnHimEvent]); `flat_armour` comes after it.
+     * Null = none.
+     */
+    val hitHook: String? = null,
 ) {
     /** [main] and [spawnsAs]: the base npcs fought as this boss. */
     val fought: List<String>
@@ -272,6 +278,7 @@ public object BossSpecFiles {
             "the_mimic",
             "phantom_muspah",
             "blue_moon",
+            "eclipse_moon",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
@@ -414,6 +421,8 @@ public object BossSpecLoader {
                     undying = npc["undying"] == true,
                     shieldedBy = npc.strList("shielded_by"),
                     flatArmour = (npc["flat_armour"] as? Number)?.toInt(),
+                    hitHook =
+                        npc["hit_hook"]?.let { it as? String ?: throw BossSpecException("[npc] hit_hook names one of his hooks: $it") },
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.manager.PlayerAccuracyOverrides
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
@@ -49,6 +50,31 @@ class StandardRangedSpecialTest {
         assertEquals(19, StandardRangedSpecialAttacks.bowSpecMaxHit(99, 49))
         // floor(0.5 + 11 x 64 / 640) = floor(1.6) = 1.
         assertEquals(1, StandardRangedSpecialAttacks.bowSpecMaxHit(1, 0))
+    }
+
+    /**
+     * The bow-spec max is cut as every ranged max is (PlayerAccuracyOverrides.cutMaxHit, a boss's own rule: the Eclipse
+     * Moon's glance): a cut of 12 takes 12 off it for the npc the rule names only, a cut of 0 is the same max as no rule.
+     */
+    @Test
+    fun GameTestState.`a max-hit cut lowers the bow-spec max for its npc only, and a cut of 0 leaves it`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val type = state.cacheTypes.npcs.values.first { it.internalName == CUT_NPC }
+            val cut = Npc(type, player.coords.translate(2, 0))
+            val other = Npc(type, player.coords.translate(-2, 0))
+            fun max(npc: Npc) = StandardRangedSpecialAttacks.bowSpecMax(player, npc, 99, 49)
+            try {
+                PlayerAccuracyOverrides.registerMaxHitCut(CUT_RULE) { _, npc, style -> if (npc === cut && style == "ranged") 12 else 0 }
+                assertEquals(19 - 12, max(cut), "the cut npc")
+                assertEquals(19, max(other), "another npc")
+                PlayerAccuracyOverrides.registerMaxHitCut(CUT_RULE) { _, _, _ -> 0 }
+                assertEquals(19, max(cut), "a cut of 0")
+            } finally {
+                PlayerAccuracyOverrides.remove(CUT_RULE)
+            }
+            assertEquals(19, max(cut), "no rule")
+        }
     }
 
     @Test
@@ -196,6 +222,8 @@ class StandardRangedSpecialTest {
 
     private companion object {
         val SPOT = CoordGrid(6400, 6400)
+        const val CUT_NPC = "man"
+        const val CUT_RULE = "StandardRangedSpecialTest.cut"
 
         /** Every obj StandardRangedSpecialAttacks registers. */
         val WEAPONS =

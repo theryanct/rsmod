@@ -5,6 +5,7 @@ import java.util.IdentityHashMap
 import org.rsmod.events.UnboundEvent
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
 
 /**
  * The attacks a boss's own script allows him for now, within his `[[phases]]` ones (Scurrius eating: magic, ranged,
@@ -60,6 +61,34 @@ public class BossHitLandsEvent(
 
     public fun answer(lands: Boolean) {
         this.lands = lands
+        answered = true
+    }
+}
+
+/**
+ * `[npc] hit_hook = "<name>"`: a player's hit on him ([player], or null when its source is gone), as it is queued, for his
+ * own script first. It may set [damage] (never above the hit's own, never below 0) and [armour], the `flat_armour` this
+ * one hit meets (his spec's, or null without one), then answers; `flat_armour` comes after it. Unanswered: the hit
+ * goes on unchanged, with an error logged (never silently nothing). The Eclipse Moon: her armour is 4 in her Clones,
+ * where only melee hurts her.
+ */
+public class BossHitOnHimEvent(
+    public val npc: Npc,
+    public val player: Player?,
+    public val name: String,
+    public val type: HitType,
+    damage: Int,
+    public var armour: Int?,
+) : UnboundEvent {
+    private val rolled: Int = damage
+    public var damage: Int = damage
+        set(value) {
+            field = value.coerceIn(0, maxOf(0, rolled))
+        }
+    public var answered: Boolean = false
+        private set
+
+    public fun answer() {
         answered = true
     }
 }
