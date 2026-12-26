@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import java.util.IdentityHashMap
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
+import org.rsmod.api.combat.commons.npc.combatDefaultRetaliateOp
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.queues
@@ -135,6 +136,9 @@ constructor(
         BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight) }
         onOpNpc1(VorkathNpcs.sleeping) { poke(it.npc, player) }
         onAiTimer(VorkathNpcs.vorkath) { tick(npc) }
+        // A hit on him queues his retaliation, which runs after his timer: asleep or while a special runs he makes none
+        // (with nothing allowed the default would make a plain attack). clearPhase takes the player up again.
+        onNpcQueue(VorkathNpcs.vorkath, queues.com_retaliate_player) { if (retaliates(npc)) npc.combatDefaultRetaliateOp(aiInteractions) }
         onEvent<BossHookEvent> {
             if (npc.type.internalName != MAIN) return@onEvent
             when (name) {
@@ -165,6 +169,9 @@ constructor(
     }
 
     public fun fightOf(npc: Npc): Fight? = fights[npc]
+
+    /** Awake and in no special's pause: his retaliation is the default one. */
+    private fun retaliates(npc: Npc): Boolean = npc.transmog == null && fights[npc]?.phase == Phase.None
 
     /* Sleeping and waking */
 

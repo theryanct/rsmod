@@ -16,6 +16,7 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.areas
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.death.plugin.PlayerDeathScript
@@ -153,6 +154,8 @@ class VorkathFightTest {
             HisAttacks.seen.clear()
             val hp = boss.hitpoints
             boss.queueHit(player, 1, HitType.Ranged, SMALL_HIT)
+            // The player's hit would have him retaliate: he makes none while the spawn lives.
+            boss.queue(queues.com_retaliate_player, 1)
             repeat(ZOMBIE_WATCH) {
                 topUp()
                 advance(ticks = 1)
@@ -181,6 +184,7 @@ class VorkathFightTest {
             HisAttacks.seen.clear()
             val hp = boss.hitpoints
             boss.queueHit(player, 1, HitType.Ranged, ACID_HIT)
+            boss.queue(queues.com_retaliate_player, 1)
             var ticks = 0
             while (fight.phase == VorkathScript.Phase.Acid && ticks++ < VorkathScript.RAPID_TICKS + WAIT_TICKS) {
                 topUp()
