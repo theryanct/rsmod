@@ -33964,6 +33964,10 @@ freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Zombified Spa
 # Wiki Zombified spawn infobox: elemental weakness Fire, 50%.
 elemental_weakness_type = 'Fire'
 elemental_weakness_percent = 50
+# Its own rig's seqs (ds2_spawn_attack, ds2_spawn_defend, ds2_spawn_death): the defaults are a human's.
+attack_anim = 7890
+defend_anim = 7889
+death_anim = 7891
 
 [[config]]
 npc = 'ds2_golem_melee'

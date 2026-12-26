@@ -44,7 +44,10 @@ class DragonfireTableTest {
     @Test
     fun `the same dragons breathe fire as before`() {
         val count = DragonfireRules.rows.values.groupingBy { it }.eachCount()
-        assertEquals(mapOf("chromatic" to 30, "metallic" to 9, "elvarg" to 4, "kbd" to 1, "vorkath" to 1), count)
+        // Vorkath has no row: his spec names his fire and his own anim (the table's npcs breathe with the shared one).
+        assertEquals(mapOf("chromatic" to 30, "metallic" to 9, "elvarg" to 4, "kbd" to 1), count)
+        assertEquals(false, "vorkath" in DragonfireRules.rows)
+        assertEquals(true, DragonfireRules.breathesFamily("vorkath"))
         val elvarg = DragonfireRules.rows.filterValues { it == "elvarg" }.keys.toList()
         assertEquals(listOf("elvarg", "nzone_elvarg_normal", "nzone_elvarg_hard", "elvarg_alive"), elvarg)
     }
@@ -86,7 +89,7 @@ class DragonfireTableTest {
             }
         assertEquals(emptyList<String>(), wrong)
         // The template reads the unprotected max (failed roll) as the attack's max_hit.
-        assertEquals(80, DragonfireRules.maxHit("vorkath", shield = false, prayer = false, regularAntifire = false, superAntifire = false))
+        assertEquals(80, DragonfireRules.familyMaxHit("vorkath", shield = false, prayer = false, regularAntifire = false, superAntifire = false))
     }
 
     private fun matches(family: String, expected: (Row) -> Int) {

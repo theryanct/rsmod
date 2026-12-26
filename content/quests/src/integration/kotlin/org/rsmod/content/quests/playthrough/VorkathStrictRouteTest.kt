@@ -38,6 +38,7 @@ import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.map.collision.isWalkBlocked
+import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -103,7 +104,7 @@ class VorkathStrictRouteTest {
                     // spawn and the player both fight him, so a single tile there would lock one of them out.
                     val single = floor.filter { !VorkathMultiwayScript.multi(it) }
                     check(single.isEmpty()) { "${single.size} tiles of his floor single-combat, e.g. ${single.take(5)}" }
-                    val dodge = Dodge(scope, npc, his, floor)
+                    val dodge = Dodge(scope, npc, his, floor, cacheTypes.components.values.first { it.internalName == Dodge.CRUMBLE_UNDEAD })
                     val fight =
                         RealFight(
                             scope,
@@ -243,7 +244,7 @@ class VorkathStrictRouteTest {
         assertEquals(listOf("$QUEST ${DragonSlayerII.KEYS}..null"), (island["unless"] as List<*>).map(::range), "Ungael's talk yields from the keys")
         fun to(t: Map<String, Any?>): CoordGrid = (t["to"] as List<*>).map { (it as Number).toInt() }.let { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) }
         assertEquals(Ds2Ungael.ARRIVAL, to(docks), "Ungael's landing")
-        assertEquals(Ds2Ungael.ARRIVAL, to(row("torfinn_travel_rellekka", "Ungael")), "Ungael's landing by his option")
+        assertEquals(Ds2Ungael.ARRIVAL, to(row(TORFINN, "Ungael")), "Ungael's landing by his option")
         assertEquals(Ds2Ungael.RELLEKKA, to(island), "the Rellekka docks")
         assertEquals(Ds2Ungael.RELLEKKA, to(row("torfinn_ungael", "Rellekka")), "the Rellekka docks by his option")
         assertEquals(Ds2Ungael.RELLEKKA, to(arena.travel.single { it["loc"] == BOAT }), "the docks by the boat")
@@ -276,6 +277,15 @@ class VorkathStrictRouteTest {
                         val claim = OpInterceptors.npc(player, torfinn, InteractionOp.Op1)
                         check((claim?.auditName == TRAVEL) == boat) { "docks, quest $quest frem $frem: claimed ${claim?.auditName}, want the travel's: $boat" }
                     }
+                }
+                // His "Ungael" (op3) once the Fremennik part is done: the world spawn is the base, whose form shows it.
+                setVarbit(QUEST, 0)
+                setVarbit(FREM, Ds2Ungael.DEFEATED)
+                server("the docks at frem ${Ds2Ungael.DEFEATED}: his op3 is the travel's") { player ->
+                    val torfinn = torfinn(checkNotNull(world), TORFINN_AT)
+                    check(torfinn.type.internalName == TORFINN) { "the docks' spawn is ${torfinn.type.internalName}, not the base $TORFINN" }
+                    val op3 = OpInterceptors.npc(player, torfinn, InteractionOp.Op3)?.auditName
+                    check(op3 == TRAVEL) { "docks, frem ${Ds2Ungael.DEFEATED}: op3 is $op3, not the travel's" }
                 }
                 setVarbit(QUEST, 0)
                 setVarbit(FREM, 0)
@@ -342,8 +352,9 @@ class VorkathStrictRouteTest {
         private val boss: Npc,
         private val his: VorkathScript.Fight,
         private val floor: Set<CoordGrid>,
+        /** Crumble Undead's spellbook component (CRUMBLE_UNDEAD). */
+        private val crumble: ComponentType,
     ) {
-        private val crumble = scope.cacheTypes.components.values.first { it.internalName == CRUMBLE_UNDEAD }
         private var bombsSeen = his.bombsFired
         private var bombSteps = 0
         private var noTileForBomb = 0
@@ -482,7 +493,7 @@ class VorkathStrictRouteTest {
             return scope.objTypes[weapon].param(params.attackrange)
         }
 
-        private companion object {
+        companion object {
             val NEIGHBOURS = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)
             const val CRUMBLE_UNDEAD = "magic_spellbook:crumble_undead"
             /** A walk across the crater, then back to attacking. */

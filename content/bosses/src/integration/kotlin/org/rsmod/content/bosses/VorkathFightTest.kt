@@ -22,6 +22,7 @@ import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.NpcDropsEvent
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
@@ -29,6 +30,7 @@ import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -37,6 +39,7 @@ import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.spells.events.SpellHitEvent
@@ -48,6 +51,7 @@ import org.rsmod.content.bosses.toolkit.BossHookEvent
 import org.rsmod.content.bosses.toolkit.BossMovesScript
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.bosses.vorkath.VorkathHeadScript
 import org.rsmod.content.bosses.vorkath.VorkathScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
@@ -87,6 +91,7 @@ class VorkathFightTest {
         val dragonfire: DragonfireAttack,
         val hitModifier: NpcHitModifier,
         val collision: CollisionFlagMap,
+        val objRepo: ObjRepository,
     )
 
     /**
@@ -160,7 +165,7 @@ class VorkathFightTest {
             hook(boss, VorkathScript.ZOMBIE_HOOK)
             val spawn = checkNotNull(fight.spawn) { "no spawn: ${state(boss)}" }
             check(fight.phase == VorkathScript.Phase.Zombie) { "phase ${fight.phase}" }
-            check(player.isFrozen) { "the player isn't frozen" }
+            check(player.isFrozen()) { "the player isn't frozen" }
             val apart = spawn.coords.chebyshevDistance(player.coords)
             check(apart in SPAWN_NEAREST..VorkathScript.ZOMBIE_DISTANCE) { "the spawn landed $apart tiles away" }
             HisAttacks.seen.clear()
@@ -177,7 +182,7 @@ class VorkathFightTest {
             check(HisAttacks.seen.isEmpty()) { "${HisAttacks.seen.size} attacks of his while the spawn lived: ${HisAttacks.seen}" }
             spawn.queueHit(player, 1, HitType.Ranged, spawn.hitpoints)
             advanceUntil({ topUp(); fight.phase == VorkathScript.Phase.None }, timeoutTicks = WAIT_TICKS) { "the spawn's phase never ended: ${state(boss)}" }
-            check(!player.isFrozen) { "still frozen after the spawn died" }
+            check(!player.isFrozen()) { "still frozen after the spawn died" }
             boss.queueHit(player, 1, HitType.Ranged, SMALL_HIT)
             advanceUntil({ topUp(); boss.hitpoints < hp }, timeoutTicks = WAIT_TICKS) { "not hurt after the spawn died: ${state(boss)}" }
         }
@@ -290,7 +295,7 @@ class VorkathFightTest {
                 repeat(BREATHS) {
                     topUp()
                     val before = player.hitpoints
-                    deps.dragonfire.breathe(boss, player, spot(fire))
+                    deps.dragonfire.breathe(boss, player, spot(fire), breath(), FAMILY)
                     advance(ticks = LANDS * 2)
                     most = maxOf(most, before - player.hitpoints)
                     if (player.isVenomed) player.cureVenom()
@@ -310,7 +315,7 @@ class VorkathFightTest {
             VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
             advance(ticks = LANDS * 2)
             check(player.vars[varbits.protect_from_magic] == 1) { "Protect from Magic went off with no fire" }
-            deps.dragonfire.breathe(boss, player, spot(PURPLE))
+            deps.dragonfire.breathe(boss, player, spot(PURPLE), breath(), FAMILY)
             check(player.vars[varbits.protect_from_magic] == 1) { "his purple fire turned prayers off as it was breathed" }
             advance(ticks = LANDS * 2)
             check(player.vars[varbits.protect_from_magic] == 0) { "his purple fire didn't turn prayers off as it landed" }
@@ -333,7 +338,7 @@ class VorkathFightTest {
                 advance(ticks = LANDS * 2)
                 hook(boss, VorkathScript.ZOMBIE_HOOK)
                 val spawn = checkNotNull(fight.spawn) { "no spawn" }
-                check(player.isFrozen) { "not frozen by his icy breath" }
+                check(player.isFrozen()) { "not frozen by his icy breath" }
                 spawn.hitpoints = spawn.baseHitpointsLvl * share / FULL
                 val want = VorkathScript.EXPLOSION_MAX * spawn.hitpoints / spawn.baseHitpointsLvl
                 topUp()
@@ -343,7 +348,7 @@ class VorkathFightTest {
                 advance(ticks = LANDS)
                 check(before - player.hitpoints == want) { "the spawn at $share% took ${before - player.hitpoints}, not $want" }
                 check(!spawn.isSlotAssigned || spawn.hitpoints <= 0) { "the spawn stayed after it exploded" }
-                check(!player.isFrozen) { "still frozen after the spawn exploded" }
+                check(!player.isFrozen()) { "still frozen after the spawn exploded" }
             }
             boss.actionDelay = 0
         }
@@ -369,9 +374,44 @@ class VorkathFightTest {
             spawn.queueHit(player, 1, HitType.Magic, 1, deps.hitModifier, sourceSecondary = objs.spell_crumble_undead)
             advanceUntil({ fight.phase == VorkathScript.Phase.None }, timeoutTicks = WAIT_TICKS) { "the spawn outlived a landed Crumble Undead: ${spawn.hitpoints}" }
             check(spawn.hitpoints <= 0) { "a landed Crumble Undead of 1 left it ${spawn.hitpoints}" }
-            check(!player.isFrozen) { "still frozen after the spawn died" }
+            check(!player.isFrozen()) { "still frozen after the spawn died" }
             boss.actionDelay = 0
         }
+
+    /**
+     * Wiki: "players will always receive Vorkath's head on their 50th Vorkath kill", and never two on it. His drops
+     * come after the kill is counted (NpcKilledEvent, then NpcDropsEvent): at 49 and 51 kills nothing more, at 50 a
+     * head under the killer, sent to the collection log; at 50 with a head from his table already, no second one.
+     */
+    @Test
+    fun GameTestState.`his head is certain on the 50th kill and only then`() =
+        fightTest(VorkathHeadScript::class, HeadLog::class) { deps ->
+            val boss = enter(deps)
+            val head = objTypes.values.first { it.internalName == VorkathHeadScript.HEAD }
+            val bones = objTypes.values.first { it.internalName == BONES }
+            fun heads() = deps.objRepo.findAll(player.coords).count { it.type == head.id }
+            for ((kills, given) in listOf(49 to listOf(bones), 50 to listOf(bones), 51 to listOf(bones), 50 to listOf(bones, head))) {
+                val before = heads()
+                HeadLog.logged.clear()
+                player.collectionLog.kills[VorkathHeadScript.KC_NAME] = kills
+                eventBus.publish(NpcDropsEvent(boss, player, given.map { it to 1 }))
+                val added = heads() - before
+                val want = if (kills == VorkathHeadScript.HEAD_KC && head !in given) 1 else 0
+                check(added == want) { "kill $kills with ${given.map { it.internalName }}: $added heads under the killer, want $want" }
+                check(HeadLog.logged == List(want) { head.id }) { "kill $kills: logged ${HeadLog.logged}" }
+            }
+        }
+
+    /** Every collection log entry sent by a script (CollectionLogObtained). */
+    class HeadLog : PluginScript() {
+        override fun ScriptContext.startup() {
+            onEvent<CollectionLogObtained> { logged += obj }
+        }
+
+        companion object {
+            val logged: MutableList<Int> = java.util.Collections.synchronizedList(ArrayList())
+        }
+    }
 
     /**
      * Asleep, a player who leaves the crater or logs out there: the crater empties and he goes (on_leave, on_logout),
@@ -451,7 +491,10 @@ class VorkathFightTest {
             }
         }
 
-    private fun GameTestScope.spot(name: String) = cacheTypes.spotanims.values.first { it.internalName == name }
+    private fun GameTestState.spot(name: String) = cacheTypes.spotanims.values.first { it.internalName == name }
+
+    /** His own breath anim, as his spec's fires name it (he is not in dragonfire.tsv). */
+    private fun GameTestState.breath() = cacheTypes.seqs.values.first { it.internalName == BREATH_ANIM }
 
     private fun vorkaths(deps: Deps): List<Npc> = deps.npcs.filter { it.type.internalName == VorkathScript.MAIN && it.isSlotAssigned }.toList()
 
@@ -590,6 +633,9 @@ class VorkathFightTest {
         const val ANTIFIRE_LEFT = 50
         const val BREATHS = 30
         /** specs/vorkath.toml: his orange, green and purple fires' projectiles. */
+        const val FAMILY = "vorkath"
+        const val BONES = "dragon_bones_superior"
+        const val BREATH_ANIM = "ds2_vorkath_ranged"
         const val ORANGE = "dragon_ranged_fire_attack"
         const val GREEN = "dragon_ranged_venom_attack"
         const val PURPLE = "dragon_ranged_corrupting_attack"

@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses.toolkit
 
+import org.rsmod.api.combat.DragonfireRules
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.SpecAttack
@@ -327,6 +328,15 @@ public object BossAttackRules {
             }
             val breathes = special?.effects?.any { it.effect == "dragonfire" } == true
             if (breathes && attack.style != "dragonfire") problems += "attack ${attack.name}: the effect dragonfire needs style dragonfire"
+            // A fire named by family (an npc not in dragonfire.tsv) must not fall back to the shared dragon anim.
+            val family = special?.effects?.firstOrNull { it.effect == "dragonfire" }?.params?.get("family")?.toString()
+            if (family != null) {
+                if (!DragonfireRules.breathesFamily(family)) {
+                    problems += "attack ${attack.name}: unknown dragonfire family '$family'"
+                } else if (attack.anim == null) {
+                    problems += "attack ${attack.name}: a dragonfire family needs the attack's own anim"
+                }
+            }
             if (spec.questBoss && attack.style == "dragonfire" && !breathes) {
                 problems += "attack ${attack.name}: style dragonfire needs a special with the effect dragonfire"
             }
@@ -940,7 +950,7 @@ public object BossAttackRules {
         mapOf(
             "hits" to setOf("hits", "lands_one_in", "as_attack", "chain"),
             "hook" to setOf("name"),
-            "dragonfire" to emptySet(),
+            "dragonfire" to setOf("family"),
             "charge" to setOf("anim", "tiles", "damage", "damage_percent", "repeats"),
             "aoe_tiles" to setOf("anim", "damage", "damage_percent", "repeats"),
             "aoe_target" to

@@ -10,9 +10,10 @@
 # - The dragonfire bomb lands on "the player's position when it was fired" (vorkath_bomb).
 # The Dragon Slayer II gate is left out until the quest opens (requires.quest returns with it); the quest's own Vorkath
 # (vorkath_quest) is the quest's. Estimates are in the comments, each beside the Wiki's words.
-# Not built: the eight loot tiles round him (the toolkit drops under the player, who can't reach his own tile); the
-# Vorkath's head on the 50th kill (the 1/50 drop is); one Vorkath at a time and the crater freeing itself (the next
-# release).
+# His head on the 50th kill is his script's (vorkath/VorkathHead.kt; the 1/50 drop is his table's).
+# Not built: the eight loot tiles round him (the toolkit drops under the player, who can't reach his own tile); his
+# melee from a diagonal tile (melee_reach can't go with his between_attacks specials: his far attacks would wait);
+# one Vorkath at a time and the crater freeing itself (the next release).
 key = "vorkath"
 index = 17
 display = "Vorkath"
@@ -167,6 +168,7 @@ immediate = true
 
 [[specials.effects]]
 effect = "dragonfire"
+params = { family = "vorkath" }   # Not in dragonfire.tsv: his fire by name, with his own anim (ds2_vorkath_ranged).
 
 [[specials]]
 name = "venom_dragonfire"
@@ -175,6 +177,7 @@ immediate = true
 
 [[specials.effects]]
 effect = "dragonfire"
+params = { family = "vorkath" }   # Not in dragonfire.tsv: his fire by name, with his own anim (ds2_vorkath_ranged).
 
 [[specials.effects]]
 effect = "hook"
@@ -189,6 +192,7 @@ immediate = true
 
 [[specials.effects]]
 effect = "dragonfire"
+params = { family = "vorkath" }   # Not in dragonfire.tsv: his fire by name, with his own anim (ds2_vorkath_ranged).
 
 [[specials]]
 name = "bomb"
@@ -248,7 +252,8 @@ options = ["Take me to Ungael.", "Not now."]
 unless = [{ varbit = "ds2", from = 125, until = 130 }, { varbit = "ds2_frem", from = 10 }]
 
 [[arena.travel]]
-npcs = ["torfinn_travel_rellekka", "torfinn_collect_rellekka"]
+# The docks' world spawn is the base torfinn_rellekka (its form only shows), so the base is listed too.
+npcs = ["torfinn_rellekka", "torfinn_travel_rellekka", "torfinn_collect_rellekka"]
 op = "Ungael"
 to = [2278, 4034, 0]
 

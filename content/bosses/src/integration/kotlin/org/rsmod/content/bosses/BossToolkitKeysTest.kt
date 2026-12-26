@@ -34,6 +34,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 
 /**
@@ -359,12 +360,12 @@ class BossToolkitKeysTest {
         runInjectedGameTest(Deps::class, Module) { _ ->
             val spec = BossSpecLoader.parseText("travel", TRAVEL)
             check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
-            val routes = BossTravel.resolve(spec, travelTypes())
+            val routes = BossTravel.resolve(spec, travelTypes(cacheTypes.varbits))
             check(routes.size == 2) { "${routes.size} rows looked up" }
             val talk = routes[0]
             check(talk.npcIds.size == 2 && talk.locId == null && talk.offer == OFFER && talk.options == OPTIONS && talk.unless.size == 2) { "the talk row" }
             check(routes[1].locId != null && routes[1].npcIds.isEmpty() && routes[1].offer == null) { "the boat row" }
-            val (range, line) = checkNotNull(BossTravel.resolveRefusal(spec, travelTypes())) { "no refusal" }
+            val (range, line) = checkNotNull(BossTravel.resolveRefusal(spec, travelTypes(cacheTypes.varbits))) { "no refusal" }
             check(range.range == BossTravel.Range(FREM, FREM_FROM, FREM_UNTIL) && line == REFUSED) { "the refusal: ${range.range} '$line'" }
         }
 
@@ -414,11 +415,11 @@ class BossToolkitKeysTest {
                 )
             for ((want, text) in bad) {
                 val spec = BossSpecLoader.parseText("travel", text)
-                val got = runCatching { BossTravel.resolve(spec, travelTypes()) }.exceptionOrNull()?.message.orEmpty()
+                val got = runCatching { BossTravel.resolve(spec, travelTypes(cacheTypes.varbits)) }.exceptionOrNull()?.message.orEmpty()
                 check(want in got) { "want '$want', got: '$got'" }
             }
             val noVarbit = BossSpecLoader.parseText("travel", TRAVEL.replace("refuse = { varbit = \"$FREM\"", "refuse = { varbit = \"no_such_varbit\""))
-            val got = runCatching { BossTravel.resolveRefusal(noVarbit, travelTypes()) }.exceptionOrNull()?.message.orEmpty()
+            val got = runCatching { BossTravel.resolveRefusal(noVarbit, travelTypes(cacheTypes.varbits)) }.exceptionOrNull()?.message.orEmpty()
             check("no varbit 'no_such_varbit'" in got) { "the refusal's unknown varbit: '$got'" }
         }
 
@@ -431,7 +432,7 @@ class BossToolkitKeysTest {
     fun GameTestState.`a row yields inside its ranges and the refusal holds inside its own, on both sides`() =
         runInjectedGameTest(Deps::class, Module) { _ ->
             val spec = BossSpecLoader.parseText("travel", TRAVEL)
-            val talk = BossTravel.resolve(spec, travelTypes())[0]
+            val talk = BossTravel.resolve(spec, travelTypes(cacheTypes.varbits))[0]
             val quest = cacheTypes.varbits.values.first { it.internalName == QUEST }
             val frem = cacheTypes.varbits.values.first { it.internalName == FREM }
             for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(OPEN.translate(dx, dz))
@@ -453,21 +454,21 @@ class BossToolkitKeysTest {
                 set(QUEST_FROM, f)
                 check(talk.yields(player) == yields) { "quest $QUEST_FROM, frem $f: yields ${talk.yields(player)}, want $yields" }
             }
-            val (refusal, _) = checkNotNull(BossTravel.resolveRefusal(spec, travelTypes()))
+            val (refusal, _) = checkNotNull(BossTravel.resolveRefusal(spec, travelTypes(cacheTypes.varbits)))
             for ((f, holds) in listOf(FREM_FROM - 1 to false, FREM_FROM to true, FREM_UNTIL - 1 to true, FREM_UNTIL to false)) {
                 set(0, f)
                 check(refusal.holds(player) == holds) { "frem $f: the refusal holds ${refusal.holds(player)}, want $holds" }
             }
             // Without the keys: no rows to claim with, no refusal.
             val without = BossSpecLoader.parseText("travel", TRAVEL.substringBefore(REFUSE_LINE))
-            check(BossTravel.resolve(without, travelTypes()).isEmpty()) { "rows without [[arena.travel]]" }
-            check(BossTravel.resolveRefusal(without, travelTypes()) == null) { "a refusal without refuse" }
+            check(BossTravel.resolve(without, travelTypes(cacheTypes.varbits)).isEmpty()) { "rows without [[arena.travel]]" }
+            check(BossTravel.resolveRefusal(without, travelTypes(cacheTypes.varbits)) == null) { "a refusal without refuse" }
         }
 
-    private fun GameTestScope.travelTypes(): BossTravel.Types {
+    private fun GameTestScope.travelTypes(varbitList: VarBitTypeList): BossTravel.Types {
         val npcs = npcTypes.values.associateBy { it.internalName }
         val locs = locTypes.values.associateBy { it.internalName }
-        val varbits = cacheTypes.varbits.values.associateBy { it.internalName }
+        val varbits = varbitList.values.associateBy { it.internalName }
         return BossTravel.Types(
             npc = { npcs[it] },
             npcById = { npcTypes.types[it] },
