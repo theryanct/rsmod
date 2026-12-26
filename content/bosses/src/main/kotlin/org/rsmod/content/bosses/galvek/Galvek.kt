@@ -10,6 +10,10 @@ import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.PlayerDeath
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
@@ -96,6 +100,7 @@ constructor(
     private val collision: CollisionFlagMap,
     private val clock: MapClock,
     private val worldQueues: WorldQueueList,
+    private val aiPlayers: AiPlayerInteractions,
 ) : PluginScript() {
     /** A fire trap: its middle tile, the tick it can go off from (its warning), the tick it goes off by itself, its loc. */
     public class Trap(public val centre: CoordGrid, public val armedAt: Int, public val fuseEnds: Int, public val loc: LocInfo?)
@@ -223,6 +228,24 @@ constructor(
         tickTraps(fight, now)
         // A respawn or a reset clears a limit: named again each tick while it holds.
         limit(fight)
+        takeOn(npc)
+    }
+
+    /**
+     * With nobody to attack he takes on a player on the deck, wherever they stand. The engine's hunt looks by line of
+     * sight from his south-west tile, which on the west side lies in the zone [places] made (blocked): there it finds
+     * nobody. One closed deck: no sight is needed. As the hunt does, it passes over an invisible player and one with
+     * ::features "Monster aggression" off.
+     */
+    private fun takeOn(npc: Npc) {
+        if (npc.hasInteraction() || npc.isDelayed) return
+        val near = ArrayList<Player>()
+        for (player in players) {
+            if (!player.isSlotAssigned || player.isInvisible || player.hitpoints <= 0 || !spec.contains(player.coords)) continue
+            if (player.isFeatureOn(Feature.MonsterAggression)) near += player
+        }
+        if (near.isEmpty()) return
+        npc.opPlayer2(near[random.of(near.size)], aiPlayers)
     }
 
     /**

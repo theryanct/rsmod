@@ -4,6 +4,7 @@ package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -30,9 +31,17 @@ import org.rsmod.routefinder.reach.ReachStrategy
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
 class GalvekArenaTest {
+    @BeforeEach
+    fun watch() {
+        check(ScriptErrors.install()) { "script errors can't be noticed" }
+    }
+
+    /** Any script error in a test of his deck makes it red (GalvekFightTest's rule). */
     @AfterEach
     fun reset() {
+        val errors = ScriptErrors.take()
         PlaythroughMode.reset()
+        check(errors.isEmpty()) { "script errors in the test: $errors" }
     }
 
     /** The deck walkable from the landing: inside the Wiki's box; where it runs out (a player leaving the deck). */

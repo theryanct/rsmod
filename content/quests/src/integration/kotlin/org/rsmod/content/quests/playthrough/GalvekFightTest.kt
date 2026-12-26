@@ -6,6 +6,7 @@ import ch.qos.logback.classic.LoggerContext
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.AppenderBase
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.math.abs
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -375,16 +376,25 @@ class GalvekFightTest {
             // The deck's south row is walkable across (GalvekArenaTest: x 1626-1636 at z 5711).
             val column = waves(scope).first().coords.x
             with(scope) { player.moveGameClick(CoordGrid(column, FAR_Z, 2)) }
-            val drops = ArrayList<Int>()
-            var hp = player.hitpoints
-            repeat(WAVE_TICKS) {
-                scope.advance()
-                val drop = hp - player.hitpoints
-                if (drop >= WAVE_MIN) drops += drop
-                hp = player.hitpoints
+            // Each hit by its source: the wave's (a wave on the player's tile or the one before it as it was queued)
+            // apart from the bomb's and his attacks' in the same ticks; none may pass the Wiki's figure for it.
+            val previous = CombatHooks.listener
+            val heard =
+                HitsOn(previous, player, npc, { scope.mapClock.cycle }) {
+                    waves(scope).any { it.coords.x == player.coords.x && abs(it.coords.z - player.coords.z) <= 1 }
+                }
+            CombatHooks.listener = heard
+            try {
+                repeat(WAVE_TICKS) { scope.advance() }
+            } finally {
+                CombatHooks.listener = previous
             }
-            println("GALVEK-WAVE-HIT column $column, hits of $WAVE_MIN or more $drops")
-            check(drops.size == 1 && drops[0] <= WAVE_MAX + PLAIN_MAX) { "hits of $WAVE_MIN or more: $drops" }
+            val wave = heard.hits.filter { it.wave }
+            val rest = heard.hits.filterNot { it.wave }
+            println("GALVEK-WAVE-HIT column $column, the wave's ${wave.map { it.damage }}; all hits ${heard.hits}")
+            check(wave.size == 1 && wave[0].damage in WAVE_MIN..WAVE_MAX) { "the wave's hits: $wave; all hits ${heard.hits}" }
+            val over = rest.filter { it.damage > (if (it.type == HitType.Typeless) BOMB_ON_MAX else DRAGONFIRE_MAX) }
+            check(over.isEmpty()) { "hits above the Wiki's: $over; all hits ${heard.hits}" }
         }
 
     /** His death with a bomb and a wave out: neither hits anyone after it, and the fight is over. */
@@ -679,22 +689,36 @@ class GalvekFightTest {
             with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
             val f = checkNotNull(script.fightOf(npc)) { "no fight of his" }
             val theirs = ArrayList<Int>()
-            val his = ArrayList<Pair<Int, Int>>()
-            scope.eventBus.subscribeUnbound(NpcAttackHitEvent::class.java) { if (npc === this.npc) his += f.phase to scope.mapClock.cycle }
+            // His attack: his attack delay set anew for a whole attack (one per attack, whatever it does).
+            fun waitAttack(): Int {
+                val before = npc.actionDelay
+                val from = scope.mapClock.cycle
+                fun struck() = npc.actionDelay != before && npc.actionDelay - npc.currentMapClock >= SPEED - 1
+                var t = 0
+                while (!struck() && t++ < WAIT_TICKS) scope.advance()
+                return if (struck()) scope.mapClock.cycle - from else -1
+            }
             heardOnHim(npc, theirs) {
+                // From the start, before any move: on the landing, 22 from his edge.
+                with(scope) { player.placeAt(CoordGrid(LANDING_X, FAR_Z, DECK_LEVEL)) }
+                val first = waitAttack()
+                println("GALVEK-IDLE phase 1: his first attack after $first ticks, the player at ${player.coords.x},${player.coords.z}")
+                check(first in 0..WAIT_TICKS) { "he never attacked the idle player on the landing in $WAIT_TICKS ticks" }
                 for ((percent, phase) in listOf(WIND_PERCENT to 1, WATER_PERCENT to 2, EARTH_PERCENT to 3)) {
                     npc.hitpoints = npc.baseHitpointsLvl * percent / 100
                     var t = 0
                     while (f.phase != phase && t++ < WAIT_TICKS) scope.advance()
                     check(f.phase == phase) { "phase ${phase + 1} never began at $percent%: phase ${f.phase + 1}" }
-                    val from = scope.mapClock.cycle
-                    val seen = BossSpecEngine.fired.size
-                    t = 0
-                    fun attacked() = his.any { it.first == phase && it.second >= from } || BossSpecEngine.fired.drop(seen).any { it.startsWith("${GalvekScript.KEY}:") }
-                    while (!attacked() && t++ < WAIT_TICKS) scope.advance()
-                    println("GALVEK-IDLE phase ${phase + 1}: his first attack ${scope.mapClock.cycle - from} ticks after the move; the player's hits on him ${theirs.size}")
-                    check(attacked()) { "in phase ${phase + 1} he never attacked the idle player in $WAIT_TICKS ticks" }
-                    check(scope.mapClock.cycle - from <= SPEED + 1) { "phase ${phase + 1}: his first attack ${scope.mapClock.cycle - from} ticks after the move" }
+                    val after = waitAttack()
+                    println("GALVEK-IDLE phase ${phase + 1}: his first attack $after ticks after the move; the player's hits on him ${theirs.size}")
+                    check(after in 0..SPEED + 1) { "phase ${phase + 1}: his first attack $after ticks after the move (-1: none in $WAIT_TICKS)" }
+                    if (phase == 1) {
+                        // On the west side his target lost: he takes the player on again, no hit of theirs needed.
+                        npc.clearInteraction()
+                        val again = waitAttack()
+                        println("GALVEK-IDLE phase 2: target lost, his next attack after $again ticks")
+                        check(again in 0..SPEED * 2) { "phase 2: target lost, his next attack $again ticks after (-1: none in $WAIT_TICKS)" }
+                    }
                 }
             }
             check(theirs.isEmpty()) { "the player hit him: $theirs" }
@@ -724,6 +748,8 @@ class GalvekFightTest {
                     var unhit = 0
                     var checked = 0
                     val checkedBy = IntArray(PHASES)
+                    val landingBy = IntArray(PHASES)
+                    val landing = deck.count { it.z in LANDING_Z }
                     heardOnHim(npc, ArrayList()) {
                         val previous = CombatHooks.listener
                         CombatHooks.listener = Heard(previous) { target, hit -> if (target === npc && hit.isFromPlayer && theirs < 0) theirs = scope.mapClock.cycle }
@@ -746,6 +772,17 @@ class GalvekFightTest {
                                         player.placeAt(tile)
                                     }
                                     scope.advance()
+                                    // The landing's rows, past the crossbow's reach in every phase: placed there by hand,
+                                    // not attacking, the player is still attacked within his speed (his reach is 22).
+                                    if (tile.z in LANDING_Z) {
+                                        val before = npc.actionDelay
+                                        fun struck() = npc.actionDelay != before && npc.actionDelay - npc.currentMapClock >= SPEED - 1
+                                        t = 0
+                                        while (!struck() && t++ < SPEED + 1) scope.advance()
+                                        landingBy[phase]++
+                                        if (!struck()) silent += "phase ${phase + 1} on the landing at ${tile.x},${tile.z} (he at ${npc.coords.x},${npc.coords.z})"
+                                        continue
+                                    }
                                     // Stood there, not walking: the crossbow hits from here or the tile doesn't count.
                                     theirs = -1
                                     his = -1
@@ -773,8 +810,9 @@ class GalvekFightTest {
                         }
                     }
                     println("GALVEK-EVERY-TILE checked $checked tiles over 4 phases, $unhit the crossbow didn't hit him from; silent ${silent.size}: ${silent.take(SILENT_SHOWN)}")
-                    println("GALVEK-EVERY-TILE checked by phase ${checkedBy.toList()}")
-                    check(checkedBy.all { it > 0 }) { "a phase with no tile checked: ${checkedBy.toList()}" }
+                    println("GALVEK-EVERY-TILE checked by phase ${checkedBy.toList()}, the landing's $landing tiles by phase ${landingBy.toList()}")
+                    check(checkedBy.all { it >= MIN_TILES }) { "a phase with under $MIN_TILES tiles checked: ${checkedBy.toList()}" }
+                    check(landing > 0 && landingBy.all { it == landing }) { "the landing's $landing tiles by phase: ${landingBy.toList()}" }
                     check(silent.isEmpty()) { "he didn't attack within ${SPEED + 1} ticks from ${silent.size} tiles: ${silent.take(SILENT_SHOWN)}" }
                 }
             }
@@ -826,6 +864,49 @@ class GalvekFightTest {
 
         override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
             next?.special(source, name, trigger)
+        }
+    }
+
+    /**
+     * Passes everything on to [next]; records each hit queued on [player]: its tick, type, damage and delay, his last
+     * special then, and whether a wave stood on the player's tile or the one before it in its column ([waveOn]: the
+     * sweep queues its hit as its wave steps over the player; the bomb's, the traps' and his attacks' have no wave there).
+     */
+    private class HitsOn(
+        private val next: CombatListener?,
+        private val player: Player,
+        private val boss: Npc,
+        private val now: () -> Int,
+        private val waveOn: () -> Boolean,
+    ) : CombatListener {
+        class Queued(val tick: Int, val type: HitType, val damage: Int, val delay: Int, val special: String?, val wave: Boolean) {
+            override fun toString(): String = "t$tick $type $damage in ${delay}t (last special $special${if (wave) ", the wave" else ""})"
+        }
+
+        val hits = ArrayList<Queued>()
+        private var lastSpecial: String? = null
+
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+            next?.hitQueued(target, hit, delay)
+            if (target !== player || hit.isFromPlayer) return
+            hits += Queued(now(), hit.type, hit.damage, delay, lastSpecial, hit.type == HitType.Typeless && waveOn())
+        }
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {
+            next?.accuracy(source, target, style, success)
+        }
+
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
+            next?.maxHit(source, target, style, max)
+        }
+
+        override fun attackDelay(player: Player, cycles: Int) {
+            next?.attackDelay(player, cycles)
+        }
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
+            next?.special(source, name, trigger)
+            if (source === boss) lastSpecial = name
         }
     }
 
@@ -1092,21 +1173,16 @@ class GalvekFightTest {
                 "phase ${phase + 1} from t$at" + (below?.let { " (below $it% at t${crossed[it]})" } ?: "") +
                     ": his attacks ${hisAttacks[phase] ?: 0}, the player's hits ${playerHits[phase] ?: 0} for ${playerDamage[phase] ?: 0}"
             }
-        /** Ticks of his attacks (a hit rolled, or a special of his fired). */
+        /**
+         * Ticks of his attacks: one each time his attack delay is set anew for a whole attack (his speed from now), so one
+         * attack is one, whatever it does (his dragonfire both fires its special and rolls a hit: counted by those, it was
+         * two, a tick apart).
+         */
         private val attacks = ArrayList<Int>()
-        private var firedSeen = BossSpecEngine.fired.size
+        private var lastDelay = boss.actionDelay
         private var changedAt = -1
         /** After each phase change, the ticks to his first and second attack. */
         val afterChange = ArrayList<Pair<Int, Int>>()
-
-        init {
-            scope.eventBus.subscribeUnbound(NpcAttackHitEvent::class.java) {
-                if (npc === boss) {
-                    attacks += ticks
-                    his?.let { hisAttacks.merge(it.phase, 1, Int::plus) }
-                }
-            }
-        }
 
         private val his: GalvekScript.Fight?
             get() = script.fightOf(boss)
@@ -1141,13 +1217,12 @@ class GalvekFightTest {
                     "action delay ${boss.actionDelay - boss.currentMapClock}, limit ${BossAttackLimits.of(boss)}, phase ${f.phase + 1}, $percent%"
             }
             for (below in GalvekFightTest.THRESHOLDS) if (percent < below && below !in crossed) crossed[below] = ticks
-            if (BossSpecEngine.fired.size > firedSeen) {
-                val mine = BossSpecEngine.fired.drop(firedSeen).count { it.startsWith("${GalvekScript.KEY}:") }
-                if (mine > 0) {
+            if (boss.actionDelay != lastDelay) {
+                lastDelay = boss.actionDelay
+                if (boss.actionDelay - boss.currentMapClock >= SPEED - 1) {
                     attacks += ticks
-                    hisAttacks.merge(f.phase, mine, Int::plus)
+                    hisAttacks.merge(f.phase, 1, Int::plus)
                 }
-                firedSeen = BossSpecEngine.fired.size
             }
             if (changedAt >= 0) {
                 val next = attacks.filter { it >= changedAt }.distinct()
@@ -1325,9 +1400,10 @@ class GalvekFightTest {
         const val WAVE_MIN = 70
         /** Health held above any one of his hits (a wave up to 120), so a hit is seen, not a death. */
         const val HELD_HP = 250
-        /** His plain hits' largest, in the same tick as a wave's. */
-        const val PLAIN_MAX = 28
         const val WAVE_MAX = 120
+        /** Dragon Slayer II: the bomb's fixed 115 on its tile; his dragonfire's 66 (the spec's max_hit), his largest else. */
+        const val BOMB_ON_MAX = 115
+        const val DRAGONFIRE_MAX = 66
         /** A bomb beside a player hits 57 (Dragon Slayer II): anything that high after his death is a bomb's or a wave's. */
         const val BOMB_BESIDE_MIN = 57
         /** By the trap at [NEAR_TRAP] (within one tile of it), on the line beside it, and back beside it. */
@@ -1365,6 +1441,12 @@ class GalvekFightTest {
         const val PHASES = 4
         /** Our estimate: the rune crossbow's reach, Rapid (Wiki: attack range 7). */
         const val CROSSBOW_REACH = 7
+        /** The landing's rows, the deck's south end (z 5711-5712: 22 and 21 from his edge at the bow). */
+        val LANDING_Z = 5711..5712
+        /** A landing tile's column: 1635,5711 is 22 from his south edge at the bow. */
+        const val LANDING_X = 1635
+        /** Tiles the crossbow hits him from, at least, in each phase (our floor, under the 75 to 173 a run counted). */
+        const val MIN_TILES = 60
         /** Bolts in the quiver for each phase of the every-tile test. */
         const val TILE_BOLTS = 1000
         /** Blood Sacrifice: tries until one lands (it can miss), full energy each, and the ticks to its 25 (nine). */
