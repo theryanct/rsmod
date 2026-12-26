@@ -20,4 +20,22 @@ public object BossEntryOverrides {
     /** True when an override for [key] handled the entry click. */
     public suspend fun claim(key: String, access: ProtectedAccess): Boolean =
         overrides[key]?.invoke(access) ?: false
+
+    private val entries = ConcurrentHashMap<String, suspend ProtectedAccess.() -> Unit>()
+
+    /** The arena's own entry for [key] (requirements, landing), without the override: BossArenaScript. */
+    public fun setEntry(key: String, entry: suspend ProtectedAccess.() -> Unit) {
+        entries[key] = entry
+    }
+
+    /**
+     * Enters boss [key]'s arena as its entry op would, for content that sends the player in some
+     * other way (Zulrah's priestess: "I shall now transport you to Zulrah's shrine"). False when
+     * that arena isn't loaded.
+     */
+    public suspend fun enter(key: String, access: ProtectedAccess): Boolean {
+        val entry = entries[key] ?: return false
+        entry(access)
+        return true
+    }
 }
