@@ -153,6 +153,7 @@ to = { type = "coord", source = "person" }
 offer = { type = "string", source = "person" }
 options = { type = "list", source = "person" }
 unless = { type = "list", source = "person" }
+unless_also = { type = "list", source = "person" }
 
 [drops]
 table = { type = "string", source = "person" }

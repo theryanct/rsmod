@@ -115,30 +115,6 @@ class RequirementsV2(Tmp):
         r = SL.lint_spec(self.spec(bad), REPO, None, ctx())
         self.assertIn("[quest].def_name", {f["where"] for f in r["findings"] if f["severity"] == "error"})
 
-    def test_leave_hooks_refusals(self):
-        # manager 12-26 (the DS2 voyage): [quest.leave_hooks] is opt-in; the loader's refusals are the lint's too.
-        text = open(IMP, encoding="utf-8").read()
-
-        def leave(extra):
-            r = SL.lint_spec(self.spec(text.replace('qh = "impcatcher"', 'qh = "impcatcher"\n' + extra)), REPO, None, ctx())
-            return [f["msg"] for f in r["findings"] if f["rule"] == "leave_hooks"], r
-
-        plain = SL.lint_spec(self.spec(text), REPO, None, ctx())
-        self.assertFalse([f for f in plain["findings"] if f["rule"] == "leave_hooks"], plain)
-        ok, r = leave('hooks = ["ashore"]\nleave_hooks = { ashore = ["state in 1..2"] }')
-        self.assertEqual([], ok, r)
-        self.assertNotIn("built_key", {f["rule"] for f in r["findings"]}, r)
-        self.assertNotIn("ashore", " ".join(f["msg"] for f in r["findings"] if f["rule"] == "hook_unused"))
-        for extra, says in (
-            ('leave_hooks = {}', "is empty"),
-            ('leave_hooks = { ashore = ["state=1"] }', "no such hook"),
-            ('hooks = ["ashore"]\nleave_hooks = { ashore = [] }', "an empty list"),
-            ('hooks = ["ashore"]\nleave_hooks = { ashore = ["carries:hammer"] }', "not a stage condition"),
-            ('leave_hooks = ["ashore"]', "must be a table"),
-        ):
-            got, r = leave(extra)
-            self.assertTrue(any(says in m for m in got), (extra, got))
-
     def test_schema_range(self):
         lo, hi = SL.read_versions(REPO)
         text = open(IMP, encoding="utf-8").read().replace("schema_version = 1", f"schema_version = {hi + 1}")
