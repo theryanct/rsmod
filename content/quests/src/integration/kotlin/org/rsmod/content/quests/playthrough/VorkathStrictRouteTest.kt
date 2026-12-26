@@ -202,8 +202,10 @@ class VorkathStrictRouteTest {
 
     /**
      * A player in Dragon Slayer II between Brundt's word and the quest's own Vorkath (`ds2` at the keys, `ds2_frem`
-     * TALKED until DEFEATED) climbs the chunks to the quest's Vorkath, awake, with no boss Vorkath beside him; out again,
-     * he goes. Once he is defeated in the quest, the chunks lead to the boss's Vorkath, asleep.
+     * TALKED until DEFEATED) climbs the chunks to the quest's Vorkath, awake, with no boss Vorkath beside him. Hurt, he
+     * is left by the chunks and the boat to Rellekka (the boat stands outside the crater): he goes, and Torfinn's op3 and
+     * the chunks find him again awake at full health. Once he is defeated in the quest, the chunks lead to the boss's
+     * Vorkath, asleep.
      */
     @Test
     fun GameTestState.`in the quest before its own vorkath the chunks lead to it, after it to the boss asleep`() {
@@ -222,6 +224,25 @@ class VorkathStrictRouteTest {
                     check(VorkathScript.live?.fightOf(npc)?.target === player) { "he isn't fighting the player" }
                     val boss = scope.npcRepo.findAll(ZoneKey.from(SPAWN), 2).filter { it.type.internalName == VorkathScript.MAIN && it.isSlotAssigned }.toList()
                     check(boss.isEmpty()) { "the boss's Vorkath is out beside him: ${boss.map { it.coords }}" }
+                    npc.hitpoints = npc.baseHitpointsLvl - HURT
+                }
+                locOp(CHUNKS, "Climb-over", near = CHUNKS_AT, radius = 0)
+                expectNear(SAFE_LOGOUT, radius = 0, walkable = true)
+                locOp(BOAT, "Travel", near = BOAT_AT, radius = 2)
+                expectNear(RELLEKKA, radius = 2, walkable = true)
+                server("by the boat: the quest's Vorkath gone, ds2_frem as it was") { player ->
+                    val scope = checkNotNull(world)
+                    val quest = scope.npcRepo.findAll(ZoneKey.from(SPAWN), 2).filter { it.type.internalName == VorkathScript.QUEST_MAIN && it.isSlotAssigned }.toList()
+                    check(quest.isEmpty()) { "the quest's Vorkath stayed after the boat: ${quest.map { it.coords }}" }
+                    check(player.vars[cacheTypes.varbits.values.first { it.internalName == FREM }] == Ds2Ungael.TALKED) { "ds2_frem moved" }
+                }
+                npcOp(TORFINN, "Ungael", at = TORFINN_AT, expectDialogue = false)
+                expectNear(UNGAEL, radius = 2, walkable = true)
+                climbIn()
+                server("back: the quest's Vorkath awake at full health") { player ->
+                    val npc = questVorkath(checkNotNull(world))
+                    check(npc.hitpoints == npc.baseHitpointsLvl) { "he came back hurt: ${npc.hitpoints}" }
+                    check(VorkathScript.live?.fightOf(npc)?.target === player) { "he isn't fighting the player" }
                 }
                 locOp(CHUNKS, "Climb-over", near = CHUNKS_AT, radius = 0)
                 expectNear(SAFE_LOGOUT, radius = 0, walkable = true)
@@ -678,6 +699,8 @@ class VorkathStrictRouteTest {
         /** specs/vorkath.toml [arena]: the chunks, the landing inside, the safe logout outside, his spawn. */
         val CHUNKS_AT = CoordGrid(2272, 4053, 0)
         val ENTRY_LAND = CoordGrid(2272, 4054, 0)
+        /** Health taken off the quest's Vorkath before he is left, so his return at full health shows. */
+        const val HURT = 100
         val SAFE_LOGOUT = CoordGrid(2272, 4052, 0)
         val SPAWN = CoordGrid(2269, 4062, 0)
         val CRATER_X = 2261..2283
