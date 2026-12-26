@@ -122,6 +122,7 @@ constructor(
         BossArenas.install(arenas, ::enter, all = loaded)
         for (spec in arenas) {
             bindEntry(spec)
+            BossEntryOverrides.setEntry(spec.key) { enterVia(spec, claimOverride = false) }
             bindPeek(spec)
             bindNotices(spec)
             bindHeal(spec)
@@ -448,9 +449,9 @@ constructor(
             else -> emptyList()
         }
 
-    private suspend fun ProtectedAccess.enterVia(spec: BossSpec) {
+    private suspend fun ProtectedAccess.enterVia(spec: BossSpec, claimOverride: Boolean = true) {
         // A quest that still needs the entry (Ides of Milk's pen gate before Brutus is beaten).
-        if (BossEntryOverrides.claim(spec.key, this)) return
+        if (claimOverride && BossEntryOverrides.claim(spec.key, this)) return
         if (!meetsRequirements(player, spec)) {
             mes("You aren't ready to face ${spec.display} yet.")
             return
