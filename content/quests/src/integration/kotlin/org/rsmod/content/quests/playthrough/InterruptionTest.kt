@@ -75,6 +75,8 @@ class InterruptionTest {
 
     @Test fun GameTestState.`mountain daughter`() = sweep(MountainDaughterPlaythroughTest::class)
 
+    @Test fun GameTestState.`dragon slayer ii`() = sweep(DragonSlayerIIPlaythroughTest::class)
+
     /*
      * ESC-3: the other playthroughs, swept in groups as each group's quests are fixed (a group is
      * added here only once it is green). A quest whose plain test is disabled is skipped.
@@ -351,12 +353,11 @@ class InterruptionTest {
      */
     private fun GameTestState.sweep(
         type: KClass<*>,
-        skip: Map<String, String> = emptyMap(),
         mayLose: Set<String> = emptySet(),
         spare: List<SpareItem> = emptyList(),
         hazards: List<HazardSpend> = emptyList(),
     ) {
-        val tests = enabledPlaythroughTests(type).filter { it.name !in skip }
+        val tests = enabledPlaythroughTests(type)
         check(tests.isNotEmpty()) { "${type.simpleName} has no enabled playthrough test" }
         val failures = ArrayList<String>()
         val baselineFailed = ArrayList<String>()

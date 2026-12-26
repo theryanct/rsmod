@@ -17,7 +17,10 @@ progress var and scroll obj as literal `find(...)` refs in the anchor's refs obj
 `startup()` calls `with(spec) { bind(QUEST_DEF, "<key>", Anchor::class.java) }` (QuestSpecRunner).
 Named hooks are registered by the anchor too: build a `QuestSpecHooks()` with
 `action("name") { npc -> ... }` / `predicate("name") { player -> ... }` and pass it to `bind`;
-every name in `[quest] hooks` must be registered (the boot fails otherwise). The anchor keeps QuestAudit attribution,
+every name in `[quest] hooks` must be registered (the boot fails otherwise). `action("name", ClickedLoc) { loc -> ... }`
+(2026-12-26) is an action that takes the clicked loc (a puzzle's plinth, a door by its tile): only an `[[interact]]`
+loc rule may run it, and one run from a talk, an npc or a held-item rule fails the bind. `rewrite("[token]") { player ->
+... }` stands for a transcript placeholder in the spec's lines (one in no line fails the bind). The anchor keeps QuestAudit attribution,
 BuiltQuests and the playthrough's script list unchanged.
 
 **Built so far (v3).** The loader rejects anything not yet built, so a spec never carries
@@ -170,11 +173,27 @@ One block per npc group: `npcs = [...]` (cache; every multinpc child that carrie
   - `when`: conditions. `section`: the transcript section to run. `then`: actions after it.
   - `after = [{ if = "...", do = [...] }]`: checked after `section` (e.g. the hand-in that follows
     "If the player already has all four beads").
+  - `marks = { "<line>" = ["set_state:<n>"] }` (extension 7): resume points inside `section`. When
+    that line is spoken, the stage moves to n (forward only: a higher stage stays). Only `set_state`,
+    and only on a rule with `section`. Each line must be in the section (else the boot fails).
+  - `from = "<line>"` (extension 7): run `section` from this line on (it, its following lines, then
+    outward what follows each enclosing branch). The line must be in the section exactly once. For the
+    Transcript's "Talking ... after starting ..." resumes of a chat that was closed part-way.
+  - `until = "<line>"` (2026-12-26): run `section` up to and including this line, then stop: a scene that
+    breaks part-way (a teleport, a new place), its rest picked up by a later talk's `from`. The line must be
+    one of the section's own (top-level) lines, said once; not with `from`, and only on a rule with `section`.
+  - `before = [...]` (2026-12-26): actions run before `section`: where the chat happens (a teleport into
+    the scene's room). Only `tele`, `spawn`, `despawn` and `mes` (nothing a closed chat could lose), and
+    only on a rule with `section`.
   - `authored = { mood = "happy", text = "..." }`: a line the Wiki has none for, instead of
     `section` (`# Authored (not Wiki).`). Only for post-quest chatter.
 - `[talk.conditions]`: transcript `cond` text → predicate (the dialogue's branch lines).
 - `[talk.options]`: transcript option label → actions (e.g. `"Yes." = ["set_state:1"]`).
 - `[talk.visible]`: option label → predicate (hide an option until it applies).
+- `[talk.speakers]` (2026-12-26): `<transcript speaker> = "<npc>"` for this talk's sections only, over the
+  quest's `[speakers]`: a scene whose people are other npcs of the same names (the vault's Dallas, the
+  Varrock meeting's leaders). Each npc must exist and each name must say a line (the bind fails).
+  `[interact.speakers]` is the same for an `[[interact]]` (a scene that starts at a door).
 
 ## `[speakers]` (v5 extension 6, 2026-12-22)
 
@@ -209,6 +228,9 @@ are not built yet. A combination another plugin already binds fails the boot (fa
   `section`; then `last` + `then` when every item is marked, else `another`. Call it from a
   `[[talk]]` rule (`when = ["can_hand_in:<key>"]`); use_items on that talk covers item-on-npc.
 - `diary`: `{ task = "LumbKeldagrimTrain", on = "hook:<name>" | "loc:<loc>" | "npc:<npc>" , when = [...] }`.
+- `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds.
+  `do` takes var actions only (set_state, which moves the stage forward only; set_flag, clear_flag, set_var,
+  add_var), at once, then lines (section, mes); anything else fails the load.
 
 ## `[[external]]` (v5)
 
@@ -285,3 +307,12 @@ symbols are on different decks).
   a talk's menus out (`action end`, else the first option that doesn't loop back) when the spec names no option.
 - 5 (2026-12-22, extension 6, worker 2): additive. `[speakers]` (speaker name → npc chathead for
   multi-npc sections): loader + BUILT_TABLES + bind checks (npc exists, name speaks) + speclint `sym`.
+- 5 (2026-12-26, extension 7): additive. `[[talk.rules]]` `marks` (line -> `set_state:<n>`, forward only) and
+  `from` (run the section from a line); bind fails on a missing line or a `from` not said exactly once
+  (QuestSpecs.resumeErrors). Hooks get `onLine`.
+- 5 (2026-12-26, extension 8): additive. `[[kills]]` (an npc death credits its hero: var actions at once, then lines);
+  hooks `rewrite("[token]")` (a transcript placeholder; bind fails on a token in no line) and `action("name", ClickedLoc)` (an action
+  that takes the clicked loc; bind fails when one runs from anything but an `[[interact]]` loc rule). Talk rules' `until`
+  (stop a section after one of its own lines; refused on no or two matches, inside a menu, with `from` or without a
+  section), `before` (tele/spawn/despawn/mes ahead of the section) and `[talk.speakers]` / `[interact.speakers]` (one
+  talk's or interact's own chatheads over `[speakers]`).

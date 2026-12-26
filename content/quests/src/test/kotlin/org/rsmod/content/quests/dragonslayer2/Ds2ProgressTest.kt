@@ -55,5 +55,6 @@ class Ds2ProgressTest {
             DragonSlayerII.MEETING_DONE to "talkToBobAfterDiningRoom",
             DragonSlayerII.TO_THE_FLEET to "takeBoatToUngael",
             DragonSlayerII.FINISHING to "talkToAlecToFinish",
+            DragonSlayerII.ALEC_TOLD to "talkToAlecToFinish",
         )
 }
