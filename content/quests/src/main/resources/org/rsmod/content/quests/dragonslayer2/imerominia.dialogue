@@ -1,0 +1,97 @@
+# Generated from the OSRS Wiki page "Transcript:Imerominia" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello. What do you do here?
+1	line	Imerominia	Hello. My name is Imerominia and I'm the library horologist.
+1	option	Horologist? What does that mean?
+2	line	Player	Horologist? What does that mean?
+2	line	Imerominia	Horology is the study and measurement of time. Specifically, I study how time and dates have been historically recorded.
+2	line	Imerominia	For example, the date convention in Great Kourend is to state the number of days and decades since the signing of the Royal Accord of Twill.
+2	line	Player	Days and decades? That's a bit confusing.
+2	line	Imerominia	Yes, it's an interesting convention. Truth be told, most in the kingdom prefer to use the same date format as you'll find used elsewhere.
+2	line	Imerominia	However, as this is the Historical Archive, we stick to the dates used historically within Kourend.
+2	option	Tell me more about the Royal Accord of Twill.
+3	line	Player	Tell me more about the Royal Accord of Twill.
+3	line	Imerominia	The Royal Accord of Twill was signed by the rulers of each of the houses 139 decades ago, following the great famine.
+3	line	Imerominia	The Accord declared that each house will, in turn, rule the Kingdom of Great Kourend for one decade in rotation, based on lots drawn.
+3	cond	If the player has not completed A Kingdom Divided:
+4	line	Imerominia	You may find a book in the Grand Library with further information. Is there anything else I can help you with?
+4	option	Is the Royal Accord of Twill still honoured today?
+5	line	Player	Is the Royal Accord of Twill honoured today?
+5	line	Imerominia	Our kingdom has advanced somewhat over the many decades since the Accord. Though some parts of the Accord remain intact, the Kourend Council now rules Great Kourend.
+5	line	Player	Was the Accord ever breached?
+5	line	Imerominia	Indeed it was. In the 13th decade, King Shayzien III seized control of Kourend using the military under his command.
+5	line	Imerominia	The full set of laws within the Accord haven't been followed since. However, some of them were reinstated in the 47th decade, by King Byrne I.
+5	line	Player	Fascinating. What happened during that time?
+5	line	Imerominia	During the 20th decade, King Shayzien VI married the daughter of Lord Hosidius. Four decades later their son was crowned king.
+5	line	Imerominia	He took the name King Hosidius IV in an attempt to distance the family from the breaking of the Royal Accord of Twill.
+5	line	Imerominia	King Hosidius IV followed by his son, King Hosidius V ruled Kourend until the early days of the 33rd decade.
+5	line	Imerominia	It was then that King Shayzien VII took control of the kingdom. His rule was a notably violent one.
+5	line	Imerominia	King Shayzien VII was killed some five decades later during the Battle of the Concourse. He was succeeded by the dark mage, Xeric.
+5	line	Imerominia	Xeric ruled Kourend for more than ten dark decades using an army of lizardmen. This time period was known as the Age of Strife.
+5	line	Imerominia	Xeric was eventually killed during the 47th decade and succeeded by King Byrne I.
+5	option	Can you tell me more about Xeric?
+6	line	Player	Can you tell me more about Xeric?
+6	line	Imerominia	Ah, I do not have much more information on him. You should speak to Ektheme, our Xerician expert.
+6	line	Player	Thanks.
+6	action	end
+5	option	So what is today's date?
+6	action	below
+5	option	Goodbye.
+6	action	below
+4	option	So what is today's date?
+5	action	below
+4	option	No thanks.
+5	line	Player	No thanks.
+5	action	end
+3	cond	If the player has completed A Kingdom Divided:
+4	line	Imerominia	The Royal Accord of Twill no longer plays much part in the rulership of Kourend. It was breached in the 13th decade when King Shayzien III seized control of the kingdom. It hasn't been honoured since.
+4	line	Imerominia	That said, it was the basis for Rose's Accord, which sets out how the kingdom is currently ruled today. As decreed in Rose's Accord, the Hosidius family are now the royal family of Kourend.
+4	line	Imerominia	We have the original Royal Accord of Twill safely stored here. Although it's not available for public viewing, there are copies available within the Grand Library. Is there anything else I can help you with?
+4	option	So what is today's date?
+5	action	below
+4	option	No thanks.
+5	action	above
+2	option	So what is today's date?
+3	line	Player	So what is today's date?
+3	line	Imerominia	I'm afraid I lose track of which day it is... but we are in the 141st decade.
+3	line	Player	So that means the Accord was signed almost 1,410 years ago?
+3	line	Imerominia	That is correct. You seem to have understood our time and date format well.
+3	action	end
+2	option	What about the time before the Accord was signed?
+3	line	Player	What about the time before the Accord was signed?
+3	line	Imerominia	Very little is known about those ancient times, but we refer to them as decades 'Before Accord', or 'BA' for short.
+3	action	other
+2	option	Goodbye.
+3	action	below
+1	option	Have you ever heard of Camorra?
+2	action	below
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	end
+0	section	During Dragon Slayer II
+1	line	Player	Hello, what do you do here?
+1	line	Imerominia	Hello. My name is Imerominia and I'm the library horologist.
+1	option	Horologist? What does that mean?
+2	action	above
+1	option	Have you ever heard of Camorra?
+2	line	Player	Have you ever heard of Camorra?
+2	cond	If the player has not asked her about Camorra yet:
+3	line	Imerominia	I can't say I have. Who is she?
+3	line	Player	She's a hero from nearly two thousand years ago. I believe she travelled to Kourend during the Dragonkin Conflicts. I was hoping to learn more about her.
+3	line	Imerominia	Two thousand years ago? That's long before the founding of Kourend. I'm afraid we have very few records from those times here.
+3	line	Player	Oh. So you can't help me?
+3	line	Imerominia	I can't but someone might be able to. The five cities of Kourend were founded long before the kingdom itself. Each city has their own historian who might have more information on the early days of their house.
+3	line	Player	Great. Is there a particular city you'd recommend?
+3	line	Imerominia	Hosidius and Shayzien were the two cities founded during the Dragonkin Conflicts. They might be the best ones to start with. The other cities were founded much earlier, during the God Wars.
+3	line	Player	Where can I find the Hosidius and Shayzien historians?
+3	line	Imerominia	Jonathan is the Hosidius historian. He lives west of the Hosidius General Store. Amelia is the Shayzien historian. She lives south west of the Shayzien Pub.
+3	line	Player	Thanks for the help.
+3	action	end
+2	cond	If the player has asked her about Camorra already:
+3	line	Imerominia	I have not. Did you try talking to the Hosidius and Shayzien historians about her.
+3	line	Player	Where can I find them again?
+3	line	Imerominia	Jonathan is the Hosidius historian. He lives west of the Hosidius General Store. Amelia is the Shayzien historian. She lives south west of the Shayzien Pub.
+3	line	Player	Thanks for the help.
+3	action	end
+1	option	Goodbye.
+2	action	above

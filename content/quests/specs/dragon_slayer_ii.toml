@@ -17,7 +17,7 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
 # (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135).
@@ -640,6 +640,72 @@ then = ["mes:Nothing interesting happens."]
 
 # Camorra's key piece (ds2 from 125; its own varbit ds2_zeah, Quest Helper's values): 20 Amelia points to the Shayzien
 # Crypts; 25 the plaque read; 30 the busts placed right; 35 the piece taken. Puzzle parts: Ds2CryptHooks (Ds2Crypt.kt).
+
+# The optional lead-in (Wiki: Veos or Cabin Boy Herbert -> Istoria -> Imerominia -> the historians); none is needed
+# for Amelia. Authored (not Wiki, not Quest Helper): ds2_zeah 5 / 10 / 15 for each asked, only ever raised, so the
+# "again" lines follow; Quest Helper's first value is Amelia's 20.
+[[talk]]
+npcs = ["veos_vis"]
+wants = ["state in 125..134", "var:ds2_zeah<5"]
+
+[[talk.rules]]
+when = ["state in 125..134", "var:ds2_zeah<5"]
+section = "Talking to Veos/Cabin Boy Herbert"
+
+[talk.options]
+# Veos's boat, as his own talk sails it (Client of Kourend's VeosTravel).
+"Can you take me somewhere?" = ["hook:veos_travel"]
+"Have you ever heard of Camorra?" = ["set_var:ds2_zeah=5"]
+
+[[talk]]
+npcs = ["veos_vis"]
+wants = ["state in 125..134", "var:ds2_zeah>=5", "var:ds2_zeah<20"]
+
+[[talk.rules]]
+when = ["state in 125..134", "var:ds2_zeah>=5", "var:ds2_zeah<20"]
+section = "Talking to them again"
+
+[talk.options]
+"Can you take me somewhere?" = ["hook:veos_travel"]
+
+[[talk]]
+npcs = ["raidquest_library_historian_2op", "raidquest_library_historian_3op"]
+wants = ["state in 125..134", "var:ds2_zeah<10"]
+
+[[talk.rules]]
+when = ["state in 125..134", "var:ds2_zeah<10"]
+section = "Talking to Istoria"
+
+[talk.options]
+# Her other topics: her own talk.
+"What is this place?" = ["hook:talk_elsewhere"]
+"What do you do here?" = ["hook:talk_elsewhere"]
+"How do I get out of here?" = ["hook:talk_elsewhere"]
+"Do you know anything about Camorra?" = ["set_var:ds2_zeah=10"]
+
+[[talk]]
+npcs = ["raidquest_library_horologist"]
+wants = ["state in 125..134", "var:ds2_zeah<15"]
+
+[[talk.rules]]
+when = ["state in 125..134", "var:ds2_zeah<15"]
+section = "Talking to Imerominia"
+
+[talk.options]
+# Her other topic: her own (standard) talk.
+"Horologist? What does that mean?" = ["hook:talk_elsewhere"]
+"Have you ever heard of Camorra?" = ["set_var:ds2_zeah=15"]
+
+[[talk]]
+npcs = ["raidquest_library_horologist"]
+wants = ["state in 125..134", "var:ds2_zeah>=15", "var:ds2_zeah<20"]
+
+[[talk.rules]]
+when = ["state in 125..134", "var:ds2_zeah>=15", "var:ds2_zeah<20"]
+section = "Talking to Imerominia again"
+
+[talk.options]
+"Horologist? What does that mean?" = ["hook:talk_elsewhere"]
 
 [[talk]]
 npcs = ["shayzien_historian"]
