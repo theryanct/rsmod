@@ -63,6 +63,11 @@ class BossElementalWeaknessTest {
                 // Vorkath.infobox's one weakness field covers Dragon Slayer II's form too.
                 Triple("vorkath_quest", CombatSpellAttributes.FireSpell, 40),
                 Triple("vorkath_spawn", CombatSpellAttributes.FireSpell, 50),
+                // Galvek's one weakness field covers his four forms.
+                Triple("galvek_fire", CombatSpellAttributes.WaterSpell, 40),
+                Triple("galvek_wind", CombatSpellAttributes.WaterSpell, 40),
+                Triple("galvek_water", CombatSpellAttributes.WaterSpell, 40),
+                Triple("galvek_earth", CombatSpellAttributes.WaterSpell, 40),
                 Triple("snakeboss_boss_ranged", CombatSpellAttributes.FireSpell, 50),
                 Triple("snakeboss_boss_melee", CombatSpellAttributes.FireSpell, 50),
                 Triple("snakeboss_boss_magic", CombatSpellAttributes.FireSpell, 50),
