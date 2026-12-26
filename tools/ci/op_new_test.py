@@ -674,9 +674,9 @@ with open(os.path.join(HERE_ROOT, o.SPEC_KT), encoding="utf-8", newline="") as f
     SECOND = second_count(f.read())
 print(f"real BossSpec.kt: the second count reads {len(SECOND) if SECOND is not None else None} keys")
 want("real BossSpec.kt: BossSpecFiles.all reads the second count's keys (no number set by hand), each file there; the"
-     " six drafts are not in it",
+     " five drafts are not in it",
      counts_agree(REAL_KEYS, SECOND) and all(os.path.isfile(os.path.join(HERE_ROOT, o.SPECS, k + ".toml")) for k in REAL_KEYS)
-     and not {"commander_zilyana", "general_graardor", "kreearra", "kril_tsutsaroth", "vorkath", "zulrah"} & set(REAL_KEYS))
+     and not {"commander_zilyana", "general_graardor", "kreearra", "kril_tsutsaroth", "vorkath"} & set(REAL_KEYS))
 # The real declaration's shape, pinned (12-24 review 2): op_new reads one exact shape, so a change of it on the tree
 # must show here first, by name, not as a silent "no spec counts".
 with open(os.path.join(HERE_ROOT, o.SPEC_KT), encoding="utf-8") as f:
