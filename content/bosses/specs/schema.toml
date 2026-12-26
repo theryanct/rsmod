@@ -39,6 +39,7 @@ shielded_by = { type = "list", source = "person" }
 heal_percent = { type = "int", source = "wiki" }
 hp_scaled = { type = "table", source = "wiki", keys = ["attack", "strength", "defence", "magic", "ranged"] }
 undying = { type = "bool", source = "person" }
+flat_armour = { type = "int", source = "person" }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
@@ -200,3 +201,13 @@ floor_warn_ticks_3 = { type = "int", source = "estimate", probe = '(?is)(?:blue|
 floor_cycle_ticks_3 = { type = "int", source = "estimate", probe = '(?is)orange.{0,160}?(?:for|lasts?) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 floor_damage_min = { type = "int", source = "estimate", probe = '(?is)orange tiles?.{0,200}?(\d+) ?(?:-|to) ?\d+ damage' }
 floor_damage_max = { type = "int", source = "estimate", probe = '(?is)orange tiles?.{0,200}?\d+ ?(?:-|to) ?(\d+) damage' }
+freeze_ticks = { type = "int", source = "estimate", probe = '(?is)weapon freeze.{0,300}?(?:lasts?|for) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+block_punches = { type = "int", source = "estimate", probe = '(?is)block of ice.{0,200}?(\d+) (?:punches|hits)' }
+shard_every_ticks = { type = "int", source = "estimate", probe = '(?is)shards? of ice.{0,200}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+shard_land_ticks = { type = "int", source = "estimate", probe = '(?is)shards? of ice.{0,200}?shatter.{0,80}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+shard_max = { type = "int", source = "estimate", probe = '(?is)shards? of ice.{0,200}?up to (\d+) damage' }
+shards_around = { type = "int", source = "estimate", probe = '(?is)(\d+) shards? of ice' }
+storm_ticks = { type = "int", source = "estimate", probe = '(?is)frost storm.{0,300}?(?:lasts?|for) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+storm_spawn_ticks = { type = "int", source = "estimate", probe = '(?is)(?:winter|freezing) storms?.{0,200}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+storm_max = { type = "int", source = "estimate", probe = '(?is)(?:winter|freezing) storms?.{0,200}?up to (\d+) damage' }
+braziers_curse_percent = { type = "int", source = "estimate", probe = '(?is)both braziers.{0,200}?(\d+%|half|a portion)' }
