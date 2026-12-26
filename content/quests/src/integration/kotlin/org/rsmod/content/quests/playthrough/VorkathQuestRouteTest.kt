@@ -42,8 +42,8 @@ class VorkathQuestRouteTest {
     /**
      * A player in Dragon Slayer II between Brundt's word and the quest's own Vorkath (`ds2` at the keys, `ds2_frem`
      * TALKED until DEFEATED) climbs the chunks to the quest's Vorkath, awake, with no boss Vorkath beside him. Hurt, he
-     * is left by the chunks and the boat to Rellekka (the boat stands outside the crater): he goes, and Torfinn's op3 and
-     * the chunks find him again awake at full health. Once he is defeated in the quest, the chunks lead to the boss's
+     * is left by the chunks and the boat to Rellekka (the boat stands outside the crater): he goes, and Torfinn's talk ("I'm ready.":
+     * at ds2_frem TALKED he shows torfinn_no_travel, Talk-to only) and the chunks find him again awake at full health. Once he is defeated in the quest, the chunks lead to the boss's
      * Vorkath, asleep.
      */
     @Test
@@ -105,7 +105,8 @@ class VorkathQuestRouteTest {
                         check(quest.isEmpty()) { "the quest's Vorkath stayed after the boat: ${quest.map { it.coords }}" }
                         check(player.vars[cacheTypes.varbits.values.first { it.internalName == FREM }] == Ds2Ungael.TALKED) { "ds2_frem moved" }
                     }
-                    npcOp(TORFINN, "Ungael", at = TORFINN_AT, expectDialogue = false)
+                    // At ds2_frem TALKED the client shows torfinn_no_travel (Talk-to only): the quest's offer, as Ds2Ungael's talkTorfinn.
+                    talk("torfinn_no_travel", at = TORFINN_AT, options = listOf("I'm ready."))
                     expectNear(UNGAEL, radius = 2, walkable = true)
                     climbIn()
                     server("back: the quest's Vorkath awake at full health") { player ->
