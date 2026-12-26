@@ -42,6 +42,7 @@ undying = { type = "bool", source = "person" }
 flat_armour = { type = "int", source = "person" }
 hit_hook = { type = "string", source = "person" }
 hit_hook_raises = { type = "bool", source = "person" }
+prayer_switch = { type = "table", source = "wiki", keys = ["in_a_row", "say"] }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
@@ -110,6 +111,8 @@ transform = { type = "npc", source = "person" }
 attacks = { type = "list", source = "person" }
 on_enter = { type = "string", source = "person" }
 speed = { type = "int", source = "wiki" }
+at = { type = "list", source = "person" }
+reset_defence = { type = "bool", source = "wiki" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }

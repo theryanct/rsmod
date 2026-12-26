@@ -229,7 +229,13 @@ constructor(
         val vorkath: Boolean = false,
         /** Vorkath's table no higher than this (Dragon Slayer II's Vorkath: his quest Infobox's 72). */
         val vorkathCap: Int = Int.MAX_VALUE,
+        /** Galvek's table ([GalvekFire]) instead of these max hits; like Vorkath's, only as a boss template attack. */
+        val galvek: Boolean = false,
     ) {
+        /** A fire that always flies, next to the player too, each with its own projectile (Vorkath's, Galvek's). */
+        val flies: Boolean
+            get() = vorkath || galvek
+
         fun maxHit(shield: Boolean, prayer: Boolean, antifire: Antifire): Int {
             val usePrayer = prayer && magicPrayer != null
             val base =
@@ -312,10 +318,10 @@ constructor(
         npc.anim(anim ?: DragonfireSeqs.breath)
         var delay = 1
         var defendDelay = 0
-        // Vorkath's fires always fly (each its own projectile), next to the player too.
+        // Vorkath's and Galvek's fires always fly (each its own projectile), next to the player too.
         if (unseen != null) {
             delay = unseen
-        } else if (!kind.vorkath && NpcAttackChoosers.meleeReach(npc, target)) {
+        } else if (!kind.flies && NpcAttackChoosers.meleeReach(npc, target)) {
             npc.spotanim(DragonfireSpots.breath, height = BREATH_HEIGHT)
         } else {
             val (serverDelay, clientDelay) =
@@ -325,10 +331,16 @@ constructor(
         }
         val fire = projectile?.internalName
         val less = if (kind.vorkath && fire != null && fire in VorkathFire.LESSER) VorkathFire.LESS else 0
-        val damage = if (kind.vorkath) rollVorkathBreath(npc, target, random, accuracy, less, kind.vorkathCap) else rollBreath(kind, npc, target, random, accuracy)
+        val damage =
+            when {
+                kind.vorkath -> rollVorkathBreath(npc, target, random, accuracy, less, kind.vorkathCap)
+                kind.galvek -> rollGalvekBreath(npc, target, random, accuracy)
+                else -> rollBreath(kind, npc, target, random, accuracy)
+            }
         target.queueHit(npc, delay, HitType.Typeless, damage)
-        if (kind.vorkath && fire == VorkathFire.CORRUPTING) {
-            // "Deactivates all prayers upon impact": as the hit lands (its delay), not as it is breathed.
+        if (kind.flies && fire == VorkathFire.CORRUPTING) {
+            // "Deactivates all prayers upon impact" (Vorkath's purple; Galvek's pink "disables prayers on impact"): as
+            // the hit lands (its delay), not as it is breathed.
             val off = {
                 if (target.isSlotAssigned) {
                     target.disablePrayers()
@@ -337,9 +349,16 @@ constructor(
             }
             if (delay <= 0) off() else worldQueues.add(delay) { off() }
         }
-        target.combatPlayDefendAnim(types.objs, defendDelay)
+        // An anim's delay is at most 254 client cycles: a long flight (Galvek's from 21 tiles, 46 + 10 a tile) is capped
+        // there, the hit's time and damage unchanged (it threw before, and the attack ended with no target).
+        target.combatPlayDefendAnim(types.objs, minOf(defendDelay, MAX_DEFEND_DELAY))
         eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Typeless, damage))
         return delay
+    }
+
+    public companion object {
+        /** The largest delay an anim takes (the engine refuses one above it). */
+        public const val MAX_DEFEND_DELAY: Int = 254
     }
 }
 
@@ -356,6 +375,59 @@ private fun rollVorkathBreath(npc: Npc, target: Player, random: GameRandom, accu
     val max = maxOf(0, minOf(cap, VorkathFire.maxHit(shield, wyvern, magicPrayer, antifire(target), resisted)) - less)
     target.mes(if (resisted) "You manage to resist some of the dragon fire!" else "You're horribly burnt by the dragon fire!")
     return random.of(0..max)
+}
+
+/** Galvek's fire (Wiki "Dragonfire/Galvek"): his table by what the player wears and drank, the messages Vorkath's. */
+private fun rollGalvekBreath(npc: Npc, target: Player, random: GameRandom, accuracy: AccuracyFormulae): Int {
+    val shield = DragonfireObjs.shields.any { invTotalWorn(target, it.id) > 0 }
+    val wyvern = invTotalWorn(target, DragonfireObjs.wyvern_shield.id) > 0
+    val resisted = !accuracy.rollMagicAccuracy(npc, target, random)
+    val max = GalvekFire.maxHit(shield, wyvern, antifire(target), resisted)
+    target.mes(if (resisted) "You manage to resist some of the dragon fire!" else "You're horribly burnt by the dragon fire!")
+    return random.of(0..max)
+}
+
+/**
+ * Wiki: his max hits. Without a shield, by the accuracy roll (failed / resisted): unprotected [UNPROTECTED] (the infobox's
+ * 121, the most his fire can do) / 42,
+ * an antifire 51/27, a super antifire 46/22. With a shield, whatever the roll: an ancient wyvern shield 24, with an
+ * antifire 9, with a super antifire 4; an anti-dragon shield 18, 3, 0. The table has no prayer rows: Protect from Magic
+ * takes nothing off.
+ */
+public object GalvekFire {
+    /**
+     * The infobox's 121: the fire of a player with no shield, no antifire and a failed roll. Only this one; every
+     * protected row ("Dragonfire/Galvek") is its own number, not derived from it.
+     */
+    public const val UNPROTECTED: Int = 121
+
+    internal fun maxHit(shield: Boolean, wyvern: Boolean, antifire: Dragonfire.Antifire, resisted: Boolean): Int {
+        val level =
+            when (antifire) {
+                Dragonfire.Antifire.None -> 0
+                Dragonfire.Antifire.Regular -> 1
+                Dragonfire.Antifire.Super -> 2
+            }
+        return when {
+            shield -> intArrayOf(18, 3, 0)[level]
+            wyvern -> intArrayOf(24, 9, 4)[level]
+            resisted -> intArrayOf(42, 27, 22)[level]
+            else -> intArrayOf(UNPROTECTED, 51, 46)[level]
+        }
+    }
+
+    /** [maxHit] by flags (tests and tools). */
+    public fun maxHit(shield: Boolean, wyvern: Boolean, regularAntifire: Boolean, superAntifire: Boolean, resisted: Boolean): Int =
+        maxHit(
+            shield,
+            wyvern,
+            when {
+                superAntifire -> Dragonfire.Antifire.Super
+                regularAntifire -> Dragonfire.Antifire.Regular
+                else -> Dragonfire.Antifire.None
+            },
+            resisted,
+        )
 }
 
 /** Wiki "Dragonfire/Vorkath": his max hits by what the player wears, prays and drank. */
@@ -484,8 +556,8 @@ public object DragonfireRules {
     /** Whether [npc] has a fire that [DragonfireAttack] can use. */
     public fun breathes(npc: String): Boolean = rows[npc].let { it != null && it != "kbd" }
 
-    /** The Vorkath families: named by a boss spec only, never by a row. */
-    private val VORKATH_FAMILIES = setOf("vorkath", "vorkath_quest")
+    /** The families named by a boss spec only, never by a row (Vorkath's, Galvek's). */
+    private val VORKATH_FAMILIES = setOf("vorkath", "vorkath_quest", "galvek")
 
     /** npc to family name, in file order. */
     public val rows: Map<String, String>
@@ -525,6 +597,7 @@ public object DragonfireRules {
                 else -> Dragonfire.Antifire.None
             }
         if (family.vorkath) return minOf(family.vorkathCap, VorkathFire.maxHit(shield, wyvern = false, prayer, antifire, resisted = false))
+        if (family.galvek) return GalvekFire.maxHit(shield, wyvern = false, antifire, resisted = false)
         return family.maxHit(shield, prayer, antifire)
     }
 }
@@ -591,6 +664,17 @@ internal object DragonfireData {
             vorkathCap = 72,
         )
 
+    /** Galvek: his numbers are [GalvekFire]'s; these fields aren't read for him. */
+    private val GALVEK =
+        Dragonfire.Family(
+            unprotected = GalvekFire.UNPROTECTED,
+            shield = 18,
+            magicPrayer = null,
+            shieldAndPrayer = 18,
+            chance = 1,
+            galvek = true,
+        )
+
     /** Vorkath: his numbers are [VorkathFire]'s; these fields aren't read for him. */
     private val VORKATH =
         Dragonfire.Family(
@@ -617,7 +701,7 @@ internal object DragonfireData {
 
     /** Every family by name; "vorkath" is named by his spec only (no row: he never breathes with the shared anim). */
     val byFamily: Map<String, Dragonfire.Family> by lazy {
-        mapOf("chromatic" to CHROMATIC, "metallic" to METALLIC, "elvarg" to ELVARG, "kbd" to KBD, "vorkath" to VORKATH, "vorkath_quest" to VORKATH_QUEST)
+        mapOf("chromatic" to CHROMATIC, "metallic" to METALLIC, "elvarg" to ELVARG, "kbd" to KBD, "vorkath" to VORKATH, "vorkath_quest" to VORKATH_QUEST, "galvek" to GALVEK)
     }
 
     val families: Map<String, Dragonfire.Family> by lazy {

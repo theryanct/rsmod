@@ -75,6 +75,9 @@ public data class SoloScale(val hpPercent: Int, val healPercent: Int, val damage
  */
 public data class TopDamageReward(val count: Int, val remains: String, val ticks: Int)
 
+/** `prayer_switch`: [inARow] hits of one style in a row and he protects it, saying one of [say] (none: he says nothing). */
+public data class SpecPrayerSwitch(val inARow: Int, val say: List<String>)
+
 /** [hurtBy]: the kinds of attack that hurt the boss while he shows [npc] (schema.toml has the names). */
 public data class SpecForm(val npc: String, val hurtBy: List<String>)
 
@@ -141,6 +144,11 @@ public data class SpecNpc(
      * with `hit_hook`. False = the hook may only lower it.
      */
     val hitHookRaises: Boolean = false,
+    /**
+     * `prayer_switch`: he prays against nothing at first; once a player hits him with one style [SpecPrayerSwitch.inARow]
+     * times in a row he protects that style ([org.rsmod.content.bosses.toolkit.BossStreakPrayer]). Null = none.
+     */
+    val prayerSwitch: SpecPrayerSwitch? = null,
 ) {
     /** [main] and [spawnsAs]: the base npcs fought as this boss. */
     val fought: List<String>
@@ -294,6 +302,7 @@ public object BossSpecFiles {
             "leviathan",
             "vorkath",
             "zulrah",
+            "galvek",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
@@ -358,6 +367,7 @@ public object BossSpecFiles {
             "elvarg",
             "dad",
             "jungle_demon",
+            "mezan",
             "vorkath_quest",
             "robert_the_strong",
         )
@@ -443,6 +453,14 @@ public object BossSpecLoader {
                     hitHookRaises =
                         npc["hit_hook_raises"]?.let { it as? Boolean ?: throw BossSpecException("[npc] hit_hook_raises is true or false: $it") }
                             ?: false,
+                    prayerSwitch =
+                        npc["prayer_switch"]?.let { raw ->
+                            val t = raw as? Map<*, *> ?: throw BossSpecException("[npc] prayer_switch is a table: $raw")
+                            SpecPrayerSwitch(
+                                inARow = (t["in_a_row"] as? Number)?.toInt() ?: throw BossSpecException("[npc] prayer_switch needs in_a_row, a number"),
+                                say = (t["say"] as? List<*>).orEmpty().map { it as? String ?: throw BossSpecException("[npc] prayer_switch.say is text: $it") },
+                            )
+                        },
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
