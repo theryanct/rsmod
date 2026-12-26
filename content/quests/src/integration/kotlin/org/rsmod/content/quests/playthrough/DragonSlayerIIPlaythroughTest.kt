@@ -780,6 +780,11 @@ class DragonSlayerIIPlaythroughTest {
                 locOp("ds2_map_chest_1", "Search", near = CHEST_1)
                 expectMessage("You find 5 map pieces.")
                 closedAndRelogged(DragonSlayerII.PUZZLE, "dallas_jones_fossil_island", DALLAS_HOUSE)
+                // Closed after "Let's do it!", then "Not right now.": the map stays shut.
+                talk("dallas_jones_fossil_island", at = DALLAS_HOUSE, options = listOf("Let's do it!"), closeAt = CloseAt.AfterPages(0))
+                talk("dallas_jones_fossil_island", at = DALLAS_HOUSE, options = listOf("Not right now."))
+                expectHeard("Fair enough. Let me know when you're ready.")
+                server("the map stays shut", keepModal = true) { player -> check(player.ui.modals.isEmpty()) { "a modal is open: ${player.ui.modals}" } }
                 // 45's step: "Let's do it!" opens the map once the chat ends (after the player's own line).
                 talk("dallas_jones_fossil_island", at = DALLAS_HOUSE, options = listOf("Let's do it!"))
                 expectHeard("Let's do it!")
@@ -1035,7 +1040,9 @@ class DragonSlayerIIPlaythroughTest {
     /** At [state]: [npc]'s talk closed at its first page or menu, a relog, and the stage is still [state]. */
     private fun PlaythroughBuilder.closedAndRelogged(state: Int, npc: String, at: CoordGrid, scripted: Boolean = false) {
         setVarbit("ds2", state)
-        talkAndClose(npc, closeAfter = 0, at = at, scripted = scripted)
+        // talk (not talkAndClose): a scripted npc is the quest's live spawn, clicked as it stands (talkAndClose would
+        // stage a second one that outlives every relog).
+        talk(npc, at = at, scripted = scripted, closeAt = CloseAt.AfterPages(0))
         expectState(state)
         relog()
         expectState(state)
