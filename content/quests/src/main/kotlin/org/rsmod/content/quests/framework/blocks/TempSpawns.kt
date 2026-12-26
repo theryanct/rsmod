@@ -5,13 +5,18 @@ import jakarta.inject.Singleton
 import java.util.concurrent.ConcurrentHashMap
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.config.refs.varns
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.npc.vars.intVarn
+import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcType
@@ -41,7 +46,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - [killed] (v5 extension 11): which of the player's keys really died since [forget] last cleared them (a round's
  *   start); a despawn never counts, the owner's logout clears them;
  * - `aggro` (v5 extension 11, off by default): the spawn goes for its owner, only them, once they are that many tiles
- *   from it on its level with line of sight and not in a chat, a jump or a scene (a modal or a delay).
+ *   from it on its level with line of sight and not in a chat, a jump or a scene (a modal or a delay);
+ * - `ownerOnly` (v5 extension 11, off by default): nobody but its owner fights it. Each tick it is held as in combat
+ *   with them (single combat then refuses anyone else: "Someone else is fighting that."), and [refuseHit], its type's
+ *   hit rule, lands nothing from anyone else (an area spell, a thrall, a cannon) and gives it back to its owner.
  */
 @Singleton
 public class TempSpawns
@@ -52,7 +60,11 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val worldQueues: WorldQueueList,
     private val rayCast: RayCastValidator,
+    private val players: PlayerList,
 ) {
+    private var Npc.aggressivePlayer by typePlayerUidVarn(varns.aggressive_player)
+    private var Npc.lastCombat: Int by intVarn(varns.lastcombat)
+
     private class Entry(
         val npc: Npc,
         val owner: Long,
@@ -62,6 +74,7 @@ constructor(
         val type: NpcType,
         val at: CoordGrid,
         val lifetime: Int,
+        val ownerOnly: Boolean = false,
     )
 
     // transient: a round's kills, lost with the round (a logout, or its start again), as the Wiki's checkpoints lose the part.
@@ -83,16 +96,18 @@ constructor(
         onGone: (Player) -> Unit = {},
         aggro: Int? = null,
         keep: Boolean = false,
+        ownerOnly: Boolean = false,
     ): Npc {
         val id = player.ownerKey to key
         live[id]?.let { if (it.npc.isSlotAssigned) return it.npc }
         checkGone(player, key)
         val npc = Npc(npcTypes[type], at)
         npcRepo.add(npc, lifetime)
-        val entry = Entry(npc, player.ownerKey, key, onKilled, onGone, type, at, lifetime)
+        val entry = Entry(npc, player.ownerKey, key, onKilled, onGone, type, at, lifetime, ownerOnly)
         live[id] = entry
+        if (ownerOnly) claim(npc, player)
         if (attack) npc.opPlayer2(player, aiInteractions)
-        if (aggro != null || keep) tend(entry, player, aggro, keep)
+        if (aggro != null || keep || ownerOnly) tend(entry, player, aggro, keep)
         return npc
     }
 
@@ -133,17 +148,37 @@ constructor(
                 if (!keep || !owner.isSlotAssigned) return@add
                 val again = Npc(npcTypes[entry.type], entry.at)
                 npcRepo.add(again, entry.lifetime)
-                val next = Entry(again, entry.owner, entry.key, entry.onKilled, entry.onGone, entry.type, entry.at, entry.lifetime)
+                val next = Entry(again, entry.owner, entry.key, entry.onKilled, entry.onGone, entry.type, entry.at, entry.lifetime, entry.ownerOnly)
                 live[id] = next
                 tend(next, owner, range, keep)
                 return@add
             }
             if (npc.hitpoints <= 0) return@add
+            if (entry.ownerOnly) claim(npc, owner)
             if (range != null && sees(npc, owner, range) && (npc.interaction as? InteractionPlayer)?.target !== owner) {
                 npc.opPlayer2(owner, aiInteractions)
             }
             tend(entry, owner, range, keep)
         }
+    }
+
+    /** Holds [npc] as in combat with [owner] (as the finale's bosses are): fighting them, the lock is fresh too. */
+    private fun claim(npc: Npc, owner: Player) {
+        if (!owner.isSlotAssigned) return
+        npc.aggressivePlayer = owner.uid
+        if ((npc.interaction as? InteractionPlayer)?.target === owner) npc.lastCombat = maxOf(npc.lastCombat, owner.currentMapClock)
+    }
+
+    /**
+     * An `ownerOnly` spawn's hit rule (its type's `onModifyNpcHit`, bound by the quest spec runner): a hit from anyone
+     * but its owner lands 0 and it is its owner's again. Other npcs' hits, and any npc not ours, are left alone.
+     */
+    public fun refuseHit(npc: Npc, hit: HitBuilder) {
+        if (!hit.isFromPlayer) return
+        val entry = live.values.firstOrNull { it.npc === npc && it.ownerOnly } ?: return
+        if (hit.sourceSlot?.let { players[it] }?.ownerKey == entry.owner) return
+        hit.damage = 0
+        players.firstOrNull { it.ownerKey == entry.owner }?.let { npc.aggressivePlayer = it.uid }
     }
 
     /** [owner] within [range] of [npc]'s footprint on its level, in its line of sight, and not in a chat, jump or scene. */

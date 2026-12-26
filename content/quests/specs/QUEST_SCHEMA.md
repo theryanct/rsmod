@@ -227,6 +227,9 @@ are not built yet. A combination another plugin already binds fails the boot (fa
 - `spawns`: `{ key, npc, at = [x,z,level], when = [...], despawn_when = [...] }` (TempSpawns, per player).
   Extension 11: `aggro_range = <tiles>` (1..10, a whole number; absent = off): the spawn goes for its owner, only
   them, once they are that close on its level with line of sight and not in a chat, a jump or a scene.
+  `owner_only = true` (extension 11, absent = off): nobody but its owner fights it. In single combat anyone else's
+  Attack or spell is refused ("Someone else is fighting that."); a hit from them that gets past it (an area spell, a
+  thrall, a cannon) lands 0. It is its type's one hit rule: a type another script binds one for refuses at start.
 - `followers`: `{ key, npc, when = [...], max_jump = 12, lost_section = "..." }` (Followers).
 - `passages`: `{ loc, when = [...], refuse = "<section or message>", to = [x,z,level] }` (LockedPassages).
 - `drops`: `{ npc, obj, when = [...], once = true }` (QuestDrops).
@@ -338,6 +341,6 @@ symbols are on different decks).
   kill's actions, each once; without it only the hero, as before. Loader refusals and QuestSpecsTest; speclint reads
   `share` from the loader's built keys and checks no [[interact]] keys. Dragon Slayer II's battle uses both.
 - 5 (2026-12-26, extension 11): additive. `[[kills]] do` may run spawn:/despawn:, `[quest] rounds` (spawn lists the
-  anchor starts by name), the `killed:<spawn key>` predicate and `[[spawns]] aggro_range` (off by default), with
+  anchor starts by name), the `killed:<spawn key>` predicate, `[[spawns]] aggro_range` and `owner_only` (both off by default), with
   `hooks.leaveOn` (a leave hook told logout, login or death). Loader refusals and QuestSpecsTest; a quest without the
   keys behaves as before. Dragon Slayer II's grand ship (185-199) uses them.

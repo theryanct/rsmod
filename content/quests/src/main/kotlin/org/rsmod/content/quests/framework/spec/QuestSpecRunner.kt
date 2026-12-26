@@ -14,6 +14,7 @@ import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
@@ -319,6 +320,11 @@ constructor(
             val applies = { player: Player -> conditions.all { test(bound, player, it) } }
             val block = hooks.leaves.getValue(name)
             QuestLeaveHooks.register(QuestLeaveHooks.Entry(quest, name, applies) { player, moment -> block(player, moment) })
+        }
+        // `owner_only` spawns (v5 ext 11): their type's one hit rule. A type another script binds a hit rule for
+        // already (a boss spec's) can't take it: the game refuses the second binding as it starts.
+        for (type in spec.spawns.filter { it.ownerOnly }.map { it.npc }.distinct()) {
+            onModifyNpcHit(npc(type)) { tempSpawns.refuseHit(npc, hit) }
         }
         hooks.rounds = { player, name, start ->
             val actions = spec.rounds[name] ?: throw QuestSpecException("$key: no [quest.rounds] '$name'")
@@ -779,7 +785,10 @@ constructor(
     /** [key]'s `[[spawns]]` npc for [player]; [keep]: a round's or a kill's, which comes back if it despawns unkilled. */
     private fun spawnFor(bound: Bound, player: Player, key: String, keep: Boolean = false) {
         val s = bound.spec.spawns.first { it.key == key }
-        tempSpawns.spawn(player, s.key, npc(s.npc), CoordGrid(s.at[0], s.at[1], s.at[2]), s.lifetime, attack = s.attack, aggro = s.aggroRange, keep = keep)
+        tempSpawns.spawn(
+            player, s.key, npc(s.npc), CoordGrid(s.at[0], s.at[1], s.at[2]), s.lifetime,
+            attack = s.attack, aggro = s.aggroRange, keep = keep, ownerOnly = s.ownerOnly,
+        )
     }
 
     /** A var by name: varbit first (most quest flags), then varp. */

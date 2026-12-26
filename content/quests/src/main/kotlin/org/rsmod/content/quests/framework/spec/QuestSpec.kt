@@ -202,6 +202,11 @@ public data class QuestSpec(
          * or a scene ([TempSpawns]).
          */
         val aggroRange: Int? = null,
+        /**
+         * `owner_only = true` (v5 extension 11, off by default): nobody but its owner fights it: anyone else's Attack or
+         * spell is refused, and a hit from them that gets past that lands 0 ([TempSpawns]).
+         */
+        val ownerOnly: Boolean = false,
     )
 
     public data class Follower(val key: String, val npc: String, val whenAll: List<String>)
@@ -356,7 +361,6 @@ public object QuestSpecs {
         return tiles
     }
 
-    /** `[[kills]] share`: true or false only. */
     /** `[[spawns]] aggro_range` (v5 extension 11): a whole number of tiles in 1..[MAX_AGGRO_RANGE]; absent = off. */
     private fun aggroRange(it: Map<String, Any?>, errors: MutableList<String>): Int? {
         val raw = it["aggro_range"] ?: return null
@@ -389,6 +393,14 @@ public object QuestSpecs {
         return errors
     }
 
+    /** `[[spawns]] owner_only` (v5 extension 11): true or false only; absent = off. */
+    private fun ownerOnly(it: Map<String, Any?>, errors: MutableList<String>): Boolean {
+        val raw = it["owner_only"] ?: return false
+        if (raw !is Boolean) errors += "[[spawns]] ${it["key"]}: owner_only must be true or false (got $raw)"
+        return raw == true
+    }
+
+    /** `[[kills]] share`: true or false only. */
     private fun shareFlag(it: Map<String, Any?>, errors: MutableList<String>): Boolean {
         val raw = it["share"] ?: return false
         if (raw !is Boolean) errors += "[[kills]] ${it["npc"]}: share must be true or false (got $raw)"
@@ -400,7 +412,7 @@ public object QuestSpecs {
         mapOf(
             "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks", "hook_states", "def_name", "leave_hooks", "rounds"),
             "requirements" to setOf("quests", "skills", "qp", "refuse", "combat"),
-            "spawns" to setOf("key", "npc", "at", "lifetime", "attack", "aggro_range"),
+            "spawns" to setOf("key", "npc", "at", "lifetime", "attack", "aggro_range", "owner_only"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
             "kills" to setOf("npc", "when", "do", "conditions", "share"),
@@ -479,6 +491,7 @@ public object QuestSpecs {
                     lifetime = (it["lifetime"] as? Number)?.toInt() ?: DEFAULT_SPAWN_LIFETIME,
                     attack = it["attack"] as? Boolean ?: false,
                     aggroRange = aggroRange(it, errors),
+                    ownerOnly = ownerOnly(it, errors),
                 )
             }
         val followers = data.tables("followers").map { QuestSpec.Follower(it.str("key"), it.str("npc"), it.strings("when")) }
