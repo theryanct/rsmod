@@ -665,6 +665,40 @@ class ZulrahFightTest {
         }
 
     /**
+     * Up again, her first attack waits [ZulrahScript.SURFACE_TICKS] (an estimate: her attack speed), in each of her three
+     * forms, so a player sees her new form before it comes. Before, she attacked on the tick she surfaced.
+     */
+    @Test
+    fun GameTestState.`up again her first attack waits in every form`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            val surfaced = LinkedHashSet<ZulrahScript.Form>()
+            val early = ArrayList<String>()
+            var ticks = 0
+            while (surfaced != ZulrahScript.Form.entries.toSet() && ticks++ < DIVES_WAIT) {
+                val wasDiving = fight.diving
+                val before = fight.attacks
+                topUp()
+                tick()
+                if (player.isVenomed) player.cureVenom()
+                if (!wasDiving || fight.diving) continue
+                // Her surfacing tick: no attack in it nor before the wait is over.
+                val form = fight.phase.form
+                surfaced += form
+                val attacks = before
+                for (wait in 1 until ZulrahScript.SURFACE_TICKS) {
+                    tick()
+                    ticks++
+                }
+                if (fight.attacks != attacks || fight.stepIndex != 0) early += "as $form at tick $ticks: ${fight.attacks - attacks} attacks"
+            }
+            check(surfaced == ZulrahScript.Form.entries.toSet()) { "she surfaced as $surfaced in $ticks ticks: ${state(boss)}" }
+            check(early.isEmpty()) { "her first attack came before ${ZulrahScript.SURFACE_TICKS} ticks: $early" }
+        }
+
+    /**
      * A player's shot in flight as she dives: as it lands it queues her retaliation (the player attack's
      * `com_retaliate_player`). Under water she makes none: one queued before her dive goes with it, one queued while she
      * is under does nothing; the shot's hit is held and lands once she is up. Without both, the default retaliation

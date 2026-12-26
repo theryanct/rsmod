@@ -310,6 +310,8 @@ constructor(
                 CLOSING
             }
         show(fight, phase)
+        // Her first attack waits as long as one of her attacks would: a player sees her new form before it comes.
+        npc.actionDelay = now + SURFACE_TICKS
         npc.anim(ZulrahSeqs.emerge)
         npc.showAllOps()
         for (args in fight.held) npc.queue(ZulrahQueues.hit, 1, args)
@@ -426,6 +428,8 @@ constructor(
         public const val CAP_MIN: Int = 45
         /** Estimate: the Wiki gives no dive length. */
         public const val DIVE_TICKS: Int = 4
+        /** Estimate: from her surfacing to her first attack; the Wiki gives none, so her attack speed (specs' 3). */
+        public const val SURFACE_TICKS: Int = 3
         /** Estimate: a white orb's flight. */
         public const val ORB_LAND_TICKS: Int = 2
         /** Wiki: 40 seconds. */

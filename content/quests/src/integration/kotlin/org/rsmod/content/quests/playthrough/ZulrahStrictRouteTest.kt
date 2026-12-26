@@ -72,6 +72,9 @@ class ZulrahStrictRouteTest {
                 setVarp("option_nodef", 1)
                 with(KIT) { pack() }
                 give(VENOM_CURE + "4", VENOM_CURE_POTIONS)
+                give(RANGING_POTION, 1)
+                // The combat tab's Rapid (its second stance on a bow): "Rapid" shoots a tick sooner.
+                setVarp("com_mode", RAPID)
                 server("the boss as the Wiki has her, no prayer flicked for the player") { player ->
                     player.setBossDifficulty(BossDifficulty.Normal)
                     player.setBossAutoPrayer(false)
@@ -90,6 +93,8 @@ class ZulrahStrictRouteTest {
                 expectVarbit("snakeboss_info", ZulAndraScript.OFFERED)
                 locOp("snakeboss_boat", "Board", near = BOAT, radius = 2, options = listOf("Yes, let's go."), expectDialogue = true)
                 expectNear(SHRINE_LAND, radius = 0, walkable = true)
+                // Strategies' inventory: one Divine ranging potion, drunk as the fight starts (five minutes, her kill's length).
+                heldOp(RANGING_POTION, "Drink")
                 server("she is killed through a whole rotation as a player kills her; her snakelings go") { player ->
                     val scope = checkNotNull(world)
                     var boss: Npc? = null
@@ -176,22 +181,29 @@ class ZulrahStrictRouteTest {
         /** The snakeling last clicked while she was under, and how many such clicks. */
         private var onSnakeling: Npc? = null
         private var snakelingClicks = 0
+        /** Her magma form's last stare: the tail lands on its 3x3. */
+        private var tailStare: CoordGrid? = null
+        /** Ticks she was up and the route held the Attack click on her, by why. */
+        private val why = LinkedHashMap<String, Int>()
         /** Every snakeling of hers seen in the fight, to tell in the story how each went. */
         private val snakelingsSeen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Npc, Boolean>())
         val firstRotation: Int = zul.rotation
 
         fun story(): String =
-            "tails $tails (no tile to step to $noTileForTail; landed on the player: ${ZulrahDamageScript.tails()}), cloud steps $cloudSteps, held $held, snakeling clicks while she was under $snakelingClicks; ${snakelings()}; she is ${boss.visType.internalName} at ${boss.coords}, " +
+            "tails $tails (no tile to step to $noTileForTail; landed on the player: ${ZulrahDamageScript.tails()}), cloud steps $cloudSteps, held $held, snakeling clicks $snakelingClicks; ${snakelings()}; no shot while she was up $why; she is ${boss.visType.internalName} at ${boss.coords}, " +
                 "phases ${zul.forms}, attacks ${zul.attacks}, diving ${zul.diving}; player at ${scope.player.coords} with ${scope.player.hitpoints}; " +
                 "damage taken by source: ${ZulrahDamageScript.story()}"
 
-        /** Strategies: Missiles against green (and its Jad phase's ranged), Magic against tanzanite and the Jad phase's magic. */
-        fun prayer(npc: Npc): String =
-            when (npc.visType.internalName) {
-                TANZANITE -> MAGIC_PRAYER
-                ZulrahScript.MAIN -> if (BossAttackLimits.of(npc)?.contains(JAD_MAGIC) == true) MAGIC_PRAYER else MISSILES_PRAYER
-                else -> MISSILES_PRAYER
-            }
+        /**
+         * Strategies: Missiles against green's ranged (and its Jad phase's), Magic against tanzanite ("it is recommended
+         * to use Protect from Magic"). Snakelings: "Protection prayers block their attacks", so Magic whenever no ranged
+         * shot of hers is coming (under water, her magma form, her barrage and orb steps): Missiles only for her next
+         * named attack when it is green's ranged (she names it as she surfaces, three ticks before it comes).
+         */
+        fun prayer(npc: Npc): String {
+            if (zul.diving || npc.visType.internalName != ZulrahScript.MAIN) return MAGIC_PRAYER
+            return if (BossAttackLimits.of(npc)?.contains(GREEN_RANGED) == true) MISSILES_PRAYER else MAGIC_PRAYER
+        }
 
         fun react(npc: Npc): Boolean {
             val p = scope.player
@@ -201,6 +213,7 @@ class ZulrahStrictRouteTest {
             if (swung && npc.visType.internalName == MAGMA) {
                 tails++
                 val stare = p.coords
+                tailStare = stare
                 val out = pick { it.chebyshevDistance(stare) >= 2 }
                 if (out != null) {
                     // No Attack click until it has landed: the click could walk them back into its 3x3.
@@ -209,14 +222,19 @@ class ZulrahStrictRouteTest {
                 }
                 noTileForTail++
             }
-            if (pending()) return true
-            if (scope.mapClock.cycle < tailLandsAt) return true
+            if (pending()) return hold("walking")
+            // Stepped out of her tail's 3x3 to a tile in reach and in her sight: the Attack click needs no walk, so the
+            // player shoots from there while it lands; held only while a click could walk them back in.
+            if (scope.mapClock.cycle < tailLandsAt) {
+                val stare = tailStare
+                if (stare == null || p.coords.chebyshevDistance(stare) < 2 || gap(p.coords) > reach() || !script.sees(boss, p.coords)) return hold("tail")
+            }
             val clouds = cloudTiles()
             if (p.coords in clouds) {
                 val out = pick { it !in clouds }
                 if (out != null) {
                     cloudSteps++
-                    return walk(out)
+                    return walk(out) && hold("cloud")
                 }
             }
             // Strategies, Snakelings: "If you are hiding from Zulrah, it is best to use this time to kill the snakelings"
@@ -230,7 +248,7 @@ class ZulrahStrictRouteTest {
                         onSnakeling = snakeling
                         snakelingClicks++
                     }
-                    return true
+                    return hold("snakeling")
                 }
             }
             // Out of the bow's reach of her (she surfaced far off, or a cloud put the player there): the Attack click
@@ -244,7 +262,7 @@ class ZulrahStrictRouteTest {
                 held++
                 // A click on their own tile stops an attack that is walking them in.
                 if (p.interaction != null) with(scope) { p.moveGameClick(p.coords) }
-                return true
+                return hold("reach or sight")
             }
             return false
         }
@@ -263,6 +281,12 @@ class ZulrahStrictRouteTest {
             return free.filter { gap(it) <= reach() && script.sees(boss, it) }.minWithOrNull(order)
                 ?: free.filter { gap(it) <= reach() }.minWithOrNull(order)
                 ?: free.minWithOrNull(order)
+        }
+
+        /** The route holds the Attack click this tick for [reason] (counted while she is up). */
+        private fun hold(reason: String): Boolean {
+            if (!zul.diving) why.merge(reason, 1, Int::plus)
+            return true
         }
 
         private fun snakelings(): String {
@@ -335,6 +359,8 @@ class ZulrahStrictRouteTest {
             const val CLOUD_STEPS = "clouds_"
             /** Her spec's green magic, the Jad phase's other attack. */
             const val JAD_MAGIC = "magic"
+            /** Her spec's green ranged, her serpentine form's and the Jad phase's other attack. */
+            const val GREEN_RANGED = "ranged"
             const val MAGIC_PRAYER = "protect_from_magic"
             const val MISSILES_PRAYER = "protect_from_missiles"
             /** A walk across the island, then back to attacking. */
@@ -357,8 +383,9 @@ class ZulrahStrictRouteTest {
             FightKit(
                 CombatGear.END_GAME_RANGED,
                 "Wiki, Zulrah/Strategies: ranged, the twisted bow on every form, Protect from Missiles or Magic by form (supplies an estimate)",
-                // 28 slots: the set's 3 anglerfish and these 17, 6 prayer potions, 2 anti-venoms (the bow and arrows worn).
-                food = 17,
+                // 28 slots: the set's 3 anglerfish and these 16, 6 prayer potions, 2 anti-venoms, 1 divine ranging potion
+                // (the bow and arrows worn).
+                food = 16,
                 pray = "protect_from_missiles",
                 restores = 6,
             )
@@ -366,6 +393,10 @@ class ZulrahStrictRouteTest {
         /** Strategies: "Anti-venom+ ... venom immunity": two, by the inventory click when venomed. */
         const val VENOM_CURE = "antivenom+"
         const val VENOM_CURE_POTIONS = 2
+        /** Strategies' inventory: "1 Bastion potion/Divine ranging potion". */
+        const val RANGING_POTION = "4dosedivinerange"
+        /** com_mode's value for a bow's second stance (Rapid). */
+        const val RAPID = 1
         /** Our estimate: an anglerfish heals 20 or more, her largest unprayed hit is 41 (tanzanite's ranged under Protect from Magic). */
         const val EAT_BELOW = 45
 
