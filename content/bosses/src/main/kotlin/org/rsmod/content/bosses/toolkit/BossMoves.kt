@@ -118,6 +118,8 @@ constructor(
         var qtes = 0
         /** Lasting pools: tile -> its loc, until (clock) and damage. */
         val pools = HashMap<CoordGrid, Pool>()
+        /** The tiles of his last scatter_strikes, fixed as it was cast (tests). */
+        var strikes: Set<CoordGrid> = emptySet()
     }
 
     /** [formed]: the clock as it formed; it first hurts on the next tick. */
@@ -406,6 +408,7 @@ constructor(
             }
         }
         val tiles = (listOf(centre) + some(open, random.of(fewest, most) - 1)).toSet()
+        fight.strikes = tiles
         val spot = spot(p["spotanim"] as? String)
         if (spot != null) for (t in tiles) world.spotanimMap(spot, t)
         val (min, max) = range(p["damage"])
@@ -506,6 +509,9 @@ constructor(
 
     /** Pool tiles (tests). */
     public fun poolTiles(npc: Npc): Set<CoordGrid> = fights[npc]?.pools?.keys?.toSet().orEmpty()
+
+    /** The tiles of his last scatter_strikes (tests). */
+    public fun lastStrikes(npc: Npc): Set<CoordGrid> = fights[npc]?.strikes.orEmpty()
 
     /* breakable_blocks */
 

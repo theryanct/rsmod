@@ -1,0 +1,624 @@
+package org.rsmod.content.bosses
+
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.commons.magic.Spellbook
+import org.rsmod.api.combat.commons.styles.RangedAttackStyle
+import org.rsmod.api.combat.commons.types.RangedAttackType
+import org.rsmod.api.combat.formulas.accuracy.magic.PvNMagicAccuracy
+import org.rsmod.api.combat.formulas.accuracy.ranged.PvNRangedAccuracy
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.objs
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.hit.modifier.NpcHitModifier
+import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.poison.cureVenom
+import org.rsmod.api.player.poison.isVenomed
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossArenaScript
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackLimits
+import org.rsmod.content.bosses.toolkit.BossHookEvent
+import org.rsmod.content.bosses.toolkit.BossMovesScript
+import org.rsmod.content.bosses.toolkit.BossSpecEngine
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
+import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.bosses.zulrah.ZulrahScript
+import org.rsmod.content.interfaces.collection.CollectionLogScript
+import org.rsmod.content.interfaces.prayer.tab.PrayerModule
+import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.queue.WorldQueueList
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * Zulrah (specs/zulrah.toml, zulrah/Zulrah.kt) in her shrine, spawned by the arena (on_entry), with the real combat
+ * scripts, on the test world's open floor (the boat from Zul-Andra and the real map: content/quests
+ * ZulrahRealFightTest). Wiki "Zulrah", "Zulrah/Strategies":
+ * - Her rotations as the Wiki lists them, every attack they name one of her spec's; a safe tile in every phase of each.
+ * - zulrah_step: one step an attack, so a whole rotation goes through every phase once, in order, back to green in the
+ *   middle; no attack while nobody is in her reach, and the step waits with her. One tick source: nothing is left on the
+ *   world queue once her fight is over.
+ * - Her tail: the 3x3 round the player's tile as she swings, all 9 tiles, one hit at most; fixed there, so a player who
+ *   steps two tiles out takes no hit and no stun.
+ * - Under water: no attack, no hit taken, no kill; a hit in flight as she dives registers after she surfaces. Her hits
+ *   above 50 are 45-50.
+ * - Her kill in each form: one kill, one drop, and green again on the next trip.
+ * - Snakelings: from her orbs, gone after 40 seconds, with her death, a teleport out and a logout.
+ * - Her defences: each form's own, read from the form she shows.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class ZulrahFightTest {
+    class Deps
+    @Inject
+    constructor(
+        val npcs: NpcList,
+        val npcHit: NpcHitModifier,
+        val objRepo: ObjRepository,
+        val worldQueues: WorldQueueList,
+        val moves: BossMovesScript,
+        val magic: PvNMagicAccuracy,
+        val ranged: PvNRangedAccuracy,
+        val ai: AiPlayerInteractions,
+    )
+
+    /* Her rotations (no game world) */
+
+    @Test
+    fun `every attack her rotations name is one of her spec's, and each rotation is the wiki's`() {
+        val spec = BossSpecLoader.load(ZulrahScript.KEY)
+        val names = spec.attacks.map { it.name }.toSet()
+        val phases = listOf(ZulrahScript.OPENING, ZulrahScript.CLOSING) + ZulrahScript.ROTATIONS.flatten()
+        for (phase in phases) for (step in phase.steps) {
+            check(step.isNotEmpty() && names.containsAll(step)) { "a step names $step; her spec has $names" }
+        }
+        // Wiki "Zulrah/Strategies", Rotations: phases 2 on, to the closing green middle phase.
+        check(ZulrahScript.ROTATIONS.map { it.size } == listOf(9, 9, 10, 11)) { "phases ${ZulrahScript.ROTATIONS.map { it.size }}" }
+        val forms = ZulrahScript.ROTATIONS.map { r -> r.joinToString(" ") { "${it.form.name[0]}${it.spot.name[0]}" } }
+        check(forms == WIKI_ROTATIONS) { "rotations $forms, the Wiki's $WIKI_ROTATIONS" }
+        check(ZulrahScript.OPENING.steps.size == 4 && ZulrahScript.CLOSING.steps.size == 9) { "the opening and closing phases" }
+        // Her tanzanite form: magic and ranged both, at random ("uses magic much more frequently").
+        val tanzanite = spec.attacks.filter { it.whenForm == "snakeboss_boss_magic" }.associate { it.name to it.weight }
+        check(tanzanite.keys == setOf("tanzanite_magic", "tanzanite_ranged") && tanzanite.getValue("tanzanite_magic") > tanzanite.getValue("tanzanite_ranged")) {
+            "tanzanite attacks $tanzanite"
+        }
+    }
+
+    /** "Clouds never cover every tile": in each phase of each rotation a tile of the island is free of every cloud and of her. */
+    @Test
+    fun `in every phase of every rotation a tile is free of her clouds and of her`() {
+        val spec = BossSpecLoader.load(ZulrahScript.KEY)
+        val clouds = HashSet<CoordGrid>()
+        for (special in spec.specials) for (effect in special.effects) {
+            if (effect.effect != "lasting_pool") continue
+            val spread = (effect.params["spread"] as Number).toInt()
+            for (row in effect.params["at_nearest"] as List<*>) {
+                val (x, z) = (row as List<*>).map { (it as Number).toInt() }
+                for (dx in -spread..spread) for (dz in -spread..spread) clouds += CoordGrid(x + dx, z + dz, 0)
+            }
+        }
+        check(clouds.isNotEmpty()) { "no cloud tiles read" }
+        val island = (ZulrahScript.ISLAND_SW.x..ZulrahScript.ISLAND_NE.x).flatMap { x ->
+            (ZulrahScript.ISLAND_SW.z..ZulrahScript.ISLAND_NE.z).map { z -> CoordGrid(x, z, 0) }
+        }
+        for ((r, rotation) in ZulrahScript.ROTATIONS.withIndex()) {
+            for ((i, phase) in (listOf(ZulrahScript.OPENING) + rotation + ZulrahScript.CLOSING).withIndex()) {
+                val sw = phase.spot.grid
+                val free = island.filter { t -> t !in clouds && !(t.x in sw.x until sw.x + SIZE && t.z in sw.z until sw.z + SIZE) }
+                check(free.isNotEmpty()) { "rotation ${r + 1} phase ${i + 1}: every island tile is cloud or under her" }
+            }
+        }
+        check(SAFE !in clouds) { "the tests' safe tile $SAFE is in a cloud" }
+    }
+
+    /* Her fight */
+
+    /** Her reach is the same on every form (the Hydra's forms had 1: CI 51250724987). */
+    @Test
+    fun GameTestState.`every form has her reach`() =
+        fightTest { _ ->
+            val reach = FORMS.map { name -> npcTypes.values.first { it.internalName == name }.attackRange }
+            check(reach.all { it == ZulrahScript.REACH }) { "attack ranges $reach of $FORMS, not ${ZulrahScript.REACH}" }
+        }
+
+    /**
+     * The hit chance reads the form she shows: magic on her tanzanite form far below her green one (defence magic 300
+     * against -45), ranged on her magma form far below green (300 against 50).
+     */
+    @Test
+    fun GameTestState.`her hit chance changes with her form`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            for (stat in listOf(stats.magic, stats.ranged)) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
+            fun magic() = deps.magic.getSpellHitChance(player, boss, objs.spell_fire_wave, Spellbook.Standard, false)
+            fun ranged() =
+                deps.ranged.getHitChance(player, boss, RangedAttackType.Standard, RangedAttackStyle.Accurate, RangedAttackType.Standard, 1.0)
+            val greenMagic = magic()
+            val greenRanged = ranged()
+            boss.transmog(npcTypes.values.first { it.internalName == TANZANITE }, Int.MAX_VALUE)
+            val blueMagic = magic()
+            boss.transmog(npcTypes.values.first { it.internalName == MAGMA }, Int.MAX_VALUE)
+            val redRanged = ranged()
+            boss.resetTransmog()
+            println("ZULRAH hit chance: magic green $greenMagic tanzanite $blueMagic; ranged green $greenRanged magma $redRanged")
+            check(blueMagic * 2 < greenMagic) { "magic on tanzanite $blueMagic, on green $greenMagic" }
+            check(redRanged * 2 < greenRanged) { "ranged on magma $redRanged, on green $greenRanged" }
+        }
+
+    /**
+     * A whole rotation (the first): every phase once, in order, each with all its attacks and no more (one zulrah_step
+     * an attack), then green in the middle again. Her ranged and magic hits envenom through prayer. Her fight's end
+     * leaves nothing on the world queue: no part of it re-queues itself.
+     */
+    @Test
+    fun GameTestState.`a whole rotation goes through every phase once with one step an attack`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            val expected = listOf(ZulrahScript.OPENING) + ZulrahScript.ROTATIONS[0] + ZulrahScript.CLOSING
+            var lastAttacks = 0
+            var maxQueued = 0
+            var venomed = false
+            val spent = ArrayList<String>()
+            var ticks = 0
+            while (fight.forms.size <= expected.size && ticks < CYCLE_TICKS) {
+                val phase = fight.phase
+                val before = fight.stepIndex
+                tick()
+                if (player.isVenomed) {
+                    venomed = true
+                    player.cureVenom()
+                }
+                ticks++
+                maxQueued = maxOf(maxQueued, queued(deps))
+                val made = fight.attacks - lastAttacks
+                check(made in 0..1) { "$made attacks in one tick (t$ticks)" }
+                if (made == 1 && fight.phase === phase) check(fight.stepIndex == before + 1) { "an attack moved her step from $before to ${fight.stepIndex}" }
+                lastAttacks = fight.attacks
+                if (fight.phase !== phase) spent += "${phase.form}/${phase.spot}:$before of ${phase.steps.size}"
+            }
+            check(fight.forms.size > expected.size) { "after $ticks ticks she surfaced ${fight.forms.size} times: ${fight.forms}; spent $spent" }
+            val surfaced = fight.forms.take(expected.size)
+            check(surfaced == expected.map { it.form }) { "forms $surfaced, the rotation's ${expected.map { it.form }}" }
+            check(spent.take(expected.size).withIndex().all { (i, s) -> s.endsWith(":${expected[i].steps.size} of ${expected[i].steps.size}") }) {
+                "a phase left before its attacks were done, or after more: $spent"
+            }
+            check(fight.attacks >= expected.sumOf { it.steps.size }) { "${fight.attacks} attacks over ${expected.sumOf { it.steps.size }} steps" }
+            check(venomed) { "her shots never envenomed the player through prayer" }
+            println("ZULRAH rotation 1: $ticks ticks, ${fight.attacks} attacks, world queue at most $maxQueued")
+            script().end(fight)
+            advance(ticks = QUEUE_DRAIN)
+            check(queued(deps) == 0) { "${queued(deps)} entries left on the world queue after her fight ended" }
+        }
+
+    /** Nobody in reach of her attack: no attack, so no step; back in reach, the same step comes next. */
+    @Test
+    fun GameTestState.`with nobody to attack her step waits and the same attack comes next`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            advanceUntil({ topUp(); fight.attacks >= 1 }, timeoutTicks = FIRST_ATTACK) { "no first attack" }
+            val step = fight.stepIndex
+            val attacks = fight.attacks
+            val named = BossAttackLimits.of(boss)
+            boss.noneMode()
+            repeat(WAIT_TICKS) {
+                boss.noneMode()
+                tick()
+            }
+            check(fight.attacks == attacks && fight.stepIndex == step) { "with no target: ${fight.attacks - attacks} attacks, step $step -> ${fight.stepIndex}" }
+            check(BossAttackLimits.of(boss) == named) { "her next attack changed from $named to ${BossAttackLimits.of(boss)} while she waited" }
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ topUp(); fight.attacks > attacks }, timeoutTicks = FIRST_ATTACK) { "she never attacked again" }
+            check(fight.stepIndex == step + 1) { "after the wait her step went $step -> ${fight.stepIndex}" }
+        }
+
+    /**
+     * Her tail: the 3x3 round the player's tile as she swings, all 9 tiles; a player who stays takes one hit (20-30)
+     * and is stunned; one who steps two tiles out in time takes nothing, and the 3x3 stays where it was.
+     */
+    @Test
+    fun GameTestState.`her tail strikes the whole 3x3 once and misses a player who steps two tiles out`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            // Her red phase opens with two tails, 6 ticks apart (her speed); each lands 5 ticks after she swings.
+            val attacks = fight.attacks
+            advanceUntil({
+                topUp()
+                fight.attacks > attacks && boss.visType.internalName == MAGMA
+            }, timeoutTicks = TAIL_WAIT) { "no tail: ${state(boss)}" }
+            // The first: the player stays on their tile.
+            val stood = player.coords
+            val square = buildSet { for (dx in -1..1) for (dz in -1..1) add(stood.translate(dx, dz)) }
+            check(deps.moves.lastStrikes(boss) == square) { "the tail's tiles ${deps.moves.lastStrikes(boss)}, not the 3x3 round $stood" }
+            val stuns = BossSpecEngine.strikeStuns
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            val first = fight.attacks
+            var lost = 0
+            var second: CoordGrid? = null
+            var ticks = 0
+            while (ticks++ < TWO_TAILS) {
+                val hp = player.hitpoints
+                advance(ticks = 1)
+                lost += hp - player.hitpoints
+                // The second: as she swings, the player steps two tiles out.
+                if (second == null && fight.attacks > first) {
+                    second = player.coords
+                    check(deps.moves.lastStrikes(boss).all { it.chebyshevDistance(stood) <= 1 }) { "the second tail's 3x3 ${deps.moves.lastStrikes(boss)} isn't round $stood" }
+                    player.placeAt(stood.translate(2, 0))
+                }
+            }
+            // Over both: the first tail's one hit and stun only.
+            check(lost in TAIL_MIN..TAIL_MAX) { "two tails took $lost, not the first one's hit of $TAIL_MIN-$TAIL_MAX" }
+            checkNotNull(second) { "no second tail in $TWO_TAILS ticks: ${state(boss)}" }
+            check(deps.moves.lastStrikes(boss).all { it.chebyshevDistance(stood) <= 1 }) { "the 3x3 followed the player: ${deps.moves.lastStrikes(boss)}" }
+            check(BossSpecEngine.strikeStuns == stuns + 1 && !player.isFrozen()) { "${BossSpecEngine.strikeStuns - stuns} stuns from two tails, the second two tiles out" }
+        }
+
+    /** Under water: her attacks stop, her ops are gone, a hit on her does nothing and can't kill her until she surfaces. */
+    @Test
+    fun GameTestState.`under water she neither attacks nor takes a hit nor dies`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            advanceUntil({ topUp(); fight.diving }, timeoutTicks = DIVE_WAIT) { "she never dove: ${state(boss)}" }
+            val attacks = fight.attacks
+            val full = boss.hitpoints
+            hit(deps, boss, HitType.Ranged, BIG_HIT)
+            advanceUntil({ topUp(); check(boss.hitpoints == full && boss.isSlotAssigned) { "a hit landed under water" }; !fight.diving }, timeoutTicks = ZulrahScript.DIVE_TICKS + 2) {
+                "she never surfaced"
+            }
+            check(fight.attacks == attacks) { "she attacked under water" }
+            // The hit she took under: dealt now, and capped as any other.
+            advanceUntil({ topUp(); boss.hitpoints < full }, timeoutTicks = 4) { "the hit taken under water never came: ${state(boss)}" }
+            check(full - boss.hitpoints in ZulrahScript.CAP_MIN..ZulrahScript.DAMAGE_CAP) { "the hit of $BIG_HIT taken under water dealt ${full - boss.hitpoints}" }
+            // Under again, at 1: a hit can't kill her.
+            advanceUntil({ topUp(); fight.diving }, timeoutTicks = CYCLE_TICKS) { "she never dove again" }
+            boss.hitpoints = 1
+            hit(deps, boss, HitType.Ranged, BIG_HIT)
+            while (fight.diving) {
+                check(boss.hitpoints == 1 && boss.isSlotAssigned && boss.hitpoints > 0) { "she died under water" }
+                tick()
+            }
+        }
+
+    /** "If struck with a hit just as it dives, the hit will register on Zulrah shortly after it resurfaces". */
+    @Test
+    fun GameTestState.`a hit in flight as she dives lands after she surfaces`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            advanceUntil({ topUp(); fight.spent && !fight.diving }, timeoutTicks = DIVE_WAIT) { "her phase never ended: ${state(boss)}" }
+            val full = boss.hitpoints
+            // In flight: thrown now, landing after she has gone under.
+            hit(deps, boss, HitType.Ranged, SMALL_HIT, delay = IN_FLIGHT)
+            advanceUntil({ topUp(); fight.diving }, timeoutTicks = DIVE_WAIT) { "she never dove" }
+            while (fight.diving) {
+                check(boss.hitpoints == full) { "the hit in flight landed under water: ${full - boss.hitpoints}" }
+                tick()
+            }
+            advanceUntil({ topUp(); boss.hitpoints < full }, timeoutTicks = 4) { "the hit in flight never landed after she surfaced" }
+            check(full - boss.hitpoints == SMALL_HIT) { "it took ${full - boss.hitpoints}, not $SMALL_HIT" }
+        }
+
+    /** "Damage at Zulrah is capped at 50, with any hits greater than this amount dealing 45-50 damage instead". */
+    @Test
+    fun GameTestState.`a hit above 50 deals 45 to 50`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            check(!fight.diving) { "she starts under water" }
+            repeat(CAP_TRIES) {
+                val before = boss.hitpoints
+                hit(deps, boss, HitType.Magic, BIG_HIT, delay = 1)
+                advance(ticks = 1)
+                val took = before - boss.hitpoints
+                check(took in ZulrahScript.CAP_MIN..ZulrahScript.DAMAGE_CAP) { "a hit of $BIG_HIT took $took" }
+                boss.hitpoints = boss.baseHitpointsLvl
+            }
+            val before = boss.hitpoints
+            hit(deps, boss, HitType.Magic, SMALL_HIT, delay = 1)
+            advance(ticks = 1)
+            check(before - boss.hitpoints == SMALL_HIT) { "a hit of $SMALL_HIT took ${before - boss.hitpoints}" }
+        }
+
+    /** Killed in each of her forms: one kill each, her drop, and green in the middle on the next trip in. */
+    @Test
+    fun GameTestState.`her kill in each form is one kill and one drop, and she is green again next trip`() =
+        fightTest(CollectionLogScript::class) { deps ->
+            var kills = 0
+            var scalesBefore = 0
+            for (form in FORMS) {
+                val boss = enter(deps)
+                check(boss.visType.internalName == MAIN && boss.hitpoints == boss.baseHitpointsLvl) { "trip ${kills + 1}: she came as ${boss.visType.internalName} with ${boss.hitpoints}" }
+                if (form != MAIN) boss.transmog(npcTypes.values.first { it.internalName == form }, Int.MAX_VALUE)
+                pray()
+                boss.hitpoints = 1
+                boss.heroPoints(player, 1)
+                hit(deps, boss, HitType.Magic, 1, delay = 1)
+                advanceUntil({ topUp(); player.collectionLog.kills["zulrah"] == kills + 1 }, timeoutTicks = DEATH_TICKS) { "no kill as $form: ${state(boss)}" }
+                kills++
+                advance(ticks = 2)
+                check(player.collectionLog.kills["zulrah"] == kills) { "as $form: ${player.collectionLog.kills["zulrah"]} kills" }
+                val scales = scales(deps)
+                check(scales > scalesBefore) { "as $form: no scales dropped ($scales by the player, $scalesBefore before)" }
+                scalesBefore = scales
+                check(scrollNear(player.coords)) { "as $form: no Zul-andra teleport scroll by the player" }
+                player.teleport(SAFE_LOGOUT)
+                advance(ticks = RESET_TICKS)
+            }
+        }
+
+    /** Snakelings come from her orbs, onto the island, and go after 40 seconds. */
+    @Test
+    fun GameTestState.`a snakeling comes from her orb and goes after 40 seconds`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            val snakeling = orb(boss)
+            check(snakeling.type.internalName in ZulrahScript.SNAKELINGS) { "a ${snakeling.type.internalName} from her orb" }
+            val tile = snakeling.coords
+            check(tile.x in ZulrahScript.ISLAND_SW.x..ZulrahScript.ISLAND_NE.x && tile.z in ZulrahScript.ISLAND_SW.z..ZulrahScript.ISLAND_NE.z) { "a snakeling off the island at $tile" }
+            advanceUntil({ topUp(); !snakeling.isSlotAssigned }, timeoutTicks = ZulrahScript.SNAKELING_TICKS + 2) { "the snakeling outlived 40 seconds" }
+            check(fight.snakelings.none { it === snakeling } || !snakeling.isSlotAssigned) { "the snakeling was kept" }
+        }
+
+    /**
+     * Her snakelings go with her death, a teleport out and a logout; a hit one of them had already thrown lands as
+     * any thrown hit does, and nothing of it stays (no snakeling, no queue on it).
+     */
+    @Test
+    fun GameTestState.`her snakelings go with her death, a teleport out and a logout`() =
+        fightTest(CollectionLogScript::class) { deps ->
+            for (way in listOf("death", "teleport", "logout")) {
+                val boss = enter(deps)
+                val fight = fight(boss)
+                val snakeling = orb(boss)
+                // A hit it threw just before it went.
+                player.queueHit(snakeling, 2, HitType.Melee, 1)
+                when (way) {
+                    "death" -> {
+                        boss.hitpoints = 1
+                        boss.heroPoints(player, 1)
+                        hit(deps, boss, HitType.Magic, 1, delay = 1)
+                    }
+                    "teleport" -> player.teleport(SAFE_LOGOUT)
+                    "logout" -> relog()
+                }
+                advance(ticks = RESET_TICKS)
+                topUp()
+                check(!snakeling.isSlotAssigned && snakeling.queueList.isEmpty) { "after her $way the snakeling stayed" }
+                check(fight.over && fight.snakelings.isEmpty()) { "after her $way her fight is still on" }
+                check(deps.npcs.none { it.isSlotAssigned && it.type.internalName in ZulrahScript.SNAKELINGS }) { "after her $way a snakeling is in the world" }
+                if (way == "logout") check(player.coords == SAFE_LOGOUT) { "after a relog the player is at ${player.coords}" }
+                player.teleport(SAFE_LOGOUT)
+                advance(ticks = RESET_TICKS)
+            }
+        }
+
+    /* Helpers */
+
+    /** Every test: her fight ends once it is over, pass or fail (the arena's zones are shared between tests). */
+    private fun GameTestState.fightTest(vararg extra: KClass<out PluginScript>, body: GameTestScope.(Deps) -> Unit) =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, *extra) { deps ->
+            ZulrahScript.forceRotation = 0
+            try {
+                body(deps)
+            } finally {
+                ZulrahScript.forceRotation = null
+                val live = ZulrahScript.live
+                if (live != null) for (npc in deps.npcs.filter { it.type.internalName == MAIN }) live.fightOf(npc)?.let { live.end(it) }
+            }
+        }
+
+    private fun script(): ZulrahScript = checkNotNull(ZulrahScript.live) { "Zulrah's script isn't running" }
+
+    private fun fight(boss: Npc): ZulrahScript.Fight = checkNotNull(script().fightOf(boss)) { "no fight" }
+
+    /** In by the arena (on_entry spawns her), then on [SAFE]: off every cloud and from under her. */
+    private fun GameTestScope.enter(deps: Deps): Npc {
+        for (x in ZONES_X) for (z in ZONES_Z) allocZoneCollision(CoordGrid(x, z, 0))
+        allocZoneCollision(SAFE_LOGOUT)
+        player.setBossDifficulty(BossDifficulty.Normal)
+        player.setBossAutoPrayer(false)
+        player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        player.setBaseLevel(stats.prayer, 99)
+        player.setCurrentLevel(stats.prayer, 99)
+        advance(ticks = CLOCK_WARMUP)
+        player.placeAt(SAFE_LOGOUT)
+        BossArenas.enter(player, ZulrahScript.KEY)
+        player.placeAt(SAFE)
+        val boss =
+            checkNotNull(deps.npcs.firstOrNull { it.type.internalName == MAIN && it.isSlotAssigned && it.hitpoints > 0 }) { "no Zulrah spawned" }
+        boss.infoProtocol = ObservedNpcInfo
+        boss.regenClock = Int.MAX_VALUE
+        check(boss.coords == ZulrahScript.Spot.Middle.grid) { "she spawned at ${boss.coords}" }
+        val fight = checkNotNull(script().fightOf(boss)) { "her arena's spawn started no fight" }
+        check(fight.phase === ZulrahScript.OPENING && fight.forms == listOf(ZulrahScript.Form.Green)) { "she didn't open green in the middle" }
+        return boss
+    }
+
+    /** Her white orb, by her own hook: the snakeling it brings. */
+    private fun GameTestScope.orb(boss: Npc): Npc {
+        val fight = fight(boss)
+        val event = BossHookEvent(boss, player, ZulrahScript.ORB_HOOK)
+        eventBus.publish(event)
+        check(event.answered) { "her script didn't answer ${ZulrahScript.ORB_HOOK}" }
+        advanceUntil({ topUp(); fight.snakelings.isNotEmpty() }, timeoutTicks = ZulrahScript.ORB_LAND_TICKS + 2) { "no snakeling from her orb" }
+        return fight.snakelings.single()
+    }
+
+    private fun GameTestScope.pray() {
+        VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+        VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
+    }
+
+    private fun GameTestScope.topUp() {
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        player.setCurrentLevel(stats.prayer, 99)
+    }
+
+    /** One tick, the player kept alive. */
+    private fun GameTestScope.tick() {
+        topUp()
+        advance(ticks = 1)
+    }
+
+    private fun GameTestScope.hit(deps: Deps, boss: Npc, type: HitType, damage: Int, delay: Int = 1) {
+        boss.queueHit(player, delay, type, damage, deps.npcHit)
+    }
+
+    private fun queued(deps: Deps): Int = deps.worldQueues.size
+
+    /** Zulrah's scales on the floor round the player (her 100% drop). */
+    private fun GameTestScope.scales(deps: Deps): Int {
+        var n = 0
+        for (dx in -LOOT_RADIUS..LOOT_RADIUS) for (dz in -LOOT_RADIUS..LOOT_RADIUS) {
+            n += deps.objRepo.findAll(player.coords.translate(dx, dz)).count { objTypes[it].internalName == SCALES }
+        }
+        return n
+    }
+
+    /** A loc on a tile beside [at] or on it: on the test world's open floor, only her Zul-andra teleport scroll. */
+    private fun GameTestScope.scrollNear(at: CoordGrid): Boolean {
+        for (dx in -1..1) for (dz in -1..1) {
+            val t = at.translate(dx, dz)
+            if (findLocs(t).any { it.coords == t }) return true
+        }
+        return false
+    }
+
+    private fun GameTestScope.state(boss: Npc): String {
+        val fight = script().fightOf(boss)
+        return "she is ${boss.visType.internalName} at ${boss.coords} with ${boss.hitpoints}; phase ${fight?.phase?.form}/${fight?.phase?.spot} " +
+            "step ${fight?.stepIndex} attacks ${fight?.attacks} diving ${fight?.diving} spent ${fight?.spent} next ${BossAttackLimits.of(boss)}; " +
+            "player at ${player.coords} with ${player.hitpoints}"
+    }
+
+    private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+    }
+
+    private object FightModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            install(MagicSpellModule())
+            install(PrayerModule())
+        }
+    }
+
+    private companion object {
+        const val MAIN = "snakeboss_boss_ranged"
+        const val MAGMA = "snakeboss_boss_melee"
+        const val TANZANITE = "snakeboss_boss_magic"
+        const val SCALES = "snakeboss_scale"
+        val FORMS = listOf(MAIN, MAGMA, TANZANITE)
+        const val SIZE = 5
+        const val PLAYER_HP = 99
+        const val CLOCK_WARMUP = 10
+        const val BIG_HIT = 80
+        const val SMALL_HIT = 7
+        const val CAP_TRIES = 6
+        /** A hit thrown as her phase ends, landing once she is under (her dive follows her last attack's 3 ticks). */
+        const val IN_FLIGHT = 4
+        /** The opening's four barrages (speed 3), her dive and the red tail's stare, with room. */
+        const val TAIL_WAIT = 80
+        /** land_ticks 5, and the hit's tick. */
+        /** Her two tails (speed 6), the second's landing (5) and room. */
+        const val TWO_TAILS = 16
+        const val TAIL_MIN = 20
+        const val TAIL_MAX = 30
+        const val FIRST_ATTACK = 12
+        const val WAIT_TICKS = 12
+        /** The opening's four barrages and her dive, with room. */
+        const val DIVE_WAIT = 30
+        /** A whole rotation: 75 attacks of speed 3 (the tail 6), 11 dives, with room. */
+        const val CYCLE_TICKS = 900
+        /** The longest delay her moves put on the world queue (the tail's 5), with room. */
+        const val QUEUE_DRAIN = 8
+        const val DEATH_TICKS = 20
+        /** The arena's inside check (4 ticks) and its reset, with room. */
+        const val RESET_TICKS = 8
+        const val LOOT_RADIUS = 2
+        val ZONES_X = listOf(2248, 2256, 2264, 2272, 2280)
+        val ZONES_Z = listOf(3048, 3056, 3064, 3072, 3080)
+        /** specs/zulrah.toml: the safe logout and the exit's landing, at Zul-Andra. */
+        val SAFE_LOGOUT = CoordGrid(2205, 3056, 0)
+        /** On the island south of her middle spot, off every cloud (specs/zulrah.toml at_nearest, spread 1). */
+        val SAFE = CoordGrid(2268, 3071, 0)
+
+        /** Wiki "Zulrah/Strategies", Rotations: each phase's form (Serpentine, Magma, Tanzanite) and spot. */
+        val WIKI_ROTATIONS =
+            listOf(
+                "RM BM GS RM BW GS BS GW RM",
+                "RM BM GW BS RM GE BS GW RM",
+                "GE RM BW GS BE GM GW BM GE BM",
+                "BE GS BW RM GE GS BW GM BM GE BM",
+            )
+
+        @Suppress("UNCHECKED_CAST")
+        fun script(name: String): KClass<out PluginScript> =
+            Class.forName("org.rsmod.api.combat.scripts.$name").kotlin as KClass<out PluginScript>
+
+        val SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(
+                script("PvNCombatScript"),
+                script("NvPCombatScript"),
+                script("NpcRetaliateScript"),
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+                NpcHitScript::class,
+                PlayerHitScript::class,
+                NpcDeathScript::class,
+                PlayerDeathScript::class,
+                PrayerTabScript::class,
+                BossToolkitScript::class,
+                BossSpecEngineScript::class,
+                BossArenaScript::class,
+                BossMovesScript::class,
+                ZulrahScript::class,
+            )
+    }
+}

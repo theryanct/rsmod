@@ -10966,3 +10966,53 @@ main	169	1	3	0	1	9	# 3doserangerspotion
 shared	muspahrestore
 main	3026	2	3	0	1	9	# 3dose2restore (super restore)
 main	139	2	3	0	1	9	# 3doseprayerrestore
+
+table	2042	# Zulrah (Wiki drops, hand-added 12-26: two rolls of the main table, the tertiary once; clue: clue_drops.tsv; pet: pets.tsv)
+rolls	2
+always	12934	100	299	0	# snakeboss_scale
+main	12922	1	1	0	1	1024	# blowpipe_fang
+main	12932	1	1	0	1	1024	# magic_fang
+main	12927	1	1	0	1	1024	# serpentine_visage
+main	6571	1	1	0	1	1024	# uncut_onyx
+main	1779	1000	1000	1	13372200	335548416	# flax
+main	13200	1	1	0	25500	335548416	# cyan_mutagen (tanzanite)
+main	13201	1	1	0	25500	335548416	# red_mutagen (magma)
+main	1391	10	10	1	2550	63744	# battlestaff
+main	1149	1	1	0	510	63744	# dragon_med_helm
+main	3204	1	1	0	510	63744	# dragon_halberd
+main	560	250	250	0	3060	63744	# deathrune
+main	563	200	200	0	3060	63744	# lawrune
+main	562	400	400	0	3060	63744	# chaosrune
+main	3000	10	10	1	510	63744	# snapdragon
+main	267	30	30	1	510	63744	# dwarf_weed
+main	2998	25	25	1	510	63744	# toadflax
+main	269	10	10	1	510	63744	# torstol
+main	5289	1	1	0	1530	63744	# palm_tree_seed
+main	5288	3	3	0	1530	63744	# papaya_tree_seed
+main	5290	2	2	0	1530	63744	# calquat_tree_seed
+main	5316	1	1	0	1020	63744	# magic_tree_seed
+main	5296	2	2	0	510	63744	# toadflax_seed
+main	5300	1	1	0	510	63744	# snapdragon_seed
+main	5303	2	2	0	510	63744	# dwarf_weed_seed
+main	5304	1	1	0	510	63744	# torstol_seed
+main	5317	1	1	0	255	63744	# spirit_tree_seed
+main	6289	35	35	1	2805	63744	# village_snake_skin (snakeskin)
+main	451	2	2	1	2805	63744	# runite_ore
+main	7936	1500	1500	1	2550	63744	# blankrune_high (pure essence)
+main	1515	35	35	1	2550	63744	# yew_logs
+main	2361	20	20	1	2040	63744	# adamantite_bar
+main	453	200	200	1	2040	63744	# coal
+main	536	12	12	1	2040	63744	# dragon_bones
+main	6332	50	50	1	2040	63744	# mahogany_logs
+main	12938	4	4	0	3825	63744	# teleportscroll_zulandra
+main	5952	10	10	1	2295	63744	# antidote++4
+main	9193	12	12	0	2040	63744	# xbows_bolt_tips_dragonstone
+main	1987	250	250	1	1530	63744	# grapes
+main	5974	20	20	1	1530	63744	# coconut
+main	1939	1000	1000	0	1275	63744	# swamp_tar
+main	12934	500	500	0	1275	63744	# snakeboss_scale
+main	383	35	35	1	2295	127488	# raw_shark
+main	30900	70	70	0	2295	127488	# shark_lure
+main	391	35	35	1	765	63744	# mantaray
+sharedref	rdt	2550	63744
+tertiary	12936	1	1	0	1	3000	# jar_of_swamp
