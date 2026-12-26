@@ -144,8 +144,11 @@ class BlueMoonRouteTest {
                     println("BLUE-MOON-ROUTE-FIGHT $fought")
                 }
                 standAt(SHRINE_LAND, teleport = true)
-                server("the pack has room for the chest: the food left goes") { player ->
+                server("the pack has room for the chest: the food left goes; the chest is open") { player ->
                     val scope = checkNotNull(world)
+                    // The chest opens once each Moon has a kill (LunarChestScript): the other two's come from their
+                    // own routes.
+                    for (other in listOf(Moon.Blood, Moon.Eclipse)) player.collectionLog.kills.putIfAbsent(other.kcName, 1)
                     for (i in player.inv.indices) if (player.inv[i]?.let { scope.objTypes[it].internalName } == KIT.gear.food) player.inv[i] = null
                 }
                 locOp(CHEST, "Claim", near = CHEST_AT, radius = 0)

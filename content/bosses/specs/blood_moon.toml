@@ -1,0 +1,117 @@
+# importer-owned. Wiki "Blood Moon", "Moons of Peril", "Moons of Peril/Strategies", "Lunar Chest":
+# - Her standard attack, as the other Moons': "a series of three hits, rolling accuracy and damage against the player's
+#   melee defence. Once the boss misses one of the hits, the remaining hits in the stack will automatically miss"
+#   (infobox: typeless slash, 4+8+20, every 6 ticks), only reaching a player on Eyatlalli's glyph (lands_if, her
+#   script: moons/MoonsOfPeril.kt). Each hit that gets through heals her (moons/BloodMoon.kt).
+# - The glyph, the curse, her two specials, the kill and the chest: moons/MoonsOfPeril.kt and moons/BloodMoon.kt.
+# - Flat armour -2 (flat_armour: each player's melee and ranged hit on her 2 higher).
+# - In her Blood Rain "The Blood Moon will disappear": nothing hurts her then (her hit_hook).
+# - "the boss's health is tied to individual players": here one health for everyone in her chamber, as for a player
+#   alone (rsmod-backlog#1557).
+# - She drops nothing herself: the Lunar Chest pays each Moon subdued (LunarChestScript, moons/MoonsOfPeril.kt).
+# - No self-damage of her attacks: rsmod-backlog#1554.
+# Her npc is the cache's multinpc pmoon_boss_blood_moon (size 5, her stats' params); players see its child
+# pmoon_boss_blood_moon_vis ("Blood Moon", the infobox's id 13011) while varbit pmoon_boss_hide_npc is 0, which
+# nothing of ours sets.
+key = "blood_moon"
+index = 56
+display = "Blood Moon"
+kc_key = "blood moon"
+wiki_page = "Blood_Moon"
+# Her chain is a spec attack (spec_attacks); the glyph a hit of hers needs (lands_if); the hits on her in her Blood
+# Rain (hit_hook); her two specials and the kill are her script's, by her attack count.
+hooks = ["spec_attacks", "moon_glyph", "blood_hits"]
+
+[npc]
+main = "pmoon_boss_blood_moon"
+size = 5
+aggressive = true
+# Wiki infobox flatarmour.
+flat_armour = -2
+hit_hook = "blood_hits"
+
+[stats.normal]
+hitpoints = 500
+attack = 258
+strength = 100
+defence = 60
+magic = 100
+ranged = 1
+attack_bonus = 100
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 100
+def_slash = 0
+def_crush = 100
+def_magic = 500
+def_light = 500
+def_standard = 500
+def_heavy = 500
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# She never moves (her script holds her): she reaches the whole chamber (range 20, her npc_hybrid.tsv row). Her three
+# hits (4 + 8 + 20, the infobox's 32): the attack's tick + 1, + 2 and + 3 (an estimate, as the other Moons').
+[[attacks]]
+name = "chain"
+style = "typeless"
+max_hit = 32
+range = 20
+speed = 6
+anim = "npc_djinn_03_combo"
+special = "chain"
+
+[[specials]]
+name = "chain"
+immediate = true
+trigger = { passive = true }
+effect = "hits"
+params = { chain = true, hits = [
+  { style = "typeless", max_hit = 4, delay = 1, accuracy = true, against = "slash", lands_if = "moon_glyph" },
+  { style = "typeless", max_hit = 8, delay = 2, accuracy = true, against = "slash", lands_if = "moon_glyph" },
+  { style = "typeless", max_hit = 20, delay = 3, accuracy = true, against = "slash", lands_if = "moon_glyph" },
+] }
+
+[arena]
+# Her chamber, on the real map's collision (BloodMoonRouteTest: 355 tiles walkable from her landing, x 1381-1406,
+# z 9621-9643, level 0, closed; nothing from the antechamber reaches the box); her 5x5 at
+# 1390,9630 (the Wiki's map pin 1392,9632 is its middle). In by the blood statue's Use (1410,9631) in the Neypotzli
+# antechamber: it lands the player at 1390,9628 (the Shortest Path table's statue rows). Out by the stairs'
+# Quick-escape (1407,9631-9633, used from 1406; the generated loc_transports.tsv rows to the antechamber,
+# 1441,9637,1): a way out of the box all the same.
+area = [[1373, 9612], [1407, 9652], 0]
+spawn = [1390, 9630, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "pmoon_entry_statue_blood", op = "Use", land = [1390, 9628, 0] }
+exit = { kind = "none" }
+safe_logout = [1441, 9637, 1]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+# Wiki infobox immunecannon = Yes.
+cannon = false
+
+[estimates]
+# Her specials (moons/BloodMoon.kt): the Wiki gives their parts and most hits, not their timing.
+# Blood Rain: its waves, a wave every few ticks, the ticks the blood falls, the ticks a pool stays, the pools of a
+# wave besides one under each player, the most her chip off the pools takes ("minor chip damage").
+rain_waves = 6
+rain_every_ticks = 3
+rain_fall_ticks = 2
+rain_pool_ticks = 3
+rain_pools = 8
+rain_chip_max = 3
+# Blood Jaguar: a pool set and a jaguars' attack every few ticks ("A 4-tick weapon will allow the player to be in
+# sync").
+jaguar_every_ticks = 4
+
+[tips]
+lines = [
+  "Stand on Eyatlalli's glyph while she attacks; her hits heal her, so bring defence as well as damage.",
+  "In Blood Rain keep off the pools; in Blood Jaguar step in from the jaguar as it strikes, and hit it to heal.",
+  "Her -2 flat armour makes every hit on her 2 higher; she is weak to slash.",
+]

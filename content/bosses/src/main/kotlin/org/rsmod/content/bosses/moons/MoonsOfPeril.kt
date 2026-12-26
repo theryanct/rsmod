@@ -15,6 +15,7 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.worn.WornUnequipOp
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
@@ -53,8 +54,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
- * The Moons of Peril's fight, shared by the three Moons (specs/blue_moon.toml and specs/eclipse_moon.toml run each one's
- * stats, three hits, chamber's way in and drops-free death). Wiki "Moons of Peril", "Moons of Peril/Strategies":
+ * The Moons of Peril's fight, shared by the three Moons (specs/blue_moon.toml, specs/eclipse_moon.toml and
+ * specs/blood_moon.toml run each one's stats, three hits, chamber's way in and drops-free death). Wiki "Moons of Peril", "Moons of Peril/Strategies":
  * - Eyatlalli's glyph: "Surrounding the Moon are eight sigils ... the player should stand on the sigil that is imbued, or
  *   they will take rapid damage; this initially starts at 1 damage per tick, but will quickly double up to 16 damage per
  *   tick while also applying a stack of the curse". "The sigil will rotate clockwise after the Moon makes two standard
@@ -62,11 +63,11 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   player is generally allowed to stand anywhere in the arena." Her hits only reach a player on it (lands_if).
  * - The curse: "Each standard attack in the 3-hit cycle applies 1, 2, and 5 stacks ... maxes out at 127 and slowly
  *   degrades by 2 every 5 ticks ... disappears fully after defeating a Moon of Peril." What it does is each Moon's.
- * - After six standard attacks a special ([BlueMoonSpecials], [EclipseMoonSpecials]).
+ * - After six standard attacks a special ([BlueMoonSpecials], [EclipseMoonSpecials], [BloodMoonSpecials]).
  * - The kill: the Moon is subdued; the player stands in the next campsite and may claim the Lunar Chest
  *   ([LunarChestScript]). A player who dies as she dies has subdued her all the same.
  * - The glyph's damage stops at the kill, on leaving her chamber, at logout and at death.
- * Not built: the Blood Moon (her statue says so); the Moons' self-damage (rsmod-backlog#1554); each
+ * Not built: the Moons' self-damage (rsmod-backlog#1554); each
  * player's own health of the Moon (one health for all here). Estimates (the Wiki gives no number): the glyph she starts
  * on, the tiles of the eight sigils, the ticks after a rotation before the glyph hurts, her hits' timing (the spec).
  */
@@ -83,6 +84,7 @@ constructor(
     private val worldRepo: WorldRepository,
     private val ai: AiPlayerInteractions,
     private val npcInteractions: NpcInteractions,
+    private val locRepo: LocRepository,
 ) : PluginScript() {
     /** What one player has of a Moon's fight. */
     public class Fighter {
@@ -102,8 +104,10 @@ constructor(
         public var allAttacks: Int = 0
         /** The tick the glyph last moved: it doesn't hurt for [GRACE_TICKS] after. */
         public var movedAt: Int = 0
-        /** A special is running: the glyph doesn't hurt and she doesn't attack. */
+        /** A special is running: the glyph doesn't hurt (unless [glyphInSpecial]) and she doesn't attack. */
         public var special: Boolean = false
+        /** Her running special keeps the glyph's burn off it (the Blood Moon's Blood Jaguar). */
+        public var glyphInSpecial: Boolean = false
         /** Her next special is her full moon's (else her new moon's). */
         public var fullMoonNext: Boolean = true
         public val fighters: MutableMap<Player, Fighter> = IdentityHashMap()
@@ -114,20 +118,18 @@ constructor(
     private val fights = IdentityHashMap<Npc, Fight>()
     private lateinit var blue: BlueMoonSpecials
     private lateinit var eclipse: EclipseMoonSpecials
+    private lateinit var blood: BloodMoonSpecials
     private lateinit var specs: Map<Moon, BossSpec>
 
     override fun ScriptContext.startup() {
-        specs = Moon.entries.filter { it.built }.associateWith { BossSpecLoader.load(it.key) }
+        specs = Moon.entries.associateWith { BossSpecLoader.load(it.key) }
         blue =
             BlueMoonSpecials(
                 this@MoonsOfPerilScript, random, npcRepo, npcTypes, collision, mapClock, players, unequipOp, worldRepo,
             )
         eclipse = EclipseMoonSpecials(this@MoonsOfPerilScript, random, npcRepo, npcTypes, collision, mapClock, npcInteractions)
+        blood = BloodMoonSpecials(this@MoonsOfPerilScript, random, npcRepo, npcTypes, collision, mapClock, locRepo, players)
         for (moon in Moon.entries) {
-            if (!moon.built) {
-                onOpLoc1(moon.statue(MoonLocs)) { mes(UNBUILT_MESSAGE) }
-                continue
-            }
             NpcWanderRules.holdInPlace(moon.npc(MoonNpcs).id)
             // Hit in her special, she answers once it ends (as BossDelayedSpecials.holdRetaliation): the default
             // retaliation would set her attack delay and she would swing her npc's plain melee through it.
@@ -143,6 +145,7 @@ constructor(
         onPlayerLogout { leave(player) }
         with(blue) { bind() }
         with(eclipse) { bind() }
+        with(blood) { bind() }
         live = this@MoonsOfPerilScript
     }
 
@@ -164,6 +167,7 @@ constructor(
         for (player in fight.fighters.keys.toList()) leaveFight(fight, player)
         if (fight.moon == Moon.Blue) blue.end(fight)
         if (fight.moon == Moon.Eclipse) eclipse.end(fight)
+        if (fight.moon == Moon.Blood) blood.end(fight)
         if (fight.npc.isSlotAssigned) BossAttackLimits.limit(fight.npc, null)
     }
 
@@ -193,6 +197,7 @@ constructor(
         val lands = !fight.special && onGlyph(fight, player.coords)
         event.answer(lands)
         if (lands && event.accurate) curse(fight, player, CHAIN_CURSE[event.index])
+        if (lands && event.accurate && fight.moon == Moon.Blood) blood.chainHit(fight, event)
         // The last of her three: one standard attack done (two of them move the glyph; six, her special).
         if (event.index == CHAIN_CURSE.lastIndex) attacked(fight)
     }
@@ -228,7 +233,7 @@ constructor(
         when (fight.moon) {
             Moon.Blue -> blue.start(fight, full)
             Moon.Eclipse -> eclipse.start(fight, full)
-            else -> specialDone(fight)
+            Moon.Blood -> blood.start(fight, full)
         }
     }
 
@@ -236,6 +241,7 @@ constructor(
     public fun specialDone(fight: Fight) {
         if (fight.over) return
         fight.special = false
+        fight.glyphInSpecial = false
         rotate(fight)
         BossAttackLimits.limit(fight.npc, null)
         fight.npc.actionDelay = clock() + 1
@@ -269,6 +275,7 @@ constructor(
             }
             if (fight.moon == Moon.Blue) blue.tick(fight, now)
             if (fight.moon == Moon.Eclipse) eclipse.tick(fight, now)
+            if (fight.moon == Moon.Blood) blood.tick(fight, now)
         }
     }
 
@@ -277,13 +284,14 @@ constructor(
      * (her spawn), also before anyone attacks: our choice, the Wiki is silent (she attacks on entry all the same).
      */
     private fun burn(fight: Fight, player: Player, fighter: Fighter, now: Int) {
-        if (fight.special || player.hitpoints <= 0) return
+        if ((fight.special && !fight.glyphInSpecial) || player.hitpoints <= 0) return
         if (onGlyph(fight, player.coords)) {
             fighter.burn = BURN_FIRST
             return
         }
         if (now - fight.movedAt < GRACE_TICKS) return
-        player.queueHit(fight.npc, 1, HitType.Typeless, fighter.burn)
+        val sent = player.queueHit(fight.npc, 1, HitType.Typeless, fighter.burn)
+        if (sent.damage > 0 && fight.moon == Moon.Blood) blood.damageTaken(fight, player)
         fighter.burn = (fighter.burn * 2).coerceAtMost(BURN_MAX)
         curse(fight, player, 1)
     }
@@ -299,6 +307,7 @@ constructor(
         fight.fighters.remove(player) ?: return
         if (fight.moon == Moon.Blue) blue.left(fight, player)
         if (fight.moon == Moon.Eclipse) eclipse.left(fight, player)
+        if (fight.moon == Moon.Blood) blood.left(fight, player)
     }
 
     private fun leave(player: Player) {
@@ -336,9 +345,10 @@ constructor(
     /** The campsite a kill of [moon] leads to: Wiki "Moons of Peril": the next one along. */
     public fun camp(player: Player, moon: Moon): CoordGrid {
         val bloodDone = player.vars[MoonVarBits.blood_subdued] != 0
+        val blueDone = player.vars[MoonVarBits.blue_subdued] != 0
         return when (moon) {
             Moon.Blue -> if (bloodDone) STREAMBOUND_CAMP else ANCIENT_PRISON_CAMP
-            Moon.Blood -> ANCIENT_PRISON_CAMP
+            Moon.Blood -> if (blueDone) ANCIENT_PRISON_CAMP else EARTHBOUND_CAMP
             Moon.Eclipse -> if (bloodDone) STREAMBOUND_CAMP else EARTHBOUND_CAMP
         }
     }
@@ -370,12 +380,36 @@ constructor(
     /** The clones of her running Clones still to attack. */
     public fun clonesOf(fight: Fight): List<Npc> = eclipse.specialOf(fight)?.clones?.map { it.npc }.orEmpty()
 
+    /* The Blood Moon's specials, for tests. */
+
+    /** The tiles of her running Blood Rain where blood is falling or a pool lies. */
+    public fun bloodPools(fight: Fight): Set<CoordGrid> =
+        blood.specialOf(fight)?.takeIf { it.full }?.let { it.falling.keys + it.pools.keys }.orEmpty()
+
+    /** The jaguars of her running Blood Jaguar. */
+    public fun jaguarsOf(fight: Fight): List<Npc> = blood.specialOf(fight)?.jaguars?.map { it.npc }.orEmpty()
+
+    /** The tiles the [index]th jaguar of [jaguarsOf] cleaves, in front of it (tests). */
+    public fun jaguarCleaveOf(fight: Fight, index: Int): List<CoordGrid> =
+        blood.specialOf(fight)?.jaguars?.getOrNull(index)?.cleave.orEmpty()
+
+    /** Her running special's age at its last tick (null: none running). */
+    public fun bloodAge(fight: Fight): Int? = blood.specialOf(fight)?.lastAge
+
+    /** Her Blood Jaguar at [age]: its pools are up, and its jaguars attack. */
+    public fun jaguarPoolsUp(age: Int): Boolean = blood.poolsUp(age)
+
+    public fun jaguarCleaves(age: Int): Boolean = blood.cleavesAt(age)
+
+    /** Her running Blood Jaguar's pool sets and attacks so far, and what [player] restored (null: none running). */
+    public fun jaguarCounts(fight: Fight, player: Player): Triple<Int, Int, Int>? =
+        blood.specialOf(fight)?.takeIf { !it.full }?.let { Triple(it.poolSets, it.cleaves, it.restored[player] ?: 0) }
+
     /** The fight whose chamber [player] stands in. */
     public fun fightOf(player: Player): Fight? = fights.values.firstOrNull { specs.getValue(it.moon).contains(player.coords) }
 
     public companion object {
         public const val GLYPH_HOOK: String = "moon_glyph"
-        public const val UNBUILT_MESSAGE: String = "The statue does not respond."
         public const val START_FOCUS: Int = 1
         public const val SIGILS: Int = 8
         public const val FULL_MOON: Int = 4
@@ -417,33 +451,22 @@ constructor(
 }
 
 /**
- * The three Moons; [built] = her fight is here (the others' statues say [MoonsOfPerilScript.UNBUILT_MESSAGE]).
- * [southWest]: her 5x5's south-west tile (her spec's spawn); the others' come with their items.
+ * The three Moons, each with her spec ([key]). [southWest]: her 5x5's south-west tile (her spec's spawn).
  */
-public enum class Moon(public val key: String, public val label: String, private val sw: CoordGrid?) {
-    Blood("blood_moon", "Blood Moon", null),
+public enum class Moon(public val key: String, public val label: String, public val southWest: CoordGrid) {
+    Blood("blood_moon", "Blood Moon", CoordGrid(1390, 9630, 0)),
     Blue("blue_moon", "Blue Moon", CoordGrid(1438, 9678, 0)),
     Eclipse("eclipse_moon", "Eclipse Moon", CoordGrid(1486, 9630, 0));
 
-    public val built: Boolean
-        get() = sw != null
+    /** Her kill count's name (her spec's `kc_key`, the collection log's). */
+    public val kcName: String
+        get() = label.lowercase()
 
-    public val southWest: CoordGrid
-        get() = checkNotNull(sw) { "the $label isn't built" }
-
-    internal fun statue(locs: MoonLocs) =
-        when (this) {
-            Blood -> locs.statue_blood
-            Blue -> locs.statue_blue
-            Eclipse -> locs.statue_eclipse
-        }
-
-    /** Her npc (the others' come with their items). */
     internal fun npc(npcs: MoonNpcs) =
         when (this) {
             Blue -> npcs.blue
             Eclipse -> npcs.eclipse
-            Blood -> error("the $label isn't built")
+            Blood -> npcs.blood
         }
 
     internal fun subdued(varbits: MoonVarBits) =
@@ -464,6 +487,9 @@ internal object MoonNpcs : NpcReferences() {
     /** Her Clones' clones and her Searing Rays' shield. */
     val eclipse_clone = find("pmoon_boss_eclipse_clone")
     val eclipse_shield = find("pmoon_boss_eclipse_moon_shield")
+    val blood = find("pmoon_boss_blood_moon")
+    /** Her Blood Jaguar's jaguars. */
+    val jaguar = find("pmoon_boss_jaguar")
 }
 
 /**
@@ -472,7 +498,7 @@ internal object MoonNpcs : NpcReferences() {
  */
 internal object MoonNpcEditor : NpcEditor() {
     init {
-        for (moon in listOf(MoonNpcs.blue, MoonNpcs.eclipse)) {
+        for (moon in listOf(MoonNpcs.blue, MoonNpcs.eclipse, MoonNpcs.blood, MoonNpcs.jaguar)) {
             edit(moon) {
                 wanderRange = 0
                 moveRestrict = nomove
@@ -482,12 +508,12 @@ internal object MoonNpcEditor : NpcEditor() {
 }
 
 internal object MoonLocs : LocReferences() {
-    val statue_blood = find("pmoon_entry_statue_blood")
-    val statue_blue = find("pmoon_entry_statue_blue")
-    val statue_eclipse = find("pmoon_entry_statue_eclipse")
     val brazier_unlit = find("pmoon_boss_brazier_unlit")
     val chest = find("chest_sun01_default01")
     val chest_open = find("chest_sun01_open01")
+    /** The Blood Moon's falling blood and its pools. */
+    val blood_rain = find("pmoon_boss_blood_rain")
+    val blood_pool = find("pmoon_boss_blood_pool")
 }
 
 internal object MoonVarBits : VarBitReferences() {
@@ -507,8 +533,8 @@ internal object MoonVarBits : VarBitReferences() {
  * - "Each Moon defeated grants a 1/56 chance at receiving a unique from the respective Moon's set". The piece: one the
  *   player hasn't had yet, if any ("duplicate protection": the collection log's counts say which), else any of the set.
  * - Without a unique: the standard table, rolled once for one Moon, three times for two, six for all three.
- * - Its rule that all three Moons must be subdued once before it pays waits for the last Moon (the Blood Moon isn't
- *   here yet).
+ * - "all Moons must be defeated once in order to unlock the chest for the first time": until each Moon has a kill in the
+ *   collection log it pays nothing, and the marks stay for the claim that opens it.
  * The boss drop multiplier (default 1x) claims that many times, as the Gauntlet's chest does.
  */
 public class LunarChestScript
@@ -537,6 +563,11 @@ constructor(
         val moons = Moon.entries.filter { player.vars[it.subdued(MoonVarBits)] != 0 }
         if (moons.isEmpty()) {
             mes(EMPTY_MESSAGE)
+            return
+        }
+        // Locked until each Moon is subdued once (a kill in the collection log); the marks wait for it.
+        if (Moon.entries.any { (player.collectionLog.kills[it.kcName] ?: 0) == 0 }) {
+            mes(LOCKED_MESSAGE)
             return
         }
         // The marks go first: nothing below can pay twice.
@@ -582,6 +613,8 @@ constructor(
         public val STANDARD_ROLLS: Map<Int, Int> = mapOf(1 to 1, 2 to 3, 3 to 6)
         /** Authored (the Wiki gives no line). */
         public const val EMPTY_MESSAGE: String = "The chest is empty. Subdue a Moon first."
+        /** Authored (the Wiki gives no line). */
+        public const val LOCKED_MESSAGE: String = "The chest won't open until all three Moons have been subdued."
     }
 }
 

@@ -546,6 +546,8 @@ class BlueMoonFightTest {
             advance(ticks = MoonsOfPerilScript.LEAVE_TICKS + 2)
             relog()
             check(player.vars[subdued] == 1) { "her subdued mark didn't survive the relog" }
+            // The chest opens once each Moon has a kill (LunarChestScript): the log's counts aren't this test's.
+            for (moon in Moon.entries) player.collectionLog.kills.putIfAbsent(moon.kcName, 1)
             claim(deps)
             check(player.vars[subdued] == 0) { "the claim left her mark" }
             val paid = player.inv.occupiedSpace()
