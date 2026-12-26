@@ -161,6 +161,80 @@ class BossPhasesTest {
         for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
     }
 
+    /**
+     * `at` and `reset_defence` (Galvek: he moves to a side of the ship each phase, and "will reset his Defence to its
+     * original level after every phase"): entering a phase, from either side, he is moved to its tile and his lowered
+     * Defence is back at base. Without the keys he stays where he is and his Defence stays lowered (the old way).
+     */
+    @Test
+    fun GameTestState.`entering a phase moves him to its tile and resets his defence, without the keys neither`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val spec = BossSpecLoader.parseText("phased", MOVED)
+            deps.attacks.hook("eat") { _, _ -> }
+            deps.attacks.hook("centre") { _, _ -> }
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            deps.attacks.registerPhases(spec)
+            deps.attacks.resetPhases(spec)
+            for (tile in listOf(START, EAT_AT, CENTRE_AT)) allocZoneCollision(tile)
+            val boss = Npc(deps.npcTypes.values.first { it.internalName == spec.npc.main }, START)
+            fun enter(hp: Int) {
+                boss.defenceLvl = LOWERED
+                boss.hitpoints = hp
+                deps.attacks.allowedAttacks(boss, player)
+            }
+            enter(EATING_HP)
+            check(boss.coords == EAT_AT) { "below 80%: he is at ${boss.coords}, not $EAT_AT" }
+            check(boss.defenceLvl == boss.baseDefenceLvl) { "below 80%: defence ${boss.defenceLvl}, not ${boss.baseDefenceLvl}" }
+            // Still in it: no move, no reset (a lowering lands between his attacks).
+            boss.coords = START
+            enter(EATING_HP - 10)
+            check(boss.coords == START && boss.defenceLvl == LOWERED) { "still phase 2: moved to ${boss.coords}, defence ${boss.defenceLvl}" }
+            enter(CENTRE_HP)
+            check(boss.coords == CENTRE_AT && boss.defenceLvl == boss.baseDefenceLvl) { "below 30%: ${boss.coords}, defence ${boss.defenceLvl}" }
+            // Healed back above 30%: phase 2 again, from the other side.
+            enter(EATING_HP)
+            check(boss.coords == EAT_AT && boss.defenceLvl == boss.baseDefenceLvl) { "healed back: ${boss.coords}, defence ${boss.defenceLvl}" }
+            deps.attacks.resetPhases(spec)
+            // Without the keys: the same phases, he stays and his Defence stays lowered.
+            val plain = BossSpecLoader.parseText("phased", PHASED)
+            deps.attacks.registerPhases(plain)
+            deps.attacks.resetPhases(plain)
+            val other = Npc(deps.npcTypes.values.first { it.internalName == plain.npc.main }, START)
+            for (hp in listOf(EATING_HP, CENTRE_HP)) {
+                other.defenceLvl = LOWERED
+                other.hitpoints = hp
+                deps.attacks.allowedAttacks(other, player)
+                check(other.coords == START && other.defenceLvl == LOWERED) { "without the keys at $hp: ${other.coords}, defence ${other.defenceLvl}" }
+            }
+            deps.attacks.resetPhases(plain)
+        }
+
+    @Test
+    fun `at and reset_defence that could never work are refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("phased", text)).joinToString("; ")
+        check(problems(MOVED).isEmpty()) { "the good spec: ${problems(MOVED)}" }
+        val eat = "at = [${EAT_AT.x}, ${EAT_AT.z}, 0]"
+        val bad =
+            listOf(
+                "phase 1: at is [x, z, level]" to MOVED.replace(eat, "at = [${EAT_AT.x}, ${EAT_AT.z}]"),
+                "phase 1: at is [x, z, level]" to MOVED.replace(eat, "at = \"bow\""),
+                "phase 1: at puts none of his tiles in the arena" to MOVED.replace(eat, "at = [3300, 3300, 0]"),
+                "phase 1: at puts none of his tiles in the arena" to MOVED.replace(eat, "at = [${EAT_AT.x}, ${EAT_AT.z}, 1]"),
+                "phase 1: at needs an [arena] area" to MOVED.replace(ARENA, ""),
+                "phase 2: reset_defence is true or left out" to MOVED.replace("at = [3210, 3210, 0]\nreset_defence = true", "at = [3210, 3210, 0]\nreset_defence = 1"),
+            )
+        for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+        // His size counts: a tile just west of the arena with his 3x3 reaching in is fine.
+        val reaching = MOVED.replace(eat, "at = [${ARENA_SW.x - 2}, ${EAT_AT.z}, 0]").replace("[npc]\n", "[npc]\nsize = 3\n")
+        check(problems(reaching).isEmpty()) { "a 3x3 reaching into the arena: ${problems(reaching)}" }
+        // A first phase without a threshold starts the fight at his own Defence: reset_defence there changes nothing. A
+        // first phase with one (MOVED's, below 80%) is entered from the fight above it, so it may.
+        val first = MOVED.replace("[[phases]]\nbelow_hp_percent = 80", "[[phases]]\nattacks = [\"tail\"]\nreset_defence = true\n[[phases]]\nbelow_hp_percent = 80")
+        check("phase 1: reset_defence on his first phase changes nothing" in problems(first)) { "on phase 1: ${problems(first)}" }
+        val firstAt = MOVED.replace("[[phases]]\nbelow_hp_percent = 80", "[[phases]]\nattacks = [\"tail\"]\nat = [3200, 3200, 0]\n[[phases]]\nbelow_hp_percent = 80")
+        check(problems(firstAt).isEmpty()) { "at on a first phase without a threshold: ${problems(firstAt)}" }
+    }
+
     @Test
     fun GameTestState.`phases that could never work are refused`() =
         runInjectedGameTest(Deps::class, Module) { deps ->
@@ -229,6 +303,21 @@ class BossPhasesTest {
         const val CENTRE_HP = 140
         val PHASE_2 = setOf("bolts", "fur", "bricks")
         val PHASE_3 = setOf("bolts", "fur")
+
+        /** Below 80%: his tile (in the arena below). */
+        val EAT_AT = CoordGrid(3205, 3205, 0)
+        /** Below 30%. */
+        val CENTRE_AT = CoordGrid(3210, 3210, 0)
+        /** Where the moved boss starts, inside the arena. */
+        val START = CoordGrid(3200, 3200, 0)
+        val ARENA_SW = CoordGrid(3195, 3195, 0)
+        /** A Defence below his base (any lowering). */
+        const val LOWERED = 1
+        const val ARENA = "[arena]\narea = [[3195, 3195], [3215, 3215], 0]\nspawn = [3200, 3200, 0]\n"
+        /** [PHASED] with `at` and `reset_defence` on both phases, in an arena. */
+        val MOVED =
+            PHASED.replace("on_enter = \"eat\"\n", "on_enter = \"eat\"\nat = [3205, 3205, 0]\nreset_defence = true\n")
+                .replace("on_enter = \"centre\"\n", "on_enter = \"centre\"\nat = [3210, 3210, 0]\nreset_defence = true\n") + ARENA
 
         /** Shaped like solo Scurrius: tail until 80%, then eating (no tail), then the centre (bolts and fur only). */
         const val PHASED =

@@ -34166,18 +34166,46 @@ examine = 'This is what fear looks like.'
 [[config]]
 npc = 'galvek_fire'
 examine = 'This is what fear looks like.'
+# Wiki Galvek infobox: elemental weakness Water, 40 percent (one field for all four forms).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 40
+# His own: galvek_grounded_slash, galvek_grounded_ready, galvek_death.
+attack_anim = 7900
+defend_anim = 7902
+death_anim = 7915
 
 [[config]]
 npc = 'galvek_water'
 examine = 'This is what fear looks like.'
+# Wiki Galvek infobox: elemental weakness Water, 40 percent (one field for all four forms).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 40
+# His own: galvek_grounded_slash, galvek_flight_ready, galvek_death.
+attack_anim = 7900
+defend_anim = 7903
+death_anim = 7915
 
 [[config]]
 npc = 'galvek_wind'
 examine = 'This is what fear looks like.'
+# Wiki Galvek infobox: elemental weakness Water, 40 percent (one field for all four forms).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 40
+# His own: galvek_grounded_slash, galvek_flight_ready, galvek_death.
+attack_anim = 7900
+defend_anim = 7903
+death_anim = 7915
 
 [[config]]
 npc = 'galvek_earth'
 examine = 'This is what fear looks like.'
+# Wiki Galvek infobox: elemental weakness Water, 40 percent (one field for all four forms).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 40
+# His own: galvek_grounded_slash, galvek_grounded_ready, galvek_death.
+attack_anim = 7900
+defend_anim = 7902
+death_anim = 7915
 
 [[config]]
 npc = 'galvek_tsunami'
