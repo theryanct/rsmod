@@ -140,6 +140,11 @@ public data class SpecNpc(
      */
     val hitHook: String? = null,
     /**
+     * `hit_hook_raises`: his `hit_hook` may also raise a hit above its roll (the Leviathan's wound doubles magic). Only
+     * with `hit_hook`. False = the hook may only lower it.
+     */
+    val hitHookRaises: Boolean = false,
+    /**
      * `prayer_switch`: he prays against nothing at first; once a player hits him with one style [SpecPrayerSwitch.inARow]
      * times in a row he protects that style ([org.rsmod.content.bosses.toolkit.BossStreakPrayer]). Null = none.
      */
@@ -288,6 +293,7 @@ public object BossSpecFiles {
             "blue_moon",
             "eclipse_moon",
             "blood_moon",
+            "leviathan",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
@@ -432,6 +438,9 @@ public object BossSpecLoader {
                     flatArmour = (npc["flat_armour"] as? Number)?.toInt(),
                     hitHook =
                         npc["hit_hook"]?.let { it as? String ?: throw BossSpecException("[npc] hit_hook names one of his hooks: $it") },
+                    hitHookRaises =
+                        npc["hit_hook_raises"]?.let { it as? Boolean ?: throw BossSpecException("[npc] hit_hook_raises is true or false: $it") }
+                            ?: false,
                     prayerSwitch =
                         npc["prayer_switch"]?.let { raw ->
                             val t = raw as? Map<*, *> ?: throw BossSpecException("[npc] prayer_switch is a table: $raw")

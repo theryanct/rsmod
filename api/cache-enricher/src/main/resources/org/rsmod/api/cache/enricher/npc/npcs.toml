@@ -47159,6 +47159,11 @@ examine = 'Who is that?'
 [[config]]
 npc = 'leviathan'
 examine = 'An unfathomably huge sea creature.'
+# Its own rig (npc_anim_skeletons.py): the bite (npc_leviathan_01_melee_01), its death; the rig has no block seq, so
+# defend is its idle (the lint's fallback).
+attack_anim = 10283
+defend_anim = 10276
+death_anim = 10293
 
 [[config]]
 npc = 'leviathan_quest'

@@ -1,0 +1,140 @@
+# The Leviathan (the Scar's island), post-quest. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "The Leviathan" + "The Leviathan/Strategies":
+# - Volleys of orbs, each blocked fully by its protection prayer: magic (blue) 32, ranged (green) 24, melee (orange) 50.
+#   "Every subsequent volley of attacks will increase in intensity": 3-tick shots of magic and ranged, 2-tick, 2-tick
+#   with all three styles, 1-tick magic and ranged, 1-tick all three, then all three "with faster projectile time (2
+#   ticks to react)" and "even faster (1 tick to react)".
+# - The bite, up to 50, only "if the player is directly next to the pool (including diagonal tiles)".
+# - The roar at each volley's end: "up to 7 chip damage", debris "around the arena, with one falling down on the
+#   player's location as a permanent spawn for the remainder of the fight"; "moving at least 1 tile away" avoids it.
+# - Shadow spells stun it for 15 ticks, damage capped at 10; its back while stunned: ranged "at least ~65% of your
+#   maximum hit", magic "double damage", then a special, Lightning Barrage or Smoke Blast in turn, each with damage
+#   to it reduced by 33%. A stun with its back hit (or 25% of its health dealt) sets the volleys back to the 2nd,
+#   then the 3rd, and so on.
+# - Enrage at 180 (20%): the abyssal pathfinder in the north-west corner (or the next clockwise not blocked), walking
+#   clockwise; a 2-tick attack speed; magic and ranged orbs only (and the bite); debris "continually" until the kill.
+#   In its 5x5 the player's ranged always hits for at least 20% of the max, magic doubles; outside it the orbs
+#   "slightly pierce prayer".
+# - Melee: "Your melee attacks can't reach the lure!"
+# The fight: leviathan/Leviathan.kt (its volleys, roar, stun, specials and enrage, as the Moons' script). Estimates
+# are in its companion, each beside the Wiki's words.
+# Not built (rsmod-backlog): Awakened; the quest form and the DT2 gate (DT2 isn't built: open, as Duke Sucellus's and
+# Vardorvis's arenas); the perfect-kill loot; the tails around the arena (scenery npcs); the Lightning Barrage's
+# skip; the hints of the next special in the first roar's boulders; its scoreboard by the camp's rowboat.
+key = "leviathan"
+index = 57
+display = "The Leviathan"
+kc_key = "the leviathan"
+wiki_page = "The_Leviathan"
+# The bite is a spec attack; the volleys, roar, stun, specials and enrage are its script's. A player's hit on it goes
+# through its script first (the stun's cap, the back's bonus, the specials' -33%, the pathfinder's bonus).
+hooks = ["spec_attacks", "leviathan_hits"]
+
+[npc]
+main = "leviathan"
+variants = []
+size = 7
+respawn_ticks = 30   # Estimate (the infobox gives none): 30, as the other listed bosses.
+aggressive = true
+# Its stun, its wound, its specials' 33% and the aura (leviathan/Leviathan.kt); the wound and the aura raise hits.
+hit_hook = "leviathan_hits"
+hit_hook_raises = true
+
+[stats.normal]
+hitpoints = 900
+attack = 300
+strength = 360
+defence = 250
+magic = 160
+ranged = 160
+attack_bonus = 200
+strength_bonus = 22
+magic_bonus = 160
+ranged_bonus = 300
+def_stab = 260
+def_slash = 190
+def_crush = 230
+def_magic = 280
+def_light = 50
+def_standard = 50
+def_heavy = 25
+# Wiki: poison resistance 0, venom resistance "Poison" (venom poisons it instead).
+immune_poison = false
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# The bite: "only be used if the player is directly next to the pool (including diagonal tiles)"; Protect from Melee
+# "will fully block". Its script allows it only to a player on the ring round the pool (its volleys are its own).
+[[attacks]]
+name = "bite"
+style = "melee_crush"
+max_hit = 50
+range = 1
+speed = 4
+anim = "npc_leviathan_01_melee_01"
+distance = "near"
+
+[arena]
+# The arena on the real map (LeviathanRouteTest: 320 tiles walkable inside the handholds, x 2070-2092, z 6362-6383,
+# closed); the pool 2077-2085 x 6368-6376 with it in the middle (its 7x7 at 2078,6369). The box also holds the
+# island's two tiles at 2070,6363-6364 (walled off from the arena): a narrower one would leave arena tiles outside
+# it. In by the handholds (leviathan_wall_climb_quest, 2070,6368) from the island: Climb, two tiles east (the
+# island's 2069 to 2071). Out by the same handholds from inside, back to the island (via_entry): our choice, as the
+# map is static (one set of handholds for everyone). Wiki "Handholds (The Leviathan)": they "disintegrate as you use
+# them to enter the arena", and the way out is a teleport or, after a kill, the rowboat; sealed here, they would trap
+# a player with no teleport. The island's rowboat (2065,6371) is the Scar's row (loc_transports_hand.tsv). The
+# north-east handholds (2091,6380) are DT2's way out only (ScarHandholds).
+area = [[2070, 6362], [2092, 6383], 0]
+spawn = [2078, 6369, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "leviathan_wall_climb_quest", op = "Climb", land = [2071, 6368, 0] }
+exit = { kind = "via_entry", land = [2069, 6368, 0] }
+safe_logout = [2069, 6368, 0]
+# A second player who climbs in during a fight joins it (on_enter_if_empty, as Duke Sucellus's and Vardorvis's
+# arenas): one Leviathan for everyone inside, its boulders kept; the last one out resets it.
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "12214"
+
+[tips]
+lines = [
+  "Pray against each orb's colour: blue magic, green ranged, orange melee. Keep off the tiles beside the pool.",
+  "Step off your tile as it roars: the debris on it stays for the rest of the fight.",
+  "Cast a shadow spell to stun it, then hit its back from behind for a special; at 180 stand in the pathfinder's aura.",
+]
+
+[estimates]
+# The shots of each volley's stage, 1st to 7th (the Wiki names the stages, not their length): the original's.
+volley_shots_1 = 6
+volley_shots_2 = 8
+volley_shots_3 = 8
+volley_shots_4 = 12
+volley_shots_5 = 10
+volley_shots_6 = 10
+volley_shots_7 = 12
+# An orb's flight in the first five stages and the enrage (the Wiki gives only the last two stages': 2 and 1).
+flight_ticks = 3
+# Its pause after each volley's roar and after each special, and before its first shot.
+recover_ticks = 5
+first_shot_ticks = 5
+# Loose debris round the arena in each roar ("debris around the arena"), and the ticks from a shadow to its rock.
+roar_debris = 6
+debris_land_ticks = 3
+# Its enrage: debris "continually": a set every 8 ticks (the original's), each with a permanent boulder on the player.
+enrage_debris = 3
+enrage_debris_every = 8
+# The share of an orb through the right prayer outside the pathfinder's aura ("slightly pierce prayer").
+pierce_percent = 25
+# The ticks from the hit on its wound to its special.
+special_start_ticks = 2
+# Lightning Barrage's orbs ("lightning orbs around the arena"): a few tiles every 4 ticks (the original's), landing 2
+# later.
+lightning_orb_every = 4
+lightning_orbs = 4
+lightning_orb_land_ticks = 2

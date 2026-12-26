@@ -211,6 +211,7 @@ public object BossAttackRules {
             if (other) problems += "flat_armour can't go with a quest_boss, hurt_by, [[forms]] or shielded_by: one rule for hits on him"
         }
         // `hit_hook`: which of his hooks it names is checked with his hooks (BossSpecAttacks.check).
+        if (spec.npc.hitHookRaises && spec.npc.hitHook == null) problems += "hit_hook_raises is for a hit_hook: name his hook"
         if (spec.npc.hitHook != null && other) {
             problems += "hit_hook can't go with a quest_boss, hurt_by, [[forms]] or shielded_by: one rule for hits on him"
         }
