@@ -106,6 +106,7 @@ Actions (`then`, `do`, `[talk.options]` values) are strings run in order:
 | `def_name` | string | optional | The QuestDef's name when it differs from `name`/`wiki_page` (RFD subquests: page "Recipe for Disaster/Freeing Pirate Pete", def "Freeing Pirate Pete"). Used for the journal/list row and QuestDef lookups; subquest requirement links also match it. Absent = `name`. |
 | `list_row` | string | cache | only when the dbrow isn't `quest_<name letters>` |
 | `hooks` | list | person | Kotlin hook scripts this quest needs (by name) |
+| `leave_hooks` | table | optional | `hook name = [stage conditions]` (`state=N`, `state in A..B`, `state>=N`): clean-up hooks the anchor registers with `hooks.leave("name") { player -> }`, run for a player in those stages as they log out, log in (after a restart) or die (QuestLeaveHooks). They only clean up: a plain call (it can't hold a logout, login or respawn), a throw is logged and stops nothing, a stage it changes is put back. Refused at load: an empty table, a name not in `hooks`, an empty list, a condition that isn't a stage; at bind: a name with no `leave()`, a `leave()` the key doesn't name, a leave hook run as `hook:`. Absent = nothing runs. Used by: dragon_slayer_ii (`voyage_ashore`, the ship at 175). |
 
 ## `[requirements]`
 
@@ -316,3 +317,6 @@ symbols are on different decks).
   (stop a section after one of its own lines; refused on no or two matches, inside a menu, with `from` or without a
   section), `before` (tele/spawn/despawn/mes ahead of the section) and `[talk.speakers]` / `[interact.speakers]` (one
   talk's or interact's own chatheads over `[speakers]`).
+- 5 (2026-12-26, extension 9): additive. `[quest] leave_hooks` (clean-up hooks on a logout, a login or a death, for
+  the stages each states; hooks `leave("name")`): loader, bind and speclint `leave_hooks` refusals; QuestLeaveHooksTest
+  and QuestSpecsTest cover it. A quest without the key behaves as before.

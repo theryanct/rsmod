@@ -101,6 +101,16 @@ public class QuestSpecHooks {
 
     /** Marks an [action] that takes the clicked loc. */
     public object ClickedLoc
+
+    internal val leaves = HashMap<String, (Player) -> Unit>()
+
+    /**
+     * A `[quest.leave_hooks]` clean-up hook ([QuestLeaveHooks]): run as a player in the stages the spec states for it
+     * logs out, logs in or dies. It only cleans up (frees a place, puts the player off it): it never sets a stage.
+     */
+    public fun leave(name: String, block: (Player) -> Unit) {
+        leaves[name] = block
+    }
 }
 
 /**
@@ -168,6 +178,19 @@ public fun locHookMisuse(spec: QuestSpec, hooks: QuestSpecHooks): String? {
 }
 
 /**
+ * The first mismatch of [spec]'s `[quest.leave_hooks]` and [hooks]' [QuestSpecHooks.leave] hooks, said as the bind's
+ * refusal: a leave hook with no function behind it, a function the spec doesn't name there, or a leave hook run as a
+ * `hook:` action or predicate (it is only ever called on a logout, a login or a death); null if none.
+ */
+public fun leaveHookMisuse(spec: QuestSpec, hooks: QuestSpecHooks): String? {
+    spec.leaveHooks.keys.firstOrNull { it !in hooks.leaves }?.let { return "leave hook '$it' has no leave(\"$it\") behind it" }
+    hooks.leaves.keys.firstOrNull { it !in spec.leaveHooks }?.let { return "leave(\"$it\") is not in [quest.leave_hooks]" }
+    // Every part of a spec is a data class, so its text holds each `hook:<name>` any rule, option or condition runs.
+    val used = Regex("hook:([a-z0-9_]+)").findAll(spec.toString()).map { it.groupValues[1] }.toSet()
+    return spec.leaveHooks.keys.firstOrNull { it in used }?.let { "leave hook '$it' is run as hook:$it: a leave hook only runs on leaving" }
+}
+
+/**
  * Runs a quest spec (QUEST_SCHEMA.md) for the quest's own script, its Kotlin anchor:
  * ```
  * override fun ScriptContext.startup() { with(spec) { bind(IMP_CATCHER, "imp_catcher", ImpCatcher::class.java) } }
@@ -227,12 +250,13 @@ constructor(
     ) {
         val spec = QuestSpecs.load(key)
         for (name in spec.hooks) {
-            if (name !in hooks.actions && name !in hooks.predicates && name !in hooks.locActions) {
+            if (name !in hooks.actions && name !in hooks.predicates && name !in hooks.locActions && name !in hooks.leaves) {
                 throw QuestSpecException("$key: hook '$name' is in [quest] hooks but the anchor registers none")
             }
         }
         // A loc hook needs the clicked loc: run from a talk, an npc or a held-item rule it would have none.
         locHookMisuse(spec, hooks)?.let { throw QuestSpecException("$key: $it") }
+        leaveHookMisuse(spec, hooks)?.let { throw QuestSpecException("$key: $it") }
         fun npcNamed(npcName: String): NpcType? = npcTypes.values.firstOrNull { it.internalName == npcName }
         fun speakerNpcs(names: Map<String, String>): Map<String, NpcType> = names.mapValues { (_, npcName) -> npcNamed(npcName)!! }
         // An npc no type has is refused just below, once the dialogue (the bound's) can be read too.
@@ -265,6 +289,11 @@ constructor(
         // A quest item a monster drops is never noted (NotedDrops would drop a note no guard counts).
         for (o in spec.itemSources.filterValues { it.kind == "drop" }.keys + spec.drops.map { it.obj }) {
             QuestDropItems.register(obj(o).id)
+        }
+        for ((name, conditions) in spec.leaveHooks) {
+            val applies = { player: Player -> conditions.all { test(bound, player, it) } }
+            val block = hooks.leaves.getValue(name)
+            QuestLeaveHooks.register(QuestLeaveHooks.Entry(quest, name, applies) { player, _ -> block(player) })
         }
         if (spec.journal.isNotEmpty()) {
             JournalStages.register(quest) { player ->

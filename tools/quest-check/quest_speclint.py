@@ -31,7 +31,7 @@ built_key, required_key, key_filename, progress_var, built_predicate, built_acti
 item_set, expr_shape, rule_shape, follower_key, spawn_key, duplicate_key, diary_task,
 hook_declared, hook_unregistered, hook_unused, requirements_start, requirements_built, sym_missing, sym_kind,
 dialogue_file, dialogue_section, dialogue_cond, dialogue_option, qh_key, qh_complete,
-state_range, journal_file, journal_step, no_silent_talk, wiki_page, test_start, rewards.
+state_range, journal_file, journal_step, no_silent_talk, wiki_page, test_start, rewards, leave_hooks.
 """
 import argparse
 import glob
@@ -728,10 +728,11 @@ def npc_handlers(repo, npc, exclude_pkg):
 
 def registered_hooks(src):
     """Hook names a package registers with QuestSpecHooks: `hooks.action("x")`, `action("x")`
-    inside `QuestSpecHooks().apply { }`, or `action(HAM_BUSH)` with `const val HAM_BUSH = "x"`."""
+    inside `QuestSpecHooks().apply { }`, `leave("x")` (a [quest.leave_hooks] hook), or `action(HAM_BUSH)` with
+    `const val HAM_BUSH = "x"`."""
     consts = dict(re.findall(r"\bconst\s+val\s+(\w+)\s*(?::\s*String)?\s*=\s*\"([^\"]+)\"", src))
     names = set()
-    for arg in re.findall(r"(?:^|[^\w])(?:action|predicate)\(\s*([\"\w.]+)", src, re.M):
+    for arg in re.findall(r"(?:^|[^\w])(?:action|predicate|leave)\(\s*([\"\w.]+)", src, re.M):
         if arg.startswith('"'):
             names.add(arg.strip('"'))
         else:
@@ -1009,6 +1010,29 @@ def lint_spec(path, repo, wiki, ctx):
     def progress_value(x):
         return x == "complete" or (x.isdigit() and not (isinstance(comp, int) and int(x) > comp))
 
+    # [quest.leave_hooks] (the loader's refusals): hook name = [stage conditions], run on a logout, a login or a death.
+    q0 = data.get("quest", {}) or {}
+    if "leave_hooks" in q0:
+        lh = q0.get("leave_hooks")
+        if not isinstance(lh, dict):
+            L.err("leave_hooks", "quest.leave_hooks", "must be a table: hook name = [stage conditions]")
+        elif not lh:
+            L.err("leave_hooks", "quest.leave_hooks", "is empty: leave the key out")
+        else:
+            for name, conds in lh.items():
+                w = f"quest.leave_hooks.{name}"
+                if name not in hooks:
+                    L.err("leave_hooks", w, "no such hook in [quest] hooks")
+                if name in used_hooks:
+                    L.err("leave_hooks", w, f"run as hook:{name}: a leave hook only runs on leaving")
+                if not strs(conds):
+                    L.err("leave_hooks", w, "an empty list (it needs the stages it runs in)")
+                for c in strs(conds):
+                    if re.split(r"[=<> ]", str(c).strip(), maxsplit=1)[0] != "state":
+                        L.err("leave_hooks", w, f"'{c}' is not a stage condition (state=.., state in a..b)")
+                    else:
+                        predicate(c, w)
+                hooks_used.add(name)
     for name, vals in hs.items():
         kotlin = str(name).startswith("kotlin:")
         if not kotlin and name not in used_hooks:

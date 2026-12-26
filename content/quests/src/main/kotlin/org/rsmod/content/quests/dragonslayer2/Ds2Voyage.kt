@@ -3,11 +3,8 @@ package org.rsmod.content.quests.dragonslayer2
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.WeakHashMap
-import org.rsmod.api.death.PlayerDeath
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.api.script.onPlayerLogin
-import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -34,32 +31,19 @@ import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
-import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Dragon Slayer II: the voyage to Ungael (Wiki "The Assault", Part I; Quest Helper takeBoatToUngael and keepShipAfloat).
- * The spec (dragon_slayer_ii.toml) has Torfinn's talk, the crates' and the damage's ops; this script only puts players
- * ashore when they leave the ship by a logout, a login after a restart or a death. The ship is [Ds2VoyageHooks].
+ * The spec (dragon_slayer_ii.toml) has Torfinn's talk, the crates' and the damage's ops, and its `leave_hooks` put a
+ * player at 175 ashore on a logout, a login after a restart or a death. The ship is [Ds2VoyageHooks].
  */
-class Ds2Voyage @Inject constructor(private val voyage: Ds2VoyageHooks, private val playerDeath: PlayerDeath) : PluginScript() {
-    override fun ScriptContext.startup() {
-        onPlayerLogout { voyage.ashore(player) }
-        // After a restart nothing is sailing: a player saved on the deck is put ashore.
-        onPlayerLogin { voyage.ashore(player) }
-        playerDeath.registerRespawn { player -> if (Ds2VoyageHooks.onDeck(player.coords)) Ds2Ungael.RELLEKKA else null }
-        playerDeath.registerReset { player -> voyage.leaveShip(player) }
-        Ds2VoyageHooks.live = voyage
-    }
-
-    companion object {
-        /** Quest Helper keepShipAfloat. */
-        const val VOYAGE: Int = 175
-        /** Quest Helper getToMainShip: the wreck. */
-        const val WRECKED: Int = 180
-        /** Quest Helper's grand ship (Part III): the later stages'. */
-        const val GRAND_SHIP: Int = 185
-    }
+object Ds2Voyage {
+    /** Quest Helper keepShipAfloat. */
+    const val VOYAGE: Int = 175
+    /** Quest Helper getToMainShip: the wreck. */
+    const val WRECKED: Int = 180
+    /** Quest Helper's grand ship (Part III): the later stages'. */
+    const val GRAND_SHIP: Int = 185
 }
 
 /**
@@ -158,7 +142,10 @@ constructor(
             action("voyage_go") { if (chosen.remove(player) != null) go() }
             action("voyage_take", QuestSpecHooks.ClickedLoc) { take(it) }
             action("voyage_fix", QuestSpecHooks.ClickedLoc) { fix(it.coords) }
+            // [quest.leave_hooks]: a logout, a login after a restart (nothing sails then) or a death at 175.
+            leave("voyage_ashore") { ashore(it) }
         }
+        live = this
     }
 
     /* Torfinn */
@@ -316,7 +303,7 @@ constructor(
         if (sailing === ship) sailing = null
     }
 
-    /** A logout, or a login after a restart: off the ship, ashore by Torfinn. */
+    /** A logout, a login after a restart or a death: off the ship (ashore by Torfinn, if still on its deck). */
     public fun ashore(player: Player) {
         chosen.remove(player)
         leaveShip(player)

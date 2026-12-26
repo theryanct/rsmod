@@ -16,6 +16,8 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
+import org.rsmod.content.quests.framework.spec.QuestLeaveHooks
+import org.rsmod.content.quests.framework.spec.QuestLeaveHooksScript
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
@@ -173,7 +175,7 @@ class Ds2VoyagePlaythroughTest {
         )
     }
 
-    /** A death at sea: back by Torfinn, the ship free. */
+    /** A death at sea: respawned off the ship, still at 175, the ship free with nothing left of the trip. */
     @Test
     fun GameTestState.`dragon slayer ii a death on the voyage frees the ship (stage set by hand)`() {
         PlaythroughMode.strict = true
@@ -184,12 +186,50 @@ class Ds2VoyagePlaythroughTest {
                     board()
                     server("a hit nobody survives") { player -> player.queueHit(1, HitType.Typeless, FATAL) }
                     idle(DEATH_TICKS)
-                    expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                    server("respawned off the ship") { player -> check(!Ds2VoyageHooks.onDeck(player.coords)) { "respawned on the deck at ${player.coords}" } }
                     expectState(Ds2Voyage.VOYAGE)
                     expectShipFree()
+                    expectNoLeftovers()
                 }
             }
         )
+    }
+
+    /**
+     * The spec's `leave_hooks` is what frees the ship on a logout: with the voyage's hook taken away, a logout at sea
+     * leaves it sailing and the player on its deck; put back, the next logout frees it.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii without its leave hook a logout leaves the ship sailing (stage set by hand)`() {
+        PlaythroughMode.strict = true
+        var taken: QuestLeaveHooks.Entry? = null
+        try {
+            runPlaythrough(
+                playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                    voyageStart()
+                    timedRun("a logout at sea with and without the leave hook") {
+                        board()
+                        server("the voyage's leave hook taken away") { _ ->
+                            check(QuestLeaveHooks.registered(DRAGON_SLAYER_II) == listOf(ASHORE)) { "leave hooks ${QuestLeaveHooks.registered(DRAGON_SLAYER_II)}" }
+                            taken = checkNotNull(QuestLeaveHooks.remove(DRAGON_SLAYER_II, ASHORE))
+                        }
+                        relog()
+                        server("without it the ship still sails") { player ->
+                            val voyage = checkNotNull(Ds2VoyageHooks.live) { "the voyage's hooks aren't bound" }
+                            check(voyage.sailingNow && Ds2VoyageHooks.onDeck(player.coords)) { "freed without the leave hook: at ${player.coords}" }
+                        }
+                        server("the leave hook put back") { _ -> QuestLeaveHooks.register(checkNotNull(taken)) }
+                        relog()
+                        expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                        expectState(Ds2Voyage.VOYAGE)
+                        expectShipFree()
+                        expectNoLeftovers()
+                    }
+                }
+            )
+        } finally {
+            taken?.let { if (ASHORE !in QuestLeaveHooks.registered(DRAGON_SLAYER_II)) QuestLeaveHooks.register(it) }
+        }
     }
 
     /**
@@ -355,7 +395,9 @@ class Ds2VoyagePlaythroughTest {
     }
 
     companion object {
-        val VOYAGE_SCRIPTS = DragonSlayerIIPlaythroughTest.UNGAEL_SCRIPTS + arrayOf(Ds2Voyage::class)
+        val VOYAGE_SCRIPTS = DragonSlayerIIPlaythroughTest.UNGAEL_SCRIPTS + arrayOf(QuestLeaveHooksScript::class)
+        /** The spec's leave hook for the voyage. */
+        const val ASHORE = "voyage_ashore"
         /** Torfinn's form at the docks once Ungael's part is done. */
         const val TORFINN_NPC = "torfinn_collect_rellekka"
         /** A round's gap (2 ticks) and more. */
