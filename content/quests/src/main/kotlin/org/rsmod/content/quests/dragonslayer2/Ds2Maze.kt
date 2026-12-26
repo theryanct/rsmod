@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
 import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
@@ -211,7 +212,8 @@ public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository
         // Wiki (destroy): "You'll have to recover it from the Karamjan Temple." Once taken, the centre plinth shows
         // only its teleport (the cache's multiloc on ds2_karam), so a lost piece comes back from it there: the entrance
         // plinth leads to the centre, the centre plinth hands the piece back (authored: the Wiki names no tile or op).
-        if (!toCentre && ds2 >= KEYS && karam >= Ds2Maze.PIECE && !owns(Ds2MazeObjs.piece)) {
+        // Only until the forge uses the pieces up (KEY_FORGED): after it a piece is no longer lost.
+        if (!toCentre && ds2 in KEYS until KEY_FORGED && karam >= Ds2Maze.PIECE && !owns(Ds2MazeObjs.piece)) {
             invAddOrDrop(objRepo, Ds2MazeObjs.piece)
             mes("You recover the dragon key piece from the plinth.") // Authored (not Wiki).
             DragonSlayerII.countPieces(player)
