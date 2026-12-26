@@ -176,6 +176,11 @@ public data class QuestSpec(
         val options: Map<String, List<String>>,
         /** `[interact.speakers]`: as a talk's own ([Talk.speakers]). */
         val speakers: Map<String, String> = emptyMap(),
+        /**
+         * `ap = <tiles>` (v5 extension 10, loc ops only): the op also runs from up to that many tiles away with line of
+         * sight, for a loc no tile beside it reaches (debris in water). The op's own walk-up stays bound too.
+         */
+        val ap: Int? = null,
     )
 
     public data class Spawn(
@@ -194,12 +199,16 @@ public data class QuestSpec(
      * `[[kills]]` (v5 extension 8): when the player who gets the kill (NpcKilledEvent's hero, nobody else) of [npc] (the
      * spawned type, a multinpc's base) meets [whenAll], [actions] run for them. Var actions run at once; `section` and
      * `mes` then run in a dialogue. A `set_state` here only moves the stage forward.
+     *
+     * [share] (v5 extension 10, off by default): every player who damaged it instead, who meets [whenAll] and is still
+     * within [SHARE_RANGE] tiles of it, each once.
      */
     public data class Kill(
         val npc: String,
         val whenAll: List<String>,
         val actions: List<String>,
         val conditions: Map<String, String>,
+        val share: Boolean = false,
     )
 
     public data class TalkRule(
@@ -306,6 +315,34 @@ public object QuestSpecs {
     /** The actions a `[[kills]]` rule may run: var writes (at once) and lines (then, in a dialogue). */
     public val KILL_ACTIONS: Set<String> = setOf("set_state", "set_flag", "clear_flag", "set_var", "add_var", "section", "mes")
 
+    /** The longest `[[interact]] ap` (v5 extension 10): about a ship's width, no farther than the engine's ap range. */
+    public const val MAX_AP: Int = 10
+
+    /** How near a `[[kills]] share` player must still be to the npc when it dies (v5 extension 10). */
+    public const val SHARE_RANGE: Int = 15
+
+    /** `[[interact]] ap`: a whole number of tiles in 1..[MAX_AP], on a loc op only; anything else is refused. */
+    private fun apTiles(it: Map<String, Any?>, errors: MutableList<String>): Int? {
+        if ("ap" !in it) return null
+        val raw = it["ap"]
+        val where = "[[interact]] ${it["loc"] ?: it["npc"] ?: it["obj"]}: ap"
+        val tiles = (raw as? Long)?.toInt() ?: (raw as? Int)
+        when {
+            tiles == null -> errors += "$where must be a whole number of tiles (got $raw)"
+            tiles !in 1..MAX_AP -> errors += "$where must be 1..$MAX_AP tiles (got $tiles)"
+            it["loc"] == null -> errors += "$where is for loc ops only"
+            it["op"] == null -> errors += "$where needs an op (it is that op from a distance)"
+        }
+        return tiles
+    }
+
+    /** `[[kills]] share`: true or false only. */
+    private fun shareFlag(it: Map<String, Any?>, errors: MutableList<String>): Boolean {
+        val raw = it["share"] ?: return false
+        if (raw !is Boolean) errors += "[[kills]] ${it["npc"]}: share must be true or false (got $raw)"
+        return raw == true
+    }
+
     /** Keys per table the loader reads; any other key there is not built yet. */
     private val BUILT_KEYS =
         mapOf(
@@ -314,7 +351,7 @@ public object QuestSpecs {
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
-            "kills" to setOf("npc", "when", "do", "conditions"),
+            "kills" to setOf("npc", "when", "do", "conditions", "share"),
             "rewards" to setOf("lines", "xp", "items", "choice"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
@@ -378,6 +415,7 @@ public object QuestSpecs {
                     conditions = t.conditions,
                     options = t.options,
                     speakers = t.speakers,
+                    ap = apTiles(it, errors),
                 )
             }
         val spawns =
@@ -402,6 +440,7 @@ public object QuestSpecs {
                     whenAll = it.strings("when"),
                     actions = it.strings("do"),
                     conditions = it.table("conditions").mapValues { (_, v) -> v.toString() },
+                    share = shareFlag(it, errors),
                 )
             }
         val rewards = data.table("rewards")

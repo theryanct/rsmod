@@ -17,13 +17,13 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix", "voyage_ashore", "wreck_escape", "battle_checkpoint"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix", "voyage_ashore", "wreck_escape", "battle_checkpoint", "battle_cross"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
 # (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135). Aboard Brundt's ship
 # (170 -> 175), and the last repair's crash to the wreck (175 -> 180). The battle's kills and crossings (Ds2Battle: 180 ->
 # 181 -> 182 -> 183, the third ship left 183 -> 184, the grand ship's rope 184 -> 185).
-hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], "kotlin:ds2_diary" = ["81->85"] }
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], "kotlin:ds2_diary" = ["81->85"] }
 # Off Brundt's ship as its sailor logs out, logs in (after a restart) or dies at 175: the ship freed, the player ashore.
 # Back on the wreck, its checkpoint, as a player in the battle's squares logs out or in at 180-184 (Ds2Battle).
 leave_hooks = { voyage_ashore = ["state=175"], battle_checkpoint = ["state in 180..184"] }
@@ -1990,6 +1990,155 @@ op = "Escape"
 [[interact.rules]]
 when = ["state in 180..199"]
 then = ["hook:wreck_escape"]
+
+# Part II's crossings: the cache's debris and the ships' hulls and masts (Ds2Battle.kt's route). In water no tile
+# is beside most of them, so each op also runs from up to 3 tiles (ap); the hook moves the player along the route.
+
+[[interact]]
+loc = "ds2_agility_jump_1x2"
+op = "Jump"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_jump_2x1"
+op = "Jump"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_jump_ship"
+op = "Jump"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_diagonal_hop_op"
+op = "Cross"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_diagonal_hop_ap"
+op = "Cross"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_stepping_stone"
+op = "Jump-to"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_stepping_stone_ship"
+op = "Jump-to"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_boat_kand_agility_climb"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_boat_alk_agility_climb"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_boat_asg_agility_climb"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_boat_mist_agility_climb"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_climb_hull"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_climb_hull+porthole"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_mast_1"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+# Part II's kills: every player who damaged the ship's dragon and is still near, at the stage before it (share).
+# Authored (not Wiki): the messages.
+[[kills]]
+npc = "ds2_red_dragon"
+when = ["state=180"]
+share = true
+do = ["set_state:181", "mes:You have slain the red dragon."]
+
+[[kills]]
+npc = "ds2_iron_dragon"
+when = ["state=181"]
+share = true
+do = ["set_state:182", "mes:You have slain the iron dragon."]
+
+[[kills]]
+npc = "ds2_brut_green_dragon"
+when = ["state=182"]
+share = true
+do = ["set_state:183", "mes:You have slain the brutal green dragon."]
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).

@@ -497,6 +497,38 @@ class QuestSpecsTest {
         bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"set_state:2\"]\nhero = true").let { assertTrue("is not built yet" in it) { it } }
     }
 
+    /** v5 extension 10: `share` is off unless set, true or false only. */
+    @Test
+    fun `kills share is off by default and must be true or false`() {
+        fun spec(extra: String) = v5Spec("""["not_started"]""", "[]") + "\n[[kills]]\nnpc = \"imp\"\nwhen = [\"state=1\"]\ndo = [\"set_state:2\"]\n$extra"
+        assertEquals(false, QuestSpecs.parseText("x", spec("")).kills.single().share)
+        assertEquals(true, QuestSpecs.parseText("x", spec("share = true")).kills.single().share)
+        assertEquals(false, QuestSpecs.parseText("x", spec("share = false")).kills.single().share)
+        val notBool = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec("share = \"yes\"")) }.message.orEmpty()
+        assertTrue("share must be true or false" in notBool) { notBool }
+    }
+
+    /** v5 extension 10: `ap` is a loc op's reach in whole tiles, 1..MAX_AP; anything else fails the load. */
+    @Test
+    fun `interact ap loads on a loc op and is refused otherwise`() {
+        fun spec(target: String, ap: String) =
+            v5Spec("""["not_started"]""", "[]") + "\n[[interact]]\n$target\nap = $ap\n[[interact.rules]]\nwhen = [\"state=1\"]\nthen = [\"mes:Authored test line.\"]"
+        val loc = "loc = \"fountain\"\nop = \"Search\""
+        assertEquals(3, QuestSpecs.parseText("x", spec(loc, "3")).interacts.single().ap)
+        assertEquals(QuestSpecs.MAX_AP, QuestSpecs.parseText("x", spec(loc, "${QuestSpecs.MAX_AP}")).interacts.single().ap)
+        assertEquals(null, QuestSpecs.parseText("x", v4Spec("loc = \"fountain\"\nop = \"Search\"")).interacts.single().ap)
+        fun bad(target: String, ap: String): String = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec(target, ap)) }.message.orEmpty()
+        mapOf(
+                (loc to "2.5") to "must be a whole number of tiles",
+                (loc to "\"3\"") to "must be a whole number of tiles",
+                (loc to "0") to "must be 1..${QuestSpecs.MAX_AP} tiles",
+                (loc to "${QuestSpecs.MAX_AP + 1}") to "must be 1..${QuestSpecs.MAX_AP} tiles",
+                ("npc = \"imp\"\nop = \"Attack\"" to "3") to "is for loc ops only",
+                ("loc = \"fountain\"\nuse = [\"spade\"]" to "3") to "needs an op",
+            )
+            .forEach { (case, want) -> bad(case.first, case.second).let { assertTrue(want in it) { "$case: $it" } } }
+    }
+
     private fun v5Spec(whenAll: String, then: String): String =
         """
         schema_version = 5

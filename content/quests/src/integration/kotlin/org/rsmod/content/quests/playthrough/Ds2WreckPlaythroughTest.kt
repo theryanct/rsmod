@@ -10,6 +10,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.Ds2Battle
@@ -17,6 +18,9 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
+import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.map.CoordGrid
@@ -143,6 +147,8 @@ class Ds2WreckPlaythroughTest {
     @Test
     fun GameTestState.`dragon slayer ii part ii's dragons give their kills and the leaders talk and escape`() {
         PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        var bystander: Player? = null
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *BATTLE_SCRIPTS) {
                 combat = true
@@ -164,9 +170,23 @@ class Ds2WreckPlaythroughTest {
                         expectHeard(LINES_BEFORE[i][n])
                     }
                     worldNpc(dragon, ship.dragonAt)
+                    if (i == 0) {
+                        // A second player on the deck at the same stage who never hits the dragon: no kill for them.
+                        server("a bystander on the first deck") { _ ->
+                            val other = checkNotNull(world).registerPlayer(deck.translate(1, -1), uuid = Ds2VoyagePlaythroughTest.OTHER_UUID)
+                            other.setQuestState(DRAGON_SLAYER_II, ship.kill - 1)
+                            bystander = other
+                        }
+                    }
                     fightToDeath(dragon, CombatStats.END_GAME, at = ship.dragonAt, spawned = true, food = FOOD)
                     expectState(ship.kill)
                     expectMessage(ship.killed)
+                    if (i == 0) {
+                        server("the bystander got nothing") { _ ->
+                            val stage = checkNotNull(bystander).questState(DRAGON_SLAYER_II)
+                            check(stage == ship.kill - 1) { "a player who never hit the dragon got its kill: $stage" }
+                        }
+                    }
                     for ((n, leader) in ship.leaders.withIndex()) {
                         talk(LEADERS[i][n], at = leader.second)
                         expectHeard(LINES_AFTER[i][n])
@@ -196,7 +216,9 @@ class Ds2WreckPlaythroughTest {
                 toTorfinn()
                 expectNear(Ds2VoyageHooks.WRECK, radius = 0)
             }
-        )
+        ) {
+            world = this
+        }
     }
 
     /**
@@ -279,7 +301,8 @@ class Ds2WreckPlaythroughTest {
 
     companion object {
         const val BRUNDT = "ds2_fleet_brundt"
-        val BATTLE_SCRIPTS = Ds2VoyagePlaythroughTest.VOYAGE_SCRIPTS + arrayOf(Ds2Battle::class)
+        /** Part II runs on the quest's spec (Ds2Battle is its hooks): the voyage's scripts. */
+        val BATTLE_SCRIPTS = Ds2VoyagePlaythroughTest.VOYAGE_SCRIPTS
         /** The map's ship ladders on the route (Ds2Battle.MAP_LADDER steps). */
         const val MAP_LADDER_UP = "ship_ladder"
         const val MAP_LADDER_DOWN = "shipladder_top_angled"

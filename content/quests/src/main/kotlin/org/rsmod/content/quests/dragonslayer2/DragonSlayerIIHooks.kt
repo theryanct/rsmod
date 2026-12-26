@@ -66,6 +66,7 @@ constructor(
     private val crypt: Ds2CryptHooks,
     private val maze: Ds2MazeHooks,
     private val voyage: Ds2VoyageHooks,
+    private val battle: Ds2Battle,
     private val company: Ds2Company,
     private val npcInteractions: NpcInteractions,
     private val diaries: AchievementDiaries,
@@ -128,6 +129,8 @@ constructor(
             maze.addTo(this)
             // The voyage to Ungael: Brundt's ship (Ds2Voyage.kt).
             voyage.addTo(this)
+            // The battle's Part II: the debris crossings and the checkpoint (Ds2Battle.kt).
+            battle.addTo(this)
             // Reforging the key: the forge burns once all three dragon heads are lit (Ds2Forge.kt).
             predicate("forge_lit") { Ds2Forge.forgeLit(it) }
             action("remake_key") { remakeKey() }

@@ -1,39 +1,27 @@
 package org.rsmod.content.quests.dragonslayer2
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.rsmod.api.combat.DragonfireAttack
 import org.rsmod.api.config.Constants
-import org.rsmod.api.config.refs.queues
-import org.rsmod.api.death.NpcDeath
-import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.script.onApLoc1
-import org.rsmod.api.script.onApLoc2
-import org.rsmod.api.script.onApLoc3
-import org.rsmod.api.script.onApLoc4
-import org.rsmod.api.script.onApLoc5
-import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.type.editors.npc.NpcEditor
-import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
-import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Dragon Slayer II, the battle's Part II (Wiki "The Assault"; Quest Helper getToMainShip, killRedDragon, killIronDragon,
@@ -47,7 +35,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * a player who has that ship's kill; past the third ship the player reaches the grand ship's rope (184) and climbing it
  * is the next checkpoint (185). A crossing may be taken back the way it came where both ends are on its own level.
  *
- * Every player who damaged a ship's dragon gets its kill when it dies, if it is the one they need next; the dragon
+ * Every player who damaged a ship's dragon and is still near gets its kill when it dies (the spec's [[kills]], share),
+ * if it is the one they need next; the dragon
  * comes back after its normal respawn, and a player who has its kill passes its deck freely. On the way to each ship,
  * the ship's dragon breathes on one fixed tile once the player has landed there ([FIRE]): only while it lives and only at
  * a player without its kill, with the normal protections (Dragonfire.kt), and the player stands still until it lands, so
@@ -57,34 +46,24 @@ import org.rsmod.plugin.scripts.ScriptContext
  * wreck is the checkpoint of 180-184 (Wiki): a logout or a login there puts the player back on the wreck, a death or a
  * teleport needs Torfinn, who takes them back to it; the kills they have are kept.
  */
-class Ds2Battle
+@Singleton
+public class Ds2Battle
 @Inject
 constructor(
     private val locTypes: LocTypeList,
-    private val players: PlayerList,
     private val npcs: NpcList,
-    private val death: NpcDeath,
     private val fire: DragonfireAttack,
-) : PluginScript() {
+) {
     private val ProtectedAccess.ds2: Int
         get() = player.questState(DRAGON_SLAYER_II)
 
-    override fun ScriptContext.startup() {
-        for (type in Ds2BattleLocs.crossings) {
-            val unpacked = locTypes[type]
-            val label = ROUTE.first { it.loc == unpacked.internalName }.op
-            val slot = unpacked.op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
-            check(slot in 1..5) { "DS2: ${unpacked.internalName} has no '$label' op" }
-            // Most of the debris sits in water with no tile beside it: acted on from REACH tiles, as stepping stones are.
-            when (slot) {
-                1 -> onApLoc1(type) { if (isWithinApRange(it.loc, REACH)) cross(it.loc) }
-                2 -> onApLoc2(type) { if (isWithinApRange(it.loc, REACH)) cross(it.loc) }
-                3 -> onApLoc3(type) { if (isWithinApRange(it.loc, REACH)) cross(it.loc) }
-                4 -> onApLoc4(type) { if (isWithinApRange(it.loc, REACH)) cross(it.loc) }
-                else -> onApLoc5(type) { if (isWithinApRange(it.loc, REACH)) cross(it.loc) }
-            }
+    /** The spec's hooks: each crossing's op (its [[interact]] binds it from up to 3 tiles, `ap`), and the checkpoint. */
+    public fun addTo(hooks: QuestSpecHooks) {
+        with(hooks) {
+            action("battle_cross", QuestSpecHooks.ClickedLoc) { cross(it) }
+            // [quest.leave_hooks]: a logout or login in the battle's squares at 180-184.
+            leave("battle_checkpoint") { checkpoint(it) }
         }
-        for (ship in SHIPS) onNpcQueue(ship.dragon, queues.death) { killed(npc, ship) }
         live = this
     }
 
@@ -99,6 +78,12 @@ constructor(
         val stage = ds2
         if (stage !in Ds2Voyage.WRECKED..LAST_BATTLE_STAGE) return
         val forward = step.kind == Kind.Stone || !mayGoBack(step) || player.coords.chebyshevDistance(step.from) <= player.coords.chebyshevDistance(step.land)
+        // The op runs from a distance (line of sight): only from beside the crossing's own take-off tile.
+        val start = if (forward) step.from else step.land
+        if (player.coords.level != start.level || player.coords.chebyshevDistance(start) > TAKE_OFF) {
+            mes(CANT_REACH)
+            return
+        }
         if (forward) {
             val gate = GATES[step.index]
             if (gate != null && stage < gate.need) {
@@ -136,19 +121,6 @@ constructor(
 
     private fun dragonOf(ship: Ship): Npc? =
         npcs.firstOrNull { it.type.id == ship.dragon.id && it.isSlotAssigned && it.hitpoints > 0 && it.coords.chebyshevDistance(ship.dragonAt) <= DECK_RANGE }
-
-    /* Kills */
-
-    /** Every player who damaged it and needs this kill next gets it; then its normal death and respawn. */
-    private suspend fun StandardNpcAccess.killed(dragon: Npc, ship: Ship) {
-        val heroes = dragon.heroPoints.toMutableList().filter { it.points > 0 }.map { it.uuid }.toSet()
-        for (player in players) {
-            if (player.uuid !in heroes || player.questState(DRAGON_SLAYER_II) != ship.kill - 1) continue
-            player.setQuestState(DRAGON_SLAYER_II, ship.kill)
-            player.mes(ship.killed)
-        }
-        death.deathNoDrops(this)
-    }
 
     /** The battle's npcs fighting [player] (tests). */
     public fun chasing(player: Player): List<String> =
@@ -217,6 +189,9 @@ constructor(
         /** A route step on one of the map's own ship ladders (LadderFallback's: their names aren't this script's). */
         public const val MAP_LADDER: String = "the map's ship ladder"
 
+        /** The engine's own words for a loc out of reach. */
+        public const val CANT_REACH: String = "I can't reach that!"
+
         /** Authored (not Wiki). */
         public const val NOTHING: String = "Nothing interesting happens."
 
@@ -230,7 +205,8 @@ constructor(
 
         /** Quest Helper: 200 is the arrival scene, past Part IV. */
         private const val LAST_BATTLE_STAGE = 199
-        private const val REACH = 3
+        /** How far from a crossing's take-off tile its op still works (the take-off ledge is a tile or two wide). */
+        private const val TAKE_OFF = 2
         private const val MOVE_TICKS = 2
         private const val CLIENT_CYCLES_PER_TICK = 30
         /** Long enough for a breath from across the ships to land. */
@@ -370,26 +346,6 @@ constructor(
             }
         }
     }
-}
-
-internal object Ds2BattleLocs : LocReferences() {
-    val crossings: List<LocType> =
-        listOf(
-            find("ds2_agility_jump_1x2"),
-            find("ds2_agility_jump_2x1"),
-            find("ds2_agility_jump_ship"),
-            find("ds2_agility_diagonal_hop_op"),
-            find("ds2_agility_diagonal_hop_ap"),
-            find("ds2_agility_stepping_stone"),
-            find("ds2_agility_stepping_stone_ship"),
-            find("ds2_boat_kand_agility_climb"),
-            find("ds2_boat_alk_agility_climb"),
-            find("ds2_boat_asg_agility_climb"),
-            find("ds2_boat_mist_agility_climb"),
-            find("ds2_agility_climb_hull"),
-            find("ds2_agility_climb_hull+porthole"),
-            find("ds2_agility_mast_1"),
-        )
 }
 
 internal object Ds2BattleNpcs : NpcReferences() {

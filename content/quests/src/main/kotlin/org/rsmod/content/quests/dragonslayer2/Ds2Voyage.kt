@@ -157,8 +157,6 @@ constructor(
             // [quest.leave_hooks]: a logout, a login after a restart (nothing sails then) or a death at 175.
             leave("voyage_ashore") { ashore(it) }
             action("wreck_escape") { escape() }
-            // [quest.leave_hooks]: a logout or login in the battle's squares at 180-184 (Ds2Battle).
-            leave("battle_checkpoint") { Ds2Battle.checkpoint(it) }
         }
         live = this
     }

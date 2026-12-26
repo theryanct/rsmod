@@ -34,6 +34,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.isQuestStarted
+import org.rsmod.content.quests.framework.onLocApLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questPoints
@@ -42,6 +43,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
@@ -215,6 +217,7 @@ constructor(
     private val questDrops: QuestDrops,
     private val diaries: AchievementDiaries,
     private val launcher: ProtectedAccessLauncher,
+    private val players: PlayerList,
 ) {
     /** One bound spec: the quest, its dialogue, its resolved obj sets and its hooks. */
     private class Bound(
@@ -319,15 +322,17 @@ constructor(
             val type = npc(k.npc)
             onEvent<NpcKilledEvent> {
                 if (npc.type.id != type.id) return@onEvent
-                // Only the player who got the kill.
-                val player = hero
-                if (!k.whenAll.all { test(bound, player, it) }) return@onEvent
-                val lines = k.actions.filter { it.startsWith("section:") || it.startsWith("mes:") }
-                for (a in k.actions) if (a !in lines) killVar(bound, player, a)
-                if (lines.isNotEmpty()) {
-                    launcher.launch(player) {
-                        val hooks = SimpleQuestHooks(conditions = k.conditions.mapValues { (_, p) -> { test(bound, player, p) } })
-                        for (a in lines) act(bound, null, a, hooks)
+                // Only the player who got the kill; with share, everyone who damaged it and is still near.
+                val credited = if (k.share) sharers(npc) else listOf(hero)
+                for (player in credited) {
+                    if (!k.whenAll.all { test(bound, player, it) }) continue
+                    val lines = k.actions.filter { it.startsWith("section:") || it.startsWith("mes:") }
+                    for (a in k.actions) if (a !in lines) killVar(bound, player, a)
+                    if (lines.isNotEmpty()) {
+                        launcher.launch(player) {
+                            val hooks = SimpleQuestHooks(conditions = k.conditions.mapValues { (_, p) -> { test(bound, player, p) } })
+                            for (a in lines) act(bound, null, a, hooks)
+                        }
                     }
                 }
             }
@@ -364,6 +369,8 @@ constructor(
                 if (i.op != null && !onLocOpLabel(locTypes, loc, i.op) { atLoc(bound, it) { runRules(bound, rules, null) } }) {
                     throw QuestSpecException("$key: loc '${i.loc}' has no '${i.op}' op")
                 }
+                // v5 ext 10: the same op from up to ap tiles (line of sight), next to the walk-up bind.
+                if (i.ap != null && i.op != null) onLocApLabel(locTypes, loc, i.op, i.ap) { atLoc(bound, it) { runRules(bound, rules, null) } }
                 for (o in useObjs) onOpLocU(loc, o) { atLoc(bound, it.loc) { runRules(bound, rules, null) } }
             } else if (i.obj != null) {
                 // v4: an item used on a held item, in either order (the engine binds both).
@@ -382,6 +389,17 @@ constructor(
                 }
                 for (o in useObjs) onOpNpcU(npc, o) { runRules(bound, rules, it.npc) }
             }
+        }
+    }
+
+    /**
+     * `[[kills]] share` (v5 ext 10): the online players with hero points on [npc] (they damaged it), still on its level
+     * within [QuestSpecs.SHARE_RANGE] tiles, each once.
+     */
+    private fun sharers(npc: Npc): List<Player> {
+        val damaged = npc.heroPoints.toMutableList().filter { it.points > 0 }.map { it.uuid }.toSet()
+        return players.filter { p ->
+            p.uuid in damaged && p.coords.level == npc.coords.level && p.coords.chebyshevDistance(npc.coords) <= QuestSpecs.SHARE_RANGE
         }
     }
 

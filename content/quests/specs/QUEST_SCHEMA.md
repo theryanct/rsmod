@@ -212,6 +212,11 @@ action rules: dig, search, untie) and `authored` needs an npc. E.g. the ASH dig 
 `{ loc = "...", use = ["trowel"] }` with rules `{ when = ["state=2", "!carries:artefact"],
 then = ["give:artefact", "mes:..."] }`.
 
+v5 extension 10: `ap = <tiles>` on a loc op (1..10, a whole number): the op also runs from up to that many tiles
+with line of sight, for a loc no tile beside it reaches (debris in water); the walk-up op stays bound too. Refused at
+load when not a whole number, out of range, not on a loc, or without an op. The hook it runs still checks where the
+player stands.
+
 v4: `obj = "<held obj>"` with `use = [<objs or one [items] set>]` is an item used on a held item,
 in either order (Dig Site's held item-on-item step). `obj` takes `use` only; ops on held items
 are not built yet. A combination another plugin already binds fails the boot (fail closed).
@@ -229,7 +234,7 @@ are not built yet. A combination another plugin already binds fails the boot (fa
   `section`; then `last` + `then` when every item is marked, else `another`. Call it from a
   `[[talk]]` rule (`when = ["can_hand_in:<key>"]`); use_items on that talk covers item-on-npc.
 - `diary`: `{ task = "LumbKeldagrimTrain", on = "hook:<name>" | "loc:<loc>" | "npc:<npc>" , when = [...] }`.
-- `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds.
+- `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds (`share = true`, extension 10: everyone who damaged it and is still near).
   `do` takes var actions only (set_state, which moves the stage forward only; set_flag, clear_flag, set_var,
   add_var), at once, then lines (section, mes); anything else fails the load.
 
@@ -320,3 +325,7 @@ symbols are on different decks).
 - 5 (2026-12-26, extension 9): additive. `[quest] leave_hooks` (clean-up hooks on a logout, a login or a death, for
   the stages each states; hooks `leave("name")`): loader, bind and speclint `leave_hooks` refusals; QuestLeaveHooksTest
   and QuestSpecsTest cover it. A quest without the key behaves as before.
+- 5 (2026-12-26, extension 10): additive. `[[interact]] ap = <tiles>` (above) and `[[kills]] share = true` (off by
+  default): every player who damaged the npc, is still within 15 tiles of it on its level and meets `when` gets the
+  kill's actions, each once; without it only the hero, as before. Loader refusals and QuestSpecsTest; speclint reads
+  `share` from the loader's built keys and checks no [[interact]] keys. Dragon Slayer II's battle uses both.
