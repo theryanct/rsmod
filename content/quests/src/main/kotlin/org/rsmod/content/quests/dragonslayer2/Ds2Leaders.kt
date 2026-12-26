@@ -8,7 +8,7 @@ import org.rsmod.map.CoordGrid
  * - 160: Brundt, Sir Amik Varze and King Lathas each agree (`ds2_brundt` / `ds2_amik` /
  *   `ds2_lathas` 1, Quest Helper recruitedX); with all three, ds2 161: Bob and Jardric wait in
  *   Varrock Castle;
- * - 161: the dining room door: the meeting (Ryan's call: dialogue + teleports), ds2 165;
+ * - 161: the dining room door: the meeting (dialogue + teleports, as the vault), ds2 165;
  * - 165: Bob outside: Galvek must die; to the fleet (ds2 170, Quest Helper takeBoatToUngael).
  *
  * It all plays from the spec (dragon_slayer_ii.toml: the talks, the door, Bob's and Jardric's spawns; the meeting's

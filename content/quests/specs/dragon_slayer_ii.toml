@@ -1061,7 +1061,7 @@ when = ["state=130"]
 then = ["hook:remake_key"]
 
 # The Ultimate Weapon (ds2 135 -> 155): the dragon key into the Ancient Doors under Lithkren (Wiki: "place the key into
-# it", the key stays in the doors), the vault, and the scene. Ryan's call (12-09): long cutscenes are dialogue +
+# it", the key stays in the doors), the vault, and the scene. By decision (12-09), long cutscenes are dialogue +
 # teleports. The scene's halves split at Bob's "We'd better go!" (until / from); a relog at 150 puts Bob and Jardric
 # back (Ds2Vault.kt).
 
@@ -1160,7 +1160,7 @@ then = ["set_state:155", "despawn:ds2_bob_escaped", "despawn:ds2_jardric_escaped
 
 # A World United (ds2 155 -> 170): King Roald sends you to the other leaders (160); Sir Amik Varze, King Lathas and
 # Brundt each agree (ds2_amik / ds2_lathas / ds2_brundt 1); with all three (161) Bob and Jardric wait by Varrock
-# Castle's dining room; the meeting there (Ryan's call: dialogue + teleports) to Bob's word outside (165); Bob outside:
+# Castle's dining room; the meeting there (dialogue + teleports, as the vault) to Bob's word outside (165); Bob outside:
 # Galvek must die, to the fleet (170). Bob's and Jardric's spots are Quest Helper's (3222,3476); Jardric's is authored.
 
 [[spawns]]

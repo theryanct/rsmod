@@ -104,6 +104,23 @@ public class QuestSpecHooks {
 }
 
 /**
+ * The first of [hooks]' rewrites whose token is in no line of [dialogue] (a rewrite stands for a placeholder of the
+ * transcript: one in no line is a typo), said as the bind's refusal; null if none.
+ */
+public fun rewriteMisuse(dialogue: QuestDialogue, hooks: QuestSpecHooks): String? {
+    if (hooks.rewrites.isEmpty()) return null
+    val text = StringBuilder()
+    fun walk(nodes: List<QuestDialogue.Node>) {
+        for (n in nodes) {
+            if (n is QuestDialogue.Node.Line) text.append(n.text).append('\n')
+            walk(n.children)
+        }
+    }
+    for (title in dialogue.titles()) walk(dialogue.peek(title).orEmpty())
+    return hooks.rewrites.keys.firstOrNull { it !in text }?.let { "rewrite '$it' is in no line" }
+}
+
+/**
  * The first `hook:` action of [spec] that is one of [hooks]' loc hooks ([QuestSpecHooks.ClickedLoc]) but is run
  * from somewhere with no clicked loc (a talk, an npc or held-item interact), said as the bind's refusal; null if none.
  */
@@ -211,20 +228,7 @@ constructor(
                 if (name !in said) throw QuestSpecException("$key: [speakers] '$name' says no line in ${spec.dialogue}.dialogue")
             }
         }
-        // A rewrite stands for a placeholder of the transcript: one in no line is a typo.
-        if (hooks.rewrites.isNotEmpty()) {
-            val text = StringBuilder()
-            fun walk(nodes: List<QuestDialogue.Node>) {
-                for (n in nodes) {
-                    if (n is QuestDialogue.Node.Line) text.append(n.text).append('\n')
-                    walk(n.children)
-                }
-            }
-            for (title in bound.dialogue.titles()) walk(bound.dialogue.peek(title).orEmpty())
-            for (token in hooks.rewrites.keys) {
-                if (token !in text) throw QuestSpecException("$key: rewrite '$token' is in no line of ${spec.dialogue}.dialogue")
-            }
-        }
+        rewriteMisuse(bound.dialogue, hooks)?.let { throw QuestSpecException("$key: $it of ${spec.dialogue}.dialogue") }
         // Resume points: each marks line is said by its section, each from line exactly once.
         QuestSpecs.resumeErrors(spec, bound.dialogue).firstOrNull()?.let { throw QuestSpecException("$key: $it") }
         // Resolve every name now: a typo fails the boot, not the first player to reach it.

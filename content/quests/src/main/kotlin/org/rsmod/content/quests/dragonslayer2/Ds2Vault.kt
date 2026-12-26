@@ -17,7 +17,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - 135: the dragon key into the Ancient Doors under Lithkren (the cache multiloc shows
  *   `_unlockable` at 135 and `_complete`, "Enter", from 136): ds2 140;
  * - 140: through the doors to the vault; Dallas starts the scene ("Talking to either in the
- *   vault"). Ryan's call (12-09): long cutscenes are dialogue + teleports: the vault half runs to
+ *   vault"). By decision (12-09), long cutscenes are dialogue + teleports: the vault half runs to
  *   Bob's "We'd better go!", then you're outside with Bob (ds2 150, Dallas is dead);
  * - 150: Bob and Jardric outside (the rest of the scene): ds2 155, see King Roald.
  *

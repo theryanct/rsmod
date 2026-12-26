@@ -5,10 +5,13 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.spec.QuestSpec
 import org.rsmod.content.quests.framework.spec.QuestSpecException
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.framework.spec.locHookMisuse
+import org.rsmod.content.quests.framework.spec.rewriteMisuse
 import org.rsmod.content.quests.framework.spec.QuestSpecs
 
 /**
@@ -457,6 +460,20 @@ class QuestSpecsTest {
         start = true
         then = ["mes:Authored test line."]
         """.trimIndent()
+
+    /** A hook rewrite stands for a transcript placeholder: one whose token is in no line (a typo) fails the bind. */
+    @Test
+    fun `a rewrite binds when its token is in a line and is refused when it is in none`() {
+        val dialogue = QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii")
+        assertEquals(null, rewriteMisuse(dialogue, QuestSpecHooks()))
+        val good = QuestSpecHooks().apply {
+            rewrite("[Fremennik name]") { "Hero" }
+            rewrite("[Lathas/Thoros]") { "Lathas" }
+        }
+        assertEquals(null, rewriteMisuse(dialogue, good))
+        val typo = QuestSpecHooks().apply { rewrite("[Fremenik name]") { "Hero" } }
+        assertEquals("rewrite '[Fremenik name]' is in no line", rewriteMisuse(dialogue, typo))
+    }
 
     /** `[talk.speakers]` (opt-in): one talk's own chatheads, read as a table of names; anything else is refused. */
     @Test
