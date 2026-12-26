@@ -167,12 +167,12 @@ constructor(
     private fun ScriptContext.bindOthers() {
         with(QuestTalk) {
             // Authored (not Wiki).
-            default(npcTypes, TpNpcs.citizen_vis) { npc -> startDialogue(npc) { chatNpc(neutral, CITIZEN_LINE) } }
+            default(npcTypes, TpNpcs.citizen_vis, talk = { npc -> startDialogue(npc) { chatNpc(neutral, CITIZEN_LINE) } })
             // Authored (not Wiki).
-            default(npcTypes, TpNpcs.nelta) { npc -> startDialogue(npc) { chatNpc(neutral, NELTA_LINE) } }
+            default(npcTypes, TpNpcs.nelta, talk = { npc -> startDialogue(npc) { chatNpc(neutral, NELTA_LINE) } })
             for (squire in TpNpcs.squires) {
                 // Authored (not Wiki).
-                default(npcTypes, squire) { npc -> startDialogue(npc) { chatNpc(neutral, SQUIRE_LINE) } }
+                default(npcTypes, squire, talk = { npc -> startDialogue(npc) { chatNpc(neutral, SQUIRE_LINE) } })
             }
         }
         // Authored (not Wiki).

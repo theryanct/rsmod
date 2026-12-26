@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.skillXpRate
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHILDREN_OF_THE_SUN
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise
@@ -30,7 +31,8 @@ class TwilightsPromisePlaythroughTest {
     @Test
     fun GameTestState.`twilights promise playthrough`() =
         runPlaythrough(
-            playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class) {
+            // TempSpawnsScript credits the spawned fights (Mezan's spar, the cultists) to the player.
+            playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class, TempSpawnsScript::class) {
                 var qpBefore = 0
                 var xpBefore = 0
                 completeOtherQuest(CHILDREN_OF_THE_SUN)

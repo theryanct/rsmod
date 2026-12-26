@@ -8,6 +8,7 @@ import org.rsmod.api.player.features.skillXpRate
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHILDREN_OF_THE_SUN
 import org.rsmod.content.quests.ethicallyacquiredantiquities.EthicallyAcquiredAntiquities
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise
@@ -180,13 +181,16 @@ class TwilightsPromisePartsTest {
     @Test
     fun GameTestState.`the battle left part-way goes on`() =
         runPlaythrough(
-            playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class) {
+            playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class, TempSpawnsScript::class) {
                 completeOtherQuest(CHILDREN_OF_THE_SUN)
                 forceState(TwilightsPromise.CULTISTS)
                 standAt(METZLI_TEOMAT, teleport = true)
                 talk("vmq2_metzli_teomat", at = METZLI_TEOMAT)
                 expectHeard("I need you outside, now! We have a little bit of an issue!")
                 killSpawned("vmq2_cultist_m_1", near = METZLI_TEOMAT, radius = 4)
+                // The kill is credited: the second cultist comes, and the first is gone.
+                expectNpc("vmq2_cultist_f_1", near = METZLI_TEOMAT, radius = 4)
+                expectNpc("vmq2_cultist_m_1", near = METZLI_TEOMAT, radius = 4, present = false)
                 expectState(TwilightsPromise.CULTISTS)
             }
         )
