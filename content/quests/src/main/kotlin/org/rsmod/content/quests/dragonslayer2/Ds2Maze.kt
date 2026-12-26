@@ -54,7 +54,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Gujuo's hint is [Ds2Gujuo], offered by Legends' Gujuo (the bullroarer's temp npc).
  *
- * TODO(final): the journal's text.
+ * Malumac's journal has no Read text: the Wiki gives it only as page images, with no transcript, so none is written.
  */
 class Ds2Maze @Inject constructor(private val maze: Ds2MazeHooks) : PluginScript() {
     override fun ScriptContext.startup() {
