@@ -13,6 +13,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.commons.magic.Spellbook
+import org.rsmod.api.combat.commons.npc.lastAttackingPlayerUid
+import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.combat.commons.styles.RangedAttackStyle
 import org.rsmod.api.combat.commons.types.RangedAttackType
 import org.rsmod.api.combat.formulas.accuracy.magic.PvNMagicAccuracy
@@ -24,7 +26,6 @@ import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
-import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
@@ -668,12 +669,13 @@ class ZulrahFightTest {
             pray()
             advanceUntil({ topUp(); fight.spent && !fight.diving }, timeoutTicks = DIVE_WAIT) { "her opening was never spent: ${state(boss)}" }
             // In flight now, landing after her dive (she sinks once her last attack's 3 ticks are past).
-            boss.queue(queues.com_retaliate_player, IN_FLIGHT)
+            boss.queueCombatRetaliate(player, IN_FLIGHT)
             boss.queueHit(player, IN_FLIGHT, HitType.Ranged, SMALL_HIT)
             advanceUntil({ topUp(); fight.diving }, timeoutTicks = WAIT_TICKS) { "she never dived: ${state(boss)}" }
             val hp = boss.hitpoints
             // Another lands while she is under.
-            boss.queue(queues.com_retaliate_player, 1)
+            boss.queueCombatRetaliate(player, 1)
+            check(boss.lastAttackingPlayerUid == player.uid) { "no retaliation aimed at the player" }
             HerAttacks.seen.clear()
             var ticks = 0
             while (fight.diving && ticks++ < DIVE_WAIT) {
