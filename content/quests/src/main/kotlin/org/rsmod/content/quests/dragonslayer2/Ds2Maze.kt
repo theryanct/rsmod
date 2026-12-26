@@ -44,8 +44,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * The trap odds and damage aren't on the Wiki (only "the traps will do more damage than the
  * guardians", max hit 16): authored, flagged for the checker.
  *
- * TODO(final): the 30 stone guardians (Wiki: Stone Guardian locations; melee/ranged/magic forms
- * ds2_golem_*); Gujuo's hint (Legends' temp npc, called with the bullroarer); the journal's text.
+ * The 30 Stone Guardians (ds2_golem_*) are world spawns on the Wiki's tiles (the quests' npcs.toml), in the cache's
+ * multiway area; their stats, styles and aggression are the npc tables'.
+ *
+ * TODO(final): Gujuo's hint (Legends' temp npc, called with the bullroarer); the journal's text.
  */
 class Ds2Maze @Inject constructor(private val maze: Ds2MazeHooks) : PluginScript() {
     override fun ScriptContext.startup() {

@@ -33999,14 +33999,18 @@ death_anim = 7891
 [[config]]
 npc = 'ds2_golem_melee'
 examine = 'An ancient stone automaton.'
+attack_type = 'Crush'
+respawn_rate = 25
 
 [[config]]
 npc = 'ds2_golem_ranged'
 examine = 'An ancient stone automaton.'
+respawn_rate = 25
 
 [[config]]
 npc = 'ds2_golem_magic'
 examine = 'An ancient stone automaton.'
+respawn_rate = 25
 
 [[config]]
 npc = 'ds2_zombie_melee'

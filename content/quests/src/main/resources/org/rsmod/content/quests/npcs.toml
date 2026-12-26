@@ -3662,3 +3662,127 @@ coords = '0_55_51_44_30'
 [[spawn]]
 npc = 'ent_totems_intro_child'
 coords = '0_21_52_22_41'
+
+# Dragon Slayer II: the Karamjan Temple's Stone Guardians, on the Wiki's 30 tiles ("Stone guardian", Locations;
+# each checked open on the cache's collision). The temple is the cache's "Kharazi jungle dungeon" multiway area.
+# Authored (not Wiki): the melee/ranged/magic form per tile (the Wiki gives three forms with no tile split), in rotation.
+
+[[spawn]]
+npc = 'ds2_golem_melee'
+coords = '0_44_144_3_42'
+
+[[spawn]]
+npc = 'ds2_golem_ranged'
+coords = '0_44_144_4_12'
+
+[[spawn]]
+npc = 'ds2_golem_magic'
+coords = '0_44_144_4_57'
+
+[[spawn]]
+npc = 'ds2_golem_melee'
+coords = '0_44_144_10_15'
+
+[[spawn]]
+npc = 'ds2_golem_ranged'
+coords = '0_44_144_12_24'
+
+[[spawn]]
+npc = 'ds2_golem_magic'
+coords = '0_44_144_12_36'
+
+[[spawn]]
+npc = 'ds2_golem_melee'
+coords = '0_44_144_13_59'
+
+[[spawn]]
+npc = 'ds2_golem_ranged'
+coords = '0_44_144_15_3'
+
+[[spawn]]
+npc = 'ds2_golem_magic'
+coords = '0_44_144_16_31'
+
+[[spawn]]
+npc = 'ds2_golem_melee'
+coords = '0_44_144_23_51'
+
+[[spawn]]
+npc = 'ds2_golem_ranged'
+coords = '0_44_144_24_35'
+
+[[spawn]]
+npc = 'ds2_golem_magic'
+coords = '0_44_144_25_23'
+
+[[spawn]]
+npc = 'ds2_golem_melee'
+coords = '0_44_144_27_44'
+
+[[spawn]]
+npc = 'ds2_golem_ranged'
+coords = '0_44_144_28_7'
+
+[[spawn]]
+npc = 'ds2_golem_magic'
+coords = '0_44_144_32_19'
+
+[[spawn]]
+npc = 'ds2_golem_melee'
+coords = '0_44_144_34_4'
+
+[[spawn]]
+npc = 'ds2_golem_ranged'
+coords = '0_44_144_35_48'
+
+[[spawn]]
+npc = 'ds2_golem_magic'
+coords = '0_44_144_40_51'
+
+[[spawn]]
+npc = 'ds2_golem_melee'
+coords = '0_44_144_40_58'
+
+[[spawn]]
+npc = 'ds2_golem_ranged'
+coords = '0_44_144_42_35'
+
+[[spawn]]
+npc = 'ds2_golem_magic'
+coords = '0_44_144_43_28'
+
+[[spawn]]
+npc = 'ds2_golem_melee'
+coords = '0_44_144_44_40'
+
+[[spawn]]
+npc = 'ds2_golem_ranged'
+coords = '0_44_144_47_7'
+
+[[spawn]]
+npc = 'ds2_golem_magic'
+coords = '0_44_144_48_58'
+
+[[spawn]]
+npc = 'ds2_golem_melee'
+coords = '0_44_144_52_25'
+
+[[spawn]]
+npc = 'ds2_golem_ranged'
+coords = '0_44_144_54_47'
+
+[[spawn]]
+npc = 'ds2_golem_magic'
+coords = '0_44_144_58_59'
+
+[[spawn]]
+npc = 'ds2_golem_melee'
+coords = '0_44_144_59_5'
+
+[[spawn]]
+npc = 'ds2_golem_ranged'
+coords = '0_44_144_59_18'
+
+[[spawn]]
+npc = 'ds2_golem_magic'
+coords = '0_44_144_59_39'
