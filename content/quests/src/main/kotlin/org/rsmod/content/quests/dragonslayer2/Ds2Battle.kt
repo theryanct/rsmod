@@ -91,9 +91,10 @@ constructor(
                 mes(gate.refusal)
                 return
             }
+            val tookOff = player.coords
             move(step, player.coords, step.land)
             if (gate?.sets != null && ds2 == gate.need) player.setQuestState(DRAGON_SLAYER_II, gate.sets)
-            breathe(step)
+            breathe(step, tookOff)
         } else {
             move(step, player.coords, step.from)
         }
@@ -117,12 +118,18 @@ constructor(
         if (player.coords != to) telejump(to)
     }
 
-    /** The ship's dragon breathes on the fire tile [step] lands on, while it lives and the player lacks its kill. */
-    private suspend fun ProtectedAccess.breathe(step: Step) {
-        val ship = FIRE[step.index] ?: return
+    /**
+     * The ship's dragon breathes on the fire tile [step] lands on, while it lives and the player lacks its kill; once a
+     * pass: a step of [FIRE_AFTER] breathes only when the player took off [tookOff] somewhere other than its fire tile
+     * (they jumped past it).
+     */
+    private suspend fun ProtectedAccess.breathe(step: Step, tookOff: CoordGrid) {
+        val jumpedPast = FIRE_AFTER[step.index]?.takeIf { tookOff != ROUTE[it].land }
+        val ship = FIRE[step.index] ?: jumpedPast?.let { FIRE[it] } ?: return
         if (player.coords != step.land || ds2 >= ship.kill) return
         val dragon = dragonOf(ship) ?: return
-        val lands = fire.breathe(dragon, player)
+        // From its deck above the debris: no projectile flies between levels, so the breath lands unseen.
+        val lands = fire.breathe(dragon, player, unseen = if (dragon.coords.level != player.coords.level) FIRE_LANDS else null)
         // Still until the fire has landed, from however far it flew (the tick it lands on too): no hit during the next jump.
         delay(lands + 1)
     }
@@ -186,6 +193,9 @@ constructor(
         /** Authored: where Varrock's grand ship's rope puts the player, on its deck (the checkpoint of 185). */
         public val GRAND_SHIP_DECK: CoordGrid = CoordGrid(1636, 5706, 2)
 
+        /** Sir Tiffy's second spawn, on the grand ship's deck beside [GRAND_SHIP_DECK]: his Escape from 185 (npcs.toml). */
+        public val GRAND_SHIP_LEADER: CoordGrid = CoordGrid(1634, 5708, 2)
+
         /** The battle's squares (x 1600-1727, z 5632-5759): a logout or login in them at 180-184 puts the player on the wreck. */
         public val SQUARES_X: IntRange = 1600..1727
         public val SQUARES_Z: IntRange = 5632..5759
@@ -219,6 +229,9 @@ constructor(
         private const val LAST_BATTLE_STAGE = ARRIVAL_SCENE - 1
         /** The take-off area: tiles within this many of the obstacle's footprint, as far as its op reaches (the spec's `ap`). */
         public const val TAKE_OFF: Int = 3
+
+    /** Ticks a ship's fire takes from its deck to a fire tile below (authored: a short flight). */
+    public const val FIRE_LANDS: Int = 2
         private const val MOVE_TICKS = 2
         private const val CLIENT_CYCLES_PER_TICK = 30
         private const val DECK_RANGE = 8
@@ -338,6 +351,12 @@ constructor(
         /** The fire tiles: a stone near each ship, on the way to it, by route step (one per ship, in order). */
         public val FIRE_STEPS: List<Int> = listOf(10, 35, 47)
         private val FIRE: Map<Int, Ship> by lazy { FIRE_STEPS.withIndex().associate { (i, step) -> step to SHIPS[i] } }
+
+        /**
+         * Step -> the fire step just before it that a player can jump past (its obstacle is within [TAKE_OFF] of the
+         * landing before the fire tile): landing there breathes instead, so the fire stretch burns once a pass either way.
+         */
+        public val FIRE_AFTER: Map<Int, Int> = mapOf(36 to 35)
 
         /** Dragons on the decks, while one is fighting [player], stop (Escape mid-fight). */
         public fun release(npcs: NpcList, player: Player) {

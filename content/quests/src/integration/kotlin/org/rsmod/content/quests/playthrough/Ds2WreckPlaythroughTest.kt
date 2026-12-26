@@ -44,6 +44,7 @@ class Ds2WreckPlaythroughTest {
     fun reset() {
         DragonSlayerII.Ds2Release.open = false
         PlaythroughMode.reset()
+        StrictProblems.uninstall()
     }
 
     /**
@@ -119,15 +120,21 @@ class Ds2WreckPlaythroughTest {
     @Test
     fun GameTestState.`dragon slayer ii part ii played from the wreck to the grand ship, kills and all`() {
         PlaythroughMode.strict = true
+        listenForScriptErrors()
+        var burns = 0
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *BATTLE_SCRIPTS) {
                 combat = true
+                kitFirst()
                 onTheWreck()
                 armUp()
                 for (step in Ds2Battle.ROUTE) {
                     val fire = Ds2Battle.FIRE_STEPS.indexOf(step.index)
                     // The ship's dragon on its deck (its real world spawn) before its fire tile.
-                    if (fire >= 0) worldNpc(DRAGONS[fire], Ds2Battle.SHIPS[fire].dragonAt)
+                    if (fire >= 0) {
+                        worldNpc(DRAGONS[fire], Ds2Battle.SHIPS[fire].dragonAt)
+                        server("the fire's messages so far") { _ -> burns = burnMessages() }
+                    }
                     val gate = Ds2Battle.GATE_STEPS.indexOf(step.index)
                     if (gate in Ds2Battle.SHIPS.indices) {
                         val ship = Ds2Battle.SHIPS[gate]
@@ -139,6 +146,17 @@ class Ds2WreckPlaythroughTest {
                         expectMessage(ship.killed)
                     }
                     cross(step)
+                    if (fire >= 0) {
+                        server("the ship's dragon breathed on its fire tile") { player ->
+                            check(burnMessages() > burns) { "no dragonfire on fire tile ${step.index} at ${player.coords}" }
+                            burns = burnMessages()
+                        }
+                    }
+                    if (step.index in Ds2Battle.FIRE_AFTER) {
+                        server("no second fire on the same stretch") { player ->
+                            check(burnMessages() == burns) { "the stretch burnt twice, again at ${player.coords}" }
+                        }
+                    }
                     if (step.kind != Ds2Battle.Kind.Stone && step.kind != Ds2Battle.Kind.Ladder && Ds2Battle.mayGoBack(step)) {
                         crossing(step, from = step.land)
                         expectNear(step.from, radius = 0)
@@ -147,6 +165,37 @@ class Ds2WreckPlaythroughTest {
                 }
                 expectState(Ds2Voyage.GRAND_SHIP)
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0, walkable = true)
+            }
+        )
+    }
+
+    /**
+     * The second ship's fire stretch: a player who jumps from the landing before its fire tile straight past it is
+     * breathed on where they land instead, once.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii part ii's fire burns a player who jumps past its fire tile`() {
+        PlaythroughMode.strict = true
+        listenForScriptErrors()
+        var burns = 0
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *BATTLE_SCRIPTS) {
+                combat = true
+                kitFirst()
+                onTheWreck()
+                armUp()
+                setVarbit("ds2", Ds2Battle.RED_KILLED)
+                val (past, skipped) = Ds2Battle.FIRE_AFTER.entries.single()
+                val before = Ds2Battle.ROUTE[skipped - 1].land
+                val ship = Ds2Battle.SHIPS[Ds2Battle.FIRE_STEPS.indexOf(skipped)]
+                standAt(before, teleport = true)
+                worldNpc(DRAGONS[Ds2Battle.SHIPS.indexOf(ship)], ship.dragonAt)
+                server("the fire's messages so far") { _ -> burns = burnMessages() }
+                crossing(Ds2Battle.ROUTE[past], from = before)
+                expectNear(Ds2Battle.ROUTE[past].land, radius = 0, walkable = true)
+                server("breathed on past its fire tile") { player ->
+                    check(burnMessages() == burns + 1) { "${burnMessages() - burns} fires at ${player.coords}, not 1" }
+                }
             }
         )
     }
@@ -164,9 +213,11 @@ class Ds2WreckPlaythroughTest {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
         val others = HashMap<String, Player>()
+        listenForScriptErrors()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *BATTLE_SCRIPTS) {
                 combat = true
+                kitFirst()
                 onTheWreck()
                 armUp()
                 for ((i, ship) in Ds2Battle.SHIPS.withIndex()) {
@@ -280,6 +331,15 @@ class Ds2WreckPlaythroughTest {
                 toTorfinn()
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
                 expectState(Ds2Voyage.GRAND_SHIP)
+                // The grand ship's deck has its own way out: Sir Tiffy's Escape, the stage kept, Torfinn back to the deck.
+                worldNpc(GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
+                talk(GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER)
+                expectHeard(GRAND_SHIP_LINE)
+                npcOp(GRAND_SHIP_LEADER_NPC, "Escape", options = listOf(Ds2VoyageHooks.ESCAPE_YES), at = Ds2Battle.GRAND_SHIP_LEADER)
+                expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                expectState(Ds2Voyage.GRAND_SHIP)
+                toTorfinn()
+                expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
             }
         )
     }
@@ -296,6 +356,23 @@ class Ds2WreckPlaythroughTest {
         expectNear(step.land, radius = 0, walkable = true)
     }
 
+    /**
+     * The kit's one collection-log item (the infernal cape, untradeable) before the first server step: the strict warm-up
+     * relog logs it there (CollectionLogScript's login sync of owned untradeables), so a later relog finds the counts up
+     * already. [armUp] gives it again, worn; this one stays in the pack.
+     */
+    private fun PlaythroughBuilder.kitFirst() {
+        give(KIT_CLOG_ITEM)
+    }
+
+    /** A script error logged anywhere in the playthrough fails its step (the game logs it and goes on). */
+    private fun listenForScriptErrors() {
+        check(StrictProblems.install()) { "script errors can't be noticed" }
+    }
+
+    /** The dragonfire messages the playthrough has seen ("resist some of" / "horribly burnt by" the dragon fire). */
+    private fun burnMessages(): Int = PlaythroughMode.messageCounts.filterKeys { BURNT in it }.values.sum()
+
     /** [GEAR] put on piece by piece, and [FOOD_COUNT] of [FOOD] in all. */
     private fun PlaythroughBuilder.armUp() {
         putOn(GEAR)
@@ -311,7 +388,9 @@ class Ds2WreckPlaythroughTest {
         return listOf(
             HELPER to deck,
             BYSTANDER to deck.translate(1, 0),
-            FAR to ship.dragonAt.translate(0, QuestSpecs.SHARE_RANGE + 1),
+            // South of it: the player comes from the leaders' side (north), so a dragon that steps toward them in the
+            // fight only gets farther from this one.
+            FAR to ship.dragonAt.translate(0, -(QuestSpecs.SHARE_RANGE + 1)),
             BELOW to CoordGrid(deck.x, deck.z, deck.level - 1),
         )
     }
@@ -388,6 +467,13 @@ class Ds2WreckPlaythroughTest {
             )
         val FOOD = GEAR.food
         const val FOOD_COUNT = 20
+        /** [GEAR]'s piece the collection log counts at login ([kitFirst]). */
+        const val KIT_CLOG_ITEM = "infernal_cape"
+        /** The end of both dragonfire messages (Dragonfire's rollBreath). */
+        const val BURNT = "the dragon fire!"
+        /** The leader on Varrock's grand ship's deck and his line there (the spec's, authored). */
+        const val GRAND_SHIP_LEADER_NPC = "ds2_battle_sir_tiffy_cashien"
+        const val GRAND_SHIP_LINE = "Steady now! The dragons are coming for Varrock's ship. Escape if you must."
         /** The route steps that land on each ship's deck (the climbs up their hulls). */
         val DECK_STEPS = listOf(12, 37, 49)
         /** The other players around the first dragon ([sharePlaces]). */
@@ -404,7 +490,8 @@ class Ds2WreckPlaythroughTest {
             listOf(BRUNDT to Ds2VoyageHooks.WRECK_BRUNDT) +
                 Ds2Battle.SHIPS.withIndex().flatMap { (i, ship) ->
                     listOf(DRAGONS[i] to ship.dragonAt) + ship.leaders.mapIndexed { n, (_, at) -> LEADERS[i][n] to at }
-                }
+                } +
+                listOf(GRAND_SHIP_LEADER_NPC to Ds2Battle.GRAND_SHIP_LEADER)
         }
         /** The player walks up to Brundt for his op, so stays this close to the wreck's tile. */
         const val NEAR_BRUNDT = 4

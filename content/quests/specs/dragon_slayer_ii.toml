@@ -1975,6 +1975,11 @@ then = ["hook:wreck_escape"]
 [[talk]]
 npcs = ["ds2_battle_sir_tiffy_cashien"]
 
+# His second spawn, on Varrock's grand ship (Ds2Battle.GRAND_SHIP_LEADER), from 185 on.
+[[talk.rules]]
+when = ["state in 185..199", "at:1631,5703,1641,5711,2"]
+authored = { mood = "neutral", text = "Steady now! The dragons are coming for Varrock's ship. Escape if you must." }  # Authored (not Wiki).
+
 [[talk.rules]]
 when = ["state in 180..182"]
 authored = { mood = "neutral", text = "What ho! That brutal green dragon needs seeing to, old bean." }  # Authored (not Wiki).
