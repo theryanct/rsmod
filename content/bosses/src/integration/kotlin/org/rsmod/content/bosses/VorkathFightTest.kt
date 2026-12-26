@@ -11,12 +11,13 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.combat.commons.npc.lastAttackingPlayerUid
+import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.areas
-import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.death.plugin.PlayerDeathScript
@@ -113,25 +114,24 @@ class VorkathFightTest {
             val boss = enter(deps)
             poke(boss)
             for ((off, range) in listOf(0 to BOMB_FULL, 1 to BOMB_HALF, 2 to 0..0)) {
-                topUp()
                 val fight = fight(boss)
                 fight.bombs.clear()
+                // No attack of his own while the bomb flies (his next is held off), so all the player loses is the bomb's.
+                boss.actionDelay = HELD_OFF
+                advance(ticks = 1)
+                topUp()
                 val at = player.coords
                 hook(boss, VorkathScript.BOMB_HOOK)
+                check(fight.bombs.size == 1) { "no bomb in flight: ${fight.bombs}" }
                 if (off > 0) player.placeAt(at.translate(off, 0))
                 val before = player.hitpoints
-                val bombHits = ArrayList<Int>()
-                var ticks = 0
-                while (ticks++ < VorkathScript.BOMB_TICKS + LANDS) {
-                    val hp = player.hitpoints
-                    advance(ticks = 1)
-                    if (fight.bombs.isEmpty() && bombHits.isEmpty()) bombHits += hp - player.hitpoints
-                }
+                advance(ticks = VorkathScript.BOMB_TICKS + LANDS)
                 check(fight.bombs.isEmpty()) { "the bomb never landed: ${fight.bombs}" }
-                val took = bombHits.sum().coerceAtLeast(0)
-                check(took in range || (off == 0 && before - player.hitpoints in range)) { "a bomb $off off took $took, not $range" }
+                val took = before - player.hitpoints
+                check(took in range) { "a bomb $off off took $took, not $range" }
                 player.placeAt(at)
             }
+            boss.actionDelay = 0
         }
 
     /**
@@ -155,7 +155,8 @@ class VorkathFightTest {
             val hp = boss.hitpoints
             boss.queueHit(player, 1, HitType.Ranged, SMALL_HIT)
             // The player's hit would have him retaliate: he makes none while the spawn lives.
-            boss.queue(queues.com_retaliate_player, 1)
+            boss.queueCombatRetaliate(player, 1)
+            check(boss.lastAttackingPlayerUid == player.uid) { "no retaliation aimed at the player" }
             repeat(ZOMBIE_WATCH) {
                 topUp()
                 advance(ticks = 1)
@@ -184,7 +185,8 @@ class VorkathFightTest {
             HisAttacks.seen.clear()
             val hp = boss.hitpoints
             boss.queueHit(player, 1, HitType.Ranged, ACID_HIT)
-            boss.queue(queues.com_retaliate_player, 1)
+            boss.queueCombatRetaliate(player, 1)
+            check(boss.lastAttackingPlayerUid == player.uid) { "no retaliation aimed at the player" }
             var ticks = 0
             while (fight.phase == VorkathScript.Phase.Acid && ticks++ < VorkathScript.RAPID_TICKS + WAIT_TICKS) {
                 topUp()
@@ -321,6 +323,8 @@ class VorkathFightTest {
         const val FIRST_ATTACK = 15
         /** A queued hit lands, with room. */
         const val LANDS = 3
+        /** His next attack's tick while the bomb test holds him off. */
+        const val HELD_OFF = Int.MAX_VALUE / 2
         const val SMALL_HIT = 10
         const val ACID_HIT = 40
         const val KILL_HIT = 1000
