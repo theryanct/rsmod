@@ -3,6 +3,7 @@ package org.rsmod.content.bosses
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SoloScale
@@ -31,6 +32,31 @@ class BossSpecLoadTest {
     fun `only the gemstone crab uses undying and top_damage_reward`() {
         val users = BossSpecLoader.loadAll().filter { it.npc.undying || it.topDamageReward != null }.map { it.key }.toSet()
         check(users == setOf("gemstone_crab")) { "bosses using undying or top_damage_reward: $users" }
+    }
+
+    /**
+     * Only the spec_attacks hook (BossSpecAttacks.registerAttacks) reads an attack's `special`, `cooldown_attacks`,
+     * `distance`, `when_prayer`, `unless_prayer` and `melee_reach`, and runs a special's chained hits: a listed boss
+     * without it swings his npc's plain melee and none of them ever comes (the Blue Moon's chain, never run until the
+     * hook was added). A quest's boss runs his attacks through QuestBossFight, which needs no hook.
+     */
+    @Test
+    fun `a listed boss using a key only spec_attacks reads has the spec_attacks hook`() {
+        fun uses(spec: BossSpec): List<String> {
+            val keys = ArrayList<String>()
+            for (a in spec.attacks) {
+                if (a.special != null) keys += "${a.name}.special"
+                if (a.cooldownAttacks != 0) keys += "${a.name}.cooldown_attacks"
+                if (a.distance != null) keys += "${a.name}.distance"
+                if (a.whenPrayer != null) keys += "${a.name}.when_prayer"
+                if (a.unlessPrayer != null) keys += "${a.name}.unless_prayer"
+                if (a.meleeReach != null) keys += "${a.name}.melee_reach"
+            }
+            for (s in spec.specials) if (s.effects.any { it.params["chain"] == true }) keys += "${s.name}.chain"
+            return keys
+        }
+        val missing = BossSpecLoader.loadAll().filter { "spec_attacks" !in it.hooks }.associate { it.key to uses(it) }.filterValues { it.isNotEmpty() }
+        check(missing.isEmpty()) { "keys only hooks = [\"spec_attacks\", ...] reads, without it: $missing" }
     }
 
     @Test
@@ -288,7 +314,18 @@ class BossSpecLoadTest {
                 good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "[[forms]] need a quest_boss",
                 good.replace("accuracy = true", "accuracy = 1") to "accuracy is true or false",
                 good.replace("accuracy = true", "accuracy = true, always_max = true") to "accuracy can't go with always_max",
-                good.replace("accuracy = true", "accuracy = true, style = \"typeless\"") to "for a ranged or a magic hit",
+                good.replace("accuracy = true", "accuracy = true, style = \"typeless\"") to "a typeless hit with accuracy needs against",
+                good.replace("accuracy = true", "accuracy = true, style = \"melee_slash\"") to "accuracy is for a ranged, a magic or a typeless hit",
+                good.replace("accuracy = true", "accuracy = true, against = \"slash\"") to "against is for a typeless hit with accuracy",
+                good.replace("accuracy = true", "style = \"typeless\", against = \"slash\"") to "against is for a typeless hit with accuracy",
+                good.replace("accuracy = true", "accuracy = true, style = \"typeless\", against = \"bite\"") to "a hit's against is one of",
+                good.replace("accuracy = true", "accuracy = true, lands_if = 1") to "lands_if names one of his hooks",
+                good.replace("delay = 2, accuracy = true", "delay = 0, accuracy = true, lands_if = \"g\"") to "a lands_if hit needs a delay from 1",
+                good.replace("accuracy = true", "accuracy = true, lands_if = \"g\", unless_hidden = true") to "one landing rule",
+                good.replace("accuracy = true }] }", "accuracy = true, lands_if = \"g\" }], as_attack = true }") to "a lands_if hit can't be as_attack",
+                good.replace("accuracy = true }] }", "accuracy = true }], chain = true }") to "chain needs two hits or more",
+                good.replace("accuracy = true }] }", "accuracy = true }, { delay = 2 }], chain = true }") to "chain needs accuracy on every hit",
+                good.replace("accuracy = true }] }", "accuracy = true }, { delay = 2, accuracy = true }], chain = 1 }") to "chain is true, or left out",
                 good.replace("accuracy = true }] }", "accuracy = true }], lands_one_in = 2 }") to "accuracy can't go with lands_one_in",
                 good.replace("accuracy = true", "accuracy = true, against_magic_defence = 1") to "against_magic_defence is true or false",
                 good.replace("accuracy = true", "against_magic_defence = true") to "against_magic_defence is for a ranged hit with accuracy",
@@ -297,9 +334,31 @@ class BossSpecLoadTest {
             )
         val magicalRanged = good.replace("accuracy = true", "accuracy = true, against_magic_defence = true")
         check("against_magic_defence" !in problems(magicalRanged)) { problems(magicalRanged) }
+        // The Moons of Peril's three hits: typeless, each rolled against slash, a miss ending the rest.
+        val moons = good.replace("accuracy = true }] }", "accuracy = true, style = \"typeless\", against = \"slash\" }, " +
+            "{ delay = 2, accuracy = true, style = \"typeless\", against = \"slash\", lands_if = \"g\" }], chain = true }")
+        check(problems(moons) == "") { problems(moons) }
         for ((spec, why) in bad) check(why in problems(spec)) { "expected '$why': '${problems(spec)}' for\n$spec" }
         val kind = runCatching { BossSpecLoader.parseText("quest", good.replace("air_spell", "ice_spell")) }.exceptionOrNull()
         check(kind is BossSpecException && "ice_spell" in kind.message!!) { "$kind" }
+    }
+
+    @Test
+    fun `flat armour changes a player's melee and ranged hits above 0 and nothing else`() {
+        fun hit(armour: Int?, type: HitType, fromPlayer: Boolean, damage: Int) = BossAttackRules.armoured(armour, type, fromPlayer, damage)
+        // Without the key: every hit as it was.
+        for (type in HitType.entries) for (damage in listOf(0, 1, 10)) check(hit(null, type, true, damage) == damage) { "no armour: $type $damage" }
+        check(hit(-5, HitType.Melee, true, 10) == 15 && hit(-5, HitType.Ranged, true, 1) == 6) { "negative armour adds to a hit" }
+        check(hit(6, HitType.Melee, true, 10) == 4 && hit(6, HitType.Ranged, true, 3) == 0) { "positive armour takes off, never below 0" }
+        check(hit(-5, HitType.Melee, true, 0) == 0) { "a miss stays 0" }
+        check(hit(-5, HitType.Magic, true, 10) == 10 && hit(6, HitType.Typeless, true, 10) == 10) { "magic and typeless are left alone" }
+        check(hit(-5, HitType.Melee, false, 10) == 10) { "an npc's hit is left alone" }
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val listed = VOLLEY_BOSS.replace("quest_boss = true\n", "index = 99\nkc_key = \"quest\"\n").replace("main = \"x\"\n", "main = \"x\"\nflat_armour = -5\n")
+        check("flat_armour" !in problems(listed)) { problems(listed) }
+        check("flat_armour 0" in problems(listed.replace("flat_armour = -5", "flat_armour = 0"))) { "0 is refused" }
+        check("one rule for hits on him" in problems(listed.replace("flat_armour = -5", "flat_armour = -5\nhurt_by = [\"melee\"]"))) { "with hurt_by" }
+        check("one rule for hits on him" in problems(VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\nflat_armour = 4\n"))) { "a quest_boss" }
     }
 
     @Test

@@ -73,6 +73,8 @@ constructor(
             if (!spec.questBoss && spec.npc.hurtBy.isNotEmpty()) forms.startSingle(this, spec) { _, _ -> }
             // `shielded_by` (BossAttackRules refuses it beside any other rule for hits on him).
             if (spec.npc.shieldedBy.isNotEmpty()) shield(this, spec)
+            // `flat_armour` (BossAttackRules refuses it beside any other rule for hits on him).
+            if (spec.npc.flatArmour != null) armour(this, spec)
             val hitTime = spec.specials.filter { it.effect == "pierce" || it.effect == "damage_per_missing_hp" }
             if (hitTime.isNotEmpty()) for (n in spec.npc.fought) hitModifiers[n] = spec to hitTime
             delayed.register(spec)
@@ -130,6 +132,15 @@ constructor(
         for (name in spec.npc.names) {
             val type = byName[name] ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '$name'")
             script.onModifyNpcHit(type) { if (BossShields.shielded(npc, spec, shields, npcList)) hit.damage = 0 }
+        }
+    }
+
+    /** `flat_armour`: each player's melee and ranged hit above 0 on him, less his armour (BossAttackRules.armoured). */
+    private fun armour(script: ScriptContext, spec: BossSpec) {
+        val byName = npcTypes.values.associateBy { it.internalName }
+        for (name in spec.npc.names) {
+            val type = byName[name] ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '$name'")
+            script.onModifyNpcHit(type) { hit.damage = BossAttackRules.armoured(spec.npc.flatArmour, hit.type, hit.isFromPlayer, hit.damage) }
         }
     }
 

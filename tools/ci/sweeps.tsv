@@ -22,6 +22,7 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	MarimGateTest	one gate in the world with every script; what it names leads to it
 -	-	MelzarMazeExitTest	one maze exit in the world with every script; what it names leads to it
 -	-	DukeSucellusRouteTest	the way from the Salt Mine to Duke Sucellus in the world with every script; what it names leads to it
+-	-	NeypotzliPassagesTest	every Neypotzli passage clicked in the world with every script; what it names leads to it
 -	-	KrakenRouteTest	the way from the surface to the Kraken, his tentacles and him raised by spells and back, in the world with every script; what it names leads to it
 -	-	HesporiRouteTest	the way into Hespori's cave, his patch's Harvest raising him and his flowers, and back out, in the world with every script; what it names leads to it
 -	-	CorporealBeastRouteTest	the way to the Corporeal Beast, a fight with him and back, in the world with every script; what it names leads to it
@@ -30,6 +31,7 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	HunllefRouteTest	the Gauntlet's way in, a fight with the Crystalline Hunllef, the chest and back, in the world with every script; what it names leads to it
 -	-	MimicRouteTest	the way to The Mimic, his kill by real blows and his loot picked up, and back, in the world with every script; what it names leads to it
 -	-	PhantomMuspahRouteTest	the way from the Ghorrock Dungeon into the Phantom Muspah's lair and a real kill in the world with every script; what it names leads to it
+-	-	BlueMoonRouteTest	the way from the Neypotzli antechamber into the Blue Moon's chamber and out, a real kill on the glyph and the Lunar Chest's claim, in the world with every script; what it names leads to it
 -	-	AlchemicalHydraVisitRouteTest	the way down from Mount Karuulm to the Alchemical Hydra, a fight with the arena's own Hydra and back up, in the world with every script; what it names leads to it
 -	-	HydraRouteTest	the way from the Karuulm elevator to the Alchemical Hydra's door, into his chamber and back, in the world with every script; what it names leads to it
 -	-	KaruulmHeatTest	the Karuulm dungeon's heat on a few tiles, with and without the boots, in the world with every script; what it names leads to it

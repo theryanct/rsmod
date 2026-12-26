@@ -28,6 +28,7 @@ import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.shops.ShopBoughtEvent
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
@@ -35,6 +36,8 @@ import org.rsmod.game.type.enums.EnumTypeList
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.inv.InvTypeList
+import org.rsmod.game.type.npc.NpcTypeBuilder
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.struct.StructTypeList
 import org.rsmod.game.type.util.UncheckedType
@@ -87,6 +90,7 @@ constructor(
     private val varBitTypes: VarBitTypeList,
     private val events: EventBus,
     private val clock: MapClock,
+    private val npcTypes: NpcTypeList,
 ) : PluginScript() {
     /** Login-sync unlocks and queued popups, by player uid (transient: a relog re-syncs). */
     private class Pending(val player: Player, var due: Int) {
@@ -151,10 +155,24 @@ constructor(
         onEvent<CollectionLogObtained> { player.record(obj, count) }
         onEvent<NpcKilledEvent> {
             if (!BossRewards.eligible(npc)) return@onEvent
-            val name = npc.name.lowercase()
+            val name = killName(npc)
             val kills = hero.collectionLog.kills
             kills[name] = (kills[name] ?: 0) + 1
         }
+    }
+
+    /**
+     * The name [npc]'s kills count under, in lower case: its own, or for a multinpc base without one (the Blue Moon's
+     * pmoon_boss_blue_moon, whose name is the cache's "null") its first named child's ("blue moon").
+     */
+    internal fun killName(npc: Npc): String {
+        val type = npc.type
+        if (type.name != NpcTypeBuilder.DEFAULT_NAME || type.multiNpc.isEmpty()) return type.name.lowercase()
+        val child =
+            type.multiNpc
+                .map { it.toInt() and 0xFFFF }
+                .firstNotNullOfOrNull { id -> npcTypes.types[id]?.name?.takeIf { it != NpcTypeBuilder.DEFAULT_NAME } }
+        return (child ?: type.name).lowercase()
     }
 
     private fun Player.record(obj: Int, count: Int) {

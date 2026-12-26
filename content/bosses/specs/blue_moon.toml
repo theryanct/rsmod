@@ -1,0 +1,120 @@
+# importer-owned. Wiki "Blue Moon", "Moons of Peril", "Moons of Peril/Strategies", "Lunar Chest":
+# - Her standard attack: "a series of three hits, rolling accuracy and damage against the player's melee defence. Once
+#   the boss misses one of the hits, the remaining hits in the stack will automatically miss" (infobox: typeless slash,
+#   4+8+20, every 6 ticks). They only reach a player on Eyatlalli's glyph: "It is possible to avoid the last hit ... by
+#   walking outside Eyatlalli's glyph during the attack" (lands_if, her script: moons/MoonsOfPeril.kt).
+# - The glyph, the curse, the off-glyph damage, her two specials, the kill and the chest: moons/MoonsOfPeril.kt and
+#   moons/BlueMoon.kt.
+# - Flat armour -5: "increases all hitsplats dealt to her by 5" (Strategies; [npc] flat_armour).
+# - "the boss's health is tied to individual players": here one health for everyone in her chamber, as for a player
+#   alone (rsmod-backlog: per-player health of the Moons).
+# - She drops nothing herself: the Lunar Chest pays each Moon subdued (LunarChestScript, moons/MoonsOfPeril.kt). "all Moons must be defeated
+#   once in order to unlock the chest for the first time" is left out while the Blood and Eclipse Moons aren't built; it
+#   comes with the last of them (the Blood Moon's item).
+# - No self-damage of her attacks: rsmod-backlog#1554.
+# Her npc is the cache's multinpc pmoon_boss_blue_moon (size 5, her stats' params); players see its child
+# pmoon_boss_blue_moon_vis ("Blue Moon", the infobox's id 13013) while varbit pmoon_boss_hide_npc is 0, which nothing
+# of ours sets.
+key = "blue_moon"
+index = 54
+display = "Blue Moon"
+kc_key = "blue moon"
+wiki_page = "Blue_Moon"
+# Her chain is a spec attack (spec_attacks); the glyph a hit of hers needs (lands_if); her two specials and the kill
+# are her script's, by her attack count.
+hooks = ["spec_attacks", "moon_glyph"]
+
+[npc]
+main = "pmoon_boss_blue_moon"
+size = 5
+aggressive = true
+# Wiki infobox flatarmour.
+flat_armour = -5
+
+[stats.normal]
+hitpoints = 500
+attack = 258
+strength = 100
+defence = 60
+magic = 100
+ranged = 1
+attack_bonus = 100
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 100
+def_slash = 100
+def_crush = 0
+def_magic = 500
+def_light = 500
+def_standard = 500
+def_heavy = 500
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# She never moves (her script holds her): she reaches the whole chamber (range 20, her npc_hybrid.tsv row). Her
+# three hits (the special: 4 + 8 + 20, the infobox's 32): the attack's tick + 1, + 2 and + 3 (an estimate: the Wiki
+# gives no timing; the third is the one a player can step off the glyph for).
+[[attacks]]
+name = "chain"
+style = "typeless"
+max_hit = 32
+range = 20
+speed = 6
+anim = "npc_djinn_01_combo"
+special = "chain"
+
+[[specials]]
+name = "chain"
+immediate = true
+trigger = { passive = true }
+effect = "hits"
+params = { chain = true, hits = [
+  { style = "typeless", max_hit = 4, delay = 1, accuracy = true, against = "slash", lands_if = "moon_glyph" },
+  { style = "typeless", max_hit = 8, delay = 2, accuracy = true, against = "slash", lands_if = "moon_glyph" },
+  { style = "typeless", max_hit = 20, delay = 3, accuracy = true, against = "slash", lands_if = "moon_glyph" },
+] }
+
+[arena]
+# Her chamber (the cache map): the floor inside the walls x 1423-1457, z 9664-9697, level 0; her 5x5 at 1438,9678
+# (the Wiki's map pin 1440,9680 is its middle). In by the statue's Use in the Neypotzli antechamber (1439,9659): it
+# lands the player at 1443,9681. Out by the stairs' Quick-escape (1438-1442,9666; the generated loc_transports.tsv
+# rows to the antechamber, 1441,9637,1): a way out of the box all the same.
+area = [[1422, 9664], [1458, 9698], 0]
+spawn = [1438, 9678, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "pmoon_entry_statue_blue", op = "Use", land = [1443, 9681, 0] }
+exit = { kind = "none" }
+safe_logout = [1441, 9637, 1]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+# Wiki infobox immunecannon = Yes.
+cannon = false
+
+[estimates]
+# Her specials (moons/BlueMoon.kt): the Wiki gives their parts but no numbers.
+# Weapon Freeze: its length, the punches the glyph's block takes, the shards (every, until they shatter, the most they
+# hit, how many fall around each player besides the one under them).
+freeze_ticks = 30
+block_punches = 3
+shard_every_ticks = 5
+shard_land_ticks = 3
+shard_max = 6
+shards_around = 2
+# Frost Storm: its length, a new storm every few ticks, the most a storm hits; the share of the curse both braziers
+# lit take away ("a portion").
+storm_ticks = 30
+storm_spawn_ticks = 3
+storm_max = 8
+braziers_curse_percent = 50
+
+[tips]
+lines = [
+  "Stand on Eyatlalli's glyph while she attacks; off it the cold hurts more each tick.",
+  "Relight both braziers in her Frost Storm, and punch your weapon free of the glowing ice.",
+  "Her -5 flat armour makes every hit on her 5 higher: fast, many-hit weapons do well.",
+]

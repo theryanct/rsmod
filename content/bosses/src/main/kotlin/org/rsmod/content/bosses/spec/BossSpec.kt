@@ -125,6 +125,11 @@ public data class SpecNpc(
      * hit on him does 0 (Hespori's flowers; the boss's hook spawns them). Empty = none.
      */
     val shieldedBy: List<String> = emptyList(),
+    /**
+     * `flat_armour`: taken off each player's melee and ranged hit on him that is above 0, never below 0; a negative one
+     * adds to it (Wiki "Flat armour"). Null = none ([org.rsmod.content.bosses.toolkit.BossAttackRules.armoured]).
+     */
+    val flatArmour: Int? = null,
 ) {
     /** [main] and [spawnsAs]: the base npcs fought as this boss. */
     val fought: List<String>
@@ -266,6 +271,7 @@ public object BossSpecFiles {
             "crystalline_hunllef",
             "the_mimic",
             "phantom_muspah",
+            "blue_moon",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
@@ -407,6 +413,7 @@ public object BossSpecLoader {
                     spawnsAs = npc.strList("spawns_as"),
                     undying = npc["undying"] == true,
                     shieldedBy = npc.strList("shielded_by"),
+                    flatArmour = (npc["flat_armour"] as? Number)?.toInt(),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
