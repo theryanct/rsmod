@@ -559,9 +559,18 @@ class GalvekFightTest {
             var t: Int
             try {
                 // Their Attack on him from beside him: refused with its line, no hit queued.
+                // A click the game drops (he or they in a delay: an anim, a special) is clicked again, as a player would.
                 with(scope) { quester.placeAt(BOW_FRONT) }
-                with(scope) { quester.opNpc2(npc) }
-                tick(SPEED)
+                fun told(line: String, who: Player) = runCatching { scope.assertMessagesSent(line, player = who) }.isSuccess
+                t = 0
+                while (!told(GalvekScript.OUTSIDE_LINE, quester) && t++ < SPEED * 2) {
+                    println(
+                        "GALVEK-QUESTER Attack click $t: quester at ${quester.coords} delayed ${quester.isDelayed}; he at " +
+                            "${npc.coords} delayed ${npc.isDelayed} targetable ${npc.isTargetable}, ops ${npc.visType.op.toList()}"
+                    )
+                    with(scope) { quester.opNpc2(npc) }
+                    tick()
+                }
                 scope.assertMessagesSent(GalvekScript.OUTSIDE_LINE, player = quester)
                 check(onHim.isEmpty()) { "the quester's Attack queued hits on him: $onHim" }
                 // Their spell on him while he has no target (the dreamer, within reach of him, not hunted): the hit is
@@ -580,17 +589,22 @@ class GalvekFightTest {
                 while (onHim.isEmpty() && t++ < SPEED * 2) tick()
                 println("GALVEK-QUESTER the quester's spell, him with no target: hits on him $onHim in $t ticks")
                 check(onHim.isNotEmpty() && onHim.all { it == 0 }) { "the quester's spell on him with no target: hits $onHim" }
-                with(scope) { clickAttack(npc) }
                 t = 0
-                while (fromDreamer.isEmpty() && t++ < WAIT_TICKS) tick()
+                while (fromDreamer.isEmpty() && t++ < WAIT_TICKS) {
+                    if (player.interaction == null) with(scope) { clickAttack(npc) }
+                    tick()
+                }
                 println("GALVEK-QUESTER the dreamer's Attack the tick after: hits $fromDreamer in $t ticks")
                 scope.assertMessageNotSent(SOMEONE_ELSE, player = player)
                 check(fromDreamer.isNotEmpty() && t < CLAIM_LOCK_TICKS) { "the dreamer's Attack after the spell: hits $fromDreamer in $t ticks" }
                 player.setFeature(Feature.MonsterAggression, true)
                 // Their spell on him while he fights the dreamer: refused, nothing queued.
                 val before = onHim.size
-                with(scope) { quester.castOnNpc(npc, windStrike) }
-                tick(SPEED)
+                t = 0
+                while (!told(SOMEONE_ELSE, quester) && t++ < SPEED * 2) {
+                    with(scope) { quester.castOnNpc(npc, windStrike) }
+                    tick()
+                }
                 println("GALVEK-QUESTER the quester's spell, him fighting the dreamer: hits on him ${onHim.drop(before)}")
                 scope.assertMessagesSent(SOMEONE_ELSE, player = quester)
                 check(onHim.size == before) { "the quester's spell on him in his fight queued ${onHim.drop(before)}" }
