@@ -60,6 +60,8 @@ class BossElementalWeaknessTest {
                 Triple("araxxor", CombatSpellAttributes.FireSpell, 50),
                 Triple("vorkath", CombatSpellAttributes.FireSpell, 40),
                 Triple("vorkath_sleeping", CombatSpellAttributes.FireSpell, 40),
+                // Vorkath.infobox's one weakness field covers Dragon Slayer II's form too.
+                Triple("vorkath_quest", CombatSpellAttributes.FireSpell, 40),
                 Triple("vorkath_spawn", CombatSpellAttributes.FireSpell, 50),
                 Triple("snakeboss_boss_ranged", CombatSpellAttributes.FireSpell, 50),
                 Triple("snakeboss_boss_melee", CombatSpellAttributes.FireSpell, 50),

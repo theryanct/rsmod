@@ -634,6 +634,8 @@ constructor(
                 return
             }
             waiting.remove(spec.key)
+            // A reset that goes ahead ends its wait, and its [clearing] with it.
+            clearing.remove(spec.key)
             spawned.remove(spec.key)?.let { npc ->
                 deathsOver.remove(npc)
                 BossArenas.owned -= npc
@@ -680,12 +682,16 @@ constructor(
             val npc = spawned[key]
             if (spec == null || npc == null) {
                 waiting.remove(key)
+                clearing.remove(key)
                 continue
             }
             if (isDying(npc) && npc.currentMapClock < deadline) continue
             waiting.remove(key)
+            // Taken with its wait, before anything that could fail: a [clearing] left over would later delete the boss of
+            // a normal player inside (no respawn for them).
+            val clear = clearing.remove(key)
             val inside = players.filter { spec.contains(it.coords) }
-            if (inside.isEmpty() || clearing.remove(key)) {
+            if (inside.isEmpty() || clear) {
                 reset(spec, force = true)
                 continue
             }
