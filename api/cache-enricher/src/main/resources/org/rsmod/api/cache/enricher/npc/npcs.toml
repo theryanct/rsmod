@@ -34001,16 +34001,28 @@ npc = 'ds2_golem_melee'
 examine = 'An ancient stone automaton.'
 attack_type = 'Crush'
 respawn_rate = 25
+# Its own ds2_stone_guardian rig: ds2_stone_guardian_melee / _defend / _death (the defaults are a human's).
+attack_anim = 7927
+defend_anim = 7925
+death_anim = 7924
 
 [[config]]
 npc = 'ds2_golem_ranged'
 examine = 'An ancient stone automaton.'
 respawn_rate = 25
+# Its own ds2_stone_guardian rig: ds2_stone_guardian_attack / _defend / _death (the defaults are a human's).
+attack_anim = 7923
+defend_anim = 7925
+death_anim = 7924
 
 [[config]]
 npc = 'ds2_golem_magic'
 examine = 'An ancient stone automaton.'
 respawn_rate = 25
+# Its own ds2_stone_guardian rig: ds2_stone_guardian_attack / _defend / _death (the defaults are a human's).
+attack_anim = 7923
+defend_anim = 7925
+death_anim = 7924
 
 [[config]]
 npc = 'ds2_zombie_melee'
@@ -34038,16 +34050,28 @@ npc = 'ds2_skeleton_melee'
 examine = "It's got a bone to pick with you."
 attack_type = 'Slash'
 respawn_rate = 25
+# Its own skeleton_update rig: skeleton_update_attack_weapon / _defend / _death (the defaults are a human's).
+attack_anim = 5485
+defend_anim = 5489
+death_anim = 5491
 
 [[config]]
 npc = 'ds2_skeleton_ranged'
 examine = "It's got a bone to pick with you."
 respawn_rate = 25
+# Its own skeleton_update rig: skeleton_update_ranged_attack / _ranged_defend / _ranged_death (the defaults are a human's).
+attack_anim = 15265
+defend_anim = 15266
+death_anim = 15267
 
 [[config]]
 npc = 'ds2_skeleton_magic'
 examine = "It's got a bone to pick with you."
 respawn_rate = 25
+# Its own skeleton_update rig: skeleton_update_attack_weapon / _defend / _death (the defaults are a human's).
+attack_anim = 5485
+defend_anim = 5489
+death_anim = 5491
 
 [[config]]
 npc = 'ds2_green_dragon_flying'

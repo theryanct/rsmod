@@ -738,7 +738,14 @@
 1	line	Gujuo	Good day, Bwana. The Kharazi jungle is especially beautiful today, isn't it?
 1	select	Select an Option
 1	option	Do you have any news?
+2	line	Player	Do you have any news?
+2	line	Gujuo	None at all! Everything is fine now, thanks to you.
+2	action	other
 1	option	Where are all your people?
+2	line	Player	Where are all your people?
+2	line	Gujuo	The evil spirits you vanquished have haunted this jungle for many years. It will take some time for my people to fully trust strangers - even strangers as famous as you!
+2	line	Gujuo	Rest assured, you will always be a friend of the Kharazi.
+2	action	other
 1	option	I'm looking for an ancient temple.
 2	line	Player	I'm looking for an ancient temple.
 2	line	Gujuo	A temple? There's an old dungeon in the south east corner of the jungle. Could this be what you seek, Bwana?
@@ -748,12 +755,24 @@
 2	action	other
 1	option	I've lost the totem pole you gave me.
 1	option	Okay, thanks for your help.
+2	line	Player	Okay, thanks for your help.
+2	line	Gujuo	You're more than welcome, Bwana.
+2	line	Gujuo	I have work to do Bwana, best of luck on your quest...
+2	box	Gujuo disappears into the Kharazi Jungle as swiftly as he appeared.
+2	action	end
 0	section	Talking to Gujuo again
 1	line	Player	Hello there.
 1	line	Gujuo	Good day, Bwana. The Kharazi jungle is especially beautiful today, isn't it?
 1	select	Select an Option
 1	option	Do you have any news?
+2	line	Player	Do you have any news?
+2	line	Gujuo	None at all! Everything is fine now, thanks to you.
+2	action	other
 1	option	Where are all your people?
+2	line	Player	Where are all your people?
+2	line	Gujuo	The evil spirits you vanquished have haunted this jungle for many years. It will take some time for my people to fully trust strangers - even strangers as famous as you!
+2	line	Gujuo	Rest assured, you will always be a friend of the Kharazi.
+2	action	other
 1	option	I'm looking for an ancient temple.
 2	line	Player	I'm looking for an ancient temple.
 2	line	Gujuo	Did you try that dungeon in the south east corner of the jungle, Bwana?
@@ -761,6 +780,11 @@
 2	action	other
 1	option	I've lost the totem pole you gave me.
 1	option	Okay, thanks for your help.
+2	line	Player	Okay, thanks for your help.
+2	line	Gujuo	You're more than welcome, Bwana.
+2	line	Gujuo	I have work to do Bwana, best of luck on your quest...
+2	box	Gujuo disappears into the Kharazi Jungle as swiftly as he appeared.
+2	action	end
 0	section	Robert's Ungael key piece
 0	section	Talking to Brundt the Chieftain
 1	select	Select an Option

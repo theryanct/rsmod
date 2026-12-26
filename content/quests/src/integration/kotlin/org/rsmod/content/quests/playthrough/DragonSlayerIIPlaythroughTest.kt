@@ -6,8 +6,10 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.player.isInCombat
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.util.CombatHooks
@@ -36,6 +38,9 @@ import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
+import org.rsmod.content.quests.xmarksthespot.XMarksTheSpot.Companion.X_MARKS_THE_SPOT
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.Ds2FossilMap
@@ -618,6 +623,56 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /**
+     * The lead-in's "Can you take me somewhere?" is Veos's boat (VeosTravel.askAndSail, as his own talk): nothing for a
+     * player without X Marks the Spot, then his own two places from Port Piscarilius.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii veos's boat during the lead-in`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CRYPT_SCRIPTS, ClientOfKourend::class) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.KEYS)
+                talk("veos", at = VEOS_PISC, options = listOf("Can you take me somewhere?"))
+                expectNotHeard("Land's End")
+                expectNear(VEOS_PISC, radius = 4)
+                completeOtherQuest(X_MARKS_THE_SPOT)
+                talk("veos", at = VEOS_PISC, options = listOf("Can you take me somewhere?", "Land's End"))
+                expectMessage("The ship arrives at Land's End.")
+                expectNear(CoordGrid(1495, 3403, 0), radius = 4)
+                // His other place from Piscarilius is Port Sarim, as his own talk offers.
+                talk("veos", at = VEOS_PISC, options = listOf("Can you take me somewhere?", "Port Sarim"))
+                expectMessage("The ship arrives at Port Sarim.")
+                expectNear(CoordGrid(3054, 3252, 0), radius = 4)
+            }
+        )
+
+    /**
+     * Each ordinary option the lead-in and the leaders hand to the npc's own talk says something: Istoria's (her
+     * visible form's talk), Imerominia's (her standard conversation, also with no quest), Brundt's (his talk after
+     * the Trials, which Lunar Diplomacy's chain needs).
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii ordinary options reach the npc's own talk`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CRYPT_SCRIPTS, Ds2Leaders::class, TotrPrison::class, FremennikTrials::class) {
+                talk("raidquest_library_horologist", at = IMEROMINIA, options = listOf("Horologist? What does that mean?", "Goodbye."))
+                expectHeard("Horology is the study and measurement of time.")
+                requirements()
+                completeOtherQuest(FREMENNIK_TRIALS)
+                setVarbit("ds2", DragonSlayerII.KEYS)
+                // The lead-in menu's "What is this place?" opens her own talk, whose menu asks it again.
+                talk("raidquest_library_historian", at = ISTORIA, options = listOf("What is this place?", "What is this place?", "None"))
+                expectHeard("Here you'll find historical documents and texts from all eras of Great Kourend's history")
+                expectVarbit("ds2_zeah", 0)
+                setVarbit("ds2", DragonSlayerII.RECRUIT)
+                setVarbit("ds2_brundt", 1)
+                talk("viking_brundt_child", at = BRUNDT, options = listOf("Ask about a Seal of Passage."))
+                expectHeard("It is always good to see a fellow Fremennik in the longhall.")
+                expectVarbit("ds2_brundt", 1)
+            }
+        )
+
     /** Camorra's (Kourend) key piece: Amelia, the Shayzien Crypts, the bust riddle (one wrong try), the tomb. */
     @Test
     fun GameTestState.`dragon slayer ii camorra's key piece`() =
@@ -704,7 +759,7 @@ class DragonSlayerIIPlaythroughTest {
                 standAt(SPHINX.translate(0, -2), teleport = true)
                 heldOp("growncatobject", "Drop", expectDialogue = false)
                 idle(2)
-                talk("growncat", at = SPHINX.translate(0, -2), options = listOf("How old are you now?"))
+                talk("growncat", at = SPHINX.translate(0, -2), options = listOf("How old are you now?"), scripted = true)
                 expectHeard("I'm not too old, and not too young. In fact I think I'm just right.")
             }
         )
@@ -721,8 +776,24 @@ class DragonSlayerIIPlaythroughTest {
                 setVarbit("ds2", DragonSlayerII.KEYS)
                 give("bullroarer")
                 standAt(MAZE_CAVE, teleport = true)
-                heldOp("bullroarer", "Swing", expectDialogue = true, options = listOf("I'm looking for an ancient temple.", "Okay, thanks for your help."))
+                // The swing refuses while in combat ("You're a bit too busy..."); a fresh world's map clock is still
+                // inside combat_activecombat_delay of lastcombat 0, with no hit taken. The log line shows it.
+                server("combat before the wait") { player ->
+                    println("GUJUO-COMBAT before: inCombat=${player.isInCombat()} lastcombat=${player.vars[varps.lastcombat]}")
+                }
+                idle(10)
+                server("out of combat after the wait") { player -> check(!player.isInCombat()) { "still in combat" } }
+                // His other topics answer with Legends' lines.
+                heldOp(
+                    "bullroarer",
+                    "Swing",
+                    expectDialogue = true,
+                    options = listOf("Do you have any news?", "Where are all your people?", "I'm looking for an ancient temple.", "Okay, thanks for your help."),
+                )
+                expectHeard("None at all! Everything is fine now, thanks to you.")
+                expectHeard("Rest assured, you will always be a friend of the Kharazi.")
                 expectHeard("There's an old dungeon in the south east corner of the jungle.")
+                expectHeard("You're more than welcome, Bwana.")
                 expectVarbit("ds2_karam", Ds2Gujuo.ASKED)
                 talk("gujuo", options = listOf("I'm looking for an ancient temple.", "Okay, thanks for your help."))
                 expectHeard("Did you try that dungeon in the south east corner of the jungle, Bwana?")

@@ -321,6 +321,26 @@ sealed class PlaythroughStep {
             get() = "$op $loc until carrying $count x $obj"
     }
 
+    /** [LocOp] from [from] again until the player stands on [land] (an op a skill roll can fail), within [attempts]. */
+    class LocOpUntilAt(
+        val loc: String,
+        val op: String,
+        val near: CoordGrid,
+        val radius: Int,
+        val from: CoordGrid,
+        val land: CoordGrid,
+        val attempts: Int,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "$op $loc until at $land"
+    }
+
+    /** Eats [food] (the real Eat click) when hitpoints are below [below]% of base; else nothing. */
+    class EatIfBelow(val food: String, val below: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "eat $food if below $below%"
+    }
+
     /** Uses inventory [obj] on inventory [target]. */
     class UseOnHeld(
         val obj: String,
@@ -1065,6 +1085,24 @@ class PlaythroughBuilder {
         attempts: Int = DEFAULT_ATTEMPTS,
     ) {
         steps += PlaythroughStep.LocOpUntil(loc, op, near, radius, obj, count, attempts)
+    }
+
+    /** See [PlaythroughStep.LocOpUntilAt]. */
+    fun locOpUntilAt(
+        loc: String,
+        op: String,
+        near: CoordGrid,
+        from: CoordGrid,
+        land: CoordGrid,
+        radius: Int = DEFAULT_LOC_RADIUS,
+        attempts: Int = DEFAULT_ATTEMPTS,
+    ) {
+        steps += PlaythroughStep.LocOpUntilAt(loc, op, near, radius, from, land, attempts)
+    }
+
+    /** See [PlaythroughStep.EatIfBelow]. */
+    fun eatIfBelow(food: String, below: Int) {
+        steps += PlaythroughStep.EatIfBelow(food, below)
     }
 
     /** See [PlaythroughStep.LocOpFor]: hold a looping loc op, then cancel it like a walk click. */

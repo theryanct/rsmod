@@ -2,11 +2,14 @@ package org.rsmod.content.quests.dragonslayer2
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.content.quests.clientofkourend.VeosTravel
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.BOAT_BUILT
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.BUILD_BOAT
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DIARY_FOUND
@@ -63,6 +66,8 @@ constructor(
     private val crypt: Ds2CryptHooks,
     private val maze: Ds2MazeHooks,
     private val company: Ds2Company,
+    private val npcInteractions: NpcInteractions,
+    private val diaries: AchievementDiaries,
 ) {
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
 
@@ -127,7 +132,16 @@ constructor(
             rewrite("[Lathas/Thoros]") { "Lathas" }
             rewrite("[Fremennik name]") { it.fremennikName }
             // A leader's other topics ("Talk about something else.", "Ask about a Seal of Passage."...): their own talk.
-            action("talk_elsewhere") { npc -> if (npc != null) with(QuestTalk) { talkDefault(npc, npc.type) } }
+            // A multinpc's own talk sits on the form this player sees (Istoria's _2op/_3op), else on the spawned type.
+            action("talk_elsewhere") { npc ->
+                if (npc != null) {
+                    val seen = npcInteractions.multiNpc(npc.visType, player.vars)
+                    val type = if (seen != null && QuestTalk.hasDefault(seen)) seen else npc.type
+                    with(QuestTalk) { talkDefault(npc, type) }
+                }
+            }
+            // Veos's "Can you take me somewhere?" during the lead-in: his boat, as his own talk sails it.
+            action("veos_travel") { with(VeosTravel) { askAndSail(diaries) } }
             // Authored (not Wiki): the dining room is private until the meeting.
             action("dining_locked") { mesbox("The door is locked.") }
             // The third leader's agreement moves the quest on at once (the option itself), so a chat closed after

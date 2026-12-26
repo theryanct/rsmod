@@ -35,7 +35,7 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Dragon Slayer II: Robert's Karamjan key piece, `ds2_karam` (6105): 20 once taken (Quest Helper).
+ * Dragon Slayer II: Robert's Karamjan key piece, `ds2_karam` (6106): 20 once taken (Quest Helper).
  * The Karamjan Temple (Wiki) is a maze beneath the Kharazi Jungle's cave (2943,2894):
  * - agility traps (blocking: "Climb-over") and thieving spike traps (walk-over: "Disable", or
  *   they hit you), per tick while the player is in the maze;

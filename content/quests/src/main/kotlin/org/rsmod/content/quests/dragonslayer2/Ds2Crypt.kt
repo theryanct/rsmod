@@ -14,9 +14,12 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
+import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
@@ -27,7 +30,7 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Dragon Slayer II: Camorra's (Kourend) key piece, `ds2_zeah` (6106), as in Quest Helper:
+ * Dragon Slayer II: Camorra's (Kourend) key piece, `ds2_zeah` (6105), as in Quest Helper:
  * - 20: Amelia points to the Shayzien Crypts.
  * - 25: the loose plaque on Camorra's tomb read (the busts can be taken: cache multilocs).
  * - 30: the busts placed right; the tomb opens.
@@ -55,7 +58,28 @@ class Ds2Crypt @Inject constructor(private val npcTypes: NpcTypeList) : PluginSc
         with(QuestTalk) {
             default(npcTypes, Ds2CryptNpcs.amelia, talk = { talkAmeliaStandard(it) })
             default(npcTypes, Ds2CryptNpcs.jonathan, talk = { talkJonathanStandard(it) })
+            default(npcTypes, Ds2CryptNpcs.imerominia, talk = { talkImerominiaStandard(it) })
         }
+    }
+
+    private val imerominia by lazy { QuestDialogue.load(DragonSlayerII::class.java, "imerominia") }
+
+    /**
+     * Imerominia outside the lead-in (Transcript:Imerominia, "Standard dialogue"). Camorra is the lead-in's own talk
+     * (the spec's, while it wants her), so her Camorra option is hidden here.
+     */
+    private suspend fun ProtectedAccess.talkImerominiaStandard(npc: Npc) {
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        // A Kingdom Divided isn't built.
+                        "If the player has not completed A Kingdom Divided:" to { true },
+                        "If the player has completed A Kingdom Divided:" to { false },
+                    ),
+                visibility = mapOf("Have you ever heard of Camorra?" to { false }),
+            )
+        runQuestSection(npc, imerominia, "Standard dialogue", hooks)
     }
 
     /* Amelia and Jonathan outside the quest (Transcript:Amelia, Transcript:Jonathan). */
@@ -278,6 +302,7 @@ public class Ds2CryptHooks @Inject constructor(private val objRepo: ObjRepositor
 internal object Ds2CryptNpcs : NpcReferences() {
     val amelia = find("shayzien_historian")
     val jonathan = find("hosidius_historian")
+    val imerominia = find("raidquest_library_horologist")
 }
 
 internal object Ds2CryptObjs : ObjReferences() {
