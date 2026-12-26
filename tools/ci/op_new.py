@@ -217,11 +217,19 @@ def _kotlin_lower_trim(op):
     return None if op is None else kotlin_trim(op).lower()
 
 
-def _bank_chest_use(types, root):
-    """BankBooth.bindBanksByOp: ops trimmed and lower cased; a "bank" option is bound instead (continue); else the first
-    "use" of a type whose name holds "bank chest", case ignored."""
+BANK_CONFIGS = "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/banks/BankConfigs.kt"
+BANK_BOOTH_GROUP = ("aide_bankbooth", "aide_bankbooth_multi")  # BankConfigs.kt: the two types given content.bank_booth
+
+
+def _bank_chest_use(types, root, syms=None):
+    """BankBooth.bindBanksByOp: the content.bank_booth types (BankConfigs.kt) are skipped; ops trimmed and lower cased; a
+    "bank" option is bound instead (continue); else the first "use" of a type whose name holds "bank chest", case
+    ignored."""
     out = {}
+    group = {syms["loc"].get(n) for n in BANK_BOOTH_GROUP} if syms else set()
     for tid, t in types["loc"].items():
+        if tid in group:
+            continue
         ops = [_kotlin_lower_trim(x) for x in (t.get("ops") or [])]
         if "bank" in ops or "use" not in ops:
             continue
@@ -288,7 +296,7 @@ def _thieving_npcs(types, root, syms):
 
 
 LABEL_LOOPS = [
-    ("bank chest Use", "loc", lambda types, root, syms: _bank_chest_use(types, root),
+    ("bank chest Use", "loc", lambda types, root, syms: _bank_chest_use(types, root, syms),
      [(BANK_KT, (_block("    override fun ScriptContext.startup() {",
                         "        onOpLoc2(content.bank_booth) { openBank() }",
                         "        bindBanksByOp()"),
@@ -312,7 +320,14 @@ LABEL_LOOPS = [
                         "        }",
                         "        when (op) {",
                         *(f"            {n} -> onOpLoc{n}(type) {{ openBank() }}" for n in range(1, 6)),
-                        "        }")))]),
+                        "        }"))),
+      (BANK_CONFIGS, (_block('    val bankbooth = find("aide_bankbooth")',
+                             '    val bankbooth_multi = find("aide_bankbooth_multi")'),
+                      _block("        booth(bank_locs.bankbooth)",
+                             "        booth(bank_locs.bankbooth_multi)"),
+                      _block("    private fun booth(type: LocType) {",
+                             "        edit(type) { contentGroup = content.bank_booth }",
+                             "    }")))]),
     ("bank Collect", "loc", lambda types, root, syms: _bank_collect(types, root),
      [(GE_KT, (_block("        val banks = bindBankCollect()"),
                _block("    private fun ScriptContext.bindBankCollect(): Int {",

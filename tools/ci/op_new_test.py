@@ -1087,6 +1087,13 @@ def loops_with(changes):
 want("label loops: an unchanged copy keeps all four", loops_with({}) == ALL_LOOPS)
 want("label loops must-fail: BankBooth's startup() without bindBanksByOp() binds no bank chest Use",
      loops_with({o.BANK_KT: [("        bindBanksByOp()\n    }", "    }")]}) == ALL_LOOPS[1:])
+want("label loops must-fail: a changed BankConfigs booth line (another content.bank_booth type) binds no bank chest Use",
+     loops_with({o.BANK_CONFIGS: [("        booth(bank_locs.bankbooth_multi)\n",
+                                   "        booth(bank_locs.other)\n")]})
+     == ALL_LOOPS[1:])
+want("label loops: a content.bank_booth type (BankConfigs.kt) is skipped like BankBooth.kt skips it",
+     o._bank_chest_use({"loc": {7: {"name": "Bank chest", "ops": ["Use", None, None, None, None]}}}, HERE_ROOT,
+                       {"loc": {"aide_bankbooth": 7}}) == {})
 want("label loops must-fail: the bank chest's Use line taken out binds none",
      loops_with({o.BANK_KT: [("                if (bindLocOp(type, use)) chests++\n", "")]}) == ALL_LOOPS[1:])
 want("label loops must-fail: bindBankCollect() no longer called binds no Collect",
