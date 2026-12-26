@@ -347,6 +347,10 @@ class BossToolkitKeysTest {
             val good = BossSpecLoader.parseText("scatter", SCATTER).specials.single().effects.single().params + ("stun_ticks" to STUN_TICKS)
             fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("scatter_strikes", params)).joinToString("; ")
             check(problems(good).isEmpty()) { "the good strike: ${problems(good)}" }
+            // The boot's own rules too: an effect param they don't know fails every spec boot.
+            val spec = BossSpecLoader.parseText("scatter", SCATTER.replace("prayer_blocks = 25 }", "prayer_blocks = 25, stun_ticks = $STUN_TICKS }"))
+            check(spec.specials.single().effects.single().params["stun_ticks"].let { it as? Number }?.toInt() == STUN_TICKS) { "the spec has no stun_ticks" }
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
             for (bad in listOf<Any>(0, -2, "long")) {
                 val found = problems(good + ("stun_ticks" to bad))
                 check("scatter_strikes' stun_ticks is a number of ticks from 1" in found) { "stun_ticks $bad: $found" }
@@ -388,6 +392,10 @@ class BossToolkitKeysTest {
             val good = BossSpecLoader.parseText("scatter", SCATTER).specials.single().effects.single().params + ("lands_after_death" to true)
             fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("scatter_strikes", params)).joinToString("; ")
             check(problems(good).isEmpty()) { "the good strike: ${problems(good)}" }
+            // The boot's own rules too: an effect param they don't know fails every spec boot.
+            val spec = BossSpecLoader.parseText("scatter", SCATTER.replace("prayer_blocks = 25 }", "prayer_blocks = 25, lands_after_death = true }"))
+            check(spec.specials.single().effects.single().params["lands_after_death"] == true) { "the spec has no lands_after_death" }
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
             for (bad in listOf<Any>(1, "yes")) {
                 val found = problems(good + ("lands_after_death" to bad))
                 check("scatter_strikes' lands_after_death is true or false" in found) { "lands_after_death $bad: $found" }
@@ -440,6 +448,10 @@ class BossToolkitKeysTest {
                 )
             fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("lasting_pool", params)).joinToString("; ")
             check(problems(good).isEmpty()) { "the good pool: ${problems(good)}" }
+            // The boot's own rules too: an effect param they don't know fails every spec boot.
+            val spec = BossSpecLoader.parseText("pool", POOL.replace("below_hp_percent = 50 }", "below_hp_percent = 50, loc_footprint = true }"))
+            check(spec.specials.single().effects.single().params["loc_footprint"] == true) { "the spec has no loc_footprint" }
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
             val bad =
                 listOf(
                     "lasting_pool's loc_footprint is true or false" to good + ("loc_footprint" to "yes"),

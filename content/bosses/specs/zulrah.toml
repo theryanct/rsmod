@@ -52,7 +52,9 @@ damage_percent = 125
 
 # Her attacks: "attack speed = 3", max hit 41 (green and blue), 30 (red: typeless). "Damage is calculated on
 # animation/attack generation not when projectile hits you": each is an immediate special, its hit rolled as she
-# attacks. Her reach: 20 on every form (ZulrahFormsEditor), the whole island from each of her four spots (the farthest tile is 14 off: authored, the Wiki gives none).
+# attacks. Her reach: 20 on every form, held per npc for her fight (NpcApRanges, Zulrah.kt; the types keep
+# npc_attacks.tsv's 7), the whole island from each of her four spots (the farthest tile is 14 off: authored, the Wiki
+# gives none).
 [[attacks]]
 name = "ranged"
 style = "ranged"
