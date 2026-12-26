@@ -294,6 +294,7 @@ public object BossSpecFiles {
             "leviathan",
             "vorkath",
             "zulrah",
+            "galvek",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */

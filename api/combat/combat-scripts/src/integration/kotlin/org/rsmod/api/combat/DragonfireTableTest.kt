@@ -118,6 +118,35 @@ class DragonfireTableTest {
         assertEquals(true, DragonfireRules.rowProblem("some_dragon", "vorkath_quest")?.contains("named by a boss spec"))
     }
 
+    /**
+     * Galvek (Wiki "Dragonfire/Galvek", every row): without a shield by the roll (failed / resisted) 66/42, antifire 51/27,
+     * super antifire 46/22; an ancient wyvern shield 24, 9, 4 and an anti-dragon shield 18, 3, 0 whatever the roll. No
+     * prayer rows: Protect from Magic takes nothing off. A row naming the family is refused.
+     */
+    @Test
+    fun `the galvek family is his own table`() {
+        val rows =
+            listOf(
+                listOf(false, false, false, false) to (66 to 42),
+                listOf(false, false, true, false) to (51 to 27),
+                listOf(false, false, false, true) to (46 to 22),
+                listOf(false, true, false, false) to (24 to 24),
+                listOf(true, false, false, false) to (18 to 18),
+                listOf(false, true, true, false) to (9 to 9),
+                listOf(false, true, false, true) to (4 to 4),
+                listOf(true, false, true, false) to (3 to 3),
+                listOf(true, false, false, true) to (0 to 0),
+            )
+        for ((flags, hits) in rows) {
+            val (shield, wyvern, anti, superAnti) = flags
+            assertEquals(hits.first, GalvekFire.maxHit(shield, wyvern, anti, superAnti, resisted = false), "failed roll $flags")
+            assertEquals(hits.second, GalvekFire.maxHit(shield, wyvern, anti, superAnti, resisted = true), "resisted $flags")
+        }
+        assertEquals(66, DragonfireRules.familyMaxHit("galvek", shield = false, prayer = true, regularAntifire = false, superAntifire = false))
+        assertEquals(true, DragonfireRules.breathesFamily("galvek"))
+        assertEquals(true, DragonfireRules.rowProblem("some_dragon", "galvek")?.contains("named by a boss spec"))
+    }
+
     private fun matches(family: String, expected: (Row) -> Int) {
         val npcs = DragonfireRules.rows.filterValues { it == family }.keys
         val wrong =

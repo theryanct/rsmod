@@ -1,0 +1,336 @@
+# Galvek, refought in a dream from the Pool of Dreams (Myths' Guild) after Dragon Slayer II. Format: SCHEMA.md.
+# Wiki "Galvek", "Dragonfire/Galvek", "Pool of Dreams". The quest's own fight on the ship is the quest's (its rules are
+# the quest spec's): this is the post-quest one. His own parts are his script (galvek/Galvek.kt):
+# - Four phases of 300 ("1,200 health and four phases, with each phase consisting of 300 Hitpoints"): Fire at the bow,
+#   Air on the west side, Water on the east side, Earth in the middle of the ship. Entering one he moves there and
+#   shows that element (galvek_phase); "he will reset his Defence to its original level after every phase".
+# - The dragonfire bomb (galvek_bomb) "lands on the player's position at the time of firing. This will instantly kill
+#   the player if they do not move away from it. Standing next to it will deal 50% as much damage"; antifire doesn't
+#   help.
+# - Phase 1's fire traps (galvek_traps), the gust of wind (galvek_wind), the earth projectile's bind (galvek_earth),
+#   and the pull of a player out of melee range (galvek_pull).
+# - The tsunami: one wall across the deck with one gap (the toolkit's sweeping_hazards, 10 of the 11 columns).
+# "Deaths in this instance are considered safe, and the player will be returned outside the pool regardless of victory
+# or death": his script sends them back, and a death there restores stats and loses nothing.
+# Every number the Wiki doesn't give is an estimate, marked so beside it.
+key = "galvek"
+index = 58
+display = "Galvek"
+kc_key = "galvek"
+wiki_page = "Galvek"
+hooks = ["spec_attacks", "galvek_phase", "galvek_bomb", "galvek_traps", "galvek_wind", "galvek_earth", "galvek_pull"]
+
+[npc]
+main = "galvek_fire"
+# What he shows in phases 2-4 (his script transmogs him).
+variants = ["galvek_wind", "galvek_water", "galvek_earth"]
+size = 7
+# Estimate: no respawn while the winner is still on the deck (his script sends them back to the pool first).
+respawn_ticks = 100
+aggressive = true
+
+[stats.normal]
+hitpoints = 1200
+attack = 632
+strength = 268
+defence = 188
+magic = 160
+ranged = 246
+attack_bonus = 34
+strength_bonus = 0
+magic_bonus = 160
+ranged_bonus = 180
+def_stab = 80
+def_slash = 140
+def_crush = 140
+def_magic = 280
+def_light = 86
+def_standard = 86
+def_heavy = 86
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Infobox: attack speed 6, max hits 28 ranged, slash and magic. Every weight is an estimate (the Wiki gives none).
+# Phase 1 "attacking players with Melee and Magic"; phase 2 "Ranged and Magic attacks at random"; phase 3 "uses Ranged
+# attacks much more commonly" (a second ranged entry there: estimate); phase 4's: an estimate (all three).
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 28
+range = 1
+speed = 6
+anim = "galvek_grounded_slash"
+weight = 3
+
+# Ranges: estimates, the whole deck from each of his four tiles (GalvekArenaTest: every deck tile in his sight).
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 28
+range = 20
+speed = 6
+anim = "galvek_grounded_breath"
+projectile = "galvek_magic_travel"
+weight = 3
+
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 28
+range = 20
+speed = 6
+anim = "galvek_flight_breath"
+projectile = "galvek_ranged_travel"
+weight = 3
+
+[[attacks]]
+name = "ranged_water"
+style = "ranged"
+max_hit = 28
+range = 20
+speed = 6
+anim = "galvek_flight_breath"
+projectile = "galvek_ranged_travel"
+weight = 3
+
+# "two other types of normal dragonfire; a pink variant that disables prayers on impact, and a normal orange variant"
+# (Wiki "Dragonfire/Galvek": his own table, api/combat GalvekFire; 66 unprotected). The pink one flies as the purple
+# corrupting fire, which turns prayers off as it lands (the visual: estimate). Weights: estimates.
+[[attacks]]
+name = "dragonfire"
+style = "dragonfire"
+max_hit = 66   # Wiki "Dragonfire/Galvek": 66 unprotected, 42 resisted (the infobox's 121 is not these two fires)
+range = 20
+speed = 6
+anim = "galvek_grounded_breath"
+projectile = "galvek_fire_proj"
+weight = 2
+special = "dragonfire"
+
+[[attacks]]
+name = "pink_dragonfire"
+style = "dragonfire"
+max_hit = 66   # Wiki "Dragonfire/Galvek": 66 unprotected, 42 resisted (the infobox's 121 is not these two fires)
+range = 20
+speed = 6
+anim = "galvek_grounded_breath"
+projectile = "dragon_ranged_corrupting_attack"
+weight = 1
+special = "pink_dragonfire"
+
+# "instantly kill ... 50% as much damage" next to it (galvek_bomb: his script). Its weight: estimate. The spec gate
+# (wiki_boss_spec.py) doesn't read this max_hit: the infobox labels no typeless hit. GalvekFightTest proves the damage.
+[[attacks]]
+name = "bomb"
+style = "typeless"
+max_hit = 121
+range = 20
+speed = 6
+anim = "galvek_grounded_launch_special"
+weight = 1
+special = "bomb"
+
+# Phase 1: "fire bombs ... always placed in the same position" (galvek_traps). Weight: estimate.
+[[attacks]]
+name = "traps"
+style = "typeless"
+max_hit = 121
+range = 20
+speed = 6
+anim = "galvek_grounded_stomp"
+weight = 1
+special = "traps"
+
+# Phase 2: "gusts of wind that drain the player's stats by 2 and run energy by 40%" (galvek_wind). Weight: estimate.
+[[attacks]]
+name = "wind"
+style = "typeless"
+max_hit = 0
+range = 20
+speed = 6
+anim = "galvek_flight_launch_special"
+weight = 1
+special = "wind"
+
+# Phase 3: the tsunami, one direction each (which: estimate, either at random). Weights: estimates.
+[[attacks]]
+name = "tsunami_south"
+style = "typeless"
+max_hit = 120
+range = 20
+speed = 6
+anim = "galvek_flight_launch_special"
+weight = 1
+special = "tsunami_south"
+
+[[attacks]]
+name = "tsunami_north"
+style = "typeless"
+max_hit = 120
+range = 20
+speed = 6
+anim = "galvek_flight_launch_special"
+weight = 1
+special = "tsunami_north"
+
+# Phase 4: "earth projectiles, which if the player is caught in, will be bound for several seconds" (galvek_earth).
+[[attacks]]
+name = "earth"
+style = "typeless"
+max_hit = 0
+range = 20
+speed = 6
+anim = "galvek_grounded_launch_special"
+weight = 2
+special = "earth"
+
+# "If player is outside of melee range, he may use a blue attack that pulls the player closer" (galvek_pull). Weight:
+# estimate.
+[[attacks]]
+name = "pull"
+style = "typeless"
+max_hit = 0
+range = 20
+speed = 6
+anim = "galvek_grounded_breath"
+distance = "far"
+weight = 1
+special = "pull"
+
+[[specials]]
+name = "dragonfire"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "dragonfire"
+params = { family = "galvek" }   # Not in dragonfire.tsv: his fire by name, with his own anim.
+
+[[specials]]
+name = "pink_dragonfire"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "dragonfire"
+params = { family = "galvek" }   # Its projectile is the corrupting one: prayers off as it lands (api/combat).
+
+[[specials]]
+name = "bomb"
+trigger = { passive = true }
+immediate = true
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "galvek_bomb" }
+
+[[specials]]
+name = "traps"
+trigger = { passive = true }
+immediate = true
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "galvek_traps" }
+
+[[specials]]
+name = "wind"
+trigger = { passive = true }
+immediate = true
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "galvek_wind" }
+
+[[specials]]
+name = "earth"
+trigger = { passive = true }
+immediate = true
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "galvek_earth" }
+
+[[specials]]
+name = "pull"
+trigger = { passive = true }
+immediate = true
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "galvek_pull" }
+
+# The tsunami (Mod Ash: "I think it hits 70-120 inclusive"; no prayer meets a wave). Paths from his spawn (the bow,
+# 1628,5733): the deck's 11 columns, x 1626-1636 (dx -2 to 8), from just past the deck's north edge (z 5733) south, or
+# from its south edge (z 5710) north, one tile a tick over its 22 rows and out. 10 of the 11: one gap at random.
+# Estimates: the windup of 8 ticks (from every deck tile the gap is reachable in it at a run: GalvekFightTest), one tile
+# a tick, the wave one tile wide.
+[[specials]]
+name = "tsunami_south"
+trigger = { passive = true }
+immediate = true
+effect = "sweeping_hazards"
+params = { npc = "galvek_tsunami", size = 1, paths = [[-2, 0, 0, -1], [-1, 0, 0, -1], [0, 0, 0, -1], [1, 0, 0, -1], [2, 0, 0, -1], [3, 0, 0, -1], [4, 0, 0, -1], [5, 0, 0, -1], [6, 0, 0, -1], [7, 0, 0, -1], [8, 0, 0, -1]], steps = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], windup_ticks = 8, anim = "wave_impact_galvek", count_by_hp = [[0, 10]], max_hit = 120, min_hit = 70, style = "typeless" }
+
+[[specials]]
+name = "tsunami_north"
+trigger = { passive = true }
+immediate = true
+effect = "sweeping_hazards"
+params = { npc = "galvek_tsunami", size = 1, paths = [[-2, -23, 0, 1], [-1, -23, 0, 1], [0, -23, 0, 1], [1, -23, 0, 1], [2, -23, 0, 1], [3, -23, 0, 1], [4, -23, 0, 1], [5, -23, 0, 1], [6, -23, 0, 1], [7, -23, 0, 1], [8, -23, 0, 1]], steps = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], windup_ticks = 8, anim = "wave_impact_galvek", count_by_hp = [[0, 10]], max_hit = 120, min_hit = 70, style = "typeless" }
+
+# His four phases. His tiles (south-west, our own choice over the loaded deck edge; GalvekArenaTest: each placed and
+# reached): the bow 1628,5733, the west side 1619,5720, the east side 1637,5720, the middle 1628,5718. Which attacks in
+# each: the Wiki's words above; the bomb not in phase 4 (the Wiki names it for phases 1-3: estimate).
+[[phases]]
+attacks = ["melee", "magic", "dragonfire", "pink_dragonfire", "bomb", "traps", "pull"]
+at = [1628, 5733, 2]
+on_enter = "galvek_phase"
+
+[[phases]]
+below_hp_percent = 75
+attacks = ["ranged", "magic", "dragonfire", "pink_dragonfire", "bomb", "wind", "pull"]
+at = [1619, 5720, 2]
+reset_defence = true
+on_enter = "galvek_phase"
+
+[[phases]]
+below_hp_percent = 50
+attacks = ["ranged", "ranged_water", "magic", "dragonfire", "pink_dragonfire", "bomb", "tsunami_south", "tsunami_north", "pull"]
+at = [1637, 5720, 2]
+reset_defence = true
+on_enter = "galvek_phase"
+
+[[phases]]
+below_hp_percent = 25
+attacks = ["melee", "ranged", "magic", "dragonfire", "pink_dragonfire", "earth", "pull"]
+at = [1628, 5718, 2]
+reset_defence = true
+on_enter = "galvek_phase"
+
+[arena]
+# The ship's deck (real map, GalvekArenaTest: 242 tiles, x 1626-1636, z 5711-5732, level 2) with his west and east
+# tiles beside it. The way in is the Pool of Dreams' Reminisce (2466,2846, the Myths' Guild); the player lands where the
+# deck's way up lands them (1635,5711). One fight at a time: while he is out the pool refuses another.
+area = [[1619, 5703], [1643, 5741], 2]
+spawn = [1628, 5733, 2]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "ds2_guild_dream_pool", op = "Reminisce", land = [1635, 5711, 2] }
+# Authored (the Wiki quotes no line): before the quest is complete (ds2 215, DragonSlayerII COMPLETE).
+refuse = { varbit = "ds2", until = 215, message = "You can't remember anything to reminisce about yet." }
+# Our own: by the pool, where the Wiki returns the player "regardless of victory or death".
+safe_logout = [2465, 2846, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[tips]
+lines = [
+  "Bring an anti-dragon shield and a super antifire: his fires are nothing then, but antifire doesn't stop his bomb.",
+  "Step two tiles away from where you stood when he throws his bomb; never step within a tile of a fire trap.",
+  "When the wave rises, run into its gap at once; step off the tile his earth rock flies at.",
+]

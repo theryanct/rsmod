@@ -1,0 +1,434 @@
+package org.rsmod.content.bosses.galvek
+
+import jakarta.inject.Inject
+import java.util.IdentityHashMap
+import org.rsmod.api.config.refs.projanims
+import org.rsmod.api.config.refs.queues
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.NpcDeath
+import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.death.PlayerDeath
+import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.freeze.freeze
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.script.onAiTimer
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcQueue
+import org.rsmod.api.type.editors.npc.NpcEditor
+import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.api.type.refs.spot.SpotanimReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.spec.BossSpec
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackLimits
+import org.rsmod.content.bosses.toolkit.BossHookEvent
+import org.rsmod.content.bosses.toolkit.contains
+import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.util.PathingEntityCommon
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.loc.LocShape
+import org.rsmod.game.map.collision.isWalkBlocked
+import org.rsmod.game.queue.WorldQueueList
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.stat.StatType
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+
+/**
+ * Galvek's own parts (specs/galvek.toml runs his stats, attacks, dragonfires, tsunami, phases and arena). Wiki "Galvek",
+ * "Pool of Dreams":
+ * - His phases (`galvek_phase`, each phase's on_enter after the toolkit has moved him and reset his Defence): he shows
+ *   the phase's element (fire, air, water, earth); entering phase 2 his fire traps go off ("explode ... when forced to
+ *   the next phase").
+ * - The bomb (`galvek_bomb`) "lands on the player's position at the time of firing. This will instantly kill the player
+ *   if they do not move away from it. Standing next to it will deal 50% as much damage"; antifire does nothing.
+ * - Phase 1's fire traps (`galvek_traps`): "always placed in the same position, and will explode after a set amount
+ *   of time has passed or if the player moves within one tile of it"; "if touched (bombs cover a 3x3 radius), will deal
+ *   an incredible amount of damage, and will very likely instantly kill the player" (the infobox's 121: rolled).
+ * - Phase 2's gust (`galvek_wind`): it drains "the player's stats by 2 and run energy by 40%".
+ * - Phase 4's earth projectile (`galvek_earth`): "if the player is caught in, will be bound for several seconds. This
+ *   deals no actual damage ... he almost always uses [dragonfire] if he is successful in binding the player. His earth
+ *   attack can be avoided by simply moving one square."
+ * - The pull (`galvek_pull`, only from afar): "a blue attack that pulls the player closer"; phase 1 "can also teleport
+ *   the player in front of him".
+ * - The dream: "Deaths in this instance are considered safe, and the player will be returned outside the pool regardless
+ *   of victory or death": a death on the deck (once Dragon Slayer II is complete; the quest's own fight is the quest's)
+ *   respawns them by the pool, stats restored and nothing lost; a kill sends them back once his death is over. No drop.
+ * Estimates (the Wiki gives no number), each a constant below: the bomb's and the earth rock's flight, the traps' tiles
+ * and fuse, the bind's length, where the pull lands, how long after the kill the player goes back.
+ * One tick source: his engine timer (aiTimer, 1 tick), in each of his four forms (an npc's timer goes by the form it shows).
+ */
+public class GalvekScript
+@Inject
+constructor(
+    private val random: GameRandom,
+    private val locRepo: LocRepository,
+    private val npcTypes: NpcTypeList,
+    private val worldRepo: WorldRepository,
+    private val death: NpcDeath,
+    private val playerDeath: PlayerDeath,
+    private val players: PlayerList,
+    private val collision: CollisionFlagMap,
+    private val clock: MapClock,
+    private val worldQueues: WorldQueueList,
+) : PluginScript() {
+    /** A fire trap: its middle tile, the tick it goes off by itself, its loc. */
+    public class Trap(public val centre: CoordGrid, public val fuseEnds: Int, public val loc: LocInfo?)
+
+    /** One fight of his, from his spawn to his kill or the arena's reset. */
+    public class Fight(public val npc: Npc) {
+        public val traps: MutableList<Trap> = ArrayList()
+        /** Bombs in flight: the tick each lands, and where. */
+        public val bombs: MutableList<Pair<Int, CoordGrid>> = ArrayList()
+        /** Earth rocks in flight: the tick each lands, the tile, the player it was thrown at. */
+        public val rocks: MutableList<Triple<Int, CoordGrid, Player>> = ArrayList()
+        /** Gusts in flight: the tick each lands, and on whom. */
+        public val gusts: MutableList<Pair<Int, Player>> = ArrayList()
+        /** A bind landed: his next attack is a dragonfire. */
+        public var fireNext: Boolean = false
+        public var phase: Int = 0
+        public var bombsFired: Int = 0
+        public var trapsSet: Int = 0
+        public var trapsGoneOff: Int = 0
+        public var binds: Int = 0
+    }
+
+    private val fights = IdentityHashMap<Npc, Fight>()
+    private lateinit var spec: BossSpec
+
+    override fun ScriptContext.startup() {
+        spec = BossSpecLoader.load(KEY)
+        fights.clear()
+        BossArenas.onSpawn(KEY) { npc -> start(npc) }
+        BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight) }
+        for (form in GalvekNpcs.forms) onAiTimer(form) { tick(npc) }
+        onEvent<BossHookEvent> {
+            val fight = fights[npc] ?: return@onEvent
+            when (name) {
+                PHASE_HOOK -> phase(fight)
+                BOMB_HOOK -> bomb(fight, target)
+                TRAPS_HOOK -> traps(fight)
+                WIND_HOOK -> wind(fight, target)
+                EARTH_HOOK -> earth(fight, target)
+                PULL_HOOK -> pull(fight, target)
+                else -> return@onEvent
+            }
+            answer()
+        }
+        // After a bind his next attack is a dragonfire (the limit); any attack of his ends that.
+        onEvent<NpcAttackHitEvent> { fights[npc]?.let { if (it.fireNext) clearFire(it) } }
+        onEvent<NpcKilledEvent> { fights[npc]?.let { won(it) } }
+        // No drop (the Wiki lists none for the dream): his death in each form (an npc's queue goes by the form it shows).
+        for (form in GalvekNpcs.forms) onNpcQueue(form, queues.death) { death.deathNoDrops(this) }
+        playerDeath.registerRespawn { player -> if (inDream(player)) POOL else null }
+        live = this@GalvekScript
+    }
+
+    public fun fightOf(npc: Npc): Fight? = fights[npc]
+
+    /** On the deck, once Dragon Slayer II is complete: the pool's dream, not the quest's fight. */
+    public fun inDream(player: Player): Boolean = spec.contains(player.coords) && player.vars[GalvekVarBits.ds2] >= QUEST_COMPLETE
+
+    private fun start(npc: Npc) {
+        fights[npc]?.let { end(it) }
+        if (npc.transmog != null) npc.resetTransmog()
+        fights[npc] = Fight(npc)
+        npc.aiTimer(1)
+    }
+
+    private fun end(fight: Fight) {
+        fights.remove(fight.npc)
+        for (trap in fight.traps) trap.loc?.let { runCatching { locRepo.del(it, Int.MAX_VALUE) } }
+        fight.traps.clear()
+        fight.bombs.clear()
+        fight.rocks.clear()
+        fight.gusts.clear()
+        BossAttackLimits.limit(fight.npc, null)
+    }
+
+    /** He is dead: the dream is over, and every player on the deck goes back by the pool once his death is over. */
+    private fun won(fight: Fight) {
+        end(fight)
+        worldQueues.add(RETURN_TICKS) {
+            for (player in players) if (player.isSlotAssigned && inDream(player)) PathingEntityCommon.telejump(player, collision, POOL)
+        }
+    }
+
+    private fun tick(npc: Npc) {
+        val fight = fights[npc] ?: return
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
+        val now = clock.cycle
+        landBombs(fight, now)
+        landRocks(fight, now)
+        landGusts(fight, now)
+        tickTraps(fight, now)
+        // A respawn or a reset clears a limit: named again each tick while it holds.
+        if (fight.fireNext) BossAttackLimits.limit(npc, FIRES)
+    }
+
+    /* Phases */
+
+    /** His phase by his hitpoints, as the engine's (the last threshold they are below). */
+    private fun phaseByHp(npc: Npc): Int {
+        val percent = npc.hitpoints * 100 / npc.baseHitpointsLvl.coerceAtLeast(1)
+        return THRESHOLDS.indexOfLast { percent < it } + 1
+    }
+
+    private fun phase(fight: Fight) {
+        val npc = fight.npc
+        val phase = phaseByHp(npc)
+        val left = fight.phase
+        fight.phase = phase
+        // Forced into the next phase, his traps go off where they lie.
+        if (left == 0 && phase > 0) for (trap in fight.traps.toList()) goOff(fight, trap)
+        if (phase == 0) {
+            if (npc.transmog != null) npc.resetTransmog()
+        } else {
+            npc.transmog(npcTypes[GalvekNpcs.forms[phase]], Int.MAX_VALUE)
+        }
+    }
+
+    /* The bomb */
+
+    private fun bomb(fight: Fight, target: Player) {
+        val tile = target.coords
+        worldRepo.projAnim(fight.npc, tile, GalvekSpots.bomb_travel, projanims.magic_spell)
+        fight.bombs += (clock.cycle + BOMB_TICKS) to tile
+        fight.bombsFired++
+    }
+
+    private fun landBombs(fight: Fight, now: Int) {
+        if (fight.bombs.isEmpty()) return
+        val due = fight.bombs.filter { it.first <= now }
+        fight.bombs.removeAll(due)
+        for ((_, tile) in due) {
+            worldRepo.spotanimMap(GalvekSpots.boom, tile)
+            for (player in players) {
+                if (!player.isSlotAssigned || player.coords.level != tile.level) continue
+                // "instantly kill" on it, "50% as much" beside it: of what they have left.
+                when (player.coords.chebyshevDistance(tile)) {
+                    0 -> player.queueHit(fight.npc, 0, HitType.Typeless, player.hitpoints)
+                    1 -> player.queueHit(fight.npc, 0, HitType.Typeless, player.hitpoints / 2)
+                }
+            }
+        }
+    }
+
+    /* Fire traps (phase 1) */
+
+    private fun traps(fight: Fight) {
+        // One set at a time: the same tiles each time.
+        if (fight.traps.isNotEmpty()) return
+        val until = clock.cycle + TRAP_FUSE_TICKS
+        for (centre in TRAP_TILES) {
+            val loc = runCatching { locRepo.add(centre, GalvekLocs.trap, TRAP_FUSE_TICKS + 1, LocAngle.West, LocShape.CentrepieceStraight) }.getOrNull()
+            fight.traps += Trap(centre, until, loc)
+        }
+        fight.trapsSet++
+    }
+
+    private fun tickTraps(fight: Fight, now: Int) {
+        for (trap in fight.traps.toList()) {
+            val near = players.any { it.isSlotAssigned && it.coords.level == trap.centre.level && it.coords.chebyshevDistance(trap.centre) <= 1 }
+            if (near || now >= trap.fuseEnds) goOff(fight, trap)
+        }
+    }
+
+    private fun goOff(fight: Fight, trap: Trap) {
+        if (!fight.traps.remove(trap)) return
+        fight.trapsGoneOff++
+        trap.loc?.let { runCatching { locRepo.del(it, Int.MAX_VALUE) } }
+        worldRepo.spotanimMap(GalvekSpots.boom, trap.centre)
+        for (player in players) {
+            if (!player.isSlotAssigned || player.coords.level != trap.centre.level) continue
+            if (player.coords.chebyshevDistance(trap.centre) <= 1) player.queueHit(fight.npc, 0, HitType.Typeless, random.of(0..TRAP_MAX))
+        }
+    }
+
+    /* The gust (phase 2) */
+
+    private fun wind(fight: Fight, target: Player) {
+        val (serverDelay, _) = worldRepo.projAnim(fight.npc, target, GalvekSpots.wind_travel, projanims.magic_spell).durations
+        fight.gusts += (clock.cycle + maxOf(1, serverDelay)) to target
+    }
+
+    private fun landGusts(fight: Fight, now: Int) {
+        if (fight.gusts.isEmpty()) return
+        val due = fight.gusts.filter { it.first <= now }
+        fight.gusts.removeAll(due)
+        for ((_, player) in due) {
+            if (!player.isSlotAssigned || !spec.contains(player.coords)) continue
+            for (stat in WIND_STATS) player.statSub(stat, WIND_DRAIN, 0)
+            player.runEnergy = player.runEnergy - player.runEnergy * WIND_ENERGY_PERCENT / 100
+        }
+    }
+
+    /* The earth rock (phase 4) */
+
+    private fun earth(fight: Fight, target: Player) {
+        val tile = target.coords
+        worldRepo.projAnim(fight.npc, tile, GalvekSpots.earth_travel, projanims.magic_spell)
+        fight.rocks += Triple(clock.cycle + EARTH_TICKS, tile, target)
+    }
+
+    private fun landRocks(fight: Fight, now: Int) {
+        if (fight.rocks.isEmpty()) return
+        val due = fight.rocks.filter { it.first <= now }
+        fight.rocks.removeAll(due)
+        for ((_, tile, player) in due) {
+            worldRepo.spotanimMap(GalvekSpots.earth_impact, tile)
+            // "avoided by simply moving one square".
+            if (!player.isSlotAssigned || player.coords != tile) continue
+            if (player.freeze(BIND_TICKS, source = fight.npc, immunityTicks = 0, range = ARENA_REACH)) {
+                fight.binds++
+                fight.fireNext = true
+                BossAttackLimits.limit(fight.npc, FIRES)
+            }
+        }
+    }
+
+    private fun clearFire(fight: Fight) {
+        fight.fireNext = false
+        BossAttackLimits.limit(fight.npc, null)
+    }
+
+    /* The pull */
+
+    private fun pull(fight: Fight, target: Player) {
+        val to = frontTile(fight.npc) ?: return
+        worldRepo.spotanimMap(GalvekSpots.teleport, target.coords)
+        PathingEntityCommon.telejump(target, collision, to)
+    }
+
+    /**
+     * "In front of him" (an estimate): the deck tile beside his footprint nearest his middle, that a player can stand on.
+     */
+    public fun frontTile(npc: Npc): CoordGrid? {
+        val size = npc.visType.size
+        val sw = npc.coords
+        val middle = sw.translate(size / 2, size / 2)
+        var best: CoordGrid? = null
+        var bestDistance = Int.MAX_VALUE
+        for (x in DECK_X) for (z in DECK_Z) {
+            val tile = CoordGrid(x, z, sw.level)
+            val dx = maxOf(sw.x - x, 0, x - (sw.x + size - 1))
+            val dz = maxOf(sw.z - z, 0, z - (sw.z + size - 1))
+            if (maxOf(dx, dz) != 1 || collision.isWalkBlocked(tile)) continue
+            val distance = maxOf(kotlin.math.abs(x - middle.x), kotlin.math.abs(z - middle.z))
+            if (distance < bestDistance) {
+                best = tile
+                bestDistance = distance
+            }
+        }
+        return best
+    }
+
+    public companion object {
+        public const val KEY: String = "galvek"
+        public const val PHASE_HOOK: String = "galvek_phase"
+        public const val BOMB_HOOK: String = "galvek_bomb"
+        public const val TRAPS_HOOK: String = "galvek_traps"
+        public const val WIND_HOOK: String = "galvek_wind"
+        public const val EARTH_HOOK: String = "galvek_earth"
+        public const val PULL_HOOK: String = "galvek_pull"
+
+        /** His phase thresholds below the first (spec: 75, 50, 25). */
+        private val THRESHOLDS = listOf(75, 50, 25)
+
+        /** Dragon Slayer II's COMPLETE (content/quests DragonSlayerII): the dream is the post-quest fight. */
+        public const val QUEST_COMPLETE: Int = 215
+
+        /** The Pool of Dreams' side (our own: the tile west of the pool at 2466,2846), where the dream ends. */
+        public val POOL: CoordGrid = CoordGrid(2465, 2846, 0)
+
+        /** The deck (GalvekArenaTest: x 1626-1636, z 5711-5732, level 2). */
+        public val DECK_X: IntRange = 1626..1636
+        public val DECK_Z: IntRange = 5711..5732
+
+        /** Estimate: the bomb lands 3 ticks after it is thrown (Vorkath's). */
+        public const val BOMB_TICKS: Int = 3
+
+        /**
+         * Estimates: the eight traps' middles, four down each side of the deck in front of him at the bow, with the
+         * Wiki's "north-south line in front of him between the east and west traps" (x 1630-1632) clear; they go off
+         * 30 ticks after they are set. The infobox's 121: "very likely instantly kill", rolled.
+         */
+        public val TRAP_TILES: List<CoordGrid> =
+            listOf(5729, 5725, 5721, 5717).flatMap { z -> listOf(CoordGrid(1628, z, 2), CoordGrid(1634, z, 2)) }
+        public const val TRAP_FUSE_TICKS: Int = 30
+        public const val TRAP_MAX: Int = 121
+
+        /** Wiki: "drain the player's stats by 2 and run energy by 40%" (which stats: estimate, the five combat ones). */
+        public const val WIND_DRAIN: Int = 2
+        public const val WIND_ENERGY_PERCENT: Int = 40
+        public val WIND_STATS: List<StatType> = listOf(stats.attack, stats.strength, stats.defence, stats.ranged, stats.magic)
+
+        /** Estimates: the rock lands 3 ticks after it is thrown; "bound for several seconds": 8 ticks. */
+        public const val EARTH_TICKS: Int = 3
+        public const val BIND_TICKS: Int = 8
+
+        /** How far from him the bind holds: the ship. */
+        public const val ARENA_REACH: Int = 24
+
+        /** Estimate: the winner goes back by the pool 6 ticks after the kill (his death over). */
+        public const val RETURN_TICKS: Int = 6
+
+        /** His two dragonfires (the spec's attack names): his attack after a bind. */
+        public val FIRES: Set<String> = setOf("dragonfire", "pink_dragonfire")
+
+        /** The running script (tests). */
+        @Volatile public var live: GalvekScript? = null
+    }
+}
+
+/** He never walks: he moves only between his four tiles (the spec's phases). */
+internal object GalvekNpcEditor : NpcEditor() {
+    init {
+        for (form in GalvekNpcs.forms) {
+            edit(form) {
+                wanderRange = 0
+                moveRestrict = nomove
+            }
+        }
+    }
+}
+
+internal object GalvekNpcs : NpcReferences() {
+    val fire = find("galvek_fire")
+    val wind = find("galvek_wind")
+    val water = find("galvek_water")
+    val earth = find("galvek_earth")
+    /** By phase: fire, air, water, earth. */
+    val forms = listOf(fire, wind, water, earth)
+}
+
+internal object GalvekLocs : LocReferences() {
+    val trap = find("galvek_bomb")
+}
+
+internal object GalvekSpots : SpotanimReferences() {
+    val bomb_travel = find("galvek_area_travel")
+    val boom = find("galvek_boom")
+    val wind_travel = find("galvek_wind_proj")
+    val earth_travel = find("galvek_earth_proj")
+    val earth_impact = find("galvek_earth_impact")
+    val teleport = find("galvek_teleport")
+}
+
+internal object GalvekVarBits : VarBitReferences() {
+    val ds2 = find("ds2")
+}
