@@ -6,6 +6,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcHit
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
@@ -31,6 +32,11 @@ public class QuestBossFight @Inject constructor(
     private var started = false
     private var byItself = false
     private lateinit var spec: BossSpec
+    private var streakPrayer: BossStreakPrayer? = null
+
+    /** His `prayer_switch` once [start] ran; null without one. */
+    public val prayer: BossStreakPrayer?
+        get() = streakPrayer
 
     /** [start] for a boss with `starts_itself` ([SelfStartingBosses]). */
     internal fun startItself(script: ScriptContext, key: String) {
@@ -40,7 +46,7 @@ public class QuestBossFight @Inject constructor(
 
     /**
      * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
-     * `[[forms]]` or `hurt_by`, which has the game's one rule for hits on him: the quest's own, which comes after it.
+     * `[[forms]]`, `hurt_by` or `prayer_switch`, which has the game's one rule for hits on him: the quest's own, which comes after it.
      * [onForm]: for a boss with forms, called when he has just changed and shows the new form (a shout, a message). [leaves]: he goes when
      * the time he was spawned for is up, also while he attacks, as long as he is unhurt. [lastBlow]: for a boss with
      * `last_blow_back_to`: whether this blow, which takes his last hitpoints, kills him. [givesUp]: for a boss with
@@ -92,10 +98,20 @@ public class QuestBossFight @Inject constructor(
             forms.start(script, spec, onForm = onForm ?: {}, onHit = onHit ?: { _, _ -> })
         } else {
             if (onForm != null) throw BossSpecException("boss spec $key has no [[forms]] to tell the quest about (onForm)")
+            val switch = spec.npc.prayerSwitch
             if (spec.npc.hurtBy.isNotEmpty()) {
                 forms.startSingle(script, spec, onHit = onHit ?: { _, _ -> })
+            } else if (switch != null) {
+                // prayer_switch is his npc's one rule for hits on him (BossAttackRules), with the quest's own after it.
+                val prayer = BossStreakPrayer(switch)
+                streakPrayer = prayer
+                script.onModifyNpcHit(attacks.npcType(spec)) {
+                    if (hit.isFromPlayer) hit.damage = prayer.hit(npc, hit.type, hit.damage)
+                    onHit?.invoke(npc, hit)
+                    if (npc.hitpoints - hit.damage <= 0) prayer.stop(npc)
+                }
             } else if (onHit != null) {
-                throw BossSpecException("boss spec $key has no [[forms]] or hurt_by: the quest registers its rule for hits itself")
+                throw BossSpecException("boss spec $key has no [[forms]], hurt_by or prayer_switch: the quest registers its rule for hits itself")
             }
         }
         val backTo = spec.npc.lastBlowBackTo

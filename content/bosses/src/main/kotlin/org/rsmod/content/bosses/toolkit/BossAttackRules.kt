@@ -217,6 +217,29 @@ public object BossAttackRules {
         return problems
     }
 
+    /** `prayer_switch` ([BossStreakPrayer]): a quest boss's, and his npc's one rule for hits on him. */
+    private fun prayerSwitchProblems(spec: BossSpec): List<String> {
+        val switch = spec.npc.prayerSwitch ?: return emptyList()
+        val problems = ArrayList<String>()
+        if (!spec.questBoss) problems += "prayer_switch needs a quest_boss: the boss engine doesn't read it"
+        if (switch.inARow < 2) problems += "prayer_switch in_a_row is a number from 2"
+        if (switch.say.any { it.isBlank() }) problems += "prayer_switch say has an empty line"
+        val npc = spec.npc
+        val other =
+            listOfNotNull(
+                "hurt_by".takeIf { npc.hurtBy.isNotEmpty() },
+                "[[forms]]".takeIf { spec.forms.isNotEmpty() },
+                "last_blow_back_to".takeIf { npc.lastBlowBackTo != null },
+                "gives_up_at".takeIf { npc.givesUpAt != null },
+                "hit_hook".takeIf { npc.hitHook != null },
+                "flat_armour".takeIf { npc.flatArmour != null },
+                "shielded_by".takeIf { npc.shieldedBy.isNotEmpty() },
+                BossHitSpecials.HIT_FROM_AFAR.takeIf { spec.specials.any { onHitLanded(it) } },
+            )
+        if (other.isNotEmpty()) problems += "prayer_switch can't go with ${other.joinToString()}: one rule for hits on him"
+        return problems
+    }
+
     private fun hurtLessProblems(npc: SpecNpc): List<String> {
         val problems = ArrayList<String>()
         val divisor = npc.hurtLessDivisor
@@ -349,6 +372,7 @@ public object BossAttackRules {
         problems += hurtLessProblems(spec.npc)
         problems += shieldProblems(spec)
         problems += flatArmourProblems(spec)
+        problems += prayerSwitchProblems(spec)
         if (spec.startsItself && !spec.questBoss) problems += "starts_itself needs a quest_boss: the boss engine starts the others"
         spec.npc.sight?.let { tiles ->
             if (!spec.questBoss) problems += "sight needs a quest_boss: the boss engine doesn't read it"

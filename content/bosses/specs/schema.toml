@@ -41,6 +41,7 @@ hp_scaled = { type = "table", source = "wiki", keys = ["attack", "strength", "de
 undying = { type = "bool", source = "person" }
 flat_armour = { type = "int", source = "person" }
 hit_hook = { type = "string", source = "person" }
+prayer_switch = { type = "table", source = "wiki", keys = ["in_a_row", "say"] }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }

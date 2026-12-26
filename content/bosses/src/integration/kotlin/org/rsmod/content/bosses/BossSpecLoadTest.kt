@@ -8,6 +8,7 @@ import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SoloScale
 import org.rsmod.content.bosses.spec.SpecForm
+import org.rsmod.content.bosses.spec.SpecPrayerSwitch
 import org.rsmod.content.bosses.toolkit.BossAttackOrders
 import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossForms
@@ -420,6 +421,29 @@ class BossSpecLoadTest {
                 good + form to "gives_up_at can't go with [[forms]]",
                 good.replace("gives_up_at = 10\n", "gives_up_at = 10\nlast_blow_back_to = 12\n") to "can't go with last_blow_back_to",
                 good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "gives_up_at needs a quest_boss",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
+    @Test
+    fun `a prayer switch that could never work is refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val key = "prayer_switch = { in_a_row = 4, say = [\"Shield me!\"] }\n"
+        val good = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\n$key") + "[stats.normal]\nhitpoints = 95\n"
+        check(problems(good) == "") { problems(good) }
+        val read = BossSpecLoader.parseText("quest", good).npc.prayerSwitch
+        check(read == SpecPrayerSwitch(4, listOf("Shield me!"))) { "prayer_switch isn't read: $read" }
+        check(BossSpecLoader.parseText("quest", VOLLEY_BOSS).npc.prayerSwitch == null) { "without the key he prays against nothing" }
+        val form = "[[forms]]\nnpc = \"x\"\nhurt_by = [\"melee\"]\n"
+        val bad =
+            mapOf(
+                good.replace("in_a_row = 4", "in_a_row = 1") to "in_a_row is a number from 2",
+                good.replace("\"Shield me!\"", "\" \"") to "say has an empty line",
+                good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "prayer_switch needs a quest_boss",
+                good.replace(key, key + "hurt_by = [\"melee\"]\n") to "can't go with hurt_by",
+                good + form to "can't go with [[forms]]",
+                good.replace(key, key + "gives_up_at = 10\n") to "can't go with gives_up_at",
+                good.replace(key, key + "last_blow_back_to = 12\n") to "can't go with last_blow_back_to",
             )
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
     }
