@@ -9,6 +9,9 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.spec.BossSpec
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.contains
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -24,6 +27,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Not built: Zul-Gwenwynig's item retrieval (Collect), the fairy ring/stepping-stone route checks.
  */
 public class ZulAndraScript : PluginScript() {
+    /** Her shrine (the arena's area). */
+    private val shrine: BossSpec by lazy { BossSpecLoader.load(BOSS_KEY) }
+
     override fun ScriptContext.startup() {
         onOpNpc1(ZulAndraNpcs.harcinqa) { startDialogue(it.npc) { harcinqa() } }
         onOpNpc1(ZulAndraNpcs.gwenwynig) { startDialogue(it.npc) { gwenwynig() } }
@@ -239,9 +245,8 @@ public class ZulAndraScript : PluginScript() {
             OFFERED -> {
                 var go = false
                 startDialogue { go = ritual { priestess(it) } }
-                if (!go) return true
-                setInfo(VISITED)
-                return false
+                if (go) enterShrine()
+                return true
             }
         }
         // The Wiki transcript's prompt for a return trip.
@@ -255,8 +260,13 @@ public class ZulAndraScript : PluginScript() {
 
     private suspend fun Dialogue.toShrine() {
         if (!access.reachedTyras) return
-        access.setInfo(VISITED)
-        BossEntryOverrides.enter(BOSS_KEY, access)
+        access.enterShrine()
+    }
+
+    /** The arena's own entry; [VISITED] is saved only once it has taken the player in (it may refuse). */
+    private suspend fun ProtectedAccess.enterShrine() {
+        BossEntryOverrides.enter(BOSS_KEY, this)
+        if (shrine.contains(player.coords)) setInfo(VISITED)
     }
 
     public companion object {

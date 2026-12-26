@@ -170,6 +170,7 @@ constructor(
         fight.deferred.clear()
         fight.held.clear()
         val npc = fight.npc
+        npc.untargetableUntil = -1
         if (npc.transmog != null) npc.resetTransmog()
         npc.showAllOps()
         BossAttackLimits.limit(npc, null)
@@ -216,6 +217,8 @@ constructor(
         val npc = fight.npc
         fight.diving = true
         fight.surfaceAt = now + DIVE_TICKS
+        // Nobody targets her under water: a player mid-attack stops, as at a burrow.
+        npc.untargetableUntil = fight.surfaceAt
         npc.anim(ZulrahSeqs.sink)
         npc.hideAllOps()
         BossAttackLimits.limit(npc, emptySet())
@@ -234,6 +237,7 @@ constructor(
     private fun surface(fight: Fight, now: Int) {
         val npc = fight.npc
         fight.diving = false
+        npc.untargetableUntil = -1
         fight.phaseIndex++
         val phases = ROTATIONS[fight.rotation]
         val phase =
@@ -509,6 +513,23 @@ internal object ZulrahFormsEditor : NpcEditor() {
                 param[params.defence_light] = ranged
                 param[params.defence_standard] = ranged
                 param[params.defence_heavy] = ranged
+            }
+        }
+    }
+}
+
+/**
+ * Her snakelings' Wiki stats ("Snakeling" infobox) that the cache leaves out: the melee one's +120 stab bonus and both
+ * kinds' -40 ranged defences. Their levels, magic bonuses and other defences are the cache's, as the Wiki gives them.
+ */
+internal object ZulrahSnakelingsEditor : NpcEditor() {
+    init {
+        for (snakeling in listOf(ZulrahNpcs.snakeling_melee, ZulrahNpcs.snakeling_magic)) {
+            edit(snakeling) {
+                if (snakeling == ZulrahNpcs.snakeling_melee) param[params.attack_stab] = 120
+                param[params.defence_light] = -40
+                param[params.defence_standard] = -40
+                param[params.defence_heavy] = -40
             }
         }
     }

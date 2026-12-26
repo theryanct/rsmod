@@ -17,6 +17,7 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.objs
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
@@ -65,15 +66,16 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * Zulrah (specs/zulrah.toml, zulrah/Zulrah.kt) in her shrine, spawned by the arena (on_entry), with the real combat
  * scripts, on the test world's open floor (the boat from Zul-Andra and the real map: content/quests
- * ZulrahRealFightTest). Wiki "Zulrah", "Zulrah/Strategies":
- * - Her rotations as the Wiki lists them, every attack they name one of her spec's; a safe tile in every phase of each.
+ * ZulrahStrictRouteTest and ZulAndraPlaythroughTest). Wiki "Zulrah", "Zulrah/Strategies":
+ * - Her rotations as the Wiki lists them, every attack they name one of her spec's.
  * - zulrah_step: one step an attack, so a whole rotation goes through every phase once, in order, back to green in the
  *   middle; no attack while nobody is in her reach, and the step waits with her. One tick source: nothing is left on the
  *   world queue once her fight is over.
  * - Her tail: the 3x3 round the player's tile as she swings, all 9 tiles, one hit at most; fixed there, so a player who
- *   steps two tiles out takes no hit and no stun.
- * - Under water: no attack, no hit taken, no kill; a hit in flight as she dives registers after she surfaces. Her hits
- *   above 50 are 45-50.
+ *   walks two tiles out takes no hit and no stun; one who stays is hit and held by its stun.
+ * - Under water: no attack, no hit taken, no kill, and a player attacking her starts no new attack; a hit in flight as
+ *   she dives registers after she surfaces. Her hits above 50 are 45-50.
+ * - Her snakelings' Wiki stats the cache leaves out.
  * - Her kill in each form: one kill, one drop, and green again on the next trip.
  * - Snakelings: from her orbs, gone after 40 seconds, with her death, a teleport out and a logout.
  * - Her defences: each form's own, read from the form she shows.
@@ -115,9 +117,12 @@ class ZulrahFightTest {
         }
     }
 
-    /** "Clouds never cover every tile": in each phase of each rotation a tile of the island is free of every cloud and of her. */
+    /**
+     * The tile these tests stand the player on is off every cloud her spec can throw. (A free island tile in every phase
+     * is checked on the real map, with its water: content/quests ZulAndraPlaythroughTest.)
+     */
     @Test
-    fun `in every phase of every rotation a tile is free of her clouds and of her`() {
+    fun `the tests' safe tile is off every cloud`() {
         val spec = BossSpecLoader.load(ZulrahScript.KEY)
         val clouds = HashSet<CoordGrid>()
         for (special in spec.specials) for (effect in special.effects) {
@@ -129,17 +134,7 @@ class ZulrahFightTest {
             }
         }
         check(clouds.isNotEmpty()) { "no cloud tiles read" }
-        val island = (ZulrahScript.ISLAND_SW.x..ZulrahScript.ISLAND_NE.x).flatMap { x ->
-            (ZulrahScript.ISLAND_SW.z..ZulrahScript.ISLAND_NE.z).map { z -> CoordGrid(x, z, 0) }
-        }
-        for ((r, rotation) in ZulrahScript.ROTATIONS.withIndex()) {
-            for ((i, phase) in (listOf(ZulrahScript.OPENING) + rotation + ZulrahScript.CLOSING).withIndex()) {
-                val sw = phase.spot.grid
-                val free = island.filter { t -> t !in clouds && !(t.x in sw.x until sw.x + SIZE && t.z in sw.z until sw.z + SIZE) }
-                check(free.isNotEmpty()) { "rotation ${r + 1} phase ${i + 1}: every island tile is cloud or under her" }
-            }
-        }
-        check(SAFE !in clouds) { "the tests' safe tile $SAFE is in a cloud" }
+        check(SAFE !in clouds && DODGE !in clouds) { "the tests' safe tile $SAFE or dodge tile $DODGE is in a cloud" }
     }
 
     /* Her fight */
@@ -250,47 +245,97 @@ class ZulrahFightTest {
         }
 
     /**
-     * Her tail: the 3x3 round the player's tile as she swings, all 9 tiles; a player who stays takes one hit (20-30)
-     * and is stunned; one who steps two tiles out in time takes nothing, and the 3x3 stays where it was.
+     * Her tail: the 3x3 round the player's tile as she swings, all 9 tiles. Her red phase opens with two tails, 6 ticks
+     * apart (her speed), each landing 5 ticks after she swings. As the first swings the player walks (a real click) two
+     * tiles out: no hit, no stun, and its 3x3 stays where they stood. Through the second they stay: one hit of 20-30
+     * and its stun, which holds them where they are (a click to walk on doesn't move them).
      */
     @Test
-    fun GameTestState.`her tail strikes the whole 3x3 once and misses a player who steps two tiles out`() =
+    fun GameTestState.`her tail misses a player who walks two tiles out and stuns one who stays`() =
         fightTest { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
             pray()
-            // Her red phase opens with two tails, 6 ticks apart (her speed); each lands 5 ticks after she swings.
             val attacks = fight.attacks
             advanceUntil({
                 topUp()
                 fight.attacks > attacks && boss.visType.internalName == MAGMA
             }, timeoutTicks = TAIL_WAIT) { "no tail: ${state(boss)}" }
-            // The first: the player stays on their tile.
+            // The first: walked out of.
             val stood = player.coords
+            check(stood == SAFE) { "the player wasn't on $SAFE as she swung: $stood" }
             val square = buildSet { for (dx in -1..1) for (dz in -1..1) add(stood.translate(dx, dz)) }
             check(deps.moves.lastStrikes(boss) == square) { "the tail's tiles ${deps.moves.lastStrikes(boss)}, not the 3x3 round $stood" }
             val stuns = BossSpecEngine.strikeStuns
             player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            player.moveGameClick(DODGE)
             val first = fight.attacks
             var lost = 0
-            var second: CoordGrid? = null
             var ticks = 0
-            while (ticks++ < TWO_TAILS) {
+            while (fight.attacks == first && ticks++ < TWO_TAILS) {
                 val hp = player.hitpoints
                 advance(ticks = 1)
                 lost += hp - player.hitpoints
-                // The second: as she swings, the player steps two tiles out.
-                if (second == null && fight.attacks > first) {
-                    second = player.coords
-                    check(deps.moves.lastStrikes(boss).all { it.chebyshevDistance(stood) <= 1 }) { "the second tail's 3x3 ${deps.moves.lastStrikes(boss)} isn't round $stood" }
-                    player.placeAt(stood.translate(2, 0))
-                }
             }
-            // Over both: the first tail's one hit and stun only.
-            check(lost in TAIL_MIN..TAIL_MAX) { "two tails took $lost, not the first one's hit of $TAIL_MIN-$TAIL_MAX" }
-            checkNotNull(second) { "no second tail in $TWO_TAILS ticks: ${state(boss)}" }
-            check(deps.moves.lastStrikes(boss).all { it.chebyshevDistance(stood) <= 1 }) { "the 3x3 followed the player: ${deps.moves.lastStrikes(boss)}" }
-            check(BossSpecEngine.strikeStuns == stuns + 1 && !player.isFrozen()) { "${BossSpecEngine.strikeStuns - stuns} stuns from two tails, the second two tiles out" }
+            check(fight.attacks > first) { "no second tail in $TWO_TAILS ticks: ${state(boss)}" }
+            check(player.coords == DODGE) { "the walk out ended at ${player.coords}, not $DODGE" }
+            check(lost == 0 && BossSpecEngine.strikeStuns == stuns && !player.isFrozen()) {
+                "walked two tiles out of the first tail: lost $lost, ${BossSpecEngine.strikeStuns - stuns} stuns"
+            }
+            check(deps.moves.lastStrikes(boss).all { it.chebyshevDistance(DODGE) <= 1 }) { "the second tail's 3x3 ${deps.moves.lastStrikes(boss)} isn't round $DODGE" }
+            // The second: stayed in. Its hit is queued with its stun and lands the tick after.
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            ticks = 0
+            while (BossSpecEngine.strikeStuns == stuns && ticks++ < TAIL_LANDS) advance(ticks = 1)
+            advance(ticks = 1)
+            val took = PLAYER_HP - player.hitpoints
+            check(BossSpecEngine.strikeStuns == stuns + 1 && player.isFrozen()) { "the second tail: ${BossSpecEngine.strikeStuns - stuns} stuns, held=${player.isFrozen()}" }
+            check(took in TAIL_MIN..TAIL_MAX) { "the second tail took $took, not $TAIL_MIN-$TAIL_MAX" }
+            // Held: a click to walk on goes nowhere while the stun lasts.
+            player.moveGameClick(SAFE)
+            advance(ticks = 2)
+            check(player.coords == DODGE) { "stunned, the player walked to ${player.coords}" }
+        }
+
+    /**
+     * Under water nobody can target her (as at a burrow): a player already attacking her starts no attack while she is
+     * down, so nothing new is held for her surfacing.
+     */
+    @Test
+    fun GameTestState.`a player attacking her starts no new attack while she is under water`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            for (stat in listOf(stats.attack, stats.strength)) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
+            val full = boss.hitpoints
+            player.opNpc2(boss)
+            advanceUntil({ topUp(); fight.diving }, timeoutTicks = DIVE_WAIT) { "she never dove: ${state(boss)}" }
+            check(boss.hitpoints < full) { "the player never hit her before her dive: no attack to go on with" }
+            check(boss.untargetableUntil == fight.surfaceAt) { "under water she can be targeted until ${boss.untargetableUntil}, she surfaces at ${fight.surfaceAt}" }
+            val deferred = fight.deferred.size
+            while (fight.diving) {
+                check(fight.deferred.size == deferred) { "the player attacked her under water: ${fight.deferred.size - deferred} new hits" }
+                tick()
+            }
+            check(boss.untargetableUntil == -1) { "surfaced, she still can't be targeted (until ${boss.untargetableUntil})" }
+        }
+
+    /** Wiki "Snakeling": the melee one's +120 stab bonus and both kinds' -40 ranged defences, which the cache leaves out. */
+    @Test
+    fun GameTestState.`her snakelings have the wiki stats the cache leaves out`() =
+        fightTest { _ ->
+            for (name in ZulrahScript.SNAKELINGS) {
+                val type = npcTypes.values.first { it.internalName == name }
+                val ranged = listOf(params.defence_light, params.defence_standard, params.defence_heavy).map { type.param(it) }
+                check(ranged.all { it == -40 }) { "$name: ranged defences $ranged, not -40" }
+                val stab = type.param(params.attack_stab)
+                val want = if (name == "snakeboss_minion_melee") 120 else 0
+                check(stab == want) { "$name: stab bonus $stab, not $want" }
+            }
         }
 
     /** Under water: her attacks stop, her ops are gone, a hit on her does nothing and can't kill her until she surfaces. */
@@ -555,7 +600,6 @@ class ZulrahFightTest {
         const val TANZANITE = "snakeboss_boss_magic"
         const val SCALES = "snakeboss_scale"
         val FORMS = listOf(MAIN, MAGMA, TANZANITE)
-        const val SIZE = 5
         const val PLAYER_HP = 99
         const val CLOCK_WARMUP = 10
         const val BIG_HIT = 80
@@ -565,9 +609,10 @@ class ZulrahFightTest {
         const val IN_FLIGHT = 4
         /** The opening's four barrages (speed 3), her dive and the red tail's stare, with room. */
         const val TAIL_WAIT = 80
-        /** land_ticks 5, and the hit's tick. */
-        /** Her two tails (speed 6), the second's landing (5) and room. */
-        const val TWO_TAILS = 16
+        /** From the first tail's swing to the second's (her speed 6), with room. */
+        const val TWO_TAILS = 10
+        /** From a swing to its landing (land_ticks 5), with room. */
+        const val TAIL_LANDS = 8
         const val TAIL_MIN = 20
         const val TAIL_MAX = 30
         const val FIRST_ATTACK = 12
@@ -588,6 +633,8 @@ class ZulrahFightTest {
         val SAFE_LOGOUT = CoordGrid(2205, 3056, 0)
         /** On the island south of her middle spot, off every cloud (specs/zulrah.toml at_nearest, spread 1). */
         val SAFE = CoordGrid(2268, 3071, 0)
+        /** Two tiles east of [SAFE]: out of a tail's 3x3 round it, off every cloud, not under her. */
+        val DODGE = CoordGrid(2270, 3071, 0)
 
         /** Wiki "Zulrah/Strategies", Rotations: each phase's form (Serpentine, Magma, Tanzanite) and spot. */
         val WIKI_ROTATIONS =

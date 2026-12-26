@@ -222,6 +222,7 @@ constructor(
                     problems += "scatter_strikes' stun_ticks is a number of ticks from 1"
                 }
             }
+            if (AoeTarget.LANDS_AFTER_DEATH in p && p[AoeTarget.LANDS_AFTER_DEATH] !is Boolean) problems += "scatter_strikes' lands_after_death is true or false"
         }
         for (pool in pools) {
             // A loc, or for a lasting_pool a spotanim instead (no loc in the cache: Duke Sucellus's gas), not both.
@@ -318,6 +319,11 @@ constructor(
         queues.add(ticks) {
             if (fights[npc] === fight && npc.isSlotAssigned && npc.hitpoints > 0) action()
         }
+    }
+
+    /** [later], but also once he is dead: only his fight's end (a reset, his respawn) stops it. */
+    private fun laterEvenDead(fight: Fight, npc: Npc, ticks: Int, action: () -> Unit) {
+        queues.add(ticks) { if (fights[npc] === fight) action() }
     }
 
     private fun endFight(npc: Npc) {
@@ -418,7 +424,11 @@ constructor(
         val share = (p["prayer_blocks"] as? Number)?.toInt()
         // `stun_ticks`: whoever it strikes is stunned too (Zulrah's tail: "20-30 damage and be stunned").
         val stunTicks = (p["stun_ticks"] as? Number)?.toInt()
-        later(fight, npc, ticks(p, "land_ticks", 3)) {
+        // `lands_after_death`: it lands though he died meanwhile (Zulrah: "existing attacks will cause damage even after
+        // it is killed"); his fight's end (a reset: leave, logout) still takes it.
+        val afterDeath = p[AoeTarget.LANDS_AFTER_DEATH] == true
+        val landTicks = ticks(p, "land_ticks", 3)
+        val strike: () -> Unit = {
             for (player in players) {
                 if (player.coords !in tiles) continue
                 if (type == null) {
@@ -433,6 +443,7 @@ constructor(
                 }
             }
         }
+        if (afterDeath) laterEvenDead(fight, npc, landTicks, strike) else later(fight, npc, landTicks, strike)
     }
 
     private fun walkable(t: CoordGrid): Boolean = (collision[t.x, t.z, t.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0

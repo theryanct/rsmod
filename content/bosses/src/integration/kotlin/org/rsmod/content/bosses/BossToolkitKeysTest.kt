@@ -354,6 +354,47 @@ class BossToolkitKeysTest {
         }
 
     /**
+     * scatter_strikes lands_after_death (Zulrah's tail): a strike thrown before he died still lands; without the key
+     * nothing lands once he is dead (the old way).
+     */
+    @Test
+    fun GameTestState.`a scatter strike with lands_after_death lands though he died, without the key it doesn't`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            val spec = BossSpecLoader.parseText("scatter", SCATTER)
+            val plain = spec.specials.single().effects.single().params - "style" - "prayer_blocks"
+            fun lostAfterDeath(params: Map<String, Any?>): Int {
+                boss.hitpoints = boss.baseHitpointsLvl
+                player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                deps.moves.startMove(spec, boss, player, SpecEffect("scatter_strikes", params))
+                // He dies as it flies.
+                boss.hitpoints = 0
+                advance(ticks = STRIKE_TICKS)
+                return HELD_HP - player.hitpoints
+            }
+            val after = plain + ("lands_after_death" to true)
+            check(deps.moves.moveProblems(SpecEffect("scatter_strikes", after)).isEmpty()) {
+                "the good strike: ${deps.moves.moveProblems(SpecEffect("scatter_strikes", after))}"
+            }
+            check(lostAfterDeath(after) > 0) { "with lands_after_death the strike thrown before his death didn't land" }
+            check(lostAfterDeath(plain) == 0) { "without lands_after_death a strike landed though he was dead" }
+        }
+
+    @Test
+    fun GameTestState.`scatter_strikes lands_after_death that could never work is refused`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val good = BossSpecLoader.parseText("scatter", SCATTER).specials.single().effects.single().params + ("lands_after_death" to true)
+            fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("scatter_strikes", params)).joinToString("; ")
+            check(problems(good).isEmpty()) { "the good strike: ${problems(good)}" }
+            for (bad in listOf<Any>(1, "yes")) {
+                val found = problems(good + ("lands_after_death" to bad))
+                check("scatter_strikes' lands_after_death is true or false" in found) { "lands_after_death $bad: $found" }
+            }
+        }
+
+    /**
      * lasting_pool loc_footprint (Zulrah's 3x3 venom cloud): one loc for the whole square, on its south-west tile, and
      * every tile of it still hurts; without the key a loc on each of its 9 tiles (the old way).
      */
@@ -464,7 +505,7 @@ class BossToolkitKeysTest {
 
         val NEW_TRIGGER_KEYS = setOf("after_style")
         val NEW_HIT_KEYS = setOf("unless_hidden", "hidden_message")
-        val NEW_SCATTER_KEYS = setOf("style", "prayer_blocks", "stun_ticks")
+        val NEW_SCATTER_KEYS = setOf("style", "prayer_blocks", "stun_ticks", "lands_after_death")
         val NEW_POOL_KEYS = setOf("at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent", "loc_footprint")
 
         fun usesNewKeys(spec: BossSpec): Boolean =

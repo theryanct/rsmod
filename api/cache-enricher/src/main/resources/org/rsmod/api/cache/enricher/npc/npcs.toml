@@ -9206,6 +9206,9 @@ examine = 'The green hooded serpent of the poison waste.'
 attack_anim = 5068
 defend_anim = 5808
 death_anim = 5804
+# Wiki Zulrah infobox: elemental weakness Fire, 50% (every form).
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'snakeboss_boss_melee'
@@ -9213,6 +9216,9 @@ examine = 'The crimson hooded serpent of the poison waste.'
 attack_anim = 5068
 defend_anim = 5808
 death_anim = 5804
+# Wiki Zulrah infobox: elemental weakness Fire, 50% (every form).
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'snakeboss_boss_magic'
@@ -9220,6 +9226,9 @@ examine = 'The turquoise hooded serpent of the poison waste.'
 attack_anim = 5068
 defend_anim = 5808
 death_anim = 5804
+# Wiki Zulrah infobox: elemental weakness Fire, 50% (every form).
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'snakeboss_minion_melee'

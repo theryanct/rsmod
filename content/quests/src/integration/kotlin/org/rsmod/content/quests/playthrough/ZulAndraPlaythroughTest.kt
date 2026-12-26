@@ -4,10 +4,12 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.quests.regicide.Regicide
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.content.bosses.zulrah.ZulAndraScript
+import org.rsmod.content.bosses.zulrah.ZulrahScript
 import org.rsmod.map.CoordGrid
 
 /**
@@ -46,6 +48,47 @@ class ZulAndraPlaythroughTest {
             }
         )
 
+    /**
+     * Priestess Zul-Gwenwynig's "Yes, let's go." takes the offered player to the shrine (and only then is the visit
+     * saved). There, on the real map's island (its U round her middle spot, water left out), a tile is free of every
+     * cloud and of her in each phase of each rotation ("clouds never cover every tile").
+     */
+    @Test
+    fun GameTestState.`the priestess takes the offered player to the shrine, where every phase leaves a free island tile`() =
+        runPlaythrough(
+            playthrough(REGICIDE, Regicide::class, ZulAndraScript::class, BossArenaScript::class, ZulrahScript::class) {
+                forceState(Regicide.CAMP_FOUND)
+                talk(
+                    "snakeboss_highpriest",
+                    at = HARCINQA,
+                    options =
+                        listOf(
+                            "How do people get chosen as a sacrifice to Zulrah?",
+                            "I won't let you sacrifice him - take me instead!",
+                            "I'm off.",
+                        ),
+                )
+                expectVarbit("snakeboss_info", ZulAndraScript.OFFERED)
+                talk("snakeboss_priest_1op", at = GWENWYNIG, options = listOf("Yes, let's go."))
+                expectVarbit("snakeboss_info", ZulAndraScript.VISITED)
+                expectNear(SHRINE, radius = 2)
+                server("on the real island, a free tile in every phase") { _ ->
+                    val island = checkNotNull(ZulrahScript.live) { "her script isn't running" }.islandTiles().toSet()
+                    val box = (ZulrahScript.ISLAND_NE.x - ZulrahScript.ISLAND_SW.x + 1) * (ZulrahScript.ISLAND_NE.z - ZulrahScript.ISLAND_SW.z + 1)
+                    check(island.size in 1 until box) { "the island read ${island.size} walkable tiles of its $box box: not the real map's U" }
+                    check(SHRINE in island) { "the shrine's landing $SHRINE isn't island floor" }
+                    val clouds = cloudTiles()
+                    for ((r, rotation) in ZulrahScript.ROTATIONS.withIndex()) {
+                        for ((i, phase) in (listOf(ZulrahScript.OPENING) + rotation + ZulrahScript.CLOSING).withIndex()) {
+                            val sw = phase.spot.grid
+                            val free = island.filter { t -> t !in clouds && !(t.x in sw.x until sw.x + SIZE && t.z in sw.z until sw.z + SIZE) }
+                            check(free.isNotEmpty()) { "rotation ${r + 1} phase ${i + 1}: every island tile is cloud or under her" }
+                        }
+                    }
+                }
+            }
+        )
+
     @Test
     fun GameTestState.`the boat needs regicide to port tyras`() =
         runPlaythrough(
@@ -65,7 +108,27 @@ class ZulAndraPlaythroughTest {
         }
     }
 
+    /** Every tile her spec's clouds can cover (each `at_nearest` tile with its `spread`). */
+    private fun cloudTiles(): Set<CoordGrid> {
+        val spec = BossSpecLoader.load(ZulrahScript.KEY)
+        val clouds = HashSet<CoordGrid>()
+        for (special in spec.specials) for (effect in special.effects) {
+            if (effect.effect != "lasting_pool") continue
+            val spread = (effect.params["spread"] as Number).toInt()
+            for (row in effect.params["at_nearest"] as List<*>) {
+                val (x, z) = (row as List<*>).map { (it as Number).toInt() }
+                for (dx in -spread..spread) for (dz in -spread..spread) clouds += CoordGrid(x + dx, z + dz, 0)
+            }
+        }
+        check(clouds.isNotEmpty()) { "no cloud tiles read" }
+        return clouds
+    }
+
     private companion object {
+        /** Her 5x5. */
+        const val SIZE = 5
+        /** World spawn 0_34_47_36_49. */
+        val GWENWYNIG = CoordGrid(2212, 3057, 0)
         /** The sacrificial boat (map loc snakeboss_boat). */
         val BOAT = CoordGrid(2214, 3056, 0)
         /** World spawn 0_34_47_17_48. */

@@ -171,10 +171,11 @@ trigger = { passive = true }   # Run by its [[attacks]] entry.
 immediate = true
 
 # The 3x3 round the player's tile as she stares (9 tiles, each once): 20-30 typeless after the stare (estimate: 5
-# ticks), and a stun (estimate: 5 ticks).
+# ticks), and a stun (estimate: 5 ticks). A tail she swung lands though she died meanwhile ("Zulrah's existing attacks
+# will cause damage even after it is killed").
 [[specials.effects]]
 effect = "scatter_strikes"
-params = { count = [9, 9], radius = 1, land_ticks = 5, damage = [20, 30], stun_ticks = 5 }
+params = { count = [9, 9], radius = 1, land_ticks = 5, damage = [20, 30], stun_ticks = 5, lands_after_death = true }
 
 [[specials.effects]]
 effect = "hook"
@@ -183,6 +184,11 @@ params = { name = "zulrah_step" }
 # Venom clouds: "If a player stands within a cloud's 3x3 area, they will be dealt varying damage per tick"; "they do
 # not envenom the player". Damage 1-5 a tick and 30 ticks of life (estimates). The spots: the island's six 3x3 squares
 # but its east and west tips (the island is x 2262-2274, z 3068-3078; she surfaces round it).
+# Each forms 2 ticks after the barrage (estimate: the orb's flight, like her white orbs). "If Zulrah launches a
+# dark-green orb just as it dives, the venomous cloud will not appear until Zulrah resurfaces": here she dives only
+# once her last attack's 3 ticks are past, so every cloud has formed before she goes under. A cloud still in flight
+# at her death doesn't form: the toolkit's pools never hurt while their boss is dead (every boss), so it would do
+# nothing, and her pools go at her respawn.
 [[specials]]
 name = "clouds_near"
 trigger = { passive = true }   # Run by its [[attacks]] entry.
@@ -190,11 +196,11 @@ immediate = true
 
 [[specials.effects]]
 effect = "lasting_pool"
-params = { loc = "snakeboss_poisoncloud", ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 1, spread = 1, loc_footprint = true }
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 1, spread = 1, loc_footprint = true }
 
 [[specials.effects]]
 effect = "lasting_pool"
-params = { loc = "snakeboss_poisoncloud", ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 2, spread = 1, loc_footprint = true }
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 2, spread = 1, loc_footprint = true }
 
 [[specials.effects]]
 effect = "hook"
@@ -207,11 +213,11 @@ immediate = true
 
 [[specials.effects]]
 effect = "lasting_pool"
-params = { loc = "snakeboss_poisoncloud", ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 3, spread = 1, loc_footprint = true }
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 3, spread = 1, loc_footprint = true }
 
 [[specials.effects]]
 effect = "lasting_pool"
-params = { loc = "snakeboss_poisoncloud", ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 4, spread = 1, loc_footprint = true }
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 4, spread = 1, loc_footprint = true }
 
 [[specials.effects]]
 effect = "hook"
@@ -224,11 +230,11 @@ immediate = true
 
 [[specials.effects]]
 effect = "lasting_pool"
-params = { loc = "snakeboss_poisoncloud", ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 5, spread = 1, loc_footprint = true }
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 5, spread = 1, loc_footprint = true }
 
 [[specials.effects]]
 effect = "lasting_pool"
-params = { loc = "snakeboss_poisoncloud", ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 6, spread = 1, loc_footprint = true }
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 6, spread = 1, loc_footprint = true }
 
 [[specials.effects]]
 effect = "hook"
