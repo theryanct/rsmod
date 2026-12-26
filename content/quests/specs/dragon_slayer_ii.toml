@@ -35,7 +35,7 @@ leave_hooks = { voyage_ashore = ["state=175"], battle_checkpoint = ["state in 18
 # and 57 if the player is within one tile", typeless (prayer takes nothing off), the fireball's shadow on the tile for
 # the 4 ticks it falls. Authored (not Wiki): how often (every 10 ticks). Up to 194 for now: the second wave adds 195-199.
 hazards = { galvek_fireball = { every = 10, land_ticks = 4, tile_spotanim = "galvek_area_travel", land_spotanim = "galvek_boom", damage = [115, 57], when = ["state in 185..194", "at:1626,5711,1636,5732,2"] } }
-rounds = { grand_ship_four = ["spawn:ds2_gs_green_1", "spawn:ds2_gs_green_2", "spawn:ds2_gs_blue_1", "spawn:ds2_gs_blue_2"], grand_ship_wave_one = ["spawn:ds2_gs_black"] }
+rounds = { grand_ship_four = ["spawn:ds2_gs_green_1", "spawn:ds2_gs_green_2", "spawn:ds2_gs_blue_1", "spawn:ds2_gs_blue_2"], grand_ship_wave_one = ["despawn:ds2_gs_steel", "despawn:ds2_gs_brutal_red", "spawn:ds2_gs_black"] }
 
 [requirements]
 # Wiki Quest details. Also the Barbarian Training pyre-ship lesson (hook:ds2_meets, the section's own condition).

@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.framework.blocks
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.IdentityHashMap
@@ -59,6 +60,7 @@ constructor(
         live = this
     }
 
+    private val logger = InlineLogger()
     private val bound = ArrayList<Bound>()
 
     // transient: a hazard's timers and what is falling, per Player object: a logout drops them, a login starts clean.
@@ -90,25 +92,36 @@ constructor(
         states.keys.removeIf { !it.isSlotAssigned || players.none { p -> p === it } }
         for (player in players) {
             if (!player.isSlotAssigned) continue
-            val held = bound.filter { it.applies(player) }
-            val state = states[player]
-            if (held.isEmpty() && state == null) continue
-            val s = state ?: State().also { states[player] = it }
-            land(player, s, now)
-            for (hazard in bound) {
-                if (hazard !in held) {
-                    s.next.remove(hazard.name)
-                    continue
-                }
-                val next = s.next.getOrPut(hazard.name) { now + hazard.every }
-                if (now < next || player.isAccessProtected) continue
-                s.next[hazard.name] = now + hazard.every
-                s.falling += Falling(hazard, player.coords, now + hazard.landTicks)
-                thrown++
+            // One player's failure (a `when` that throws, say) ends that player's state only: the loop and everyone
+            // else's go on, and theirs starts clean on a later tick.
+            try {
+                tick(player, now)
+            } catch (t: Exception) {
+                states.remove(player)
+                logger.error(t) { "quest hazard tick failed for $player: $t" }
             }
-            for (f in s.falling) worldRepo.spotanimMap(f.hazard.tile, f.at)
-            if (s.falling.isEmpty() && s.next.isEmpty()) states.remove(player)
         }
+    }
+
+    private fun tick(player: Player, now: Int) {
+        val held = bound.filter { it.applies(player) }
+        val state = states[player]
+        if (held.isEmpty() && state == null) return
+        val s = state ?: State().also { states[player] = it }
+        land(player, s, now)
+        for (hazard in bound) {
+            if (hazard !in held) {
+                s.next.remove(hazard.name)
+                continue
+            }
+            val next = s.next.getOrPut(hazard.name) { now + hazard.every }
+            if (now < next || player.isAccessProtected) continue
+            s.next[hazard.name] = now + hazard.every
+            s.falling += Falling(hazard, player.coords, now + hazard.landTicks)
+            thrown++
+        }
+        for (f in s.falling) worldRepo.spotanimMap(f.hazard.tile, f.at)
+        if (s.falling.isEmpty() && s.next.isEmpty()) states.remove(player)
     }
 
     private fun land(player: Player, s: State, now: Int) {

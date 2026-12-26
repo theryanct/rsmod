@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varns
@@ -281,6 +282,25 @@ class Ds2GrandShipTest {
                     // The failing one took nothing else with it: the fireballs still come, the dragons still stand.
                     waitThrown(scope, player)
                     check(own(player).size == FOUR.size) { "after a failing tick: ${names(own(player))}" }
+                }
+                server("a hazard failing for the player ends their state only: the loop lives on, the fireballs come back") { player ->
+                    val scope = checkNotNull(world)
+                    val hazards = hazards()
+                    val ticks = checkNotNull(QuestTicks.live)
+                    val before = ticks.size
+                    waitThrown(scope, player)
+                    var failed = 0
+                    hazards.add(
+                        QuestHazards.Bound("test:fails_once", EVERY_TICKS, LAND_TICKS, spotanims.smokepuff, null, listOf(0)) { p ->
+                            if (p === player && failed++ == 0) error("a hazard's when that fails")
+                            false
+                        }
+                    )
+                    hold(scope, player)
+                    check(failed == 1) { "the failing hazard ran $failed times" }
+                    check(hazards.fallingAt(player).isEmpty()) { "still falling after the failure: ${hazards.fallingAt(player)}" }
+                    waitThrown(scope, player)
+                    check(ticks.size == before) { "quest ticks after the failure: ${ticks.size}, before: $before" }
                 }
                 server("the kills leave no job behind") { player ->
                     val scope = checkNotNull(world)
