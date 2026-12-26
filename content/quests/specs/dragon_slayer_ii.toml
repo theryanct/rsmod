@@ -1,0 +1,463 @@
+# Dragon Slayer II: moved to this spec from the quest's own Kotlin, as it played before (same stages, varbits, items
+# and xp). States are Quest Helper's ds2; the end state 215 is the cache's. Kotlin parts (DragonSlayerIIHooks.kt): the
+# requirements' pyre-ship lesson and the release gate, mining the blockage, the map pieces (finds, hand-ins, the
+# puzzle), the rowboat (build, the crossings), Aivas' diary. Dallas Jones and Jardric are several spawns of one
+# visible npc: each spawn's talk is told apart by an `at:` box around it (the spawns are far apart).
+
+schema_version = 5
+
+[quest]
+key = "dragon_slayer_ii"
+name = "Dragon Slayer II"
+wiki_page = "Dragon_Slayer_II"
+varbit = "ds2"
+complete = 215  # cache end state
+quest_points = 5
+scroll_obj = "ds2_crandor_notes"
+dialogue = "dragon_slayer_ii"
+qh = "dragonslayerii"
+list_row = "quest_dragonslayer2"
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search"]
+# Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
+# the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
+# (its Read is a held op: 81 -> 85).
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], "kotlin:ds2_diary" = ["81->85"] }
+
+[requirements]
+# Wiki Quest details. Also the Barbarian Training pyre-ship lesson (hook:ds2_meets, the section's own condition).
+quests = ["Legends' Quest", "Dream Mentor", "Animal Magnetism", "Ghosts Ahoy", "Bone Voyage", "Client of Kourend", "A Tail of Two Cats"]
+skills = [
+    { stat = "magic", level = 75 },
+    { stat = "smithing", level = 70 },
+    { stat = "mining", level = 68 },
+    { stat = "crafting", level = 62 },
+    { stat = "agility", level = 60 },
+    { stat = "thieving", level = 60 },
+    { stat = "construction", level = 50 },
+    { stat = "hitpoints", level = 50 },
+]
+qp = 200
+refuse = "Talking to Alec Kincade"
+
+[speakers]
+"Alec Kincade" = "alec_kincade"
+"Dallas Jones" = "dallas_jones"
+"Jardric" = "jardric"
+"Bob" = "death_growncat_black_child"
+
+# Alec Kincade, outside the Myths' Guild: the start, then how things progress.
+
+[[talk]]
+npcs = ["alec_kincade"]
+
+# The release gate: the quest can't be finished yet, so nobody may start it and strand at the key pieces.
+[[talk.rules]]
+when = ["state=0", "hook:ds2_closed", "hook:ds2_meets"]
+authored = { mood = "neutral", text = "I have nothing for you right now." }  # Authored (not Wiki).
+
+[[talk.rules]]
+start = true
+when = ["state=0"]
+section = "Talking to Alec Kincade"
+
+[[talk.rules]]
+when = ["state in 5..204"]
+section = "Talking to Alec again"
+
+# Galvek dead (205): you tell Alec everything, and the quest completes once he has heard it (While Guthix Sleeps isn't
+# built, so its branch never shows).
+[[talk.rules]]
+when = ["state in 205..214"]
+section = "Finishing up"
+marks = { "Thank you friend. You have helped us to fill our Library of Knowledge. The secrets that you have uncovered are worth more than any coin. It is an honour to welcome you into the Myths' Guild." = ["set_state:210"] }
+after = [{ if = ["state=210"], do = ["complete"] }]
+
+[talk.options]
+"Yes." = ["set_state:5"]
+
+[talk.conditions]
+"If the player does not meet all the requirements:" = "!hook:ds2_meets"
+"If the player meets all the requirements:" = "hook:ds2_meets"
+"Before reaching the Ancient Doors:" = "state<75"
+"Once the player reaches the point where they must find Bob the Cat:" = "state in 75..119"
+"Once the player recovers Bob's memories as Robert:" = "state in 120..139"
+"Once the player opens the Lithkren Vault:" = "state in 140..149"
+"Once Zorgoth and Galvek escape from the vault:" = "state>=150"
+"If the player has not completed While Guthix Sleeps:" = "state>=0"
+"If the player has completed While Guthix Sleeps:" = "state<0"
+
+# Dallas Jones: Musa Point (2920, 3145), Elvarg's lair (2856, 9645), the laboratory (2868, 9677), the House on the
+# Hill (3762, 3868), the rowboat space (3663, 3849) and the Ancient Doors (3549, 10419): the npcs.toml spawns.
+
+[[talk]]
+npcs = ["dallas_jones", "dallas_jones_cat"]
+
+[[talk.rules]]
+when = ["state=5", "at:2905,3130,2935,3160"]
+section = "Talking to Dallas Jones"
+
+[[talk.rules]]
+when = ["state>=10", "at:2905,3130,2935,3160"]
+authored = { mood = "neutral", text = "Meet me in Elvarg's Lair beneath Crandor when you're ready to begin." }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state=10", "at:2841,9630,2871,9658"]
+section = "Talking to Dallas in Elvarg's Lair"
+then = ["set_state:15"]
+
+[[talk.rules]]
+when = ["state=15", "at:2841,9630,2871,9658"]
+authored = { mood = "neutral", text = "This is where Elvarg made her home. There must be something here to point us in the right direction. Have a look around and see what you can find." }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state=16", "at:2841,9630,2871,9658"]
+section = "After investigating the blockage"
+
+[[talk.rules]]
+when = ["state>=17", "at:2841,9630,2871,9658"]
+section = "After mining the blockage"
+
+[[talk.rules]]
+when = ["state=17", "at:2853,9662,2883,9692"]
+section = "The Secret Laboratory"
+then = ["set_state:18"]
+
+[[talk.rules]]
+when = ["state in 18..24", "at:2853,9662,2883,9692"]
+section = "Talking to Dallas again"
+
+[[talk.rules]]
+when = ["state=25", "at:2853,9662,2883,9692"]
+section = "Talking to Dallas after killing the spawn"
+
+[[talk.rules]]
+when = ["state=30", "at:2853,9662,2883,9692"]
+section = "Talking to Dallas after inspecting the mural"
+then = ["set_state:35"]
+
+[[talk.rules]]
+when = ["state>=35", "at:2853,9662,2883,9692"]
+section = "Talking to Dallas again (2)"
+
+[[talk.rules]]
+when = ["state=35", "at:3747,3853,3777,3883"]
+section = "Talking to Dallas"
+then = ["set_state:40"]
+
+[[talk.rules]]
+when = ["state in 40..44", "at:3747,3853,3777,3883"]
+section = "Searching the map pieces"
+
+# Every piece is with him: his offer to finish the map, the section's own lines.
+[[talk.rules]]
+when = ["state in 45..49", "at:3747,3853,3777,3883"]
+section = "Searching the map pieces"
+from = "Now then, shall we see about finishing this map?"
+
+[[talk.rules]]
+when = ["state=50", "at:3747,3853,3777,3883"]
+section = "Finishing the map"
+then = ["set_state:55"]
+
+[[talk.rules]]
+when = ["state>=55", "at:3747,3853,3777,3883"]
+section = "Talking to Dallas again (3)"
+
+[[talk.rules]]
+when = ["state<65", "at:3648,3834,3678,3864"]
+section = "Talking to Dallas at the rowboat space"
+
+[[talk.rules]]
+when = ["state in 65..74", "at:3648,3834,3678,3864"]
+section = "After building the boat"
+from = "That's the boat all finished."
+
+[[talk.rules]]
+when = ["state=75", "at:3534,10404,3564,10434"]
+section = "Talking to Dallas at the Ancient Doors"
+then = ["set_state:80"]
+
+[[talk.rules]]
+when = ["state=80", "at:3534,10404,3564,10434"]
+section = "Talking to Dallas again (4)"
+
+[[talk.rules]]
+when = ["state in 81..85", "at:3534,10404,3564,10434"]
+section = "Talking to Dallas after finding Aivas' diary"
+after = [{ if = ["state=85"], do = ["set_state:90", "hook:bob_search"] }]
+
+# Bob waits with Dallas once the four key pieces are found (from 127 the doors' Dallas shows dallas_jones_cat).
+[[talk.rules]]
+when = ["state=129", "at:3534,10404,3564,10434"]
+section = "Before forging the key"
+then = ["set_state:130"]
+
+[[talk.rules]]
+when = ["state=135", "at:3534,10404,3564,10434"]
+section = "Talking to Dallas (2)"
+
+[[talk.rules]]
+when = ["state in 90..204", "at:3534,10404,3564,10434"]
+section = "Talking to Dallas again (5)"
+
+[talk.options]
+"Remind me." = ["set_state:10"]
+"Yes I know it well." = ["set_state:10"]
+# He takes what you carry ("Great. I'll look after them for you.").
+"Let's talk about the investigation." = ["hook:hand_in_pieces"]
+"Let's do it!" = ["hook:open_map"]
+"I'm ready." = ["hook:row_to_lithkren"]
+
+[talk.conditions]
+# The ancient diary is the House on the Hill's: read once Dallas is there (35).
+"If the player has read the ancient diary:" = "state>=35"
+"If the player has not read the ancient diary:" = "state<35"
+"If the player does not have map pieces on them:" = "hook:ds2_handed_none"
+"If there are more pieces to find:" = "hook:ds2_pieces_left"
+"If there are no more pieces to find:" = "!hook:ds2_pieces_left"
+"If the player has not read Aivas' diary:" = "state<85"
+"If the player has read Aivas' diary:" = "state>=85"
+
+# Jardric: at the museum camp (3719, 3812), then at the rowboat space (3661, 3851).
+
+[[talk]]
+npcs = ["jardric"]
+
+[[talk.rules]]
+when = ["state=55", "at:3704,3797,3734,3827"]
+section = "Talking to Jardric"
+then = ["set_state:60"]
+
+[[talk.rules]]
+when = ["state in 60..64", "at:3704,3797,3734,3827"]
+section = "Talking to Jardric again"
+
+[[talk.rules]]
+when = ["state in 55..64", "at:3646,3836,3676,3866"]
+section = "Talking to Jardric at the rowboat space"
+
+[[talk]]
+npcs = ["jardric_travel"]
+
+[[talk.rules]]
+when = ["state in 65..74"]
+section = "After building the boat"
+from = "That's the boat all finished."
+
+[talk.options]
+"I'm ready." = ["hook:row_to_lithkren"]
+
+# Elvarg's lair: the blockage (two sides, each a multiloc whose children show Investigate, Mine and Enter), the
+# laboratory's way out, the mural and the machinery.
+
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_right_investigate"
+op = "Investigate"
+
+[[interact.rules]]
+when = ["state=15"]
+then = ["mes:This wall looks like it has been covered up. You might be able to mine through it.", "set_state:16"]  # Authored (not Wiki): the walkthrough only says the wall is "covered up".
+
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_left_investigate"
+op = "Investigate"
+
+[[interact.rules]]
+when = ["state=15"]
+then = ["mes:This wall looks like it has been covered up. You might be able to mine through it.", "set_state:16"]  # Authored (not Wiki).
+
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_right_mine"
+op = "Mine"
+
+[[interact.rules]]
+when = ["state=16"]
+then = ["hook:mine_blockage"]
+
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_left_mine"
+op = "Mine"
+
+[[interact.rules]]
+when = ["state=16"]
+then = ["hook:mine_blockage"]
+
+# Inside the laboratory, north of its cave exit (beside Quest Helper's 2867,9676); the scene plays on the first entry.
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_right_enter"
+op = "Enter"
+
+[[interact.rules]]
+when = ["state=17"]
+then = ["tele:2866,9674,0", "section:The Secret Laboratory", "set_state:18"]
+
+[[interact.rules]]
+when = ["state>=18"]
+then = ["tele:2866,9674,0"]
+
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_left_enter"
+op = "Enter"
+
+[[interact.rules]]
+when = ["state=17"]
+then = ["tele:2866,9674,0", "section:The Secret Laboratory", "set_state:18"]
+
+[[interact.rules]]
+when = ["state>=18"]
+then = ["tele:2866,9674,0"]
+
+# In front of the blockage, outside the tunnel (beside Quest Helper's 2860,9648).
+[[interact]]
+loc = "crandor_lab_exit"
+op = "Enter"
+
+[[interact.rules]]
+when = []
+then = ["tele:2860,9647,0"]
+
+# Wiki: the Spawn bursts out of the strange egg when you try to inspect the mural; a look after it is gone (a relog)
+# lets out a new one.
+[[interact]]
+loc = "crandor_lab_birthing_pool_mural"
+op = "Investigate"
+
+[[interact.rules]]
+when = ["state in 18..21"]
+then = ["set_state:22", "spawn:ds2_spawn"]
+
+[[interact.rules]]
+when = ["state in 22..24"]
+then = ["spawn:ds2_spawn"]
+
+[[interact.rules]]
+when = ["state=25"]
+section = "Inspecting the Ancient Mural"
+then = ["set_state:30"]
+
+[[interact.rules]]
+when = ["state>=30"]
+section = "Inspecting the Ancient Mural"
+
+[[interact]]
+loc = "crandor_lab_machine_notes"
+op = "Inspect"
+
+[[interact.rules]]
+when = ["state in 17..214", "!carries:ds2_crandor_notes"]
+section = "Inspecting the Ancient Machinery"
+then = ["give:ds2_crandor_notes"]
+
+[[interact.rules]]
+when = []
+section = "Inspecting the Ancient Machinery"
+
+# Beside the strange egg, in front of the mural (beside Quest Helper's 2867,9680).
+[[spawns]]
+key = "ds2_spawn"
+npc = "strange_spawn"
+at = [2866, 9678, 0]
+lifetime = 1000
+attack = true
+
+[[kills]]
+npc = "strange_spawn"
+when = ["state in 22..24"]
+do = ["set_state:25"]
+
+# The House on the Hill: the five spots with map pieces (walkthrough + Quest Helper), the puzzle.
+
+[[interact]]
+loc = "ds2_map_chest_1_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 40..44"]
+then = ["hook:map_find_chest_1"]
+
+[[interact]]
+loc = "ds2_map_chest_2_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 40..44"]
+then = ["hook:map_find_chest_2"]
+
+[[interact]]
+loc = "ds2_map_fungi_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 40..44"]
+then = ["hook:map_find_fungi"]
+
+[[interact]]
+loc = "ds2_map_bush_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 40..44"]
+then = ["hook:map_find_briar"]
+
+[[interact]]
+loc = "ds2_map_tree_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 40..44"]
+then = ["hook:map_find_mushtree"]
+
+[[interact]]
+loc = "fossil_dragonkin_map_puzzle"
+op = "Complete"
+
+[[interact.rules]]
+when = ["state in 45..49"]
+then = ["hook:open_map"]
+
+# To Lithkren: the rowboat space, the built boat on Fossil Island, the boat on Lithkren.
+
+[[interact]]
+loc = "fossil_rowboat_lithkren_hotspot"
+op = "Build"
+
+[[interact.rules]]
+when = ["state in 60..64"]
+then = ["hook:build_rowboat"]
+
+[[interact]]
+loc = "fossil_rowboat_lithkren_built"
+op = "Travel"
+
+[[interact.rules]]
+when = ["state in 65..74"]
+section = "After building the boat"
+from = "That's the boat all finished."
+
+[[interact.rules]]
+when = ["state>=75"]
+then = ["mes:You board the boat and travel to Lithkren.", "hook:row_to_lithkren"]
+
+[interact.options]
+"I'm ready." = ["hook:row_to_lithkren"]
+
+[[interact]]
+loc = "lithkren_rowboat"
+op = "Travel"
+
+[[interact.rules]]
+when = []
+then = ["mes:You board the boat and travel to Fossil Island.", "hook:row_to_fossil"]
+
+# Under Lithkren: the charred skeleton gives Aivas' diary.
+
+[[interact]]
+loc = "lithkren_dungeon_skeleton_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state>=80"]
+then = ["hook:search_skeleton"]
+
+[test]
+start = [2918, 3146, 0]
