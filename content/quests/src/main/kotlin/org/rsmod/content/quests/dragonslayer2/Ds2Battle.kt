@@ -44,8 +44,8 @@ import org.rsmod.map.CoordGrid
  * no hit falls during a jump.
  *
  * Authored (not Wiki): the landings, the gates' messages, where the dragons and leaders stand and the fire tiles. The
- * wreck is the checkpoint of 180-184 (Wiki): a logout or a login there puts the player back on the wreck, a death or a
- * teleport needs Torfinn, who takes them back to it; the kills they have are kept.
+ * wreck is the checkpoint of 180-184 (Wiki), the grand ship's deck from 185: a logout or a login in the battle puts the
+ * player back on it, a death or a teleport needs Torfinn, who takes them back to it; the kills they have are kept.
  */
 @Singleton
 public class Ds2Battle
@@ -190,21 +190,20 @@ constructor(
         public const val BRUTAL_KILLED: Int = 183
         public const val AT_GRAND_SHIP: Int = 184
 
-        /** Authored: where Varrock's grand ship's rope puts the player, on its deck (the checkpoint of 185). */
-        public val GRAND_SHIP_DECK: CoordGrid = CoordGrid(1635, 5711, 2)
-
         /**
-         * The grand ship's main deck (x 1626-1636, z 5711-5732, level 2: the dream Galvek's, GalvekArenaTest), where the
-         * rope and Torfinn put the player from 185 ([GRAND_SHIP_DECK], its south-east corner). The stern south of it
-         * (z 5704-5709) has no way onto it, so it is nobody's destination.
+         * Authored: where Varrock's grand ship's rope, Torfinn and the checkpoint put the player from 185, the south-east
+         * corner of its main deck (x 1626-1636, z 5711-5732, level 2: the dream Galvek's, GalvekArenaTest). The stern
+         * south of it (z 5704-5709) has no way onto the deck, so it is nobody's destination.
          */
-        public val GRAND_SHIP_X: IntRange = 1626..1636
-        public val GRAND_SHIP_Z: IntRange = 5711..5732
+        public val GRAND_SHIP_DECK: CoordGrid = CoordGrid(1635, 5711, 2)
 
         /** Sir Tiffy's second spawn, beside [GRAND_SHIP_DECK] on the deck: his Escape from 185 (npcs.toml). */
         public val GRAND_SHIP_LEADER: CoordGrid = CoordGrid(1636, 5711, 2)
 
-        /** The battle's squares (x 1600-1727, z 5632-5759): a logout or login in them at 180-184 puts the player on the wreck. */
+        /**
+         * The battle's squares (x 1600-1727, z 5632-5759): a logout or login in them at 180-199 puts the player on its
+         * checkpoint, the wreck at 180-184 and the grand ship's deck from 185 ([checkpoint]).
+         */
         public val SQUARES_X: IntRange = 1600..1727
         public val SQUARES_Z: IntRange = 5632..5759
 

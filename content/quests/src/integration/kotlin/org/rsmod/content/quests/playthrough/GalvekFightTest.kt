@@ -44,6 +44,7 @@ import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.obj.Wearpos
@@ -508,6 +509,112 @@ class GalvekFightTest {
             println("GALVEK-SECOND at ${other.coords}; first player at ${player.coords}, in the dream ${script.inDream(player)}")
             check(!script.inDream(other) && other.coords.level == 0) { "the second player got in: ${other.coords}" }
             check(script.fightOf(npc) != null && script.inDream(player)) { "the first player's fight ended" }
+        }
+    }
+
+    /**
+     * The deck is Dragon Slayer II's battle's too (185-199): a player on it at the quest's stage is no part of the dream
+     * (specs/galvek.toml `refuse.outside`, Galvek.kt). Through one dream fight: he never takes them on; their Attack on
+     * him lands nothing; his bomb on their tile, his traps beside them (and going off at his phase change) and his wave
+     * over them hit them never, and they set off no trap; their relog keeps them on the deck; the dreamer's leaving ends
+     * his fight with them still there, and the pool lets the dreamer in again (not "already out").
+     */
+    @Test
+    fun GameTestState.`a quester on the deck is no part of the dream and keeps out of his fight`() {
+        val quest = cacheTypes.varbits.values.first { it.internalName == QUEST }
+        dream("a quester on the deck through a dream fight") { scope, player, npc, script ->
+            var quester = scope.registerPlayer(QUESTER_AT, uuid = OTHER_UUID)
+            VarPlayerIntMapSetter.set(quester, quest, QUESTER_STAGE)
+            check(!script.inDream(quester) && script.inDream(player)) { "in the dream: quester ${script.inDream(quester)}, dreamer ${script.inDream(player)}" }
+            val onQuester = ArrayList<Int>()
+            val onHim = ArrayList<Int>()
+            var takenOn = 0
+            fun watch() {
+                if ((npc.interaction as? InteractionPlayer)?.target === quester) takenOn++
+            }
+            fun tick(n: Int = 1) =
+                repeat(n) {
+                    with(scope) {
+                        player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                        quester.setCurrentLevel(stats.hitpoints, HELD_HP)
+                    }
+                    scope.advance()
+                    watch()
+                }
+            val previous = CombatHooks.listener
+            CombatHooks.listener =
+                Heard(previous) { target, hit ->
+                    if (target === quester) onQuester += hit.damage
+                    if (target === npc && hit.isFromPlayer && hit.resolvePlayerSource(scope.players) === quester) onHim += hit.damage
+                }
+            try {
+                // Their Attack on him: refused, nothing lands.
+                with(scope) { quester.opNpc2(npc) }
+                tick(SPEED * 2)
+                check(onHim.isEmpty()) { "the quester's hits on him: $onHim" }
+                // His bomb at the dreamer, the quester on its tile as it lands.
+                with(scope) { clickAttack(npc) }
+                val f = forced(scope, npc, script, "bomb") { it.bombs.isNotEmpty() }
+                val at = f.bombs.last().second
+                with(scope) { quester.placeAt(at) }
+                var t = 0
+                while (f.bombs.isNotEmpty() && t++ < WAIT_TICKS) tick()
+                tick(2)
+                println("GALVEK-QUESTER bomb at ${at.x},${at.z}, quester at ${quester.coords.x},${quester.coords.z}: hits on them $onQuester")
+                // His traps, the dreamer at the landing, far from every one; the quester steps beside one once armed.
+                walkTo(scope, player, LANDING)
+                with(scope) { quester.placeAt(QUESTER_AT) }
+                forced(scope, npc, script, "traps") { it.trapsSet > 0 }
+                tick(GalvekScript.TRAP_WARN_TICKS + 1)
+                val goneOff = f.trapsGoneOff
+                with(scope) { quester.placeAt(BESIDE_TRAP) }
+                tick(TRAP_OUT_TICKS)
+                println("GALVEK-QUESTER beside the trap at ${quester.coords.x},${quester.coords.z}: gone off ${f.trapsGoneOff - goneOff}, hits on them $onQuester")
+                check(f.trapsGoneOff == goneOff) { "the quester set off ${f.trapsGoneOff - goneOff} traps" }
+                // Phase 3 (his traps go off as phase 1 ends, the quester still beside one), then his wave over them.
+                npc.hitpoints = npc.baseHitpointsLvl * WATER_PERCENT / 100
+                forced(scope, npc, script, "tsunami_south") { waves(scope).isNotEmpty() }
+                val column = waves(scope).first().coords.x
+                with(scope) { quester.placeAt(CoordGrid(column, FAR_Z, DECK_LEVEL)) }
+                tick(WAVE_TICKS)
+                println("GALVEK-QUESTER the wave's column $column, phase ${f.phase + 1}: hits on them $onQuester, taken on $takenOn")
+                // Their relog on the deck: still on the deck, not by the pool.
+                quester = scope.relog(quester)
+                println("GALVEK-QUESTER relogged at ${quester.coords}")
+                check(quester.coords.level == DECK_LEVEL && quester.coords.x in GalvekScript.DECK_X && quester.coords.z in GalvekScript.DECK_Z) {
+                    "the quester's relog took them to ${quester.coords}"
+                }
+                // The dreamer leaves (a relog: by the pool); his fight ends with the quester still on the deck.
+                val back = scope.relog(player)
+                tick(2)
+                println("GALVEK-QUESTER dreamer out at ${back.coords}; he out ${npc.isSlotAssigned}, quester at ${quester.coords}")
+                check(!npc.isSlotAssigned && script.fightOf(npc) == null) { "his fight goes on with only the quester on the deck" }
+                check(back.coords.level == 0 && quester.coords.level == DECK_LEVEL) { "dreamer at ${back.coords}, quester at ${quester.coords}" }
+                // The pool opens again.
+                val pool = checkNotNull(scope.findLocs(POOL_AT).firstOrNull { it.coords == POOL_AT && scope.locTypes[it].internalName == POOL_LOC }) { "no pool" }
+                val type = scope.locTypes[pool]
+                val bound = BoundLocInfo(pool, type)
+                with(scope) {
+                    when (type.op.indexOfFirst { it.equals("Reminisce", ignoreCase = true) }) {
+                        0 -> back.opLoc1(bound)
+                        1 -> back.opLoc2(bound)
+                        2 -> back.opLoc3(bound)
+                        3 -> back.opLoc4(bound)
+                        4 -> back.opLoc5(bound)
+                        else -> error("no Reminisce on the pool: ${type.op.toList()}")
+                    }
+                }
+                t = 0
+                while (back.coords.level != DECK_LEVEL && t++ < WAIT_TICKS) scope.advance()
+                val again = galvek(scope)
+                println("GALVEK-QUESTER the dreamer in again at ${back.coords}; his fight ${script.fightOf(again) != null}")
+                check(back.coords.chebyshevDistance(LANDING) <= 1 && script.fightOf(again) != null) { "the pool didn't let the dreamer in again: at ${back.coords}" }
+            } finally {
+                CombatHooks.listener = previous
+            }
+            check(onQuester.isEmpty()) { "hits on the quester: $onQuester" }
+            check(onHim.isEmpty()) { "the quester's hits on him: $onHim" }
+            check(takenOn == 0) { "he took the quester on for $takenOn ticks" }
         }
     }
 
@@ -1557,6 +1664,9 @@ class GalvekFightTest {
         /** specs/galvek.toml [arena] safe_logout. */
         val SAFE_LOGOUT = CoordGrid(2465, 2846, 0)
         const val OTHER_UUID = 777L
+        /** A deck tile by the landing; Dragon Slayer II's grand ship stage (185, its battle on this deck). */
+        val QUESTER_AT = CoordGrid(1631, 5713, 2)
+        const val QUESTER_STAGE = 185
         /** A hit on the player this big goes into the fight's story, the last few of them. */
         const val BIG_HIT = 20
         const val BIG_HITS_SHOWN = 8

@@ -688,6 +688,16 @@ class BossToolkitKeysTest {
         check(users.sorted() == listOf("galvek", "vorkath")) { "bosses with travel or refuse: $users" }
     }
 
+    /**
+     * `refuse.outside` is opt-in: only Galvek's arena has it (Dragon Slayer II's battle shares his deck), so every other
+     * arena counts, moves and hits whoever stands in it, as before.
+     */
+    @Test
+    fun `only galvek's refusal is outside`() {
+        val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { it.arena.refuse.containsKey("outside") }.map { it.key }
+        check(users == listOf("galvek")) { "arenas with refuse.outside: $users" }
+    }
+
     /** The good spec: no problems, and each row is looked up (its npcs or loc, its option's slot, its ranges). */
     @Test
     fun GameTestState.`travel rows and the refusal are looked up at boot`() =
@@ -731,6 +741,8 @@ class BossToolkitKeysTest {
                 "unless_also[0] is empty: from 205 is not below until 170" to TRAVEL_ALSO.replace("from = 170, until = 205", "from = 205, until = 170"),
                 "arena.refuse needs message" to TRAVEL.replace(", message = \"$REFUSED\"", ""),
                 "arena.refuse needs an [arena] entry" to TRAVEL.replace(ENTRY, ""),
+                "arena.refuse.outside is true or left out" to TRAVEL.replace(", message = \"$REFUSED\"", ", message = \"$REFUSED\", outside = false"),
+                "arena.refuse.outside is true or left out" to TRAVEL.replace(", message = \"$REFUSED\"", ", message = \"$REFUSED\", outside = 1"),
             )
         for ((want, text) in bad) {
             check(text != TRAVEL) { "the bad case for '$want' changed nothing" }

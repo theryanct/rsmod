@@ -432,7 +432,8 @@ class Ds2WreckPlaythroughTest {
         with(DragonSlayerIIPlaythroughTest) { requirements() }
         setVarbit("ds2", Ds2Voyage.WRECKED)
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
-        // The wreck is the checkpoint of 180-184: a login in the battle's squares puts the player there.
+        // The battle's checkpoints: a login in its squares puts the player on the wreck at 180-184, the grand ship's
+        // deck from 185.
         expectLoginRelocation(SQUARES_X, SQUARES_Z, Ds2VoyageHooks.WRECK, "the wreck is the battle's checkpoint (Ds2Battle)")
         expectLoginRelocation(SQUARES_X, SQUARES_Z, Ds2Battle.GRAND_SHIP_DECK, "from 185 the grand ship's deck is (Ds2Battle)")
         standAt(Ds2VoyageHooks.WRECK, teleport = true)

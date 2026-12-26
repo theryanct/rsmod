@@ -147,7 +147,7 @@ constructor(
         // player out, IdesOfMilkPlaythroughTest run 47731081437).
         onPlayerLogin {
             for (s in standIns) placeStandIn(s)
-            arenaAt(player.coords)?.let { spec ->
+            arenaOf(player)?.let { spec ->
                 if (movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
                 player.softTimer(ArenaTimers.inside, CHECK_TICKS)
             }
@@ -155,7 +155,7 @@ constructor(
         onPlayerLogout {
             // `arena.heal` cooldowns are kept in memory: a logout resets them.
             player.uuid?.let(lastHealed::remove)
-            val spec = arenaAt(player.coords) ?: return@onPlayerLogout
+            val spec = arenaOf(player) ?: return@onPlayerLogout
             val empty = sharing(spec).filter { "on_logout" in it.arena.reset && isEmpty(it, except = player) }
             if ("on_logout" in spec.arena.reset && movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
             for (s in empty) reset(s)
@@ -247,10 +247,14 @@ constructor(
     /** Every spec's rows in one npc claim and one loc claim: OpInterceptors keeps one interceptor per class. */
     private fun bindTravel(specs: List<BossSpec>) {
         refusals.clear()
+        BossArenas.outsiders.clear()
         val npc = LinkedHashMap<String, List<BossTravel.Route>>()
         val loc = LinkedHashMap<String, List<BossTravel.Route>>()
         for (spec in specs) {
-            BossTravel.resolveRefusal(spec, travelTypes)?.let { refusals[spec.key] = it }
+            BossTravel.resolveRefusal(spec, travelTypes)?.let { refusal ->
+                refusals[spec.key] = refusal
+                if (spec.arena.refuse["outside"] == true) BossArenas.outsiders[spec.key] = refusal.first
+            }
             val routes = BossTravel.resolve(spec, travelTypes)
             routes.filter { it.locId == null }.takeIf { it.isNotEmpty() }?.let { npc[spec.key] = it }
             routes.filter { it.locId != null }.takeIf { it.isNotEmpty() }?.let { loc[spec.key] = it }
@@ -420,7 +424,7 @@ constructor(
     private val peekNpcOps = HashMap<Pair<Int, Int>, String>()
 
     private fun ProtectedAccess.peek(spec: BossSpec) {
-        mes(BossArenas.peekMessage(players.count { spec.contains(it.coords) }))
+        mes(BossArenas.peekMessage(players.count { spec.holds(it) }))
     }
 
     /** For a `via_entry` loc: in the area, or nearer the entry's land than the exit's. */
@@ -593,7 +597,7 @@ constructor(
         BossArenas.specs.filter { it.arena.southWest == spec.arena.southWest && it.arena.northEast == spec.arena.northEast }
 
     private fun tick(player: Player) {
-        if (arenaAt(player.coords) != null) return
+        if (arenaOf(player) != null) return
         player.clearSoftTimer(ArenaTimers.inside)
         for (spec in BossArenas.specs) {
             val rules = spec.arena.reset
@@ -603,10 +607,11 @@ constructor(
         }
     }
 
-    private fun arenaAt(coords: CoordGrid): BossSpec? = BossArenas.specs.firstOrNull { it.contains(coords) }
+    /** The arena [player] is part of: the one they stand in, unless its `refuse.outside` passes over them. */
+    private fun arenaOf(player: Player): BossSpec? = BossArenas.specs.firstOrNull { it.holds(player) }
 
     private fun isEmpty(spec: BossSpec, except: Player): Boolean =
-        players.none { it !== except && spec.contains(it.coords) }
+        players.none { it !== except && spec.holds(it) }
 
     private fun spawnBoss(spec: BossSpec) {
         val spawn = checkNotNull(spec.arena.spawn) { "boss spec ${spec.key}: on_entry needs arena.spawn" }
@@ -690,7 +695,7 @@ constructor(
             // Taken with its wait, before anything that could fail: a [clearing] left over would later delete the boss of
             // a normal player inside (no respawn for them).
             val clear = clearing.remove(key)
-            val inside = players.filter { spec.contains(it.coords) }
+            val inside = players.filter { spec.holds(it) }
             if (inside.isEmpty() || clear) {
                 reset(spec, force = true)
                 continue
@@ -822,6 +827,28 @@ public object BossArenas {
         clearAction?.invoke(spec)
     }
 
+    /**
+     * `[arena] refuse` with `outside = true`, by spec key: its range. A player it holds for is no part of that arena,
+     * even on its tiles (another fight shares them): [passesOver].
+     */
+    internal val outsiders = HashMap<String, BossTravel.ResolvedRange>()
+
+    /**
+     * Whether [player] is no part of boss [key]'s arena though they may stand in it: its `refuse.outside` holds for
+     * them (Dragon Slayer II's battle on Galvek's deck before the quest is complete). Such a player isn't moved by its
+     * login or logout, isn't counted inside (its resets, its "already out"), and its boss's area damage passes over them.
+     * False for every arena without `outside`.
+     */
+    public fun passesOver(key: String, player: Player): Boolean = outsiders[key]?.holds(player) == true
+
+    /** [passesOver] for the boss [npc] (his `main`, a variant or a form of his): false for any other npc. */
+    public fun passesOver(npc: Npc, player: Player): Boolean {
+        if (outsiders.isEmpty()) return false
+        val name = npc.type.internalName ?: return false
+        val key = specs.firstOrNull { name in it.npc.names }?.key ?: return false
+        return passesOver(key, player)
+    }
+
     /** How often a player inside an arena is checked for having left it (the leave resets). */
     internal const val INSIDE_CHECK_TICKS: Int = 4
 
@@ -885,6 +912,9 @@ internal fun BossSpec.contains(coords: CoordGrid): Boolean {
     val ne = arena.northEast ?: return false
     return coords.level == sw.level && coords.x in sw.x..ne.x && coords.z in sw.z..ne.z
 }
+
+/** [player] stands in this arena and is part of it ([BossArenas.passesOver] doesn't hold for them). */
+internal fun BossSpec.holds(player: Player): Boolean = contains(player.coords) && !BossArenas.passesOver(key, player)
 
 internal fun SpecCoord.grid(): CoordGrid = CoordGrid(x, z, level)
 
