@@ -32,6 +32,8 @@ public data class QuestSpec(
     val followers: List<Follower>,
     val drops: List<Drop>,
     val rewards: Rewards,
+    /** v5 extension 8: `[[kills]]`. */
+    val kills: List<Kill> = emptyList(),
     /** v5: hand-in lists run by the `hand_in:<key>` action. */
     val handIns: List<HandIn> = emptyList(),
     /** v5: locs/npcs the quest's code owns outside the spec (documentation; linted, not bound). */
@@ -174,6 +176,18 @@ public data class QuestSpec(
 
     public data class Drop(val npc: String, val obj: String, val count: Int, val whenAll: List<String>)
 
+    /**
+     * `[[kills]]` (v5 extension 8): when the player who gets the kill (NpcKilledEvent's hero, nobody else) of [npc] (the
+     * spawned type, a multinpc's base) meets [whenAll], [actions] run for them. Var actions run at once; `section` and
+     * `mes` then run in a dialogue. A `set_state` here only moves the stage forward.
+     */
+    public data class Kill(
+        val npc: String,
+        val whenAll: List<String>,
+        val actions: List<String>,
+        val conditions: Map<String, String>,
+    )
+
     public data class TalkRule(
         val whenAll: List<String>,
         /** The quest-start rule: [Requirements] are checked before it runs. */
@@ -258,8 +272,11 @@ public object QuestSpecs {
         setOf(
             "schema_version", "quest", "requirements", "items", "journal", "talk", "interact",
             "spawns", "followers", "drops", "rewards", "test", "hand_ins", "external", "item_sources", "specplayer",
-            "speakers",
+            "speakers", "kills",
         )
+
+    /** The actions a `[[kills]]` rule may run: var writes (at once) and lines (then, in a dialogue). */
+    public val KILL_ACTIONS: Set<String> = setOf("set_state", "set_flag", "clear_flag", "set_var", "add_var", "section", "mes")
 
     /** Keys per table the loader reads; any other key there is not built yet. */
     private val BUILT_KEYS =
@@ -269,6 +286,7 @@ public object QuestSpecs {
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
+            "kills" to setOf("npc", "when", "do", "conditions"),
             "rewards" to setOf("lines", "xp", "items", "choice"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
@@ -348,6 +366,15 @@ public object QuestSpecs {
             data.tables("drops").map {
                 QuestSpec.Drop(it.str("npc"), it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1, it.strings("when"))
             }
+        val kills =
+            data.tables("kills").map {
+                QuestSpec.Kill(
+                    npc = it["npc"] as? String ?: "",
+                    whenAll = it.strings("when"),
+                    actions = it.strings("do"),
+                    conditions = it.table("conditions").mapValues { (_, v) -> v.toString() },
+                )
+            }
         val rewards = data.table("rewards")
         val handIns =
             data.tables("hand_ins").map { h ->
@@ -386,6 +413,7 @@ public object QuestSpecs {
                 spawns = spawns,
                 followers = followers,
                 drops = drops,
+                kills = kills,
                 rewards =
                     QuestSpec.Rewards(
                         lines = rewards.strings("lines"),
