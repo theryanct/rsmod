@@ -132,16 +132,13 @@ tasks.named<Test>("integration") {
     // Each process starts with an empty heap. Not with a --tests pattern that starts with "*" (focused rounds,
     // '*Name*'): such a pattern can match a method of any class, so Gradle counts every one of the ~505 scanned
     // classes toward forkEvery. A 34-class focused round started 17 processes at ~22 s each (2026-12-26).
-    // The full run's named parts pass whole class names, which Gradle filters before counting. The "*" part's
-    // excludes (INTEG_EXCLUDE) are not: there Gradle counts every scanned class, test helpers included (about
-    // 870), and 30 started 29 processes for 105 quest classes, 566 s of starts (release run 52008256133,
-    // 2026-12-26). 200 there gives about 5. The number has to grow with the scan count.
+    // The full run's parts pass whole class names or excludes, which Gradle filters before counting.
     val args = gradle.startParameter.taskRequests.flatMap { it.args }
     val wildcardTests =
         args.withIndex().any { (i, a) ->
             (a == "--tests" && args.getOrNull(i + 1)?.startsWith("*") == true) || a.startsWith("--tests=*")
         }
-    if (!wildcardTests) forkEvery = if (System.getenv("INTEG_EXCLUDE") != null) 200 else 30
+    if (!wildcardTests) forkEvery = 30
     outputs.file(rootProject.file(".data/integ/journal-coverage.tsv")).optional()
     outputs.file(rootProject.file(".data/integ/shared-npc-menu.tsv")).optional()
 }
