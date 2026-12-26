@@ -127,6 +127,10 @@ tasks.named<Test>("integration") {
     // The strict tests load every live script per test world: 2 GB left the garbage collector no room
     // (StrictWarmUpRelogTest 426 s there, 37 s with room, 2026-12-19) and part 5 near its time limit.
     maxHeapSize = "4g"
+    // A fresh test process every 30 classes: a shard's quest classes left 3.6-3.9 GB of the 4 GB in use after
+    // a collection on a green run, and one more boss class ran out of heap (part 5, 392 tests, 2026-12-26).
+    // Each process starts with an empty heap; its start costs about 10-20 s.
+    forkEvery = 30
     outputs.file(rootProject.file(".data/integ/journal-coverage.tsv")).optional()
     outputs.file(rootProject.file(".data/integ/shared-npc-menu.tsv")).optional()
 }
