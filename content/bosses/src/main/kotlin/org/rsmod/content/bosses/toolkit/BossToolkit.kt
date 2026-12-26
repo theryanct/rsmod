@@ -272,6 +272,20 @@ public object Bosses {
             ),
             // 16-29: the draft specs (16-21) and world's Wilderness bosses (22-29), by agreement.
             BossDef(
+                index = 17,
+                display = "Vorkath",
+                kcName = "vorkath",
+                npcs = listOf("vorkath", "vorkath_sleeping"),
+                // Wiki Vorkath/Strategies: Protect from Magic with melee (his magic and fires), else the ranged prayer.
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Poke the sleeping dragon to wake him; bring antifire and an anti-dragon shield: his fires burn through prayer alone.",
+                        "When he freezes you, kill his zombified spawn (one Crumble Undead that lands kills it) before it reaches you.",
+                        "When he spits acid, walk and never stand still: his rapid fireballs land where you stood.",
+                    ),
+            ),
+            BossDef(
                 index = 22,
                 display = "Chaos Elemental",
                 kcName = "chaos elemental",

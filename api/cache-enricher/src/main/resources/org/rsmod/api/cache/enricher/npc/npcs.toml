@@ -33931,6 +33931,9 @@ examine = 'Let sleeping dragons lie.'
 [[config]]
 npc = 'vorkath_sleeping'
 examine = 'Let sleeping dragons lie.'
+# Wiki Vorkath infobox: elemental weakness Fire, 40% (the form he shows asleep too).
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 40
 
 [[config]]
 npc = 'vorkath_quest'
@@ -33942,6 +33945,12 @@ death_anim = 7949
 [[config]]
 npc = 'vorkath'
 examine = "This won't be fun."
+attack_anim = 7951
+defend_anim = 7954
+death_anim = 7949
+# Wiki Vorkath infobox: elemental weakness Fire, 40%.
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 40
 
 [[config]]
 npc = 'vorkath_spawn_quest'

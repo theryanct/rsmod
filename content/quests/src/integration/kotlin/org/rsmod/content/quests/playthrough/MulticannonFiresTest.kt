@@ -257,6 +257,10 @@ class MulticannonFiresTest {
     @Test
     fun GameTestState.`cannon never fires at Araxxor`() = assertNeverFires("araxxor")
 
+    /** Wiki infobox immunecannon = Yes (Vorkath.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at Vorkath`() = assertNeverFires("vorkath")
+
     /**
      * A real cannon hit, a toxic blowpipe worn and the venom roll forced: the hit names its cannonball (Multicannon's
      * shoot, `sourceSecondary`), so it is the cannon's and never the blowpipe's ranged hit; the man is never envenomed.
