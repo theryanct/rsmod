@@ -43,6 +43,7 @@ import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
+import org.rsmod.content.other.pets.Pets
 import org.rsmod.content.quests.legends.LegendsQuest
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
@@ -663,6 +664,25 @@ class DragonSlayerIIPlaythroughTest {
                 expectVarbit("ds2_zeah", Ds2Crypt.PIECE)
                 locOp("ds2_tomb_exit", "Climb-up", near = CRYPT_EXIT, radius = 60)
                 expectNear(Ds2Crypt.SURFACE, radius = 2, walkable = true)
+            }
+        )
+
+    /** The player's own pet cat (the pets' cat check) has its transcript line at the Sphinx; without one, none. */
+    @Test
+    fun GameTestState.`dragon slayer ii a pet cat's line at the sphinx`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS, Pets::class) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.SOPHANEM)
+                give("ics_little_amulet_of_catspeak")
+                wear("ics_little_amulet_of_catspeak")
+                give("growncatobject")
+                standAt(SPHINX.translate(0, -2), teleport = true)
+                heldOp("growncatobject", "Drop", expectDialogue = false)
+                idle(2)
+                talk("ics_little_sphinx", at = SPHINX, options = listOf("Ask the Sphinx for help with Bob's memories."))
+                expectHeard("More walking? Why don't we ever get a nice easy teleport for these things?")
+                expectState(DragonSlayerII.ONEIROMANCER)
             }
         )
 
