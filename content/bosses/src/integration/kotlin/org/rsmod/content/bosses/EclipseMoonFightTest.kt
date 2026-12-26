@@ -347,7 +347,8 @@ class EclipseMoonFightTest {
         boss.infoProtocol = ObservedNpcInfo
         boss.regenClock = Int.MAX_VALUE
         // The tests' own hits only: she makes none of hers.
-        boss.actionDelay = Int.MAX_VALUE
+        // A finite hold: canRetaliate adds to her action delay, and Int.MAX_VALUE would overflow there.
+        boss.actionDelay = deps.clock.cycle + TEST_HOLD
         checkNotNull(script().fightOf(boss)) { "her arena's spawn started no fight" }
         player.placeAt(script().glyph(fight(boss)))
         return boss
@@ -374,6 +375,8 @@ class EclipseMoonFightTest {
         const val ZERO_RULE = "EclipseMoonFightTest.zero"
         const val MAX_RULE = "EclipseMoonFightTest.max"
         const val PLAYER_HP = 99
+        /** Longer than any test here. */
+        const val TEST_HOLD = 100_000
         const val CLOCK_WARMUP = 10
         const val MAX = 40
         const val ROLLS = 50

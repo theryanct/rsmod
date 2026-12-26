@@ -212,3 +212,14 @@ storm_ticks = { type = "int", source = "estimate", probe = '(?is)frost storm.{0,
 storm_spawn_ticks = { type = "int", source = "estimate", probe = '(?is)(?:winter|freezing) storms?.{0,200}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 storm_max = { type = "int", source = "estimate", probe = '(?is)(?:winter|freezing) storms?.{0,200}?up to (\d+) damage' }
 braziers_curse_percent = { type = "int", source = "estimate", probe = '(?is)both braziers.{0,200}?(\d+%|half|a portion)' }
+shield_ring = { type = "int", source = "estimate", probe = '(?is)shield.{0,200}?(\d+) tiles? (?:away|out|from)' }
+shield_corner_ticks = { type = "int", source = "estimate", probe = '(?is)shield.{0,200}?corners?.{0,80}?(\d+ ticks?|\d+(?:\.\d+)? seconds)' }
+ray_every_ticks = { type = "int", source = "estimate", probe = '(?is)searing rays?.{0,200}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+ray_max = { type = "int", source = "estimate", probe = '(?is)searing rays?.{0,200}?up to (\d+) damage' }
+ray_curse = { type = "int", source = "estimate", probe = '(?is)searing rays?.{0,200}?(\d+) stacks?' }
+ray_boss_max = { type = "int", source = "estimate", probe = '(?is)rays?.{0,200}?(?:the moon|the boss).{0,80}?up to (\d+) damage' }
+clone_every_ticks = { type = "int", source = "estimate", probe = '(?is)clones?.{0,200}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+clone_cycle_ticks = { type = "int", source = "estimate", probe = '(?is)clones?.{0,200}?cycles?.{0,80}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+clone_distance = { type = "int", source = "estimate", probe = '(?is)clones?.{0,200}?(\d+) tiles? (?:away|from)' }
+clone_attack_ticks = { type = "int", source = "estimate", probe = '(?is)clones?.{0,200}?attacks? after (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+clone_max = { type = "int", source = "estimate", probe = '(?is)clones?.{0,200}?up to (\d+) damage' }
