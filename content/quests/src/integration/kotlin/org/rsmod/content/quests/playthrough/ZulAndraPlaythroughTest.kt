@@ -77,6 +77,13 @@ class ZulAndraPlaythroughTest {
                     val box = (ZulrahScript.ISLAND_NE.x - ZulrahScript.ISLAND_SW.x + 1) * (ZulrahScript.ISLAND_NE.z - ZulrahScript.ISLAND_SW.z + 1)
                     check(island.size in 1 until box) { "the island read ${island.size} walkable tiles of its $box box: not the real map's U" }
                     check(SHRINE in island) { "the shrine's landing $SHRINE isn't island floor" }
+                    // Wiki "Zulrah": "It cannot be reached with melee (with the exception of halberds)": at every spot no
+                    // island tile touches her 5x5, not even diagonally (one tile of swamp at least between).
+                    for (spot in ZulrahScript.Spot.entries) {
+                        val sw = spot.grid
+                        val touching = island.filter { t -> t.x in sw.x - 1..sw.x + SIZE && t.z in sw.z - 1..sw.z + SIZE }
+                        check(touching.isEmpty()) { "at $spot island tiles touch her: $touching (melee would reach her)" }
+                    }
                     val clouds = cloudTiles()
                     for ((r, rotation) in ZulrahScript.ROTATIONS.withIndex()) {
                         for ((i, phase) in (listOf(ZulrahScript.OPENING) + rotation + ZulrahScript.CLOSING).withIndex()) {

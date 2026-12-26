@@ -3,6 +3,7 @@ package org.rsmod.content.bosses
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import java.io.File
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -16,10 +17,12 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
@@ -28,8 +31,11 @@ import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.interact.NpcApRanges
+import org.rsmod.api.npc.clearInteractionRoute
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.freeze.isFrozen
@@ -56,13 +62,17 @@ import org.rsmod.content.bosses.zulrah.ZulrahScript
 import org.rsmod.content.interfaces.collection.CollectionLogScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.queue.WorldQueueList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
@@ -96,7 +106,11 @@ class ZulrahFightTest {
         val ranged: PvNRangedAccuracy,
         val ai: AiPlayerInteractions,
         val npcRepo: NpcRepository,
+        val index: AreaIndex,
     )
+
+    /** The world whose area index has the shrine marked multi (the index takes each zone once; a test may enter twice). */
+    private var marked: AreaIndex? = null
 
     /* Her rotations (no game world) */
 
@@ -118,6 +132,17 @@ class ZulrahFightTest {
         check(tanzanite.keys == setOf("tanzanite_magic", "tanzanite_ranged") && tanzanite.getValue("tanzanite_magic") > tanzanite.getValue("tanzanite_ranged")) {
             "tanzanite attacks $tanzanite"
         }
+    }
+
+    /**
+     * Wiki "Multicombat area": Zulrah's shrine. Every spot she surfaces at is inside multiway.json's "Zulrah" box (her
+     * south-west tile, which the multi check reads): out of it, a snakeling attacking the player locks her out of her
+     * fight. The South spot was outside it (z 3061 against the box's 3064) until the box went south to the shrine's edge.
+     */
+    @Test
+    fun `every spot she surfaces at is multi-combat in multiway json`() {
+        val outside = ZulrahScript.Spot.entries.filter { !ShrineMultiway.contains(it.grid) }
+        check(outside.isEmpty()) { "spots outside multiway.json's Zulrah area ${ShrineMultiway.box}: ${outside.map { "$it ${it.grid}" }}" }
     }
 
     /**
@@ -242,11 +267,16 @@ class ZulrahFightTest {
             val step = fight.stepIndex
             val attacks = fight.attacks
             val named = BossAttackLimits.of(boss)
-            boss.noneMode()
+            // Nobody for her: her mode and her interaction both gone (noneMode alone kept the interaction, and one more
+            // attack went out), she doesn't hunt the player, and the player isn't attacking her (nothing to retaliate to).
+            player.setFeature(Feature.MonsterAggression, false)
+            player.clearInteraction()
             repeat(WAIT_TICKS) {
                 boss.noneMode()
+                boss.clearInteractionRoute()
                 tick()
             }
+            player.setFeature(Feature.MonsterAggression, true)
             check(fight.attacks == attacks && fight.stepIndex == step) { "with no target: ${fight.attacks - attacks} attacks, step $step -> ${fight.stepIndex}" }
             check(BossAttackLimits.of(boss) == named) { "her next attack changed from $named to ${BossAttackLimits.of(boss)} while she waited" }
             boss.opPlayer2(player, deps.ai)
@@ -266,11 +296,8 @@ class ZulrahFightTest {
             val boss = enter(deps)
             val fight = fight(boss)
             pray()
-            val attacks = fight.attacks
-            advanceUntil({
-                topUp()
-                fight.attacks > attacks && boss.visType.internalName == MAGMA
-            }, timeoutTicks = TAIL_WAIT) { "no tail: ${state(boss)}" }
+            // Her red phase's first tail swung (its step made): the opening's barrages before it don't count.
+            advanceUntil({ topUp(); firstTailSwung(boss, fight) }, timeoutTicks = TAIL_WAIT) { "no tail: ${state(boss)}" }
             // The first: walked out of.
             val stood = player.coords
             check(stood == SAFE) { "the player wasn't on $SAFE as she swung: $stood" }
@@ -319,8 +346,7 @@ class ZulrahFightTest {
                 val boss = enter(deps)
                 val fight = fight(boss)
                 pray()
-                val attacks = fight.attacks
-                advanceUntil({ topUp(); fight.attacks > attacks && boss.visType.internalName == MAGMA }, timeoutTicks = TAIL_WAIT) {
+                advanceUntil({ topUp(); firstTailSwung(boss, fight) }, timeoutTicks = TAIL_WAIT) {
                     "gone=$gone: no tail: ${state(boss)}"
                 }
                 check(player.coords == SAFE) { "gone=$gone: the player wasn't on $SAFE as she swung: ${player.coords}" }
@@ -356,18 +382,21 @@ class ZulrahFightTest {
             val boss = enter(deps)
             val fight = fight(boss)
             pray()
-            for (stat in listOf(stats.attack, stats.strength)) {
-                player.setBaseLevel(stat, 99)
-                player.setCurrentLevel(stat, 99)
-            }
-            val full = boss.hitpoints
+            // A bow (Wiki: only halberds reach her in melee): each attack the player makes uses one arrow, hit or miss.
+            player.setBaseLevel(stats.ranged, 99)
+            player.setCurrentLevel(stats.ranged, 99)
+            player.worn[Wearpos.RightHand.slot] = InvObj(objTypes.values.first { it.internalName == "magic_shortbow" })
+            player.worn[Wearpos.Quiver.slot] = InvObj(objTypes.values.first { it.internalName == "rune_arrow" }, ARROWS)
             player.opNpc2(boss)
             advanceUntil({ topUp(); fight.diving }, timeoutTicks = DIVE_WAIT) { "she never dove: ${state(boss)}" }
-            check(boss.hitpoints < full) { "the player never hit her before her dive: no attack to go on with" }
+            check(arrowsLeft() < ARROWS) { "the player never attacked her before her dive: no attack to go on with" }
             check(boss.untargetableUntil == fight.surfaceAt) { "under water she can be targeted until ${boss.untargetableUntil}, she surfaces at ${fight.surfaceAt}" }
             val deferred = fight.deferred.size
+            val arrows = arrowsLeft()
             while (fight.diving) {
-                check(fight.deferred.size == deferred) { "the player attacked her under water: ${fight.deferred.size - deferred} new hits" }
+                check(fight.deferred.size == deferred && arrowsLeft() == arrows) {
+                    "the player attacked her under water: ${fight.deferred.size - deferred} new hits, ${arrows - arrowsLeft()} arrows"
+                }
                 tick()
             }
             check(boss.untargetableUntil == -1) { "surfaced, she still can't be targeted (until ${boss.untargetableUntil})" }
@@ -398,7 +427,8 @@ class ZulrahFightTest {
             val attacks = fight.attacks
             val full = boss.hitpoints
             hit(deps, boss, HitType.Ranged, BIG_HIT)
-            advanceUntil({ topUp(); check(boss.hitpoints == full && boss.isSlotAssigned) { "a hit landed under water" }; !fight.diving }, timeoutTicks = ZulrahScript.DIVE_TICKS + 2) {
+            // Only while she is under: on her surfacing tick the hit she took under may already be dealt.
+            advanceUntil({ topUp(); if (fight.diving) check(boss.hitpoints == full && boss.isSlotAssigned) { "a hit landed under water" }; !fight.diving }, timeoutTicks = ZulrahScript.DIVE_TICKS + 2) {
                 "she never surfaced"
             }
             check(fight.attacks == attacks) { "she attacked under water" }
@@ -487,13 +517,18 @@ class ZulrahFightTest {
     @Test
     fun GameTestState.`a snakeling comes from her orb and goes after 40 seconds`() =
         fightTest { deps ->
+            // Auto Retaliate off: the player's fists would kill it (1 hitpoint) long before its 40 seconds.
+            player.setVarp(varps.option_nodef, 1)
             val boss = enter(deps)
             val fight = fight(boss)
             val snakeling = orb(boss)
             check(snakeling.type.internalName in ZulrahScript.SNAKELINGS) { "a ${snakeling.type.internalName} from her orb" }
             val tile = snakeling.coords
             check(tile.x in ZulrahScript.ISLAND_SW.x..ZulrahScript.ISLAND_NE.x && tile.z in ZulrahScript.ISLAND_SW.z..ZulrahScript.ISLAND_NE.z) { "a snakeling off the island at $tile" }
-            advanceUntil({ topUp(); !snakeling.isSlotAssigned }, timeoutTicks = ZulrahScript.SNAKELING_TICKS + 2) { "the snakeling outlived 40 seconds" }
+            // It lives its 40 seconds (orb() saw it at most a tick after it came), not only gone by then.
+            var lived = 0
+            advanceUntil({ topUp(); if (snakeling.isSlotAssigned) lived++; !snakeling.isSlotAssigned }, timeoutTicks = ZulrahScript.SNAKELING_TICKS + 2) { "the snakeling outlived 40 seconds" }
+            check(lived >= ZulrahScript.SNAKELING_TICKS - 2) { "the snakeling went after $lived ticks, not its ${ZulrahScript.SNAKELING_TICKS} (40 seconds)" }
             check(fight.snakelings.none { it === snakeling } || !snakeling.isSlotAssigned) { "the snakeling was kept" }
         }
 
@@ -553,6 +588,13 @@ class ZulrahFightTest {
     private fun GameTestScope.enter(deps: Deps): Npc {
         for (x in ZONES_X) for (z in ZONES_Z) allocZoneCollision(CoordGrid(x, z, 0))
         allocZoneCollision(SAFE_LOGOUT)
+        // The live map marks her shrine multi-combat (multiway.json "Zulrah"); the test map has no areas. Without it
+        // NvPCombatScript drops her off her target once a snakeling attacks too. Read from the file, so a spot of hers
+        // outside the file's box fails here as it would live.
+        if (marked !== deps.index) {
+            for (zone in ShrineMultiway.zones()) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
+            marked = deps.index
+        }
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
         player.setBaseLevel(stats.hitpoints, PLAYER_HP)
@@ -583,6 +625,15 @@ class ZulrahFightTest {
         return fight.snakelings.single()
     }
 
+    /**
+     * Her red phase's first tail has swung: its step made (zulrah_step runs after its scatter_strikes, on the same
+     * tick), in her magma form. Not "an attack since entry": the opening's four barrages are attacks too.
+     */
+    private fun firstTailSwung(boss: Npc, fight: ZulrahScript.Fight): Boolean =
+        fight.phase.form == ZulrahScript.Form.Red && fight.stepIndex >= 1 && boss.visType.internalName == MAGMA
+
+    private fun GameTestScope.arrowsLeft(): Int = player.worn[Wearpos.Quiver.slot]?.count ?: 0
+
     private fun GameTestScope.pray() {
         VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
         VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
@@ -609,7 +660,8 @@ class ZulrahFightTest {
     private fun GameTestScope.scales(deps: Deps): Int {
         var n = 0
         for (dx in -LOOT_RADIUS..LOOT_RADIUS) for (dz in -LOOT_RADIUS..LOOT_RADIUS) {
-            n += deps.objRepo.findAll(player.coords.translate(dx, dz)).count { objTypes[it].internalName == SCALES }
+            // Their count, not the piles: a second kill's scales stack on the first pile.
+            n += deps.objRepo.findAll(player.coords.translate(dx, dz)).filter { objTypes[it].internalName == SCALES }.sumOf { it.count }
         }
         return n
     }
@@ -652,6 +704,7 @@ class ZulrahFightTest {
         const val PLAYER_HP = 99
         const val CLOCK_WARMUP = 10
         const val BIG_HIT = 80
+        const val ARROWS = 100
         const val SMALL_HIT = 7
         const val CAP_TRIES = 6
         /** A hit thrown as her phase ends, landing once she is under (her dive follows her last attack's 3 ticks). */
@@ -717,4 +770,35 @@ class ZulrahFightTest {
                 ZulrahScript::class,
             )
     }
+}
+
+/**
+ * multiway.json's "Zulrah" area (the cache enricher's, which the live boot marks multiway), read from the file itself.
+ * The same reader as KrakenFightTest's RoomMultiway (quests' integration tests can't share this module's).
+ */
+private object ShrineMultiway {
+    private const val FILE = "api/cache-enricher/src/main/resources/org/rsmod/api/cache/enricher/map/area/multiway.json"
+
+    /** Its x and z, from the polygon's corners (it must be one box). */
+    val box: Pair<IntRange, IntRange> by lazy {
+        val cwd = File(System.getProperty("user.dir")).absoluteFile
+        val root = generateSequence(cwd) { it.parentFile }.firstOrNull { File(it, FILE).isFile } ?: error("no $FILE above $cwd")
+        val text = File(root, FILE).readText()
+        val start = text.indexOf("\"name\" : \"Zulrah\"")
+        check(start >= 0) { "no Zulrah area in $FILE" }
+        val end = text.indexOf("\"name\" :", start + 1).let { if (it < 0) text.length else it }
+        val corners =
+            Regex("\"x\"\\s*:\\s*(\\d+),\\s*\"z\"\\s*:\\s*(\\d+)").findAll(text.substring(start, end))
+                .map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
+                .toList()
+        val xs = corners.map { it.first }.toSet()
+        val zs = corners.map { it.second }.toSet()
+        check(corners.size == 4 && xs.size == 2 && zs.size == 2) { "the Zulrah area isn't one box: $corners" }
+        xs.min()..xs.max() to zs.min()..zs.max()
+    }
+
+    /** [at] (an npc's south-west tile, which NvPCombatScript's multi check reads) is inside it. */
+    fun contains(at: CoordGrid): Boolean = at.x in box.first && at.z in box.second
+
+    fun zones(): Set<ZoneKey> = box.first.flatMap { x -> box.second.map { z -> ZoneKey.from(CoordGrid(x, z)) } }.toSet()
 }

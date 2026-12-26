@@ -1,11 +1,15 @@
 package org.rsmod.content.quests.playthrough
 
+import it.unimi.dsi.fastutil.shorts.ShortArrayList
+import jakarta.inject.Inject
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.config.refs.areas
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -18,11 +22,15 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.content.bosses.zulrah.ZulAndraScript
+import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Zulrah on the real map with every live script (bosses specs/zulrah.toml, zulrah/Zulrah.kt; zulrah/ZulAndra.kt, her entry):
@@ -48,7 +56,9 @@ class ZulrahStrictRouteTest {
         var world: GameTestScope? = null
         var fought = "?"
         runPlaythrough(
-            playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+            // Her shrine marked multi as the live boot marks it (ZulrahMultiwayScript): without it her snakelings lock her
+            // out of the fight at her South spot and wherever a snakeling is the player's latest attacker.
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, ZulrahMultiwayScript::class) {
                 // Wiki "Zulrah": Regicide's start, to Port Tyras (Zul-Andra's boat checks it).
                 completeOtherQuest(REGICIDE)
                 setVarp("option_nodef", 1)
@@ -81,6 +91,8 @@ class ZulrahStrictRouteTest {
                         scope.advance()
                     }
                     val npc = checkNotNull(boss) { "she never came at $SPAWN" }
+                    val single = ZulrahScript.Spot.entries.filter { !ZulrahMultiwayScript.multi(it.grid) }
+                    check(single.isEmpty()) { "spots of hers single-combat in the world's area index: $single" }
                     check(npc.coords == SPAWN && npc.visType.internalName == ZulrahScript.MAIN) { "she came as ${npc.visType.internalName} at ${npc.coords}" }
                     // A test world shows no npc to anyone (NoopNpcInfo): shown, as she is to the player on her shrine.
                     npc.infoProtocol = ShownNpcInfo
@@ -148,10 +160,12 @@ class ZulrahStrictRouteTest {
         private var tails = 0
         private var tailHits = 0
         private var cloudSteps = 0
+        /** Ticks the Attack click waited: nothing free in the bow's reach of her. */
+        private var held = 0
         val firstRotation: Int = zul.rotation
 
         fun story(): String =
-            "tails $tails (stepped from all but $tailHits), cloud steps $cloudSteps; she is ${boss.visType.internalName} at ${boss.coords}, " +
+            "tails $tails (stepped from all but $tailHits), cloud steps $cloudSteps, held $held; she is ${boss.visType.internalName} at ${boss.coords}, " +
                 "phases ${zul.forms}, attacks ${zul.attacks}, diving ${zul.diving}; player at ${scope.player.coords} with ${scope.player.hitpoints}"
 
         /** Strategies: Missiles against green (and its Jad phase's ranged), Magic against tanzanite and the Jad phase's magic. */
@@ -182,14 +196,36 @@ class ZulrahStrictRouteTest {
                     return walk(out)
                 }
             }
+            // Out of the bow's reach of her (she surfaced far off, or a cloud put the player there): the Attack click
+            // would walk them straight at her, through her clouds (run 51908971166, ticks 229-243). A player walks to a
+            // free tile in reach instead, or holds the click until one is free.
+            if (gap(p.coords) > reach()) {
+                val back = pick { true }
+                if (back != null && gap(back) <= reach()) return walk(back)
+                held++
+                // A click on their own tile stops an attack that is walking them in.
+                if (p.interaction != null) with(scope) { p.moveGameClick(p.coords) }
+                return true
+            }
             return false
         }
 
-        /** The free island tile nearest to her body that also passes [also]: off every cloud and from under her. */
+        /**
+         * The free island tile nearest to her body that also passes [also]: off every cloud and from under her; one in the
+         * bow's reach of her first, so the next Attack click needs no walk.
+         */
         private fun pick(also: (CoordGrid) -> Boolean): CoordGrid? {
             val clouds = cloudTiles()
             val p = scope.player.coords
-            return island.filter { it !in clouds && !underHer(it) && also(it) }.minWithOrNull(compareBy({ gap(it) }, { it.chebyshevDistance(p) }))
+            val free = island.filter { it !in clouds && !underHer(it) && also(it) }
+            val order = compareBy<CoordGrid>({ gap(it) }, { it.chebyshevDistance(p) })
+            return free.filter { gap(it) <= reach() }.minWithOrNull(order) ?: free.minWithOrNull(order)
+        }
+
+        /** The worn weapon's attack range (its attackrange param, as PlayerCommons reads it). */
+        private fun reach(): Int {
+            val weapon = scope.player.worn[Wearpos.RightHand.slot] ?: return 1
+            return scope.objTypes[weapon].param(params.attackrange)
         }
 
         /** Every tile of every venom cloud on the island (each a 3x3 loc by its south-west tile). */
@@ -252,22 +288,25 @@ class ZulrahStrictRouteTest {
 
     private companion object {
         /**
-         * Wiki "Zulrah/Strategies": ranged against her ("A good ranged weapon" for magma and tanzanite) with Protect from
-         * Missiles or Magic; a rune crossbow and black d'hide at 70s. Food, doses and cures: our estimate of a trip.
+         * Wiki "Zulrah/Strategies": ranged against her ("A good ranged weapon" for magma and tanzanite; the twisted bow
+         * works on all three forms) with Protect from Missiles or Magic. The rune crossbow at 70s fell short: the player
+         * died with her at 242 of 500 (run 51908971166). The end-game ranged set; food and doses fill the pack with the
+         * two anti-venoms (our estimate of a trip).
          */
         val KIT =
             FightKit(
-                CombatGear.MEDIUM_RANGED,
-                "Wiki, Zulrah/Strategies: ranged, Protect from Missiles or Magic by form; the medium set (supplies an estimate)",
-                food = 16,
+                CombatGear.END_GAME_RANGED,
+                "Wiki, Zulrah/Strategies: ranged, the twisted bow on every form, Protect from Missiles or Magic by form (supplies an estimate)",
+                // 28 slots: the set's 3 anglerfish and these 17, 6 prayer potions, 2 anti-venoms (the bow and arrows worn).
+                food = 17,
                 pray = "protect_from_missiles",
-                restores = 4,
+                restores = 6,
             )
 
         /** Strategies: "Anti-venom+ ... venom immunity": two, by the inventory click when venomed. */
         const val VENOM_CURE = "antivenom+"
         const val VENOM_CURE_POTIONS = 2
-        /** Our estimate: a shark heals 20, her largest unprayed hit is 41 (tanzanite's ranged under Protect from Magic). */
+        /** Our estimate: an anglerfish heals 20 or more, her largest unprayed hit is 41 (tanzanite's ranged under Protect from Magic). */
         const val EAT_BELOW = 45
 
         const val SCALES = "snakeboss_scale"
@@ -283,8 +322,41 @@ class ZulrahStrictRouteTest {
         const val ISLAND_RADIUS = 9
 
         const val SPAWN_TICKS = 10
-        /** Her 500 health at a rune crossbow's pace through her dives, with room. */
+        /** Her 500 health at a ranged player's pace through her dives, with room. */
         const val MAX_TICKS = 2500
         const val DEATH_TICKS = 20
+    }
+}
+
+/** multiway.json's area for her shrine (specs/zulrah.toml [arena]). */
+internal const val ZULRAH_MULTI = "Zulrah"
+
+/**
+ * Marks multiway.json's area for her shrine ([MultiwayJson]) tile by tile in the test world's area index, as the live
+ * boot does from the cache (as AraxxorMultiwayScript: a tile that holds exactly multiway is left, anything else fails);
+ * [multi] reads it back as the combat scripts do.
+ */
+class ZulrahMultiwayScript @Inject constructor(private val index: AreaIndex) : PluginScript() {
+    override fun ScriptContext.startup() {
+        val id = listOf(areas.multiway.id.toShort())
+        val found = ShortArrayList()
+        for (tile in MultiwayJson.tiles(MultiwayJson.box(ZULRAH_MULTI))) {
+            found.clear()
+            index.putAreas(tile, found)
+            if (found.size == 1 && found.getShort(0).toInt() == areas.multiway.id) continue
+            check(found.isEmpty()) { "tile $tile already has areas $found" }
+            index.registerAll(tile, id.iterator())
+        }
+        indexed = index
+    }
+
+    companion object {
+        @Volatile private var indexed: AreaIndex? = null
+
+        fun multi(at: CoordGrid): Boolean {
+            val found = ShortArrayList()
+            checkNotNull(indexed) { "ZulrahMultiwayScript didn't start" }.putAreas(at, found)
+            return found.any { it.toInt() == areas.multiway.id }
+        }
     }
 }
