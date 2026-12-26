@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -301,8 +302,10 @@ class Ds2VoyagePlaythroughTest {
                         check(!voyage.busyFor(other)) { "the ship stayed busy for a sailor idle 5 minutes" }
                         check(!voyage.sailingNow) { "the ship wasn't freed" }
                         check(!Ds2VoyageHooks.onDeck(player.coords)) { "the idle sailor is still on the deck at ${player.coords}" }
+                        // Sent within this server step: the next tick's capture would drop it, so read it here.
+                        val heard = checkNotNull(world).client.filterIsInstance<MessageGame>().map { it.message }
+                        check(Ds2VoyageHooks.IDLE_SENT_ASHORE in heard) { "the idle sailor wasn't told: $heard" }
                     }
-                    expectMessage(Ds2VoyageHooks.IDLE_SENT_ASHORE)
                     expectNear(Ds2Ungael.RELLEKKA, radius = 0)
                     expectState(Ds2Voyage.VOYAGE)
                     expectNoLeftovers()
