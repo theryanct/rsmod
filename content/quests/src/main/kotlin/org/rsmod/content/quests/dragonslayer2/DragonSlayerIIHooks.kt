@@ -78,6 +78,10 @@ constructor(
     // transient: read within the same chat as the hand-in that wrote it.
     private val lastHandIn = WeakHashMap<Player, Int>()
 
+    /** Players who said "Let's do it!" to the map: it opens once the chat has ended, after their own line. */
+    // transient: set and read within one chat with Dallas (a close before its end drops the opening, not progress).
+    private val mapChosen = WeakHashMap<Player, Unit>()
+
     private val ProtectedAccess.state: Int
         get() = player.questState(DRAGON_SLAYER_II)
 
@@ -98,6 +102,9 @@ constructor(
             predicate("ds2_pieces_left") { piecesLeft(it) > 0 }
             rewrite("[amount]") { piecesLeft(it).toString() }
             action("open_map") { openMap() }
+            action("map_chosen") { mapChosen[player] = Unit }
+            action("map_declined") { mapChosen.remove(player) }
+            action("map_if_chosen") { if (mapChosen.remove(player) != null) openMap() }
             action("build_rowboat") { buildRowboat() }
             action("row_to_lithkren") { rowToLithkren() }
             action("row_to_fossil") { telejump(FOSSIL_LANDING) }

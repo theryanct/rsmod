@@ -17,11 +17,11 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
 # (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135).
-hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], "kotlin:ds2_diary" = ["81->85"] }
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], "kotlin:ds2_diary" = ["81->85"] }
 
 [requirements]
 # Wiki Quest details. Also the Barbarian Training pyre-ship lesson (hook:ds2_meets, the section's own condition).
@@ -203,12 +203,15 @@ then = ["set_state:40"]
 [[talk.rules]]
 when = ["state in 40..44", "at:3747,3853,3777,3883"]
 section = "Searching the map pieces"
+# "Let's do it!": the map opens after the player's own line, once the chat has ended.
+then = ["hook:map_if_chosen"]
 
 # Every piece is with him: his offer to finish the map, the section's own lines.
 [[talk.rules]]
 when = ["state in 45..49", "at:3747,3853,3777,3883"]
 section = "Searching the map pieces"
 from = "Now then, shall we see about finishing this map?"
+then = ["hook:map_if_chosen"]
 
 [[talk.rules]]
 when = ["state=50", "at:3747,3853,3777,3883"]
@@ -261,7 +264,8 @@ section = "Talking to Dallas again (5)"
 "Yes I know it well." = ["set_state:10"]
 # He takes what you carry ("Great. I'll look after them for you.").
 "Let's talk about the investigation." = ["hook:hand_in_pieces"]
-"Let's do it!" = ["hook:open_map"]
+"Let's do it!" = ["hook:map_chosen"]
+"Not right now." = ["hook:map_declined"]
 "I'm ready." = ["hook:row_to_lithkren"]
 
 [talk.conditions]

@@ -729,8 +729,8 @@ class DragonSlayerIIPlaythroughTest {
         )
 
     /**
-     * An account saved at any stage of chapters 1-3 carries on: at each stage (0-85) the stage's talk is closed after
-     * one page and the player relogs, and the stage is unchanged; then the stage's own step moves it on.
+     * An account saved at any stage of chapters 1-3 carries on: at each stage (0-85) the stage's talk is closed at its
+     * first page and the player relogs, and the stage is unchanged; then the stage's own step moves it on.
      */
     @Test
     fun GameTestState.`dragon slayer ii every stage of chapter 1 carries on after a closed chat and a relog`() =
@@ -780,7 +780,9 @@ class DragonSlayerIIPlaythroughTest {
                 locOp("ds2_map_chest_1", "Search", near = CHEST_1)
                 expectMessage("You find 5 map pieces.")
                 closedAndRelogged(DragonSlayerII.PUZZLE, "dallas_jones_fossil_island", DALLAS_HOUSE)
-                locOp("fossil_dragonkin_map", "Complete", near = MAP)
+                // 45's step: "Let's do it!" opens the map once the chat ends (after the player's own line).
+                talk("dallas_jones_fossil_island", at = DALLAS_HOUSE, options = listOf("Let's do it!"))
+                expectHeard("Let's do it!")
                 ifButton("ds2_fossil_map:grid", sub = 0, op = 1)
                 ifButton("ds2_fossil_map:grid", sub = 1, op = 2)
                 expectState(DragonSlayerII.MAP_SOLVED)
@@ -824,6 +826,8 @@ class DragonSlayerIIPlaythroughTest {
                 standAt(SPHINX.translate(0, -1), teleport = true)
                 talk("ics_little_sphinx", at = SPHINX, options = listOf("Ask the Sphinx for help with Bob's memories."))
                 expectState(DragonSlayerII.ONEIROMANCER)
+                // The Moon Clan speaks only to a Seal of Passage (as chapter 4 brings it).
+                give("lunar_seal_of_passage")
                 standAt(ONEIROMANCER.translate(0, -1), teleport = true)
                 carriesOn(DragonSlayerII.ONEIROMANCER, "lunar_oneiromancer", ONEIROMANCER, DragonSlayerII.POTION, listOf("Speak about Dragon Slayer II", "No thanks."))
                 standAt(BY_BRAZIER_TILE, teleport = true)
@@ -833,7 +837,7 @@ class DragonSlayerIIPlaythroughTest {
         )
 
     /**
-     * The key pieces (125-129): at each count the stage's talk is closed after one page and the player relogs, and the
+     * The key pieces (125-129): at each count the stage's talk is closed at its first page and the player relogs, and the
      * count is unchanged; then a piece of its own moves it on (the maze's plinth, Camorra's tomb, Tristan's dig). The
      * Ungael piece is staged first: its fight is Vorkath's item.
      */
@@ -857,7 +861,8 @@ class DragonSlayerIIPlaythroughTest {
                 // 127's step: Camorra's tomb, opened (the riddle is the piece's own test).
                 setVarbit("ds2_zeah", Ds2Crypt.OPENED)
                 give("torch_lit")
-                standAt(TOMB.translate(0, -2), teleport = true)
+                // Inside Camorra's doors, where the crypt's way down ends.
+                standAt(CoordGrid(1504, 9943, 1), teleport = true)
                 locOp("ds2_tombstone_camorra", "Search", near = TOMB, expectDialogue = true)
                 expectCarrying("dragonkin_key_zeah")
                 expectState(DragonSlayerII.THREE_PIECES)
@@ -988,9 +993,13 @@ class DragonSlayerIIPlaythroughTest {
                     expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
                     expectNpc("jardric_lithkren", Ds2Leaders.JARDRIC_AT, radius = 2)
                 }
-                // An account saved at 160 with all three agreed (the old after-the-chat gathering): the login.
+                // An account saved at 160 with all three agreed (the old after-the-chat gathering): the login moves it
+                // on (a declared relog: the plain relog check would call that move a loss).
+                setVarbit("ds2_brundt", 0)
                 setVarbit("ds2", DragonSlayerII.RECRUIT)
-                relog()
+                setVarbit("ds2_brundt", 1)
+                expectState(DragonSlayerII.RECRUIT)
+                relogHere()
                 expectState(DragonSlayerII.LEADERS_GATHERED)
                 // The talks: the third agreement set while at 160 (no relog between), then each talk moves it on.
                 for ((npc, at, heard) in listOf(
@@ -1023,10 +1032,10 @@ class DragonSlayerIIPlaythroughTest {
         expectState(state)
     }
 
-    /** At [state]: [npc]'s talk closed after one page, a relog, and the stage is still [state]. */
+    /** At [state]: [npc]'s talk closed at its first page or menu, a relog, and the stage is still [state]. */
     private fun PlaythroughBuilder.closedAndRelogged(state: Int, npc: String, at: CoordGrid, scripted: Boolean = false) {
         setVarbit("ds2", state)
-        talkAndClose(npc, closeAfter = 1, at = at, scripted = scripted)
+        talkAndClose(npc, closeAfter = 0, at = at, scripted = scripted)
         expectState(state)
         relog()
         expectState(state)

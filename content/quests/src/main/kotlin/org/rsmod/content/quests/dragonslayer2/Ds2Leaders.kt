@@ -28,9 +28,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - 165: Bob outside: Galvek must die; to the fleet (ds2 170, Quest Helper takeBoatToUngael).
  *
  * It all plays from the spec (dragon_slayer_ii.toml: the talks, the door, Bob's and Jardric's spawns; the meeting's
- * own chatheads are its [talk.speakers]); the other topics and the locked door are DragonSlayerIIHooks'. This script
- * moves an account left at 160 with all three agreed on, and puts Bob (and Jardric before the meeting) back after a
- * relog (the spec's spawns have no login rule). The tiles below are the spec's, which the playthrough checks.
+ * own chatheads are the door's [interact.speakers]); the other topics and the locked door are DragonSlayerIIHooks'.
+ * This script moves an account left at 160 with all three agreed on, and puts Bob (and Jardric before the meeting)
+ * back after a relog (the spec's spawns have no login rule). The tiles below are the spec's, which the playthrough
+ * checks.
  *
  * Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never
  * hold (King Lathas, not Thoros). Bob and Jardric's spots by the dining room are Quest Helper's

@@ -75,21 +75,7 @@ class InterruptionTest {
 
     @Test fun GameTestState.`mountain daughter`() = sweep(MountainDaughterPlaythroughTest::class)
 
-    @Test
-    fun GameTestState.`dragon slayer ii`() =
-        sweep(
-            DragonSlayerIIPlaythroughTest::class,
-            // These close their own chats at every stage and relog; a second close inside them tests nothing more.
-            skip =
-                listOf(
-                    "dragon slayer ii every stage of chapter 1 carries on after a closed chat and a relog",
-                    "dragon slayer ii every stage of chapters 2 and 3 carries on after a closed chat and a relog",
-                    "dragon slayer ii every stage of chapter 4 carries on after a closed chat and a relog",
-                    "dragon slayer ii every count of the key pieces carries on after a closed chat and a relog",
-                    "dragon slayer ii every stage from the forge to the fleet carries on after a closed chat and a relog",
-                    "dragon slayer ii gathers the leaders whichever chat is closed last",
-                ).associateWith { "closes its own chats" },
-        )
+    @Test fun GameTestState.`dragon slayer ii`() = sweep(DragonSlayerIIPlaythroughTest::class)
 
     /*
      * ESC-3: the other playthroughs, swept in groups as each group's quests are fixed (a group is
@@ -367,12 +353,11 @@ class InterruptionTest {
      */
     private fun GameTestState.sweep(
         type: KClass<*>,
-        skip: Map<String, String> = emptyMap(),
         mayLose: Set<String> = emptySet(),
         spare: List<SpareItem> = emptyList(),
         hazards: List<HazardSpend> = emptyList(),
     ) {
-        val tests = enabledPlaythroughTests(type).filter { it.name !in skip }
+        val tests = enabledPlaythroughTests(type)
         check(tests.isNotEmpty()) { "${type.simpleName} has no enabled playthrough test" }
         val failures = ArrayList<String>()
         val baselineFailed = ArrayList<String>()
