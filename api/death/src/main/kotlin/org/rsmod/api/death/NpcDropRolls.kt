@@ -52,3 +52,19 @@ public object BossRewards {
 
     public fun eligible(npc: Npc): Boolean = filters.all { it(npc) }
 }
+
+/**
+ * Whether a kill of [Npc] counts in the kill count of its name (the collection log's). True unless a registered filter
+ * says no: a quest's form that shares a boss's name but is not his fight (Dragon Slayer II's Vorkath, "Vorkath" too)
+ * keeps its drops and stays out of his count, which his 50th-kill head reads.
+ */
+public object KillCounts {
+    private val filters = StartupHooks<(Npc) -> Boolean>()
+
+    /** Register from a plugin's `startup()`. */
+    public fun register(filter: (npc: Npc) -> Boolean) {
+        filters += filter
+    }
+
+    public fun counted(npc: Npc): Boolean = filters.all { it(npc) }
+}

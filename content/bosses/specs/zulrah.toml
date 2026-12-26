@@ -1,12 +1,22 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): Zulrah. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Three forms (serpentine/magma/tanzanite) in fixed rotations; venom clouds, snakelings.
+# Zulrah (Zulrah's shrine, the Poison Waste). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Zulrah" and "Zulrah/Strategies". Her own parts are her script (zulrah/Zulrah.kt):
+# - Her four rotations (Strategies, "Rotations"), phase by phase: each phase a form (green serpentine, red magma, blue
+#   tanzanite), a spot (middle, south, west, east) and its attacks in order. Every attack below runs zulrah_step last,
+#   which names her next one (BossAttackLimits); when a phase's attacks are spent she dives and resurfaces as the next.
+# - "If struck with a hit just as it dives, the hit will register on Zulrah shortly after it resurfaces": while she is
+#   under, a hit on her does nothing then and is dealt as she surfaces (her hit_hook).
+# - "Damage at Zulrah is capped at 50, with any hits greater than this amount dealing 45-50 damage instead" (hit_hook).
+# - Snakelings from her white orbs (zulrah_orb): they die off after 40 seconds and with her.
+# - Venom: "The ranged and magic attacks will envenom the player unless they miss, even if blocked by a protection
+#   prayer" (zulrah_venom, after each such hit whose accuracy roll passed).
+# Estimates (the Wiki gives no number): the stare before the tail and the stun ("several seconds"), the clouds' life and
+# damage ("varying damage per tick"), clouds per barrage, the dive, her tanzanite magic share ("much more frequently").
 key = "zulrah"
 index = 16
 display = "Zulrah"
 kc_key = "zulrah"
 wiki_page = "Zulrah"
-hooks = []
+hooks = ["spec_attacks", "zulrah_step", "zulrah_orb", "zulrah_venom", "zulrah_hits"]
 
 [npc]
 main = "snakeboss_boss_ranged"
@@ -14,6 +24,7 @@ variants = ["snakeboss_boss_melee", "snakeboss_boss_magic"]
 size = 5
 respawn_ticks = 0
 aggressive = true
+hit_hook = "zulrah_hits"
 
 [stats.normal]
 hitpoints = 500
@@ -39,25 +50,242 @@ damage_percent = 50
 [stats.hard]
 damage_percent = 125
 
+# Her attacks: "attack speed = 3", max hit 41 (green and blue), 30 (red: typeless). "Damage is calculated on
+# animation/attack generation not when projectile hits you": each is an immediate special, its hit rolled as she
+# attacks. Her reach: 20 on every form, held per npc for her fight (NpcApRanges, Zulrah.kt; the types keep
+# npc_attacks.tsv's 7), the whole island from each of her four spots (the farthest tile is 14 off: authored, the Wiki
+# gives none).
 [[attacks]]
-name = "primary"
+name = "ranged"
 style = "ranged"
 max_hit = 41
-range = 10
+range = 20
 speed = 3
+anim = "snakeboss_attack_acidx1"
+projectile = "snakeboss_orb"
+special = "shot"
 
-# Wiki infobox max hit (multi-style text): person until built.
 [[attacks]]
 name = "magic"
 style = "magic"
 max_hit = 41
-range = 10
-speed = 0
+range = 20
+speed = 3
+anim = "snakeboss_attack_acidx1"
+projectile = "snakeboss_fireball"
+special = "shot"
 
-# Wiki infobox max hit (multi-style text): person until built.
+# Tanzanite: "it will randomly attack with both Magic and Ranged attacks, although it uses magic much more frequently":
+# 3 in 4 magic (estimate).
 [[attacks]]
-name = "melee_stare"
-style = "typeless"
+name = "tanzanite_magic"
+style = "magic"
 max_hit = 41
-range = 10
-speed = 0
+range = 20
+speed = 3
+anim = "snakeboss_attack_acidx1"
+projectile = "snakeboss_fireball"
+when = "snakeboss_boss_magic"
+weight = 3
+special = "shot"
+
+[[attacks]]
+name = "tanzanite_ranged"
+style = "ranged"
+max_hit = 41
+range = 20
+speed = 3
+anim = "snakeboss_attack_acidx1"
+projectile = "snakeboss_orb"
+when = "snakeboss_boss_magic"
+weight = 1
+special = "shot"
+
+# Magma: "Zulrah will stare at the player's position for several seconds before whipping its tail at that area. If the
+# player does not move away from the targeted area in time, they will be dealt 20-30 damage and be stunned for several
+# seconds"; "can be avoided by moving two tiles away": the 3x3 round the tile she stares at. Its speed: the stare and the
+# whip (estimate).
+[[attacks]]
+name = "tail"
+style = "typeless"
+max_hit = 30
+range = 20
+speed = 6
+when = "snakeboss_boss_melee"
+special = "tail"
+
+# "a barrage of dark-green orbs": each barrage two clouds (estimate), on the cloud spots nearest the player. Three
+# entries, one for each pair of the six spots (nearest first): her script names them in turn, so four barrages fill the
+# shrine "leaving the tips on the east and west sides clear".
+[[attacks]]
+name = "clouds_near"
+style = "typeless"
+max_hit = 0
+range = 20
+speed = 3
+anim = "snakeboss_attack_acidx3"
+special = "clouds_near"
+
+[[attacks]]
+name = "clouds_mid"
+style = "typeless"
+max_hit = 0
+range = 20
+speed = 3
+anim = "snakeboss_attack_acidx3"
+special = "clouds_mid"
+
+[[attacks]]
+name = "clouds_far"
+style = "typeless"
+max_hit = 0
+range = 20
+speed = 3
+anim = "snakeboss_attack_acidx3"
+special = "clouds_far"
+
+# "Snakelings are monsters that Zulrah will summon during the fight via shooting white orbs" (zulrah_orb).
+[[attacks]]
+name = "orb"
+style = "typeless"
+max_hit = 0
+range = 20
+speed = 3
+anim = "snakeboss_attack_acidx1"
+special = "orb"
+
+[[specials]]
+name = "shot"
+trigger = { passive = true }   # Run by its [[attacks]] entries.
+immediate = true
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ accuracy = true }], as_attack = true }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "zulrah_step" }
+
+[[specials]]
+name = "tail"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+# The 3x3 round the player's tile as she stares (9 tiles, each once): 20-30 typeless after the stare (estimate: 5
+# ticks), and a stun (estimate: 5 ticks). A tail she swung lands though she died meanwhile ("Zulrah's existing attacks
+# will cause damage even after it is killed").
+[[specials.effects]]
+effect = "scatter_strikes"
+params = { count = [9, 9], radius = 1, land_ticks = 5, damage = [20, 30], stun_ticks = 5, lands_after_death = true }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "zulrah_step" }
+
+# Venom clouds: "If a player stands within a cloud's 3x3 area, they will be dealt varying damage per tick"; "they do
+# not envenom the player". Damage 1-5 a tick and 30 ticks of life (estimates). The spots: the island's six 3x3 squares
+# but its east and west tips (the island is x 2262-2274, z 3068-3078; she surfaces round it).
+# Each forms 2 ticks after the barrage (estimate: the orb's flight, like her white orbs). "If Zulrah launches a
+# dark-green orb just as it dives, the venomous cloud will not appear until Zulrah resurfaces": here she dives only
+# once her last attack's 3 ticks are past, so every cloud has formed before she goes under. A cloud still in flight
+# at her death doesn't form: the toolkit's pools never hurt while their boss is dead (every boss), so it would do
+# nothing, and her pools go at her respawn.
+[[specials]]
+name = "clouds_near"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "lasting_pool"
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 1, spread = 1, loc_footprint = true }
+
+[[specials.effects]]
+effect = "lasting_pool"
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 2, spread = 1, loc_footprint = true }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "zulrah_step" }
+
+[[specials]]
+name = "clouds_mid"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "lasting_pool"
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 3, spread = 1, loc_footprint = true }
+
+[[specials.effects]]
+effect = "lasting_pool"
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 4, spread = 1, loc_footprint = true }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "zulrah_step" }
+
+[[specials]]
+name = "clouds_far"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "lasting_pool"
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 5, spread = 1, loc_footprint = true }
+
+[[specials.effects]]
+effect = "lasting_pool"
+params = { loc = "snakeboss_poisoncloud", delay_ticks = 2, ticks = 30, damage = [1, 5], at_nearest = [[2263, 3069], [2266, 3069], [2269, 3069], [2272, 3069], [2263, 3072], [2273, 3072]], nearest = 6, spread = 1, loc_footprint = true }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "zulrah_step" }
+
+[[specials]]
+name = "orb"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "zulrah_orb" }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "zulrah_step" }
+
+# "The ranged and magic attacks will envenom the player unless they miss, even if blocked by a protection prayer".
+[[specials]]
+name = "venom"
+trigger = { on_attack_percent = 100, needs_hit = true }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "zulrah_venom" }
+
+[arena]
+# The shrine: the U-shaped island and the swamp round it (plane 0); she surfaces at four spots round it. Wiki
+# Tile markers/Zulrah: the player lands at 2268,3069. Boarding is zulrah/ZulAndra.kt's (BossEntryOverrides
+# "zulrah": Regicide to Port Tyras, the high priestess's consent, once).
+area = [[2250, 3055], [2285, 3085], 0]
+spawn = [2266, 3072, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = ["snakeboss_boat_1op", "snakeboss_boat_2ops"], op = "Board", land = [2268, 3069, 0] }
+# "A Zul-andra teleport scroll will also be dropped near the player, which cannot be picked up but can be used to
+# return to Zul-Andra": her script places it at a kill.
+exit = { kind = "loc_op", target = "snakeboss_exit", op = "Read", land = [2205, 3056, 0] }
+safe_logout = [2205, 3056, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+# Infobox: immunecannon = No.
+cannon = true
+
+[drops]
+table = "2042"
+
+[tips]
+lines = [
+  "Green Zulrah attacks with Ranged, blue mostly with Magic: pray against each, and swap on every attack of her green \"Jad\" phase.",
+  "Red Zulrah stares at your tile, then whips her tail there: step two tiles away.",
+  "Her four rotations are fixed; stay out of the venom clouds and kill the snakelings.",
+]

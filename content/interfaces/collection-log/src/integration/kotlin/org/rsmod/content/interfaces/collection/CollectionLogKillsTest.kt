@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.KillCounts
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -29,6 +30,15 @@ class CollectionLogKillsTest {
         runGameTest(CollectionLogScript::class) {
             kill("goblin_armed")
             assertEquals(1, player.collectionLog.kills["goblin"]) { "kills: ${player.collectionLog.kills}" }
+        }
+
+    /** A form a registered filter keeps out (Dragon Slayer II's Vorkath beside the boss's) counts nowhere. */
+    @Test
+    fun GameTestState.`a kill a kill-count filter refuses isn't counted`() =
+        runGameTest(CollectionLogScript::class) {
+            KillCounts.register { it.type.internalName != "goblin_armed" }
+            kill("goblin_armed")
+            assertEquals(null, player.collectionLog.kills["goblin"]) { "kills: ${player.collectionLog.kills}" }
         }
 
     private fun GameTestScope.kill(name: String) {

@@ -16,6 +16,7 @@ import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.events.BossEntryOverrides
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
@@ -120,8 +121,10 @@ constructor(
         }
         // Spawn hooks for every spec, [arena] or not (a world boss's respawn resets his counts too).
         BossArenas.install(arenas, ::enter, all = loaded)
+        bindTravel(arenas)
         for (spec in arenas) {
             bindEntry(spec)
+            BossEntryOverrides.setEntry(spec.key) { enterVia(spec, claimOverride = false) }
             bindPeek(spec)
             bindNotices(spec)
             bindHeal(spec)
@@ -218,6 +221,41 @@ constructor(
     private data class StandIn(val key: String, val at: CoordGrid, val from: UnpackedLocType?, val into: UnpackedLocType, val angle: Int)
 
     private val locsByName: Map<String?, UnpackedLocType> by lazy { locTypes.values.associateBy { it.internalName } }
+
+    /*
+     * Travel and refusal (BossTravel): `[[arena.travel]]` rows become claims on OpInterceptors (nothing bound to the
+     * npc or loc); `refuse` is read by [enterVia].
+     */
+
+    /** Spec key -> its entry refusal: the range, and the line. */
+    private val refusals = HashMap<String, Pair<BossTravel.ResolvedRange, String>>()
+
+    private val travelTypes by lazy {
+        val npcs = npcTypes.values.associateBy { it.internalName }
+        val varbits = varBitTypes.values.associateBy { it.internalName }
+        BossTravel.Types(
+            npc = { npcs[it] },
+            npcById = { npcTypes.types[it] },
+            loc = { locsByName[it] },
+            locById = { locTypes.types[it] },
+            varbit = { varbits[it] },
+        )
+    }
+
+    /** Every spec's rows in one npc claim and one loc claim: OpInterceptors keeps one interceptor per class. */
+    private fun bindTravel(specs: List<BossSpec>) {
+        refusals.clear()
+        val npc = LinkedHashMap<String, List<BossTravel.Route>>()
+        val loc = LinkedHashMap<String, List<BossTravel.Route>>()
+        for (spec in specs) {
+            BossTravel.resolveRefusal(spec, travelTypes)?.let { refusals[spec.key] = it }
+            val routes = BossTravel.resolve(spec, travelTypes)
+            routes.filter { it.locId == null }.takeIf { it.isNotEmpty() }?.let { npc[spec.key] = it }
+            routes.filter { it.locId != null }.takeIf { it.isNotEmpty() }?.let { loc[spec.key] = it }
+        }
+        if (npc.isNotEmpty()) OpInterceptors.register(BossTravel.NpcClaim(npc.keys.joinToString(), npc.values.flatten()))
+        if (loc.isNotEmpty()) OpInterceptors.register(BossTravel.LocClaim(loc.keys.joinToString(), loc.values.flatten()))
+    }
 
     private fun standIn(row: BossArenas.StandInRow): StandIn {
         fun loc(name: String): UnpackedLocType = locsByName[name] ?: error("boss spec ${row.key}: no loc '$name'")
@@ -448,9 +486,16 @@ constructor(
             else -> emptyList()
         }
 
-    private suspend fun ProtectedAccess.enterVia(spec: BossSpec) {
+    private suspend fun ProtectedAccess.enterVia(spec: BossSpec, claimOverride: Boolean = true) {
         // A quest that still needs the entry (Ides of Milk's pen gate before Brutus is beaten).
-        if (BossEntryOverrides.claim(spec.key, this)) return
+        if (claimOverride && BossEntryOverrides.claim(spec.key, this)) return
+        // `refuse`: inside its range the entry gives its line and nothing else (it only reads).
+        refusals[spec.key]?.let { (range, line) ->
+            if (range.holds(player)) {
+                mes(line)
+                return
+            }
+        }
         if (!meetsRequirements(player, spec)) {
             mes("You aren't ready to face ${spec.display} yet.")
             return

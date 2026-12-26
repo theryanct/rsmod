@@ -107,9 +107,11 @@ constructor(private val objTypes: ObjTypeList, private val eventBus: EventBus) :
                 hitSpotHeight = 124,
                 hitSound = synths.crumble_hit,
             )
+            // Published before the hit is queued: a target's hit modifier (Vorkath's spawn dies to the first landed
+            // cast) runs as the hit is queued, so it must already know the cast landed.
+            eventBus.publish(SpellHitEvent(player, target, spell))
             val hit = manager.queueMagicHit(this, target, spell, damage, clientDelay, serverDelay)
             manager.giveCombatXp(this, target, attack, hit.damage)
-            eventBus.publish(SpellHitEvent(player, target, spell))
             manager.continueCombatIfAutocast(this, target)
         }
     }

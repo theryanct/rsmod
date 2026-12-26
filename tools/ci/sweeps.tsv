@@ -39,6 +39,7 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	KaruulmHeatTest	the Karuulm dungeon's heat on a few tiles, with and without the boots, in the world with every script; what it names leads to it
 -	-	DerangedArchaeologistRouteTest	the way through the Tar Swamp and over the trunk to the Deranged archaeologist, a fight with him and back, and his lair's shape, in the world with every script; what it names leads to it
 -	-	LeviathanRouteTest	the Leviathan's arena on the Scar's island on the real map: closed, the pool holding it, the abyssal pathfinder's corners and clockwise loop walkable; what it names leads to it
+-	-	VorkathStrictRouteTest	Torfinn's boat from Rellekka to Ungael, the ice chunks, a real kill of Vorkath with his bomb, acid and spawn played, his loot and the boat back, after a relog and a death, and the quest's refusal at the chunks, in the world with every script; what it names leads to it
 -	-	WeissBoatTest	Larry's boat to Weiss in the world with every script; what it names leads to it
 -	-	MelzarMazeDoorsTest	the maze's colour doors in the world with every script; what it names leads to it
 -	-	RfdRealFightsTest	looks up its spawns by names that stand in the test
@@ -54,3 +55,4 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	StrictWalkHauntedMineTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkLostTribeHamTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkTempleOfIkovTest	one walk in the world with every script; what it names leads to it
+-	-	ZulrahStrictRouteTest	the boat from Zul-Andra to Zulrah, a real kill with each of her forms fought, her loot and the way back, in the world with every script; what it names leads to it

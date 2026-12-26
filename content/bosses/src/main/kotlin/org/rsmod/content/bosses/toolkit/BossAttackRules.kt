@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses.toolkit
 
+import org.rsmod.api.combat.DragonfireRules
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.SpecAttack
@@ -330,6 +331,15 @@ public object BossAttackRules {
             }
             val breathes = special?.effects?.any { it.effect == "dragonfire" } == true
             if (breathes && attack.style != "dragonfire") problems += "attack ${attack.name}: the effect dragonfire needs style dragonfire"
+            // A fire named by family (an npc not in dragonfire.tsv) must not fall back to the shared dragon anim.
+            val family = special?.effects?.firstOrNull { it.effect == "dragonfire" }?.params?.get("family")?.toString()
+            if (family != null) {
+                if (!DragonfireRules.breathesFamily(family)) {
+                    problems += "attack ${attack.name}: unknown dragonfire family '$family'"
+                } else if (attack.anim == null) {
+                    problems += "attack ${attack.name}: a dragonfire family needs the attack's own anim"
+                }
+            }
             if (spec.questBoss && attack.style == "dragonfire" && !breathes) {
                 problems += "attack ${attack.name}: style dragonfire needs a special with the effect dragonfire"
             }
@@ -357,6 +367,7 @@ public object BossAttackRules {
         problems += hurtLessProblems(spec.npc)
         problems += shieldProblems(spec)
         problems += flatArmourProblems(spec)
+        problems += BossTravel.problems(spec)
         if (spec.startsItself && !spec.questBoss) problems += "starts_itself needs a quest_boss: the boss engine starts the others"
         spec.npc.sight?.let { tiles ->
             if (!spec.questBoss) problems += "sight needs a quest_boss: the boss engine doesn't read it"
@@ -949,7 +960,7 @@ public object BossAttackRules {
         mapOf(
             "hits" to setOf("hits", "lands_one_in", "as_attack", "chain"),
             "hook" to setOf("name"),
-            "dragonfire" to emptySet(),
+            "dragonfire" to setOf("family"),
             "charge" to setOf("anim", "tiles", "damage", "damage_percent", "repeats"),
             "aoe_tiles" to setOf("anim", "damage", "damage_percent", "repeats"),
             "aoe_target" to
@@ -967,8 +978,9 @@ public object BossAttackRules {
             "qte" to
                 setOf("interface", "model", "varbit", "fewest", "most", "window_ticks", "damage", "setup_script", "fade_script", "message", "escape_message", "fail_message"),
             "prayers_off" to setOf("message"),
-            "scatter_strikes" to setOf("count", "radius", "land_ticks", "damage", "spotanim", "style", "prayer_blocks"),
-            "lasting_pool" to setOf("loc", "delay_ticks", "ticks", "damage", "at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent"),
+            "scatter_strikes" to setOf("count", "radius", "land_ticks", "damage", "spotanim", "style", "prayer_blocks", "stun_ticks", AoeTarget.LANDS_AFTER_DEATH),
+            "lasting_pool" to
+                setOf("loc", "delay_ticks", "ticks", "damage", "at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent", "loc_footprint"),
             "breakable_blocks" to setOf("npc", "count", "radius", "ticks", "heal", "message", "pool"),
             "entangle" to setOf("ticks", "damage", "loosen", "projectile", "spotanim", "message", "loosen_message", "free_message"),
         )
