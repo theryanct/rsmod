@@ -4,6 +4,7 @@ package org.rsmod.content.quests.playthrough
 
 import it.unimi.dsi.fastutil.shorts.ShortArrayList
 import jakarta.inject.Inject
+import java.util.concurrent.ConcurrentHashMap
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -16,6 +17,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -27,6 +29,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.type.obj.Wearpos
@@ -61,7 +64,7 @@ class ZulrahStrictRouteTest {
         runPlaythrough(
             // Her shrine marked multi as the live boot marks it (ZulrahMultiwayScript): without it her snakelings lock her
             // out of the fight at her South spot and wherever a snakeling is the player's latest attacker.
-            playthrough(COOKS_ASSISTANT, CooksAssistant::class, ZulrahMultiwayScript::class) {
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, ZulrahMultiwayScript::class, ZulrahDamageScript::class) {
                 // Wiki "Zulrah": Regicide's start, to Port Tyras (Zul-Andra's boat checks it).
                 completeOtherQuest(REGICIDE)
                 setVarp("option_nodef", 1)
@@ -169,7 +172,8 @@ class ZulrahStrictRouteTest {
 
         fun story(): String =
             "tails $tails (stepped from all but $tailHits), cloud steps $cloudSteps, held $held; she is ${boss.visType.internalName} at ${boss.coords}, " +
-                "phases ${zul.forms}, attacks ${zul.attacks}, diving ${zul.diving}; player at ${scope.player.coords} with ${scope.player.hitpoints}"
+                "phases ${zul.forms}, attacks ${zul.attacks}, diving ${zul.diving}; player at ${scope.player.coords} with ${scope.player.hitpoints}; " +
+                "damage taken by source: ${ZulrahDamageScript.story()}"
 
         /** Strategies: Missiles against green (and its Jad phase's ranged), Magic against tanzanite and the Jad phase's magic. */
         fun prayer(npc: Npc): String =
@@ -339,6 +343,32 @@ internal const val ZULRAH_MULTI = "Zulrah"
  * boot does from the cache (as AraxxorMultiwayScript: a tile that holds exactly multiway is left, anything else fails);
  * [multi] reads it back as the combat scripts do.
  */
+/**
+ * What hurt the player on the route, by source: the npc's form (or none: venom) and the hit's type, each hit as it was
+ * queued. Read for the route's story; it changes no hit. The modifier list is rebuilt with each test world.
+ */
+class ZulrahDamageScript @Inject constructor(private val npcs: NpcList) : PluginScript() {
+    override fun ScriptContext.startup() {
+        taken.clear()
+        counts.clear()
+        PlayerHitModifiers.register { _ ->
+            val source = if (isFromNpc) sourceSlot?.let { npcs[it] }?.visType?.internalName ?: "npc gone" else "no npc"
+            val key = "$source ${type.name.lowercase()}"
+            taken.merge(key, damage, Int::plus)
+            counts.merge(key, 1, Int::plus)
+        }
+    }
+
+    companion object {
+        private val taken: MutableMap<String, Int> = ConcurrentHashMap()
+        private val counts: MutableMap<String, Int> = ConcurrentHashMap()
+
+        /** e.g. "snakeboss_minion_melee melee 120 in 14 hits", the most first. */
+        fun story(): String =
+            taken.entries.sortedByDescending { it.value }.joinToString { (key, total) -> "$key $total in ${counts[key]} hits" }
+    }
+}
+
 class ZulrahMultiwayScript @Inject constructor(private val index: AreaIndex) : PluginScript() {
     override fun ScriptContext.startup() {
         val id = listOf(areas.multiway.id.toShort())

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.combat.commons.styles.RangedAttackStyle
 import org.rsmod.api.combat.commons.types.RangedAttackType
@@ -228,11 +229,14 @@ class ZulrahFightTest {
             var maxQueued = 0
             var venomed = false
             val spent = ArrayList<String>()
+            val trace = ArrayDeque<String>()
             var ticks = 0
             while (fight.forms.size <= expected.size && ticks < CYCLE_TICKS) {
                 val phase = fight.phase
                 val before = fight.stepIndex
                 tick()
+                trace.addLast(traceLine(boss, fight, ticks + 1))
+                if (trace.size > TRACE_TICKS) trace.removeFirst()
                 if (player.isVenomed) {
                     venomed = true
                     player.cureVenom()
@@ -245,7 +249,10 @@ class ZulrahFightTest {
                 lastAttacks = fight.attacks
                 if (fight.phase !== phase) spent += "${phase.form}/${phase.spot}:$before of ${phase.steps.size}"
             }
-            check(fight.forms.size > expected.size) { "after $ticks ticks she surfaced ${fight.forms.size} times: ${fight.forms}; spent $spent" }
+            check(fight.forms.size > expected.size) {
+                "after $ticks ticks she surfaced ${fight.forms.size} times: ${fight.forms}; spent $spent; her last ${trace.size} ticks:\n" +
+                    trace.joinToString("\n")
+            }
             val surfaced = fight.forms.take(expected.size)
             check(surfaced == expected.map { it.form }) { "forms $surfaced, the rotation's ${expected.map { it.form }}" }
             check(spent.take(expected.size).withIndex().all { (i, s) -> s.endsWith(":${expected[i].steps.size} of ${expected[i].steps.size}") }) {
@@ -257,6 +264,38 @@ class ZulrahFightTest {
             script().end(fight)
             advance(ticks = QUEUE_DRAIN)
             check(queued(deps) == 0) { "${queued(deps)} entries left on the world queue after her fight ended" }
+        }
+
+    /**
+     * Straight into rotation 1's Jad phase (Green at West) by her own surfacing: her fight's state set as if the phase
+     * before it had just ended under water (no switch in her script). Two of its attacks follow, one step each. With the
+     * whole rotation's test this tells a stall in the phase itself from one in the way she gets there.
+     */
+    @Test
+    fun GameTestState.`straight into the jad phase at west she makes its attacks`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            val jad = ZulrahScript.ROTATIONS[0][JAD_PHASE]
+            check(jad.form == ZulrahScript.Form.Green && jad.spot == ZulrahScript.Spot.West) { "rotation 1's phase $JAD_PHASE is ${jad.form}/${jad.spot}" }
+            // Her fight under way first (her opening's first barrage): she has the player as her target.
+            advanceUntil({ topUp(); fight.attacks >= 1 && fight.target === player }, timeoutTicks = FIRST_ATTACK) { "no first attack: ${state(boss)}" }
+            fight.rotation = 0
+            fight.phaseIndex = JAD_PHASE - 1
+            fight.spent = false
+            fight.diving = true
+            fight.surfaceAt = 0
+            val trace = ArrayDeque<String>()
+            var ticks = 0
+            while (!(fight.phase === jad && fight.stepIndex >= 2) && ticks++ < JAD_WAIT) {
+                tick()
+                if (player.isVenomed) player.cureVenom()
+                trace.addLast(traceLine(boss, fight, ticks))
+                if (trace.size > TRACE_TICKS) trace.removeFirst()
+            }
+            check(fight.phase === jad && boss.coords == ZulrahScript.Spot.West.grid) { "she didn't surface into the Jad phase at West: ${state(boss)}" }
+            check(fight.stepIndex >= 2) { "in the Jad phase at West ${fight.stepIndex} attacks in $JAD_WAIT ticks; her last ${trace.size} ticks:\n" + trace.joinToString("\n") }
         }
 
     /** Nobody in reach of her attack: no attack, so no step; back in reach, the same step comes next. */
@@ -288,7 +327,9 @@ class ZulrahFightTest {
         }
 
     /**
-     * Her tail: the 3x3 round the player's tile as she swings, all 9 tiles. Her red phase opens with two tails, 6 ticks
+     * Her tail: the 3x3 round the player's tile as she swings, all 9 tiles. The toolkit's scatter_strikes leaves out
+     * tiles nobody can stand on (swamp, her body) and keeps the player's own, so all 9 only where the whole 3x3 is
+     * island: [SAFE] is such a tile on the real map. Her red phase opens with two tails, 6 ticks
      * apart (her speed), each landing 5 ticks after she swings. As the first swings the player walks (a real click) two
      * tiles out: no hit, no stun, and its 3x3 stays where they stood. Through the second they stay: one hit of 20-30
      * and its stun, which holds them where they are (a click to walk on doesn't move them).
@@ -371,7 +412,12 @@ class ZulrahFightTest {
                     check(took in TAIL_MIN..TAIL_MAX && stunned) { "her tail after her kill: took $took, stunned=$stunned, in the world=${boss.isSlotAssigned}" }
                 }
                 player.teleport(SAFE_LOGOUT)
-                advance(ticks = RESET_TICKS)
+                // The arena keeps a dying boss through his death (up to 30 ticks) before its reset takes him: until then
+                // an entry finds her still there (live she would rise again by her respawn). The next round enters once
+                // she is gone.
+                advanceUntil({ deps.npcs.none { it.type.internalName == MAIN && it.isSlotAssigned } }, timeoutTicks = ARENA_DEATH_WAIT) {
+                    "gone=$gone: she was still in the world ${ARENA_DEATH_WAIT} ticks after the player left"
+                }
             }
         }
 
@@ -685,6 +731,16 @@ class ZulrahFightTest {
             "player at ${player.coords} with ${player.hitpoints}"
     }
 
+    /** One tick of her, for a stalled phase's failure message: what her next attack waits for. */
+    private fun GameTestScope.traceLine(boss: Npc, fight: ZulrahScript.Fight, tick: Int): String {
+        val interaction = boss.interaction
+        return "t$tick ${fight.phase.form}/${fight.phase.spot} step ${fight.stepIndex}/${fight.phase.steps.size} spent=${fight.spent} " +
+            "diving=${fight.diving} next=${BossAttackLimits.of(boss)} vis=${boss.visType.internalName} at ${boss.coords} " +
+            "interaction=${interaction?.javaClass?.simpleName} ap=${interaction?.apRange} held=${NpcApRanges[boss]} " +
+            "mode=${boss.mode} delay=${boss.actionDelay - boss.currentMapClock} apart=${NpcAttackChoosers.tilesApart(boss, player)} " +
+            "player ${player.coords} hp ${player.hitpoints} snakelings ${fight.snakelings.size}"
+    }
+
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
     }
@@ -726,20 +782,31 @@ class ZulrahFightTest {
         const val DIVE_WAIT = 30
         /** A whole rotation: 75 attacks of speed 3 (the tail 6), 11 dives, with room. */
         const val CYCLE_TICKS = 900
+        /** How many of her last ticks a stalled phase's failure message shows. */
+        const val TRACE_TICKS = 30
+        /** Her rotation 1 Jad phase (Green at West): its index in ZulrahScript.ROTATIONS[0]. */
+        const val JAD_PHASE = 7
+        /** From her surfacing into the Jad phase to two of its attacks (speed 3), with room. */
+        const val JAD_WAIT = 40
         /** The longest delay her moves put on the world queue (the tail's 5), with room. */
         const val QUEUE_DRAIN = 8
         const val DEATH_TICKS = 20
         /** The arena's inside check (4 ticks) and its reset, with room. */
         const val RESET_TICKS = 8
+        /** BossArena's wait for a dying on_entry boss (DEATH_WAIT_TICKS 30) and its reset, with room. */
+        const val ARENA_DEATH_WAIT = 40
         const val LOOT_RADIUS = 2
         val ZONES_X = listOf(2248, 2256, 2264, 2272, 2280)
         val ZONES_Z = listOf(3048, 3056, 3064, 3072, 3080)
         /** specs/zulrah.toml: the safe logout and the exit's landing, at Zul-Andra. */
         val SAFE_LOGOUT = CoordGrid(2205, 3056, 0)
-        /** On the island south of her middle spot, off every cloud (specs/zulrah.toml at_nearest, spread 1). */
-        val SAFE = CoordGrid(2268, 3071, 0)
-        /** Two tiles east of [SAFE]: out of a tail's 3x3 round it, off every cloud, not under her. */
-        val DODGE = CoordGrid(2270, 3071, 0)
+        /**
+         * On the island's west arm (real map: x 2262-2264 at z 3071-3077), its whole 3x3 island too, off every cloud
+         * (specs/zulrah.toml at_nearest, spread 1). Not south of her middle spot: row 3071 there is swamp.
+         */
+        val SAFE = CoordGrid(2263, 3075, 0)
+        /** Two tiles north of [SAFE], on the arm: out of a tail's 3x3 round it, off every cloud, not under her. */
+        val DODGE = CoordGrid(2263, 3077, 0)
 
         /** Wiki "Zulrah/Strategies", Rotations: each phase's form (Serpentine, Magma, Tanzanite) and spot. */
         val WIKI_ROTATIONS =
