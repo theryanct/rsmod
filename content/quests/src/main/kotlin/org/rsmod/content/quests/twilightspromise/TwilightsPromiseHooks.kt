@@ -128,8 +128,11 @@ constructor(
         // Primio's Travel at Fortis: straight back to Varrock. (Regulus' there, and his Talk-to when no quest wants the
         // player, are Ethically Acquired Antiquities'.)
         onOpNpc1(TpNpcs.primio_fortis) { telejump(VARROCK_LANDING) }
-        // The Varrock Regulus' Travel (after the first trip) and Primio's.
-        onOpNpc3(TpNpcs.regulus_varrock) { if (bit(TpVarBits.first_travel) >= FIRST_TRIP_DONE) telejump(FORTIS_LANDING) }
+        // The Varrock Regulus' Travel and Primio's. Before the first trip the cache shows neither (Regulus is Talk-to
+        // only, Primio has no op): a Travel sent anyway gets Regulus' first-trip talk, as his Talk-to does.
+        onOpNpc3(TpNpcs.regulus_varrock) {
+            if (bit(TpVarBits.first_travel) >= FIRST_TRIP_DONE) telejump(FORTIS_LANDING) else regulusVarrock(it.npc)
+        }
         onOpNpc1(TpNpcs.primio_varrock) { if (bit(TpVarBits.first_travel) >= FIRST_TRIP_DONE) telejump(FORTIS_LANDING) }
         // Thieving owns the citizen's Pickpocket (on the visible child); the quest claims it only while it wants the amulet.
         OpInterceptors.register(CitizenPickpocketClaim())
