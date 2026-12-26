@@ -113,12 +113,12 @@ constructor(
 
     /** Authored: the fixed damage of each round, on deck tiles of the ship. */
     private val rounds: List<Map<CoordGrid, Damage>> =
-        listOf(
-            mapOf(deck(1697, 5535) to leak, deck(1695, 5538) to fire),
-            mapOf(deck(1696, 5540) to mast, deck(1698, 5537) to starboardWarrior),
-            mapOf(deck(1695, 5531) to leak, deck(1697, 5541) to fire, deck(1693, 5535) to portWarrior),
-            mapOf(deck(1696, 5532) to mast, deck(1697, 5530) to fire, deck(1695, 5542) to leak, deck(1698, 5531) to starboardWarrior),
-        )
+        ROUND_TILES.zip(
+            listOf(listOf(leak, fire), listOf(mast, starboardWarrior), listOf(leak, fire, portWarrior), listOf(mast, fire, leak, starboardWarrior))
+        ) { tiles, damage ->
+            check(tiles.size == damage.size) { "DS2: a round's tiles and damage differ" }
+            tiles.zip(damage).toMap()
+        }
 
     // transient: a voyage is one sitting; leaving the ship in any way only means starting it over.
     @Volatile private var sailing: Sailing? = null
@@ -144,6 +144,7 @@ constructor(
         onPlayerLogin { ashore(player) }
         playerDeath.registerRespawn { player -> if (onDeck(player.coords)) Ds2Ungael.RELLEKKA else null }
         playerDeath.registerReset { player -> leaveShip(player) }
+        live = this@Ds2Voyage
     }
 
     /* Torfinn */
@@ -172,13 +173,9 @@ constructor(
             mes("You need $needed free inventory ${if (needed == 1) "space" else "spaces"} to join the fleet.")
             return
         }
-        val current = sailing
-        if (current != null && current.owner != player.ownerKey) {
-            if (sailorAboard(current)) {
-                mes(BUSY)
-                return
-            }
-            free(current)
+        if (busyFor(player)) {
+            mes(BUSY)
+            return
         }
         leaveShip(player)
         val ship = Sailing(player.ownerKey)
@@ -271,6 +268,22 @@ constructor(
 
     private fun ProtectedAccess.mine(): Boolean = sailing?.owner == player.ownerKey
 
+    /**
+     * Whether another player sails now, so [player] can't board. A sailing whose player has left it (a teleport, or
+     * offline) is freed here, so the ship is [player]'s to take.
+     */
+    internal fun busyFor(player: Player): Boolean {
+        val current = sailing ?: return false
+        if (current.owner == player.ownerKey) return false
+        if (sailorAboard(current)) return true
+        free(current)
+        return false
+    }
+
+    /** Someone sails now (tests). */
+    internal val sailingNow: Boolean
+        get() = sailing != null
+
     /** The sailing's player is online, on the deck, and still at the voyage. */
     private fun sailorAboard(ship: Sailing): Boolean {
         val sailor = players.firstOrNull { it.ownerKey == ship.owner } ?: return false
@@ -332,6 +345,9 @@ constructor(
         /** Authored (not Wiki: the ship is an instance there). */
         const val BUSY: String = "The fleet is already sailing with someone aboard. Try again in a moment."
 
+        /** The running script (tests). */
+        @Volatile internal var live: Ds2Voyage? = null
+
         private const val LIFETIME = 6000
         private const val ROUND_GAP = 2
         private const val SHOUT_TICKS = 3
@@ -340,13 +356,31 @@ constructor(
 
         fun onDeck(coords: CoordGrid): Boolean = coords.level == SHIP_LEVEL && coords.x in SHIP_X && coords.z in SHIP_Z
 
-        /** The crates' tiles are the cache map's (square 26,86); what each gives is the Wiki's. */
+        /**
+         * The crates' tiles, the cache map's (square 26,86: the hammers', the water's, the paste's, the potions'); what
+         * each gives is the Wiki's.
+         */
+        internal val CRATE_AT: List<CoordGrid> = listOf(deck(1697, 5543), deck(1695, 5529), deck(1697, 5529), deck(1695, 5543))
+
+        /**
+         * Authored: each round's damaged tiles on the deck (the masts and warriors on the map's own, which get them back).
+         * Round 1 a leak and a fire; 2 a mast and the starboard warrior; 3 a leak, a fire and the port warrior; 4 a mast,
+         * a fire, a leak and the starboard warrior.
+         */
+        internal val ROUND_TILES: List<List<CoordGrid>> =
+            listOf(
+                listOf(deck(1697, 5535), deck(1695, 5538)),
+                listOf(deck(1696, 5540), deck(1698, 5537)),
+                listOf(deck(1695, 5531), deck(1697, 5541), deck(1693, 5535)),
+                listOf(deck(1696, 5532), deck(1697, 5530), deck(1695, 5542), deck(1698, 5531)),
+            )
+
         private val CRATES by lazy {
             listOf(
-                Crate(Ds2VoyageLocs.hammers, Ds2VoyageLocs.hammers_map, deck(1697, 5543), Ds2VoyageObjs.hammer, 1, "a hammer"),
-                Crate(Ds2VoyageLocs.water, Ds2VoyageLocs.water_map, deck(1695, 5529), Ds2VoyageObjs.water, 1, "a water container"),
-                Crate(Ds2VoyageLocs.paste, Ds2VoyageLocs.paste_map, deck(1697, 5529), Ds2VoyageObjs.paste, SUPPLIES, "some swamp paste"),
-                Crate(Ds2VoyageLocs.potions, Ds2VoyageLocs.potions_map, deck(1695, 5543), Ds2VoyageObjs.potion, SUPPLIES, "some revitalisation potions"),
+                Crate(Ds2VoyageLocs.hammers, Ds2VoyageLocs.hammers_map, CRATE_AT[0], Ds2VoyageObjs.hammer, 1, "a hammer"),
+                Crate(Ds2VoyageLocs.water, Ds2VoyageLocs.water_map, CRATE_AT[1], Ds2VoyageObjs.water, 1, "a water container"),
+                Crate(Ds2VoyageLocs.paste, Ds2VoyageLocs.paste_map, CRATE_AT[2], Ds2VoyageObjs.paste, SUPPLIES, "some swamp paste"),
+                Crate(Ds2VoyageLocs.potions, Ds2VoyageLocs.potions_map, CRATE_AT[3], Ds2VoyageObjs.potion, SUPPLIES, "some revitalisation potions"),
             )
         }
 

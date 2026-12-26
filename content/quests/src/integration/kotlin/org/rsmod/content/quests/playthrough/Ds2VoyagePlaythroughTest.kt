@@ -1,0 +1,272 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
+import org.rsmod.content.quests.dragonslayer2.Ds2Forge
+import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
+import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
+import org.rsmod.game.hit.HitType
+import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.RouteFinding
+
+/**
+ * Dragon Slayer II's voyage to Ungael (170 -> 180), strict (every live script), on Brundt's ship where the map has it:
+ * one sailing at a time, freed on every way off it. Its own class and sweeps row, apart from DragonSlayerIIPlaythroughTest's
+ * chapters, whose helpers and tiles it uses.
+ *
+ * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class Ds2VoyagePlaythroughTest {
+    @BeforeEach
+    fun openRelease() {
+        DragonSlayerII.Ds2Release.open = true
+    }
+
+    @AfterEach
+    fun reset() {
+        DragonSlayerII.Ds2Release.open = false
+        PlaythroughMode.reset()
+    }
+
+    /** The voyage: no, a chat closed early, then the crates, four rounds of damage, the crash; the wreck a checkpoint. */
+    @Test
+    fun GameTestState.`dragon slayer ii the voyage to ungael (stage set by hand)`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                // Saying no, or closing the chat before answering, leaves you on the dock.
+                talk(TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("No thank you."))
+                expectHeard("Do you want to go to the fleet?")
+                expectState(DragonSlayerII.TO_THE_FLEET)
+                talkAndClose(TORFINN_NPC, closeAfter = 1, at = DragonSlayerIIPlaythroughTest.TORFINN)
+                expectState(DragonSlayerII.TO_THE_FLEET)
+                timedRun("a logout at sea puts the player ashore") {
+                    board()
+                    // Nothing is fixed without its tool.
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectMessage("You need some swamp paste to fill the leak.")
+                    takeCrates()
+                    // Round 1, by the click and by using the item.
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectMessage("You fill the leak.")
+                    locNearPlayer("ds2_viking_ship_fire", use = "ds2_water_container")
+                    expectMessage("You douse the fire.")
+                    expectCarrying("ds2_water_container")
+                    idle(ROUND_TICKS)
+                    // Round 2.
+                    locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
+                    expectMessage("You repair the mast.")
+                    locNearPlayer("ds2_viking_ship_soldier_hurt", op = "Heal")
+                    expectMessage("You heal the warrior.")
+                    idle(ROUND_TICKS)
+                    // Round 3.
+                    locNearPlayer("ds2_viking_ship_leak", use = "ds2_swamppaste")
+                    locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+                    locNearPlayer("ds2_viking_ship_soldier_hurt_m", use = "ds2_potion")
+                    idle(ROUND_TICKS)
+                    // Round 4: still at sea until the last one.
+                    locNearPlayer("ds2_viking_ship_mast_broken", use = "hammer")
+                    locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectState(Ds2Voyage.VOYAGE)
+                    locNearPlayer("ds2_viking_ship_soldier_hurt", op = "Heal")
+                    expectHeard("Time to wake up")
+                    expectHeard("I'll cover the rear.")
+                    expectState(Ds2Voyage.WRECKED)
+                    expectNear(Ds2Voyage.WRECK, radius = 0, walkable = true)
+                }
+                expectShipFree()
+                // The wreck is a checkpoint: a logout keeps you there, and Torfinn takes you back to it.
+                relogHere()
+                expectState(Ds2Voyage.WRECKED)
+                expectNear(Ds2Voyage.WRECK, radius = 0)
+                standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = true)
+                talk(TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
+                expectNear(Ds2Voyage.WRECK, radius = 0)
+                expectState(Ds2Voyage.WRECKED)
+            }
+        )
+    }
+
+    /** A logout at sea: ashore by Torfinn at 175, the ship free, and the next voyage a whole ship again. */
+    @Test
+    fun GameTestState.`dragon slayer ii a logout on the voyage starts it over (stage set by hand)`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                timedRun("the voyage starts over after a logout") {
+                    board()
+                    locNearPlayer("ds2_viking_ship_paste", op = "Take")
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectMessage("You fill the leak.")
+                    // Not relogHere: that puts the player back aboard afterwards.
+                    relog()
+                    expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                    expectState(Ds2Voyage.VOYAGE)
+                    expectShipFree()
+                    // The paste is still carried, so three free spaces are enough now.
+                    board()
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectMessage("You fill the leak.")
+                }
+            }
+        )
+    }
+
+    /** A death at sea: back by Torfinn, the ship free. */
+    @Test
+    fun GameTestState.`dragon slayer ii a death on the voyage frees the ship (stage set by hand)`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                timedRun("a death at sea") {
+                    board()
+                    server("a hit nobody survives") { player -> player.queueHit(1, HitType.Typeless, FATAL) }
+                    idle(DEATH_TICKS)
+                    expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                    expectState(Ds2Voyage.VOYAGE)
+                    expectShipFree()
+                }
+            }
+        )
+    }
+
+    /**
+     * One sailing at a time: a second player is told it is busy while the first is aboard; once the first has gone by a
+     * teleport, the ship is free for the second.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii a second player is told the fleet is busy (stage set by hand)`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                timedRun("a second player at the docks") {
+                    board()
+                    server("a second player at Torfinn while the first sails") { _ ->
+                        val other = checkNotNull(world).registerPlayer(DragonSlayerIIPlaythroughTest.TORFINN.translate(1, -1), uuid = OTHER_UUID)
+                        val voyage = checkNotNull(Ds2Voyage.live) { "the voyage's script isn't running" }
+                        check(voyage.busyFor(other)) { "the second player could board while the first sails" }
+                    }
+                    // A teleport off the deck: the ship is free the next time anyone asks.
+                    standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = true)
+                    server("the first player gone by a teleport") { _ ->
+                        val other = checkNotNull(checkNotNull(world).playerList.firstOrNull { it.uuid == OTHER_UUID }) { "no second player" }
+                        val voyage = checkNotNull(Ds2Voyage.live) { "the voyage's script isn't running" }
+                        check(!voyage.busyFor(other)) { "the ship stayed busy after its sailor teleported off" }
+                        check(!voyage.sailingNow) { "the ship wasn't freed" }
+                    }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /** Wiki: "you need 4 free inventory spaces". */
+    @Test
+    fun GameTestState.`dragon slayer ii no voyage without four free spaces (stage set by hand)`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                give("logs", FILL_INV)
+                talk(TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
+                expectMessage("You need 4 free inventory spaces to join the fleet.")
+                expectState(DragonSlayerII.TO_THE_FLEET)
+                expectNear(DragonSlayerIIPlaythroughTest.TORFINN, radius = 2)
+                expectShipFree()
+            }
+        )
+    }
+
+    /**
+     * The ship is a real place: level 1 of square 26,86 is loaded, the tile you board on walks to a tile beside each
+     * crate and each damaged part, the map's crates (the kind without Take) are on their tiles, and the deck doesn't lead
+     * off the ship (open air counts as walkable, so a route off it would mean the level is wrong).
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii brundt's ship is on the map where the voyage puts you`() = runAdvancedGameTest { advanced ->
+        val real = advanced.readOnly.collision
+        val board = Ds2Voyage.BOARD_AT
+        check(real.isZoneAllocated(board.x, board.z, board.level)) { "no map at $board" }
+        fun walksTo(to: CoordGrid): Boolean {
+            val route = RouteFinding(real).findRoute(level = board.level, srcX = board.x, srcZ = board.z, destX = to.x, destZ = to.z, moveNear = false)
+            return route.success && !route.alternative
+        }
+        fun besideReached(tile: CoordGrid): Boolean = SIDES.any { (dx, dz) -> walksTo(tile.translate(dx, dz)) }
+        for (tile in Ds2Voyage.CRATE_AT + Ds2Voyage.ROUND_TILES.flatten()) {
+            assertTrue(Ds2Voyage.onDeck(tile)) { "$tile is off the ship's box" }
+            assertTrue(besideReached(tile)) { "from $board no tile beside $tile is reached" }
+        }
+        assertFalse(walksTo(OFF_THE_SHIP)) { "$board leads off the ship to $OFF_THE_SHIP: it isn't on the deck" }
+        val crates = listOf("ds2_viking_ship_hammers_noop", "ds2_viking_ship_water_noop", "ds2_viking_ship_paste_noop", "ds2_viking_ship_potions_noop")
+        for ((name, at) in crates.zip(Ds2Voyage.CRATE_AT)) {
+            val type = cacheTypes.locs.values.first { it.internalName == name }
+            assertTrue(advanced.readOnly.locs.any { it.coords == at && it.id == type.id }) { "no $name at $at" }
+        }
+    }
+
+    private fun PlaythroughBuilder.voyageStart() {
+        // A logout or a login on the deck puts the player ashore by Torfinn.
+        expectLoginRelocation(Ds2Voyage.SHIP_X, Ds2Voyage.SHIP_Z, Ds2Ungael.RELLEKKA, "a logout on Brundt's ship", level = Ds2Voyage.SHIP_LEVEL)
+        with(DragonSlayerIIPlaythroughTest) { requirements() }
+        setVarbit("ds2", DragonSlayerII.TO_THE_FLEET)
+        setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
+        standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = true)
+    }
+
+    private fun PlaythroughBuilder.board() {
+        talk(TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
+        expectState(Ds2Voyage.VOYAGE)
+        expectNear(Ds2Voyage.BOARD_AT, radius = 0, walkable = true)
+    }
+
+    private fun PlaythroughBuilder.takeCrates() {
+        locNearPlayer("ds2_viking_ship_hammers", op = "Take")
+        expectCarrying("hammer")
+        locNearPlayer("ds2_viking_ship_water", op = "Take")
+        expectCarrying("ds2_water_container")
+        locNearPlayer("ds2_viking_ship_paste", op = "Take")
+        expectCarrying("ds2_swamppaste")
+        locNearPlayer("ds2_viking_ship_potions", op = "Take")
+        expectCarrying("ds2_potion")
+    }
+
+    private fun PlaythroughBuilder.expectShipFree() {
+        server("the ship is free") { _ ->
+            val voyage = checkNotNull(Ds2Voyage.live) { "the voyage's script isn't running" }
+            check(!voyage.sailingNow) { "the ship still sails" }
+        }
+    }
+
+    companion object {
+        val VOYAGE_SCRIPTS = DragonSlayerIIPlaythroughTest.UNGAEL_SCRIPTS + arrayOf(Ds2Voyage::class)
+        /** Torfinn's form at the docks once Ungael's part is done. */
+        const val TORFINN_NPC = "torfinn_collect_rellekka"
+        /** A round's gap (2 ticks) and more. */
+        const val ROUND_TICKS = 4
+        const val DEATH_TICKS = 12
+        const val FATAL = 1000
+        const val FILL_INV = 25
+        const val OTHER_UUID = 778L
+        /** Over the water off the starboard side, on the deck's level. */
+        val OFF_THE_SHIP = CoordGrid(1712, 5536, Ds2Voyage.SHIP_LEVEL)
+        val SIDES = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)
+    }
+}
