@@ -214,9 +214,13 @@ class VorkathFightTest {
                 if (player.isVenomed) player.cureVenom()
                 advance(ticks = 1)
                 if (ticks == LANDS) check(hp - boss.hitpoints <= ACID_HIT / 2 + VorkathScript.ACID_MAX * LANDS) { "his hit taken wasn't halved: $hp -> ${boss.hitpoints}" }
+                // Judged only on ticks that end still in the acid: his timer runs before his mode, so on the tick the
+                // phase ends he may attack again at once, which is after it.
+                if (fight.phase == VorkathScript.Phase.Acid) {
+                    check(HisAttacks.seen.isEmpty()) { "${HisAttacks.seen.size} attacks of his in the acid phase, tick $ticks: ${HisAttacks.seen}" }
+                }
             }
             check(fight.phase == VorkathScript.Phase.None) { "the acid phase never ended: ${state(boss)}" }
-            check(HisAttacks.seen.isEmpty()) { "${HisAttacks.seen.size} attacks of his in the acid phase: ${HisAttacks.seen}" }
         }
 
     /** Infobox: immune to thralls and recoil. A player's typeless hit does nothing to him. */
@@ -608,7 +612,7 @@ class VorkathFightTest {
     private fun fight(boss: Npc): VorkathScript.Fight = checkNotNull(script().fightOf(boss)) { "no fight of his" }
 
     private fun GameTestScope.topUp() {
-        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        player.setCurrentLevel(stats.hitpoints, TOP_UP_HP)
     }
 
     private fun GameTestScope.state(boss: Npc): String {
@@ -658,6 +662,8 @@ class VorkathFightTest {
         private var marked: AreaIndex? = null
 
         const val PLAYER_HP = 99
+        /** Health topped up to, boosted over 99: his bomb (80-120) and a hit landing with it can't kill (no regen script runs, so it stays). */
+        const val TOP_UP_HP = 250
         const val CLOCK_WARMUP = 10
         const val WAIT_TICKS = 30
         /** His first attack after a poke (speed 5), with room. */

@@ -53,10 +53,10 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * into his crater, where he lies asleep. Poked, he wakes, and he is killed as a player kills him ([RealFight]: Attack
  * clicked, food below [EAT_BELOW], prayer potions, anti-venom when venomed, nothing refilled), by a player who knows
  * him (Wiki "Vorkath/Strategies"): two tiles off the bomb's tile, walking from clean tile to clean tile through the
- * acid, Crumble Undead on the zombified spawn. Each of his specials must happen in the kill. His guaranteed drop is
- * picked up, the chunks lead out, the boat on Ungael's shore sails back to Rellekka, and after a relog Torfinn sails
- * them again. A second fight: a player killed in his crater
- * comes back to Rellekka by their own way, and the boat and the chunks take them in again to him asleep.
+ * acid, Crumble Undead on the zombified spawn. Each of his specials must happen in the kill. His guaranteed drop (noted,
+ * as noted drops are on by default) is picked up, the chunks lead out, the boat on Ungael's shore sails back to
+ * Rellekka, and after a relog Torfinn sails them again. A second fight: a player killed in his crater comes back to
+ * Rellekka by their own way, and the boat and the chunks take them in again to him asleep.
  * Prints VORKATH-ROUTE-FIGHT.
  */
 @Isolated
@@ -160,7 +160,7 @@ class VorkathStrictRouteTest {
      */
     @Test
     fun GameTestState.`after a death in his crater the boat and the chunks take the player back to him asleep`() {
-        // Strict loads the boss toolkit, its travel claim and the world spawns (Torfinn on the docks).
+        // Strict loads the boss toolkit and its travel claim; a world spawn (Torfinn on the docks) is placed by the step that needs it.
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
         runPlaythrough(
@@ -266,6 +266,8 @@ class VorkathStrictRouteTest {
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
                 standAt(RELLEKKA, teleport = true)
+                // The test world has only the npcs a step stages: his real world spawn, as the server has it.
+                worldNpc(TORFINN, TORFINN_AT)
                 val docks =
                     listOf(
                         Triple(0, 0, true),
@@ -295,6 +297,7 @@ class VorkathStrictRouteTest {
                 setVarbit(QUEST, 0)
                 setVarbit(FREM, 0)
                 toUngael()
+                worldNpc("torfinn_ungael", UNGAEL)
                 for ((quest, boat) in listOf(0 to true, DragonSlayerII.KEYS - 1 to true, DragonSlayerII.KEYS to false, DragonSlayerII.FORGE to false)) {
                     setVarbit(QUEST, quest)
                     server("ungael at quest $quest: the boat's talk $boat, its op3 always") { player ->
@@ -581,8 +584,11 @@ class VorkathStrictRouteTest {
         val CRUMBLE_RUNES = listOf("airrune" to 100, "earthrune" to 100, "chaosrune" to 50)
         /** com_mode's value for a crossbow's second stance (Rapid). */
         const val RAPID = 1
-        /** Our estimate: an anglerfish heals 20 or more, his largest plain hit under the prayer is 32 (melee) or 30. */
-        const val EAT_BELOW = 50
+        /**
+         * Our estimate: an anglerfish heals 20 or more, his largest plain hit under the prayer is 32 (melee) or 30; below 65
+         * two of those in a row before the next bite still leave the player standing (50 let one kill fall to 13).
+         */
+        const val EAT_BELOW = 65
 
         const val TORFINN = "torfinn_rellekka"
         /** The boss toolkit's travel claim for his spec (BossTravel). */
@@ -595,7 +601,8 @@ class VorkathStrictRouteTest {
         const val QUEST = "ds2"
         const val CHUNKS = "ungael_crater_entrance"
         const val BOAT = "ungael_boat"
-        const val BONES = "dragon_bones_superior"
+        /** Noted: Feature.NotedDrops is on by default (PlayerFeatures), as for every player on the server. */
+        const val BONES = "cert_dragon_bones_superior"
         /** Torfinn's world spawn on the docks; the player stands beside him. */
         val TORFINN_AT = CoordGrid(2641, 3697, 0)
         val RELLEKKA = CoordGrid(2641, 3696, 0)
