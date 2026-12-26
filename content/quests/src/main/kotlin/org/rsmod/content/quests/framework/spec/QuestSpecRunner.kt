@@ -91,16 +91,20 @@ public class QuestSpecHooks {
     internal val locActions = HashMap<String, suspend ProtectedAccess.(BoundLocInfo) -> Unit>()
 
     /**
-     * `hook:<name>` as an action that takes the clicked loc (a puzzle's plinth, a door by its tile). Only an
-     * `[[interact]]` loc rule may run it: one named anywhere else fails the bind.
+     * `hook:<name>` as an action that takes the clicked loc (a puzzle's plinth, a door by its tile):
+     * `action("name", ClickedLoc) { loc -> ... }`. Only an `[[interact]]` loc rule may run it: one named anywhere else
+     * fails the bind.
      */
-    public fun locAction(name: String, block: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
+    public fun action(name: String, @Suppress("UNUSED_PARAMETER") takes: ClickedLoc, block: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
         locActions[name] = block
     }
+
+    /** Marks an [action] that takes the clicked loc. */
+    public object ClickedLoc
 }
 
 /**
- * The first `hook:` action of [spec] that is one of [hooks]' loc hooks ([QuestSpecHooks.locAction]) but is run
+ * The first `hook:` action of [spec] that is one of [hooks]' loc hooks ([QuestSpecHooks.ClickedLoc]) but is run
  * from somewhere with no clicked loc (a talk, an npc or held-item interact), said as the bind's refusal; null if none.
  */
 public fun locHookMisuse(spec: QuestSpec, hooks: QuestSpecHooks): String? {
@@ -156,7 +160,7 @@ constructor(
     ) {
         val dialogue: QuestDialogue by lazy { QuestDialogue.load(anchor, spec.dialogue) }
 
-        /** The loc of the `[[interact]]` loc rule a player is running, for [QuestSpecHooks.locAction]. */
+        /** The loc of the `[[interact]]` loc rule a player is running, for [QuestSpecHooks.ClickedLoc]. */
         val locs = java.util.WeakHashMap<Player, BoundLocInfo>()
     }
 
@@ -329,7 +333,7 @@ constructor(
         }
     }
 
-    /** Runs [block] with [loc] as the player's clicked loc (for [QuestSpecHooks.locAction]); cleared after it. */
+    /** Runs [block] with [loc] as the player's clicked loc (for [QuestSpecHooks.ClickedLoc]); cleared after it. */
     private suspend fun ProtectedAccess.atLoc(bound: Bound, loc: BoundLocInfo, block: suspend ProtectedAccess.() -> Unit) {
         bound.locs[player] = loc
         try {

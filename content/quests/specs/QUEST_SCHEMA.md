@@ -17,7 +17,7 @@ progress var and scroll obj as literal `find(...)` refs in the anchor's refs obj
 `startup()` calls `with(spec) { bind(QUEST_DEF, "<key>", Anchor::class.java) }` (QuestSpecRunner).
 Named hooks are registered by the anchor too: build a `QuestSpecHooks()` with
 `action("name") { npc -> ... }` / `predicate("name") { player -> ... }` and pass it to `bind`;
-every name in `[quest] hooks` must be registered (the boot fails otherwise). `locAction("name") { loc -> ... }`
+every name in `[quest] hooks` must be registered (the boot fails otherwise). `action("name", ClickedLoc) { loc -> ... }`
 (2026-12-26) is an action that takes the clicked loc (a puzzle's plinth, a door by its tile): only an `[[interact]]`
 loc rule may run it, and one run from a talk, an npc or a held-item rule fails the bind. `rewrite("[token]") { player ->
 ... }` stands for a transcript placeholder in the spec's lines (one in no line fails the bind). The anchor keeps QuestAudit attribution,
@@ -301,5 +301,5 @@ symbols are on different decks).
   `from` (run the section from a line); bind fails on a missing line or a `from` not said exactly once
   (QuestSpecs.resumeErrors). Hooks get `onLine`.
 - 5 (2026-12-26, extension 8): additive. `[[kills]]` (an npc death credits its hero: var actions at once, then lines);
-  hooks `rewrite("[token]")` (a transcript placeholder; bind fails on a token in no line) and `locAction` (an action
+  hooks `rewrite("[token]")` (a transcript placeholder; bind fails on a token in no line) and `action("name", ClickedLoc)` (an action
   that takes the clicked loc; bind fails when one runs from anything but an `[[interact]]` loc rule).

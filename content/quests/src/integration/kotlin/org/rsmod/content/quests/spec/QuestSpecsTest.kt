@@ -132,7 +132,7 @@ class QuestSpecsTest {
         }
     }
 
-    /** A loc hook (QuestSpecHooks.locAction) runs only from an `[[interact]]` loc rule; from a talk the bind refuses it. */
+    /** A loc hook (QuestSpecHooks.action with ClickedLoc) runs only from an `[[interact]]` loc rule; from a talk the bind refuses it. */
     @Test
     fun `a loc hook binds from a loc rule and is refused from a talk`() {
         fun spec(talkThen: String) =
@@ -162,7 +162,7 @@ class QuestSpecsTest {
             """.trimIndent()
         val hooks = QuestSpecHooks().apply {
             action("greet") {}
-            locAction("plinth") {}
+            action("plinth", QuestSpecHooks.ClickedLoc) {}
         }
         assertEquals(null, locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:greet"]""")), hooks))
         val refused = locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:plinth"]""")), hooks)

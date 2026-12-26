@@ -57,6 +57,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val random: GameRandom,
+    private val crypt: Ds2CryptHooks,
 ) {
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
 
@@ -103,6 +104,8 @@ constructor(
             action("ava_key_piece") { avaKeyPiece() }
             predicate("ava_spare") { avaSpare.remove(it) != null }
             predicate("ghostspeak") { it.worn.count(GaObjs.ghostspeak) + it.worn.count(GaObjs.ghostspeak_enchanted) > 0 }
+            // Camorra's key piece: the Shayzien Crypts.
+            crypt.addTo(this)
         }
 
     /* Tristan's key piece */
