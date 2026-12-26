@@ -2,15 +2,18 @@ package org.rsmod.content.quests.framework.spec
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.invs
+import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.QuestDropItems
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
@@ -39,6 +42,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.npc.NpcType
@@ -60,6 +64,19 @@ import org.rsmod.plugin.scripts.ScriptContext
 public class QuestSpecHooks {
     internal val actions = HashMap<String, suspend ProtectedAccess.(Npc?) -> Unit>()
     internal val predicates = HashMap<String, (Player) -> Boolean>()
+    internal val rewrites = LinkedHashMap<String, (Player) -> String>()
+
+    /**
+     * A transcript placeholder (`[amount]`) and what stands for it in this quest's spec sections: each line's [token]
+     * is replaced as it shows. A token in no section of the dialogue fails the bind.
+     */
+    public fun rewrite(token: String, block: (Player) -> String) {
+        rewrites[token] = block
+    }
+
+    internal fun rewriter(player: Player): (String) -> String = { text ->
+        rewrites.entries.fold(text) { acc, (token, value) -> if (token in acc) acc.replace(token, value(player)) else acc }
+    }
 
     /** `hook:<name>` as an action: a fight, cutscene or puzzle. [Npc] is the rule's npc, if any. */
     public fun action(name: String, block: suspend ProtectedAccess.(Npc?) -> Unit) {
@@ -70,6 +87,84 @@ public class QuestSpecHooks {
     public fun predicate(name: String, block: (Player) -> Boolean) {
         predicates[name] = block
     }
+
+    internal val locActions = HashMap<String, suspend ProtectedAccess.(BoundLocInfo) -> Unit>()
+
+    /**
+     * `hook:<name>` as an action that takes the clicked loc (a puzzle's plinth, a door by its tile):
+     * `action("name", ClickedLoc) { loc -> ... }`. Only an `[[interact]]` loc rule may run it: one named anywhere else
+     * fails the bind.
+     */
+    public fun action(name: String, @Suppress("UNUSED_PARAMETER") takes: ClickedLoc, block: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
+        locActions[name] = block
+    }
+
+    /** Marks an [action] that takes the clicked loc. */
+    public object ClickedLoc
+}
+
+/**
+ * The first of [hooks]' rewrites whose token is in no line of [dialogue] (a rewrite stands for a placeholder of the
+ * transcript: one in no line is a typo), said as the bind's refusal; null if none.
+ */
+public fun rewriteMisuse(dialogue: QuestDialogue, hooks: QuestSpecHooks): String? {
+    if (hooks.rewrites.isEmpty()) return null
+    val text = StringBuilder()
+    fun walk(nodes: List<QuestDialogue.Node>) {
+        for (n in nodes) {
+            if (n is QuestDialogue.Node.Line) text.append(n.text).append('\n')
+            walk(n.children)
+        }
+    }
+    for (title in dialogue.titles()) walk(dialogue.peek(title).orEmpty())
+    return hooks.rewrites.keys.firstOrNull { it !in text }?.let { "rewrite '$it' is in no line" }
+}
+
+/**
+ * The first entry of [spec]'s speakers tables (`[speakers]`, `[talk.speakers]`, `[interact.speakers]`) that names an
+ * npc [isNpc] doesn't know, or a speaker who says no line of [dialogue] (a typo shows no chathead), said as the bind's
+ * refusal; null if none.
+ */
+public fun speakersMisuse(spec: QuestSpec, dialogue: QuestDialogue, isNpc: (String) -> Boolean): String? {
+    val tables =
+        listOf("[speakers]" to spec.speakers) +
+            spec.talks.map { "[talk.speakers]" to it.speakers } +
+            spec.interacts.map { "[interact.speakers]" to it.speakers }
+    for ((table, names) in tables) {
+        for ((name, npc) in names) if (!isNpc(npc)) return "$table '$name': no npc '$npc'"
+    }
+    val named = tables.flatMap { it.second.keys }
+    if (named.isEmpty()) return null
+    val said = HashSet<String>()
+    fun walk(nodes: List<QuestDialogue.Node>) {
+        for (n in nodes) {
+            if (n is QuestDialogue.Node.Line) said += n.speaker
+            walk(n.children)
+        }
+    }
+    for (title in dialogue.titles()) walk(dialogue.peek(title).orEmpty())
+    return named.firstOrNull { it !in said }?.let { "[speakers] '$it' says no line in ${spec.dialogue}.dialogue" }
+}
+
+/**
+ * The first `hook:` action of [spec] that is one of [hooks]' loc hooks ([QuestSpecHooks.ClickedLoc]) but is run
+ * from somewhere with no clicked loc (a talk, an npc or held-item interact), said as the bind's refusal; null if none.
+ */
+public fun locHookMisuse(spec: QuestSpec, hooks: QuestSpecHooks): String? {
+    if (hooks.locActions.isEmpty()) return null
+    fun actions(rules: List<QuestSpec.TalkRule>, options: Map<String, List<String>>): List<String> =
+        rules.flatMap { r -> r.then + r.after.flatMap { it.actions } } + options.values.flatten()
+    val noLoc =
+        spec.talks.flatMapIndexed { t, talk -> actions(talk.rules, talk.options).map { "talk[$t]" to it } } +
+            spec.interacts.withIndex().filter { it.value.loc == null }
+                .flatMap { (i, it) -> actions(it.rules, it.options).map { a -> "interact[$i]" to a } } +
+            // A hand-in's then runs wherever its hand_in action is (a talk too): never with a loc for certain.
+            spec.handIns.flatMap { h -> h.then.map { "hand_ins '${h.key}'" to it } }
+    for ((where, a) in noLoc) {
+        val name = a.takeIf { it.startsWith("hook:") }?.substringAfter(':') ?: continue
+        if (name in hooks.locActions) return "$where runs loc hook '$name': only an [[interact]] loc rule has a loc for it"
+    }
+    return null
 }
 
 /**
@@ -96,6 +191,7 @@ constructor(
     private val tempSpawns: TempSpawns,
     private val questDrops: QuestDrops,
     private val diaries: AchievementDiaries,
+    private val launcher: ProtectedAccessLauncher,
 ) {
     /** One bound spec: the quest, its dialogue, its resolved obj sets and its hooks. */
     private class Bound(
@@ -108,6 +204,9 @@ constructor(
         val speakers: Map<String, NpcType> = emptyMap(),
     ) {
         val dialogue: QuestDialogue by lazy { QuestDialogue.load(anchor, spec.dialogue) }
+
+        /** The loc of the `[[interact]]` loc rule a player is running, for [QuestSpecHooks.ClickedLoc]. */
+        val locs = java.util.WeakHashMap<Player, BoundLocInfo>()
     }
 
     /** The conversation parts a rule list runs with ([QuestSpec.Talk] or [QuestSpec.Interact]). */
@@ -116,6 +215,8 @@ constructor(
         val conditions: Map<String, String>,
         val options: Map<String, List<String>>,
         val visible: Map<String, String>,
+        /** The chatheads for this rule list's sections: the quest's `[speakers]`, then the talk's own. */
+        val speakers: Map<String, NpcType>,
     )
 
     public fun ScriptContext.bind(
@@ -126,29 +227,23 @@ constructor(
     ) {
         val spec = QuestSpecs.load(key)
         for (name in spec.hooks) {
-            if (name !in hooks.actions && name !in hooks.predicates) {
+            if (name !in hooks.actions && name !in hooks.predicates && name !in hooks.locActions) {
                 throw QuestSpecException("$key: hook '$name' is in [quest] hooks but the anchor registers none")
             }
         }
-        val speakers =
-            spec.speakers.mapValues { (name, npcName) ->
-                npcTypes.values.firstOrNull { it.internalName == npcName }
-                    ?: throw QuestSpecException("$key: [speakers] '$name': no npc '$npcName'")
-            }
+        // A loc hook needs the clicked loc: run from a talk, an npc or a held-item rule it would have none.
+        locHookMisuse(spec, hooks)?.let { throw QuestSpecException("$key: $it") }
+        fun npcNamed(npcName: String): NpcType? = npcTypes.values.firstOrNull { it.internalName == npcName }
+        fun speakerNpcs(names: Map<String, String>): Map<String, NpcType> = names.mapValues { (_, npcName) -> npcNamed(npcName)!! }
+        // An npc no type has is refused just below, once the dialogue (the bound's) can be read too.
+        val speakers = speakerNpcs(spec.speakers.filterValues { npcNamed(it) != null })
         val bound = Bound(quest, spec, anchor, spec.items.mapValues { (_, names) -> names.map(::obj) }, hooks, speakers)
-        if (speakers.isNotEmpty()) {
-            val said = HashSet<String>()
-            fun walk(nodes: List<QuestDialogue.Node>) {
-                for (n in nodes) {
-                    if (n is QuestDialogue.Node.Line) said += n.speaker
-                    walk(n.children)
-                }
-            }
-            for (title in bound.dialogue.titles()) walk(bound.dialogue.peek(title).orEmpty())
-            for (name in speakers.keys) {
-                if (name !in said) throw QuestSpecException("$key: [speakers] '$name' says no line in ${spec.dialogue}.dialogue")
-            }
-        }
+        speakersMisuse(spec, bound.dialogue) { npcNamed(it) != null }?.let { throw QuestSpecException("$key: $it") }
+        val talkSpeakers = spec.talks.map { speakerNpcs(it.speakers) }
+        val interactSpeakers = spec.interacts.map { speakerNpcs(it.speakers) }
+        rewriteMisuse(bound.dialogue, hooks)?.let { throw QuestSpecException("$key: $it of ${spec.dialogue}.dialogue") }
+        // Resume points: each marks line is said by its section, each from line exactly once.
+        QuestSpecs.resumeErrors(spec, bound.dialogue).firstOrNull()?.let { throw QuestSpecException("$key: $it") }
         // Resolve every name now: a typo fails the boot, not the first player to reach it.
         spec.requirements.quests.forEach { questDef(it) }
         spec.requirements.skills.forEach { stat(it.stat) }
@@ -191,8 +286,25 @@ constructor(
         for (d in spec.drops) {
             questDrops.register(npc(d.npc), obj(d.obj), { player -> d.whenAll.all { test(bound, player, it) } }, d.count)
         }
-        for (talk in spec.talks) {
-            val rules = Rules(talk.rules, talk.conditions, talk.options, talk.visible)
+        for (k in spec.kills) {
+            val type = npc(k.npc)
+            onEvent<NpcKilledEvent> {
+                if (npc.type.id != type.id) return@onEvent
+                // Only the player who got the kill.
+                val player = hero
+                if (!k.whenAll.all { test(bound, player, it) }) return@onEvent
+                val lines = k.actions.filter { it.startsWith("section:") || it.startsWith("mes:") }
+                for (a in k.actions) if (a !in lines) killVar(bound, player, a)
+                if (lines.isNotEmpty()) {
+                    launcher.launch(player) {
+                        val hooks = SimpleQuestHooks(conditions = k.conditions.mapValues { (_, p) -> { test(bound, player, p) } })
+                        for (a in lines) act(bound, null, a, hooks)
+                    }
+                }
+            }
+        }
+        for ((t, talk) in spec.talks.withIndex()) {
+            val rules = Rules(talk.rules, talk.conditions, talk.options, talk.visible, bound.speakers + talkSpeakers[t])
             val useObjs = talk.useItems.flatMap { bound.sets[it] ?: listOf(obj(it)) }
             // Talk-to goes through QuestTalk, so a spec shares an npc with other quests (hand-written
             // or spec'd) the way hand-written quests do: wanted while one of its rules applies and, with
@@ -215,15 +327,15 @@ constructor(
                 with(HandIns) { useOnTalk(npc, useObjs) { runRules(bound, rules, it) } }
             }
         }
-        for (i in spec.interacts) {
-            val rules = Rules(i.rules, i.conditions, i.options, emptyMap())
+        for ((n, i) in spec.interacts.withIndex()) {
+            val rules = Rules(i.rules, i.conditions, i.options, emptyMap(), bound.speakers + interactSpeakers[n])
             val useObjs = i.use.flatMap { bound.sets[it] ?: listOf(obj(it)) }
             if (i.loc != null) {
                 val loc = loc(i.loc)
-                if (i.op != null && !onLocOpLabel(locTypes, loc, i.op) { runRules(bound, rules, null) }) {
+                if (i.op != null && !onLocOpLabel(locTypes, loc, i.op) { atLoc(bound, it) { runRules(bound, rules, null) } }) {
                     throw QuestSpecException("$key: loc '${i.loc}' has no '${i.op}' op")
                 }
-                for (o in useObjs) onOpLocU(loc, o) { runRules(bound, rules, null) }
+                for (o in useObjs) onOpLocU(loc, o) { atLoc(bound, it.loc) { runRules(bound, rules, null) } }
             } else if (i.obj != null) {
                 // v4: an item used on a held item, in either order (the engine binds both).
                 val held = obj(i.obj)
@@ -244,12 +356,30 @@ constructor(
         }
     }
 
+    /** Runs [block] with [loc] as the player's clicked loc (for [QuestSpecHooks.ClickedLoc]); cleared after it. */
+    private suspend fun ProtectedAccess.atLoc(bound: Bound, loc: BoundLocInfo, block: suspend ProtectedAccess.() -> Unit) {
+        bound.locs[player] = loc
+        try {
+            block()
+        } finally {
+            bound.locs.remove(player)
+        }
+    }
+
     private suspend fun ProtectedAccess.runRules(bound: Bound, rules: Rules, npc: Npc?) {
         val rule = rules.rules.firstOrNull { r -> r.whenAll.all { test(bound, player, it) } } ?: return
         if (rule.start && !meetsRequirements(bound, player)) {
             val refuse = bound.spec.requirements.refuse
             if (refuse != null) {
-                runQuestSection(npc, bound.dialogue, refuse, speakers = bound.speakers)
+                // The talk's own conditions pick the refusal's branch ("If the player does not meet ..."); no option
+                // acts here, so a refused player can't start through a menu.
+                val refusing =
+                    SimpleQuestHooks(
+                        conditions = rules.conditions.mapValues { (_, p) -> { test(bound, player, p) } },
+                        visibility = rules.visible.mapValues { (_, p) -> { test(bound, player, p) } },
+                        rewrites = bound.hooks.rewriter(player),
+                    )
+                runQuestSection(npc, bound.dialogue, refuse, refusing, rules.speakers)
             } else {
                 // Authored (not Wiki): only when the transcript has no refusal section.
                 mes("You don't meet the requirements to start ${bound.spec.name}.")
@@ -275,9 +405,22 @@ constructor(
                         }
                     },
                 visibility = rules.visible.mapValues { (_, p) -> { test(bound, player, p) } },
+                rewrites = bound.hooks.rewriter(player),
+                // Resume points: forward only, so a replayed line never sets the stage back.
+                lines =
+                    rule.marks.mapValues { (_, actions) ->
+                        {
+                            for (a in actions) {
+                                val stage = a.substringAfter(':').toInt()
+                                if (player.questState(bound.quest) < stage) player.setQuestState(bound.quest, stage)
+                            }
+                        }
+                    },
             )
         val authored = rule.authored
         val section = rule.section
+        // Opt-in: where the chat happens (a teleport into the scene's room), before its section.
+        if (!runActions(bound, npc, rule.before, hooks)) return
         try {
             if (authored != null && npc != null) {
                 startDialogue(npc) {
@@ -294,7 +437,7 @@ constructor(
                     chatNpc(mood, authored.text)
                 }
             } else if (section != null) {
-                runQuestSection(npc, bound.dialogue, section, hooks, bound.speakers)
+                runQuestSection(npc, bound.dialogue, section, hooks, rules.speakers, from = rule.from, until = rule.until)
             }
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             if (consumed) {
@@ -510,12 +653,33 @@ constructor(
             }
             "diary" -> diaries.complete(player, DiaryTask.valueOf(arg))
             "hook" -> {
-                val hook = bound.hooks.actions[arg] ?: throw QuestSpecException("${bound.spec.key}: no action hook '$arg'")
-                hook(npc)
+                val locHook = bound.hooks.locActions[arg]
+                if (locHook != null) {
+                    locHook(bound.locs[player] ?: throw QuestSpecException("${bound.spec.key}: loc hook '$arg' ran without a loc"))
+                } else {
+                    val hook = bound.hooks.actions[arg] ?: throw QuestSpecException("${bound.spec.key}: no action hook '$arg'")
+                    hook(npc)
+                }
             }
             else -> throw QuestSpecException("${bound.spec.key}: action '$expr' is not built")
         }
         return true
+    }
+
+    /** A `[[kills]]` var action, for the hero at once (no dialogue needed): a `set_state` only moves the stage forward. */
+    private fun killVar(bound: Bound, player: Player, expr: String) {
+        val arg = expr.substringAfter(':', "")
+        when (expr.substringBefore(':')) {
+            "set_state" -> if (player.questState(bound.quest) < arg.toInt()) player.setQuestState(bound.quest, arg.toInt())
+            "set_flag" -> writeVar(player, arg, 1)
+            "clear_flag" -> writeVar(player, arg, 0)
+            "set_var" -> writeVar(player, arg.substringBefore('='), arg.substringAfter('=').toInt())
+            "add_var" -> {
+                val name = arg.takeWhile { it != '+' && it != '-' }
+                writeVar(player, name, readVar(player, name) + arg.removePrefix(name).toInt())
+            }
+            else -> throw QuestSpecException("${bound.spec.key}: action '$expr' can't run on a kill")
+        }
     }
 
     /** A var by name: varbit first (most quest flags), then varp. */
