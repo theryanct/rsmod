@@ -15,6 +15,7 @@ import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SL
 import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
+import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
@@ -86,17 +87,55 @@ class Ds2VoyagePlaythroughTest {
                     expectHeard("Time to wake up")
                     expectHeard("I'll cover the rear.")
                     expectState(Ds2Voyage.WRECKED)
-                    expectNear(Ds2Voyage.WRECK, radius = 0, walkable = true)
+                    expectNear(Ds2VoyageHooks.WRECK, radius = 0, walkable = true)
                 }
                 expectShipFree()
                 // The wreck is a checkpoint: a logout keeps you there, and Torfinn takes you back to it.
                 relogHere()
                 expectState(Ds2Voyage.WRECKED)
-                expectNear(Ds2Voyage.WRECK, radius = 0)
+                expectNear(Ds2VoyageHooks.WRECK, radius = 0)
                 standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = true)
                 talk(TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
-                expectNear(Ds2Voyage.WRECK, radius = 0)
+                expectNear(Ds2VoyageHooks.WRECK, radius = 0)
                 expectState(Ds2Voyage.WRECKED)
+            }
+        )
+    }
+
+    /**
+     * The chats closed early: Torfinn's after "Yes please." (still on the dock at 170; asked again he takes you), and
+     * the crash's at its first page (already on the wreck at 180, the ship free). A crate's item dropped is taken
+     * again, and a full inventory is told so at a crate.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii the voyage's chats closed early and its crates again (stage set by hand)`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                talk(TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."), closeAt = CloseAt.AfterPages(0))
+                expectState(DragonSlayerII.TO_THE_FLEET)
+                expectNear(DragonSlayerIIPlaythroughTest.TORFINN, radius = 2)
+                expectShipFree()
+                timedRun("the crates again, then the crash's chat closed") {
+                    board()
+                    takeCrates()
+                    // Dropped, it is there to take again; with no room, the crate says so.
+                    heldOp("hammer", "Drop")
+                    expectNotCarrying("hammer")
+                    give("logs", FILL_REST)
+                    locNearPlayer("ds2_viking_ship_hammers", op = "Take")
+                    expectMessage("You don't have enough inventory space.")
+                    expectNotCarrying("hammer")
+                    heldOp("logs", "Drop")
+                    locNearPlayer("ds2_viking_ship_hammers", op = "Take")
+                    expectCarrying("hammer")
+                    fourRounds(closeCrash = true)
+                    expectState(Ds2Voyage.WRECKED)
+                    expectNear(Ds2VoyageHooks.WRECK, radius = 0, walkable = true)
+                }
+                expectShipFree()
+                expectNoLeftovers()
             }
         )
     }
@@ -163,17 +202,25 @@ class Ds2VoyagePlaythroughTest {
                     server("a second player at Torfinn while the first sails") { _ ->
                         val other = checkNotNull(world).registerPlayer(DragonSlayerIIPlaythroughTest.TORFINN.translate(1, -1), uuid = OTHER_UUID)
                         second = other
-                        val voyage = checkNotNull(Ds2Voyage.live) { "the voyage's script isn't running" }
+                        val voyage = checkNotNull(Ds2VoyageHooks.live) { "the voyage's script isn't running" }
                         check(voyage.busyFor(other)) { "the second player could board while the first sails" }
                     }
-                    // A teleport off the deck: the ship is free the next time anyone asks.
+                    // A round's damage under way, then a teleport off the deck: the ship is free at once the next
+                    // time anyone asks, with nothing left of the first trip.
+                    locNearPlayer("ds2_viking_ship_paste", op = "Take")
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
                     standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = true)
                     server("the first player gone by a teleport") { _ ->
                         val other = checkNotNull(second) { "no second player" }
-                        val voyage = checkNotNull(Ds2Voyage.live) { "the voyage's script isn't running" }
+                        val voyage = checkNotNull(Ds2VoyageHooks.live) { "the voyage's script isn't running" }
                         check(!voyage.busyFor(other)) { "the ship stayed busy after its sailor teleported off" }
                         check(!voyage.sailingNow) { "the ship wasn't freed" }
                     }
+                    expectNoLeftovers()
+                    // The first player, asking again, has a whole ship.
+                    board()
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectMessage("You fill the leak.")
                 }
             }
         ) {
@@ -206,20 +253,20 @@ class Ds2VoyagePlaythroughTest {
     @Test
     fun GameTestState.`dragon slayer ii brundt's ship is on the map where the voyage puts you`() = runAdvancedGameTest { advanced ->
         val real = advanced.readOnly.collision
-        val board = Ds2Voyage.BOARD_AT
+        val board = Ds2VoyageHooks.BOARD_AT
         check(real.isZoneAllocated(board.x, board.z, board.level)) { "no map at $board" }
         fun walksTo(to: CoordGrid): Boolean {
             val route = RouteFinding(real).findRoute(level = board.level, srcX = board.x, srcZ = board.z, destX = to.x, destZ = to.z, moveNear = false)
             return route.success && !route.alternative
         }
         fun besideReached(tile: CoordGrid): Boolean = SIDES.any { (dx, dz) -> walksTo(tile.translate(dx, dz)) }
-        for (tile in Ds2Voyage.CRATE_AT + Ds2Voyage.ROUND_TILES.flatten()) {
-            assertTrue(Ds2Voyage.onDeck(tile)) { "$tile is off the ship's box" }
+        for (tile in Ds2VoyageHooks.CRATE_AT + Ds2VoyageHooks.ROUND_TILES.flatten()) {
+            assertTrue(Ds2VoyageHooks.onDeck(tile)) { "$tile is off the ship's box" }
             assertTrue(besideReached(tile)) { "from $board no tile beside $tile is reached" }
         }
         assertFalse(walksTo(OFF_THE_SHIP)) { "$board leads off the ship to $OFF_THE_SHIP: it isn't on the deck" }
         val crates = listOf("ds2_viking_ship_hammers_noop", "ds2_viking_ship_water_noop", "ds2_viking_ship_paste_noop", "ds2_viking_ship_potions_noop")
-        for ((name, at) in crates.zip(Ds2Voyage.CRATE_AT)) {
+        for ((name, at) in crates.zip(Ds2VoyageHooks.CRATE_AT)) {
             val type = cacheTypes.locs.values.first { it.internalName == name }
             assertTrue(advanced.readOnly.locRegistry.findType(at, type.id) != null) { "no $name at $at" }
         }
@@ -227,7 +274,7 @@ class Ds2VoyagePlaythroughTest {
 
     private fun PlaythroughBuilder.voyageStart() {
         // A logout or a login on the deck puts the player ashore by Torfinn.
-        expectLoginRelocation(Ds2Voyage.SHIP_X, Ds2Voyage.SHIP_Z, Ds2Ungael.RELLEKKA, "a logout on Brundt's ship", level = Ds2Voyage.SHIP_LEVEL)
+        expectLoginRelocation(Ds2VoyageHooks.SHIP_X, Ds2VoyageHooks.SHIP_Z, Ds2Ungael.RELLEKKA, "a logout on Brundt's ship", level = Ds2VoyageHooks.SHIP_LEVEL)
         with(DragonSlayerIIPlaythroughTest) { requirements() }
         setVarbit("ds2", DragonSlayerII.TO_THE_FLEET)
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
@@ -237,7 +284,7 @@ class Ds2VoyagePlaythroughTest {
     private fun PlaythroughBuilder.board() {
         talk(TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
         expectState(Ds2Voyage.VOYAGE)
-        expectNear(Ds2Voyage.BOARD_AT, radius = 0, walkable = true)
+        expectNear(Ds2VoyageHooks.BOARD_AT, radius = 0, walkable = true)
     }
 
     private fun PlaythroughBuilder.takeCrates() {
@@ -251,9 +298,41 @@ class Ds2VoyagePlaythroughTest {
         expectCarrying("ds2_potion")
     }
 
+    /** The four rounds, each part put right with the Wiki's item; [closeCrash]: the crash's chat closed at once. */
+    private fun PlaythroughBuilder.fourRounds(closeCrash: Boolean) {
+        locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+        locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+        idle(ROUND_TICKS)
+        locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
+        locNearPlayer("ds2_viking_ship_soldier_hurt", op = "Heal")
+        idle(ROUND_TICKS)
+        locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+        locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+        locNearPlayer("ds2_viking_ship_soldier_hurt_m", op = "Heal")
+        idle(ROUND_TICKS)
+        locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
+        locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+        locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+        val last = Ds2VoyageHooks.ROUND_TILES.last().last()
+        if (closeCrash) {
+            locOp("ds2_viking_ship_soldier_hurt", "Heal", near = last, radius = 0, expectDialogue = true, closeAt = CloseAt.AfterPages(0))
+        } else {
+            locOp("ds2_viking_ship_soldier_hurt", "Heal", near = last, radius = 0)
+        }
+    }
+
+    /** Nothing of a trip is left: no crew or dragon, and no damage on the deck. */
+    private fun PlaythroughBuilder.expectNoLeftovers() {
+        for (npc in VOYAGE_NPCS) expectNpc(npc, near = Ds2VoyageHooks.BOARD_AT, radius = SHIP_RADIUS, present = false)
+        server("no damage left on the deck") { player ->
+            val voyage = checkNotNull(Ds2VoyageHooks.live) { "the voyage's script isn't running" }
+            check(!voyage.damageLeft()) { "damage left on Brundt's ship after the trip ended (player at ${player.coords})" }
+        }
+    }
+
     private fun PlaythroughBuilder.expectShipFree() {
         server("the ship is free") { _ ->
-            val voyage = checkNotNull(Ds2Voyage.live) { "the voyage's script isn't running" }
+            val voyage = checkNotNull(Ds2VoyageHooks.live) { "the voyage's script isn't running" }
             check(!voyage.sailingNow) { "the ship still sails" }
         }
     }
@@ -267,9 +346,14 @@ class Ds2VoyagePlaythroughTest {
         const val DEATH_TICKS = 12
         const val FATAL = 1000
         const val FILL_INV = 25
+        /** The rest of the inventory once the four crates' items are carried and the hammer dropped. */
+        const val FILL_REST = 21
+        const val SHIP_RADIUS = 16
+        val VOYAGE_NPCS =
+            listOf("ds2_fleet_brundt", "ds2_fleet_thorvald", "ds2_fleet_koschei", "ds2_green_dragon_flying", "ds2_blue_dragon_flying", "ds2_red_dragon_flying")
         const val OTHER_UUID = 778L
         /** Over the water off the starboard side, on the deck's level. */
-        val OFF_THE_SHIP = CoordGrid(1712, 5536, Ds2Voyage.SHIP_LEVEL)
+        val OFF_THE_SHIP = CoordGrid(1712, 5536, Ds2VoyageHooks.SHIP_LEVEL)
         val SIDES = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)
     }
 }

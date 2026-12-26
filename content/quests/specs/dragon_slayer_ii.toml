@@ -17,11 +17,12 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
-# (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135).
-hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], "kotlin:ds2_diary" = ["81->85"] }
+# (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135). Aboard Brundt's ship
+# (170 -> 175), and the last repair's crash to the wreck (175 -> 180).
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], "kotlin:ds2_diary" = ["81->85"] }
 
 [requirements]
 # Wiki Quest details. Also the Barbarian Training pyre-ship lesson (hook:ds2_meets, the section's own condition).
@@ -1707,6 +1708,115 @@ then = ["hook:dining_locked"]
 "Oneiromancer" = "ds2_meeting_oneiromancer"
 "Brundt the Chieftain" = "ds2_meeting_brundt"
 "Jardric" = "ds2_meeting_jardric"
+
+# The Assault (170 -> 175 -> 180): Torfinn on the Rellekka docks takes you to the fleet ("Talking to Torfinn (2)"),
+# once the chat has ended; from the wreck's checkpoint (180) he takes you back to it. Brundt's ship (one sailing at a
+# time, its crates, the four rounds of damage, the crash, freeing it on every way off): Ds2VoyageHooks (Ds2Voyage.kt).
+[[talk]]
+npcs = ["torfinn_no_travel", "torfinn_travel_rellekka", "torfinn_collect_rellekka"]
+wants = ["state in 170..184"]
+
+[[talk.rules]]
+when = ["state in 170..184"]
+section = "Talking to Torfinn (2)"
+# "Yes please.": aboard (or to the wreck) after the player's own line, once the chat has ended.
+then = ["hook:voyage_go"]
+
+[talk.options]
+"Yes please." = ["hook:voyage_chosen"]
+"Do you have any of my items?" = ["hook:voyage_declined"]
+"No thank you." = ["hook:voyage_declined"]
+
+[talk.conditions]
+# Exile isn't tracked (as at Ungael): nobody is exiled.
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+"Torfinn" = "torfinn_no_travel"
+"Thorvald the Warrior" = "ds2_fleet_thorvald"
+
+# Brundt's ship's crates (the Take kind the voyage puts on the map's own): the Wiki's hammer, water container, swamp
+# paste and revitalisation potions, again whenever the player has none.
+[[interact]]
+loc = "ds2_viking_ship_hammers"
+op = "Take"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_take"]
+
+[[interact]]
+loc = "ds2_viking_ship_water"
+op = "Take"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_take"]
+
+[[interact]]
+loc = "ds2_viking_ship_paste"
+op = "Take"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_take"]
+
+[[interact]]
+loc = "ds2_viking_ship_potions"
+op = "Take"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_take"]
+
+# The damage, each put right with the item the Wiki names for it (by its op or the item used on it): swamp paste
+# fills a leak, water douses a fire, a hammer repairs a mast, a revitalisation potion heals a warrior. The last
+# repair's crash moves the quest to the wreck (180).
+[[interact]]
+loc = "ds2_viking_ship_leak"
+op = "Fill"
+use = ["ds2_swamppaste"]
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_fire"
+op = "Douse"
+use = ["ds2_water_container"]
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_mast_broken"
+op = "Repair"
+use = ["hammer"]
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_soldier_hurt"
+op = "Heal"
+use = ["ds2_potion"]
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_soldier_hurt_m"
+op = "Heal"
+use = ["ds2_potion"]
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).

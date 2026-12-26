@@ -265,6 +265,9 @@ class VorkathStrictRouteTest {
                         Triple(DragonSlayerII.TO_THE_FLEET, Ds2Ungael.DEFEATED, false),
                         Triple(Ds2Voyage.GRAND_SHIP - 1, Ds2Ungael.DEFEATED, false),
                         Triple(Ds2Voyage.GRAND_SHIP, Ds2Ungael.DEFEATED, true),
+                        // Past the fleet (205 on) and the quest done: the boat's, as before the voyage was built.
+                        Triple(AFTER_GALVEK, Ds2Ungael.DEFEATED, true),
+                        Triple(DS2_COMPLETE, Ds2Ungael.DEFEATED, true),
                     )
                 for ((quest, frem, boat) in docks) {
                     setVarbit(QUEST, quest)
@@ -663,6 +666,9 @@ class VorkathStrictRouteTest {
         /** The quest's varbits the travel rows and the quest's claim on the chunks read. */
         const val FREM = "ds2_frem"
         const val QUEST = "ds2"
+        /** Quest Helper's ds2 past the fleet (the grand ship's fight won) and the cache's end state. */
+        const val AFTER_GALVEK = 205
+        const val DS2_COMPLETE = 215
         const val CHUNKS = "ungael_crater_entrance"
         const val BOAT = "ungael_boat"
         /** Noted: Feature.NotedDrops is on by default (PlayerFeatures), as for every player on the server. */
