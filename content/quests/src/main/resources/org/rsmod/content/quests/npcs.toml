@@ -4016,8 +4016,8 @@ coords = '2_26_89_36_35'
 [[spawn]]
 npc = 'ds2_battle_sir_tiffy_cashien'
 coords = '2_26_89_38_35'
-# On Varrock's grand ship (Ds2Battle.GRAND_SHIP_LEADER, 1634,5708), beside where the player lands from 185: his Escape, so
+# On Varrock's grand ship (Ds2Battle.GRAND_SHIP_LEADER, 1636,5711), beside where the player lands from 185: his Escape, so
 # no one on that deck is left with only a teleport. Authored tile.
 [[spawn]]
 npc = 'ds2_battle_sir_tiffy_cashien'
-coords = '2_25_89_34_12'
+coords = '2_25_89_36_15'

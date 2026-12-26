@@ -62,7 +62,7 @@ constructor(
     public fun addTo(hooks: QuestSpecHooks) {
         with(hooks) {
             action("battle_cross", QuestSpecHooks.ClickedLoc) { cross(it) }
-            // [quest.leave_hooks]: a logout or login in the battle's squares at 180-184.
+            // [quest.leave_hooks]: a logout or login in the battle's squares at 180-199.
             leave("battle_checkpoint") { checkpoint(it) }
         }
         live = this
@@ -191,10 +191,18 @@ constructor(
         public const val AT_GRAND_SHIP: Int = 184
 
         /** Authored: where Varrock's grand ship's rope puts the player, on its deck (the checkpoint of 185). */
-        public val GRAND_SHIP_DECK: CoordGrid = CoordGrid(1636, 5706, 2)
+        public val GRAND_SHIP_DECK: CoordGrid = CoordGrid(1635, 5711, 2)
 
-        /** Sir Tiffy's second spawn, on the grand ship's deck beside [GRAND_SHIP_DECK]: his Escape from 185 (npcs.toml). */
-        public val GRAND_SHIP_LEADER: CoordGrid = CoordGrid(1634, 5708, 2)
+        /**
+         * The grand ship's main deck (x 1626-1636, z 5711-5732, level 2: the dream Galvek's, GalvekArenaTest), where the
+         * rope and Torfinn put the player from 185 ([GRAND_SHIP_DECK], its south-east corner). The stern south of it
+         * (z 5704-5709) has no way onto it, so it is nobody's destination.
+         */
+        public val GRAND_SHIP_X: IntRange = 1626..1636
+        public val GRAND_SHIP_Z: IntRange = 5711..5732
+
+        /** Sir Tiffy's second spawn, beside [GRAND_SHIP_DECK] on the deck: his Escape from 185 (npcs.toml). */
+        public val GRAND_SHIP_LEADER: CoordGrid = CoordGrid(1636, 5711, 2)
 
         /** The battle's squares (x 1600-1727, z 5632-5759): a logout or login in them at 180-184 puts the player on the wreck. */
         public val SQUARES_X: IntRange = 1600..1727
@@ -202,9 +210,13 @@ constructor(
 
         public fun inSquares(c: CoordGrid): Boolean = c.x in SQUARES_X && c.z in SQUARES_Z
 
-        /** [quest.leave_hooks] battle_checkpoint (180-184): back on the wreck, the kills kept. */
+        /**
+         * [quest.leave_hooks] battle_checkpoint (180-199), in the battle's squares: back on the wreck at 180-184, the kills
+         * kept; on the grand ship's deck from 185 (Torfinn's checkpoint), wherever they were (the stern, an old save).
+         */
         public fun checkpoint(player: Player) {
-            if (inSquares(player.coords)) player.coords = Ds2VoyageHooks.WRECK
+            if (!inSquares(player.coords)) return
+            player.coords = if (player.questState(DRAGON_SLAYER_II) >= Ds2Voyage.GRAND_SHIP) GRAND_SHIP_DECK else Ds2VoyageHooks.WRECK
         }
 
         /** A route step on one of the map's own ship ladders (LadderFallback's: their names aren't this script's). */
@@ -316,7 +328,7 @@ constructor(
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1645, 5701, 0), c(1645, 5701, 0), c(1648, 5701, 0)),
                 Step("ds2_agility_diagonal_hop_ap", "Cross", c(1644, 5702, 0), c(1640, 5706, 0), c(1645, 5701, 0)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1638, 5706, 0), c(1638, 5706, 0), c(1640, 5706, 0)),
-                Step("ds2_boat_mist_agility_climb", "Climb-up", c(1637, 5706, 0), c(1636, 5706, 2), c(1638, 5706, 0)),
+                Step("ds2_boat_mist_agility_climb", "Climb-up", c(1637, 5706, 0), c(1635, 5711, 2), c(1638, 5706, 0)),
             ).onEachIndexed { i, step -> step.index = i }
 
         private val byLoc: Map<CoordGrid, Step> = ROUTE.filter { it.kind != Kind.Ladder }.associateBy { it.at }
