@@ -92,6 +92,9 @@ OVERRIDES = {
     # 1st floor is a 4-wide ring with no tiles in the middle, so he floated and Talk-to couldn't
     # reach him. Nearest ring tile on the same row (the east side, by the 31-Prayer ladder).
     "Brother Jered": (None, "1_47_54_49_35"),
+    # The Wiki pin (2204,3051, r=2) is her hut's table, walled in by its wall, the fire and the chairs: nobody can
+    # reach it. She sits facing west and never turns (cache): the west-facing chair in her square (2202,3051).
+    "Zul-Cheray": (None, "0_34_47_26_43"),
 }
 # Extra spawns for pages whose further {{Map}} pins are distinct npc ids (the generator places a
 # page's first pin only): title -> [(npc sym, coords)], members spawns.

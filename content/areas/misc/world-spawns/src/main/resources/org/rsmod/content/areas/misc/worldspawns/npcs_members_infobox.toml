@@ -3915,7 +3915,7 @@ coords = '0_34_47_26_41'
 # Zul-Cheray
 [[spawn]]
 npc = 'snakeboss_gnome_1'
-coords = '0_34_47_28_43'
+coords = '0_34_47_26_43'
 
 # Sacrifice
 [[spawn]]

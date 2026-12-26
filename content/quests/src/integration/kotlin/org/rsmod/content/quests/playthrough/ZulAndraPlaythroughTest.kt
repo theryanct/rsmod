@@ -172,8 +172,12 @@ class ZulAndraPlaythroughTest {
         val BOAT = CoordGrid(2214, 3056, 0)
         /** World spawn 0_34_47_17_48. */
         val HARCINQA = CoordGrid(2193, 3056, 0)
-        /** Wiki maps of Zul-Cheray (2204,3051) and the Sacrifice (2210,3056). */
-        val CHERAY = CoordGrid(2204, 3051, 0)
+        /**
+         * Zul-Cheray's seat: the west-facing chair in her Wiki square (2204,3051 r=2). She sits facing west and never
+         * turns (cache), and the Wiki's centre is the hut's table, a tile no player reaches. The Sacrifice: his Wiki map
+         * (2210,3056).
+         */
+        val CHERAY = CoordGrid(2202, 3051, 0)
         val VICTIM = CoordGrid(2210, 3056, 0)
         /** Wiki Tile markers/Zulrah: the shrine's start tile. */
         val SHRINE = CoordGrid(2268, 3069, 0)
