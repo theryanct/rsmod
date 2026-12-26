@@ -267,8 +267,9 @@
 # gate them on DT2 (dt2 varbit 15128 > 7 / > 37); DT2 is not built (rsmod-backlog#1466), so they are open here,
 # as the Stranglewood rowboat is. The rift's Enter (Shortest Path has no row): back to the Temple of the Eye, beside
 # the Catalytic Guardian who sends players here (authored tile: the open tile east of him on the cache map; the
-# Scar side lands where he lands, CatalyticGuardian.kt). The Leviathan's handholds on the island stay shut until
-# the boss is built (content/generic generic-locs scar/ScarHandholds.kt).
+# Scar side lands where he lands, CatalyticGuardian.kt). The Leviathan's handholds on the island are its arena's way
+# in and out (content/bosses specs/leviathan.toml); its DT2-only north-eastern ones stay shut (generic-locs
+# scar/ScarHandholds.kt).
 49204	Enter	2012	6435	0	3613	9472	0		1	dt2_scar_rift
 49209	Cross	2029	6430	0	2035	6430	0		4	dt2_scar_entry_stepping_stone
 49209	Cross	2035	6430	0	2029	6430	0		4	dt2_scar_entry_stepping_stone

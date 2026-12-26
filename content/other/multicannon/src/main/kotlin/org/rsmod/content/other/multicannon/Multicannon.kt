@@ -544,6 +544,8 @@ public object CannonImmuneNpcs {
             "vardorvis", "amoxliatl", "cowboss", "cowboss_unnamed", "cowboss_routefind",
             // Duke_Sucellus.infobox: immunecannon = Yes (the fight's form, the one his spec spawns).
             "duke_sucellus_awake",
+            // The_Leviathan.infobox: immunecannon = Yes (the post-quest form, the one its spec spawns).
+            "leviathan",
             // Gemstone_Crab.infobox: immunecannon = Yes.
             "gemstone_crab",
             "araxxor",
