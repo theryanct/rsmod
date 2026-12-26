@@ -346,6 +346,12 @@ class Ds2WreckPlaythroughTest {
                 relog()
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0, walkable = true)
                 expectState(Ds2Voyage.GRAND_SHIP)
+                // The login started the fight again: its dragons stand on the deck (the runner's mid-relog check
+                // runs after this, not after the fatal hit, which a logout before it lands would undo).
+                server("the fight back after the relog: Part III's four on the deck") { player ->
+                    val dragons = checkNotNull(Ds2Battle.live).grandShipDragons()
+                    check(dragons.size == GRAND_SHIP_FIGHT) { "on the deck after the relog: ${dragons.map { it.type.internalName }}" }
+                }
                 // A death on the deck: off the battle, the stage kept, Torfinn back to the deck.
                 server("a hit nobody survives") { player -> player.queueHit(1, HitType.Typeless, Ds2VoyagePlaythroughTest.FATAL) }
                 idle(Ds2VoyagePlaythroughTest.DEATH_TICKS)
@@ -488,6 +494,8 @@ class Ds2WreckPlaythroughTest {
         /** The end of both dragonfire messages (Dragonfire's rollBreath). */
         const val BURNT = "the dragon fire!"
         /** The leader on Varrock's grand ship's deck and his line there (the spec's, authored). */
+        /** Part III's four on the grand ship's deck (the spec's grand_ship_four round). */
+        const val GRAND_SHIP_FIGHT = 4
         const val GRAND_SHIP_LEADER_NPC = "ds2_battle_sir_tiffy_cashien"
         /** The grand ship's stern, behind the deck with no way onto it (where the rope landed before). */
         val STERN = CoordGrid(1636, 5706, 2)

@@ -381,7 +381,7 @@ class Ds2GrandShipTest {
             if (target === dragon && hit.isFromPlayer) onDragon += hit.damage
             if (target === other && hit.type == HitType.Typeless && !hit.isFromNpc && !hit.isFromPlayer) onOther += hit.damage
         }) {
-            repeat(HIT_TRIES) { with(scope) { dragon.queueHit(other, 0, HitType.Melee, OTHER_HIT) } }
+            repeat(HIT_TRIES) { with(scope) { dragon.queueHit(other, 1, HitType.Melee, OTHER_HIT) } }
             hold(scope, owner, other)
             hold(scope, owner, other)
             check(onDragon.all { it == 0 }) { "the other's hits on ${dragon.type.internalName}: $onDragon" }
