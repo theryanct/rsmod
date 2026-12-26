@@ -101,6 +101,20 @@ class Ds2GrandShipTest {
                     }
                     check(hits.isEmpty()) { "held: $hits" }
                 }
+                server("one falling as a chat opens lands on nothing; none is thrown during the chat") { player ->
+                    val scope = checkNotNull(world)
+                    val hazards = hazards()
+                    val hits = fireballHits(scope, player) { _ ->
+                        val before = hazards.thrown
+                        with(scope) { player.withProtectedAccess { mesbox("A chat on the deck.") } }
+                        check(player.isAccessProtected) { "the chat didn't hold the player" }
+                        repeat(EVERY_TICKS * 2) { hold(scope, player) }
+                        check(hazards.thrown == before) { "thrown ${hazards.thrown - before} during the chat" }
+                        with(scope) { player.clearPendingAction() }
+                    }
+                    check(hits.isEmpty()) { "in a chat: $hits" }
+                    check(!player.isAccessProtected) { "the chat never closed" }
+                }
                 server("past the stage, one falling lands on nothing and none falls after") { player ->
                     val scope = checkNotNull(world)
                     val hazards = hazards()
