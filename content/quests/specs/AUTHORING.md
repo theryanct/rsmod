@@ -33,6 +33,9 @@ The format is QUEST_SCHEMA.md (the contract). This page covers how to put one qu
    anchor's package as Kotlin and reach them from the spec with `hook:<name>`, once hooks are
    built (see "Built so far" in the schema). Don't add a Kotlin `Talk-to` or `onOpNpcU` for an
    npc the spec already binds: a second handler crashes boot.
+   A stage that is set part-way through a chat (Quest Helper has a step for it, but the Transcript
+   section runs on past it) is a `marks` line on that rule, and the chat closed there resumes with a
+   rule `from` the line the Transcript's "after starting ..." section opens with.
 5. **Checks.** `QuestSpecsTest` loads every spec and checks that each section, cond and option it
    names is in the `.dialogue`. Then run the usual gate (prepush, run_checks, testsyms,
    questlints, symcheck) and the playthrough.
