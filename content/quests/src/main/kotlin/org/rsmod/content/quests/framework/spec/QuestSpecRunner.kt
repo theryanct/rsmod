@@ -358,7 +358,15 @@ constructor(
         if (rule.start && !meetsRequirements(bound, player)) {
             val refuse = bound.spec.requirements.refuse
             if (refuse != null) {
-                runQuestSection(npc, bound.dialogue, refuse, speakers = bound.speakers)
+                // The talk's own conditions pick the refusal's branch ("If the player does not meet ..."); no option
+                // acts here, so a refused player can't start through a menu.
+                val refusing =
+                    SimpleQuestHooks(
+                        conditions = rules.conditions.mapValues { (_, p) -> { test(bound, player, p) } },
+                        visibility = rules.visible.mapValues { (_, p) -> { test(bound, player, p) } },
+                        rewrites = bound.hooks.rewriter(player),
+                    )
+                runQuestSection(npc, bound.dialogue, refuse, refusing, rules.speakers)
             } else {
                 // Authored (not Wiki): only when the transcript has no refusal section.
                 mes("You don't meet the requirements to start ${bound.spec.name}.")

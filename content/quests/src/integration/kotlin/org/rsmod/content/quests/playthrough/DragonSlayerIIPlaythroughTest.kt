@@ -81,8 +81,10 @@ class DragonSlayerIIPlaythroughTest {
                 DragonSlayerII.Ds2Release.open = false
                 standAt(ALEC.translate(0, -1), teleport = true)
                 requirements()
-                npcOp("alec_kincade", "Talk-to", at = ALEC, expectDialogue = false)
-                expectMessage("Alec Kincade has nothing for you right now.")
+                // The gate's line is authored either way (no Wiki line): the spec says it as Alec's chat, since a
+                // talk rule speaks through a section or an authored line, never a bare game message.
+                talk("alec_kincade", at = ALEC)
+                expectHeard("I have nothing for you right now.")
                 expectState(0)
             }
         )
