@@ -18,6 +18,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.stat.hitpoints
@@ -44,7 +45,9 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.StepValidator
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.reach.ReachStrategy
 
 /**
  * Vorkath on the real map with every live script (bosses specs/vorkath.toml, vorkath/Vorkath.kt; the way there, the
@@ -228,6 +231,14 @@ class VorkathStrictRouteTest {
                 }
                 locOp(CHUNKS, "Climb-over", near = CHUNKS_AT, radius = 0)
                 expectNear(SAFE_LOGOUT, radius = 0, walkable = true)
+                server("out of the crater, before the boat: what the world lets the quest player do") { player ->
+                    val scope = checkNotNull(world)
+                    val (walk, reach) = boatReach(scope.collision, player.coords)
+                    println(
+                        "VORKATH-BOAT-QUEST at ${player.coords}, frozen ${player.isFrozen()}, delayed ${player.isDelayed}, " +
+                            "walkable ${walk.size}, boat reached from ${reach.filter { it in walk }}"
+                    )
+                }
                 locOp(BOAT, "Travel", near = BOAT_AT, radius = 2)
                 expectNear(RELLEKKA, radius = 2, walkable = true)
                 server("by the boat: the quest's Vorkath gone, ds2_frem as it was") { player ->
@@ -356,6 +367,20 @@ class VorkathStrictRouteTest {
         val found = scope.npcRepo.findAll(ZoneKey.from(near), 2).filter { it.type.internalName?.startsWith("torfinn") == true }.toList()
         check(found.size == 1) { "want one Torfinn near $near, found ${found.map { "${it.type.internalName} ${it.coords}" }}" }
         return found[0]
+    }
+
+    /**
+     * The boat on Ungael's shore (ungael_boat, 6x2 at 2275,4032, shape 10, angle 2 in the map), as the engine reaches a loc:
+     * the shore tiles beside it that reach it, and whether they walk from the crater's exit. Prints VORKATH-BOAT.
+     */
+    @Test
+    fun GameTestState.`the boat on ungael's shore is reached on foot from the crater's exit`() {
+        val flags = checkNotNull(realCollision()) { "no real collision loaded" }
+        val (walk, reach) = boatReach(flags, SAFE_LOGOUT)
+        val walked = reach.filter { it in walk }
+        println("VORKATH-BOAT walkable from $SAFE_LOGOUT: ${walk.size}, arrival ${Ds2Ungael.ARRIVAL in walk}; reach ${reach.sortedWith(compareBy({ it.z }, { it.x }))}; walked to ${walked.size}")
+        assertTrue(Ds2Ungael.ARRIVAL in walk) { "the arrival isn't walkable from the crater's exit" }
+        assertTrue(walked.isNotEmpty()) { "no shore tile walked to from the crater's exit reaches the boat: reach $reach" }
     }
 
     /** Torfinn at the docks: his Talk-to's offer, then Ungael's landing. */
@@ -590,6 +615,31 @@ class VorkathStrictRouteTest {
          * Dragon Slayer II's Vorkath, awake as the player comes in, killed as the boss is in the route test ([Dodge],
          * [RealFight], the same [KIT]): what came of it, with the specials he used.
          */
+        /**
+         * From [from] on [flags]: the tiles walked to (cardinal steps, within [BOAT_FILL]) and the tiles around the boat
+         * that reach it as the engine reaches a loc.
+         */
+        internal fun boatReach(flags: CollisionFlagMap, from: CoordGrid): Pair<Set<CoordGrid>, List<CoordGrid>> {
+            val steps = StepValidator(flags)
+            val walk = hashSetOf(from)
+            val queue = ArrayDeque(listOf(from))
+            while (queue.isNotEmpty()) {
+                val at = queue.removeFirst()
+                for ((dx, dz) in listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)) {
+                    val next = at.translate(dx, dz)
+                    if (next in walk || next.chebyshevDistance(from) > BOAT_FILL) continue
+                    if (!flags.isZoneAllocated(next.x, next.z, 0) || !steps.canTravel(0, at.x, at.z, dx, dz)) continue
+                    walk += next
+                    queue += next
+                }
+            }
+            val ring =
+                (BOAT_AT.x - 1..BOAT_AT.x + BOAT_W).flatMap { x -> (BOAT_AT.z - 1..BOAT_AT.z + BOAT_L).map { z -> CoordGrid(x, z, 0) } }
+                    .filter { it.x !in BOAT_AT.x until BOAT_AT.x + BOAT_W || it.z !in BOAT_AT.z until BOAT_AT.z + BOAT_L }
+            val reach = ring.filter { ReachStrategy.reached(flags, 0, it.x, it.z, BOAT_AT.x, BOAT_AT.z, BOAT_W, BOAT_L, srcSize = 1, locAngle = BOAT_ANGLE, locShape = BOAT_SHAPE) }
+            return walk to reach
+        }
+
         internal fun fightQuestVorkath(scope: GameTestScope, floor: Set<CoordGrid>, crumble: ComponentType): String {
             val npc = questVorkath(scope)
             val script = checkNotNull(VorkathScript.live) { "his script isn't running" }
@@ -696,6 +746,12 @@ class VorkathStrictRouteTest {
         /** dragonslayer2/Ds2Ungael's landing; the boat (map loc ungael_boat). */
         val UNGAEL = CoordGrid(2278, 4034, 0)
         val BOAT_AT = CoordGrid(2275, 4032, 0)
+        /** The boat in the map: 6x2, shape 10, angle 2 (cache loc 31989, square 35_63). */
+        const val BOAT_W = 6
+        const val BOAT_L = 2
+        const val BOAT_SHAPE = 10
+        const val BOAT_ANGLE = 2
+        const val BOAT_FILL = 40
         /** specs/vorkath.toml [arena]: the chunks, the landing inside, the safe logout outside, his spawn. */
         val CHUNKS_AT = CoordGrid(2272, 4053, 0)
         val ENTRY_LAND = CoordGrid(2272, 4054, 0)

@@ -60,7 +60,9 @@ class Ds2QuestVorkathTest {
             val npc = theQuests()
             check(script().fightOf(npc)?.target === player) { "he isn't fighting the player: ${state()}" }
             check(listed().isEmpty()) { "the boss's own Vorkath is out too: ${state()}" }
-            advanceUntil({ topUp(); player.hitpoints < TOP_UP_HP || npc.hitpoints < npc.baseHitpointsLvl }, timeoutTicks = FIRST_ATTACK) {
+            // Topped up once: a top-up inside the wait would hide his first hit.
+            topUp()
+            advanceUntil({ player.hitpoints < TOP_UP_HP || npc.hitpoints < npc.baseHitpointsLvl }, timeoutTicks = FIRST_ATTACK) {
                 "awake, he never attacked: ${state()}"
             }
         }
@@ -236,10 +238,11 @@ class Ds2QuestVorkathTest {
         climb(p)
         val npc = listed().single()
         p.opNpc1(npc)
-        advanceUntil({ topUp(); script().fightOf(npc) != null }, timeoutTicks = FIRST_ATTACK) { "the poke didn't wake him: ${state()}" }
+        advanceUntil({ topUp(p); script().fightOf(npc) != null }, timeoutTicks = FIRST_ATTACK) { "the poke didn't wake him: ${state()}" }
         npc.heroPoints(p, KILL_HIT)
-        npc.queueHit(p, 1, HitType.Typeless, KILL_HIT)
-        advanceUntil({ npc.hitpoints <= 0 }, timeoutTicks = FIRST_ATTACK) { "he didn't fall: ${state()}" }
+        // Ranged, as [win]: his hit rule leaves a typeless hit at 0.
+        npc.queueHit(p, 1, HitType.Ranged, KILL_HIT)
+        advanceUntil({ topUp(p); npc.hitpoints <= 0 }, timeoutTicks = FIRST_ATTACK) { "he didn't fall: ${state()}" }
         p.placeAt(FAR)
         advance(ticks = INSIDE_CHECK)
         check(npc.isSlotAssigned && npc.hitpoints <= 0) { "his death was over before the inside check: ${state()}" }
@@ -288,9 +291,9 @@ class Ds2QuestVorkathTest {
         advanceUntil({ topUp(); !npc.isSlotAssigned }, timeoutTicks = DEATH_TICKS) { "he didn't die: ${state()}" }
     }
 
-    private fun GameTestScope.topUp() {
-        player.setBaseLevel(stats.hitpoints, 99)
-        player.setCurrentLevel(stats.hitpoints, TOP_UP_HP)
+    private fun GameTestScope.topUp(p: Player = player) {
+        p.setBaseLevel(stats.hitpoints, 99)
+        p.setCurrentLevel(stats.hitpoints, TOP_UP_HP)
     }
 
     private fun GameTestScope.alive(name: String): List<Npc> =

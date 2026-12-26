@@ -33965,6 +33965,9 @@ examine = "This won't be fun."
 attack_anim = 7951
 defend_anim = 7954
 death_anim = 7949
+# Wiki Vorkath infobox: elemental weakness Fire, 40% (one field for both versions: Dragon Slayer II's too).
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 40
 
 [[config]]
 npc = 'vorkath'

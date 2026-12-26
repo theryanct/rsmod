@@ -580,7 +580,8 @@ internal object VorkathNpcEditor : NpcEditor() {
             wanderRange = 0
             moveRestrict = nomove
             // The Wiki's quest melee max is 32; strength 268 with no bonus makes the game's formula 28. A +9 melee strength
-            // bonus is the smallest that gives 32 ((277 * 73 + 320) / 640): the Infobox's strbns 0 is the post-quest one's.
+            // bonus is the smallest that gives 32 ((277 * 73 + 320) / 640): the Infobox's strbns 0 (one field for
+            // both forms) can't give the 32 it lists for him, so the max hit, a Wiki number, decides.
             param[params.melee_strength] = QUEST_MELEE_STRENGTH
         }
         edit(VorkathNpcs.spawn) { maxRange = 24 }

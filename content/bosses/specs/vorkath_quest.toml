@@ -10,7 +10,8 @@
 # His dragonfires: the Wiki's "Dragonfire/Vorkath" table no higher than his Infobox's 72 (api/combat's vorkath_quest
 # family; the quest's page gives the table's protected numbers: 20, 10, 10 and 0).
 # Estimate: his rapid fire's 25-41 a fireball is the post-quest one's; the Wiki gives no quest figure.
-# His melee: the Infobox's strbns 0 below, but the game gives him +9 (VorkathNpcEditor) for the Wiki's 32 melee max.
+# His melee: the Infobox's strbns 0 below (one field for both forms), but the game gives him +9 (VorkathNpcEditor): with
+# strength 268, 0 can't give the 32 melee max the Infobox lists for him.
 key = "vorkath_quest"
 quest_boss = true
 display = "Vorkath"
