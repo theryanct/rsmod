@@ -5,6 +5,7 @@ package org.rsmod.content.quests.playthrough
 import it.unimi.dsi.fastutil.shorts.ShortArrayList
 import jakarta.inject.Inject
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -17,18 +18,22 @@ import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.vorkath.VorkathBoat
 import org.rsmod.content.bosses.vorkath.VorkathScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
@@ -39,7 +44,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Vorkath on the real map with every live script (bosses specs/vorkath.toml, vorkath/Vorkath.kt; the way there,
- * quests dragonslayer2/VorkathTravel.kt, until Dragon Slayer II opens). From the Rellekka docks, Torfinn's Talk-to and
+ * vorkath/VorkathBoat.kt, until Dragon Slayer II opens). From the Rellekka docks, Torfinn's Talk-to and
  * "Take me to Ungael." sail the player to Ungael; the ice chunks' Climb-over lets them into his crater, where he lies
  * asleep. Poked, he wakes, and he is killed as a player kills him ([RealFight]: Attack clicked, food below
  * [EAT_BELOW], prayer potions, anti-venom when venomed, nothing refilled), by a player who knows him (Wiki
@@ -203,6 +208,68 @@ class VorkathStrictRouteTest {
                 climbIn()
             }
         )
+    }
+
+    /** VorkathBoat keeps its own copies of the quest's numbers and tiles (the boss module can't see the quest's). */
+    @Test
+    fun `the boat's quest numbers and tiles are the quest's own`() {
+        val mine = listOf(VorkathBoat.FREM_TALKED, VorkathBoat.FREM_DEFEATED, VorkathBoat.QUEST_KEYS, VorkathBoat.QUEST_FORGE)
+        val quest = listOf(Ds2Ungael.TALKED, Ds2Ungael.DEFEATED, DragonSlayerII.KEYS, DragonSlayerII.FORGE)
+        assertEquals(quest, mine, "frem TALKED, DEFEATED; quest KEYS, FORGE")
+        assertEquals(Ds2Ungael.ARRIVAL, VorkathBoat.ARRIVAL, "Ungael's landing")
+        assertEquals(Ds2Ungael.RELLEKKA, VorkathBoat.RELLEKKA, "the Rellekka docks")
+    }
+
+    /**
+     * Torfinn's Talk-to is the boat's only while Dragon Slayer II doesn't want him: on the docks a player at the quest's
+     * keys with the Fremennik part begun gets the quest's talk (no claim), and on Ungael anyone at the keys or later;
+     * everyone else gets the offer (the claim). His op3 travels for everyone. Read as the click asks it.
+     */
+    @Test
+    fun GameTestState.`torfinn's talk is the quest's while it wants him and the boat's otherwise`() {
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                standAt(RELLEKKA, teleport = true)
+                val docks =
+                    listOf(
+                        Triple(0, 0, true),
+                        Triple(DragonSlayerII.KEYS, 0, true),
+                        Triple(DragonSlayerII.KEYS, Ds2Ungael.TALKED, false),
+                        Triple(DragonSlayerII.FORGE - 1, Ds2Ungael.DEFEATED, false),
+                        Triple(DragonSlayerII.FORGE, Ds2Ungael.DEFEATED, true),
+                    )
+                for ((quest, frem, boat) in docks) {
+                    setVarbit(QUEST, quest)
+                    setVarbit(FREM, frem)
+                    server("the docks at quest $quest, frem $frem: the boat's talk $boat") { player ->
+                        val torfinn = torfinn(checkNotNull(world), TORFINN_AT)
+                        val claim = OpInterceptors.npc(player, torfinn, InteractionOp.Op1)
+                        check((claim != null) == boat) { "docks, quest $quest frem $frem: claimed ${claim?.auditName}, want the boat's: $boat" }
+                    }
+                }
+                setVarbit(QUEST, 0)
+                setVarbit(FREM, 0)
+                toUngael()
+                for ((quest, boat) in listOf(0 to true, DragonSlayerII.KEYS - 1 to true, DragonSlayerII.KEYS to false, DragonSlayerII.FORGE to false)) {
+                    setVarbit(QUEST, quest)
+                    server("ungael at quest $quest: the boat's talk $boat, its op3 always") { player ->
+                        val torfinn = torfinn(checkNotNull(world), UNGAEL)
+                        val claim = OpInterceptors.npc(player, torfinn, InteractionOp.Op1)
+                        check((claim != null) == boat) { "ungael, quest $quest: claimed ${claim?.auditName}, want the boat's: $boat" }
+                        check(OpInterceptors.npc(player, torfinn, InteractionOp.Op3) != null) { "ungael, quest $quest: op3 not the boat's" }
+                    }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    private fun torfinn(scope: GameTestScope, near: CoordGrid): Npc {
+        val found = scope.npcRepo.findAll(ZoneKey.from(near), 2).filter { it.type.internalName?.startsWith("torfinn") == true }.toList()
+        check(found.size == 1) { "want one Torfinn near $near, found ${found.map { "${it.type.internalName} ${it.coords}" }}" }
+        return found[0]
     }
 
     /** Torfinn at the docks: his Talk-to's offer, then Ungael's landing. */
@@ -439,9 +506,10 @@ class VorkathStrictRouteTest {
         const val EAT_BELOW = 50
 
         const val TORFINN = "torfinn_rellekka"
-        /** dragonslayer2/VorkathTravel's refusal at the chunks, and the quest's varbit it reads. */
+        /** bosses vorkath/VorkathBoat's refusal at the chunks, and the quest's varbit it reads. */
         const val REFUSED = "Vorkath is waiting for you on the island; your quest comes first."
         const val FREM = "ds2_frem"
+        const val QUEST = "ds2"
         const val CHUNKS = "ungael_crater_entrance"
         const val BOAT = "ungael_boat"
         const val BONES = "dragon_bones_superior"
