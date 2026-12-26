@@ -79,7 +79,22 @@ public data class QuestSpec(
      * while its npcs live spawns nothing twice. Optional: without it nothing runs.
      */
     val rounds: Map<String, List<String>> = emptyMap(),
+    /**
+     * `[quest.hazards]` (v5 extension 11, off by default): `name = { every, land_ticks, tile_spotanim, land_spotanim?,
+     * damage = [on the tile, within one tile?], when = [...] }`, thrown at each player while `when` holds
+     * (QuestHazards). Its spotanims are checked against the cache as the spec is bound.
+     */
+    val hazards: Map<String, Hazard> = emptyMap(),
 ) {
+    public data class Hazard(
+        val every: Int,
+        val landTicks: Int,
+        val tileSpotanim: String,
+        val landSpotanim: String?,
+        val damage: List<Int>,
+        val whenAll: List<String>,
+    )
+
     public data class Pin(val value: Int, val reason: String)
 
     /**
@@ -410,7 +425,7 @@ public object QuestSpecs {
     /** Keys per table the loader reads; any other key there is not built yet. */
     private val BUILT_KEYS =
         mapOf(
-            "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks", "hook_states", "def_name", "leave_hooks", "rounds"),
+            "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks", "hook_states", "def_name", "leave_hooks", "rounds", "hazards"),
             "requirements" to setOf("quests", "skills", "qp", "refuse", "combat"),
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack", "aggro_range", "owner_only"),
             "followers" to setOf("key", "npc", "when"),
@@ -569,6 +584,7 @@ public object QuestSpecs {
                 speakers = data.table("speakers").mapValues { (_, v) -> v.toString() },
                 leaveHooks = quest.table("leave_hooks").mapValues { (_, v) -> v.asStrings() },
                 rounds = quest.table("rounds").mapValues { (_, v) -> v.asStrings() },
+                hazards = hazards(quest, errors),
             )
         errors += leaveHookErrors(quest, spec)
         errors += roundErrors(quest, spec)
@@ -582,6 +598,52 @@ public object QuestSpecs {
         errors += validateExpressions(spec)
         if (errors.isNotEmpty()) throw QuestSpecException("quest spec $key:\n  " + errors.joinToString("\n  "))
         return spec
+    }
+
+    /** The keys a `[quest.hazards]` entry may have (v5 extension 11). */
+    public val HAZARD_KEYS: Set<String> = setOf("every", "land_ticks", "tile_spotanim", "land_spotanim", "damage", "when")
+
+    /**
+     * `[quest.hazards]` (v5 extension 11), with its refusals: not a table, an empty one, an entry with an unknown key,
+     * `every` or `land_ticks` below 1, a damage list that is empty, longer than two or not whole numbers from 0, no
+     * `tile_spotanim`, a missing or empty `when` (its predicates are checked with every other's).
+     */
+    private fun hazards(quest: Map<String, Any?>, errors: MutableList<String>): Map<String, QuestSpec.Hazard> {
+        if ("hazards" !in quest) return emptyMap()
+        val table = quest["hazards"] as? Map<*, *>
+        if (table == null) {
+            errors += "[quest] hazards must be a table: name = { every, land_ticks, tile_spotanim, damage, when }"
+            return emptyMap()
+        }
+        if (table.isEmpty()) errors += "[quest] hazards is empty: leave the key out"
+        val out = LinkedHashMap<String, QuestSpec.Hazard>()
+        for ((name, raw) in table) {
+            val where = "[quest] hazards.$name"
+            val h = raw as? Map<*, *>
+            if (h == null) {
+                errors += "$where must be a table"
+                continue
+            }
+            h.keys.filter { it !in HAZARD_KEYS }.forEach { errors += "$where: unknown key '$it'" }
+            fun whole(k: String): Int? = (h[k] as? Number)?.toDouble()?.takeIf { it == Math.floor(it) }?.toInt()
+            val every = whole("every")
+            val land = whole("land_ticks")
+            if (every == null || every < 1) errors += "$where: every must be a whole number of ticks from 1 (got ${h["every"]})"
+            if (land == null || land < 1) errors += "$where: land_ticks must be a whole number of ticks from 1 (got ${h["land_ticks"]})"
+            val tile = h["tile_spotanim"] as? String
+            if (tile.isNullOrBlank()) errors += "$where: tile_spotanim is needed: the warning on the tile it falls on"
+            val landSpot = h["land_spotanim"]
+            if (landSpot != null && landSpot !is String) errors += "$where: land_spotanim must be a spotanim name"
+            val damage = (h["damage"] as? List<*>)?.map { (it as? Number)?.toDouble()?.takeIf { d -> d >= 0 && d == Math.floor(d) }?.toInt() }
+            if (damage == null || damage.isEmpty() || damage.size > 2 || damage.any { it == null }) {
+                errors += "$where: damage must be [on the tile] or [on the tile, within one tile], whole numbers from 0 (got ${h["damage"]})"
+            }
+            val whenAll = (h["when"] as? List<*>)?.map { it.toString() }
+            if (whenAll.isNullOrEmpty()) errors += "$where: when is needed: the stages and the place it falls in"
+            if (every == null || land == null || tile == null || damage == null || damage.any { it == null } || whenAll == null) continue
+            out[name.toString()] = QuestSpec.Hazard(every, land, tile, landSpot as? String, damage.map { it!! }, whenAll)
+        }
+        return out
     }
 
     /**
@@ -819,6 +881,7 @@ public object QuestSpecs {
         }
         for ((name, conditions) in spec.leaveHooks) conditions.forEach { predicate(it, "quest.leave_hooks.$name") }
         for ((name, actions) in spec.rounds) actions.filter { it.substringBefore(':') in ROUND_ACTIONS }.forEach { action(it, "quest.rounds.$name") }
+        for ((name, h) in spec.hazards) h.whenAll.forEach { predicate(it, "quest.hazards.$name") }
         for ((i, f) in spec.followers.withIndex()) f.whenAll.forEach { predicate(it, "followers[$i]") }
         for ((i, d) in spec.drops.withIndex()) d.whenAll.forEach { predicate(it, "drops[$i]") }
         for ((i, k) in spec.kills.withIndex()) {

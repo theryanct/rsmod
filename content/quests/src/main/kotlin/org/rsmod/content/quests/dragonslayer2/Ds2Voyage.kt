@@ -166,7 +166,10 @@ constructor(
     /** Aboard at 170-175; back to the last checkpoint after: the wreck (180-184), Varrock's grand ship (185-199). */
     private suspend fun ProtectedAccess.go() {
         when {
-            ds2 >= Ds2Voyage.GRAND_SHIP -> telejump(Ds2Battle.GRAND_SHIP_DECK)
+            ds2 >= Ds2Voyage.GRAND_SHIP -> {
+                telejump(Ds2Battle.GRAND_SHIP_DECK)
+                Ds2Battle.live?.startFight(player)
+            }
             ds2 >= Ds2Voyage.WRECKED -> telejump(WRECK)
             else -> board()
         }
@@ -181,6 +184,7 @@ constructor(
     private suspend fun ProtectedAccess.escape() {
         if (!choice2(ESCAPE_YES, true, ESCAPE_NO, false, title = ESCAPE_TITLE)) return
         Ds2Battle.release(npcs, player)
+        Ds2Battle.live?.endFight(player)
         telejump(Ds2Ungael.RELLEKKA)
     }
 

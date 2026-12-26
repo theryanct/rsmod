@@ -30,6 +30,7 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.blocks.QuestDrops
+import org.rsmod.content.quests.framework.blocks.QuestHazards
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
@@ -54,6 +55,7 @@ import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.spot.SpotanimTypeList
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.game.type.stat.UnpackedStatType
 import org.rsmod.game.type.varbit.VarBitTypeList
@@ -237,6 +239,8 @@ constructor(
     private val objRepo: ObjRepository,
     private val followers: Followers,
     private val tempSpawns: TempSpawns,
+    private val hazards: QuestHazards,
+    private val spotanimTypes: SpotanimTypeList,
     private val questDrops: QuestDrops,
     private val diaries: AchievementDiaries,
     private val launcher: ProtectedAccessLauncher,
@@ -325,6 +329,15 @@ constructor(
         // already (a boss spec's) can't take it: the game refuses the second binding as it starts.
         for (type in spec.spawns.filter { it.ownerOnly }.map { it.npc }.distinct()) {
             onModifyNpcHit(npc(type)) { tempSpawns.refuseHit(npc, hit) }
+        }
+        // `[quest.hazards]` (v5 ext 11): thrown at each player while its `when` holds (QuestHazards).
+        for ((name, h) in spec.hazards) {
+            fun spot(n: String) =
+                spotanimTypes.values.firstOrNull { it.internalName == n } ?: throw QuestSpecException("$key: hazard $name: no spotanim '$n'")
+            val tile = spot(h.tileSpotanim)
+            val land = h.landSpotanim?.let { spot(it) }
+            val applies = { player: Player -> h.whenAll.all { test(bound, player, it) } }
+            hazards.add(QuestHazards.Bound("$key:$name", h.every, h.landTicks, tile, land, h.damage, applies))
         }
         hooks.rounds = { player, name, start ->
             val actions = spec.rounds[name] ?: throw QuestSpecException("$key: no [quest.rounds] '$name'")

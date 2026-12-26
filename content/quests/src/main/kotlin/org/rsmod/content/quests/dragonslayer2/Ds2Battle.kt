@@ -11,6 +11,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.spec.QuestLeaveHooks
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -46,6 +47,10 @@ import org.rsmod.map.CoordGrid
  * Authored (not Wiki): the landings, the gates' messages, where the dragons and leaders stand and the fire tiles. The
  * wreck is the checkpoint of 180-184 (Wiki), the grand ship's deck from 185: a logout or a login in the battle puts the
  * player back on it, a death or a teleport needs Torfinn, who takes them back to it; the kills they have are kept.
+ *
+ * On the grand ship (Part III, 185, and the first wave, 190) the fights are the spec's `[quest.rounds]`: started as the
+ * player comes on its deck at that stage (the rope, Torfinn, a login there: [startFight]) and ended by a death or an
+ * escape ([endFight]); a logout takes the player's spawns with it. Leaving loses only the fight under way.
  */
 @Singleton
 public class Ds2Battle
@@ -62,10 +67,36 @@ constructor(
     public fun addTo(hooks: QuestSpecHooks) {
         with(hooks) {
             action("battle_cross", QuestSpecHooks.ClickedLoc) { cross(it) }
-            // [quest.leave_hooks]: a logout or login in the battle's squares at 180-199.
-            leave("battle_checkpoint") { checkpoint(it) }
+            // [quest.leave_hooks]: a logout, login or death in the battle's squares at 180-199. A login on the grand
+            // ship's deck starts its fight again; a death ends it.
+            leaveOn("battle_checkpoint") { player, moment ->
+                when (moment) {
+                    QuestLeaveHooks.Moment.Login -> {
+                        checkpoint(player)
+                        startFight(player)
+                    }
+                    QuestLeaveHooks.Moment.Logout -> checkpoint(player)
+                    QuestLeaveHooks.Moment.Death -> endFight(player)
+                }
+            }
         }
+        this.hooks = hooks
         live = this
+    }
+
+    private var hooks: QuestSpecHooks? = null
+
+    /** The grand ship's fight for [player]'s stage, if they are on its deck at one: its round starts (none twice). */
+    public fun startFight(player: Player) {
+        val round = roundOf(player.questState(DRAGON_SLAYER_II)) ?: return
+        if (!onGrandShip(player.coords)) return
+        hooks?.startRound(player, round)
+    }
+
+    /** Ends the grand ship's fight for [player] (a death, an escape): its dragons go, its kills are forgotten. */
+    public fun endFight(player: Player) {
+        val round = roundOf(player.questState(DRAGON_SLAYER_II)) ?: return
+        hooks?.endRound(player, round)
     }
 
     /* Crossing */
@@ -95,6 +126,8 @@ constructor(
             move(step, player.coords, step.land)
             if (gate?.sets != null && ds2 == gate.need) player.setQuestState(DRAGON_SLAYER_II, gate.sets)
             breathe(step, tookOff)
+            // Up the grand ship's rope (its gate sets 185, or a player at 185+ climbing it again): its fight begins.
+            if (gate?.sets == Ds2Voyage.GRAND_SHIP) startFight(player)
         } else {
             move(step, player.coords, step.from)
         }
@@ -208,6 +241,27 @@ constructor(
         public val SQUARES_Z: IntRange = 5632..5759
 
         public fun inSquares(c: CoordGrid): Boolean = c.x in SQUARES_X && c.z in SQUARES_Z
+
+        /** The grand ship's deck (x 1626-1636, z 5711-5732, level 2), where its fights are. */
+        public val GRAND_SHIP_X: IntRange = 1626..1636
+        public val GRAND_SHIP_Z: IntRange = 5711..5732
+
+        public fun onGrandShip(c: CoordGrid): Boolean = c.level == GRAND_SHIP_DECK.level && c.x in GRAND_SHIP_X && c.z in GRAND_SHIP_Z
+
+        /** `[quest.rounds]` names (dragon_slayer_ii.toml). */
+        public const val ROUND_FOUR: String = "grand_ship_four"
+        public const val ROUND_WAVE_ONE: String = "grand_ship_wave_one"
+
+        /** The grand ship's fight at [stage]: Part III's four dragons at 185-189, the first wave at 190-194. */
+        public fun roundOf(stage: Int): String? =
+            when (stage) {
+                in Ds2Voyage.GRAND_SHIP until WAVE_ONE -> ROUND_FOUR
+                in WAVE_ONE until WAVE_TWO -> ROUND_WAVE_ONE
+                else -> null
+            }
+
+        public const val WAVE_ONE: Int = 190
+        public const val WAVE_TWO: Int = 195
 
         /**
          * [quest.leave_hooks] battle_checkpoint (180-199), in the battle's squares: back on the wreck at 180-184, the kills

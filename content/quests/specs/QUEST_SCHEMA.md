@@ -248,6 +248,16 @@ are not built yet. A combination another plugin already binds fails the boot (fa
   (`hooks.startRound(player, "name")`, `hooks.endRound`): no other action can run, so the fight stays the spec's.
   Starting it clears what the player killed of it (`killed:`) and spawns each npc not already alive (twice = once);
   ending it takes them away. Refused at load: an empty table, an empty round, any other action, an unknown key.
+- `[quest] hazards` (extension 11, off by default): `name = { every, land_ticks, tile_spotanim, land_spotanim?,
+  damage = [on the tile, within one tile?], when = [predicates] }`. While every `when` predicate holds for a player
+  (the same predicates as anywhere else, e.g. `state in a..b`, `at:`), one falls on the tile they stand on every `every`
+  ticks, its `tile_spotanim` on that tile each tick until it lands `land_ticks` later; it hits typeless (prayer takes
+  nothing off) only the player it fell at, `damage[0]` on the tile and `damage[1]` within one tile (the boss toolkit's
+  AoeTarget rings). None falls while they are in a chat, a jump or a scene; one already falling lands without damage
+  if they are in one by then, or if `when` no longer holds. A logout ends a player's; a login starts clean. The warning
+  is a map spotanim: bystanders see it, but are never hit. Refused at load: not a table, an empty one, an unknown key,
+  `every` or `land_ticks` below 1, a damage list that is empty, longer than two or not whole numbers from 0, no
+  `tile_spotanim`, a missing or empty `when`, a bad predicate; a spotanim the cache doesn't have fails the bind.
 
 ## `[[external]]` (v5)
 
@@ -342,5 +352,5 @@ symbols are on different decks).
   `share` from the loader's built keys and checks no [[interact]] keys. Dragon Slayer II's battle uses both.
 - 5 (2026-12-26, extension 11): additive. `[[kills]] do` may run spawn:/despawn:, `[quest] rounds` (spawn lists the
   anchor starts by name), the `killed:<spawn key>` predicate, `[[spawns]] aggro_range` and `owner_only` (both off by default), with
-  `hooks.leaveOn` (a leave hook told logout, login or death). Loader refusals and QuestSpecsTest; a quest without the
+  `hooks.leaveOn` (a leave hook told logout, login or death), and `[quest] hazards` (off by default). Loader refusals and QuestSpecsTest; a quest without the
   keys behaves as before. Dragon Slayer II's grand ship (185-199) uses them.

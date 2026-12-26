@@ -586,6 +586,48 @@ class QuestSpecsTest {
             .forEach { (range, want) -> bad(range).let { assertTrue(want in it) { "$range: $it" } } }
     }
 
+    /** v5 extension 11: owner_only is off unless set, and true or false only. */
+    @Test
+    fun `spawns owner_only is off by default and a boolean`() {
+        val spawns = QuestSpecs.parseText("x", ext11Spec("", spawn = "owner_only = true")).spawns
+        assertEquals(listOf(true, false), spawns.map { it.ownerOnly })
+        for (raw in listOf("1", "\"true\"")) {
+            val error = assertThrows<QuestSpecException>(raw) { QuestSpecs.parseText("x", ext11Spec("", spawn = "owner_only = $raw")) }
+            assertTrue("owner_only must be true or false" in error.message.orEmpty()) { "$raw: ${error.message}" }
+        }
+    }
+
+    /**
+     * v5 extension 11: `[quest] hazards` is off unless set; it loads its numbers and its `when`, and is refused at load
+     * for a wrong shape (every/land_ticks below 1, an empty or long damage list, no tile_spotanim, no or an empty when,
+     * a predicate the loader doesn't know, an unknown key).
+     */
+    @Test
+    fun `hazards are off by default and refused when wrong`() {
+        assertEquals(emptyMap<String, QuestSpec.Hazard>(), QuestSpecs.parseText("x", ext11Spec("")).hazards)
+        fun hazard(body: String) = "hazards = { fireball = { $body } }"
+        val ok = "every = 10, land_ticks = 4, tile_spotanim = \"galvek_area_travel\", damage = [115, 57], when = [\"state=1\"]"
+        val good = QuestSpecs.parseText("x", ext11Spec(hazard(ok))).hazards.getValue("fireball")
+        assertEquals(QuestSpec.Hazard(10, 4, "galvek_area_travel", null, listOf(115, 57), listOf("state=1")), good)
+        for ((quest, says) in listOf(
+            "hazards = {}" to "hazards is empty",
+            "hazards = [\"fireball\"]" to "must be a table",
+            hazard(ok.replace("every = 10", "every = 0")) to "every must be a whole number of ticks from 1",
+            hazard(ok.replace("land_ticks = 4", "land_ticks = 0")) to "land_ticks must be a whole number of ticks from 1",
+            hazard(ok.replace("damage = [115, 57]", "damage = []")) to "damage must be",
+            hazard(ok.replace("damage = [115, 57]", "damage = [115, 57, 1]")) to "damage must be",
+            hazard(ok.replace("damage = [115, 57]", "damage = [-1]")) to "damage must be",
+            hazard(ok.replace("tile_spotanim = \"galvek_area_travel\", ", "")) to "tile_spotanim is needed",
+            hazard(ok.replace(", when = [\"state=1\"]", "")) to "when is needed",
+            hazard(ok.replace("when = [\"state=1\"]", "when = []")) to "when is needed",
+            hazard(ok.replace("when = [\"state=1\"]", "when = [\"weather:rain\"]")) to "weather:rain",
+            hazard("$ok, size = 3") to "unknown key 'size'",
+        )) {
+            val error = assertThrows<QuestSpecException>(quest) { QuestSpecs.parseText("x", ext11Spec(quest)) }
+            assertTrue(says in error.message.orEmpty()) { "$quest: ${error.message}" }
+        }
+    }
+
     /** v5 extension 10: `ap` is a loc op's reach in whole tiles, 1..MAX_AP; anything else fails the load. */
     @Test
     fun `interact ap loads on a loc op and is refused otherwise`() {
