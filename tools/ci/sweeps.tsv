@@ -16,6 +16,7 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	BrotherJeredCapeTest	one walk and one purchase in the world with every script; what it names leads to it
 -	-	ContactMaisaAcrossTest	one talk across Contact!'s chasm in the world with every script; what it names leads to it
 -	-	CraftingStationBindingsTest	asks only for crafting stations: their module always runs it
+-	-	DragonSlayerIIPlaythroughTest	the quest's Vorkath fought in his crater in the world with every script; what it names leads to it
 -	-	F2pPart2PlaythroughTest	looks up one spawn, wormbrain, by its name
 -	-	GodWarsDungeonTest	one dungeon in the world with every script; what it names leads to it
 -	-	HauntedMineLiftLandingTest	the Haunted Mine lift and its landing in the world with every script; what it names leads to it
@@ -39,7 +40,7 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	KaruulmHeatTest	the Karuulm dungeon's heat on a few tiles, with and without the boots, in the world with every script; what it names leads to it
 -	-	DerangedArchaeologistRouteTest	the way through the Tar Swamp and over the trunk to the Deranged archaeologist, a fight with him and back, and his lair's shape, in the world with every script; what it names leads to it
 -	-	LeviathanRouteTest	the Leviathan's arena on the Scar's island on the real map: closed, the pool holding it, the abyssal pathfinder's corners and clockwise loop walkable; what it names leads to it
--	-	VorkathStrictRouteTest	Torfinn's boat from Rellekka to Ungael, the ice chunks, a real kill of Vorkath with his bomb, acid and spawn played, his loot and the boat back, after a relog and a death, and the quest's refusal at the chunks, in the world with every script; what it names leads to it
+-	-	VorkathStrictRouteTest	Torfinn's boat from Rellekka to Ungael, the ice chunks, a real kill of Vorkath with his bomb, acid and spawn played, his loot and the boat back, after a relog and a death, and the chunks leading a quest player to the quest's Vorkath, in the world with every script; what it names leads to it
 -	-	WeissBoatTest	Larry's boat to Weiss in the world with every script; what it names leads to it
 -	-	MelzarMazeDoorsTest	the maze's colour doors in the world with every script; what it names leads to it
 -	-	RfdRealFightsTest	looks up its spawns by names that stand in the test

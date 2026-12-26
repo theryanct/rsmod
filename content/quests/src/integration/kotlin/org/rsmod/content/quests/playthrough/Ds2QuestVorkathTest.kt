@@ -8,6 +8,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.BossRewards
 import org.rsmod.api.death.KillCounts
 import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
@@ -81,12 +82,12 @@ class Ds2QuestVorkathTest {
             val other = registerPlayer(OUTSIDE, uuid = OTHER_UUID)
             climb(other)
             questPlayer(player, bits)
-            val inv = player.inv.toList()
+            val inv = player.inv.objs.toList()
             climb(player)
             assertEquals(OUTSIDE, player.coords, "the refused player moved")
             assertMessageSent(Ds2Ungael.CRATER_TAKEN)
             assertEquals(Ds2Ungael.TALKED, player.vars[bits.getValue(FREM)], "ds2_frem")
-            assertEquals(inv, player.inv.toList(), "the pack changed")
+            assertEquals(inv, player.inv.objs.toList(), "the pack changed")
             check(theQuestsOrNull() == null && listed().size == 1) { "the refusal changed the crater: ${state()}" }
         }
 

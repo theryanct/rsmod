@@ -9,6 +9,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
 import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.generic.locs.water.WaterSources
@@ -70,6 +71,7 @@ class DragonSlayerIIPlaythroughTest {
     fun resetMap() {
         Ds2FossilMap.testLayout = null
         DragonSlayerII.Ds2Release.open = false
+        PlaythroughMode.reset()
     }
 
     /** The release gate (manager 2026-12-13): a qualified player can't start while it is off. */
@@ -514,11 +516,19 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
-    /** Robert's Karamjan key piece: the Karamjan Temple's traps, the centre plinth, the way back. */
+    /**
+     * The Fremennik key piece: Brundt, Torfinn's trip, the quest's Vorkath fought for real in his crater (strict: every live
+     * script, the boss's crater and its fight), then the laboratory. The kit (VorkathStrictRouteTest's: Wiki
+     * "Vorkath/Strategies") is packed before the chunks; inside he is on the player at once.
+     */
     @Test
-    fun GameTestState.`dragon slayer ii ungael key piece`() =
+    fun GameTestState.`dragon slayer ii ungael key piece`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        val floor = VorkathStrictRouteTest.walkableFloor(checkNotNull(realCollision()) { "no real collision loaded" })
+        val crumble = cacheTypes.components.values.first { it.internalName == VorkathStrictRouteTest.Dodge.CRUMBLE_UNDEAD }
         runPlaythrough(
-            playthrough(DRAGON_SLAYER_II, *UNGAEL_SCRIPTS) {
+            playthrough(DRAGON_SLAYER_II, *UNGAEL_SCRIPTS, VorkathMultiwayScript::class) {
                 requirements()
                 setVarbit("ds2", DragonSlayerII.KEYS)
                 setLevel("hitpoints", 99)
@@ -530,9 +540,24 @@ class DragonSlayerIIPlaythroughTest {
                 standAt(TORFINN.translate(0, -1), teleport = true)
                 talk("torfinn_no_travel", at = TORFINN, options = listOf("I'm ready."))
                 expectNear(Ds2Ungael.ARRIVAL, radius = 2)
-                // The quest Vorkath is waiting from the first step; the real fight is the Vorkath item.
-                killSpawned("vorkath_quest", near = Ds2Ungael.VORKATH_AT, radius = 12)
+                // The kit before the chunks: inside he wakes and attacks at once.
+                setVarp("option_nodef", 1)
+                with(VorkathStrictRouteTest.KIT) { pack() }
+                give(VorkathStrictRouteTest.VENOM_CURE + "4", VorkathStrictRouteTest.VENOM_CURE_POTIONS)
+                give(VorkathStrictRouteTest.ANTIFIRE, VorkathStrictRouteTest.ANTIFIRES)
+                for ((rune, count) in VorkathStrictRouteTest.CRUMBLE_RUNES) give(rune, count)
+                setVarp("com_mode", VorkathStrictRouteTest.RAPID)
+                heldOp(VorkathStrictRouteTest.ANTIFIRE, "Drink")
+                locOp(VorkathStrictRouteTest.CHUNKS, "Climb-over", near = VorkathStrictRouteTest.CHUNKS_AT, radius = 0)
+                expectNear(Ds2Ungael.CRATER_LAND, radius = 0, walkable = true)
+                server("the quest's Vorkath, awake, killed as a player kills him") { _ ->
+                    val fought = VorkathStrictRouteTest.fightQuestVorkath(checkNotNull(world), floor, crumble)
+                    println("DS2-VORKATH $fought")
+                }
+                idle(10)
                 expectVarbit("ds2_frem", Ds2Ungael.DEFEATED)
+                locOp(VorkathStrictRouteTest.CHUNKS, "Climb-over", near = VorkathStrictRouteTest.CHUNKS_AT, radius = 0)
+                expectNear(VorkathStrictRouteTest.SAFE_LOGOUT, radius = 0, walkable = true)
 
                 // Past him, the laboratory: a note, then the lever, the door and the chest.
                 standAt(UNGAEL_LAB_DOOR.translate(0, -1), teleport = true)
@@ -552,7 +577,10 @@ class DragonSlayerIIPlaythroughTest {
                 expectVarbit("ds2_frem", Ds2Ungael.PIECE)
                 expectState(DragonSlayerII.KEYS + 1)
             }
-        )
+        ) {
+            world = this
+        }
+    }
 
     @Test
     fun GameTestState.`dragon slayer ii karamjan key piece`() =

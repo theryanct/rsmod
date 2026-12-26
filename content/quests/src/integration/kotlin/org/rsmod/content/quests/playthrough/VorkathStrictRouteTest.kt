@@ -201,27 +201,42 @@ class VorkathStrictRouteTest {
     }
 
     /**
-     * A player in Dragon Slayer II between Brundt's word and the quest's own Vorkath (`ds2_frem` TALKED until DEFEATED)
-     * is refused at the chunks with one line and stays outside, at each end of that span; once he is defeated in the
-     * quest, the chunks let them in to the boss's Vorkath.
+     * A player in Dragon Slayer II between Brundt's word and the quest's own Vorkath (`ds2` at the keys, `ds2_frem`
+     * TALKED until DEFEATED) climbs the chunks to the quest's Vorkath, awake, with no boss Vorkath beside him; out again,
+     * he goes. Once he is defeated in the quest, the chunks lead to the boss's Vorkath, asleep.
      */
     @Test
-    fun GameTestState.`in the quest before its own vorkath the chunks refuse the player, after it they let them in`() {
+    fun GameTestState.`in the quest before its own vorkath the chunks lead to it, after it to the boss asleep`() {
         PlaythroughMode.strict = true
+        var world: GameTestScope? = null
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, VorkathMultiwayScript::class) {
                 standAt(RELLEKKA, teleport = true)
                 toUngael()
-                for (frem in listOf(Ds2Ungael.TALKED, Ds2Ungael.DEFEATED - 1)) {
-                    setVarbit(FREM, frem)
-                    locOp(CHUNKS, "Climb-over", near = CHUNKS_AT, radius = 0)
-                    expectMessage(REFUSED)
-                    expectNear(SAFE_LOGOUT, radius = 0, walkable = true)
+                setVarbit(QUEST, DragonSlayerII.KEYS)
+                setVarbit(FREM, Ds2Ungael.TALKED)
+                climbIn()
+                server("the quest's Vorkath, awake, alone") { player ->
+                    val scope = checkNotNull(world)
+                    val npc = questVorkath(scope)
+                    check(VorkathScript.live?.fightOf(npc)?.target === player) { "he isn't fighting the player" }
+                    val boss = scope.npcRepo.findAll(ZoneKey.from(SPAWN), 2).filter { it.type.internalName == VorkathScript.MAIN && it.isSlotAssigned }.toList()
+                    check(boss.isEmpty()) { "the boss's Vorkath is out beside him: ${boss.map { it.coords }}" }
                 }
+                locOp(CHUNKS, "Climb-over", near = CHUNKS_AT, radius = 0)
+                expectNear(SAFE_LOGOUT, radius = 0, walkable = true)
                 setVarbit(FREM, Ds2Ungael.DEFEATED)
                 climbIn()
+                server("the boss's Vorkath, asleep, and the quest's gone") { _ ->
+                    val scope = checkNotNull(world)
+                    asleep(scope)
+                    val quest = scope.npcRepo.findAll(ZoneKey.from(SPAWN), 2).filter { it.type.internalName == VorkathScript.QUEST_MAIN && it.isSlotAssigned }.toList()
+                    check(quest.isEmpty()) { "the quest's Vorkath stayed: ${quest.map { it.coords }}" }
+                }
             }
-        )
+        ) {
+            world = this
+        }
     }
 
     /**
@@ -235,7 +250,9 @@ class VorkathStrictRouteTest {
             val m = t as Map<*, *>
             return "${m["varbit"]} ${(m["from"] as? Number)?.toInt()}..${(m["until"] as? Number)?.toInt()}"
         }
-        assertEquals("$FREM ${Ds2Ungael.TALKED}..${Ds2Ungael.DEFEATED}", range(arena.refuse), "the chunks' refusal")
+        check(arena.refuse.isEmpty()) { "the chunks refuse no one: the quest claims them (Ds2Ungael)" }
+        assertEquals(SPAWN, Ds2Ungael.VORKATH_AT, "the quest's Vorkath on the boss's spawn")
+        assertEquals(ENTRY_LAND, Ds2Ungael.CRATER_LAND, "the quest's landing over the chunks")
         fun row(npc: String, op: String): Map<String, Any?> =
             arena.travel.single { (it["npcs"] as? List<*>).orEmpty().contains(npc) && it["op"] == op }
         val docks = row(TORFINN, "Talk-to")
@@ -355,7 +372,7 @@ class VorkathStrictRouteTest {
      * - The zombified spawn: Crumble Undead on it, cast again until it is dead; no Attack click on him (he takes nothing).
      * His numbers are untouched; what he does is read from his fight only to see what a player sees.
      */
-    private class Dodge(
+    internal class Dodge(
         private val scope: GameTestScope,
         private val boss: Npc,
         private val his: VorkathScript.Fight,
@@ -534,18 +551,67 @@ class VorkathStrictRouteTest {
         override fun isActive(): Boolean = true
     }
 
-    /** The crater floor: every tile of specs/vorkath.toml's area the map lets a player stand on. */
-    private fun walkableFloor(map: CollisionFlagMap): Set<CoordGrid> {
-        val out = HashSet<CoordGrid>()
-        for (x in CRATER_X) for (z in CRATER_Z) {
-            val c = CoordGrid(x, z, 0)
-            if (!map.isWalkBlocked(c)) out += c
+    internal companion object {
+        /** Dragon Slayer II's Vorkath on his spawn, shown. */
+        internal fun questVorkath(scope: GameTestScope): Npc {
+            var found: Npc? = null
+            for (t in 1..SPAWN_TICKS) {
+                found = scope.npcRepo.findAll(ZoneKey.from(SPAWN), 2).firstOrNull { it.type.internalName == VorkathScript.QUEST_MAIN && it.isSlotAssigned }
+                if (found != null) break
+                scope.advance()
+            }
+            val npc = checkNotNull(found) { "the quest's Vorkath never came at $SPAWN" }
+            npc.infoProtocol = ShownNpcInfo
+            return npc
         }
-        check(out.size >= MIN_FLOOR) { "only ${out.size} tiles of his crater's floor are walkable" }
-        return out
-    }
 
-    private companion object {
+        /**
+         * Dragon Slayer II's Vorkath, awake as the player comes in, killed as the boss is in the route test ([Dodge],
+         * [RealFight], the same [KIT]): what came of it, with the specials he used.
+         */
+        internal fun fightQuestVorkath(scope: GameTestScope, floor: Set<CoordGrid>, crumble: ComponentType): String {
+            val npc = questVorkath(scope)
+            val script = checkNotNull(VorkathScript.live) { "his script isn't running" }
+            val his = checkNotNull(script.fightOf(npc)) { "he isn't awake: no fight of his" }
+            val dodge = Dodge(scope, npc, his, floor, crumble)
+            val specials = LinkedHashSet<VorkathScript.Phase>()
+            val fight =
+                RealFight(
+                    scope,
+                    food = KIT.gear.food,
+                    safe = { his.phase == VorkathScript.Phase.Zombie },
+                    react = { n ->
+                        if (his.phase != VorkathScript.Phase.None) specials += his.phase
+                        dodge.react(n)
+                    },
+                    eatBelow = EAT_BELOW,
+                    eatBelowNow = { dodge.eatBelow() },
+                    venomCure = VENOM_CURE,
+                ) { "VORKATH-QUEST ${dodge.story()}" }
+            dodge.antifire = {
+                val dose = (1..4).map { "${it}dose4antidragon" }.firstOrNull(fight::holds)
+                if (dose != null) fight.held(dose, "Drink")
+                dose != null
+            }
+            try {
+                fight.fight(npc, KIT.pray, maxTicks = MAX_TICKS)
+            } finally {
+                println("VORKATH-QUEST-FIGHT ${fight.result}; specials $specials; venom cures drunk ${fight.cures}; ${dodge.story()}")
+            }
+            return "${fight.result}; specials $specials; ${dodge.story()}"
+        }
+
+        /** The crater floor: every tile of specs/vorkath.toml's area the map lets a player stand on. */
+        internal fun walkableFloor(map: CollisionFlagMap): Set<CoordGrid> {
+            val out = HashSet<CoordGrid>()
+            for (x in CRATER_X) for (z in CRATER_Z) {
+                val c = CoordGrid(x, z, 0)
+                if (!map.isWalkBlocked(c)) out += c
+            }
+            check(out.size >= MIN_FLOOR) { "only ${out.size} tiles of his crater's floor are walkable" }
+            return out
+        }
+
         /**
          * Wiki "Vorkath/Strategies": ranged with "a crossbow with a dragonfire protection shield (such as the
          * dragonfire ward)" and Protect from Missiles; "the dragon hunter crossbow" and ruby dragon bolts (e); a super
@@ -596,8 +662,7 @@ class VorkathStrictRouteTest {
         const val TRAVEL = "boss travel: vorkath"
         /** Every special of specs/vorkath.toml: each must happen in the kill. */
         val SPECIALS = setOf("dragonfire", "venom_dragonfire", "corrupting_dragonfire", "bomb", "zombie", "acid")
-        /** specs/vorkath.toml's refusal at the chunks, and the quest's varbits it and the travel rows read. */
-        const val REFUSED = "Vorkath is waiting for you on the island; your quest comes first."
+        /** The quest's varbits the travel rows and the quest's claim on the chunks read. */
         const val FREM = "ds2_frem"
         const val QUEST = "ds2"
         const val CHUNKS = "ungael_crater_entrance"
