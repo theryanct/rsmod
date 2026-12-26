@@ -216,6 +216,12 @@ class RobertTheStrongFightTest {
                         trace += "$tick: he shouts; the player hides on $tile"
                         repeat(Ds2Dream.FACE_ME_TICKS + 1) { t ->
                             player.setCurrentLevel(stats.hitpoints, 99)
+                            // Until he shouts the line: he on 27_35 and the player on 27_32, where the tile beside him
+                            // nearest them is the pillar's 26_34 (LOC, not BLOCK_WALK): only a free-tile check misses it.
+                            if (Ds2Dream.FACE_ME !in said) {
+                                boss.telejump(FACE_ME_HIM)
+                                player.placeAt(FACE_ME_HIDDEN)
+                            }
                             advance()
                             trace += "${tick + t + 1}: he at ${boss.coords}, the player at ${player.coords}"
                         }
@@ -343,6 +349,9 @@ class RobertTheStrongFightTest {
 
     private companion object {
         const val ROBERT = "dream_robert_combat"
+        /** 2_28_81_27_35 and 2_28_81_27_32: the face-me test's last tiles before the teleport. */
+        val FACE_ME_HIM = org.rsmod.map.CoordGrid(1819, 5219, 2)
+        val FACE_ME_HIDDEN = org.rsmod.map.CoordGrid(1819, 5216, 2)
         const val STRONG_ARROW = "robert_the_strong:strong_arrow"
         /** His spec: the strong arrow lands 6 ticks after his shout. */
         const val STRONG_ARROW_LANDS = 6
