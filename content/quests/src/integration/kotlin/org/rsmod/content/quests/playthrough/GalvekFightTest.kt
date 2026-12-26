@@ -2,8 +2,13 @@
 
 package org.rsmod.content.quests.playthrough
 
+import ch.qos.logback.classic.LoggerContext
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.AppenderBase
+import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -43,6 +48,9 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.StepValidator
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 
 /**
  * Galvek in the Pool of Dreams' dream on the real map, every live script (bosses specs/galvek.toml, galvek/Galvek.kt).
@@ -66,10 +74,67 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
 class GalvekFightTest {
+    @BeforeEach
+    fun watch() {
+        check(ScriptErrors.install()) { "script errors can't be noticed" }
+    }
+
+    /** Any script error in a test of his makes it red (an npc's error is recovered from quietly: a phase can die so). */
     @AfterEach
     fun reset() {
+        val errors = ScriptErrors.take()
         PlaythroughMode.reset()
         BossSpecEngine.forceSpecial = null
+        check(errors.isEmpty()) { "script errors in the test: $errors" }
+    }
+
+    /**
+     * His four places, each reached as his phase moves him there (not a spawn), with no script error; the tiles of the
+     * zones his script made for them are all blocked, and a player walking at them stays on the deck.
+     */
+    @Test
+    fun GameTestState.`each phase moves him to his place and nobody steps onto the tiles made for it`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        val flags = checkNotNull(realCollision()) { "no real collision loaded" }
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                into()
+                server("his four places by his phases") { player ->
+                    val scope = checkNotNull(world)
+                    val npc = galvek(scope)
+                    val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
+                    val f = checkNotNull(script.fightOf(npc)) { "no fight of his" }
+                    with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+                    val places = BossSpecLoader.load(GalvekScript.KEY).phases.map { p -> (p["at"] as List<*>).map { (it as Number).toInt() }.let { (x, z, l) -> CoordGrid(x, z, l) } }
+                    check(npc.coords == places[0]) { "at the start he is at ${npc.coords}, not ${places[0]}" }
+                    for ((phase, percent) in listOf(1 to WIND_PERCENT, 2 to WATER_PERCENT, 3 to EARTH_PERCENT)) {
+                        npc.hitpoints = npc.baseHitpointsLvl * percent / 100
+                        with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+                        with(scope) { clickAttack(npc) }
+                        var t = 0
+                        while ((f.phase != phase || npc.coords != places[phase]) && t++ < WAIT_TICKS) scope.advance()
+                        println("GALVEK-PLACE phase ${phase + 1}: he at ${npc.coords.x},${npc.coords.z}, asked ${places[phase].x},${places[phase].z}")
+                        check(f.phase == phase && npc.coords == places[phase]) { "phase ${phase + 1}: phase ${f.phase + 1}, he at ${npc.coords}, not ${places[phase]}" }
+                        check(ScriptErrors.seen().isEmpty()) { "script errors by phase ${phase + 1}: ${ScriptErrors.seen()}" }
+                    }
+                    val made = script.madeZones.toList()
+                    check(made.isNotEmpty()) { "no zone made: the west place's zone is loaded after all, or the fix didn't run" }
+                    val tiles = made.flatMap { z -> (0 until 8).flatMap { dx -> (0 until 8).map { dz -> z.translate(dx, dz) } } }
+                    val open = tiles.filter { flags[it.x, it.z, it.level] and CollisionFlag.BLOCK_WALK == 0 }
+                    println("GALVEK-PLACES made ${made.map { "${it.x},${it.z}" }}: ${tiles.size} tiles, open ${open.size}")
+                    check(open.isEmpty()) { "tiles of the zones made for him that can be walked: $open" }
+                    // A player walking at them from the deck's west edge stays on the deck.
+                    for (tile in tiles.filter { it.z in DECK_Z_IN }.sortedBy { -it.x }.take(PROBED)) {
+                        with(scope) { player.moveGameClick(tile) }
+                        scope.advance(ticks = PROBE_TICKS)
+                        check(player.coords.x >= DECK_WEST) { "walking at ${tile.x},${tile.z} the player came to ${player.coords}" }
+                    }
+                }
+            }
+        ) {
+            world = this
+        }
     }
 
     @Test
@@ -1242,8 +1307,12 @@ class GalvekFightTest {
         const val BIG_HIT = 20
         const val BIG_HITS_SHOWN = 8
         const val FULL_PERCENT = 100
+        /** The deck's west edge (GalvekArenaTest) and the tiles off it a player is sent at, a few ticks each. */
+        const val DECK_WEST = 1626
+        const val PROBED = 6
+        const val PROBE_TICKS = 4
         /** Twice his speed without an attack of his: a silence worth logging. */
-        const val SILENCE_TICKS = 2 * SPEED
+        const val SILENCE_TICKS = 12
         const val SILENT_SHOWN = 12
         /** The deck's inner tiles (a tile in from each edge of GalvekArenaTest's box). */
         val DECK_X_IN = 1627..1635
@@ -1314,5 +1383,48 @@ class GalvekFightTest {
             }
             return seen
         }
+    }
+}
+
+/**
+ * SCRIPT_ERROR lines (NpcScriptErrors, PlayerScriptErrors) logged while installed: a logback appender on ROOT. The
+ * playthrough runner's own list is cleared each step; this one is kept for the whole test.
+ */
+internal object ScriptErrors {
+    private val lines: MutableList<String> = CopyOnWriteArrayList()
+    private var appender: AppenderBase<ILoggingEvent>? = null
+
+    fun install(): Boolean {
+        lines.clear()
+        if (appender != null) return true
+        return runCatching {
+            val ctx = LoggerFactory.getILoggerFactory() as LoggerContext
+            val app =
+                object : AppenderBase<ILoggingEvent>() {
+                    override fun append(event: ILoggingEvent) {
+                        val text = event.formattedMessage ?: return
+                        if (text.startsWith("SCRIPT_ERROR")) lines += text.lineSequence().first()
+                    }
+                }
+            app.context = ctx
+            app.name = "galvek-script-errors"
+            app.start()
+            ctx.getLogger(Logger.ROOT_LOGGER_NAME).addAppender(app)
+            appender = app
+            true
+        }.getOrDefault(false)
+    }
+
+    fun seen(): List<String> = lines.toList()
+
+    /** The lines so far; the appender comes off. */
+    fun take(): List<String> {
+        val out = lines.toList()
+        lines.clear()
+        val app = appender ?: return out
+        runCatching { (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger(Logger.ROOT_LOGGER_NAME).detachAppender(app) }
+        app.stop()
+        appender = null
+        return out
     }
 }

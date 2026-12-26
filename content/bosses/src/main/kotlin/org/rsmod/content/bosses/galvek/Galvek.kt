@@ -121,6 +121,9 @@ constructor(
     }
 
     private val fights = IdentityHashMap<Npc, Fight>()
+
+    /** The zones [places] made, by their south-west tile (tests). */
+    public val madeZones: MutableSet<CoordGrid> = HashSet()
     private lateinit var spec: BossSpec
 
     override fun ScriptContext.startup() {
@@ -162,10 +165,30 @@ constructor(
     public fun inDream(player: Player): Boolean = spec.contains(player.coords) && player.vars[GalvekVarBits.ds2] >= QUEST_COMPLETE
 
     private fun start(npc: Npc) {
+        places(npc.size)
         fights[npc]?.let { end(it) }
         if (npc.transmog != null) npc.resetTransmog()
         fights[npc] = Fight(npc)
         npc.aiTimer(1)
+    }
+
+    /**
+     * His four places (`[[phases]]` at) with every tile he covers there: a zone of them the map doesn't load (the west
+     * side's, off the deck) is made one he can be moved into, each of its tiles blocked as an unloaded tile is, so nobody
+     * walks or is pulled onto it. Without it the phase's move fails (no move into an unloaded zone) and the phase with it.
+     */
+    private fun places(size: Int) {
+        for (phase in spec.phases) {
+            val at = (phase["at"] as? List<*>)?.mapNotNull { (it as? Number)?.toInt() }?.takeIf { it.size == 3 } ?: continue
+            val (x, z, level) = at
+            for (dx in 0 until size) {
+                for (dz in 0 until size) {
+                    if (collision.isZoneAllocated(x + dx, z + dz, level)) continue
+                    collision.allocateIfAbsent(x + dx, z + dz, level).fill(CollisionFlagMap.DEFAULT_COLLISION_FLAG)
+                    madeZones += CoordGrid((x + dx) and ZONE_MASK, (z + dz) and ZONE_MASK, level)
+                }
+            }
+        }
     }
 
     private fun end(fight: Fight) {
@@ -468,6 +491,9 @@ constructor(
 
         /** His two waves (the spec's attack names). */
         public val WAVES: Set<String> = setOf("tsunami_south", "tsunami_north")
+        /** A tile's coordinate down to its zone's south-west (zones of 8 by 8). */
+        private const val ZONE_MASK: Int = -8
+
         /** His pull to his front (the spec's attack name). */
         public const val PULL: String = "pull"
 
