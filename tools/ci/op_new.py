@@ -4,7 +4,8 @@ Release run 51169767654 went red on its op coverage step: Thermy's crevice optio
 running server. This is the cheap version before a ticket: the repo's own static scan (op_coverage.py --static) of
 origin/main's merge base and of the release, and only what the release ADDS counts.
 
-The scan can't see every way a handler is attached. Taught here: the boss specs' [arena] options, agility.tsv, and SWEEPS. A sweep
+The scan can't see every way a handler is attached. Taught here: the boss specs' [arena] options, agility.tsv, TYPE_SWEEPS,
+LABEL_LOOPS (bank chests' Use, banks' Collect, shops.tsv, thieving.tsv), and SWEEPS. A sweep
 counts only while its code is still in the sources it judges. Anything else it can't see is RED: teach it here, with a test.
 The built area is judged per square as the running server's C1 does (type_level_area, 12-25: Lieve McCracken's Talk-to).
 
@@ -190,6 +191,216 @@ def bind_type_sweeps(root, b, types):
             slot = game_slot(t.get("ops"), label)
             if slot:
                 b.add("loc", ("loc", tid), slot, "type sweep: " + label)
+
+
+# Four more loops the scan can't see, each bound here only on the exact option the game binds (one slot of one type),
+# and only while every listed block is in the code (whole lines, as TYPE_SWEEPS). (source files and their blocks, kind,
+# label for the report, how the game picks the slot of one type: types -> {type id: slot}, from the cache or a tsv)
+# BankBooth.kt: bindBanksByOp() binds the "Use" of every loc whose display name holds "bank chest" (no "Bank" option).
+# GrandExchangeScript.kt: bindBankCollect() binds the "Collect" of every loc named as a bank (a word "bank" once its
+# <...> tags are out) or with a "Bank" option.
+# shops.tsv: GenericShopsScript.kt binds each shop's `npc <name> <slot>` row on that slot (only a `shop` row's).
+# thieving.tsv: Thieving.kt binds the first "Pickpocket" / "Steal-from" option of each npc a `pickpocket` row lists.
+# What the loops also take is not taught (narrow, fails closed): other names in those loops, currency_shops.tsv,
+# manual_shops.tsv, thieving_extra.tsv, and the npcs Thieving.kt takes by display name only.
+BANK_KT = "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/banks/BankBooth.kt"
+GE_KT = "content/interfaces/grand-exchange/src/main/kotlin/org/rsmod/content/interfaces/ge/scripts/GrandExchangeScript.kt"
+SHOPS_KT = "content/generic/generic-shops/src/main/kotlin/org/rsmod/content/generic/shops/GenericShopsScript.kt"
+SHOPS_DATA = "content/generic/generic-shops/src/main/kotlin/org/rsmod/content/generic/shops/GenericShopData.kt"
+SHOPS_TSV = "content/generic/generic-shops/src/main/resources/org/rsmod/content/generic/shops/shops.tsv"
+THIEVING_KT = "content/skills/thieving/src/main/kotlin/org/rsmod/content/skills/thieving/Thieving.kt"
+THIEVING_DATA = "content/skills/thieving/src/main/kotlin/org/rsmod/content/skills/thieving/ThievingData.kt"
+THIEVING_TSV = "content/skills/thieving/src/main/resources/org/rsmod/content/skills/thieving/thieving.tsv"
+
+
+def _kotlin_lower_trim(op):
+    return None if op is None else kotlin_trim(op).lower()
+
+
+BANK_CONFIGS = "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/banks/BankConfigs.kt"
+BANK_BOOTH_GROUP = ("aide_bankbooth", "aide_bankbooth_multi")  # BankConfigs.kt: the two types given content.bank_booth
+
+
+def _bank_chest_use(types, root, syms=None):
+    """BankBooth.bindBanksByOp: the content.bank_booth types (BankConfigs.kt) are skipped; ops trimmed and lower cased; a
+    "bank" option is bound instead (continue); else the first "use" of a type whose name holds "bank chest", case
+    ignored."""
+    out = {}
+    group = {syms["loc"].get(n) for n in BANK_BOOTH_GROUP} if syms else set()
+    for tid, t in types["loc"].items():
+        if tid in group:
+            continue
+        ops = [_kotlin_lower_trim(x) for x in (t.get("ops") or [])]
+        if "bank" in ops or "use" not in ops:
+            continue
+        if "bank chest" in (t.get("name") or "").lower():
+            out[tid] = ops.index("use") + 1
+    return out
+
+
+def _bank_collect(types, root):
+    """GrandExchangeScript.bindBankCollect: a bank name (isBankLoc) or a "Bank" option (case ignored, not trimmed); then
+    the first "Collect" option (case ignored, not trimmed), slots 1-5."""
+    out = {}
+    for tid, t in types["loc"].items():
+        ops = t.get("ops") or []
+        words = re.sub(r"<[^>]*>", "", t.get("name") or "").split(" ")
+        if not (any(kotlin_equals_ignore_case(w, "bank") for w in words)
+                or any(x is not None and kotlin_equals_ignore_case(x, "Bank") for x in ops)):
+            continue
+        slot = next((i + 1 for i, x in enumerate(ops) if x is not None and kotlin_equals_ignore_case(x, "Collect")), 0)
+        if 1 <= slot <= 5:
+            out[tid] = slot
+    return out
+
+
+def _tsv_lines(root, path):
+    """GenericShopData / ThievingData: each line's end trimmed, blank and # lines left out, split on tabs. None: no file."""
+    try:
+        with open(os.path.join(root, path), encoding="utf-8") as f:
+            text = f.read()
+    except FileNotFoundError:
+        return None
+    return [x.rstrip().split("\t") for x in text.split("\n") if x.strip() and not x.rstrip().startswith("#")]
+
+
+def _shop_npcs(types, root, syms):
+    """shops.tsv's `npc <name> <slot>` rows under a `shop` row (a `vendor` row's are dropped by the flush)."""
+    out, header = {}, None
+    for c in _tsv_lines(root, SHOPS_TSV) or []:
+        if c[0] in ("shop", "vendor"):
+            header = c[0]
+        elif c[0] == "npc" and header == "shop" and len(c) >= 3 and c[2].isdigit() and 1 <= int(c[2]) <= 5:
+            tid = syms["npc"].get(c[1])
+            if tid is not None and tid in types["npc"]:
+                out[tid] = int(c[2])
+    return out
+
+
+def _thieving_npcs(types, root, syms):
+    """thieving.tsv's `pickpocket` rows: each listed npc's first option that is "pickpocket" or "steal from" once lower
+    cased, '-' made ' ' and trimmed (Thieving.kt's normalizedOp)."""
+    out = {}
+    for c in _tsv_lines(root, THIEVING_TSV) or []:
+        if c[0] != "pickpocket" or len(c) < 3:
+            continue
+        for name in c[2].split(","):
+            tid = syms["npc"].get(name)
+            if tid is None or tid not in types["npc"]:
+                continue
+            norm = [None if x is None else kotlin_trim(x.lower().replace("-", " ")) for x in types["npc"][tid].get("ops") or []]
+            slot = next((i + 1 for i, x in enumerate(norm) if x in ("pickpocket", "steal from")), 0)
+            if 1 <= slot <= 5:
+                out.setdefault(tid, slot)
+    return out
+
+
+LABEL_LOOPS = [
+    ("bank chest Use", "loc", lambda types, root, syms: _bank_chest_use(types, root, syms),
+     [(BANK_KT, (_block("    override fun ScriptContext.startup() {",
+                        "        onOpLoc2(content.bank_booth) { openBank() }",
+                        "        bindBanksByOp()"),
+                 _block("        for (type in locTypes.values) {",
+                        "            if (type.isContentType(content.bank_booth)) {",
+                        "                continue",
+                        "            }",
+                        "            val ops = type.op.map { it?.trim()?.lowercase() }",
+                        '            val bank = ops.indexOf("bank") + 1',
+                        "            if (bank > 0) {",
+                        "                if (bindLocOp(type, bank)) booths++",
+                        "                continue",
+                        "            }",
+                        '            val use = ops.indexOf("use") + 1',
+                        '            if (use > 0 && type.name.contains("bank chest", ignoreCase = true)) {',
+                        "                if (bindLocOp(type, use)) chests++",
+                        "            }",
+                        "        }"),
+                 _block("        if (eventBus.isClaimed(bound, type.id)) {",
+                        "            return false",
+                        "        }",
+                        "        when (op) {",
+                        *(f"            {n} -> onOpLoc{n}(type) {{ openBank() }}" for n in range(1, 6)),
+                        "        }"))),
+      (BANK_CONFIGS, (_block('    val bankbooth = find("aide_bankbooth")',
+                             '    val bankbooth_multi = find("aide_bankbooth_multi")'),
+                      _block("        booth(bank_locs.bankbooth)",
+                             "        booth(bank_locs.bankbooth_multi)"),
+                      _block("    private fun booth(type: LocType) {",
+                             "        edit(type) { contentGroup = content.bank_booth }",
+                             "    }")))]),
+    ("bank Collect", "loc", lambda types, root, syms: _bank_collect(types, root),
+     [(GE_KT, (_block("        val banks = bindBankCollect()"),
+               _block("    private fun ScriptContext.bindBankCollect(): Int {",
+                      "        var bound = 0",
+                      "        for (type in locTypes.values) {",
+                      '            val bankOp = type.op.any { it.equals("Bank", ignoreCase = true) }',
+                      "            if (!isBankLoc(type.name) && !bankOp) {",
+                      "                continue",
+                      "            }",
+                      '            val slot = type.op.indexOfFirst { it.equals("Collect", ignoreCase = true) } + 1',
+                      "            if (slot !in 1..5 || isLocOpClaimed(slot, type.id)) {",
+                      "                continue",
+                      "            }",
+                      "            onOpLocSlot(type, slot) { openCollectionBox() }",
+                      "            bound++",
+                      "        }",
+                      "        return bound",
+                      "    }"),
+               _block("internal fun isBankLoc(name: String): Boolean =",
+                      """    name.replace(Regex("<[^>]*>"), "").split(' ').any { it.equals("bank", ignoreCase = true) }""")))]),
+    ("shops.tsv", "npc", _shop_npcs,
+     [(SHOPS_KT, (_block("            for ((npcName, op) in shop.npcs) {",
+                         "                val npc = GenericShopNpcs.byName.getValue(npcName)",
+                         "                onNpcOp(npc, op, shop.title) { target ->",
+                         "                    if (with(ShopGates) { shopAllowed(target) }) openShop(shop)",
+                         "                }",
+                         "            }"),
+                  _block("        when (op) {",
+                         *(f"            {n} -> onOpNpc{n}(npc) {{ this.action(it.npc) }}" for n in range(1, 6)),
+                         '            else -> error("Invalid op $op for $npc in $title")',
+                         "        }"))),
+      (SHOPS_DATA, (_block('    private val FILES = listOf("shops.tsv", "currency_shops.tsv", "manual_shops.tsv")'),
+                    _block('                "npc" -> npcs.add(parts[1] to parts[2].toInt())')))]),
+    ("thieving.tsv", "npc", _thieving_npcs,
+     [(THIEVING_KT, (_block("        for (pickpocket in ThievingData.pickpockets) {",
+                            "            for (name in pickpocket.npcs) {",
+                            "                val npc = npcTypes[ThievingNpcs.byName.getValue(name)]",
+                            "                if (bindPickpocket(npc, pickpocket, registeredNpcs)) listedNpcs++",
+                            "            }",
+                            "        }"),
+                     _block('        val op = type.op.indexOfFirst { it?.normalizedOp() == "pickpocket" || it?.normalizedOp() == "steal from" } + 1',
+                            "        if (op == 0 || !registered.add(type.id)) return false"),
+                     _block("        if (eventBus.isClaimed(bound, type.id)) return false",
+                            "        when (op) {",
+                            *(f"            {n} -> if (!isNpcOpBound(type, {n})) onOpNpc{n}(type) "
+                              f"{{ pickpocket(it.npc, pickpocket, op, type.name) }}" for n in range(1, 6)),
+                            "        }"),
+                     _block("    private fun String.normalizedOp(): String = lowercase().replace('-', ' ').trim()"))),
+      (THIEVING_DATA, (_block('            listOf("thieving.tsv", "thieving_extra.tsv").flatMap { name ->'),
+                       _block("                            npcs = h[2].split(','),")))]),
+]
+
+
+def label_loops(root):
+    """The labels of the LABEL_LOOPS whose every block is in the code (comments stripped)."""
+    out = []
+    for label, kind, pick, files in LABEL_LOOPS:
+        ok = True
+        for path, marks in files:
+            code = read_code(root, path)
+            ok = ok and code is not None and all(_lines(m) in _lines(code) for m in marks)
+        if ok:
+            out.append(label)
+    return out
+
+
+def bind_label_loops(root, b, types, syms):
+    """The LABEL_LOOPS still in the code, bound on the one slot of each type the game binds."""
+    on = set(label_loops(root))
+    for label, kind, pick, files in LABEL_LOOPS:
+        if label in on:
+            for tid, slot in pick(types, root, syms).items():
+                b.add(kind, (kind, tid), slot, "label loop: " + label)
 
 
 def code_only(text):
@@ -747,6 +958,7 @@ def scan(root, cache, out):
             b.add(kind, (kind, tid), slot, f)
         bind_agility(root, b, types, syms, unread)
         bind_type_sweeps(root, b, types)
+        bind_label_loops(root, b, types, syms)
         type_level_area(b)
         return n
 

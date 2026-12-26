@@ -1024,6 +1024,100 @@ want("type sweeps: a comment or blank line added inside a block changes nothing"
      swept_with({COOK_KT: [("            if (cookOp >= 0) {\n", "\n            // note\n            if (cookOp >= 0) {\n")]})
      == REAL_TS)
 
+# LABEL_LOOPS: BankBooth's bank chest Use, the GE's bank Collect, shops.tsv's and thieving.tsv's npcs, each bound on the
+# one slot the game binds, only while its code is in. What the loops don't take stays reported.
+ALL_LOOPS = ["bank chest Use", "bank Collect", "shops.tsv", "thieving.tsv"]
+want("label loops: all four are in the real code", o.label_loops(HERE_ROOT) == ALL_LOOPS)
+LL_TYPES = {
+    "loc": {
+        50: {"name": "Bank chest", "ops": ["Use", None, "Collect", None, None]},  # colosseum_bank's shape: both bound
+        51: {"name": "Bank chest", "ops": ["Open", None, None, None, None]},      # another option: not bound
+        52: {"name": "Bank chest", "ops": ["Bank", "Use", None, None, None]},     # a Bank option: Use is not bound
+        53: {"name": "Chest", "ops": ["Use", None, "Collect", None, None]},       # no bank name, no Bank option
+        54: {"name": "<col=ffff00>Bank Crab</col>", "ops": [None, "Collect", None, None, None]},  # a bank word: slot 2
+        55: {"name": "Bankrupt", "ops": ["Collect", None, None, None, None]},     # not the word "bank"
+        56: {"name": "Bank chest", "ops": [" use ", None, None, None, None]},     # trimmed and lower cased: slot 1
+    },
+    "npc": {
+        10: {"name": "Aemad", "ops": ["Talk-to", None, "Trade", None, None]},
+        11: {"name": "Black-eye", "ops": ["Talk-to", "Pick-pocket", None, None, None]},  # normalizedOp: "pick pocket"
+        12: {"name": "Gummy", "ops": ["Talk-to", "Pickpocket", None, None, None]},
+        13: {"name": "Stranger", "ops": ["Talk-to", "Trade", "Pickpocket", None, None]},  # in neither tsv
+    },
+}
+LL_SYMS = {"loc": {}, "npc": {"aemad": 10, "tol_npc_builder01": 11, "tol_npc_builder03": 12, "nobody_listed": 13}}
+
+
+class LB:
+    def __init__(self): self.got = set()
+    def add(self, kind, key, slot, source): self.got.add((kind, key[1], slot))
+
+
+lb = LB()
+o.bind_label_loops(HERE_ROOT, lb, LL_TYPES, LL_SYMS)
+want("label loops: a bank chest's Use (slot 1) and Collect (slot 3) are bound, as colosseum_bank's",
+     {("loc", 50, 1), ("loc", 50, 3)} <= lb.got)
+want("label loops: a bank chest with another option, or with a Bank option, keeps its rows",
+     not {k for _, k, s in lb.got if k == 51} and ("loc", 52, 2) not in lb.got)
+want("label loops: Collect needs the word bank or a Bank option (tags out); 'Bankrupt' and 'Chest' stay red",
+     ("loc", 54, 2) in lb.got and not {k for _, k, _ in lb.got} & {53, 55})
+want("label loops: the bank chest's Use is trimmed and case ignored", ("loc", 56, 1) in lb.got)
+want("label loops: a shops.tsv npc row binds its own slot (aemad: 3)", ("npc", 10, 3) in lb.got)
+want("label loops: thieving.tsv binds the first Pickpocket of a listed npc; 'Pick-pocket' is not that",
+     ("npc", 12, 2) in lb.got and not {k for _, k, _ in lb.got} & {11})
+want("label loops: an npc in neither tsv keeps its rows", not {k for _, k, _ in lb.got} & {13})
+LOOP_FILES = sorted({p for _, _, _, files in o.LABEL_LOOPS for p, _ in files} | {o.SHOPS_TSV, o.THIEVING_TSV})
+
+
+def loops_with(changes):
+    """label_loops on a copy of the real sources, each (old, new) made exactly once."""
+    with tempfile.TemporaryDirectory() as d:
+        for path in LOOP_FILES:
+            text = real_lf(path)
+            for old, new in changes.get(path, ()):
+                if text.count(old) != 1:
+                    return f"the case's text is in {path} {text.count(old)} times"
+                text = text.replace(old, new)
+            os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
+            with open(os.path.join(d, path), "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+        return o.label_loops(d)
+
+
+want("label loops: an unchanged copy keeps all four", loops_with({}) == ALL_LOOPS)
+want("label loops must-fail: BankBooth's startup() without bindBanksByOp() binds no bank chest Use",
+     loops_with({o.BANK_KT: [("        bindBanksByOp()\n    }", "    }")]}) == ALL_LOOPS[1:])
+want("label loops must-fail: a changed BankConfigs booth line (another content.bank_booth type) binds no bank chest Use",
+     loops_with({o.BANK_CONFIGS: [("        booth(bank_locs.bankbooth_multi)\n",
+                                   "        booth(bank_locs.other)\n")]})
+     == ALL_LOOPS[1:])
+want("label loops: a content.bank_booth type (BankConfigs.kt) is skipped like BankBooth.kt skips it",
+     o._bank_chest_use({"loc": {7: {"name": "Bank chest", "ops": ["Use", None, None, None, None]}}}, HERE_ROOT,
+                       {"loc": {"aide_bankbooth": 7}}) == {})
+want("label loops must-fail: the bank chest's Use line taken out binds none",
+     loops_with({o.BANK_KT: [("                if (bindLocOp(type, use)) chests++\n", "")]}) == ALL_LOOPS[1:])
+want("label loops must-fail: bindBankCollect() no longer called binds no Collect",
+     loops_with({o.GE_KT: [("        val banks = bindBankCollect()\n", "        val banks = 0\n")]})
+     == ["bank chest Use", "shops.tsv", "thieving.tsv"])
+want("label loops must-fail: the shop's onNpcOp line taken out binds no shops.tsv npc",
+     loops_with({o.SHOPS_KT: [("                onNpcOp(npc, op, shop.title) { target ->\n", "                run {\n")]})
+     == ["bank chest Use", "bank Collect", "thieving.tsv"])
+want("label loops must-fail: thieving's listed-npc loop taken out binds no thieving.tsv npc",
+     loops_with({o.THIEVING_KT: [("                if (bindPickpocket(npc, pickpocket, registeredNpcs)) listedNpcs++\n", "")]})
+     == ALL_LOOPS[:3])
+want("label loops must-fail: a commented-out binding line counts no more",
+     loops_with({o.GE_KT: [("            onOpLocSlot(type, slot) { openCollectionBox() }\n",
+                            "            // onOpLocSlot(type, slot) { openCollectionBox() }\n")]})
+     == ["bank chest Use", "shops.tsv", "thieving.tsv"])
+saved_ll = o.LABEL_LOOPS
+try:
+    o.LABEL_LOOPS = []
+    lb0 = LB()
+    o.bind_label_loops(HERE_ROOT, lb0, LL_TYPES, LL_SYMS)
+    want("label loops must-fail: without the rows nothing is bound", not lb0.got)
+finally:
+    o.LABEL_LOOPS = saved_ll
+
 with tempfile.TemporaryDirectory() as d:
     def call(args, cwd=None, timeout=0):
         return subprocess.CompletedProcess(args, 1, "", "boom")
