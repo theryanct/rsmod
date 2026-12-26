@@ -34036,14 +34036,18 @@ death_anim = 5569
 [[config]]
 npc = 'ds2_skeleton_melee'
 examine = "It's got a bone to pick with you."
+attack_type = 'Slash'
+respawn_rate = 25
 
 [[config]]
 npc = 'ds2_skeleton_ranged'
 examine = "It's got a bone to pick with you."
+respawn_rate = 25
 
 [[config]]
 npc = 'ds2_skeleton_magic'
 examine = "It's got a bone to pick with you."
+respawn_rate = 25
 
 [[config]]
 npc = 'ds2_green_dragon_flying'

@@ -45,9 +45,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * at the north", the south off "opposite the one with the Y", the west off "The one with a Z
  * asked". A wrong answer sends the player back to the top floor with a new riddle (Wiki).
  *
+ * The crypt's zombies and skeletons are world spawns in the quests' npcs.toml, moved from the
+ * Wiki map's points onto this crypt's floors.
+ *
  * TODO(final): the optional lead-in (Veos / Cabin Boy Herbert, Istoria and Imerominia in the
- * Library Historical Archive); the crypt's skeletons (world spawns; the zombies are in the quests
- * npcs.toml, placed from the Wiki map by area, for the Kourend Hard diary).
+ * Library Historical Archive).
  */
 class Ds2Crypt @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     override fun ScriptContext.startup() {

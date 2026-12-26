@@ -3652,6 +3652,195 @@ coords = '3_23_155_46_9'
 npc = 'ds2_zombie_magic'
 coords = '3_23_155_54_36'
 
+# Dragon Slayer II: the Shayzien Crypts' skeletons. Wiki "Skeleton (Shayzien Crypts)" lists 10 / 20 / 16 points for
+# the upper / middle / lower levels in the Wiki map's coordinates; each is moved by the same floor mapping as the
+# zombies above (fitted to them per floor) and sits on the nearest free open tile of that floor. Authored (not Wiki):
+# the melee/ranged/magic variant per spawn, in rotation.
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '1_23_155_7_29'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '1_23_155_9_42'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '1_23_155_12_24'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '1_23_155_23_27'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '1_23_155_24_38'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '1_23_155_24_49'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '1_23_155_32_28'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '1_23_155_33_9'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '1_23_155_39_25'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '1_23_155_40_41'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '1_23_155_40_46'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '1_23_155_41_11'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '1_23_155_45_30'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '1_23_155_44_59'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '1_23_155_53_40'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '1_23_155_53_54'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '2_23_155_7_24'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '2_23_155_7_29'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '2_23_155_12_13'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '2_23_155_13_42'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '2_23_155_14_35'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '2_23_155_19_50'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '2_23_155_20_38'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '2_23_155_30_19'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '2_23_155_30_36'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '2_23_155_33_20'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '2_23_155_35_47'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '2_23_155_35_60'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '2_23_155_42_29'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '2_23_155_44_50'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '2_23_155_44_8'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '2_23_155_48_17'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '2_23_155_49_35'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '2_23_155_50_18'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '2_23_155_56_29'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '2_23_155_56_40'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '3_23_155_30_9'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '3_23_155_34_10'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '3_23_155_43_8'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '3_23_155_18_31'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '3_23_155_26_25'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '3_23_155_31_38'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '3_23_155_32_52'
+
+[[spawn]]
+npc = 'ds2_skeleton_ranged'
+coords = '3_23_155_43_31'
+
+[[spawn]]
+npc = 'ds2_skeleton_magic'
+coords = '3_23_155_51_21'
+
+[[spawn]]
+npc = 'ds2_skeleton_melee'
+coords = '3_23_155_10_20'
+
 # His Faithful Servants: the Strange Old Man at the Barrows (Quest Helper 3564,3294).
 [[spawn]]
 npc = 'barrows_oldman'
