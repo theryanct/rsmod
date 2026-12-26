@@ -1091,6 +1091,14 @@ want("label loops must-fail: a changed BankConfigs booth line (another content.b
      loops_with({o.BANK_CONFIGS: [("        booth(bank_locs.bankbooth_multi)\n",
                                    "        booth(bank_locs.other)\n")]})
      == ALL_LOOPS[1:])
+want("label loops must-fail: a third booth() ADDED in BankConfigs' init binds no bank chest Use",
+     loops_with({o.BANK_CONFIGS: [("        booth(bank_locs.bankbooth_multi)\n",
+                                   "        booth(bank_locs.bankbooth_multi)\n        booth(bank_locs.other)\n")]})
+     == ALL_LOOPS[1:])
+want("label loops must-fail: a third find() ADDED in BankLocs binds no bank chest Use",
+     loops_with({o.BANK_CONFIGS: [('    val bankbooth_multi = find("aide_bankbooth_multi")\n',
+                                   '    val bankbooth_multi = find("aide_bankbooth_multi")\n    val other = find("other_booth")\n')]})
+     == ALL_LOOPS[1:])
 want("label loops: a content.bank_booth type (BankConfigs.kt) is skipped like BankBooth.kt skips it",
      o._bank_chest_use({"loc": {7: {"name": "Bank chest", "ops": ["Use", None, None, None, None]}}}, HERE_ROOT,
                        {"loc": {"aide_bankbooth": 7}}) == {})
