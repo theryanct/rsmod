@@ -17,11 +17,11 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
-# (its Read is a held op: 81 -> 85).
-hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], "kotlin:ds2_diary" = ["81->85"] }
+# (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135).
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], "kotlin:ds2_diary" = ["81->85"] }
 
 [requirements]
 # Wiki Quest details. Also the Barbarian Training pyre-ship lesson (hook:ds2_meets, the section's own condition).
@@ -38,6 +38,11 @@ skills = [
 ]
 qp = 200
 refuse = "Talking to Alec Kincade"
+
+[items]
+# The forge's anvil: all four pieces and a hammer.
+ds2_key_pieces = ["dragonkin_key_frem", "dragonkin_key_zeah", "dragonkin_key_mory", "dragonkin_key_karam"]
+ds2_hammers = ["hammer", "imcando_hammer"]
 
 [speakers]
 "Alec Kincade" = "alec_kincade"
@@ -961,6 +966,99 @@ then = ["mes:You find nothing else of interest."]  # Authored (not Wiki).
 [[interact.rules]]
 when = ["state>=0"]
 then = ["give:ds2_karamja_diary", "mes:You find an old journal."]  # Authored (not Wiki).
+
+# Reforging the key (ds2 130 -> 135): the Ancient Cavern's mithril door (the ancient key, once: ds2_frem 40), the orb
+# room, the forge's rough hewn steps and its anvil. The dragon heads take Fire Wave or Fire Surge (a spell on an npc,
+# Ds2Forge.kt); the cavern's plain stairs stay there too (bound only where nothing else binds them).
+
+[[interact]]
+loc = "brut_mithril_door"
+op = "Open"
+
+[[interact.rules]]
+when = ["var:ds2_frem>=40"]
+then = ["tele:1555,4876,0"]
+
+# Quest Helper: the key is only needed the first time (goEnterMithDoorSecondTime).
+[[interact.rules]]
+when = ["state=130", "carries:ancient_cavern_key"]
+then = ["take:ancient_cavern_key", "set_var:ds2_frem=40", "mes:You unlock the door with the ancient key.", "tele:1555,4876,0"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["mes:The door is locked."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_mithril_door"
+op = "Open"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["tele:1759,5342,1"]
+
+[[interact]]
+loc = "ds2_forge_stairs_bottom"
+op = "Climb-up"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["tele:1744,5321,1"]
+
+[[interact]]
+loc = "ds2_forge_stairs_top"
+op = "Climb-down"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["tele:1744,5325,0"]
+
+[[interact]]
+loc = "ds2_ac_forge_anvil"
+op = "Smith"
+
+[[interact.rules]]
+when = ["!state=130"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["!hook:forge_lit"]
+then = ["mes:The forge is cold."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["!carries_all:ds2_key_pieces"]
+then = ["mes:You need all four key pieces to remake the key."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["carries_none:ds2_hammers"]
+then = ["mes:You need a hammer to work the metal with."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state=130"]
+then = ["hook:remake_key"]
+
+[[interact]]
+loc = "ds2_ac_forge_anvil"
+use = ["dragonkin_key_frem", "dragonkin_key_zeah", "dragonkin_key_mory", "dragonkin_key_karam"]
+
+[[interact.rules]]
+when = ["!state=130"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["!hook:forge_lit"]
+then = ["mes:The forge is cold."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["!carries_all:ds2_key_pieces"]
+then = ["mes:You need all four key pieces to remake the key."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["carries_none:ds2_hammers"]
+then = ["mes:You need a hammer to work the metal with."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state=130"]
+then = ["hook:remake_key"]
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).

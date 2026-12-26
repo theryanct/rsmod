@@ -14,6 +14,7 @@ import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DIARY_REA
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DOORS
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FOSSIL_LANDING
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.LITHKREN_LANDING
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.LOOK_AROUND_DOORS
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.MAP_FINDS
@@ -109,7 +110,32 @@ constructor(
             crypt.addTo(this)
             // Robert's Karamjan key piece: the Karamjan Temple's maze.
             maze.addTo(this)
+            // Reforging the key: the forge burns once all three dragon heads are lit (Ds2Forge.kt).
+            predicate("forge_lit") { Ds2Forge.forgeLit(it) }
+            action("remake_key") { remakeKey() }
         }
+
+    /* Reforging the key */
+
+    /** The spec's anvil rules checked the forge, the pieces and a hammer; the section asks before it uses them. */
+    private suspend fun ProtectedAccess.remakeKey() {
+        val pieces = listOf(Ds2ForgeObjs.piece_frem, Ds2ForgeObjs.piece_zeah, Ds2ForgeObjs.piece_mory, Ds2ForgeObjs.piece_karam)
+        val hooks =
+            SimpleQuestHooks(
+                options =
+                    mapOf(
+                        "Yes" to
+                            {
+                                if (pieces.all { carries(it) }) {
+                                    for (piece in pieces) invDel(inv, piece, count = 1)
+                                    invAddOrDrop(objRepo, Ds2ForgeObjs.dragon_key)
+                                    player.setQuestState(DRAGON_SLAYER_II, KEY_FORGED)
+                                }
+                            }
+                    )
+            )
+        runQuestSection(null, dialogue, "Using all four dragon key pieces on the anvil", hooks)
+    }
 
     /* Tristan's key piece */
 
