@@ -11,6 +11,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
 import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -78,10 +79,21 @@ constructor(
 
     private fun ProtectedAccess.digPiece(): Boolean {
         val spot = digSpot() ?: return false
-        if (ds2 < KEYS || mory < ORB) return false
+        // Only until the forge uses the pieces up (KEY_FORGED): after it nothing is buried here.
+        if (ds2 !in KEYS until KEY_FORGED || mory < ORB) return false
         if (player.coords.level != spot.level || player.coords.chebyshevDistance(spot) > DIG_RANGE) return false
-        // Wiki (destroy): "You'll have to recover it from Mort Myre."
-        if (owns(Ds2KeyObjs.piece)) return false
+        // Wiki (destroy): "You'll have to recover it from Mort Myre." Owned already: none more, but a save that owns
+        // it at the orb's stage still counts it, so it is never stuck.
+        if (owns(Ds2KeyObjs.piece)) {
+            if (mory == ORB) setMory(PIECE)
+            DragonSlayerII.countPieces(player)
+            return false
+        }
+        // Never to the ground: a dropped piece would not be owned, and the spot would give another.
+        if (inv.isFull()) {
+            mes("You don't have enough inventory space to take the key piece.") // Authored (not Wiki).
+            return true
+        }
         invAddOrDrop(objRepo, Ds2KeyObjs.piece)
         mes("You dig up a dragon key piece!") // Authored (not Wiki).
         if (mory == ORB) setMory(PIECE)

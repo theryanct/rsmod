@@ -13,6 +13,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.questState
@@ -249,8 +250,17 @@ public class Ds2CryptHooks @Inject constructor(private val objRepo: ObjRepositor
     }
 
     private suspend fun ProtectedAccess.searchTomb() {
-        if (zeah >= Ds2Crypt.PIECE && owns(Ds2CryptObjs.piece)) {
+        // One piece per player (held, worn or banked), and none after the forge uses the pieces up (KEY_FORGED). A save
+        // that owns it below 35 still counts it, so it is never stuck.
+        if (owns(Ds2CryptObjs.piece) || ds2 >= KEY_FORGED) {
             mes("You find nothing else in the tomb.") // Authored (not Wiki).
+            if (owns(Ds2CryptObjs.piece) && zeah < Ds2Crypt.PIECE) setZeah(Ds2Crypt.PIECE)
+            DragonSlayerII.countPieces(player)
+            return
+        }
+        // Never to the ground: a dropped piece would not be owned, and the tomb would give another.
+        if (inv.isFull()) {
+            mes("You don't have enough inventory space to take the key piece.") // Authored (not Wiki).
             return
         }
         invAddOrDrop(objRepo, Ds2CryptObjs.piece)

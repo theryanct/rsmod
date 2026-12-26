@@ -6,7 +6,9 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
+import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.dragonslayer2.Ds2Maze
+import org.rsmod.map.CoordGrid
 
 /**
  * Dragon Slayer II's saved number after a key piece: 125 + the pieces found, never lower than it was. Saves hold these
@@ -36,6 +38,157 @@ class Ds2KeyPiecesTest {
             for (later in listOf(130, 135, 170)) takePiece(OTHERS, before = later, after = later)
         }
 
+    /** An old save that owns the piece below 20: no second piece, but it is counted, so the quest goes on. */
+    @Test
+    fun GameTestState.`a piece already owned is counted and no second one is given`() =
+        atThePlinth {
+            emptyInventory()
+            setVarbit("ds2_karam", 0)
+            give("dragonkin_key_karam")
+            locOp("ds2_maze_plinth_middle", "Take-from", near = Ds2Maze.CENTRE_PLINTH)
+            expectMessage("You already have this key piece.")
+            expectVarbit("ds2_karam", 20)
+            expectState(126)
+            onePiece("dragonkin_key_karam")
+        }
+
+    /** A full inventory: the piece stays on the plinth (never on the ground), then with room it is taken. */
+    @Test
+    fun GameTestState.`a full inventory leaves the piece on the plinth`() =
+        atThePlinth {
+            emptyInventory()
+            setVarbit("ds2_karam", 0)
+            give("lobster", 28)
+            locOp("ds2_maze_plinth_middle", "Take-from", near = Ds2Maze.CENTRE_PLINTH)
+            expectMessage(NO_ROOM)
+            expectNotCarrying("dragonkin_key_karam")
+            expectNotOnFloor("dragonkin_key_karam", near = Ds2Maze.CENTRE_PLINTH)
+            expectVarbit("ds2_karam", 0)
+            expectState(125)
+            server("room for the piece") { it.inv[27] = null }
+            locOp("ds2_maze_plinth_middle", "Take-from", near = Ds2Maze.CENTRE_PLINTH)
+            expectCarrying("dragonkin_key_karam")
+            expectState(126)
+        }
+
+    /** The way back to a lost piece: not into a full inventory, and not after the forge has used the pieces. */
+    @Test
+    fun GameTestState.`a lost piece comes back only with room and only before the forge`() =
+        atThePlinth {
+            emptyInventory()
+            setVarbit("ds2_karam", 20)
+            setVarbit("ds2", 126)
+            give("lobster", 28)
+            locOp("ds2_maze_plinth_middle", "Activate", near = Ds2Maze.CENTRE_PLINTH)
+            expectMessage(NO_ROOM)
+            expectNotCarrying("dragonkin_key_karam")
+            expectNotOnFloor("dragonkin_key_karam", near = Ds2Maze.CENTRE_PLINTH)
+            expectNear(Ds2Maze.BY_CENTRE, radius = 2)
+            server("room for the piece") { it.inv[27] = null }
+            locOp("ds2_maze_plinth_middle", "Activate", near = Ds2Maze.CENTRE_PLINTH)
+            expectMessage("You recover the dragon key piece from the plinth.")
+            onePiece("dragonkin_key_karam")
+            // After the forge (135) the plinth is only the way out.
+            emptyInventory()
+            setVarbit("ds2", 135)
+            standAt(Ds2Maze.BY_CENTRE, teleport = true)
+            locOp("ds2_maze_plinth_middle", "Activate", near = Ds2Maze.CENTRE_PLINTH)
+            expectNotCarrying("dragonkin_key_karam")
+            expectNear(Ds2Maze.INSIDE, radius = 2, walkable = true)
+        }
+
+    /** Camorra's tomb: one piece, counted if owned, none into a full inventory, none after the forge. */
+    @Test
+    fun GameTestState.`camorra's tomb gives one piece with room and none after the forge`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.PIECE_SCRIPTS) {
+                setVarbit("ds2", 125)
+                setVarbit("ds2_zeah", 30)
+                give("torch_lit")
+                standAt(IN_CAMORRAS_DOORS, teleport = true)
+                give("lobster", 27)
+                locOp("ds2_tombstone_camorra", "Search", near = DragonSlayerIIPlaythroughTest.TOMB)
+                expectMessage(NO_ROOM)
+                expectNotCarrying("dragonkin_key_zeah")
+                expectNotOnFloor("dragonkin_key_zeah", near = DragonSlayerIIPlaythroughTest.TOMB)
+                expectState(125)
+                server("room for the piece") { it.inv[27] = null }
+                locOp("ds2_tombstone_camorra", "Search", near = DragonSlayerIIPlaythroughTest.TOMB, expectDialogue = true)
+                expectCarrying("dragonkin_key_zeah")
+                expectState(126)
+                locOp("ds2_tombstone_camorra", "Search", near = DragonSlayerIIPlaythroughTest.TOMB)
+                expectMessage("You find nothing else in the tomb.")
+                onePiece("dragonkin_key_zeah")
+                // An old save that owns it below 35 is counted.
+                setVarbit("ds2_zeah", 30)
+                setVarbit("ds2", 125)
+                locOp("ds2_tombstone_camorra", "Search", near = DragonSlayerIIPlaythroughTest.TOMB)
+                expectVarbit("ds2_zeah", 35)
+                expectState(126)
+                onePiece("dragonkin_key_zeah")
+                // After the forge: nothing.
+                emptyInventory()
+                setVarbit("ds2", 135)
+                locOp("ds2_tombstone_camorra", "Search", near = DragonSlayerIIPlaythroughTest.TOMB)
+                expectMessage("You find nothing else in the tomb.")
+                expectNotCarrying("dragonkin_key_zeah")
+            }
+        )
+
+    /** Tristan's spot: one piece, counted if owned, none into a full inventory, none after the forge. */
+    @Test
+    fun GameTestState.`tristan's spot gives one piece with room and none after the forge`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.PIECE_SCRIPTS) {
+                setVarbit("ds2", 125)
+                setVarbit("ds2_mory", Ds2Keys.ORB)
+                setVarbit("ds2_mory_coord", 1)
+                standAt(Ds2Keys.DIG_SPOTS[0], teleport = true)
+                give("spade")
+                give("lobster", 27)
+                heldOp("spade", "Dig")
+                expectMessage(NO_ROOM)
+                expectNotCarrying("dragonkin_key_mory")
+                expectNotOnFloor("dragonkin_key_mory", near = Ds2Keys.DIG_SPOTS[0])
+                expectState(125)
+                server("room for the piece") { it.inv[27] = null }
+                heldOp("spade", "Dig")
+                expectCarrying("dragonkin_key_mory")
+                expectState(126)
+                heldOp("spade", "Dig")
+                onePiece("dragonkin_key_mory")
+                // An old save that owns it at the orb's stage is counted.
+                setVarbit("ds2_mory", Ds2Keys.ORB)
+                setVarbit("ds2", 125)
+                heldOp("spade", "Dig")
+                expectVarbit("ds2_mory", Ds2Keys.PIECE)
+                expectState(126)
+                onePiece("dragonkin_key_mory")
+                // After the forge: nothing.
+                server("the piece is gone") { player -> drop(player, "dragonkin_key_mory") }
+                setVarbit("ds2", 135)
+                heldOp("spade", "Dig")
+                expectNotCarrying("dragonkin_key_mory")
+            }
+        )
+
+    private fun PlaythroughBuilder.emptyInventory() {
+        server("an empty inventory") { player -> for (slot in 0..27) player.inv[slot] = null }
+    }
+
+    private fun PlaythroughBuilder.onePiece(obj: String) {
+        server("one $obj, not two") { player ->
+            val id = PlaythroughNames.obj(obj)
+            val count = (0..27).sumOf { slot -> player.inv[slot]?.takeIf { it.id == id }?.count ?: 0 }
+            check(count == 1) { "$count of $obj" }
+        }
+    }
+
+    private fun drop(player: org.rsmod.game.entity.Player, obj: String) {
+        val id = PlaythroughNames.obj(obj)
+        for (slot in 0..27) if (player.inv[slot]?.id == id) player.inv[slot] = null
+    }
+
     private fun GameTestState.atThePlinth(steps: PlaythroughBuilder.() -> Unit) =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, DragonSlayerII::class, Ds2Maze::class) {
@@ -63,5 +216,10 @@ class Ds2KeyPiecesTest {
 
         /** Every mix of them, from none to all three. */
         val MIXES = (0..7).map { mix -> OTHERS.filterIndexed { i, _ -> mix shr i and 1 == 1 } }
+
+        const val NO_ROOM = "You don't have enough inventory space to take the key piece."
+
+        /** Inside Camorra's doors, where the crypt's way down ends (as the playthrough's stage test). */
+        val IN_CAMORRAS_DOORS = CoordGrid(1504, 9943, 1)
     }
 }

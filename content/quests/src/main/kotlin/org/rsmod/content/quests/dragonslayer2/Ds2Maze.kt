@@ -19,6 +19,7 @@ import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SL
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
 import org.rsmod.content.quests.framework.blocks.ownerKey
+import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.game.hit.HitType
@@ -195,13 +196,24 @@ public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository
             mes("You can't take that.") // Authored (not Wiki).
             return
         }
-        // One piece per player, as the other three (Ds2Keys, Ds2Crypt): held, worn or banked, none more.
+        // One piece per player, as the other three (Ds2Keys, Ds2Crypt): held, worn or banked, none more. A save that
+        // owns it below 20 still counts it, so it is never stuck.
         if (owns(Ds2MazeObjs.piece)) {
             mes("You already have this key piece.") // Authored (not Wiki).
+            markTaken()
+            return
+        }
+        // Never to the ground: a dropped piece would not be owned, and the plinth would hand out another.
+        if (inv.isFull()) {
+            mes(NO_ROOM)
             return
         }
         invAddOrDrop(objRepo, Ds2MazeObjs.piece)
         mes("You take the dragon key piece from the plinth.") // Authored (not Wiki).
+        markTaken()
+    }
+
+    private fun ProtectedAccess.markTaken() {
         if (karam < Ds2Maze.PIECE) VarPlayerIntMapSetter.set(player, Ds2MazeVarBits.karam, Ds2Maze.PIECE)
         DragonSlayerII.countPieces(player)
     }
@@ -214,6 +226,10 @@ public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository
         // plinth leads to the centre, the centre plinth hands the piece back (authored: the Wiki names no tile or op).
         // Only until the forge uses the pieces up (KEY_FORGED): after it a piece is no longer lost.
         if (!toCentre && ds2 in KEYS until KEY_FORGED && karam >= Ds2Maze.PIECE && !owns(Ds2MazeObjs.piece)) {
+            if (inv.isFull()) {
+                mes(NO_ROOM)
+                return
+            }
             invAddOrDrop(objRepo, Ds2MazeObjs.piece)
             mes("You recover the dragon key piece from the plinth.") // Authored (not Wiki).
             DragonSlayerII.countPieces(player)
@@ -224,6 +240,10 @@ public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository
 
     private fun ProtectedAccess.owns(obj: ObjType): Boolean =
         carries(obj) || invTotal(worn, obj) > 0 || invTotal(bank, obj) > 0
+
+    private companion object {
+        const val NO_ROOM = "You don't have enough inventory space to take the key piece." // Authored (not Wiki).
+    }
 }
 
 internal object Ds2MazeLocs : LocReferences() {
