@@ -129,8 +129,16 @@ tasks.named<Test>("integration") {
     maxHeapSize = "4g"
     // A fresh test process every 30 classes: a shard's quest classes left 3.6-3.9 GB of the 4 GB in use after
     // a collection on a green run, and one more boss class ran out of heap (part 5, 392 tests, 2026-12-26).
-    // Each process starts with an empty heap; its start costs about 10-20 s.
-    forkEvery = 30
+    // Each process starts with an empty heap. Not with a --tests pattern that starts with "*" (focused rounds,
+    // '*Name*'): such a pattern can match a method of any class, so Gradle counts every one of the ~505 scanned
+    // classes toward forkEvery. A 34-class focused round started 17 processes at ~22 s each (2026-12-26).
+    // The full run's parts pass whole class names or excludes, which Gradle filters before counting.
+    val args = gradle.startParameter.taskRequests.flatMap { it.args }
+    val wildcardTests =
+        args.withIndex().any { (i, a) ->
+            (a == "--tests" && args.getOrNull(i + 1)?.startsWith("*") == true) || a.startsWith("--tests=*")
+        }
+    if (!wildcardTests) forkEvery = 30
     outputs.file(rootProject.file(".data/integ/journal-coverage.tsv")).optional()
     outputs.file(rootProject.file(".data/integ/shared-npc-menu.tsv")).optional()
 }
