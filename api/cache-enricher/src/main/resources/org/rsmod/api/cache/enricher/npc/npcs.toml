@@ -33955,6 +33955,9 @@ examine = 'Let sleeping dragons lie.'
 [[config]]
 npc = 'vorkath_sleeping'
 examine = 'Let sleeping dragons lie.'
+# Wiki Vorkath infobox: elemental weakness Fire, 40% (the form he shows asleep too).
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 40
 
 [[config]]
 npc = 'vorkath_quest'
@@ -33966,6 +33969,12 @@ death_anim = 7949
 [[config]]
 npc = 'vorkath'
 examine = "This won't be fun."
+attack_anim = 7951
+defend_anim = 7954
+death_anim = 7949
+# Wiki Vorkath infobox: elemental weakness Fire, 40%.
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 40
 
 [[config]]
 npc = 'vorkath_spawn_quest'
@@ -33976,6 +33985,13 @@ freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Zombified Spa
 npc = 'vorkath_spawn'
 examine = 'Nasty looking thing.'
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Zombified Spawn)
+# Wiki Zombified spawn infobox: elemental weakness Fire, 50%.
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 50
+# Its own rig's seqs (ds2_spawn_attack, ds2_spawn_defend, ds2_spawn_death): the defaults are a human's.
+attack_anim = 7890
+defend_anim = 7889
+death_anim = 7891
 
 [[config]]
 npc = 'ds2_golem_melee'
