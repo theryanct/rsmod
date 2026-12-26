@@ -392,6 +392,8 @@ class GalvekFightTest {
             try {
                 repeat(WAVE_TICKS) {
                     bombTicks += f.bombs.map { it.first }
+                    // Held each tick: his hits, the wave's and a bomb's add up past any health, and a death ends it.
+                    with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
                     scope.advance()
                 }
             } finally {
@@ -766,7 +768,7 @@ class GalvekFightTest {
                 val from = scope.mapClock.cycle
                 fun struck() = npc.actionDelay != before && npc.actionDelay - npc.currentMapClock >= SPEED - 1
                 var t = 0
-                while (!struck() && t++ < WAIT_TICKS) scope.advance()
+                while (!struck() && t++ < WAIT_TICKS) held(scope, player, 1)
                 return if (struck()) scope.mapClock.cycle - from else -1
             }
             heardOnHim(npc, theirs) {
@@ -778,7 +780,7 @@ class GalvekFightTest {
                 for ((percent, phase) in listOf(WIND_PERCENT to 1, WATER_PERCENT to 2, EARTH_PERCENT to 3)) {
                     npc.hitpoints = npc.baseHitpointsLvl * percent / 100
                     var t = 0
-                    while (f.phase != phase && t++ < WAIT_TICKS) scope.advance()
+                    while (f.phase != phase && t++ < WAIT_TICKS) held(scope, player, 1)
                     check(f.phase == phase) { "phase ${phase + 1} never began at $percent%: phase ${f.phase + 1}" }
                     val after = waitAttack()
                     println("GALVEK-IDLE phase ${phase + 1}: his first attack $after ticks after the move; the player's hits on him ${theirs.size}")
@@ -1010,8 +1012,9 @@ class GalvekFightTest {
                     val scope = checkNotNull(world)
                     val npc = galvek(scope)
                     val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
-                    // He attacks a player who stands, from the start: health above his hits, so no death ends a test of
-                    // something else (each long wait holds it again: [held], [walkTo]).
+                    // He attacks a player who stands, from the start: health above his hits to begin with. It is held
+                    // only here; every wait that lets him attack holds it again on each tick ([held], [walkTo], or by
+                    // hand), else the hits add up and a death ends a test of something else.
                     with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
                     try {
                         block(scope, player, npc, script)
@@ -1051,15 +1054,27 @@ class GalvekFightTest {
         return f
     }
 
-    /** [to] by a click and a walk; [hold]: their health held at [HELD_HP] each tick (he attacks a player who stands). */
+    /**
+     * [to] by a click and a walk; [hold]: their health held at [HELD_HP] each tick (he attacks a player who stands).
+     * A walk that stops short (his pull moves the player, ending it) is clicked again, at most [WALK_CLICKS] times.
+     */
     private fun walkTo(scope: GameTestScope, player: Player, to: CoordGrid, hold: Boolean = true) {
-        with(scope) { player.moveGameClick(to) }
+        var clicks = 0
         var t = 0
-        while (player.coords != to && t++ < WAIT_TICKS) {
+        var last: CoordGrid? = null
+        while (player.coords != to && t < WAIT_TICKS * WALK_CLICKS) {
+            // Stopped: no route left and no step since the last tick (the first click, or a walk cut short).
+            if (clicks == 0 || (player.routeDestination.isEmpty() && player.coords == last)) {
+                check(clicks < WALK_CLICKS) { "never reached $to after $clicks clicks: at ${player.coords}" }
+                with(scope) { player.moveGameClick(to) }
+                clicks++
+            }
+            last = player.coords
             if (hold) with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
             scope.advance()
+            t++
         }
-        check(player.coords == to) { "never reached $to: at ${player.coords}" }
+        check(player.coords == to) { "never reached $to in $t ticks, $clicks clicks: at ${player.coords}" }
     }
 
     /** [ticks] ticks with [player]'s health held at [HELD_HP] each tick: no death of theirs ends what is under test. */
@@ -1516,6 +1531,8 @@ class GalvekFightTest {
         const val WAVE = "the wave"
         const val FIRE = "his dragonfire"
         const val OTHER = "none of his own"
+        /** walkTo's clicks at most: one, and again each time a walk stops short (a pull, or a delay after it). */
+        const val WALK_CLICKS = 8
         /** A bomb beside a player hits 57 (Dragon Slayer II): anything that high after his death is a bomb's or a wave's. */
         const val BOMB_BESIDE_MIN = 57
         /** By the trap at [NEAR_TRAP] (within one tile of it), on the line beside it, and back beside it. */
