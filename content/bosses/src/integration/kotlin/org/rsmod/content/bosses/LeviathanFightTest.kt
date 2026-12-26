@@ -31,8 +31,12 @@ import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.leviathan.LeviathanScript
+import org.rsmod.content.bosses.spec.BossSpecException
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackRules
+import org.rsmod.content.bosses.toolkit.BossHitOnHimEvent
 import org.rsmod.content.bosses.toolkit.BossMovesScript
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
@@ -371,6 +375,36 @@ class LeviathanFightTest {
             check(second in script().inside()) { "the second player isn't in the fight" }
         }
 
+    /* The hit_hook_raises key */
+
+    /** Without the key a hook can only lower a hit (the Eclipse Moon's); with it, it may raise one (its wound). */
+    @Test
+    fun GameTestState.`only hit_hook_raises lets a hit hook raise a hit`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val plain = BossHitOnHimEvent(boss, null, "h", HitType.Magic, 10, null)
+            plain.damage = 20
+            check(plain.damage == 10) { "a hook without hit_hook_raises raised 10 to ${plain.damage}" }
+            val raising = BossHitOnHimEvent(boss, null, "h", HitType.Magic, 10, null, raises = true)
+            raising.damage = 20
+            check(raising.damage == 20) { "hit_hook_raises didn't raise 10 to 20: ${raising.damage}" }
+            raising.damage = -3
+            check(raising.damage == 0) { "a raised hit below 0: ${raising.damage}" }
+            val spec = BossSpecLoader.loadAll().first { it.key == LeviathanScript.KEY }
+            check(spec.npc.hitHookRaises && spec.npc.hitHook == LeviathanScript.HIT_HOOK) { "its spec doesn't raise by its hook" }
+        }
+
+    /** hit_hook_raises without a hit_hook is refused; a value that isn't true or false isn't read. */
+    @Test
+    fun `hit_hook_raises without a hit_hook is refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("raised", text)).joinToString("; ")
+        check("hit_hook_raises" !in problems(RAISED)) { "the good spec: ${problems(RAISED)}" }
+        val alone = RAISED.replace("hit_hook = \"h\"\n", "")
+        check("hit_hook_raises is for a hit_hook" in problems(alone)) { "hit_hook_raises alone: ${problems(alone)}" }
+        val notBool = runCatching { BossSpecLoader.parseText("raised", RAISED.replace("hit_hook_raises = true", "hit_hook_raises = 1")) }
+        check(notBool.exceptionOrNull() is BossSpecException) { "a hit_hook_raises of 1 was read: $notBool" }
+    }
+
     /* Helpers */
 
     private fun script(): LeviathanScript = checkNotNull(LeviathanScript.live) { "the Leviathan's script isn't running" }
@@ -510,6 +544,13 @@ class LeviathanFightTest {
         val FREE = CoordGrid(2073, 6380, 0)
         val SECOND = CoordGrid(2073, 6366, 0)
         val PLACED = listOf(CoordGrid(2080, 6381, 0), CoordGrid(2088, 6364, 0), CoordGrid(2072, 6375, 0))
+
+        /** A spec with a raising hit_hook and nothing else for hits on him. */
+        val RAISED: String =
+            "key = \"raised\"\ndisplay = \"Raised\"\nindex = 97\nkc_key = \"keys\"\nwiki_page = \"Keys\"\n" +
+                "hooks = [\"spec_attacks\", \"h\"]\n[npc]\nmain = \"chaos_fanatic\"\nhit_hook = \"h\"\nhit_hook_raises = true\n" +
+                "[stats.normal]\nhitpoints = 485\n" +
+                "[[attacks]]\nname = \"magic\"\nstyle = \"magic\"\nmax_hit = 48\nrange = 10\nspeed = 5\n"
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =

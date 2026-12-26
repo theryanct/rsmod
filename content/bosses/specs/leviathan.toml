@@ -28,14 +28,17 @@ kc_key = "the leviathan"
 wiki_page = "The_Leviathan"
 # The bite is a spec attack; the volleys, roar, stun, specials and enrage are its script's. A player's hit on it goes
 # through its script first (the stun's cap, the back's bonus, the specials' -33%, the pathfinder's bonus).
-hooks = ["spec_attacks"]
+hooks = ["spec_attacks", "leviathan_hits"]
 
 [npc]
 main = "leviathan"
 variants = []
 size = 7
-respawn_ticks = 30   # Estimate (the infobox gives none): the fork's 30.
+respawn_ticks = 30   # Estimate (the infobox gives none): 30, as the other listed bosses.
 aggressive = true
+# Its stun, its wound, its specials' 33% and the aura (leviathan/Leviathan.kt); the wound and the aura raise hits.
+hit_hook = "leviathan_hits"
+hit_hook_raises = true
 
 [stats.normal]
 hitpoints = 900

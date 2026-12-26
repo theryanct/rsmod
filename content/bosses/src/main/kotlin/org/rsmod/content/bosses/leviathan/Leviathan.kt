@@ -19,7 +19,6 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -29,6 +28,7 @@ import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAttackLimits
+import org.rsmod.content.bosses.toolkit.BossHitOnHimEvent
 import org.rsmod.content.bosses.toolkit.PartialPrayerHitModifier
 import org.rsmod.content.bosses.toolkit.SpecialStandardHitModifier
 import org.rsmod.content.bosses.toolkit.SpecialThroughPrayerHitModifier
@@ -39,7 +39,6 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.entity.util.PathingEntityCommon
-import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
@@ -176,7 +175,7 @@ constructor(
         NpcWanderRules.holdInPlace(LeviathanNpcs.pathfinder.id)
         // Its volleys are its turns ([step]): a hit on it starts nothing of the engine's own.
         onNpcQueue(LeviathanNpcs.boss, queues.com_retaliate_player) {}
-        onModifyNpcHit(LeviathanNpcs.boss) { playerHit(npc, hit) }
+        onEvent<BossHitOnHimEvent> { if (name == HIT_HOOK) playerHit(this) }
         BossArenas.onSpawn(KEY) { npc -> start(npc) }
         BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight) }
         onEvent<NpcKilledEvent> { fights[npc]?.let { end(it) } }
@@ -407,10 +406,12 @@ constructor(
 
     /* Its stun, its wound and its specials */
 
-    private fun playerHit(npc: Npc, hit: HitBuilder) {
-        val fight = fights[npc] ?: return
-        if (!hit.isFromPlayer || fight.over) return
-        val attacker = hit.sourceSlot?.let { players[it] } ?: return
+    /** Its `hit_hook` (specs/leviathan.toml, with `hit_hook_raises`: its wound and the aura raise hits). */
+    private fun playerHit(hit: BossHitOnHimEvent) {
+        hit.answer()
+        val fight = fights[hit.npc] ?: return
+        if (fight.over) return
+        val attacker = hit.player ?: return
         if (hit.type == HitType.Melee) {
             hit.damage = 0
             return
@@ -447,7 +448,7 @@ constructor(
     }
 
     /** A hit on its wound: the bonus, the stun's end, the volleys set back, and its special at once. */
-    private fun wound(fight: Fight, attacker: Player, hit: HitBuilder) {
+    private fun wound(fight: Fight, attacker: Player, hit: BossHitOnHimEvent) {
         boost(fight, attacker, hit, WOUND_RANGED_MIN)
         fight.stunnedUntil = -1
         fight.back = null
@@ -459,7 +460,7 @@ constructor(
     }
 
     /** Ranged: at least [rangedMin]% of the attacker's max hit, landing; magic: double. */
-    private fun boost(fight: Fight, attacker: Player, hit: HitBuilder, rangedMin: Int) {
+    private fun boost(fight: Fight, attacker: Player, hit: BossHitOnHimEvent, rangedMin: Int) {
         when (hit.type) {
             HitType.Ranged -> {
                 val max = maxHits.getRangedMaxHit(attacker, fight.npc, null, null, 1.0, 0)
@@ -631,6 +632,8 @@ constructor(
 
     public companion object {
         public const val KEY: String = "leviathan"
+        /** Its hit_hook (specs/leviathan.toml). */
+        public const val HIT_HOOK: String = "leviathan_hits"
         public const val LEVEL: Int = 0
 
         /** Wiki max hits: the orbs, the bite, the roar's chip, debris, the Smoke Blast (the infobox's 60). */
