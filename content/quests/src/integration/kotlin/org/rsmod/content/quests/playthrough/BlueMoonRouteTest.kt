@@ -14,6 +14,8 @@ import org.rsmod.api.config.refs.components
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.testing.GameTestState
@@ -36,11 +38,11 @@ import org.rsmod.map.zone.ZoneKey
 /**
  * The Blue Moon on the real map with every live script (bosses specs/blue_moon.toml, moons/MoonsOfPeril.kt,
  * moons/BlueMoon.kt and its Lunar Chest): from the Neypotzli antechamber by the blue statue's Use into her chamber,
- * where the arena spawns her (on_entry) with her numbers as the spec has them, and out by the stairs' Quick-escape. In
- * again, she is killed as a player kills her ([RealFight]: Attack clicked, food eaten, nothing refilled), standing on
- * Eyatlalli's glyph as it moves, punching the weapon free of the glyph's ice and lighting the braziers in her storms. Her
- * kill counts, the player stands in the next camp, and the Lunar Chest's Claim pays her once. Prints BLUE-MOON-ROUTE-FIGHT
- * with the kill's ticks and food.
+ * where the arena spawns her (on_entry) with her numbers as the spec has them, and out by the stairs' Quick-escape, and
+ * in and out again by their Escape. In again, she is killed as a player kills her ([RealFight]: Attack clicked, food
+ * eaten, nothing refilled), standing on Eyatlalli's glyph as it moves, punching the weapon free of the glyph's ice and
+ * lighting the braziers in her storms. Her kill counts, the player stands in the next camp, and the Lunar Chest's Claim
+ * pays her once. Prints BLUE-MOON-ROUTE-FIGHT with the kill's ticks and food.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -65,11 +67,29 @@ class BlueMoonRouteTest {
                     player.setBossDifficulty(BossDifficulty.Normal)
                     player.setBossAutoPrayer(false)
                 }
+                // Her cold runs from entry: a death on the way to the stairs must read as a death, and each way out
+                // starts from full health (the fight's own food stays for the fight).
+                fun stairs(way: String) {
+                    server("alive in her chamber before the stairs' $way") { player ->
+                        println("BLUE-MOON-ROUTE-STAIRS $way hp ${player.hitpoints} at ${player.coords}")
+                        check(player.hitpoints > 0) { "dead before the stairs' $way" }
+                        check(MoonsOfPerilScript.live?.fightOf(player) != null) { "not in her chamber at ${player.coords}" }
+                    }
+                    locOp(STAIRS, way, near = STAIRS_AT, radius = 2)
+                    expectNear(ESCAPE_LAND, radius = 0, walkable = true)
+                    server("health back after the stairs' $way") { player ->
+                        with(checkNotNull(world)) { player.setCurrentLevel(stats.hitpoints, player.baseHitpointsLvl) }
+                    }
+                }
                 standAt(ANTECHAMBER, teleport = true)
                 locOp(STATUE, "Use", near = STATUE_AT, radius = 0)
                 expectNear(CHAMBER_LAND, radius = 0, walkable = true)
-                locOp(STAIRS, "Quick-escape", near = STAIRS_AT, radius = 2)
-                expectNear(ESCAPE_LAND, radius = 0, walkable = true)
+                stairs("Quick-escape")
+                // The stairs' other option, Escape, leads to the same landing.
+                standAt(ANTECHAMBER, teleport = true)
+                locOp(STATUE, "Use", near = STATUE_AT, radius = 0)
+                expectNear(CHAMBER_LAND, radius = 0, walkable = true)
+                stairs("Escape")
                 standAt(ANTECHAMBER, teleport = true)
                 locOp(STATUE, "Use", near = STATUE_AT, radius = 0)
                 expectNear(CHAMBER_LAND, radius = 0, walkable = true)

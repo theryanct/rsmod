@@ -352,3 +352,11 @@
 51377	Pass-through	1404	9703	0	1440	9653	0		1	pmoon_telebox_3x3
 51375	Pass-through	1509	9673	0	1461	9632	0		1	pmoon_telebox
 51377	Pass-through	1458	9631	0	1510	9675	0		1	pmoon_telebox_3x3
+#
+# The Blue Moon's chamber stairs (pmoon_boss_exit_stairs_2): Escape, the stairs' other option, from the same tiles to
+# the same landing as the generated file's Quick-escape rows (53004). No confirmation: our choice, not sourced.
+53004	Escape	1438	9666	0	1441	9637	1		1	Stairs
+53004	Escape	1439	9666	0	1441	9637	1		1	Stairs
+53004	Escape	1440	9666	0	1441	9637	1		1	Stairs
+53004	Escape	1441	9666	0	1441	9637	1		1	Stairs
+53004	Escape	1442	9666	0	1441	9637	1		1	Stairs
