@@ -196,6 +196,11 @@ public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository
             mes("You can't take that.") // Authored (not Wiki).
             return
         }
+        // None after the forge uses the pieces up (KEY_FORGED).
+        if (ds2 >= KEY_FORGED) {
+            mes("The plinth is empty.") // Authored (not Wiki).
+            return
+        }
         // One piece per player, as the other three (Ds2Keys, Ds2Crypt): held, worn or banked, none more. A save that
         // owns it below 20 still counts it, so it is never stuck.
         if (owns(Ds2MazeObjs.piece)) {

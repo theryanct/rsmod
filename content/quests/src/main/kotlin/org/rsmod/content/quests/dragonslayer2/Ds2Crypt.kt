@@ -264,9 +264,10 @@ public class Ds2CryptHooks @Inject constructor(private val objRepo: ObjRepositor
             return
         }
         invAddOrDrop(objRepo, Ds2CryptObjs.piece)
-        objbox(Ds2CryptObjs.piece, "You find a dragon key piece in the tomb.") // Authored (not Wiki).
+        // Counted before the box: a box closed early still leaves the piece counted.
         if (zeah < Ds2Crypt.PIECE) setZeah(Ds2Crypt.PIECE)
         DragonSlayerII.countPieces(player)
+        objbox(Ds2CryptObjs.piece, "You find a dragon key piece in the tomb.") // Authored (not Wiki).
     }
 
     private fun ProtectedAccess.owns(obj: ObjType): Boolean =

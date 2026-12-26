@@ -35,7 +35,18 @@ class Ds2KeyPiecesTest {
     fun GameTestState.`a higher number stays`() =
         atThePlinth {
             for (higher in 127..129) takePiece(emptyList(), before = higher, after = higher)
-            for (later in listOf(130, 135, 170)) takePiece(OTHERS, before = later, after = later)
+            takePiece(OTHERS, before = 130, after = 130)
+            // After the forge (135 on) the plinth gives no piece.
+            for (later in listOf(135, 170)) {
+                setVarbit("ds2_karam", 0)
+                setVarbit("ds2", later)
+                emptyInventory()
+                locOp("ds2_maze_plinth_middle", "Take-from", near = Ds2Maze.CENTRE_PLINTH)
+                expectMessage("The plinth is empty.")
+                expectNotCarrying("dragonkin_key_karam")
+                expectVarbit("ds2_karam", 0)
+                expectState(later)
+            }
         }
 
     /** An old save that owns the piece below 20: no second piece, but it is counted, so the quest goes on. */
@@ -113,8 +124,10 @@ class Ds2KeyPiecesTest {
                 expectNotOnFloor("dragonkin_key_zeah", near = DragonSlayerIIPlaythroughTest.TOMB)
                 expectState(125)
                 server("room for the piece") { it.inv[27] = null }
-                locOp("ds2_tombstone_camorra", "Search", near = DragonSlayerIIPlaythroughTest.TOMB, expectDialogue = true)
+                // The box closed at once: the piece is counted all the same.
+                locOp("ds2_tombstone_camorra", "Search", near = DragonSlayerIIPlaythroughTest.TOMB, expectDialogue = true, closeAt = CloseAt.AfterPages(0))
                 expectCarrying("dragonkin_key_zeah")
+                expectVarbit("ds2_zeah", 35)
                 expectState(126)
                 locOp("ds2_tombstone_camorra", "Search", near = DragonSlayerIIPlaythroughTest.TOMB)
                 expectMessage("You find nothing else in the tomb.")
