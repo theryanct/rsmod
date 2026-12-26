@@ -105,12 +105,12 @@ projectile = "galvek_ranged_travel"
 weight = 3
 
 # "two other types of normal dragonfire; a pink variant that disables prayers on impact, and a normal orange variant"
-# (Wiki "Dragonfire/Galvek": his own table, api/combat GalvekFire; 66 unprotected). The pink one flies as the purple
+# (Wiki "Dragonfire/Galvek": his own table, api/combat GalvekFire; the infobox's 121 unprotected). The pink one flies as the purple
 # corrupting fire, which turns prayers off as it lands (the visual: estimate). Weights: estimates.
 [[attacks]]
 name = "dragonfire"
 style = "dragonfire"
-max_hit = 66   # Wiki "Dragonfire/Galvek": 66 unprotected, 42 resisted (the infobox's 121 is not these two fires)
+max_hit = 121   # the infobox: unprotected (no shield, no antifire, a failed roll); every protected row is "Dragonfire/Galvek"'s
 range = 22
 speed = 6
 anim = "galvek_grounded_breath"
@@ -121,7 +121,7 @@ special = "dragonfire"
 [[attacks]]
 name = "pink_dragonfire"
 style = "dragonfire"
-max_hit = 66   # Wiki "Dragonfire/Galvek": 66 unprotected, 42 resisted (the infobox's 121 is not these two fires)
+max_hit = 121   # the infobox: unprotected (no shield, no antifire, a failed roll); every protected row is "Dragonfire/Galvek"'s
 range = 22
 speed = 6
 anim = "galvek_grounded_breath"

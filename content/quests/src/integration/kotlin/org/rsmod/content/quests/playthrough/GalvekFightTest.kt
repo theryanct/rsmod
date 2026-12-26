@@ -402,7 +402,7 @@ class GalvekFightTest {
             val wave = heard.hits.filter { it.source == WAVE }
             println("GALVEK-WAVE-HIT column $column, the wave's ${wave.map { it.damage }}; all hits ${heard.hits}")
             check(wave.size == 1 && wave[0].damage in WAVE_MIN..WAVE_MAX) { "the wave's hits: $wave; all hits ${heard.hits}" }
-            // The Wiki's figure for each: his plain hits 28, a bomb 115 on its tile and 57 beside it, his dragonfire 66.
+            // The Wiki's figure for each: his plain hits 28, a bomb 115 on its tile and 57 beside it, his dragonfire 121 (the infobox).
             val wrong =
                 heard.hits.filter {
                     when (it.source) {
@@ -1012,9 +1012,9 @@ class GalvekFightTest {
                     val scope = checkNotNull(world)
                     val npc = galvek(scope)
                     val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
-                    // He attacks a player who stands, from the start: health above his hits to begin with. It is held
-                    // only here; every wait that lets him attack holds it again on each tick ([held], [walkTo], or by
-                    // hand), else the hits add up and a death ends a test of something else.
+                    // He attacks from the first tick, so the player starts with more health than any one of his hits.
+                    // This sets it once: every wait in which he can attack must set it again on each tick ([held],
+                    // [walkTo] or by hand), or his hits add up and a death ends a test meant for something else.
                     with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
                     try {
                         block(scope, player, npc, script)
@@ -1522,9 +1522,9 @@ class GalvekFightTest {
         const val WAVE_MAX = 120
         /** Infobox: his ranged, magic and slash hit 28 at most. */
         const val PLAIN_MAX = 28
-        /** Dragon Slayer II: the bomb's fixed 115 on its tile; his dragonfire's 66 (the spec's max_hit). */
+        /** Dragon Slayer II: the bomb's fixed 115 on its tile; his dragonfire's 121 unprotected (the spec's max_hit, the infobox). */
         const val BOMB_ON_MAX = 115
-        const val DRAGONFIRE_MAX = 66
+        const val DRAGONFIRE_MAX = 121
         /** A hit's source in the wave test. */
         const val PLAIN = "his plain attack"
         const val BOMB = "a bomb"

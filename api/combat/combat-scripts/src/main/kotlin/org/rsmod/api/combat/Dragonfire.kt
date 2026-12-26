@@ -373,12 +373,19 @@ private fun rollGalvekBreath(npc: Npc, target: Player, random: GameRandom, accur
 }
 
 /**
- * Wiki "Dragonfire/Galvek": his max hits. Without a shield, by the accuracy roll (failed / resisted): unprotected 66/42,
+ * Wiki: his max hits. Without a shield, by the accuracy roll (failed / resisted): unprotected [UNPROTECTED] (the infobox's
+ * 121, the most his fire can do) / 42,
  * an antifire 51/27, a super antifire 46/22. With a shield, whatever the roll: an ancient wyvern shield 24, with an
  * antifire 9, with a super antifire 4; an anti-dragon shield 18, 3, 0. The table has no prayer rows: Protect from Magic
  * takes nothing off.
  */
 public object GalvekFire {
+    /**
+     * The infobox's 121: the fire of a player with no shield, no antifire and a failed roll. Only this one; every
+     * protected row ("Dragonfire/Galvek") is its own number, not derived from it.
+     */
+    public const val UNPROTECTED: Int = 121
+
     internal fun maxHit(shield: Boolean, wyvern: Boolean, antifire: Dragonfire.Antifire, resisted: Boolean): Int {
         val level =
             when (antifire) {
@@ -390,7 +397,7 @@ public object GalvekFire {
             shield -> intArrayOf(18, 3, 0)[level]
             wyvern -> intArrayOf(24, 9, 4)[level]
             resisted -> intArrayOf(42, 27, 22)[level]
-            else -> intArrayOf(66, 51, 46)[level]
+            else -> intArrayOf(UNPROTECTED, 51, 46)[level]
         }
     }
 
@@ -645,7 +652,7 @@ internal object DragonfireData {
     /** Galvek: his numbers are [GalvekFire]'s; these fields aren't read for him. */
     private val GALVEK =
         Dragonfire.Family(
-            unprotected = 66,
+            unprotected = GalvekFire.UNPROTECTED,
             shield = 18,
             magicPrayer = null,
             shieldAndPrayer = 18,

@@ -119,7 +119,7 @@ class DragonfireTableTest {
     }
 
     /**
-     * Galvek (Wiki "Dragonfire/Galvek", every row): without a shield by the roll (failed / resisted) 66/42, antifire 51/27,
+     * Galvek (Wiki "Dragonfire/Galvek", every row): without a shield by the roll (failed / resisted) 121 (the infobox) / 42, antifire 51/27,
      * super antifire 46/22; an ancient wyvern shield 24, 9, 4 and an anti-dragon shield 18, 3, 0 whatever the roll. No
      * prayer rows: Protect from Magic takes nothing off. A row naming the family is refused.
      */
@@ -127,7 +127,7 @@ class DragonfireTableTest {
     fun `the galvek family is his own table`() {
         val rows =
             listOf(
-                listOf(false, false, false, false) to (66 to 42),
+                listOf(false, false, false, false) to (121 to 42),
                 listOf(false, false, true, false) to (51 to 27),
                 listOf(false, false, false, true) to (46 to 22),
                 listOf(false, true, false, false) to (24 to 24),
@@ -142,7 +142,7 @@ class DragonfireTableTest {
             assertEquals(hits.first, GalvekFire.maxHit(shield, wyvern, anti, superAnti, resisted = false), "failed roll $flags")
             assertEquals(hits.second, GalvekFire.maxHit(shield, wyvern, anti, superAnti, resisted = true), "resisted $flags")
         }
-        assertEquals(66, DragonfireRules.familyMaxHit("galvek", shield = false, prayer = true, regularAntifire = false, superAntifire = false))
+        assertEquals(121, DragonfireRules.familyMaxHit("galvek", shield = false, prayer = true, regularAntifire = false, superAntifire = false))
         assertEquals(true, DragonfireRules.breathesFamily("galvek"))
         assertEquals(true, DragonfireRules.rowProblem("some_dragon", "galvek")?.contains("named by a boss spec"))
     }
