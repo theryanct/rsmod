@@ -673,7 +673,7 @@ constructor(
                 if (swung) swingBoxes()
                 when {
                     state < FIRE_WALL -> talk(npc, "Talking to Gujuo after agreeing to help find Ungadulu", gujuoLeaves())
-                    state >= GILDED -> talk(npc, "Talking to Gujuo again", lostTotem())
+                    state >= GILDED -> if (!ds2TempleHint(npc)) talk(npc, "Talking to Gujuo again", lostTotem())
                     carries(LegendsObjs.yommi_totem) -> talk(npc, "Talking to Gujuo after making a new totem pole", gujuoLeaves())
                     state >= POOL_RESTORED -> talk(npc, "Talking to Gujuo (2)", gujuoLeaves())
                     state >= AT_SOURCE -> talk(npc, "Talking to Gujou after reaching the source", gujuoLeaves())
@@ -1567,6 +1567,17 @@ constructor(
         invReplace(inv, LegendsObjs.dark_dagger, 1, LegendsObjs.glowing_dagger)
         setFlag(VIYELDI_SLAIN)
         spawns.despawn(player, VIYELDI_KEY)
+    }
+
+    /**
+     * Dragon Slayer II's Karamjan piece: Gujuo's temple hint takes his after-quest talk until it is found. Whether it
+     * ran. (Named in full: this file's lines above stay where the stage-invisible notes cite them.)
+     */
+    private suspend fun ProtectedAccess.ds2TempleHint(npc: Npc): Boolean {
+        val hint = org.rsmod.content.quests.dragonslayer2.Ds2Gujuo
+        if (!hint.wants(player)) return false
+        with(hint) { talkGujuo(npc) { dismissGujuo() } }
+        return true
     }
 
     private suspend fun ProtectedAccess.scoopSource() {

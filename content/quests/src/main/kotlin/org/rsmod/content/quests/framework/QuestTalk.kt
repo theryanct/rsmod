@@ -140,6 +140,9 @@ public object QuestTalk {
         defaults[type.id]?.invoke(this, npc)
     }
 
+    /** Whether [type] has a [default] conversation. */
+    public fun hasDefault(type: NpcType): Boolean = type.id in defaults
+
     /**
      * Runs [type]'s shared Talk-to with [npc] exactly as the op would (same quest pick and menu),
      * or "Nothing interesting happens." when no conversation wants the player. For a quest item
