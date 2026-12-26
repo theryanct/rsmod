@@ -43,7 +43,9 @@ import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.StepValidator
@@ -96,7 +98,6 @@ class GalvekFightTest {
     fun GameTestState.`each phase moves him to his place and nobody steps onto the tiles made for it`() {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
-        val flags = checkNotNull(realCollision()) { "no real collision loaded" }
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
                 into()
@@ -120,15 +121,24 @@ class GalvekFightTest {
                     }
                     val made = script.madeZones.toList()
                     check(made.isNotEmpty()) { "no zone made: the west place's zone is loaded after all, or the fix didn't run" }
-                    val tiles = made.flatMap { z -> (0 until 8).flatMap { dx -> (0 until 8).map { dz -> z.translate(dx, dz) } } }
-                    val open = tiles.filter { flags[it.x, it.z, it.level] and CollisionFlag.BLOCK_WALK == 0 }
+                    fun tilesOf(zone: CoordGrid) = (0 until ZONE).flatMap { dx -> (0 until ZONE).map { dz -> zone.translate(dx, dz) } }
+                    val tiles = made.flatMap(::tilesOf)
+                    // The test world's own map (his script's), not the booted server's.
+                    val open = tiles.filter { script.flagsAt(it) and CollisionFlag.BLOCK_WALK == 0 }
                     println("GALVEK-PLACES made ${made.map { "${it.x},${it.z}" }}: ${tiles.size} tiles, open ${open.size}")
                     check(open.isEmpty()) { "tiles of the zones made for him that can be walked: $open" }
-                    // A player walking at them from the deck's west edge stays on the deck.
-                    for (tile in tiles.filter { it.z in DECK_Z_IN }.sortedBy { -it.x }.take(PROBED)) {
-                        with(scope) { player.moveGameClick(tile) }
-                        scope.advance(ticks = PROBE_TICKS)
-                        check(player.coords.x >= DECK_WEST) { "walking at ${tile.x},${tile.z} the player came to ${player.coords}" }
+                    // A player walking at each made zone from the deck's nearest edge stays on the deck.
+                    for (zone in made) {
+                        val west = zone.x < GalvekScript.DECK_X.first
+                        val nearest = tilesOf(zone).filter { it.z in DECK_Z_IN }.sortedBy { if (west) -it.x else it.x }.take(PROBED)
+                        check(nearest.isNotEmpty()) { "zone ${zone.x},${zone.z} has no tile beside the deck to walk at" }
+                        for (tile in nearest) {
+                            walkTo(scope, player, if (west) BY_WEST_EDGE else BY_EAST_EDGE)
+                            with(scope) { player.moveGameClick(tile) }
+                            scope.advance(ticks = PROBE_TICKS)
+                            println("GALVEK-PROBE at ${tile.x},${tile.z}: the player at ${player.coords.x},${player.coords.z}")
+                            check(player.coords.x in GalvekScript.DECK_X) { "walking at ${tile.x},${tile.z} the player came to ${player.coords}" }
+                        }
                     }
                 }
             }
@@ -410,6 +420,8 @@ class GalvekFightTest {
         var world: GameTestScope? = null
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                // By design (specs/galvek.toml safe_logout): a logout in the dream ends it by the pool.
+                expectLoginRelocation(GalvekScript.DECK_X, GalvekScript.DECK_Z, SAFE_LOGOUT, "a logout in the dream ends it by the pool", level = DECK_LEVEL)
                 into()
                 server("a fight under way") { player ->
                     val scope = checkNotNull(world)
@@ -509,12 +521,23 @@ class GalvekFightTest {
                     check(typeless.any { it.first }) { "no vengeance rebounded in $WAIT_TICKS ticks" }
                     check(typeless.filter { it.first }.all { it.second == 0 }) { "a vengeance landed on him: $typeless" }
                     typeless.clear()
-                    VarPlayerIntMapSetter.set(player, cacheTypes.varps.values.first { it.internalName == "sa_attack" }, 1)
-                    with(scope) { clickAttack(npc) }
-                    t = 0
-                    while (typeless.none { !it.first } && t++ < WAIT_TICKS) scope.advance()
-                    println("GALVEK-SACRIFICE typeless hits on him (vengeance, damage): $typeless")
-                    check(typeless.any { !it.first && it.second > 0 }) { "no Blood Sacrifice landed on him: $typeless" }
+                    // The special can miss: again, with full energy, until one lands (a limit of tries).
+                    val saAttack = cacheTypes.varps.values.first { it.internalName == "sa_attack" }
+                    val saEnergy = cacheTypes.varps.values.first { it.internalName == "sa_energy" }
+                    var tries = 0
+                    while (typeless.none { !it.first && it.second > 0 } && tries++ < SACRIFICE_TRIES) {
+                        VarPlayerIntMapSetter.set(player, saEnergy, FULL_SPECIAL)
+                        VarPlayerIntMapSetter.set(player, saAttack, 1)
+                        with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+                        with(scope) { clickAttack(npc) }
+                        t = 0
+                        while (player.vars[saAttack] != 0 && t++ < WAIT_TICKS) scope.advance()
+                        // The sacrifice lands nine ticks after the special (BloodSacrificeSpecialAttack).
+                        t = 0
+                        while (typeless.none { !it.first && it.second > 0 } && t++ < SACRIFICE_TICKS) scope.advance()
+                    }
+                    println("GALVEK-SACRIFICE in $tries tries, typeless hits on him (vengeance, damage): $typeless")
+                    check(typeless.any { !it.first && it.second > 0 }) { "no Blood Sacrifice landed on him in $SACRIFICE_TRIES tries: $typeless" }
                 }
             }
         ) {
@@ -534,33 +557,36 @@ class GalvekFightTest {
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
                 into()
                 give(TABLET)
-                server("a wave on its way") { _ ->
-                    val scope = checkNotNull(world)
-                    val npc = galvek(scope)
-                    val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
-                    npc.hitpoints = npc.baseHitpointsLvl * WATER_PERCENT / 100
-                    with(scope) { clickAttack(npc) }
-                    forced(scope, npc, script, "tsunami_south") { waves(scope).isNotEmpty() }
-                }
-                heldOp(TABLET, "Break")
-                server("out, and nothing follows") { player ->
-                    val scope = checkNotNull(world)
-                    val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
-                    var t = 0
-                    while ((player.coords.level != 0 || player.isDelayed) && t++ < TABLET_TICKS) scope.advance()
-                    check(player.coords.level == 0 && !script.inDream(player)) { "still at ${player.coords} after the tablet" }
-                    var hp = player.hitpoints
-                    var worst = 0
-                    repeat(WAVE_TICKS) {
-                        scope.advance()
-                        worst = maxOf(worst, hp - player.hitpoints)
-                        hp = player.hitpoints
+                // No relog by the runner between the wave and the tablet: its own relog would end the fight first.
+                timedRun("a wave on its way, then the tablet at once") {
+                    server("a wave on its way") { _ ->
+                        val scope = checkNotNull(world)
+                        val npc = galvek(scope)
+                        val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
+                        npc.hitpoints = npc.baseHitpointsLvl * WATER_PERCENT / 100
+                        with(scope) { clickAttack(npc) }
+                        forced(scope, npc, script, "tsunami_south") { waves(scope).isNotEmpty() }
                     }
-                    val left = scope.npcRepo.findAll(ZoneKey.from(DECK_MIDDLE), 3).filter { it.isSlotAssigned && it.type.internalName in DREAM_NPCS }.toList()
-                    println("GALVEK-TELEPORT out at ${player.coords}; largest drop $worst; on the deck ${left.map { it.type.internalName }}")
-                    check(worst == 0) { "a hit of $worst followed them" }
-                    check(left.none { it.type.internalName == TSUNAMI }) { "waves still on the deck: ${left.size}" }
-                    check(left.none { script.fightOf(it) != null }) { "his fight goes on with nobody on the deck" }
+                    heldOp(TABLET, "Break")
+                    server("out, and nothing follows") { player ->
+                        val scope = checkNotNull(world)
+                        val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
+                        var t = 0
+                        while ((player.coords.level != 0 || player.isDelayed) && t++ < TABLET_TICKS) scope.advance()
+                        check(player.coords.level == 0 && !script.inDream(player)) { "still at ${player.coords} after the tablet" }
+                        var hp = player.hitpoints
+                        var worst = 0
+                        repeat(WAVE_TICKS) {
+                            scope.advance()
+                            worst = maxOf(worst, hp - player.hitpoints)
+                            hp = player.hitpoints
+                        }
+                        val left = scope.npcRepo.findAll(ZoneKey.from(DECK_MIDDLE), 3).filter { it.isSlotAssigned && it.type.internalName in DREAM_NPCS }.toList()
+                        println("GALVEK-TELEPORT out at ${player.coords}; largest drop $worst; on the deck ${left.map { it.type.internalName }}")
+                        check(worst == 0) { "a hit of $worst followed them" }
+                        check(left.none { it.type.internalName == TSUNAMI }) { "waves still on the deck: ${left.size}" }
+                        check(left.none { script.fightOf(it) != null }) { "his fight goes on with nobody on the deck" }
+                    }
                 }
             }
         ) {
@@ -599,6 +625,9 @@ class GalvekFightTest {
             with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
             with(scope) { clickAttack(npc) }
             forced(scope, npc, script, "tsunami_south") { waves(scope).isNotEmpty() }
+            // His timer names the limit on the tick after the waves appear: no attack of his can fall on that tick.
+            check(npc.actionDelay > scope.mapClock.cycle + 1) { "an attack of his could fall before the limit: action delay ${npc.actionDelay}, now ${scope.mapClock.cycle}" }
+            scope.advance()
             val seen = BossSpecEngine.fired.size
             var ticks = 0
             for (special in listOf("pull", "tsunami_north", "tsunami_south")) {
@@ -694,12 +723,15 @@ class GalvekFightTest {
                     val silent = ArrayList<String>()
                     var unhit = 0
                     var checked = 0
+                    val checkedBy = IntArray(PHASES)
                     heardOnHim(npc, ArrayList()) {
                         val previous = CombatHooks.listener
                         CombatHooks.listener = Heard(previous) { target, hit -> if (target === npc && hit.isFromPlayer && theirs < 0) theirs = scope.mapClock.cycle }
                         try {
                             for ((phase, percent) in listOf(0 to FULL_PERCENT, 1 to WIND_PERCENT, 2 to WATER_PERCENT, 3 to EARTH_PERCENT)) {
                                 npc.hitpoints = npc.baseHitpointsLvl * percent / 100
+                                // Bolts for every tile of the phase: the kit's 100 ran out in phase 1 before.
+                                player.worn[Wearpos.Quiver.slot] = InvObj(scope.objTypes.values.first { it.internalName == GEAR.ammo }, TILE_BOLTS)
                                 with(scope) { player.placeAt(BOW_FRONT) }
                                 with(scope) { clickAttack(npc) }
                                 var t = 0
@@ -726,6 +758,7 @@ class GalvekFightTest {
                                         continue
                                     }
                                     checked++
+                                    checkedBy[phase]++
                                     t = 0
                                     fun attacked() = his >= theirs || BossSpecEngine.fired.drop(seen).any { it.startsWith("${GalvekScript.KEY}:") }
                                     while (!attacked() && t++ < SPEED + 1) scope.advance()
@@ -740,7 +773,8 @@ class GalvekFightTest {
                         }
                     }
                     println("GALVEK-EVERY-TILE checked $checked tiles over 4 phases, $unhit the crossbow didn't hit him from; silent ${silent.size}: ${silent.take(SILENT_SHOWN)}")
-                    check(checked > 0) { "no tile checked" }
+                    println("GALVEK-EVERY-TILE checked by phase ${checkedBy.toList()}")
+                    check(checkedBy.all { it > 0 }) { "a phase with no tile checked: ${checkedBy.toList()}" }
                     check(silent.isEmpty()) { "he didn't attack within ${SPEED + 1} ticks from ${silent.size} tiles: ${silent.take(SILENT_SHOWN)}" }
                 }
             }
@@ -923,6 +957,8 @@ class GalvekFightTest {
                     val scope = checkNotNull(world)
                     val npc = galvek(scope)
                     val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
+                    // Cleared before the Act reads its size: cleared after, it counted none of his specials (silences).
+                    BossSpecEngine.fired.clear()
                     val act = Act(scope, npc, script, deck)
                     val fight =
                         RealFight(
@@ -941,7 +977,6 @@ class GalvekFightTest {
                         won += "phase ${from + 1} in $ticks ticks; ${fight.result}"
                         println("WON-FIGHT galvek phase ${from + 1}: $ticks ticks; ${fight.result}; ${act.story()}")
                     }
-                    BossSpecEngine.fired.clear()
                     val kills = player.collectionLog.kills[GalvekScript.KEY] ?: 0
                     val previous = CombatHooks.listener
                     CombatHooks.listener = act.listen(previous)
@@ -1170,6 +1205,12 @@ class GalvekFightTest {
                     return true
                 }
             }
+            // From the wave's warning until it has passed: in the gap, and no Attack click unless he is in the crossbow's
+            // reach from there (a click from further walks the player out of the gap).
+            if (waves.isNotEmpty() && !inReach(p.coords)) {
+                pending()
+                return true
+            }
             // Phase 1: on the line in front of him between the traps (Wiki), before a trap is ever set.
             if (f.phase == 0 && p.coords.x !in LINE_X) {
                 val to = deck.filter { it.x in LINE_X && safe(it, f) }.minByOrNull { it.chebyshevDistance(p.coords) }
@@ -1188,6 +1229,13 @@ class GalvekFightTest {
             val traps = if (f.phase == 0) GalvekScript.TRAP_TILES else f.traps.map { it.centre }
             if (traps.any { it.chebyshevDistance(t) <= 1 }) return false
             return f.bombs.none { it.second.chebyshevDistance(t) <= 1 }
+        }
+
+        /** The crossbow reaches him from [t]: its distance to the nearest tile of his footprint. */
+        private fun inReach(t: CoordGrid): Boolean {
+            val dx = maxOf(boss.coords.x - t.x, 0, t.x - (boss.coords.x + boss.size - 1))
+            val dz = maxOf(boss.coords.z - t.z, 0, t.z - (boss.coords.z + boss.size - 1))
+            return maxOf(dx, dz) <= CROSSBOW_REACH
         }
 
         private fun underHim(t: CoordGrid): Boolean =
@@ -1307,9 +1355,22 @@ class GalvekFightTest {
         const val BIG_HIT = 20
         const val BIG_HITS_SHOWN = 8
         const val FULL_PERCENT = 100
-        /** The deck's west edge (GalvekArenaTest) and the tiles off it a player is sent at, a few ticks each. */
-        const val DECK_WEST = 1626
+        /** Tiles on the deck's west and east edges (GalvekArenaTest), and the tiles off them a player is sent at, a few ticks each. */
+        val BY_WEST_EDGE = CoordGrid(1626, 5727, 2)
+        val BY_EAST_EDGE = CoordGrid(1636, 5727, 2)
         const val PROBED = 6
+        /** A zone's side, in tiles. */
+        const val ZONE = 8
+        const val DECK_LEVEL = 2
+        const val PHASES = 4
+        /** Our estimate: the rune crossbow's reach, Rapid (Wiki: attack range 7). */
+        const val CROSSBOW_REACH = 7
+        /** Bolts in the quiver for each phase of the every-tile test. */
+        const val TILE_BOLTS = 1000
+        /** Blood Sacrifice: tries until one lands (it can miss), full energy each, and the ticks to its 25 (nine). */
+        const val SACRIFICE_TRIES = 6
+        const val FULL_SPECIAL = 1000
+        const val SACRIFICE_TICKS = 12
         const val PROBE_TICKS = 4
         /** Twice his speed without an attack of his: a silence worth logging. */
         const val SILENCE_TICKS = 12

@@ -161,6 +161,9 @@ constructor(
 
     public fun fightOf(npc: Npc): Fight? = fights[npc]
 
+    /** The collision flags of [tile] in the world he runs in (tests: the zones [places] made). */
+    public fun flagsAt(tile: CoordGrid): Int = collision[tile.x, tile.z, tile.level]
+
     /** On the deck, once Dragon Slayer II is complete: the pool's dream, not the quest's fight. */
     public fun inDream(player: Player): Boolean = spec.contains(player.coords) && player.vars[GalvekVarBits.ds2] >= QUEST_COMPLETE
 
@@ -474,6 +477,12 @@ constructor(
         /** How far from him the bind holds: the ship. */
         public const val ARENA_REACH: Int = 24
 
+        /**
+         * His hunt and chase range: every deck tile from each of his four places, measured from his south-west tile
+         * (the farthest, the deck's south row from the bow, is 22 off).
+         */
+        public const val DECK_REACH: Int = 22
+
         /** Estimate: the winner goes back by the pool 6 ticks after the kill (his death over). */
         public const val RETURN_TICKS: Int = 6
 
@@ -502,13 +511,19 @@ constructor(
     }
 }
 
-/** He never walks: he moves only between his four tiles (the spec's phases). */
+/**
+ * He never walks: he moves only between his four tiles (the spec's phases). Infobox "aggressive = Yes": he attacks a player
+ * anywhere on the deck without being hit first, from the start and after every move. The default hunt range (5) didn't
+ * reach the landing, 22 tiles from his south-west tile at the bow; his chase range from his spawn is the same.
+ */
 internal object GalvekNpcEditor : NpcEditor() {
     init {
         for (form in GalvekNpcs.forms) {
             edit(form) {
                 wanderRange = 0
                 moveRestrict = nomove
+                huntRange = GalvekScript.DECK_REACH
+                maxRange = GalvekScript.DECK_REACH
             }
         }
     }
