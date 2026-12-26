@@ -288,9 +288,20 @@ constructor(
      * ([VorkathFire.LESSER]) hit up to 5 less; his purple one ([VorkathFire.CORRUPTING]) turns the player's prayers off
      * as it lands. [family]: a family by name for an npc that isn't in dragonfire.tsv (Vorkath, whose spec names his
      * fire and his own anim: that table is for npcs that breathe with the shared dragon anim), else the npc's row.
+     * [unseen]: ticks until the hit lands for a fire breathed from another level (a dragon on a deck above), where no
+     * projectile can fly: the npc breathes, nothing flies and the hit comes after them. Off (null) by default: then the
+     * npc must stand on the target's level, as before.
      * Returns the ticks until its hit lands.
      */
-    public fun breathe(npc: Npc, target: Player, projectile: SpotanimType? = null, anim: SeqType? = null, family: String? = null): Int {
+    public fun breathe(
+        npc: Npc,
+        target: Player,
+        projectile: SpotanimType? = null,
+        anim: SeqType? = null,
+        family: String? = null,
+        unseen: Int? = null,
+    ): Int {
+        require(unseen == null || unseen >= 1) { "unseen fire needs 1 or more ticks (got $unseen)" }
         val kind =
             if (family != null) {
                 checkNotNull(anim) { "a named fire family needs the npc's own anim" }
@@ -302,7 +313,9 @@ constructor(
         var delay = 1
         var defendDelay = 0
         // Vorkath's fires always fly (each its own projectile), next to the player too.
-        if (!kind.vorkath && NpcAttackChoosers.meleeReach(npc, target)) {
+        if (unseen != null) {
+            delay = unseen
+        } else if (!kind.vorkath && NpcAttackChoosers.meleeReach(npc, target)) {
             npc.spotanim(DragonfireSpots.breath, height = BREATH_HEIGHT)
         } else {
             val (serverDelay, clientDelay) =
