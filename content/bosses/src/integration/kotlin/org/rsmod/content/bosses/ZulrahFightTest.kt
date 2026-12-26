@@ -24,6 +24,7 @@ import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
@@ -651,6 +652,37 @@ class ZulrahFightTest {
             }
             check(dived == ZulrahScript.Form.entries.toSet()) { "she dived as $dived in $ticks ticks: ${state(boss)}" }
             check(quiet.isEmpty()) { "${quiet.size} ticks with an attack of hers once her phase was spent or she was under: $quiet" }
+        }
+
+    /**
+     * A player's shot in flight as she dives: as it lands it queues her retaliation (the player attack's
+     * `com_retaliate_player`). Under water she makes none: one queued before her dive goes with it, one queued while she
+     * is under does nothing; the shot's hit is held and lands once she is up. Without both, the default retaliation
+     * gives her back an attack on the player while she is under, and the combat script makes a plain one.
+     */
+    @Test
+    fun GameTestState.`a shot landing as she dives brings no retaliation under water`() =
+        fightTest(HerAttacks::class) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            advanceUntil({ topUp(); fight.spent && !fight.diving }, timeoutTicks = DIVE_WAIT) { "her opening was never spent: ${state(boss)}" }
+            // In flight now, landing after her dive (she sinks once her last attack's 3 ticks are past).
+            boss.queue(queues.com_retaliate_player, IN_FLIGHT)
+            boss.queueHit(player, IN_FLIGHT, HitType.Ranged, SMALL_HIT)
+            advanceUntil({ topUp(); fight.diving }, timeoutTicks = WAIT_TICKS) { "she never dived: ${state(boss)}" }
+            val hp = boss.hitpoints
+            // Another lands while she is under.
+            boss.queue(queues.com_retaliate_player, 1)
+            HerAttacks.seen.clear()
+            var ticks = 0
+            while (fight.diving && ticks++ < DIVE_WAIT) {
+                tick()
+                check(HerAttacks.seen.none { it.diving }) { "an attack of hers under water: ${HerAttacks.seen}" }
+            }
+            check(!fight.diving) { "she never surfaced: ${state(boss)}" }
+            check(boss.hitpoints == hp || boss.hitpoints == hp - SMALL_HIT) { "her health changed under water: $hp -> ${boss.hitpoints}" }
+            advanceUntil({ topUp(); boss.hitpoints == hp - SMALL_HIT }, timeoutTicks = WAIT_TICKS) { "the held hit never landed after she surfaced: $hp -> ${boss.hitpoints}" }
         }
 
     /**

@@ -219,7 +219,7 @@ class ZulrahStrictRouteTest {
             // Strategies, Snakelings: "If you are hiding from Zulrah, it is best to use this time to kill the snakelings"
             // (1 hitpoint each). While she is under, or her phase's attacks are spent, an Attack click on the nearest;
             // one hit and the player's attack ends, so the fight's own click puts them back on her as she surfaces.
-            if (zul.diving || zul.spent) {
+            if (zul.diving || zul.spent || onlyIslandSteps()) {
                 val snakeling = zul.snakelings.filter { it.isSlotAssigned && it.hitpoints > 0 }.minByOrNull { it.coords.chebyshevDistance(p.coords) }
                 if (snakeling != null) {
                     if (onSnakeling !== snakeling || p.interaction == null) {
@@ -233,9 +233,11 @@ class ZulrahStrictRouteTest {
             // Out of the bow's reach of her (she surfaced far off, or a cloud put the player there): the Attack click
             // would walk them straight at her, through her clouds (run 51908971166, ticks 229-243). A player walks to a
             // free tile in reach instead, or holds the click until one is free.
-            if (gap(p.coords) > reach()) {
+            // Out of her sight on this tile too (a pillar between): the click would have the server walk them round it,
+            // through her clouds.
+            if (gap(p.coords) > reach() || (!zul.diving && !script.sees(boss, p.coords))) {
                 val back = pick { true }
-                if (back != null && gap(back) <= reach()) return walk(back)
+                if (back != null && gap(back) <= reach() && script.sees(boss, back)) return walk(back)
                 held++
                 // A click on their own tile stops an attack that is walking them in.
                 if (p.interaction != null) with(scope) { p.moveGameClick(p.coords) }
@@ -258,6 +260,12 @@ class ZulrahStrictRouteTest {
             return free.filter { gap(it) <= reach() && script.sees(boss, it) }.minWithOrNull(order)
                 ?: free.filter { gap(it) <= reach() }.minWithOrNull(order)
                 ?: free.minWithOrNull(order)
+        }
+
+        /** Her phase's steps left are only barrages and orbs (they land on the island): no shot of hers is coming. */
+        private fun onlyIslandSteps(): Boolean {
+            val left = zul.phase.steps.drop(zul.stepIndex)
+            return left.isNotEmpty() && left.all { step -> step.all { it == ORB_STEP || it.startsWith(CLOUD_STEPS) } }
         }
 
         /** The worn weapon's attack range (its attackrange param, as PlayerCommons reads it). */
@@ -313,6 +321,9 @@ class ZulrahStrictRouteTest {
             const val TANZANITE = "snakeboss_boss_magic"
             /** From her tail's swing to its landing (specs/zulrah.toml land_ticks 5), and the tick after. */
             const val TAIL_LANDS = 6
+            /** Her spec's orb and barrage attacks (`clouds_near`, `clouds_mid`, `clouds_far`). */
+            const val ORB_STEP = "orb"
+            const val CLOUD_STEPS = "clouds_"
             /** Her spec's green magic, the Jad phase's other attack. */
             const val JAD_MAGIC = "magic"
             const val MAGIC_PRAYER = "protect_from_magic"

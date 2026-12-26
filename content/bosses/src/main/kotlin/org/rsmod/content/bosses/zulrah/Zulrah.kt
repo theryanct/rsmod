@@ -2,7 +2,9 @@ package org.rsmod.content.bosses.zulrah
 
 import jakarta.inject.Inject
 import java.util.IdentityHashMap
+import org.rsmod.api.combat.commons.npc.combatDefaultRetaliateOp
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
@@ -18,6 +20,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -135,6 +138,11 @@ constructor(
         BossArenas.onSpawn(KEY) { npc -> start(npc) }
         BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight) }
         for (form in Form.entries) onAiTimer(form.npc) { tick(npc) }
+        // A player's shot in flight as she dives queues her retaliation as it lands: under water she makes none (her
+        // mode is gone, so the default would make a plain attack). Up again she targets the player herself.
+        for (form in Form.entries) {
+            onNpcQueue(form.npc, queues.com_retaliate_player) { if (fights[npc]?.diving != true) npc.combatDefaultRetaliateOp(aiInteractions) }
+        }
         onEvent<BossHookEvent> {
             if (npc.type.internalName != MAIN) return@onEvent
             when (name) {
@@ -245,8 +253,10 @@ constructor(
         val attack = spec.attacks.firstOrNull { it.name in names } ?: return
         npc.actionDelay = now + attack.speed
         if (attack.name in AIMED) {
-            fight.unseen++
+            fight.unseenSpent++
         } else {
+            // Made as she makes it: her attack's animation, then what it does.
+            attack.anim?.let { ZulrahSeqs.byName[it] }?.let { npc.anim(it) }
             val special = spec.specials.firstOrNull { it.name == attack.special }
             for (effect in special?.effects.orEmpty()) {
                 when {
@@ -271,6 +281,7 @@ constructor(
         // Her attack on the player ends as she sinks: with nothing named her chooser has no attack, and the combat
         // script would make a plain one in its place (two a dive). Up again, she targets the player herself (surface).
         npc.resetMode()
+        npc.clearQueue(queues.com_retaliate_player)
         // "If struck with a hit just as it dives, the hit will register on Zulrah shortly after it resurfaces".
         val queued = npc.queueList.iterator() ?: return
         while (queued.hasNext()) {
@@ -606,6 +617,11 @@ internal object ZulrahNpcs : NpcReferences() {
 internal object ZulrahSeqs : SeqReferences() {
     val sink = find("snakeboss_sinkfast")
     val emerge = find("snakeboss_emergefast")
+    private val acidx1 = find("snakeboss_attack_acidx1")
+    private val acidx3 = find("snakeboss_attack_acidx3")
+
+    /** Her spec's attack animations (specs/zulrah.toml `anim`), by name. */
+    val byName by lazy { mapOf("snakeboss_attack_acidx1" to acidx1, "snakeboss_attack_acidx3" to acidx3) }
 }
 
 /** Every npc's queued hits (the game's own `hit` queue): hers are held while she is under. */
