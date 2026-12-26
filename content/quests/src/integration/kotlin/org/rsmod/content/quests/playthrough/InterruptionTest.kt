@@ -385,7 +385,9 @@ class InterruptionTest {
             try {
                 invokePlaythroughTest(test)
                 val after = PlaythroughMode.finalItems
-                closes += PlaythroughMode.lines.count { " interrupt: " in it }
+                val made = PlaythroughMode.lines.count { " interrupt: " in it }
+                closes += made
+                println("SWEPT ${type.simpleName}.${test.name}: plain run passed, $made close(s) made")
                 for (hazard in hazards) {
                     val id = PlaythroughNames.obj(hazard.item)
                     val missing = (plain?.get(id) ?: 0) - (after?.get(id) ?: 0)
