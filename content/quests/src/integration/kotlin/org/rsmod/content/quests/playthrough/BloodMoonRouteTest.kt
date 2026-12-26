@@ -72,6 +72,7 @@ class BloodMoonRouteTest {
         val outside = chamber.filterNot(::inBox)
         assertTrue(outside.isEmpty()) { "${outside.size} chamber tiles outside her box: ${outside.take(10)}" }
         assertTrue(STAIRS_AT in chamber) { "the stairs' tile $STAIRS_AT isn't walkable from her landing" }
+        assertTrue(FIGHT_FLOOR in chamber) { "BloodMoonFightTest's floor tile $FIGHT_FLOOR isn't walkable from her landing" }
         val antechamber = fill(flags, ANTECHAMBER)
         assertTrue(CHAMBER_LAND !in antechamber) { "her chamber is walkable from the antechamber without the statue" }
         val reaching = antechamber.filter(::inBox)
@@ -359,6 +360,8 @@ class BloodMoonRouteTest {
         val CHAMBER_LAND = CoordGrid(1390, 9628, 0)
         /** The tile before the stairs (loc 53003 at 1407,9631-9633; transport rows at 1406) and their Quick-escape's landing. */
         val STAIRS_AT = CoordGrid(1406, 9632, 0)
+        /** BloodMoonFightTest's floor tile off the glyph (its FLOOR): walkable and reached from her landing. */
+        val FIGHT_FLOOR = CoordGrid(1400, 9632, 0)
         val ESCAPE_LAND = CoordGrid(1441, 9637, 1)
         /** The Ancient Shrine's landing from the Ancient Prison's passage (loc_transports.tsv 51375) and its chest. */
         val SHRINE_LAND = CoordGrid(1513, 9563, 0)

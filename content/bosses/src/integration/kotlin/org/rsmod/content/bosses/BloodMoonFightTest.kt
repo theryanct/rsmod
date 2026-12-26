@@ -136,9 +136,8 @@ class BloodMoonFightTest {
             check(taken(boss, HitType.Melee) == 0) { "a melee hit hurt her in her Blood Rain" }
             check(taken(boss, HitType.Magic) == 0) { "a magic hit hurt her in her Blood Rain" }
             // Standing still: blood falls on the player's tile, and its pool hurts them and heals her.
-            val stand = open()
+            val stand = open(deps)
             // The tile before any pool lies on it: a blocked map tile, not a pool, if this already fails.
-            allocZoneCollision(stand)
             player.placeAt(stand)
             val before = deps.collision[stand.x, stand.z, stand.level]
             check(stand !in script().bloodPools(fight)) { "a pool already lies on $stand" }
@@ -213,7 +212,7 @@ class BloodMoonFightTest {
             check(cleaved) { "a jaguar's cleave never hit the player on its outer tiles" }
             check(boss.hitpoints > LOW) { "the cleave never healed her" }
             // Off the glyph the curse burns even now.
-            player.placeAt(open())
+            player.placeAt(open(deps))
             player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
             advance(ticks = MoonsOfPerilScript.GRACE_TICKS + 2)
             check(player.hitpoints < PLAYER_HP) { "off the glyph nothing burned in her Blood Jaguar" }
@@ -259,6 +258,22 @@ class BloodMoonFightTest {
             check(player.hitpoints - before == BloodMoon.restoreOf(JAGUAR_HIT)) {
                 "after damage taken a hit gave back ${player.hitpoints - before}"
             }
+            // To 20 again, then the glyph's burn off it (only the burn: no jaguar or pool reaches that tile) opens it too.
+            repeat(RESTORE_HITS) { jaguar.queueHit(player, 1, HitType.Melee, JAGUAR_HIT) }
+            dance(fight, sigil, HIT_TICKS)
+            check(restored(fight) == BloodMoon.RESTORE_MAX) { "restored ${restored(fight)} before the burn" }
+            val floor = open(deps)
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            var burned = false
+            repeat(MoonsOfPerilScript.GRACE_TICKS + 2) {
+                if (burned) return@repeat
+                player.placeAt(floor)
+                advance(ticks = 1)
+                burned = player.hitpoints < PLAYER_HP
+            }
+            check(burned) { "off the glyph nothing burned" }
+            val counts = checkNotNull(script().jaguarCounts(fight, player)) { "her Blood Jaguar ended before the burn's check" }
+            check(counts.third == 0) { "the burn left restored at ${counts.third}" }
             check(jaguar.isSlotAssigned && jaguar.hitpoints > 0) { "the jaguar was killed" }
         }
 
@@ -418,8 +433,18 @@ class BloodMoonFightTest {
 
     private fun outerTile(sigil: CoordGrid): CoordGrid = BloodMoon.outerTile(Moon.Blood, sigil)
 
-    /** A floor tile east of her 5x5 (her chamber is the Eclipse Moon's turned east to west), off the pools' ring. */
-    private fun open(): CoordGrid = Moon.Blood.southWest.translate(MoonsOfPerilScript.MOON_SIZE - 1 + OPEN, -OPEN)
+    /**
+     * A floor tile east of her 5x5, off every glyph place and the pools' ring: one of the 355 her chamber's real
+     * collision reaches from her landing (BloodMoonRouteTest checks it there as FIGHT_FLOOR); open on the map, checked.
+     */
+    private fun GameTestScope.open(deps: Deps): CoordGrid {
+        allocZoneCollision(FLOOR)
+        val flags = deps.collision[FLOOR.x, FLOOR.z, FLOOR.level]
+        check(flags and FLOOR_BLOCKS == 0) { "$FLOOR is blocked on the map: flags 0x${flags.toString(16)}" }
+        val far = MoonsOfPerilScript.GLYPH_OFFSETS.map { (dx, dz) -> Moon.Blood.southWest.translate(dx, dz) }
+        check(far.all { FLOOR.chebyshevDistance(it) > MoonsOfPerilScript.GLYPH_SIZE }) { "$FLOOR is by a glyph place" }
+        return FLOOR
+    }
 
     private fun script(): MoonsOfPerilScript = checkNotNull(MoonsOfPerilScript.live) { "the Moons' script isn't running" }
 
@@ -487,8 +512,8 @@ class BloodMoonFightTest {
         const val CLOCK_WARMUP = 10
         const val HIT = 20
         const val HIT_TICKS = 2
-        /** How far south-east of her 5x5 the open tile is: off the pools' ring and the glyph. */
-        const val OPEN = 6
+        /** The floor tile of [open], east of her 5x5 (BloodMoonRouteTest's FIGHT_FLOOR). */
+        val FLOOR = CoordGrid(1400, 9632, 0)
         /** A few of her rain's waves (specs/blood_moon.toml rain_every_ticks 3, rain_fall_ticks 2). */
         const val RAIN_WATCH = 12
         /** Two of her jaguars' attacks (jaguar_every_ticks 4). */
