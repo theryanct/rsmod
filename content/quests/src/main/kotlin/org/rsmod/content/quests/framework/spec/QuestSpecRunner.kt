@@ -63,6 +63,19 @@ import org.rsmod.plugin.scripts.ScriptContext
 public class QuestSpecHooks {
     internal val actions = HashMap<String, suspend ProtectedAccess.(Npc?) -> Unit>()
     internal val predicates = HashMap<String, (Player) -> Boolean>()
+    internal val rewrites = LinkedHashMap<String, (Player) -> String>()
+
+    /**
+     * A transcript placeholder (`[amount]`) and what stands for it in this quest's spec sections: each line's [token]
+     * is replaced as it shows. A token in no section of the dialogue fails the bind.
+     */
+    public fun rewrite(token: String, block: (Player) -> String) {
+        rewrites[token] = block
+    }
+
+    internal fun rewriter(player: Player): (String) -> String = { text ->
+        rewrites.entries.fold(text) { acc, (token, value) -> if (token in acc) acc.replace(token, value(player)) else acc }
+    }
 
     /** `hook:<name>` as an action: a fight, cutscene or puzzle. [Npc] is the rule's npc, if any. */
     public fun action(name: String, block: suspend ProtectedAccess.(Npc?) -> Unit) {
@@ -151,6 +164,20 @@ constructor(
             for (title in bound.dialogue.titles()) walk(bound.dialogue.peek(title).orEmpty())
             for (name in speakers.keys) {
                 if (name !in said) throw QuestSpecException("$key: [speakers] '$name' says no line in ${spec.dialogue}.dialogue")
+            }
+        }
+        // A rewrite stands for a placeholder of the transcript: one in no line is a typo.
+        if (hooks.rewrites.isNotEmpty()) {
+            val text = StringBuilder()
+            fun walk(nodes: List<QuestDialogue.Node>) {
+                for (n in nodes) {
+                    if (n is QuestDialogue.Node.Line) text.append(n.text).append('\n')
+                    walk(n.children)
+                }
+            }
+            for (title in bound.dialogue.titles()) walk(bound.dialogue.peek(title).orEmpty())
+            for (token in hooks.rewrites.keys) {
+                if (token !in text) throw QuestSpecException("$key: rewrite '$token' is in no line of ${spec.dialogue}.dialogue")
             }
         }
         // Resume points: each marks line is said by its section, each from line exactly once.
@@ -298,6 +325,7 @@ constructor(
                         }
                     },
                 visibility = rules.visible.mapValues { (_, p) -> { test(bound, player, p) } },
+                rewrites = bound.hooks.rewriter(player),
                 // Resume points: forward only, so a replayed line never sets the stage back.
                 lines =
                     rule.marks.mapValues { (_, actions) ->
