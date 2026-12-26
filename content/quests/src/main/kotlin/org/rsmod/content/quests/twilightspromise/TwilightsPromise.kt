@@ -18,11 +18,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Quest Helper's values (end state 50):
  * - 0 Ennius or Furia Tullus at the Sunrise Palace -> 4; 4 Metzli in the temple (6 met) -> 8 asked about the
  *   Prince; 8 the crypt behind the temple gate, Prince Itzla and Servius -> 12;
- * - 12 the twins in the palace give the Varlamore crest -> 14; 14..20 one step per knight task done (bazaar,
+ * - 12 the twins in the palace, at Furia's crest line -> 14 (the Varlamore crest); 14..20 one step per knight task done (bazaar,
  *   cothon, pub, Colosseum, each with its own cache varbit: 1 talked, 2 the task's thing done, 3 reported);
  *   all four -> 22; 22 the twins (Judgement) -> 24;
- * - 24 the Kualti Headquarters chest -> 26 (the incriminating letter); reading it -> 28; 28 the twins and
- *   Velam's judgement -> 34; 34 Regulus Cento's quetzal feed -> 36; 36 feeding Renu -> 38;
+ * - 24 the Kualti Headquarters chest -> 26 (the incriminating letter); reading it only marks it read
+ *   (`vmq2_message_read`); 26 the twins, read, at the player's line naming Velam -> 28, Velam's judgement
+ *   (30, 32) -> 34; 34 Regulus Cento's quetzal feed -> 36; 36 feeding Renu -> 38;
  * - 38 Renu to the Teomat -> 40; 40 the Prince -> 42; 42 Metzli in the library -> 44; 44 eight cultists ->
  *   46; 46 the Prince -> complete (50).
  *
@@ -171,6 +172,7 @@ internal object TpNpcs : NpcReferences() {
     val regulus_varrock_1op = find("vmq2_quetzal_keeper_1op")
     val regulus_varrock_2op = find("vmq2_quetzal_keeper_2op")
     val primio_varrock = find("vmq2_quetzal_varrock")
+    val primio_fortis = find("vmq2_quetzal_fortis")
     val renu_fortis = find("quetzal_fortis")
     val renu_teomat = find("quetzal_teomat")
     val cultists =

@@ -1,17 +1,16 @@
 package org.rsmod.content.quests.twilightspromise
 
 // HOOK-owned locs: vmq2_temple_stairs_top, vmq2_temple_stairs_bottom, vmq2_temple_gate, vmq2_cothon_crate
-// HOOK-owned npcs: vmq2_citizen, quetzal_fortis, quetzal_teomat, vmq2_quetzal_keeper_varrock, vmq2_quetzal_varrock
+// HOOK-owned npcs: vmq2_citizen, quetzal_fortis, quetzal_teomat, vmq2_quetzal_keeper_varrock, vmq2_quetzal_varrock, vmq2_quetzal_fortis
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
-import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.content.bosses.toolkit.QuestBossFight
-import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHILDREN_OF_THE_SUN
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -20,7 +19,6 @@ import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.blocks.LockedPassages.door
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -34,7 +32,6 @@ import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.CULT
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.FEED_RENU
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.FIRST_TRIP_ASKED
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.FIRST_TRIP_DONE
-import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.FIRST_TRIP_OFFERED
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.FLY
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.FORTIS_LANDING
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.HQ
@@ -53,9 +50,11 @@ import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.TEOM
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.RALOS_RISE_LANDING
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.TO_CRYPT
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.TWILIGHTS_PROMISE
+import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.VARROCK_LANDING
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.WEAPONS_CRATE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -73,8 +72,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * ```
  * Each is here because the schema can't say it:
  * - the multinpc bases' ops (op events key on the spawned base, whose child carries the op);
- * - the Varrock Regulus Cento: his own Transcript page, and Children of the Sun's reward opens him at login;
- * - the citizen's Pickpocket and Renu's Talk-to / Travel: ops on a multinpc base;
+ * - the Varrock Regulus Cento: his own Transcript page (Children of the Sun's completionVars show him);
+ * - the Travel ops of both Regulus Centos and both Primios;
+ * - the citizen's Pickpocket (claimed from Thieving only while the quest wants the amulet) and Renu's Talk-to /
+ *   Travel: ops on a multinpc base;
  * - the cothon's single crates: the right one is known by its tile;
  * - the letter's Read: a held op;
  * - the temple's stairs (two of each, by tile) and its gate (a locked door);
@@ -112,18 +113,20 @@ constructor(
 
     fun ScriptContext.bindScenes() {
         mezanFight.start(this, "mezan")
-        // Children of the Sun's reward: the Varrock Regulus Cento shows once it is complete.
-        onPlayerLogin { firstTravelOpens(player) }
         with(QuestTalk) {
             for ((base, vis) in TpNpcs.forwarded) forwardBase(npcTypes, base, vis)
             register(npcTypes, TpNpcs.regulus_varrock_1op, TWILIGHTS_PROMISE, wants = { true }) { regulusVarrock(it) }
             register(npcTypes, TpNpcs.regulus_varrock_2op, TWILIGHTS_PROMISE, wants = { true }) { regulusVarrock(it) }
             forwardBase(npcTypes, TpNpcs.regulus_varrock, TpNpcs.regulus_varrock_1op)
         }
+        // Primio's Travel at Fortis: straight back to Varrock. (Regulus' there, and his Talk-to when no quest wants the
+        // player, are Ethically Acquired Antiquities'.)
+        onOpNpc1(TpNpcs.primio_fortis) { telejump(VARROCK_LANDING) }
         // The Varrock Regulus' Travel (after the first trip) and Primio's.
         onOpNpc3(TpNpcs.regulus_varrock) { if (bit(TpVarBits.first_travel) >= FIRST_TRIP_DONE) telejump(FORTIS_LANDING) }
         onOpNpc1(TpNpcs.primio_varrock) { if (bit(TpVarBits.first_travel) >= FIRST_TRIP_DONE) telejump(FORTIS_LANDING) }
-        onOpNpc3(TpNpcs.citizen) { pickpocketCitizen() }
+        // Thieving owns the citizen's Pickpocket (on the visible child); the quest claims it only while it wants the amulet.
+        OpInterceptors.register(CitizenPickpocketClaim())
         onOpNpc1(TpNpcs.renu_fortis) { renu(fromTeomat = false) }
         onOpNpc3(TpNpcs.renu_fortis) { renu(fromTeomat = false) }
         onOpNpc1(TpNpcs.renu_teomat) { renu(fromTeomat = true) }
@@ -168,16 +171,9 @@ constructor(
 
     private suspend fun ProtectedAccess.section(title: String) = runQuestSection(null, dialogue, title, SimpleQuestHooks(), speakers)
 
-    private fun firstTravelOpens(player: Player) {
-        if (player.vars[TpVarBits.first_travel] == 0 && player.isQuestComplete(CHILDREN_OF_THE_SUN)) {
-            VarPlayerIntMapSetter.set(player, TpVarBits.first_travel, FIRST_TRIP_OFFERED)
-        }
-    }
-
     /* The Varrock Regulus Cento (Transcript:Regulus Cento, "Talking in Varrock") */
 
     private suspend fun ProtectedAccess.regulusVarrock(npc: Npc) {
-        firstTravelOpens(player)
         val first = bit(TpVarBits.first_travel)
         if (first >= FIRST_TRIP_DONE) {
             val hooks = SimpleQuestHooks(options = mapOf("Yes please." to { telejump(FORTIS_LANDING) }))
@@ -215,12 +211,23 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.pickpocketCitizen() {
-        val bazaar = bit(TpVarBits.bazaar_knights)
-        if (bazaar !in 1..2 || carries(TpObjs.amulet)) {
-            mes("You can't find anything worth stealing.") // Authored (not Wiki).
-            return
+    /**
+     * The citizen's Pickpocket while the quest wants the amulet: Arrun and Claudia asked (1), or it was got and lost (2,
+     * not carried). Any other time Thieving's own pickpocket runs.
+     */
+    private inner class CitizenPickpocketClaim : OpInterceptors.NpcOp {
+        override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean =
+            op == InteractionOp.Op3 &&
+                (npc.id == TpNpcs.citizen.id || npc.visType.id == TpNpcs.citizen.id || npc.visType.id == TpNpcs.citizen_vis.id) &&
+                player.vars[TpVarBits.bazaar_knights] in 1..2 &&
+                TpObjs.amulet !in player.inv
+
+        override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) {
+            pickpocketCitizen()
         }
+    }
+
+    private suspend fun ProtectedAccess.pickpocketCitizen() {
         if (inv.isFull()) {
             mes("You don't have enough inventory space.")
             return
@@ -247,6 +254,9 @@ constructor(
 
     private fun ProtectedAccess.startSpar() {
         if (bit(TpVarBits.colosseum_knight) != 1) return
+        // A Mezan left from a lost or left fight would never attack again (a live spawn is returned as it is): the
+        // next talk starts the spar afresh.
+        spawns.despawn(player, MEZAN_KEY)
         spawns.spawn(
             player,
             MEZAN_KEY,
@@ -302,7 +312,10 @@ constructor(
 
     private fun ProtectedAccess.cultistsResume(player: Player) {
         if (player.questState(TWILIGHTS_PROMISE) != CULTISTS) return
-        if (spawns.active(player, CULTIST_KEY) == null) nextCultist(player)
+        // The live cultist (after a lost fight, or stuck out of reach) goes; the same one comes again beside the
+        // player and attacks. The kills so far stand.
+        spawns.despawn(player, CULTIST_KEY)
+        nextCultist(player)
     }
 
     private fun nextCultist(player: Player) {

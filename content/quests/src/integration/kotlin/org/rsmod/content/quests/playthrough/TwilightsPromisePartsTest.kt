@@ -14,24 +14,36 @@ import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.TWIL
 import org.rsmod.map.CoordGrid
 
 /**
- * Twilight's Promise's parts ("twilights_promise" spec), each on its own: the citizen's pocket before Arrun and Claudia
- * ask for the amulet, and the amulet used on Claudia (not only talked over). Mezan's prayer is the boss toolkit's
- * prayer_switch (BossStreakPrayerTest); the whole quest is [TwilightsPromisePlaythroughTest].
+ * Twilight's Promise's parts ("twilights_promise" spec), each on its own: the citizen's Pickpocket, Thieving's until
+ * Arrun and Claudia ask for the amulet; the amulet used on Claudia; the resume points; the crest, letter, feed and
+ * amulet got again; every travel clicked once. Mezan's spar is a real fight in PersonalQuestBossTest, his prayer the
+ * boss toolkit's prayer_switch (BossStreakPrayerTest); the whole quest is [TwilightsPromisePlaythroughTest].
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class TwilightsPromisePartsTest {
-    /** Before the knights ask for it, the citizen has nothing to steal. */
+    /**
+     * The citizen's Pickpocket is Thieving's until Arrun and Claudia ask for the amulet; then it is the quest's and gives
+     * it, and gives it again once it is lost.
+     */
     @Test
-    fun GameTestState.`the citizen's pocket is empty before the knights ask`() =
+    fun GameTestState.`the citizen's pickpocket gives the amulet only while the quest wants it`() =
         runPlaythrough(
             playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class) {
                 completeOtherQuest(CHILDREN_OF_THE_SUN)
                 forceState(TwilightsPromise.KNIGHTS)
                 standAt(CITIZEN.translate(1, 0), teleport = true)
                 npcOp("vmq2_citizen", "Pickpocket", at = CITIZEN, expectDialogue = false)
-                expectMessage("You can't find anything worth stealing.")
                 expectNotCarrying("vmq2_amulet")
                 expectVarbit("vmq2_bazaar_knights", 0)
+                setVarbit("vmq2_bazaar_knights", 1)
+                npcOp("vmq2_citizen", "Pickpocket", at = CITIZEN)
+                expectCarrying("vmq2_amulet")
+                expectVarbit("vmq2_bazaar_knights", 2)
+                server("the amulet is lost") { it.inv.fillNulls() }
+                expectNotCarrying("vmq2_amulet")
+                npcOp("vmq2_citizen", "Pickpocket", at = CITIZEN)
+                expectCarrying("vmq2_amulet")
+                expectVarbit("vmq2_bazaar_knights", 2)
             }
         )
 
@@ -114,6 +126,7 @@ class TwilightsPromisePartsTest {
                 var xpBefore = 0
                 completeOtherQuest(CHILDREN_OF_THE_SUN)
                 forceState(TwilightsPromise.CULTISTS_DONE)
+                setVarbit("vmq3_itzla_vis", 1) // Renu's flight to the Teomat shows the prince there
                 standAt(ITZLA_TEOMAT, teleport = true)
                 server("before the ending") {
                     it.syncQuestPoints()
@@ -155,6 +168,7 @@ class TwilightsPromisePartsTest {
                 talk("vmq2_metzli_fortis", at = METZLI_AT, options = listOf("I'm meant to be meeting Prince Itzla here.", "I'd better head down there."))
                 expectState(TwilightsPromise.TO_CRYPT)
                 forceState(TwilightsPromise.CULTISTS_DONE)
+                setVarbit("vmq3_itzla_vis", 1) // Renu's flight to the Teomat shows the prince there
                 standAt(ITZLA_TEOMAT, teleport = true)
                 talk("vmq2_itzla_teomat", at = ITZLA_TEOMAT)
                 expectComplete()
@@ -176,7 +190,96 @@ class TwilightsPromisePartsTest {
             }
         )
 
+    /**
+     * The crest is the quest's from Furia's crest line on (14): a chat closed after it gives it at the next talk
+     * ("Talking to either again before getting the crest"), and one lost later is given again (the Transcript's "I lost
+     * that crest you gave me").
+     */
+    @Test
+    fun GameTestState.`the crest is never lost to a closed chat, and a lost one is given again`() =
+        runPlaythrough(
+            playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class) {
+                completeOtherQuest(CHILDREN_OF_THE_SUN)
+                forceState(TwilightsPromise.CREST)
+                standAt(ENNIUS_INNER, teleport = true)
+                talkAndClose("vmq2_ennius_inner_palace", closeAfter = 16, at = ENNIUS_INNER)
+                expectState(TwilightsPromise.KNIGHTS)
+                expectNotCarrying("vmq2_crest")
+                talk("vmq2_ennius_inner_palace", at = ENNIUS_INNER, options = listOf("I'd better get going."))
+                expectCarrying("vmq2_crest")
+                expectVarbit("vmq2_given_crest", 1)
+                server("the crest is lost") { it.inv.fillNulls() }
+                talk("vmq2_ennius_inner_palace", at = ENNIUS_INNER, options = listOf("I'd better get going."))
+                expectCarrying("vmq2_crest")
+                expectState(TwilightsPromise.KNIGHTS)
+            }
+        )
+
+    /** The letter and the quetzal feed, lost, are got again where they were first: Velam's chest, and Regulus. */
+    @Test
+    fun GameTestState.`a lost letter and a lost feed are got again`() =
+        runPlaythrough(
+            playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class) {
+                completeOtherQuest(CHILDREN_OF_THE_SUN)
+                forceState(TwilightsPromise.LETTER)
+                standAt(LETTER_CHEST_SIDE, teleport = true)
+                locOp("vmq2_knight_4_chest", "Open", near = LETTER_CHEST, radius = 1, expectDialogue = true)
+                expectCarrying("vmq2_incriminating_letter")
+                expectState(TwilightsPromise.LETTER)
+                forceState(TwilightsPromise.FEED_RENU)
+                standAt(REGULUS_FORTIS, teleport = true)
+                talk("vmq2_quetzal_keeper_fortis", at = REGULUS_FORTIS, options = listOf("I was told to ask you about getting to the Teomat."))
+                expectCarrying("vmq2_quetzal_feed")
+                expectState(TwilightsPromise.FEED_RENU)
+            }
+        )
+
+    /**
+     * Every way back and forth, each clicked once after the quest: both Regulus Centos' and both Primios' Travel, Fortis'
+     * Regulus' "Yes please.", and Renu both ways.
+     */
+    @Test
+    fun GameTestState.`each travel goes where it says`() =
+        runPlaythrough(
+            playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class) {
+                completeOtherQuest(CHILDREN_OF_THE_SUN)
+                forceState(TwilightsPromise.COMPLETE)
+                setVarbit("vmq2_first_travel", TwilightsPromise.FIRST_TRIP_DONE)
+                setVarbit("quetzal_fortis", TwilightsPromise.RENU_GREEN)
+                setVarbit("quetzal_teomat", 1)
+                standAt(REGULUS_VARROCK, teleport = true)
+                npcOp("vmq2_quetzal_keeper_varrock", "Travel", at = REGULUS_VARROCK, expectDialogue = false)
+                expectNear(TwilightsPromise.FORTIS_LANDING, radius = 2)
+                standAt(REGULUS_FORTIS, teleport = true)
+                npcOp("vmq2_quetzal_keeper_fortis", "Travel", at = REGULUS_FORTIS, expectDialogue = false)
+                expectNear(TwilightsPromise.VARROCK_LANDING, radius = 2)
+                standAt(PRIMIO_VARROCK, teleport = true)
+                npcOp("vmq2_quetzal_varrock", "Travel", at = PRIMIO_VARROCK, expectDialogue = false)
+                expectNear(TwilightsPromise.FORTIS_LANDING, radius = 2)
+                standAt(PRIMIO_FORTIS, teleport = true)
+                npcOp("vmq2_quetzal_fortis", "Travel", at = PRIMIO_FORTIS, expectDialogue = false)
+                expectNear(TwilightsPromise.VARROCK_LANDING, radius = 2)
+                standAt(REGULUS_FORTIS, teleport = true)
+                talk("vmq2_quetzal_keeper_fortis", at = REGULUS_FORTIS, options = listOf("Yes please."))
+                expectNear(TwilightsPromise.VARROCK_LANDING, radius = 2)
+                standAt(RENU_FORTIS, teleport = true)
+                npcOp("quetzal_fortis", "Travel", at = RENU_FORTIS, expectDialogue = false)
+                expectNear(TwilightsPromise.RALOS_RISE_LANDING, radius = 2)
+                standAt(RENU_TEOMAT, teleport = true)
+                npcOp("quetzal_teomat", "Travel", at = RENU_TEOMAT, expectDialogue = false)
+                expectNear(TwilightsPromise.FORTIS_LANDING, radius = 2)
+            }
+        )
+
     private companion object {
+        val REGULUS_FORTIS = CoordGrid(1700, 3143, 0)
+        val PRIMIO_FORTIS = CoordGrid(1703, 3142, 0)
+        val REGULUS_VARROCK = CoordGrid(3281, 3413, 0)
+        val PRIMIO_VARROCK = CoordGrid(3277, 3411, 0)
+        val RENU_FORTIS = CoordGrid(1697, 3142, 0)
+        val RENU_TEOMAT = CoordGrid(1438, 3171, 0)
+        val LETTER_CHEST = CoordGrid(1648, 3142, 2)
+        val LETTER_CHEST_SIDE = CoordGrid(1648, 3143, 2)
         val CITIZEN = CoordGrid(1686, 3109, 0)
         val CLAUDIA = CoordGrid(1682, 3104, 0)
         val ENNIUS_OUTER = CoordGrid(1687, 3141, 0)

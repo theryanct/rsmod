@@ -47,7 +47,8 @@ class BossStreakPrayerTest {
             hit(HitType.Ranged)
         }
         check(switches == 0 && prayer.protecting(npc) == null) { "switched though no style was used 4 times in a row" }
-        repeat(3) { hit(HitType.Ranged) }
+        // The loop ended on a ranged hit: two more make three in a row, one short of his switch.
+        repeat(2) { hit(HitType.Ranged) }
         check(hit(HitType.Typeless) == 7 && prayer.protecting(npc) == null) { "typeless counted or blocked" }
         hit(HitType.Ranged)
         check(prayer.protecting(npc) == HitType.Ranged) { "typeless broke the row" }
