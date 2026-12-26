@@ -17,7 +17,7 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
 # (its Read is a held op: 81 -> 85).
@@ -458,6 +458,125 @@ op = "Search"
 [[interact.rules]]
 when = ["state>=80"]
 then = ["hook:search_skeleton"]
+
+# Tristan's key piece (ds2 125..129; its own varbit ds2_mory, Quest Helper's values): 10 Reldo asked; 15 the census
+# records found; 20 handed to Reldo, 25 read (one conversation); 35 Sarah Corvo; 40 Ava asked; 46 the inert orb handed,
+# 50 the locator orb given (one conversation); 55 the piece dug up. The orb's Feel and the dig are Kotlin
+# (DragonSlayerIIHooks: a held op and the shared dig spots).
+
+[[talk]]
+npcs = ["reldo_normal"]
+use_items = ["ds2_tristan_book"]
+wants = ["state in 125..129", "var:ds2_mory<35"]
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory=0"]
+section = "Talking to Reldo"
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory<25", "carries:ds2_tristan_book"]
+section = "Talking to Reldo with the book"
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory<25"]
+section = "Talking to him before finding the book"
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory<35"]
+section = "Talking to Reldo again"
+
+[talk.options]
+# The first ask (0 -> 10), or the book handed over and read (-> 20 -> 25): one hook, by where the piece stands.
+"Ask about Tristan." = ["hook:reldo_tristan"]
+
+[[talk]]
+npcs = ["ahoy_ghost_villager"]
+wants = ["state in 125..129", "var:ds2_mory>=25", "var:ds2_mory<35", "hook:ghostspeak"]
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory>=25", "var:ds2_mory<35", "hook:ghostspeak"]
+section = "Talking to a ghost villager"
+
+[[talk]]
+npcs = ["sarah_corvo"]
+wants = ["state>=125"]
+
+# Without the amulet (Ghosts Ahoy's ghost line).
+[[talk.rules]]
+when = ["state>=125", "!hook:ghostspeak"]
+authored = { mood = "neutral", text = "Woooo wooo wooooo woooo" }  # Authored (not Wiki).
+then = ["mes:You cannot understand the ghost."]  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state>=125", "var:ds2_mory>=25", "var:ds2_mory<35"]
+section = "Talking to Sarah Corvo"
+then = ["set_var:ds2_mory=35"]
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "Talking to her again"
+
+[[talk]]
+npcs = ["anma_assistant"]
+use_items = ["ds2_orb_inert"]
+wants = ["state in 125..129", "var:ds2_mory>=35", "var:ds2_mory<55"]
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory=35"]
+section = "Talking to Ava"
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory=40", "carries:ds2_orb_inert"]
+section = "Talking to Ava after making the orb"
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory=40"]
+section = "Talking to her again before making the orb"
+
+# A lost orb: the spare comes after the line that says so (the condition is read before it).
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory>=46", "var:ds2_mory<55"]
+section = "Talking to her again after receiving the orb"
+after = [{ if = ["hook:ava_spare"], do = ["give:ds2_orb"] }]
+
+[talk.options]
+# 35 -> 40; the inert orb handed (-> 46), the locator orb and its spot given (-> 50); after it, a lost one noted.
+"I need your help with a key piece." = ["hook:ava_key_piece"]
+
+[talk.conditions]
+"If the player has an orb already:" = "owns:ds2_orb"
+"If the player lost their orb:" = "!owns:ds2_orb"
+
+[[interact]]
+loc = "ds2_varrock_bookcase"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 125..129", "var:ds2_mory>=10", "var:ds2_mory<25", "!carries:ds2_tristan_book"]
+section = "Finding the book"
+then = ["give:ds2_tristan_book"]
+after = [{ if = ["var:ds2_mory=10"], do = ["set_var:ds2_mory=15"] }]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["mes:You find nothing of interest."]  # Authored (not Wiki).
+
+# Wiki: a glassblowing pipe on a cut dragonstone, with two molten glass, makes the inert orb.
+[[interact]]
+obj = "glassblowingpipe"
+use = ["dragonstone"]
+
+[[interact.rules]]
+when = ["state in 125..129", "var:ds2_mory=40", "carries:molten_glass:2"]
+then = ["take:molten_glass:2", "take:dragonstone", "give:ds2_orb_inert", "mes:You craft a glass orb with the dragonstone in the centre."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state in 125..129", "var:ds2_mory=40"]
+then = ["mes:You need two molten glass to make the orb."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["mes:Nothing interesting happens."]
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).

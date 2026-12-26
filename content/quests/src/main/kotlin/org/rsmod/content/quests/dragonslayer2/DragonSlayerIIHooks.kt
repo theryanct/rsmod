@@ -35,6 +35,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
+import org.rsmod.content.quests.ghostsahoy.GaObjs
 import org.rsmod.content.quests.totc.BobSearches
 import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.game.entity.Player
@@ -97,7 +98,52 @@ constructor(
             action("search_skeleton") { searchSkeleton() }
             // Bob waits at A Tail of Two Cats' spot; its compass points there (Ds2Dream).
             action("bob_search") { BobSearches.refresh(player) }
+            // Tristan's key piece (ds2_mory): Reldo's and Ava's asks, and the ghosts' amulet.
+            action("reldo_tristan") { reldoTristan() }
+            action("ava_key_piece") { avaKeyPiece() }
+            predicate("ava_spare") { avaSpare.remove(it) != null }
+            predicate("ghostspeak") { it.worn.count(GaObjs.ghostspeak) + it.worn.count(GaObjs.ghostspeak_enchanted) > 0 }
         }
+
+    /* Tristan's key piece */
+
+    // transient: the lost orb noted at Ava's ask, given after her line that says so (the chat's own order).
+    private val avaSpare = WeakHashMap<Player, Unit>()
+
+    private val ProtectedAccess.mory: Int
+        get() = player.vars[Ds2KeyVarBits.mory]
+
+    private fun ProtectedAccess.setMory(value: Int) = VarPlayerIntMapSetter.set(player, Ds2KeyVarBits.mory, value)
+
+    /** "Ask about Tristan.": the first ask (-> 10), or the census records handed over and read (-> 20 -> 25). */
+    private fun ProtectedAccess.reldoTristan() {
+        when {
+            mory == 0 -> setMory(Ds2Keys.RELDO)
+            mory < Ds2Keys.RELDO_READ && carries(Ds2KeyObjs.census) -> {
+                invDel(inv, Ds2KeyObjs.census, count = 1)
+                setMory(Ds2Keys.BOOK_GIVEN)
+                setMory(Ds2Keys.RELDO_READ)
+            }
+        }
+    }
+
+    /** "I need your help with a key piece.": 35 -> 40; the inert orb for the locator orb and its spot (-> 46 -> 50). */
+    private fun ProtectedAccess.avaKeyPiece() {
+        when {
+            mory == Ds2Keys.SARAH -> setMory(Ds2Keys.AVA)
+            mory == Ds2Keys.AVA && carries(Ds2KeyObjs.inert_orb) -> {
+                invDel(inv, Ds2KeyObjs.inert_orb, count = 1)
+                setMory(Ds2Keys.ORB_GIVEN)
+                invAddOrDrop(objRepo, Ds2KeyObjs.orb)
+                // The piece's resting place: one of the Wiki's 24 spots in Mort Myre.
+                VarPlayerIntMapSetter.set(player, Ds2KeyVarBits.mory_coord, random.of(1, Ds2Keys.DIG_SPOTS.size))
+                setMory(Ds2Keys.ORB)
+            }
+            mory >= Ds2Keys.ORB_GIVEN && !ownsOrb() -> avaSpare[player] = Unit
+        }
+    }
+
+    private fun ProtectedAccess.ownsOrb(): Boolean = invTotal(inv, Ds2KeyObjs.orb) > 0 || invTotal(bank, Ds2KeyObjs.orb) > 0
 
     /** The start's requirements, with the Wiki's "Started the Barbarian Training pyre-ship portion" (Otto's lesson). */
     private fun meetsRequirements(player: Player): Boolean =
