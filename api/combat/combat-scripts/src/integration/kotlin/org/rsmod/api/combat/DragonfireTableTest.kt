@@ -101,6 +101,23 @@ class DragonfireTableTest {
         assertEquals(80, DragonfireRules.familyMaxHit("vorkath", shield = false, prayer = false, regularAntifire = false, superAntifire = false))
     }
 
+    /**
+     * Dragon Slayer II's Vorkath (vorkath_quest): his table no higher than his quest Infobox's 72; the protected numbers
+     * the quest's page gives (antifire and Protect from Magic 20, antifire and a shield 10, a super antifire and the prayer
+     * 10, a super antifire and a shield 0) are the table's. A row naming the family is refused, as for vorkath.
+     */
+    @Test
+    fun `the quest vorkath family is his table capped at 72`() {
+        fun max(shield: Boolean, prayer: Boolean, anti: Boolean, superAnti: Boolean) =
+            DragonfireRules.familyMaxHit("vorkath_quest", shield = shield, prayer = prayer, regularAntifire = anti, superAntifire = superAnti)
+        assertEquals(72, max(shield = false, prayer = false, anti = false, superAnti = false))
+        assertEquals(20, max(shield = false, prayer = true, anti = true, superAnti = false))
+        assertEquals(10, max(shield = true, prayer = false, anti = true, superAnti = false))
+        assertEquals(10, max(shield = false, prayer = true, anti = false, superAnti = true))
+        assertEquals(0, max(shield = true, prayer = false, anti = false, superAnti = true))
+        assertEquals(true, DragonfireRules.rowProblem("some_dragon", "vorkath_quest")?.contains("named by a boss spec"))
+    }
+
     private fun matches(family: String, expected: (Row) -> Int) {
         val npcs = DragonfireRules.rows.filterValues { it == family }.keys
         val wrong =
