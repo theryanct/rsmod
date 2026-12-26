@@ -653,6 +653,8 @@ when = ["state>=125", "var:ds2_zeah<5"]
 section = "Talking to Veos/Cabin Boy Herbert"
 
 [talk.options]
+# Their other topics: their own talk.
+"Can you take me somewhere?" = ["hook:talk_elsewhere"]
 "Have you ever heard of Camorra?" = ["set_var:ds2_zeah=5"]
 
 [[talk]]
@@ -663,6 +665,9 @@ wants = ["state>=125", "var:ds2_zeah>=5", "var:ds2_zeah<20"]
 when = ["state>=125", "var:ds2_zeah>=5", "var:ds2_zeah<20"]
 section = "Talking to them again"
 
+[talk.options]
+"Can you take me somewhere?" = ["hook:talk_elsewhere"]
+
 [[talk]]
 npcs = ["raidquest_library_historian_2op", "raidquest_library_historian_3op"]
 wants = ["state>=125", "var:ds2_zeah<10"]
@@ -672,6 +677,10 @@ when = ["state>=125", "var:ds2_zeah<10"]
 section = "Talking to Istoria"
 
 [talk.options]
+# Her other topics: her own talk.
+"What is this place?" = ["hook:talk_elsewhere"]
+"What do you do here?" = ["hook:talk_elsewhere"]
+"How do I get out of here?" = ["hook:talk_elsewhere"]
 "Do you know anything about Camorra?" = ["set_var:ds2_zeah=10"]
 
 [[talk]]

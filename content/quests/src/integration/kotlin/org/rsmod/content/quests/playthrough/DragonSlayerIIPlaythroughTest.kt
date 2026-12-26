@@ -594,6 +594,10 @@ class DragonSlayerIIPlaythroughTest {
                 expectHeard("I'm afraid not. Did you try the Library Historical Archive?")
                 expectVarbit("ds2_zeah", 5)
 
+                // Her ordinary topics during the lead-in: her own talk answers them.
+                talk("raidquest_library_historian", at = ISTORIA, options = listOf("What do you do here?", "What do you do here?", "Goodbye."))
+                expectHeard("I'm the chief historian and curator of the Library Historical Archive.")
+                expectVarbit("ds2_zeah", 5)
                 talk("raidquest_library_historian", at = ISTORIA, options = listOf("Do you know anything about Camorra?", "Goodbye."))
                 expectHeard("perhaps Imerominia could help you?")
                 expectVarbit("ds2_zeah", 10)
