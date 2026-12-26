@@ -465,8 +465,9 @@ class VorkathStrictRouteTest {
             return hold("spawn")
         }
 
-        /** A spawn is up: eat above what its blast can take (Wiki: up to 60). */
-        fun eatBelow(): Int? = if (his.spawn?.let { it.isSlotAssigned && it.hitpoints > 0 } == true) SPAWN_BLAST_MAX + 1 else null
+        /** A spawn is up: eat above what its blast can take (Wiki: up to 60), and never later than [EAT_BELOW]. */
+        fun eatBelow(): Int? =
+            if (his.spawn?.let { it.isSlotAssigned && it.hitpoints > 0 } == true) maxOf(SPAWN_BLAST_MAX + 1, EAT_BELOW) else null
 
         /** The clean floor tile nearest the player that passes [also], in the crossbow's reach of him first. */
         private fun pick(also: (CoordGrid) -> Boolean): CoordGrid? {
