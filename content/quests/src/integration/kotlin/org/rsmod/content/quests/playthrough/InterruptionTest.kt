@@ -75,7 +75,8 @@ class InterruptionTest {
 
     @Test fun GameTestState.`mountain daughter`() = sweep(MountainDaughterPlaythroughTest::class)
 
-    @Test fun GameTestState.`dragon slayer ii`() = sweep(DragonSlayerIIPlaythroughTest::class)
+    // Every plain run must pass here (chapter 1's included): none may be left out of the sweep.
+    @Test fun GameTestState.`dragon slayer ii`() = sweep(DragonSlayerIIPlaythroughTest::class, plainMustPass = true)
 
     /*
      * ESC-3: the other playthroughs, swept in groups as each group's quests are fixed (a group is
@@ -354,6 +355,7 @@ class InterruptionTest {
     private fun GameTestState.sweep(
         type: KClass<*>,
         mayLose: Set<String> = emptySet(),
+        plainMustPass: Boolean = false,
         spare: List<SpareItem> = emptyList(),
         hazards: List<HazardSpend> = emptyList(),
     ) {
@@ -364,29 +366,44 @@ class InterruptionTest {
         var closes = 0
         for (test in tests) {
             PlaythroughMode.reset()
+            // Read before the class's @AfterEach (which may reset PlaythroughMode) runs.
             var plainMessages: Map<String, Int> = emptyMap()
+            var plainItems: Map<Int, Int>? = null
             val plain =
                 try {
-                    invokePlaythroughTest(test)
-                    plainMessages = PlaythroughMode.messageCounts.toMap()
-                    PlaythroughMode.finalItems
+                    invokePlaythroughTest(test) {
+                        plainMessages = PlaythroughMode.messageCounts.toMap()
+                        plainItems = PlaythroughMode.finalItems
+                    }
+                    plainItems
                 } catch (e: Throwable) {
                     baselineFailed += test.name
+                    // Seen in the output: a plain run that fails is not swept.
+                    println("PLAIN-RUN-FAILED ${type.simpleName}.${test.name}: not swept: ${e::class.simpleName}: ${e.message}")
                     PlaythroughMode.reset()
                     continue
                 }
             PlaythroughMode.reset()
             PlaythroughMode.interrupt = true
             PlaythroughMode.spare = spare.associate { it.item to it.count }
+            var after: Map<Int, Int>? = null
+            var made = 0
+            var messages: Map<String, Int> = emptyMap()
+            var lines: List<String> = emptyList()
             try {
-                invokePlaythroughTest(test)
-                val after = PlaythroughMode.finalItems
-                closes += PlaythroughMode.lines.count { " interrupt: " in it }
+                invokePlaythroughTest(test) {
+                    after = PlaythroughMode.finalItems
+                    made = PlaythroughMode.lines.count { " interrupt: " in it }
+                    messages = PlaythroughMode.messageCounts.toMap()
+                    lines = PlaythroughMode.lines.toList()
+                }
+                closes += made
+                println("SWEPT ${type.simpleName}.${test.name}: plain run passed, $made close(s) made")
                 for (hazard in hazards) {
                     val id = PlaythroughNames.obj(hazard.item)
                     val missing = (plain?.get(id) ?: 0) - (after?.get(id) ?: 0)
                     val plainSpends = plainMessages[hazard.message] ?: 0
-                    val spends = PlaythroughMode.messageCounts[hazard.message] ?: 0
+                    val spends = messages[hazard.message] ?: 0
                     println("HAZARD-SPEND ${test.name}: ${hazard.item} missing $missing; spent $plainSpends plain, $spends interrupted")
                     hazard.mismatch(missing, plainSpends, spends)?.let { failures += "[${test.name}] $it" }
                 }
@@ -396,14 +413,14 @@ class InterruptionTest {
                     failures += "[${test.name}] the interrupted run ends without $lost (obj id x count)"
                 }
             } catch (e: Throwable) {
-                closes += PlaythroughMode.lines.count { " interrupt: " in it }
-                val log = PlaythroughMode.lines.takeLast(LOG_LINES).joinToString(" | ")
+                closes += made
+                val log = lines.takeLast(LOG_LINES).joinToString(" | ")
                 failures += "[${test.name}] ${e.message}; log: $log"
             } finally {
                 PlaythroughMode.reset()
             }
         }
-        if (failures.isNotEmpty() || closes == 0) {
+        if (failures.isNotEmpty() || closes == 0 || (plainMustPass && baselineFailed.isNotEmpty())) {
             throw AssertionError(
                 "${type.simpleName}: ${failures.size} of ${tests.size} interrupted run(s) failed, " +
                     "$closes close(s) made; plain runs failing (not checked): $baselineFailed\n" +

@@ -627,6 +627,7 @@ class PlaythroughRunner(
                 is PlaythroughStep.NpcOpFrom -> step.npc
                 is PlaythroughStep.LocOp -> step.loc
                 is PlaythroughStep.LocOpUntil -> step.loc
+                is PlaythroughStep.LocOpUntilAt -> step.loc
                 is PlaythroughStep.LocOpFor -> step.loc
                 is PlaythroughStep.UseOnLoc -> "${step.obj}>${step.loc}"
                 is PlaythroughStep.UseOnEachLoc -> "${step.obj}>${step.loc}"
@@ -1073,6 +1074,7 @@ class PlaythroughRunner(
                     is PlaythroughStep.LocOp -> step.from ?: step.near
                     is PlaythroughStep.UseOnLoc -> step.from ?: step.near
                     is PlaythroughStep.LocOpUntil -> step.near
+                    is PlaythroughStep.LocOpUntilAt -> step.from
                     is PlaythroughStep.LocOpFor -> step.near
                     is PlaythroughStep.UseOnEachLoc -> step.near
                     is PlaythroughStep.PickUp -> step.near
@@ -1926,6 +1928,10 @@ class PlaythroughRunner(
             }
             is PlaythroughStep.UseOnEachLoc -> useOnEachLoc(step)
             is PlaythroughStep.LocOpUntil -> locOpUntil(step)
+            is PlaythroughStep.LocOpUntilAt -> locOpUntilAt(step)
+            is PlaythroughStep.EatIfBelow -> {
+                if (eat(step.food, step.below)) tick(EAT_SETTLE_TICKS)
+            }
             is PlaythroughStep.LocOpFor -> locOpFor(step)
             is PlaythroughStep.UseOnHeld -> useOnHeld(step)
             is PlaythroughStep.HeldOp -> heldOp(step)
@@ -2351,10 +2357,12 @@ class PlaythroughRunner(
      * Eats [PlaythroughStep.Fight.food] (the real inventory click, Eat op) when hitpoints are below
      * eatBelow% of base and the player carries it; true when it clicked. Dead players eat nothing.
      */
-    private fun eat(step: PlaythroughStep.Fight): Boolean {
-        val food = step.food ?: return false
+    private fun eat(step: PlaythroughStep.Fight): Boolean = eat(step.food, step.eatBelow)
+
+    private fun eat(food: String?, eatBelow: Int): Boolean {
+        if (food == null) return false
         val hp = player.hitpoints
-        if (hp <= 0 || hp * 100 >= player.baseHitpointsLvl * step.eatBelow) return false
+        if (hp <= 0 || hp * 100 >= player.baseHitpointsLvl * eatBelow) return false
         val type = objType(food)
         val slot = player.inv.indices.firstOrNull { player.inv[it]?.id == type.id } ?: return false
         val op = type.iop.indexOfFirst { it.equals("Eat", true) || it.equals("Drink", true) } + 1
@@ -2911,6 +2919,16 @@ class PlaythroughRunner(
                     "${step.attempts} attempts; ${invSummary()}"
             )
         }
+    }
+
+    private fun locOpUntilAt(step: PlaythroughStep.LocOpUntilAt) {
+        val attempt = PlaythroughStep.LocOp(step.loc, step.op, step.near, step.radius, emptyList(), expectDialogue = false, from = step.from)
+        for (tries in 1..step.attempts) {
+            if (player.coords == step.land) return
+            log("step $stepIndex attempt", "$tries")
+            locOp(attempt)
+        }
+        if (player.coords != step.land) fail("not at ${step.land} after ${step.attempts} attempts (at ${player.coords})")
     }
 
     private fun useOnHeld(step: PlaythroughStep.UseOnHeld) {
@@ -4819,6 +4837,8 @@ class PlaythroughRunner(
         const val MOVED_SHOWN = 14
         const val RECENT_MESSAGES = 20
         const val MAX_INTERRUPT_PAGES = 400
+        /** An eat's click and its heal (the food's own delay). */
+        const val EAT_SETTLE_TICKS = 3
         const val MAX_REOPENS = 8
         const val MAX_FIRST_PICKS = 3
         const val MAX_RETALKS = 3
