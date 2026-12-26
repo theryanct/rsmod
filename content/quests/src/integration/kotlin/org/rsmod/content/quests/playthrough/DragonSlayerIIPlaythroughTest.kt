@@ -584,8 +584,25 @@ class DragonSlayerIIPlaythroughTest {
                 locOp("ds2_maze_plinth_middle", "Take-from", near = Ds2Maze.CENTRE_PLINTH)
                 expectCarrying("dragonkin_key_karam")
                 expectVarbit("ds2_karam", Ds2Maze.PIECE)
+                // One piece per player: the key plinth again (a save from before the piece's varbit) gives no second.
+                setVarbit("ds2_karam", 0)
+                locOp("ds2_maze_plinth_middle", "Take-from", near = Ds2Maze.CENTRE_PLINTH)
+                expectMessage("You already have this key piece.")
+                server("one Karamjan piece, not two") { player -> check(karamPieces(player) == 1) { "${karamPieces(player)} pieces" } }
+                setVarbit("ds2_karam", Ds2Maze.PIECE)
                 // The plinths now link the centre and the entrance (Wiki).
                 locOp("ds2_maze_plinth_middle", "Activate", near = Ds2Maze.CENTRE_PLINTH)
+                expectNear(Ds2Maze.INSIDE, radius = 2, walkable = true)
+                // A lost piece (Wiki destroy: "recover it from the Karamjan Temple"): the entrance plinth to the centre,
+                // the centre plinth hands it back, once.
+                server("the piece is lost") { player -> for (i in player.inv.indices) if (player.inv[i]?.id == PlaythroughNames.obj("dragonkin_key_karam")) player.inv[i] = null }
+                locOp("ds2_maze_plinth_entry", "Activate", near = Ds2Maze.ENTRY_PLINTH)
+                expectNear(Ds2Maze.BY_CENTRE, radius = 1, walkable = true)
+                locOp("ds2_maze_plinth_middle", "Activate", near = Ds2Maze.CENTRE_PLINTH)
+                expectMessage("You recover the dragon key piece from the plinth.")
+                expectCarrying("dragonkin_key_karam")
+                locOp("ds2_maze_plinth_middle", "Activate", near = Ds2Maze.CENTRE_PLINTH)
+                server("still one piece") { player -> check(karamPieces(player) == 1) { "${karamPieces(player)} pieces" } }
                 expectNear(Ds2Maze.INSIDE, radius = 2, walkable = true)
                 locOp("ds2_karamja_maze_staircase", "Climb-up", near = CoordGrid(2846, 9293, 0))
                 expectNear(Ds2Maze.OUTSIDE, radius = 2, walkable = true)
@@ -1029,6 +1046,12 @@ class DragonSlayerIIPlaythroughTest {
                 expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
             }
         )
+
+    /** How many Karamjan key pieces [player] holds. */
+    private fun karamPieces(player: org.rsmod.game.entity.Player): Int {
+        val piece = PlaythroughNames.obj("dragonkin_key_karam")
+        return player.inv.indices.sumOf { i -> player.inv[i]?.takeIf { it.id == piece }?.count ?: 0 }
+    }
 
     /** At [state] after a relog (the login's own spawns run, nothing else yet). */
     private fun PlaythroughBuilder.relogged(state: Int) {

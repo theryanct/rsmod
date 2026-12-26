@@ -22,6 +22,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -193,6 +194,11 @@ public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository
             mes("You can't take that.") // Authored (not Wiki).
             return
         }
+        // One piece per player, as the other three (Ds2Keys, Ds2Crypt): held, worn or banked, none more.
+        if (owns(Ds2MazeObjs.piece)) {
+            mes("You already have this key piece.") // Authored (not Wiki).
+            return
+        }
         invAddOrDrop(objRepo, Ds2MazeObjs.piece)
         mes("You take the dragon key piece from the plinth.") // Authored (not Wiki).
         if (karam < Ds2Maze.PIECE) VarPlayerIntMapSetter.set(player, Ds2MazeVarBits.karam, Ds2Maze.PIECE)
@@ -202,9 +208,20 @@ public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository
     /** Wiki: the plinths "can be used as a two-way transport between the entrance and centre". */
     private fun ProtectedAccess.usePlinth(loc: BoundLocInfo) {
         val toCentre = loc.coords.chebyshevDistance(Ds2Maze.ENTRY_PLINTH) <= 2
+        // Wiki (destroy): "You'll have to recover it from the Karamjan Temple." Once taken, the centre plinth shows
+        // only its teleport (the cache's multiloc on ds2_karam), so a lost piece comes back from it there: the entrance
+        // plinth leads to the centre, the centre plinth hands the piece back (authored: the Wiki names no tile or op).
+        if (!toCentre && ds2 >= KEYS && karam >= Ds2Maze.PIECE && !owns(Ds2MazeObjs.piece)) {
+            invAddOrDrop(objRepo, Ds2MazeObjs.piece)
+            mes("You recover the dragon key piece from the plinth.") // Authored (not Wiki).
+            DragonSlayerII.countPieces(player)
+            return
+        }
         telejump(if (toCentre) Ds2Maze.BY_CENTRE else Ds2Maze.INSIDE)
-        // TODO(final): the Wiki's way back to a lost Karamjan piece.
     }
+
+    private fun ProtectedAccess.owns(obj: ObjType): Boolean =
+        carries(obj) || invTotal(worn, obj) > 0 || invTotal(bank, obj) > 0
 }
 
 internal object Ds2MazeLocs : LocReferences() {
