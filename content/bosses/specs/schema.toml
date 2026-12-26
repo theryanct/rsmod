@@ -223,3 +223,22 @@ clone_cycle_ticks = { type = "int", source = "estimate", probe = '(?is)clones?.{
 clone_distance = { type = "int", source = "estimate", probe = '(?is)clones?.{0,200}?(\d+) tiles? (?:away|from)' }
 clone_attack_ticks = { type = "int", source = "estimate", probe = '(?is)clones?.{0,200}?attacks? after (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 clone_max = { type = "int", source = "estimate", probe = '(?is)clones?.{0,200}?up to (\d+) damage' }
+volley_shots_1 = { type = "int", source = "estimate", probe = '(?is)volleys?.{0,200}?(\d+) (?:orbs|shots|attacks) (?:each|per volley)' }
+volley_shots_2 = { type = "int", source = "estimate", probe = '(?is)volleys?.{0,200}?(\d+) (?:orbs|shots|attacks) (?:each|per volley)' }
+volley_shots_3 = { type = "int", source = "estimate", probe = '(?is)volleys?.{0,200}?(\d+) (?:orbs|shots|attacks) (?:each|per volley)' }
+volley_shots_4 = { type = "int", source = "estimate", probe = '(?is)volleys?.{0,200}?(\d+) (?:orbs|shots|attacks) (?:each|per volley)' }
+volley_shots_5 = { type = "int", source = "estimate", probe = '(?is)volleys?.{0,200}?(\d+) (?:orbs|shots|attacks) (?:each|per volley)' }
+volley_shots_6 = { type = "int", source = "estimate", probe = '(?is)volleys?.{0,200}?(\d+) (?:orbs|shots|attacks) (?:each|per volley)' }
+volley_shots_7 = { type = "int", source = "estimate", probe = '(?is)volleys?.{0,200}?(\d+) (?:orbs|shots|attacks) (?:each|per volley)' }
+flight_ticks = { type = "int", source = "estimate", probe = '(?is)orbs?.{0,120}?(?:take|travel|reach)s?.{0,40}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+recover_ticks = { type = "int", source = "estimate", probe = '(?is)(?:after|between) (?:each )?(?:volley|roar)s?.{0,120}?(?:pause|wait|rest)s?.{0,40}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+first_shot_ticks = { type = "int", source = "estimate", probe = '(?is)(?:upon|after) (?:climbing|entering).{0,160}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+roar_debris = { type = "int", source = "estimate", probe = '(?is)roar.{0,200}?(\d+) (?:pieces of )?(?:debris|boulders|rocks)' }
+debris_land_ticks = { type = "int", source = "estimate", probe = '(?is)(?:debris|boulders?|rocks?) (?:land|fall)s?.{0,80}?(?:after|within) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+enrage_debris = { type = "int", source = "estimate", probe = '(?is)enrage.{0,300}?(\d+) (?:pieces of )?(?:debris|boulders|rocks)' }
+enrage_debris_every = { type = "int", source = "estimate", probe = '(?is)debris will continually drop.{0,120}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+pierce_percent = { type = "int", source = "estimate", probe = '(?is)pierce (?:through )?(?:protection )?prayers?.{0,80}?(\d+%)' }
+special_start_ticks = { type = "int", source = "estimate", probe = '(?is)retaliate with.{0,160}?(?:after|within) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+lightning_orb_every = { type = "int", source = "estimate", probe = '(?is)lightning orbs.{0,200}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+lightning_orbs = { type = "int", source = "estimate", probe = '(?is)(\d+) lightning orbs' }
+lightning_orb_land_ticks = { type = "int", source = "estimate", probe = '(?is)lightning orbs.{0,200}?(?:land|explode|strike)s? (?:after|within) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
