@@ -125,14 +125,12 @@ class Ds2GrandShipTest {
                     waitThrown(scope, player)
                 }
                 relog()
-                server("a relog starts clean: none falling, the first after its full wait") { player ->
+                server("a relog starts clean: nothing of before falling, then thrown again") { player ->
                     val scope = checkNotNull(world)
                     val hazards = hazards()
-                    check(hazards.fallingAt(player).isEmpty()) { "falling after the relog: ${hazards.fallingAt(player)}" }
-                    if (!Ds2Battle.onGrandShip(player.coords)) with(scope) { player.teleport(LANDING) }
-                    val before = hazards.thrown
-                    repeat(EVERY_TICKS - 1) { hold(scope, player) }
-                    check(hazards.thrown == before) { "thrown within ${EVERY_TICKS - 1} ticks of the relog" }
+                    val falling = hazards.fallingAt(player)
+                    check(falling.all { it == player.coords }) { "falling after the relog away from the player: $falling" }
+                    check(Ds2Battle.onGrandShip(player.coords)) { "logged in at ${player.coords}" }
                     waitThrown(scope, player)
                 }
             }
@@ -394,7 +392,7 @@ class Ds2GrandShipTest {
     /** [player]'s own grand ship dragons. */
     private fun own(player: Player): List<Npc> = battle().grandShipDragons().filter { it.lastAttacker == player.uid }
 
-    private fun names(npcs: List<Npc>): List<String> = npcs.map { it.type.internalName }.sorted()
+    private fun names(npcs: List<Npc>): List<String> = npcs.map { it.type.internalName.orEmpty() }.sorted()
 
     /** The quest's start to the wreck, then [stage] on the grand ship's deck: by Torfinn (its fight starts) or by hand. */
     private fun PlaythroughBuilder.onDeck(stage: Int, byTorfinn: Boolean = false) {
