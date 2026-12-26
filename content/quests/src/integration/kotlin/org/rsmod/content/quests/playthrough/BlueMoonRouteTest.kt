@@ -36,11 +36,11 @@ import org.rsmod.map.zone.ZoneKey
 /**
  * The Blue Moon on the real map with every live script (bosses specs/blue_moon.toml, moons/MoonsOfPeril.kt,
  * moons/BlueMoon.kt and its Lunar Chest): from the Neypotzli antechamber by the blue statue's Use into her chamber,
- * where the arena spawns her (on_entry) with her numbers as the spec has them, and out by the stairs' Quick-escape. In
- * again, she is killed as a player kills her ([RealFight]: Attack clicked, food eaten, nothing refilled), standing on
- * Eyatlalli's glyph as it moves, punching the weapon free of the glyph's ice and lighting the braziers in her storms. Her
- * kill counts, the player stands in the next camp, and the Lunar Chest's Claim pays her once. Prints BLUE-MOON-ROUTE-FIGHT
- * with the kill's ticks and food.
+ * where the arena spawns her (on_entry) with her numbers as the spec has them, and out by the stairs' Quick-escape, and
+ * in and out again by their Escape. In again, she is killed as a player kills her ([RealFight]: Attack clicked, food
+ * eaten, nothing refilled), standing on Eyatlalli's glyph as it moves, punching the weapon free of the glyph's ice and
+ * lighting the braziers in her storms. Her kill counts, the player stands in the next camp, and the Lunar Chest's Claim
+ * pays her once. Prints BLUE-MOON-ROUTE-FIGHT with the kill's ticks and food.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -69,6 +69,12 @@ class BlueMoonRouteTest {
                 locOp(STATUE, "Use", near = STATUE_AT, radius = 0)
                 expectNear(CHAMBER_LAND, radius = 0, walkable = true)
                 locOp(STAIRS, "Quick-escape", near = STAIRS_AT, radius = 2)
+                expectNear(ESCAPE_LAND, radius = 0, walkable = true)
+                // The stairs' other option, Escape, leads to the same landing.
+                standAt(ANTECHAMBER, teleport = true)
+                locOp(STATUE, "Use", near = STATUE_AT, radius = 0)
+                expectNear(CHAMBER_LAND, radius = 0, walkable = true)
+                locOp(STAIRS, "Escape", near = STAIRS_AT, radius = 2)
                 expectNear(ESCAPE_LAND, radius = 0, walkable = true)
                 standAt(ANTECHAMBER, teleport = true)
                 locOp(STATUE, "Use", near = STATUE_AT, radius = 0)
