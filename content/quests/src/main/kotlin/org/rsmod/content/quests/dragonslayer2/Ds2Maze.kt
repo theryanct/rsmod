@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.dragonslayer2
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import java.util.concurrent.ConcurrentHashMap
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.hit.queueHit
@@ -17,14 +18,10 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
 import org.rsmod.content.quests.framework.blocks.ownerKey
-import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.type.loc.LocType
-import org.rsmod.game.type.loc.LocTypeList
-import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -38,19 +35,46 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   transport (cache multilocs on ds2_karam);
  * - Malumac's skeleton (south-west dead end) holds his journal.
  *
+ * The maze's locs are the spec's (dragon_slayer_ii.toml); the parts it calls are [Ds2MazeHooks]. This script keeps
+ * the per-tick spike check (a player timer).
+ *
  * The trap odds and damage aren't on the Wiki (only "the traps will do more damage than the
  * guardians", max hit 16): authored, flagged for the checker.
  *
  * TODO(final): the 30 stone guardians (Wiki: Stone Guardian locations; melee/ranged/magic forms
  * ds2_golem_*); Gujuo's hint (Legends' temp npc, called with the bullroarer); the journal's text.
  */
-class Ds2Maze
-@Inject
-constructor(
-    private val locTypes: LocTypeList,
-    private val locRepo: LocRepository,
-    private val objRepo: ObjRepository,
-) : PluginScript() {
+class Ds2Maze @Inject constructor(private val maze: Ds2MazeHooks) : PluginScript() {
+    override fun ScriptContext.startup() {
+        onPlayerTimer(Ds2MazeTimers.maze) { with(maze) { mazeTick() } }
+    }
+
+    companion object {
+        const val PIECE = 20
+
+        internal const val REQUIRED_LEVEL = 60
+        internal const val FAIL_AT_REQUIREMENT = 30
+        internal const val TRAP_MIN_HIT = 8
+        internal const val TRAP_MAX_HIT = 20
+        internal const val DISABLED_TICKS = 100
+        internal const val REARM_TICKS = 5
+
+        /** The cave (Wiki 2943,2896) and the temple's entrance staircase (map 2846,9293). */
+        val OUTSIDE = CoordGrid(2943, 2897, 0) // Beside Quest Helper DragonSlayerII.java:870 (2944,2895,0); the exact tile is authored, off by 3 tiles (Manhattan).
+        val INSIDE = CoordGrid(2847, 9290, 0) // Authored, unsourced: no Quest Helper or Wiki tile for it (flagged for the checker).
+        /** The plinths (Wiki): the entrance's and the centre's. */
+        val ENTRY_PLINTH = CoordGrid(2847, 9287, 0) // Beside Quest Helper DragonSlayerII.java:874 (2847,9284,0); the exact tile is authored, off by 3 tiles (Manhattan).
+        val CENTRE_PLINTH = CoordGrid(2847, 9247, 0) // Beside Quest Helper DragonSlayerII.java:871 (2848,9248,0); the exact tile is authored, off by 2 tiles (Manhattan).
+        val BY_CENTRE = CoordGrid(2847, 9249, 0) // Beside Quest Helper DragonSlayerII.java:915 (2848,9249,0); the exact tile is authored, off by 1 tiles (Manhattan).
+
+        /** The temple's footprint (map: its locs, 2810-2880 x 9210-9295). */
+        fun inMaze(c: CoordGrid): Boolean = c.level == 0 && c.x in 2810..2880 && c.z in 9210..9295
+    }
+}
+
+/** The maze's parts the spec calls (DragonSlayerIIHooks adds them), and its per-tick state. */
+@Singleton
+public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository, private val objRepo: ObjRepository) {
     private val ProtectedAccess.ds2: Int
         get() = player.questState(DRAGON_SLAYER_II)
 
@@ -64,36 +88,29 @@ constructor(
 
     private val spikeTypes by lazy { listOf(Ds2MazeLocs.spikes_ns, Ds2MazeLocs.spikes_ew) }
 
-    override fun ScriptContext.startup() {
-        check(onLocOpLabel(locTypes, Ds2MazeLocs.entrance, "Enter") { enterMaze() }) { "DS2: ds2_maze_entrance has no 'Enter' op" }
-        check(onLocOpLabel(locTypes, Ds2MazeLocs.staircase, "Climb-up") { leaveMaze() }) { "DS2: maze staircase has no 'Climb-up' op" }
-        for (trap in listOf(Ds2MazeLocs.agility_ns, Ds2MazeLocs.agility_ew)) {
-            check(onLocOpLabel(locTypes, trap, "Climb-over") { climbTrap(it, trap) }) { "DS2: agility trap has no 'Climb-over' op" }
+    public fun addTo(hooks: QuestSpecHooks) {
+        with(hooks) {
+            action("enter_maze") { enterMaze() }
+            action("leave_maze") { leaveMaze() }
+            action("climb_trap_ns", QuestSpecHooks.ClickedLoc) { climbTrap(it, ns = true) }
+            action("climb_trap_ew", QuestSpecHooks.ClickedLoc) { climbTrap(it, ns = false) }
+            action("disable_trap", QuestSpecHooks.ClickedLoc) { disableTrap(it) }
+            action("take_karam_piece") { takePiece() }
+            action("maze_plinth", QuestSpecHooks.ClickedLoc) { usePlinth(it) }
         }
-        for (trap in listOf(Ds2MazeLocs.spikes_ns, Ds2MazeLocs.spikes_ew)) {
-            check(onLocOpLabel(locTypes, trap, "Disable") { disableTrap(it) }) { "DS2: spike trap has no 'Disable' op" }
-        }
-        check(onLocOpLabel(locTypes, Ds2MazeLocs.plinth_key, "Take-from") { takePiece() }) { "DS2: plinth has no 'Take-from' op" }
-        check(onLocOpLabel(locTypes, Ds2MazeLocs.plinth_teleport, "Activate") { usePlinth(it) }) { "DS2: plinth has no 'Activate' op" }
-        check(onLocOpLabel(locTypes, Ds2MazeLocs.skeleton, "Search") { searchSkeleton() }) { "DS2: skeleton has no 'Search' op" }
-        onPlayerTimer(Ds2MazeTimers.maze) { mazeTick() }
     }
 
     /* In and out */
 
     private fun ProtectedAccess.enterMaze() {
-        telejump(INSIDE)
-        startMaze()
-    }
-
-    private fun ProtectedAccess.startMaze() {
+        telejump(Ds2Maze.INSIDE)
         ticks[player.ownerKey] = 0
         timer(Ds2MazeTimers.maze, 1)
     }
 
     private fun ProtectedAccess.leaveMaze() {
         stopMaze()
-        telejump(OUTSIDE)
+        telejump(Ds2Maze.OUTSIDE)
     }
 
     private fun ProtectedAccess.stopMaze() {
@@ -105,9 +122,8 @@ constructor(
     /* Traps */
 
     /** Over a blocking trap to the far side; a failed climb hurts and leaves you where you were. */
-    private fun ProtectedAccess.climbTrap(loc: BoundLocInfo, type: LocType) {
+    private fun ProtectedAccess.climbTrap(loc: BoundLocInfo, ns: Boolean) {
         val here = player.coords
-        val ns = type.id == Ds2MazeLocs.agility_ns.id
         val to =
             if (ns) {
                 CoordGrid(here.x, if (here.z > loc.coords.z) loc.coords.z - 1 else loc.coords.z + 1, here.level)
@@ -115,7 +131,7 @@ constructor(
                 CoordGrid(if (here.x > loc.coords.x) loc.coords.x - 1 else loc.coords.x + 1, here.z, here.level)
             }
         if (fails(stat(stats.agility))) {
-            player.queueHit(delay = 0, type = HitType.Typeless, damage = random.of(TRAP_MIN_HIT, TRAP_MAX_HIT))
+            player.queueHit(delay = 0, type = HitType.Typeless, damage = random.of(Ds2Maze.TRAP_MIN_HIT, Ds2Maze.TRAP_MAX_HIT))
             mes("You slip while climbing over the trap and hurt yourself.") // Authored (not Wiki).
             return
         }
@@ -128,24 +144,24 @@ constructor(
             spring()
             return
         }
-        disabled.getOrPut(player.ownerKey) { ConcurrentHashMap() }[loc.coords] = (ticks[player.ownerKey] ?: 0) + DISABLED_TICKS
+        disabled.getOrPut(player.ownerKey) { ConcurrentHashMap() }[loc.coords] = (ticks[player.ownerKey] ?: 0) + Ds2Maze.DISABLED_TICKS
         mes("You disable the trap.") // Authored (not Wiki).
     }
 
     private fun ProtectedAccess.spring() {
-        player.queueHit(delay = 0, type = HitType.Typeless, damage = random.of(TRAP_MIN_HIT, TRAP_MAX_HIT))
+        player.queueHit(delay = 0, type = HitType.Typeless, damage = random.of(Ds2Maze.TRAP_MIN_HIT, Ds2Maze.TRAP_MAX_HIT))
         mes("Spikes shoot up from the floor and hit you!") // Authored (not Wiki).
     }
 
-    /** Authored odds: [FAIL_AT_REQUIREMENT]% at the quest's 60, falling to none by 90. */
+    /** Authored odds: FAIL_AT_REQUIREMENT% at the quest's 60, falling to none by 90. */
     private fun ProtectedAccess.fails(level: Int): Boolean {
-        val chance = (FAIL_AT_REQUIREMENT - (level - REQUIRED_LEVEL)).coerceAtLeast(0)
+        val chance = (Ds2Maze.FAIL_AT_REQUIREMENT - (level - Ds2Maze.REQUIRED_LEVEL)).coerceAtLeast(0)
         return chance > 0 && random.of(1, 100) <= chance
     }
 
     /** Every tick in the maze: an armed spike trap under the player springs (then re-arms). */
-    private fun ProtectedAccess.mazeTick() {
-        if (!inMaze(player.coords)) {
+    internal fun ProtectedAccess.mazeTick() {
+        if (!Ds2Maze.inMaze(player.coords)) {
             stopMaze()
             return
         }
@@ -157,7 +173,7 @@ constructor(
         if (origin != null && (traps[origin] ?: 0) < now) {
             spring()
             // Sprung: it takes a moment to re-arm, so standing on it isn't a hit every tick.
-            traps[origin] = now + REARM_TICKS
+            traps[origin] = now + Ds2Maze.REARM_TICKS
         }
         timer(Ds2MazeTimers.maze, 1)
     }
@@ -170,7 +186,7 @@ constructor(
         return null
     }
 
-    /* The plinths and the skeleton */
+    /* The plinths */
 
     private fun ProtectedAccess.takePiece() {
         if (ds2 < KEYS) {
@@ -179,51 +195,15 @@ constructor(
         }
         invAddOrDrop(objRepo, Ds2MazeObjs.piece)
         mes("You take the dragon key piece from the plinth.") // Authored (not Wiki).
-        if (karam < PIECE) VarPlayerIntMapSetter.set(player, Ds2MazeVarBits.karam, PIECE)
+        if (karam < Ds2Maze.PIECE) VarPlayerIntMapSetter.set(player, Ds2MazeVarBits.karam, Ds2Maze.PIECE)
         DragonSlayerII.countPieces(player)
     }
 
     /** Wiki: the plinths "can be used as a two-way transport between the entrance and centre". */
     private fun ProtectedAccess.usePlinth(loc: BoundLocInfo) {
-        val toCentre = loc.coords.chebyshevDistance(ENTRY_PLINTH) <= 2
-        telejump(if (toCentre) BY_CENTRE else INSIDE)
-        if (!toCentre && ds2 >= KEYS && !owns(Ds2MazeObjs.piece) && karam >= PIECE) {
-            // TODO(final): the Wiki's way back to a lost Karamjan piece.
-        }
-    }
-
-    private fun ProtectedAccess.searchSkeleton() {
-        if (owns(Ds2MazeObjs.journal)) {
-            mes("You find nothing else of interest.") // Authored (not Wiki).
-            return
-        }
-        invAddOrDrop(objRepo, Ds2MazeObjs.journal)
-        mes("You find an old journal.") // Authored (not Wiki).
-    }
-
-    private fun ProtectedAccess.owns(obj: ObjType): Boolean =
-        carries(obj) || invTotal(worn, obj) > 0 || invTotal(bank, obj) > 0
-
-    companion object {
-        const val PIECE = 20
-
-        private const val REQUIRED_LEVEL = 60
-        private const val FAIL_AT_REQUIREMENT = 30
-        private const val TRAP_MIN_HIT = 8
-        private const val TRAP_MAX_HIT = 20
-        private const val DISABLED_TICKS = 100
-        private const val REARM_TICKS = 5
-
-        /** The cave (Wiki 2943,2896) and the temple's entrance staircase (map 2846,9293). */
-        val OUTSIDE = CoordGrid(2943, 2897, 0) // Beside Quest Helper DragonSlayerII.java:870 (2944,2895,0); the exact tile is authored, off by 3 tiles (Manhattan).
-        val INSIDE = CoordGrid(2847, 9290, 0) // Authored, unsourced: no Quest Helper or Wiki tile for it (flagged for the checker).
-        /** The plinths (Wiki): the entrance's and the centre's. */
-        val ENTRY_PLINTH = CoordGrid(2847, 9287, 0) // Beside Quest Helper DragonSlayerII.java:874 (2847,9284,0); the exact tile is authored, off by 3 tiles (Manhattan).
-        val CENTRE_PLINTH = CoordGrid(2847, 9247, 0) // Beside Quest Helper DragonSlayerII.java:871 (2848,9248,0); the exact tile is authored, off by 2 tiles (Manhattan).
-        val BY_CENTRE = CoordGrid(2847, 9249, 0) // Beside Quest Helper DragonSlayerII.java:915 (2848,9249,0); the exact tile is authored, off by 1 tiles (Manhattan).
-
-        /** The temple's footprint (map: its locs, 2810-2880 x 9210-9295). */
-        fun inMaze(c: CoordGrid): Boolean = c.level == 0 && c.x in 2810..2880 && c.z in 9210..9295
+        val toCentre = loc.coords.chebyshevDistance(Ds2Maze.ENTRY_PLINTH) <= 2
+        telejump(if (toCentre) Ds2Maze.BY_CENTRE else Ds2Maze.INSIDE)
+        // TODO(final): the Wiki's way back to a lost Karamjan piece.
     }
 }
 

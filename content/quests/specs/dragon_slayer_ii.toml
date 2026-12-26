@@ -17,7 +17,7 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
 # (its Read is a held op: 81 -> 85).
@@ -881,6 +881,86 @@ use = ["ds2_bust_robert"]
 [[interact.rules]]
 when = ["state>=0"]
 then = ["hook:place_bust_robert"]
+
+# Robert's Karamjan key piece (ds2_karam: 20 once taken): the Karamjan Temple's maze under the Kharazi Jungle. Its
+# traps, plinths and the per-tick spikes: Ds2MazeHooks (Ds2Maze.kt).
+
+[[interact]]
+loc = "ds2_maze_entrance"
+op = "Enter"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:enter_maze"]
+
+[[interact]]
+loc = "ds2_karamja_maze_staircase"
+op = "Climb-up"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:leave_maze"]
+
+[[interact]]
+loc = "ds2_agility_trap_ns"
+op = "Climb-over"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:climb_trap_ns"]
+
+[[interact]]
+loc = "ds2_agility_trap_ew"
+op = "Climb-over"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:climb_trap_ew"]
+
+[[interact]]
+loc = "ds2_thieving_trap_ns"
+op = "Disable"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:disable_trap"]
+
+[[interact]]
+loc = "ds2_thieving_trap_ew"
+op = "Disable"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:disable_trap"]
+
+[[interact]]
+loc = "ds2_maze_plinth_key"
+op = "Take-from"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:take_karam_piece"]
+
+[[interact]]
+loc = "ds2_maze_plinth_teleport"
+op = "Activate"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:maze_plinth"]
+
+# Malumac's skeleton (the south-west dead end): his journal, once.
+[[interact]]
+loc = "ds2_maze_skeleton"
+op = "Search"
+
+[[interact.rules]]
+when = ["owns:ds2_karamja_diary"]
+then = ["mes:You find nothing else of interest."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["give:ds2_karamja_diary", "mes:You find an old journal."]  # Authored (not Wiki).
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).
