@@ -154,7 +154,8 @@ constructor(
                 var armour = spec.npc.flatArmour
                 if (hook != null && hit.isFromPlayer) {
                     val player = hit.sourceUid?.let { PlayerUid(it).resolve(players) }
-                    val ask = BossHitOnHimEvent(npc, player, hook, hit.type, hit.damage, armour)
+                    val ask =
+                        BossHitOnHimEvent(npc, player, hook, hit.type, hit.damage, armour, spec.npc.hitHookRaises, hit::isSecondaryObj)
                     eventBus.publish(ask)
                     if (!ask.answered) logger.error { "hit_hook '$hook' of ${npc.type.internalName}: no script answered its BossHitOnHimEvent" }
                     hit.damage = ask.damage
