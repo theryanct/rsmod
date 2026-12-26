@@ -51,6 +51,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcHuntRules
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.map.collision.isWalkBlocked
@@ -59,6 +60,7 @@ import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * The Blood Moon (specs/blood_moon.toml, moons/MoonsOfPeril.kt, moons/BloodMoon.kt) in her chamber, spawned by the arena
@@ -104,8 +106,11 @@ class BloodMoonFightTest {
     fun GameTestState.`each hit of her three that gets through heals her 1x, 2x and 3x within 30-50`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = enter(deps)
+            val fight = fight(boss)
             fun healed(index: Int, damage: Int, accurate: Boolean = true): Int {
                 boss.hitpoints = LOW
+                // Each hit counts as one of her attacks and moves the glyph every two: back on it before each.
+                player.placeAt(script().glyph(fight))
                 val event = BossHitLandsEvent(boss, player, MoonsOfPerilScript.GLYPH_HOOK, index, accurate)
                 eventBus.publish(event)
                 check(event.answered) { "nobody answered her landing" }
@@ -132,17 +137,32 @@ class BloodMoonFightTest {
             check(taken(boss, HitType.Magic) == 0) { "a magic hit hurt her in her Blood Rain" }
             // Standing still: blood falls on the player's tile, and its pool hurts them and heals her.
             val stand = open()
+            // The tile before any pool lies on it: a blocked map tile, not a pool, if this already fails.
+            allocZoneCollision(stand)
+            player.placeAt(stand)
+            val before = deps.collision[stand.x, stand.z, stand.level]
+            check(stand !in script().bloodPools(fight)) { "a pool already lies on $stand" }
+            check(before and FLOOR_BLOCKS == 0) { "$stand is blocked before any pool: flags 0x${before.toString(16)}" }
             boss.hitpoints = LOW
             var hurt = false
+            var pooled = 0
             repeat(RAIN_WATCH) {
                 player.placeAt(stand)
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 advance(ticks = 1)
                 if (player.hitpoints < PLAYER_HP) hurt = true
+                if (stand in script().bloodPools(fight)) {
+                    pooled++
+                    val flags = deps.collision[stand.x, stand.z, stand.level]
+                    check(flags and FLOOR_BLOCKS == 0) {
+                        "a pool's loc blocks its tile: flags 0x${flags.toString(16)}, before 0x${before.toString(16)}"
+                    }
+                    check(!deps.collision.isWalkBlocked(stand)) { "a pool's loc blocks its tile (isWalkBlocked)" }
+                }
             }
             check(hurt) { "no pool hurt the player standing still" }
             check(boss.hitpoints > LOW) { "the pools' hits never healed her: ${boss.hitpoints}" }
-            check(!deps.collision.isWalkBlocked(stand)) { "a pool's loc blocks its tile" }
+            check(pooled > 0) { "no pool ever lay on the player's tile" }
             // Kept off every pool: she is chipped (never below 1).
             special(fight, full = true)
             boss.hitpoints = LOW
@@ -262,7 +282,8 @@ class BloodMoonFightTest {
     /**
      * The jaguar never hunts or bites on its own (its cleave is the special's): the world's aggressive_npcs.tsv gives it
      * a melee hunt (WikiAggression, not loaded here: the test sets that rule), and a player of combat level 80 or lower
-     * (twice its 40) stands beside it the whole special.
+     * (twice its 40) stands on the tile in front of one the whole special. Each tick no jaguar takes a mode (a hunt's
+     * target is an OpPlayer mode), and none hits the player.
      */
     @Test
     fun GameTestState.`a jaguar never hunts, even with the world's melee hunt rule`() =
@@ -280,12 +301,21 @@ class BloodMoonFightTest {
                 val slots = jaguars.map { it.slotId }.toSet()
                 var bites = 0
                 PlayerHitModifiers.register { if (isFromNpc && sourceSlot in slots) bites++ }
-                val beside = open()
+                // Next to the first jaguar: the tile in front of it (its cleave's first, the special's own hit, hers).
+                val beside = script().jaguarCleaveOf(fight, 0).first()
+                val next = jaguars.first()
+                check(beside.chebyshevDistance(next.coords) <= next.type.size) { "$beside isn't next to the jaguar at ${next.coords}" }
+                var ticks = 0
                 while (script().jaguarCounts(fight, player) != null) {
                     player.placeAt(beside)
                     player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                     advance(ticks = 1)
+                    ticks++
+                    for (jaguar in jaguars) {
+                        check(jaguar.mode == null || jaguar.mode == NpcMode.None) { "tick $ticks: a jaguar took mode ${jaguar.mode}" }
+                    }
                 }
+                check(ticks > 0) { "the special ended at once" }
                 check(bites == 0) { "the jaguars hit the player $bites times on their own" }
             } finally {
                 PlayerHitModifiers.restore(hits)
@@ -431,6 +461,8 @@ class BloodMoonFightTest {
     private companion object {
         const val MAIN = "pmoon_boss_blood_moon"
         const val JAGUAR = "pmoon_boss_jaguar"
+        /** The flags that stop a step onto a tile's floor (the route finder's FLOOR_BLOCKED, and a loc). */
+        const val FLOOR_BLOCKS = CollisionFlag.BLOCK_WALK or CollisionFlag.GROUND_DECOR or CollisionFlag.LOC
         const val SUBDUED = "pmoon_boss_blood_dead"
         const val BLUE_SUBDUED = "pmoon_boss_blue_dead"
         /** npc_djinn_03_combo, npc_djinn_03_idle (the rig has no block seq), npc_djinn_03_ending (seq.sym). */

@@ -54,8 +54,8 @@ class BloodMoonRouteTest {
 
     /**
      * Her spec's arena box (specs/blood_moon.toml [[1373,9612],[1407,9652]]) on the real map: every tile walkable from
-     * her entry landing is inside it (her chamber is closed, its stairs' tiles at 1407 its east edge), and nothing
-     * walkable from the antechamber reaches into it. The map read's fill: 583 tiles, x 1375-1407, z 9615-9649.
+     * her entry landing is inside it (her chamber is closed, the stairs' tile 1406,9632 in it), and nothing
+     * walkable from the antechamber reaches into it. On the real map: 355 tiles, x 1381-1406, z 9621-9643.
      */
     @Test
     fun GameTestState.`her chamber is closed and inside her spec's arena box`() {

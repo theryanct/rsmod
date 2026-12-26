@@ -79,8 +79,8 @@ params = { chain = true, hits = [
 ] }
 
 [arena]
-# Her chamber, read from the cache map (its walls closed around a fill from her landing: x 1375-1407, z 9615-9649,
-# level 0, the stairs' tiles at 1407 its east edge; BloodMoonRouteTest checks it on the real map); her 5x5 at
+# Her chamber, on the real map's collision (BloodMoonRouteTest: 355 tiles walkable from her landing, x 1381-1406,
+# z 9621-9643, level 0, closed; nothing from the antechamber reaches the box); her 5x5 at
 # 1390,9630 (the Wiki's map pin 1392,9632 is its middle). In by the blood statue's Use (1410,9631) in the Neypotzli
 # antechamber: it lands the player at 1390,9628 (the Shortest Path table's statue rows). Out by the stairs'
 # Quick-escape (1407,9631-9633, used from 1406; the generated loc_transports.tsv rows to the antechamber,

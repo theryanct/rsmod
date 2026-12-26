@@ -290,7 +290,8 @@ constructor(
             return
         }
         if (now - fight.movedAt < GRACE_TICKS) return
-        player.queueHit(fight.npc, 1, HitType.Typeless, fighter.burn)
+        val sent = player.queueHit(fight.npc, 1, HitType.Typeless, fighter.burn)
+        if (sent.damage > 0 && fight.moon == Moon.Blood) blood.damageTaken(fight, player)
         fighter.burn = (fighter.burn * 2).coerceAtMost(BURN_MAX)
         curse(fight, player, 1)
     }
@@ -387,6 +388,10 @@ constructor(
 
     /** The jaguars of her running Blood Jaguar. */
     public fun jaguarsOf(fight: Fight): List<Npc> = blood.specialOf(fight)?.jaguars?.map { it.npc }.orEmpty()
+
+    /** The tiles the [index]th jaguar of [jaguarsOf] cleaves, in front of it (tests). */
+    public fun jaguarCleaveOf(fight: Fight, index: Int): List<CoordGrid> =
+        blood.specialOf(fight)?.jaguars?.getOrNull(index)?.cleave.orEmpty()
 
     /** Her running special's age at its last tick (null: none running). */
     public fun bloodAge(fight: Fight): Int? = blood.specialOf(fight)?.lastAge

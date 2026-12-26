@@ -100,12 +100,12 @@ internal class BloodMoonSpecials(
     fun ScriptContext.bind() {
         onEvent<BossHitOnHimEvent> { if (name == BloodMoon.HIT_HOOK) hitOnHer(this) }
         // A jaguar never answers back (its cleave is the special's), and is never killed: as a hit is queued its health
-        // is topped up above every hit still to land on it (so 100 or more in one tick never kills it either).
+        // is topped up above every hit still to land on it, with room (so 100 or more in one tick never kills it).
         onNpcQueue(MoonNpcs.jaguar, queues.com_retaliate_player) {}
         onModifyNpcHit(MoonNpcs.jaguar) {
             val pending = (unlanded[npc] ?: 0) + max(0, hit.damage)
             unlanded[npc] = pending
-            npc.hitpoints = maxOf(npc.hitpoints, npc.baseHitpointsLvl, pending + 1)
+            npc.hitpoints = maxOf(npc.hitpoints, npc.baseHitpointsLvl, pending + JAGUAR_SPARE_HP)
         }
         onNpcHit(MoonNpcs.jaguar) {
             val left = (unlanded[npc] ?: 0) - max(0, hit.damage)
@@ -148,9 +148,16 @@ internal class BloodMoonSpecials(
         if (player.hitpoints <= 0) return 0
         val sent = player.queueHit(fight.npc, 1, HitType.Typeless, random.of(1, max))
         heal(fight, sent.damage * times)
-        // Damage taken lets a jaguar's hits restore again (Wiki "Blood jaguar": past 20, "unless more damage is taken").
-        if (sent.damage > 0) specials[fight]?.restored?.remove(player)
+        if (sent.damage > 0) damageTaken(fight, player)
         return sent.damage
+    }
+
+    /**
+     * [player] took damage in [fight] (hers, or the glyph's burn): a jaguar's hits restore again (Wiki "Blood jaguar":
+     * past 20, "unless more damage is taken").
+     */
+    fun damageTaken(fight: MoonsOfPerilScript.Fight, player: Player) {
+        specials[fight]?.restored?.remove(player)
     }
 
     /** Her `hit_hook`: in Blood Rain she is gone, and nothing hurts her. */
@@ -270,6 +277,8 @@ internal class BloodMoonSpecials(
             npcRepo.add(npc, special.endsAt + JAGUAR_EXTRA_TICKS)
             // No hunt of its own (the world's aggressive_npcs.tsv row would hunt and bite): its cleave is the special's.
             npc.setHunt(0)
+            // No regen: it would step a topped-up health back down toward full, under the hits still to land.
+            npc.regenClock = Int.MAX_VALUE
             npc.noneMode()
             npc.faceSquare(cleave.first())
             special.jaguars += Jaguar(npc, cleave)
@@ -346,6 +355,8 @@ internal class BloodMoonSpecials(
     companion object {
         /** Estimate: the ticks from her Blood Jaguar's start to its first pool set (her sap and the jaguars first). */
         const val JAGUAR_FIRST: Int = 2
+        /** A jaguar's health kept above the damage still to land on it: room to spare (never 0 after it lands). */
+        const val JAGUAR_SPARE_HP: Int = 10
         /** Estimates: how long a jaguar may outlive the special before it is removed; tries to place the rain's pools. */
         const val JAGUAR_EXTRA_TICKS: Int = 4
         const val RAIN_TRIES: Int = 200
