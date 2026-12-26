@@ -49,6 +49,11 @@ ds2_hammers = ["hammer", "imcando_hammer"]
 "Dallas Jones" = "dallas_jones"
 "Jardric" = "jardric"
 "Bob" = "death_growncat_black_child"
+# The vault scene ("Talking to either in the vault"): Bob speaks for "Both"; the voice is the cutscene Zorgoth.
+"Both" = "death_growncat_black_child"
+"Mysterious Voice" = "zorgoth_cutscene"
+"Dragonkin" = "zorgoth_cutscene"
+"Zorgoth" = "zorgoth_vault"
 
 # Alec Kincade, outside the Myths' Guild: the start, then how things progress.
 
@@ -1059,6 +1064,85 @@ then = ["mes:You need a hammer to work the metal with."]  # Authored (not Wiki).
 [[interact.rules]]
 when = ["state=130"]
 then = ["hook:remake_key"]
+
+# The Ultimate Weapon (ds2 135 -> 155): the dragon key into the Ancient Doors under Lithkren (Wiki: "place the key into
+# it", the key stays in the doors), the vault, and the scene. Ryan's call (12-09): long cutscenes are dialogue +
+# teleports. The scene's halves split at Bob's "We'd better go!" (until / from); a relog at 150 puts Bob and Jardric
+# back (Ds2Vault.kt).
+
+[[spawns]]
+key = "ds2_bob_escaped"
+npc = "death_growncat_black_child"
+at = [3548, 10480, 0]
+lifetime = 100000
+
+[[spawns]]
+key = "ds2_jardric_escaped"
+npc = "jardric_lithkren"
+at = [3550, 10480, 0]
+lifetime = 100000
+
+[[interact]]
+loc = "ds2_lithkren_dungeon_vault_door_unlockable"
+op = "Unlock"
+
+[[interact.rules]]
+when = ["state=135", "carries:dragonkin_key"]
+then = ["take:dragonkin_key", "set_state:140", "mes:You place the key into the doors. They slowly grind open."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["mes:You need the dragon key to open these doors."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_lithkren_dungeon_vault_door_unlockable"
+use = ["dragonkin_key"]
+
+[[interact.rules]]
+when = ["state=135", "carries:dragonkin_key"]
+then = ["take:dragonkin_key", "set_state:140", "mes:You place the key into the doors. They slowly grind open."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["mes:You need the dragon key to open these doors."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_lithkren_dungeon_vault_door_complete"
+op = "Enter"
+
+[[interact.rules]]
+when = ["state>=140"]
+then = ["tele:1566,5060,0"]
+
+[[interact]]
+loc = "ds2_lithkren_vault_door"
+op = "Enter"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["tele:3551,10422,0"]
+
+# "Talking to either in the vault", to Bob's "We'd better go!"; then outside with Bob and Jardric, Dallas lost.
+[[talk]]
+npcs = ["dallas_jones_vault"]
+wants = ["state in 140..149"]
+
+[[talk.rules]]
+when = ["state in 140..149"]
+section = "Talking to either in the vault"
+until = "We'd better go!"
+then = ["set_state:150", "tele:3548,10478,0", "spawn:ds2_bob_escaped", "spawn:ds2_jardric_escaped"]
+
+# Outside: the rest of the scene, then Bob and Jardric depart for help (see King Roald).
+[[talk]]
+npcs = ["death_growncat_black_child", "jardric_lithkren"]
+wants = ["state=150"]
+
+[[talk.rules]]
+when = ["state=150"]
+section = "Talking to either in the vault"
+from = "What's happening?"
+then = ["set_state:155", "despawn:ds2_bob_escaped", "despawn:ds2_jardric_escaped"]
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).

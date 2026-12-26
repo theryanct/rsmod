@@ -204,6 +204,12 @@ public data class QuestSpec(
         val marks: Map<String, List<String>> = emptyMap(),
         /** Start [section] at its one line saying this (a resume point); refused on no or two matches. */
         val from: String? = null,
+        /**
+         * Stop [section] after its one top-level line saying this (opt-in): a scene that breaks part-way, its
+         * rest picked up by a later talk's [from]. Refused on no or two matches, inside a menu or branch, or
+         * with [from].
+         */
+        val until: String? = null,
     )
 
     public data class After(val ifAll: List<String>, val actions: List<String>)
@@ -477,6 +483,7 @@ public object QuestSpecs {
                 val marks = (r["marks"] as? Map<String, Any?>).orEmpty().mapValues { (_, v) -> v.asStrings() }
                 if ("marks" in r && r["marks"] !is Map<*, *>) throw QuestSpecException("[[talk.rules]] marks must be a table")
                 if ("from" in r && r["from"] !is String) throw QuestSpecException("[[talk.rules]] from must be a string")
+                if ("until" in r && r["until"] !is String) throw QuestSpecException("[[talk.rules]] until must be a string")
                 QuestSpec.TalkRule(
                     whenAll = r.strings("when"),
                     start = r["start"] as? Boolean ?: false,
@@ -486,6 +493,7 @@ public object QuestSpecs {
                     authored = authored,
                     marks = marks,
                     from = r["from"] as? String,
+                    until = r["until"] as? String,
                 )
             }
         if ("wants" in t && (t["wants"] !is List<*> || t.strings("wants").isEmpty())) {
@@ -498,7 +506,8 @@ public object QuestSpecs {
 
     /**
      * Resume points against the quest's dialogue: each `marks` line is said by the rule's section,
-     * each `from` line exactly once (no match would start nowhere, two would start at a guess).
+     * each `from` line exactly once (no match would start nowhere, two would start at a guess), each `until` line
+     * exactly once and among the section's own (top-level) lines.
      */
     public fun resumeErrors(spec: QuestSpec, dialogue: QuestDialogue): List<String> {
         val errors = ArrayList<String>()
@@ -509,6 +518,14 @@ public object QuestSpecs {
             val section = rule.section ?: continue
             for (line in rule.marks.keys) {
                 if (dialogue.lineCount(section, line) == 0) errors += "$where marks '$line': section \"$section\" has no such line"
+            }
+            rule.until?.let { until ->
+                val n = dialogue.lineCount(section, until)
+                if (n != 1) {
+                    errors += "$where until '$until': section \"$section\" says it $n times (needs exactly 1)"
+                } else if (dialogue.topLevelCount(section, until) != 1) {
+                    errors += "$where until '$until': the line is inside a menu or branch of \"$section\" (needs a top-level line)"
+                }
             }
             val from = rule.from ?: continue
             val n = dialogue.lineCount(section, from)
@@ -575,9 +592,10 @@ public object QuestSpecs {
                     after.actions.forEach { action(it, "$where.after") }
                 }
                 if (rule.section != null && rule.authored != null) errors += "$where: section and authored both set"
-                if ((rule.marks.isNotEmpty() || rule.from != null) && rule.section == null) {
-                    errors += "$where: marks and from need a section"
+                if ((rule.marks.isNotEmpty() || rule.from != null || rule.until != null) && rule.section == null) {
+                    errors += "$where: marks, from and until need a section"
                 }
+                if (rule.from != null && rule.until != null) errors += "$where: from and until both set (not built)"
                 for ((line, actions) in rule.marks) {
                     if (actions.isEmpty() || actions.any { !Regex("set_state:\\d+").matches(it) }) {
                         errors += "$where: marks '$line' may only set_state:<n> (a resume point moves the stage, nothing else)"

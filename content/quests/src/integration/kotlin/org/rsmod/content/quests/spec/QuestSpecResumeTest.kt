@@ -12,7 +12,8 @@ import org.rsmod.content.quests.twilightspromise.TwilightsPromise
 /**
  * Resume points (`marks`, `from`), opt-in: the loader refuses a marks line its section doesn't say, a from line it
  * says no times or twice, marks that do more than move the stage, and either one without a section. [QuestDialogue.from]
- * picks a section up at its line as the section itself would have gone on.
+ * picks a section up at its line as the section itself would have gone on. `until` (a scene that breaks part-way) stops
+ * after a top-level line said once; it is refused inside a menu, without a section or with `from`.
  */
 class QuestSpecResumeTest {
     private val dialogue = QuestDialogue.load(TwilightsPromise::class.java, "twilights_promise")
@@ -91,5 +92,37 @@ class QuestSpecResumeTest {
         assertEquals("Indeed.", started.last())
         assertTrue("Er... I'll leave you to it." !in started) { started.toString() }
         assertTrue("Is this the one?" !in started) { started.toString() }
+    }
+
+    @Test
+    fun `an until line said once at the top is fine, said nowhere, twice or inside a menu is refused`() {
+        assertEquals(emptyList<String>(), QuestSpecs.resumeErrors(spec("$twins\nuntil = \"You killed him!\""), dialogue))
+        val none = QuestSpecs.resumeErrors(spec("$twins\nuntil = \"Farewell.\""), dialogue)
+        assertTrue(none.singleOrNull()?.contains("says it 0 times") == true) { none.toString() }
+        val twice = QuestSpecs.resumeErrors(spec("section = \"Talking to Metzli, Teokan of Ranul\"\nuntil = \"Farewell.\""), dialogue)
+        assertTrue(twice.singleOrNull()?.contains("says it 2 times") == true) { twice.toString() }
+        // Said once, but under an option: stopping there would cut the menu in half.
+        val nested =
+            QuestSpecs.resumeErrors(
+                spec("section = \"Talking to either Ennius or Furia Tullus\"\nuntil = \"Hey I recognise you two! You were part of the delegation to Varrock!\""),
+                dialogue,
+            )
+        assertTrue(nested.singleOrNull()?.contains("inside a menu or branch") == true) { nested.toString() }
+    }
+
+    @Test
+    fun `until needs a section and can't be set with from`() {
+        val bare = assertThrows<QuestSpecException> { spec("then = [\"set_state:34\"]\nuntil = \"You killed him!\"") }
+        assertTrue("need a section" in bare.message.orEmpty()) { bare.message.orEmpty() }
+        val both = assertThrows<QuestSpecException> { spec("$twins\nfrom = \"Velam, step forward.\"\nuntil = \"You killed him!\"") }
+        assertTrue("from and until both set" in both.message.orEmpty()) { both.message.orEmpty() }
+    }
+
+    @Test
+    fun `until stops the section after its line`() {
+        val texts = dialogue.until("Talking to the Tullus twins (2)", "You killed him!").mapNotNull { (it as? QuestDialogue.Node.Line)?.text }
+        assertEquals("You killed him!", texts.last())
+        assertTrue("Velam, step forward." in texts) { texts.toString() }
+        assertTrue("Alright, I'll go and see Regulus." !in texts) { texts.toString() }
     }
 }

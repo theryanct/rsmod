@@ -179,6 +179,9 @@ One block per npc group: `npcs = [...]` (cache; every multinpc child that carrie
   - `from = "<line>"` (extension 7): run `section` from this line on (it, its following lines, then
     outward what follows each enclosing branch). The line must be in the section exactly once. For the
     Transcript's "Talking ... after starting ..." resumes of a chat that was closed part-way.
+  - `until = "<line>"` (2026-12-26): run `section` up to and including this line, then stop: a scene that
+    breaks part-way (a teleport, a new place), its rest picked up by a later talk's `from`. The line must be
+    one of the section's own (top-level) lines, said once; not with `from`, and only on a rule with `section`.
   - `authored = { mood = "happy", text = "..." }`: a line the Wiki has none for, instead of
     `section` (`# Authored (not Wiki).`). Only for post-quest chatter.
 - `[talk.conditions]`: transcript `cond` text → predicate (the dialogue's branch lines).
@@ -302,4 +305,6 @@ symbols are on different decks).
   (QuestSpecs.resumeErrors). Hooks get `onLine`.
 - 5 (2026-12-26, extension 8): additive. `[[kills]]` (an npc death credits its hero: var actions at once, then lines);
   hooks `rewrite("[token]")` (a transcript placeholder; bind fails on a token in no line) and `action("name", ClickedLoc)` (an action
-  that takes the clicked loc; bind fails when one runs from anything but an `[[interact]]` loc rule).
+  that takes the clicked loc; bind fails when one runs from anything but an `[[interact]]` loc rule). Talk rules' `until`
+  (stop a section after one of its own lines; refused on no or two matches, inside a menu, with `from` or without a
+  section).

@@ -404,7 +404,7 @@ constructor(
                     chatNpc(mood, authored.text)
                 }
             } else if (section != null) {
-                runQuestSection(npc, bound.dialogue, section, hooks, bound.speakers, from = rule.from)
+                runQuestSection(npc, bound.dialogue, section, hooks, bound.speakers, from = rule.from, until = rule.until)
             }
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             if (consumed) {
