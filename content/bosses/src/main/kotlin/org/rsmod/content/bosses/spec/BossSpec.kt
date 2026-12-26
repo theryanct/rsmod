@@ -136,6 +136,11 @@ public data class SpecNpc(
      * Null = none.
      */
     val hitHook: String? = null,
+    /**
+     * `hit_hook_raises`: his `hit_hook` may also raise a hit above its roll (the Leviathan's wound doubles magic). Only
+     * with `hit_hook`. False = the hook may only lower it.
+     */
+    val hitHookRaises: Boolean = false,
 ) {
     /** [main] and [spawnsAs]: the base npcs fought as this boss. */
     val fought: List<String>
@@ -280,6 +285,7 @@ public object BossSpecFiles {
             "blue_moon",
             "eclipse_moon",
             "blood_moon",
+            "leviathan",
             "zulrah",
         )
 
@@ -425,6 +431,9 @@ public object BossSpecLoader {
                     flatArmour = (npc["flat_armour"] as? Number)?.toInt(),
                     hitHook =
                         npc["hit_hook"]?.let { it as? String ?: throw BossSpecException("[npc] hit_hook names one of his hooks: $it") },
+                    hitHookRaises =
+                        npc["hit_hook_raises"]?.let { it as? Boolean ?: throw BossSpecException("[npc] hit_hook_raises is true or false: $it") }
+                            ?: false,
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),

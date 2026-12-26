@@ -10670,6 +10670,64 @@ main	4695	100	100	0	102564	1000000	# mistrune (Wiki 8/100, of 78)
 main	562	100	100	0	115385	1000000	# chaosrune (Wiki 9/100, of 78)
 main	566	666	666	0	25641	1000000	# soulrune (Wiki 2/100, of 78)
 
+# The Leviathan (post-quest, npc 12214), by hand from Wiki "The Leviathan" ===Mechanics===: "Roll 1/96 for the
+# tradeable unique drop table. If unsuccessful, roll 1/53 for the awakener's orb. If unsuccessful, roll 1/25 for
+# scarred tablet. If unsuccessful, roll 1/200 for smoke quartz. If unsuccessful, roll 1/5 for the supply drop table."
+# The unique table: "a 1/8 chance to get a piece of the Virtus robes (then a separate 1/3 roll ...), a 3/8 chance to
+# get a single vestige roll (each roll will drop a gold ring until the final roll which guarantees the vestige), a 3/8
+# chance for a chromium ingot, and a 1/8 chance for the Leviathan's lure". Known differences (as Duke Sucellus's): the
+# supplies are one of the three, not all three together; the vestige roll's hidden count; the tablet's and smoke
+# quartz's first-drop rules; clues are four rolls of 1/160 (clue_drops.tsv). The Wiki's aether catalyst (1/100 of the
+# standard table) has no obj in our cache: left out, the other 77 shares kept in their proportions (of 77).
+table	12214	# The Leviathan
+sharedref	leviathanunique	10417	1000000	# 1/96 unique table
+main	28334	1	1	0	18671	1000000	# dt2_awakeners_orb (1/53 of the rest)
+main	28332	1	1	0	38836	1000000	# leviathan_tablet (1/25 of the rest)
+main	28274	1	1	0	4660	1000000	# smoke_quartz (1/200 of the rest)
+sharedref	leviathansupply	185483	1000000	# 1/5 of the rest: supplies
+sharedref	leviathanstandard	741933	1000000	# the rest: the standard table
+
+shared	leviathanunique
+main	26241	1	1	0	41667	1000000	# virtus_mask (1/24)
+main	26243	1	1	0	41667	1000000	# virtus_top (1/24)
+main	26245	1	1	0	41666	1000000	# virtus_legs (1/24)
+main	1635	1	1	0	125000	1000000	# gold_ring (vestige roll 1 of 3) (3/24)
+main	1635	2	2	0	125000	1000000	# gold_ring (vestige roll 2 of 3) (3/24)
+main	28283	1	1	0	125000	1000000	# venator_vestige (vestige roll 3 of 3) (3/24)
+main	28276	1	1	0	375000	1000000	# chromium_ingot (9/24)
+main	28325	1	1	0	125000	1000000	# soulreaper_axe_lure (3/24)
+
+shared	leviathansupply
+main	139	1	1	0	333334	1000000	# 3doseprayerrestore (1/3; the Wiki drops all three together)
+main	171	1	1	0	333333	1000000	# 2doserangerspotion (1/3; the Wiki drops all three together)
+main	397	3	4	0	333333	1000000	# seaturtle (1/3; the Wiki drops all three together)
+
+shared	leviathanstandard
+main	440	57	85	1	12987	1000000	# iron_ore (Wiki 1/100, of 77)
+main	442	57	85	1	12987	1000000	# silver_ore (Wiki 1/100, of 77)
+main	453	195	292	1	103897	1000000	# coal (Wiki 8/100, of 77)
+main	444	67	101	1	103896	1000000	# gold_ore (Wiki 8/100, of 77)
+main	449	57	85	1	12987	1000000	# adamantite_ore (Wiki 1/100, of 77)
+main	451	27	40	1	25974	1000000	# runite_ore (Wiki 2/100, of 77)
+main	1607	25	38	1	12987	1000000	# sapphire (Wiki 1/100, of 77)
+main	1605	25	38	1	12987	1000000	# emerald (Wiki 1/100, of 77)
+main	1603	25	38	1	12987	1000000	# ruby (Wiki 1/100, of 77)
+main	1619	37	56	1	64935	1000000	# uncut_ruby (Wiki 5/100, of 77)
+main	1617	37	56	1	64935	1000000	# uncut_diamond (Wiki 5/100, of 77)
+main	19582	54	81	0	103896	1000000	# dragon_javelin_head (Wiki 8/100, of 77)
+main	21930	150	225	0	25974	1000000	# dragon_bolts_unfeathered (Wiki 2/100, of 77)
+main	9194	90	135	0	12987	1000000	# xbows_bolt_tips_onyx (Wiki 1/100, of 77)
+main	389	180	270	1	12987	1000000	# raw_mantaray (Wiki 1/100, of 77)
+main	13441	4	6	0	103896	1000000	# anglerfish (Wiki 8/100, of 77)
+main	882	63	94	0	12987	1000000	# bronze_arrow (Wiki 1/100, of 77)
+main	888	63	94	0	12987	1000000	# mithril_arrow (Wiki 1/100, of 77)
+main	890	63	94	0	12987	1000000	# adamant_arrow (Wiki 1/100, of 77)
+main	892	54	81	0	103896	1000000	# rune_arrow (Wiki 8/100, of 77)
+main	559	180	270	0	12987	1000000	# bodyrune (Wiki 1/100, of 77)
+main	557	180	270	0	12987	1000000	# earthrune (Wiki 1/100, of 77)
+main	4697	300	450	0	103896	1000000	# smokerune (Wiki 8/100, of 77)
+main	566	600	900	0	25974	1000000	# soulrune (Wiki 2/100, of 77)
+
 # Kraken: tools/drop-tables/wiki_drops_to_tsv.py on the Wiki page "Kraken" (wiki-cache), only this table taken.
 table	494	# Kraken
 main	1403	1	1	0	75	3208	# mystic_water_staff
