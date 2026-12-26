@@ -32,7 +32,7 @@ public object TeleportQuestGate {
             MagicUtilitySpells.ape_atoll_teleport.id to
                 Gate("Recipe for Disaster (Freeing King Awowogei)", { it.vars[TeleportQuestVarBits.rfd_awowogei] }, RFD_AWOWOGEI_COMPLETE),
             // Wiki: "This spell can only be cast after completion of Twilight's Promise." The quest
-            // isn't built: locked until it is. TODO(Twilight's Promise): sets vmq2.
+            // (content/quests twilightspromise) sets vmq2 to 50 when it completes.
             MagicUtilitySpells.civitas_teleport.id to
                 Gate("Twilight's Promise", { it.vars[TeleportQuestVarBits.twilights_promise] }, TWILIGHTS_PROMISE_COMPLETE),
         )
@@ -41,8 +41,7 @@ public object TeleportQuestGate {
     /**
      * Twilight's Promise's complete state: cache varbit `vmq2` end state 50 (tools/quest-check
      * quest_end_states.tsv, quest_twilightspromise). Gates Civitas illa Fortis Teleport (Wiki: "This
-     * spell can only be cast after completion of Twilight's Promise."). The quest isn't built, so
-     * nothing sets it yet and the spell can't be cast until it is.
+     * spell can only be cast after completion of Twilight's Promise."). The quest's completion sets it.
      */
     public const val TWILIGHTS_PROMISE_COMPLETE: Int = 50
 

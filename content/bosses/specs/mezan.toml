@@ -1,0 +1,44 @@
+# Mezan, the Colosseum knight of Twilight's Promise, in his spar. Format: SCHEMA.md ("Quest bosses"). The quest's part is
+# in content/quests, twilightspromise/TwilightsPromise.kt. [wiki]/[cache] keys are importer-owned.
+# The Wiki has no monster page for him (Knight of Varlamore (Children of the Sun), an Infobox NPC): his levels are the
+# cache's (vmq2_knight_6_combat). Wiki "Twilight's Promise": "he will start praying against the one currently being
+# used every four attacks. If no attack style is used 4 times in a row ... then he will never use protection prayers".
+# His lines as he prays are the Transcript's ("While fighting Mezan"), one at each switch in turn.
+# Authored (not Wiki): his attack (a sword slash, max 8, every 5 ticks) and his bonuses (0).
+key = "mezan"
+quest_boss = true
+display = "Mezan"
+wiki_page = "Twilight's_Promise"
+
+[npc]
+main = "vmq2_knight_6_combat"
+size = 1
+aggressive = true
+prayer_switch = { in_a_row = 4, say = ["Ralos will defend me!", "Ralos' light protects me!", "Shield me, Ralos!"] }
+
+[stats.normal]
+hitpoints = 100
+attack = 70
+strength = 70
+defence = 40
+magic = 20
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "slash"
+style = "melee_slash"
+max_hit = 8
+range = 1
+speed = 5
+anim = "human_sword_slash"

@@ -48,3 +48,6 @@ insearchofthemyreque	105	the quest's complete value: the Stranger's talk complet
 hisfaithfulservants	4	Quest Helper treats it like 2 (the same Barrows steps); no source for what sets it
 hisfaithfulservants	6	resume point of an interrupted hand-in (Wiki given-the-icon); ours restarts the talk, proven by HisFaithfulServantsPartsTest cut + logout (rsmod-backlog#1431)
 hisfaithfulservants	8	resume point of an interrupted hand-in (Wiki destroyed-the-icon); ours restarts the talk, proven by HisFaithfulServantsPartsTest cut + logout (rsmod-backlog#1431)
+twilightspromise	2	we never set it: Regulus Cento's first trip is its own varbit (vmq2_first_travel), and the twins go 0 -> 4
+twilightspromise	32	we never set it: the twins go 28 -> 34 in one talk once the letter is read; Quest Helper shows the same steps at 28-32
+twilightspromise	48	we never set it: the Prince goes 46 -> complete (50) in one talk; Quest Helper shows the same step at 46 and 48
