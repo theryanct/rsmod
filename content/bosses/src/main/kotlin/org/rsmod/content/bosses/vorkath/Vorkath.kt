@@ -109,6 +109,8 @@ constructor(
     public class Fight(public val npc: Npc, public val target: Player) {
         public var phase: Phase = Phase.None
         public var spawn: Npc? = null
+        /** The player his icy breath froze (the one he aimed it at), unfrozen when the spawn's phase ends. */
+        public var frozen: Player? = null
         /** The tick the phase began (the spawn's walk, the rapid fire's count). */
         public var since: Int = 0
         public val acid: MutableSet<CoordGrid> = HashSet()
@@ -153,8 +155,9 @@ constructor(
         onEvent<BossHitOnHimEvent> { if (name == HIT_HOOK) hitOnHim(this) }
         onEvent<NpcKilledEvent> { if (npc.type.internalName == MAIN) fights[npc]?.let { end(it) } }
         NpcAttackChoosers.register(SPAWN) { _, _ -> walkOnly }
+        // Crumble Undead's SpellHitEvent comes before its hit is queued (and so modified): the first landed cast kills.
         onModifyNpcHit(VorkathNpcs.spawn) {
-            if (npc in crumbled) {
+            if (npc in crumbled && hit.isSecondaryObj(objs.spell_crumble_undead)) {
                 crumbled -= npc
                 hit.damage = npc.hitpoints
             }
@@ -198,9 +201,14 @@ constructor(
     }
 
     private fun clearPhase(fight: Fight) {
-        fight.spawn?.let { if (it.isSlotAssigned) runCatching { npcRepo.del(it, Int.MAX_VALUE) } }
+        // A killed spawn is left to its death queue (its death anim, then its removal); a live one goes now.
+        fight.spawn?.let {
+            crumbled -= it
+            if (it.isSlotAssigned && it.hitpoints > 0) runCatching { npcRepo.del(it, Int.MAX_VALUE) }
+        }
         fight.spawn = null
-        if (fight.phase == Phase.Zombie) fight.target.unfreeze(clearImmunity = true)
+        fight.frozen?.let { if (it.isSlotAssigned) it.unfreeze(clearImmunity = true) }
+        fight.frozen = null
         for (pool in fight.pools) runCatching { locRepo.del(pool, Int.MAX_VALUE) }
         fight.pools.clear()
         fight.acid.clear()
@@ -259,13 +267,17 @@ constructor(
 
     /* The zombified spawn */
 
-    private fun zombie(npc: Npc, target: Player) {
+    private fun zombie(npc: Npc, hookTarget: Player) {
         val fight = fights[npc] ?: return
+        // His fight is with the player who woke him: the spawn's phase (its walk, the freeze, its end) is theirs.
+        val target = fight.target
+        if (hookTarget !== target || !here(target)) return
         clearPhase(fight)
         fight.phase = Phase.Zombie
         fight.since = clock.cycle
         BossAttackLimits.limit(npc, emptySet())
         target.freeze(ZOMBIE_TICKS, source = npc, immunityTicks = 0, range = ARENA_REACH)
+        fight.frozen = target
         val at = spawnTile(npc, target)
         worldRepo.projAnim(npc, at, VorkathSpots.spawn_travel, projanims.magic_spell)
         val spawn = Npc(npcTypes[VorkathNpcs.spawn], at)
@@ -316,8 +328,10 @@ constructor(
 
     /* The acid and rapid fire */
 
-    private fun acid(npc: Npc, target: Player) {
+    private fun acid(npc: Npc, hookTarget: Player) {
         val fight = fights[npc] ?: return
+        val target = fight.target
+        if (hookTarget !== target || !here(target)) return
         clearPhase(fight)
         fight.phase = Phase.Acid
         fight.since = clock.cycle
@@ -327,7 +341,8 @@ constructor(
         for (tile in poolTiles(npc, target)) {
             worldRepo.projAnim(npc, tile, VorkathSpots.acid_travel, projanims.magic_spell)
             fight.acid += tile
-            fight.pools += locRepo.add(tile, loc, RAPID_TICKS + ACID_EXTRA_TICKS, LocAngle.West, LocShape.CentrepieceStraight)
+            // clearPhase takes them when the rapid fire ends; their own lifetime is only the fallback.
+            fight.pools += locRepo.add(tile, loc, RAPID_TICKS + 1, LocAngle.West, LocShape.CentrepieceStraight)
         }
     }
 
@@ -413,7 +428,6 @@ constructor(
         public const val RAPID_MAX: Int = 41
         public const val ACID_MAX: Int = 10
         public const val RAPID_TICKS: Int = 25
-        public const val ACID_EXTRA_TICKS: Int = 4
         public const val ACID_POOLS: Int = 40
         public const val ACID_RADIUS: Int = 8
 

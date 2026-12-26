@@ -207,6 +207,21 @@ player's Hitpoints level (not of what is left), where that is lower; each end by
 | `stand_ins` | [table] | `[{ from = "<multiloc>", into = "<its child>", at = [x,z,l] }, ..]`: at startup (and on each login) the placed multiloc `from` at `at` becomes its child `into`, same angle and shape, for good. Without `from`, `into` is placed at `at` (a centrepiece, `angle` 0-3, default 0) where the game places it only in an instance (Amoxliatl's exit barriers). For a loc on the way in whose option the cache only shows past a quest that isn't built (Vardorvis's rocks and the Stranglewood rowboat, DT2): every player sees it and no quest varbit is written. Each comes out when its quest is built. Read from every spec, with an arena `area` or not: a spec without one (the demonic gorillas, world spawns) has an `[arena]` holding only its stand-ins, and places those and nothing else. A swap two specs list is placed once. |
 | `notices` | [table] | `[{ loc, op, say } or { loc, op, scoreboard, awakened }, ..]`: an option of a loc by the arena that is neither way in nor out. `say`: one line (Authored). `scoreboard`: opens that `<boss>_scoreboard` interface with the player's kill count; deaths and best times aren't kept ("-") and the global column is the player's own. `awakened = true`: the Awakened column, 0. The label must be one of the loc's options (boot fails otherwise). |
 | `cannon` | bool | Whether a cannon can be set up; the message comes from the Wiki. |
+| `refuse` | table | `{ varbit, from, until, message }`: the entry's refusal (toolkit `BossTravel`). While the player's `varbit` is in the range the entry gives `message` and nothing else; it only reads, no value is written (Vorkath's chunks while Dragon Slayer II's own Vorkath waits). A varbit range: `from` included, `until` not, either may be left out (no bound that side), not both; an empty range is refused. Needs an `entry`. The varbit must exist (boot fails otherwise). |
+| `travel` | [[arena.travel]] | The way to a boss across water (toolkit `BossTravel`), one row per npc or loc option; see below. A spec without rows behaves as before. |
+
+### `[[arena.travel]]` (person)
+Each row is a claim on the option (OpInterceptors): nothing is bound to the npc or loc, so a quest's own handler of it keeps working where the row yields.
+
+| key | type | meaning |
+|---|---|---|
+| `npcs` | [npc] | The npcs whose option it is (a multinpc's base may be listed: its forms' option counts). One of `npcs`, `loc`. |
+| `loc` | loc | The loc whose option it is (a multiloc's base: its form's option). One of `npcs`, `loc`. |
+| `op` | string | The option's label; it must be on the npcs (in one slot) or the loc (boot fails otherwise). |
+| `to` | `[x,z,l]` | Where the option takes the player. |
+| `offer` | string | An npc row's line before the trip, then `options`: two lines, the first goes, the second stays. Without it the option goes at once. |
+| `options` | [string] | The two answers to `offer` (needs `offer`). |
+| `unless` | [table] | Varbit ranges (as `refuse`'s, without `message`): while every one holds the row yields, and the option is whatever else binds it (a quest that still wants the npc). Each varbit must exist (boot fails otherwise). |
 
 ## `[top_damage_reward]` (person; a boss whose players share a reward by damage: the Gemstone Crab)
 | key | type | meaning |

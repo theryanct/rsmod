@@ -33961,6 +33961,9 @@ freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Zombified Spa
 npc = 'vorkath_spawn'
 examine = 'Nasty looking thing.'
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Zombified Spawn)
+# Wiki Zombified spawn infobox: elemental weakness Fire, 50%.
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'ds2_golem_melee'

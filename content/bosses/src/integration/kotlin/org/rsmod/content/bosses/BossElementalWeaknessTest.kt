@@ -60,6 +60,7 @@ class BossElementalWeaknessTest {
                 Triple("araxxor", CombatSpellAttributes.FireSpell, 50),
                 Triple("vorkath", CombatSpellAttributes.FireSpell, 40),
                 Triple("vorkath_sleeping", CombatSpellAttributes.FireSpell, 40),
+                Triple("vorkath_spawn", CombatSpellAttributes.FireSpell, 50),
             ) +
                 listOf("1_melee", "1_ranged", "1_magic", "2_melee", "2_ranged", "2_magic").map {
                     Triple("mm2_demon_gorilla_$it", CombatSpellAttributes.WaterSpell, 35)

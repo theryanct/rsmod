@@ -58,6 +58,7 @@ damage_percent = 125
 
 # "it can't use melee unless the player is standing next to it": beside him (the toolkit's melee; a diagonal tile is
 # out of it, as melee_reach can't go with his between_attacks specials). Infobox: attack speed 5 for every attack.
+# Its weight 3: an estimate (Mod Ash's weightings name only magic and ranged).
 [[attacks]]
 name = "melee"
 style = "melee_slash"
@@ -179,8 +180,8 @@ effect = "dragonfire"
 effect = "hook"
 params = { name = "vorkath_venom" }
 
-# The prayers go off as it is breathed, a tick or two before its impact (the toolkit's prayers_off; the Wiki: "upon
-# impact"). Its message: Authored (the Wiki quotes none).
+# "Deactivates all prayers upon impact": api/combat's Dragonfire does it as his purple fire lands (VorkathFire.CORRUPTING),
+# with an Authored message (the Wiki quotes none). His green and purple fires hit up to 5 less (Wiki "Dragonfire").
 [[specials]]
 name = "corrupting_dragonfire"
 trigger = { passive = true }   # Run by its [[attacks]] entry.
@@ -188,10 +189,6 @@ immediate = true
 
 [[specials.effects]]
 effect = "dragonfire"
-
-[[specials.effects]]
-effect = "prayers_off"
-params = { message = "Your prayers have been disabled!" }
 
 [[specials]]
 name = "bomb"
@@ -234,6 +231,46 @@ safe_logout = [2272, 4052, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 # Infobox: immunecannon = Yes (api/combat CannonImmuneNpcs too).
 cannon = false
+# Until Dragon Slayer II opens, the way to him is for every player, with no fee and no quest value written. Its numbers
+# are the quest's own (content/quests dragonslayer2, Ds2Ungael's ds2_frem TALKED 10 and DEFEATED 30, ARRIVAL 2278,4034
+# and RELLEKKA 2641,3696, with DragonSlayerII's ds2 KEYS 125 and FORGE 130), kept equal by VorkathStrictRouteTest.
+# Between Brundt's word and the quest's own Vorkath the chunks refuse: that Vorkath waits there. The line: Authored.
+refuse = { varbit = "ds2_frem", from = 10, until = 30, message = "Vorkath is waiting for you on the island; your quest comes first." }
+
+# Torfinn on the Rellekka docks: his Talk-to offers the trip (Authored lines), except while the quest wants him there
+# (at its keys, before the forge, with the Fremennik part begun); his "Ungael" where the cache shows it.
+[[arena.travel]]
+npcs = ["torfinn_rellekka", "torfinn_no_travel", "torfinn_travel_rellekka", "torfinn_collect_rellekka"]
+op = "Talk-to"
+to = [2278, 4034, 0]
+offer = "I can sail you to Ungael, if you want to face the dragon there."
+options = ["Take me to Ungael.", "Not now."]
+unless = [{ varbit = "ds2", from = 125, until = 130 }, { varbit = "ds2_frem", from = 10 }]
+
+[[arena.travel]]
+npcs = ["torfinn_travel_rellekka", "torfinn_collect_rellekka"]
+op = "Ungael"
+to = [2278, 4034, 0]
+
+# Torfinn on Ungael: his Talk-to offers the way back, except once the quest is at its keys; his "Rellekka" always.
+[[arena.travel]]
+npcs = ["torfinn_ungael", "torfinn_travel_ungael", "torfinn_collect_ungael"]
+op = "Talk-to"
+to = [2641, 3696, 0]
+offer = "Ready to sail back to Rellekka?"
+options = ["Yes, take me back.", "Not yet."]
+unless = [{ varbit = "ds2", from = 125 }]
+
+[[arena.travel]]
+npcs = ["torfinn_ungael", "torfinn_travel_ungael", "torfinn_collect_ungael"]
+op = "Rellekka"
+to = [2641, 3696, 0]
+
+# The Fremennik boat on Ungael's shore.
+[[arena.travel]]
+loc = "ungael_boat"
+op = "Travel"
+to = [2641, 3696, 0]
 
 [drops]
 table = "8061"

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.combat.DragonfireAttack
 import org.rsmod.api.combat.commons.npc.lastAttackingPlayerUid
 import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
@@ -18,12 +19,15 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.areas
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
@@ -32,8 +36,10 @@ import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.spells.events.SpellHitEvent
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.toolkit.BossArenaScript
@@ -51,10 +57,13 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Vorkath (specs/vorkath.toml, vorkath/Vorkath.kt) in his crater, spawned by its entry (on_entry), with the real
@@ -75,6 +84,9 @@ class VorkathFightTest {
     constructor(
         val npcs: NpcList,
         val index: AreaIndex,
+        val dragonfire: DragonfireAttack,
+        val hitModifier: NpcHitModifier,
+        val collision: CollisionFlagMap,
     )
 
     /**
@@ -230,13 +242,228 @@ class VorkathFightTest {
             check(boss.hitpoints == boss.baseHitpointsLvl) { "back with ${boss.hitpoints} of ${boss.baseHitpointsLvl}" }
         }
 
+    /**
+     * Wiki: "After every six standard attacks, Vorkath will use one of two specials. He alternates between the
+     * specials". His fight as it comes (the spawn killed when it lands, venom cured, health topped up): six attacks of
+     * his (the bomb and his fires count), then the zombified spawn or the acid, then six, then the other.
+     */
+    @Test
+    fun GameTestState.`six attacks to a special, the spawn and the acid by turns`() =
+        fightTest(HisAttacks::class) { deps ->
+            val boss = enter(deps)
+            poke(boss)
+            val fight = fight(boss)
+            advanceUntil({
+                // Above his bomb's 120 and a hit with it: the player stands where he aims (his count is the point).
+                player.setCurrentLevel(stats.hitpoints, CYCLE_HP)
+                if (player.isVenomed) player.cureVenom()
+                fight.spawn?.let { if (it.isSlotAssigned && it.hitpoints > 0) it.queueHit(player, 1, HitType.Ranged, it.hitpoints) }
+                HisAttacks.order.count { it != ATTACK } >= SPECIALS_SEEN
+            }, timeoutTicks = CYCLE_TICKS) { "his specials didn't come: ${HisAttacks.order.joinToString("")}; ${state(boss)}" }
+            val order = HisAttacks.order.joinToString("")
+            val specials = order.filter { it != ATTACK }
+            check(specials.zipWithNext().all { (a, b) -> a != b }) { "his specials didn't alternate: $order" }
+            // Each special's six: from the poke to the first, and between each two.
+            val runs = order.split(ZOMBIE, ACID).dropLast(1)
+            check(runs.all { it.length == ATTACKS_TO_SPECIAL }) { "not six attacks to each special: $order" }
+        }
+
+    /**
+     * Wiki "Dragonfire": "The max hit is reduced by 5 for the green and purple dragonfire attacks". With the ancient
+     * wyvern shield and a super antifire his orange fire hits up to 5 ("Dragonfire/Vorkath"), so the green and purple
+     * ones hit nothing. The green one "Inflicts venom if not immune"; the purple one "Deactivates all prayers upon
+     * impact": still on as it flies, off once it lands.
+     */
+    @Test
+    fun GameTestState.`his green and purple fires hit 5 less, the green envenoms, the purple turns prayers off as it lands`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            poke(boss)
+            boss.actionDelay = HELD_OFF
+            // Whatever he threw as he woke lands first.
+            advance(ticks = LANDS * 2)
+            player.worn[Wearpos.LeftHand.slot] = InvObj(objTypes.values.first { it.internalName == WYVERN_SHIELD })
+            val superAntifire = cacheTypes.varbits.values.first { it.internalName == SUPER_ANTIFIRE }
+            VarPlayerIntMapSetter.set(player, superAntifire, ANTIFIRE_LEFT)
+            fun breaths(fire: String): Int {
+                var most = 0
+                repeat(BREATHS) {
+                    topUp()
+                    val before = player.hitpoints
+                    deps.dragonfire.breathe(boss, player, spot(fire))
+                    advance(ticks = LANDS * 2)
+                    most = maxOf(most, before - player.hitpoints)
+                    if (player.isVenomed) player.cureVenom()
+                }
+                return most
+            }
+            check(breaths(ORANGE) in 1..WYVERN_SUPER_MAX) { "his orange fire, wyvern shield and super antifire: not up to $WYVERN_SUPER_MAX" }
+            check(breaths(GREEN) == 0) { "his green fire hit through the 5 less" }
+            check(breaths(PURPLE) == 0) { "his purple fire hit through the 5 less" }
+            // The green fire's venom (his venom_dragonfire special: the fire, then the hook).
+            hook(boss, VorkathScript.VENOM_HOOK)
+            check(player.isVenomed) { "his green fire didn't envenom" }
+            player.cureVenom()
+            // The purple fire: prayers on as it is breathed, off when it lands (points enough that no drain ends them).
+            player.setBaseLevel(stats.prayer, PLAYER_HP)
+            player.setCurrentLevel(stats.prayer, PLAYER_HP)
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+            advance(ticks = LANDS * 2)
+            check(player.vars[varbits.protect_from_magic] == 1) { "Protect from Magic went off with no fire" }
+            deps.dragonfire.breathe(boss, player, spot(PURPLE))
+            check(player.vars[varbits.protect_from_magic] == 1) { "his purple fire turned prayers off as it was breathed" }
+            advance(ticks = LANDS * 2)
+            check(player.vars[varbits.protect_from_magic] == 0) { "his purple fire didn't turn prayers off as it landed" }
+            boss.actionDelay = 0
+        }
+
+    /**
+     * The spawn that reaches the player explodes (Zombified Spawn: "dealing damage based on its current Hitpoints; this
+     * can deal up to 60"): at full health 60, at half 30. It goes, the freeze ends and he may be hurt again.
+     */
+    @Test
+    fun GameTestState.`his spawn explodes beside the player by its health and the freeze ends`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            poke(boss)
+            for (share in listOf(FULL, HALF)) {
+                val fight = fight(boss)
+                boss.actionDelay = HELD_OFF
+                // Whatever he threw before lands first.
+                advance(ticks = LANDS * 2)
+                hook(boss, VorkathScript.ZOMBIE_HOOK)
+                val spawn = checkNotNull(fight.spawn) { "no spawn" }
+                check(player.isFrozen) { "not frozen by his icy breath" }
+                spawn.hitpoints = spawn.baseHitpointsLvl * share / FULL
+                val want = VorkathScript.EXPLOSION_MAX * spawn.hitpoints / spawn.baseHitpointsLvl
+                topUp()
+                val before = player.hitpoints
+                spawn.teleport(deps.collision, player.coords.translate(1, 0))
+                advanceUntil({ fight.phase == VorkathScript.Phase.None }, timeoutTicks = WAIT_TICKS) { "the spawn never exploded: ${state(boss)}" }
+                advance(ticks = LANDS)
+                check(before - player.hitpoints == want) { "the spawn at $share% took ${before - player.hitpoints}, not $want" }
+                check(!spawn.isSlotAssigned || spawn.hitpoints <= 0) { "the spawn stayed after it exploded" }
+                check(!player.isFrozen) { "still frozen after the spawn exploded" }
+            }
+            boss.actionDelay = 0
+        }
+
+    /**
+     * Wiki: the spawn dies to a landed Crumble Undead at once. Its spell's hit (SpellHitEvent first, then the hit, as
+     * CrumbleUndeadSpell does) kills it on the first landed cast, whatever the roll; another spell's hit doesn't.
+     */
+    @Test
+    fun GameTestState.`a landed crumble undead kills his spawn at once and another spell does not`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            poke(boss)
+            boss.actionDelay = HELD_OFF
+            val fight = fight(boss)
+            hook(boss, VorkathScript.ZOMBIE_HOOK)
+            val spawn = checkNotNull(fight.spawn) { "no spawn" }
+            val full = spawn.hitpoints
+            spawn.queueHit(player, 1, HitType.Magic, 1, deps.hitModifier, sourceSecondary = objs.spell_wind_strike)
+            advance(ticks = LANDS)
+            check(spawn.hitpoints == full - 1) { "another spell's hit of 1: ${spawn.hitpoints} of $full" }
+            eventBus.publish(SpellHitEvent(player, spawn, objs.spell_crumble_undead))
+            spawn.queueHit(player, 1, HitType.Magic, 1, deps.hitModifier, sourceSecondary = objs.spell_crumble_undead)
+            advanceUntil({ fight.phase == VorkathScript.Phase.None }, timeoutTicks = WAIT_TICKS) { "the spawn outlived a landed Crumble Undead: ${spawn.hitpoints}" }
+            check(spawn.hitpoints <= 0) { "a landed Crumble Undead of 1 left it ${spawn.hitpoints}" }
+            check(!player.isFrozen) { "still frozen after the spawn died" }
+            boss.actionDelay = 0
+        }
+
+    /**
+     * Asleep, a player who leaves the crater or logs out there: the crater empties and he goes (on_leave, on_logout),
+     * the relog lands them outside the chunks (safe_logout), and the chunks find him asleep again at full health.
+     */
+    @Test
+    fun GameTestState.`leaving or logging out while he sleeps leaves no fight and he is asleep again`() =
+        fightTest { deps ->
+            enter(deps)
+            player.placeAt(SAFE_LOGOUT)
+            advanceUntil({ vorkaths(deps).isEmpty() }, timeoutTicks = WAIT_TICKS) { "he stayed after the player left: ${vorkaths(deps).map { it.coords }}" }
+            var boss = reenter(deps)
+            check(boss.transmog?.internalName == VorkathScript.SLEEPING) { "back in, he isn't asleep" }
+            val player = relog()
+            check(player.coords == SAFE_LOGOUT) { "the relog landed at ${player.coords}, not outside at $SAFE_LOGOUT" }
+            advanceUntil({ vorkaths(deps).isEmpty() }, timeoutTicks = WAIT_TICKS) { "he stayed after the logout" }
+            boss = reenter(deps)
+            check(boss.transmog?.internalName == VorkathScript.SLEEPING && boss.hitpoints == boss.baseHitpointsLvl) { "back in after the relog: ${state(boss)}" }
+            check(vorkaths(deps).size == 1) { "more than one of him: ${vorkaths(deps).map { it.coords }}" }
+            check(script().fightOf(boss) == null) { "a fight of his while he sleeps" }
+        }
+
+    /**
+     * The acid: "a pool will deal up to 10 damage, which Vorkath will leech as health". Stepping from pool to pool
+     * (so no fireball lands, each flies at the last tile), each tick on a pool takes up to 10 and he gains the same.
+     */
+    @Test
+    fun GameTestState.`each tick on his acid takes up to 10 and he leeches it`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            poke(boss)
+            val fight = fight(boss)
+            boss.actionDelay = HELD_OFF
+            // Whatever he threw as he woke lands first: only the pools hurt from here.
+            advance(ticks = LANDS * 2)
+            boss.actionDelay = 0
+            hook(boss, VorkathScript.ACID_HOOK)
+            val a = player.coords
+            val b = a.translate(1, 0)
+            fight.acid += b
+            boss.hitpoints = boss.baseHitpointsLvl - LEECH_ROOM
+            topUp()
+            val hp = player.hitpoints
+            val his = boss.hitpoints
+            repeat(POOL_TICKS) { i ->
+                player.placeAt(if (i % 2 == 0) b else a)
+                advance(ticks = 1)
+            }
+            // Off the acid, still stepping each tick (two clean tiles by turns), while the last hits land.
+            val c = (-6..6).flatMap { dx -> (-3..0).map { dz -> a.translate(dx, dz) } }
+                .first { it !in fight.acid && it.translate(1, 0) !in fight.acid }
+            repeat(LANDS) { i ->
+                player.placeAt(if (i % 2 == 0) c else c.translate(1, 0))
+                advance(ticks = 1)
+            }
+            val lost = hp - player.hitpoints
+            val gained = boss.hitpoints - his
+            check(lost in 1..VorkathScript.ACID_MAX * POOL_TICKS) { "$POOL_TICKS ticks on his pools took $lost" }
+            check(gained == lost) { "he leeched $gained of the $lost his pools took" }
+        }
+
     /* Helpers */
 
     private fun GameTestState.fightTest(vararg extra: KClass<out PluginScript>, body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, *extra) { deps ->
             HisAttacks.seen.clear()
-            body(deps)
+            HisAttacks.order.clear()
+            try {
+                body(deps)
+            } finally {
+                // Whatever the test left running: the crater empties, so his fight, spawn and pools end (a failure here
+                // must not hide the test's own).
+                runCatching {
+                    player.placeAt(SAFE_LOGOUT)
+                    advance(ticks = LANDS)
+                }
+            }
         }
+
+    private fun GameTestScope.spot(name: String) = cacheTypes.spotanims.values.first { it.internalName == name }
+
+    private fun vorkaths(deps: Deps): List<Npc> = deps.npcs.filter { it.type.internalName == VorkathScript.MAIN && it.isSlotAssigned }.toList()
+
+    /** In again over the chunks: one of him, asleep. */
+    private fun GameTestScope.reenter(deps: Deps): Npc {
+        player.placeAt(SAFE_LOGOUT)
+        BossArenas.enter(player, VorkathScript.KEY)
+        val boss = checkNotNull(vorkaths(deps).singleOrNull()) { "not one of him: ${vorkaths(deps).map { it.coords }}" }
+        boss.infoProtocol = ObservedNpcInfo
+        player.placeAt(STAND)
+        return boss
+    }
 
     /** Over the ice chunks: the arena spawns him asleep (on_entry); the player lands inside. */
     private fun GameTestScope.enter(deps: Deps): Npc {
@@ -288,14 +515,26 @@ class VorkathFightTest {
             "player at ${player.coords} with ${player.hitpoints}"
     }
 
-    /** Every attack of his (NvPCombat's NpcAttackHitEvent). */
+    /** Every attack of his (NvPCombat's NpcAttackHitEvent), and in [order] his attacks and his two specials as they come. */
     class HisAttacks : PluginScript() {
         override fun ScriptContext.startup() {
-            onEvent<NpcAttackHitEvent> { if (npc.type.internalName == VorkathScript.MAIN) seen += "${type.name} $damage" }
+            onEvent<NpcAttackHitEvent> {
+                if (npc.type.internalName != VorkathScript.MAIN) return@onEvent
+                seen += "${type.name} $damage"
+                order += ATTACK
+            }
+            onEvent<BossHookEvent> {
+                if (npc.type.internalName != VorkathScript.MAIN) return@onEvent
+                when (name) {
+                    VorkathScript.ZOMBIE_HOOK -> order += ZOMBIE
+                    VorkathScript.ACID_HOOK -> order += ACID
+                }
+            }
         }
 
         companion object {
             val seen: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
+            val order: MutableList<Char> = java.util.Collections.synchronizedList(ArrayList())
         }
     }
 
@@ -333,6 +572,32 @@ class VorkathFightTest {
         const val ZOMBIE_WATCH = 5
         /** The spawn's landing, nearer than ten only where ten has no tile. */
         const val SPAWN_NEAREST = 5
+        /** specs/vorkath.toml: between_attacks = [6, 6]. */
+        const val ATTACKS_TO_SPECIAL = 6
+        const val ATTACK = 'a'
+        const val ZOMBIE = 'Z'
+        const val ACID = 'C'
+        /** Three specials: two of one, one of the other, so the turns show. */
+        const val SPECIALS_SEEN = 3
+        /** Three of his cycles (six attacks of speed 5, a special) with room. */
+        const val CYCLE_TICKS = 400
+        const val CYCLE_HP = 250
+        /** Wiki "Dragonfire/Vorkath": the ancient wyvern shield with a super antifire, up to 5. */
+        const val WYVERN_SUPER_MAX = 5
+        const val WYVERN_SHIELD = "wyvern_shield"
+        const val SUPER_ANTIFIRE = "super_antifire_potion"
+        /** The super antifire's ticks left (any above 0). */
+        const val ANTIFIRE_LEFT = 50
+        const val BREATHS = 30
+        /** specs/vorkath.toml: his orange, green and purple fires' projectiles. */
+        const val ORANGE = "dragon_ranged_fire_attack"
+        const val GREEN = "dragon_ranged_venom_attack"
+        const val PURPLE = "dragon_ranged_corrupting_attack"
+        const val FULL = 100
+        const val HALF = 50
+        /** His health below full, so a leech shows. */
+        const val LEECH_ROOM = 200
+        const val POOL_TICKS = 8
         val BOMB_FULL = VorkathScript.BOMB_MIN..VorkathScript.BOMB_MAX
         val BOMB_HALF = VorkathScript.BOMB_MIN / 2..VorkathScript.BOMB_MAX / 2
         /** specs/vorkath.toml: the crater floor. */

@@ -265,6 +265,14 @@ class MulticannonFiresTest {
     @Test
     fun GameTestState.`cannon never fires at Vorkath`() = assertNeverFires("vorkath")
 
+    /** Vorkath.infobox: the sleeping dragon he shows between fights is him too. */
+    @Test
+    fun GameTestState.`cannon never fires at Vorkath asleep`() = assertNeverFires("vorkath_sleeping")
+
+    /** Zombified_spawn.infobox: immunecannon = Yes. */
+    @Test
+    fun GameTestState.`cannon never fires at the zombified spawn`() = assertNeverFires("vorkath_spawn")
+
     /**
      * A real cannon hit, a toxic blowpipe worn and the venom roll forced: the hit names its cannonball (Multicannon's
      * shoot, `sourceSecondary`), so it is the cannon's and never the blowpipe's ranged hit; the man is never envenomed.

@@ -350,6 +350,7 @@ public object BossAttackRules {
         problems += hurtLessProblems(spec.npc)
         problems += shieldProblems(spec)
         problems += flatArmourProblems(spec)
+        problems += BossTravel.problems(spec)
         if (spec.startsItself && !spec.questBoss) problems += "starts_itself needs a quest_boss: the boss engine starts the others"
         spec.npc.sight?.let { tiles ->
             if (!spec.questBoss) problems += "sight needs a quest_boss: the boss engine doesn't read it"

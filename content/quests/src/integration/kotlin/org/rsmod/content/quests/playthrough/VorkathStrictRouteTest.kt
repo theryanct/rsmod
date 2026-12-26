@@ -13,6 +13,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.areas
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
@@ -20,9 +21,11 @@ import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.spells.events.SpellHitEvent
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.content.bosses.vorkath.VorkathBoat
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossSpecEngine
 import org.rsmod.content.bosses.vorkath.VorkathScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
@@ -43,14 +46,15 @@ import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
- * Vorkath on the real map with every live script (bosses specs/vorkath.toml, vorkath/Vorkath.kt; the way there,
- * vorkath/VorkathBoat.kt, until Dragon Slayer II opens). From the Rellekka docks, Torfinn's Talk-to and
- * "Take me to Ungael." sail the player to Ungael; the ice chunks' Climb-over lets them into his crater, where he lies
- * asleep. Poked, he wakes, and he is killed as a player kills him ([RealFight]: Attack clicked, food below
- * [EAT_BELOW], prayer potions, anti-venom when venomed, nothing refilled), by a player who knows him (Wiki
- * "Vorkath/Strategies"): two tiles off the bomb's tile, walking from clean tile to clean tile through the acid, Crumble
- * Undead on the zombified spawn. His guaranteed drop is picked up, the chunks lead out, the boat on Ungael's shore
- * sails back to Rellekka, and after a relog Torfinn sails them again. A second fight: a player killed in his crater
+ * Vorkath on the real map with every live script (bosses specs/vorkath.toml, vorkath/Vorkath.kt; the way there, the
+ * spec's `[[arena.travel]]` rows through the toolkit's BossTravel, until Dragon Slayer II opens). From the Rellekka
+ * docks, Torfinn's Talk-to and "Take me to Ungael." sail the player to Ungael; the ice chunks' Climb-over lets them
+ * into his crater, where he lies asleep. Poked, he wakes, and he is killed as a player kills him ([RealFight]: Attack
+ * clicked, food below [EAT_BELOW], prayer potions, anti-venom when venomed, nothing refilled), by a player who knows
+ * him (Wiki "Vorkath/Strategies"): two tiles off the bomb's tile, walking from clean tile to clean tile through the
+ * acid, Crumble Undead on the zombified spawn. Each of his specials must happen in the kill. His guaranteed drop is
+ * picked up, the chunks lead out, the boat on Ungael's shore sails back to Rellekka, and after a relog Torfinn sails
+ * them again. A second fight: a player killed in his crater
  * comes back to Rellekka by their own way, and the boat and the chunks take them in again to him asleep.
  * Prints VORKATH-ROUTE-FIGHT.
  */
@@ -115,11 +119,16 @@ class VorkathStrictRouteTest {
                         dose != null
                     }
                     val kills = player.collectionLog.kills[VorkathScript.KEY] ?: 0
+                    BossSpecEngine.fired.clear()
                     try {
                         fight.fight(npc, KIT.pray, maxTicks = MAX_TICKS)
                     } finally {
                         println("VORKATH-ROUTE-SUPPLIES ${fight.result}; venom cures drunk ${fight.cures}; ${dodge.story()}")
                     }
+                    // Every one of his attacks beyond the plain ones happened in the kill (the toolkit's record).
+                    val seen = BossSpecEngine.fired.filter { it.startsWith("${VorkathScript.KEY}:") }.map { it.substringAfter(':') }.toSet()
+                    val missing = SPECIALS - seen
+                    check(missing.isEmpty()) { "his kill went without $missing (seen $seen; ${dodge.story()})" }
                     var waited = 0
                     while (player.collectionLog.kills[VorkathScript.KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
                     check(player.collectionLog.kills[VorkathScript.KEY] == kills + 1) { "his kill didn't count: ${player.collectionLog.kills[VorkathScript.KEY]}" }
@@ -210,20 +219,40 @@ class VorkathStrictRouteTest {
         )
     }
 
-    /** VorkathBoat keeps its own copies of the quest's numbers and tiles (the boss module can't see the quest's). */
+    /**
+     * specs/vorkath.toml keeps its own copies of the quest's numbers and tiles (the boss module can't see the quest's):
+     * its `refuse`, its travel rows' `unless` ranges and their `to` tiles are Ds2Ungael's and DragonSlayerII's.
+     */
     @Test
-    fun `the boat's quest numbers and tiles are the quest's own`() {
-        val mine = listOf(VorkathBoat.FREM_TALKED, VorkathBoat.FREM_DEFEATED, VorkathBoat.QUEST_KEYS, VorkathBoat.QUEST_FORGE)
-        val quest = listOf(Ds2Ungael.TALKED, Ds2Ungael.DEFEATED, DragonSlayerII.KEYS, DragonSlayerII.FORGE)
-        assertEquals(quest, mine, "frem TALKED, DEFEATED; quest KEYS, FORGE")
-        assertEquals(Ds2Ungael.ARRIVAL, VorkathBoat.ARRIVAL, "Ungael's landing")
-        assertEquals(Ds2Ungael.RELLEKKA, VorkathBoat.RELLEKKA, "the Rellekka docks")
+    fun `the spec's quest numbers and tiles are the quest's own`() {
+        val arena = BossSpecLoader.load(VorkathScript.KEY).arena
+        fun range(t: Any?): String {
+            val m = t as Map<*, *>
+            return "${m["varbit"]} ${(m["from"] as? Number)?.toInt()}..${(m["until"] as? Number)?.toInt()}"
+        }
+        assertEquals("$FREM ${Ds2Ungael.TALKED}..${Ds2Ungael.DEFEATED}", range(arena.refuse), "the chunks' refusal")
+        fun row(npc: String, op: String): Map<String, Any?> =
+            arena.travel.single { (it["npcs"] as? List<*>).orEmpty().contains(npc) && it["op"] == op }
+        val docks = row(TORFINN, "Talk-to")
+        assertEquals(
+            listOf("$QUEST ${DragonSlayerII.KEYS}..${DragonSlayerII.FORGE}", "$FREM ${Ds2Ungael.TALKED}..null"),
+            (docks["unless"] as List<*>).map(::range),
+            "the docks' talk yields while the quest wants him",
+        )
+        val island = row("torfinn_ungael", "Talk-to")
+        assertEquals(listOf("$QUEST ${DragonSlayerII.KEYS}..null"), (island["unless"] as List<*>).map(::range), "Ungael's talk yields from the keys")
+        fun to(t: Map<String, Any?>): CoordGrid = (t["to"] as List<*>).map { (it as Number).toInt() }.let { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) }
+        assertEquals(Ds2Ungael.ARRIVAL, to(docks), "Ungael's landing")
+        assertEquals(Ds2Ungael.ARRIVAL, to(row("torfinn_travel_rellekka", "Ungael")), "Ungael's landing by his option")
+        assertEquals(Ds2Ungael.RELLEKKA, to(island), "the Rellekka docks")
+        assertEquals(Ds2Ungael.RELLEKKA, to(row("torfinn_ungael", "Rellekka")), "the Rellekka docks by his option")
+        assertEquals(Ds2Ungael.RELLEKKA, to(arena.travel.single { it["loc"] == BOAT }), "the docks by the boat")
     }
 
     /**
-     * Torfinn's Talk-to is the boat's only while Dragon Slayer II doesn't want him: on the docks a player at the quest's
-     * keys with the Fremennik part begun gets the quest's talk (no claim), and on Ungael anyone at the keys or later;
-     * everyone else gets the offer (the claim). His op3 travels for everyone. Read as the click asks it.
+     * Torfinn's Talk-to is the boss toolkit's travel only while Dragon Slayer II doesn't want him: on the docks a player
+     * at the quest's keys with the Fremennik part begun gets the quest's talk, and on Ungael anyone at the keys or later;
+     * everyone else gets the offer. His op3 travels for everyone. Read as the click asks it.
      */
     @Test
     fun GameTestState.`torfinn's talk is the quest's while it wants him and the boat's otherwise`() {
@@ -245,7 +274,7 @@ class VorkathStrictRouteTest {
                     server("the docks at quest $quest, frem $frem: the boat's talk $boat") { player ->
                         val torfinn = torfinn(checkNotNull(world), TORFINN_AT)
                         val claim = OpInterceptors.npc(player, torfinn, InteractionOp.Op1)
-                        check((claim != null) == boat) { "docks, quest $quest frem $frem: claimed ${claim?.auditName}, want the boat's: $boat" }
+                        check((claim?.auditName == TRAVEL) == boat) { "docks, quest $quest frem $frem: claimed ${claim?.auditName}, want the travel's: $boat" }
                     }
                 }
                 setVarbit(QUEST, 0)
@@ -256,8 +285,9 @@ class VorkathStrictRouteTest {
                     server("ungael at quest $quest: the boat's talk $boat, its op3 always") { player ->
                         val torfinn = torfinn(checkNotNull(world), UNGAEL)
                         val claim = OpInterceptors.npc(player, torfinn, InteractionOp.Op1)
-                        check((claim != null) == boat) { "ungael, quest $quest: claimed ${claim?.auditName}, want the boat's: $boat" }
-                        check(OpInterceptors.npc(player, torfinn, InteractionOp.Op3) != null) { "ungael, quest $quest: op3 not the boat's" }
+                        check((claim?.auditName == TRAVEL) == boat) { "ungael, quest $quest: claimed ${claim?.auditName}, want the travel's: $boat" }
+                        val op3 = OpInterceptors.npc(player, torfinn, InteractionOp.Op3)?.auditName
+                        check(op3 == TRAVEL) { "ungael, quest $quest: op3 is $op3, not the travel's" }
                     }
                 }
             }
@@ -326,7 +356,7 @@ class VorkathStrictRouteTest {
         private val why = LinkedHashMap<String, Int>()
 
         fun story(): String =
-            "antifire doses again $drunk; bombs ${his.bombsFired} (steps $bombSteps, no tile $noTileForBomb), acid steps $acidSteps (stuck $acidStuck), crumble casts $casts; " +
+            "antifire doses again $drunk; bombs ${his.bombsFired} (steps $bombSteps, no tile $noTileForBomb), acid steps $acidSteps (stuck $acidStuck), crumble casts $casts (landed ${landed.size}); " +
                 "phase ${his.phase}; he at ${boss.coords} with ${boss.hitpoints}; player at ${scope.player.coords} with ${scope.player.hitpoints}; " +
                 "no shot $why"
 
@@ -334,9 +364,24 @@ class VorkathStrictRouteTest {
         var antifire: () -> Boolean = { false }
         private var ticks = 0
         private var drunk = 0
+        /** Each spawn a Crumble Undead landed on (CrumbleUndeadSpell's SpellHitEvent), and the tick it landed. */
+        private val landed = java.util.IdentityHashMap<Npc, Int>()
+
+        init {
+            scope.eventBus.subscribeUnbound(SpellHitEvent::class.java) {
+                val spawn = target as? Npc ?: return@subscribeUnbound
+                if (spawn.type.internalName == VorkathScript.SPAWN && spell.id == objs.spell_crumble_undead.id) landed.putIfAbsent(spawn, ticks)
+            }
+        }
 
         fun react(npc: Npc): Boolean {
             val p = scope.player
+            // Wiki: a landed Crumble Undead kills the spawn at once (its hit, a projectile's flight after the cast).
+            for ((spawn, at) in landed) {
+                check(!(spawn.isSlotAssigned && spawn.hitpoints > 0 && ticks - at > CRUMBLE_FLIGHT)) {
+                    "a landed Crumble Undead left the spawn ${spawn.hitpoints} ${ticks - at} ticks on; ${story()}"
+                }
+            }
             // The extended super antifire lasts six minutes: a dose again before it runs out, between his attacks.
             if (++ticks % ANTIFIRE_AGAIN == 0) {
                 if (antifire()) drunk++
@@ -444,6 +489,8 @@ class VorkathStrictRouteTest {
             const val STEP_TICKS = 8
             /** Its 600 ticks, less the walk in and room (our estimate). */
             const val ANTIFIRE_AGAIN = 500
+            /** Crumble Undead's flight across the crater and its hit's landing, with room. */
+            const val CRUMBLE_FLIGHT = 6
         }
     }
 
@@ -506,7 +553,11 @@ class VorkathStrictRouteTest {
         const val EAT_BELOW = 50
 
         const val TORFINN = "torfinn_rellekka"
-        /** bosses vorkath/VorkathBoat's refusal at the chunks, and the quest's varbit it reads. */
+        /** The boss toolkit's travel claim for his spec (BossTravel). */
+        const val TRAVEL = "boss travel: vorkath"
+        /** Every special of specs/vorkath.toml: each must happen in the kill. */
+        val SPECIALS = setOf("dragonfire", "venom_dragonfire", "corrupting_dragonfire", "bomb", "zombie", "acid")
+        /** specs/vorkath.toml's refusal at the chunks, and the quest's varbits it and the travel rows read. */
         const val REFUSED = "Vorkath is waiting for you on the island; your quest comes first."
         const val FREM = "ds2_frem"
         const val QUEST = "ds2"

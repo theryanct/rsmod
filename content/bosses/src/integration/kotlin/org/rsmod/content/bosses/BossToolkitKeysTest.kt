@@ -27,6 +27,7 @@ import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossMovesScript
 import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
+import org.rsmod.content.bosses.toolkit.BossTravel
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
@@ -337,6 +338,145 @@ class BossToolkitKeysTest {
         player.setCurrentLevel(stats.prayer, 99)
     }
 
+    /*
+     * `[[arena.travel]]` and `[arena] refuse` (BossTravel): the way to a boss across water and the entry's refusal,
+     * on a made-up spec with Torfinn's npcs, the Ungael boat and Dragon Slayer II's varbits (cache names).
+     */
+
+    /** Only Vorkath has travel rows or a refusal: every other boss's arena is as before. */
+    @Test
+    fun `only vorkath uses travel and refuse`() {
+        val users =
+            (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses())
+                .filter { it.arena.travel.isNotEmpty() || it.arena.refuse.isNotEmpty() }
+                .map { it.key }
+        check(users == listOf("vorkath")) { "bosses with travel or refuse: $users" }
+    }
+
+    /** The good spec: no problems, and each row is looked up (its npcs or loc, its option's slot, its ranges). */
+    @Test
+    fun GameTestState.`travel rows and the refusal are looked up at boot`() =
+        runInjectedGameTest(Deps::class, Module) { _ ->
+            val spec = BossSpecLoader.parseText("travel", TRAVEL)
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            val routes = BossTravel.resolve(spec, travelTypes())
+            check(routes.size == 2) { "${routes.size} rows looked up" }
+            val talk = routes[0]
+            check(talk.npcIds.size == 2 && talk.locId == null && talk.offer == OFFER && talk.options == OPTIONS && talk.unless.size == 2) { "the talk row" }
+            check(routes[1].locId != null && routes[1].npcIds.isEmpty() && routes[1].offer == null) { "the boat row" }
+            val (range, line) = checkNotNull(BossTravel.resolveRefusal(spec, travelTypes())) { "no refusal" }
+            check(range.range == BossTravel.Range(FREM, FREM_FROM, FREM_UNTIL) && line == REFUSED) { "the refusal: ${range.range} '$line'" }
+        }
+
+    /** What could never work is refused when the spec is read (BossAttackRules.problems). */
+    @Test
+    fun `travel and refuse that could never work are refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("travel", text)).joinToString("; ")
+        check(problems(TRAVEL).isEmpty()) { "the good spec: ${problems(TRAVEL)}" }
+        val npcs = "npcs = [\"$TORFINN\", \"$TORFINN_FORM\"]\n"
+        val bad =
+            listOf(
+                "needs one of npcs, loc" to TRAVEL.replace(npcs, ""),
+                "needs one of npcs, loc" to TRAVEL.replace(npcs, npcs + "loc = \"$BOAT\"\n"),
+                "npcs is a list of npc names" to TRAVEL.replace(npcs, "npcs = []\n"),
+                "needs op" to TRAVEL.replace("op = \"Talk-to\"\n", ""),
+                "needs to" to TRAVEL.replace("to = [2278, 4034, 0]\noffer", "offer"),
+                "offer needs options, two lines" to TRAVEL.replace("options = [\"Yes.\", \"No.\"]\n", "options = [\"Yes.\"]\n"),
+                "options needs offer" to TRAVEL.replace("offer = \"$OFFER\"\n", ""),
+                "offer is an npc's" to TRAVEL.replace("op = \"Travel\"\n", "op = \"Travel\"\noffer = \"Go?\"\noptions = [\"Yes.\", \"No.\"]\n"),
+                "unless is a list of varbit ranges" to TRAVEL.replace(UNLESS, "unless = []\n"),
+                "needs varbit" to TRAVEL.replace("{ varbit = \"$QUEST\", ", "{ "),
+                "needs from or until" to TRAVEL.replace("{ varbit = \"$FREM\", from = 10 }", "{ varbit = \"$FREM\" }"),
+                "is empty: from 130 is not below until 125" to TRAVEL.replace("from = 125, until = 130", "from = 130, until = 125"),
+                "is empty: from 10 is not below until 10" to TRAVEL.replace("from = 10, until = 30", "from = 10, until = 10"),
+                "unknown key [to]" to TRAVEL.replace("{ varbit = \"$FREM\", from = 10 }", "{ varbit = \"$FREM\", from = 10, to = 3 }"),
+                "arena.refuse needs message" to TRAVEL.replace(", message = \"$REFUSED\"", ""),
+                "arena.refuse needs an [arena] entry" to TRAVEL.replace(ENTRY, ""),
+            )
+        for ((want, text) in bad) {
+            check(text != TRAVEL) { "the bad case for '$want' changed nothing" }
+            val got = problems(text)
+            check(want in got) { "want '$want', got: $got" }
+        }
+    }
+
+    /** A name the cache doesn't have, or an option the npc or loc doesn't show, fails the boot (BossTravel.resolve). */
+    @Test
+    fun GameTestState.`an unknown npc, loc, op or varbit fails the boot`() =
+        runInjectedGameTest(Deps::class, Module) { _ ->
+            val bad =
+                listOf(
+                    "no npc 'no_such_torfinn'" to TRAVEL.replace("\"$TORFINN_FORM\"", "\"no_such_torfinn\""),
+                    "has no op 'No-such-op'" to TRAVEL.replace("op = \"Talk-to\"", "op = \"No-such-op\""),
+                    "no loc 'no_such_boat'" to TRAVEL.replace("loc = \"$BOAT\"", "loc = \"no_such_boat\""),
+                    "loc '$BOAT' has no op 'No-such-op'" to TRAVEL.replace("op = \"Travel\"", "op = \"No-such-op\""),
+                    "no varbit 'no_such_varbit'" to TRAVEL.replace("{ varbit = \"$QUEST\", ", "{ varbit = \"no_such_varbit\", "),
+                )
+            for ((want, text) in bad) {
+                val spec = BossSpecLoader.parseText("travel", text)
+                val got = runCatching { BossTravel.resolve(spec, travelTypes()) }.exceptionOrNull()?.message.orEmpty()
+                check(want in got) { "want '$want', got: '$got'" }
+            }
+            val noVarbit = BossSpecLoader.parseText("travel", TRAVEL.replace("refuse = { varbit = \"$FREM\"", "refuse = { varbit = \"no_such_varbit\""))
+            val got = runCatching { BossTravel.resolveRefusal(noVarbit, travelTypes()) }.exceptionOrNull()?.message.orEmpty()
+            check("no varbit 'no_such_varbit'" in got) { "the refusal's unknown varbit: '$got'" }
+        }
+
+    /**
+     * A row yields while every one of its `unless` ranges holds, and the refusal holds in its range: each read on both
+     * sides of each end (`from` in, `until` out). The row's claim on Torfinn follows: his Talk-to is the row's when it
+     * doesn't yield. Without the keys nothing is claimed and nothing refused (the old way).
+     */
+    @Test
+    fun GameTestState.`a row yields inside its ranges and the refusal holds inside its own, on both sides`() =
+        runInjectedGameTest(Deps::class, Module) { _ ->
+            val spec = BossSpecLoader.parseText("travel", TRAVEL)
+            val talk = BossTravel.resolve(spec, travelTypes())[0]
+            val quest = cacheTypes.varbits.values.first { it.internalName == QUEST }
+            val frem = cacheTypes.varbits.values.first { it.internalName == FREM }
+            for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(OPEN.translate(dx, dz))
+            advance(ticks = 2)
+            val torfinn = spawnNpc(OPEN.translate(0, 2), npcTypes.values.first { it.internalName == TORFINN_FORM })
+            val claim = BossTravel.NpcClaim("travel", listOf(talk))
+            player.placeAt(OPEN)
+            fun set(q: Int, f: Int) {
+                VarPlayerIntMapSetter.set(player, quest, q)
+                VarPlayerIntMapSetter.set(player, frem, f)
+            }
+            // The quest varbit's range [125, 130), with the Fremennik varbit in its own [10, ..).
+            for ((q, yields) in listOf(124 to false, 125 to true, 129 to true, 130 to false)) {
+                set(q, FREM_FROM)
+                check(talk.yields(player) == yields) { "quest $q, frem $FREM_FROM: yields ${talk.yields(player)}, want $yields" }
+                check(claim.claims(player, torfinn, talk.op) == !yields) { "quest $q: the claim on Torfinn" }
+            }
+            for ((f, yields) in listOf(FREM_FROM - 1 to false, FREM_FROM to true)) {
+                set(QUEST_FROM, f)
+                check(talk.yields(player) == yields) { "quest $QUEST_FROM, frem $f: yields ${talk.yields(player)}, want $yields" }
+            }
+            val (refusal, _) = checkNotNull(BossTravel.resolveRefusal(spec, travelTypes()))
+            for ((f, holds) in listOf(FREM_FROM - 1 to false, FREM_FROM to true, FREM_UNTIL - 1 to true, FREM_UNTIL to false)) {
+                set(0, f)
+                check(refusal.holds(player) == holds) { "frem $f: the refusal holds ${refusal.holds(player)}, want $holds" }
+            }
+            // Without the keys: no rows to claim with, no refusal.
+            val without = BossSpecLoader.parseText("travel", TRAVEL.substringBefore(REFUSE_LINE))
+            check(BossTravel.resolve(without, travelTypes()).isEmpty()) { "rows without [[arena.travel]]" }
+            check(BossTravel.resolveRefusal(without, travelTypes()) == null) { "a refusal without refuse" }
+        }
+
+    private fun GameTestScope.travelTypes(): BossTravel.Types {
+        val npcs = npcTypes.values.associateBy { it.internalName }
+        val locs = locTypes.values.associateBy { it.internalName }
+        val varbits = cacheTypes.varbits.values.associateBy { it.internalName }
+        return BossTravel.Types(
+            npc = { npcs[it] },
+            npcById = { npcTypes.types[it] },
+            loc = { locs[it] },
+            locById = { locTypes.types[it] },
+            varbit = { varbits[it] },
+        )
+    }
+
     /** The made-up specs' npc at [at] on an empty test map, as if his arena spawned him. */
     private fun GameTestScope.spawnBoss(at: CoordGrid): Npc {
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(at.translate(dx, dz))
@@ -411,6 +551,31 @@ class BossToolkitKeysTest {
             "index = 97\nkc_key = \"keys\"\nwiki_page = \"Keys\"\nhooks = [\"spec_attacks\"]\n" +
                 "[npc]\nmain = \"$MAIN\"\n[stats.normal]\nhitpoints = 485\n" +
                 "[[attacks]]\nname = \"magic\"\nstyle = \"magic\"\nmax_hit = 48\nrange = 10\nspeed = 5\n"
+
+        /** The travel spec's cache names: Torfinn on the docks (his base and a form), the Ungael boat, DS2's varbits. */
+        const val TORFINN = "torfinn_rellekka"
+        const val TORFINN_FORM = "torfinn_travel_rellekka"
+        const val BOAT = "ungael_boat"
+        const val QUEST = "ds2"
+        const val FREM = "ds2_frem"
+        const val QUEST_FROM = 125
+        const val FREM_FROM = 10
+        const val FREM_UNTIL = 30
+        const val OFFER = "Shall we sail?"
+        val OPTIONS = listOf("Yes.", "No.")
+        const val REFUSED = "Not yet."
+        const val ENTRY = "entry = { kind = \"loc_op\", target = \"ungael_crater_entrance\", op = \"Climb-over\", land = [3100, 6448, 0] }\n"
+        const val REFUSE_LINE = "refuse = "
+        const val UNLESS = "unless = [{ varbit = \"$QUEST\", from = 125, until = 130 }, { varbit = \"$FREM\", from = 10 }]\n"
+
+        /** A made-up arena with an entry, a refusal, a Talk-to row that offers the trip and yields, and a loc row. */
+        val TRAVEL: String =
+            "key = \"travel\"\ndisplay = \"Travel\"\n" + HEAD +
+                "[arena]\narea = [[3090, 6440], [3110, 6460], 0]\nspawn = [3100, 6452, 0]\nspawn_mode = \"on_entry\"\n" + ENTRY +
+                "refuse = { varbit = \"$FREM\", from = 10, until = 30, message = \"$REFUSED\" }\n" +
+                "[[arena.travel]]\nnpcs = [\"$TORFINN\", \"$TORFINN_FORM\"]\nop = \"Talk-to\"\nto = [2278, 4034, 0]\n" +
+                "offer = \"$OFFER\"\noptions = [\"Yes.\", \"No.\"]\n" + UNLESS +
+                "[[arena.travel]]\nloc = \"$BOAT\"\nop = \"Travel\"\nto = [2641, 3696, 0]\n"
 
         /** A boss with an icicles-like as_attack melee special and magic, and a slam after melee. */
         val AFTER_STYLE: String =

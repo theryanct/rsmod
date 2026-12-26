@@ -14,6 +14,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.interact.NpcInteractions
@@ -33,6 +34,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.obj.ObjTypeList
@@ -276,10 +278,13 @@ constructor(
     private val eventBus: EventBus,
     private val worldRepo: WorldRepository,
     private val random: GameRandom,
+    private val worldQueues: WorldQueueList,
 ) {
     /**
      * [projectile]: what flies from afar (Vorkath's venomous and prayer-disabling fires have their own), else the King
-     * Black Dragon's fire. [anim]: the npc's own breath anim, else the dragon rig's.
+     * Black Dragon's fire. [anim]: the npc's own breath anim, else the dragon rig's. Vorkath's green and purple fires
+     * ([VorkathFire.LESSER]) hit up to 5 less; his purple one ([VorkathFire.CORRUPTING]) turns the player's prayers off
+     * as it lands.
      */
     public fun breathe(npc: Npc, target: Player, projectile: SpotanimType? = null, anim: SeqType? = null) {
         val family = DragonfireData.families.getValue(checkNotNull(npc.type.internalName))
@@ -295,8 +300,20 @@ constructor(
             delay = maxOf(1, serverDelay)
             defendDelay = clientDelay
         }
-        val damage = if (family.vorkath) rollVorkathBreath(npc, target, random, accuracy) else rollBreath(family, npc, target, random, accuracy)
+        val fire = projectile?.internalName
+        val less = if (family.vorkath && fire != null && fire in VorkathFire.LESSER) VorkathFire.LESS else 0
+        val damage = if (family.vorkath) rollVorkathBreath(npc, target, random, accuracy, less) else rollBreath(family, npc, target, random, accuracy)
         target.queueHit(npc, delay, HitType.Typeless, damage)
+        if (family.vorkath && fire == VorkathFire.CORRUPTING) {
+            // "Deactivates all prayers upon impact": as the hit lands (its delay), not as it is breathed.
+            val off = {
+                if (target.isSlotAssigned) {
+                    target.disablePrayers()
+                    target.mes(VorkathFire.PRAYERS_OFF)
+                }
+            }
+            if (delay <= 0) off() else worldQueues.add(delay) { off() }
+        }
         target.combatPlayDefendAnim(types.objs, defendDelay)
         eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Typeless, damage))
     }
@@ -306,25 +323,32 @@ constructor(
  * Vorkath's fire (Wiki "Dragonfire/Vorkath"): his table, which has a column for a player who won the accuracy roll and
  * one for the ancient wyvern shield; the messages are its legend's.
  */
-private fun rollVorkathBreath(npc: Npc, target: Player, random: GameRandom, accuracy: AccuracyFormulae): Int {
+private fun rollVorkathBreath(npc: Npc, target: Player, random: GameRandom, accuracy: AccuracyFormulae, less: Int): Int {
     val shield = DragonfireObjs.shields.any { invTotalWorn(target, it.id) > 0 }
     val wyvern = invTotalWorn(target, DragonfireObjs.wyvern_shield.id) > 0
     val magicPrayer = target.vars[varbits.protect_from_magic] == 1
     // rollMagicAccuracy is true when his roll passes: the player "failed the accuracy roll".
     val resisted = !accuracy.rollMagicAccuracy(npc, target, random)
-    val max = VorkathFire.maxHit(shield, wyvern, magicPrayer, antifire(target), resisted)
+    val max = maxOf(0, VorkathFire.maxHit(shield, wyvern, magicPrayer, antifire(target), resisted) - less)
     target.mes(if (resisted) "You manage to resist some of the dragon fire!" else "You're horribly burnt by the dragon fire!")
     return random.of(0..max)
 }
 
 /** Wiki "Dragonfire/Vorkath": his max hits by what the player wears, prays and drank. */
 public object VorkathFire {
+    /** Wiki "Dragonfire": "The max hit is reduced by 5 for the green and purple dragonfire attacks" (their projectiles). */
+    public const val LESS: Int = 5
+    public const val CORRUPTING: String = "dragon_ranged_corrupting_attack"
+    public val LESSER: Set<String> = setOf("dragon_ranged_venom_attack", CORRUPTING)
+    /** Authored (the Wiki quotes no message for the purple fire's prayers going off). */
+    public const val PRAYERS_OFF: String = "Your prayers have been disabled!"
+
     /**
      * Unprotected 80 (the player failed the accuracy roll) or 50 (won it); an antifire makes that 70/40, a super
      * antifire 60/30. Then whatever the roll: Protect from Magic 30, an ancient wyvern shield 25, an anti-dragon shield
      * 20; with an antifire 20/15/10, with a super antifire 10/5/0. A shield beats the prayer (shield + prayer = shield).
      */
-    public fun maxHit(shield: Boolean, wyvern: Boolean, prayer: Boolean, antifire: Dragonfire.Antifire, resisted: Boolean): Int {
+    internal fun maxHit(shield: Boolean, wyvern: Boolean, prayer: Boolean, antifire: Dragonfire.Antifire, resisted: Boolean): Int {
         val level =
             when (antifire) {
                 Dragonfire.Antifire.None -> 0
