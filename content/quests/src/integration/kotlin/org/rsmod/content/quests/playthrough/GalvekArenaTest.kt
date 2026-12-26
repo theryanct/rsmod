@@ -69,7 +69,7 @@ class GalvekArenaTest {
             if (seen.isEmpty()) problems += "$name: no deck tile in his sight"
             if (name == "middle") {
                 if (onDeck != body.size) problems += "middle: ${body.size - onDeck} of his tiles off the deck"
-                val around = fill(flags, LANDING.takeIf { it !in body } ?: OTHER_LANDING, blocked = body)
+                val around = fill(flags, LANDING.takeIf { it !in body } ?: OTHER_LANDING, blocked = body.toSet())
                 val shutIn = deck.filter { it !in body && it !in around }
                 println("GALVEK-ARENA middle: free around him ${beside.size}; walkable with him there ${around.size}; shut in ${shutIn.size} ${shutIn.take(20)}")
                 if (shutIn.isNotEmpty()) problems += "middle: ${shutIn.size} deck tiles shut in by him"
