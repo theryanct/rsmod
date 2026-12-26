@@ -686,11 +686,17 @@ class DragonSlayerIIPlaythroughTest {
                 talk("dallas_jones_vault", at = DALLAS_VAULT)
                 expectHeard("Humanity is a disease. You have just unleashed the cure.")
                 expectHeard("We'd better go!")
+                // The vault half stops at Bob's line (until); the talk's own speakers show the vault's Dallas.
+                expectNotHeard("What's happening?")
+                expectChathead("dallas_jones_vault")
                 expectState(DragonSlayerII.BOB_ESCAPED)
                 expectNear(Ds2Vault.ESCAPED_TO, radius = 1)
                 talk("death_growncat_black_child", at = Ds2Vault.BOB_OUTSIDE, scripted = true)
                 expectHeard("King Roald commands one of the largest armies in the world. He's probably a good starting point.")
                 expectHeard("Bob and Jardric depart.")
+                // Outside, the scene goes on from the line after Bob's (from), Jardric as the scene's own.
+                expectHeard("What's happening?")
+                expectChathead("jardric_lithkren")
                 expectState(DragonSlayerII.SEE_ROALD)
             }
         )

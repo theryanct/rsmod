@@ -458,6 +458,38 @@ class QuestSpecsTest {
         then = ["mes:Authored test line."]
         """.trimIndent()
 
+    /** `[talk.speakers]` (opt-in): one talk's own chatheads, read as a table of names; anything else is refused. */
+    @Test
+    fun `a talk's own speakers load as a table and anything else is refused`() {
+        fun spec(speakers: String) =
+            """
+            schema_version = 2
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            $speakers
+            [[talk.rules]]
+            when = ["state=0"]
+            authored = { mood = "neutral", text = "Hello." }
+            """.trimIndent()
+        val plain = QuestSpecs.parseText("x", spec(""))
+        assertEquals(emptyMap<String, String>(), plain.talks.single().speakers)
+        val own = QuestSpecs.parseText("x", spec("speakers = { \"Wizard Mizgog\" = \"wizard_mizgog\" }"))
+        assertEquals(mapOf("Wizard Mizgog" to "wizard_mizgog"), own.talks.single().speakers)
+        val notTable = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec("speakers = \"wizard_mizgog\"")) }
+        assertTrue("must be a table" in notTable.message.orEmpty()) { notTable.message.orEmpty() }
+        val notNpc = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec("speakers = { \"Wizard Mizgog\" = 3 }")) }
+        assertTrue("must name an npc" in notNpc.message.orEmpty()) { notNpc.message.orEmpty() }
+    }
+
     private fun specsDir(): File =
         listOf(File("specs"), File("content/quests/specs")).firstOrNull { it.isDirectory } ?: File("specs")
 

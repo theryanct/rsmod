@@ -49,11 +49,6 @@ ds2_hammers = ["hammer", "imcando_hammer"]
 "Dallas Jones" = "dallas_jones"
 "Jardric" = "jardric"
 "Bob" = "death_growncat_black_child"
-# The vault scene ("Talking to either in the vault"): Bob speaks for "Both"; the voice is the cutscene Zorgoth.
-"Both" = "death_growncat_black_child"
-"Mysterious Voice" = "zorgoth_cutscene"
-"Dragonkin" = "zorgoth_cutscene"
-"Zorgoth" = "zorgoth_vault"
 
 # Alec Kincade, outside the Myths' Guild: the start, then how things progress.
 
@@ -1133,6 +1128,15 @@ section = "Talking to either in the vault"
 until = "We'd better go!"
 then = ["set_state:150", "tele:3548,10478,0", "spawn:ds2_bob_escaped", "spawn:ds2_jardric_escaped"]
 
+[talk.speakers]
+# The vault scene's people, as the scene showed them: Bob speaks for "Both"; the voice is the cutscene Zorgoth.
+"Dallas Jones" = "dallas_jones_vault"
+"Jardric" = "jardric_lithkren"
+"Both" = "death_growncat_black_child"
+"Mysterious Voice" = "zorgoth_cutscene"
+"Dragonkin" = "zorgoth_cutscene"
+"Zorgoth" = "zorgoth_vault"
+
 # Outside: the rest of the scene, then Bob and Jardric depart for help (see King Roald).
 [[talk]]
 npcs = ["death_growncat_black_child", "jardric_lithkren"]
@@ -1143,6 +1147,15 @@ when = ["state=150"]
 section = "Talking to either in the vault"
 from = "What's happening?"
 then = ["set_state:155", "despawn:ds2_bob_escaped", "despawn:ds2_jardric_escaped"]
+
+[talk.speakers]
+# The vault scene's people, as the scene showed them: Bob speaks for "Both"; the voice is the cutscene Zorgoth.
+"Dallas Jones" = "dallas_jones_vault"
+"Jardric" = "jardric_lithkren"
+"Both" = "death_growncat_black_child"
+"Mysterious Voice" = "zorgoth_cutscene"
+"Dragonkin" = "zorgoth_cutscene"
+"Zorgoth" = "zorgoth_vault"
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).

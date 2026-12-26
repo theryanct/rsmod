@@ -140,6 +140,12 @@ public data class QuestSpec(
          * quest there.
          */
         val wants: List<String> = emptyList(),
+        /**
+         * Opt-in: transcript speaker -> npc for this talk's sections only, over the quest's `[speakers]` (a scene whose
+         * people are other npcs of the same names: the Varrock meeting's leaders). Each npc must exist and each name
+         * must say a line (the bind fails).
+         */
+        val speakers: Map<String, String> = emptyMap(),
     ) {
         /**
          * Whether the quest wants the player here ([holds] tests one predicate): a rule applies, and [wants] (if given)
@@ -499,8 +505,14 @@ public object QuestSpecs {
         if ("wants" in t && (t["wants"] !is List<*> || t.strings("wants").isEmpty())) {
             throw QuestSpecException("[[talk]] wants must be a list of at least one predicate")
         }
+        if ("speakers" in t && t["speakers"] !is Map<*, *>) throw QuestSpecException("[talk.speakers] must be a table")
+        val speakers =
+            (t["speakers"] as? Map<*, *>).orEmpty().entries.associate { (name, npc) ->
+                (name as String) to (npc as? String ?: throw QuestSpecException("[talk.speakers] '$name' must name an npc"))
+            }
         return QuestSpec.Talk(
             t.strings("npcs"), useItems, rules, conditions, options, visible, t["default"] as? Boolean ?: false, t.strings("wants"),
+            speakers,
         )
     }
 

@@ -170,6 +170,8 @@ constructor(
         val conditions: Map<String, String>,
         val options: Map<String, List<String>>,
         val visible: Map<String, String>,
+        /** The chatheads for this rule list's sections: the quest's `[speakers]`, then the talk's own. */
+        val speakers: Map<String, NpcType>,
     )
 
     public fun ScriptContext.bind(
@@ -186,13 +188,16 @@ constructor(
         }
         // A loc hook needs the clicked loc: run from a talk, an npc or a held-item rule it would have none.
         locHookMisuse(spec, hooks)?.let { throw QuestSpecException("$key: $it") }
-        val speakers =
-            spec.speakers.mapValues { (name, npcName) ->
+        fun speakerNpcs(table: String, names: Map<String, String>): Map<String, NpcType> =
+            names.mapValues { (name, npcName) ->
                 npcTypes.values.firstOrNull { it.internalName == npcName }
-                    ?: throw QuestSpecException("$key: [speakers] '$name': no npc '$npcName'")
+                    ?: throw QuestSpecException("$key: $table '$name': no npc '$npcName'")
             }
+        val speakers = speakerNpcs("[speakers]", spec.speakers)
         val bound = Bound(quest, spec, anchor, spec.items.mapValues { (_, names) -> names.map(::obj) }, hooks, speakers)
-        if (speakers.isNotEmpty()) {
+        val talkSpeakers = spec.talks.map { speakerNpcs("[talk.speakers]", it.speakers) }
+        val named = speakers.keys + spec.talks.flatMap { it.speakers.keys }
+        if (named.isNotEmpty()) {
             val said = HashSet<String>()
             fun walk(nodes: List<QuestDialogue.Node>) {
                 for (n in nodes) {
@@ -201,7 +206,7 @@ constructor(
                 }
             }
             for (title in bound.dialogue.titles()) walk(bound.dialogue.peek(title).orEmpty())
-            for (name in speakers.keys) {
+            for (name in named) {
                 if (name !in said) throw QuestSpecException("$key: [speakers] '$name' says no line in ${spec.dialogue}.dialogue")
             }
         }
@@ -280,8 +285,8 @@ constructor(
                 }
             }
         }
-        for (talk in spec.talks) {
-            val rules = Rules(talk.rules, talk.conditions, talk.options, talk.visible)
+        for ((t, talk) in spec.talks.withIndex()) {
+            val rules = Rules(talk.rules, talk.conditions, talk.options, talk.visible, bound.speakers + talkSpeakers[t])
             val useObjs = talk.useItems.flatMap { bound.sets[it] ?: listOf(obj(it)) }
             // Talk-to goes through QuestTalk, so a spec shares an npc with other quests (hand-written
             // or spec'd) the way hand-written quests do: wanted while one of its rules applies and, with
@@ -305,7 +310,7 @@ constructor(
             }
         }
         for (i in spec.interacts) {
-            val rules = Rules(i.rules, i.conditions, i.options, emptyMap())
+            val rules = Rules(i.rules, i.conditions, i.options, emptyMap(), bound.speakers)
             val useObjs = i.use.flatMap { bound.sets[it] ?: listOf(obj(it)) }
             if (i.loc != null) {
                 val loc = loc(i.loc)
@@ -404,7 +409,7 @@ constructor(
                     chatNpc(mood, authored.text)
                 }
             } else if (section != null) {
-                runQuestSection(npc, bound.dialogue, section, hooks, bound.speakers, from = rule.from, until = rule.until)
+                runQuestSection(npc, bound.dialogue, section, hooks, rules.speakers, from = rule.from, until = rule.until)
             }
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             if (consumed) {

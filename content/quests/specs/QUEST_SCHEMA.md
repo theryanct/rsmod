@@ -187,6 +187,9 @@ One block per npc group: `npcs = [...]` (cache; every multinpc child that carrie
 - `[talk.conditions]`: transcript `cond` text → predicate (the dialogue's branch lines).
 - `[talk.options]`: transcript option label → actions (e.g. `"Yes." = ["set_state:1"]`).
 - `[talk.visible]`: option label → predicate (hide an option until it applies).
+- `[talk.speakers]` (2026-12-26): `<transcript speaker> = "<npc>"` for this talk's sections only, over the
+  quest's `[speakers]`: a scene whose people are other npcs of the same names (the vault's Dallas, the
+  Varrock meeting's leaders). Each npc must exist and each name must say a line (the bind fails).
 
 ## `[speakers]` (v5 extension 6, 2026-12-22)
 
@@ -307,4 +310,4 @@ symbols are on different decks).
   hooks `rewrite("[token]")` (a transcript placeholder; bind fails on a token in no line) and `action("name", ClickedLoc)` (an action
   that takes the clicked loc; bind fails when one runs from anything but an `[[interact]]` loc rule). Talk rules' `until`
   (stop a section after one of its own lines; refused on no or two matches, inside a menu, with `from` or without a
-  section).
+  section) and `[talk.speakers]` (one talk's own chatheads over `[speakers]`).
