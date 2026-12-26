@@ -2013,14 +2013,7 @@ loc	51371	op4	Take-from <col=00ffff>Herblore	6039	Supply crates
 loc	51372	op1	Use	5782	Statue
 loc	51373	op1	Use	5782	Statue
 loc	51374	op1	Use	5782	Statue
-loc	51375	op1	Pass-through	5525	Entrance
-loc	51375	op1	Pass-through	5680	Entrance
-loc	51375	op1	Pass-through	5780	Entrance
-loc	51375	op1	Pass-through	5782	Entrance
-loc	51375	op1	Pass-through	6039	Entrance
 loc	51376	op1	Pass-through	5782	Entrance
-loc	51377	op1	Pass-through	5527	Entrance
-loc	51377	op1	Pass-through	5782	Entrance
 loc	51377	op1	Pass-through	6037	Entrance
 loc	51379	op1	Inspect	5782	Monolith
 loc	51379	op2	Visual-effects	5782	Monolith

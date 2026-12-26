@@ -8,6 +8,7 @@ import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.TrollRocks
 import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
+import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.spotanims
@@ -135,6 +136,13 @@ constructor(
                 (e.params["tile_spotanim"] as? String)?.let { if (it !in spotsByName) problems += "unknown spotanim '$it'" }
                 if (e.effect == "dragonfire") problems += fireProblems(spec, special)
                 if (e.effect == "hook") problems += hookProblems(spec, e.params["name"] as? String, "hook")
+                if (e.effect == "hits") {
+                    for (hit in (e.params["hits"] as? List<*>).orEmpty()) {
+                        val name = (hit as? Map<*, *>)?.get("lands_if") as? String ?: continue
+                        // Only his own script can answer it: a quest's hooks return nothing.
+                        if (spec.questBoss) problems += "lands_if is for a listed boss" else problems += hookProblems(spec, name, "lands_if hook")
+                    }
+                }
             }
         }
         for (phase in spec.phases) {
@@ -644,9 +652,13 @@ constructor(
         (if (lands) attack.impactSpotanim else attack.missSpotanim)?.let {
             if (flight != null) target.spotanim(spot(it), delay = flight.clientDelay, height = IMPACT_HEIGHT) else target.spotanim(spot(it))
         }
+        // `chain`: once a hit misses, every hit after it does.
+        val chain = p["chain"] == true
+        var missed = false
         val rolled =
             BossAttackRules.hits(attack, p).map { hit ->
-                val landed = lands && rollsIn(npc, target, hit)
+                val landed = lands && BossAttackRules.chainLands(chain, missed) { rollsIn(npc, target, hit) }
+                if (!landed) missed = true
                 val damage =
                     when {
                         !landed -> 0
@@ -676,6 +688,19 @@ constructor(
                     } else {
                         target.queueHit(npc, 1, hit.type, damage, modifier = hit.modifier)
                     }
+                }
+                continue
+            }
+            // `lands_if`: judged as it lands, as `unless_hidden` is, by his own script (where the player stands then).
+            val landsIf = hit.landsIf
+            if (landsIf != null) {
+                val index = rolled.indexOfFirst { it.first === hit }
+                queues.add(delay) {
+                    if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !target.isSlotAssigned) return@add
+                    val asks = BossHitLandsEvent(npc, target, landsIf, index, landed)
+                    eventBus.publish(asks)
+                    if (!asks.answered) logger.error { "lands_if '$landsIf' of ${npc.type.internalName}: no script answered its BossHitLandsEvent" }
+                    if (asks.lands) target.queueHit(npc, 1, hit.type, damage, modifier = hit.modifier)
                 }
                 continue
             }
@@ -712,7 +737,7 @@ constructor(
      * of each hit; public for the tests that count it over many rolls.
      */
     public fun rollsIn(npc: Npc, target: Player, hit: BossAttackRules.Hit): Boolean =
-        !hit.accuracy || accurate(npc, target, hit.type, hit.againstMagicDefence)
+        !hit.accuracy || if (hit.against != null) accurateAgainst(npc, target, hit.against) else accurate(npc, target, hit.type, hit.againstMagicDefence)
 
     private fun accurate(npc: Npc, target: Player, type: HitType, againstMagicDefence: Boolean): Boolean =
         when (type) {
@@ -722,6 +747,10 @@ constructor(
             HitType.Magic -> accuracy.rollMagicAccuracy(npc, target, random)
             else -> error("accuracy of a $type hit")
         }
+
+    /** `against`: a typeless hit's accuracy, as his melee of that kind against the player's defence of it. */
+    private fun accurateAgainst(npc: Npc, target: Player, against: String): Boolean =
+        accuracy.rollMeleeAccuracy(npc, target, MELEE_TYPES.getValue(against), random)
 
     internal fun spot(name: String): SpotanimType = spotsByName[name] ?: throw BossSpecException("unknown spotanim '$name'")
 
@@ -991,6 +1020,8 @@ constructor(
     }
 
     internal companion object {
+        /** `against`'s names (BossAttackRules.MELEE_KINDS) as the accuracy formulae's melee kinds. */
+        private val MELEE_TYPES = mapOf("stab" to MeleeAttackType.Stab, "slash" to MeleeAttackType.Slash, "crush" to MeleeAttackType.Crush)
         private const val AWAY_TRIES = 20
         private const val IMPACT_HEIGHT = 124
         /** As the stun of a pickpocket or a wall beast. */
