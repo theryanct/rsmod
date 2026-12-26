@@ -53,9 +53,11 @@ public object BossTravel {
         public val offer: String?,
         public val options: List<String>,
         public val unless: List<ResolvedRange>,
+        public val unlessAlso: List<ResolvedRange> = emptyList(),
     ) {
-        /** Every `unless` range holds: the row yields. */
-        public fun yields(player: Player): Boolean = unless.isNotEmpty() && unless.all { it.holds(player) }
+        /** Every `unless` range holds, or every `unless_also` one: the row yields. */
+        public fun yields(player: Player): Boolean =
+            (unless.isNotEmpty() && unless.all { it.holds(player) }) || (unlessAlso.isNotEmpty() && unlessAlso.all { it.holds(player) })
     }
 
     /** What [spec]'s rows and refusal ask for that can't work (BossAttackRules.problems). */
@@ -83,6 +85,12 @@ public object BossTravel {
             if (unless != null) {
                 if (unless !is List<*> || unless.isEmpty()) problems += "$where.unless is a list of varbit ranges"
                 else unless.forEachIndexed { j, r -> problems += rangeProblems(r, "$where.unless[$j]") }
+            }
+            val also = row["unless_also"]
+            if (also != null) {
+                if (unless == null) problems += "$where.unless_also needs unless"
+                if (also !is List<*> || also.isEmpty()) problems += "$where.unless_also is a list of varbit ranges"
+                else also.forEachIndexed { j, r -> problems += rangeProblems(r, "$where.unless_also[$j]") }
             }
         }
         val refuse = spec.arena.refuse
@@ -151,6 +159,7 @@ public object BossTravel {
                     Triple<Set<Int>, Int?, Int>(emptySet(), type.id, slot)
                 }
             val unless = (row["unless"] as? List<*>).orEmpty().map { resolveRange(it, types, where) }
+            val unlessAlso = (row["unless_also"] as? List<*>).orEmpty().map { resolveRange(it, types, where) }
             val to = checkNotNull(coord(row["to"]))
             Route(
                 npcIds = npcIds,
@@ -160,6 +169,7 @@ public object BossTravel {
                 offer = row["offer"] as? String,
                 options = (row["options"] as? List<*>).orEmpty().map { it as String },
                 unless = unless,
+                unlessAlso = unlessAlso,
             )
         }
     }

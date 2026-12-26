@@ -223,6 +223,7 @@ Each row is a claim on the option (OpInterceptors): nothing is bound to the npc 
 | `offer` | string | An npc row's line before the trip, then `options`: two lines, the first goes, the second stays. Without it the option goes at once. |
 | `options` | [string] | The two answers to `offer` (needs `offer`). |
 | `unless` | [table] | Varbit ranges (as `refuse`'s, without `message`): while every one holds the row yields, and the option is whatever else binds it (a quest that still wants the npc). Each varbit must exist (boot fails otherwise). |
+| `unless_also` | [table] | Opt-in, needs `unless`: a second set of ranges, for a quest that wants the npc in two stretches. While every one of these holds the row yields too. Checked as `unless`'s ranges are. |
 
 ## `[top_damage_reward]` (person; a boss whose players share a reward by damage: the Gemstone Crab)
 | key | type | meaning |
