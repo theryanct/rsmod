@@ -124,6 +124,7 @@ constructor(
         bindTravel(arenas)
         for (spec in arenas) {
             bindEntry(spec)
+            BossEntryOverrides.setEntry(spec.key) { enterVia(spec, claimOverride = false) }
             bindPeek(spec)
             bindNotices(spec)
             bindHeal(spec)
@@ -485,9 +486,9 @@ constructor(
             else -> emptyList()
         }
 
-    private suspend fun ProtectedAccess.enterVia(spec: BossSpec) {
+    private suspend fun ProtectedAccess.enterVia(spec: BossSpec, claimOverride: Boolean = true) {
         // A quest that still needs the entry (Ides of Milk's pen gate before Brutus is beaten).
-        if (BossEntryOverrides.claim(spec.key, this)) return
+        if (claimOverride && BossEntryOverrides.claim(spec.key, this)) return
         // `refuse`: inside its range the entry gives its line and nothing else (it only reads).
         refusals[spec.key]?.let { (range, line) ->
             if (range.holds(player)) {

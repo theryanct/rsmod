@@ -12,6 +12,7 @@ import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -48,9 +49,9 @@ import org.rsmod.map.CoordGrid
 class BossToolkitKeysTest {
     class Deps @Inject constructor(val attacks: BossSpecAttacks, val moves: BossMovesScript)
 
-    /** Only Duke Sucellus and Araxxor (after_style) use the new keys: every other boss takes the old way (the tests below show the old way is kept). */
+    /** Only Duke Sucellus, Araxxor (after_style) and Zulrah use the new keys: every other boss takes the old way (the tests below show the old way is kept). */
     @Test
-    fun `only duke sucellus and araxxor use the new keys`() {
+    fun `only duke sucellus, araxxor and zulrah use the new keys`() {
         val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { usesNewKeys(it) }.map { it.key }.toSet()
         check(users == KEY_USERS) { "bosses using the new keys: $users, listed: $KEY_USERS" }
         // The check itself sees each key.
@@ -62,13 +63,14 @@ class BossToolkitKeysTest {
     /**
      * aoe_target's opt-in keys (AoeTarget: distinct, edge_damage, split, lands_after_death): only the Deranged
      * archaeologist uses them, so every other aoe_target boss (Crazy archaeologist, Chaos Fanatic, Vet'ion, ..) keeps
-     * the old way. What each does is in DerangedArchaeologistFightTest.
+     * the old way. What each does is in DerangedArchaeologistFightTest. Only aoe_target effects count: another effect may
+     * share a key's name (scatter_strikes' lands_after_death, Zulrah's tail: its own key, BossMoves).
      */
     @Test
     fun `only the deranged archaeologist uses aoe_target's opt-in keys`() {
         val users =
             (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses())
-                .filter { s -> s.specials.any { sp -> sp.effects.any { e -> e.params.keys.any { it in AoeTarget.KEYS } } } }
+                .filter { s -> s.specials.any { sp -> sp.effects.any { e -> e.effect == "aoe_target" && e.params.keys.any { it in AoeTarget.KEYS } } } }
                 .map { it.key }
         check(users == listOf("deranged_archaeologist")) { "bosses with aoe_target's opt-in keys: $users" }
     }
@@ -311,6 +313,158 @@ class BossToolkitKeysTest {
         }
 
     /**
+     * scatter_strikes stun_ticks (Zulrah's tail): whoever it strikes is stunned too, held for those ticks; without the key
+     * the strike only hits (the old way).
+     */
+    @Test
+    fun GameTestState.`a scatter strike with stun_ticks stuns whoever it strikes, without the key it only hits`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            val spec = BossSpecLoader.parseText("scatter", SCATTER)
+            val plain = spec.specials.single().effects.single().params - "style" - "prayer_blocks"
+            fun strike(params: Map<String, Any?>): Pair<Int, Boolean> {
+                player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                val before = BossSpecEngine.strikeStuns
+                deps.moves.startMove(spec, boss, player, SpecEffect("scatter_strikes", params))
+                advance(ticks = STRIKE_TICKS)
+                check(player.hitpoints < HELD_HP) { "the strike missed the player on its tile" }
+                return (BossSpecEngine.strikeStuns - before) to player.isFrozen()
+            }
+            val stunning = plain + ("stun_ticks" to STUN_TICKS)
+            check(deps.moves.moveProblems(SpecEffect("scatter_strikes", stunning)).isEmpty()) {
+                "the good strike: ${deps.moves.moveProblems(SpecEffect("scatter_strikes", stunning))}"
+            }
+            val (stuns, held) = strike(stunning)
+            check(stuns == 1 && held) { "with stun_ticks: $stuns stuns, held=$held" }
+            advance(ticks = STUN_TICKS + 1)
+            check(!player.isFrozen()) { "still held after its $STUN_TICKS ticks" }
+            val (none, heldWithout) = strike(plain)
+            check(none == 0 && !heldWithout) { "without stun_ticks: $none stuns, held=$heldWithout" }
+        }
+
+    @Test
+    fun GameTestState.`scatter_strikes stun_ticks that could never work is refused`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val good = BossSpecLoader.parseText("scatter", SCATTER).specials.single().effects.single().params + ("stun_ticks" to STUN_TICKS)
+            fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("scatter_strikes", params)).joinToString("; ")
+            check(problems(good).isEmpty()) { "the good strike: ${problems(good)}" }
+            // The boot's own rules too: an effect param they don't know fails every spec boot.
+            val spec = BossSpecLoader.parseText("scatter", SCATTER.replace("prayer_blocks = 25 }", "prayer_blocks = 25, stun_ticks = $STUN_TICKS }"))
+            check(spec.specials.single().effects.single().params["stun_ticks"].let { it as? Number }?.toInt() == STUN_TICKS) { "the spec has no stun_ticks" }
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            for (bad in listOf<Any>(0, -2, "long")) {
+                val found = problems(good + ("stun_ticks" to bad))
+                check("scatter_strikes' stun_ticks is a number of ticks from 1" in found) { "stun_ticks $bad: $found" }
+            }
+        }
+
+    /**
+     * scatter_strikes lands_after_death (Zulrah's tail): a strike thrown before he died still lands; without the key
+     * nothing lands once he is dead (the old way).
+     */
+    @Test
+    fun GameTestState.`a scatter strike with lands_after_death lands though he died, without the key it doesn't`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            val spec = BossSpecLoader.parseText("scatter", SCATTER)
+            val plain = spec.specials.single().effects.single().params - "style" - "prayer_blocks"
+            fun lostAfterDeath(params: Map<String, Any?>): Int {
+                boss.hitpoints = boss.baseHitpointsLvl
+                player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                deps.moves.startMove(spec, boss, player, SpecEffect("scatter_strikes", params))
+                // He dies as it flies.
+                boss.hitpoints = 0
+                advance(ticks = STRIKE_TICKS)
+                return HELD_HP - player.hitpoints
+            }
+            val after = plain + ("lands_after_death" to true)
+            check(deps.moves.moveProblems(SpecEffect("scatter_strikes", after)).isEmpty()) {
+                "the good strike: ${deps.moves.moveProblems(SpecEffect("scatter_strikes", after))}"
+            }
+            check(lostAfterDeath(after) > 0) { "with lands_after_death the strike thrown before his death didn't land" }
+            check(lostAfterDeath(plain) == 0) { "without lands_after_death a strike landed though he was dead" }
+        }
+
+    @Test
+    fun GameTestState.`scatter_strikes lands_after_death that could never work is refused`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val good = BossSpecLoader.parseText("scatter", SCATTER).specials.single().effects.single().params + ("lands_after_death" to true)
+            fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("scatter_strikes", params)).joinToString("; ")
+            check(problems(good).isEmpty()) { "the good strike: ${problems(good)}" }
+            // The boot's own rules too: an effect param they don't know fails every spec boot.
+            val spec = BossSpecLoader.parseText("scatter", SCATTER.replace("prayer_blocks = 25 }", "prayer_blocks = 25, lands_after_death = true }"))
+            check(spec.specials.single().effects.single().params["lands_after_death"] == true) { "the spec has no lands_after_death" }
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            for (bad in listOf<Any>(1, "yes")) {
+                val found = problems(good + ("lands_after_death" to bad))
+                check("scatter_strikes' lands_after_death is true or false" in found) { "lands_after_death $bad: $found" }
+            }
+        }
+
+    /**
+     * lasting_pool loc_footprint (Zulrah's 3x3 venom cloud): one loc for the whole square, on its south-west tile, and
+     * every tile of it still hurts; without the key a loc on each of its 9 tiles (the old way).
+     */
+    @Test
+    fun GameTestState.`a lasting_pool with loc_footprint puts one loc on its south-west tile, without the key one on every tile`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, BossMovesScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            val spec = BossSpecLoader.parseText("pool", POOL)
+            val square = buildSet { for (dx in -1..1) for (dz in -1..1) add(NEAREST.translate(dx, dz)) }
+            val base =
+                mapOf<String, Any?>(
+                    "loc" to CLOUD_LOC, "delay_ticks" to 1, "ticks" to 10, "damage" to listOf(0, 0),
+                    "at_nearest" to listOf(listOf(NEAREST.x, NEAREST.z)), "nearest" to 1, "spread" to 1,
+                )
+            fun locsOn(params: Map<String, Any?>): Set<CoordGrid> {
+                check(deps.moves.moveProblems(SpecEffect("lasting_pool", params)).isEmpty()) {
+                    "the pool: ${deps.moves.moveProblems(SpecEffect("lasting_pool", params))}"
+                }
+                deps.moves.startMove(spec, boss, player, SpecEffect("lasting_pool", params))
+                advance(ticks = POOL_FORMS)
+                check(deps.moves.poolTiles(boss) == square) { "pool on ${deps.moves.poolTiles(boss)}, not the 3x3 round $NEAREST" }
+                return square.filter { t -> findLocs(t).any { it.coords == t } }.toSet()
+            }
+            val sw = NEAREST.translate(-1, -1)
+            val one = locsOn(base + ("loc_footprint" to true))
+            check(one == setOf(sw)) { "with loc_footprint locs on $one, not only its south-west tile $sw" }
+            // Each of its tiles hurts: the pool, not its loc, is what is stood on.
+            check(deps.moves.poolTiles(boss).containsAll(square)) { "a tile of the square isn't pool: ${deps.moves.poolTiles(boss)}" }
+            advance(ticks = 12)
+            val every = locsOn(base)
+            check(every == square) { "without loc_footprint locs on $every, not all 9 tiles" }
+        }
+
+    @Test
+    fun GameTestState.`lasting_pool loc_footprint that could never work is refused`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val good =
+                mapOf<String, Any?>(
+                    "loc" to CLOUD_LOC, "delay_ticks" to 1, "ticks" to 10, "damage" to listOf(0, 0),
+                    "at_nearest" to listOf(listOf(NEAREST.x, NEAREST.z)), "nearest" to 1, "spread" to 1, "loc_footprint" to true,
+                )
+            fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("lasting_pool", params)).joinToString("; ")
+            check(problems(good).isEmpty()) { "the good pool: ${problems(good)}" }
+            // The boot's own rules too: an effect param they don't know fails every spec boot.
+            val spec = BossSpecLoader.parseText("pool", POOL.replace("below_hp_percent = 50 }", "below_hp_percent = 50, loc_footprint = true }"))
+            check(spec.specials.single().effects.single().params["loc_footprint"] == true) { "the spec has no loc_footprint" }
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            val bad =
+                listOf(
+                    "lasting_pool's loc_footprint is true or false" to good + ("loc_footprint" to "yes"),
+                    "lasting_pool's loc_footprint needs a loc and a spread from 1" to good - "loc" + ("spotanim" to "spotanim_duke_vent_01_spawn_01"),
+                    "lasting_pool's loc_footprint needs a loc and a spread from 1" to good + ("spread" to 0),
+                )
+            for ((expected, params) in bad) check(expected in problems(params)) { "$expected: ${problems(params)}" }
+        }
+
+    /**
      * [spec]'s gaze thrown with the player at [VISIBLE] (in his sight), who then stands on [at] until it lands: what
      * they lost and what they were told.
      */
@@ -500,13 +654,13 @@ class BossToolkitKeysTest {
         /** The made-up specs' npc (7x7). */
         const val MAIN = "duke_sucellus_awake"
 
-        /** Boss specs that use a new key: the boss they were made for, and Araxxor (after_style on his drains). */
-        val KEY_USERS: Set<String> = setOf("duke_sucellus", "araxxor")
+        /** Boss specs that use a new key: the boss they were made for, Araxxor (after_style on his drains) and Zulrah (her tail and clouds). */
+        val KEY_USERS: Set<String> = setOf("duke_sucellus", "araxxor", "zulrah")
 
         val NEW_TRIGGER_KEYS = setOf("after_style")
         val NEW_HIT_KEYS = setOf("unless_hidden", "hidden_message")
-        val NEW_SCATTER_KEYS = setOf("style", "prayer_blocks")
-        val NEW_POOL_KEYS = setOf("at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent")
+        val NEW_SCATTER_KEYS = setOf("style", "prayer_blocks", "stun_ticks", "lands_after_death")
+        val NEW_POOL_KEYS = setOf("at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent", "loc_footprint")
 
         fun usesNewKeys(spec: BossSpec): Boolean =
             spec.specials.any { s ->
@@ -544,9 +698,12 @@ class BossToolkitKeysTest {
         const val GAZE_LANDS = 6
         const val STRIKE_HIT = 40
         const val STRIKE_TICKS = 4
+        const val STUN_TICKS = 5
         const val POOL_FORMS = 3
         const val HIDDEN_MESSAGE = "You hide from its gaze."
         const val OLD_POOL_LOC = "ghorrock_stone01_pillar06"
+        /** Zulrah's venom cloud: one 3x3 loc, walked through. */
+        const val CLOUD_LOC = "snakeboss_poisoncloud"
 
         val HEAD: String =
             "index = 97\nkc_key = \"keys\"\nwiki_page = \"Keys\"\nhooks = [\"spec_attacks\"]\n" +

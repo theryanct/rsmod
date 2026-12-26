@@ -55,3 +55,4 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	StrictWalkHauntedMineTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkLostTribeHamTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkTempleOfIkovTest	one walk in the world with every script; what it names leads to it
+-	-	ZulrahStrictRouteTest	the boat from Zul-Andra to Zulrah, a real kill with each of her forms fought, her loot and the way back, in the world with every script; what it names leads to it

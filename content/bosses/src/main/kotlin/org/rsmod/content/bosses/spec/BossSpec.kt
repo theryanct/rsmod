@@ -291,6 +291,7 @@ public object BossSpecFiles {
             "blood_moon",
             "leviathan",
             "vorkath",
+            "zulrah",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
