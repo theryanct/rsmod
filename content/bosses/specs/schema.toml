@@ -224,6 +224,13 @@ clone_cycle_ticks = { type = "int", source = "estimate", probe = '(?is)clones?.{
 clone_distance = { type = "int", source = "estimate", probe = '(?is)clones?.{0,200}?(\d+) tiles? (?:away|from)' }
 clone_attack_ticks = { type = "int", source = "estimate", probe = '(?is)clones?.{0,200}?attacks? after (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 clone_max = { type = "int", source = "estimate", probe = '(?is)clones?.{0,200}?up to (\d+) damage' }
+rain_waves = { type = "int", source = "estimate", probe = '(?is)blood rain.{0,300}?(\d+|one|two|three|four|five|six|seven|eight) (?:waves|times|volleys)' }
+rain_every_ticks = { type = "int", source = "estimate", probe = '(?is)blood rain.{0,300}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+rain_fall_ticks = { type = "int", source = "estimate", probe = '(?is)blood (?:rain|pools?).{0,300}?(?:land|fall)s? (?:after|in) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+rain_pool_ticks = { type = "int", source = "estimate", probe = '(?is)blood pools?.{0,200}?(?:last|remain|stay)s? (?:for )?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+rain_pools = { type = "int", source = "estimate", probe = '(?is)blood rain.{0,300}?(\d+) (?:pools|tiles)' }
+rain_chip_max = { type = "int", source = "estimate", probe = '(?is)chip damage.{0,120}?(?:up to )?(\d+)' }
+jaguar_every_ticks = { type = "int", source = "estimate", probe = '(?is)jaguars? (?:attack|cleave)s? every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 volley_shots_1 = { type = "int", source = "estimate", probe = '(?is)volleys?.{0,200}?(\d+) (?:orbs|shots|attacks) (?:each|per volley)' }
 volley_shots_2 = { type = "int", source = "estimate", probe = '(?is)volleys?.{0,200}?(\d+) (?:orbs|shots|attacks) (?:each|per volley)' }
 volley_shots_3 = { type = "int", source = "estimate", probe = '(?is)volleys?.{0,200}?(\d+) (?:orbs|shots|attacks) (?:each|per volley)' }

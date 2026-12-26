@@ -699,6 +699,20 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 56,
+                display = "Blood Moon",
+                kcName = "blood moon",
+                npcs = listOf("pmoon_boss_blood_moon"),
+                // Her three hits are typeless (Wiki infobox): no prayer stops them. Melee is the style they roll on.
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Stand on Eyatlalli's glyph while she attacks; her hits heal her, so bring defence as well as damage.",
+                        "In Blood Rain keep off the pools; in Blood Jaguar step in from the jaguar as it strikes, and hit it to heal.",
+                        "Her -2 flat armour makes every hit on her 2 higher; she is weak to slash.",
+                    ),
+            ),
+            BossDef(
                 index = 57,
                 display = "The Leviathan",
                 kcName = "the leviathan",

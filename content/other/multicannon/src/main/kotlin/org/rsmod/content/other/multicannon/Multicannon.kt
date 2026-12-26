@@ -559,6 +559,8 @@ public object CannonImmuneNpcs {
             "pmoon_boss_blue_moon",
             // Eclipse_Moon.infobox: immunecannon = Yes.
             "pmoon_boss_eclipse_moon",
+            // Blood_Moon.infobox: immunecannon = Yes.
+            "pmoon_boss_blood_moon",
         )
 
     public fun immune(npc: Npc): Boolean = npc.type.internalName in names || npc.visType.internalName in names

@@ -284,6 +284,7 @@ public object BossSpecFiles {
             "phantom_muspah",
             "blue_moon",
             "eclipse_moon",
+            "blood_moon",
             "leviathan",
         )
 

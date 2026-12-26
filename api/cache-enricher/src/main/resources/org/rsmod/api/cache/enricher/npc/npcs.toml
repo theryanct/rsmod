@@ -50498,6 +50498,17 @@ freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Blue Moon)
 [[config]]
 npc = 'pmoon_boss_blood_moon'
 examine = 'The terrifying embodiment of a blood moon.'
+# Her own rig (the djinn_03 seqs, BloodMoonFightTest; npc_anim_skeletons.py: 0 errors): her three-hit combo; the rig has no block seq, so defend is its idle (npc_djinn_03_idle); her death is the ending seq.
+attack_anim = 11014
+defend_anim = 11006
+death_anim = 11015
+freeze_resistance = 100 # Wiki infobox freezeresistance
+defence_light = 500 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 500
+defence_heavy = 500
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 15
 
 [[config]]
 npc = 'pmoon_boss_blue_moon'
@@ -50540,6 +50551,10 @@ examine = 'The only thing between you and a fiery end.'
 [[config]]
 npc = 'pmoon_boss_jaguar'
 examine = 'Bloody oversized cats...'
+# Its rig (skel 1969, the lynx's; npc_anim_skeletons.py: 0 errors): its own blood_jaguar_combat_melee and _death; the rig has no block seq, so defend is its idle (npc_lynx_combat_idle).
+attack_anim = 12491
+defend_anim = 9091
+death_anim = 12492
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Blood jaguar)
 
 [[config]]
