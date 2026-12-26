@@ -265,7 +265,8 @@ constructor(
     /**
      * Keeps him down as in combat with his dream fighter (his target in the dream, else any player in it), as the quests'
      * FinaleOwner does: in single combat the game then refuses anyone else ("Someone else is fighting that."), and a
-     * hit from outside the dream (one a splash never queued too) doesn't keep the dreamer off him.
+     * hit from outside the dream (one a splash never queued too) doesn't keep the dreamer off him. Known: the Dorgeshuun
+     * special's guaranteed first hit never counts on him, since he always reads as already fought by the dreamer.
      */
     private fun claim(npc: Npc) {
         val target = (npc.interaction as? InteractionPlayer)?.target?.takeIf { inDream(it) }
