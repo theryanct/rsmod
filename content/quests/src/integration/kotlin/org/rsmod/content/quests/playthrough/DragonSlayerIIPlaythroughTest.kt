@@ -682,7 +682,7 @@ class DragonSlayerIIPlaythroughTest {
                 locOp("ds2_thieving_trap_ns", "Disable", near = CoordGrid(2846, 9272, 0), radius = 1)
                 expectMessage("You disable the trap.")
 
-                // TODO(final): walk the Wiki's route to the centre (its map is an image) instead of staging there.
+                // The walk to the centre: StrictWalkDs2MazeTest.
                 standAt(Ds2Maze.BY_CENTRE, teleport = true)
                 locOp("ds2_maze_plinth_middle", "Take-from", near = Ds2Maze.CENTRE_PLINTH)
                 expectCarrying("dragonkin_key_karam")
