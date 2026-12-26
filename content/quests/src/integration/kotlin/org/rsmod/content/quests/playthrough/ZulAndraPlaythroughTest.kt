@@ -7,7 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.quests.regicide.Regicide
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
-import org.rsmod.content.quests.zulandra.ZulAndra
+import org.rsmod.content.bosses.zulrah.ZulAndraScript
 import org.rsmod.map.CoordGrid
 
 /**
@@ -21,7 +21,7 @@ class ZulAndraPlaythroughTest {
     @Test
     fun GameTestState.`offer yourself then board the boat to the shrine`() =
         runPlaythrough(
-            playthrough(REGICIDE, Regicide::class, ZulAndra::class, BossArenaScript::class) {
+            playthrough(REGICIDE, Regicide::class, ZulAndraScript::class, BossArenaScript::class) {
                 forceState(Regicide.CAMP_FOUND)
                 // Before the offer: "The sacrificial boat is not for you!"
                 locOp("snakeboss_boat", "Board", near = BOAT, radius = 2, options = listOf("I'm off."), expectDialogue = true)
@@ -38,10 +38,10 @@ class ZulAndraPlaythroughTest {
                             "I'm off.",
                         ),
                 )
-                expectVarbit("snakeboss_info", ZulAndra.OFFERED)
+                expectVarbit("snakeboss_info", ZulAndraScript.OFFERED)
 
                 locOp("snakeboss_boat", "Board", near = BOAT, radius = 2, options = listOf("Yes, let's go."), expectDialogue = true)
-                expectVarbit("snakeboss_info", ZulAndra.VISITED)
+                expectVarbit("snakeboss_info", ZulAndraScript.VISITED)
                 expectNear(SHRINE, radius = 2)
             }
         )
@@ -49,13 +49,21 @@ class ZulAndraPlaythroughTest {
     @Test
     fun GameTestState.`the boat needs regicide to port tyras`() =
         runPlaythrough(
-            playthrough(REGICIDE, Regicide::class, ZulAndra::class, BossArenaScript::class) {
+            playthrough(REGICIDE, Regicide::class, ZulAndraScript::class, BossArenaScript::class) {
                 forceState(Regicide.CAMP_FOUND - 1)
-                setVarbit("snakeboss_info", ZulAndra.VISITED)
+                setVarbit("snakeboss_info", ZulAndraScript.VISITED)
                 locOp("snakeboss_boat", "Board", near = BOAT, radius = 2)
                 expectNear(BOAT, radius = 6)
             }
         )
+
+    /** Her entry (content/bosses) reads Regicide's progress var itself: its camp-found value is the quest's. */
+    @Test
+    fun `the entry's regicide value is the quest's camp found`() {
+        check(ZulAndraScript.REGICIDE_CAMP_FOUND == Regicide.CAMP_FOUND) {
+            "ZulAndraScript.REGICIDE_CAMP_FOUND ${ZulAndraScript.REGICIDE_CAMP_FOUND}, Regicide.CAMP_FOUND ${Regicide.CAMP_FOUND}"
+        }
+    }
 
     private companion object {
         /** The sacrificial boat (map loc snakeboss_boat). */

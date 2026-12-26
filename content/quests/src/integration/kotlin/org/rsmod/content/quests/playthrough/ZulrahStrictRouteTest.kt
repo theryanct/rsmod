@@ -17,7 +17,7 @@ import org.rsmod.content.bosses.zulrah.ZulrahScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
-import org.rsmod.content.quests.zulandra.ZulAndra
+import org.rsmod.content.bosses.zulrah.ZulAndraScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
@@ -25,7 +25,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
 /**
- * Zulrah on the real map with every live script (bosses specs/zulrah.toml, zulrah/Zulrah.kt; quests zulandra/ZulAndra.kt):
+ * Zulrah on the real map with every live script (bosses specs/zulrah.toml, zulrah/Zulrah.kt; zulrah/ZulAndra.kt, her entry):
  * after Regicide, at Zul-Andra the player offers themself to High Priestess Zul-Harcinqa, and the sacrificial boat's Board
  * and "Yes, let's go." land them on her shrine, where the arena spawns her (on_entry) green in the middle. She is killed
  * as a player kills her ([RealFight]: Attack clicked, food below 45, prayer potions, anti-venom when venomed, nothing
@@ -69,7 +69,7 @@ class ZulrahStrictRouteTest {
                             "I'm off.",
                         ),
                 )
-                expectVarbit("snakeboss_info", ZulAndra.OFFERED)
+                expectVarbit("snakeboss_info", ZulAndraScript.OFFERED)
                 locOp("snakeboss_boat", "Board", near = BOAT, radius = 2, options = listOf("Yes, let's go."), expectDialogue = true)
                 expectNear(SHRINE_LAND, radius = 0, walkable = true)
                 server("she is killed through a whole rotation as a player kills her; her snakelings go") { player ->

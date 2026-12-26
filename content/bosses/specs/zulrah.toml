@@ -258,7 +258,7 @@ params = { name = "zulrah_venom" }
 
 [arena]
 # The shrine: the U-shaped island and the swamp round it (plane 0); she surfaces at four spots round it. Wiki
-# Tile markers/Zulrah: the player lands at 2268,3069. Boarding is the Zul-Andra script's (BossEntryOverrides
+# Tile markers/Zulrah: the player lands at 2268,3069. Boarding is zulrah/ZulAndra.kt's (BossEntryOverrides
 # "zulrah": Regicide to Port Tyras, the high priestess's consent, once).
 area = [[2250, 3055], [2285, 3085], 0]
 spawn = [2266, 3072, 0]
