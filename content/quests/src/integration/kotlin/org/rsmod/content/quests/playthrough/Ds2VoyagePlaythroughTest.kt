@@ -15,6 +15,7 @@ import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SL
 import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.RouteFinding
@@ -153,6 +154,7 @@ class Ds2VoyagePlaythroughTest {
     fun GameTestState.`dragon slayer ii a second player is told the fleet is busy (stage set by hand)`() {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
+        var second: Player? = null
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
                 voyageStart()
@@ -160,13 +162,14 @@ class Ds2VoyagePlaythroughTest {
                     board()
                     server("a second player at Torfinn while the first sails") { _ ->
                         val other = checkNotNull(world).registerPlayer(DragonSlayerIIPlaythroughTest.TORFINN.translate(1, -1), uuid = OTHER_UUID)
+                        second = other
                         val voyage = checkNotNull(Ds2Voyage.live) { "the voyage's script isn't running" }
                         check(voyage.busyFor(other)) { "the second player could board while the first sails" }
                     }
                     // A teleport off the deck: the ship is free the next time anyone asks.
                     standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = true)
                     server("the first player gone by a teleport") { _ ->
-                        val other = checkNotNull(checkNotNull(world).playerList.firstOrNull { it.uuid == OTHER_UUID }) { "no second player" }
+                        val other = checkNotNull(second) { "no second player" }
                         val voyage = checkNotNull(Ds2Voyage.live) { "the voyage's script isn't running" }
                         check(!voyage.busyFor(other)) { "the ship stayed busy after its sailor teleported off" }
                         check(!voyage.sailingNow) { "the ship wasn't freed" }
@@ -218,7 +221,7 @@ class Ds2VoyagePlaythroughTest {
         val crates = listOf("ds2_viking_ship_hammers_noop", "ds2_viking_ship_water_noop", "ds2_viking_ship_paste_noop", "ds2_viking_ship_potions_noop")
         for ((name, at) in crates.zip(Ds2Voyage.CRATE_AT)) {
             val type = cacheTypes.locs.values.first { it.internalName == name }
-            assertTrue(advanced.readOnly.locs.any { it.coords == at && it.id == type.id }) { "no $name at $at" }
+            assertTrue(advanced.readOnly.locRegistry.findType(at, type.id) != null) { "no $name at $at" }
         }
     }
 

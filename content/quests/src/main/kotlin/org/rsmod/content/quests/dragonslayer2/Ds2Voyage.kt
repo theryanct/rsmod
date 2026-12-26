@@ -272,7 +272,7 @@ constructor(
      * Whether another player sails now, so [player] can't board. A sailing whose player has left it (a teleport, or
      * offline) is freed here, so the ship is [player]'s to take.
      */
-    internal fun busyFor(player: Player): Boolean {
+    fun busyFor(player: Player): Boolean {
         val current = sailing ?: return false
         if (current.owner == player.ownerKey) return false
         if (sailorAboard(current)) return true
@@ -281,7 +281,7 @@ constructor(
     }
 
     /** Someone sails now (tests). */
-    internal val sailingNow: Boolean
+    val sailingNow: Boolean
         get() = sailing != null
 
     /** The sailing's player is online, on the deck, and still at the voyage. */
@@ -346,7 +346,7 @@ constructor(
         const val BUSY: String = "The fleet is already sailing with someone aboard. Try again in a moment."
 
         /** The running script (tests). */
-        @Volatile internal var live: Ds2Voyage? = null
+        @Volatile var live: Ds2Voyage? = null
 
         private const val LIFETIME = 6000
         private const val ROUND_GAP = 2
@@ -360,14 +360,14 @@ constructor(
          * The crates' tiles, the cache map's (square 26,86: the hammers', the water's, the paste's, the potions'); what
          * each gives is the Wiki's.
          */
-        internal val CRATE_AT: List<CoordGrid> = listOf(deck(1697, 5543), deck(1695, 5529), deck(1697, 5529), deck(1695, 5543))
+        val CRATE_AT: List<CoordGrid> = listOf(deck(1697, 5543), deck(1695, 5529), deck(1697, 5529), deck(1695, 5543))
 
         /**
          * Authored: each round's damaged tiles on the deck (the masts and warriors on the map's own, which get them back).
          * Round 1 a leak and a fire; 2 a mast and the starboard warrior; 3 a leak, a fire and the port warrior; 4 a mast,
          * a fire, a leak and the starboard warrior.
          */
-        internal val ROUND_TILES: List<List<CoordGrid>> =
+        val ROUND_TILES: List<List<CoordGrid>> =
             listOf(
                 listOf(deck(1697, 5535), deck(1695, 5538)),
                 listOf(deck(1696, 5540), deck(1698, 5537)),
