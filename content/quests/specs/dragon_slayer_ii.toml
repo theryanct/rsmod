@@ -44,6 +44,34 @@ refuse = "Talking to Alec Kincade"
 ds2_key_pieces = ["dragonkin_key_frem", "dragonkin_key_zeah", "dragonkin_key_mory", "dragonkin_key_karam"]
 ds2_hammers = ["hammer", "imcando_hammer"]
 
+# The journal: each Quick guide step is pinned to the state it starts at (quest_dragonslayer2.journal). These rules
+# keep the steps the pins alone would show differently, as the quest showed them: at the doors (75) step 15 (16-17 are
+# the dungeon route, no stage of their own); at Sophanem (95) step 21 (22 is the seal-of-passage note); the dream
+# potion (105) by what the player holds (24 crush the rune, 25 make the potion, 26 the brazier).
+[[journal]]
+when = ["state=75"]
+step = 15
+
+[[journal]]
+when = ["state=95"]
+step = 21
+
+[[journal]]
+when = ["state=105", "carries:dream_vial_full"]
+step = 26
+
+[[journal]]
+when = ["state=105", "carries:dream_groundastral"]
+step = 25
+
+[[journal]]
+when = ["state=105", "carries:dream_vial_weed"]
+step = 25
+
+[[journal]]
+when = ["state=105"]
+step = 24
+
 [speakers]
 "Alec Kincade" = "alec_kincade"
 "Dallas Jones" = "dallas_jones"

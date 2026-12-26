@@ -15,7 +15,6 @@ import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
-import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -25,7 +24,6 @@ import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
 import org.rsmod.game.entity.Player
-import org.rsmod.game.inv.isType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.stat.StatType
@@ -61,7 +59,7 @@ constructor(
     private val ds2: DragonSlayerIIHooks,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
-        JournalStages.register(DRAGON_SLAYER_II) { journalStep(it) }
+        // The journal is the spec's: the Quick guide steps pinned to their states, plus its [[journal]] rules.
         with(spec) { bind(DRAGON_SLAYER_II, SPEC, DragonSlayerII::class.java, ds2.hooks()) }
         // Aivas' diary: Read is a held op (the spec's obj interacts take `use` only).
         check(onHeldOpLabel(objTypes, Ds2Objs.diary, "Read") { with(ds2) { readDiary() } }) { "DS2: lithkren_diary has no Read op" }
@@ -69,47 +67,6 @@ constructor(
         onIfModalDrag(Ds2Components.grid) { with(ds2) { swapPieces(it.selectedSlot, it.targetSlot) } }
     }
 
-    /** The Quick guide step each stage is on (quest_dragonslayer2.journal). */
-    private fun journalStep(player: Player): Int? =
-        when (player.questState(DRAGON_SLAYER_II)) {
-            STARTED -> 2
-            LAIR -> 3
-            in LOOK_AROUND..TUNNEL -> 4
-            in LAB_FOUND until SPAWN_KILLED -> 5
-            SPAWN_KILLED -> 6
-            MURAL_SEEN -> 7
-            FOSSIL -> 8
-            in PIECES until PUZZLE -> 9
-            in PUZZLE until MAP_SOLVED -> 10
-            MAP_SOLVED -> 11
-            JARDRIC -> 12
-            in BUILD_BOAT until BOAT_BUILT -> 13
-            in BOAT_BUILT until DOORS -> 14
-            // 16-17 are the dungeon route (no stage of their own).
-            DOORS -> 15
-            in LOOK_AROUND_DOORS until DIARY_READ -> 18
-            DIARY_READ -> 19
-            FIND_BOB -> 20
-            SOPHANEM -> 21
-            // 22 is the Quick guide's "bring your seal of passage" note.
-            ONEIROMANCER -> 23
-            POTION -> potionStep(player)
-            IN_DREAM -> 27
-            ROBERT -> 28
-            in ROBERT_KILLED until KEYS -> 29
-            KEYS -> 30
-            else -> null
-        }
-
-    /** Quick guide 24-26: crush the rune, make the potion, the brazier (by what the player holds). */
-    private fun potionStep(player: Player): Int {
-        fun holds(obj: ObjType) = player.inv.objs.any { it != null && it.isType(obj) }
-        return when {
-            holds(Ds2DreamObjs.dream_potion) -> 26
-            holds(Ds2Objs.ground_astral) || holds(Ds2Objs.dream_vial_herb) -> 25
-            else -> 24
-        }
-    }
     /** One spot's map pieces: each obj with the varbit flagging it handed to Dallas. */
     internal class MapPiece(val obj: ObjType, val given: VarBitType)
 

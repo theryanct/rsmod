@@ -24,6 +24,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Vault
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.framework.SpadeDig
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
@@ -621,6 +622,8 @@ class DragonSlayerIIPlaythroughTest {
                 talk("viking_brundt_child", at = BRUNDT, options = listOf("Ask about the dragon threat."))
                 expectHeard("Pah! Outerlanders and their meetings. I will attend, but this better not take long. We have dragons to kill!")
                 expectState(DragonSlayerII.LEADERS_GATHERED)
+                // The journal's steps are pinned to their states (161: the dining room, Quick guide step 66).
+                journalSays("enter the dining room north of the throne room")
                 talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
                 expectHeard("Good work gathering the other leaders. The meeting will begin shortly. Head into the dining room when you are ready.")
                 talk("death_growncat_black_child", at = Ds2Leaders.BOB_AT, scripted = true)
@@ -632,6 +635,7 @@ class DragonSlayerIIPlaythroughTest {
                 expectChathead("ds2_meeting_king_roald")
                 expectNear(Ds2Leaders.OUTSIDE_DINING, radius = 1)
                 expectState(DragonSlayerII.MEETING_DONE)
+                journalSays("Make sure to talk to Bob after exiting the dining room.")
                 talk("death_growncat_black_child", at = Ds2Leaders.BOB_AT, scripted = true)
                 expectHeard("So Galvek must die?")
                 // Outside it goes on from the line after Bob's word (from).
@@ -750,6 +754,13 @@ class DragonSlayerIIPlaythroughTest {
         setVarbit("brut_craft_ship", 1)
         for ((stat, level) in SKILLS) setLevel(stat, level)
         setQuestPoints(DragonSlayerII.REQUIRED_QP)
+    }
+
+    private fun PlaythroughBuilder.journalSays(text: String) {
+        server("the journal: $text") { player ->
+            val shown = QuestJournalText.currentText(player, DRAGON_SLAYER_II.listRow)
+            check(text in shown) { "the journal says: $shown" }
+        }
     }
 
     private companion object {
