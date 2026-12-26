@@ -18,6 +18,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.StepValidator
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.reach.ReachStrategy
 
 /**
  * Galvek's battle deck (Dragon Slayer II) on the real map, before his spec: the ship in square 25_89, level 2, inside the
@@ -62,10 +63,17 @@ class GalvekArenaTest {
             val unloaded = body.filterNot { flags.isZoneAllocated(it.x, it.z, it.level) }
             val beside = deck.filter { c -> c !in body && body.any { b -> b.chebyshevDistance(c) == 1 && (b.x == c.x || b.z == c.z) } }
             val seen = deck.filter { c -> c !in body && !bossHiddenFrom(lines, at, SIZE, c) }
+            // A melee op's reach, as the engine judges it: the deck tile beside him, no wall between (the rail).
+            val reach = beside.filter { c -> ReachStrategy.reached(flags, LEVEL, c.x, c.z, at.x, at.z, SIZE, SIZE, srcSize = 1) }
             val onDeck = body.count { it in deck }
-            println("GALVEK-ARENA $name at $at: unloaded ${unloaded.size}, on deck $onDeck of ${body.size}, melee ${beside.size} ${beside.sortedWith(compareBy({ it.z }, { it.x }))}, sight ${seen.size} of ${deck.size}")
-            if (unloaded.isNotEmpty()) problems += "$name: ${unloaded.size} tiles not loaded"
+            println("GALVEK-ARENA $name at $at: unloaded ${unloaded.size}, on deck $onDeck of ${body.size}, beside ${beside.size}, melee reach ${reach.size} ${reach.sortedWith(compareBy({ it.z }, { it.x }))}, sight ${seen.size} of ${deck.size}")
+            // Beside the deck he is partly over the sea, where the level has no map (an unallocated zone reads as every
+            // flag set: nothing walks or sees through it). A nomove npc is placed there all the same, and a player's way to
+            // him (the route to a tile beside him, the line to his nearest tile) runs over the deck: what counts is that
+            // deck tiles are next to him and see him, and that his edge touches the loaded map.
+            if (unloaded.size == body.size) problems += "$name: none of his tiles on the loaded map"
             if (beside.isEmpty()) problems += "$name: no deck tile next to him"
+            if (reach.isEmpty()) problems += "$name: no deck tile reaches him in melee"
             if (seen.isEmpty()) problems += "$name: no deck tile in his sight"
             if (name == "middle") {
                 if (onDeck != body.size) problems += "middle: ${body.size - onDeck} of his tiles off the deck"
@@ -143,12 +151,16 @@ class GalvekArenaTest {
         /** Wiki Tsunami page's fight box. */
         val BOX_X = 1625..1637
         val BOX_Z = 5703..5741
-        /** Wiki "Galvek": the bow (phase 1), the west side (2), the east side (3), the middle (4). Our tiles. */
+        /**
+         * Wiki "Galvek": the bow (phase 1), the west side (2), the east side (3), the middle (4). Our own tiles (the Wiki
+         * gives none), each edge touching the walkable deck (x 1626-1636, z 5711-5732, run 51946403997): west and east
+         * with their inner column on 1625 and 1637, the bow's south row on 5733, just past the deck's north end.
+         */
         val PLACES =
             listOf(
-                "bow" to CoordGrid(1628, 5742, LEVEL),
-                "west" to CoordGrid(1618, 5720, LEVEL),
-                "east" to CoordGrid(1638, 5720, LEVEL),
+                "bow" to CoordGrid(1628, 5733, LEVEL),
+                "west" to CoordGrid(1619, 5720, LEVEL),
+                "east" to CoordGrid(1637, 5720, LEVEL),
                 "middle" to CoordGrid(1628, 5718, LEVEL),
             )
         val CARDINALS = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)
