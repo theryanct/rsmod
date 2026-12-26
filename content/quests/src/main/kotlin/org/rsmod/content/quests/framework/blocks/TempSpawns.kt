@@ -18,7 +18,6 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.interact.InteractionPlayer
-import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
@@ -58,7 +57,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val npcTypes: NpcTypeList,
     private val aiInteractions: AiPlayerInteractions,
-    private val worldQueues: WorldQueueList,
+    private val ticks: QuestTicks,
     private val rayCast: RayCastValidator,
     private val players: PlayerList,
 ) {
@@ -140,25 +139,25 @@ constructor(
      * player would be stuck in the round. A kill, a [despawn] and the owner's logout end it.
      */
     private fun tend(entry: Entry, owner: Player, range: Int?, keep: Boolean) {
-        worldQueues.add(1) {
+        ticks.add {
             val id = entry.owner to entry.key
-            if (live[id] !== entry) return@add
+            if (live[id] !== entry) return@add false
             val npc = entry.npc
             if (!npc.isSlotAssigned) {
-                if (!keep || !owner.isSlotAssigned) return@add
+                if (!keep || !owner.isSlotAssigned) return@add false
                 val again = Npc(npcTypes[entry.type], entry.at)
                 npcRepo.add(again, entry.lifetime)
                 val next = Entry(again, entry.owner, entry.key, entry.onKilled, entry.onGone, entry.type, entry.at, entry.lifetime, entry.ownerOnly)
                 live[id] = next
                 tend(next, owner, range, keep)
-                return@add
+                return@add false
             }
-            if (npc.hitpoints <= 0) return@add
+            if (npc.hitpoints <= 0) return@add false
             if (entry.ownerOnly) claim(npc, owner)
             if (range != null && sees(npc, owner, range) && (npc.interaction as? InteractionPlayer)?.target !== owner) {
                 npc.opPlayer2(owner, aiInteractions)
             }
-            tend(entry, owner, range, keep)
+            true
         }
     }
 

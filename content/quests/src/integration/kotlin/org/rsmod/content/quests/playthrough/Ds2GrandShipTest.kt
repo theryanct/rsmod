@@ -1,8 +1,10 @@
 package org.rsmod.content.quests.playthrough
 
+import java.util.concurrent.TimeUnit
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
@@ -21,6 +23,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
 import org.rsmod.content.quests.framework.blocks.QuestHazards
+import org.rsmod.content.quests.framework.blocks.QuestTicks
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
@@ -242,6 +245,65 @@ class Ds2GrandShipTest {
     }
 
     /**
+     * The quest framework's every-tick work with several at once: Part III's four dragons tended and the fireballs
+     * thrown in the same cycles. Each tick ends (they once queued themselves again on the world queue from inside its
+     * pass, and two such loops never let the tick end: this test hung, hence its timeout); each job runs once a cycle;
+     * one that throws ends alone; one added from inside a job starts the next cycle; and the kills leave none behind.
+     */
+    @Test
+    @Timeout(value = TIMEOUT_SECONDS, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    fun GameTestState.`dragon slayer ii the grand ship's dragons and fireballs tick together`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        check(StrictProblems.install()) { "script errors can't be noticed" }
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                combat = true
+                onDeck(Ds2Voyage.GRAND_SHIP, byTorfinn = true)
+                server("four dragons and the fireballs at once: every tick ends, each job once a cycle") { player ->
+                    val scope = checkNotNull(world)
+                    val ticks = checkNotNull(QuestTicks.live) { "no quest ticks" }
+                    hold(scope, player)
+                    check(own(player).size == FOUR.size) { "on the deck: ${names(own(player))}" }
+                    val before = ticks.size
+                    check(before >= FOUR.size + 1) { "quest ticks with four dragons and a hazard: $before" }
+                    var outer = 0
+                    var inner = 0
+                    ticks.add { error("a quest tick that fails") }
+                    ticks.add {
+                        if (++outer == 1) ticks.add { ++inner < COUNTED - 1 }
+                        outer < COUNTED
+                    }
+                    repeat(COUNTED) { hold(scope, player) }
+                    check(outer == COUNTED) { "the counting job ran $outer times in $COUNTED cycles" }
+                    check(inner == COUNTED - 1) { "the job added from inside one ran $inner times, not ${COUNTED - 1}" }
+                    check(ticks.size == before) { "quest ticks after: ${ticks.size}, before: $before" }
+                    // The failing one took nothing else with it: the fireballs still come, the dragons still stand.
+                    waitThrown(scope, player)
+                    check(own(player).size == FOUR.size) { "after a failing tick: ${names(own(player))}" }
+                }
+                server("the kills leave no job behind") { player ->
+                    val scope = checkNotNull(world)
+                    val ticks = checkNotNull(QuestTicks.live)
+                    val before = ticks.size
+                    kill(scope, player, own(player))
+                    hold(scope, player)
+                    check(names(own(player)) == listOf(BLACK)) { "the first wave: ${names(own(player))}" }
+                    check(ticks.size == before - FOUR.size + 1) { "quest ticks with the black dragon: ${ticks.size}, before: $before" }
+                    repeat(WAVE_ONE_SIZE) {
+                        kill(scope, player, own(player))
+                        hold(scope, player)
+                    }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_TWO) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
+                    check(ticks.size == before - FOUR.size) { "quest ticks after the wave: ${ticks.size}, before: $before" }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
      * Two players on one deck, both ways: the quester at 185 with their fight, and one who is past the quest (a dream
      * fighter: Galvek's dream is on this deck) or at the same stage with a fight of their own. Neither can hurt the
      * other's dragons, gets their fireball (no hit, nothing falling at them, standing on its tile) or a combat lock from
@@ -430,6 +492,9 @@ class Ds2GrandShipTest {
     companion object {
         val SCRIPTS = Ds2WreckPlaythroughTest.BATTLE_SCRIPTS
         /** The spec's galvek_fireball: every 10 ticks, landing 4 later; Wiki 115 on the tile, 57 within one. */
+        const val TIMEOUT_SECONDS = 600L
+        const val COUNTED = 5
+        const val WAVE_ONE_SIZE = 3
         const val EVERY_TICKS = 10
         const val LAND_TICKS = 4
         const val ON_TILE = 115

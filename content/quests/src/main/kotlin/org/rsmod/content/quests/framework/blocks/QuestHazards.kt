@@ -10,7 +10,6 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.hit.HitType
-import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.spot.SpotanimType
 import org.rsmod.map.CoordGrid
 
@@ -34,7 +33,7 @@ public class QuestHazards
 @Inject
 constructor(
     private val players: PlayerList,
-    private val worldQueues: WorldQueueList,
+    private val ticks: QuestTicks,
     private val worldRepo: WorldRepository,
     private val clock: MapClock,
 ) {
@@ -76,19 +75,15 @@ constructor(
         bound += hazard
         if (!running) {
             running = true
-            tickLater()
+            ticks.add {
+                tick()
+                true
+            }
         }
     }
 
     /** What is falling at [player] now (tests: a bystander has none). */
     public fun fallingAt(player: Player): List<CoordGrid> = states[player]?.falling?.map { it.at }.orEmpty()
-
-    private fun tickLater() {
-        worldQueues.add(1) {
-            tick()
-            tickLater()
-        }
-    }
 
     private fun tick() {
         val now = clock.cycle
