@@ -6,12 +6,15 @@ import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varns
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.PlayerDeath
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.npc.vars.intVarn
+import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.freeze.freeze
@@ -95,7 +98,9 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * The deck is Dragon Slayer II's too: a player on it before the quest is complete (its battle, 185-199) is no part of
  * the dream ([inDream]; his arena's `refuse.outside` for the toolkit). He never hunts, chases or hits them, none of his
  * bombs, traps or gusts lands on them, nor does one set off a trap; their hits on him land nothing and their Attack on
- * him is refused. Authored (not Wiki): in OSRS the dream is each player's own instance.
+ * him is refused. A spell, a special or a thrall of theirs marks him in combat with them ("Someone else is fighting
+ * that." for the dreamer): he is claimed for his dream fighter each tick and on every such hit (as the quests'
+ * FinaleOwner does). Authored (not Wiki): in OSRS the dream is each player's own instance.
  */
 public class GalvekScript
 @Inject
@@ -138,6 +143,9 @@ constructor(
 
     private val fights = IdentityHashMap<Npc, Fight>()
 
+    private var Npc.aggressivePlayer by typePlayerUidVarn(varns.aggressive_player)
+    private var Npc.lastCombat: Int by intVarn(varns.lastcombat)
+
     /** The zones [places] made, by their south-west tile (tests). */
     public val madeZones: MutableSet<CoordGrid> = HashSet()
     private lateinit var spec: BossSpec
@@ -167,9 +175,13 @@ constructor(
             if (name != HIT_HOOK) return@onEvent
             answer()
             if (REFLECTED.any { isSecondaryObj(it) }) damage = 0
-            // Outside the dream (a spell, a thrall, anything the refused Attack doesn't stop): nothing lands.
+            // Outside the dream (a spell, a special, a thrall: anything the refused Attack doesn't stop): nothing lands,
+            // and he is his dream fighter's again (the hit marked him in combat with them).
             val from = player
-            if (from != null && !inDream(from)) damage = 0
+            if (from != null && !inDream(from)) {
+                damage = 0
+                claim(npc)
+            }
         }
         onEvent<NpcKilledEvent> { fights[npc]?.let { won(it) } }
         // No drop (the Wiki lists none for the dream): his death in each form (an npc's queue goes by the form it shows).
@@ -247,6 +259,19 @@ constructor(
         // A respawn or a reset clears a limit: named again each tick while it holds.
         limit(fight)
         takeOn(npc)
+        claim(npc)
+    }
+
+    /**
+     * Keeps him down as in combat with his dream fighter (his target in the dream, else any player in it), as the quests'
+     * FinaleOwner does: in single combat the game then refuses anyone else ("Someone else is fighting that."), and a
+     * hit from outside the dream (one a splash never queued too) doesn't keep the dreamer off him.
+     */
+    private fun claim(npc: Npc) {
+        val target = (npc.interaction as? InteractionPlayer)?.target?.takeIf { inDream(it) }
+        val dreamer = target ?: players.firstOrNull { it.isSlotAssigned && inDream(it) } ?: return
+        npc.aggressivePlayer = dreamer.uid
+        if (target != null) npc.lastCombat = maxOf(npc.lastCombat, dreamer.currentMapClock)
     }
 
     /**

@@ -515,19 +515,22 @@ class GalvekFightTest {
     /**
      * The deck is Dragon Slayer II's battle's too (185-199): a player on it at the quest's stage is no part of the dream
      * (specs/galvek.toml `refuse.outside`, Galvek.kt). Through one dream fight: he never takes them on; their Attack on
-     * him lands nothing; his bomb on their tile, his traps beside them (and going off at his phase change) and his wave
+     * him, from beside him, is refused with its line; their spell on him lands nothing, and the dreamer's Attack after
+     * it still lands (no "Someone else is fighting that."); his bomb on their tile, his traps beside them (and going off at his phase change) and his wave
      * over them hit them never, and they set off no trap; their relog keeps them on the deck; the dreamer's leaving ends
      * his fight with them still there, and the pool lets the dreamer in again (not "already out").
      */
     @Test
     fun GameTestState.`a quester on the deck is no part of the dream and keeps out of his fight`() {
         val quest = cacheTypes.varbits.values.first { it.internalName == QUEST }
+        val windStrike = cacheTypes.components.values.first { it.internalName == WIND_STRIKE }
         dream("a quester on the deck through a dream fight") { scope, player, npc, script ->
             var quester = scope.registerPlayer(QUESTER_AT, uuid = OTHER_UUID)
             VarPlayerIntMapSetter.set(quester, quest, QUESTER_STAGE)
             check(!script.inDream(quester) && script.inDream(player)) { "in the dream: quester ${script.inDream(quester)}, dreamer ${script.inDream(player)}" }
             val onQuester = ArrayList<Int>()
             val onHim = ArrayList<Int>()
+            val fromDreamer = ArrayList<Int>()
             var takenOn = 0
             fun watch() {
                 if ((npc.interaction as? InteractionPlayer)?.target === quester) takenOn++
@@ -545,19 +548,38 @@ class GalvekFightTest {
             CombatHooks.listener =
                 Heard(previous) { target, hit ->
                     if (target === quester) onQuester += hit.damage
-                    if (target === npc && hit.isFromPlayer && hit.resolvePlayerSource(scope.players) === quester) onHim += hit.damage
+                    if (target === npc && hit.isFromPlayer) {
+                        val from = hit.resolvePlayerSource(scope.players)
+                        if (from === quester) onHim += hit.damage
+                        if (from === player) fromDreamer += hit.damage
+                    }
                 }
+            var t: Int
             try {
-                // Their Attack on him: refused, nothing lands.
+                // Their Attack on him from beside him: refused with its line, no hit queued.
+                with(scope) { quester.placeAt(BOW_FRONT) }
                 with(scope) { quester.opNpc2(npc) }
-                tick(SPEED * 2)
-                check(onHim.isEmpty()) { "the quester's hits on him: $onHim" }
-                // His bomb at the dreamer, the quester on its tile as it lands.
+                tick(SPEED)
+                scope.assertMessagesSent(GalvekScript.OUTSIDE_LINE, player = quester)
+                check(onHim.isEmpty()) { "the quester's Attack queued hits on him: $onHim" }
+                // Their spell on him: nothing lands; then the dreamer's Attack still lands.
+                quester.inv[0] = InvObj(scope.objTypes.values.first { it.internalName == "airrune" }, RUNES)
+                quester.inv[1] = InvObj(scope.objTypes.values.first { it.internalName == "mindrune" }, RUNES)
+                with(scope) { quester.castOnNpc(npc, windStrike) }
+                tick(SPEED)
+                println("GALVEK-QUESTER the quester's spell: hits on him $onHim")
+                check(onHim.all { it == 0 }) { "the quester's spell landed: $onHim" }
                 with(scope) { clickAttack(npc) }
+                t = 0
+                while (fromDreamer.isEmpty() && t++ < WAIT_TICKS) tick()
+                println("GALVEK-QUESTER the dreamer's Attack after it: hits $fromDreamer in $t ticks")
+                scope.assertMessageNotSent(GalvekScript.OUTSIDE_LINE, player = player)
+                check(fromDreamer.isNotEmpty()) { "the dreamer's Attack after the quester's spell landed nothing in $WAIT_TICKS ticks" }
+                // His bomb at the dreamer, the quester on its tile as it lands.
                 val f = forced(scope, npc, script, "bomb") { it.bombs.isNotEmpty() }
                 val at = f.bombs.last().second
                 with(scope) { quester.placeAt(at) }
-                var t = 0
+                t = 0
                 while (f.bombs.isNotEmpty() && t++ < WAIT_TICKS) tick()
                 tick(2)
                 println("GALVEK-QUESTER bomb at ${at.x},${at.z}, quester at ${quester.coords.x},${quester.coords.z}: hits on them $onQuester")
@@ -613,7 +635,7 @@ class GalvekFightTest {
                 CombatHooks.listener = previous
             }
             check(onQuester.isEmpty()) { "hits on the quester: $onQuester" }
-            check(onHim.isEmpty()) { "the quester's hits on him: $onHim" }
+            check(onHim.all { it == 0 }) { "the quester's hits on him: $onHim" }
             check(takenOn == 0) { "he took the quester on for $takenOn ticks" }
         }
     }
@@ -1667,6 +1689,8 @@ class GalvekFightTest {
         /** A deck tile by the landing; Dragon Slayer II's grand ship stage (185, its battle on this deck). */
         val QUESTER_AT = CoordGrid(1631, 5713, 2)
         const val QUESTER_STAGE = 185
+        const val WIND_STRIKE = "magic_spellbook:wind_strike"
+        const val RUNES = 100
         /** A hit on the player this big goes into the fight's story, the last few of them. */
         const val BIG_HIT = 20
         const val BIG_HITS_SHOWN = 8
