@@ -3016,6 +3016,11 @@ coords = '0_24_159_18_45'
 npc = 'raidquest_library_historian'
 coords = '0_24_159_16_48'
 
+# Dragon Slayer II: Imerominia, Library Historical Archive (Wiki map 1550,10230; open on the cache's collision).
+[[spawn]]
+npc = 'raidquest_library_horologist'
+coords = '0_24_159_14_54'
+
 # Tale of the Righteous: Historian Duffy and Gnosi by the Unstable Altar, Quidamortem Cave
 # (authored spots: the Wiki has no pin for the cave pair).
 [[spawn]]

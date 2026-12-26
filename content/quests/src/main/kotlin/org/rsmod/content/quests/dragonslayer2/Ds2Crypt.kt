@@ -46,10 +46,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * asked". A wrong answer sends the player back to the top floor with a new riddle (Wiki).
  *
  * The crypt's zombies and skeletons are world spawns in the quests' npcs.toml, moved from the
- * Wiki map's points onto this crypt's floors.
- *
- * TODO(final): the optional lead-in (Veos / Cabin Boy Herbert, Istoria and Imerominia in the
- * Library Historical Archive).
+ * Wiki map's points onto this crypt's floors. The optional lead-in (Veos, Istoria, Imerominia) is
+ * the spec's talks; Cabin Boy Herbert, who takes Veos's place after A Kingdom Divided, isn't
+ * spawned here.
  */
 class Ds2Crypt @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     override fun ScriptContext.startup() {

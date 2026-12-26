@@ -641,6 +641,58 @@ then = ["mes:Nothing interesting happens."]
 # Camorra's key piece (ds2 from 125; its own varbit ds2_zeah, Quest Helper's values): 20 Amelia points to the Shayzien
 # Crypts; 25 the plaque read; 30 the busts placed right; 35 the piece taken. Puzzle parts: Ds2CryptHooks (Ds2Crypt.kt).
 
+# The optional lead-in (Wiki: Veos or Cabin Boy Herbert -> Istoria -> Imerominia -> the historians); none is needed
+# for Amelia. Authored (not Wiki, not Quest Helper): ds2_zeah 5 / 10 / 15 for each asked, only ever raised, so the
+# "again" lines follow; Quest Helper's first value is Amelia's 20.
+[[talk]]
+npcs = ["veos_vis"]
+wants = ["state>=125", "var:ds2_zeah<5"]
+
+[[talk.rules]]
+when = ["state>=125", "var:ds2_zeah<5"]
+section = "Talking to Veos/Cabin Boy Herbert"
+
+[talk.options]
+"Have you ever heard of Camorra?" = ["set_var:ds2_zeah=5"]
+
+[[talk]]
+npcs = ["veos_vis"]
+wants = ["state>=125", "var:ds2_zeah>=5", "var:ds2_zeah<20"]
+
+[[talk.rules]]
+when = ["state>=125", "var:ds2_zeah>=5", "var:ds2_zeah<20"]
+section = "Talking to them again"
+
+[[talk]]
+npcs = ["raidquest_library_historian_2op", "raidquest_library_historian_3op"]
+wants = ["state>=125", "var:ds2_zeah<10"]
+
+[[talk.rules]]
+when = ["state>=125", "var:ds2_zeah<10"]
+section = "Talking to Istoria"
+
+[talk.options]
+"Do you know anything about Camorra?" = ["set_var:ds2_zeah=10"]
+
+[[talk]]
+npcs = ["raidquest_library_horologist"]
+wants = ["state>=125", "var:ds2_zeah<15"]
+
+[[talk.rules]]
+when = ["state>=125", "var:ds2_zeah<15"]
+section = "Talking to Imerominia"
+
+[talk.options]
+"Have you ever heard of Camorra?" = ["set_var:ds2_zeah=15"]
+
+[[talk]]
+npcs = ["raidquest_library_horologist"]
+wants = ["state>=125", "var:ds2_zeah>=15", "var:ds2_zeah<20"]
+
+[[talk.rules]]
+when = ["state>=125", "var:ds2_zeah>=15", "var:ds2_zeah<20"]
+section = "Talking to Imerominia again"
+
 [[talk]]
 npcs = ["shayzien_historian"]
 wants = ["state>=125", "var:ds2_zeah<30"]

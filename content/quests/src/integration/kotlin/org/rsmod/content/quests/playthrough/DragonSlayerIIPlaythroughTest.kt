@@ -26,12 +26,14 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Leaders
 import org.rsmod.content.quests.dragonslayer2.Ds2Maze
 import org.rsmod.content.quests.dragonslayer2.Ds2Vault
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
+import org.rsmod.content.quests.taleoftherighteous.TotrPrison
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
 import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.framework.SpadeDig
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
+import org.rsmod.content.quests.clientofkourend.ClientOfKourend
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
@@ -569,6 +571,42 @@ class DragonSlayerIIPlaythroughTest {
                 heldOp("spade", "Dig")
                 expectCarrying("dragonkin_key_mory")
                 expectVarbit("ds2_mory", Ds2Keys.PIECE)
+            }
+        )
+
+    /**
+     * Camorra's lead-in (Wiki: optional): Veos -> Istoria -> Imerominia, each "again" line after its first answer, and
+     * ds2_zeah only ever raised (5 / 10 / 15, authored); Amelia still starts the piece at 20.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii camorra lead-in`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CRYPT_SCRIPTS, ClientOfKourend::class, TotrPrison::class) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.KEYS)
+
+                talk("veos", at = VEOS_PISC, options = listOf("Have you ever heard of Camorra?"))
+                expectHeard("Talk to Archeio in the Arceuus Library. He can take you there.")
+                expectVarbit("ds2_zeah", 5)
+                talk("veos", at = VEOS_PISC, options = listOf("Have you ever heard of Camorra?"))
+                expectHeard("I'm afraid not. Did you try the Library Historical Archive?")
+                expectVarbit("ds2_zeah", 5)
+
+                talk("raidquest_library_historian", at = ISTORIA, options = listOf("Do you know anything about Camorra?", "Goodbye."))
+                expectHeard("perhaps Imerominia could help you?")
+                expectVarbit("ds2_zeah", 10)
+
+                talk("raidquest_library_horologist", at = IMEROMINIA, options = listOf("Have you ever heard of Camorra?"))
+                expectHeard("Hosidius and Shayzien were the two cities founded during the Dragonkin Conflicts.")
+                expectVarbit("ds2_zeah", 15)
+                talk("raidquest_library_horologist", at = IMEROMINIA, options = listOf("Have you ever heard of Camorra?"))
+                expectHeard("I have not. Did you try talking to the Hosidius and Shayzien historians about her.")
+                // Veos's "again" doesn't lower it.
+                talk("veos", at = VEOS_PISC, options = listOf("Have you ever heard of Camorra?"))
+                expectVarbit("ds2_zeah", 15)
+
+                talk("shayzien_historian", at = AMELIA)
+                expectVarbit("ds2_zeah", Ds2Crypt.AMELIA)
             }
         )
 
@@ -1225,6 +1263,9 @@ class DragonSlayerIIPlaythroughTest {
         val MAZE_CAVE = CoordGrid(2943, 2894, 0) // map
         val JONATHAN = CoordGrid(1751, 3588, 0) // infobox spawn
         val AMELIA = CoordGrid(1540, 3543, 0) // infobox spawn
+        val VEOS_PISC = coords("0_28_57_32_42") // the quests' spawn (Client of Kourend)
+        val ISTORIA = coords("0_24_159_16_48") // the quests' spawn (Tale of the Righteous)
+        val IMEROMINIA = coords("0_24_159_14_54") // Wiki map
         val CRYPT_ENTRY = CoordGrid(1483, 3548, 0) // Wiki
         val CRYPT_EXIT = CoordGrid(1483, 9950, 3) // map
         val TOMB = CoordGrid(1503, 9938, 1) // map
