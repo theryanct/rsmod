@@ -122,7 +122,7 @@ constructor(
     private lateinit var specs: Map<Moon, BossSpec>
 
     override fun ScriptContext.startup() {
-        specs = Moon.entries.filter { it.built }.associateWith { BossSpecLoader.load(it.key) }
+        specs = Moon.entries.associateWith { BossSpecLoader.load(it.key) }
         blue =
             BlueMoonSpecials(
                 this@MoonsOfPerilScript, random, npcRepo, npcTypes, collision, mapClock, players, unequipOp, worldRepo,
@@ -130,10 +130,6 @@ constructor(
         eclipse = EclipseMoonSpecials(this@MoonsOfPerilScript, random, npcRepo, npcTypes, collision, mapClock, npcInteractions)
         blood = BloodMoonSpecials(this@MoonsOfPerilScript, random, npcRepo, npcTypes, collision, mapClock, locRepo, players)
         for (moon in Moon.entries) {
-            if (!moon.built) {
-                onOpLoc1(moon.statue(MoonLocs)) { mes(UNBUILT_MESSAGE) }
-                continue
-            }
             NpcWanderRules.holdInPlace(moon.npc(MoonNpcs).id)
             // Hit in her special, she answers once it ends (as BossDelayedSpecials.holdRetaliation): the default
             // retaliation would set her attack delay and she would swing her npc's plain melee through it.
@@ -409,7 +405,6 @@ constructor(
 
     public companion object {
         public const val GLYPH_HOOK: String = "moon_glyph"
-        public const val UNBUILT_MESSAGE: String = "The statue does not respond."
         public const val START_FOCUS: Int = 1
         public const val SIGILS: Int = 8
         public const val FULL_MOON: Int = 4
@@ -451,30 +446,16 @@ constructor(
 }
 
 /**
- * The three Moons; [built] = her fight is here (the others' statues say [MoonsOfPerilScript.UNBUILT_MESSAGE]).
- * [southWest]: her 5x5's south-west tile (her spec's spawn); the others' come with their items.
+ * The three Moons, each with her spec ([key]). [southWest]: her 5x5's south-west tile (her spec's spawn).
  */
-public enum class Moon(public val key: String, public val label: String, private val sw: CoordGrid?) {
+public enum class Moon(public val key: String, public val label: String, public val southWest: CoordGrid) {
     Blood("blood_moon", "Blood Moon", CoordGrid(1390, 9630, 0)),
     Blue("blue_moon", "Blue Moon", CoordGrid(1438, 9678, 0)),
     Eclipse("eclipse_moon", "Eclipse Moon", CoordGrid(1486, 9630, 0));
 
-    public val built: Boolean
-        get() = sw != null
-
-    public val southWest: CoordGrid
-        get() = checkNotNull(sw) { "the $label isn't built" }
-
     /** Her kill count's name (her spec's `kc_key`, the collection log's). */
     public val kcName: String
         get() = label.lowercase()
-
-    internal fun statue(locs: MoonLocs) =
-        when (this) {
-            Blood -> locs.statue_blood
-            Blue -> locs.statue_blue
-            Eclipse -> locs.statue_eclipse
-        }
 
     internal fun npc(npcs: MoonNpcs) =
         when (this) {
@@ -522,9 +503,6 @@ internal object MoonNpcEditor : NpcEditor() {
 }
 
 internal object MoonLocs : LocReferences() {
-    val statue_blood = find("pmoon_entry_statue_blood")
-    val statue_blue = find("pmoon_entry_statue_blue")
-    val statue_eclipse = find("pmoon_entry_statue_eclipse")
     val brazier_unlit = find("pmoon_boss_brazier_unlit")
     val chest = find("chest_sun01_default01")
     val chest_open = find("chest_sun01_open01")

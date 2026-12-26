@@ -79,10 +79,11 @@ params = { chain = true, hits = [
 ] }
 
 [arena]
-# Her chamber, the Eclipse Moon's turned east to west (the cache map isn't read here: an estimate): the floor x
-# 1375-1406, z 9614-9650, level 0; her 5x5 at 1390,9630 (the Wiki's map pin 1392,9632 is its middle). In by the
-# statue's Use in the Neypotzli antechamber: it lands the player at 1390,9628 (the Shortest Path table's statue rows).
-# Out by the stairs' Quick-escape (1406,9631-9633; the generated loc_transports.tsv rows to the antechamber,
+# Her chamber, read from the cache map (its walls closed around a fill from her landing: x 1375-1407, z 9615-9649,
+# level 0, the stairs' tiles at 1407 its east edge; BloodMoonRouteTest checks it on the real map); her 5x5 at
+# 1390,9630 (the Wiki's map pin 1392,9632 is its middle). In by the blood statue's Use (1410,9631) in the Neypotzli
+# antechamber: it lands the player at 1390,9628 (the Shortest Path table's statue rows). Out by the stairs'
+# Quick-escape (1407,9631-9633, used from 1406; the generated loc_transports.tsv rows to the antechamber,
 # 1441,9637,1): a way out of the box all the same.
 area = [[1373, 9612], [1407, 9652], 0]
 spawn = [1390, 9630, 0]

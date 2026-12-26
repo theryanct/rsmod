@@ -279,6 +279,7 @@ public object BossSpecFiles {
             "phantom_muspah",
             "blue_moon",
             "eclipse_moon",
+            "blood_moon",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */

@@ -14,6 +14,8 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.huntmodes
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.death.plugin.PlayerDeathScript
@@ -25,6 +27,7 @@ import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
@@ -47,6 +50,7 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.map.collision.isWalkBlocked
@@ -64,9 +68,10 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   the pools she takes a chip (never below 1).
  * - Blood Jaguar: the glyph still burns; the pools ring her and hurt; each jaguar cleaves its sigil's outer tiles; a
  *   player who keeps to the glyph's outer tiles while the pools are up and its inner ones as the jaguars attack takes
- *   nothing; hitting a jaguar gives health back, up to 25.
- * - Her rig is the djinn_03 one (her idle 11006); she stands on her spawn; her kill leads to the Earthbound Cavern, or
- *   with the Blue Moon subdued to the Ancient Prison.
+ *   nothing; hitting a jaguar gives back about 20% of the damage, up to 20 until more damage is taken (Wiki "Blood
+ *   jaguar"); a jaguar is never killed and never hunts on its own.
+ * - Her seqs are the djinn_03 ones and the jaguar's its own; she stands on her spawn; her kill leads to the Earthbound
+ *   Cavern, or with the Blue Moon subdued to the Ancient Prison.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BloodMoonFightTest {
@@ -81,11 +86,16 @@ class BloodMoonFightTest {
         val collision: CollisionFlagMap,
     )
 
+    /** npcs.toml: her djinn_03 seqs, and the jaguar's own (not the human fallbacks). */
     @Test
-    fun GameTestState.`her rig is the djinn_03 one`() =
+    fun GameTestState.`her seqs are the djinn_03 ones and the jaguar's are its own`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val vis = deps.npcTypes.values.first { it.internalName == VIS }
-            check(vis.readyAnim == DJINN_03_IDLE) { "$VIS's idle is ${vis.readyAnim}, not the djinn_03 rig's $DJINN_03_IDLE" }
+            fun seqs(name: String): List<Int?> {
+                val type = deps.npcTypes.values.first { it.internalName == name }
+                return listOf(params.attack_anim, params.defend_anim, params.death_anim).map { type.paramOrNull(it)?.id }
+            }
+            check(seqs(MAIN) == HER_SEQS) { "$MAIN's attack/defend/death: ${seqs(MAIN)}, not $HER_SEQS" }
+            check(seqs(JAGUAR) == JAGUAR_SEQS) { "$JAGUAR's attack/defend/death: ${seqs(JAGUAR)}, not $JAGUAR_SEQS" }
         }
 
     /* Her three hits */
@@ -189,24 +199,98 @@ class BloodMoonFightTest {
             check(player.hitpoints < PLAYER_HP) { "off the glyph nothing burned in her Blood Jaguar" }
         }
 
+    /** Wiki "Blood jaguar": about 20% of the damage dealt back, stopping at 20 unless more damage is taken. */
     @Test
-    fun GameTestState.`hitting a jaguar gives the player health back, up to 25`() =
+    fun GameTestState.`hitting a jaguar gives back 20% of the damage, up to 20 until more damage is taken`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
             special(fight, full = false)
             val jaguar = script().jaguarsOf(fight).first()
-            // Her sap lands first.
+            val sigil = script().glyph(fight)
+            // Her sap lands first; from here the player dances on the glyph (nothing hurts them).
             advance(ticks = HIT_TICKS)
-            player.placeAt(outerTile(script().glyph(fight)))
             player.setCurrentLevel(stats.hitpoints, PLAYER_LOW)
-            jaguar.queueHit(player, 1, HitType.Melee, 10)
-            advance(ticks = HIT_TICKS)
-            check(player.hitpoints >= PLAYER_LOW + 10) { "a hit of 10 on a jaguar gave back ${player.hitpoints - PLAYER_LOW}" }
+            jaguar.queueHit(player, 1, HitType.Melee, JAGUAR_HIT)
+            dance(fight, sigil, HIT_TICKS)
+            val back = player.hitpoints - PLAYER_LOW
+            check(back == BloodMoon.restoreOf(JAGUAR_HIT)) { "a hit of $JAGUAR_HIT on a jaguar gave back $back" }
+            check(back == JAGUAR_HIT * BloodMoon.RESTORE_PERCENT / 100) { "20% of $JAGUAR_HIT is not $back" }
+            repeat(RESTORE_HITS) { jaguar.queueHit(player, 1, HitType.Melee, JAGUAR_HIT) }
+            dance(fight, sigil, HIT_TICKS)
+            check(restored(fight) == BloodMoon.RESTORE_MAX) { "restored ${restored(fight)}, not ${BloodMoon.RESTORE_MAX}" }
+            // At 20 a hit gives nothing back.
+            player.setCurrentLevel(stats.hitpoints, PLAYER_LOW)
+            jaguar.queueHit(player, 1, HitType.Melee, JAGUAR_HIT)
+            dance(fight, sigil, HIT_TICKS)
+            check(player.hitpoints == PLAYER_LOW) { "past 20 a hit gave back ${player.hitpoints - PLAYER_LOW}" }
+            // Damage taken from her opens it again: on the pools' ring (the glyph's inner tile) as they are up.
+            val ring = innerTile(sigil)
+            repeat(JAGUAR_WATCH) {
+                if (player.hitpoints < PLAYER_LOW) return@repeat
+                player.placeAt(if (script().jaguarPoolsUp((script().bloodAge(fight) ?: 0) + 1)) ring else outerTile(sigil))
+                advance(ticks = 1)
+            }
+            check(player.hitpoints < PLAYER_LOW) { "the pools never hurt the player on their ring" }
+            check(restored(fight) == 0) { "damage taken left restored at ${restored(fight)}" }
+            val before = player.hitpoints
+            jaguar.queueHit(player, 1, HitType.Melee, JAGUAR_HIT)
+            dance(fight, sigil, HIT_TICKS)
+            check(player.hitpoints - before == BloodMoon.restoreOf(JAGUAR_HIT)) {
+                "after damage taken a hit gave back ${player.hitpoints - before}"
+            }
             check(jaguar.isSlotAssigned && jaguar.hitpoints > 0) { "the jaguar was killed" }
-            repeat(4) { jaguar.queueHit(player, 1, HitType.Melee, 10) }
+        }
+
+    /** A jaguar is never killed: 100 or more damage landing in one tick (more than its health) still leaves it up. */
+    @Test
+    fun GameTestState.`100 or more damage on a jaguar in one tick never kills it`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            special(fight, full = false)
+            val jaguar = script().jaguarsOf(fight).first()
+            check(BIG_HITS * BIG_HIT >= 100 && BIG_HIT < jaguar.baseHitpointsLvl) { "pick bigger hits" }
+            repeat(BIG_HITS) { jaguar.queueHit(player, 1, HitType.Melee, BIG_HIT) }
             advance(ticks = HIT_TICKS)
-            check(script().jaguarCounts(fight, player)?.third == BloodMoon.RESTORE_MAX) { "restored ${script().jaguarCounts(fight, player)}" }
+            check(jaguar.isSlotAssigned && jaguar.hitpoints > 0) { "${BIG_HITS}x$BIG_HIT in one tick killed it: ${jaguar.hitpoints}" }
+            jaguar.queueHit(player, 1, HitType.Melee, jaguar.baseHitpointsLvl + 50)
+            advance(ticks = HIT_TICKS)
+            check(jaguar.isSlotAssigned && jaguar.hitpoints > 0) { "a hit over its health killed it: ${jaguar.hitpoints}" }
+        }
+
+    /**
+     * The jaguar never hunts or bites on its own (its cleave is the special's): the world's aggressive_npcs.tsv gives it
+     * a melee hunt (WikiAggression, not loaded here: the test sets that rule), and a player of combat level 80 or lower
+     * (twice its 40) stands beside it the whole special.
+     */
+    @Test
+    fun GameTestState.`a jaguar never hunts, even with the world's melee hunt rule`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val jaguarType = deps.npcTypes.values.first { it.internalName == JAGUAR }.id
+            NpcHuntRules.setHunt(jaguarType, huntmodes.constant_melee.id, JAGUAR_HUNT_RANGE)
+            val hits = PlayerHitModifiers.snapshot()
+            try {
+                val boss = enter(deps)
+                val fight = fight(boss)
+                check(player.combatLevel <= HUNTED_LEVEL) { "combat level ${player.combatLevel}: the hunt rule skips it" }
+                special(fight, full = false)
+                val jaguars = script().jaguarsOf(fight)
+                for (jaguar in jaguars) jaguar.infoProtocol = ObservedNpcInfo
+                val slots = jaguars.map { it.slotId }.toSet()
+                var bites = 0
+                PlayerHitModifiers.register { if (isFromNpc && sourceSlot in slots) bites++ }
+                val beside = open()
+                while (script().jaguarCounts(fight, player) != null) {
+                    player.placeAt(beside)
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    advance(ticks = 1)
+                }
+                check(bites == 0) { "the jaguars hit the player $bites times on their own" }
+            } finally {
+                PlayerHitModifiers.restore(hits)
+                NpcHuntRules.clearHunt(jaguarType)
+            }
         }
 
     /* She and her kill */
@@ -285,6 +369,20 @@ class BloodMoonFightTest {
         error("no tile clear of the pools near ${player.coords}")
     }
 
+    /**
+     * [ticks] ticks on [sigil]'s glyph where nothing hurts: its inner tile as the jaguars attack, else its outer one
+     * (the route's dance; the dance test proves it takes nothing).
+     */
+    private fun GameTestScope.dance(fight: MoonsOfPerilScript.Fight, sigil: CoordGrid, ticks: Int) {
+        repeat(ticks) {
+            val next = (script().bloodAge(fight) ?: 0) + 1
+            player.placeAt(if (script().jaguarCleaves(next)) innerTile(sigil) else outerTile(sigil))
+            advance(ticks = 1)
+        }
+    }
+
+    private fun GameTestScope.restored(fight: MoonsOfPerilScript.Fight): Int = script().jaguarCounts(fight, player)?.third ?: 0
+
     /** One of the glyph's tiles next to her (the jaguar's cleave doesn't reach), and one of its outer ones. */
     private fun innerTile(sigil: CoordGrid): CoordGrid = BloodMoon.innerTile(Moon.Blood, sigil)
 
@@ -332,11 +430,23 @@ class BloodMoonFightTest {
 
     private companion object {
         const val MAIN = "pmoon_boss_blood_moon"
-        const val VIS = "pmoon_boss_blood_moon_vis"
+        const val JAGUAR = "pmoon_boss_jaguar"
         const val SUBDUED = "pmoon_boss_blood_dead"
         const val BLUE_SUBDUED = "pmoon_boss_blue_dead"
-        /** npc_djinn_03_idle (seq.sym). */
-        const val DJINN_03_IDLE = 11006
+        /** npc_djinn_03_combo, npc_djinn_03_idle (the rig has no block seq), npc_djinn_03_ending (seq.sym). */
+        val HER_SEQS = listOf(11014, 11006, 11015)
+        /** blood_jaguar_combat_melee, npc_lynx_combat_idle (no block seq), blood_jaguar_combat_death (seq.sym). */
+        val JAGUAR_SEQS = listOf(12491, 9091, 12492)
+        /** A hit on a jaguar: 20% of it is 5. */
+        const val JAGUAR_HIT = 25
+        /** Enough more hits to pass 20 restored. */
+        const val RESTORE_HITS = 5
+        /** Hits landing in one tick: 120 in all, each under its 100 health. */
+        const val BIG_HITS = 2
+        const val BIG_HIT = 60
+        /** Twice the jaguar's combat level (40): the hunt skips a player above it. */
+        const val HUNTED_LEVEL = 80
+        const val JAGUAR_HUNT_RANGE = 10
         const val PLAYER_HP = 99
         const val PLAYER_LOW = 40
         const val LOW = 200

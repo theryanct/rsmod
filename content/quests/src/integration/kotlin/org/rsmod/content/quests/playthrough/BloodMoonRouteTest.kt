@@ -22,6 +22,7 @@ import org.rsmod.content.bosses.moons.BloodMoon
 import org.rsmod.content.bosses.moons.LunarChestScript
 import org.rsmod.content.bosses.moons.Moon
 import org.rsmod.content.bosses.moons.MoonsOfPerilScript
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.game.entity.Npc
@@ -29,6 +30,8 @@ import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.routefinder.StepValidator
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * The Blood Moon on the real map with every live script (bosses specs/blood_moon.toml, moons/MoonsOfPeril.kt,
@@ -47,6 +50,50 @@ class BloodMoonRouteTest {
     @AfterEach
     fun reset() {
         PlaythroughMode.reset()
+    }
+
+    /**
+     * Her spec's arena box (specs/blood_moon.toml [[1373,9612],[1407,9652]]) on the real map: every tile walkable from
+     * her entry landing is inside it (her chamber is closed, its stairs' tiles at 1407 its east edge), and nothing
+     * walkable from the antechamber reaches into it. The map read's fill: 583 tiles, x 1375-1407, z 9615-9649.
+     */
+    @Test
+    fun GameTestState.`her chamber is closed and inside her spec's arena box`() {
+        val flags = checkNotNull(realCollision()) { "no real collision loaded" }
+        val spec = BossSpecLoader.load(BloodMoon.KEY)
+        val sw = checkNotNull(spec.arena.southWest)
+        val ne = checkNotNull(spec.arena.northEast)
+        fun inBox(c: CoordGrid) = c.x in sw.x..ne.x && c.z in sw.z..ne.z
+        val chamber = fill(flags, CHAMBER_LAND)
+        val xs = chamber.map { it.x }
+        val zs = chamber.map { it.z }
+        println("BLOOD-MOON-ROUTE-CHAMBER ${chamber.size} tiles, x ${xs.min()}..${xs.max()}, z ${zs.min()}..${zs.max()}")
+        assertTrue(chamber.size < MAX_FILL) { "${chamber.size} tiles walkable from her landing: her chamber is open" }
+        val outside = chamber.filterNot(::inBox)
+        assertTrue(outside.isEmpty()) { "${outside.size} chamber tiles outside her box: ${outside.take(10)}" }
+        assertTrue(STAIRS_AT in chamber) { "the stairs' tile $STAIRS_AT isn't walkable from her landing" }
+        val antechamber = fill(flags, ANTECHAMBER)
+        assertTrue(CHAMBER_LAND !in antechamber) { "her chamber is walkable from the antechamber without the statue" }
+        val reaching = antechamber.filter(::inBox)
+        assertTrue(reaching.isEmpty()) { "${reaching.size} tiles in her box walkable from the antechamber: ${reaching.take(10)}" }
+    }
+
+    /** The tiles walkable from [from] (cardinal steps, the engine's step rules), within [FILL_RADIUS] of it. */
+    private fun fill(flags: CollisionFlagMap, from: CoordGrid): Set<CoordGrid> {
+        val steps = StepValidator(flags)
+        val seen = hashSetOf(from)
+        val queue = ArrayDeque(listOf(from))
+        while (queue.isNotEmpty() && seen.size < MAX_FILL) {
+            val at = queue.removeFirst()
+            for ((dx, dz) in CARDINALS) {
+                val next = at.translate(dx, dz)
+                if (next in seen || next.chebyshevDistance(from) > FILL_RADIUS) continue
+                if (!flags.isZoneAllocated(next.x, next.z, next.level) || !steps.canTravel(at.level, at.x, at.z, dx, dz)) continue
+                seen += next
+                queue += next
+            }
+        }
+        return seen
     }
 
     @Test
@@ -306,10 +353,11 @@ class BloodMoonRouteTest {
         const val CHEST = "chest_sun01_default01"
         /** The antechamber's landing from the Neypotzli passage (NeypotzliPassagesTest's Blood pair). */
         val ANTECHAMBER = CoordGrid(1418, 9632, 0)
+        /** The blood statue (pmoon_entry_statue_blood, 51372): the map read's loc at 1410,9631. */
         val STATUE_AT = CoordGrid(1410, 9631, 0)
         /** specs/blood_moon.toml entry land. */
         val CHAMBER_LAND = CoordGrid(1390, 9628, 0)
-        /** The stairs (loc_transports.tsv 53003 rows, 1406,9631-9633) and their Quick-escape's landing. */
+        /** The tile before the stairs (loc 53003 at 1407,9631-9633; transport rows at 1406) and their Quick-escape's landing. */
         val STAIRS_AT = CoordGrid(1406, 9632, 0)
         val ESCAPE_LAND = CoordGrid(1441, 9637, 1)
         /** The Ancient Shrine's landing from the Ancient Prison's passage (loc_transports.tsv 51375) and its chest. */
@@ -319,6 +367,10 @@ class BloodMoonRouteTest {
         /** Her health held up to until both her specials have begun ([Moves.floor]): above a few hits of the player's. */
         const val FLOOR = 100
         const val CLEAR_RADIUS = 4
+        val CARDINALS = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)
+        /** The fills' reach: past her box (35x41) from either start. */
+        const val FILL_RADIUS = 48
+        const val MAX_FILL = 4000
         const val SPAWN_TICKS = 10
         /** Her 500 hitpoints, her heals, her specials: with room. */
         const val MAX_TICKS = 5000

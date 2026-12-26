@@ -52,7 +52,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   pools can deal up to 6 damage. The pools will despawn slightly before the jaguar attacks. Any damage incurred from
  *   these attacks will heal the Blood Moon for 3x and 2x the damage respectively. The Blood Moon will summon seven sets
  *   of blood pools before concluding the attack, while the jaguars will attack six times." "Players must attack the
- *   jaguar to restore their lost health and can restore up to 25 health in this manner."
+ *   jaguar to restore their lost health and can restore up to 25 health in this manner." The jaguar's own page is kept
+ *   for that: about 20% of the damage dealt, up to 20 until more damage is taken ([BloodMoon.RESTORE_MAX]).
  * Here a jaguar stands outside each sigil, facing it: its cleave is the sigil's outer two tiles; the pools ring her
  * 5x5 one tile out (each sigil's inner two tiles among them). On the glyph a player keeps to its outer tiles while
  * the pools are down and steps to its inner tiles as the jaguar attacks. A jaguar is never killed (topped up before
@@ -93,12 +94,22 @@ internal class BloodMoonSpecials(
 
     private val specials = IdentityHashMap<MoonsOfPerilScript.Fight, Special>()
 
+    /** Each jaguar's damage queued on it and not landed yet. */
+    private val unlanded = IdentityHashMap<Npc, Int>()
+
     fun ScriptContext.bind() {
         onEvent<BossHitOnHimEvent> { if (name == BloodMoon.HIT_HOOK) hitOnHer(this) }
-        // A jaguar never answers back (its cleave is the special's), and is never killed: topped up before each hit.
+        // A jaguar never answers back (its cleave is the special's), and is never killed: as a hit is queued its health
+        // is topped up above every hit still to land on it (so 100 or more in one tick never kills it either).
         onNpcQueue(MoonNpcs.jaguar, queues.com_retaliate_player) {}
-        onModifyNpcHit(MoonNpcs.jaguar) { npc.hitpoints = max(npc.hitpoints, npc.baseHitpointsLvl) }
+        onModifyNpcHit(MoonNpcs.jaguar) {
+            val pending = (unlanded[npc] ?: 0) + max(0, hit.damage)
+            unlanded[npc] = pending
+            npc.hitpoints = maxOf(npc.hitpoints, npc.baseHitpointsLvl, pending + 1)
+        }
         onNpcHit(MoonNpcs.jaguar) {
+            val left = (unlanded[npc] ?: 0) - max(0, hit.damage)
+            if (left > 0) unlanded[npc] = left else unlanded.remove(npc)
             if (hit.damage <= 0) return@onNpcHit
             val player = hit.resolvePlayerSource(players) ?: return@onNpcHit
             restore(npc, player, hit.damage)
@@ -137,6 +148,8 @@ internal class BloodMoonSpecials(
         if (player.hitpoints <= 0) return 0
         val sent = player.queueHit(fight.npc, 1, HitType.Typeless, random.of(1, max))
         heal(fight, sent.damage * times)
+        // Damage taken lets a jaguar's hits restore again (Wiki "Blood jaguar": past 20, "unless more damage is taken").
+        if (sent.damage > 0) specials[fight]?.restored?.remove(player)
         return sent.damage
     }
 
@@ -166,7 +179,10 @@ internal class BloodMoonSpecials(
     }
 
     private fun clear(special: Special) {
-        for (jaguar in special.jaguars) if (jaguar.npc.isSlotAssigned) runCatching { npcRepo.del(jaguar.npc, Int.MAX_VALUE) }
+        for (jaguar in special.jaguars) {
+            unlanded.remove(jaguar.npc)
+            if (jaguar.npc.isSlotAssigned) runCatching { npcRepo.del(jaguar.npc, Int.MAX_VALUE) }
+        }
         special.jaguars.clear()
         special.falling.clear()
         special.pools.clear()
@@ -252,6 +268,8 @@ internal class BloodMoonSpecials(
             val (at, cleave) = jaguarPlace(fight.moon, sigil, size)
             val npc = Npc(npcTypes[MoonNpcs.jaguar], at)
             npcRepo.add(npc, special.endsAt + JAGUAR_EXTRA_TICKS)
+            // No hunt of its own (the world's aggressive_npcs.tsv row would hunt and bite): its cleave is the special's.
+            npc.setHunt(0)
             npc.noneMode()
             npc.faceSquare(cleave.first())
             special.jaguars += Jaguar(npc, cleave)
@@ -301,13 +319,16 @@ internal class BloodMoonSpecials(
         return set < BloodMoon.CLEAVES && (age - JAGUAR_FIRST) - set * estimate("jaguar_every_ticks") == poolTicks()
     }
 
-    /** [player] hit a jaguar for [damage]: that much of their health back, up to [BloodMoon.RESTORE_MAX] a special. */
+    /**
+     * [player] hit a jaguar for [damage]: [BloodMoon.RESTORE_PERCENT] of it back as health (rounded), up to
+     * [BloodMoon.RESTORE_MAX] since the last damage they took (Wiki "Blood jaguar").
+     */
     private fun restore(jaguar: Npc, player: Player, damage: Int) {
         val fight = moons.fightOf(player) ?: return
         val special = specials[fight] ?: return
         if (special.full || special.jaguars.none { it.npc === jaguar } || player !in fight.fighters) return
         val had = special.restored[player] ?: 0
-        val amount = minOf(damage, BloodMoon.RESTORE_MAX - had)
+        val amount = minOf(BloodMoon.restoreOf(damage), BloodMoon.RESTORE_MAX - had)
         if (amount <= 0) return
         special.restored[player] = had + amount
         player.statHeal(stats.hitpoints, amount, percent = 0)
@@ -369,11 +390,24 @@ public object BloodMoon {
     public const val RAIN_HEAL: Int = 2
     public const val JAGUAR_HEAL: Int = 3
     public const val POOL_HEAL: Int = 2
-    /** "seven sets of blood pools ... the jaguars will attack six times"; "restore up to 25 health". */
+    /** "seven sets of blood pools ... the jaguars will attack six times". */
     public const val POOL_SETS: Int = 7
     public const val CLEAVES: Int = 6
-    public const val RESTORE_MAX: Int = 25
-    /** The most a rain's pool, a jaguar's cleave, a jaguar's pool and her sap hit ("up to 9", 9, 6, 15). */
+    /**
+     * Hitting a jaguar: "Approximately 20% of the damage dealt to a jaguar will heal the player. Once a player has
+     * regained 20 Hitpoints total, hitting the jaguar will stop restoring Hitpoints unless more damage is taken" (Wiki
+     * "Blood jaguar"; its Strategies page says up to 25: the jaguar's own page is kept).
+     */
+    public const val RESTORE_PERCENT: Int = 20
+    public const val RESTORE_MAX: Int = 20
+
+    /** The health a hit of [damage] on a jaguar gives back, before [RESTORE_MAX]: [RESTORE_PERCENT] of it, rounded. */
+    public fun restoreOf(damage: Int): Int = (max(0, damage) * RESTORE_PERCENT + 50) / 100
+
+    /**
+     * The most a rain's pool, a jaguar's cleave, a jaguar's pool and her sap hit ("up to 9", 9, 6, 15: the
+     * Strategies page's; the jaguar's own page gives it a max hit of 5, its plain bite, which it never uses here).
+     */
     public const val RAIN_MAX: Int = 9
     public const val JAGUAR_MAX: Int = 9
     public const val POOL_MAX: Int = 6
