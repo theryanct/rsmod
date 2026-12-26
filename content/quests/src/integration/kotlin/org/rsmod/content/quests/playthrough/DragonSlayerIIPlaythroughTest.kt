@@ -10,6 +10,9 @@ import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.map.zone.ZoneKey
+import org.rsmod.content.bosses.toolkit.BossHitRulesScript
 import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
 import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.generic.locs.water.WaterSources
@@ -303,7 +306,8 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Chapter 4 (90 -> 125): Bob, the Sphinx, the Oneiromancer, the potion, the dream and Robert. */
     @Test
-    fun GameTestState.`dragon slayer ii chapter 4`() =
+    fun GameTestState.`dragon slayer ii chapter 4`() {
+        var world: GameTestScope? = null
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
                 combat = true
@@ -388,15 +392,38 @@ class DragonSlayerIIPlaythroughTest {
                 expectState(DragonSlayerII.ROBERT)
                 talk("not_bob", at = DREAM_NOT_BOB)
                 expectHeard("Pass through the barrier and defeat the guardian.")
-                locOp("ds2_dream_barrier", "Pass-through", near = BARRIER, radius = 10)
-                // The real fight: Protect from Missiles (his ranged max hit is 34, Wiki), sharks below half.
+                // Kitted before the barrier (beyond it he is on the player at once, and a Wear click waits for his fight).
+                // The real fight: Protect from Missiles (his ranged max hit is 34, Wiki), sharks below half, and behind a
+                // pillar from his Strong Arrow (RobertPillarHide).
                 setCombatStats(CombatStats.END_GAME)
-                // An abyssal whip: no quest needed (the dragon scimitar wants Monkey Madness I).
-                give("abyssal_whip")
-                wear("abyssal_whip")
-                give("shark", 20)
+                // Wiki "Robert the Strong": "Crush attacks work the best, as his crush defence is the lowest" (60, slash
+                // 180: a bare whip hit 19% and lost). The end game melee armour with an inquisitor's mace, none of it behind
+                // a quest. Piety is left out: it wants King's Ransom, which Dragon Slayer II doesn't.
+                for (obj in ROBERT_KIT.armour + ROBERT_KIT.weapon) {
+                    give(obj)
+                    wear(obj)
+                }
+                give(ROBERT_KIT.food, 20)
+                locOp("ds2_dream_barrier", "Pass-through", near = BARRIER, radius = 10)
                 pray("protect_from_missiles")
-                fightToDeath("dream_robert_combat", CombatStats.END_GAME, at = Ds2Dream.ROBERT_AT, maxTicks = 1500, spawned = true, food = "shark", eatBelow = 50)
+                server("Robert the Strong is beaten, hiding from his Strong Arrow") { _ ->
+                    val scope = checkNotNull(world)
+                    val robert =
+                        scope.npcRepo.findAll(ZoneKey.from(Ds2Dream.ROBERT_AT), 2).filter { it.type.internalName == "dream_robert_combat" && it.hitpoints > 0 }.toList()
+                    check(robert.size == 1) { "want one Robert near ${Ds2Dream.ROBERT_AT}, found ${robert.map { it.coords }}" }
+                    val hide = RobertPillarHide(scope, robert[0], collision)
+                    val fight = RealFight(scope, food = ROBERT_KIT.food, react = hide::react)
+                    val previous = CombatHooks.listener
+                    CombatHooks.listener = hide
+                    try {
+                        fight.fight(robert[0], "protect_from_missiles", maxTicks = 1500)
+                    } finally {
+                        CombatHooks.listener = previous
+                        println("ROBERT-FIGHT ${fight.result}; ${hide.strongArrows} strong arrows, ${hide.hides} hides, highest hit ${hide.highest}")
+                    }
+                    check(hide.hides == hide.strongArrows) { "${hide.strongArrows} strong arrows, ${hide.hides} hides" }
+                    check(hide.highest < STRONG_ARROW_MIN) { "a hit of ${hide.highest} got through: a strong arrow reached the hidden player" }
+                }
                 // No dialogue on his death (the kill hook wakes you by the brazier): let the death sequence end.
                 idle(10)
                 expectState(DragonSlayerII.ROBERT_KILLED)
@@ -409,6 +436,82 @@ class DragonSlayerIIPlaythroughTest {
                 talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
                 expectHeard("Could you remind me where those key pieces are?")
                 expectState(DragonSlayerII.KEYS)
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * rsmod-backlog#1299: saved in Bob's dream after Robert's death (115, the win scene's move to the brazier never
+     * came), a login brings the player out to the brazier.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii a login in the dream after robert's death wakes by the brazier`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
+                // The move under test: a login in the dream's map square after his death lands by the brazier.
+                expectLoginRelocation(
+                    DREAM_SQUARE_X,
+                    DREAM_SQUARE_Z,
+                    Ds2Dream.BY_BRAZIER,
+                    "rsmod-backlog#1299: a login in the dream after Robert's death wakes by the brazier",
+                    level = Ds2Dream.DREAM_ENTRY.level,
+                )
+                setVarbit("ds2", DragonSlayerII.ROBERT_KILLED)
+                standAt(Ds2Dream.DREAM_ENTRY, teleport = true)
+                relog()
+                expectNear(Ds2Dream.BY_BRAZIER, 2)
+                expectState(DragonSlayerII.ROBERT_KILLED)
+            }
+        )
+
+    /** rsmod-backlog#1299's other side: before his death (111) a login leaves the player in the dream. */
+    @Test
+    fun GameTestState.`dragon slayer ii a login in the dream before robert's death stays in the dream`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
+                setVarbit("ds2", DragonSlayerII.ROBERT)
+                standAt(Ds2Dream.DREAM_ENTRY, teleport = true)
+                relog()
+                expectNear(Ds2Dream.DREAM_ENTRY, 2)
+                expectState(DragonSlayerII.ROBERT)
+            }
+        )
+
+    /**
+     * The way out of Bob's dream (Wiki "Dragon Slayer II/Quick guide": "leave to prepare by using the giant history book
+     * at the entrance, then rejoin the fight at any time by talking to Bob again"): out by the book to the brazier, and
+     * back in through Bob, the fight still ahead.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii the history book leaves the dream and bob takes the player back in`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
+                setVarbit("ds2", DragonSlayerII.ROBERT)
+                standAt(Ds2Dream.DREAM_ENTRY, teleport = true)
+                locOp("ds2_dream_plinth", "Read", near = Ds2Dream.DREAM_ENTRY, radius = 10)
+                expectNear(Ds2Dream.BY_BRAZIER, 2)
+                expectState(DragonSlayerII.ROBERT)
+                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER, options = listOf("Yes."))
+                expectNear(Ds2Dream.DREAM_ENTRY, 2)
+                expectState(DragonSlayerII.ROBERT)
+            }
+        )
+
+    /** The same way out and back in before Bob and Not Bob have spoken (110): the state stays 110. */
+    @Test
+    fun GameTestState.`dragon slayer ii the history book before the talk in the dream keeps the dream ahead`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
+                setVarbit("ds2", DragonSlayerII.IN_DREAM)
+                standAt(Ds2Dream.DREAM_ENTRY, teleport = true)
+                locOp("ds2_dream_plinth", "Read", near = Ds2Dream.DREAM_ENTRY, radius = 10)
+                expectNear(Ds2Dream.BY_BRAZIER, 2)
+                expectState(DragonSlayerII.IN_DREAM)
+                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER, options = listOf("Yes."))
+                expectNear(Ds2Dream.DREAM_ENTRY, 2)
+                expectState(DragonSlayerII.IN_DREAM)
             }
         )
 
@@ -777,8 +880,13 @@ class DragonSlayerIIPlaythroughTest {
          */
         val SCRIPTS = arrayOf<KClass<out PluginScript>>(DragonSlayerII::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class, DungeonLadderScript::class, TransportFallback::class)
 
-        /** Chapter 4 adds Bob (A Tail of Two Cats), the potion (Dream Mentor's spec) and the dream. */
-        val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class, MagicCarpets::class, ShantayPass::class, LunarDiplomacy::class)
+        /**
+         * Chapter 4 adds Bob (A Tail of Two Cats), the potion (Dream Mentor's spec) and the dream; BossHitRulesScript lets
+         * Protect from Missiles take only half of Robert's arrows (his spec's prayer_blocks), as the game's server does:
+         * without it the fight is against an easier Robert, whose arrows the prayer takes whole.
+         */
+        val CH4_SCRIPTS =
+            SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class, MagicCarpets::class, ShantayPass::class, LunarDiplomacy::class, BossHitRulesScript::class)
 
         val CRYPT_SCRIPTS = SCRIPTS + arrayOf(Ds2Crypt::class)
         val MAZE_SCRIPTS = SCRIPTS + arrayOf(Ds2Maze::class)
@@ -826,6 +934,20 @@ class DragonSlayerIIPlaythroughTest {
         val DREAM_BOB = CoordGrid(1824, 5209, 2)
         val DREAM_NOT_BOB = CoordGrid(1826, 5209, 2)
         val BARRIER = CoordGrid(1824, 5216, 2)
+        /** The dream's map square (Ds2Dream: a login in it after his death wakes by the brazier). */
+        val DREAM_SQUARE_X = 1792..1855
+        val DREAM_SQUARE_Z = 5184..5247
+        /** Wiki "Robert the Strong": crush works best; armour against his arrows; food. Anglerfish: as other end game kits. */
+        val ROBERT_KIT =
+            CombatGear(
+                "end game crush",
+                CombatStats.END_GAME,
+                weapon = "inquisitors_mace",
+                armour = CombatGear.END_GAME_MELEE.armour,
+                food = "anglerfish",
+            )
+        /** specs/robert_the_strong.toml: his Strong Arrow hits 50 to 60, none of his other hits that much. */
+        const val STRONG_ARROW_MIN = 50
 
         val ALEC = CoordGrid(2457, 2868, 0)
         val DALLAS_MUSA = CoordGrid(2920, 3145, 0)

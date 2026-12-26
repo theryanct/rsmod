@@ -10,6 +10,7 @@ content/quests/src/main/kotlin/.*\.kt	-	QuestLocReachSweepTest	reads the objects
 content/quests/src/main/kotlin/.*\.kt	line \bon(Op|Ap)?Loc\w*\(|^\s*\w*Locs\.\w+\s*,	ShortcutBindingsTest	asks for a script on every crossing of the map, also those a quest binds
 (api|content|server)/.*/src/main/.*\.kt	file :\s*PluginModule\s*\(	StrictWalkCorsairDeckTest	checks that a test world with every live script and module can be built
 content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every boss spec: each cannon = false spec needs a no-cannon row or a reason
+api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_(hybrid|attacks)\.tsv	-	NpcReachTablesTest	reads every row of both reach tables: an npc on both must get one reach
 # Not needed here: -<TAB>-<TAB>test<TAB>reason
 -	-	AgilityLocReachSweepTest	asks only for agility objects: their module always runs it
 -	-	BossRegistryTest	reads the boss specs: the `specs` rule always runs the boss module
