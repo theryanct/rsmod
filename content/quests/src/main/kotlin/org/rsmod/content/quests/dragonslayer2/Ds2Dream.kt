@@ -5,12 +5,19 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.route.RayCastValidator
+import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.bosses.toolkit.bossHiddenFrom
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FIND_BOB
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.IN_DREAM
@@ -38,12 +45,16 @@ import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.game.map.collision.isZoneValid
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 import java.util.WeakHashMap
 
 /**
@@ -72,7 +83,15 @@ constructor(
     private val locTypes: LocTypeList,
     private val spawns: TempSpawns,
     private val launcher: ProtectedAccessLauncher,
+    private val fight: QuestBossFight,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
+    private val lines by lazy { RayCastValidator(collision) }
+
+    /** Each Robert whose strong arrow is on its way, with the player it is for ([faceMe] after it). */
+    // transient: his strong arrow's few ticks; a relog despawns him anyway.
+    private val strongArrowFor = WeakHashMap<Npc, Player>()
+
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
 
     private val speakers by lazy {
@@ -134,8 +153,30 @@ constructor(
         check(onLocOpLabel(locTypes, Ds2DreamLocs.barrier, "Pass-through") { passBarrier(it) }) {
             "DS2: ds2_dream_barrier has no 'Pass-through' op"
         }
+        // Wiki "Dragon Slayer II/Quick guide": "You may leave to prepare by using the giant history book at the entrance,
+        // then rejoin the fight at any time by talking to Bob again."
+        check(onLocOpLabel(locTypes, Ds2DreamLocs.plinth, "Read") { leaveDream() }) {
+            "DS2: ds2_dream_plinth has no 'Read' op"
+        }
         onEvent<NpcKilledEvent> { robertKilled(this) }
+        // His bow and his Strong Arrow (specs/robert_the_strong.toml); the lightning on his bow and "Face me you coward!".
+        fight.start(this, ROBERT_SPEC, hooks = mapOf(STRONG_ARROW_HOOK to { npc, target -> strongArrow(npc, target) }))
+        onAiTimer(Ds2DreamNpcs.robert) { faceMe(npc) }
+        onPlayerLogin { wakeAfterRobert(player) }
     }
+
+    /**
+     * rsmod-backlog#1299: his death saves 115 at once and the win scene moves the player a moment later; a save in
+     * between, then a hard stop, logs them in inside the dream, where nothing talks to them at 115 or later. They wake by
+     * the brazier, where the scene would have put them.
+     */
+    private fun wakeAfterRobert(player: Player) {
+        if (player.questState(DRAGON_SLAYER_II) < ROBERT_KILLED || !inDream(player.coords)) return
+        player.coords = BY_BRAZIER
+    }
+
+    private fun inDream(coords: CoordGrid): Boolean =
+        coords.level == DREAM_ENTRY.level && coords.mx == DREAM_ENTRY.mx && coords.mz == DREAM_ENTRY.mz
 
     /* 90: Bob, found with the compass */
 
@@ -322,10 +363,58 @@ constructor(
         if (north && state == ROBERT) releaseRobert()
     }
 
+    /**
+     * The giant history book: out of the dream to the brazier, where Bob takes the player back in ("Re-entering the
+     * dream"). His guardian goes with them; the barrier lets out a new one. Authored (not Wiki): the tile (the win
+     * scene's) and that the fight starts over.
+     */
+    private fun ProtectedAccess.leaveDream() {
+        spawns.despawn(player, ROBERT_KEY)
+        telejump(BY_BRAZIER)
+    }
+
     private fun ProtectedAccess.releaseRobert() {
         val robert = spawns.spawn(player, ROBERT_KEY, Ds2DreamNpcs.robert, ROBERT_AT, ROBERT_LIFETIME, attack = true)
         robertOwners[robert] = player.ownerKey
     }
+
+    /**
+     * His shout (the strong arrow's hook): "a lightning bolt strikes his bow" (Wiki "Dragon Slayer II"), the spotanim
+     * ds2_robert_spec_launch on him, and after it [faceMe]. Estimate: that spotanim is the lightning (its name says only
+     * that it goes with the special's launch).
+     */
+    private fun strongArrow(npc: Npc, target: Player) {
+        npc.spotanim(Ds2DreamSpots.bow_lightning)
+        strongArrowFor[npc] = target
+        npc.aiTimer(FACE_ME_TICKS)
+    }
+
+    /**
+     * Wiki "Dragon Slayer II": "If you do not run back out to fight him, Robert will teleport you back to him, telling you
+     * to 'Face me you coward!', though it does not deal damage or have any other effect". The player his arrow was for,
+     * still in his arena and still out of his sight, lands on the free tile beside him nearest to where they hid (none free:
+     * no teleport).
+     * Estimates: [FACE_ME_TICKS] after his shout (the Wiki gives no time), and the tile.
+     */
+    private fun faceMe(npc: Npc) {
+        npc.aiTimer(0)
+        val target = strongArrowFor.remove(npc) ?: return
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !target.isSlotAssigned || target.hitpoints <= 0) return
+        if (!inArena(target.coords) || !bossHiddenFrom(lines, npc.coords, npc.visType.size, target.coords)) return
+        val beside =
+            (-1..1).flatMap { dx -> (-1..1).map { dz -> npc.coords.translate(dx, dz) } }
+                .filter { it != npc.coords && inArena(it) && free(it) }
+                .minByOrNull { it.chebyshevDistance(target.coords) } ?: return
+        npc.say(FACE_ME)
+        PathingEntityCommon.telejump(target, collision, beside)
+    }
+
+    /** A tile a player may stand on: no wall and no loc (a pillar sets LOC, not BLOCK_WALK), as telejumpNear's. */
+    private fun free(c: CoordGrid): Boolean =
+        collision.isZoneValid(c) && collision[c.x, c.z, c.level] and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC) == 0
+
+    /** His arena inside its invisible walls (the real map, read by a probe): the floor between x 1815-1833, z 5214-5232. */
+    private fun inArena(c: CoordGrid): Boolean = c.level == ROBERT_AT.level && c.x in ARENA_X && c.z in ARENA_Z
 
     private fun robertKilled(event: NpcKilledEvent) {
         val hero = event.hero
@@ -352,7 +441,18 @@ constructor(
         val BY_BRAZIER = CoordGrid(2074, 3911, 0) // Beside Quest Helper DragonSlayerII.java:800 (2074,3912,0); the exact tile is authored, off by 1 tiles (Manhattan).
 
         private const val ROBERT_KEY = "ds2_robert"
+        /** His boss spec (content/bosses specs). */
+        const val ROBERT_SPEC = "robert_the_strong"
         private const val ROBERT_LIFETIME = 3000
+
+        /** His spec's strong arrow hook (specs/robert_the_strong.toml). */
+        const val STRONG_ARROW_HOOK = "robert_strong_arrow"
+        /** Wiki "Dragon Slayer II": his overhead line when he teleports a hidden player back. */
+        const val FACE_ME = "Face me you coward!"
+        /** Estimate: 4 ticks after his strong arrow lands (6 after the shout, his spec). */
+        const val FACE_ME_TICKS = 10
+        val ARENA_X = 1815..1833
+        val ARENA_Z = 5214..5232
 
         /**
          * The Sphinx's enchantment (ds2 100 on): cats talk to the player without the catspeak amulet.
@@ -386,6 +486,7 @@ internal object Ds2DreamNpcs : NpcReferences() {
 internal object Ds2DreamLocs : LocReferences() {
     val brazier = find("lunar_moonclan_brazier_multi")
     val barrier = find("ds2_dream_barrier")
+    val plinth = find("ds2_dream_plinth")
 }
 
 internal object Ds2DreamObjs : ObjReferences() {
@@ -394,6 +495,10 @@ internal object Ds2DreamObjs : ObjReferences() {
     val dream_potion = find("dream_vial_full")
     val vials = listOf(dream_vial, find("dream_vial_water"), find("dream_vial_weed"), dream_potion)
     val catspeak = listOf(find("ics_little_amulet_of_catspeak"), find("twocats_amuletofcatspeak"))
+}
+
+internal object Ds2DreamSpots : SpotanimReferences() {
+    val bow_lightning = find("ds2_robert_spec_launch")
 }
 
 internal object Ds2DreamVarBits : VarBitReferences() {
