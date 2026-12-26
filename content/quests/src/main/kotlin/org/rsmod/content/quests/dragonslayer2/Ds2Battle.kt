@@ -242,8 +242,8 @@ constructor(
         /** The take-off area: tiles within this many of the obstacle's footprint, as far as its op reaches (the spec's `ap`). */
         public const val TAKE_OFF: Int = 3
 
-    /** Ticks a ship's fire takes from its deck to a fire tile below (authored: a short flight). */
-    public const val FIRE_LANDS: Int = 2
+        /** Ticks a ship's fire takes from its deck to a fire tile below (authored: a short flight). */
+        public const val FIRE_LANDS: Int = 2
         private const val MOVE_TICKS = 2
         private const val CLIENT_CYCLES_PER_TICK = 30
         private const val DECK_RANGE = 8
@@ -274,13 +274,13 @@ constructor(
                 Step("ds2_agility_diagonal_hop_op", "Cross", c(1631, 5666, 0), c(1625, 5666, 0), c(1632, 5666, 0)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1622, 5666, 0), c(1622, 5666, 0), c(1625, 5666, 0)),
                 Step("ds2_agility_climb_hull+porthole", "Climb-up", c(1621, 5666, 0), c(1621, 5668, 2), c(1622, 5666, 0)),
-                Step(MAP_LADDER, "Climb-down", c(1621, 5669, 2), c(1621, 5670, 1), c(1621, 5668, 2)),
-                Step("ds2_agility_jump_2x1", "Jump", c(1619, 5672, 1), c(1619, 5674, 0), c(1621, 5670, 1)),
+                Step(MAP_LADDER, "Climb-down", c(1621, 5669, 2), c(1620, 5669, 1), c(1621, 5668, 2)),
+                Step("ds2_agility_jump_2x1", "Jump", c(1619, 5672, 1), c(1619, 5674, 0), c(1620, 5669, 1)),
                 Step("ds2_agility_diagonal_hop_op", "Cross", c(1619, 5675, 0), c(1619, 5681, 0), c(1619, 5674, 0)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1622, 5681, 0), c(1622, 5681, 0), c(1619, 5681, 0)),
                 Step("ds2_agility_stepping_stone_ship", "Jump-to", c(1625, 5681, 0), c(1625, 5681, 0), c(1622, 5681, 0)),
-                Step(MAP_LADDER, "Climb-up", c(1627, 5681, 0), c(1628, 5681, 1), c(1625, 5681, 0)),
-                Step("ds2_agility_mast_1", "Climb-up", c(1633, 5681, 1), c(1640, 5681, 0), c(1628, 5681, 1)),
+                Step(MAP_LADDER, "Climb-up", c(1627, 5681, 0), c(1626, 5681, 1), c(1625, 5681, 0)),
+                Step("ds2_agility_mast_1", "Climb-up", c(1633, 5681, 1), c(1640, 5681, 0), c(1626, 5681, 1)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1643, 5681, 0), c(1643, 5681, 0), c(1640, 5681, 0)),
                 Step("ds2_agility_jump_1x2", "Jump", c(1644, 5681, 0), c(1647, 5681, 1), c(1643, 5681, 0)),
                 Step("ds2_agility_jump_2x1", "Jump", c(1655, 5682, 1), c(1655, 5684, 0), c(1647, 5681, 1)),
@@ -290,8 +290,8 @@ constructor(
                 Step("ds2_agility_jump_1x2", "Jump", c(1662, 5689, 1), c(1665, 5689, 0), c(1660, 5688, 1)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1668, 5689, 0), c(1668, 5689, 0), c(1665, 5689, 0)),
                 Step("ds2_agility_diagonal_hop_op", "Cross", c(1668, 5690, 0), c(1668, 5696, 0), c(1668, 5689, 0)),
-                Step(MAP_LADDER, "Climb-up", c(1668, 5698, 0), c(1668, 5699, 1), c(1668, 5696, 0)),
-                Step("ds2_agility_jump_2x1", "Jump", c(1668, 5704, 1), c(1668, 5707, 0), c(1668, 5699, 1)),
+                Step(MAP_LADDER, "Climb-up", c(1668, 5698, 0), c(1668, 5697, 1), c(1668, 5696, 0)),
+                Step("ds2_agility_jump_2x1", "Jump", c(1668, 5704, 1), c(1668, 5707, 0), c(1668, 5697, 1)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1668, 5710, 0), c(1668, 5710, 0), c(1668, 5707, 0)),
                 Step("ds2_agility_diagonal_hop_op", "Cross", c(1669, 5710, 0), c(1672, 5710, 0), c(1668, 5710, 0)),
                 Step("ds2_boat_alk_agility_climb", "Climb-up", c(1673, 5710, 0), c(1673, 5710, 2), c(1672, 5710, 0)),

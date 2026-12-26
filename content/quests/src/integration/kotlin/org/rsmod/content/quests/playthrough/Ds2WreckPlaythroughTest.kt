@@ -300,6 +300,7 @@ class Ds2WreckPlaythroughTest {
     @Test
     fun GameTestState.`dragon slayer ii part ii's checkpoints after a relog, a death and a teleport`() {
         PlaythroughMode.strict = true
+        listenForScriptErrors()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *BATTLE_SCRIPTS) {
                 onTheWreck()
@@ -461,7 +462,8 @@ class Ds2WreckPlaythroughTest {
             )
         val LINES_AFTER =
             listOf(
-                listOf("Well fought! Now on to the next ship, to the north-east.", "Ha! The way is clear. Make for the ship to the north-east!"),
+                // Brundt's wraps in the chatbox after "north-" (read back as "north- east"): the part before the wrap.
+                listOf("Well fought! Now on to the next ship, to the north-east.", "Ha! The way is clear. Make for the ship to the north"),
                 listOf("Excellent work. The next ship lies to the north-east; hurry.", "Good work! Keep heading north-east to the next ship."),
                 listOf("Thank you. Varrock's grand ship is to the west; make your way there.", "Splendid! Now make for Varrock's grand ship, to the west."),
             )
