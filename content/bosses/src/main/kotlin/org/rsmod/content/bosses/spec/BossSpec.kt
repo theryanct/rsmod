@@ -356,6 +356,7 @@ public object BossSpecFiles {
             "elvarg",
             "dad",
             "jungle_demon",
+            "vorkath_quest",
         )
 }
 

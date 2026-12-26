@@ -87,3 +87,5 @@ hybrid	pmoon_boss_blood_moon	20
 # Vorkath: melee only next to him, ranged, magic and his fires from anywhere in his crater (Wiki); he never walks (no
 # crater tile is over 8 from him): 10 is his spec's range (spec vorkath).
 hybrid	vorkath	10
+# Dragon Slayer II's Vorkath: the same crater and reach (spec vorkath_quest).
+hybrid	vorkath_quest	10

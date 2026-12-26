@@ -1,0 +1,253 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.BossRewards
+import org.rsmod.api.death.KillCounts
+import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.player.events.BossEntryOverrides
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.toolkit.BossArenaScript
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossMovesScript
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
+import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
+import org.rsmod.content.bosses.vorkath.VorkathScript
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
+import org.rsmod.map.CoordGrid
+
+/**
+ * Dragon Slayer II's Vorkath in the boss's crater (content/quests Ds2Ungael's claim on the ice chunks, the fight in content/bosses
+ * vorkath/Vorkath.kt): one fight inside at a time, read from who stands inside.
+ * - A player in the quest (ds2 at the keys, ds2_frem between Brundt's word and the win) lands inside to the quest's Vorkath, awake.
+ * - The boss's own Vorkath, asleep with nobody inside, goes for the quest fight and is back on the next entry.
+ * - Anyone inside keeps the quest player out with one line, nothing changed; a quest player inside keeps everyone out.
+ * - Two quest players at the chunks in one tick: exactly one gets in.
+ * - Out by a teleport, the chunks, death or a logout: he goes, ds2_frem stays, and the way back finds him awake at full
+ *   health. Not tested apart: the boat (it is outside the crater: the player has left by one of these first), a lost
+ *   connection (the logout's handlers), a server restart (a login inside lands outside, as the relog's).
+ * - The win counts even if the player dies in the same tick, and he gives no drop, kill count or pet.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class Ds2QuestVorkathTest {
+    @Test
+    fun GameTestState.`a quest player over the chunks meets his quest's vorkath awake and alone`() =
+        crater { bits ->
+            questPlayer(player, bits)
+            climb(player)
+            assertEquals(Ds2Ungael.CRATER_LAND, player.coords, "the chunks' landing")
+            val npc = theQuests()
+            check(script().fightOf(npc)?.target === player) { "he isn't fighting the player: ${state()}" }
+            check(listed().isEmpty()) { "the boss's own Vorkath is out too: ${state()}" }
+            advanceUntil({ topUp(); player.hitpoints < TOP_UP_HP || npc.hitpoints < npc.baseHitpointsLvl }, timeoutTicks = FIRST_ATTACK) {
+                "awake, he never attacked: ${state()}"
+            }
+        }
+
+    @Test
+    fun GameTestState.`the boss's own vorkath asleep with nobody inside goes for the quest fight and comes back after it`() =
+        crater { bits ->
+            val other = registerPlayer(OUTSIDE, uuid = OTHER_UUID)
+            climb(other)
+            check(listed().size == 1) { "the other player's entry brought no boss: ${state()}" }
+            other.placeAt(FAR)
+            questPlayer(player, bits)
+            climb(player)
+            check(listed().isEmpty()) { "the boss's Vorkath, nobody with him, kept the quest fight out: ${state()}" }
+            win(theQuests())
+            player.placeAt(FAR)
+            advance(ticks = LEAVE_TICKS)
+            other.placeAt(OUTSIDE)
+            climb(other)
+            check(listed().size == 1 && theQuestsOrNull() == null) { "after the quest fight the boss's Vorkath isn't back alone: ${state()}" }
+        }
+
+    @Test
+    fun GameTestState.`someone inside keeps the quest player out with one line and nothing changed`() =
+        crater { bits ->
+            val other = registerPlayer(OUTSIDE, uuid = OTHER_UUID)
+            climb(other)
+            questPlayer(player, bits)
+            val inv = player.inv.toList()
+            climb(player)
+            assertEquals(OUTSIDE, player.coords, "the refused player moved")
+            assertMessageSent(Ds2Ungael.CRATER_TAKEN)
+            assertEquals(Ds2Ungael.TALKED, player.vars[bits.getValue(FREM)], "ds2_frem")
+            assertEquals(inv, player.inv.toList(), "the pack changed")
+            check(theQuestsOrNull() == null && listed().size == 1) { "the refusal changed the crater: ${state()}" }
+        }
+
+    @Test
+    fun GameTestState.`a quest player inside keeps everyone else out`() =
+        crater { bits ->
+            questPlayer(player, bits)
+            climb(player)
+            val other = registerPlayer(OUTSIDE, uuid = OTHER_UUID)
+            climb(other)
+            assertEquals(OUTSIDE, other.coords, "the other player got in")
+            assertMessageSent(Ds2Ungael.CRATER_TAKEN, other)
+            check(listed().isEmpty()) { "the boss's Vorkath came out beside the quest's: ${state()}" }
+        }
+
+    @Test
+    fun GameTestState.`two quest players at the chunks in one tick and exactly one gets in`() =
+        crater { bits ->
+            val other = registerPlayer(OUTSIDE, uuid = OTHER_UUID)
+            questPlayer(player, bits)
+            questPlayer(other, bits)
+            claim(player)
+            claim(other)
+            advance(ticks = 1)
+            val inside = listOf(player, other).count { BossArenas.inside(VorkathScript.KEY, it.coords) }
+            assertEquals(1, inside, "players inside: ${player.coords}, ${other.coords}")
+            check(quests().size == 1) { "want one quest Vorkath: ${state()}" }
+        }
+
+    @Test
+    fun GameTestState.`out by a teleport the chunks death or a logout he goes and comes back awake at full health`() =
+        crater { bits ->
+            var p = player
+            for (way in WAYS) {
+                questPlayer(p, bits)
+                p.placeAt(OUTSIDE)
+                climb(p)
+                val npc = theQuests()
+                npc.hitpoints = npc.baseHitpointsLvl - HURT
+                when (way) {
+                    "teleport" -> p.placeAt(FAR)
+                    "chunks" -> p.placeAt(OUTSIDE)
+                    "death" -> p.queueHit(npc, 1, HitType.Typeless, p.hitpoints + 1)
+                    "logout" -> p = relog(p)
+                }
+                advanceUntil({ !npc.isSlotAssigned }, timeoutTicks = GONE_TICKS) { "$way: he stayed: ${state()}" }
+                check(!BossArenas.inside(VorkathScript.KEY, p.coords)) { "$way: still inside at ${p.coords}" }
+                check(script().fightOf(npc) == null) { "$way: his fight is left" }
+                assertEquals(Ds2Ungael.TALKED, p.vars[bits.getValue(FREM)], "$way: ds2_frem")
+                p.setCurrentLevel(stats.hitpoints, TOP_UP_HP)
+                p.placeAt(OUTSIDE)
+                climb(p)
+                val back = theQuests()
+                check(back.hitpoints == back.baseHitpointsLvl && script().fightOf(back)?.target === p) { "$way: back in: ${state()}" }
+                p.placeAt(FAR)
+                advanceUntil({ !back.isSlotAssigned }, timeoutTicks = GONE_TICKS) { "$way: he stayed after the second way out" }
+            }
+        }
+
+    @Test
+    fun GameTestState.`the win counts even if the player dies in the same tick and gives no drop kill count or pet`() =
+        crater { bits ->
+            questPlayer(player, bits)
+            climb(player)
+            val npc = theQuests()
+            val at = npc.coords
+            val kills = player.collectionLog.kills[VorkathScript.KEY] ?: 0
+            check(!BossRewards.eligible(npc) && !KillCounts.counted(npc)) { "he counts as the boss" }
+            npc.heroPoints(player, KILL_HIT)
+            npc.queueHit(player, 1, HitType.Ranged, KILL_HIT)
+            player.queueHit(npc, 1, HitType.Typeless, player.hitpoints + 1)
+            advanceUntil({ player.vars[bits.getValue(FREM)] == Ds2Ungael.DEFEATED }, timeoutTicks = DEATH_TICKS) { "his death didn't move the quest on: ${state()}" }
+            val drops = (0 until npc.visType.size).flatMap { dx -> (0 until npc.visType.size).flatMap { dz -> objRepo.findAll(at.translate(dx, dz)).toList() } }
+            check(drops.isEmpty()) { "he dropped $drops" }
+            assertEquals(kills, player.collectionLog.kills[VorkathScript.KEY] ?: 0, "the boss's kill count")
+        }
+
+    /* Helpers */
+
+    private fun GameTestState.crater(block: GameTestScope.(Map<String, org.rsmod.game.type.varbit.VarBitType>) -> Unit) {
+        val bits = listOf(QUEST, FREM).associateWith { name -> cacheTypes.varbits.values.first { it.internalName == name } }
+        val scripts =
+            CombatScripts.scripts +
+                listOf(
+                    FightWorld::class, TempSpawnsScript::class, PlayerDeathScript::class, BossToolkitScript::class, BossSpecEngineScript::class,
+                    BossArenaScript::class, BossMovesScript::class, VorkathScript::class, Ds2Ungael::class,
+                )
+        val modules = StrictScripts.childModule(all = false, extra = CombatScripts.MODULES)
+        runInjectedGameTest(PlainQuestBossBaselineTest.Deps::class, modules, *scripts.toTypedArray()) {
+            for (x in ZONES_X) for (z in ZONES_Z) allocZoneCollision(CoordGrid(x, z, 0))
+            allocZoneCollision(FAR)
+            player.placeAt(OUTSIDE)
+            topUp()
+            advance(ticks = WARMUP)
+            block(bits)
+        }
+    }
+
+    private fun questPlayer(p: Player, bits: Map<String, org.rsmod.game.type.varbit.VarBitType>) {
+        VarPlayerIntMapSetter.set(p, bits.getValue(QUEST), DragonSlayerII.KEYS)
+        VarPlayerIntMapSetter.set(p, bits.getValue(FREM), Ds2Ungael.TALKED)
+    }
+
+    /** The chunks' Climb-over as the arena runs it: the quest's claim first, else the arena's own entry. */
+    private fun GameTestScope.claim(p: Player) {
+        p.withProtectedAccess { if (!BossEntryOverrides.claim(VorkathScript.KEY, this)) BossEntryOverrides.enter(VorkathScript.KEY, this) }
+    }
+
+    private fun GameTestScope.climb(p: Player) {
+        claim(p)
+        advance(ticks = 2)
+    }
+
+    private fun GameTestScope.win(npc: Npc) {
+        npc.heroPoints(player, KILL_HIT)
+        npc.queueHit(player, 1, HitType.Ranged, KILL_HIT)
+        advanceUntil({ topUp(); !npc.isSlotAssigned }, timeoutTicks = DEATH_TICKS) { "he didn't die: ${state()}" }
+    }
+
+    private fun GameTestScope.topUp() {
+        player.setBaseLevel(stats.hitpoints, 99)
+        player.setCurrentLevel(stats.hitpoints, TOP_UP_HP)
+    }
+
+    private fun GameTestScope.alive(name: String): List<Npc> =
+        npcRepo.findAll(org.rsmod.map.zone.ZoneKey.from(Ds2Ungael.VORKATH_AT), 2).filter { it.type.internalName == name && it.isSlotAssigned }.toList()
+
+    private fun GameTestScope.quests(): List<Npc> = alive(VorkathScript.QUEST_MAIN)
+
+    private fun GameTestScope.listed(): List<Npc> = alive(VorkathScript.MAIN)
+
+    private fun GameTestScope.theQuestsOrNull(): Npc? = quests().singleOrNull()
+
+    private fun GameTestScope.theQuests(): Npc = checkNotNull(theQuestsOrNull()) { "not one quest Vorkath: ${state()}" }
+
+    private fun GameTestScope.state(): String =
+        "quest ${quests().map { "${it.coords} ${it.hitpoints}" }}, boss ${listed().map { "${it.coords} ${it.transmog?.internalName}" }}; player at ${player.coords} with ${player.hitpoints}"
+
+    private fun script(): VorkathScript = checkNotNull(VorkathScript.live) { "VorkathScript didn't start" }
+
+    private companion object {
+        const val QUEST = "ds2"
+        const val FREM = "ds2_frem"
+        const val OTHER_UUID = 779L
+        /** specs/vorkath.toml: the tile south of the chunks (its exit's landing and safe logout). */
+        val OUTSIDE = CoordGrid(2272, 4052, 0)
+        /** Away from Ungael (a teleport's landing). */
+        val FAR = CoordGrid(3222, 3218, 0)
+        val ZONES_X = listOf(2256, 2264, 2272, 2280)
+        val ZONES_Z = listOf(4048, 4056, 4064, 4072)
+        val WAYS = listOf("teleport", "chunks", "death", "logout")
+        const val WARMUP = 20
+        const val TOP_UP_HP = 250
+        /** His first attack (speed 5) with room. */
+        const val FIRST_ATTACK = 15
+        /** The boss arena's inside check (4 ticks) and its reset, with room. */
+        const val LEAVE_TICKS = 10
+        /** A way out noticed (his timer each tick; a death's respawn) with room. */
+        const val GONE_TICKS = 30
+        const val DEATH_TICKS = 40
+        const val HURT = 100
+        const val KILL_HIT = 1000
+    }
+}

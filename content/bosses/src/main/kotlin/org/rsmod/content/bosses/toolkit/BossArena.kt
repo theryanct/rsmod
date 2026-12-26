@@ -106,6 +106,8 @@ constructor(
 
     /** on_entry arenas whose reset waits for their dying boss ([reset]), by spec key: his map clock to give up at. */
     private val waiting = HashMap<String, Int>()
+    /** Waiting resets ([waiting]) that go ahead with players inside: [BossArenas.clear]. */
+    private val clearing = HashSet<String>()
 
     /** Spawned bosses whose death is over (their NpcKilledEvent came), until they come up again or go. */
     private val deathsOver: MutableSet<Npc> = Collections.newSetFromMap(IdentityHashMap())
@@ -120,7 +122,7 @@ constructor(
             if (cost != null) logger.warn { "boss spec ${spec.key}: [arena] requires.per_entry_cost = $cost ignored (no per-entry costs)" }
         }
         // Spawn hooks for every spec, [arena] or not (a world boss's respawn resets his counts too).
-        BossArenas.install(arenas, ::enter, all = loaded)
+        BossArenas.install(arenas, ::enter, all = loaded, clear = ::clearForOther)
         bindTravel(arenas)
         for (spec in arenas) {
             bindEntry(spec)
@@ -653,6 +655,16 @@ constructor(
         BossArenas.resetHooks[spec.key]?.forEach { it() }
     }
 
+    /**
+     * [BossArenas.clear]: the on-entry boss goes now, or once his death is over (its kill and loot are kept) even if
+     * someone is inside by then.
+     */
+    private fun clearForOther(spec: BossSpec) {
+        if (spec.arena.spawnMode != "on_entry") return
+        reset(spec)
+        if (spec.key in waiting) clearing += spec.key
+    }
+
     /** Fallen (no hitpoints) and his death not yet over: still in the world, and no NpcKilledEvent of his. */
     private fun isDying(npc: Npc): Boolean = npc.isSlotAssigned && npc.hitpoints <= 0 && npc !in deathsOver
 
@@ -673,7 +685,7 @@ constructor(
             if (isDying(npc) && npc.currentMapClock < deadline) continue
             waiting.remove(key)
             val inside = players.filter { spec.contains(it.coords) }
-            if (inside.isEmpty()) {
+            if (inside.isEmpty() || clearing.remove(key)) {
                 reset(spec, force = true)
                 continue
             }
@@ -751,6 +763,7 @@ public object BossArenas {
     /** Every loaded spec, [arena] or not: [onSpawn] hooks are for any boss (a world boss with no [arena] respawns too). */
     private var allSpecs: List<BossSpec> = emptyList()
     private var enterAction: ((Player, BossSpec) -> Unit)? = null
+    private var clearAction: ((BossSpec) -> Unit)? = null
     internal val resetHooks = HashMap<String, MutableList<() -> Unit>>()
     private val spawnHooks = HashMap<String, MutableList<(Npc) -> Unit>>()
     /** Npc name (`main`, variants, spawns_as) -> spec key, only for specs with a spawn hook: every other npc is one lookup. */
@@ -759,10 +772,11 @@ public object BossArenas {
     /** `spawn_mode = on_entry` npcs the arena spawned (identity). */
     internal val owned: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
 
-    internal fun install(specs: List<BossSpec>, enter: (Player, BossSpec) -> Unit, all: List<BossSpec> = specs) {
+    internal fun install(specs: List<BossSpec>, enter: (Player, BossSpec) -> Unit, all: List<BossSpec> = specs, clear: (BossSpec) -> Unit = {}) {
         this.specs = specs
         this.allSpecs = all
         this.enterAction = enter
+        this.clearAction = clear
         indexSpawnHooks()
         // Not resetHooks: boss scripts may start before this one (ClassGraph order, rsmod-backlog#1249);
         // onReset replaces a hook from the same place instead.
@@ -788,6 +802,18 @@ public object BossArenas {
     public fun enter(player: Player, key: String) {
         val spec = specs.firstOrNull { it.key == key } ?: return // BossArenaScript not loaded (tests)
         enterAction?.invoke(player, spec)
+    }
+
+    /** Whether [coords] is in boss [key]'s arena (false for a spec without one, or none loaded). */
+    public fun inside(key: String, coords: CoordGrid): Boolean = specs.firstOrNull { it.key == key }?.contains(coords) == true
+
+    /**
+     * For content that fights in [key]'s arena without its boss (Dragon Slayer II's Vorkath in his crater), when nobody is
+     * inside: the on-entry boss the arena spawned goes, now or once his death is over. The next entry brings him back.
+     */
+    public fun clear(key: String) {
+        val spec = specs.firstOrNull { it.key == key } ?: return
+        clearAction?.invoke(spec)
     }
 
     /** How often a player inside an arena is checked for having left it (the leave resets). */

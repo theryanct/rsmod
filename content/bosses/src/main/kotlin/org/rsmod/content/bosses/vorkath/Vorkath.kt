@@ -8,6 +8,7 @@ import org.rsmod.api.combat.commons.npc.combatDefaultRetaliateOp
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.queues
+import org.rsmod.api.death.BossRewards
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
@@ -39,8 +40,10 @@ import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAttackLimits
 import org.rsmod.content.bosses.toolkit.BossHitOnHimEvent
 import org.rsmod.content.bosses.toolkit.BossHookEvent
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.bosses.toolkit.contains
 import org.rsmod.events.EventBus
+import org.rsmod.events.UnboundEvent
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -79,6 +82,14 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * While a special runs he makes no other attack (BossAttackLimits). His crater is multi-combat (multiway.json
  * "Vorkath"), so the player can fight the spawn while he has them.
  * One tick source: his engine timer (aiTimer, 1 tick) while he is awake.
+ * Dragon Slayer II's Vorkath (`vorkath_quest`, specs/vorkath_quest.toml, a quest_boss) is fought here too, woken by the quest
+ * ([VorkathQuestWakeEvent]) the moment the player is in the crater (Wiki: "will wake up and start attacking immediately after
+ * entering his arena"). Wiki "Dragon Slayer II": the same pattern, "6 standard attacks in a row (in a random order) followed by
+ * one of his two special attacks. He will then use 6 more standard attacks, then the other special attack": counted here (a
+ * quest boss has no between_attacks), the special in the place of the seventh attack; the first at random, as the listed one's.
+ * His numbers: the bomb 48-72 ("half damage" one tile away), the spawn "up to 30". His hits taken are the listed one's rule.
+ * He gives no drop, kill count or pet; a player who is out of the crater while he is alive ends his fight and he goes (the
+ * quest brings a new one, awake at full health, on the way back in).
  * Estimates (the Wiki gives no number): the bomb's flight ([BOMB_TICKS]); the rapid fire's length ([RAPID_TICKS]);
  * the acid pools' count and spread ([ACID_POOLS], [ACID_RADIUS]) and how long they stay; how long the spawn may walk
  * ([ZOMBIE_TICKS]).
@@ -98,6 +109,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val clock: MapClock,
     private val eventBus: EventBus,
+    private val questFight: QuestBossFight,
 ) : PluginScript() {
     public enum class Phase {
         None,
@@ -106,8 +118,15 @@ constructor(
     }
 
     /** One fight of his, from his poke to his kill or the arena's reset. */
-    public class Fight(public val npc: Npc, public val target: Player) {
+    public class Fight(public val npc: Npc, public val target: Player, public val quest: Boolean = false) {
         public var phase: Phase = Phase.None
+        /** The quest's Vorkath: standard attacks since his last special, the tick his next special comes, and which. */
+        public var attacks: Int = 0
+        public var specialAt: Int = -1
+        public var next: Phase? = null
+        public val bombMin: Int = if (quest) QUEST_BOMB_MIN else BOMB_MIN
+        public val bombMax: Int = if (quest) QUEST_BOMB_MAX else BOMB_MAX
+        public val explosionMax: Int = if (quest) QUEST_EXPLOSION_MAX else EXPLOSION_MAX
         public var spawn: Npc? = null
         /** The player his icy breath froze (the one he aimed it at), unfrozen when the spawn's phase ends. */
         public var frozen: Player? = null
@@ -153,7 +172,7 @@ constructor(
             answer()
         }
         onEvent<BossHitOnHimEvent> { if (name == HIT_HOOK) hitOnHim(this) }
-        onEvent<NpcKilledEvent> { if (npc.type.internalName == MAIN) fights[npc]?.let { end(it) } }
+        onEvent<NpcKilledEvent> { if (npc.type.internalName == MAIN || npc.type.internalName == QUEST_MAIN) fights[npc]?.let { end(it) } }
         NpcAttackChoosers.register(SPAWN) { _, _ -> walkOnly }
         // Crumble Undead's SpellHitEvent comes before its hit is queued (and so modified): the first landed cast kills.
         onModifyNpcHit(VorkathNpcs.spawn) {
@@ -168,7 +187,63 @@ constructor(
         }
         // The spawn has no drop table, and an npc without one drops bones.
         onNpcQueue(VorkathNpcs.spawn, queues.death) { death.deathNoDrops(this) }
+        startQuestForm()
         live = this@VorkathScript
+    }
+
+    /* Dragon Slayer II's Vorkath */
+
+    private fun ScriptContext.startQuestForm() {
+        questFight.start(
+            this,
+            QUEST_KEY,
+            hooks = mapOf(QUEST_BOMB_HOOK to { npc, target -> bomb(npc, target) }, QUEST_VENOM_HOOK to { _, target -> target.applyVenom() }),
+        )
+        onEvent<VorkathQuestWakeEvent> { wake(npc, player) }
+        onAiTimer(VorkathNpcs.quest) { tick(npc) }
+        onNpcQueue(VorkathNpcs.quest, queues.com_retaliate_player) { if (retaliates(npc)) npc.combatDefaultRetaliateOp(aiInteractions) }
+        onEvent<NpcAttackHitEvent> { if (npc.type.internalName == QUEST_MAIN) fights[npc]?.let { questAttack(it) } }
+        onModifyNpcHit(VorkathNpcs.quest) { if (hit.isFromPlayer) hit.damage = hitRule(npc, hit.type, hit.damage) }
+        // Not the boss: no drop (an npc without a table drops bones), no pet (BossRewards); KillCounts leaves him out too.
+        onNpcQueue(VorkathNpcs.quest, queues.death) { death.deathNoDrops(this) }
+        BossRewards.register { npc -> npc.type.internalName != QUEST_MAIN }
+    }
+
+    private fun wake(npc: Npc, player: Player) {
+        fights.keys.removeIf { !it.isSlotAssigned }
+        if (npc.type.internalName != QUEST_MAIN || npc in fights) return
+        fights[npc] = Fight(npc, player, quest = true)
+        npc.aiTimer(1)
+        npc.opPlayer2(player, aiInteractions)
+    }
+
+    /** One standard attack of the quest's Vorkath: the sixth makes his next attack a special. */
+    private fun questAttack(fight: Fight) {
+        if (fight.phase != Phase.None || fight.specialAt >= 0) return
+        fight.attacks++
+        if (fight.attacks < QUEST_ATTACKS) return
+        fight.attacks = 0
+        fight.specialAt = clock.cycle + QUEST_ATTACK_SPEED
+        BossAttackLimits.limit(fight.npc, emptySet())
+    }
+
+    private fun questSpecial(fight: Fight) {
+        fight.specialAt = -1
+        val special = fight.next ?: if (random.of(2) == 0) Phase.Zombie else Phase.Acid
+        fight.next = if (special == Phase.Zombie) Phase.Acid else Phase.Zombie
+        val npc = fight.npc
+        if (special == Phase.Zombie) {
+            npc.anim(VorkathSeqs.spawn)
+            zombie(npc, fight.target)
+        } else {
+            npc.anim(VorkathSeqs.acid)
+            acid(npc, fight.target)
+        }
+        // A player out of the crater gets neither: he takes them up again.
+        if (fight.phase == Phase.None) {
+            BossAttackLimits.limit(npc, null)
+            if (here(fight.target)) npc.opPlayer2(fight.target, aiInteractions)
+        }
     }
 
     public fun fightOf(npc: Npc): Fight? = fights[npc]
@@ -225,6 +300,14 @@ constructor(
         val fight = fights[npc] ?: return
         if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
         val now = clock.cycle
+        if (fight.quest && !here(fight.target)) {
+            // Out by any way (a teleport, the boat, the chunks, death): his fight is over, and he goes.
+            end(fight)
+            npc.aiTimer(0)
+            runCatching { npcRepo.del(npc, Int.MAX_VALUE) }
+            return
+        }
+        if (fight.specialAt in 0..now) questSpecial(fight)
         landBombs(fight, now)
         when (fight.phase) {
             Phase.None -> Unit
@@ -232,11 +315,12 @@ constructor(
             Phase.Acid -> tickAcid(fight, now)
         }
         // A respawn or a reset clears a limit: named again each tick while a special runs.
-        BossAttackLimits.limit(npc, if (fight.phase == Phase.None) null else emptySet())
+        val held = fight.phase != Phase.None || fight.specialAt >= 0
+        BossAttackLimits.limit(npc, if (held) emptySet() else null)
         // While a special runs he has no attack on the player: with nothing allowed his chooser has none, and the combat
         // script would make a plain one in its place. His attack ends (his timer runs before his mode, each tick), also
         // one a hit on him gave him back; clearPhase takes the player up again.
-        if (fight.phase != Phase.None && npc.mode != null) npc.resetMode()
+        if (held && npc.mode != null) npc.resetMode()
     }
 
     /* The bomb */
@@ -259,8 +343,8 @@ constructor(
         for ((_, tile) in due) {
             if (!target.isSlotAssigned || target.coords.level != tile.level) continue
             when (target.coords.chebyshevDistance(tile)) {
-                0 -> target.queueHit(fight.npc, 0, HitType.Typeless, random.of(BOMB_MIN, BOMB_MAX))
-                1 -> target.queueHit(fight.npc, 0, HitType.Typeless, random.of(BOMB_MIN / 2, BOMB_MAX / 2))
+                0 -> target.queueHit(fight.npc, 0, HitType.Typeless, random.of(fight.bombMin, fight.bombMax))
+                1 -> target.queueHit(fight.npc, 0, HitType.Typeless, random.of(fight.bombMin / 2, fight.bombMax / 2))
             }
         }
     }
@@ -294,7 +378,7 @@ constructor(
             return
         }
         if (spawn.coords.chebyshevDistance(target.coords) <= 1 && spawn.coords.level == target.coords.level) {
-            val damage = EXPLOSION_MAX * spawn.hitpoints / spawn.baseHitpointsLvl.coerceAtLeast(1)
+            val damage = fight.explosionMax * spawn.hitpoints / spawn.baseHitpointsLvl.coerceAtLeast(1)
             if (damage > 0) target.queueHit(spawn, 0, HitType.Typeless, damage)
             clearPhase(fight)
         }
@@ -387,16 +471,16 @@ constructor(
 
     private fun hitOnHim(event: BossHitOnHimEvent) {
         event.answer()
-        // Infobox: immune to thralls and recoil (a player's typeless hits).
-        if (event.type == HitType.Typeless) {
-            event.damage = 0
-            return
-        }
-        val fight = fights[event.npc] ?: return
-        when (fight.phase) {
-            Phase.Zombie -> event.damage = 0
-            Phase.Acid -> event.damage = event.damage / 2
-            Phase.None -> Unit
+        event.damage = hitRule(event.npc, event.type, event.damage)
+    }
+
+    /** A player's hit on him: none typeless (infobox: thralls and recoil), none in the spawn's phase, half in the acid's. */
+    private fun hitRule(npc: Npc, type: HitType, damage: Int): Int {
+        if (type == HitType.Typeless) return 0
+        return when (fights[npc]?.phase) {
+            Phase.Zombie -> 0
+            Phase.Acid -> damage / 2
+            else -> damage
         }
     }
 
@@ -412,6 +496,19 @@ constructor(
         public const val ZOMBIE_HOOK: String = "vorkath_zombie"
         public const val ACID_HOOK: String = "vorkath_acid"
         public const val HIT_HOOK: String = "vorkath_hits"
+
+        /** Dragon Slayer II's Vorkath (specs/vorkath_quest.toml). */
+        public const val QUEST_KEY: String = "vorkath_quest"
+        public const val QUEST_MAIN: String = "vorkath_quest"
+        public const val QUEST_BOMB_HOOK: String = "vorkath_quest_bomb"
+        public const val QUEST_VENOM_HOOK: String = "vorkath_quest_venom"
+        /** Wiki "Dragon Slayer II": the bomb 48-72, the spawn up to 30; a special after every six standard attacks. */
+        public const val QUEST_BOMB_MIN: Int = 48
+        public const val QUEST_BOMB_MAX: Int = 72
+        public const val QUEST_EXPLOSION_MAX: Int = 30
+        public const val QUEST_ATTACKS: Int = 6
+        /** His attack speed (Infobox 5): the special comes when the seventh attack would. */
+        public const val QUEST_ATTACK_SPEED: Int = 5
 
         /** Wiki: 80-120 on its tile, half one tile away. Estimate: it lands 3 ticks after it is thrown. */
         public const val BOMB_MIN: Int = 80
@@ -449,6 +546,10 @@ internal object VorkathNpcEditor : NpcEditor() {
             wanderRange = 0
             moveRestrict = nomove
         }
+        edit(VorkathNpcs.quest) {
+            wanderRange = 0
+            moveRestrict = nomove
+        }
         edit(VorkathNpcs.spawn) { maxRange = 24 }
     }
 }
@@ -457,6 +558,7 @@ internal object VorkathNpcs : NpcReferences() {
     val vorkath = find("vorkath")
     val sleeping = find("vorkath_sleeping")
     val spawn = find("vorkath_spawn")
+    val quest = find("vorkath_quest")
 }
 
 internal object VorkathLocs : LocReferences() {
@@ -465,6 +567,8 @@ internal object VorkathLocs : LocReferences() {
 
 internal object VorkathSeqs : SeqReferences() {
     val ranged = find("ds2_vorkath_ranged")
+    val spawn = find("ds2_vorkath_spawn")
+    val acid = find("ds2_vorkath_acid")
 }
 
 internal object VorkathSpots : SpotanimReferences() {
@@ -473,3 +577,9 @@ internal object VorkathSpots : SpotanimReferences() {
     val acid_travel = find("vorkath_acid_travel")
     val spawn_travel = find("vorkath_spawn_travel")
 }
+
+/**
+ * Dragon Slayer II's Vorkath ([npc], vorkath_quest) is in the crater with [player], who has just come in: he wakes and
+ * fights them (published by the quest, content/quests Ds2Ungael).
+ */
+public class VorkathQuestWakeEvent(public val npc: Npc, public val player: Player) : UnboundEvent
