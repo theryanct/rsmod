@@ -6,10 +6,10 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenaScript
-import org.rsmod.content.quests.regicide.Regicide
-import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.content.bosses.zulrah.ZulAndraScript
 import org.rsmod.content.bosses.zulrah.ZulrahScript
+import org.rsmod.content.quests.regicide.Regicide
+import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.map.CoordGrid
 
 /**

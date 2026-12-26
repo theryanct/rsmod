@@ -1,3 +1,5 @@
+@file:OptIn(InternalApi::class)
+
 package org.rsmod.content.quests.playthrough
 
 import it.unimi.dsi.fastutil.shorts.ShortArrayList
@@ -8,6 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.features.BossDifficulty
@@ -17,11 +20,11 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.toolkit.BossAttackLimits
+import org.rsmod.content.bosses.zulrah.ZulAndraScript
 import org.rsmod.content.bosses.zulrah.ZulrahScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
-import org.rsmod.content.bosses.zulrah.ZulAndraScript
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo

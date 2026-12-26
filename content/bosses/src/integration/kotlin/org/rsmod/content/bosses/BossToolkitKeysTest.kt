@@ -12,6 +12,7 @@ import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -20,7 +21,6 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
-import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.content.bosses.spec.SpecEffect
 import org.rsmod.content.bosses.toolkit.AoeTarget
 import org.rsmod.content.bosses.toolkit.BossArenas
