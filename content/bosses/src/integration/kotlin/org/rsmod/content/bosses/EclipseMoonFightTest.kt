@@ -118,9 +118,11 @@ class EclipseMoonFightTest {
             script().fighter(fight(boss), player).curse = EclipseMoon.GLANCE_ALWAYS
             val other = Npc(deps.npcTypes.values.first { it.internalName == OTHER_NPC }, boss.coords.translate(0, -10))
             repeat(ROLLS) { check(cut(other) == MAX) { "$OTHER_NPC's max of $MAX cut to ${cut(other)}" } }
+            script().fighter(fight(boss), player).curse = 0
             PlayerAccuracyOverrides.registerMaxHitCut(ZERO_RULE) { _, _, _ -> 0 }
             try {
                 check(cut(other) == MAX) { "a cut of 0 changed $OTHER_NPC's max: ${cut(other)}" }
+                check(cut(boss) == MAX) { "a cut of 0 changed her max: ${cut(boss)}" }
             } finally {
                 PlayerAccuracyOverrides.remove(ZERO_RULE)
             }
@@ -202,6 +204,8 @@ class EclipseMoonFightTest {
             strong()
             PlayerAccuracyOverrides.registerMaxHit(MAX_RULE) { _, npc, _, _ -> npc === boss }
             try {
+                // Only her script's hold keeps her from attacking (and retaliating on the parry) from here on.
+                boss.actionDelay = 0
                 special(fight, clones = true)
                 check(player.isFrozen()) { "not bound in her Clones" }
                 attacks.clear()
