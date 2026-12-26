@@ -157,8 +157,10 @@ internal fun playthroughTests(type: KClass<*>): List<Method> =
 /**
  * Calls a playthrough test method (`fun GameTestState.x()`) on a fresh instance of its class, with the
  * class's own no-argument `@BeforeEach` methods first and its `@AfterEach` ones after, as JUnit runs it.
+ * [beforeTeardown] runs between the two, pass or fail, so a caller can read [PlaythroughMode] before an
+ * `@AfterEach` resets it.
  */
-internal fun GameTestState.invokePlaythroughTest(method: Method) {
+internal fun GameTestState.invokePlaythroughTest(method: Method, beforeTeardown: () -> Unit = {}) {
     val instance = method.declaringClass.getDeclaredConstructor().newInstance()
     fun hooks(annotation: Class<out Annotation>): List<Method> =
         method.declaringClass.declaredMethods
@@ -176,7 +178,11 @@ internal fun GameTestState.invokePlaythroughTest(method: Method) {
         for (before in hooks(BeforeEach::class.java)) call(before)
         call(method, this)
     } finally {
-        for (after in hooks(AfterEach::class.java)) call(after)
+        try {
+            beforeTeardown()
+        } finally {
+            for (after in hooks(AfterEach::class.java)) call(after)
+        }
     }
 }
 

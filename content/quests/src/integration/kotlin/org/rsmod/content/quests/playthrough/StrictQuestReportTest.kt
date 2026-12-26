@@ -98,29 +98,50 @@ class StrictQuestReportTest {
         val started = System.nanoTime()
         PlaythroughMode.reset()
         PlaythroughMode.strict = true
+        // Read before the class's @AfterEach (which may reset PlaythroughMode) runs.
+        var ticks = 0
+        var transports = 0
+        var warns = 0
+        var teleports: List<String> = emptyList()
+        var scope = "-"
+        var stepsDone = 0
+        var unusedPins = 0
+        var drawn = draws()
+        var failStep: String? = null
+        val snapshot = {
+            ticks = PlaythroughMode.strictTicks
+            transports = PlaythroughMode.strictTransports
+            warns = PlaythroughMode.strictWarns.size
+            teleports = PlaythroughMode.strictTeleportsUsed.toList()
+            scope = PlaythroughMode.strictScope
+            stepsDone = PlaythroughMode.strictStepsDone
+            unusedPins = PlaythroughMode.strictUnusedPins
+            drawn = draws()
+            failStep = PlaythroughMode.strictFailStep
+        }
         try {
-            invokePlaythroughTest(main)
+            invokePlaythroughTest(main, snapshot)
             val ms = (System.nanoTime() - started) / 1_000_000
             return Row(
-                name, main.name, "PASS", "-", "-", "-", PlaythroughMode.strictTicks,
-                PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
-                PlaythroughMode.strictTeleportsUsed.toList(), PlaythroughMode.strictScope,
-                PlaythroughMode.strictStepsDone, total, PlaythroughMode.strictUnusedPins, draws(),
+                name, main.name, "PASS", "-", "-", "-", ticks,
+                transports, warns, ms,
+                teleports, scope,
+                stepsDone, total, unusedPins, drawn,
             )
         } catch (e: Throwable) {
             val ms = (System.nanoTime() - started) / 1_000_000
             val raw = e.message ?: e.toString()
             val message = oneLine(raw)
-            val step = PlaythroughMode.strictFailStep ?: "-"
+            val step = failStep ?: "-"
             // A crash (not a PlaythroughFailure) names its first frames: the message alone ("Index 13 out
             // of bounds for length 3") says nothing about where.
             val frames = if (e is PlaythroughFailure) "" else " @ " + e.stackTrace.take(6).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
             val reason = message.substringAfter("$step: ", message) + frames
             return Row(
-                name, main.name, "FAIL", step, kind(raw, e), reason, PlaythroughMode.strictTicks,
-                PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
-                PlaythroughMode.strictTeleportsUsed.toList(), PlaythroughMode.strictScope,
-                PlaythroughMode.strictStepsDone, total, PlaythroughMode.strictUnusedPins, draws(),
+                name, main.name, "FAIL", step, kind(raw, e), reason, ticks,
+                transports, warns, ms,
+                teleports, scope,
+                stepsDone, total, unusedPins, drawn,
             )
         } finally {
             PlaythroughMode.reset()
