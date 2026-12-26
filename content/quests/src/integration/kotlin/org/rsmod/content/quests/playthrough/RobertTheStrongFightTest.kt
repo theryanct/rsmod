@@ -202,6 +202,7 @@ class RobertTheStrongFightTest {
             val map = collision
             inHisArena { boss ->
                 val said = sayings(boss)
+                var shoutedFrom: org.rsmod.map.CoordGrid? = null
                 var hidAt: org.rsmod.map.CoordGrid? = null
                 val trace = ArrayList<String>()
                 for (tick in 1..140) {
@@ -222,7 +223,10 @@ class RobertTheStrongFightTest {
                                 boss.telejump(FACE_ME_HIM)
                                 player.placeAt(FACE_ME_HIDDEN)
                             }
+                            // He may walk on in the tick he shouts: the player lands beside where he shouted from.
+                            val from = boss.coords
                             advance()
+                            if (shoutedFrom == null && Ds2Dream.FACE_ME in said) shoutedFrom = from
                             trace += "${tick + t + 1}: he at ${boss.coords}, the player at ${player.coords}"
                         }
                         break
@@ -230,7 +234,8 @@ class RobertTheStrongFightTest {
                 }
                 println("ROBERT-FACE-ME\n" + trace.joinToString("\n"))
                 assertTrue(hidAt != null, "no strong arrow: $trace")
-                assertTrue(player.coords.chebyshevDistance(boss.coords) == 1, "the player at ${player.coords}, he at ${boss.coords}: $trace")
+                val shouted = checkNotNull(shoutedFrom) { "he never shouted: $trace" }
+                assertTrue(player.coords.chebyshevDistance(shouted) == 1, "the player at ${player.coords}, he shouted from $shouted: $trace")
                 val flags = map[player.coords.x, player.coords.z, player.coords.level]
                 assertTrue(flags and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC) == 0, "landed on ${player.coords}, not a free tile (flags $flags): $trace")
                 assertTrue(Ds2Dream.FACE_ME in said, "his lines: $said")

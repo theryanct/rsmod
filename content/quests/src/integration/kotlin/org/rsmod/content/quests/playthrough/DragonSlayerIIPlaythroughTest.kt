@@ -636,7 +636,8 @@ class DragonSlayerIIPlaythroughTest {
                 setVarbit("ds2", DragonSlayerII.KEYS)
                 setLevel("hitpoints", 99)
                 standAt(BRUNDT.translate(0, -1), teleport = true)
-                talk("viking_brundt_child", at = BRUNDT, options = listOf("Ask about the dragonkin fortress."))
+                // Every live script: his Lunar Diplomacy and Fremennik Trials talks are offered too, so the quest is picked first.
+                talk("viking_brundt_child", at = BRUNDT, options = listOf("Speak about Dragon Slayer II", "Ask about the dragonkin fortress."))
                 expectHeard("Go see Torfinn on the docks. He can take you to Ungael.")
                 expectVarbit("ds2_frem", Ds2Ungael.TALKED)
 
@@ -655,7 +656,7 @@ class DragonSlayerIIPlaythroughTest {
                 expectNear(Ds2Ungael.CRATER_LAND, radius = 0, walkable = true)
                 server("the quest's Vorkath, awake, killed as a player kills him") { _ ->
                     val fought = VorkathStrictRouteTest.fightQuestVorkath(checkNotNull(world), floor, crumble)
-                    println("DS2-VORKATH $fought")
+                    println("WON-FIGHT vorkath_quest: $fought; the kit of VorkathStrictRouteTest")
                 }
                 idle(10)
                 expectVarbit("ds2_frem", Ds2Ungael.DEFEATED)

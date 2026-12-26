@@ -6,6 +6,7 @@ import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.commons.npc.combatDefaultRetaliateOp
 import org.rsmod.api.config.refs.objs
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.death.BossRewards
@@ -28,12 +29,15 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.spells.events.SpellHitEvent
 import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
@@ -154,7 +158,9 @@ constructor(
         fights.clear()
         crumbled.clear()
         BossArenas.onSpawn(KEY) { npc -> sleep(npc) }
-        BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight) }
+        // The arena's reset is the listed Vorkath's: a late one (his death over after a quest player came in) leaves the
+        // quest's fight alone. The quest's Vorkath goes by his own player's way out ([gone]).
+        BossArenas.onReset(KEY) { for (fight in fights.values.toList()) if (!fight.quest) end(fight) }
         onOpNpc1(VorkathNpcs.sleeping) { poke(it.npc, player) }
         onAiTimer(VorkathNpcs.vorkath) { tick(npc) }
         // A hit on him queues his retaliation, which runs after his timer: asleep or while a special runs he makes none
@@ -204,6 +210,10 @@ constructor(
         onNpcQueue(VorkathNpcs.quest, queues.com_retaliate_player) { if (retaliates(npc)) npc.combatDefaultRetaliateOp(aiInteractions) }
         onEvent<NpcAttackHitEvent> { if (npc.type.internalName == QUEST_MAIN) fights[npc]?.let { questAttack(it) } }
         onModifyNpcHit(VorkathNpcs.quest) { if (hit.isFromPlayer) hit.damage = hitRule(npc, hit.type, hit.damage) }
+        // Every way out, from the player's side: his own timer stops once nobody is near him (an npc with no target and no
+        // player in his map square sleeps), the player's runs wherever they went. A logout (a restart's too) ends it at once.
+        onPlayerSoftTimer(VorkathTimers.crater) { questFightOf(player)?.let { if (!here(player)) gone(it) } ?: player.clearSoftTimer(VorkathTimers.crater) }
+        onPlayerLogout { questFightOf(player)?.let { gone(it) } }
         // Not the boss: no drop (an npc without a table drops bones), no pet (BossRewards); KillCounts leaves him out too.
         onNpcQueue(VorkathNpcs.quest, queues.death) { death.deathNoDrops(this) }
         BossRewards.register { npc -> npc.type.internalName != QUEST_MAIN }
@@ -212,9 +222,25 @@ constructor(
     private fun wake(npc: Npc, player: Player) {
         fights.keys.removeIf { !it.isSlotAssigned }
         if (npc.type.internalName != QUEST_MAIN || npc in fights) return
+        // A quest fight left by a player gone from the world unseen (a lost connection: no logout, no timer) goes now.
+        for (old in fights.values.toList()) if (old.quest && !here(old.target)) gone(old)
         fights[npc] = Fight(npc, player, quest = true)
         npc.aiTimer(1)
         npc.opPlayer2(player, aiInteractions)
+        player.softTimer(VorkathTimers.crater, 1)
+    }
+
+    private fun questFightOf(player: Player): Fight? = fights.values.firstOrNull { it.quest && it.target === player }
+
+    /** The quest's Vorkath's player is out (any way): his fight is over, and he goes. */
+    private fun gone(fight: Fight) {
+        end(fight)
+        fight.target.clearSoftTimer(VorkathTimers.crater)
+        val npc = fight.npc
+        // A dying one keeps his death: the win counts even if the player fell in the same tick (his death removes him).
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
+        npc.aiTimer(0)
+        runCatching { npcRepo.del(npc, Int.MAX_VALUE) }
     }
 
     /** One standard attack of the quest's Vorkath: the sixth makes his next attack a special. */
@@ -301,10 +327,8 @@ constructor(
         if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
         val now = clock.cycle
         if (fight.quest && !here(fight.target)) {
-            // Out by any way (a teleport, the boat, the chunks, death): his fight is over, and he goes.
-            end(fight)
-            npc.aiTimer(0)
-            runCatching { npcRepo.del(npc, Int.MAX_VALUE) }
+            // Out by any way, seen from his side too (the player's timer is the one that always runs).
+            gone(fight)
             return
         }
         if (fight.specialAt in 0..now) questSpecial(fight)
@@ -520,7 +544,10 @@ constructor(
         public const val ZOMBIE_DISTANCE: Int = 10
         public const val ZOMBIE_TICKS: Int = 50
 
-        /** Wiki: 25-41 a fireball, up to 10 a pool. Estimates: 25 fireballs; 40 pools within 8 of his middle. */
+        /**
+         * Wiki: 25-41 a fireball, up to 10 a pool. Estimates: 25 fireballs; 40 pools within 8 of his middle; for the quest's
+         * Vorkath the 25-41 too (the post-quest figure; the Wiki gives none for him).
+         */
         public const val RAPID_MIN: Int = 25
         public const val RAPID_MAX: Int = 41
         public const val ACID_MAX: Int = 10
@@ -541,6 +568,9 @@ constructor(
  * drops a target beyond its max range from its spawn tile, 7 by default, less than the ten tiles it lands away).
  */
 internal object VorkathNpcEditor : NpcEditor() {
+    /** The quest Vorkath's melee strength bonus: the Wiki's 32 melee from his strength 268. */
+    internal const val QUEST_MELEE_STRENGTH: Int = 9
+
     init {
         edit(VorkathNpcs.vorkath) {
             wanderRange = 0
@@ -549,9 +579,17 @@ internal object VorkathNpcEditor : NpcEditor() {
         edit(VorkathNpcs.quest) {
             wanderRange = 0
             moveRestrict = nomove
+            // The Wiki's quest melee max is 32; strength 268 with no bonus makes the game's formula 28. A +9 melee strength
+            // bonus is the smallest that gives 32 ((277 * 73 + 320) / 640): the Infobox's strbns 0 is the post-quest one's.
+            param[params.melee_strength] = QUEST_MELEE_STRENGTH
         }
         edit(VorkathNpcs.spawn) { maxRange = 24 }
     }
+}
+
+internal object VorkathTimers : TimerReferences() {
+    /** Custom timer (65738, world range): is the quest's Vorkath's player still in the crater? Each tick. */
+    val crater = find("vorkath_quest_crater")
 }
 
 internal object VorkathNpcs : NpcReferences() {
