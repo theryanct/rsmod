@@ -2,3 +2,4 @@
 # a change to that path always picks that test. tools/ci/daily.py prints the row to add.
 # path (a folder ends in "/")<TAB>test class with its package<TAB>the daily run and what broke
 content/other/pets/src/main/resources/org/rsmod/content/other/pets/pets.tsv	org.rsmod.content.other.pets.MinigamePetsTest	release run 51823390774: Araxxor's pet appended to pets.tsv, the late-pets order test not in the round
+content/bosses/specs/	org.rsmod.content.bosses.BossClueDropsTest	release run 51998549027: Galvek's new spec had no clue drop row or reason, the test was not in the round
