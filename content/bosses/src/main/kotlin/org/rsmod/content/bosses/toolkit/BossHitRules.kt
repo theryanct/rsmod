@@ -106,6 +106,11 @@ public class BossHitRulesScript @Inject constructor(private val npcList: NpcList
                 BossArenas.onReset(spec.key) { for (npc in npcList) if (npc.type.internalName in names) scale(npc) }
             }
         }
+        // A quest's boss: only `prayer_blocks` (Robert the Strong's arrows, partly through Protect from Missiles).
+        for (spec in BossSpecLoader.loadQuestBosses()) {
+            val byStyle = shares(spec)
+            if (byStyle.isNotEmpty()) for (name in listOf(spec.npc.main) + spec.npc.variants) shares[name] = byStyle
+        }
         if (shares.isNotEmpty()) {
             onEvent<NpcAttackHitEvent> {
                 val byStyle = shares[npc.type.internalName ?: return@onEvent] ?: return@onEvent

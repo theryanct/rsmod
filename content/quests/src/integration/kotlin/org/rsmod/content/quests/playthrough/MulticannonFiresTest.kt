@@ -269,6 +269,10 @@ class MulticannonFiresTest {
     @Test
     fun GameTestState.`cannon never fires at Vorkath asleep`() = assertNeverFires("vorkath_sleeping")
 
+    /** Vorkath.infobox: immunecannon = Yes for both versions, Dragon Slayer II's too. */
+    @Test
+    fun GameTestState.`cannon never fires at the quest's Vorkath`() = assertNeverFires("vorkath_quest")
+
     /** Zombified_spawn.infobox: immunecannon = Yes. */
     @Test
     fun GameTestState.`cannon never fires at the zombified spawn`() = assertNeverFires("vorkath_spawn")

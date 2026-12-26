@@ -48,3 +48,40 @@ insearchofthemyreque	105	the quest's complete value: the Stranger's talk complet
 hisfaithfulservants	4	Quest Helper treats it like 2 (the same Barrows steps); no source for what sets it
 hisfaithfulservants	6	resume point of an interrupted hand-in (Wiki given-the-icon); ours restarts the talk, proven by HisFaithfulServantsPartsTest cut + logout (rsmod-backlog#1431)
 hisfaithfulservants	8	resume point of an interrupted hand-in (Wiki destroyed-the-icon); ours restarts the talk, proven by HisFaithfulServantsPartsTest cut + logout (rsmod-backlog#1431)
+dragonslayer2	19	we never set it: the lab is found at 18 and the mural's Spawn is 22 in one step (Quest Helper's investigateMural sub-states)
+dragonslayer2	20	we never set it: 18 goes to 22 in one step (Quest Helper investigateMural sub-state)
+dragonslayer2	21	we never set it: 18 goes to 22 in one step (Quest Helper investigateMural sub-state)
+dragonslayer2	23	we never set it: the Spawn (22) goes to killed (25) in one step (Quest Helper killSpawn sub-state)
+dragonslayer2	24	we never set it: 22 goes to 25 in one step (Quest Helper killSpawn sub-state)
+dragonslayer2	61	we never set it: build the rowboat (60) goes to built (65) in one step (Quest Helper buildRowBoat sub-state)
+dragonslayer2	62	we never set it: 60 goes to 65 in one step (Quest Helper buildRowBoat sub-state)
+dragonslayer2	63	we never set it: 60 goes to 65 in one step (Quest Helper buildRowBoat sub-state)
+dragonslayer2	64	we never set it: 60 goes to 65 in one step (Quest Helper buildRowBoat sub-state)
+dragonslayer2	70	we never set it: 65 goes to 75 in one step on rowing over ("I'm ready.", to Dallas at the boat or at the boat itself) (Quest Helper boat / talkToDallasInLithkren sub-state)
+dragonslayer2	71	we never set it: 65 goes to 75 in one step (Quest Helper talkToDallasInLithkren sub-state)
+dragonslayer2	72	we never set it: 65 goes to 75 in one step (Quest Helper talkToDallasInLithkren sub-state)
+dragonslayer2	73	we never set it: 65 goes to 75 in one step (Quest Helper talkToDallasInLithkren sub-state)
+dragonslayer2	74	we never set it: 65 goes to 75 in one step (Quest Helper talkToDallasInLithkren sub-state)
+dragonslayer2	82	we never set it: the diary found (81) goes to read (85) in one step (Quest Helper readDiary sub-state)
+dragonslayer2	83	we never set it: 81 goes to 85 in one step (Quest Helper readDiary sub-state)
+dragonslayer2	84	we never set it: 81 goes to 85 in one step (Quest Helper readDiary sub-state)
+dragonslayer2	96	we never set it: the Sphinx's talk goes from 95 to the Oneiromancer (100) in one step (Quest Helper talkToSphinx sub-state)
+dragonslayer2	141	we never set it: the doors opened (140) go to Bob escaped (150) with the vault scene in one step (Quest Helper talkToDallasAfterDoors sub-state)
+dragonslayer2	142	we never set it: 140 goes to 150 in one step (Quest Helper talkToDallasAfterDoors sub-state)
+dragonslayer2	143	we never set it: 140 goes to 150 in one step (Quest Helper talkToDallasAfterDoors sub-state)
+dragonslayer2	144	we never set it: 140 goes to 150 in one step (Quest Helper talkToDallasAfterDoors sub-state)
+dragonslayer2	145	we never set it: 140 goes to 150 in one step (Quest Helper talkToDallasAfterDoors sub-state)
+dragonslayer2	175	the last part's (not built yet): keepShipAfloat; goes away when that part lands and pins it
+dragonslayer2	180	the last part's (not built yet): getToMainShip; goes away when that part lands and pins it
+dragonslayer2	181	the last part's (not built yet): getToMainShip; goes away when that part lands and pins it
+dragonslayer2	182	the last part's (not built yet): getToMainShip; goes away when that part lands and pins it
+dragonslayer2	183	the last part's (not built yet): getToMainShip; goes away when that part lands and pins it
+dragonslayer2	184	the last part's (not built yet): getToMainShip; goes away when that part lands and pins it
+dragonslayer2	185	the last part's (not built yet): kill2Blue2Green; goes away when that part lands and pins it
+dragonslayer2	186	the last part's (not built yet): kill2Blue2Green; goes away when that part lands and pins it
+dragonslayer2	190	the last part's (not built yet): killBlackSteelBrutalRedDragon; goes away when that part lands and pins it
+dragonslayer2	191	the last part's (not built yet): killBlackSteelBrutalRedDragon; goes away when that part lands and pins it
+dragonslayer2	195	the last part's (not built yet): killMithAddyAndRuneDragons; goes away when that part lands and pins it
+dragonslayer2	196	the last part's (not built yet): killMithAddyAndRuneDragons; goes away when that part lands and pins it
+dragonslayer2	200	the last part's (not built yet): killGalvek; goes away when that part lands and pins it
+dragonslayer2	201	the last part's (not built yet): killGalvek; goes away when that part lands and pins it

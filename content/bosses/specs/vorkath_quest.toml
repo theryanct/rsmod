@@ -1,0 +1,162 @@
+# Dragon Slayer II's Vorkath (vorkath_quest, the Wiki's quest version). Format: SCHEMA.md ("Quest bosses").
+# [wiki]/[cache] keys are importer-owned. Wiki "Vorkath" (its quest Infobox) and "Dragon Slayer II" ("Mechanics").
+# His fight is his script's, as the listed Vorkath's (vorkath/Vorkath.kt): "6 standard attacks in a row (in a random order)
+# followed by one of his two special attacks. He will then use 6 more standard attacks, then the other special attack"
+# (the script counts them: a quest boss has no between_attacks); the acid with its rapid fire, the zombified spawn ("up to
+# 30 damage") and the bomb ("48-72 damage", "half damage" one tile away) are his script's hooks. In the quest
+# (content/quests dragonslayer2/Ds2Ungael.kt): who meets him (one fight in the crater at a time), his death and the
+# quest's step. No kill count, loot, pet or log entry: he is not the boss.
+# His standard attacks' weights are the listed Vorkath's (Mod Ash's 3 magic and 4 ranged; the rest estimates).
+# His dragonfires: the Wiki's "Dragonfire/Vorkath" table no higher than his Infobox's 72 (api/combat's vorkath_quest
+# family; the quest's page gives the table's protected numbers: 20, 10, 10 and 0).
+# Estimate: his rapid fire's 25-41 a fireball is the post-quest one's; the Wiki gives no quest figure.
+# His melee: the Infobox's strbns 0 below (one field for both forms), but the game gives him +9 (VorkathNpcEditor): with
+# strength 268, 0 can't give the 32 melee max the Infobox lists for him.
+key = "vorkath_quest"
+quest_boss = true
+display = "Vorkath"
+wiki_page = "Vorkath"
+
+[npc]
+main = "vorkath_quest"
+size = 7
+respawn_ticks = 1
+aggressive = false
+
+[stats.normal]
+hitpoints = 460
+attack = 560
+strength = 268
+defence = 164
+magic = 148
+ranged = 268
+attack_bonus = 14
+strength_bonus = 0
+magic_bonus = 148
+ranged_bonus = 96
+def_stab = 66
+def_slash = 126
+def_crush = 126
+def_magic = 204
+def_light = 80
+def_standard = 80
+def_heavy = 80
+immune_poison = true
+immune_venom = true
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 32
+range = 1
+speed = 5
+anim = "ds2_vorkath_attack_melee"
+weight = 3
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 30
+range = 10
+speed = 5
+anim = "ds2_vorkath_ranged_up"
+projectile = "vorkath_magic_travel"
+impact_spotanim = "vorkath_magic_impact"
+weight = 3
+
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 28
+range = 10
+speed = 5
+anim = "ds2_vorkath_ranged"
+projectile = "vorkath_ranged_travel"
+impact_spotanim = "vorkath_ranged_impact"
+weight = 4
+
+[[attacks]]
+name = "dragonfire"
+style = "dragonfire"
+max_hit = 72
+range = 10
+speed = 5
+anim = "ds2_vorkath_ranged"
+projectile = "dragon_ranged_fire_attack"
+weight = 1
+special = "dragonfire"
+
+[[attacks]]
+name = "venom_dragonfire"
+style = "dragonfire"
+max_hit = 72
+range = 10
+speed = 5
+anim = "ds2_vorkath_ranged"
+projectile = "dragon_ranged_venom_attack"
+weight = 1
+special = "venom_dragonfire"
+
+[[attacks]]
+name = "corrupting_dragonfire"
+style = "dragonfire"
+max_hit = 72
+range = 10
+speed = 5
+anim = "ds2_vorkath_ranged"
+projectile = "dragon_ranged_corrupting_attack"
+weight = 1
+special = "corrupting_dragonfire"
+
+# "An orange fireball fired onto the player's position that deals 48-72 damage" (vorkath_quest_bomb).
+[[attacks]]
+name = "bomb"
+style = "typeless"
+max_hit = 72
+range = 10
+speed = 5
+anim = "ds2_vorkath_ranged_up"
+weight = 1
+special = "bomb"
+
+[[specials]]
+name = "dragonfire"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "dragonfire"
+params = { family = "vorkath_quest" }
+
+# "Green dragonfire that can inflict venom if unprotected" (vorkath_quest_venom).
+[[specials]]
+name = "venom_dragonfire"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "dragonfire"
+params = { family = "vorkath_quest" }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "vorkath_quest_venom" }
+
+# "Pink dragonfire that deactivates prayers": api/combat's Dragonfire, as for the listed Vorkath.
+[[specials]]
+name = "corrupting_dragonfire"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "dragonfire"
+params = { family = "vorkath_quest" }
+
+[[specials]]
+name = "bomb"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "vorkath_quest_bomb" }

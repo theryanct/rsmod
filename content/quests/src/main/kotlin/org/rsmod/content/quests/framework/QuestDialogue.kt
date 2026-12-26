@@ -72,6 +72,21 @@ private constructor(
         return count(peek(section) ?: return 0)
     }
 
+    /** How many of [section]'s own (top-level) lines say exactly [text]; 0 when there is no such section. */
+    public fun topLevelCount(section: String, text: String): Int =
+        peek(section)?.count { it is Node.Line && it.text == text } ?: 0
+
+    /**
+     * [section] up to and including its top-level line saying [text]: a scene that breaks part-way (the rest
+     * picked up later with [from]). The line must be one of the section's own, not inside a menu or branch.
+     */
+    public fun until(section: String, text: String): List<Node> {
+        val nodes = section(section)
+        val at = nodes.indexOfFirst { it is Node.Line && it.text == text }
+        check(at >= 0) { "Section \"$section\" has no top-level line \"$text\"." }
+        return nodes.subList(0, at + 1)
+    }
+
     /**
      * [section] picked up at its one line saying [text] (a resume point: the chat was closed
      * after it): that line and what follows it, then, outward, what follows each enclosing node,

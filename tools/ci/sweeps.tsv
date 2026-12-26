@@ -10,6 +10,7 @@ content/quests/src/main/kotlin/.*\.kt	-	QuestLocReachSweepTest	reads the objects
 content/quests/src/main/kotlin/.*\.kt	line \bon(Op|Ap)?Loc\w*\(|^\s*\w*Locs\.\w+\s*,	ShortcutBindingsTest	asks for a script on every crossing of the map, also those a quest binds
 (api|content|server)/.*/src/main/.*\.kt	file :\s*PluginModule\s*\(	StrictWalkCorsairDeckTest	checks that a test world with every live script and module can be built
 content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every boss spec: each cannon = false spec needs a no-cannon row or a reason
+api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_(hybrid|attacks)\.tsv	-	NpcReachTablesTest	reads every row of both reach tables: an npc on both must get one reach
 # Not needed here: -<TAB>-<TAB>test<TAB>reason
 -	-	AgilityLocReachSweepTest	asks only for agility objects: their module always runs it
 -	-	BossRegistryTest	reads the boss specs: the `specs` rule always runs the boss module
@@ -40,6 +41,8 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	DerangedArchaeologistRouteTest	the way through the Tar Swamp and over the trunk to the Deranged archaeologist, a fight with him and back, and his lair's shape, in the world with every script; what it names leads to it
 -	-	LeviathanRouteTest	the Leviathan's arena on the Scar's island on the real map: closed, the pool holding it, the abyssal pathfinder's corners and clockwise loop walkable; what it names leads to it
 -	-	VorkathStrictRouteTest	Torfinn's boat from Rellekka to Ungael, the ice chunks, a real kill of Vorkath with his bomb, acid and spawn played, his loot and the boat back, after a relog and a death, and the quest's refusal at the chunks, in the world with every script; what it names leads to it
+-	-	Ds2UngaelKeyPlaythroughTest	Dragon Slayer II's Fremennik key piece: the quest's Vorkath fought in his crater in the world with every script, then the laboratory; what it names leads to it
+-	-	VorkathQuestRouteTest	the ice chunks leading a quest player to the quest's Vorkath, the boat back and Ungael's boat reached on foot, in the world with every script; what it names leads to it
 -	-	WeissBoatTest	Larry's boat to Weiss in the world with every script; what it names leads to it
 -	-	MelzarMazeDoorsTest	the maze's colour doors in the world with every script; what it names leads to it
 -	-	RfdRealFightsTest	looks up its spawns by names that stand in the test

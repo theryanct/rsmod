@@ -1,0 +1,1650 @@
+# Dragon Slayer II: moved to this spec from the quest's own Kotlin, as it played before (same stages, varbits, items
+# and xp). States are Quest Helper's ds2; the end state 215 is the cache's. Kotlin parts (DragonSlayerIIHooks.kt): the
+# requirements' pyre-ship lesson and the release gate, mining the blockage, the map pieces (finds, hand-ins, the
+# puzzle), the rowboat (build, the crossings), Aivas' diary. Dallas Jones and Jardric are several spawns of one
+# visible npc: each spawn's talk is told apart by an `at:` box around it (the spawns are far apart).
+
+schema_version = 5
+
+[quest]
+key = "dragon_slayer_ii"
+name = "Dragon Slayer II"
+wiki_page = "Dragon_Slayer_II"
+varbit = "ds2"
+complete = 215  # cache end state
+quest_points = 5
+scroll_obj = "ds2_crandor_notes"
+dialogue = "dragon_slayer_ii"
+qh = "dragonslayerii"
+list_row = "quest_dragonslayer2"
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited"]
+# Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
+# the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
+# (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135).
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], "kotlin:ds2_diary" = ["81->85"] }
+
+[requirements]
+# Wiki Quest details. Also the Barbarian Training pyre-ship lesson (hook:ds2_meets, the section's own condition).
+quests = ["Legends' Quest", "Dream Mentor", "Animal Magnetism", "Ghosts Ahoy", "Bone Voyage", "Client of Kourend", "A Tail of Two Cats"]
+skills = [
+    { stat = "magic", level = 75 },
+    { stat = "smithing", level = 70 },
+    { stat = "mining", level = 68 },
+    { stat = "crafting", level = 62 },
+    { stat = "agility", level = 60 },
+    { stat = "thieving", level = 60 },
+    { stat = "construction", level = 50 },
+    { stat = "hitpoints", level = 50 },
+]
+qp = 200
+refuse = "Talking to Alec Kincade"
+
+[items]
+# The forge's anvil: all four pieces and a hammer.
+ds2_key_pieces = ["dragonkin_key_frem", "dragonkin_key_zeah", "dragonkin_key_mory", "dragonkin_key_karam"]
+ds2_hammers = ["hammer", "imcando_hammer"]
+
+# The journal: each Quick guide step is pinned to the state it starts at (quest_dragonslayer2.journal). These rules
+# keep the steps the pins alone would show differently, as the quest showed them: at the doors (75) step 15 (16-17 are
+# the dungeon route, no stage of their own); at Sophanem (95) step 21 (22 is the seal-of-passage note); the dream
+# potion (105) by what the player holds (24 crush the rune, 25 make the potion, 26 the brazier).
+[[journal]]
+when = ["state=75"]
+step = 15
+
+[[journal]]
+when = ["state=95"]
+step = 21
+
+[[journal]]
+when = ["state=105", "carries:dream_vial_full"]
+step = 26
+
+[[journal]]
+when = ["state=105", "carries:dream_groundastral"]
+step = 25
+
+[[journal]]
+when = ["state=105", "carries:dream_vial_weed"]
+step = 25
+
+[[journal]]
+when = ["state=105"]
+step = 24
+
+# The key pieces (125-129, the main state only counts them): the Quick guide takes them in its order (Karamja's maze
+# 31-33, Morytania 34-41, Ungael 42-49, Zeah's crypt 50-53), so the step shown is the first piece in that order not yet
+# found, and the pieces before it show as done. Nothing found yet: step 30, the four parts.
+[[journal]]
+when = ["state=125", "var:ds2_karam=0", "var:ds2_mory=0", "var:ds2_zeah=0", "var:ds2_frem<35"]
+step = 30
+
+[[journal]]
+when = ["state in 125..129", "var:ds2_karam<20"]
+step = 31
+
+[[journal]]
+when = ["state in 125..129", "var:ds2_mory<55"]
+step = 34
+
+[[journal]]
+when = ["state in 125..129", "var:ds2_frem<35"]
+step = 42
+
+[[journal]]
+when = ["state in 125..129", "var:ds2_zeah<35"]
+step = 50
+
+[speakers]
+"Alec Kincade" = "alec_kincade"
+"Dallas Jones" = "dallas_jones"
+"Jardric" = "jardric"
+"Bob" = "death_growncat_black_child"
+
+# Alec Kincade, outside the Myths' Guild: the start, then how things progress.
+
+[[talk]]
+npcs = ["alec_kincade"]
+
+# The release gate: the quest can't be finished yet, so nobody may start it and strand at the key pieces.
+[[talk.rules]]
+when = ["state=0", "hook:ds2_closed", "hook:ds2_meets"]
+authored = { mood = "neutral", text = "I have nothing for you right now." }  # Authored (not Wiki).
+
+[[talk.rules]]
+start = true
+when = ["state=0"]
+section = "Talking to Alec Kincade"
+
+[[talk.rules]]
+when = ["state in 5..204"]
+section = "Talking to Alec again"
+
+# Galvek dead (205): you tell Alec everything, and the quest completes once he has heard it (While Guthix Sleeps isn't
+# built, so its branch never shows).
+[[talk.rules]]
+when = ["state in 205..214"]
+section = "Finishing up"
+marks = { "Thank you friend. You have helped us to fill our Library of Knowledge. The secrets that you have uncovered are worth more than any coin. It is an honour to welcome you into the Myths' Guild." = ["set_state:210"] }
+after = [{ if = ["state=210"], do = ["complete"] }]
+
+[talk.options]
+"Yes." = ["set_state:5"]
+
+[talk.conditions]
+"If the player does not meet all the requirements:" = "!hook:ds2_meets"
+"If the player meets all the requirements:" = "hook:ds2_meets"
+"Before reaching the Ancient Doors:" = "state<75"
+"Once the player reaches the point where they must find Bob the Cat:" = "state in 75..119"
+"Once the player recovers Bob's memories as Robert:" = "state in 120..139"
+"Once the player opens the Lithkren Vault:" = "state in 140..149"
+"Once Zorgoth and Galvek escape from the vault:" = "state>=150"
+"If the player has not completed While Guthix Sleeps:" = "state>=0"
+"If the player has completed While Guthix Sleeps:" = "state<0"
+
+# Dallas Jones: Musa Point (2920, 3145), Elvarg's lair (2856, 9645), the laboratory (2868, 9677), the House on the
+# Hill (3762, 3868), the rowboat space (3663, 3849) and the Ancient Doors (3549, 10419): the npcs.toml spawns.
+
+[[talk]]
+npcs = ["dallas_jones", "dallas_jones_cat"]
+
+[[talk.rules]]
+when = ["state=5", "at:2905,3130,2935,3160"]
+section = "Talking to Dallas Jones"
+
+[[talk.rules]]
+when = ["state>=10", "at:2905,3130,2935,3160"]
+authored = { mood = "neutral", text = "Meet me in Elvarg's Lair beneath Crandor when you're ready to begin." }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state=10", "at:2841,9630,2871,9658"]
+section = "Talking to Dallas in Elvarg's Lair"
+then = ["set_state:15"]
+
+[[talk.rules]]
+when = ["state=15", "at:2841,9630,2871,9658"]
+authored = { mood = "neutral", text = "This is where Elvarg made her home. There must be something here to point us in the right direction. Have a look around and see what you can find." }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state=16", "at:2841,9630,2871,9658"]
+section = "After investigating the blockage"
+
+[[talk.rules]]
+when = ["state>=17", "at:2841,9630,2871,9658"]
+section = "After mining the blockage"
+
+[[talk.rules]]
+when = ["state=17", "at:2853,9662,2883,9692"]
+section = "The Secret Laboratory"
+then = ["set_state:18"]
+
+[[talk.rules]]
+when = ["state in 18..24", "at:2853,9662,2883,9692"]
+section = "Talking to Dallas again"
+
+[[talk.rules]]
+when = ["state=25", "at:2853,9662,2883,9692"]
+section = "Talking to Dallas after killing the spawn"
+
+[[talk.rules]]
+when = ["state=30", "at:2853,9662,2883,9692"]
+section = "Talking to Dallas after inspecting the mural"
+then = ["set_state:35"]
+
+[[talk.rules]]
+when = ["state>=35", "at:2853,9662,2883,9692"]
+section = "Talking to Dallas again (2)"
+
+[[talk.rules]]
+when = ["state=35", "at:3747,3853,3777,3883"]
+section = "Talking to Dallas"
+then = ["set_state:40"]
+
+[[talk.rules]]
+when = ["state in 40..44", "at:3747,3853,3777,3883"]
+section = "Searching the map pieces"
+# "Let's do it!": the map opens after the player's own line, once the chat has ended.
+then = ["hook:map_if_chosen"]
+
+# Every piece is with him: his offer to finish the map, the section's own lines.
+[[talk.rules]]
+when = ["state in 45..49", "at:3747,3853,3777,3883"]
+section = "Searching the map pieces"
+from = "Now then, shall we see about finishing this map?"
+then = ["hook:map_if_chosen"]
+
+[[talk.rules]]
+when = ["state=50", "at:3747,3853,3777,3883"]
+section = "Finishing the map"
+then = ["set_state:55"]
+
+[[talk.rules]]
+when = ["state>=55", "at:3747,3853,3777,3883"]
+section = "Talking to Dallas again (3)"
+
+[[talk.rules]]
+when = ["state<65", "at:3648,3834,3678,3864"]
+section = "Talking to Dallas at the rowboat space"
+
+[[talk.rules]]
+when = ["state in 65..74", "at:3648,3834,3678,3864"]
+section = "After building the boat"
+from = "That's the boat all finished."
+
+[[talk.rules]]
+when = ["state=75", "at:3534,10404,3564,10434"]
+section = "Talking to Dallas at the Ancient Doors"
+then = ["set_state:80"]
+
+[[talk.rules]]
+when = ["state=80", "at:3534,10404,3564,10434"]
+section = "Talking to Dallas again (4)"
+
+[[talk.rules]]
+when = ["state in 81..85", "at:3534,10404,3564,10434"]
+section = "Talking to Dallas after finding Aivas' diary"
+after = [{ if = ["state=85"], do = ["set_state:90", "hook:bob_search"] }]
+
+# Bob waits with Dallas once the four key pieces are found (from 127 the doors' Dallas shows dallas_jones_cat).
+[[talk.rules]]
+when = ["state=129", "at:3534,10404,3564,10434"]
+section = "Before forging the key"
+then = ["set_state:130"]
+
+[[talk.rules]]
+when = ["state=135", "at:3534,10404,3564,10434"]
+section = "Talking to Dallas (2)"
+
+[[talk.rules]]
+when = ["state in 90..204", "at:3534,10404,3564,10434"]
+section = "Talking to Dallas again (5)"
+
+[talk.options]
+"Remind me." = ["set_state:10"]
+"Yes I know it well." = ["set_state:10"]
+# He takes what you carry ("Great. I'll look after them for you.").
+"Let's talk about the investigation." = ["hook:hand_in_pieces"]
+"Let's do it!" = ["hook:map_chosen"]
+"Not right now." = ["hook:map_declined"]
+"I'm ready." = ["hook:row_to_lithkren"]
+
+[talk.conditions]
+# The ancient diary is the House on the Hill's: read once Dallas is there (35).
+"If the player has read the ancient diary:" = "state>=35"
+"If the player has not read the ancient diary:" = "state<35"
+"If the player does not have map pieces on them:" = "hook:ds2_handed_none"
+"If there are more pieces to find:" = "hook:ds2_pieces_left"
+"If there are no more pieces to find:" = "!hook:ds2_pieces_left"
+"If the player has not read Aivas' diary:" = "state<85"
+"If the player has read Aivas' diary:" = "state>=85"
+
+# Jardric: at the museum camp (3719, 3812), then at the rowboat space (3661, 3851).
+
+[[talk]]
+npcs = ["jardric"]
+
+[[talk.rules]]
+when = ["state=55", "at:3704,3797,3734,3827"]
+section = "Talking to Jardric"
+then = ["set_state:60"]
+
+[[talk.rules]]
+when = ["state in 60..64", "at:3704,3797,3734,3827"]
+section = "Talking to Jardric again"
+
+[[talk.rules]]
+when = ["state in 55..64", "at:3646,3836,3676,3866"]
+section = "Talking to Jardric at the rowboat space"
+
+[[talk]]
+npcs = ["jardric_travel"]
+
+[[talk.rules]]
+when = ["state in 65..74"]
+section = "After building the boat"
+from = "That's the boat all finished."
+
+[talk.options]
+"I'm ready." = ["hook:row_to_lithkren"]
+
+# Elvarg's lair: the blockage (two sides, each a multiloc whose children show Investigate, Mine and Enter), the
+# laboratory's way out, the mural and the machinery.
+
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_right_investigate"
+op = "Investigate"
+
+[[interact.rules]]
+when = ["state=15"]
+then = ["mes:This wall looks like it has been covered up. You might be able to mine through it.", "set_state:16"]  # Authored (not Wiki): the walkthrough only says the wall is "covered up".
+
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_left_investigate"
+op = "Investigate"
+
+[[interact.rules]]
+when = ["state=15"]
+then = ["mes:This wall looks like it has been covered up. You might be able to mine through it.", "set_state:16"]  # Authored (not Wiki).
+
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_right_mine"
+op = "Mine"
+
+[[interact.rules]]
+when = ["state=16"]
+then = ["hook:mine_blockage"]
+
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_left_mine"
+op = "Mine"
+
+[[interact.rules]]
+when = ["state=16"]
+then = ["hook:mine_blockage"]
+
+# Inside the laboratory, north of its cave exit (beside Quest Helper's 2867,9676); the scene plays on the first entry.
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_right_enter"
+op = "Enter"
+
+[[interact.rules]]
+when = ["state=17"]
+then = ["tele:2866,9674,0", "section:The Secret Laboratory", "set_state:18"]
+
+[[interact.rules]]
+when = ["state>=18"]
+then = ["tele:2866,9674,0"]
+
+[[interact]]
+loc = "dragon_slayer_mine_tunnel_left_enter"
+op = "Enter"
+
+[[interact.rules]]
+when = ["state=17"]
+then = ["tele:2866,9674,0", "section:The Secret Laboratory", "set_state:18"]
+
+[[interact.rules]]
+when = ["state>=18"]
+then = ["tele:2866,9674,0"]
+
+# In front of the blockage, outside the tunnel (beside Quest Helper's 2860,9648).
+[[interact]]
+loc = "crandor_lab_exit"
+op = "Enter"
+
+[[interact.rules]]
+when = []
+then = ["tele:2860,9647,0"]
+
+# Wiki: the Spawn bursts out of the strange egg when you try to inspect the mural; a look after it is gone (a relog)
+# lets out a new one.
+[[interact]]
+loc = "crandor_lab_birthing_pool_mural"
+op = "Investigate"
+
+[[interact.rules]]
+when = ["state in 18..21"]
+then = ["set_state:22", "spawn:ds2_spawn"]
+
+[[interact.rules]]
+when = ["state in 22..24"]
+then = ["spawn:ds2_spawn"]
+
+[[interact.rules]]
+when = ["state=25"]
+section = "Inspecting the Ancient Mural"
+then = ["set_state:30"]
+
+[[interact.rules]]
+when = ["state>=30"]
+section = "Inspecting the Ancient Mural"
+
+[[interact]]
+loc = "crandor_lab_machine_notes"
+op = "Inspect"
+
+[[interact.rules]]
+when = ["state in 17..214", "!carries:ds2_crandor_notes"]
+section = "Inspecting the Ancient Machinery"
+then = ["give:ds2_crandor_notes"]
+
+[[interact.rules]]
+when = []
+section = "Inspecting the Ancient Machinery"
+
+# Beside the strange egg, in front of the mural (beside Quest Helper's 2867,9680).
+[[spawns]]
+key = "ds2_spawn"
+npc = "strange_spawn"
+at = [2866, 9678, 0]
+lifetime = 1000
+attack = true
+
+[[kills]]
+npc = "strange_spawn"
+when = ["state in 22..24"]
+do = ["set_state:25"]
+
+# The House on the Hill: the five spots with map pieces (walkthrough + Quest Helper), the puzzle.
+
+[[interact]]
+loc = "ds2_map_chest_1_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 40..44"]
+then = ["hook:map_find_chest_1"]
+
+[[interact]]
+loc = "ds2_map_chest_2_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 40..44"]
+then = ["hook:map_find_chest_2"]
+
+[[interact]]
+loc = "ds2_map_fungi_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 40..44"]
+then = ["hook:map_find_fungi"]
+
+[[interact]]
+loc = "ds2_map_bush_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 40..44"]
+then = ["hook:map_find_briar"]
+
+[[interact]]
+loc = "ds2_map_tree_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 40..44"]
+then = ["hook:map_find_mushtree"]
+
+[[interact]]
+loc = "fossil_dragonkin_map_puzzle"
+op = "Complete"
+
+[[interact.rules]]
+when = ["state in 45..49"]
+then = ["hook:open_map"]
+
+# To Lithkren: the rowboat space, the built boat on Fossil Island, the boat on Lithkren.
+
+[[interact]]
+loc = "fossil_rowboat_lithkren_hotspot"
+op = "Build"
+
+[[interact.rules]]
+when = ["state in 60..64"]
+then = ["hook:build_rowboat"]
+
+[[interact]]
+loc = "fossil_rowboat_lithkren_built"
+op = "Travel"
+
+[[interact.rules]]
+when = ["state in 65..74"]
+section = "After building the boat"
+from = "That's the boat all finished."
+
+[[interact.rules]]
+when = ["state>=75"]
+then = ["mes:You board the boat and travel to Lithkren.", "hook:row_to_lithkren"]
+
+[interact.options]
+"I'm ready." = ["hook:row_to_lithkren"]
+
+[[interact]]
+loc = "lithkren_rowboat"
+op = "Travel"
+
+[[interact.rules]]
+when = []
+then = ["mes:You board the boat and travel to Fossil Island.", "hook:row_to_fossil"]
+
+# Under Lithkren: the charred skeleton gives Aivas' diary.
+
+[[interact]]
+loc = "lithkren_dungeon_skeleton_op"
+op = "Search"
+
+[[interact.rules]]
+when = ["state>=80"]
+then = ["hook:search_skeleton"]
+
+# Tristan's key piece (ds2 125..129; its own varbit ds2_mory, Quest Helper's values): 10 Reldo asked; 15 the census
+# records found; 20 handed to Reldo, 25 read (one conversation); 35 Sarah Corvo; 40 Ava asked; 46 the inert orb handed,
+# 50 the locator orb given (one conversation); 55 the piece dug up. The orb's Feel and the dig are Kotlin
+# (Ds2Keys: a held op and the shared dig spots).
+
+[[talk]]
+npcs = ["reldo_normal"]
+use_items = ["ds2_tristan_book"]
+wants = ["state in 125..129", "var:ds2_mory<35"]
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory=0"]
+section = "Talking to Reldo"
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory<25", "carries:ds2_tristan_book"]
+section = "Talking to Reldo with the book"
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory<25"]
+section = "Talking to him before finding the book"
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory<35"]
+section = "Talking to Reldo again"
+
+[talk.options]
+# The first ask (0 -> 10), or the book handed over and read (-> 20 -> 25): one hook, by where the piece stands.
+"Ask about Tristan." = ["hook:reldo_tristan"]
+
+[[talk]]
+npcs = ["ahoy_ghost_villager"]
+wants = ["state in 125..129", "var:ds2_mory>=25", "var:ds2_mory<35", "hook:ghostspeak"]
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory>=25", "var:ds2_mory<35", "hook:ghostspeak"]
+section = "Talking to a ghost villager"
+
+[[talk]]
+npcs = ["sarah_corvo"]
+wants = ["state>=125"]
+
+# Without the amulet (Ghosts Ahoy's ghost line).
+[[talk.rules]]
+when = ["state>=125", "!hook:ghostspeak"]
+authored = { mood = "neutral", text = "Woooo wooo wooooo woooo" }  # Authored (not Wiki).
+then = ["mes:You cannot understand the ghost."]  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state>=125", "var:ds2_mory>=25", "var:ds2_mory<35"]
+section = "Talking to Sarah Corvo"
+then = ["set_var:ds2_mory=35"]
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "Talking to her again"
+
+[[talk]]
+npcs = ["anma_assistant"]
+use_items = ["ds2_orb_inert"]
+wants = ["state in 125..129", "var:ds2_mory>=35", "var:ds2_mory<55"]
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory=35"]
+section = "Talking to Ava"
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory=40", "carries:ds2_orb_inert"]
+section = "Talking to Ava after making the orb"
+
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory=40"]
+section = "Talking to her again before making the orb"
+
+# A lost orb: the spare comes after the line that says so (the condition is read before it).
+[[talk.rules]]
+when = ["state in 125..129", "var:ds2_mory>=46", "var:ds2_mory<55"]
+section = "Talking to her again after receiving the orb"
+after = [{ if = ["hook:ava_spare"], do = ["give:ds2_orb"] }]
+
+[talk.options]
+# 35 -> 40; the inert orb handed (-> 46), the locator orb and its spot given (-> 50); after it, a lost one noted.
+"I need your help with a key piece." = ["hook:ava_key_piece"]
+
+[talk.conditions]
+"If the player has an orb already:" = "owns:ds2_orb"
+"If the player lost their orb:" = "!owns:ds2_orb"
+
+[[interact]]
+loc = "ds2_varrock_bookcase"
+op = "Search"
+
+[[interact.rules]]
+when = ["state in 125..129", "var:ds2_mory>=10", "var:ds2_mory<25", "!carries:ds2_tristan_book"]
+section = "Finding the book"
+then = ["give:ds2_tristan_book"]
+after = [{ if = ["var:ds2_mory=10"], do = ["set_var:ds2_mory=15"] }]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["mes:You find nothing of interest."]  # Authored (not Wiki).
+
+# Wiki: a glassblowing pipe on a cut dragonstone, with two molten glass, makes the inert orb.
+[[interact]]
+obj = "glassblowingpipe"
+use = ["dragonstone"]
+
+[[interact.rules]]
+when = ["state in 125..129", "var:ds2_mory=40", "carries:molten_glass:2"]
+then = ["take:molten_glass:2", "take:dragonstone", "give:ds2_orb_inert", "mes:You craft a glass orb with the dragonstone in the centre."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state in 125..129", "var:ds2_mory=40"]
+then = ["mes:You need two molten glass to make the orb."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["mes:Nothing interesting happens."]
+
+# Camorra's key piece (ds2 from 125; its own varbit ds2_zeah, Quest Helper's values): 20 Amelia points to the Shayzien
+# Crypts; 25 the plaque read; 30 the busts placed right; 35 the piece taken. Puzzle parts: Ds2CryptHooks (Ds2Crypt.kt).
+
+[[talk]]
+npcs = ["shayzien_historian"]
+wants = ["state>=125", "var:ds2_zeah<30"]
+
+[[talk.rules]]
+when = ["state>=125", "var:ds2_zeah<20"]
+section = "Talking to Amelia"
+then = ["set_var:ds2_zeah=20"]
+
+[[talk.rules]]
+when = ["state>=125", "var:ds2_zeah<30"]
+section = "Talking to Amelia again"
+
+[[talk]]
+npcs = ["hosidius_historian"]
+wants = ["state>=125", "var:ds2_zeah<35"]
+
+[[talk.rules]]
+when = ["state>=125", "var:ds2_zeah<35"]
+section = "Talking to Jonathan"
+
+# The crypt (under the Graveyard of Heroes): a lit light source to go in.
+[[interact]]
+loc = "ds2_tomb_entry"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_light"]
+then = ["tele:1484,9950,3"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:crypt_dark"]
+
+[[interact]]
+loc = "ds2_tomb_exit"
+op = "Climb-up"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["tele:1483,3547,0"]
+
+[[interact]]
+loc = "ds2_tomb_door_camorra_l"
+op = "Open"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:camorra_door"]
+
+[[interact]]
+loc = "ds2_tomb_door_camorra_r"
+op = "Open"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:camorra_door"]
+
+[[interact]]
+loc = "ds2_tombstone_camorra_inspect"
+op = "Inspect"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:inspect_tomb"]
+
+[[interact]]
+loc = "ds2_tombstone_camorra_open"
+op = "Search"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:search_tomb"]
+
+# The busts (Take), a bust off its plinth (Take-from), and each bust on each plinth (the multiloc's empty child
+# and its four bases).
+
+[[interact]]
+loc = "ds2_tomb_bust_tristan_op"
+op = "Take"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:take_bust_tristan"]
+
+[[interact]]
+loc = "ds2_tomb_bust_camorra_op"
+op = "Take"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:take_bust_camorra"]
+
+[[interact]]
+loc = "ds2_tomb_bust_aivas_op"
+op = "Take"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:take_bust_aivas"]
+
+[[interact]]
+loc = "ds2_tomb_bust_robert_op"
+op = "Take"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:take_bust_robert"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_tristan"
+op = "Take-from"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:take_from_plinth"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_camorra"
+op = "Take-from"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:take_from_plinth"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_aivas"
+op = "Take-from"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:take_from_plinth"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_robert"
+op = "Take-from"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:take_from_plinth"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_empty"
+use = ["ds2_bust_tristan"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_tristan"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_empty"
+use = ["ds2_bust_camorra"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_camorra"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_empty"
+use = ["ds2_bust_aivas"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_aivas"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_empty"
+use = ["ds2_bust_robert"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_robert"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_north"
+use = ["ds2_bust_tristan"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_tristan"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_north"
+use = ["ds2_bust_camorra"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_camorra"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_north"
+use = ["ds2_bust_aivas"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_aivas"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_north"
+use = ["ds2_bust_robert"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_robert"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_east"
+use = ["ds2_bust_tristan"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_tristan"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_east"
+use = ["ds2_bust_camorra"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_camorra"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_east"
+use = ["ds2_bust_aivas"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_aivas"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_east"
+use = ["ds2_bust_robert"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_robert"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_south"
+use = ["ds2_bust_tristan"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_tristan"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_south"
+use = ["ds2_bust_camorra"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_camorra"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_south"
+use = ["ds2_bust_aivas"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_aivas"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_south"
+use = ["ds2_bust_robert"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_robert"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_west"
+use = ["ds2_bust_tristan"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_tristan"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_west"
+use = ["ds2_bust_camorra"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_camorra"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_west"
+use = ["ds2_bust_aivas"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_aivas"]
+
+[[interact]]
+loc = "ds2_tomb_plinth_west"
+use = ["ds2_bust_robert"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:place_bust_robert"]
+
+# Robert's Karamjan key piece (ds2_karam: 20 once taken): the Karamjan Temple's maze under the Kharazi Jungle. Its
+# traps, plinths and the per-tick spikes: Ds2MazeHooks (Ds2Maze.kt).
+
+[[interact]]
+loc = "ds2_maze_entrance"
+op = "Enter"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:enter_maze"]
+
+[[interact]]
+loc = "ds2_karamja_maze_staircase"
+op = "Climb-up"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:leave_maze"]
+
+[[interact]]
+loc = "ds2_agility_trap_ns"
+op = "Climb-over"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:climb_trap_ns"]
+
+[[interact]]
+loc = "ds2_agility_trap_ew"
+op = "Climb-over"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:climb_trap_ew"]
+
+[[interact]]
+loc = "ds2_thieving_trap_ns"
+op = "Disable"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:disable_trap"]
+
+[[interact]]
+loc = "ds2_thieving_trap_ew"
+op = "Disable"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:disable_trap"]
+
+[[interact]]
+loc = "ds2_maze_plinth_key"
+op = "Take-from"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:take_karam_piece"]
+
+[[interact]]
+loc = "ds2_maze_plinth_teleport"
+op = "Activate"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:maze_plinth"]
+
+# Malumac's skeleton (the south-west dead end): his journal, once.
+[[interact]]
+loc = "ds2_maze_skeleton"
+op = "Search"
+
+[[interact.rules]]
+when = ["owns:ds2_karamja_diary"]
+then = ["mes:You find nothing else of interest."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["give:ds2_karamja_diary", "mes:You find an old journal."]  # Authored (not Wiki).
+
+# Reforging the key (ds2 130 -> 135): the Ancient Cavern's mithril door (the ancient key, once: ds2_frem 40), the orb
+# room, the forge's rough hewn steps and its anvil. The dragon heads take Fire Wave or Fire Surge (a spell on an npc,
+# Ds2Forge.kt); the cavern's plain stairs stay there too (bound only where nothing else binds them).
+
+[[interact]]
+loc = "brut_mithril_door"
+op = "Open"
+
+[[interact.rules]]
+when = ["var:ds2_frem>=40"]
+then = ["tele:1555,4876,0"]
+
+# Quest Helper: the key is only needed the first time (goEnterMithDoorSecondTime).
+[[interact.rules]]
+when = ["state=130", "carries:ancient_cavern_key"]
+then = ["take:ancient_cavern_key", "set_var:ds2_frem=40", "mes:You unlock the door with the ancient key.", "tele:1555,4876,0"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["mes:The door is locked."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_mithril_door"
+op = "Open"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["tele:1759,5342,1"]
+
+[[interact]]
+loc = "ds2_forge_stairs_bottom"
+op = "Climb-up"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["tele:1744,5321,1"]
+
+[[interact]]
+loc = "ds2_forge_stairs_top"
+op = "Climb-down"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["tele:1744,5325,0"]
+
+[[interact]]
+loc = "ds2_ac_forge_anvil"
+op = "Smith"
+
+[[interact.rules]]
+when = ["!state=130"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["!hook:forge_lit"]
+then = ["mes:The forge is cold."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["!carries_all:ds2_key_pieces"]
+then = ["mes:You need all four key pieces to remake the key."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["carries_none:ds2_hammers"]
+then = ["mes:You need a hammer to work the metal with."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state=130"]
+then = ["hook:remake_key"]
+
+[[interact]]
+loc = "ds2_ac_forge_anvil"
+use = ["dragonkin_key_frem", "dragonkin_key_zeah", "dragonkin_key_mory", "dragonkin_key_karam"]
+
+[[interact.rules]]
+when = ["!state=130"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["!hook:forge_lit"]
+then = ["mes:The forge is cold."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["!carries_all:ds2_key_pieces"]
+then = ["mes:You need all four key pieces to remake the key."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["carries_none:ds2_hammers"]
+then = ["mes:You need a hammer to work the metal with."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state=130"]
+then = ["hook:remake_key"]
+
+# The Ultimate Weapon (ds2 135 -> 155): the dragon key into the Ancient Doors under Lithkren (Wiki: "place the key into
+# it", the key stays in the doors), the vault, and the scene. By decision (12-09), long cutscenes are dialogue +
+# teleports. The scene's halves split at Bob's "We'd better go!" (until / from); a relog at 150 puts Bob and Jardric
+# back (Ds2Vault.kt).
+
+[[spawns]]
+key = "ds2_bob_escaped"
+npc = "death_growncat_black_child"
+at = [3548, 10480, 0]
+lifetime = 100000
+
+[[spawns]]
+key = "ds2_jardric_escaped"
+npc = "jardric_lithkren"
+at = [3550, 10480, 0]
+lifetime = 100000
+
+[[interact]]
+loc = "ds2_lithkren_dungeon_vault_door_unlockable"
+op = "Unlock"
+
+[[interact.rules]]
+when = ["state=135", "carries:dragonkin_key"]
+then = ["take:dragonkin_key", "set_state:140", "mes:You place the key into the doors. They slowly grind open."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["mes:You need the dragon key to open these doors."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_lithkren_dungeon_vault_door_unlockable"
+use = ["dragonkin_key"]
+
+[[interact.rules]]
+when = ["state=135", "carries:dragonkin_key"]
+then = ["take:dragonkin_key", "set_state:140", "mes:You place the key into the doors. They slowly grind open."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["mes:You need the dragon key to open these doors."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_lithkren_dungeon_vault_door_complete"
+op = "Enter"
+
+[[interact.rules]]
+when = ["state>=140"]
+then = ["tele:1566,5060,0"]
+
+[[interact]]
+loc = "ds2_lithkren_vault_door"
+op = "Enter"
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["tele:3551,10422,0"]
+
+# "Talking to either in the vault", to Bob's "We'd better go!"; then outside with Bob and Jardric, Dallas lost.
+[[talk]]
+npcs = ["dallas_jones_vault"]
+wants = ["state in 140..149"]
+
+[[talk.rules]]
+when = ["state in 140..149"]
+section = "Talking to either in the vault"
+until = "We'd better go!"
+then = ["set_state:150", "tele:3548,10478,0", "spawn:ds2_bob_escaped", "spawn:ds2_jardric_escaped"]
+
+[talk.speakers]
+# The vault scene's people, as the scene showed them: Bob speaks for "Both"; the voice is the cutscene Zorgoth.
+"Dallas Jones" = "dallas_jones_vault"
+"Jardric" = "jardric_lithkren"
+"Both" = "death_growncat_black_child"
+"Mysterious Voice" = "zorgoth_cutscene"
+"Dragonkin" = "zorgoth_cutscene"
+"Zorgoth" = "zorgoth_vault"
+
+# Outside: the rest of the scene, then Bob and Jardric depart for help (see King Roald).
+[[talk]]
+npcs = ["death_growncat_black_child", "jardric_lithkren"]
+wants = ["state=150"]
+
+[[talk.rules]]
+when = ["state=150"]
+section = "Talking to either in the vault"
+from = "What's happening?"
+then = ["set_state:155", "despawn:ds2_bob_escaped", "despawn:ds2_jardric_escaped"]
+
+[talk.speakers]
+# The vault scene's people, as the scene showed them: Bob speaks for "Both"; the voice is the cutscene Zorgoth.
+"Dallas Jones" = "dallas_jones_vault"
+"Jardric" = "jardric_lithkren"
+"Both" = "death_growncat_black_child"
+"Mysterious Voice" = "zorgoth_cutscene"
+"Dragonkin" = "zorgoth_cutscene"
+"Zorgoth" = "zorgoth_vault"
+
+
+# A World United (ds2 155 -> 170): King Roald sends you to the other leaders (160); Sir Amik Varze, King Lathas and
+# Brundt each agree (ds2_amik / ds2_lathas / ds2_brundt 1); with all three (161) Bob and Jardric wait by Varrock
+# Castle's dining room; the meeting there (dialogue + teleports, as the vault) to Bob's word outside (165); Bob outside:
+# Galvek must die, to the fleet (170). Bob's and Jardric's spots are Quest Helper's (3222,3476); Jardric's is authored.
+
+[[spawns]]
+key = "ds2_bob_varrock"
+npc = "death_growncat_black_child"
+at = [3222, 3476, 0]
+lifetime = 6000
+
+[[spawns]]
+key = "ds2_jardric_varrock"
+npc = "jardric_lithkren"
+at = [3224, 3476, 0]
+lifetime = 6000
+
+[[talk]]
+npcs = ["king_roald"]
+wants = ["state=155"]
+
+[[talk.rules]]
+when = ["state=155"]
+section = "Talking to King Roald"
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+"Talk about the dragon threat." = ["set_state:160"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["king_roald"]
+wants = ["state=160"]
+
+[[talk.rules]]
+# All three agreed but still at 160 (an account from before the gathering moved at the option): the section's
+# topic moves it on (the all_recruited hook, at the option), and the chat's end does too.
+when = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"]
+section = "Talking to King Roald after gathering the leaders"
+then = ["hook:all_recruited"]
+
+[[talk.rules]]
+when = ["state=160"]
+section = "Talking to King Roald again"
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+"Talk about the dragon threat." = ["hook:all_recruited"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["king_roald"]
+wants = ["state in 161..165"]
+
+[[talk.rules]]
+when = ["state in 161..164"]
+# Bob and Jardric by the dining room (temp npcs, gone after their lifetime: this talk brings them back).
+before = ["spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"]
+section = "Talking to King Roald after gathering the leaders"
+
+[[talk.rules]]
+# After the meeting, before Bob's word outside: Bob back (his lifetime can run out online); Roald's word after
+# the meeting.
+when = ["state=165"]
+before = ["spawn:ds2_bob_varrock"]
+section = "King Roald"
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["sir_amik_varze"]
+wants = ["state in 160..164"]
+
+[[talk.rules]]
+when = ["state=160", "var:ds2_amik=0"]
+section = "Talking to Sir Amik Varze"
+
+[[talk.rules]]
+# All three agreed but still at 160 (an account from before the gathering moved at the option): the section's
+# topic moves it on (the all_recruited hook, at the option), and the chat's end does too.
+when = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"]
+section = "Talking to Sir Amik Varze again"
+then = ["hook:all_recruited"]
+
+[[talk.rules]]
+when = ["state in 160..164"]
+section = "Talking to Sir Amik Varze again"
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+"Talk about the dragon threat." = ["set_var:ds2_amik=1", "hook:all_recruited"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["kinglathas_vis"]
+wants = ["state=160", "var:ds2_lathas=0"]
+
+[[talk.rules]]
+when = ["state=160", "var:ds2_lathas=0"]
+section = "King Lathas"
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+"Talk about the dragon threat." = ["set_var:ds2_lathas=1", "hook:all_recruited"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["viking_brundt_child"]
+wants = ["state in 160..164"]
+
+[[talk.rules]]
+when = ["state=160", "var:ds2_brundt=0"]
+section = "Brundt the Chieftain"
+
+[[talk.rules]]
+# All three agreed but still at 160 (an account from before the gathering moved at the option): the section's
+# topic moves it on (the all_recruited hook, at the option), and the chat's end does too.
+when = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"]
+section = "Talking to Brundt the Chieftain again"
+then = ["hook:all_recruited"]
+
+[[talk.rules]]
+when = ["state in 160..164"]
+section = "Talking to Brundt the Chieftain again"
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+"Ask about the dragon threat." = ["set_var:ds2_brundt=1", "hook:all_recruited"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["death_growncat_black_child"]
+wants = ["state in 161..169"]
+
+[[talk.rules]]
+# Outside after the meeting: the scene goes on from Bob's word (from); Galvek must die, to the fleet.
+when = ["state=165"]
+section = "Meeting Between Leaders"
+from = "Hello, Bob."
+then = ["set_state:170", "despawn:ds2_bob_varrock"]
+
+[[talk.rules]]
+when = ["state in 161..169"]
+section = "Talking to Bob before the meeting"
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["jardric_lithkren"]
+wants = ["state in 161..164"]
+
+[[talk.rules]]
+when = ["state in 161..164"]
+section = "Talking to Jardric before the meeting"
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[interact]]
+loc = "ds2_varrock_door"
+op = "Open"
+
+# The meeting, in the dining room, to Bob's "Could I have a word with you outside" (until); then outside.
+[[interact.rules]]
+when = ["state=161"]
+before = ["tele:3222,3480,0"]
+section = "Meeting Between Leaders"
+until = "Could I have a word with you outside, {player}? There's something we need to discuss."
+then = ["set_state:165", "despawn:ds2_jardric_varrock", "tele:3222,3478,0", "spawn:ds2_bob_varrock"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:dining_locked"]
+
+[interact.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[interact.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[rewards]
+# Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).
+lines = ["5 Quest Points", "80,000 Smithing experience", "60,000 Mining experience", "50,000 Agility experience", "50,000 Thieving experience", "Access to the Myths' Guild"]
+
+[test]
+start = [2918, 3146, 0]

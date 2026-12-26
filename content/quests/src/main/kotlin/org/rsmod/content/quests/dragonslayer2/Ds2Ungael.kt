@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import java.util.concurrent.ConcurrentHashMap
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
@@ -18,6 +19,8 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.vorkath.VorkathQuestWakeEvent
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FORGE
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
@@ -31,6 +34,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -38,6 +42,7 @@ import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
+import org.rsmod.events.EventBus
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -47,9 +52,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * mithril door, is Ds2Forge's).
  * - Brundt (Rellekka) is asked about "the dragonkin fortress" (10); Torfinn on the docks takes
  *   you to Ungael (Wiki "Torfinn"; the Wiki's 100,000 coin fee is dropped, Ryan's no-entry-cost rule).
- * - The quest version of Vorkath is on the island from the first step ("will wake up and start
- *   attacking immediately", Wiki). TODO(Vorkath item): its real fight; until the engine lands
- *   the cache's `vorkath_quest` fights with its stats alone.
+ * - The quest version of Vorkath is in the crater, over the ice chunks (the boss's way in): he "will wake
+ *   up and start attacking immediately after entering his arena" (Wiki). One fight in the crater at a time:
+ *   a player in the quest gets in only while nobody else is inside (the boss's own Vorkath, asleep with
+ *   nobody there, goes for the quest fight and is back on the next entry), and nobody else gets in while a
+ *   player in the quest is inside; who is inside is read each time, never kept. His fight is the boss
+ *   module's (content/bosses vorkath/Vorkath.kt, specs/vorkath_quest.toml); out of the crater by any way he
+ *   goes, and the way back in brings him awake at full health.
  * - Killing him (30) opens the way north-west to the dragonkin laboratory: six old notes to find
  *   (optional), spiders (Wiki "Spider (Ungael)": level 35, venomous), a lever in the south-west (15% run
  *   energy, Wiki) that starts a timer on the east door; the key room's stone chest holds the dragon
@@ -67,6 +76,8 @@ constructor(
     private val objRepo: ObjRepository,
     private val spawns: TempSpawns,
     private val locRepo: LocRepository,
+    private val players: PlayerList,
+    private val eventBus: EventBus,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
 
@@ -105,6 +116,35 @@ constructor(
         onPlayerLogin { placeDoor() }
         val chests = listOf(Ds2UngaelLocs.chest_closed, Ds2UngaelLocs.chest_open).count { bindFirstOp(it) { searchChest() } }
         check(chests > 0) { "DS2: no Ungael chest loc has an op" }
+        BossEntryOverrides[VORKATH_ARENA] = { enterCrater() }
+    }
+
+    /* The crater */
+
+    /** Between Brundt's word and the quest's Vorkath beaten, at the keys: the crater's fight is the quest's. */
+    private fun fightsForQuest(p: Player): Boolean =
+        p.questState(DRAGON_SLAYER_II) in KEYS until FORGE && p.vars[Ds2UngaelVarBits.frem] in TALKED until DEFEATED
+
+    /**
+     * The ice chunks (the boss's entry, claimed first). Who is inside is read now: one player's way in moves them at once,
+     * so of two in the same tick the second finds the first inside. Refused, the player gets one line and nothing changes.
+     */
+    private fun ProtectedAccess.enterCrater(): Boolean {
+        val inside = players.filter { it !== player && BossArenas.inside(VORKATH_ARENA, it.coords) }
+        if (!fightsForQuest(player)) {
+            if (inside.none(::fightsForQuest)) return false
+            mes(CRATER_TAKEN)
+            return true
+        }
+        if (inside.isNotEmpty()) {
+            mes(CRATER_TAKEN)
+            return true
+        }
+        BossArenas.clear(VORKATH_ARENA)
+        spawns.despawn(player, VORKATH_KEY)
+        telejump(CRATER_LAND)
+        eventBus.publish(VorkathQuestWakeEvent(spawnVorkath(player), player))
+        return true
     }
 
     /** Binds the loc's first named op: its labels aren't on the Wiki's text, only "Inspect"/"Pull"/"Open"/"Search". */
@@ -157,20 +197,18 @@ constructor(
 
     private fun ProtectedAccess.travelToUngael() {
         telejump(ARRIVAL)
-        if (frem < DEFEATED) spawnVorkath(player)
     }
 
-    private fun spawnVorkath(player: Player) {
+    private fun spawnVorkath(player: Player): Npc =
         spawns.spawn(
             player,
             VORKATH_KEY,
             Ds2UngaelNpcs.vorkath,
             VORKATH_AT,
             VORKATH_LIFETIME,
-            attack = true,
+            attack = false,
             onKilled = { hero -> vorkathKilled(hero) },
         )
-    }
 
     private fun vorkathKilled(hero: Player) {
         if (hero.questState(DRAGON_SLAYER_II) !in KEYS until FORGE) return
@@ -181,7 +219,6 @@ constructor(
 
     private suspend fun ProtectedAccess.backToRellekka(npc: Npc) {
         mes("Torfinn takes you back to Rellekka.") // Authored (not Wiki): the Wiki has no transcript of the return trip.
-        spawns.despawn(player, VORKATH_KEY)
         telejump(RELLEKKA)
     }
 
@@ -266,8 +303,14 @@ constructor(
 
         /** Wiki "Door (Ungael laboratory)" pin (2288,10465). */
         val DOOR_AT: CoordGrid = CoordGrid(2288, 10465, 0)
-        /** Quest Helper: Vorkath (2273,4065,0). */
-        val VORKATH_AT: CoordGrid = CoordGrid(2273, 4065, 0)
+        /** The boss's spec (specs/vorkath.toml arena.spawn): his south-west tile, the Wiki's pin. */
+        val VORKATH_AT: CoordGrid = CoordGrid(2269, 4062, 0)
+        /** The boss's spec: over the ice chunks (arena.entry land). */
+        val CRATER_LAND: CoordGrid = CoordGrid(2272, 4054, 0)
+        /** The boss arena whose entry the quest claims (specs/vorkath.toml). */
+        const val VORKATH_ARENA = "vorkath"
+        /** Authored (not Wiki: the crater is an instance there): another player is fighting inside. */
+        const val CRATER_TAKEN = "Someone is already fighting in the crater. Wait until they leave."
         /** Wiki Torfinn's Ungael pins (2278,4034); the exact tile is authored. */
         val ARRIVAL: CoordGrid = CoordGrid(2278, 4034, 0)
         /** Wiki Torfinn's Rellekka pin (2641,3697); the exact tile is authored. */

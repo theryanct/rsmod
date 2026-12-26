@@ -227,6 +227,8 @@ constructor(
         val withAntifire: WithAntifire? = null,
         /** Vorkath's table ([VorkathFire]) instead of these max hits; he breathes only as a boss template attack. */
         val vorkath: Boolean = false,
+        /** Vorkath's table no higher than this (Dragon Slayer II's Vorkath: his quest Infobox's 72). */
+        val vorkathCap: Int = Int.MAX_VALUE,
     ) {
         fun maxHit(shield: Boolean, prayer: Boolean, antifire: Antifire): Int {
             val usePrayer = prayer && magicPrayer != null
@@ -309,7 +311,7 @@ constructor(
         }
         val fire = projectile?.internalName
         val less = if (kind.vorkath && fire != null && fire in VorkathFire.LESSER) VorkathFire.LESS else 0
-        val damage = if (kind.vorkath) rollVorkathBreath(npc, target, random, accuracy, less) else rollBreath(kind, npc, target, random, accuracy)
+        val damage = if (kind.vorkath) rollVorkathBreath(npc, target, random, accuracy, less, kind.vorkathCap) else rollBreath(kind, npc, target, random, accuracy)
         target.queueHit(npc, delay, HitType.Typeless, damage)
         if (kind.vorkath && fire == VorkathFire.CORRUPTING) {
             // "Deactivates all prayers upon impact": as the hit lands (its delay), not as it is breathed.
@@ -330,13 +332,13 @@ constructor(
  * Vorkath's fire (Wiki "Dragonfire/Vorkath"): his table, which has a column for a player who won the accuracy roll and
  * one for the ancient wyvern shield; the messages are its legend's.
  */
-private fun rollVorkathBreath(npc: Npc, target: Player, random: GameRandom, accuracy: AccuracyFormulae, less: Int): Int {
+private fun rollVorkathBreath(npc: Npc, target: Player, random: GameRandom, accuracy: AccuracyFormulae, less: Int, cap: Int): Int {
     val shield = DragonfireObjs.shields.any { invTotalWorn(target, it.id) > 0 }
     val wyvern = invTotalWorn(target, DragonfireObjs.wyvern_shield.id) > 0
     val magicPrayer = target.vars[varbits.protect_from_magic] == 1
     // rollMagicAccuracy is true when his roll passes: the player "failed the accuracy roll".
     val resisted = !accuracy.rollMagicAccuracy(npc, target, random)
-    val max = maxOf(0, VorkathFire.maxHit(shield, wyvern, magicPrayer, antifire(target), resisted) - less)
+    val max = maxOf(0, minOf(cap, VorkathFire.maxHit(shield, wyvern, magicPrayer, antifire(target), resisted)) - less)
     target.mes(if (resisted) "You manage to resist some of the dragon fire!" else "You're horribly burnt by the dragon fire!")
     return random.of(0..max)
 }
@@ -467,6 +469,9 @@ public object DragonfireRules {
     /** Whether [npc] has a fire that [DragonfireAttack] can use. */
     public fun breathes(npc: String): Boolean = rows[npc].let { it != null && it != "kbd" }
 
+    /** The Vorkath families: named by a boss spec only, never by a row. */
+    private val VORKATH_FAMILIES = setOf("vorkath", "vorkath_quest")
+
     /** npc to family name, in file order. */
     public val rows: Map<String, String>
         get() = DragonfireData.names
@@ -492,7 +497,7 @@ public object DragonfireRules {
     /** Why a dragonfire.tsv row of [npc] naming [family] is refused at load; null: it is fine. */
     public fun rowProblem(npc: String, family: String): String? =
         when {
-            family == "vorkath" -> "dragonfire.tsv: $npc: the vorkath family is named by a boss spec with its own anim, not by a row"
+            family in VORKATH_FAMILIES -> "dragonfire.tsv: $npc: the $family family is named by a boss spec with its own anim, not by a row"
             family !in DragonfireData.byFamily -> "dragonfire.tsv: unknown family '$family' for $npc"
             else -> null
         }
@@ -504,7 +509,7 @@ public object DragonfireRules {
                 regularAntifire -> Dragonfire.Antifire.Regular
                 else -> Dragonfire.Antifire.None
             }
-        if (family.vorkath) return VorkathFire.maxHit(shield, wyvern = false, prayer, antifire, resisted = false)
+        if (family.vorkath) return minOf(family.vorkathCap, VorkathFire.maxHit(shield, wyvern = false, prayer, antifire, resisted = false))
         return family.maxHit(shield, prayer, antifire)
     }
 }
@@ -556,6 +561,21 @@ internal object DragonfireData {
                 Dragonfire.WithAntifire(unprotected = 55, shield = 7, magicPrayer = 40, shieldAndPrayer = 4),
         )
 
+    /**
+     * Dragon Slayer II's Vorkath (Wiki "Vorkath", its quest Infobox: dragonfire up to 72): the same table, no higher than
+     * 72 (the quest's page gives the table's protected numbers, 20, 10, 10 and 0).
+     */
+    private val VORKATH_QUEST =
+        Dragonfire.Family(
+            unprotected = 72,
+            shield = 20,
+            magicPrayer = 30,
+            shieldAndPrayer = 20,
+            chance = 1,
+            vorkath = true,
+            vorkathCap = 72,
+        )
+
     /** Vorkath: his numbers are [VorkathFire]'s; these fields aren't read for him. */
     private val VORKATH =
         Dragonfire.Family(
@@ -582,7 +602,7 @@ internal object DragonfireData {
 
     /** Every family by name; "vorkath" is named by his spec only (no row: he never breathes with the shared anim). */
     val byFamily: Map<String, Dragonfire.Family> by lazy {
-        mapOf("chromatic" to CHROMATIC, "metallic" to METALLIC, "elvarg" to ELVARG, "kbd" to KBD, "vorkath" to VORKATH)
+        mapOf("chromatic" to CHROMATIC, "metallic" to METALLIC, "elvarg" to ELVARG, "kbd" to KBD, "vorkath" to VORKATH, "vorkath_quest" to VORKATH_QUEST)
     }
 
     val families: Map<String, Dragonfire.Family> by lazy {

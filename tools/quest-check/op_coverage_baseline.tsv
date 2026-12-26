@@ -1121,7 +1121,6 @@ loc	32316	op1	Cross	6489	Debris
 loc	32317	op1	Cross	6489	Debris
 loc	32319	op1	Jump-to	6489	Wreckage
 loc	32439	op1	Claim	8253	Item Chest
-loc	32458	op1	Read	7249	History
 loc	32534	op2	Check-Count	12698	Gate
 loc	3254	op1	Cross	8009	Bridge
 loc	32544	op1	Read	4919	Score board

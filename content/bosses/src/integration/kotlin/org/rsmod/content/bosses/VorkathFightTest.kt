@@ -55,6 +55,7 @@ import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.bosses.vorkath.VorkathHeadScript
+import org.rsmod.content.bosses.vorkath.VorkathQuestWakeEvent
 import org.rsmod.content.bosses.vorkath.VorkathScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
@@ -535,12 +536,98 @@ class VorkathFightTest {
             check(gained == lost) { "he leeched $gained of the $lost his pools took" }
         }
 
+    /**
+     * Dragon Slayer II's Vorkath (vorkath_quest, specs/vorkath_quest.toml): woken by the quest he fights at once; Wiki
+     * "Dragon Slayer II": "6 standard attacks in a row (in a random order) followed by one of his two special attacks. He will
+     * then use 6 more standard attacks, then the other special attack". His fight as it comes (the spawn killed when it
+     * lands, venom cured, health topped up): six, a special, six, the other.
+     */
+    @Test
+    fun GameTestState.`the quest's vorkath woken fights at once, six attacks to a special and the spawn and the acid by turns`() =
+        fightTest(QuestAttacks::class) { deps ->
+            val boss = wakeQuest(deps)
+            val fight = fight(boss)
+            check(fight.quest) { "not a quest fight" }
+            var phase = fight.phase
+            advanceUntil({
+                player.setCurrentLevel(stats.hitpoints, CYCLE_HP)
+                if (player.isVenomed) player.cureVenom()
+                fight.spawn?.let { if (it.isSlotAssigned && it.hitpoints > 0) it.queueHit(player, 1, HitType.Ranged, it.hitpoints) }
+                if (fight.phase != phase) {
+                    phase = fight.phase
+                    when (phase) {
+                        VorkathScript.Phase.Zombie -> QuestAttacks.order += ZOMBIE
+                        VorkathScript.Phase.Acid -> QuestAttacks.order += ACID
+                        VorkathScript.Phase.None -> Unit
+                    }
+                }
+                QuestAttacks.order.count { it != ATTACK } >= SPECIALS_SEEN
+            }, timeoutTicks = CYCLE_TICKS) { "his specials didn't come: ${QuestAttacks.order.joinToString("")}; ${state(boss)}" }
+            val order = QuestAttacks.order.joinToString("")
+            val specials = order.filter { it != ATTACK }
+            check(specials.zipWithNext().all { (a, b) -> a != b }) { "his specials didn't alternate: $order" }
+            val runs = order.split(ZOMBIE, ACID).dropLast(1)
+            check(runs.all { it.length == VorkathScript.QUEST_ATTACKS }) { "not six attacks to each special: $order" }
+        }
+
+    /**
+     * Wiki "Dragon Slayer II": his bomb "deals 48-72 damage", "half damage" one tile away; the spawn "up to 30". A bomb on
+     * the player's tile, with nothing else of his in flight, takes 48-72; the fight's numbers are the quest's.
+     */
+    @Test
+    fun GameTestState.`the quest's vorkath's bomb takes 48 to 72 and his spawn's blast is at most 30`() =
+        fightTest { deps ->
+            val boss = wakeQuest(deps)
+            val fight = fight(boss)
+            check(fight.explosionMax == VorkathScript.QUEST_EXPLOSION_MAX) { "his spawn's blast up to ${fight.explosionMax}" }
+            boss.actionDelay = HELD_OFF
+            advance(ticks = LANDS * 2)
+            topUp()
+            val hp = player.hitpoints
+            fight.bombs += (boss.currentMapClock + 1) to player.coords
+            advance(ticks = LANDS)
+            val lost = hp - player.hitpoints
+            check(lost in VorkathScript.QUEST_BOMB_MIN..VorkathScript.QUEST_BOMB_MAX) { "his bomb took $lost" }
+        }
+
+    /** Out of the crater while he lives, his fight ends and he goes (the quest brings a new one on the way back in). */
+    @Test
+    fun GameTestState.`the quest's vorkath goes once the player is out of the crater`() =
+        fightTest { deps ->
+            val boss = wakeQuest(deps)
+            player.placeAt(SAFE_LOGOUT)
+            advanceUntil({ !boss.isSlotAssigned }, timeoutTicks = WAIT_TICKS) { "he stayed: ${state(boss)}" }
+            check(script().fightOf(boss) == null) { "his fight stayed" }
+        }
+
     /* Helpers */
+
+    /** The crater as [enter] makes it, without the boss: the quest's Vorkath on his spawn, woken for the player. */
+    private fun GameTestScope.wakeQuest(deps: Deps): Npc {
+        for (x in ZONES_X) for (z in ZONES_Z) allocZoneCollision(CoordGrid(x, z, 0))
+        if (marked !== deps.index) {
+            for (zone in CraterMultiway.zones()) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
+            marked = deps.index
+        }
+        for (stat in listOf(stats.hitpoints, stats.ranged, stats.defence)) {
+            player.setBaseLevel(stat, PLAYER_HP)
+            player.setCurrentLevel(stat, PLAYER_HP)
+        }
+        advance(ticks = CLOCK_WARMUP)
+        player.placeAt(STAND)
+        val boss = spawnNpc(SPAWN, npcTypes.values.first { it.internalName == VorkathScript.QUEST_MAIN })
+        boss.infoProtocol = ObservedNpcInfo
+        boss.regenClock = Int.MAX_VALUE
+        eventBus.publish(VorkathQuestWakeEvent(boss, player))
+        check(script().fightOf(boss) != null) { "the wake didn't start his fight" }
+        return boss
+    }
 
     private fun GameTestState.fightTest(vararg extra: KClass<out PluginScript>, body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, *extra) { deps ->
             HisAttacks.seen.clear()
             HisAttacks.order.clear()
+            QuestAttacks.order.clear()
             try {
                 body(deps)
             } finally {
@@ -644,6 +731,17 @@ class VorkathFightTest {
         }
     }
 
+    /** The quest's Vorkath's attacks (NpcAttackHitEvent), as [HisAttacks.order]. */
+    class QuestAttacks : PluginScript() {
+        override fun ScriptContext.startup() {
+            onEvent<NpcAttackHitEvent> { if (npc.type.internalName == VorkathScript.QUEST_MAIN) order += ATTACK }
+        }
+
+        companion object {
+            val order: MutableList<Char> = java.util.Collections.synchronizedList(ArrayList())
+        }
+    }
+
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
     }
@@ -721,6 +819,8 @@ class VorkathFightTest {
         val SAFE_LOGOUT = CoordGrid(2272, 4052, 0)
         /** specs/vorkath.toml: the entry's landing, inside the chunks. */
         val ENTRY_LAND = CoordGrid(2272, 4054, 0)
+        /** specs/vorkath.toml: his spawn (the quest's Vorkath's too). */
+        val SPAWN = CoordGrid(2269, 4062, 0)
         /** South of his 7x7, two tiles off it: in his ranged and magic reach, out of his melee. */
         val STAND = CoordGrid(2272, 4059, 0)
 

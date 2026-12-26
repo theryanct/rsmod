@@ -561,8 +561,9 @@ public object CannonImmuneNpcs {
             "pmoon_boss_eclipse_moon",
             // Blood_Moon.infobox: immunecannon = Yes.
             "pmoon_boss_blood_moon",
-            // Vorkath.infobox: immunecannon = Yes (him, and the sleeping dragon he shows between fights).
-            "vorkath", "vorkath_sleeping",
+            // Vorkath.infobox: immunecannon = Yes, both versions (him, the sleeping dragon he shows between fights, and
+            // Dragon Slayer II's).
+            "vorkath", "vorkath_sleeping", "vorkath_quest",
             // Zombified_spawn.infobox: immunecannon = Yes.
             "vorkath_spawn",
         )
