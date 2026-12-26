@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.combat.manager.PlayerAccuracyOverrides
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
@@ -107,6 +108,22 @@ class BlueMoonFightTest {
             check(on.damage > 0) { "nothing of hers landed on the glyph over ${on.attacks} attacks" }
         }
 
+    /** She never leaves her spawn (the glyph's tiles are fixed from it), even fighting a player who stands under her. */
+    @Test
+    fun GameTestState.`she stays on her spawn with the player under her`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val spawn = boss.coords
+            check(spawn == Moon.Blue.southWest) { "she spawned at $spawn, not ${Moon.Blue.southWest}" }
+            boss.opPlayer2(player, deps.ai)
+            player.placeAt(spawn.translate(SIZE / 2, SIZE / 2))
+            repeat(UNDER_TICKS) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+                check(boss.coords == spawn) { "she moved to ${boss.coords} from $spawn, the player under her at ${player.coords}" }
+            }
+        }
+
     /**
      * Both specials: not one attack of hers while it lasts, nor its hold set by the test (her script holds her), while
      * the player really attacks her (her retaliation waits for its end). In the Weapon Freeze the player also punches
@@ -123,6 +140,8 @@ class BlueMoonFightTest {
                 player.setBaseLevel(stat, 99)
                 player.setCurrentLevel(stat, 99)
             }
+            // Her accuracy roll isn't the test: every swing of the player's on her lands (its damage still rolls).
+            PlayerAccuracyOverrides.registerSureHit(SURE_HIT) { _, npc -> npc === boss }
             for (full in listOf(true, false)) {
                 fight.fullMoonNext = full
                 script().special(fight)
@@ -134,13 +153,16 @@ class BlueMoonFightTest {
                 var punched = false
                 // Any drop in her hitpoints on any tick: the storm heals her 20 every 6 ticks, capped at base.
                 var hit = false
+                // The player's swings: each one moves their attack delay on.
+                val swings = LinkedHashSet<Int>()
                 while (fight.special && ticks < SPECIAL_WAIT) {
-                    // Her first, by op 2 (a real attack); in the freeze, the glyph's block after some ticks.
+                    // Her first, by op 2 (a real attack), until a hit of the player's lands on her; in the freeze, then
+                    // the glyph's block.
                     if (ticks % CLICK_TICKS == 0) {
-                        if (block != null && ticks >= BLOCK_AFTER_TICKS && block.isSlotAssigned) {
+                        if (block != null && hit && ticks >= BLOCK_AFTER_TICKS && block.isSlotAssigned) {
                             player.opNpc2(block)
                             punched = true
-                        } else {
+                        } else if (!hit || block == null) {
                             player.opNpc2(boss)
                         }
                     }
@@ -148,14 +170,19 @@ class BlueMoonFightTest {
                     player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                     val before = boss.hitpoints
                     advance(ticks = 1)
+                    swings += player.actionDelay
                     if (boss.hitpoints < before) hit = true
                 }
                 check(!fight.special) { "her special (full $full) didn't end in $SPECIAL_WAIT ticks" }
-                check(hit) { "the player's attacks never hit her in her special (full $full)" }
+                check(hit) {
+                    "the player's attacks never hit her in her special (full $full): attack delays $swings, player at " +
+                        "${player.coords} interaction ${player.interaction}, her south-west ${boss.coords}, hp ${boss.hitpoints}"
+                }
                 if (full) check(punched) { "the glyph's block was never attacked" }
                 check(attacks.isEmpty()) { "an attack during her special (full $full): ${attacks.map { it.npc.type.internalName }}" }
                 check(fight.allAttacks == chains) { "a chain of hers during her special (full $full)" }
             }
+            PlayerAccuracyOverrides.registerSureHit(SURE_HIT) { _, _ -> false }
             // And she attacks again after it.
             val chains = fight.allAttacks
             var ticks = 0
@@ -612,8 +639,13 @@ class BlueMoonFightTest {
      */
     private fun GameTestScope.claim(deps: Deps, until: String? = null): Boolean {
         val type = deps.locTypes.values.first { it.internalName == CHEST }
-        val chest = checkNotNull(findLocs(CHEST_AT).firstOrNull { it.coords == CHEST_AT && it.id == type.id }) { "no $CHEST at $CHEST_AT" }
-        val bound = BoundLocInfo(chest, type)
+        // The test world loads no map locs (other chest tests place theirs): the chest goes on its tile once.
+        val bound =
+            findLocs(CHEST_AT).firstOrNull { it.coords == CHEST_AT && it.id == type.id }?.let { BoundLocInfo(it, type) }
+                ?: run {
+                    allocZoneCollision(CHEST_AT)
+                    placeMapLoc(CHEST_AT, type)
+                }
         player.placeAt(CHEST_NEAR)
         advance(ticks = 1)
         when (type.op.indexOfFirst { it.equals("Claim", ignoreCase = true) } + 1) {
@@ -722,9 +754,12 @@ class BlueMoonFightTest {
         val OUTSIDE = CoordGrid(1440, 9653, 0)
         const val MELEE_HIT = 10
         const val CHEST = "chest_sun01_default01"
-        /** The Lunar Chest's own (south-west) tile, and one beside it, south of its 3x3. */
+        /** The Lunar Chest's own (south-west) tile (loc 51346, 3x3), and one beside it, south of it. */
         val CHEST_AT = CoordGrid(1512, 9579, 0)
         val CHEST_NEAR = CoordGrid(1512, 9578, 0)
+        /** Ticks to watch her with the player under her: her chase and step-away, with room. */
+        const val UNDER_TICKS = 12
+        const val SURE_HIT = "BlueMoonFightTest"
         const val CLAIM_TICKS = 6
         val BURNS = listOf(1, 2, 4, 8, 16, 16)
 

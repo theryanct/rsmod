@@ -98,8 +98,10 @@ class BlueMoonRouteTest {
                             "glyph steps ${glyph.steps}, punches ${glyph.punches}, wields ${glyph.wields}, braziers lit ${glyph.lit}; " +
                             "chains ${glyph.chains}, specials ${glyph.specials} (freezes ${glyph.freezes}, ${glyph.freezesDone} done, " +
                             "${glyph.freezesAnswered} punched; storms ${glyph.storms}, ${glyph.stormsDone} done, ${glyph.stormsAnswered} lit); " +
-                            "hp ${player.hitpoints}")
+                            "hp ${player.hitpoints}; her south-west ${npc.coords}")
                     }
+                    // The glyph tiles are fixed from her spawn: she never left it.
+                    assertEquals(Moon.Blue.southWest, npc.coords, "her south-west at the fight's end")
                     var waited = 0
                     while (player.collectionLog.kills[KC_KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
                     check(player.collectionLog.kills[KC_KEY] == kills + 1) { "her kill didn't count: ${player.collectionLog.kills}" }
