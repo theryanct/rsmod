@@ -47,6 +47,7 @@ public class BossHookEvent(public val npc: Npc, public val target: Player, publi
  * A hit with `lands_if = "<name>"` of a listed boss, as it lands: his own script sets [lands] (and answers). [index] is
  * the hit's place in its `hits` (from 0); [accurate] = it got through the player's defence (else it hits 0 whatever
  * [lands] says). Not landing: no hit at all. Unanswered: it lands, with an error logged (never silently nothing).
+ * [dealt], if the script sets it, is told the damage the landing hit was queued with (after the player's modifiers).
  */
 public class BossHitLandsEvent(
     public val npc: Npc,
@@ -58,6 +59,7 @@ public class BossHitLandsEvent(
     public var lands: Boolean = true
     public var answered: Boolean = false
         private set
+    public var dealt: ((damage: Int) -> Unit)? = null
 
     public fun answer(lands: Boolean) {
         this.lands = lands

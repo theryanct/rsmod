@@ -702,7 +702,10 @@ constructor(
                     val asks = BossHitLandsEvent(npc, target, landsIf, index, landed)
                     eventBus.publish(asks)
                     if (!asks.answered) logger.error { "lands_if '$landsIf' of ${npc.type.internalName}: no script answered its BossHitLandsEvent" }
-                    if (asks.lands) target.queueHit(npc, 1, hit.type, damage, modifier = hit.modifier)
+                    if (asks.lands) {
+                        val sent = target.queueHit(npc, 1, hit.type, damage, modifier = hit.modifier)
+                        asks.dealt?.invoke(sent.damage)
+                    }
                 }
                 continue
             }
