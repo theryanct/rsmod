@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.bosses.toolkit.bossHiddenFrom
+import org.rsmod.content.other.pets.PetHooks
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FIND_BOB
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.IN_DREAM
@@ -48,6 +49,7 @@ import org.rsmod.game.inv.isType
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -109,6 +111,11 @@ constructor(
         )
     }
 
+    /** The player's own pet cat following them (the pets' own cat check: a kitten or grown cat), for the transcript's "Cat". */
+    private fun petCat(player: Player): NpcType? = if (PetHooks.catKind(player) != null) PetHooks.follower(player)?.type else null
+
+    private fun speakersWith(cat: NpcType?): Map<String, NpcType> = if (cat != null) speakers + ("Cat" to cat) else speakers
+
     /** Each Robert the Strong a passage let out, with its owner's account (only the owner's kill counts). */
     // transient: temp npcs the owner's logout despawns; the quest state (111) lets out another.
     private val robertOwners = WeakHashMap<Npc, Long>()
@@ -119,6 +126,8 @@ constructor(
     private fun ProtectedAccess.setState(value: Int) = player.setQuestState(DRAGON_SLAYER_II, value)
 
     override fun ScriptContext.startup() {
+        // The Sphinx's enchantment: every cat talks to the player from here on, amulet or not.
+        PetHooks.catTalkers["Dragon Slayer II"] = { it.questState(DRAGON_SLAYER_II) >= ONEIROMANCER }
         BobSearches.register("Dragon Slayer II") { p ->
             if (p.questState(DRAGON_SLAYER_II) in FIND_BOB until ONEIROMANCER) BOB_SPOT else null
         }
@@ -193,6 +202,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkSphinx(npc: Npc) {
         val amulet = wearsCatspeak()
+        val cat = petCat(player)
         var asked = false
         val hooks =
             SimpleQuestHooks(
@@ -200,12 +210,11 @@ constructor(
                     mapOf(
                         "If the player is not wearing a catspeak amulet:" to { !amulet },
                         "If the player is wearing a catspeak amulet:" to { amulet },
-                        // TODO(final): the player's pet cat (Followers) for the cat's lines.
-                        "If the player has their pet cat with them:" to { false },
+                        "If the player has their pet cat with them:" to { cat != null },
                     ),
                 options = mapOf("Ask the Sphinx for help with Bob's memories." to { asked = true }),
             )
-        runQuestSection(npc, dialogue, "Talking to the Sphinx", hooks, speakers)
+        runQuestSection(npc, dialogue, "Talking to the Sphinx", hooks, speakersWith(cat))
         if (asked && amulet && state == SOPHANEM) setState(ONEIROMANCER)
     }
 
@@ -293,17 +302,17 @@ constructor(
     /** "Talking to Bob on Lunar Isle": the shared dream, and a dream vial (100 -> 105). */
     private suspend fun ProtectedAccess.talkLunarIsle(npc: Npc) {
         val full = inv.freeSpace() == 0
+        val cat = petCat(player)
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        // TODO(final): the player's pet cat (Followers) for the cat's lines.
-                        "If the player has their pet cat with them:" to { false },
-                        "If the player doesn't have their pet cat with them:" to { true },
+                        "If the player has their pet cat with them:" to { cat != null },
+                        "If the player doesn't have their pet cat with them:" to { cat == null },
                         "If the player does not have a free inventory space:" to { full },
                     )
             )
-        runQuestSection(npc, dialogue, "Talking to Bob on Lunar Isle", hooks, speakers)
+        runQuestSection(npc, dialogue, "Talking to Bob on Lunar Isle", hooks, speakersWith(cat))
         if (full || state != ONEIROMANCER) return
         if (!ownsVial()) giveVial()
         setState(POTION)
@@ -456,7 +465,7 @@ constructor(
 
         /**
          * The Sphinx's enchantment (ds2 100 on): cats talk to the player without the catspeak amulet.
-         * TODO(final): every cat-talk check reads this (DS2 reward "Talk to cats without the amulet").
+         * The other quests' and the pets' cat talk read the same grant through PetHooks.talksToCats.
          */
         fun canTalkToCats(player: Player): Boolean =
             player.questState(DRAGON_SLAYER_II) >= ONEIROMANCER ||

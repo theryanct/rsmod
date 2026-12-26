@@ -45,7 +45,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * bindings: bound here, only where nothing else already binds them. The arrival tiles and the orb
  * room's head positions aren't on the Wiki: authored, flagged for the checker.
  *
- * TODO(final): the forge's dragonfire without protection (Wiki: "dragonfire protection" needed).
+ * The Wiki's "dragonfire protection" is for the cavern's mithril dragons on the way: they are world spawns
+ * (brut_mithril_dragon), aggressive, and breathe metallic dragonfire (combat's dragonfire.tsv). The forge itself
+ * breathes nothing.
  */
 class Ds2Forge
 @Inject
