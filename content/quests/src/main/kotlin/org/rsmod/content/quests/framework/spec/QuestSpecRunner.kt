@@ -770,15 +770,16 @@ constructor(
         val arg = expr.substringAfter(':')
         if (players.none { it === player }) return
         when (expr.substringBefore(':')) {
-            "spawn" -> spawnFor(bound, player, arg)
+            "spawn" -> spawnFor(bound, player, arg, keep = true)
             "despawn" -> tempSpawns.despawn(player, arg)
             else -> throw QuestSpecException("${bound.spec.key}: action '$expr' can't run in a round")
         }
     }
 
-    private fun spawnFor(bound: Bound, player: Player, key: String) {
+    /** [key]'s `[[spawns]]` npc for [player]; [keep]: a round's or a kill's, which comes back if it despawns unkilled. */
+    private fun spawnFor(bound: Bound, player: Player, key: String, keep: Boolean = false) {
         val s = bound.spec.spawns.first { it.key == key }
-        tempSpawns.spawn(player, s.key, npc(s.npc), CoordGrid(s.at[0], s.at[1], s.at[2]), s.lifetime, attack = s.attack, aggro = s.aggroRange)
+        tempSpawns.spawn(player, s.key, npc(s.npc), CoordGrid(s.at[0], s.at[1], s.at[2]), s.lifetime, attack = s.attack, aggro = s.aggroRange, keep = keep)
     }
 
     /** A var by name: varbit first (most quest flags), then varp. */

@@ -59,6 +59,9 @@ constructor(
         val key: String,
         val onKilled: (Player) -> Unit,
         val onGone: (Player) -> Unit,
+        val type: NpcType,
+        val at: CoordGrid,
+        val lifetime: Int,
     )
 
     // transient: a round's kills, lost with the round (a logout, or its start again), as the Wiki's checkpoints lose the part.
@@ -79,16 +82,17 @@ constructor(
         onKilled: (Player) -> Unit = {},
         onGone: (Player) -> Unit = {},
         aggro: Int? = null,
+        keep: Boolean = false,
     ): Npc {
         val id = player.ownerKey to key
         live[id]?.let { if (it.npc.isSlotAssigned) return it.npc }
         checkGone(player, key)
         val npc = Npc(npcTypes[type], at)
         npcRepo.add(npc, lifetime)
-        val entry = Entry(npc, player.ownerKey, key, onKilled, onGone)
+        val entry = Entry(npc, player.ownerKey, key, onKilled, onGone, type, at, lifetime)
         live[id] = entry
         if (attack) npc.opPlayer2(player, aiInteractions)
-        if (aggro != null) watch(entry, player, aggro)
+        if (aggro != null || keep) tend(entry, player, aggro, keep)
         return npc
     }
 
@@ -115,20 +119,37 @@ constructor(
     /** The [ownerKey] of a live or just-killed spawn of ours, or null (a world npc). */
     internal fun ownerOfKilled(npc: Npc): Long? = live.values.firstOrNull { it.npc === npc }?.owner ?: killedOwners[npc]
 
-    /** Each tick while [entry] lives: it goes for [owner] once they come within [range] ([aggro]). */
-    private fun watch(entry: Entry, owner: Player, range: Int) {
+    /**
+     * Each tick while [entry] is its owner's: it goes for [owner] once they come within [range] ([aggro], when set);
+     * with [keep] (a round's spawn, v5 extension 11) one that despawned unkilled comes back where it stood, or its
+     * player would be stuck in the round. A kill, a [despawn] and the owner's logout end it.
+     */
+    private fun tend(entry: Entry, owner: Player, range: Int?, keep: Boolean) {
         worldQueues.add(1) {
+            val id = entry.owner to entry.key
+            if (live[id] !== entry) return@add
             val npc = entry.npc
-            if (live[entry.owner to entry.key] !== entry || !npc.isSlotAssigned || npc.hitpoints <= 0) return@add
-            if (sees(npc, owner, range) && (npc.interaction as? InteractionPlayer)?.target !== owner) npc.opPlayer2(owner, aiInteractions)
-            watch(entry, owner, range)
+            if (!npc.isSlotAssigned) {
+                if (!keep || !owner.isSlotAssigned) return@add
+                val again = Npc(npcTypes[entry.type], entry.at)
+                npcRepo.add(again, entry.lifetime)
+                val next = Entry(again, entry.owner, entry.key, entry.onKilled, entry.onGone, entry.type, entry.at, entry.lifetime)
+                live[id] = next
+                tend(next, owner, range, keep)
+                return@add
+            }
+            if (npc.hitpoints <= 0) return@add
+            if (range != null && sees(npc, owner, range) && (npc.interaction as? InteractionPlayer)?.target !== owner) {
+                npc.opPlayer2(owner, aiInteractions)
+            }
+            tend(entry, owner, range, keep)
         }
     }
 
     /** [owner] within [range] of [npc]'s footprint on its level, in its line of sight, and not in a chat, jump or scene. */
     private fun sees(npc: Npc, owner: Player, range: Int): Boolean {
         if (!owner.isSlotAssigned || owner.isAccessProtected || owner.coords.level != npc.coords.level) return false
-        val size = npc.type.size
+        val size = npc.size
         val dx = maxOf(npc.coords.x - owner.coords.x, 0, owner.coords.x - (npc.coords.x + size - 1))
         val dz = maxOf(npc.coords.z - owner.coords.z, 0, owner.coords.z - (npc.coords.z + size - 1))
         if (maxOf(dx, dz) > range) return false
