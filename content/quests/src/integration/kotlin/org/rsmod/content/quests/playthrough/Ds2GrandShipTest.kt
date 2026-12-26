@@ -16,6 +16,11 @@ import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.registry.zone.ZoneUpdateMap
+import org.rsmod.api.registry.zone.ZoneUpdateTransformer
+import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.map.zone.ZoneKey
+import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
@@ -73,6 +78,9 @@ class Ds2GrandShipTest {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
         check(StrictProblems.install()) { "script errors can't be noticed" }
+        // The spec's tile_spotanim and land_spotanim.
+        val tileSpot = cacheTypes.spotanims.values.first { it.internalName == TILE_SPOTANIM }.id
+        val landSpot = cacheTypes.spotanims.values.first { it.internalName == LAND_SPOTANIM }.id
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 combat = true
@@ -83,6 +91,32 @@ class Ds2GrandShipTest {
                     val hits = fireballHits(scope, player) { at -> check(at == player.coords) { "thrown at $at, the player on ${player.coords}" } }
                     check(hits == listOf(ON_TILE)) { "on the tile: $hits" }
                     VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 0)
+                }
+                server("tick by tick: the mark shows on ticks 1-3 and nothing lands, then 115 and the blast on tick 4") { player ->
+                    val scope = checkNotNull(world)
+                    val zones = zoneUpdates()
+                    val at = waitThrown(scope, player)
+                    val marks = ArrayList<Boolean>()
+                    val blasts = ArrayList<Boolean>()
+                    // A quest tick added now runs after the hazard's own in each cycle: it sees what that one drew.
+                    checkNotNull(QuestTicks.live).add {
+                        marks += shown(zones, tileSpot, at)
+                        blasts += shown(zones, landSpot, at)
+                        marks.size < LAND_TICKS
+                    }
+                    val hits = ArrayList<List<Int>>()
+                    val heard = ArrayList<Int>()
+                    listen({ target, hit -> if (target === player && hit.type == HitType.Typeless && !hit.isFromNpc && !hit.isFromPlayer) heard += hit.damage }) {
+                        repeat(LAND_TICKS) {
+                            hold(scope, player)
+                            hits += heard.toList()
+                            heard.clear()
+                        }
+                    }
+                    val expectMarks = List(LAND_TICKS) { it < LAND_TICKS - 1 }
+                    check(marks == expectMarks) { "the mark at $at by tick: $marks, wanted $expectMarks" }
+                    check(blasts == expectMarks.map { !it }) { "the blast at $at by tick: $blasts" }
+                    check(hits == List(LAND_TICKS - 1) { emptyList<Int>() } + listOf(listOf(ON_TILE))) { "hits by tick: $hits" }
                 }
                 server("57 a tile off") { player ->
                     val scope = checkNotNull(world)
@@ -151,6 +185,24 @@ class Ds2GrandShipTest {
                     check(Ds2Battle.onGrandShip(player.coords)) { "logged in at ${player.coords}" }
                     waitThrown(scope, player)
                 }
+                // A death: none falls on the respawned player; Torfinn back to the deck, they come again.
+                server("a hit nobody survives") { player -> player.queueHit(1, HitType.Typeless, Ds2VoyagePlaythroughTest.FATAL) }
+                idle(Ds2VoyagePlaythroughTest.DEATH_TICKS)
+                server("after a death none falls") { player -> noneFor(checkNotNull(world), player, "after a death") }
+                toTorfinn()
+                expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
+                server("back on the deck after a death, thrown again") { player -> waitThrown(checkNotNull(world), player) }
+                // Sir Tiffy's Escape: the same.
+                worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
+                npcOp(
+                    Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, "Escape", options = listOf(Ds2VoyageHooks.ESCAPE_YES),
+                    at = Ds2Battle.GRAND_SHIP_LEADER,
+                )
+                expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                server("after an escape none falls") { player -> noneFor(checkNotNull(world), player, "after an escape") }
+                toTorfinn()
+                expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
+                server("back on the deck after an escape, thrown again") { player -> waitThrown(checkNotNull(world), player) }
             }
         ) {
             world = this
@@ -227,16 +279,46 @@ class Ds2GrandShipTest {
                 }
                 toTorfinn()
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
-                server("Torfinn back: the wave from its start, then one at a time to 195") { player ->
+                server("Torfinn back: the wave from its start; the black dragon killed") { player ->
                     val scope = checkNotNull(world)
                     hold(scope, player)
                     check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
-                    for (next in listOf(BLACK, STEEL, BRUTAL_RED)) {
+                    check(names(own(player)) == listOf(BLACK)) { "the wave's start: ${names(own(player))}" }
+                    kill(scope, player, own(player))
+                    hold(scope, player)
+                    check(names(own(player)) == listOf(STEEL)) { "after the black: ${names(own(player))}" }
+                }
+                relog()
+                server("a relog mid-wave: no progress, the black dragon's kill forgotten, the wave from its start") { player ->
+                    val scope = checkNotNull(world)
+                    hold(scope, player)
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)} after the relog" }
+                    check(names(own(player)) == listOf(BLACK)) { "after the relog: ${names(own(player))}" }
+                }
+                server("one at a time to 195; a fireball in flight at the last kill lands on nothing, and none after") { player ->
+                    val scope = checkNotNull(world)
+                    for (next in listOf(BLACK, STEEL)) {
                         check(names(own(player)) == listOf(next)) { "wanted $next alone: ${names(own(player))}" }
                         kill(scope, player, own(player))
                         hold(scope, player)
                     }
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_TWO) { "stage ${player.questState(DRAGON_SLAYER_II)} after the wave" }
+                    check(names(own(player)) == listOf(BRUTAL_RED)) { "wanted $BRUTAL_RED alone: ${names(own(player))}" }
+                    val hazards = hazards()
+                    val heard = ArrayList<Int>()
+                    listen({ target, hit -> if (target === player && hit.type == HitType.Typeless && !hit.isFromNpc && !hit.isFromPlayer) heard += hit.damage }) {
+                        waitThrown(scope, player)
+                        // The last kill, the fireball just thrown: the stage moves on while it is still falling.
+                        for (npc in own(player)) {
+                            npc.heroPoints(player, KILL_DAMAGE)
+                            npc.queueDeath()
+                        }
+                        var t = 0
+                        while (player.questState(DRAGON_SLAYER_II) != Ds2Battle.WAVE_TWO && t++ < LAND_TICKS - 1) hold(scope, player)
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_TWO) { "stage ${player.questState(DRAGON_SLAYER_II)} ${LAND_TICKS - 1} ticks after the last kill" }
+                        check(hazards.fallingAt(player).isNotEmpty()) { "the fireball landed before the stage moved on" }
+                        noneFor(scope, player, "after the last kill")
+                    }
+                    check(heard.isEmpty()) { "hit after the last kill: $heard" }
                     check(own(player).isEmpty()) { "left after the wave: ${names(own(player))}" }
                 }
             }
@@ -342,6 +424,8 @@ class Ds2GrandShipTest {
                     val scope = checkNotNull(world)
                     val other = scope.registerPlayer(OTHER_AT, uuid = OTHER_UUID)
                     other.setQuestState(DRAGON_SLAYER_II, DragonSlayerII.COMPLETE)
+                    // A real base: a held 250 over a base of 1 is a headbar fill past 255.
+                    with(scope) { other.setBaseLevel(stats.hitpoints, OTHER_BASE_HP) }
                     with(scope) { other.setCurrentLevel(stats.hitpoints, HELD_HP) }
                     checkApart(scope, player, other)
                     // Their leaving takes nothing of the quester's.
@@ -485,6 +569,28 @@ class Ds2GrandShipTest {
 
     private fun hazards(): QuestHazards = checkNotNull(QuestHazards.live) { "no quest hazards bound" }
 
+    /** None thrown at [player], nothing falling at them, for two throws' time. */
+    private fun noneFor(scope: GameTestScope, player: Player, why: String) {
+        val hazards = hazards()
+        val before = hazards.thrown
+        repeat(EVERY_TICKS * 2) { hold(scope, player) }
+        check(hazards.thrown == before && hazards.fallingAt(player).isEmpty()) {
+            "$why: ${hazards.thrown - before} thrown, falling ${hazards.fallingAt(player)} at ${player.coords}"
+        }
+    }
+
+    /** The map updates the hazards draw on, this cycle's until its end (the world's, read as RangedAmmoProjectileTest does). */
+    private fun zoneUpdates(): ZoneUpdateMap {
+        val repo = QuestHazards::class.java.getDeclaredField("worldRepo").apply { isAccessible = true }.get(hazards()) as WorldRepository
+        return WorldRepository::class.java.getDeclaredField("zoneUpdates").apply { isAccessible = true }.get(repo) as ZoneUpdateMap
+    }
+
+    /** Whether [spot] is drawn on [at] in this cycle's updates. */
+    private fun shown(zones: ZoneUpdateMap, spot: Int, at: CoordGrid): Boolean {
+        val drawn = ZoneUpdateTransformer.toMapAnimProt(spot, at, 0, 0)
+        return zones[ZoneKey.from(at).packed]?.any { it == drawn || it.toString() == drawn.toString() } == true
+    }
+
     /** [player]'s own grand ship dragons. */
     private fun own(player: Player): List<Npc> = battle().grandShipDragons().filter { it.lastAttacker == player.uid }
 
@@ -515,12 +621,15 @@ class Ds2GrandShipTest {
         const val TIMEOUT_SECONDS = 600L
         const val COUNTED = 5
         const val WAVE_ONE_SIZE = 3
+        const val TILE_SPOTANIM = "galvek_area_travel"
+        const val LAND_SPOTANIM = "galvek_boom"
         const val EVERY_TICKS = 10
         const val LAND_TICKS = 4
         const val ON_TILE = 115
         const val BESIDE = 57
         /** Above any one hit here, so no death ends a test meant for something else. */
         const val HELD_HP = 250
+        const val OTHER_BASE_HP = 99
         const val WALK_TICKS = 6
         const val KILL_DAMAGE = 10
         const val KILL_TICKS = 6
