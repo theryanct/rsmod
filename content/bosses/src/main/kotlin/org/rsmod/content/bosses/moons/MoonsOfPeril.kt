@@ -264,7 +264,10 @@ constructor(
         }
     }
 
-    /** Off the glyph outside her specials: 1, doubling each tick to 16, and a stack of the curse. */
+    /**
+     * Off the glyph outside her specials: 1, doubling each tick to 16, and a stack of the curse. It runs from entry
+     * (her spawn), also before anyone attacks: our choice, the Wiki is silent (she attacks on entry all the same).
+     */
     private fun burn(fight: Fight, player: Player, fighter: Fighter, now: Int) {
         if (fight.special || player.hitpoints <= 0) return
         if (onGlyph(fight, player.coords)) {
