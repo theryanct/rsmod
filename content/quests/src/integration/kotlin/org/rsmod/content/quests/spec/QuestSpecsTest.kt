@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.rsmod.content.quests.framework.spec.QuestSpec
 import org.rsmod.content.quests.framework.spec.QuestSpecException
+import org.rsmod.content.quests.framework.spec.QuestSpecHooks
+import org.rsmod.content.quests.framework.spec.locHookMisuse
 import org.rsmod.content.quests.framework.spec.QuestSpecs
 
 /**
@@ -128,6 +130,46 @@ class QuestSpecsTest {
             val error = assertThrows<QuestSpecException>(bad) { QuestSpecs.parseText("x", spec(bad)) }
             assertTrue("needs section, authored or a hand_in action" in error.message.orEmpty()) { error.message.orEmpty() }
         }
+    }
+
+    /** A loc hook (QuestSpecHooks.locAction) runs only from an `[[interact]]` loc rule; from a talk the bind refuses it. */
+    @Test
+    fun `a loc hook binds from a loc rule and is refused from a talk`() {
+        fun spec(talkThen: String) =
+            """
+            schema_version = 2
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            hooks = ["greet", "plinth"]
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            when = ["state=0"]
+            then = $talkThen
+            [[interact]]
+            loc = "ds2_tomb_plinth_empty"
+            op = "Search"
+            [[interact.rules]]
+            when = ["state=0"]
+            then = ["hook:plinth"]
+            """.trimIndent()
+        val hooks = QuestSpecHooks().apply {
+            action("greet") {}
+            locAction("plinth") {}
+        }
+        assertEquals(null, locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:greet"]""")), hooks))
+        val refused = locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:plinth"]""")), hooks)
+        assertTrue(refused.orEmpty().startsWith("talk[0] runs loc hook 'plinth'")) { refused.orEmpty() }
+        // Registered as a plain action, the same name is no loc hook.
+        val plain = QuestSpecHooks().apply { action("greet") {}; action("plinth") {} }
+        assertEquals(null, locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:plinth"]""")), plain))
     }
 
     /**

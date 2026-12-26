@@ -17,7 +17,10 @@ progress var and scroll obj as literal `find(...)` refs in the anchor's refs obj
 `startup()` calls `with(spec) { bind(QUEST_DEF, "<key>", Anchor::class.java) }` (QuestSpecRunner).
 Named hooks are registered by the anchor too: build a `QuestSpecHooks()` with
 `action("name") { npc -> ... }` / `predicate("name") { player -> ... }` and pass it to `bind`;
-every name in `[quest] hooks` must be registered (the boot fails otherwise). The anchor keeps QuestAudit attribution,
+every name in `[quest] hooks` must be registered (the boot fails otherwise). `locAction("name") { loc -> ... }`
+(2026-12-26) is an action that takes the clicked loc (a puzzle's plinth, a door by its tile): only an `[[interact]]`
+loc rule may run it, and one run from a talk, an npc or a held-item rule fails the bind. `rewrite("[token]") { player ->
+... }` stands for a transcript placeholder in the spec's lines (one in no line fails the bind). The anchor keeps QuestAudit attribution,
 BuiltQuests and the playthrough's script list unchanged.
 
 **Built so far (v3).** The loader rejects anything not yet built, so a spec never carries
@@ -215,6 +218,9 @@ are not built yet. A combination another plugin already binds fails the boot (fa
   `section`; then `last` + `then` when every item is marked, else `another`. Call it from a
   `[[talk]]` rule (`when = ["can_hand_in:<key>"]`); use_items on that talk covers item-on-npc.
 - `diary`: `{ task = "LumbKeldagrimTrain", on = "hook:<name>" | "loc:<loc>" | "npc:<npc>" , when = [...] }`.
+- `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds.
+  `do` takes var actions only (set_state, which moves the stage forward only; set_flag, clear_flag, set_var,
+  add_var), at once, then lines (section, mes); anything else fails the load.
 
 ## `[[external]]` (v5)
 
@@ -294,3 +300,6 @@ symbols are on different decks).
 - 5 (2026-12-26, extension 7): additive. `[[talk.rules]]` `marks` (line -> `set_state:<n>`, forward only) and
   `from` (run the section from a line); bind fails on a missing line or a `from` not said exactly once
   (QuestSpecs.resumeErrors). Hooks get `onLine`.
+- 5 (2026-12-26, extension 8): additive. `[[kills]]` (an npc death credits its hero: var actions at once, then lines);
+  hooks `rewrite("[token]")` (a transcript placeholder; bind fails on a token in no line) and `locAction` (an action
+  that takes the clicked loc; bind fails when one runs from anything but an `[[interact]]` loc rule).

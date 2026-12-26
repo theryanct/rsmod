@@ -42,6 +42,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.npc.NpcType
@@ -86,6 +87,35 @@ public class QuestSpecHooks {
     public fun predicate(name: String, block: (Player) -> Boolean) {
         predicates[name] = block
     }
+
+    internal val locActions = HashMap<String, suspend ProtectedAccess.(BoundLocInfo) -> Unit>()
+
+    /**
+     * `hook:<name>` as an action that takes the clicked loc (a puzzle's plinth, a door by its tile). Only an
+     * `[[interact]]` loc rule may run it: one named anywhere else fails the bind.
+     */
+    public fun locAction(name: String, block: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
+        locActions[name] = block
+    }
+}
+
+/**
+ * The first `hook:` action of [spec] that is one of [hooks]' loc hooks ([QuestSpecHooks.locAction]) but is run
+ * from somewhere with no clicked loc (a talk, an npc or held-item interact), said as the bind's refusal; null if none.
+ */
+public fun locHookMisuse(spec: QuestSpec, hooks: QuestSpecHooks): String? {
+    if (hooks.locActions.isEmpty()) return null
+    fun actions(rules: List<QuestSpec.TalkRule>, options: Map<String, List<String>>): List<String> =
+        rules.flatMap { r -> r.then + r.after.flatMap { it.actions } } + options.values.flatten()
+    val noLoc =
+        spec.talks.flatMapIndexed { t, talk -> actions(talk.rules, talk.options).map { "talk[$t]" to it } } +
+            spec.interacts.withIndex().filter { it.value.loc == null }
+                .flatMap { (i, it) -> actions(it.rules, it.options).map { a -> "interact[$i]" to a } }
+    for ((where, a) in noLoc) {
+        val name = a.takeIf { it.startsWith("hook:") }?.substringAfter(':') ?: continue
+        if (name in hooks.locActions) return "$where runs loc hook '$name': only an [[interact]] loc rule has a loc for it"
+    }
+    return null
 }
 
 /**
@@ -125,6 +155,9 @@ constructor(
         val speakers: Map<String, NpcType> = emptyMap(),
     ) {
         val dialogue: QuestDialogue by lazy { QuestDialogue.load(anchor, spec.dialogue) }
+
+        /** The loc of the `[[interact]]` loc rule a player is running, for [QuestSpecHooks.locAction]. */
+        val locs = java.util.WeakHashMap<Player, BoundLocInfo>()
     }
 
     /** The conversation parts a rule list runs with ([QuestSpec.Talk] or [QuestSpec.Interact]). */
@@ -143,10 +176,12 @@ constructor(
     ) {
         val spec = QuestSpecs.load(key)
         for (name in spec.hooks) {
-            if (name !in hooks.actions && name !in hooks.predicates) {
+            if (name !in hooks.actions && name !in hooks.predicates && name !in hooks.locActions) {
                 throw QuestSpecException("$key: hook '$name' is in [quest] hooks but the anchor registers none")
             }
         }
+        // A loc hook needs the clicked loc: run from a talk, an npc or a held-item rule it would have none.
+        locHookMisuse(spec, hooks)?.let { throw QuestSpecException("$key: $it") }
         val speakers =
             spec.speakers.mapValues { (name, npcName) ->
                 npcTypes.values.firstOrNull { it.internalName == npcName }
@@ -270,10 +305,10 @@ constructor(
             val useObjs = i.use.flatMap { bound.sets[it] ?: listOf(obj(it)) }
             if (i.loc != null) {
                 val loc = loc(i.loc)
-                if (i.op != null && !onLocOpLabel(locTypes, loc, i.op) { runRules(bound, rules, null) }) {
+                if (i.op != null && !onLocOpLabel(locTypes, loc, i.op) { atLoc(bound, it) { runRules(bound, rules, null) } }) {
                     throw QuestSpecException("$key: loc '${i.loc}' has no '${i.op}' op")
                 }
-                for (o in useObjs) onOpLocU(loc, o) { runRules(bound, rules, null) }
+                for (o in useObjs) onOpLocU(loc, o) { atLoc(bound, it.loc) { runRules(bound, rules, null) } }
             } else if (i.obj != null) {
                 // v4: an item used on a held item, in either order (the engine binds both).
                 val held = obj(i.obj)
@@ -291,6 +326,16 @@ constructor(
                 }
                 for (o in useObjs) onOpNpcU(npc, o) { runRules(bound, rules, it.npc) }
             }
+        }
+    }
+
+    /** Runs [block] with [loc] as the player's clicked loc (for [QuestSpecHooks.locAction]); cleared after it. */
+    private suspend fun ProtectedAccess.atLoc(bound: Bound, loc: BoundLocInfo, block: suspend ProtectedAccess.() -> Unit) {
+        bound.locs[player] = loc
+        try {
+            block()
+        } finally {
+            bound.locs.remove(player)
         }
     }
 
@@ -571,8 +616,13 @@ constructor(
             }
             "diary" -> diaries.complete(player, DiaryTask.valueOf(arg))
             "hook" -> {
-                val hook = bound.hooks.actions[arg] ?: throw QuestSpecException("${bound.spec.key}: no action hook '$arg'")
-                hook(npc)
+                val locHook = bound.hooks.locActions[arg]
+                if (locHook != null) {
+                    locHook(bound.locs[player] ?: throw QuestSpecException("${bound.spec.key}: loc hook '$arg' ran without a loc"))
+                } else {
+                    val hook = bound.hooks.actions[arg] ?: throw QuestSpecException("${bound.spec.key}: no action hook '$arg'")
+                    hook(npc)
+                }
             }
             else -> throw QuestSpecException("${bound.spec.key}: action '$expr' is not built")
         }
