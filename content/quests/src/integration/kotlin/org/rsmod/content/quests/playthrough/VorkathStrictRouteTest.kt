@@ -23,6 +23,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.vorkath.VorkathScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
@@ -61,7 +62,7 @@ class VorkathStrictRouteTest {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
         var fought = "?"
-        val floor = floor(checkNotNull(realCollision()) { "no real collision loaded" })
+        val floor = walkableFloor(checkNotNull(realCollision()) { "no real collision loaded" })
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, VorkathMultiwayScript::class) {
                 setVarp("option_nodef", 1)
@@ -75,6 +76,7 @@ class VorkathStrictRouteTest {
                     player.setBossDifficulty(BossDifficulty.Normal)
                     player.setBossAutoPrayer(false)
                 }
+                standAt(RELLEKKA, teleport = true)
                 toUngael()
                 // Strategies: "Maintain at least a super antifire potion"; drunk before the chunks (six minutes).
                 heldOp(ANTIFIRE, "Drink")
@@ -88,6 +90,10 @@ class VorkathStrictRouteTest {
                     while (script.fightOf(npc) == null && t++ < WAKE_TICKS) scope.advance()
                     val his = checkNotNull(script.fightOf(npc)) { "the poke didn't wake him: shown ${npc.transmog?.internalName}" }
                     check(npc.transmog == null) { "awake, he still shows ${npc.transmog?.internalName}" }
+                    // His crater multiway on every floor tile, as the live boot marks it (VorkathMultiwayScript): the
+                    // spawn and the player both fight him, so a single tile there would lock one of them out.
+                    val single = floor.filter { !VorkathMultiwayScript.multi(it) }
+                    check(single.isEmpty()) { "${single.size} tiles of his floor single-combat, e.g. ${single.take(5)}" }
                     val dodge = Dodge(scope, npc, his, floor)
                     val fight =
                         RealFight(
@@ -143,6 +149,7 @@ class VorkathStrictRouteTest {
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, VorkathMultiwayScript::class) {
                 setVarp("option_nodef", 1)
                 with(KIT) { pack() }
+                standAt(RELLEKKA, teleport = true)
                 toUngael()
                 climbIn()
                 server("woken, he kills the player") { player ->
@@ -175,9 +182,31 @@ class VorkathStrictRouteTest {
         }
     }
 
+    /**
+     * A player in Dragon Slayer II between Brundt's word and the quest's own Vorkath (`ds2_frem` TALKED until DEFEATED)
+     * is refused at the chunks with one line and stays outside, at each end of that span; once he is defeated in the
+     * quest, the chunks let them in to the boss's Vorkath.
+     */
+    @Test
+    fun GameTestState.`in the quest before its own vorkath the chunks refuse the player, after it they let them in`() {
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, VorkathMultiwayScript::class) {
+                standAt(RELLEKKA, teleport = true)
+                toUngael()
+                for (frem in listOf(Ds2Ungael.TALKED, Ds2Ungael.DEFEATED - 1)) {
+                    setVarbit(FREM, frem)
+                    locOp(CHUNKS, "Climb-over", near = CHUNKS_AT, radius = 0)
+                    expectMessage(REFUSED)
+                    expectNear(SAFE_LOGOUT, radius = 0, walkable = true)
+                }
+                setVarbit(FREM, Ds2Ungael.DEFEATED)
+                climbIn()
+            }
+        )
+    }
+
     /** Torfinn at the docks: his Talk-to's offer, then Ungael's landing. */
     private fun PlaythroughBuilder.toUngael() {
-        standAt(RELLEKKA, teleport = true)
         talk(TORFINN, at = TORFINN_AT, options = listOf("Take me to Ungael."))
         expectNear(UNGAEL, radius = 2, walkable = true)
     }
@@ -356,7 +385,7 @@ class VorkathStrictRouteTest {
     }
 
     /** The crater floor: every tile of specs/vorkath.toml's area the map lets a player stand on. */
-    private fun floor(map: CollisionFlagMap): Set<CoordGrid> {
+    private fun walkableFloor(map: CollisionFlagMap): Set<CoordGrid> {
         val out = HashSet<CoordGrid>()
         for (x in CRATER_X) for (z in CRATER_Z) {
             val c = CoordGrid(x, z, 0)
@@ -410,6 +439,9 @@ class VorkathStrictRouteTest {
         const val EAT_BELOW = 50
 
         const val TORFINN = "torfinn_rellekka"
+        /** dragonslayer2/VorkathTravel's refusal at the chunks, and the quest's varbit it reads. */
+        const val REFUSED = "Vorkath is waiting for you on the island; your quest comes first."
+        const val FREM = "ds2_frem"
         const val CHUNKS = "ungael_crater_entrance"
         const val BOAT = "ungael_boat"
         const val BONES = "dragon_bones_superior"
@@ -460,6 +492,18 @@ class VorkathMultiwayScript @Inject constructor(private val index: AreaIndex) : 
             if (found.size == 1 && found.getShort(0).toInt() == areas.multiway.id) continue
             check(found.isEmpty()) { "tile $tile already has areas $found" }
             index.registerAll(tile, id.iterator())
+        }
+        indexed = index
+    }
+
+    companion object {
+        @Volatile private var indexed: AreaIndex? = null
+
+        /** [at] is multiway in the test world's area index, as the combat scripts read it. */
+        fun multi(at: CoordGrid): Boolean {
+            val found = ShortArrayList()
+            checkNotNull(indexed) { "VorkathMultiwayScript didn't start" }.putAreas(at, found)
+            return found.any { it.toInt() == areas.multiway.id }
         }
     }
 }
