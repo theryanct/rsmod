@@ -27,6 +27,7 @@ import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
@@ -37,6 +38,7 @@ import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
@@ -93,6 +95,7 @@ class ZulrahFightTest {
         val magic: PvNMagicAccuracy,
         val ranged: PvNRangedAccuracy,
         val ai: AiPlayerInteractions,
+        val npcRepo: NpcRepository,
     )
 
     /* Her rotations (no game world) */
@@ -139,12 +142,19 @@ class ZulrahFightTest {
 
     /* Her fight */
 
-    /** Her reach is the same on every form (the Hydra's forms had 1: CI 51250724987). */
+    /**
+     * Her type reach is the same on every form (the Hydra's forms had 1: CI 51250724987), npc_attacks.tsv's for her
+     * serpentine form; in her fight her own reach is held for her ([NpcApRanges]), and let go at its end.
+     */
     @Test
     fun GameTestState.`every form has her reach`() =
-        fightTest { _ ->
+        fightTest { deps ->
             val reach = FORMS.map { name -> npcTypes.values.first { it.internalName == name }.attackRange }
-            check(reach.all { it == ZulrahScript.REACH }) { "attack ranges $reach of $FORMS, not ${ZulrahScript.REACH}" }
+            check(reach.all { it == ZulrahScript.TYPE_REACH }) { "attack ranges $reach of $FORMS, not ${ZulrahScript.TYPE_REACH}" }
+            val boss = enter(deps)
+            check(NpcApRanges[boss] == ZulrahScript.REACH) { "in her fight her reach is ${NpcApRanges[boss]}, not ${ZulrahScript.REACH}" }
+            script().end(fight(boss))
+            check(NpcApRanges[boss] == null) { "after her fight her reach is still held: ${NpcApRanges[boss]}" }
         }
 
     /**
@@ -295,6 +305,45 @@ class ZulrahFightTest {
             player.moveGameClick(SAFE)
             advance(ticks = 2)
             check(player.coords == DODGE) { "stunned, the player walked to ${player.coords}" }
+        }
+
+    /**
+     * A tail she swung lands though she is killed meanwhile ("Zulrah's existing attacks will cause damage even after it
+     * is killed"): a real kill as it swings, and its hit of 20-30 and its stun come together. If she is gone from the
+     * world before it lands, its hit can't be dealt: then its stun doesn't come either (both or neither).
+     */
+    @Test
+    fun GameTestState.`her tail lands with its stun though she is killed, and neither once she is gone`() =
+        fightTest { deps ->
+            for (gone in listOf(false, true)) {
+                val boss = enter(deps)
+                val fight = fight(boss)
+                pray()
+                val attacks = fight.attacks
+                advanceUntil({ topUp(); fight.attacks > attacks && boss.visType.internalName == MAGMA }, timeoutTicks = TAIL_WAIT) {
+                    "gone=$gone: no tail: ${state(boss)}"
+                }
+                check(player.coords == SAFE) { "gone=$gone: the player wasn't on $SAFE as she swung: ${player.coords}" }
+                val stuns = BossSpecEngine.strikeStuns
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                // Killed as it swings: her last hit point, by a real hit.
+                boss.hitpoints = 1
+                hit(deps, boss, HitType.Magic, 1, delay = 1)
+                advance(ticks = 2)
+                check(boss.hitpoints == 0) { "gone=$gone: she wasn't killed: ${state(boss)}" }
+                if (gone && boss.isSlotAssigned) deps.npcRepo.del(boss, Int.MAX_VALUE)
+                var ticks = 0
+                while (ticks++ < TAIL_LANDS) advance(ticks = 1)
+                val took = PLAYER_HP - player.hitpoints
+                val stunned = BossSpecEngine.strikeStuns > stuns
+                if (gone) {
+                    check(took == 0 && !stunned) { "her tail landed though she was gone: took $took, stunned=$stunned" }
+                } else {
+                    check(took in TAIL_MIN..TAIL_MAX && stunned) { "her tail after her kill: took $took, stunned=$stunned, in the world=${boss.isSlotAssigned}" }
+                }
+                player.teleport(SAFE_LOGOUT)
+                advance(ticks = RESET_TICKS)
+            }
         }
 
     /**

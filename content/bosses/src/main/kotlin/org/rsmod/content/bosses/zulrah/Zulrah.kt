@@ -9,6 +9,7 @@ import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.poison.applyVenom
 import org.rsmod.api.random.GameRandom
@@ -155,6 +156,8 @@ constructor(
         val fight = Fight(npc)
         fight.rotation = forceRotation ?: random.of(ROTATIONS.size)
         fights[npc] = fight
+        // Her reach: her types keep the npc_attacks.tsv row's (TYPE_REACH), as the Hydra's spawn holds his approach.
+        NpcApRanges[npc] = REACH
         // She spawns green in the middle: the opening.
         show(fight, OPENING)
         npc.aiTimer(1)
@@ -171,6 +174,7 @@ constructor(
         fight.held.clear()
         val npc = fight.npc
         npc.untargetableUntil = -1
+        NpcApRanges.clear(npc)
         if (npc.transmog != null) npc.resetTransmog()
         npc.showAllOps()
         BossAttackLimits.limit(npc, null)
@@ -371,8 +375,14 @@ constructor(
         public const val SNAKELING_TICKS: Int = 67
         /** Estimate: how long the Zul-andra teleport scroll stays after a kill. */
         public const val EXIT_TICKS: Int = 500
-        /** Her reach on every form (specs' `range`): the island from each of her spots. */
+        /** Her reach (specs' `range`): the island from each of her spots. Held per npc ([NpcApRanges]) through her fight. */
         public const val REACH: Int = 20
+        /**
+         * Her types' own attack range: npc_attacks.tsv's ranged row gives her serpentine form 7 (NpcRangedMagicEditor,
+         * api/combat), which a second editor may not change; her other forms get the same, so none fights as a melee
+         * npc. Her fight's reach is [REACH], held per npc.
+         */
+        public const val TYPE_REACH: Int = 7
         public val SNAKELINGS: Set<String> = setOf("snakeboss_minion_melee", "snakeboss_minion_magic")
         private val NO_MODIFIER: NpcHitModifier = NpcHitModifier {}
 
@@ -493,7 +503,7 @@ constructor(
 }
 
 /**
- * Her forms: the reach ([ZulrahScript.REACH]) on every one, so none fights as a melee npc; none walks (she moves only
+ * Her forms: one type reach ([ZulrahScript.TYPE_REACH]) on every one, so none fights as a melee npc; none walks (she moves only
  * by her dives); each its own Wiki defences, which accuracy reads from the form she shows (infobox: serpentine magic
  * -45, ranged 50; magma magic 0, ranged 300; tanzanite magic 300, ranged 0; no melee defence on any).
  */
@@ -503,7 +513,8 @@ internal object ZulrahFormsEditor : NpcEditor() {
         for ((form, defence) in defences) {
             val (magic, ranged) = defence
             edit(form) {
-                attackRange = ZulrahScript.REACH
+                // The serpentine form's is npc_attacks.tsv's (one editor per field): the same value on the others.
+                if (form != ZulrahNpcs.ranged) attackRange = ZulrahScript.TYPE_REACH
                 wanderRange = 0
                 moveRestrict = nomove
                 param[params.defence_stab] = 0

@@ -428,7 +428,9 @@ constructor(
         // it is killed"); his fight's end (a reset: leave, logout) still takes it.
         val afterDeath = p[AoeTarget.LANDS_AFTER_DEATH] == true
         val landTicks = ticks(p, "land_ticks", 3)
-        val strike: () -> Unit = {
+        val strike: () -> Unit = strike@{
+            // An npc that left the world can't deal its hit (it is dropped): its stun goes with it, both or neither.
+            if (!npc.isSlotAssigned) return@strike
             for (player in players) {
                 if (player.coords !in tiles) continue
                 if (type == null) {
