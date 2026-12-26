@@ -248,7 +248,10 @@ public object QuestTalk {
         }
         val force = forced
         if (force != null) {
-            val handler = handlers[id].orEmpty().firstOrNull { it.quest.name == force }
+            // A quest may have several conversations on one npc (each for its own states): the one that wants this
+            // state, else the first.
+            val own = handlers[id].orEmpty().filter { it.quest.name == force }
+            val handler = own.firstOrNull { it.wants(this) } ?: own.firstOrNull()
             if (handler != null) {
                 lastDispatch = Dispatch(id, emptyList(), handler.quest.name)
                 handler.talk(this, npc)

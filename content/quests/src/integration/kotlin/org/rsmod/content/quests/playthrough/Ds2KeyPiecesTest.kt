@@ -94,7 +94,8 @@ class Ds2KeyPiecesTest {
             expectMessage(NO_ROOM)
             expectNotCarrying("dragonkin_key_karam")
             expectNotOnFloor("dragonkin_key_karam", near = Ds2Maze.CENTRE_PLINTH)
-            expectNear(Ds2Maze.BY_CENTRE, radius = 2)
+            // Still by the plinth (not sent to the entrance).
+            expectNear(Ds2Maze.CENTRE_PLINTH, radius = 2)
             server("room for the piece") { it.inv[27] = null }
             locOp("ds2_maze_plinth_middle", "Activate", near = Ds2Maze.CENTRE_PLINTH)
             expectMessage("You recover the dragon key piece from the plinth.")
