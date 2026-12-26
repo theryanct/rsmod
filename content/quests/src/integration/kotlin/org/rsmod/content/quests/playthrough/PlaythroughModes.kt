@@ -3,6 +3,8 @@ package org.rsmod.content.quests.playthrough
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 import kotlin.reflect.KClass
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
@@ -152,14 +154,29 @@ internal fun playthroughTests(type: KClass<*>): List<Method> =
         .filter { it.parameterTypes.singleOrNull() == GameTestState::class.java }
         .sortedBy { it.name }
 
-/** Calls a playthrough test method (`fun GameTestState.x()`) on a fresh instance of its class. */
+/**
+ * Calls a playthrough test method (`fun GameTestState.x()`) on a fresh instance of its class, with the
+ * class's own no-argument `@BeforeEach` methods first and its `@AfterEach` ones after, as JUnit runs it.
+ */
 internal fun GameTestState.invokePlaythroughTest(method: Method) {
     val instance = method.declaringClass.getDeclaredConstructor().newInstance()
-    method.isAccessible = true
+    fun hooks(annotation: Class<out Annotation>): List<Method> =
+        method.declaringClass.declaredMethods
+            .filter { it.isAnnotationPresent(annotation) && it.parameterCount == 0 }
+            .sortedBy { it.name }
+    fun call(target: Method, vararg args: Any) {
+        target.isAccessible = true
+        try {
+            target.invoke(instance, *args)
+        } catch (e: InvocationTargetException) {
+            throw e.targetException
+        }
+    }
     try {
-        method.invoke(instance, this)
-    } catch (e: InvocationTargetException) {
-        throw e.targetException
+        for (before in hooks(BeforeEach::class.java)) call(before)
+        call(method, this)
+    } finally {
+        for (after in hooks(AfterEach::class.java)) call(after)
     }
 }
 
