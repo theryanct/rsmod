@@ -633,7 +633,13 @@ constructor(
         attackType: MeleeAttackType?,
         attackStyle: MeleeAttackStyle?,
         specMultiplier: Double,
-    ): Int = maxHits.getMeleeMaxHit(source, target, attackType, attackStyle, specMultiplier)
+    ): Int =
+        PlayerAccuracyOverrides.cutMaxHit(
+            source,
+            target,
+            "melee",
+            maxHits.getMeleeMaxHit(source, target, attackType, attackStyle, specMultiplier),
+        )
 
     private fun calculateMeleeMaxHit(
         source: Player,
@@ -919,13 +925,18 @@ constructor(
         specMultiplier: Double,
         boltSpecDamage: Int,
     ): Int =
-        maxHits.getRangedMaxHit(
-            player = source,
-            target = target,
-            attackType = attackType,
-            attackStyle = attackStyle,
-            specMultiplier = specMultiplier,
-            boltSpecDamage = boltSpecDamage,
+        PlayerAccuracyOverrides.cutMaxHit(
+            source,
+            target,
+            "ranged",
+            maxHits.getRangedMaxHit(
+                player = source,
+                target = target,
+                attackType = attackType,
+                attackStyle = attackStyle,
+                specMultiplier = specMultiplier,
+                boltSpecDamage = boltSpecDamage,
+            ),
         )
 
     private fun calculateRangedMaxHit(
@@ -1269,16 +1280,21 @@ constructor(
         baseMaxHit: Int,
         attackRate: Int,
         sunfireRune: Boolean,
-    ): IntRange =
-        maxHits.getSpellMaxHitRange(
-            player = source,
-            target = target,
-            spell = spell,
-            spellbook = spellbook,
-            baseMaxHit = baseMaxHit,
-            attackRate = attackRate,
-            usedSunfireRune = sunfireRune,
-        )
+    ): IntRange {
+        val range =
+            maxHits.getSpellMaxHitRange(
+                player = source,
+                target = target,
+                spell = spell,
+                spellbook = spellbook,
+                baseMaxHit = baseMaxHit,
+                attackRate = attackRate,
+                usedSunfireRune = sunfireRune,
+            )
+        val last = PlayerAccuracyOverrides.cutMaxHit(source, target, "magic", range.last)
+        // A cut max keeps the spell's min hit only while the min stays below it.
+        return minOf(range.first, last)..last
+    }
 
     private fun calculateSpellMaxHit(
         source: Player,
@@ -1407,11 +1423,16 @@ constructor(
         baseMaxHit: Int,
         specMultiplier: Double,
     ): Int =
-        maxHits.getStaffMaxHit(
-            player = source,
-            target = target,
-            baseMaxHit = baseMaxHit,
-            specialMultiplier = specMultiplier,
+        PlayerAccuracyOverrides.cutMaxHit(
+            source,
+            target,
+            "magic",
+            maxHits.getStaffMaxHit(
+                player = source,
+                target = target,
+                baseMaxHit = baseMaxHit,
+                specialMultiplier = specMultiplier,
+            ),
         )
 
     private fun calculateSpellMaxHit(

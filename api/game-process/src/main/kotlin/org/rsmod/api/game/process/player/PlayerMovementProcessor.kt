@@ -3,6 +3,7 @@ package org.rsmod.api.game.process.player
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.PlayerMovementEvent
 import org.rsmod.api.player.freeze.FROZEN_MESSAGE
+import org.rsmod.api.player.freeze.FrozenClicks
 import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.movement.PlayerStepBarriers
 import org.rsmod.api.player.output.MapFlag.setMapFlag
@@ -65,6 +66,8 @@ constructor(
         }
         // Freeze/bind (api/player freeze): regular movement is refused, the route dropped.
         if (isFrozen()) {
+            // Where they clicked is still the way they face (FrozenClicks).
+            routeDestination.peekLast()?.let { FrozenClicks.record(this, it) }
             routeDestination.clear()
             clearMapFlag()
             // Once per click, not every tick an interaction re-paths.

@@ -204,11 +204,15 @@ public object BossAttackRules {
     public fun chainLands(chain: Boolean, missedBefore: Boolean, roll: () -> Boolean): Boolean = if (chain && missedBefore) false else roll()
 
     private fun flatArmourProblems(spec: BossSpec): List<String> {
-        val armour = spec.npc.flatArmour ?: return emptyList()
         val problems = ArrayList<String>()
-        if (armour == 0) problems += "flat_armour 0 changes nothing: leave it out"
-        if (spec.questBoss || spec.npc.hurtBy.isNotEmpty() || spec.forms.isNotEmpty() || spec.npc.shieldedBy.isNotEmpty()) {
-            problems += "flat_armour can't go with a quest_boss, hurt_by, [[forms]] or shielded_by: one rule for hits on him"
+        val other = spec.questBoss || spec.npc.hurtBy.isNotEmpty() || spec.forms.isNotEmpty() || spec.npc.shieldedBy.isNotEmpty()
+        spec.npc.flatArmour?.let { armour ->
+            if (armour == 0) problems += "flat_armour 0 changes nothing: leave it out"
+            if (other) problems += "flat_armour can't go with a quest_boss, hurt_by, [[forms]] or shielded_by: one rule for hits on him"
+        }
+        // `hit_hook`: which of his hooks it names is checked with his hooks (BossSpecAttacks.check).
+        if (spec.npc.hitHook != null && other) {
+            problems += "hit_hook can't go with a quest_boss, hurt_by, [[forms]] or shielded_by: one rule for hits on him"
         }
         return problems
     }

@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses.toolkit
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.events.NpcAttackHitEvent
@@ -13,11 +14,13 @@ import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SpecSpecial
+import org.rsmod.events.EventBus
 import org.rsmod.events.UnboundEvent
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
@@ -48,6 +51,7 @@ constructor(
     private val forms: BossForms,
     private val topDamage: BossTopDamage,
     private val toolkitHooks: BossToolkitHitHooks,
+    private val eventBus: EventBus,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         delayed.use(attacks)
@@ -73,8 +77,8 @@ constructor(
             if (!spec.questBoss && spec.npc.hurtBy.isNotEmpty()) forms.startSingle(this, spec) { _, _ -> }
             // `shielded_by` (BossAttackRules refuses it beside any other rule for hits on him).
             if (spec.npc.shieldedBy.isNotEmpty()) shield(this, spec)
-            // `flat_armour` (BossAttackRules refuses it beside any other rule for hits on him).
-            if (spec.npc.flatArmour != null) armour(this, spec)
+            // `hit_hook`, then `flat_armour` (BossAttackRules refuses them beside any other rule for hits on him).
+            if (spec.npc.flatArmour != null || spec.npc.hitHook != null) armour(this, spec)
             val hitTime = spec.specials.filter { it.effect == "pierce" || it.effect == "damage_per_missing_hp" }
             if (hitTime.isNotEmpty()) for (n in spec.npc.fought) hitModifiers[n] = spec to hitTime
             delayed.register(spec)
@@ -135,14 +139,33 @@ constructor(
         }
     }
 
-    /** `flat_armour`: each player's melee and ranged hit above 0 on him, less his armour (BossAttackRules.armoured). */
+    /**
+     * `hit_hook` and `flat_armour`, once a hit, in that order: each player's hit on him goes to his own script first
+     * ([BossHitOnHimEvent]: it may lower the hit and set the armour this one hit meets), then each melee and ranged hit
+     * above 0 is less that armour (BossAttackRules.armoured). As every npc hit modifier, it runs as the hit is queued:
+     * the xp and anything else paid by the damage follow the damage after it.
+     */
     private fun armour(script: ScriptContext, spec: BossSpec) {
         val byName = npcTypes.values.associateBy { it.internalName }
+        val hook = spec.npc.hitHook
         for (name in spec.npc.names) {
             val type = byName[name] ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '$name'")
-            script.onModifyNpcHit(type) { hit.damage = BossAttackRules.armoured(spec.npc.flatArmour, hit.type, hit.isFromPlayer, hit.damage) }
+            script.onModifyNpcHit(type) {
+                var armour = spec.npc.flatArmour
+                if (hook != null && hit.isFromPlayer) {
+                    val player = hit.sourceUid?.let { PlayerUid(it).resolve(players) }
+                    val ask = BossHitOnHimEvent(npc, player, hook, hit.type, hit.damage, armour)
+                    eventBus.publish(ask)
+                    if (!ask.answered) logger.error { "hit_hook '$hook' of ${npc.type.internalName}: no script answered its BossHitOnHimEvent" }
+                    hit.damage = ask.damage
+                    armour = ask.armour
+                }
+                hit.damage = BossAttackRules.armoured(armour, hit.type, hit.isFromPlayer, hit.damage)
+            }
         }
     }
+
+    private val logger = InlineLogger()
 
     /** Hit-time specials (on the queued hit, before it lands): pierce and damage_per_missing_hp. */
     private fun modifyHit(hit: HitBuilder, target: Player) {

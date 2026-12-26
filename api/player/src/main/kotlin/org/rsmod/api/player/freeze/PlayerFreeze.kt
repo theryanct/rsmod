@@ -5,6 +5,7 @@ import kotlin.math.max
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
+import org.rsmod.map.CoordGrid
 
 /**
  * Freeze (OSRS Wiki "Freeze"; also bind / entangle / root): the player cannot walk or run for
@@ -93,6 +94,28 @@ public fun Player.isStunned(): Boolean = currentMapClock < stunnedUntil
 /** Ends a stun now (e.g. on death). */
 public fun Player.unstun() {
     stunnedUntil = -1
+}
+
+/**
+ * The tile a frozen player last clicked to walk to, and the map clock of the click: their walk is refused
+ * (PlayerMovementProcessor), but where they clicked is the way they face (the Eclipse Moon's Clones: "You must face
+ * your character toward each clone ... If you click multiple times, only the last click matters", Wiki "Moons of
+ * Peril/Strategies"). Kept weakly by player: a logged-out player leaves nothing behind.
+ */
+public object FrozenClicks {
+    private val clicks = java.util.WeakHashMap<Player, Pair<CoordGrid, Int>>()
+
+    /** [player] clicked toward [at] while frozen. */
+    public fun record(player: Player, at: CoordGrid) {
+        clicks[player] = at to player.currentMapClock
+    }
+
+    /** [player]'s last click while frozen and its clock, or null. */
+    public fun last(player: Player): Pair<CoordGrid, Int>? = clicks[player]
+
+    public fun clear(player: Player) {
+        clicks.remove(player)
+    }
 }
 
 public const val FREEZE_IMMUNITY_TICKS: Int = 5

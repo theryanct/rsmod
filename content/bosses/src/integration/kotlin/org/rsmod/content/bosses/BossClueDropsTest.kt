@@ -54,6 +54,7 @@ class BossClueDropsTest {
                 "The Mimic",
                 // Wiki "Lunar Chest": the Moons drop nothing themselves; the chest's table has no clue scroll.
                 "Blue Moon",
+                "Eclipse Moon",
             )
     }
 }
