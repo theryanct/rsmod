@@ -625,12 +625,15 @@ constructor(
         val steps = (p["steps"] as List<*>).map { (it as Number).toInt() }
         val windupAnim = (p["windup_anim"] as? String)?.let { name -> types.seqs.types.values.firstOrNull { it.internalName == name } }
         val anim = (p["anim"] as? String)?.let { name -> types.seqs.types.values.firstOrNull { it.internalName == name } }
+        // Opt-in `hit_once`: the whole sweep strikes a player once, by whichever hazard reaches them first (Galvek's
+        // tsunami: a player stepping into the next column isn't struck again). Without it each hazard strikes once.
+        val once = if (p["hit_once"] == true) HashSet<Player>() else null
         for ((dx, dz, hx, hz) in chosen) {
             val axe = Npc(type, centre.translate(dx, dz))
             npcRepo.add(axe, windup + steps.size + 2)
             fight.spawned += axe
             windupAnim?.let { axe.anim(it) }
-            val struck = HashSet<Player>()
+            val struck = once ?: HashSet<Player>()
             var from = axe.coords
             for ((i, step) in steps.withIndex()) {
                 val legFrom = from
@@ -679,6 +682,7 @@ constructor(
      */
     private fun sweepProblems(p: Map<String, Any?>): List<String> {
         val problems = ArrayList<String>()
+        if ("hit_once" in p && p["hit_once"] != true) problems += "hit_once is true or left out"
         if ("min_hit" in p) {
             val min = p["min_hit"] as? Number
             val max = (p["max_hit"] as? Number)?.toInt()

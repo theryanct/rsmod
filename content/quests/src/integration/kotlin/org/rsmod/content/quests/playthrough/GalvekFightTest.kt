@@ -12,8 +12,13 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.queueDeath
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.galvek.GalvekScript
@@ -22,8 +27,10 @@ import org.rsmod.content.bosses.toolkit.BossSpecEngine
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.StepValidator
@@ -39,10 +46,14 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   reached at a run before the wave rises (its windup), and in it a tile two off along the column is free for a bomb.
  * - The bomb: stood on, it kills (a direct hit "will instantly kill the player"): a safe death, back by the pool with
  *   what they carried and their stats restored.
+ * - Phase 4, the worst case on the real map: wherever the player stands, the rock is left by one step, and a bomb on
+ *   that tile is left two off without stepping onto a rock thrown just before, inside the bomb's flight.
+ * - A wave still running as he enters phase 4 hits nobody (Dragon Slayer II's changes: "Fixed an issue where Galvek's
+ *   waves were killing safe players as he changed phases").
  * - The fight: a real kill through his four phases by a player who acts (Wiki "Galvek"): in phase 1 they keep to the
- *   line in front of him between the traps, and every bomb is left two tiles behind along it or across; the wave's gap
- *   is run into as it rises; the earth rock's tile is stepped off. Normal gear for the quest (VorkathStrictRouteTest's
- *   kit, the same quest's dragon, with its dragonfire ward and super antifire), food counted; prints WON-FIGHT per phase.
+ *   line in front of him between the traps, where the traps going off at his phase change hit nobody; every bomb is left
+ *   two tiles off; the wave's gap is run into as it rises; the earth rock's tile is stepped off. The quest's level
+ *   ([KIT]), food counted, Auto Retaliate off; prints WON-FIGHT per phase.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -110,6 +121,333 @@ class GalvekFightTest {
         assertTrue(bad.isEmpty()) { "${bad.size} cases without a way out, e.g. ${bad.take(5)}" }
     }
 
+    /**
+     * Phase 4 on the real map: from every deck tile beside him the rock (thrown at that tile) is left by one step; a bomb
+     * thrown there then is left for a tile two off within its flight at a run, without stepping on the rock's tile; and
+     * the same for a rock thrown at any tile next to it just before.
+     */
+    @Test
+    fun GameTestState.`in phase 4 the rock is left by one step and a bomb after it never boxes the player in`() {
+        val flags = checkNotNull(realCollision()) { "no real collision loaded" }
+        val deck = fill(flags, LANDING).filterNot(::underMiddle).toSet()
+        val reach = 2 * GalvekScript.BOMB_TICKS
+        val bad = ArrayList<String>()
+        for (t in deck) {
+            if (CARDINALS.none { (dx, dz) -> t.translate(dx, dz) in deck }) bad += "$t: no step off the rock"
+            val rocks = listOf(t) + CARDINALS.map { (dx, dz) -> t.translate(dx, dz) }.filter { it in deck }
+            for (rock in rocks) {
+                val steps = distances(flags, t).filterKeys { it in deck && it != rock }
+                val out = steps.filter { (u, n) -> n <= reach && u.chebyshevDistance(t) >= 2 && u.chebyshevDistance(rock) >= 1 }
+                if (out.isEmpty()) bad += "$t: bomb here with a rock on $rock has no tile two off in $reach steps"
+            }
+        }
+        println("GALVEK-ROCK deck beside him ${deck.size} tiles, bomb flight ${GalvekScript.BOMB_TICKS} ticks, ${bad.size} without a way out")
+        assertTrue(bad.isEmpty()) { "${bad.size} cases, e.g. ${bad.take(5)}" }
+    }
+
+    /**
+     * His waves running as he enters phase 4: the player stands in a wave's column at the deck's far end; his health is
+     * brought under 25% as the wave rises, his next attack takes him into phase 4, and no wave hits anyone after it.
+     */
+    @Test
+    fun GameTestState.`a wave still running as he enters phase 4 hits nobody`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        val deck = fill(checkNotNull(realCollision()) { "no real collision loaded" }, LANDING)
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                setVarbit(QUEST, COMPLETE)
+                setVarp("option_nodef", 1)
+                with(KIT) { pack() }
+                server("the boss as the Wiki has him") { player ->
+                    player.setBossDifficulty(BossDifficulty.Normal)
+                    player.setBossAutoPrayer(false)
+                }
+                standAt(BY_POOL, teleport = true)
+                locOp(POOL_LOC, "Reminisce", near = POOL_AT, radius = 1)
+                expectNear(LANDING, radius = 1, walkable = true)
+                server("a wave up as he leaves phase 3") { player ->
+                    val scope = checkNotNull(world)
+                    val npc = galvek(scope)
+                    val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
+                    npc.hitpoints = npc.baseHitpointsLvl * WATER_PERCENT / 100
+                    BossSpecEngine.forceSpecial = "tsunami_south"
+                    with(scope) { clickAttack(npc) }
+                    var t = 0
+                    while (waves(scope).isEmpty() && t++ < WAIT_TICKS) scope.advance()
+                    val up = waves(scope)
+                    check(up.isNotEmpty()) { "no wave in $WAIT_TICKS ticks; phase ${script.fightOf(npc)?.phase}" }
+                    // Harmless in phase 4 (the bind does no damage): no bomb, so only a wave could hit them.
+                    BossSpecEngine.forceSpecial = "earth"
+                    val column = up.map { it.coords.x }.first { x -> CoordGrid(x, FAR_Z, 2) in deck }
+                    with(scope) { player.moveGameClick(CoordGrid(column, FAR_Z, 2)) }
+                    npc.hitpoints = npc.baseHitpointsLvl * EARTH_PERCENT / 100
+                    t = 0
+                    while (script.fightOf(npc)?.phase != EARTH && t++ < WAIT_TICKS) scope.advance()
+                    check(script.fightOf(npc)?.phase == EARTH) { "he never entered phase 4: ${script.fightOf(npc)?.phase}" }
+                    var hp = player.hitpoints
+                    var worst = 0
+                    repeat(WAVE_TICKS) {
+                        scope.advance()
+                        worst = maxOf(worst, hp - player.hitpoints)
+                        hp = player.hitpoints
+                    }
+                    BossSpecEngine.forceSpecial = null
+                    println("GALVEK-WAVE-PHASE column $column, waves ${up.size}, left after phase 4 ${waves(scope).size}, largest drop $worst, player at ${player.coords}")
+                    check(waves(scope).isEmpty()) { "waves still out in phase 4: ${waves(scope).map { it.coords }}" }
+                    check(worst < WAVE_MIN) { "a hit of $worst after he entered phase 4" }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /*
+     * His mechanics one by one, each in the dream on the real map with every live script, by a player at the quest's
+     * level (the [KIT], Auto Retaliate off) who acts by real clicks. The special asked for is forced (BossSpecEngine's
+     * forceSpecial) so each comes at once; his health is set into the phase it belongs to.
+     */
+
+    /**
+     * Phase 1's traps: a player standing by one as it appears walks out before it can go off (its warning); stepping
+     * back beside it sets it off, and its blast hits them once.
+     */
+    @Test
+    fun GameTestState.`a trap gives a warning to walk out and goes off on a player who steps beside it`() =
+        dream("his traps, by one of them") { scope, player, npc, script ->
+            walkTo(scope, player, BY_TRAP)
+            with(scope) { clickAttack(npc) }
+            val f = forced(scope, npc, script, "traps") { it.trapsSet > 0 }
+            check(player.coords.chebyshevDistance(NEAR_TRAP) <= 1) { "not by the trap as it appeared: at ${player.coords}" }
+            with(scope) { player.moveGameClick(OFF_TRAP) }
+            scope.advance(ticks = TRAP_OUT_TICKS)
+            check(f.trapHits == 0 && f.traps.any { it.centre == NEAR_TRAP }) {
+                "the trap by them went off before they could walk out: hits ${f.trapHits}, traps ${f.traps.map { it.centre }}; at ${player.coords}"
+            }
+            val before = player.hitpoints
+            with(scope) { player.moveGameClick(BESIDE_TRAP) }
+            var t = 0
+            while (f.trapHits == 0 && t++ < WAIT_TICKS) scope.advance()
+            println("GALVEK-TRAP walked out at ${player.coords}; stepped back: hits ${f.trapHits}, gone off ${f.trapsGoneOff}, ${before - player.hitpoints} lost")
+            check(f.trapHits == 1) { "stepping beside it: ${f.trapHits} trap hits" }
+            check(f.traps.none { it.centre == NEAR_TRAP }) { "the trap beside them is still there" }
+        }
+
+    /** Phase 2's gust: on landing the five combat stats drop by 2 and run energy by 40%. */
+    @Test
+    fun GameTestState.`his gust drains the combat stats by 2 and run energy by 40 percent`() =
+        dream("his gust in phase 2") { scope, player, npc, script ->
+            npc.hitpoints = npc.baseHitpointsLvl * WIND_PERCENT / 100
+            walkTo(scope, player, BY_WEST)
+            player.runEnergy = FULL_RUN
+            with(scope) { clickAttack(npc) }
+            val f = forced(scope, npc, script, "wind") { it.gusts.isNotEmpty() }
+            val levels = DRAINED.associateWith { player.stat(it) }
+            val run = player.runEnergy
+            var t = 0
+            while (f.gusts.isNotEmpty() && t++ < WAIT_TICKS) scope.advance()
+            val now = DRAINED.associateWith { player.stat(it) }
+            println("GALVEK-WIND levels ${levels.values} to ${now.values}, run $run to ${player.runEnergy}")
+            for (stat in DRAINED) check(now[stat] == maxOf(0, levels.getValue(stat) - 2)) { "$stat: ${levels[stat]} to ${now[stat]}" }
+            val expected = run - run * 40 / 100
+            check(player.runEnergy in expected..expected + RUN_REGEN) { "run energy $run to ${player.runEnergy}, not $expected" }
+        }
+
+    /** Phase 4's rock on a player who stands: bound, and his next attack is a dragonfire. */
+    @Test
+    fun GameTestState.`bound by his rock the player gets his dragonfire next`() =
+        dream("his rock on a player who stays") { scope, player, npc, script ->
+            npc.hitpoints = npc.baseHitpointsLvl * EARTH_PERCENT / 100
+            walkTo(scope, player, BY_MIDDLE)
+            with(scope) { clickAttack(npc) }
+            val f = forced(scope, npc, script, "earth") { it.binds > 0 }
+            val seen = BossSpecEngine.fired.size
+            var t = 0
+            while (BossSpecEngine.fired.drop(seen).none { it.startsWith("${GalvekScript.KEY}:") } && t++ < WAIT_TICKS) scope.advance()
+            val next = BossSpecEngine.fired.drop(seen).firstOrNull { it.startsWith("${GalvekScript.KEY}:") }
+            println("GALVEK-BIND binds ${f.binds}, his next $next")
+            check(next?.substringAfter(':') in GalvekScript.FIRES) { "after the bind he used $next" }
+        }
+
+    /** Out of melee he pulls the player in front of him: at the bow, the deck tile below his middle. */
+    @Test
+    fun GameTestState.`his pull brings a player from afar in front of him`() =
+        dream("his pull from afar") { scope, player, npc, script ->
+            val front = checkNotNull(script.frontTile(npc)) { "no tile in front of him" }
+            check(front == BOW_FRONT) { "in front of him at the bow: $front, not $BOW_FRONT" }
+            with(scope) { clickAttack(npc) }
+            forced(scope, npc, script, "pull") { player.coords == front }
+            println("GALVEK-PULL to ${player.coords}")
+        }
+
+    /** Phase 3's wave over a player who stays in its column: one hit, 70 to 120. */
+    @Test
+    fun GameTestState.`his wave hits a player in its column once for 70 to 120`() =
+        dream("his wave over a player in its column") { scope, player, npc, script ->
+            npc.hitpoints = npc.baseHitpointsLvl * WATER_PERCENT / 100
+            with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+            with(scope) { clickAttack(npc) }
+            forced(scope, npc, script, "tsunami_south") { waves(scope).isNotEmpty() }
+            // The deck's south row is walkable across (GalvekArenaTest: x 1626-1636 at z 5711).
+            val column = waves(scope).first().coords.x
+            with(scope) { player.moveGameClick(CoordGrid(column, FAR_Z, 2)) }
+            val drops = ArrayList<Int>()
+            var hp = player.hitpoints
+            repeat(WAVE_TICKS) {
+                scope.advance()
+                val drop = hp - player.hitpoints
+                if (drop >= WAVE_MIN) drops += drop
+                hp = player.hitpoints
+            }
+            println("GALVEK-WAVE-HIT column $column, hits of $WAVE_MIN or more $drops")
+            check(drops.size == 1 && drops[0] <= WAVE_MAX + PLAIN_MAX) { "hits of $WAVE_MIN or more: $drops" }
+        }
+
+    /** His death with a bomb and a wave out: neither hits anyone after it, and the fight is over. */
+    @Test
+    fun GameTestState.`at his death a bomb and a wave in flight hit nobody`() =
+        dream("his death with a bomb and a wave out") { scope, player, npc, script ->
+            npc.hitpoints = npc.baseHitpointsLvl * WATER_PERCENT / 100
+            with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+            with(scope) { clickAttack(npc) }
+            forced(scope, npc, script, "tsunami_south") { waves(scope).isNotEmpty() }
+            val f = forced(scope, npc, script, "bomb") { it.bombs.isNotEmpty() }
+            val bomb = f.bombs.last().second
+            // His death as a killing hit starts it (the engine's own death queue).
+            npc.hitpoints = 0
+            npc.queueDeath()
+            var worst = 0
+            var hp = player.hitpoints
+            repeat(WAVE_TICKS) {
+                scope.advance()
+                worst = maxOf(worst, hp - player.hitpoints)
+                hp = player.hitpoints
+            }
+            println("GALVEK-DEATH bomb at $bomb, player at ${player.coords}; waves left ${waves(scope).size}; largest drop $worst")
+            check(script.fightOf(npc) == null) { "his fight goes on after his death" }
+            check(waves(scope).isEmpty()) { "waves still out after his death" }
+            check(worst < BOMB_BESIDE_MIN) { "a hit of $worst after his death" }
+        }
+
+    /** Leaving by a relog mid-fight: back by the pool, and the pool's next dream is a fresh fight. */
+    @Test
+    fun GameTestState.`a relog mid-fight leaves the dream and the next dream is a fresh fight`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                into()
+                server("a fight under way") { _ ->
+                    val scope = checkNotNull(world)
+                    val npc = galvek(scope)
+                    with(scope) { clickAttack(npc) }
+                    scope.advance(ticks = FIGHT_TICKS)
+                    npc.hitpoints = npc.baseHitpointsLvl * WIND_PERCENT / 100
+                }
+                relog()
+                expectNear(SAFE_LOGOUT, radius = 1, walkable = true)
+                locOp(POOL_LOC, "Reminisce", near = POOL_AT, radius = 1)
+                expectNear(LANDING, radius = 1, walkable = true)
+                server("a fresh fight") { _ ->
+                    val scope = checkNotNull(world)
+                    val npc = galvek(scope)
+                    val f = checkNotNull(GalvekScript.live?.fightOf(npc)) { "no fight of his" }
+                    println("GALVEK-RELOG again: ${npc.hitpoints} of ${npc.baseHitpointsLvl}, phase ${f.phase}, shown ${npc.transmog?.internalName}")
+                    check(npc.hitpoints == npc.baseHitpointsLvl && f.phase == 0 && npc.transmog == null) {
+                        "not a fresh fight: ${npc.hitpoints}, phase ${f.phase}, shown ${npc.transmog?.internalName}"
+                    }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /** One fight at a time: a second player at the pool while he is out is refused, and the fight goes on. */
+    @Test
+    fun GameTestState.`a second player at the pool is refused while he is out`() {
+        val quest = cacheTypes.varbits.values.first { it.internalName == QUEST }
+        dream("a second player at the pool") { scope, player, npc, script ->
+            val other = scope.registerPlayer(BY_POOL, uuid = OTHER_UUID)
+            VarPlayerIntMapSetter.set(other, quest, COMPLETE)
+            val pool = checkNotNull(scope.findLocs(POOL_AT).firstOrNull { it.coords == POOL_AT && scope.locTypes[it].internalName == POOL_LOC }) { "no pool" }
+            val type = scope.locTypes[pool]
+            val op = type.op.indexOfFirst { it.equals("Reminisce", ignoreCase = true) }
+            val bound = BoundLocInfo(pool, type)
+            with(scope) {
+                when (op) {
+                    0 -> other.opLoc1(bound)
+                    1 -> other.opLoc2(bound)
+                    2 -> other.opLoc3(bound)
+                    3 -> other.opLoc4(bound)
+                    4 -> other.opLoc5(bound)
+                    else -> error("no Reminisce on the pool: ${type.op.toList()}")
+                }
+            }
+            scope.advance(ticks = WAIT_TICKS)
+            println("GALVEK-SECOND at ${other.coords}; first player at ${player.coords}, in the dream ${script.inDream(player)}")
+            check(!script.inDream(other) && other.coords.level == 0) { "the second player got in: ${other.coords}" }
+            check(script.fightOf(npc) != null && script.inDream(player)) { "the first player's fight ended" }
+        }
+    }
+
+    /** In the dream ([into]), then [block] on him and his script. */
+    private fun GameTestState.dream(desc: String, block: (GameTestScope, Player, Npc, GalvekScript) -> Unit) {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                into()
+                server(desc) { player ->
+                    val scope = checkNotNull(world)
+                    val npc = galvek(scope)
+                    val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
+                    try {
+                        block(scope, player, npc, script)
+                    } finally {
+                        BossSpecEngine.forceSpecial = null
+                    }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /** The quest done, the kit on, Auto Retaliate off, the Wiki's boss; Reminisce at the pool. */
+    private fun PlaythroughBuilder.into() {
+        setVarbit(QUEST, COMPLETE)
+        setVarp("option_nodef", 1)
+        with(KIT) { pack() }
+        setVarp("com_mode", RAPID)
+        server("the boss as the Wiki has him") { player ->
+            player.setBossDifficulty(BossDifficulty.Normal)
+            player.setBossAutoPrayer(false)
+        }
+        standAt(BY_POOL, teleport = true)
+        locOp(POOL_LOC, "Reminisce", near = POOL_AT, radius = 1)
+        expectNear(LANDING, radius = 1, walkable = true)
+    }
+
+    /** [special] forced until [done] says it came; his fight. */
+    private fun forced(scope: GameTestScope, npc: Npc, script: GalvekScript, special: String, done: (GalvekScript.Fight) -> Boolean): GalvekScript.Fight {
+        BossSpecEngine.forceSpecial = special
+        var t = 0
+        while (script.fightOf(npc)?.let(done) != true && t++ < WAIT_TICKS) scope.advance()
+        BossSpecEngine.forceSpecial = null
+        val f = checkNotNull(script.fightOf(npc)) { "no fight of his" }
+        check(done(f)) { "no $special in $WAIT_TICKS ticks: phase ${f.phase}, he at ${npc.coords} with ${npc.hitpoints}" }
+        return f
+    }
+
+    private fun walkTo(scope: GameTestScope, player: Player, to: CoordGrid) {
+        with(scope) { player.moveGameClick(to) }
+        var t = 0
+        while (player.coords != to && t++ < WAIT_TICKS) scope.advance()
+        check(player.coords == to) { "never reached $to: at ${player.coords}" }
+    }
+
     @Test
     fun GameTestState.`stood on his bomb the player dies a safe death and is back by the pool`() {
         PlaythroughMode.strict = true
@@ -167,15 +505,15 @@ class GalvekFightTest {
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
                 setVarbit(QUEST, COMPLETE)
                 setVarp("option_nodef", 1)
-                with(VorkathStrictRouteTest.KIT) { pack() }
-                give(VorkathStrictRouteTest.ANTIFIRE, ANTIFIRES)
-                setVarp("com_mode", VorkathStrictRouteTest.RAPID)
+                with(KIT) { pack() }
+                give(ANTIFIRE, ANTIFIRES)
+                setVarp("com_mode", RAPID)
                 server("the boss as the Wiki has him, no prayer flicked for the player") { player ->
                     player.setBossDifficulty(BossDifficulty.Normal)
                     player.setBossAutoPrayer(false)
                 }
                 standAt(BY_POOL, teleport = true)
-                heldOp(VorkathStrictRouteTest.ANTIFIRE, "Drink")
+                heldOp(ANTIFIRE, "Drink")
                 locOp(POOL_LOC, "Reminisce", near = POOL_AT, radius = 1)
                 expectNear(LANDING, radius = 1, walkable = true)
                 server("Galvek fought through his four phases as a player fights him") { player ->
@@ -186,13 +524,13 @@ class GalvekFightTest {
                     val fight =
                         RealFight(
                             scope,
-                            food = VorkathStrictRouteTest.KIT.gear.food,
+                            food = KIT.gear.food,
                             react = act::react,
                             eatBelow = EAT_BELOW,
                             prayFor = { act.prayer() },
                         ) { "GALVEK ${act.story()}" }
                     act.antifire = {
-                        val dose = (1..4).map { "${it}dose4antidragon" }.firstOrNull(fight::holds)
+                        val dose = (1..4).map { "${it}dose1antidragon" }.firstOrNull(fight::holds)
                         if (dose != null) fight.held(dose, "Drink")
                         dose != null
                     }
@@ -214,6 +552,9 @@ class GalvekFightTest {
                     while (player.collectionLog.kills[GalvekScript.KEY] != kills + 1 && waited++ < DEATH_TICKS) scope.advance()
                     check(player.collectionLog.kills[GalvekScript.KEY] == kills + 1) { "his kill didn't count" }
                     check(act.phasesSeen == listOf(0, 1, 2, 3)) { "phases seen ${act.phasesSeen}; ${act.story()}" }
+                    check(act.trapHits() == 0) { "a trap's blast hit the player; ${act.story()}" }
+                    println("GALVEK-AFTER-CHANGE first and second attack after each phase change: ${act.afterChange}")
+                    check(act.afterChange.size == 3) { "attacks after 3 phase changes: ${act.afterChange}" }
                     waited = 0
                     while (script.inDream(player) && waited++ < DEATH_TICKS) scope.advance()
                     check(player.coords.chebyshevDistance(GalvekScript.POOL) <= POOL_RADIUS) { "after the kill not back by the pool: ${player.coords}" }
@@ -243,13 +584,27 @@ class GalvekFightTest {
         private var stepTo: CoordGrid? = null
         private var stepTicks = 0
         private var drunk = 0
+        /** Ticks of his attacks (a hit rolled, or a special of his fired). */
+        private val attacks = ArrayList<Int>()
+        private var firedSeen = BossSpecEngine.fired.size
+        private var changedAt = -1
+        /** After each phase change, the ticks to his first and second attack. */
+        val afterChange = ArrayList<Pair<Int, Int>>()
+
+        init {
+            scope.eventBus.subscribeUnbound(NpcAttackHitEvent::class.java) { if (npc === boss) attacks += ticks }
+        }
 
         private val his: GalvekScript.Fight?
             get() = script.fightOf(boss)
 
+        fun trapHits(): Int = lastTrapHits
+
+        private var lastTrapHits = 0
+
         fun story(): String {
             val f = his
-            return "phase ${f?.phase}; bombs ${f?.bombsFired} (steps $bombSteps), traps set ${f?.trapsSet} gone off ${f?.trapsGoneOff}, " +
+            return "phase ${f?.phase}; bombs ${f?.bombsFired} (steps $bombSteps), traps set ${f?.trapsSet} gone off ${f?.trapsGoneOff} hit ${f?.trapHits}, " +
                 "waves run $waveRuns, rocks stepped $rockSteps (binds ${f?.binds}), to the line $lineSteps, antifire again $drunk; " +
                 "he at ${boss.coords} with ${boss.hitpoints}; player at ${scope.player.coords} with ${scope.player.hitpoints}"
         }
@@ -261,12 +616,30 @@ class GalvekFightTest {
             val f = his ?: return false
             val p = scope.player
             ticks++
+            lastTrapHits = f.trapHits
+            if (BossSpecEngine.fired.size > firedSeen) {
+                if (BossSpecEngine.fired.drop(firedSeen).any { it.startsWith("${GalvekScript.KEY}:") }) attacks += ticks
+                firedSeen = BossSpecEngine.fired.size
+            }
+            if (changedAt >= 0) {
+                val next = attacks.filter { it >= changedAt }.distinct()
+                if (next.size >= 2) {
+                    afterChange += (next[0] - changedAt) to (next[1] - next[0])
+                    check(next[0] - changedAt <= SPEED + 1 && next[1] - next[0] <= SPEED + 1) {
+                        "after phase ${f.phase + 1} began his attacks came ${next[0] - changedAt} and ${next[1] - next[0]} ticks apart; ${story()}"
+                    }
+                    changedAt = -1
+                }
+            }
             if (phasesSeen.lastOrNull() != f.phase) {
                 if (phasesSeen.isNotEmpty()) onPhase(phasesSeen.last(), ticks - phaseSince)
                 phasesSeen += f.phase
                 phaseSince = ticks
+                if (phasesSeen.size > 1) changedAt = ticks
                 // Traps go off as he leaves phase 1: none may be left for the waves.
                 if (f.phase > 0) check(f.traps.isEmpty()) { "traps left in phase ${f.phase + 1}: ${f.traps.map { it.centre }}" }
+                if (f.phase > 0 && phasesSeen.size == 2) check(p.coords.x in LINE_X) { "his traps went off with the player off the line at ${p.coords}" }
+                check(f.trapHits == 0) { "a trap's blast hit the player; ${story()}" }
             }
             if (ticks % ANTIFIRE_AGAIN == 0) {
                 if (antifire()) drunk++
@@ -348,6 +721,34 @@ class GalvekFightTest {
     }
 
     private companion object {
+        /**
+         * Dragon Slayer II's level (its requirements: 75 Magic, 50 Hitpoints; the medium set's 70s): Wiki "Galvek"
+         * "Pray Magic" then "Pray Ranged"; the quick guide: an anti-dragon shield and an antifire both. A rune crossbow,
+         * black d'hide, the anti-dragon shield and a plain antifire (a super antifire needs 92 Herblore): his fires to 3.
+         * Sharks; food and potions an estimate of a trip.
+         */
+        val GEAR =
+            CombatGear(
+                "the quest's level, ranged, crossbow and anti-dragon shield",
+                CombatStats.MEDIUM,
+                weapon = "xbows_crossbow_runite",
+                ammo = "xbows_crossbow_bolts_runite",
+                armour = listOf("coif", "black_dragonhide_body", "black_dragonhide_chaps", "black_dragon_vambraces", "leather_boots", "amulet_of_glory", "antidragonbreathshield"),
+                food = "shark",
+            )
+        val KIT =
+            FightKit(
+                GEAR,
+                "Wiki, Galvek and Dragon Slayer II: anti-dragon shield and antifire, Protect from Magic then Missiles, the quest's levels (supplies an estimate)",
+                // 28 slots: the set's 3 sharks and these 18, 4 prayer potions, 2 antifires, 1 left.
+                food = 18,
+                pray = "protect_from_magic",
+                restores = 4,
+            )
+        /** Antifire, plain (the anti-dragon shield's partner on the Wiki table: 3). */
+        const val ANTIFIRE = "4dose1antidragon"
+        /** com_mode's value for a crossbow's second stance (Rapid). */
+        const val RAPID = 1
         const val QUEST = "ds2"
         /** DragonSlayerII.COMPLETE. */
         const val COMPLETE = GalvekScript.QUEST_COMPLETE
@@ -366,8 +767,53 @@ class GalvekFightTest {
         /** Something carried in: still carried after the safe death. */
         const val KEPT = "coins"
         const val ANTIFIRES = 2
-        /** VorkathStrictRouteTest's: an anglerfish heals 20 or more; his plain hits reach 28. */
-        const val EAT_BELOW = 65
+        /** Our estimate: a shark heals 20; his plain hits reach 28, two in a row before the next bite leave them up. */
+        const val EAT_BELOW = 45
+        /** In phase 3 (his health under 50%), then in phase 4 (under 25%). */
+        const val WATER_PERCENT = 45
+        /** In phase 2 (under 75%). */
+        const val WIND_PERCENT = 70
+        const val EARTH_PERCENT = 20
+        const val EARTH = 3
+        /** The wave's far end from the bow: the deck's south row. */
+        const val FAR_Z = 5711
+        /** The wave's windup and its 23 steps, with room. */
+        const val WAVE_TICKS = 40
+        /** Mod Ash: the tsunami hits 70-120. */
+        const val WAVE_MIN = 70
+        /** Health held above any one of his hits (a wave up to 120), so a hit is seen, not a death. */
+        const val HELD_HP = 250
+        /** His plain hits' largest, in the same tick as a wave's. */
+        const val PLAIN_MAX = 28
+        const val WAVE_MAX = 120
+        /** A bomb beside a player hits 57 (Dragon Slayer II): anything that high after his death is a bomb's or a wave's. */
+        const val BOMB_BESIDE_MIN = 57
+        /** By the trap at [NEAR_TRAP] (within one tile of it), on the line beside it, and back beside it. */
+        val NEAR_TRAP = CoordGrid(1634, 5725, 2)
+        val BY_TRAP = CoordGrid(1634, 5726, 2)
+        val OFF_TRAP = CoordGrid(1631, 5726, 2)
+        val BESIDE_TRAP = CoordGrid(1633, 5726, 2)
+        /** A warning's ticks and a walk of three tiles, with room. */
+        const val TRAP_OUT_TICKS = 6
+        /** Beside him on the west side (phase 2) and in the middle (phase 4). */
+        val BY_WEST = CoordGrid(1627, 5723, 2)
+        val BY_MIDDLE = CoordGrid(1631, 5716, 2)
+        /** In front of him at the bow: below the middle of his south row (1628-1634, 5733). */
+        val BOW_FRONT = CoordGrid(1631, 5732, 2)
+        val DRAINED = listOf(stats.attack, stats.strength, stats.defence, stats.ranged, stats.magic)
+        const val FULL_RUN = 10000
+        /** A few ticks of run energy coming back while the gust flies. */
+        const val RUN_REGEN = 100
+        /** Fighting a while before the relog. */
+        const val FIGHT_TICKS = 20
+        /** specs/galvek.toml [arena] safe_logout. */
+        val SAFE_LOGOUT = CoordGrid(2465, 2846, 0)
+        const val OTHER_UUID = 777L
+        /** His attack speed (infobox: 6), and a tick for the move: his first attack after a phase change by then. */
+        const val SPEED = 6
+        /** His middle place (phase 4, specs/galvek.toml), 7x7. */
+        val MIDDLE = CoordGrid(1628, 5718, 2)
+        const val SIZE = 7
         const val ANTIFIRE_AGAIN = 500
         const val STEP_TICKS = 10
         const val WAIT_TICKS = 40
@@ -379,6 +825,11 @@ class GalvekFightTest {
         val CARDINALS = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)
         const val MAX_FILL = 2000
         const val FILL_RADIUS = 40
+
+        fun underMiddle(t: CoordGrid): Boolean = t.x in MIDDLE.x until MIDDLE.x + SIZE && t.z in MIDDLE.z until MIDDLE.z + SIZE
+
+        fun waves(scope: GameTestScope): List<Npc> =
+            scope.npcRepo.findAll(ZoneKey.from(DECK_MIDDLE), 3).filter { it.type.internalName == TSUNAMI && it.isSlotAssigned }.toList()
 
         /** Galvek at the bow once the dream has spawned him, shown. */
         fun galvek(scope: GameTestScope): Npc {

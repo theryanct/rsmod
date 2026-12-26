@@ -602,6 +602,31 @@ class BossToolkitKeysTest {
             check(fromZero.any { it < WAVE_MIN } && fromZero.all { it in 0..WAVE_MAX }) { "without min_hit the roll starts at 0: $fromZero" }
         }
 
+    /**
+     * sweeping_hazards' opt-in `hit_once = true` (Galvek's tsunami: one wave hits a player once, also when they step into
+     * another column): two hazards of one sweep over the player strike once with it; without it, each strikes.
+     */
+    @Test
+    fun GameTestState.`a sweep with hit_once strikes a player once, without it each hazard strikes`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, PrayerTabScript::class, BossMovesScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            val spec = BossSpecLoader.parseText("waves", TWO_WAVES)
+            val effect = spec.specials.single().effects.single()
+            check(deps.moves.moveProblems(effect).isEmpty()) { "the two waves: ${deps.moves.moveProblems(effect)}" }
+            fun lost(params: Map<String, Any?>): Int {
+                player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                deps.moves.startMove(spec, boss, player, SpecEffect("sweeping_hazards", params))
+                advance(ticks = SWEEP_TICKS)
+                return HELD_HP - player.hitpoints
+            }
+            val once = List(SWEEPS) { lost(effect.params + ("hit_once" to true)) }
+            check(once.all { it in WAVE_MIN..WAVE_MAX }) { "with hit_once one strike a sweep: $once" }
+            val each = List(SWEEPS) { lost(effect.params) }
+            check(each.all { it in 2 * WAVE_MIN..2 * WAVE_MAX }) { "without hit_once each hazard strikes: $each" }
+        }
+
     @Test
     fun GameTestState.`sweeping_hazards min_hit and style that could never work are refused`() =
         runInjectedGameTest(Deps::class, Module) { deps ->
@@ -616,12 +641,14 @@ class BossToolkitKeysTest {
                     "min_hit needs a max_hit at least as high" to good - "max_hit",
                     "style is \"typeless\" or left out" to good + ("style" to "melee"),
                     "prayer_blocks can't go with it" to good + ("prayer_blocks" to 50),
+                    "hit_once is true or left out" to good + ("hit_once" to false),
+                    "hit_once is true or left out" to good + ("hit_once" to "yes"),
                 )
             for ((expected, params) in bad) check(expected in problems(params)) { "$expected: ${problems(params)}" }
             // The sweeps there are keep their old way: none of them uses the new keys, and none is refused.
             for (spec in BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()) {
                 for (e in spec.specials.flatMap { it.effects }.filter { it.effect == "sweeping_hazards" }) {
-                    if (spec.key != "galvek") check("min_hit" !in e.params && "style" !in e.params) { "${spec.key} uses the new sweep keys" }
+                    if (spec.key != "galvek") check(listOf("min_hit", "style", "hit_once").none { it in e.params }) { "${spec.key} uses the new sweep keys" }
                     check(deps.moves.moveProblems(e).isEmpty()) { "${spec.key}: ${deps.moves.moveProblems(e)}" }
                 }
             }
@@ -642,14 +669,14 @@ class BossToolkitKeysTest {
      * on a made-up spec with Torfinn's npcs, the Ungael boat and Dragon Slayer II's varbits (cache names).
      */
 
-    /** Only Vorkath has travel rows or a refusal: every other boss's arena is as before. */
+    /** Only Vorkath (travel and refuse) and Galvek (the Pool of Dreams' refusal) use them: every other arena is as before. */
     @Test
-    fun `only vorkath uses travel and refuse`() {
+    fun `only vorkath and galvek use travel and refuse`() {
         val users =
             (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses())
                 .filter { it.arena.travel.isNotEmpty() || it.arena.refuse.isNotEmpty() }
                 .map { it.key }
-        check(users == listOf("vorkath")) { "bosses with travel or refuse: $users" }
+        check(users.sorted() == listOf("galvek", "vorkath")) { "bosses with travel or refuse: $users" }
     }
 
     /** The good spec: no problems, and each row is looked up (its npcs or loc, its option's slot, its ranges). */
@@ -924,9 +951,14 @@ class BossToolkitKeysTest {
         val WAVE: String =
             "key = \"wave\"\ndisplay = \"Wave\"\n" + HEAD +
                 "[[specials]]\nname = \"wave\"\ntrigger = { on_attack_percent = 100 }\n" +
-                "[[specials.effects]]\neffect = \"sweeping_hazards\"\n" +
+                "effect = \"sweeping_hazards\"\n" +
                 "params = { npc = \"vardorvis_axe\", size = 1, paths = [[${OPEN.x - OPEN_BOSS.x}, ${OPEN.z - OPEN_BOSS.z - 6}, 0, 1]], " +
                 "steps = [2, 2, 2, 2], windup_ticks = 1, count_by_hp = [[0, 1]], max_hit = $WAVE_MAX, min_hit = $WAVE_MIN, style = \"typeless\" }\n"
+
+        /** [WAVE] twice over the same tiles: two hazards of one sweep, both over the player. */
+        val TWO_WAVES: String =
+            WAVE.replace("0, 1]], ", "0, 1], [${OPEN.x - OPEN_BOSS.x}, ${OPEN.z - OPEN_BOSS.z - 6}, 0, 1]], ")
+                .replace("count_by_hp = [[0, 1]]", "count_by_hp = [[0, 2]]")
 
         /** A strike after his magic on the player's own tile: 40, melee, a quarter blocked by the prayer. */
         val SCATTER: String =

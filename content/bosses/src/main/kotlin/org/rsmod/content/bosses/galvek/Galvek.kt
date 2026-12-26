@@ -15,6 +15,7 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
@@ -28,6 +29,7 @@ import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAttackLimits
+import org.rsmod.content.bosses.toolkit.BossHitOnHimEvent
 import org.rsmod.content.bosses.toolkit.BossHookEvent
 import org.rsmod.content.bosses.toolkit.contains
 import org.rsmod.game.MapClock
@@ -44,6 +46,7 @@ import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -54,11 +57,15 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - His phases (`galvek_phase`, each phase's on_enter after the toolkit has moved him and reset his Defence): he shows
  *   the phase's element (fire, air, water, earth); entering phase 2 his fire traps go off ("explode ... when forced to
  *   the next phase").
- * - The bomb (`galvek_bomb`) "lands on the player's position at the time of firing. This will instantly kill the player
- *   if they do not move away from it. Standing next to it will deal 50% as much damage"; antifire does nothing.
+ * - The bomb (`galvek_bomb`) "lands on the player's position at the time of firing"; antifire does nothing. Its
+ *   damage from Dragon Slayer II: "up to 115 damage on direct hit and 57 if the player is within one tile", typeless (the
+ *   boss page says "instantly kill ... 50% as much damage" next to it).
  * - Phase 1's fire traps (`galvek_traps`): "always placed in the same position, and will explode after a set amount
  *   of time has passed or if the player moves within one tile of it"; "if touched (bombs cover a 3x3 radius), will deal
- *   an incredible amount of damage, and will very likely instantly kill the player" (the infobox's 121: rolled).
+ *   an incredible amount of damage, and will very likely instantly kill the player" (our reading: a roll of 0 to the
+ *   infobox's 121). They can't go off in their first ticks, so a player standing where one appears walks out.
+ * - His hits taken (`galvek_hits`): none typeless from a player ("immune to reflect damage": recoil, vengeance, thralls).
+ * - The tsunami: no second while one runs; out of phase 3, and at his death, waves still running end.
  * - Phase 2's gust (`galvek_wind`): it drains "the player's stats by 2 and run energy by 40%".
  * - Phase 4's earth projectile (`galvek_earth`): "if the player is caught in, will be bound for several seconds. This
  *   deals no actual damage ... he almost always uses [dragonfire] if he is successful in binding the player. His earth
@@ -77,6 +84,7 @@ public class GalvekScript
 constructor(
     private val random: GameRandom,
     private val locRepo: LocRepository,
+    private val npcRepo: NpcRepository,
     private val npcTypes: NpcTypeList,
     private val worldRepo: WorldRepository,
     private val death: NpcDeath,
@@ -86,8 +94,8 @@ constructor(
     private val clock: MapClock,
     private val worldQueues: WorldQueueList,
 ) : PluginScript() {
-    /** A fire trap: its middle tile, the tick it goes off by itself, its loc. */
-    public class Trap(public val centre: CoordGrid, public val fuseEnds: Int, public val loc: LocInfo?)
+    /** A fire trap: its middle tile, the tick it can go off from (its warning), the tick it goes off by itself, its loc. */
+    public class Trap(public val centre: CoordGrid, public val armedAt: Int, public val fuseEnds: Int, public val loc: LocInfo?)
 
     /** One fight of his, from his spawn to his kill or the arena's reset. */
     public class Fight(public val npc: Npc) {
@@ -104,6 +112,8 @@ constructor(
         public var bombsFired: Int = 0
         public var trapsSet: Int = 0
         public var trapsGoneOff: Int = 0
+        /** Players a trap's blast hit. */
+        public var trapHits: Int = 0
         public var binds: Int = 0
     }
 
@@ -131,6 +141,11 @@ constructor(
         }
         // After a bind his next attack is a dragonfire (the limit); any attack of his ends that.
         onEvent<NpcAttackHitEvent> { fights[npc]?.let { if (it.fireNext) clearFire(it) } }
+        onEvent<BossHitOnHimEvent> {
+            if (name != HIT_HOOK) return@onEvent
+            answer()
+            if (type == HitType.Typeless) damage = 0
+        }
         onEvent<NpcKilledEvent> { fights[npc]?.let { won(it) } }
         // No drop (the Wiki lists none for the dream): his death in each form (an npc's queue goes by the form it shows).
         for (form in GalvekNpcs.forms) onNpcQueue(form, queues.death) { death.deathNoDrops(this) }
@@ -163,6 +178,7 @@ constructor(
     /** He is dead: the dream is over, and every player on the deck goes back by the pool once his death is over. */
     private fun won(fight: Fight) {
         end(fight)
+        endWaves(fight.npc)
         worldQueues.add(RETURN_TICKS) {
             for (player in players) if (player.isSlotAssigned && inDream(player)) PathingEntityCommon.telejump(player, collision, POOL)
         }
@@ -177,7 +193,18 @@ constructor(
         landGusts(fight, now)
         tickTraps(fight, now)
         // A respawn or a reset clears a limit: named again each tick while it holds.
-        if (fight.fireNext) BossAttackLimits.limit(npc, FIRES)
+        limit(fight)
+    }
+
+    /** After a bind only his fires; while a wave runs, no second wave (the bomb after it stays); else none. */
+    private fun limit(fight: Fight) {
+        val names =
+            when {
+                fight.fireNext -> FIRES
+                fight.phase == WATER && waves(fight.npc).any() -> spec.attacks.map { it.name }.toSet() - WAVES
+                else -> null
+            }
+        BossAttackLimits.limit(fight.npc, names)
     }
 
     /* Phases */
@@ -195,11 +222,21 @@ constructor(
         fight.phase = phase
         // Forced into the next phase, his traps go off where they lie.
         if (left == 0 && phase > 0) for (trap in fight.traps.toList()) goOff(fight, trap)
+        // Out of phase 3 his waves still running end where they are: none hits anyone once he has moved on (Dragon
+        // Slayer II's changes: "Fixed an issue where Galvek's waves were killing safe players as he changed phases").
+        if (left == WATER && phase > WATER) endWaves(npc)
         if (phase == 0) {
             if (npc.transmog != null) npc.resetTransmog()
         } else {
             npc.transmog(npcTypes[GalvekNpcs.forms[phase]], Int.MAX_VALUE)
         }
+    }
+
+    private fun waves(npc: Npc): Sequence<Npc> =
+        npcRepo.findAll(ZoneKey.from(npc.coords), WAVE_ZONES).filter { it.isSlotAssigned && it.type.id == GalvekNpcs.tsunami.id }
+
+    private fun endWaves(npc: Npc) {
+        for (wave in waves(npc).toList()) npcRepo.del(wave, Int.MAX_VALUE)
     }
 
     /* The bomb */
@@ -219,10 +256,10 @@ constructor(
             worldRepo.spotanimMap(GalvekSpots.boom, tile)
             for (player in players) {
                 if (!player.isSlotAssigned || player.coords.level != tile.level) continue
-                // "instantly kill" on it, "50% as much" beside it: of what they have left.
+                // Dragon Slayer II: 115 on it, 57 beside it.
                 when (player.coords.chebyshevDistance(tile)) {
-                    0 -> player.queueHit(fight.npc, 0, HitType.Typeless, player.hitpoints)
-                    1 -> player.queueHit(fight.npc, 0, HitType.Typeless, player.hitpoints / 2)
+                    0 -> player.queueHit(fight.npc, 0, HitType.Typeless, BOMB_HIT)
+                    1 -> player.queueHit(fight.npc, 0, HitType.Typeless, BOMB_BESIDE)
                 }
             }
         }
@@ -234,15 +271,17 @@ constructor(
         // One set at a time: the same tiles each time.
         if (fight.traps.isNotEmpty()) return
         val until = clock.cycle + TRAP_FUSE_TICKS
+        val armed = clock.cycle + TRAP_WARN_TICKS
         for (centre in TRAP_TILES) {
             val loc = runCatching { locRepo.add(centre, GalvekLocs.trap, TRAP_FUSE_TICKS + 1, LocAngle.West, LocShape.CentrepieceStraight) }.getOrNull()
-            fight.traps += Trap(centre, until, loc)
+            fight.traps += Trap(centre, armed, until, loc)
         }
         fight.trapsSet++
     }
 
     private fun tickTraps(fight: Fight, now: Int) {
         for (trap in fight.traps.toList()) {
+            if (now < trap.armedAt) continue
             val near = players.any { it.isSlotAssigned && it.coords.level == trap.centre.level && it.coords.chebyshevDistance(trap.centre) <= 1 }
             if (near || now >= trap.fuseEnds) goOff(fight, trap)
         }
@@ -255,7 +294,9 @@ constructor(
         worldRepo.spotanimMap(GalvekSpots.boom, trap.centre)
         for (player in players) {
             if (!player.isSlotAssigned || player.coords.level != trap.centre.level) continue
-            if (player.coords.chebyshevDistance(trap.centre) <= 1) player.queueHit(fight.npc, 0, HitType.Typeless, random.of(0..TRAP_MAX))
+            if (player.coords.chebyshevDistance(trap.centre) > 1) continue
+            fight.trapHits++
+            player.queueHit(fight.npc, 0, HitType.Typeless, random.of(0..TRAP_MAX))
         }
     }
 
@@ -303,7 +344,7 @@ constructor(
 
     private fun clearFire(fight: Fight) {
         fight.fireNext = false
-        BossAttackLimits.limit(fight.npc, null)
+        limit(fight)
     }
 
     /* The pull */
@@ -328,7 +369,7 @@ constructor(
             val dx = maxOf(sw.x - x, 0, x - (sw.x + size - 1))
             val dz = maxOf(sw.z - z, 0, z - (sw.z + size - 1))
             if (maxOf(dx, dz) != 1 || collision.isWalkBlocked(tile)) continue
-            val distance = maxOf(kotlin.math.abs(x - middle.x), kotlin.math.abs(z - middle.z))
+            val distance = (x - middle.x) * (x - middle.x) + (z - middle.z) * (z - middle.z)
             if (distance < bestDistance) {
                 best = tile
                 bestDistance = distance
@@ -345,6 +386,12 @@ constructor(
         public const val WIND_HOOK: String = "galvek_wind"
         public const val EARTH_HOOK: String = "galvek_earth"
         public const val PULL_HOOK: String = "galvek_pull"
+        public const val HIT_HOOK: String = "galvek_hits"
+
+        /** His water phase (phase 3), the one with the tsunami. */
+        private const val WATER = 2
+        /** Zones round him that hold every wave on the deck. */
+        private const val WAVE_ZONES = 3
 
         /** His phase thresholds below the first (spec: 75, 50, 25). */
         private val THRESHOLDS = listOf(75, 50, 25)
@@ -361,6 +408,9 @@ constructor(
 
         /** Estimate: the bomb lands 3 ticks after it is thrown (Vorkath's). */
         public const val BOMB_TICKS: Int = 3
+        /** Dragon Slayer II: "up to 115 damage on direct hit and 57 if the player is within one tile". */
+        public const val BOMB_HIT: Int = 115
+        public const val BOMB_BESIDE: Int = 57
 
         /**
          * Estimates: the eight traps' middles, four down each side of the deck in front of him at the bow, with the
@@ -370,6 +420,8 @@ constructor(
         public val TRAP_TILES: List<CoordGrid> =
             listOf(5729, 5725, 5721, 5717).flatMap { z -> listOf(CoordGrid(1628, z, 2), CoordGrid(1634, z, 2)) }
         public const val TRAP_FUSE_TICKS: Int = 30
+        /** Estimate: from appearing, 3 ticks before a trap can go off (a player where one appears walks out). */
+        public const val TRAP_WARN_TICKS: Int = 3
         public const val TRAP_MAX: Int = 121
 
         /** Wiki: "drain the player's stats by 2 and run energy by 40%" (which stats: estimate, the five combat ones). */
@@ -389,6 +441,9 @@ constructor(
 
         /** His two dragonfires (the spec's attack names): his attack after a bind. */
         public val FIRES: Set<String> = setOf("dragonfire", "pink_dragonfire")
+
+        /** His two waves (the spec's attack names). */
+        public val WAVES: Set<String> = setOf("tsunami_south", "tsunami_north")
 
         /** The running script (tests). */
         @Volatile public var live: GalvekScript? = null
@@ -412,6 +467,8 @@ internal object GalvekNpcs : NpcReferences() {
     val wind = find("galvek_wind")
     val water = find("galvek_water")
     val earth = find("galvek_earth")
+    /** The tsunami's wave (specs/galvek.toml's sweep). */
+    val tsunami = find("galvek_tsunami")
     /** By phase: fire, air, water, earth. */
     val forms = listOf(fire, wind, water, earth)
 }

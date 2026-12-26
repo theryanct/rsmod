@@ -1007,7 +1007,7 @@ public object BossAttackRules {
             "knockback" to setOf("tiles", "stun_ticks", "anim", "message", "unless_prayer"),
             "dash_strikes" to setOf("count_by_hp", "first_ticks", "land_ticks", "max_hit", "anim", "warn_spotanim", "strike_spotanim"),
             "sweeping_hazards" to
-                setOf("npc", "size", "paths", "steps", "windup_ticks", "windup_anim", "anim", "count_by_hp", "extra_percent", "extra_above", "extra_below", "max_hit", "prayer_blocks", "bleed", "min_hit", "style"),
+                setOf("npc", "size", "paths", "steps", "windup_ticks", "windup_anim", "anim", "count_by_hp", "extra_percent", "extra_above", "extra_below", "max_hit", "prayer_blocks", "bleed", "min_hit", "style", "hit_once"),
             "gaze" to setOf("npc", "spread", "flight_ticks", "projectile", "style", "prayer_drain", "lock_ticks", "message", "locked_message"),
             "qte" to
                 setOf("interface", "model", "varbit", "fewest", "most", "window_ticks", "damage", "setup_script", "fade_script", "message", "escape_message", "fail_message"),
