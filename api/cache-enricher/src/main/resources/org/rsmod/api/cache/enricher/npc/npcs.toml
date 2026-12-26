@@ -51913,33 +51913,55 @@ examine = 'A bone specialist.'
 npc = 'zuma_teomat_vis'
 examine = 'A devout follower of Ranul.'
 
+# Renu's forms: the cache gives them no combat anims, so they take the adult quetzal's (vmq2_quetzal_noname).
 [[config]]
 npc = 'quetzal_child_green_noop'
 examine = 'A beautiful quetzal.'
+attack_anim = 10948
+defend_anim = 10945
+death_anim = 13230
 
 [[config]]
 npc = 'quetzal_child_green_feed'
 examine = 'A beautiful quetzal.'
+attack_anim = 10948
+defend_anim = 10945
+death_anim = 13230
 
 [[config]]
 npc = 'quetzal_child_green'
 examine = 'Your very own quetzal.'
+attack_anim = 10948
+defend_anim = 10945
+death_anim = 13230
 
 [[config]]
 npc = 'quetzal_child_orange'
 examine = 'Your very own quetzal.'
+attack_anim = 10948
+defend_anim = 10945
+death_anim = 13230
 
 [[config]]
 npc = 'quetzal_child_blue'
 examine = 'Your very own quetzal.'
+attack_anim = 10948
+defend_anim = 10945
+death_anim = 13230
 
 [[config]]
 npc = 'quetzal_child_cyan'
 examine = 'Your very own quetzal.'
+attack_anim = 10948
+defend_anim = 10945
+death_anim = 13230
 
 [[config]]
 npc = 'quetzal_child_green_orange'
 examine = 'Your very own quetzal.'
+attack_anim = 10948
+defend_anim = 10945
+death_anim = 13230
 
 [[config]]
 npc = 'pmoon_zuma_gates'

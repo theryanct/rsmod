@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.skillXpRate
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHILDREN_OF_THE_SUN
+import org.rsmod.content.quests.ethicallyacquiredantiquities.EthicallyAcquiredAntiquities
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise
@@ -205,7 +206,7 @@ class TwilightsPromisePartsTest {
                 talkAndClose("vmq2_ennius_inner_palace", closeAfter = 16, at = ENNIUS_INNER)
                 expectState(TwilightsPromise.KNIGHTS)
                 expectNotCarrying("vmq2_crest")
-                talk("vmq2_ennius_inner_palace", at = ENNIUS_INNER, options = listOf("I'd better get going."))
+                talk("vmq2_ennius_inner_palace", at = ENNIUS_INNER)
                 expectCarrying("vmq2_crest")
                 expectVarbit("vmq2_given_crest", 1)
                 server("the crest is lost") { it.inv.fillNulls() }
@@ -235,13 +236,50 @@ class TwilightsPromisePartsTest {
         )
 
     /**
+     * The ops around the quest with no Wiki text, each clicked once: the citizen's, Nelta's and both squires' Talk-to,
+     * the scrolls' Search under the Colosseum and both Renus' Pet (Authored lines).
+     */
+    @Test
+    fun GameTestState.`the citizen, nelta, the squires, the scrolls and renu answer`() =
+        runPlaythrough(
+            playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class) {
+                completeOtherQuest(CHILDREN_OF_THE_SUN)
+                forceState(TwilightsPromise.KNIGHTS)
+                standAt(CITIZEN, teleport = true)
+                talk("vmq2_citizen", at = CITIZEN)
+                expectHeard(TwilightsPromise.CITIZEN_LINE)
+                standAt(NELTA, teleport = true)
+                talk("varlamore_nelta_ranul_m_1", at = NELTA)
+                expectHeard(TwilightsPromise.NELTA_LINE)
+                standAt(SQUIRE_1, teleport = true)
+                talk("varlamore_squire_m_1", at = SQUIRE_1)
+                expectHeard(TwilightsPromise.SQUIRE_LINE)
+                standAt(SQUIRE_2, teleport = true)
+                talk("varlamore_squire_m_2", at = SQUIRE_2)
+                expectHeard(TwilightsPromise.SQUIRE_LINE)
+                standAt(SCROLLS, teleport = true)
+                locOp("dov_varrock_fallen_scrolls", "Search", near = SCROLLS, radius = 1)
+                expectMessage(TwilightsPromise.SCROLLS_LINE)
+                setVarbit("quetzal_fortis", TwilightsPromise.RENU_GREEN)
+                setVarbit("quetzal_teomat", 1)
+                standAt(RENU_FORTIS, teleport = true)
+                npcOp("quetzal_fortis", "Pet", at = RENU_FORTIS, expectDialogue = false)
+                expectMessage(TwilightsPromise.RENU_PET_LINE)
+                standAt(RENU_TEOMAT, teleport = true)
+                npcOp("quetzal_teomat", "Pet", at = RENU_TEOMAT, expectDialogue = false)
+                expectMessage(TwilightsPromise.RENU_PET_LINE)
+            }
+        )
+
+    /**
      * Every way back and forth, each clicked once after the quest: both Regulus Centos' and both Primios' Travel, Fortis'
      * Regulus' "Yes please.", and Renu both ways.
      */
     @Test
     fun GameTestState.`each travel goes where it says`() =
         runPlaythrough(
-            playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class) {
+            // The Fortis Regulus' Travel and talk are Ethically Acquired Antiquities'.
+            playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class, EthicallyAcquiredAntiquities::class) {
                 completeOtherQuest(CHILDREN_OF_THE_SUN)
                 forceState(TwilightsPromise.COMPLETE)
                 setVarbit("vmq2_first_travel", TwilightsPromise.FIRST_TRIP_DONE)
@@ -281,6 +319,11 @@ class TwilightsPromisePartsTest {
         val LETTER_CHEST = CoordGrid(1648, 3142, 2)
         val LETTER_CHEST_SIDE = CoordGrid(1648, 3143, 2)
         val CITIZEN = CoordGrid(1686, 3109, 0)
+        // The world's spawns, as op_new lists them.
+        val NELTA = CoordGrid(1700, 9491, 0)
+        val SQUIRE_1 = CoordGrid(1656, 3158, 0)
+        val SQUIRE_2 = CoordGrid(1661, 3145, 0)
+        val SCROLLS = CoordGrid(1825, 9489, 0)
         val CLAUDIA = CoordGrid(1682, 3104, 0)
         val ENNIUS_OUTER = CoordGrid(1687, 3141, 0)
         val ENNIUS_INNER = CoordGrid(1684, 3156, 0)

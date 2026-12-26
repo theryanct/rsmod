@@ -56,6 +56,42 @@ class BossStreakPrayerTest {
         check(prayer.protecting(npc) == null) { "stopped, still praying" }
     }
 
+    /**
+     * Wiki "Knight of Varlamore (Twilight's Promise)": "This is not the case with magic, where splashing an attack will not
+     * contribute to him changing styles." A magic hit of 0 neither counts nor breaks a row; a melee 0 still counts.
+     */
+    @Test
+    fun GameTestState.`a magic splash neither counts nor breaks the row`() = runGameTest {
+        val npc = anyNpc()
+        val prayer = BossStreakPrayer(SpecPrayerSwitch(4, emptyList()))
+        fun hit(type: HitType, damage: Int): Int = prayer.hit(npc, type, damage) { _, _ -> }
+        repeat(3) { hit(HitType.Magic, 6) }
+        repeat(5) { check(hit(HitType.Magic, 0) == 0) { "a splash did damage" } }
+        check(prayer.protecting(npc) == null) { "splashes counted: ${prayer.protecting(npc)}" }
+        hit(HitType.Magic, 6)
+        check(prayer.protecting(npc) == HitType.Magic) { "the 4th real magic hit didn't switch him" }
+        // A splash in a melee row doesn't break it either.
+        repeat(3) { hit(HitType.Melee, 4) }
+        hit(HitType.Magic, 0)
+        hit(HitType.Melee, 4)
+        check(prayer.protecting(npc) == HitType.Melee) { "a splash broke the melee row: ${prayer.protecting(npc)}" }
+    }
+
+    /** Each npc's row is his own: two players' Mezans count apart, and a despawned one loses his prayer. */
+    @Test
+    fun GameTestState.`two npcs count apart and a deleted one forgets`() = runGameTest {
+        val first = anyNpc()
+        val second = spawnNpc(SPOT.translate(3, 0), npcTypes.values.first { it.internalName == "tormented_demon_quest_1" })
+        val prayer = BossStreakPrayer(SpecPrayerSwitch(4, emptyList()))
+        repeat(3) { prayer.hit(first, HitType.Ranged, 2) { _, _ -> } }
+        repeat(3) { prayer.hit(second, HitType.Ranged, 2) { _, _ -> } }
+        check(prayer.protecting(first) == null && prayer.protecting(second) == null) { "one npc's hits counted for the other" }
+        prayer.hit(first, HitType.Ranged, 2) { _, _ -> }
+        check(prayer.protecting(first) == HitType.Ranged && prayer.protecting(second) == null) { "the switch spread" }
+        prayer.stop(first)
+        check(prayer.protecting(first) == null && prayer.protecting(second) == null) { "stop kept a prayer" }
+    }
+
     /** The default switch shows his overhead icon and says his line on a real npc. */
     @Test
     fun GameTestState.`the default switch shows on the npc`() = runGameTest {

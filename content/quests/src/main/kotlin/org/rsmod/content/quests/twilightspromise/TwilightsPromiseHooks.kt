@@ -1,7 +1,7 @@
 package org.rsmod.content.quests.twilightspromise
 
-// HOOK-owned locs: vmq2_temple_stairs_top, vmq2_temple_stairs_bottom, vmq2_temple_gate, vmq2_cothon_crate
-// HOOK-owned npcs: vmq2_citizen, quetzal_fortis, quetzal_teomat, vmq2_quetzal_keeper_varrock, vmq2_quetzal_varrock, vmq2_quetzal_fortis
+// HOOK-owned locs: vmq2_temple_stairs_top, vmq2_temple_stairs_bottom, vmq2_temple_gate, vmq2_cothon_crate, dov_varrock_fallen_scrolls
+// HOOK-owned npcs: vmq2_citizen, quetzal_fortis, quetzal_teomat, vmq2_quetzal_keeper_varrock, vmq2_quetzal_varrock, vmq2_quetzal_fortis, vmq2_citizen_vis, varlamore_nelta_ranul_m_1, varlamore_squire_m_1, varlamore_squire_m_2
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -10,6 +10,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.script.onOpNpc4
 import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -26,7 +27,12 @@ import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
+import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.CITIZEN_LINE
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.CULTISTS
+import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.NELTA_LINE
+import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.RENU_PET_LINE
+import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.SCROLLS_LINE
+import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.SQUIRE_LINE
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.CULTISTS_DONE
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.CULTIST_COUNT
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.FEED_RENU
@@ -131,6 +137,9 @@ constructor(
         onOpNpc3(TpNpcs.renu_fortis) { renu(fromTeomat = false) }
         onOpNpc1(TpNpcs.renu_teomat) { renu(fromTeomat = true) }
         onOpNpc3(TpNpcs.renu_teomat) { renu(fromTeomat = true) }
+        // Renu's Pet (Wiki "Renu": the op, no result quoted).
+        onOpNpc4(TpNpcs.renu_fortis) { petRenu() }
+        onOpNpc4(TpNpcs.renu_teomat) { petRenu() }
         // The cache map: tops at (1692, 3088) and (1692, 3084), bottoms at (1691, 9492) and (1691, 9480).
         onLocOpLabel(locTypes, TpLocs.temple_stairs_top, "Climb-down") {
             telejump(if (it.coords.z >= TEMPLE_NORTH_STAIRS_Z) CoordGrid(1694, 9492, 0) else CoordGrid(1694, 9480, 0))
@@ -148,6 +157,31 @@ constructor(
             unlocked = { state >= TO_CRYPT },
             onLocked = { runQuestSection(null, dialogue, "Attempting to open the gate in the temple basement before talking to Metzli") },
         )
+        bindOthers()
+    }
+
+    /**
+     * The other ops in Fortis' squares this quest builds on: the citizen's, Nelta's and the squires' Talk-to and the
+     * Colosseum scrolls' Search. The Wiki has no lines for any of them, so each says one line (Authored).
+     */
+    private fun ScriptContext.bindOthers() {
+        with(QuestTalk) {
+            // Authored (not Wiki).
+            default(npcTypes, TpNpcs.citizen_vis) { npc -> startDialogue(npc) { chatNpc(neutral, CITIZEN_LINE) } }
+            // Authored (not Wiki).
+            default(npcTypes, TpNpcs.nelta) { npc -> startDialogue(npc) { chatNpc(neutral, NELTA_LINE) } }
+            for (squire in TpNpcs.squires) {
+                // Authored (not Wiki).
+                default(npcTypes, squire) { npc -> startDialogue(npc) { chatNpc(neutral, SQUIRE_LINE) } }
+            }
+        }
+        // Authored (not Wiki).
+        onLocOpLabel(locTypes, TpLocs.fallen_scrolls, "Search") { mes(SCROLLS_LINE) }
+    }
+
+    /** Authored (not Wiki): the Wiki shows Renu being petted but quotes no message. */
+    private fun ProtectedAccess.petRenu() {
+        mes(RENU_PET_LINE)
     }
 
     /** After the spec's bind: the amulet used on either bazaar knight's base runs their talk (an op keys on the base). */

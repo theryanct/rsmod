@@ -89,7 +89,8 @@ class TwilightsPromisePlaythroughTest {
                 expectVarbit("vmq2_pub_knights", 1)
                 expectVarbit("vmq2_drunk_knight_vis", TwilightsPromise.AZALI_FOLLOWING)
                 standAt(TwilightsPromise.FOUNTAIN.translate(-1, 0), teleport = true)
-                talk("vmq2_knight_5_follower", scripted = true)
+                // Azali's live follower, by the fountain (not one staged where she first stood).
+                talk("vmq2_knight_5_follower", at = TwilightsPromise.FOUNTAIN, scripted = true)
                 expectVarbit("vmq2_drunk_knight_vis", TwilightsPromise.AZALI_AT_FOUNTAIN)
                 talk("vmq2_knight_5_fountain", at = AZALI_FOUNTAIN)
                 expectVarbit("vmq2_pub_knights", TwilightsPromise.TASK_DONE)

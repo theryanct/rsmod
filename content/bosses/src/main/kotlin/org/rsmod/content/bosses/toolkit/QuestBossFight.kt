@@ -14,6 +14,7 @@ import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcHuntRules
+import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.plugin.scripts.ScriptContext
@@ -110,6 +111,8 @@ public class QuestBossFight @Inject constructor(
                     onHit?.invoke(npc, hit)
                     if (npc.hitpoints - hit.damage <= 0) prayer.stop(npc)
                 }
+                // Despawned (TempSpawns: a re-talk, a logout, his time up): the count goes with him.
+                script.onEvent<NpcStateEvents.Delete> { prayer.stop(npc) }
             } else if (onHit != null) {
                 throw BossSpecException("boss spec $key has no [[forms]], hurt_by or prayer_switch: the quest registers its rule for hits itself")
             }

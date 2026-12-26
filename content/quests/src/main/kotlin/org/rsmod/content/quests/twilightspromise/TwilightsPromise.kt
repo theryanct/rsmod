@@ -5,6 +5,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.spec.QuestSpecRunner
 import org.rsmod.content.quests.framework.spec.QuestSpecs
@@ -98,6 +99,13 @@ constructor(private val spec: QuestSpecRunner, private val tp: TwilightsPromiseH
         const val RENU_FEED = 1
         const val RENU_GREEN = 2
 
+        /** Authored (not Wiki): the lines of the ops around the quest that the Wiki gives no text for (TwilightsPromiseHooks). */
+        const val CITIZEN_LINE = "Can't stop, I've shopping to do."
+        const val NELTA_LINE = "May Ranul guide you through the darkness."
+        const val SQUIRE_LINE = "One day I'll be a Knight of Varlamore, you'll see."
+        const val SCROLLS_LINE = "The scrolls are old and faded. You can't make anything out."
+        const val RENU_PET_LINE = "You pet Renu. She ruffles her feathers happily."
+
         /** Wiki: "Defeat the cultists"; the checklist and Quick guide: eight. */
         const val CULTIST_COUNT = 8
 
@@ -127,6 +135,8 @@ constructor(private val spec: QuestSpecRunner, private val tp: TwilightsPromiseH
                     rewards = s.rewards.lines,
                     scrollObj = { TpObjs.crest },
                     listRow = "quest_twilightspromise",
+                    // Done, the Varrock Regulus has had his first trip: Travel from then on.
+                    completionVars = listOf(CompletionVar({ TpVarBits.first_travel }, FIRST_TRIP_DONE)),
                 )
             }
     }
@@ -166,6 +176,8 @@ internal object TpNpcs : NpcReferences() {
     val mezan_combat = find("vmq2_knight_6_combat")
     val citizen = find("vmq2_citizen")
     val citizen_vis = find("vmq2_citizen_vis")
+    val nelta = find("varlamore_nelta_ranul_m_1")
+    val squires = listOf(find("varlamore_squire_m_1"), find("varlamore_squire_m_2"))
     val guard = find("vmq2_guard_1")
     val regulus_fortis = find("vmq2_quetzal_keeper_fortis")
     val regulus_varrock = find("vmq2_quetzal_keeper_varrock")
@@ -216,6 +228,7 @@ internal object TpLocs : LocReferences() {
     val temple_stairs_bottom = find("vmq2_temple_stairs_bottom")
     val temple_gate = find("vmq2_temple_gate")
     val cothon_crate = find("vmq2_cothon_crate")
+    val fallen_scrolls = find("dov_varrock_fallen_scrolls")
 }
 
 internal object TpObjs : ObjReferences() {
