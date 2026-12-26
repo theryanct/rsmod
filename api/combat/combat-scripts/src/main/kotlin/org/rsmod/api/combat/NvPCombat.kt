@@ -61,7 +61,7 @@ constructor(
             }
             actionDelay = mapClock + special.speed
             setAttackVars(target)
-            target.queueCombatRetaliate(npc)
+            if (special.retaliate) target.queueCombatRetaliate(npc)
             special.action(npc, target)
         }
     }

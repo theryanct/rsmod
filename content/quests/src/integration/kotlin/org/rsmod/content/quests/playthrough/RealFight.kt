@@ -82,6 +82,8 @@ internal class RealFight(
     private val react: (Npc) -> Boolean = { false },
     /** Eats below this many hitpoints; null: below half the maximum (every fight but those that pass one). */
     private val eatBelow: Int? = null,
+    /** Opt-in: eats below this many hitpoints this tick against [Npc] (a blast to come); null from it: [eatBelow]'s rule. */
+    private val eatBelowNow: ((Npc) -> Int?)? = null,
     /** A venom cure ("antivenom+": its 1- to 4-dose objs), drunk by the inventory click when venomed; null: none. */
     private val venomCure: String? = null,
     /**
@@ -181,7 +183,8 @@ internal class RealFight(
             val reacting = npc.isSlotAssigned && npc.hitpoints > 0 && react(npc)
             watch.ticked(busy = ticks < busyUntil || reacting)
             watch.checkStyle()
-            val hungry = if (eatBelow != null) now < eatBelow else now * 2 < player.baseHitpointsLvl
+            val below = eatBelowNow?.invoke(npc) ?: eatBelow
+            val hungry = if (below != null) now < below else now * 2 < player.baseHitpointsLvl
             if (hungry && ticks >= busyUntil && holds(food)) {
                 held(food, "Eat")
                 eaten++

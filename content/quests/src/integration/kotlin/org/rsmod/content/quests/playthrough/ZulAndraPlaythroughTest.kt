@@ -173,9 +173,9 @@ class ZulAndraPlaythroughTest {
         /** World spawn 0_34_47_17_48. */
         val HARCINQA = CoordGrid(2193, 3056, 0)
         /**
-         * Zul-Cheray's seat: the west-facing chair in her Wiki square (2204,3051 r=2). She sits facing west and never
-         * turns (cache), and the Wiki's centre is the hut's table, a tile no player reaches. The Sacrifice: his Wiki map
-         * (2210,3056).
+         * Zul-Cheray's seat: the only seat in her Wiki square (2204,3051 r=2); the centre is the hut's table, which no
+         * player reaches. Her sitting pose faces west (cache); the exact tile is our estimate. The Sacrifice: his Wiki
+         * map (2210,3056).
          */
         val CHERAY = CoordGrid(2202, 3051, 0)
         val VICTIM = CoordGrid(2210, 3056, 0)

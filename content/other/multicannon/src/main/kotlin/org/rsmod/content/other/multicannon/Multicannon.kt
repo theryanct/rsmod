@@ -561,6 +561,10 @@ public object CannonImmuneNpcs {
             "pmoon_boss_eclipse_moon",
             // Blood_Moon.infobox: immunecannon = Yes.
             "pmoon_boss_blood_moon",
+            // Vorkath.infobox: immunecannon = Yes (him, and the sleeping dragon he shows between fights).
+            "vorkath", "vorkath_sleeping",
+            // Zombified_spawn.infobox: immunecannon = Yes.
+            "vorkath_spawn",
         )
 
     public fun immune(npc: Npc): Boolean = npc.type.internalName in names || npc.visType.internalName in names
