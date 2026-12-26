@@ -459,5 +459,9 @@ op = "Search"
 when = ["state>=80"]
 then = ["hook:search_skeleton"]
 
+[rewards]
+# Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).
+lines = ["5 Quest Points", "80,000 Smithing experience", "60,000 Mining experience", "50,000 Agility experience", "50,000 Thieving experience", "Access to the Myths' Guild"]
+
 [test]
 start = [2918, 3146, 0]
