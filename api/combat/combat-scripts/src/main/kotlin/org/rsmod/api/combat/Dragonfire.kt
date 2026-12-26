@@ -335,8 +335,15 @@ constructor(
             }
             if (delay <= 0) off() else worldQueues.add(delay) { off() }
         }
-        target.combatPlayDefendAnim(types.objs, defendDelay)
+        // An anim's delay is at most 254 client cycles: a long flight (Galvek's from 21 tiles, 46 + 10 a tile) is capped
+        // there, the hit's time and damage unchanged (it threw before, and the attack ended with no target).
+        target.combatPlayDefendAnim(types.objs, minOf(defendDelay, MAX_DEFEND_DELAY))
         eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Typeless, damage))
+    }
+
+    public companion object {
+        /** The largest delay an anim takes (the engine refuses one above it). */
+        public const val MAX_DEFEND_DELAY: Int = 254
     }
 }
 

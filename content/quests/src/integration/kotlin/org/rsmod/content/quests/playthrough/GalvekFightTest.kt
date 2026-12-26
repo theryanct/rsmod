@@ -255,10 +255,12 @@ class GalvekFightTest {
                     val npc = galvek(scope)
                     val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
                     npc.hitpoints = npc.baseHitpointsLvl * WATER_PERCENT / 100
+                    // Their health held each tick: he attacks them throughout, and a death would end the dream.
+                    with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
                     BossSpecEngine.forceSpecial = "tsunami_south"
                     with(scope) { clickAttack(npc) }
                     var t = 0
-                    while (waves(scope).isEmpty() && t++ < WAIT_TICKS) scope.advance()
+                    while (waves(scope).isEmpty() && t++ < WAIT_TICKS) held(scope, player, 1)
                     val up = waves(scope)
                     check(up.isNotEmpty()) { "no wave in $WAIT_TICKS ticks; phase ${script.fightOf(npc)?.phase}" }
                     // Harmless in phase 4 (the bind does no damage): no bomb, so only a wave could hit them.
@@ -267,14 +269,14 @@ class GalvekFightTest {
                     with(scope) { player.moveGameClick(CoordGrid(column, FAR_Z, 2)) }
                     npc.hitpoints = npc.baseHitpointsLvl * EARTH_PERCENT / 100
                     t = 0
-                    while (script.fightOf(npc)?.phase != EARTH && t++ < WAIT_TICKS) scope.advance()
+                    while (script.fightOf(npc)?.phase != EARTH && t++ < WAIT_TICKS) held(scope, player, 1)
                     check(script.fightOf(npc)?.phase == EARTH) { "he never entered phase 4: ${script.fightOf(npc)?.phase}" }
-                    var hp = player.hitpoints
                     var worst = 0
                     repeat(WAVE_TICKS) {
+                        // Held before each tick, so the tick's drop is all its hits.
+                        with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
                         scope.advance()
-                        worst = maxOf(worst, hp - player.hitpoints)
-                        hp = player.hitpoints
+                        worst = maxOf(worst, HELD_HP - player.hitpoints)
                     }
                     BossSpecEngine.forceSpecial = null
                     println("GALVEK-WAVE-PHASE column $column, waves ${up.size}, left after phase 4 ${waves(scope).size}, largest drop $worst, player at ${player.coords}")
@@ -405,7 +407,9 @@ class GalvekFightTest {
                         PLAIN -> it.damage > PLAIN_MAX
                         BOMB -> it.damage != BOMB_ON_MAX && it.damage != BOMB_BESIDE_MIN
                         FIRE -> it.damage > DRAGONFIRE_MAX
-                        else -> false
+                        WAVE -> false
+                        // A typeless hit with no source of his: none in this phase.
+                        else -> true
                     }
                 }
             check(wrong.isEmpty()) { "hits off the Wiki's: $wrong; all hits ${heard.hits}" }
@@ -451,7 +455,8 @@ class GalvekFightTest {
                     val scope = checkNotNull(world)
                     val npc = galvek(scope)
                     with(scope) { clickAttack(npc) }
-                    scope.advance(ticks = FIGHT_TICKS)
+                    // Their health held: he attacks them throughout, and a death would end the dream before the relog.
+                    held(scope, player, FIGHT_TICKS)
                     npc.hitpoints = npc.baseHitpointsLvl * WIND_PERCENT / 100
                     // Stops attacking (a walk), as a player does before logging out.
                     walkTo(scope, player, LANDING)
@@ -496,7 +501,8 @@ class GalvekFightTest {
                     else -> error("no Reminisce on the pool: ${type.op.toList()}")
                 }
             }
-            scope.advance(ticks = WAIT_TICKS)
+            // The first player's health held: he attacks them while the second is at the pool.
+            held(scope, player, WAIT_TICKS)
             println("GALVEK-SECOND at ${other.coords}; first player at ${player.coords}, in the dream ${script.inDream(player)}")
             check(!script.inDream(other) && other.coords.level == 0) { "the second player got in: ${other.coords}" }
             check(script.fightOf(npc) != null && script.inDream(player)) { "the first player's fight ended" }
@@ -671,29 +677,80 @@ class GalvekFightTest {
             check(during.none { it.substringAfter(':') == "pull" || it.substringAfter(':') in GalvekScript.WAVES }) { "during the wave he used $during" }
         }
 
+    /**
+     * His dragonfire from the bow at the landing's rows (z 5711 and 5712, 22 and 21 from his edge): it lands, with no
+     * script error. Its flight there is past an anim's longest delay (254), which threw before and ended his attack.
+     */
+    @Test
+    fun GameTestState.`his dragonfire from the bow reaches the landing`() =
+        dream("his dragonfire at the landing") { scope, player, npc, script ->
+            for (z in LANDING_Z) {
+                with(scope) {
+                    player.clearInteraction()
+                    player.placeAt(CoordGrid(LANDING_X, z, DECK_LEVEL))
+                }
+                val typeless = ArrayList<Int>()
+                val seen = BossSpecEngine.fired.size
+                heard(player, npc, typeless) {
+                    BossSpecEngine.forceSpecial = "dragonfire"
+                    var t = 0
+                    while (BossSpecEngine.fired.drop(seen).none { it == "${GalvekScript.KEY}:dragonfire" } && t++ < WAIT_TICKS) {
+                        with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+                        scope.advance()
+                    }
+                    BossSpecEngine.forceSpecial = null
+                    // Its flight from 21-22 tiles, with room.
+                    repeat(SPEED * 2) {
+                        with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+                        scope.advance()
+                    }
+                }
+                val errors = ScriptErrors.seen()
+                println("GALVEK-FIRE-LANDING at $LANDING_X,$z: phase ${script.fightOf(npc)?.phase}, typeless hits $typeless; script errors ${errors.size}")
+                check(BossSpecEngine.fired.drop(seen).any { it == "${GalvekScript.KEY}:dragonfire" }) { "no dragonfire at $LANDING_X,$z in $WAIT_TICKS ticks" }
+                check(errors.isEmpty()) { "his dragonfire at $LANDING_X,$z: $errors" }
+                check(typeless.isNotEmpty()) { "his dragonfire at $LANDING_X,$z queued no hit" }
+            }
+        }
+
     /** Traps not yet armed (their warning still running) as he leaves phase 1 go without a blast: a player by one loses nothing to it. */
     @Test
     fun GameTestState.`traps not yet armed as phase 1 ends go without a blast`() =
         dream("his traps, then phase 2 at once") { scope, player, npc, script ->
             walkTo(scope, player, BY_TRAP)
             with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
-            val typeless = ArrayList<Int>()
-            heard(player, npc, typeless) {
+            // Each hit by its source (his dragonfire is typeless too, and comes in these ticks): a trap's blast would
+            // be none of his attacks'.
+            val bombTicks = HashSet<Int>()
+            val previous = CombatHooks.listener
+            val heard = HitsOn(previous, player, npc, { scope.mapClock.cycle }, { scope.mapClock.cycle in bombTicks }) { false }
+            CombatHooks.listener = heard
+            try {
                 with(scope) { clickAttack(npc) }
                 val f = forced(scope, npc, script, "traps") { it.trapsSet > 0 }
                 check(player.coords.chebyshevDistance(NEAR_TRAP) <= 1) { "not by the trap as it appeared: at ${player.coords}" }
                 val armedAt = f.traps.minOf { it.armedAt }
                 npc.hitpoints = npc.baseHitpointsLvl * WIND_PERCENT / 100
                 var t = 0
-                while (f.phase == 0 && t++ < WAIT_TICKS) scope.advance()
+                while (f.phase == 0 && t++ < WAIT_TICKS) {
+                    bombTicks += f.bombs.map { it.first }
+                    scope.advance()
+                }
                 val changedAt = scope.mapClock.cycle
                 println("GALVEK-TRAP-UNARMED phase ${f.phase + 1} at tick $changedAt, first trap armed at $armedAt; gone off ${f.trapsGoneOff}, hits ${f.trapHits}, left ${f.traps.size}")
                 check(changedAt < armedAt) { "the phase change came at $changedAt, after the traps armed at $armedAt: not the case this tests" }
                 check(f.traps.isEmpty()) { "traps left in phase 2: ${f.traps.map { it.centre }}" }
                 check(f.trapsGoneOff == 0 && f.trapHits == 0) { "unarmed traps went off: ${f.trapsGoneOff}, hits ${f.trapHits}" }
-                scope.advance(ticks = TRAP_OUT_TICKS)
+                repeat(TRAP_OUT_TICKS) {
+                    bombTicks += f.bombs.map { it.first }
+                    scope.advance()
+                }
+            } finally {
+                CombatHooks.listener = previous
             }
-            check(typeless.isEmpty()) { "typeless hits on the player by the unarmed traps: $typeless" }
+            val other = heard.hits.filter { it.source == OTHER }
+            println("GALVEK-TRAP-UNARMED hits ${heard.hits}")
+            check(other.isEmpty()) { "typeless hits on the player by none of his attacks (the unarmed traps): $other; all hits ${heard.hits}" }
         }
 
     /** After each phase move he attacks again by himself: the player stands, Auto Retaliate off, and never hits him. */
@@ -885,9 +942,10 @@ class GalvekFightTest {
 
     /**
      * Passes everything on to [next]; records each hit queued on [player]: its tick, type, damage, delay, his last
-     * special then, and its source by the tick. A typeless hit is a bomb's if a bomb landed that tick ([bombNow]; it
-     * queues its hit as it lands), else the wave's if a wave stood on the player's tile or the one before it in its
-     * column ([waveOn]: the sweep queues its hit as it steps over the player), else his (a dragonfire's).
+     * special then, and its source by the tick. A typeless hit is his dragonfire's if he breathed one that tick (its
+     * one hit, with a flight), else a bomb's if a bomb landed that tick ([bombNow]; it queues its hit as it lands),
+     * else the wave's if a wave stood on the player's tile or the one before it in its column ([waveOn]: the sweep
+     * queues its hit as it steps over the player), else none of these ([OTHER]).
      */
     private class HitsOn(
         private val next: CombatListener?,
@@ -904,15 +962,19 @@ class GalvekFightTest {
         val hits = ArrayList<Queued>()
         private var lastSpecial: String? = null
 
+        /** The tick a dragonfire of his was heard whose hit is not yet queued (each breath queues one, with a flight). */
+        private var fireOwedAt = -1
+
         override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
             next?.hitQueued(target, hit, delay)
             if (target !== player || hit.isFromPlayer) return
             val source =
                 when {
                     hit.type != HitType.Typeless -> PLAIN
+                    fireOwedAt == now() && delay > 0 -> FIRE.also { fireOwedAt = -1 }
                     bombNow() -> BOMB
                     waveOn() -> WAVE
-                    else -> FIRE
+                    else -> OTHER
                 }
             hits += Queued(now(), hit.type, hit.damage, delay, lastSpecial, source)
         }
@@ -931,7 +993,9 @@ class GalvekFightTest {
 
         override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
             next?.special(source, name, trigger)
-            if (source === boss) lastSpecial = name
+            if (source !== boss) return
+            lastSpecial = name
+            if (name.substringAfter(':') in GalvekScript.FIRES) fireOwedAt = now()
         }
     }
 
@@ -946,6 +1010,9 @@ class GalvekFightTest {
                     val scope = checkNotNull(world)
                     val npc = galvek(scope)
                     val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
+                    // He attacks a player who stands, from the start: health above his hits, so no death ends a test of
+                    // something else (each long wait holds it again: [held], [walkTo]).
+                    with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
                     try {
                         block(scope, player, npc, script)
                     } finally {
@@ -984,11 +1051,23 @@ class GalvekFightTest {
         return f
     }
 
-    private fun walkTo(scope: GameTestScope, player: Player, to: CoordGrid) {
+    /** [to] by a click and a walk; [hold]: their health held at [HELD_HP] each tick (he attacks a player who stands). */
+    private fun walkTo(scope: GameTestScope, player: Player, to: CoordGrid, hold: Boolean = true) {
         with(scope) { player.moveGameClick(to) }
         var t = 0
-        while (player.coords != to && t++ < WAIT_TICKS) scope.advance()
+        while (player.coords != to && t++ < WAIT_TICKS) {
+            if (hold) with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+            scope.advance()
+        }
         check(player.coords == to) { "never reached $to: at ${player.coords}" }
+    }
+
+    /** [ticks] ticks with [player]'s health held at [HELD_HP] each tick: no death of theirs ends what is under test. */
+    private fun held(scope: GameTestScope, player: Player, ticks: Int) {
+        repeat(ticks) {
+            with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+            scope.advance()
+        }
     }
 
     @Test
@@ -1436,6 +1515,7 @@ class GalvekFightTest {
         const val BOMB = "a bomb"
         const val WAVE = "the wave"
         const val FIRE = "his dragonfire"
+        const val OTHER = "none of his own"
         /** A bomb beside a player hits 57 (Dragon Slayer II): anything that high after his death is a bomb's or a wave's. */
         const val BOMB_BESIDE_MIN = 57
         /** By the trap at [NEAR_TRAP] (within one tile of it), on the line beside it, and back beside it. */
