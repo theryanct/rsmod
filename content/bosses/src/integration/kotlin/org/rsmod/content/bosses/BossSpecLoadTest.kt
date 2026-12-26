@@ -911,6 +911,24 @@ class BossSpecLoadTest {
         for ((body, why) in bad) check(why in problems(body)) { "expected '$why': '${problems(body)}' for\n$body" }
     }
 
+    /** A quest boss's far every_ticks aoe_target (opt-in): needs a land wait and its tiles marked, never splits. */
+    @Test
+    fun `a quest boss's every_ticks aoe_target needs a marked landing`() {
+        val text = QUEST_BOSS.replace("special = \"s\"\n", "projectile = \"x\"\n") + "\n[[specials]]\nname = \"s\"\ntrigger = { every_ticks = 12 }\neffect = \"aoe_target\"\n"
+        fun problems(params: String) = BossAttackRules.problems(BossSpecLoader.parseText("quest", text + "params = { $params }")).joinToString("; ")
+        val good = "count = 1, radius = 1, damage = [115, 115], edge_damage = [57, 57], land_ticks = 4, tile_spotanim = \"x\""
+        check(problems(good) == "") { problems(good) }
+        check(BossAttackRules.isFarEvery(BossSpecLoader.parseText("quest", text + "params = { $good }").specials.single()))
+        val bad =
+            mapOf(
+                good.replace("land_ticks = 4", "land_ticks = 0") to "needs land_ticks from 1",
+                good.replace(", tile_spotanim = \"x\"", "") to "needs tile_spotanim",
+                "$good, split = { count = 2, land_ticks = 2 }" to "can't split",
+                "$good, lands_after_death = true" to "can't split or land after his death",
+            )
+        for ((params, why) in bad) check(why in problems(params)) { "expected '$why': '${problems(params)}' for $params" }
+    }
+
     @Test
     fun `a scene that would never work is refused`() {
         val boss = QUEST_BOSS.replace("special = \"s\"\n", "projectile = \"x\"\n")

@@ -24,6 +24,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.map.CoordGrid
@@ -84,6 +85,52 @@ constructor(
 
     internal fun start(npc: Npc, spec: BossSpec, special: SpecSpecial, target: Player?): Unit =
         start(npc, PendingSpecial(spec, special, target))
+
+    /**
+     * His far `every_ticks` specials ([BossAttackRules.isFarEvery]), on each tick of his timer: at the player he fights,
+     * from any distance on his level, but not while that player is in a chat, a jump or a scene.
+     */
+    internal fun everyTicks(spec: BossSpec, npc: Npc) {
+        val target = (npc.interaction as? InteractionPlayer)?.target ?: return
+        if (npc.hitpoints <= 0 || !target.isValidTarget() || target.coords.level != npc.coords.level) return
+        if (target.isAccessProtected) return
+        for (special in spec.specials) {
+            if (!BossAttackRules.isFarEvery(special)) continue
+            val every = (special.trigger[BossAttackRules.EVERY_TICKS] as? Number)?.toInt() ?: continue
+            if (mapClock.cycle % every != 0) continue
+            throwFree(npc, spec, special, target)
+        }
+    }
+
+    /**
+     * A far `every_ticks` aoe_target: thrown at [target]'s tile without holding him, its tiles marked by `tile_spotanim`
+     * from the throw, landing after `land_ticks` on the world queue. Nothing lands once he is dead or gone, or [target]
+     * has left his level; a quest's boss hurts only [target].
+     */
+    private fun throwFree(npc: Npc, spec: BossSpec, special: SpecSpecial, target: Player) {
+        val p = special.params
+        val count = (p["count"] as? Number)?.toInt() ?: 3
+        val spread = (p["spread"] as? Number)?.toInt() ?: 2
+        val landTicks = (p["land_ticks"] as? Number)?.toInt() ?: AOE_LAND_TICKS
+        val from = target.coords
+        val landings = ArrayList<CoordGrid>()
+        if (p[AoeTarget.DISTINCT] == true) {
+            landings += AoeTarget.distinctLandings(from, count, spread, onFrom = true, exclude = emptySet()) { random.of(it) }
+        } else {
+            landings += from
+            repeat(count - 1) { landings += from.translate(random.of(-spread, spread), random.of(-spread, spread)) }
+        }
+        val run = PendingSpecial(spec, special, target).also { it.landings = landings; it.onWorld = true }
+        attacks.happens(spec, special, npc)
+        BossSpecEngine.recordThrow(landings.toList())
+        animNamed(npc, p["anim"])
+        (p["tile_spotanim"] as? String)?.let { name -> for (c in landings) worldRepo.spotanimMap(attacks.spot(name), c) }
+        later(landTicks) {
+            if (npc.hitpoints <= 0 || !npc.isSlotAssigned || target.coords.level != npc.coords.level) return@later
+            BossSpecEngine.aoeLandings++
+            strike(npc, landings, run)
+        }
+    }
 
     /** Mid-special (underground), or just surfaced. */
     internal fun isBusy(npc: Npc): Boolean = isRunning(npc) || mapClock.cycle < (relocateCooldown[npc] ?: 0)

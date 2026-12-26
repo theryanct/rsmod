@@ -786,17 +786,36 @@ public object BossAttackRules {
         return problems
     }
 
+    /**
+     * A quest boss's `every_ticks` special whose one effect is `aoe_target` (opt-in, 12-26): thrown at the player he fights from
+     * any distance, never holding him, and not while the player is in a chat, a jump or a scene ([BossDelayedSpecials.throwFree]).
+     */
+    public fun isFarEvery(special: SpecSpecial): Boolean = EVERY_TICKS in special.trigger && special.effect == "aoe_target"
+
+    /** What a far `every_ticks` aoe_target needs ([isFarEvery]): a warning on its tiles for all of `land_ticks`. */
+    private fun farEveryProblems(special: SpecSpecial): List<String> {
+        val problems = ArrayList<String>()
+        val p = special.params
+        if ((number(p, "land_ticks") ?: 0) < 1) problems += "every_ticks aoe_target needs land_ticks from 1: nobody could step away"
+        if (p["tile_spotanim"] !is String) problems += "every_ticks aoe_target needs tile_spotanim: its tiles are marked from the throw"
+        if (AoeTarget.split(p) != null || p[AoeTarget.LANDS_AFTER_DEATH] == true) problems += "every_ticks aoe_target can't split or land after his death"
+        return problems
+    }
+
     /** A special for as long as he fights next to the player ([BossSpecAttacks.beside]). */
     private fun besideProblems(spec: BossSpec, special: SpecSpecial): List<String> {
         val problems = ArrayList<String>()
         if ((number(special.trigger, EVERY_TICKS) ?: 0) < 1) problems += "every_ticks is a number from 1"
+        if (isFarEvery(special)) problems += farEveryProblems(special)
         if (special.trigger.size > 1) problems += "every_ticks can't go with another trigger"
         if (special.telegraphTicks > 0 || special.telegraphAnim != null || special.telegraphText != null) problems += "every_ticks can't be announced"
         if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
         if (spec.attacks.any { it.special == special.name }) problems += "every_ticks can't be an attack too"
         // His timer comes under the npc he is spawned as.
         if (spec.forms.isNotEmpty()) problems += "every_ticks can't go with [[forms]]"
-        special.effects.filter { it.effect !in BESIDE_EFFECTS }.mapTo(problems) { "effect ${it.effect} can't come every_ticks" }
+        if (!isFarEvery(special)) {
+            special.effects.filter { it.effect !in BESIDE_EFFECTS }.mapTo(problems) { "effect ${it.effect} can't come every_ticks" }
+        }
         return problems
     }
 

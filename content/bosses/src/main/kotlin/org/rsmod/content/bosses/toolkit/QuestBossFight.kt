@@ -69,7 +69,8 @@ public class QuestBossFight @Inject constructor(
             // The main npc too: the hunt finds a player by what that player sees, but goes after them by the npc in the world.
             for (type in attacks.allTypes(spec)) NpcHuntRules.setHunt(type.id, huntmodes.constant_ranged.id, tiles)
         }
-        if (spec.specials.any { "after_attacks" in it.trigger || BossAttackRules.SCENE_TICKS in it.trigger }) {
+        val farEvery = spec.specials.any { BossAttackRules.isFarEvery(it) }
+        if (farEvery || spec.specials.any { "after_attacks" in it.trigger || BossAttackRules.SCENE_TICKS in it.trigger }) {
             delayed.use(attacks)
             delayed.register(spec)
             delayed.run(script, attacks.npcType(spec))
@@ -86,6 +87,7 @@ public class QuestBossFight @Inject constructor(
             script.onAiTimer(type) {
                 orders.everyTick(spec, npc)
                 if (beside) attacks.beside(spec, npc)
+                if (farEvery) delayed.everyTicks(spec, npc)
             }
         }
         if (spec.forms.isNotEmpty()) {

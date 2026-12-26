@@ -579,6 +579,8 @@ constructor(
         val target = (npc.interaction as? InteractionPlayer)?.target ?: return
         if (npc.hitpoints <= 0 || !target.isValidTarget() || !NpcAttackChoosers.meleeReach(npc, target)) return
         for (special in spec.specials) {
+            // A far one ([BossAttackRules.isFarEvery]) is thrown by [BossDelayedSpecials.everyTicks].
+            if (BossAttackRules.isFarEvery(special)) continue
             val every = (special.trigger[BossAttackRules.EVERY_TICKS] as? Number)?.toInt() ?: continue
             if (npc.currentMapClock % every != 0) continue
             for (effect in special.effects) apply(effect, npc, target, damage = 0, BossAttackRules.sceneAttack(special))
