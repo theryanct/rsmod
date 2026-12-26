@@ -67,6 +67,7 @@ class InterruptionTest {
     @Test fun GameTestState.`the giant dwarf`() = sweep(GiantDwarfPlaythroughTest::class)
     @Test fun GameTestState.`the queen of thieves`() = sweep(QueenOfThievesPlaythroughTest::class)
     @Test fun GameTestState.`the tourist trap`() = sweep(TouristTrapPlaythroughTest::class)
+    @Test fun GameTestState.`twilights promise`() = sweep(TwilightsPromisePlaythroughTest::class)
     @Test
     fun GameTestState.`zogre flesh eaters`() =
         // The good portrait is drawn again from papyrus + charcoal on Sithik (a re-shown one is kept).

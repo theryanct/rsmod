@@ -149,6 +149,8 @@ constructor(
                 if (name !in said) throw QuestSpecException("$key: [speakers] '$name' says no line in ${spec.dialogue}.dialogue")
             }
         }
+        // Resume points: each marks line is said by its section, each from line exactly once.
+        QuestSpecs.resumeErrors(spec, bound.dialogue).firstOrNull()?.let { throw QuestSpecException("$key: $it") }
         // Resolve every name now: a typo fails the boot, not the first player to reach it.
         spec.requirements.quests.forEach { questDef(it) }
         spec.requirements.skills.forEach { stat(it.stat) }
@@ -275,6 +277,16 @@ constructor(
                         }
                     },
                 visibility = rules.visible.mapValues { (_, p) -> { test(bound, player, p) } },
+                // Resume points: forward only, so a replayed line never sets the stage back.
+                lines =
+                    rule.marks.mapValues { (_, actions) ->
+                        {
+                            for (a in actions) {
+                                val stage = a.substringAfter(':').toInt()
+                                if (player.questState(bound.quest) < stage) player.setQuestState(bound.quest, stage)
+                            }
+                        }
+                    },
             )
         val authored = rule.authored
         val section = rule.section
@@ -294,7 +306,7 @@ constructor(
                     chatNpc(mood, authored.text)
                 }
             } else if (section != null) {
-                runQuestSection(npc, bound.dialogue, section, hooks, bound.speakers)
+                runQuestSection(npc, bound.dialogue, section, hooks, bound.speakers, from = rule.from)
             }
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             if (consumed) {

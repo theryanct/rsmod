@@ -358,6 +358,7 @@ public object BossSpecFiles {
             "elvarg",
             "dad",
             "jungle_demon",
+            "mezan",
         )
 }
 

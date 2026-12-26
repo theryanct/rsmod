@@ -1,0 +1,550 @@
+# Twilight's Promise: moved to this spec from the quest's own Kotlin, as it played before (same stages, varbits, items
+# and xp). States are Quest Helper's vmq2; the end state 50 is the dbrow's. Kotlin parts (TwilightsPromiseHooks.kt):
+# the multinpc bases' ops, the Varrock Regulus Cento (his own Transcript page), the citizen's Pickpocket, the right
+# cothon crate (by its tile), the letter's Read, Renu, the temple's stairs and gate, Mezan's spar (a quest boss,
+# content/bosses/specs/mezan.toml), the knights' count and the cultists.
+
+schema_version = 5
+
+[quest]
+key = "twilights_promise"
+name = "Twilight's Promise"
+wiki_page = "Twilight's_Promise"
+varbit = "vmq2"
+complete = 50  # dbrow quest endstate (QH stops at 48)
+quest_points = 1
+scroll_obj = "vmq2_crest"
+dialogue = "twilights_promise"
+qh = "twilightspromise"
+hooks = ["spar", "bazaar_done", "cothon_done", "pub_done", "colosseum_done", "cultists_start", "cultists_resume", "letter_found", "any_follower"]
+# The knights' tasks, one step each (14 -> 16 -> 18 -> 20 -> 22, whichever is done first); Metzli starts the cultists
+# (44). Kotlin with no spec action: feeding Renu (36 -> 38) and the flight (38 -> 40), ops on a multinpc base; the
+# eighth cultist (44 -> 46).
+hook_states = { bazaar_done = [16, 18, 20, 22], cothon_done = [16, 18, 20, 22], pub_done = [16, 18, 20, 22], colosseum_done = [16, 18, 20, 22], cultists_start = [44], letter_found = [26], "kotlin:tp_renu" = ["36->38", "38->40"], "kotlin:tp_cultists" = ["44->46"] }
+
+[requirements]
+quests = ["Children of the Sun"]  # Wiki Quest details
+skills = []  # Wiki Quest details
+
+[items]
+required = ["vmq2_crest", "vmq2_amulet", "vmq2_incriminating_letter", "vmq2_quetzal_feed"]  # all quest-made
+
+[speakers]
+"Ennius Tullus" = "vmq2_ennius_vis"
+"Furia Tullus" = "vmq2_furia_vis"
+"Metzli, Teokan of Ranul" = "vmq2_metzli_vis"
+"Prince Itzla Arkan" = "vmq2_itzla_vis"
+"Servius, Teokan of Ralos" = "vmq2_servius_vis"
+"Regulus Cento" = "vmq2_quetzal_keeper_fortis"
+"Guard" = "vmq2_guard_1"
+
+# Ennius and Furia Tullus, in the Sunrise Palace: the start, the crest (12 -> 14), the Judgement (22 -> 24) and the
+# letter (28 -> 34).
+
+[[talk]]
+npcs = ["vmq2_ennius_vis", "vmq2_furia_vis"]
+
+[[talk.rules]]
+start = true
+when = ["state=0"]
+section = "Talking to either Ennius or Furia Tullus"
+after = [{ if = ["state=2"], do = ["set_state:4"] }]
+
+# 2: "Yes." started the quest and the chat was closed; "Talking to either again after starting the quest" picks it up
+# at the player's first line.
+[[talk.rules]]
+when = ["state=2"]
+section = "Talking to either Ennius or Furia Tullus"
+from = "Hey I recognise you two! You were part of the delegation to Varrock!"
+then = ["set_state:4"]
+
+[[talk.rules]]
+when = ["state in 4..10"]
+section = "Talking to either again"
+
+[[talk.rules]]
+when = ["state=12", "not_flag:vmq2_given_crest"]
+section = "Talking to the Tullus twins"
+after = [{ if = ["inv_space"], do = ["give:vmq2_crest", "set_flag:vmq2_given_crest", "set_state:14", "set_var:vmq2_drunk_knight_vis=1"] }]
+
+[[talk.rules]]
+when = ["state=12"]
+section = "Talking to either again before getting the crest"
+after = [{ if = ["inv_space"], do = ["give:vmq2_crest", "set_flag:vmq2_given_crest", "set_state:14", "set_var:vmq2_drunk_knight_vis=1"] }]
+
+[[talk.rules]]
+when = ["state in 14..20"]
+section = "Talking to either again (3)"
+after = [{ if = ["!carries:vmq2_crest", "inv_space"], do = ["give:vmq2_crest"] }]
+
+[[talk.rules]]
+when = ["state=22"]
+section = "Judgement"
+then = ["set_state:24"]
+
+[[talk.rules]]
+when = ["state=24"]
+section = "Talking to the twins again"
+
+# The letter found (26): "Talking to the Tullus twins" sends an unread letter back; read, the player names Velam (28),
+# the cutscene starts (30) and ends (32), and the chat ends at 34. A chat closed at 28, 30 or 32 picks up there (the
+# Transcript's "after starting the cutscene" / "after finishing the cutscene").
+[[talk.rules]]
+when = ["state=26"]
+section = "Talking to the Tullus twins (2)"
+marks = { "I found a letter to one of the knights. It seems that Velam is our traitor." = ["set_state:28"], "Velam, step forward." = ["set_state:30"], "You killed him!" = ["set_state:32"] }
+after = [{ if = ["state=32"], do = ["set_state:34"] }]
+
+# 28 also holds saves from before, when reading the letter set it.
+[[talk.rules]]
+when = ["state=28"]
+section = "Talking to the Tullus twins (2)"
+from = "I found a letter to one of the knights. It seems that Velam is our traitor."
+marks = { "Velam, step forward." = ["set_state:30"], "You killed him!" = ["set_state:32"] }
+then = ["set_state:34"]
+
+[[talk.rules]]
+when = ["state=30"]
+section = "Talking to the Tullus twins (2)"
+from = "Velam, step forward."
+marks = { "You killed him!" = ["set_state:32"] }
+then = ["set_state:34"]
+
+[[talk.rules]]
+when = ["state=32"]
+section = "Talking to the Tullus twins (2)"
+from = "You killed him!"
+then = ["set_state:34"]
+
+[[talk.rules]]
+when = ["state>=34"]
+section = "Talking to either again (4)"
+
+[talk.options]
+"Yes." = ["set_state:2"]
+
+[talk.conditions]
+"If the player has no inventory space:" = "!inv_space"
+"If the player lost the Varlamore crest:" = "!carries:vmq2_crest"
+"If the player hasn't read the incriminating letter:" = "not_flag:vmq2_message_read"
+
+# Metzli, Teokan of Ranul: in the temple (4 -> 6 -> 8), then in the Teomat's library (42 -> 44, the cultists).
+
+[[talk]]
+npcs = ["vmq2_metzli_vis"]
+
+[[talk.rules]]
+when = ["state=4"]
+section = "Talking to Metzli, Teokan of Ranul"
+after = [{ if = ["state=4"], do = ["set_state:6"] }]
+
+[[talk.rules]]
+when = ["state=6"]
+section = "Talking to Metzli before asking about Prince Itzla"
+
+[[talk.rules]]
+when = ["state in 8..10"]
+section = "Talking to Metzli again"
+
+[[talk.rules]]
+when = ["state in 12..40"]
+section = "Talking to Metzli before speaking to the prince"
+
+[[talk.rules]]
+when = ["state=42"]
+section = "Talking to Metzli"
+then = ["hook:cultists_start"]
+
+# 44, the battle left part-way: the prince's call from the end of "Talking to Metzli" again, then the next cultist.
+[[talk.rules]]
+when = ["state=44"]
+section = "Talking to Metzli"
+from = "{player}! I need you outside, now! We have a little bit of an issue!"
+then = ["hook:cultists_resume"]
+
+[talk.options]
+"I'm meant to be meeting Prince Itzla here." = ["set_state:8"]
+
+[talk.conditions]
+"If the player has completed The Garden of Death:" = "quest:The Garden of Death"
+"If the player has not completed The Garden of Death:" = "!quest:The Garden of Death"
+
+# Prince Itzla Arkan and Servius: in the crypt (8 -> 12), at the Teomat (40 -> 42), the cultists and the end.
+
+[[talk]]
+npcs = ["vmq2_itzla_vis", "vmq2_servius_vis"]
+
+[[talk.rules]]
+when = ["state in 8..10"]
+section = "Talking to Prince Itzla or Servius"
+then = ["set_state:12"]
+
+# The Teomat is west of x 1500 (the Fortis crypt is east of it).
+[[talk.rules]]
+when = ["state in 12..38", "at:1000,2900,1499,3400"]
+section = "Talking to Prince Itzla without speaking to Regulus"
+
+[[talk.rules]]
+when = ["state in 12..38"]
+section = "Talking to either again (2)"
+
+[[talk.rules]]
+when = ["state=40"]
+section = "Talking to Prince Itzla"
+then = ["set_state:42"]
+
+[[talk.rules]]
+when = ["state=42"]
+section = "Talking to Prince Itzla or Servius again"
+
+[[talk.rules]]
+when = ["state=44"]
+section = "Talking to Metzli"
+from = "{player}! I need you outside, now! We have a little bit of an issue!"
+then = ["hook:cultists_resume"]
+
+# 46 -> 48 once the guard has gone -> complete; a chat closed at 48 picks up where "Talking to Prince Itzla Arkan
+# after the guard leaves" does.
+[[talk.rules]]
+when = ["state=46"]
+section = "After defeating the cultists"
+marks = { "Well... this has been a bit of a mess." = ["set_state:48"] }
+then = ["complete"]
+
+[[talk.rules]]
+when = ["state=48"]
+section = "After defeating the cultists"
+from = "Well... this has been a bit of a mess."
+then = ["complete"]
+
+[[talk.rules]]
+when = ["state>=50"]
+section = "Talking to Prince Itzla Arkan"
+
+# The knights. Each task has its own cache varbit: 1 talked to (the crest shown), 2 its thing done, 3 reported; the
+# count of tasks reported moves vmq2 (hook:*_done).
+
+# Arrun and Claudia, in the bazaar: the citizen's stolen amulet (Pickpocket is Kotlin, on the citizen's base).
+[[talk]]
+npcs = ["vmq2_knight_1_vis", "vmq2_knight_2_vis"]
+use_items = ["vmq2_amulet"]
+
+[[talk.rules]]
+when = ["var:vmq2_bazaar_knights=0"]
+section = "Arrun and Claudia"
+after = [{ if = ["carries:vmq2_crest"], do = ["set_var:vmq2_bazaar_knights=1"] }]
+
+[[talk.rules]]
+when = ["var:vmq2_bazaar_knights>=1", "var:vmq2_bazaar_knights<=2"]
+section = "Talking to Arrun or Claudia after speaking to them once"
+after = [{ if = ["carries:vmq2_amulet"], do = ["take:vmq2_amulet", "hook:bazaar_done"] }]
+
+[[talk.rules]]
+when = ["var:vmq2_bazaar_knights=3"]
+section = "Talking to either again after giving the amulet"
+
+[talk.conditions]
+"If the player does not have the Varlamore crest:" = "!carries:vmq2_crest"
+"If the player has the Varlamore crest:" = "carries:vmq2_crest"
+"If the player does not have the amulet:" = "!carries:vmq2_amulet"
+"If the player has the amulet:" = "carries:vmq2_amulet"
+
+# Nel, at the cothon: the weapons crate.
+[[talk]]
+npcs = ["vmq2_knight_3_vis"]
+
+[[talk.rules]]
+when = ["var:vmq2_cothon_knight=0"]
+section = "Nel"
+after = [{ if = ["carries:vmq2_crest"], do = ["set_var:vmq2_cothon_knight=1"] }]
+
+[[talk.rules]]
+when = ["var:vmq2_cothon_knight=1"]
+section = "Talking to Nel after speaking to her once"
+
+[[talk.rules]]
+when = ["var:vmq2_cothon_knight=2"]
+section = "Talking to Nel after speaking to her once"
+then = ["hook:cothon_done"]
+
+[[talk.rules]]
+when = ["var:vmq2_cothon_knight=3"]
+section = "Talking to her again after finding the crate"
+
+[talk.conditions]
+"If the player does not have the Varlamore crest:" = "!carries:vmq2_crest"
+"If the player has the Varlamore crest:" = "carries:vmq2_crest"
+"If the player did not find the weapons crate:" = "var:vmq2_cothon_knight<2"
+"If the player found the weapons crate:" = "var:vmq2_cothon_knight>=2"
+
+# The cothon's stacks of crates (the single crates are Kotlin: the right one is known by its tile).
+[[interact]]
+loc = "vmq2_cothon_crates"
+op = "Search"
+
+[[interact.rules]]
+when = ["var:vmq2_cothon_knight>=2"]
+section = "Searching any crates after Nel's work is done"
+
+[[interact.rules]]
+when = ["var:vmq2_cothon_knight=0"]
+section = "Searching the correct crate before talking to Nel"
+
+[[interact.rules]]
+when = []
+section = "Searching incorrect crates"
+
+# Velam and Azali, at the pub: Azali follows the player to the fountain east of the gates.
+[[followers]]
+key = "tp_azali"
+npc = "vmq2_knight_5_follower"
+when = ["var:vmq2_pub_knights=1", "var:vmq2_drunk_knight_vis=2"]
+
+[[talk]]
+npcs = ["vmq2_knight_4_vis"]
+
+[[talk.rules]]
+when = ["var:vmq2_pub_knights=0"]
+section = "Velam and Azali"
+after = [{ if = ["carries:vmq2_crest", "!hook:any_follower"], do = ["set_var:vmq2_pub_knights=1", "set_var:vmq2_drunk_knight_vis=2", "follow:tp_azali"] }]
+
+[[talk.rules]]
+when = ["var:vmq2_pub_knights=1"]
+section = "Talking to Velam while Azali is following"
+after = [{ if = ["!follower:tp_azali"], do = ["follow:tp_azali"] }]
+
+[[talk.rules]]
+when = ["var:vmq2_pub_knights=2"]
+section = "Talking to Velam while Azali is following"
+
+[[talk.rules]]
+when = ["var:vmq2_pub_knights=3"]
+section = "Talking to Velam after Azali sobered up"
+
+[talk.conditions]
+"If the player does not have the Varlamore crest:" = "!carries:vmq2_crest"
+"If the player has the Varlamore crest:" = "carries:vmq2_crest"
+"If the player already has a follower:" = "hook:any_follower"
+"If the player does not have a follower:" = "!hook:any_follower"
+
+[[talk]]
+npcs = ["vmq2_knight_5_drunk"]
+
+[[talk.rules]]
+when = ["var:vmq2_pub_knights=0"]
+section = "Velam and Azali"
+after = [{ if = ["carries:vmq2_crest", "!hook:any_follower"], do = ["set_var:vmq2_pub_knights=1", "set_var:vmq2_drunk_knight_vis=2", "follow:tp_azali"] }]
+
+# Quest Helper: the fountain (1757, 3069); she sobers up within 3 tiles of it, and the task is done.
+[[talk.rules]]
+when = ["at:1754,3066,1760,3072,0"]
+section = "After leading Azali to the fountain"
+then = ["unfollow:tp_azali", "set_var:vmq2_drunk_knight_vis=3", "set_var:vmq2_pub_knights=2", "hook:pub_done"]
+
+[[talk.rules]]
+when = []
+section = "Talking to Azali while she's following you"
+
+[talk.conditions]
+"If the player does not have the Varlamore crest:" = "!carries:vmq2_crest"
+"If the player has the Varlamore crest:" = "carries:vmq2_crest"
+"If the player already has a follower:" = "hook:any_follower"
+"If the player does not have a follower:" = "!hook:any_follower"
+
+[[talk]]
+npcs = ["vmq2_knight_5_vis"]
+
+[[talk.rules]]
+when = ["var:vmq2_pub_knights=2"]
+section = "After leading Azali to the fountain"
+then = ["hook:pub_done"]
+
+[[talk.rules]]
+when = []
+section = "Talking to Azali after sobering up"
+
+# Mezan, at the Colosseum: his spar in the training room (hook:spar; his kill sets 2).
+[[talk]]
+npcs = ["vmq2_knight_6_vis"]
+
+[[talk.rules]]
+when = ["var:vmq2_colosseum_knight=0"]
+section = "Mezan"
+after = [{ if = ["carries:vmq2_crest", "var:vmq2_colosseum_knight=0"], do = ["set_var:vmq2_colosseum_knight=1"] }]
+
+[[talk.rules]]
+when = ["var:vmq2_colosseum_knight=1"]
+section = "Talking to Mezan again"
+
+[[talk.rules]]
+when = ["var:vmq2_colosseum_knight=2"]
+section = "After defeating Mezan"
+then = ["hook:colosseum_done"]
+
+[[talk.rules]]
+when = ["var:vmq2_colosseum_knight=3"]
+section = "Talking to Mezan after he agrees to return to the palace"
+
+[talk.options]
+"I'm ready. Let's do this." = ["set_var:vmq2_colosseum_knight=1", "hook:spar"]
+
+[talk.conditions]
+"If the player does not have the Varlamore crest:" = "!carries:vmq2_crest"
+"If the player has the Varlamore crest:" = "carries:vmq2_crest"
+
+# The Colosseum: its entrance and the lobby's stairs (beside colosseum_exit_lobby 1796, 9506 and the entrance 1796,
+# 3106).
+[[interact]]
+loc = "colosseum_entrance_outside"
+op = "Enter"
+
+[[interact.rules]]
+when = []
+then = ["tele:1798,9506,0"]
+
+[[interact]]
+loc = "colosseum_exit_lobby"
+op = "Exit"
+
+[[interact.rules]]
+when = []
+then = ["tele:1795,3103,0"]
+
+# The Kualti Headquarters: Velam's chest holds the letter (the Wiki: one of two at random; here always his).
+[[interact]]
+loc = "vmq2_knight_4_chest"
+op = "Open"
+
+[[interact.rules]]
+when = ["state in 24..49"]
+section = "Searching the correct chest"
+after = [{ if = ["!carries:vmq2_incriminating_letter", "inv_space"], do = ["give:vmq2_incriminating_letter", "hook:letter_found"] }]
+
+[[interact.rules]]
+when = []
+section = "Searching a wrong chest, or the correct chest before and after the quest"
+
+[interact.conditions]
+"If the player is already holding the letter:" = "carries:vmq2_incriminating_letter"
+"If the player has no inventory space:" = "!inv_space"
+
+[[interact]]
+loc = "vmq2_knight_1_chest"
+op = "Open"
+
+[[interact.rules]]
+when = []
+section = "Searching a wrong chest, or the correct chest before and after the quest"
+
+[[interact]]
+loc = "vmq2_knight_2_chest"
+op = "Open"
+
+[[interact.rules]]
+when = []
+section = "Searching a wrong chest, or the correct chest before and after the quest"
+
+[[interact]]
+loc = "vmq2_knight_3_chest"
+op = "Open"
+
+[[interact.rules]]
+when = []
+section = "Searching a wrong chest, or the correct chest before and after the quest"
+
+[[interact]]
+loc = "vmq2_knight_5_chest"
+op = "Open"
+
+[[interact.rules]]
+when = []
+section = "Searching a wrong chest, or the correct chest before and after the quest"
+
+[[interact]]
+loc = "vmq2_knight_6_chest"
+op = "Open"
+
+[[interact.rules]]
+when = []
+section = "Searching a wrong chest, or the correct chest before and after the quest"
+
+# Regulus Cento at Fortis: Renu and the quetzal feed (34 -> 36), and his trip back to Varrock (Wiki: Regulus Cento's
+# Varrock map, 3281, 3413).
+[[talk]]
+npcs = ["vmq2_quetzal_keeper_fortis"]
+
+[[talk.rules]]
+when = ["state=34"]
+section = "Talking to Regulus"
+after = [{ if = ["state=36", "inv_space", "!carries:vmq2_quetzal_feed"], do = ["give:vmq2_quetzal_feed"] }]
+
+[[talk.rules]]
+when = ["state=36"]
+section = "Talking to Regulus again"
+after = [{ if = ["inv_space", "!carries:vmq2_quetzal_feed"], do = ["give:vmq2_quetzal_feed"] }]
+
+[[talk.rules]]
+when = ["state in 38..49"]
+section = "Talking to Regulus after feeding Renu"
+
+[talk.options]
+"Yes please." = ["tele:3281,3413,0"]
+"I was told to ask you about getting to the Teomat." = ["set_state:36", "set_var:quetzal_fortis=1"]
+"I'd like to change Renu's appearance." = ["mes:Renu's appearance can't be changed yet."]  # Authored (not Wiki).
+
+[talk.visible]
+"I was told to ask you about getting to the Teomat." = "state in 34..36"
+
+[talk.conditions]
+"If the player has no inventory space:" = "!inv_space"
+"If the player has inventory space:" = "inv_space"
+"If the player has the Quetzal feed in their inventory:" = "carries:vmq2_quetzal_feed"
+"If the player does not have the Quetzal feed in their inventory:" = "!carries:vmq2_quetzal_feed"
+
+# Bound by TwilightsPromiseHooks.kt.
+[[external]]
+loc = "vmq2_temple_stairs_top"
+owner = "TwilightsPromiseHooks"
+op = "Climb-down"
+
+[[external]]
+loc = "vmq2_temple_stairs_bottom"
+owner = "TwilightsPromiseHooks"
+op = "Climb-up"
+
+[[external]]
+loc = "vmq2_temple_gate"
+owner = "TwilightsPromiseHooks"
+
+[[external]]
+loc = "vmq2_cothon_crate"
+owner = "TwilightsPromiseHooks"
+op = "Search"
+
+[[external]]
+npc = "vmq2_citizen"
+owner = "TwilightsPromiseHooks"
+op = "Pickpocket"
+
+[[external]]
+npc = "quetzal_fortis"
+owner = "TwilightsPromiseHooks"
+
+[[external]]
+npc = "quetzal_teomat"
+owner = "TwilightsPromiseHooks"
+
+[[external]]
+npc = "vmq2_quetzal_keeper_varrock"
+owner = "TwilightsPromiseHooks"
+
+[[external]]
+npc = "vmq2_quetzal_varrock"
+owner = "TwilightsPromiseHooks"
+
+[rewards]
+lines = ["3,000 Thieving XP", "Access to the Quetzal Transport System", "The Civitas illa Fortis Teleport spell"]
+xp = [{ stat = "thieving", amount = 3000 }]
+
+[test]
+start = [1687, 3140, 0]

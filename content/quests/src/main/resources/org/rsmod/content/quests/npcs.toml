@@ -3662,3 +3662,93 @@ coords = '0_55_51_44_30'
 [[spawn]]
 npc = 'ent_totems_intro_child'
 coords = '0_21_52_22_41'
+
+# Twilight's Promise: the multinpc bases, each shown by its cache varbit (vmq2 unless noted).
+# Wiki maps: Ennius 1687,3141, Furia 1686,3142 (outer palace, 0-4); Quest Helper 1684,3156 (inner palace, 12-38).
+[[spawn]]
+npc = 'vmq2_ennius_outer_palace'
+coords = '0_26_49_23_5'
+
+[[spawn]]
+npc = 'vmq2_furia_outer_palace'
+coords = '0_26_49_22_6'
+
+[[spawn]]
+npc = 'vmq2_ennius_inner_palace'
+coords = '0_26_49_20_20'
+
+[[spawn]]
+npc = 'vmq2_furia_inner_palace'
+coords = '0_26_49_19_20'
+
+# Metzli in the temple (Quest Helper 1697,3087; 4-8).
+[[spawn]]
+npc = 'vmq2_metzli_fortis'
+coords = '0_26_48_33_15'
+
+# Prince Itzla and Servius in the crypt (Quest Helper 1685,9514; 8-12).
+[[spawn]]
+npc = 'vmq2_itzla_fortis'
+coords = '0_26_148_21_42'
+
+[[spawn]]
+npc = 'vmq2_servius_fortis'
+coords = '0_26_148_23_42'
+
+# The knights (14-22). Wiki maps: Arrun 1683,3105, Claudia 1682,3104, Nel 1747,3119, Velam 1722,3074,
+# Azali 1721,3075 (vmq2_drunk_knight_vis 1), Mezan 1804,9522. The citizen 1686,3109 (0-22).
+[[spawn]]
+npc = 'vmq2_knight_1_bazaar'
+coords = '0_26_48_19_33'
+
+[[spawn]]
+npc = 'vmq2_knight_2_bazaar'
+coords = '0_26_48_18_32'
+
+[[spawn]]
+npc = 'vmq2_citizen'
+coords = '0_26_48_22_37'
+
+[[spawn]]
+npc = 'vmq2_knight_3_cothon'
+coords = '0_27_48_19_47'
+
+[[spawn]]
+npc = 'vmq2_knight_4_pub'
+coords = '0_26_48_58_2'
+
+[[spawn]]
+npc = 'vmq2_knight_5_pub'
+coords = '0_26_48_57_3'
+
+# Azali at the fountain (Quest Helper 1756,3069; vmq2_drunk_knight_vis 3).
+[[spawn]]
+npc = 'vmq2_knight_5_fountain'
+coords = '0_27_47_28_61'
+
+[[spawn]]
+npc = 'vmq2_knight_6_colosseum'
+coords = '0_28_148_12_50'
+
+# The Teomat (24-44; the Prince by vmq3_itzla_vis). Wiki: Servius 1451,3172; Quest Helper: Itzla 1454,3173,
+# Metzli 1448,3196.
+[[spawn]]
+npc = 'vmq2_servius_teomat'
+coords = '0_22_49_43_36'
+
+[[spawn]]
+npc = 'vmq2_itzla_teomat'
+coords = '0_22_49_46_37'
+
+[[spawn]]
+npc = 'vmq2_metzli_teomat'
+coords = '0_22_49_40_60'
+
+# Renu (quetzal_fortis / quetzal_teomat): Quest Helper 1697,3142; beside the Teomat landing (Wiki 1437,3169).
+[[spawn]]
+npc = 'quetzal_fortis'
+coords = '0_26_49_33_6'
+
+[[spawn]]
+npc = 'quetzal_teomat'
+coords = '0_22_49_30_35'
