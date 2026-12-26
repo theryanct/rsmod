@@ -489,6 +489,14 @@ public object DragonfireRules {
     public fun familyMaxHit(family: String, shield: Boolean, prayer: Boolean, regularAntifire: Boolean, superAntifire: Boolean): Int =
         maxHitOf(DragonfireData.byFamily.getValue(family), shield, prayer, regularAntifire, superAntifire)
 
+    /** Why a dragonfire.tsv row of [npc] naming [family] is refused at load; null: it is fine. */
+    public fun rowProblem(npc: String, family: String): String? =
+        when {
+            family == "vorkath" -> "dragonfire.tsv: $npc: the vorkath family is named by a boss spec with its own anim, not by a row"
+            family !in DragonfireData.byFamily -> "dragonfire.tsv: unknown family '$family' for $npc"
+            else -> null
+        }
+
     private fun maxHitOf(family: Dragonfire.Family, shield: Boolean, prayer: Boolean, regularAntifire: Boolean, superAntifire: Boolean): Int {
         val antifire =
             when {
@@ -579,8 +587,8 @@ internal object DragonfireData {
 
     val families: Map<String, Dragonfire.Family> by lazy {
         names.mapValues { (npc, family) ->
-            if (family == "vorkath") error("dragonfire.tsv: $npc: the vorkath family is named by a boss spec with its own anim, not by a row")
-            byFamily[family] ?: error("dragonfire.tsv: unknown family '$family' for $npc")
+            DragonfireRules.rowProblem(npc, family)?.let(::error)
+            byFamily.getValue(family)
         }
     }
 }

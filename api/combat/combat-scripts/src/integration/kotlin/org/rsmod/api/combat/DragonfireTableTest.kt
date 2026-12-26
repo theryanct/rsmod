@@ -52,6 +52,15 @@ class DragonfireTableTest {
         assertEquals(listOf("elvarg", "nzone_elvarg_normal", "nzone_elvarg_hard", "elvarg_alive"), elvarg)
     }
 
+    /** A dragonfire.tsv row naming the vorkath family is refused at load (his spec names it, with his own anim). */
+    @Test
+    fun `a table row naming vorkath is refused`() {
+        val refused = DragonfireRules.rowProblem("some_dragon", "vorkath")
+        assertEquals(true, refused?.contains("named by a boss spec"), "refusal: $refused")
+        assertEquals(true, DragonfireRules.rowProblem("some_dragon", "nofamily")?.contains("unknown family"))
+        assertEquals(null, DragonfireRules.rowProblem("some_dragon", "chromatic"))
+    }
+
     /**
      * Wiki "Dragonfire/Vorkath", every row: shield, wyvern shield, Protect from Magic, antifire, super antifire, and the
      * max hit for a player who failed the accuracy roll and one who won it.

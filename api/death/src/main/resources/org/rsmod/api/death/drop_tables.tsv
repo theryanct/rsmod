@@ -11025,7 +11025,7 @@ shared	muspahrestore
 main	3026	2	3	0	1	9	# 3dose2restore (super restore)
 main	139	2	3	0	1	9	# 3doseprayerrestore
 
-table	8061	# Vorkath (Wiki drops, imported 12-26 by tools/drop-tables/wiki_drops_to_tsv.py and fixed by hand: Vorkath's head, the torstol and snapdragon seeds of the main table; two rolls of the main table, the tertiary once; clue: clue_drops.tsv; pet: pets.tsv; the 50th-kill head is not built)
+table	8061	# Vorkath (Wiki drops, imported 12-26 by tools/drop-tables/wiki_drops_to_tsv.py and fixed by hand: Vorkath's head, the torstol and snapdragon seeds of the main table; two rolls of the main table, the tertiary once; clue: clue_drops.tsv; pet: pets.tsv; the 50th-kill head: content/bosses VorkathHead.kt)
 rolls	2
 always	22124	2	2	0	# dragon_bones_superior
 always	1751	2	2	0	# dragonhide_blue

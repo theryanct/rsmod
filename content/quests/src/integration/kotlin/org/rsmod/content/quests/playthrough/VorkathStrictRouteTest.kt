@@ -112,6 +112,7 @@ class VorkathStrictRouteTest {
                             safe = { his.phase == VorkathScript.Phase.Zombie },
                             react = dodge::react,
                             eatBelow = EAT_BELOW,
+                            eatBelowNow = { dodge.eatBelow() },
                             venomCure = VENOM_CURE,
                         ) { "VORKATH ${dodge.story()}" }
                     dodge.antifire = {
@@ -159,6 +160,8 @@ class VorkathStrictRouteTest {
      */
     @Test
     fun GameTestState.`after a death in his crater the boat and the chunks take the player back to him asleep`() {
+        // Strict loads the boss toolkit, its travel claim and the world spawns (Torfinn on the docks).
+        PlaythroughMode.strict = true
         var world: GameTestScope? = null
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, VorkathMultiwayScript::class) {
@@ -204,6 +207,7 @@ class VorkathStrictRouteTest {
      */
     @Test
     fun GameTestState.`in the quest before its own vorkath the chunks refuse the player, after it they let them in`() {
+        PlaythroughMode.strict = true
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, VorkathMultiwayScript::class) {
                 standAt(RELLEKKA, teleport = true)
@@ -257,6 +261,7 @@ class VorkathStrictRouteTest {
      */
     @Test
     fun GameTestState.`torfinn's talk is the quest's while it wants him and the boat's otherwise`() {
+        PlaythroughMode.strict = true
         var world: GameTestScope? = null
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
@@ -436,17 +441,29 @@ class VorkathStrictRouteTest {
             return hold("acid")
         }
 
-        /** Crumble Undead on the spawn while it lives (the player is frozen meanwhile). */
+        /** The tick of the last Crumble Undead cast on each spawn. */
+        private val castAt = java.util.IdentityHashMap<Npc, Int>()
+
+        /**
+         * Crumble Undead on the spawn while it lives (the player is frozen meanwhile): once a spawn, whatever the player
+         * was doing (the Attack on him still runs when the spawn comes), and again only if it didn't land.
+         */
         private fun spawn(): Boolean {
             val p = scope.player
             val spawn = his.spawn?.takeIf { it.isSlotAssigned && it.hitpoints > 0 } ?: return hold("spawn")
-            if (p.interaction == null && !p.isDelayed) {
+            val last = castAt[spawn]
+            val again = last != null && spawn !in landed && ticks - last > RECAST_TICKS
+            if ((last == null || again) && !p.isDelayed) {
                 spawn.infoProtocol = ShownNpcInfo
                 casts++
+                castAt[spawn] = ticks
                 with(scope) { p.castOnNpc(spawn, crumble) }
             }
             return hold("spawn")
         }
+
+        /** A spawn is up: eat above what its blast can take (Wiki: up to 60). */
+        fun eatBelow(): Int? = if (his.spawn?.let { it.isSlotAssigned && it.hitpoints > 0 } == true) SPAWN_BLAST_MAX + 1 else null
 
         /** The clean floor tile nearest the player that passes [also], in the crossbow's reach of him first. */
         private fun pick(also: (CoordGrid) -> Boolean): CoordGrid? {
@@ -502,6 +519,10 @@ class VorkathStrictRouteTest {
             const val ANTIFIRE_AGAIN = 500
             /** Crumble Undead's flight across the crater and its hit's landing, with room. */
             const val CRUMBLE_FLIGHT = 6
+            /** A cast that hasn't landed by then missed (its flight, and the cast's own delay). */
+            const val RECAST_TICKS = CRUMBLE_FLIGHT + 2
+            /** Wiki: the spawn's blast "can deal up to 60 damage" (VorkathScript.EXPLOSION_MAX). */
+            const val SPAWN_BLAST_MAX = VorkathScript.EXPLOSION_MAX
         }
     }
 

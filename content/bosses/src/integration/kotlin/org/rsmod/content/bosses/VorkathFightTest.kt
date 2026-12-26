@@ -22,6 +22,7 @@ import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.KillCounts
 import org.rsmod.api.death.NpcDropsEvent
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.death.plugin.PlayerDeathScript
@@ -45,10 +46,12 @@ import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.spells.events.SpellHitEvent
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossHookEvent
 import org.rsmod.content.bosses.toolkit.BossMovesScript
+import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.bosses.vorkath.VorkathHeadScript
@@ -92,6 +95,7 @@ class VorkathFightTest {
         val hitModifier: NpcHitModifier,
         val collision: CollisionFlagMap,
         val objRepo: ObjRepository,
+        val attacks: BossSpecAttacks,
     )
 
     /**
@@ -402,6 +406,31 @@ class VorkathFightTest {
             }
         }
 
+    /**
+     * Dragon Slayer II's Vorkath (vorkath_quest) is "Vorkath" too, so his kill would count under the boss's name: it
+     * stays out of the kill count (the 50th-kill head reads it), while the boss's own kill counts.
+     */
+    @Test
+    fun GameTestState.`the quest's vorkath is not one of his kills`() =
+        fightTest(VorkathHeadScript::class) { deps ->
+            val boss = enter(deps)
+            val questForm = npcTypes.values.first { it.internalName == VorkathHeadScript.QUEST_FORM }
+            check(questForm.name == boss.type.name) { "the quest's form is ${questForm.name}, his ${boss.type.name}: no shared count to keep apart" }
+            check(!KillCounts.counted(Npc(questForm, STAND))) { "the quest's Vorkath counts as one of his kills" }
+            check(KillCounts.counted(boss)) { "his own kill doesn't count" }
+        }
+
+    /** A `family` is for an npc not in dragonfire.tsv: his spec on an npc with a row (Elvarg) is refused at load. */
+    @Test
+    fun GameTestState.`a dragonfire family on an npc already in the table is refused`() =
+        fightTest { deps ->
+            val spec = BossSpecLoader.load(VorkathScript.KEY)
+            deps.attacks.check(spec)
+            val onElvarg = spec.copy(npc = spec.npc.copy(main = "elvarg"))
+            val refused = runCatching { deps.attacks.check(onElvarg) }.exceptionOrNull()?.message.orEmpty()
+            check("elvarg is in dragonfire.tsv: its fire is its row's, not a family" in refused) { "refusal: '$refused'" }
+        }
+
     /** Every collection log entry sent by a script (CollectionLogObtained). */
     class HeadLog : PluginScript() {
         override fun ScriptContext.startup() {
@@ -432,6 +461,35 @@ class VorkathFightTest {
             check(boss.transmog?.internalName == VorkathScript.SLEEPING && boss.hitpoints == boss.baseHitpointsLvl) { "back in after the relog: ${state(boss)}" }
             check(vorkaths(deps).size == 1) { "more than one of him: ${vorkaths(deps).map { it.coords }}" }
             check(script().fightOf(boss) == null) { "a fight of his while he sleeps" }
+        }
+
+    /**
+     * Mid-special: a player who leaves during his acid, or logs out frozen by his spawn, leaves nothing behind (no
+     * fight, no pools, no spawn, no freeze after the relog), and the chunks find him asleep again at full health.
+     */
+    @Test
+    fun GameTestState.`leaving mid-acid or logging out mid-freeze leaves no fight and he is asleep again`() =
+        fightTest { deps ->
+            var boss = enter(deps)
+            poke(boss)
+            hook(boss, VorkathScript.ACID_HOOK)
+            check(fight(boss).phase == VorkathScript.Phase.Acid) { "no acid: ${state(boss)}" }
+            player.placeAt(SAFE_LOGOUT)
+            advanceUntil({ vorkaths(deps).isEmpty() }, timeoutTicks = WAIT_TICKS) { "he stayed after the player left mid-acid" }
+            boss = reenter(deps)
+            check(boss.transmog?.internalName == VorkathScript.SLEEPING && boss.hitpoints == boss.baseHitpointsLvl) { "back in after the acid: ${state(boss)}" }
+            check(script().fightOf(boss) == null) { "a fight of his after the acid: ${state(boss)}" }
+            poke(boss)
+            hook(boss, VorkathScript.ZOMBIE_HOOK)
+            val spawn = checkNotNull(fight(boss).spawn) { "no spawn: ${state(boss)}" }
+            check(player.isFrozen()) { "the player isn't frozen" }
+            val back = relog()
+            check(back.coords == SAFE_LOGOUT) { "the relog landed at ${back.coords}, not outside at $SAFE_LOGOUT" }
+            check(!back.isFrozen()) { "still frozen after the relog" }
+            advanceUntil({ vorkaths(deps).isEmpty() && !spawn.isSlotAssigned }, timeoutTicks = WAIT_TICKS) { "he or his spawn stayed after the logout: spawn ${spawn.isSlotAssigned}" }
+            boss = reenter(deps)
+            check(boss.transmog?.internalName == VorkathScript.SLEEPING && boss.hitpoints == boss.baseHitpointsLvl) { "back in after the freeze: ${state(boss)}" }
+            check(script().fightOf(boss) == null) { "a fight of his after the freeze" }
         }
 
     /**
@@ -500,7 +558,7 @@ class VorkathFightTest {
 
     /** In again over the chunks: one of him, asleep. */
     private fun GameTestScope.reenter(deps: Deps): Npc {
-        player.placeAt(SAFE_LOGOUT)
+        player.placeAt(ENTRY_LAND)
         BossArenas.enter(player, VorkathScript.KEY)
         val boss = checkNotNull(vorkaths(deps).singleOrNull()) { "not one of him: ${vorkaths(deps).map { it.coords }}" }
         boss.infoProtocol = ObservedNpcInfo
@@ -523,9 +581,10 @@ class VorkathFightTest {
             player.setCurrentLevel(stat, PLAYER_HP)
         }
         advance(ticks = CLOCK_WARMUP)
-        player.placeAt(SAFE_LOGOUT)
+        // BossArenas.enter is called once the player is moved in (it never moves them): the chunks' own landing is
+        // VorkathStrictRouteTest's.
+        player.placeAt(ENTRY_LAND)
         BossArenas.enter(player, VorkathScript.KEY)
-        check(player.coords == ENTRY_LAND) { "the entry landed the player on ${player.coords}, not $ENTRY_LAND" }
         val boss = checkNotNull(deps.npcs.firstOrNull { it.type.internalName == VorkathScript.MAIN && it.isSlotAssigned }) { "no Vorkath spawned" }
         boss.infoProtocol = ObservedNpcInfo
         boss.regenClock = Int.MAX_VALUE
@@ -632,10 +691,11 @@ class VorkathFightTest {
         /** The super antifire's ticks left (any above 0). */
         const val ANTIFIRE_LEFT = 50
         const val BREATHS = 30
-        /** specs/vorkath.toml: his orange, green and purple fires' projectiles. */
+        /** specs/vorkath.toml: his fires' dragonfire `family` (Dragonfire's own row for him, not dragonfire.tsv's). */
         const val FAMILY = "vorkath"
         const val BONES = "dragon_bones_superior"
         const val BREATH_ANIM = "ds2_vorkath_ranged"
+        /** specs/vorkath.toml: his orange, green and purple fires' projectiles. */
         const val ORANGE = "dragon_ranged_fire_attack"
         const val GREEN = "dragon_ranged_venom_attack"
         const val PURPLE = "dragon_ranged_corrupting_attack"

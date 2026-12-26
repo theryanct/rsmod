@@ -2,6 +2,7 @@ package org.rsmod.content.bosses.vorkath
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.constants
+import org.rsmod.api.death.KillCounts
 import org.rsmod.api.death.NpcDropsEvent
 import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.repo.obj.ObjRepository
@@ -21,6 +22,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 public class VorkathHeadScript @Inject constructor(private val objRepo: ObjRepository, private val eventBus: EventBus) :
     PluginScript() {
     override fun ScriptContext.startup() {
+        // Dragon Slayer II's Vorkath is "Vorkath" too: his quest kill is not one of the boss's kills (nor the 50th).
+        KillCounts.register { it.type.internalName != QUEST_FORM }
         onEvent<NpcDropsEvent> {
             if (npc.type.internalName != VorkathScript.MAIN) return@onEvent
             if (hero.collectionLog.kills[KC_NAME] != HEAD_KC) return@onEvent
@@ -36,6 +39,8 @@ public class VorkathHeadScript @Inject constructor(private val objRepo: ObjRepos
         public const val KC_NAME: String = "vorkath"
         public const val HEAD_KC: Int = 50
         public const val HEAD: String = "vorkath_head"
+        /** Dragon Slayer II's own Vorkath (the quest's fight, Ds2Ungael). */
+        public const val QUEST_FORM: String = "vorkath_quest"
     }
 }
 
