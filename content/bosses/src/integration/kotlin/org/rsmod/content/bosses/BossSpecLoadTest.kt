@@ -774,6 +774,30 @@ class BossSpecLoadTest {
         check(left == listOf(90, 52, 18, 9)) { "$left" }
     }
 
+    /**
+     * Vorkath's: he isn't in dragonfire.tsv (its npcs breathe with the shared dragon anim, which isn't on his rig), so
+     * his fires name their family and each its own anim. Without the anim, or with a family that isn't one, refused.
+     */
+    @Test
+    fun `a dragonfire family needs the attack's own anim`() {
+        val spec = BossSpecLoader.load("vorkath")
+        check(BossAttackRules.problems(spec).isEmpty()) { "${BossAttackRules.problems(spec)}" }
+        val fires = spec.attacks.filter { it.style == "dragonfire" }.map { it.name }
+        check(fires == listOf("dragonfire", "venom_dragonfire", "corrupting_dragonfire")) { "$fires" }
+        val bare = BossAttackRules.problems(spec.copy(attacks = spec.attacks.map { if (it.name == "dragonfire") it.copy(anim = null) else it }))
+        check(bare == listOf("attack dragonfire: a dragonfire family needs the attack's own anim")) { "$bare" }
+        fun named(family: String) =
+            spec.copy(
+                specials =
+                    spec.specials.map { s ->
+                        if (s.name != "dragonfire") s
+                        else s.copy(effects = s.effects.map { if (it.effect == "dragonfire") it.copy(params = mapOf("family" to family)) else it })
+                    }
+            )
+        check(BossAttackRules.problems(named("kbd")) == listOf("attack dragonfire: unknown dragonfire family 'kbd'")) { "${BossAttackRules.problems(named("kbd"))}" }
+        check(BossAttackRules.problems(named("nope")) == listOf("attack dragonfire: unknown dragonfire family 'nope'")) { "${BossAttackRules.problems(named("nope"))}" }
+    }
+
     /** `melee_reach`: two tiles and no further, and without it only next to the player. */
     @Test
     fun `a melee attack can reach two tiles, if the spec says so`() {

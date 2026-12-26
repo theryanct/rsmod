@@ -12,6 +12,7 @@ import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -27,12 +28,14 @@ import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossMovesScript
 import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
+import org.rsmod.content.bosses.toolkit.BossTravel
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 
 /**
@@ -46,9 +49,9 @@ import org.rsmod.map.CoordGrid
 class BossToolkitKeysTest {
     class Deps @Inject constructor(val attacks: BossSpecAttacks, val moves: BossMovesScript)
 
-    /** Only Duke Sucellus and Araxxor (after_style) use the new keys: every other boss takes the old way (the tests below show the old way is kept). */
+    /** Only Duke Sucellus, Araxxor (after_style) and Zulrah use the new keys: every other boss takes the old way (the tests below show the old way is kept). */
     @Test
-    fun `only duke sucellus and araxxor use the new keys`() {
+    fun `only duke sucellus, araxxor and zulrah use the new keys`() {
         val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { usesNewKeys(it) }.map { it.key }.toSet()
         check(users == KEY_USERS) { "bosses using the new keys: $users, listed: $KEY_USERS" }
         // The check itself sees each key.
@@ -60,13 +63,14 @@ class BossToolkitKeysTest {
     /**
      * aoe_target's opt-in keys (AoeTarget: distinct, edge_damage, split, lands_after_death): only the Deranged
      * archaeologist uses them, so every other aoe_target boss (Crazy archaeologist, Chaos Fanatic, Vet'ion, ..) keeps
-     * the old way. What each does is in DerangedArchaeologistFightTest.
+     * the old way. What each does is in DerangedArchaeologistFightTest. Only aoe_target effects count: another effect may
+     * share a key's name (scatter_strikes' lands_after_death, Zulrah's tail: its own key, BossMoves).
      */
     @Test
     fun `only the deranged archaeologist uses aoe_target's opt-in keys`() {
         val users =
             (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses())
-                .filter { s -> s.specials.any { sp -> sp.effects.any { e -> e.params.keys.any { it in AoeTarget.KEYS } } } }
+                .filter { s -> s.specials.any { sp -> sp.effects.any { e -> e.effect == "aoe_target" && e.params.keys.any { it in AoeTarget.KEYS } } } }
                 .map { it.key }
         check(users == listOf("deranged_archaeologist")) { "bosses with aoe_target's opt-in keys: $users" }
     }
@@ -309,6 +313,158 @@ class BossToolkitKeysTest {
         }
 
     /**
+     * scatter_strikes stun_ticks (Zulrah's tail): whoever it strikes is stunned too, held for those ticks; without the key
+     * the strike only hits (the old way).
+     */
+    @Test
+    fun GameTestState.`a scatter strike with stun_ticks stuns whoever it strikes, without the key it only hits`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            val spec = BossSpecLoader.parseText("scatter", SCATTER)
+            val plain = spec.specials.single().effects.single().params - "style" - "prayer_blocks"
+            fun strike(params: Map<String, Any?>): Pair<Int, Boolean> {
+                player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                val before = BossSpecEngine.strikeStuns
+                deps.moves.startMove(spec, boss, player, SpecEffect("scatter_strikes", params))
+                advance(ticks = STRIKE_TICKS)
+                check(player.hitpoints < HELD_HP) { "the strike missed the player on its tile" }
+                return (BossSpecEngine.strikeStuns - before) to player.isFrozen()
+            }
+            val stunning = plain + ("stun_ticks" to STUN_TICKS)
+            check(deps.moves.moveProblems(SpecEffect("scatter_strikes", stunning)).isEmpty()) {
+                "the good strike: ${deps.moves.moveProblems(SpecEffect("scatter_strikes", stunning))}"
+            }
+            val (stuns, held) = strike(stunning)
+            check(stuns == 1 && held) { "with stun_ticks: $stuns stuns, held=$held" }
+            advance(ticks = STUN_TICKS + 1)
+            check(!player.isFrozen()) { "still held after its $STUN_TICKS ticks" }
+            val (none, heldWithout) = strike(plain)
+            check(none == 0 && !heldWithout) { "without stun_ticks: $none stuns, held=$heldWithout" }
+        }
+
+    @Test
+    fun GameTestState.`scatter_strikes stun_ticks that could never work is refused`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val good = BossSpecLoader.parseText("scatter", SCATTER).specials.single().effects.single().params + ("stun_ticks" to STUN_TICKS)
+            fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("scatter_strikes", params)).joinToString("; ")
+            check(problems(good).isEmpty()) { "the good strike: ${problems(good)}" }
+            // The boot's own rules too: an effect param they don't know fails every spec boot.
+            val spec = BossSpecLoader.parseText("scatter", SCATTER.replace("prayer_blocks = 25 }", "prayer_blocks = 25, stun_ticks = $STUN_TICKS }"))
+            check(spec.specials.single().effects.single().params["stun_ticks"].let { it as? Number }?.toInt() == STUN_TICKS) { "the spec has no stun_ticks" }
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            for (bad in listOf<Any>(0, -2, "long")) {
+                val found = problems(good + ("stun_ticks" to bad))
+                check("scatter_strikes' stun_ticks is a number of ticks from 1" in found) { "stun_ticks $bad: $found" }
+            }
+        }
+
+    /**
+     * scatter_strikes lands_after_death (Zulrah's tail): a strike thrown before he died still lands; without the key
+     * nothing lands once he is dead (the old way).
+     */
+    @Test
+    fun GameTestState.`a scatter strike with lands_after_death lands though he died, without the key it doesn't`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            val spec = BossSpecLoader.parseText("scatter", SCATTER)
+            val plain = spec.specials.single().effects.single().params - "style" - "prayer_blocks"
+            fun lostAfterDeath(params: Map<String, Any?>): Int {
+                boss.hitpoints = boss.baseHitpointsLvl
+                player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                deps.moves.startMove(spec, boss, player, SpecEffect("scatter_strikes", params))
+                // He dies as it flies.
+                boss.hitpoints = 0
+                advance(ticks = STRIKE_TICKS)
+                return HELD_HP - player.hitpoints
+            }
+            val after = plain + ("lands_after_death" to true)
+            check(deps.moves.moveProblems(SpecEffect("scatter_strikes", after)).isEmpty()) {
+                "the good strike: ${deps.moves.moveProblems(SpecEffect("scatter_strikes", after))}"
+            }
+            check(lostAfterDeath(after) > 0) { "with lands_after_death the strike thrown before his death didn't land" }
+            check(lostAfterDeath(plain) == 0) { "without lands_after_death a strike landed though he was dead" }
+        }
+
+    @Test
+    fun GameTestState.`scatter_strikes lands_after_death that could never work is refused`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val good = BossSpecLoader.parseText("scatter", SCATTER).specials.single().effects.single().params + ("lands_after_death" to true)
+            fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("scatter_strikes", params)).joinToString("; ")
+            check(problems(good).isEmpty()) { "the good strike: ${problems(good)}" }
+            // The boot's own rules too: an effect param they don't know fails every spec boot.
+            val spec = BossSpecLoader.parseText("scatter", SCATTER.replace("prayer_blocks = 25 }", "prayer_blocks = 25, lands_after_death = true }"))
+            check(spec.specials.single().effects.single().params["lands_after_death"] == true) { "the spec has no lands_after_death" }
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            for (bad in listOf<Any>(1, "yes")) {
+                val found = problems(good + ("lands_after_death" to bad))
+                check("scatter_strikes' lands_after_death is true or false" in found) { "lands_after_death $bad: $found" }
+            }
+        }
+
+    /**
+     * lasting_pool loc_footprint (Zulrah's 3x3 venom cloud): one loc for the whole square, on its south-west tile, and
+     * every tile of it still hurts; without the key a loc on each of its 9 tiles (the old way).
+     */
+    @Test
+    fun GameTestState.`a lasting_pool with loc_footprint puts one loc on its south-west tile, without the key one on every tile`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, BossMovesScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            val spec = BossSpecLoader.parseText("pool", POOL)
+            val square = buildSet { for (dx in -1..1) for (dz in -1..1) add(NEAREST.translate(dx, dz)) }
+            val base =
+                mapOf<String, Any?>(
+                    "loc" to CLOUD_LOC, "delay_ticks" to 1, "ticks" to 10, "damage" to listOf(0, 0),
+                    "at_nearest" to listOf(listOf(NEAREST.x, NEAREST.z)), "nearest" to 1, "spread" to 1,
+                )
+            fun locsOn(params: Map<String, Any?>): Set<CoordGrid> {
+                check(deps.moves.moveProblems(SpecEffect("lasting_pool", params)).isEmpty()) {
+                    "the pool: ${deps.moves.moveProblems(SpecEffect("lasting_pool", params))}"
+                }
+                deps.moves.startMove(spec, boss, player, SpecEffect("lasting_pool", params))
+                advance(ticks = POOL_FORMS)
+                check(deps.moves.poolTiles(boss) == square) { "pool on ${deps.moves.poolTiles(boss)}, not the 3x3 round $NEAREST" }
+                return square.filter { t -> findLocs(t).any { it.coords == t } }.toSet()
+            }
+            val sw = NEAREST.translate(-1, -1)
+            val one = locsOn(base + ("loc_footprint" to true))
+            check(one == setOf(sw)) { "with loc_footprint locs on $one, not only its south-west tile $sw" }
+            // Each of its tiles hurts: the pool, not its loc, is what is stood on.
+            check(deps.moves.poolTiles(boss).containsAll(square)) { "a tile of the square isn't pool: ${deps.moves.poolTiles(boss)}" }
+            advance(ticks = 12)
+            val every = locsOn(base)
+            check(every == square) { "without loc_footprint locs on $every, not all 9 tiles" }
+        }
+
+    @Test
+    fun GameTestState.`lasting_pool loc_footprint that could never work is refused`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val good =
+                mapOf<String, Any?>(
+                    "loc" to CLOUD_LOC, "delay_ticks" to 1, "ticks" to 10, "damage" to listOf(0, 0),
+                    "at_nearest" to listOf(listOf(NEAREST.x, NEAREST.z)), "nearest" to 1, "spread" to 1, "loc_footprint" to true,
+                )
+            fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("lasting_pool", params)).joinToString("; ")
+            check(problems(good).isEmpty()) { "the good pool: ${problems(good)}" }
+            // The boot's own rules too: an effect param they don't know fails every spec boot.
+            val spec = BossSpecLoader.parseText("pool", POOL.replace("below_hp_percent = 50 }", "below_hp_percent = 50, loc_footprint = true }"))
+            check(spec.specials.single().effects.single().params["loc_footprint"] == true) { "the spec has no loc_footprint" }
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            val bad =
+                listOf(
+                    "lasting_pool's loc_footprint is true or false" to good + ("loc_footprint" to "yes"),
+                    "lasting_pool's loc_footprint needs a loc and a spread from 1" to good - "loc" + ("spotanim" to "spotanim_duke_vent_01_spawn_01"),
+                    "lasting_pool's loc_footprint needs a loc and a spread from 1" to good + ("spread" to 0),
+                )
+            for ((expected, params) in bad) check(expected in problems(params)) { "$expected: ${problems(params)}" }
+        }
+
+    /**
      * [spec]'s gaze thrown with the player at [VISIBLE] (in his sight), who then stands on [at] until it lands: what
      * they lost and what they were told.
      */
@@ -337,6 +493,145 @@ class BossToolkitKeysTest {
         player.setCurrentLevel(stats.prayer, 99)
     }
 
+    /*
+     * `[[arena.travel]]` and `[arena] refuse` (BossTravel): the way to a boss across water and the entry's refusal,
+     * on a made-up spec with Torfinn's npcs, the Ungael boat and Dragon Slayer II's varbits (cache names).
+     */
+
+    /** Only Vorkath has travel rows or a refusal: every other boss's arena is as before. */
+    @Test
+    fun `only vorkath uses travel and refuse`() {
+        val users =
+            (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses())
+                .filter { it.arena.travel.isNotEmpty() || it.arena.refuse.isNotEmpty() }
+                .map { it.key }
+        check(users == listOf("vorkath")) { "bosses with travel or refuse: $users" }
+    }
+
+    /** The good spec: no problems, and each row is looked up (its npcs or loc, its option's slot, its ranges). */
+    @Test
+    fun GameTestState.`travel rows and the refusal are looked up at boot`() =
+        runInjectedGameTest(Deps::class, Module) { _ ->
+            val spec = BossSpecLoader.parseText("travel", TRAVEL)
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            val routes = BossTravel.resolve(spec, travelTypes(cacheTypes.varbits))
+            check(routes.size == 2) { "${routes.size} rows looked up" }
+            val talk = routes[0]
+            check(talk.npcIds.size == 2 && talk.locId == null && talk.offer == OFFER && talk.options == OPTIONS && talk.unless.size == 2) { "the talk row" }
+            check(routes[1].locId != null && routes[1].npcIds.isEmpty() && routes[1].offer == null) { "the boat row" }
+            val (range, line) = checkNotNull(BossTravel.resolveRefusal(spec, travelTypes(cacheTypes.varbits))) { "no refusal" }
+            check(range.range == BossTravel.Range(FREM, FREM_FROM, FREM_UNTIL) && line == REFUSED) { "the refusal: ${range.range} '$line'" }
+        }
+
+    /** What could never work is refused when the spec is read (BossAttackRules.problems). */
+    @Test
+    fun `travel and refuse that could never work are refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("travel", text)).joinToString("; ")
+        check(problems(TRAVEL).isEmpty()) { "the good spec: ${problems(TRAVEL)}" }
+        val npcs = "npcs = [\"$TORFINN\", \"$TORFINN_FORM\"]\n"
+        val bad =
+            listOf(
+                "needs one of npcs, loc" to TRAVEL.replace(npcs, ""),
+                "needs one of npcs, loc" to TRAVEL.replace(npcs, npcs + "loc = \"$BOAT\"\n"),
+                "npcs is a list of npc names" to TRAVEL.replace(npcs, "npcs = []\n"),
+                "needs op" to TRAVEL.replace("op = \"Talk-to\"\n", ""),
+                "needs to" to TRAVEL.replace("to = [2278, 4034, 0]\noffer", "offer"),
+                "offer needs options, two lines" to TRAVEL.replace("options = [\"Yes.\", \"No.\"]\n", "options = [\"Yes.\"]\n"),
+                "options needs offer" to TRAVEL.replace("offer = \"$OFFER\"\n", ""),
+                "offer is an npc's" to TRAVEL.replace("op = \"Travel\"\n", "op = \"Travel\"\noffer = \"Go?\"\noptions = [\"Yes.\", \"No.\"]\n"),
+                "unless is a list of varbit ranges" to TRAVEL.replace(UNLESS, "unless = []\n"),
+                "needs varbit" to TRAVEL.replace("{ varbit = \"$QUEST\", ", "{ "),
+                "needs from or until" to TRAVEL.replace("{ varbit = \"$FREM\", from = 10 }", "{ varbit = \"$FREM\" }"),
+                "is empty: from 130 is not below until 125" to TRAVEL.replace("from = 125, until = 130", "from = 130, until = 125"),
+                "is empty: from 10 is not below until 10" to TRAVEL.replace("from = 10, until = 30", "from = 10, until = 10"),
+                "unknown key [to]" to TRAVEL.replace("{ varbit = \"$FREM\", from = 10 }", "{ varbit = \"$FREM\", from = 10, to = 3 }"),
+                "arena.refuse needs message" to TRAVEL.replace(", message = \"$REFUSED\"", ""),
+                "arena.refuse needs an [arena] entry" to TRAVEL.replace(ENTRY, ""),
+            )
+        for ((want, text) in bad) {
+            check(text != TRAVEL) { "the bad case for '$want' changed nothing" }
+            val got = problems(text)
+            check(want in got) { "want '$want', got: $got" }
+        }
+    }
+
+    /** A name the cache doesn't have, or an option the npc or loc doesn't show, fails the boot (BossTravel.resolve). */
+    @Test
+    fun GameTestState.`an unknown npc, loc, op or varbit fails the boot`() =
+        runInjectedGameTest(Deps::class, Module) { _ ->
+            val bad =
+                listOf(
+                    "no npc 'no_such_torfinn'" to TRAVEL.replace("\"$TORFINN_FORM\"", "\"no_such_torfinn\""),
+                    "has no op 'No-such-op'" to TRAVEL.replace("op = \"Talk-to\"", "op = \"No-such-op\""),
+                    "no loc 'no_such_boat'" to TRAVEL.replace("loc = \"$BOAT\"", "loc = \"no_such_boat\""),
+                    "loc '$BOAT' has no op 'No-such-op'" to TRAVEL.replace("op = \"Travel\"", "op = \"No-such-op\""),
+                    "no varbit 'no_such_varbit'" to TRAVEL.replace("{ varbit = \"$QUEST\", ", "{ varbit = \"no_such_varbit\", "),
+                )
+            for ((want, text) in bad) {
+                val spec = BossSpecLoader.parseText("travel", text)
+                val got = runCatching { BossTravel.resolve(spec, travelTypes(cacheTypes.varbits)) }.exceptionOrNull()?.message.orEmpty()
+                check(want in got) { "want '$want', got: '$got'" }
+            }
+            val noVarbit = BossSpecLoader.parseText("travel", TRAVEL.replace("refuse = { varbit = \"$FREM\"", "refuse = { varbit = \"no_such_varbit\""))
+            val got = runCatching { BossTravel.resolveRefusal(noVarbit, travelTypes(cacheTypes.varbits)) }.exceptionOrNull()?.message.orEmpty()
+            check("no varbit 'no_such_varbit'" in got) { "the refusal's unknown varbit: '$got'" }
+        }
+
+    /**
+     * A row yields while every one of its `unless` ranges holds, and the refusal holds in its range: each read on both
+     * sides of each end (`from` in, `until` out). The row's claim on Torfinn follows: his Talk-to is the row's when it
+     * doesn't yield. Without the keys nothing is claimed and nothing refused (the old way).
+     */
+    @Test
+    fun GameTestState.`a row yields inside its ranges and the refusal holds inside its own, on both sides`() =
+        runInjectedGameTest(Deps::class, Module) { _ ->
+            val spec = BossSpecLoader.parseText("travel", TRAVEL)
+            val talk = BossTravel.resolve(spec, travelTypes(cacheTypes.varbits))[0]
+            val quest = cacheTypes.varbits.values.first { it.internalName == QUEST }
+            val frem = cacheTypes.varbits.values.first { it.internalName == FREM }
+            for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(OPEN.translate(dx, dz))
+            advance(ticks = 2)
+            val torfinn = spawnNpc(OPEN.translate(0, 2), npcTypes.values.first { it.internalName == TORFINN_FORM })
+            val claim = BossTravel.NpcClaim("travel", listOf(talk))
+            player.placeAt(OPEN)
+            fun set(q: Int, f: Int) {
+                VarPlayerIntMapSetter.set(player, quest, q)
+                VarPlayerIntMapSetter.set(player, frem, f)
+            }
+            // The quest varbit's range [125, 130), with the Fremennik varbit in its own [10, ..).
+            for ((q, yields) in listOf(124 to false, 125 to true, 129 to true, 130 to false)) {
+                set(q, FREM_FROM)
+                check(talk.yields(player) == yields) { "quest $q, frem $FREM_FROM: yields ${talk.yields(player)}, want $yields" }
+                check(claim.claims(player, torfinn, talk.op) == !yields) { "quest $q: the claim on Torfinn" }
+            }
+            for ((f, yields) in listOf(FREM_FROM - 1 to false, FREM_FROM to true)) {
+                set(QUEST_FROM, f)
+                check(talk.yields(player) == yields) { "quest $QUEST_FROM, frem $f: yields ${talk.yields(player)}, want $yields" }
+            }
+            val (refusal, _) = checkNotNull(BossTravel.resolveRefusal(spec, travelTypes(cacheTypes.varbits)))
+            for ((f, holds) in listOf(FREM_FROM - 1 to false, FREM_FROM to true, FREM_UNTIL - 1 to true, FREM_UNTIL to false)) {
+                set(0, f)
+                check(refusal.holds(player) == holds) { "frem $f: the refusal holds ${refusal.holds(player)}, want $holds" }
+            }
+            // Without the keys: no rows to claim with, no refusal.
+            val without = BossSpecLoader.parseText("travel", TRAVEL.substringBefore(REFUSE_LINE))
+            check(BossTravel.resolve(without, travelTypes(cacheTypes.varbits)).isEmpty()) { "rows without [[arena.travel]]" }
+            check(BossTravel.resolveRefusal(without, travelTypes(cacheTypes.varbits)) == null) { "a refusal without refuse" }
+        }
+
+    private fun GameTestScope.travelTypes(varbitList: VarBitTypeList): BossTravel.Types {
+        val npcs = npcTypes.values.associateBy { it.internalName }
+        val locs = locTypes.values.associateBy { it.internalName }
+        val varbits = varbitList.values.associateBy { it.internalName }
+        return BossTravel.Types(
+            npc = { npcs[it] },
+            npcById = { npcTypes.types[it] },
+            loc = { locs[it] },
+            locById = { locTypes.types[it] },
+            varbit = { varbits[it] },
+        )
+    }
+
     /** The made-up specs' npc at [at] on an empty test map, as if his arena spawned him. */
     private fun GameTestScope.spawnBoss(at: CoordGrid): Npc {
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(at.translate(dx, dz))
@@ -359,13 +654,13 @@ class BossToolkitKeysTest {
         /** The made-up specs' npc (7x7). */
         const val MAIN = "duke_sucellus_awake"
 
-        /** Boss specs that use a new key: the boss they were made for, and Araxxor (after_style on his drains). */
-        val KEY_USERS: Set<String> = setOf("duke_sucellus", "araxxor")
+        /** Boss specs that use a new key: the boss they were made for, Araxxor (after_style on his drains) and Zulrah (her tail and clouds). */
+        val KEY_USERS: Set<String> = setOf("duke_sucellus", "araxxor", "zulrah")
 
         val NEW_TRIGGER_KEYS = setOf("after_style")
         val NEW_HIT_KEYS = setOf("unless_hidden", "hidden_message")
-        val NEW_SCATTER_KEYS = setOf("style", "prayer_blocks")
-        val NEW_POOL_KEYS = setOf("at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent")
+        val NEW_SCATTER_KEYS = setOf("style", "prayer_blocks", "stun_ticks", "lands_after_death")
+        val NEW_POOL_KEYS = setOf("at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent", "loc_footprint")
 
         fun usesNewKeys(spec: BossSpec): Boolean =
             spec.specials.any { s ->
@@ -403,14 +698,42 @@ class BossToolkitKeysTest {
         const val GAZE_LANDS = 6
         const val STRIKE_HIT = 40
         const val STRIKE_TICKS = 4
+        const val STUN_TICKS = 5
         const val POOL_FORMS = 3
         const val HIDDEN_MESSAGE = "You hide from its gaze."
         const val OLD_POOL_LOC = "ghorrock_stone01_pillar06"
+        /** Zulrah's venom cloud: one 3x3 loc, walked through. */
+        const val CLOUD_LOC = "snakeboss_poisoncloud"
 
         val HEAD: String =
             "index = 97\nkc_key = \"keys\"\nwiki_page = \"Keys\"\nhooks = [\"spec_attacks\"]\n" +
                 "[npc]\nmain = \"$MAIN\"\n[stats.normal]\nhitpoints = 485\n" +
                 "[[attacks]]\nname = \"magic\"\nstyle = \"magic\"\nmax_hit = 48\nrange = 10\nspeed = 5\n"
+
+        /** The travel spec's cache names: Torfinn on the docks (his base and a form), the Ungael boat, DS2's varbits. */
+        const val TORFINN = "torfinn_rellekka"
+        const val TORFINN_FORM = "torfinn_travel_rellekka"
+        const val BOAT = "ungael_boat"
+        const val QUEST = "ds2"
+        const val FREM = "ds2_frem"
+        const val QUEST_FROM = 125
+        const val FREM_FROM = 10
+        const val FREM_UNTIL = 30
+        const val OFFER = "Shall we sail?"
+        val OPTIONS = listOf("Yes.", "No.")
+        const val REFUSED = "Not yet."
+        const val ENTRY = "entry = { kind = \"loc_op\", target = \"ungael_crater_entrance\", op = \"Climb-over\", land = [3100, 6448, 0] }\n"
+        const val REFUSE_LINE = "refuse = "
+        const val UNLESS = "unless = [{ varbit = \"$QUEST\", from = 125, until = 130 }, { varbit = \"$FREM\", from = 10 }]\n"
+
+        /** A made-up arena with an entry, a refusal, a Talk-to row that offers the trip and yields, and a loc row. */
+        val TRAVEL: String =
+            "key = \"travel\"\ndisplay = \"Travel\"\n" + HEAD +
+                "[arena]\narea = [[3090, 6440], [3110, 6460], 0]\nspawn = [3100, 6452, 0]\nspawn_mode = \"on_entry\"\n" + ENTRY +
+                "refuse = { varbit = \"$FREM\", from = 10, until = 30, message = \"$REFUSED\" }\n" +
+                "[[arena.travel]]\nnpcs = [\"$TORFINN\", \"$TORFINN_FORM\"]\nop = \"Talk-to\"\nto = [2278, 4034, 0]\n" +
+                "offer = \"$OFFER\"\noptions = [\"Yes.\", \"No.\"]\n" + UNLESS +
+                "[[arena.travel]]\nloc = \"$BOAT\"\nop = \"Travel\"\nto = [2641, 3696, 0]\n"
 
         /** A boss with an icicles-like as_attack melee special and magic, and a slam after melee. */
         val AFTER_STYLE: String =

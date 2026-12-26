@@ -42,9 +42,14 @@ public sealed interface NpcAttackChoice {
 
     /**
      * A scripted attack instead of a normal one (e.g. Sarachnis's web): [action] runs now and the
-     * npc's next attack waits [speed] ticks. It counts as an attack for retaliation/aggression.
+     * npc's next attack waits [speed] ticks. It counts as an attack for retaliation/aggression; with
+     * [retaliate] false the player isn't set to retaliate (an npc that only walks up, Vorkath's spawn).
      */
-    public class Special(public val speed: Int, public val action: (Npc, Player) -> Unit) : NpcAttackChoice
+    public class Special(
+        public val speed: Int,
+        public val retaliate: Boolean = true,
+        public val action: (Npc, Player) -> Unit,
+    ) : NpcAttackChoice
 }
 
 /**

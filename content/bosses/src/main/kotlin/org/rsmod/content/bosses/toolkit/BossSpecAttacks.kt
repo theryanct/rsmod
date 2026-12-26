@@ -134,7 +134,7 @@ constructor(
                 if (e.effect == "stat_drain") drainedStats(e.params).filter { it !in statsByName }.mapTo(problems) { "unknown stat '$it'" }
                 (e.params["anim"] as? String)?.let { if (it !in seqsByName) problems += "unknown seq '$it'" }
                 (e.params["tile_spotanim"] as? String)?.let { if (it !in spotsByName) problems += "unknown spotanim '$it'" }
-                if (e.effect == "dragonfire") problems += fireProblems(spec, special)
+                if (e.effect == "dragonfire") problems += fireProblems(spec, special, e.params["family"] as? String)
                 if (e.effect == "hook") problems += hookProblems(spec, e.params["name"] as? String, "hook")
                 if (e.effect == "hits") {
                     for (hit in (e.params["hits"] as? List<*>).orEmpty()) {
@@ -166,12 +166,25 @@ constructor(
             else -> emptyList()
         }
 
-    /** The fire's numbers are dragonfire.tsv's: a spec that says something else would be wrong about them. */
-    private fun fireProblems(spec: BossSpec, special: SpecSpecial): List<String> {
+    /**
+     * The fire's numbers are dragonfire.tsv's (or, with `family`, that family's): a spec that says something else would
+     * be wrong about them. `family` is for an npc not in the table (it never breathes with the shared dragon anim), so
+     * each attack of the special names its own anim.
+     */
+    private fun fireProblems(spec: BossSpec, special: SpecSpecial, family: String?): List<String> {
         val npc = spec.npc.main
-        if (!DragonfireRules.breathes(npc)) return listOf("$npc has no fire in dragonfire.tsv")
-        val max = DragonfireRules.maxHit(npc, shield = false, prayer = false, regularAntifire = false, superAntifire = false)
-        return spec.attacks.filter { it.special == special.name && it.maxHit != max }.map { "attack ${it.name}: the fire of $npc hits up to $max" }
+        val attacks = spec.attacks.filter { it.special == special.name }
+        val max =
+            if (family != null) {
+                // An unknown family and a missing anim: BossAttackRules.problems.
+                if (!DragonfireRules.breathesFamily(family)) return emptyList()
+                if (DragonfireRules.rows.containsKey(npc)) return listOf("$npc is in dragonfire.tsv: its fire is its row's, not a family")
+                DragonfireRules.familyMaxHit(family, shield = false, prayer = false, regularAntifire = false, superAntifire = false)
+            } else {
+                if (!DragonfireRules.breathes(npc)) return listOf("$npc has no fire in dragonfire.tsv")
+                DragonfireRules.maxHit(npc, shield = false, prayer = false, regularAntifire = false, superAntifire = false)
+            }
+        return attacks.filter { it.maxHit != max }.map { "attack ${it.name}: the fire of $npc hits up to $max" }
     }
 
     public fun registerEffects(spec: BossSpec) {
@@ -628,7 +641,8 @@ constructor(
             "knockback" -> knockback(npc, target, p)
             "unequip" -> unequip(target, p)
             "hits" -> hits(npc, target, checkNotNull(attack), p)
-            "dragonfire" -> dragonfire.breathe(npc, target)
+            // The attack's own projectile and anim, if it names them (Vorkath's three fires); else the dragon's.
+            "dragonfire" -> dragonfire.breathe(npc, target, attack?.projectile?.let(::spot), attack?.anim?.let(::seq), p["family"] as? String)
             "hook" -> runHook(p["name"] as String, npc, target)
             // Multi-tick specials (BossMovesScript).
             in BossMovesScript.EFFECTS -> eventBus.publish(BossMoveEvent(npc, target, effect))
@@ -823,24 +837,7 @@ constructor(
      * Wiki "Stun (status)": no walking and no attacking for [ticks], but eating and teleporting still work. The walk
      * is a freeze without immunity after it; the attack waits for the player's action delay, which eating only adds to.
      */
-    private fun stun(npc: Npc, target: Player, ticks: Int) {
-        target.abortRoute()
-        target.clearInteraction()
-        if (!target.freeze(ticks, source = npc, immunityTicks = 0)) {
-            // Already frozen, or immune after a freeze (the Ice Troll King's ice): a stun is no freeze and still holds
-            // him, so the hold lasts at least the stun, and any immunity he had runs on from its end.
-            val until = target.currentMapClock + ticks
-            if (target.frozenUntil < until) {
-                target.frozenUntil = until
-                target.freezeSource = npc
-                target.freezeRange = NPC_STUN_RANGE
-            }
-            target.freezeImmuneUntil = maxOf(target.freezeImmuneUntil, target.frozenUntil)
-        }
-        target.stun(ticks)
-        target.actionDelay = maxOf(target.actionDelay, target.currentMapClock + ticks)
-        target.spotanim(spotanims.stunned, height = STUN_HEIGHT)
-    }
+    private fun stun(npc: Npc, target: Player, ticks: Int): Unit = stunPlayer(npc, target, ticks)
 
     /** The step that moves [from] straight away from [npc]'s footprint (0,0 under him). */
     private fun awayFrom(npc: Npc, from: CoordGrid): Pair<Int, Int> {
@@ -1025,6 +1022,26 @@ constructor(
     }
 
     internal companion object {
+        /** The stun of every effect with `stun_ticks` (knockback, scatter_strikes): see [stun]. */
+        internal fun stunPlayer(npc: Npc, target: Player, ticks: Int) {
+            target.abortRoute()
+            target.clearInteraction()
+            if (!target.freeze(ticks, source = npc, immunityTicks = 0)) {
+                // Already frozen, or immune after a freeze (the Ice Troll King's ice): a stun is no freeze and still holds
+                // him, so the hold lasts at least the stun, and any immunity he had runs on from its end.
+                val until = target.currentMapClock + ticks
+                if (target.frozenUntil < until) {
+                    target.frozenUntil = until
+                    target.freezeSource = npc
+                    target.freezeRange = NPC_STUN_RANGE
+                }
+                target.freezeImmuneUntil = maxOf(target.freezeImmuneUntil, target.frozenUntil)
+            }
+            target.stun(ticks)
+            target.actionDelay = maxOf(target.actionDelay, target.currentMapClock + ticks)
+            target.spotanim(spotanims.stunned, height = STUN_HEIGHT)
+        }
+
         /** `against`'s names (BossAttackRules.MELEE_KINDS) as the accuracy formulae's melee kinds. */
         private val MELEE_TYPES = mapOf("stab" to MeleeAttackType.Stab, "slash" to MeleeAttackType.Slash, "crush" to MeleeAttackType.Crush)
         private const val AWAY_TRIES = 20

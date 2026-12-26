@@ -240,6 +240,10 @@ public data class SpecArena(
     val notices: List<Map<String, Any?>> = emptyList(),
     /** `world` or `on_entry` (see SCHEMA.md). */
     val spawnMode: String,
+    /** `[[arena.travel]]`: the way across water, npc or loc ops (see SCHEMA.md, toolkit BossTravel). */
+    val travel: List<Map<String, Any?>> = emptyList(),
+    /** `refuse`: a varbit range in which the entry refuses, and its line (see SCHEMA.md, toolkit BossTravel). */
+    val refuse: Map<String, Any?> = emptyMap(),
 )
 
 /** Every boss spec file, by key. Append only ([BossSpec.index] is saved). */
@@ -294,6 +298,8 @@ public object BossSpecFiles {
             "eclipse_moon",
             "blood_moon",
             "leviathan",
+            "vorkath",
+            "zulrah",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
@@ -524,6 +530,8 @@ public object BossSpecLoader {
                         @Suppress("UNCHECKED_CAST")
                         (t as? Map<String, Any?>) ?: throw BossSpecException("boss spec: arena.notices holds tables")
                     },
+                    travel = arena.tables("travel"),
+                    refuse = arena.table("refuse"),
                 ),
             dropTable = data.table("drops")["table"] as? String,
             tips = data.table("tips").strList("lines"),

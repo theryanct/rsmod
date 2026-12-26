@@ -44,8 +44,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - "Claim a Chompy bird hat from Rantz after registering at least 300 kills." Stand-in (Ryan Easy
  *   rule, manager 2026-12-07): Rantz's Claim-hats (WesternEasyScript) ticks it, no kill count.
  *
- * The Ape Atoll Agility Course lap is hooked in Agility. Blocked (logged at startup): Zulrah isn't
- * built.
+ * The Ape Atoll Agility Course lap is hooked in Agility. "Kill Zulrah.": her kill, in any of her three forms (her
+ * npc stays her green one: content/bosses zulrah).
  */
 class WesternHardScript
 @Inject
@@ -60,7 +60,6 @@ constructor(
         onLocOpLabel(locTypes, WesternHardLocs.veteran_gangplank, "Cross") { boardVeteranLander() }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         onEvent<HeldEquipEvents.WearposChange> { checkVoidSet(player) }
-        logger.info { "diary task WesternZulrah blocked: Zulrah isn't built" }
         logger.info { "diary perk Western Hard (crystal halberd, Ape Atoll door, Void upgrade, hunting ground, Piscatoris teleport) blocked: not built" }
     }
 
@@ -94,6 +93,8 @@ constructor(
     private fun killed(npc: Npc, hero: Player) {
         // Western Elite: "Kill the Thermonuclear Smoke Devil."
         if (npc.type.name == THERMY) diaries.complete(hero, DiaryTask.WesternThermy)
+        // Western Hard: "Kill Zulrah."
+        if (npc.type.internalName == ZULRAH) diaries.complete(hero, DiaryTask.WesternZulrah)
         if (WesternHardNpcs.elves.none { it.id == npc.id }) return
         val weapon = hero.worn[Wearpos.RightHand.slot]?.let { objTypes[it] } ?: return
         val name = weapon.internalName.orEmpty()
@@ -104,6 +105,7 @@ constructor(
 
     companion object {
         const val THERMY = "Thermonuclear smoke devil"
+        const val ZULRAH = "snakeboss_boss_ranged"
 
         /** Wiki "Pest Control": the veteran lander's combat level. */
         const val VETERAN_COMBAT = 100

@@ -1,5 +1,6 @@
 # Npcs that breathe dragonfire (api/combat/combat-scripts Dragonfire.kt). OSRS Wiki "Dragonfire".
 # npc<TAB>family  -  family = chromatic | metallic | elvarg | kbd (max hits per protection in Dragonfire.kt).
+# Only npcs that breathe with the shared dragon anim: Vorkath's spec names his fire (family vorkath) and his own anims.
 green_dragon	chromatic
 green_dragon2	chromatic
 green_dragon3	chromatic

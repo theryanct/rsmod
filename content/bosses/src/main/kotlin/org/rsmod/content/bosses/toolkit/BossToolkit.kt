@@ -272,6 +272,34 @@ public object Bosses {
             ),
             // 16-29: the draft specs (16-21) and world's Wilderness bosses (22-29), by agreement.
             BossDef(
+                index = 16,
+                display = "Zulrah",
+                kcName = "zulrah",
+                npcs = listOf("snakeboss_boss_ranged", "snakeboss_boss_melee", "snakeboss_boss_magic"),
+                // Her green form opens the fight with Ranged; her blue one is mostly Magic (Wiki).
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Green Zulrah attacks with Ranged, blue mostly with Magic: pray against each, and swap on every attack of her green \"Jad\" phase.",
+                        "Red Zulrah stares at your tile, then whips her tail there: step two tiles away.",
+                        "Her four rotations are fixed; stay out of the venom clouds and kill the snakelings.",
+                    ),
+            ),
+            BossDef(
+                index = 17,
+                display = "Vorkath",
+                kcName = "vorkath",
+                npcs = listOf("vorkath", "vorkath_sleeping"),
+                // Wiki Vorkath/Strategies: Protect from Magic with melee (his magic and fires), else the ranged prayer.
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Poke the sleeping dragon to wake him; bring antifire and an anti-dragon shield: his fires burn through prayer alone.",
+                        "When he freezes you, kill his zombified spawn (one Crumble Undead that lands kills it) before it reaches you.",
+                        "When he spits acid, walk and never stand still: his rapid fireballs land where you stood.",
+                    ),
+            ),
+            BossDef(
                 index = 22,
                 display = "Chaos Elemental",
                 kcName = "chaos elemental",
