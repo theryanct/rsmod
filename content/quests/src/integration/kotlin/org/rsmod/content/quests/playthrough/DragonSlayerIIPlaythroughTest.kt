@@ -726,6 +726,160 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /**
+     * An account saved at any stage of chapters 1-3 carries on: at each stage (0-85) the stage's talk is closed after
+     * one page and the player relogs, and the stage is unchanged; then the stage's own step moves it on.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii every stage of chapter 1 carries on after a closed chat and a relog`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                standAt(ALEC.translate(0, -1), teleport = true)
+                requirements()
+                carriesOn(0, "alec_kincade", ALEC, DragonSlayerII.STARTED, listOf("How can I gain access to the Guild?", "Yes."))
+                standAt(DALLAS_MUSA.translate(0, -1), teleport = true)
+                carriesOn(DragonSlayerII.STARTED, "dallas_jones_musa", DALLAS_MUSA, DragonSlayerII.LAIR, listOf("Yes I know it well."))
+                standAt(DALLAS_LAIR.translate(0, -1), teleport = true)
+                carriesOn(DragonSlayerII.LAIR, "dallas_jones_crandor_lair", DALLAS_LAIR, DragonSlayerII.LOOK_AROUND)
+                closedAndRelogged(DragonSlayerII.LOOK_AROUND, "dallas_jones_crandor_lair", DALLAS_LAIR)
+                locOp("dragon_slayer_mine_tunnel_right", "Investigate", near = BLOCKAGE)
+                expectState(DragonSlayerII.BLOCKAGE)
+                closedAndRelogged(DragonSlayerII.BLOCKAGE, "dallas_jones_crandor_lair", DALLAS_LAIR)
+                give("bronze_pickaxe")
+                locOp("dragon_slayer_mine_tunnel_right", "Mine", near = BLOCKAGE)
+                expectState(DragonSlayerII.TUNNEL)
+                closedAndRelogged(DragonSlayerII.TUNNEL, "dallas_jones_crandor_lair", DALLAS_LAIR)
+                locOp("dragon_slayer_mine_tunnel_right", "Enter", near = BLOCKAGE, expectDialogue = true)
+                expectState(DragonSlayerII.LAB_FOUND)
+                closedAndRelogged(DragonSlayerII.SPAWN_KILLED, "dallas_jones_crandor_lab", DALLAS_LAB)
+                locOp("crandor_lab_birthing_pool_mural", "Investigate", near = MURAL, expectDialogue = true)
+                expectState(DragonSlayerII.MURAL_SEEN)
+                carriesOn(DragonSlayerII.MURAL_SEEN, "dallas_jones_crandor_lab", DALLAS_LAB, DragonSlayerII.FOSSIL)
+                // Last: the mural lets the Spawn out (its fight and a relog mid-fight are chapter 1's).
+                closedAndRelogged(DragonSlayerII.LAB_FOUND, "dallas_jones_crandor_lab", DALLAS_LAB)
+                locOp("crandor_lab_birthing_pool_mural", "Investigate", near = MURAL)
+                expectState(DragonSlayerII.SPAWN)
+            }
+        )
+
+    @Test
+    fun GameTestState.`dragon slayer ii every stage of chapters 2 and 3 carries on after a closed chat and a relog`() {
+        Ds2FossilMap.testLayout =
+            Ds2FossilMap.solved().also {
+                it.angles[0] = 3
+                it.angles[1] = 1
+            }
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                requirements()
+                standAt(BASEMENT, teleport = true)
+                carriesOn(DragonSlayerII.FOSSIL, "dallas_jones_fossil_island", DALLAS_HOUSE, DragonSlayerII.PIECES)
+                closedAndRelogged(DragonSlayerII.PIECES, "dallas_jones_fossil_island", DALLAS_HOUSE)
+                locOp("ds2_map_chest_1", "Search", near = CHEST_1)
+                expectMessage("You find 5 map pieces.")
+                closedAndRelogged(DragonSlayerII.PUZZLE, "dallas_jones_fossil_island", DALLAS_HOUSE)
+                locOp("fossil_dragonkin_map", "Complete", near = MAP)
+                ifButton("ds2_fossil_map:grid", sub = 0, op = 1)
+                ifButton("ds2_fossil_map:grid", sub = 1, op = 2)
+                expectState(DragonSlayerII.MAP_SOLVED)
+                carriesOn(DragonSlayerII.MAP_SOLVED, "dallas_jones_fossil_island", DALLAS_HOUSE, DragonSlayerII.JARDRIC)
+                standAt(JARDRIC_CAMP.translate(0, -1), teleport = true)
+                carriesOn(DragonSlayerII.JARDRIC, "jardric_camp", JARDRIC_CAMP, DragonSlayerII.BUILD_BOAT)
+                standAt(DragonSlayerII.FOSSIL_LANDING, teleport = true)
+                closedAndRelogged(DragonSlayerII.BUILD_BOAT, "jardric_boat", JARDRIC_BOAT)
+                give("hammer")
+                give("poh_saw")
+                give("plank_oak", 8)
+                give("swamppaste", 10)
+                give("nails_iron", 12)
+                locOp("fossil_rowboat_lithkren", "Build", near = ROWBOAT, expectDialogue = true, options = listOf("Not yet."))
+                expectState(DragonSlayerII.BOAT_BUILT)
+                carriesOn(DragonSlayerII.BOAT_BUILT, "dallas_jones_fossil_boat", DALLAS_BOAT, DragonSlayerII.DOORS, listOf("I'm ready."))
+                standAt(DALLAS_DOORS.translate(1, 0), teleport = true)
+                carriesOn(DragonSlayerII.DOORS, "dallas_jones_dungeon", DALLAS_DOORS, DragonSlayerII.LOOK_AROUND_DOORS)
+                closedAndRelogged(DragonSlayerII.LOOK_AROUND_DOORS, "dallas_jones_dungeon", DALLAS_DOORS)
+                locOp("lithkren_dungeon_skeleton", "Search", near = SKELETON, expectDialogue = true)
+                expectState(DragonSlayerII.DIARY_FOUND)
+                closedAndRelogged(DragonSlayerII.DIARY_FOUND, "dallas_jones_dungeon", DALLAS_DOORS)
+                heldOp("lithkren_diary", "Read", expectDialogue = true)
+                expectState(DragonSlayerII.DIARY_READ)
+                carriesOn(DragonSlayerII.DIARY_READ, "dallas_jones_dungeon", DALLAS_DOORS, DragonSlayerII.FIND_BOB)
+            }
+        )
+    }
+
+    /** Chapter 4's talks (90-125; the potion and the dream, 105-111, are the dream item's) the same way. */
+    @Test
+    fun GameTestState.`dragon slayer ii every stage of chapter 4 carries on after a closed chat and a relog`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
+                requirements()
+                give("twocats_amuletofcatspeak")
+                wear("twocats_amuletofcatspeak")
+                carriesOn(DragonSlayerII.FIND_BOB, "death_growncat_black", Ds2Dream.BOB_SPOT, DragonSlayerII.SOPHANEM, scripted = true)
+                closedAndRelogged(DragonSlayerII.SOPHANEM, "death_growncat_black", Ds2Dream.BOB_SPOT, scripted = true)
+                standAt(ONEIROMANCER.translate(0, -1), teleport = true)
+                carriesOn(DragonSlayerII.ONEIROMANCER, "lunar_oneiromancer", ONEIROMANCER, DragonSlayerII.POTION, listOf("Speak about Dragon Slayer II", "No thanks."))
+                standAt(BY_BRAZIER_TILE, teleport = true)
+                carriesOn(DragonSlayerII.ROBERT_KILLED, "death_growncat_black_lunar", Ds2Dream.BY_BRAZIER, DragonSlayerII.MEMORIES)
+                carriesOn(DragonSlayerII.MEMORIES, "death_growncat_black_lunar", Ds2Dream.BY_BRAZIER, DragonSlayerII.KEYS)
+            }
+        )
+
+    /** The key pieces to A World United (125-170): each stage's talk closed, a relog, then the stage's step. */
+    @Test
+    fun GameTestState.`dragon slayer ii every stage from the key pieces to the fleet carries on after a closed chat and a relog`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *(VAULT_SCRIPTS + KEY_SCRIPTS + LEADER_SCRIPTS).distinct().toTypedArray()) {
+                requirements()
+                closedAndRelogged(DragonSlayerII.KEYS, "reldo_normal", RELDO)
+                talk("reldo_normal", at = RELDO, options = listOf("Ask about Tristan."))
+                expectVarbit("ds2_mory", Ds2Keys.RELDO)
+                for ((varbit, value) in listOf("ds2_mory" to 55, "ds2_zeah" to 35, "ds2_karam" to 20, "ds2_frem" to 35)) setVarbit(varbit, value)
+                standAt(DALLAS_DOORS.translate(1, 0), teleport = true)
+                carriesOn(DragonSlayerII.ALL_PIECES, "dallas_jones_dungeon", DALLAS_DOORS, DragonSlayerII.FORGE)
+                closedAndRelogged(DragonSlayerII.FORGE, "dallas_jones_dungeon", DALLAS_DOORS)
+                give("dragonkin_key")
+                closedAndRelogged(DragonSlayerII.KEY_FORGED, "dallas_jones_dungeon", DALLAS_DOORS)
+                locOp("ds2_lithkren_dungeon_vault_door", "Unlock", near = ANCIENT_DOORS, radius = 3)
+                expectState(DragonSlayerII.DOORS_OPEN)
+                locOp("ds2_lithkren_dungeon_vault_door", "Enter", near = ANCIENT_DOORS, radius = 3)
+                carriesOn(DragonSlayerII.DOORS_OPEN, "dallas_jones_vault", DALLAS_VAULT, DragonSlayerII.BOB_ESCAPED)
+                carriesOn(DragonSlayerII.BOB_ESCAPED, "death_growncat_black_child", Ds2Vault.BOB_OUTSIDE, DragonSlayerII.SEE_ROALD, scripted = true)
+                standAt(ROALD.translate(0, -1), teleport = true)
+                carriesOn(DragonSlayerII.SEE_ROALD, "king_roald", ROALD, DragonSlayerII.RECRUIT, listOf("Talk about the dragon threat."))
+                closedAndRelogged(DragonSlayerII.RECRUIT, "sir_amik_varze", AMIK)
+                talk("sir_amik_varze", at = AMIK, options = listOf("Talk about the dragon threat."))
+                expectVarbit("ds2_amik", 1)
+                setVarbit("ds2_lathas", 1)
+                talk("viking_brundt_child", at = BRUNDT, options = listOf("Ask about the dragon threat."))
+                expectState(DragonSlayerII.LEADERS_GATHERED)
+                // Bob and Jardric come back by the dining room after the relog.
+                closedAndRelogged(DragonSlayerII.LEADERS_GATHERED, "king_roald", ROALD)
+                talk("jardric_lithkren", at = Ds2Leaders.JARDRIC_AT, scripted = true)
+                locOp("ds2_varrock_door", "Open", near = Ds2Leaders.DINING_DOOR, radius = 1, expectDialogue = true, options = listOf("It's a good plan."))
+                expectState(DragonSlayerII.MEETING_DONE)
+                // Bob outside, after a relog at 165 (the login puts him back).
+                carriesOn(DragonSlayerII.MEETING_DONE, "death_growncat_black_child", Ds2Leaders.BOB_AT, DragonSlayerII.TO_THE_FLEET, scripted = true)
+            }
+        )
+
+    /** At [state]: [npc]'s talk closed after one page, a relog, and the stage is still [state]. */
+    private fun PlaythroughBuilder.closedAndRelogged(state: Int, npc: String, at: CoordGrid, scripted: Boolean = false) {
+        setVarbit("ds2", state)
+        talkAndClose(npc, closeAfter = 1, at = at, scripted = scripted)
+        expectState(state)
+        relog()
+        expectState(state)
+    }
+
+    /** [closedAndRelogged], then [npc]'s whole talk moves the stage on to [next]. */
+    private fun PlaythroughBuilder.carriesOn(state: Int, npc: String, at: CoordGrid, next: Int, options: List<String> = emptyList(), scripted: Boolean = false) {
+        closedAndRelogged(state, npc, at, scripted)
+        talk(npc, at = at, options = options, scripted = scripted)
+        expectState(next)
+    }
+
     /** The entrance to the bottom floor and through Camorra's doors (Wiki: NE ladder, then far east). */
     private fun PlaythroughBuilder.cryptDown() {
         locOp("ds2_tomb_entry", "Enter", near = CRYPT_ENTRY)
@@ -784,7 +938,7 @@ class DragonSlayerIIPlaythroughTest {
         val FORGE_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class)
         val VAULT_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class, Ds2Vault::class)
         // A World United plays from the spec (DragonSlayerII binds it).
-        val LEADER_SCRIPTS = SCRIPTS
+        val LEADER_SCRIPTS = SCRIPTS + arrayOf(Ds2Leaders::class)
         val ROALD = CoordGrid(3222, 3473, 0) // Quest Helper
         val AMIK = CoordGrid(2962, 3338, 2) // Quest Helper
         val LATHAS = CoordGrid(2578, 3293, 1) // Quest Helper
