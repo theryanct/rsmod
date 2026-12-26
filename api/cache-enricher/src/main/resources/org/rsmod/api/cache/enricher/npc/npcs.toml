@@ -50493,6 +50493,17 @@ freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Blue Moon)
 [[config]]
 npc = 'pmoon_boss_blood_moon'
 examine = 'The terrifying embodiment of a blood moon.'
+# Her own rig (the djinn_03 seqs; her idle is the cache's 11006, BloodMoonFightTest): her three-hit combo; the rig has no block seq, so defend is her idle; her death is the ending seq.
+attack_anim = 11014
+defend_anim = 11006
+death_anim = 11015
+freeze_resistance = 100 # Wiki infobox freezeresistance
+defence_light = 500 # Wiki infobox dlight/dstandard/dheavy
+defence_standard = 500
+defence_heavy = 500
+venom_immunity = 'Immune' # Wiki venomresistance = 100
+elemental_weakness_type = 'Air' # Wiki infobox
+elemental_weakness_percent = 15
 
 [[config]]
 npc = 'pmoon_boss_blue_moon'
