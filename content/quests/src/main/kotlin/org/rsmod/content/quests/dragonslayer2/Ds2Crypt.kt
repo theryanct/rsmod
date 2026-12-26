@@ -1,31 +1,27 @@
 package org.rsmod.content.quests.dragonslayer2
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.type.builders.varp.VarpBuilder
-import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
-import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
-import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
-import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -37,8 +33,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - 30: the busts placed right; the tomb opens.
  * - 35: the piece taken from the tomb.
  *
+ * Amelia's and Jonathan's quest talk and the crypt's locs are the spec's (dragon_slayer_ii.toml); the parts it calls
+ * are [Ds2CryptHooks]. This script keeps their talk outside the quest.
+ *
  * The crypt (levels 3 to 1 under the Graveyard of Heroes) needs a lit light source to enter (Wiki).
- * Its ladders are the generic ladder fallback's; the exit and Camorra's doors are bound here.
+ * Its ladders are the generic ladder fallback's; the exit and Camorra's doors are the spec's.
  *
  * The riddle (Transcript:Tomb (Dragon Slayer II)) seats the four heroes around a table: one of the
  * 24 seatings, kept in varp `ds2_crypt_riddle` (the seating's index + 1). Its sentences follow the
@@ -50,73 +49,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Library Historical Archive); the crypt's skeletons (world spawns; the zombies are in the quests
  * npcs.toml, placed from the Wiki map by area, for the Kourend Hard diary).
  */
-class Ds2Crypt
-@Inject
-constructor(
-    private val npcTypes: NpcTypeList,
-    private val locTypes: LocTypeList,
-    private val objRepo: ObjRepository,
-) : PluginScript() {
-    private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
-
-    private val speakers by lazy { mapOf("Amelia" to Ds2CryptNpcs.amelia, "Jonathan" to Ds2CryptNpcs.jonathan) }
-
-    private val ProtectedAccess.ds2: Int
-        get() = player.questState(DRAGON_SLAYER_II)
-
-    private val ProtectedAccess.zeah: Int
-        get() = player.vars[Ds2CryptVarBits.zeah]
-
-    private fun ProtectedAccess.setZeah(value: Int) = VarPlayerIntMapSetter.set(player, Ds2CryptVarBits.zeah, value)
-
-    private val plinths by lazy {
-        mapOf(
-            PLINTH_NORTH to Ds2CryptVarBits.plinth_north,
-            PLINTH_EAST to Ds2CryptVarBits.plinth_east,
-            PLINTH_SOUTH to Ds2CryptVarBits.plinth_south,
-            PLINTH_WEST to Ds2CryptVarBits.plinth_west,
-        )
-    }
-
-    private val busts by lazy {
-        mapOf(
-            BUST_TRISTAN to Ds2CryptObjs.bust_tristan,
-            BUST_CAMORRA to Ds2CryptObjs.bust_camorra,
-            BUST_AIVAS to Ds2CryptObjs.bust_aivas,
-            BUST_ROBERT to Ds2CryptObjs.bust_robert,
-        )
-    }
-
+class Ds2Crypt @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     override fun ScriptContext.startup() {
         with(QuestTalk) {
-            register(npcTypes, Ds2CryptNpcs.amelia, DRAGON_SLAYER_II, wants = { ds2 >= KEYS && zeah < OPENED }) {
-                val first = zeah < AMELIA
-                runQuestSection(it, dialogue, if (first) "Talking to Amelia" else "Talking to Amelia again", speakers = speakers)
-                if (first && zeah < AMELIA) setZeah(AMELIA)
-            }
-            default(npcTypes, Ds2CryptNpcs.amelia) { talkAmeliaStandard(it) }
-            register(npcTypes, Ds2CryptNpcs.jonathan, DRAGON_SLAYER_II, wants = { ds2 >= KEYS && zeah < PIECE }) {
-                runQuestSection(it, dialogue, "Talking to Jonathan", speakers = speakers)
-            }
-            default(npcTypes, Ds2CryptNpcs.jonathan) { talkJonathanStandard(it) }
-        }
-        check(onLocOpLabel(locTypes, Ds2CryptLocs.entry, "Enter") { enterCrypt() }) { "DS2: ds2_tomb_entry has no 'Enter' op" }
-        check(onLocOpLabel(locTypes, Ds2CryptLocs.exit, "Climb-up") { telejump(SURFACE) }) { "DS2: ds2_tomb_exit has no 'Climb-up' op" }
-        for (door in listOf(Ds2CryptLocs.door_l, Ds2CryptLocs.door_r)) {
-            check(onLocOpLabel(locTypes, door, "Open") { passDoor(it) }) { "DS2: Camorra's tomb door has no 'Open' op" }
-        }
-        check(onLocOpLabel(locTypes, Ds2CryptLocs.tomb_inspect, "Inspect") { inspectTomb() }) { "DS2: no tomb 'Inspect' op" }
-        check(onLocOpLabel(locTypes, Ds2CryptLocs.tomb_open, "Search") { searchTomb() }) { "DS2: no tomb 'Search' op" }
-        for ((hero, loc) in listOf(BUST_TRISTAN to Ds2CryptLocs.bust_tristan, BUST_CAMORRA to Ds2CryptLocs.bust_camorra, BUST_AIVAS to Ds2CryptLocs.bust_aivas, BUST_ROBERT to Ds2CryptLocs.bust_robert)) {
-            check(onLocOpLabel(locTypes, loc, "Take") { takeBust(hero) }) { "DS2: bust $hero has no 'Take' op" }
-        }
-        for (plinth in listOf(Ds2CryptLocs.plinth_tristan, Ds2CryptLocs.plinth_camorra, Ds2CryptLocs.plinth_aivas, Ds2CryptLocs.plinth_robert)) {
-            check(onLocOpLabel(locTypes, plinth, "Take-from") { takeFromPlinth(it) }) { "DS2: plinth has no 'Take-from' op" }
-        }
-        // Item-on-loc: the plinths are multilocs; bind the empty child and the four bases.
-        val plinthLocs = listOf(Ds2CryptLocs.plinth_empty, Ds2CryptLocs.plinth_north, Ds2CryptLocs.plinth_east, Ds2CryptLocs.plinth_south, Ds2CryptLocs.plinth_west)
-        for (loc in plinthLocs) {
-            for ((hero, bust) in busts) onOpLocU(loc, bust) { placeBust(it.loc, hero) }
+            default(npcTypes, Ds2CryptNpcs.amelia, talk = { talkAmeliaStandard(it) })
+            default(npcTypes, Ds2CryptNpcs.jonathan, talk = { talkJonathanStandard(it) })
         }
     }
 
@@ -137,102 +74,6 @@ constructor(
             chatPlayer(neutral, "Same as every day really, the weather is very consistent around here.") // Wiki: Transcript:Jonathan
         }
     }
-
-    /* The crypt */
-
-    private suspend fun ProtectedAccess.enterCrypt() {
-        if (!hasLight()) {
-            mesbox("It's very dark down there. You'll need a light source to go in.") // Authored (not Wiki).
-            return
-        }
-        telejump(CRYPT_TOP)
-    }
-
-    /** Held or worn lit light sources (Wiki "Light source"; the same list as Temple of Ikov's). */
-    private fun ProtectedAccess.hasLight(): Boolean =
-        Ds2CryptObjs.lights.any { carries(it) || invTotal(worn, it) > 0 }
-
-    /** Camorra's doors: a south-edge wall on 9944, so through to 9943 and back. */
-    private fun ProtectedAccess.passDoor(door: BoundLocInfo) {
-        val inside = player.coords.z < door.coords.z
-        telejump(CoordGrid(player.coords.x, if (inside) door.coords.z else door.coords.z - 1, door.coords.level))
-    }
-
-    /* The tomb and its riddle */
-
-    private suspend fun ProtectedAccess.inspectTomb() {
-        mesbox("Here lies Camorra Shayzien<br>Founder of Shayzien House.") // Wiki: Transcript:Tomb (Dragon Slayer II)
-        if (ds2 < KEYS || zeah < AMELIA) return
-        if (zeah < PLAQUE) {
-            mesbox("As you inspect the inscription on the tomb, you notice that the plaque it is on is loose. You remove the plaque, revealing a second inscription.") // Wiki: Transcript:Tomb (Dragon Slayer II)
-        }
-        mesbox(riddleText(riddle()))
-        if (zeah < PLAQUE) setZeah(PLAQUE)
-    }
-
-    /** The current seating (north, east, south, west), made on first reading. */
-    private fun ProtectedAccess.riddle(): List<Int> {
-        var index = player.vars[Ds2CryptVarps.riddle]
-        if (index !in 1..SEATINGS.size) {
-            index = random.of(1, SEATINGS.size)
-            VarPlayerIntMapSetter.set(player, Ds2CryptVarps.riddle, index)
-        }
-        return SEATINGS[index - 1]
-    }
-
-    private fun ProtectedAccess.takeBust(hero: Int) {
-        val bust = busts.getValue(hero)
-        if (carries(bust) || plinths.values.any { player.vars[it] == hero }) {
-            mes("You already have that bust.") // Authored (not Wiki).
-            return
-        }
-        invAddOrDrop(objRepo, bust)
-    }
-
-    private fun ProtectedAccess.takeFromPlinth(loc: BoundLocInfo) {
-        val varbit = plinths[loc.coords] ?: return
-        val hero = player.vars[varbit]
-        if (hero == 0) return
-        VarPlayerIntMapSetter.set(player, varbit, 0)
-        invAddOrDrop(objRepo, busts.getValue(hero))
-    }
-
-    private suspend fun ProtectedAccess.placeBust(loc: BoundLocInfo, hero: Int) {
-        val varbit = plinths[loc.coords] ?: return
-        if (zeah != PLAQUE || player.vars[varbit] != 0) {
-            mes("Nothing interesting happens.")
-            return
-        }
-        invDel(inv, busts.getValue(hero), count = 1)
-        VarPlayerIntMapSetter.set(player, varbit, hero)
-        val placed = SEAT_ORDER.map { player.vars[plinths.getValue(it)] }
-        if (placed.any { it == 0 }) return
-        if (placed == riddle()) {
-            setZeah(OPENED)
-            mes("You hear a click from Camorra's tomb.") // Authored (not Wiki).
-            return
-        }
-        // Wiki: "you'll be teleported back to the top floor, and the puzzle resets and changes."
-        for (varbit2 in plinths.values) VarPlayerIntMapSetter.set(player, varbit2, 0)
-        for (bust in busts.values) while (carries(bust)) invDel(inv, bust, count = 1)
-        VarPlayerIntMapSetter.set(player, Ds2CryptVarps.riddle, 0)
-        mes("The busts slide off their plinths and the floor gives way beneath you!") // Authored (not Wiki).
-        telejump(CRYPT_TOP)
-    }
-
-    private suspend fun ProtectedAccess.searchTomb() {
-        if (zeah >= PIECE && owns(Ds2CryptObjs.piece)) {
-            mes("You find nothing else in the tomb.") // Authored (not Wiki).
-            return
-        }
-        invAddOrDrop(objRepo, Ds2CryptObjs.piece)
-        objbox(Ds2CryptObjs.piece, "You find a dragon key piece in the tomb.") // Authored (not Wiki).
-        if (zeah < PIECE) setZeah(PIECE)
-        DragonSlayerII.countPieces(player)
-    }
-
-    private fun ProtectedAccess.owns(obj: ObjType): Boolean =
-        carries(obj) || invTotal(worn, obj) > 0 || invTotal(bank, obj) > 0
 
     companion object {
         const val AMELIA = 20
@@ -292,31 +133,150 @@ constructor(
     }
 }
 
+/** The crypt's parts the spec calls (DragonSlayerIIHooks adds them to the quest's hooks). */
+@Singleton
+public class Ds2CryptHooks @Inject constructor(private val objRepo: ObjRepository) {
+    private val ProtectedAccess.ds2: Int
+        get() = player.questState(DRAGON_SLAYER_II)
+
+    private val ProtectedAccess.zeah: Int
+        get() = player.vars[Ds2CryptVarBits.zeah]
+
+    private fun ProtectedAccess.setZeah(value: Int) = VarPlayerIntMapSetter.set(player, Ds2CryptVarBits.zeah, value)
+
+    private val plinths by lazy {
+        mapOf(
+            Ds2Crypt.PLINTH_NORTH to Ds2CryptVarBits.plinth_north,
+            Ds2Crypt.PLINTH_EAST to Ds2CryptVarBits.plinth_east,
+            Ds2Crypt.PLINTH_SOUTH to Ds2CryptVarBits.plinth_south,
+            Ds2Crypt.PLINTH_WEST to Ds2CryptVarBits.plinth_west,
+        )
+    }
+
+    private val busts by lazy {
+        mapOf(
+            Ds2Crypt.BUST_TRISTAN to Ds2CryptObjs.bust_tristan,
+            Ds2Crypt.BUST_CAMORRA to Ds2CryptObjs.bust_camorra,
+            Ds2Crypt.BUST_AIVAS to Ds2CryptObjs.bust_aivas,
+            Ds2Crypt.BUST_ROBERT to Ds2CryptObjs.bust_robert,
+        )
+    }
+
+    public fun addTo(hooks: QuestSpecHooks) {
+        with(hooks) {
+            predicate("ds2_light") { player -> Ds2CryptObjs.lights.any { it in player.inv || it in player.worn } }
+            action("crypt_dark") { mesbox("It's very dark down there. You'll need a light source to go in.") } // Authored (not Wiki).
+            action("camorra_door", QuestSpecHooks.ClickedLoc) { passDoor(it) }
+            action("inspect_tomb") { inspectTomb() }
+            action("search_tomb") { searchTomb() }
+            action("take_bust_tristan") { takeBust(Ds2Crypt.BUST_TRISTAN) }
+            action("take_bust_camorra") { takeBust(Ds2Crypt.BUST_CAMORRA) }
+            action("take_bust_aivas") { takeBust(Ds2Crypt.BUST_AIVAS) }
+            action("take_bust_robert") { takeBust(Ds2Crypt.BUST_ROBERT) }
+            action("place_bust_tristan", QuestSpecHooks.ClickedLoc) { placeBust(it, Ds2Crypt.BUST_TRISTAN) }
+            action("place_bust_camorra", QuestSpecHooks.ClickedLoc) { placeBust(it, Ds2Crypt.BUST_CAMORRA) }
+            action("place_bust_aivas", QuestSpecHooks.ClickedLoc) { placeBust(it, Ds2Crypt.BUST_AIVAS) }
+            action("place_bust_robert", QuestSpecHooks.ClickedLoc) { placeBust(it, Ds2Crypt.BUST_ROBERT) }
+            action("take_from_plinth", QuestSpecHooks.ClickedLoc) { takeFromPlinth(it) }
+        }
+    }
+
+    /** Camorra's doors: a south-edge wall on 9944, so through to 9943 and back. */
+    private fun ProtectedAccess.passDoor(door: BoundLocInfo) {
+        val inside = player.coords.z < door.coords.z
+        telejump(CoordGrid(player.coords.x, if (inside) door.coords.z else door.coords.z - 1, door.coords.level))
+    }
+
+    /* The tomb and its riddle */
+
+    private suspend fun ProtectedAccess.inspectTomb() {
+        mesbox("Here lies Camorra Shayzien<br>Founder of Shayzien House.") // Wiki: Transcript:Tomb (Dragon Slayer II)
+        if (ds2 < KEYS || zeah < Ds2Crypt.AMELIA) return
+        if (zeah < Ds2Crypt.PLAQUE) {
+            mesbox("As you inspect the inscription on the tomb, you notice that the plaque it is on is loose. You remove the plaque, revealing a second inscription.") // Wiki: Transcript:Tomb (Dragon Slayer II)
+        }
+        mesbox(Ds2Crypt.riddleText(riddle()))
+        if (zeah < Ds2Crypt.PLAQUE) setZeah(Ds2Crypt.PLAQUE)
+    }
+
+    /** The current seating (north, east, south, west), made on first reading. */
+    private fun ProtectedAccess.riddle(): List<Int> {
+        var index = player.vars[Ds2CryptVarps.riddle]
+        if (index !in 1..Ds2Crypt.SEATINGS.size) {
+            index = random.of(1, Ds2Crypt.SEATINGS.size)
+            VarPlayerIntMapSetter.set(player, Ds2CryptVarps.riddle, index)
+        }
+        return Ds2Crypt.SEATINGS[index - 1]
+    }
+
+    private fun ProtectedAccess.takeBust(hero: Int) {
+        val bust = busts.getValue(hero)
+        if (carries(bust) || plinths.values.any { player.vars[it] == hero }) {
+            mes("You already have that bust.") // Authored (not Wiki).
+            return
+        }
+        invAddOrDrop(objRepo, bust)
+    }
+
+    private fun ProtectedAccess.takeFromPlinth(loc: BoundLocInfo) {
+        val varbit = plinths[loc.coords] ?: return
+        val hero = player.vars[varbit]
+        if (hero == 0) return
+        VarPlayerIntMapSetter.set(player, varbit, 0)
+        invAddOrDrop(objRepo, busts.getValue(hero))
+    }
+
+    private fun ProtectedAccess.placeBust(loc: BoundLocInfo, hero: Int) {
+        val varbit = plinths[loc.coords] ?: return
+        if (zeah != Ds2Crypt.PLAQUE || player.vars[varbit] != 0) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        invDel(inv, busts.getValue(hero), count = 1)
+        VarPlayerIntMapSetter.set(player, varbit, hero)
+        val placed = Ds2Crypt.SEAT_ORDER.map { player.vars[plinths.getValue(it)] }
+        if (placed.any { it == 0 }) return
+        if (placed == riddle()) {
+            setZeah(Ds2Crypt.OPENED)
+            mes("You hear a click from Camorra's tomb.") // Authored (not Wiki).
+            return
+        }
+        // Wiki: "you'll be teleported back to the top floor, and the puzzle resets and changes."
+        for (varbit2 in plinths.values) VarPlayerIntMapSetter.set(player, varbit2, 0)
+        for (bust in busts.values) while (carries(bust)) invDel(inv, bust, count = 1)
+        VarPlayerIntMapSetter.set(player, Ds2CryptVarps.riddle, 0)
+        mes("The busts slide off their plinths and the floor gives way beneath you!") // Authored (not Wiki).
+        telejump(Ds2Crypt.CRYPT_TOP)
+    }
+
+    private suspend fun ProtectedAccess.searchTomb() {
+        // One piece per player (held, worn or banked), and none after the forge uses the pieces up (KEY_FORGED). A save
+        // that owns it below 35 still counts it, so it is never stuck.
+        if (owns(Ds2CryptObjs.piece) || ds2 >= KEY_FORGED) {
+            mes("You find nothing else in the tomb.") // Authored (not Wiki).
+            if (owns(Ds2CryptObjs.piece) && zeah < Ds2Crypt.PIECE) setZeah(Ds2Crypt.PIECE)
+            DragonSlayerII.countPieces(player)
+            return
+        }
+        // Never to the ground: a dropped piece would not be owned, and the tomb would give another.
+        if (inv.isFull()) {
+            mes("You don't have enough inventory space to take the key piece.") // Authored (not Wiki).
+            return
+        }
+        invAddOrDrop(objRepo, Ds2CryptObjs.piece)
+        // Counted before the box: a box closed early still leaves the piece counted.
+        if (zeah < Ds2Crypt.PIECE) setZeah(Ds2Crypt.PIECE)
+        DragonSlayerII.countPieces(player)
+        objbox(Ds2CryptObjs.piece, "You find a dragon key piece in the tomb.") // Authored (not Wiki).
+    }
+
+    private fun ProtectedAccess.owns(obj: ObjType): Boolean =
+        carries(obj) || invTotal(worn, obj) > 0 || invTotal(bank, obj) > 0
+}
+
 internal object Ds2CryptNpcs : NpcReferences() {
     val amelia = find("shayzien_historian")
     val jonathan = find("hosidius_historian")
-}
-
-internal object Ds2CryptLocs : LocReferences() {
-    val entry = find("ds2_tomb_entry")
-    val exit = find("ds2_tomb_exit")
-    val door_l = find("ds2_tomb_door_camorra_l")
-    val door_r = find("ds2_tomb_door_camorra_r")
-    val tomb_inspect = find("ds2_tombstone_camorra_inspect")
-    val tomb_open = find("ds2_tombstone_camorra_open")
-    val bust_tristan = find("ds2_tomb_bust_tristan_op")
-    val bust_camorra = find("ds2_tomb_bust_camorra_op")
-    val bust_aivas = find("ds2_tomb_bust_aivas_op")
-    val bust_robert = find("ds2_tomb_bust_robert_op")
-    val plinth_empty = find("ds2_tomb_plinth_empty")
-    val plinth_north = find("ds2_tomb_plinth_north")
-    val plinth_east = find("ds2_tomb_plinth_east")
-    val plinth_south = find("ds2_tomb_plinth_south")
-    val plinth_west = find("ds2_tomb_plinth_west")
-    val plinth_tristan = find("ds2_tomb_plinth_tristan")
-    val plinth_camorra = find("ds2_tomb_plinth_camorra")
-    val plinth_aivas = find("ds2_tomb_plinth_aivas")
-    val plinth_robert = find("ds2_tomb_plinth_robert")
 }
 
 internal object Ds2CryptObjs : ObjReferences() {

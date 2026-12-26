@@ -65,6 +65,56 @@ private constructor(
         return find(section(section)) ?: error("Section \"$section\" has no option \"$option\".")
     }
 
+    /** How many lines of [section] (at any depth) say exactly [text]; 0 when there is no such section. */
+    public fun lineCount(section: String, text: String): Int {
+        fun count(nodes: List<Node>): Int =
+            nodes.sumOf { (if (it is Node.Line && it.text == text) 1 else 0) + count(it.children) }
+        return count(peek(section) ?: return 0)
+    }
+
+    /** How many of [section]'s own (top-level) lines say exactly [text]; 0 when there is no such section. */
+    public fun topLevelCount(section: String, text: String): Int =
+        peek(section)?.count { it is Node.Line && it.text == text } ?: 0
+
+    /**
+     * [section] up to and including its top-level line saying [text]: a scene that breaks part-way (the rest
+     * picked up later with [from]). The line must be one of the section's own, not inside a menu or branch.
+     */
+    public fun until(section: String, text: String): List<Node> {
+        val nodes = section(section)
+        val at = nodes.indexOfFirst { it is Node.Line && it.text == text }
+        check(at >= 0) { "Section \"$section\" has no top-level line \"$text\"." }
+        return nodes.subList(0, at + 1)
+    }
+
+    /**
+     * [section] picked up at its one line saying [text] (a resume point: the chat was closed
+     * after it): that line and what follows it, then, outward, what follows each enclosing node,
+     * as the section would have gone on. An enclosing option or condition skips the rest of its
+     * group (the menu or branch was already decided).
+     */
+    public fun from(section: String, text: String): List<Node> {
+        fun path(nodes: List<Node>): List<Pair<List<Node>, Int>>? {
+            for ((i, node) in nodes.withIndex()) {
+                if (node is Node.Line && node.text == text) return listOf(nodes to i)
+                path(node.children)?.let { return it + (nodes to i) }
+            }
+            return null
+        }
+        val found = path(section(section)) ?: error("Section \"$section\" has no line \"$text\".")
+        val out = ArrayList<Node>()
+        for ((depth, step) in found.withIndex()) {
+            val (nodes, i) = step
+            var next = if (depth == 0) i else i + 1
+            val held = nodes[i]
+            if (depth > 0 && (held is Node.Option || held is Node.Cond)) {
+                while (next < nodes.size && nodes[next]::class == held::class) next++
+            }
+            out += nodes.subList(next, nodes.size)
+        }
+        return out
+    }
+
     public companion object {
         /**
          * Test-only (SharedNpcTalkTest): called with (dialogue, title) each time a [section] is
@@ -200,6 +250,9 @@ public interface QuestDialogueHooks {
      */
     public suspend fun Dialogue.onAction(tag: String) {}
 
+    /** Just before a transcript line (exact Wiki text) is shown: a spec's `marks` (resume points). */
+    public suspend fun Dialogue.onLine(text: String) {}
+
     /**
      * Whether [onAction] replaces the flow of tag above / below / other / previous (it runs the
      * follow-up itself, e.g. "below" continues in another Wiki section): the conversation ends
@@ -282,6 +335,7 @@ public class QuestDialogueRunner(
         while (index < nodes.size) {
             when (val node = nodes[index]) {
                 is Node.Line -> {
+                    with(hooks) { onLine(node.text) }
                     line(node)
                     val flow = runNodes(node.children, title)
                     if (flow != Flow.Continue) return flow
