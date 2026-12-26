@@ -37,6 +37,7 @@ import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.bosses.toolkit.RoomBeside
+import org.rsmod.content.quests.dragonslayer2.Ds2Gujuo
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -673,6 +674,8 @@ constructor(
                 if (swung) swingBoxes()
                 when {
                     state < FIRE_WALL -> talk(npc, "Talking to Gujuo after agreeing to help find Ungadulu", gujuoLeaves())
+                    // Dragon Slayer II's Karamjan piece: his temple hint takes this talk until it is found.
+                    state >= GILDED && Ds2Gujuo.wants(player) -> with(Ds2Gujuo) { talkGujuo(npc) }
                     state >= GILDED -> talk(npc, "Talking to Gujuo again", lostTotem())
                     carries(LegendsObjs.yommi_totem) -> talk(npc, "Talking to Gujuo after making a new totem pole", gujuoLeaves())
                     state >= POOL_RESTORED -> talk(npc, "Talking to Gujuo (2)", gujuoLeaves())

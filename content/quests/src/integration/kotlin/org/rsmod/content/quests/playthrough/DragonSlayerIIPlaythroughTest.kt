@@ -24,6 +24,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2Leaders
 import org.rsmod.content.quests.dragonslayer2.Ds2Maze
+import org.rsmod.content.quests.dragonslayer2.Ds2Gujuo
 import org.rsmod.content.quests.dragonslayer2.Ds2Vault
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.taleoftherighteous.TotrPrison
@@ -42,6 +43,7 @@ import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
+import org.rsmod.content.quests.legends.LegendsQuest
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
@@ -657,6 +659,27 @@ class DragonSlayerIIPlaythroughTest {
                 expectVarbit("ds2_zeah", Ds2Crypt.PIECE)
                 locOp("ds2_tomb_exit", "Climb-up", near = CRYPT_EXIT, radius = 60)
                 expectNear(Ds2Crypt.SURFACE, radius = 2, walkable = true)
+            }
+        )
+
+    /**
+     * Gujuo's temple hint (Legends' Gujuo, called with the bullroarer in the Kharazi Jungle): the first answer, then the
+     * "again" one; Legends' own lost-totem option stays hidden (shown only before the guild).
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii gujuo's temple hint`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *MAZE_SCRIPTS, LegendsQuest::class) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.KEYS)
+                give("bullroarer")
+                standAt(MAZE_CAVE, teleport = true)
+                heldOp("bullroarer", "Swing", expectDialogue = true, options = listOf("I'm looking for an ancient temple.", "Okay, thanks for your help."))
+                expectHeard("There's an old dungeon in the south east corner of the jungle.")
+                expectVarbit("ds2_karam", Ds2Gujuo.ASKED)
+                talk("gujuo", options = listOf("I'm looking for an ancient temple.", "Okay, thanks for your help."))
+                expectHeard("Did you try that dungeon in the south east corner of the jungle, Bwana?")
+                expectVarbit("ds2_karam", Ds2Gujuo.ASKED)
             }
         )
 

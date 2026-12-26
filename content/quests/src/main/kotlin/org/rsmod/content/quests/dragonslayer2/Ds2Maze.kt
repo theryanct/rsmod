@@ -18,10 +18,15 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
+import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.obj.ObjType
@@ -47,7 +52,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * The 30 Stone Guardians (ds2_golem_*) are world spawns on the Wiki's tiles (the quests' npcs.toml), in the cache's
  * multiway area; their stats, styles and aggression are the npc tables'.
  *
- * TODO(final): Gujuo's hint (Legends' temp npc, called with the bullroarer); the journal's text.
+ * Gujuo's hint is [Ds2Gujuo], offered by Legends' Gujuo (the bullroarer's temp npc).
+ *
+ * TODO(final): the journal's text.
  */
 class Ds2Maze @Inject constructor(private val maze: Ds2MazeHooks) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -250,6 +257,36 @@ public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository
 
     private companion object {
         const val NO_ROOM = "You don't have enough inventory space to take the key piece." // Authored (not Wiki).
+    }
+}
+
+/**
+ * Gujuo's temple hint (Transcript: "Talking to Gujuo"), for Legends' Gujuo to offer while the piece is still to find
+ * (he is Legends' bullroarer npc). Authored (not Wiki, not Quest Helper): ds2_karam [ASKED] once asked, so the "again"
+ * lines follow; Quest Helper's only value is the piece's 20.
+ */
+public object Ds2Gujuo {
+    public const val ASKED: Int = 5
+
+    private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
+
+    public fun wants(player: Player): Boolean =
+        player.questState(DRAGON_SLAYER_II) in KEYS until KEY_FORGED && player.vars[Ds2MazeVarBits.karam] < Ds2Maze.PIECE
+
+    public suspend fun ProtectedAccess.talkGujuo(npc: Npc) {
+        val first = player.vars[Ds2MazeVarBits.karam] < ASKED
+        val hooks =
+            SimpleQuestHooks(
+                options =
+                    mapOf(
+                        "I'm looking for an ancient temple." to {
+                            if (player.vars[Ds2MazeVarBits.karam] < ASKED) VarPlayerIntMapSetter.set(player, Ds2MazeVarBits.karam, ASKED)
+                        }
+                    ),
+                // Legends' own: shown only before the guild (Legends' Gujuo), so never by now.
+                visibility = mapOf("I've lost the totem pole you gave me." to { false }),
+            )
+        runQuestSection(npc, dialogue, if (first) "Talking to Gujuo" else "Talking to Gujuo again", hooks)
     }
 }
 
