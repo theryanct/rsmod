@@ -42,6 +42,7 @@ undying = { type = "bool", source = "person" }
 flat_armour = { type = "int", source = "person" }
 hit_hook = { type = "string", source = "person" }
 hit_hook_raises = { type = "bool", source = "person" }
+prayer_switch = { type = "table", source = "wiki", keys = ["in_a_row", "say"] }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
@@ -110,6 +111,8 @@ transform = { type = "npc", source = "person" }
 attacks = { type = "list", source = "person" }
 on_enter = { type = "string", source = "person" }
 speed = { type = "int", source = "wiki" }
+at = { type = "list", source = "person" }
+reset_defence = { type = "bool", source = "wiki" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }
@@ -142,7 +145,7 @@ notices = { type = "list", source = "person" }
 heal = { type = "table", source = "person", keys = ["target", "op", "cooldown_ticks", "out_of_combat", "message", "too_soon", "in_combat"] }
 spawn_mode = { type = "enum", source = "person", values = ["world", "on_entry"] }
 travel = { type = "tables", source = "person", section = "travel[]" }
-refuse = { type = "table", source = "person", keys = ["varbit", "from", "until", "message"] }
+refuse = { type = "table", source = "person", keys = ["varbit", "from", "until", "message", "outside"] }
 
 # [[arena.travel]]: one way across water (toolkit BossTravel). A varbit range is { varbit, from, until }.
 ["travel[]"]

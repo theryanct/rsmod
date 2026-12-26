@@ -522,7 +522,7 @@ class Ds2VoyagePlaythroughTest {
         val VOYAGE_SCRIPTS = DragonSlayerIIPlaythroughTest.UNGAEL_SCRIPTS + arrayOf(QuestLeaveHooksScript::class)
         /** The spec's leave hook for the voyage. */
         const val ASHORE = "voyage_ashore"
-        /** The battle's leave hook (the wreck's checkpoint, 180-184). */
+        /** The battle's leave hook (its checkpoints: the wreck at 180-184, the grand ship's deck at 185-199). */
         const val CHECKPOINT = "battle_checkpoint"
         /** Torfinn's form at the docks once Ungael's part is done. */
         const val TORFINN_NPC = "torfinn_collect_rellekka"

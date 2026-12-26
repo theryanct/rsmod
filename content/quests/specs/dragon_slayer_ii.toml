@@ -25,8 +25,9 @@ hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_fi
 # 181 -> 182 -> 183, the third ship left 183 -> 184, the grand ship's rope 184 -> 185).
 hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], "kotlin:ds2_diary" = ["81->85"] }
 # Off Brundt's ship as its sailor logs out, logs in (after a restart) or dies at 175: the ship freed, the player ashore.
-# Back on the wreck, its checkpoint, as a player in the battle's squares logs out or in at 180-184 (Ds2Battle).
-leave_hooks = { voyage_ashore = ["state=175"], battle_checkpoint = ["state in 180..184"] }
+# Back on the wreck, its checkpoint, as a player in the battle's squares logs out or in at 180-184; from 185 on the
+# grand ship's deck (Ds2Battle).
+leave_hooks = { voyage_ashore = ["state=175"], battle_checkpoint = ["state in 180..199"] }
 
 [requirements]
 # Wiki Quest details. Also the Barbarian Training pyre-ship lesson (hook:ds2_meets, the section's own condition).
@@ -1977,7 +1978,7 @@ npcs = ["ds2_battle_sir_tiffy_cashien"]
 
 # His second spawn, on Varrock's grand ship (Ds2Battle.GRAND_SHIP_LEADER), from 185 on.
 [[talk.rules]]
-when = ["state in 185..199", "at:1631,5703,1641,5711,2"]
+when = ["state in 185..199", "at:1626,5711,1636,5732,2"]
 authored = { mood = "neutral", text = "Steady now! The dragons are coming for Varrock's ship. Escape if you must." }  # Authored (not Wiki).
 
 [[talk.rules]]

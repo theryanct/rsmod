@@ -44,8 +44,8 @@ import org.rsmod.map.CoordGrid
  * no hit falls during a jump.
  *
  * Authored (not Wiki): the landings, the gates' messages, where the dragons and leaders stand and the fire tiles. The
- * wreck is the checkpoint of 180-184 (Wiki): a logout or a login there puts the player back on the wreck, a death or a
- * teleport needs Torfinn, who takes them back to it; the kills they have are kept.
+ * wreck is the checkpoint of 180-184 (Wiki), the grand ship's deck from 185: a logout or a login in the battle puts the
+ * player back on it, a death or a teleport needs Torfinn, who takes them back to it; the kills they have are kept.
  */
 @Singleton
 public class Ds2Battle
@@ -62,7 +62,7 @@ constructor(
     public fun addTo(hooks: QuestSpecHooks) {
         with(hooks) {
             action("battle_cross", QuestSpecHooks.ClickedLoc) { cross(it) }
-            // [quest.leave_hooks]: a logout or login in the battle's squares at 180-184.
+            // [quest.leave_hooks]: a logout or login in the battle's squares at 180-199.
             leave("battle_checkpoint") { checkpoint(it) }
         }
         live = this
@@ -190,21 +190,32 @@ constructor(
         public const val BRUTAL_KILLED: Int = 183
         public const val AT_GRAND_SHIP: Int = 184
 
-        /** Authored: where Varrock's grand ship's rope puts the player, on its deck (the checkpoint of 185). */
-        public val GRAND_SHIP_DECK: CoordGrid = CoordGrid(1636, 5706, 2)
+        /**
+         * Authored: where Varrock's grand ship's rope, Torfinn and the checkpoint put the player from 185, the south-east
+         * corner of its main deck (x 1626-1636, z 5711-5732, level 2: the dream Galvek's, GalvekArenaTest). The stern
+         * south of it (z 5704-5709) has no way onto the deck, so it is nobody's destination.
+         */
+        public val GRAND_SHIP_DECK: CoordGrid = CoordGrid(1635, 5711, 2)
 
-        /** Sir Tiffy's second spawn, on the grand ship's deck beside [GRAND_SHIP_DECK]: his Escape from 185 (npcs.toml). */
-        public val GRAND_SHIP_LEADER: CoordGrid = CoordGrid(1634, 5708, 2)
+        /** Sir Tiffy's second spawn, beside [GRAND_SHIP_DECK] on the deck: his Escape from 185 (npcs.toml). */
+        public val GRAND_SHIP_LEADER: CoordGrid = CoordGrid(1636, 5711, 2)
 
-        /** The battle's squares (x 1600-1727, z 5632-5759): a logout or login in them at 180-184 puts the player on the wreck. */
+        /**
+         * The battle's squares (x 1600-1727, z 5632-5759): a logout or login in them at 180-199 puts the player on its
+         * checkpoint, the wreck at 180-184 and the grand ship's deck from 185 ([checkpoint]).
+         */
         public val SQUARES_X: IntRange = 1600..1727
         public val SQUARES_Z: IntRange = 5632..5759
 
         public fun inSquares(c: CoordGrid): Boolean = c.x in SQUARES_X && c.z in SQUARES_Z
 
-        /** [quest.leave_hooks] battle_checkpoint (180-184): back on the wreck, the kills kept. */
+        /**
+         * [quest.leave_hooks] battle_checkpoint (180-199), in the battle's squares: back on the wreck at 180-184, the kills
+         * kept; on the grand ship's deck from 185 (Torfinn's checkpoint), wherever they were (the stern, an old save).
+         */
         public fun checkpoint(player: Player) {
-            if (inSquares(player.coords)) player.coords = Ds2VoyageHooks.WRECK
+            if (!inSquares(player.coords)) return
+            player.coords = if (player.questState(DRAGON_SLAYER_II) >= Ds2Voyage.GRAND_SHIP) GRAND_SHIP_DECK else Ds2VoyageHooks.WRECK
         }
 
         /** A route step on one of the map's own ship ladders (LadderFallback's: their names aren't this script's). */
@@ -230,8 +241,8 @@ constructor(
         /** The take-off area: tiles within this many of the obstacle's footprint, as far as its op reaches (the spec's `ap`). */
         public const val TAKE_OFF: Int = 3
 
-    /** Ticks a ship's fire takes from its deck to a fire tile below (authored: a short flight). */
-    public const val FIRE_LANDS: Int = 2
+        /** Ticks a ship's fire takes from its deck to a fire tile below (authored: a short flight). */
+        public const val FIRE_LANDS: Int = 2
         private const val MOVE_TICKS = 2
         private const val CLIENT_CYCLES_PER_TICK = 30
         private const val DECK_RANGE = 8
@@ -262,13 +273,13 @@ constructor(
                 Step("ds2_agility_diagonal_hop_op", "Cross", c(1631, 5666, 0), c(1625, 5666, 0), c(1632, 5666, 0)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1622, 5666, 0), c(1622, 5666, 0), c(1625, 5666, 0)),
                 Step("ds2_agility_climb_hull+porthole", "Climb-up", c(1621, 5666, 0), c(1621, 5668, 2), c(1622, 5666, 0)),
-                Step(MAP_LADDER, "Climb-down", c(1621, 5669, 2), c(1621, 5670, 1), c(1621, 5668, 2)),
-                Step("ds2_agility_jump_2x1", "Jump", c(1619, 5672, 1), c(1619, 5674, 0), c(1621, 5670, 1)),
+                Step(MAP_LADDER, "Climb-down", c(1621, 5669, 2), c(1620, 5669, 1), c(1621, 5668, 2)),
+                Step("ds2_agility_jump_2x1", "Jump", c(1619, 5672, 1), c(1619, 5674, 0), c(1620, 5669, 1)),
                 Step("ds2_agility_diagonal_hop_op", "Cross", c(1619, 5675, 0), c(1619, 5681, 0), c(1619, 5674, 0)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1622, 5681, 0), c(1622, 5681, 0), c(1619, 5681, 0)),
                 Step("ds2_agility_stepping_stone_ship", "Jump-to", c(1625, 5681, 0), c(1625, 5681, 0), c(1622, 5681, 0)),
-                Step(MAP_LADDER, "Climb-up", c(1627, 5681, 0), c(1628, 5681, 1), c(1625, 5681, 0)),
-                Step("ds2_agility_mast_1", "Climb-up", c(1633, 5681, 1), c(1640, 5681, 0), c(1628, 5681, 1)),
+                Step(MAP_LADDER, "Climb-up", c(1627, 5681, 0), c(1626, 5681, 1), c(1625, 5681, 0)),
+                Step("ds2_agility_mast_1", "Climb-up", c(1633, 5681, 1), c(1640, 5681, 0), c(1626, 5681, 1)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1643, 5681, 0), c(1643, 5681, 0), c(1640, 5681, 0)),
                 Step("ds2_agility_jump_1x2", "Jump", c(1644, 5681, 0), c(1647, 5681, 1), c(1643, 5681, 0)),
                 Step("ds2_agility_jump_2x1", "Jump", c(1655, 5682, 1), c(1655, 5684, 0), c(1647, 5681, 1)),
@@ -278,8 +289,8 @@ constructor(
                 Step("ds2_agility_jump_1x2", "Jump", c(1662, 5689, 1), c(1665, 5689, 0), c(1660, 5688, 1)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1668, 5689, 0), c(1668, 5689, 0), c(1665, 5689, 0)),
                 Step("ds2_agility_diagonal_hop_op", "Cross", c(1668, 5690, 0), c(1668, 5696, 0), c(1668, 5689, 0)),
-                Step(MAP_LADDER, "Climb-up", c(1668, 5698, 0), c(1668, 5699, 1), c(1668, 5696, 0)),
-                Step("ds2_agility_jump_2x1", "Jump", c(1668, 5704, 1), c(1668, 5707, 0), c(1668, 5699, 1)),
+                Step(MAP_LADDER, "Climb-up", c(1668, 5698, 0), c(1668, 5697, 1), c(1668, 5696, 0)),
+                Step("ds2_agility_jump_2x1", "Jump", c(1668, 5704, 1), c(1668, 5707, 0), c(1668, 5697, 1)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1668, 5710, 0), c(1668, 5710, 0), c(1668, 5707, 0)),
                 Step("ds2_agility_diagonal_hop_op", "Cross", c(1669, 5710, 0), c(1672, 5710, 0), c(1668, 5710, 0)),
                 Step("ds2_boat_alk_agility_climb", "Climb-up", c(1673, 5710, 0), c(1673, 5710, 2), c(1672, 5710, 0)),
@@ -316,7 +327,7 @@ constructor(
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1645, 5701, 0), c(1645, 5701, 0), c(1648, 5701, 0)),
                 Step("ds2_agility_diagonal_hop_ap", "Cross", c(1644, 5702, 0), c(1640, 5706, 0), c(1645, 5701, 0)),
                 Step("ds2_agility_stepping_stone", "Jump-to", c(1638, 5706, 0), c(1638, 5706, 0), c(1640, 5706, 0)),
-                Step("ds2_boat_mist_agility_climb", "Climb-up", c(1637, 5706, 0), c(1636, 5706, 2), c(1638, 5706, 0)),
+                Step("ds2_boat_mist_agility_climb", "Climb-up", c(1637, 5706, 0), c(1635, 5711, 2), c(1638, 5706, 0)),
             ).onEachIndexed { i, step -> step.index = i }
 
         private val byLoc: Map<CoordGrid, Step> = ROUTE.filter { it.kind != Kind.Ladder }.associateBy { it.at }

@@ -300,6 +300,7 @@ class Ds2WreckPlaythroughTest {
     @Test
     fun GameTestState.`dragon slayer ii part ii's checkpoints after a relog, a death and a teleport`() {
         PlaythroughMode.strict = true
+        listenForScriptErrors()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *BATTLE_SCRIPTS) {
                 onTheWreck()
@@ -337,6 +338,18 @@ class Ds2WreckPlaythroughTest {
                 expectHeard(GRAND_SHIP_LINE)
                 npcOp(GRAND_SHIP_LEADER_NPC, "Escape", options = listOf(Ds2VoyageHooks.ESCAPE_YES), at = Ds2Battle.GRAND_SHIP_LEADER)
                 expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                expectState(Ds2Voyage.GRAND_SHIP)
+                toTorfinn()
+                expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
+                // The stern behind the deck is no destination: an old save there at 185 logs in on the deck.
+                standAt(STERN, teleport = true)
+                relog()
+                expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0, walkable = true)
+                expectState(Ds2Voyage.GRAND_SHIP)
+                // A death on the deck: off the battle, the stage kept, Torfinn back to the deck.
+                server("a hit nobody survives") { player -> player.queueHit(1, HitType.Typeless, Ds2VoyagePlaythroughTest.FATAL) }
+                idle(Ds2VoyagePlaythroughTest.DEATH_TICKS)
+                server("respawned off the battle") { player -> check(!Ds2Battle.inSquares(player.coords)) { "respawned at ${player.coords}" } }
                 expectState(Ds2Voyage.GRAND_SHIP)
                 toTorfinn()
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
@@ -419,8 +432,10 @@ class Ds2WreckPlaythroughTest {
         with(DragonSlayerIIPlaythroughTest) { requirements() }
         setVarbit("ds2", Ds2Voyage.WRECKED)
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
-        // The wreck is the checkpoint of 180-184: a login in the battle's squares puts the player there.
+        // The battle's checkpoints: a login in its squares puts the player on the wreck at 180-184, the grand ship's
+        // deck from 185.
         expectLoginRelocation(SQUARES_X, SQUARES_Z, Ds2VoyageHooks.WRECK, "the wreck is the battle's checkpoint (Ds2Battle)")
+        expectLoginRelocation(SQUARES_X, SQUARES_Z, Ds2Battle.GRAND_SHIP_DECK, "from 185 the grand ship's deck is (Ds2Battle)")
         standAt(Ds2VoyageHooks.WRECK, teleport = true)
         expectNear(Ds2VoyageHooks.WRECK, radius = 0, walkable = true)
     }
@@ -448,7 +463,8 @@ class Ds2WreckPlaythroughTest {
             )
         val LINES_AFTER =
             listOf(
-                listOf("Well fought! Now on to the next ship, to the north-east.", "Ha! The way is clear. Make for the ship to the north-east!"),
+                // Brundt's wraps in the chatbox after "north-" (read back as "north- east"): the part before the wrap.
+                listOf("Well fought! Now on to the next ship, to the north-east.", "Ha! The way is clear. Make for the ship to the north"),
                 listOf("Excellent work. The next ship lies to the north-east; hurry.", "Good work! Keep heading north-east to the next ship."),
                 listOf("Thank you. Varrock's grand ship is to the west; make your way there.", "Splendid! Now make for Varrock's grand ship, to the west."),
             )
@@ -473,6 +489,8 @@ class Ds2WreckPlaythroughTest {
         const val BURNT = "the dragon fire!"
         /** The leader on Varrock's grand ship's deck and his line there (the spec's, authored). */
         const val GRAND_SHIP_LEADER_NPC = "ds2_battle_sir_tiffy_cashien"
+        /** The grand ship's stern, behind the deck with no way onto it (where the rope landed before). */
+        val STERN = CoordGrid(1636, 5706, 2)
         const val GRAND_SHIP_LINE = "Steady now! The dragons are coming for Varrock's ship. Escape if you must."
         /** The route steps that land on each ship's deck (the climbs up their hulls). */
         val DECK_STEPS = listOf(12, 37, 49)

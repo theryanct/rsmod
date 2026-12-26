@@ -108,9 +108,9 @@ public class BossPrayerSwitch(
     }
 
     public companion object {
-        private const val HEAD_ICON_SLOT = 0
+        internal const val HEAD_ICON_SLOT = 0
         /** The cache's prayer overhead sprites: 0 Protect from Melee, 1 Missiles, 2 Magic. */
-        private const val PRAYER_HEAD_ICONS = 440
+        internal const val PRAYER_HEAD_ICONS = 440
 
         internal fun iconIndex(style: HitType): Int =
             when (style) {

@@ -754,6 +754,20 @@ public object Bosses {
                         "Cast a shadow spell to stun it, then hit its back from behind for a special; at 180 stand in the pathfinder's aura.",
                     ),
             ),
+            BossDef(
+                index = 58,
+                display = "Galvek",
+                kcName = "galvek",
+                npcs = listOf("galvek_fire", "galvek_wind", "galvek_water", "galvek_earth"),
+                // Wiki Galvek, phase I: "Pray Magic"; his magic is in every phase.
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Bring an anti-dragon shield and a super antifire: his fires are nothing then, but antifire doesn't stop his bomb.",
+                        "Step two tiles away from where you stood when he throws his bomb; never step within a tile of a fire trap.",
+                        "When the wave rises, run into its gap at once; step off the tile his earth rock flies at.",
+                    ),
+            ),
         )
 }
 

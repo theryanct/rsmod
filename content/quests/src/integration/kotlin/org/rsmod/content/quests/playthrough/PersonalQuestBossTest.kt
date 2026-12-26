@@ -58,6 +58,8 @@ import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.
 import org.rsmod.content.quests.taleoftherighteous.TotrCave
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
+import org.rsmod.content.quests.twilightspromise.TwilightsPromise
+import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.TWILIGHTS_PROMISE
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
@@ -65,6 +67,8 @@ import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_
 import org.rsmod.content.quests.witchshouse.WitchsHouse
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.content.skills.herblore.Herblore
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.map.CoordGrid
 
 /**
@@ -760,6 +764,69 @@ class PersonalQuestBossTest {
             },
             kit = lowKit("Vampyre Slayer", 20),
         ).play(this)
+    }
+
+    /**
+     * Mezan's spar (QuestBossFight, his spec's prayer_switch). Wiki "Twilight's Promise": "he will start praying against
+     * the one currently being used every four attacks", so it takes two styles: the real fight goes on with the other
+     * weapon each time he shows his overhead icon, and his first line is the Transcript's "Ralos will defend me!".
+     */
+    @Test
+    fun GameTestState.`mezan's spar`() {
+        val at = TwilightsPromise.SPAR_TILE
+        val mezan = CoordGrid(1804, 9522, 0)
+        PersonalBossFight(
+            TWILIGHTS_PROMISE, listOf(TwilightsPromise::class), "vmq2_knight_6_combat", full = 100, at, xs = 1792..1855, zs = 9472..9535,
+            ready = {
+                forceState(TwilightsPromise.KNIGHTS)
+                give("vmq2_crest")
+                setVarbit("vmq2_colosseum_knight", 1)
+                give("yew_shortbow")
+                give("rune_arrow", 300)
+                setLevel("ranged", 40)
+                wear("rune_arrow")
+            },
+            meet = {
+                standAt(mezan.translate(1, 0), teleport = true)
+                talk("vmq2_knight_6_colosseum", at = mezan, options = listOf("I'm ready. Let's do this."))
+            },
+            gone = { expectVarbit("vmq2_colosseum_knight", 1) },
+            won = { expectVarbit("vmq2_colosseum_knight", 2) },
+            kit = lowKit("Twilight's Promise", 40),
+            winBy = { npc, player ->
+                val seen = SeenPrayer()
+                npc.infoProtocol = seen
+                var bow = false
+                while (npc.isSlotAssigned && npc.hitpoints > 0) {
+                    val switches = seen.icons.size
+                    fight(npc, maxTicks = 600) { it.hitpoints <= 0 || seen.icons.size > switches }
+                    if (seen.icons.size > switches) {
+                        // He prays against the style that hit him four times: 0 Protect from Melee, 1 Missiles.
+                        check(seen.icons.last() == if (bow) 1 else 0) { "icon ${seen.icons} with the bow=$bow" }
+                        FinaleSight.hold(player, if (bow) "rune_scimitar" else "yew_shortbow")
+                        bow = !bow
+                    }
+                }
+                check(seen.icons.isNotEmpty()) { "he never prayed" }
+                check(seen.said.firstOrNull() == "Ralos will defend me!") { "his lines: ${seen.said}" }
+            },
+        ).play(this)
+    }
+
+    /** Records his overhead icons and lines. */
+    private class SeenPrayer : NpcInfoProtocol by NoopNpcInfo {
+        val icons = ArrayList<Int>()
+        val said = ArrayList<String>()
+
+        override fun isActive(): Boolean = true
+
+        override fun setHeadIcon(slot: Int, graphic: Int, index: Int) {
+            icons += index
+        }
+
+        override fun setSay(text: String) {
+            said += text
+        }
     }
 
     private companion object {

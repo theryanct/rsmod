@@ -16,7 +16,9 @@ import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.disablePrayers
+import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.interact.NpcApRanges
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.freeze.stun
@@ -91,6 +93,7 @@ constructor(
     private val dragonfire: DragonfireAttack,
     private val lines: RayCastValidator,
     private val queues: WorldQueueList,
+    private val aiInteractions: AiPlayerInteractions,
 ) {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
@@ -395,13 +398,18 @@ constructor(
     /**
      * One `[[phases]]` entry: below [belowPercent] of his hitpoints only [attacks] (null: all), [onEnter] as he enters.
      * [belowPercent] null: his first phase, above every threshold (Scurrius: tail and bricks only). [speed]: every plain
-     * attack in the phase takes that many ticks instead of its own (Duke Sucellus's enrage: 4); null: their own.
+     * attack in the phase takes that many ticks instead of its own (Duke Sucellus's enrage: 4); null: their own. [at]: the
+     * tile (his south-west) he is moved to as he enters it, from either side (Galvek: the bow, the west and east sides, the
+     * middle); null: he stays. [resetDefence]: entering it, his Defence goes back to its base level (Galvek: "he will reset
+     * his Defence to its original level after every phase").
      */
     public class BossPhase(
         public val belowPercent: Int?,
         public val attacks: Set<String>?,
         public val onEnter: String?,
         public val speed: Int? = null,
+        public val at: CoordGrid? = null,
+        public val resetDefence: Boolean = false,
     )
 
     /** Bosses whose last pick was a plain melee in a phase with a `speed`: that speed (its hit event applies it). */
@@ -456,6 +464,8 @@ constructor(
                 attacks = (p["attacks"] as? List<*>)?.map { it as String }?.toSet(),
                 onEnter = p["on_enter"] as? String,
                 speed = (p["speed"] as? Number)?.toInt(),
+                at = (p["at"] as? List<*>)?.mapNotNull { (it as? Number)?.toInt() }?.takeIf { it.size == 3 }?.let { (x, z, level) -> CoordGrid(x, z, level) },
+                resetDefence = p["reset_defence"] == true,
             )
         }
 
@@ -522,12 +532,25 @@ constructor(
             val now = phaseOf(npc)
             if ((phaseIn[npc] ?: -1) != now) {
                 phaseIn[npc] = now
-                if (now >= 0) list[now].onEnter?.let { name -> runHook(name, npc, target) }
+                if (now >= 0) enter(npc, target, list[now])
             }
             if (now >= 0) allowed = list[now].attacks
         }
         val limit = BossAttackLimits.of(npc) ?: return allowed
         return if (allowed == null) limit else allowed intersect limit
+    }
+
+    /** [npc] enters [phase]: its `at` and `reset_defence` first, so its `on_enter` hook finds him there. */
+    private fun enter(npc: Npc, target: Player, phase: BossPhase) {
+        phase.at?.let {
+            if (npc.coords != it) {
+                npc.teleport(collision, it)
+                // A teleport ends his interaction: he goes on fighting the player (as BossMoves' dash).
+                npc.opPlayer2(target, aiInteractions)
+            }
+        }
+        if (phase.resetDefence) npc.defenceLvl = npc.baseDefenceLvl
+        phase.onEnter?.let { name -> runHook(name, npc, target) }
     }
 
     /** A plain attack counts down a `cooldown_attacks` window (Chaos Fanatic: 12 reds). */
@@ -955,6 +978,8 @@ constructor(
         registerPhases(spec)
         for (n in spec.npc.fought) NpcAttackChoosers.register(n) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
+            // [[phases]] first: entering one may move him (`at`), so his reach is measured from where he then stands.
+            val allowed = allowedAttacks(npc, target)
             val reach = NpcAttackChoosers.meleeReach(npc, target)
             val tiles = if (measures) clearTiles(npc, target) else BossAttackRules.tilesWhen(reach)
             val form = npc.visType.internalName
@@ -971,7 +996,6 @@ constructor(
                         !(it.name in skipWhenFull && target.inv.freeSpace() == 0)
                 }
             // [[phases]] and his hook's limit: everything limited away, he waits (no walking up to melee).
-            val allowed = allowedAttacks(npc, target)
             if (allowed != null && allowed.isEmpty()) return@register null
             val usable =
                 BossAttackRules.farWaits(spec, if (allowed == null) reachable else reachable.filter { it.name in allowed }, tiles)

@@ -256,6 +256,7 @@ constructor(
                 problems += "lasting_pool's below_hp_percent is from 1 to 99"
             }
         }
+        if (move.effect == "sweeping_hazards") problems += sweepProblems(p)
         if (move.effect == "entangle") {
             if (((p["ticks"] as? Number)?.toInt() ?: 0) < 1) problems += "entangle's ticks is a number from 1"
             if ("damage" in p && ((p["damage"] as? Number)?.toInt() ?: -1) < 0) problems += "entangle's damage is a number from 0"
@@ -395,7 +396,7 @@ constructor(
     private fun strikeTiles(npc: Npc, tiles: Set<CoordGrid>, p: Map<String, Any?>) {
         val max = (p["max_hit"] as? Number)?.toInt() ?: 0
         for (player in players) {
-            if (player.coords !in tiles) continue
+            if (player.coords !in tiles || BossArenas.passesOver(npc, player)) continue
             player.queueHit(npc, 1, HitType.Typeless, random.of(0..max))
         }
     }
@@ -432,7 +433,7 @@ constructor(
             // An npc that left the world can't deal its hit (it is dropped): its stun goes with it, both or neither.
             if (!npc.isSlotAssigned) return@strike
             for (player in players) {
-                if (player.coords !in tiles) continue
+                if (player.coords !in tiles || BossArenas.passesOver(npc, player)) continue
                 if (type == null) {
                     player.queueHit(npc, 1, HitType.Typeless, random.of(min, max))
                 } else {
@@ -513,7 +514,7 @@ constructor(
         if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
         for (player in players) {
             val pool = fight.pools[player.coords] ?: continue
-            if (pool.formed >= now) continue
+            if (pool.formed >= now || BossArenas.passesOver(npc, player)) continue
             player.queueHit(npc, 1, HitType.Typeless, random.of(pool.min, pool.max))
             // `prayer_drain`: that many prayer points each tick on it (Duke Sucellus's gas).
             if (pool.drain > 0) player.statSub(stats.prayer, pool.drain, 0)
@@ -624,12 +625,15 @@ constructor(
         val steps = (p["steps"] as List<*>).map { (it as Number).toInt() }
         val windupAnim = (p["windup_anim"] as? String)?.let { name -> types.seqs.types.values.firstOrNull { it.internalName == name } }
         val anim = (p["anim"] as? String)?.let { name -> types.seqs.types.values.firstOrNull { it.internalName == name } }
+        // Opt-in `hit_once`: the whole sweep strikes a player once, by whichever hazard reaches them first (Galvek's
+        // tsunami: a player stepping into the next column isn't struck again). Without it each hazard strikes once.
+        val once = if (p["hit_once"] == true) HashSet<Player>() else null
         for ((dx, dz, hx, hz) in chosen) {
             val axe = Npc(type, centre.translate(dx, dz))
             npcRepo.add(axe, windup + steps.size + 2)
             fight.spawned += axe
             windupAnim?.let { axe.anim(it) }
-            val struck = HashSet<Player>()
+            val struck = once ?: HashSet<Player>()
             var from = axe.coords
             for ((i, step) in steps.withIndex()) {
                 val legFrom = from
@@ -644,7 +648,8 @@ constructor(
                     val z2 = maxOf(legFrom.z, legTo.z) + size - 1
                     for (player in players) {
                         val c = player.coords
-                        if (c.level != axe.coords.level || c.x !in x1..x2 || c.z !in z1..z2 || !struck.add(player)) continue
+                        if (c.level != axe.coords.level || c.x !in x1..x2 || c.z !in z1..z2) continue
+                        if (BossArenas.passesOver(npc, player) || !struck.add(player)) continue
                         axeHit(npc, player, p)
                     }
                 }
@@ -655,14 +660,43 @@ constructor(
 
     private fun axeHit(npc: Npc, player: Player, p: Map<String, Any?>) {
         val max = (p["max_hit"] as? Number)?.toInt() ?: 0
-        val share = (p["prayer_blocks"] as? Number)?.toInt()
-        val modifier = share?.let { PartialPrayerHitModifier(it) } ?: SpecialStandardHitModifier
-        player.queueHit(npc, 1, HitType.Melee, random.of(0..max), modifier = modifier)
+        // Opt-in `min_hit`: a hit rolls from it (Galvek's tsunami, Mod Ash: "70-120 inclusive"). Without it, from 0.
+        val min = (p["min_hit"] as? Number)?.toInt() ?: 0
+        if (p["style"] == TYPELESS) {
+            // Opt-in `style = "typeless"`: no prayer stands in its way (a wave, not a weapon).
+            player.queueHit(npc, 1, HitType.Typeless, random.of(min..max))
+        } else {
+            val share = (p["prayer_blocks"] as? Number)?.toInt()
+            val modifier = share?.let { PartialPrayerHitModifier(it) } ?: SpecialStandardHitModifier
+            player.queueHit(npc, 1, HitType.Melee, random.of(min..max), modifier = modifier)
+        }
         val bleed = p["bleed"] as? Map<*, *> ?: return
         val damage = (bleed["damage"] as Number).toInt()
         val every = (bleed["every"] as Number).toInt()
         val ticks = (bleed["ticks"] as Number).toInt()
         addBleed(player, damage, every, ticks)
+    }
+
+    /**
+     * `sweeping_hazards`' opt-in keys: `min_hit` from 1 up to its `max_hit`; `style` only "typeless" (left out: the
+     * melee hit a prayer meets), which no prayer meets, so it can't go with `prayer_blocks`.
+     */
+    private fun sweepProblems(p: Map<String, Any?>): List<String> {
+        val problems = ArrayList<String>()
+        if ("hit_once" in p && p["hit_once"] != true) problems += "hit_once is true or left out"
+        if ("min_hit" in p) {
+            val min = p["min_hit"] as? Number
+            val max = (p["max_hit"] as? Number)?.toInt()
+            when {
+                min == null || min.toDouble() != min.toInt().toDouble() || min.toInt() < 1 -> problems += "sweeping_hazards' min_hit is a number from 1"
+                max == null || min.toInt() > max -> problems += "sweeping_hazards' min_hit needs a max_hit at least as high"
+            }
+        }
+        if ("style" in p) {
+            if (p["style"] != TYPELESS) problems += "sweeping_hazards' style is \"typeless\" or left out"
+            else if ("prayer_blocks" in p) problems += "sweeping_hazards' typeless hit meets no prayer: prayer_blocks can't go with it"
+        }
+        return problems
     }
 
     /** A bleed on [player] from now (a new one takes the place of the one they had). */
@@ -902,6 +936,8 @@ constructor(
         /** The effects this script runs (BossSpecAttacks passes them on as [BossMoveEvent]s). */
         public val EFFECTS: Set<String> =
             setOf("dash_strikes", "sweeping_hazards", "gaze", "qte", "scatter_strikes", "lasting_pool", "breakable_blocks", "entangle")
+        /** `sweeping_hazards`' `style` that meets no prayer. */
+        private const val TYPELESS: String = "typeless"
         /** How far from him an entangle holds (his arena's reach; leaving the arena frees the player anyway). */
         private const val ENTANGLE_RANGE: Int = 64
         /** The effects whose count, damage and heal are [lo, hi] ranges (Amoxliatl's). */

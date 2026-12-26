@@ -20,7 +20,8 @@ import org.rsmod.map.CoordGrid
  *   ranges: while every one holds, the row yields and the op is whatever else binds it (a quest that still wants that
  *   npc). The rows are claims on OpInterceptors: nothing is bound to the npc or loc itself.
  * - The refusal is one varbit range and a line: entering while it holds gives the line and nothing else. It only
- *   reads (no value is written).
+ *   reads (no value is written). Opt-in `outside = true`: a player it holds for is no part of the arena even standing
+ *   in it (another fight shares its tiles: Dragon Slayer II's battle on Galvek's deck), [BossArenas.passesOver].
  * A varbit range is `{ varbit, from, until }`: `from` included, `until` not, either may be left out (no bound that
  * side), not both. Its names, ops and varbits are looked up at boot ([resolve]): an unknown one fails the boot.
  */
@@ -98,6 +99,8 @@ public object BossTravel {
             problems += rangeProblems(refuse, "arena.refuse")
             if (refuse["message"] !is String) problems += "arena.refuse needs message (the line the player gets)"
             if (spec.arena.entry.isEmpty()) problems += "arena.refuse needs an [arena] entry: it is the entry's refusal"
+            val outside = refuse["outside"]
+            if (outside != null && outside != true) problems += "arena.refuse.outside is true or left out"
         }
         return problems
     }
@@ -106,7 +109,7 @@ public object BossTravel {
     public fun rangeProblems(t: Any?, where: String): List<String> {
         val m = t as? Map<*, *> ?: return listOf("$where is a varbit range { varbit, from, until }")
         val problems = ArrayList<String>()
-        val unknown = m.keys.filter { it !in RANGE_KEYS && !(where == "arena.refuse" && it == "message") }
+        val unknown = m.keys.filter { it !in RANGE_KEYS && !(where == "arena.refuse" && it in REFUSE_KEYS) }
         if (unknown.isNotEmpty()) problems += "$where: unknown key $unknown"
         if (m["varbit"] !is String) problems += "$where needs varbit"
         val from = m["from"]
@@ -203,6 +206,8 @@ public object BossTravel {
     }
 
     private val RANGE_KEYS = setOf("varbit", "from", "until")
+    /** `refuse`'s own keys beside its range: its line, and `outside` (BossArenas.passesOver). */
+    private val REFUSE_KEYS = setOf("message", "outside")
 
     /** [spec]'s npc rows as one claim. */
     public class NpcClaim(private val key: String, private val routes: List<Route>) : OpInterceptors.NpcOp {

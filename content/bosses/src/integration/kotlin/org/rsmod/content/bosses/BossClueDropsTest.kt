@@ -56,6 +56,9 @@ class BossClueDropsTest {
                 "Blue Moon",
                 "Eclipse Moon",
                 "Blood Moon",
+                // Wiki "Galvek": the page lists no drops, no clue scroll; after the quest he is fought again only in the
+                // Myths' Guild's Pool of Dreams, a safe instance whose Dream List keeps his kill count and fastest time.
+                "Galvek",
             )
     }
 }

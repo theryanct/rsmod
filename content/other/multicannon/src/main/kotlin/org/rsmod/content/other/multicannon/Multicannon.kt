@@ -522,6 +522,9 @@ public object CannonNoGoAreas {
             Area("the Alchemical Hydra's chamber", "alchemical_hydra", CoordGrid(1356, 10251, 0), CoordGrid(1379, 10279, 0), "The electricity bursting through this part of the cavern would render the cannon useless."),
             // Wiki Dwarf multicannon, Prohibited areas: "Hespori - It's far too damp down here to set up a cannon." His cave.
             Area("Hespori's cave", "hespori", CoordGrid(1236, 10074, 0), CoordGrid(1260, 10100, 0), "It's far too damp down here to set up a cannon."),
+            // Galvek's dream ship (the spec's arena area): a quest fight, so no cannon. The message is our own (authored, not
+            // Wiki: the Wiki names no message for it).
+            Area("Galvek's dream ship", "galvek", CoordGrid(1619, 5703, 2), CoordGrid(1643, 5741, 2), "You can't set up a cannon in a dream."),
         )
 
     public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }
