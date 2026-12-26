@@ -19,7 +19,12 @@ import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes a
 import org.rsmod.content.quests.dragonslayer2.Ds2Dream
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.entity.util.AnimHooks
+import org.rsmod.game.entity.util.AnimListener
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.type.seq.SeqType
 import org.rsmod.plugin.scripts.PluginScript
 
 /** Robert the Strong's fight (Wiki "Dragon Slayer II", spec robert_the_strong). The prayers_off key itself: BossToolkitKeysTest. */
@@ -185,6 +190,92 @@ class RobertTheStrongFightTest {
             }
         }
 
+    /**
+     * Wiki "Dragon Slayer II": "If you do not run back out to fight him, Robert will teleport you back to him, telling you
+     * to 'Face me you coward!'". The player hides as he shouts and stays there: 10 ticks after the shout (our estimate) they
+     * stand beside him, unhurt by it, and he said the line. Prints ROBERT-FACE-ME with each tick, for a failure.
+     */
+    @Test
+    fun GameTestState.`a player who stays hidden is teleported back beside him`() =
+        FinaleHits.recorded { hits ->
+            val map = collision
+            inHisArena { boss ->
+                val said = sayings(boss)
+                var hidAt: org.rsmod.map.CoordGrid? = null
+                val trace = ArrayList<String>()
+                for (tick in 1..140) {
+                    if (hidAt == null && boss.interaction == null) boss.opPlayer2(player)
+                    player.setCurrentLevel(stats.hitpoints, 99)
+                    advance()
+                    trace += "$tick: he at ${boss.coords}, the player at ${player.coords}"
+                    if (hidAt == null && STRONG_ARROW in hits.specials) {
+                        val tile = RobertPillarHide.hideTile(RayCastValidator(map), map, boss.coords, player.coords)
+                        player.placeAt(tile)
+                        hidAt = tile
+                        trace += "$tick: he shouts; the player hides on $tile"
+                        repeat(Ds2Dream.FACE_ME_TICKS + 1) { t ->
+                            player.setCurrentLevel(stats.hitpoints, 99)
+                            advance()
+                            trace += "${tick + t + 1}: he at ${boss.coords}, the player at ${player.coords}"
+                        }
+                        break
+                    }
+                }
+                println("ROBERT-FACE-ME\n" + trace.joinToString("\n"))
+                assertTrue(hidAt != null, "no strong arrow: $trace")
+                assertTrue(player.coords.chebyshevDistance(boss.coords) == 1, "the player at ${player.coords}, he at ${boss.coords}: $trace")
+                assertTrue(Ds2Dream.FACE_ME in said, "his lines: $said")
+            }
+        }
+
+    /** Wiki "Dragon Slayer II": at his shout "a lightning bolt strikes his bow" (ds2_robert_spec_launch on him, our reading). */
+    @Test
+    fun GameTestState.`lightning strikes his bow as he shouts`() =
+        FinaleHits.recorded { hits ->
+            withHim { boss ->
+                val lightning = spotanimId(BOW_LIGHTNING)
+                val on = ArrayList<Int>()
+                val previous = AnimHooks.listener
+                AnimHooks.listener =
+                    object : AnimListener {
+                        override fun seq(entity: PathingEntity, seq: SeqType) {}
+
+                        override fun spotanim(entity: PathingEntity, spot: Int) {
+                            if (entity === boss) on += spot
+                        }
+                    }
+                var shoutSeen = -1
+                try {
+                    val seen =
+                        fightsPlayer(boss, ticks = 80) {
+                            if (shoutSeen < 0 && STRONG_ARROW in hits.specials) shoutSeen = on.count { it == lightning }
+                            shoutSeen >= 0
+                        }
+                    assertTrue(shoutSeen >= 0, "no strong arrow: $seen")
+                } finally {
+                    AnimHooks.listener = previous
+                }
+                assertEquals(1, shoutSeen, "the lightning on him by his shout (spotanims on him: $on)")
+            }
+        }
+
+    /** Every line [boss] says from now on (his overhead text). */
+    private fun sayings(boss: Npc): List<String> {
+        val said = ArrayList<String>()
+        val info = boss.infoProtocol
+        boss.infoProtocol =
+            object : NpcInfoProtocol by info {
+                override fun setSay(text: String) {
+                    said += text
+                    info.setSay(text)
+                }
+            }
+        return said
+    }
+
+    private fun spotanimId(name: String): Int =
+        java.io.File(".data/symbols/spotanim.sym").readLines().map { it.split('\t') }.first { it.size >= 2 && it[1] == name }[0].toInt()
+
     private fun GameTestState.withHim(scripts: List<kotlin.reflect.KClass<out PluginScript>> = listOf(Ds2Dream::class), block: GameTestScope.(Npc) -> Unit) =
         onBossField(ROBERT, scripts, distance = 5, block)
 
@@ -213,5 +304,6 @@ class RobertTheStrongFightTest {
         /** Half of his max hit (34), rounded down. */
         const val HALF_MAX = 17
         const val OTHER_UUID = 778L
+        const val BOW_LIGHTNING = "ds2_robert_spec_launch"
     }
 }

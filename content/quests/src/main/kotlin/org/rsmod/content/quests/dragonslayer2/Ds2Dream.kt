@@ -6,13 +6,17 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.route.RayCastValidator
+import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.bosses.toolkit.bossHiddenFrom
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FIND_BOB
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.IN_DREAM
@@ -40,12 +44,15 @@ import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 import java.util.WeakHashMap
 
 /**
@@ -75,7 +82,14 @@ constructor(
     private val spawns: TempSpawns,
     private val launcher: ProtectedAccessLauncher,
     private val fight: QuestBossFight,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
+    private val lines by lazy { RayCastValidator(collision) }
+
+    /** Each Robert whose strong arrow is on its way, with the player it is for ([faceMe] after it). */
+    // transient: his strong arrow's few ticks; a relog despawns him anyway.
+    private val strongArrowFor = WeakHashMap<Npc, Player>()
+
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
 
     private val speakers by lazy {
@@ -143,8 +157,9 @@ constructor(
             "DS2: ds2_dream_plinth has no 'Read' op"
         }
         onEvent<NpcKilledEvent> { robertKilled(this) }
-        // His bow and his Strong Arrow (specs/robert_the_strong.toml).
-        fight.start(this, ROBERT_SPEC)
+        // His bow and his Strong Arrow (specs/robert_the_strong.toml); the lightning on his bow and "Face me you coward!".
+        fight.start(this, ROBERT_SPEC, hooks = mapOf(STRONG_ARROW_HOOK to { npc, target -> strongArrow(npc, target) }))
+        onAiTimer(Ds2DreamNpcs.robert) { faceMe(npc) }
         onPlayerLogin { wakeAfterRobert(player) }
     }
 
@@ -361,6 +376,39 @@ constructor(
         robertOwners[robert] = player.ownerKey
     }
 
+    /**
+     * His shout (the strong arrow's hook): "a lightning bolt strikes his bow" (Wiki "Dragon Slayer II"), the spotanim
+     * ds2_robert_spec_launch on him, and after it [faceMe]. Estimate: that spotanim is the lightning (its name says only
+     * that it goes with the special's launch).
+     */
+    private fun strongArrow(npc: Npc, target: Player) {
+        npc.spotanim(Ds2DreamSpots.bow_lightning)
+        strongArrowFor[npc] = target
+        npc.aiTimer(FACE_ME_TICKS)
+    }
+
+    /**
+     * Wiki "Dragon Slayer II": "If you do not run back out to fight him, Robert will teleport you back to him, telling you
+     * to 'Face me you coward!', though it does not deal damage or have any other effect". The player his arrow was for,
+     * still in his arena and still out of his sight, lands on the free tile beside him nearest to where they hid.
+     * Estimates: [FACE_ME_TICKS] after his shout (the Wiki gives no time), and the tile.
+     */
+    private fun faceMe(npc: Npc) {
+        npc.aiTimer(0)
+        val target = strongArrowFor.remove(npc) ?: return
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !target.isSlotAssigned || target.hitpoints <= 0) return
+        if (!inArena(target.coords) || !bossHiddenFrom(lines, npc.coords, npc.visType.size, target.coords)) return
+        val beside =
+            (-1..1).flatMap { dx -> (-1..1).map { dz -> npc.coords.translate(dx, dz) } }
+                .filter { it != npc.coords && inArena(it) && !collision.isWalkBlocked(it) }
+                .minByOrNull { it.chebyshevDistance(target.coords) } ?: return
+        npc.say(FACE_ME)
+        PathingEntityCommon.telejump(target, collision, beside)
+    }
+
+    /** His arena inside its invisible walls (the real map, read by a probe): the floor between x 1815-1833, z 5214-5232. */
+    private fun inArena(c: CoordGrid): Boolean = c.level == ROBERT_AT.level && c.x in ARENA_X && c.z in ARENA_Z
+
     private fun robertKilled(event: NpcKilledEvent) {
         val hero = event.hero
         if (robertOwners.remove(event.npc) != hero.ownerKey) return
@@ -389,6 +437,15 @@ constructor(
         /** His boss spec (content/bosses specs). */
         const val ROBERT_SPEC = "robert_the_strong"
         private const val ROBERT_LIFETIME = 3000
+
+        /** His spec's strong arrow hook (specs/robert_the_strong.toml). */
+        const val STRONG_ARROW_HOOK = "robert_strong_arrow"
+        /** Wiki "Dragon Slayer II": his overhead line when he teleports a hidden player back. */
+        const val FACE_ME = "Face me you coward!"
+        /** Estimate: 4 ticks after his strong arrow lands (6 after the shout, his spec). */
+        const val FACE_ME_TICKS = 10
+        val ARENA_X = 1815..1833
+        val ARENA_Z = 5214..5232
 
         /**
          * The Sphinx's enchantment (ds2 100 on): cats talk to the player without the catspeak amulet.
@@ -431,6 +488,10 @@ internal object Ds2DreamObjs : ObjReferences() {
     val dream_potion = find("dream_vial_full")
     val vials = listOf(dream_vial, find("dream_vial_water"), find("dream_vial_weed"), dream_potion)
     val catspeak = listOf(find("ics_little_amulet_of_catspeak"), find("twocats_amuletofcatspeak"))
+}
+
+internal object Ds2DreamSpots : SpotanimReferences() {
+    val bow_lightning = find("ds2_robert_spec_launch")
 }
 
 internal object Ds2DreamVarBits : VarBitReferences() {

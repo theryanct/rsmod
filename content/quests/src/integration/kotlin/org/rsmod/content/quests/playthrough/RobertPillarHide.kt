@@ -32,6 +32,9 @@ internal class RobertPillarHide(private val scope: GameTestScope, private val bo
         private set
     var strongArrows = 0
         private set
+    /** The highest hit of his queued on the player (a strong arrow that got through is 50 or more). */
+    var highest = 0
+        private set
 
     private fun now(): Int = scope.mapClock.cycle
 
@@ -63,6 +66,7 @@ internal class RobertPillarHide(private val scope: GameTestScope, private val bo
 
     override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
         if (target !== scope.player || !hit.isFromNpc) return
+        highest = maxOf(highest, hit.damage)
         println("ROBERT-HIT ${now()}: ${hit.type} ${hit.damage} in $delay at ${scope.player.coords}, he at ${boss.coords}")
     }
 

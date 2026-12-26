@@ -9,8 +9,8 @@
 # arrows (about 25 seconds at speed 4), never as his first; it lands 6 ticks after his shout (his bow
 # charges first: ds2_robert_bow_charge); his bow anim and arrow are the human bow's and a rune arrow's. The four pillars
 # (ds2_dream_pillar, 2x2) block his line of sight on the real map.
-# Left out: "Face me you coward!" (he teleports a player who stays hidden back to him); the lightning on his bow
-# (ds2_robert_spec_launch).
+# The quest's own (Ds2Dream, the robert_strong_arrow hook): the lightning on his bow as he shouts (ds2_robert_spec_launch),
+# and "Face me you coward!": a player still hidden 10 ticks after the shout (an estimate) is teleported back beside him.
 key = "robert_the_strong"
 quest_boss = true
 display = "Robert the Strong"
@@ -70,6 +70,10 @@ name = "strong_arrow"
 trigger = { passive = true }   # Run by its [[attacks]] entry.
 immediate = true
 telegraph_text = "See if you can hide from this!"
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "robert_strong_arrow" }
 
 [[specials.effects]]
 effect = "hits"
