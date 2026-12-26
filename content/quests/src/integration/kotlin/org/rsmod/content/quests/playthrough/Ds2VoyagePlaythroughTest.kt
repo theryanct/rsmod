@@ -316,6 +316,38 @@ class Ds2VoyagePlaythroughTest {
         }
     }
 
+    /**
+     * Taking a crate restarts the idle clock: 400 ticks idle, a crate, 200 more (600 since boarding, 200 since the
+     * crate), and a second player asking is still refused; the sailor stays aboard.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii a crate restarts the idle clock (stage set by hand)`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                timedRun("a crate mid-idle and a second player") {
+                    board()
+                    idle(BEFORE_CRATE_TICKS)
+                    locNearPlayer("ds2_viking_ship_paste", op = "Take")
+                    expectCarrying("ds2_swamppaste")
+                    idle(AFTER_CRATE_TICKS)
+                    server("a second player at Torfinn 200 ticks after the crate") { player ->
+                        val other = checkNotNull(world).registerPlayer(DragonSlayerIIPlaythroughTest.TORFINN.translate(1, -1), uuid = OTHER_UUID)
+                        val voyage = checkNotNull(Ds2VoyageHooks.live) { "the voyage's script isn't running" }
+                        check(voyage.busyFor(other)) { "the ship was given away 200 ticks after a crate" }
+                        check(voyage.sailingNow) { "the ship was freed 200 ticks after a crate" }
+                        check(Ds2VoyageHooks.onDeck(player.coords)) { "the sailor left the deck: ${player.coords}" }
+                    }
+                    expectState(Ds2Voyage.VOYAGE)
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
     /** An idle sailor with nobody waiting keeps the ship: 5 minutes on, it still sails and they are still aboard. */
     @Test
     fun GameTestState.`dragon slayer ii an idle sailor keeps the ship while nobody waits (stage set by hand)`() {
@@ -494,6 +526,8 @@ class Ds2VoyagePlaythroughTest {
         const val TORFINN_NPC = "torfinn_collect_rellekka"
         /** A round's gap (2 ticks) and more. */
         const val ROUND_TICKS = 4
+        const val BEFORE_CRATE_TICKS = 400
+        const val AFTER_CRATE_TICKS = 200
         const val DEATH_TICKS = 12
         const val FATAL = 1000
         const val FILL_INV = 25
