@@ -7,8 +7,6 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.type.refs.loc.LocReferences
-import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
@@ -133,22 +131,8 @@ constructor(
     }
 }
 
-internal object Ds2KeyNpcs : NpcReferences() {
-    val reldo = find("reldo_normal")
-    val villager = find("ahoy_ghost_villager")
-    val sarah = find("sarah_corvo")
-    val ava = find("anma_assistant")
-}
-
-internal object Ds2KeyLocs : LocReferences() {
-    val bookcase = find("ds2_varrock_bookcase")
-}
-
 internal object Ds2KeyObjs : ObjReferences() {
     val census = find("ds2_tristan_book")
-    val pipe = find("glassblowingpipe")
-    val dragonstone = find("dragonstone")
-    val molten_glass = find("molten_glass")
     val inert_orb = find("ds2_orb_inert")
     val orb = find("ds2_orb")
     val piece = find("dragonkin_key_mory")

@@ -208,20 +208,12 @@ public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository
 }
 
 internal object Ds2MazeLocs : LocReferences() {
-    val entrance = find("ds2_maze_entrance")
-    val staircase = find("ds2_karamja_maze_staircase")
-    val agility_ns = find("ds2_agility_trap_ns")
-    val agility_ew = find("ds2_agility_trap_ew")
     val spikes_ns = find("ds2_thieving_trap_ns")
     val spikes_ew = find("ds2_thieving_trap_ew")
-    val plinth_key = find("ds2_maze_plinth_key")
-    val plinth_teleport = find("ds2_maze_plinth_teleport")
-    val skeleton = find("ds2_maze_skeleton")
 }
 
 internal object Ds2MazeObjs : ObjReferences() {
     val piece = find("dragonkin_key_karam")
-    val journal = find("ds2_karamja_diary")
 }
 
 internal object Ds2MazeVarBits : VarBitReferences() {

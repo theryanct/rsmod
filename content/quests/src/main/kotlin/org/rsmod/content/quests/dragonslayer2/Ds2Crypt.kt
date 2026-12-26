@@ -7,7 +7,6 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.type.builders.varp.VarpBuilder
-import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
@@ -267,28 +266,6 @@ public class Ds2CryptHooks @Inject constructor(private val objRepo: ObjRepositor
 internal object Ds2CryptNpcs : NpcReferences() {
     val amelia = find("shayzien_historian")
     val jonathan = find("hosidius_historian")
-}
-
-internal object Ds2CryptLocs : LocReferences() {
-    val entry = find("ds2_tomb_entry")
-    val exit = find("ds2_tomb_exit")
-    val door_l = find("ds2_tomb_door_camorra_l")
-    val door_r = find("ds2_tomb_door_camorra_r")
-    val tomb_inspect = find("ds2_tombstone_camorra_inspect")
-    val tomb_open = find("ds2_tombstone_camorra_open")
-    val bust_tristan = find("ds2_tomb_bust_tristan_op")
-    val bust_camorra = find("ds2_tomb_bust_camorra_op")
-    val bust_aivas = find("ds2_tomb_bust_aivas_op")
-    val bust_robert = find("ds2_tomb_bust_robert_op")
-    val plinth_empty = find("ds2_tomb_plinth_empty")
-    val plinth_north = find("ds2_tomb_plinth_north")
-    val plinth_east = find("ds2_tomb_plinth_east")
-    val plinth_south = find("ds2_tomb_plinth_south")
-    val plinth_west = find("ds2_tomb_plinth_west")
-    val plinth_tristan = find("ds2_tomb_plinth_tristan")
-    val plinth_camorra = find("ds2_tomb_plinth_camorra")
-    val plinth_aivas = find("ds2_tomb_plinth_aivas")
-    val plinth_robert = find("ds2_tomb_plinth_robert")
 }
 
 internal object Ds2CryptObjs : ObjReferences() {

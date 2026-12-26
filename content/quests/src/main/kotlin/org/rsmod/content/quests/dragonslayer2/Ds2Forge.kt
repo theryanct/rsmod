@@ -125,11 +125,6 @@ internal object Ds2ForgeLocs : LocReferences() {
     val stairs_large_top = find("brut_stair_lrg_top")
     val stairs_ledge_low = find("brut_cave_stairs_low")
     val stairs_ledge_top = find("brut_cave_stairs_top")
-    val mithril_door = find("brut_mithril_door")
-    val orb_room_door = find("ds2_mithril_door")
-    val forge_stairs_bottom = find("ds2_forge_stairs_bottom")
-    val forge_stairs_top = find("ds2_forge_stairs_top")
-    val anvil = find("ds2_ac_forge_anvil")
 }
 
 internal object Ds2ForgeNpcs : NpcReferences() {
@@ -146,14 +141,11 @@ internal object Ds2ForgeVarBits : VarBitReferences() {
 }
 
 internal object Ds2ForgeObjs : ObjReferences() {
-    val ancient_key = find("ancient_cavern_key")
     val piece_frem = find("dragonkin_key_frem")
     val piece_zeah = find("dragonkin_key_zeah")
     val piece_mory = find("dragonkin_key_mory")
     val piece_karam = find("dragonkin_key_karam")
     val dragon_key = find("dragonkin_key")
-    val hammer = find("hammer")
-    val imcando_hammer = find("imcando_hammer")
     val spell_fire_wave = find("75_fire_wave")
     val spell_fire_surge = find("95_fire_surge")
 }

@@ -832,43 +832,196 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
-    /** The key pieces to A World United (125-170): each stage's talk closed, a relog, then the stage's step. */
+    /**
+     * The key pieces (125-129): at each count the stage's talk is closed after one page and the player relogs, and the
+     * count is unchanged; then a piece of its own moves it on (the maze's plinth, Camorra's tomb, Tristan's dig). The
+     * Ungael piece is staged first: its fight is Vorkath's item.
+     */
     @Test
-    fun GameTestState.`dragon slayer ii every stage from the key pieces to the fleet carries on after a closed chat and a relog`() =
+    fun GameTestState.`dragon slayer ii every count of the key pieces carries on after a closed chat and a relog`() =
         runPlaythrough(
-            playthrough(DRAGON_SLAYER_II, *(VAULT_SCRIPTS + KEY_SCRIPTS + LEADER_SCRIPTS).distinct().toTypedArray()) {
+            playthrough(DRAGON_SLAYER_II, *PIECE_SCRIPTS) {
                 requirements()
                 closedAndRelogged(DragonSlayerII.KEYS, "reldo_normal", RELDO)
                 talk("reldo_normal", at = RELDO, options = listOf("Ask about Tristan."))
                 expectVarbit("ds2_mory", Ds2Keys.RELDO)
-                for ((varbit, value) in listOf("ds2_mory" to 55, "ds2_zeah" to 35, "ds2_karam" to 20, "ds2_frem" to 35)) setVarbit(varbit, value)
+                setVarbit("ds2_mory", 0)
+                setVarbit("ds2_frem", 35)
+                closedAndRelogged(DragonSlayerII.ONE_PIECE, "reldo_normal", RELDO)
+                // 126's step: the maze's centre plinth (its traps are the piece's own test).
+                standAt(Ds2Maze.BY_CENTRE, teleport = true)
+                locOp("ds2_maze_plinth_middle", "Take-from", near = Ds2Maze.CENTRE_PLINTH)
+                expectCarrying("dragonkin_key_karam")
+                expectState(DragonSlayerII.TWO_PIECES)
+                closedAndRelogged(DragonSlayerII.TWO_PIECES, "shayzien_historian", AMELIA)
+                // 127's step: Camorra's tomb, opened (the riddle is the piece's own test).
+                setVarbit("ds2_zeah", Ds2Crypt.OPENED)
+                give("torch_lit")
+                standAt(TOMB.translate(0, -2), teleport = true)
+                locOp("ds2_tombstone_camorra", "Search", near = TOMB, expectDialogue = true)
+                expectCarrying("dragonkin_key_zeah")
+                expectState(DragonSlayerII.THREE_PIECES)
+                closedAndRelogged(DragonSlayerII.THREE_PIECES, "reldo_normal", RELDO)
+                // 128's step: Tristan's piece dug up (the orb's search is the piece's own test).
+                setVarbit("ds2_mory", Ds2Keys.ORB)
+                setVarbit("ds2_mory_coord", 1)
+                standAt(Ds2Keys.DIG_SPOTS[0], teleport = true)
+                give("spade")
+                heldOp("spade", "Dig")
+                expectCarrying("dragonkin_key_mory")
+                expectState(DragonSlayerII.ALL_PIECES)
                 standAt(DALLAS_DOORS.translate(1, 0), teleport = true)
                 carriesOn(DragonSlayerII.ALL_PIECES, "dallas_jones_dungeon", DALLAS_DOORS, DragonSlayerII.FORGE)
+            }
+        )
+
+    /** 125-129's journal: the first piece in the Quick guide's order not yet found, the ones before it done. */
+    @Test
+    fun GameTestState.`dragon slayer ii's journal shows the found key pieces as done`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.KEYS)
+                journalSays("collect the four parts of the key")
+                // Found out of the guide's order (Camorra's first): the maze is still the step.
+                setVarbit("ds2_zeah", Ds2Crypt.PIECE)
+                setVarbit("ds2", DragonSlayerII.ONE_PIECE)
+                journalSays("Kharazi Jungle")
+                setVarbit("ds2_karam", Ds2Maze.PIECE)
+                setVarbit("ds2", DragonSlayerII.TWO_PIECES)
+                journalSays("Varrock Castle")
+                journalNotSays("Kharazi Jungle")
+                setVarbit("ds2_mory", Ds2Keys.PIECE)
+                setVarbit("ds2", DragonSlayerII.THREE_PIECES)
+                journalSays("the dragonkin fortress")
+                journalNotSays("Varrock Castle")
+            }
+        )
+
+    /**
+     * The forge to the fleet (130-170): each stage's talk closed (after the topic where the topic moves the stage), a
+     * relog, then the stage's own step. Bob and Jardric are temp npcs a logout takes away: right after each relog, before
+     * any talk (a scripted one would stage them), the login has them back.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii every stage from the forge to the fleet carries on after a closed chat and a relog`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *FLEET_SCRIPTS) {
+                requirements()
+                standAt(DALLAS_DOORS.translate(1, 0), teleport = true)
                 closedAndRelogged(DragonSlayerII.FORGE, "dallas_jones_dungeon", DALLAS_DOORS)
-                give("dragonkin_key")
+                // 130's step: the key remade at the forge (its doors and the heads' fire are the forge's own test).
+                for (obj in listOf("dragonkin_key_frem", "dragonkin_key_zeah", "dragonkin_key_mory", "dragonkin_key_karam", "hammer")) give(obj)
+                for (head in listOf("ds2_dragon_head_west", "ds2_dragon_head_north", "ds2_dragon_head_east")) setVarbit(head, 1)
+                standAt(Ds2Forge.BY_ANVIL, teleport = true)
+                useOnLoc("dragonkin_key_zeah", "ds2_ac_forge_anvil", near = FORGE_ANVIL, radius = 1, options = listOf("Yes"))
+                expectCarrying("dragonkin_key")
+                expectState(DragonSlayerII.KEY_FORGED)
+                standAt(DALLAS_DOORS.translate(1, 0), teleport = true)
                 closedAndRelogged(DragonSlayerII.KEY_FORGED, "dallas_jones_dungeon", DALLAS_DOORS)
                 locOp("ds2_lithkren_dungeon_vault_door", "Unlock", near = ANCIENT_DOORS, radius = 3)
                 expectState(DragonSlayerII.DOORS_OPEN)
                 locOp("ds2_lithkren_dungeon_vault_door", "Enter", near = ANCIENT_DOORS, radius = 3)
                 carriesOn(DragonSlayerII.DOORS_OPEN, "dallas_jones_vault", DALLAS_VAULT, DragonSlayerII.BOB_ESCAPED)
+                // 150: without Ds2Vault's onPlayerLogin (spawnEscaped) nobody would be outside after the relog.
+                relogged(DragonSlayerII.BOB_ESCAPED)
+                expectNpc("death_growncat_black_child", Ds2Vault.BOB_OUTSIDE, radius = 2)
+                expectNpc("jardric_lithkren", Ds2Vault.JARDRIC_OUTSIDE, radius = 2)
                 carriesOn(DragonSlayerII.BOB_ESCAPED, "death_growncat_black_child", Ds2Vault.BOB_OUTSIDE, DragonSlayerII.SEE_ROALD, scripted = true)
                 standAt(ROALD.translate(0, -1), teleport = true)
-                carriesOn(DragonSlayerII.SEE_ROALD, "king_roald", ROALD, DragonSlayerII.RECRUIT, listOf("Talk about the dragon threat."))
+                // 155: closed after the topic, which moves the stage at once.
+                setVarbit("ds2", DragonSlayerII.SEE_ROALD)
+                talkAndClose("king_roald", closeAfter = 2, options = listOf("Talk about the dragon threat."), at = ROALD)
+                expectState(DragonSlayerII.RECRUIT)
+                relog()
+                expectState(DragonSlayerII.RECRUIT)
                 closedAndRelogged(DragonSlayerII.RECRUIT, "sir_amik_varze", AMIK)
                 talk("sir_amik_varze", at = AMIK, options = listOf("Talk about the dragon threat."))
                 expectVarbit("ds2_amik", 1)
                 setVarbit("ds2_lathas", 1)
                 talk("viking_brundt_child", at = BRUNDT, options = listOf("Ask about the dragon threat."))
                 expectState(DragonSlayerII.LEADERS_GATHERED)
-                // Bob and Jardric come back by the dining room after the relog.
+                // 161: without Ds2Leaders' onPlayerLogin (company.bring) Bob and Jardric would be gone after the relog.
+                relogged(DragonSlayerII.LEADERS_GATHERED)
+                expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+                expectNpc("jardric_lithkren", Ds2Leaders.JARDRIC_AT, radius = 2)
+                standAt(ROALD.translate(0, -1), teleport = true)
                 closedAndRelogged(DragonSlayerII.LEADERS_GATHERED, "king_roald", ROALD)
-                talk("jardric_lithkren", at = Ds2Leaders.JARDRIC_AT, scripted = true)
                 locOp("ds2_varrock_door", "Open", near = Ds2Leaders.DINING_DOOR, radius = 1, expectDialogue = true, options = listOf("It's a good plan."))
                 expectState(DragonSlayerII.MEETING_DONE)
-                // Bob outside, after a relog at 165 (the login puts him back).
+                // 165: the same login line puts Bob back (Jardric left with the meeting).
+                relogged(DragonSlayerII.MEETING_DONE)
+                expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+                expectNpc("jardric_lithkren", Ds2Leaders.JARDRIC_AT, radius = 2, present = false)
                 carriesOn(DragonSlayerII.MEETING_DONE, "death_growncat_black_child", Ds2Leaders.BOB_AT, DragonSlayerII.TO_THE_FLEET, scripted = true)
+                // 170: the fleet is the next part's; a relog keeps the stage, and Bob stays gone.
+                relogged(DragonSlayerII.TO_THE_FLEET)
+                expectState(DragonSlayerII.TO_THE_FLEET)
+                expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2, present = false)
             }
         )
+
+    /**
+     * 160 -> 161 at the third leader's topic, whichever leader is the last and however early the chat is closed after
+     * it; an account left at 160 with all three agreed moves on at the login, or at Amik's, Brundt's or Roald's talk.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii gathers the leaders whichever chat is closed last`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *LEADER_SCRIPTS) {
+                requirements()
+                val leaders =
+                    listOf(
+                        Triple("sir_amik_varze", "ds2_amik", AMIK) to "Talk about the dragon threat.",
+                        Triple("kinglathas_vis", "ds2_lathas", LATHAS) to "Talk about the dragon threat.",
+                        Triple("viking_brundt_child", "ds2_brundt", BRUNDT) to "Ask about the dragon threat.",
+                    )
+                for ((last, topic) in leaders) {
+                    val (npc, varbit, at) = last
+                    for ((other, _) in leaders) setVarbit(other.second, if (other == last) 0 else 1)
+                    // The relog at 160 takes any earlier Bob away.
+                    relogged(DragonSlayerII.RECRUIT)
+                    expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2, present = false)
+                    talkAndClose(npc, closeAfter = 2, options = listOf(topic), at = at)
+                    expectVarbit(varbit, 1)
+                    expectState(DragonSlayerII.LEADERS_GATHERED)
+                    expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+                    expectNpc("jardric_lithkren", Ds2Leaders.JARDRIC_AT, radius = 2)
+                }
+                // An account saved at 160 with all three agreed (the old after-the-chat gathering): the login.
+                setVarbit("ds2", DragonSlayerII.RECRUIT)
+                relog()
+                expectState(DragonSlayerII.LEADERS_GATHERED)
+                // The talks: the third agreement set while at 160 (no relog between), then each talk moves it on.
+                for ((npc, at, heard) in listOf(
+                    Triple("sir_amik_varze", AMIK, "I will be leaving for Varrock soon."),
+                    Triple("viking_brundt_child", BRUNDT, "I shall be heading there soon"),
+                    Triple("king_roald", ROALD, "Good work gathering the other leaders."),
+                )) {
+                    setVarbit("ds2_brundt", 0)
+                    setVarbit("ds2", DragonSlayerII.RECRUIT)
+                    setVarbit("ds2_brundt", 1)
+                    expectState(DragonSlayerII.RECRUIT)
+                    talk(npc, at = at, options = listOf(if (npc == "viking_brundt_child") "Ask about the dragon threat." else "Talk about the dragon threat."))
+                    expectHeard(heard)
+                    expectState(DragonSlayerII.LEADERS_GATHERED)
+                }
+                // 165 after Bob's lifetime ran out online: Roald brings him back.
+                setVarbit("ds2", DragonSlayerII.MEETING_DONE)
+                idle(Ds2Leaders.LIFETIME + 1)
+                expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2, present = false)
+                talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
+                expectHeard("Speak to Torfinn in Rellekka when you are ready")
+                expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+            }
+        )
+
+    /** At [state] after a relog (the login's own spawns run, nothing else yet). */
+    private fun PlaythroughBuilder.relogged(state: Int) {
+        setVarbit("ds2", state)
+        relog()
+        expectState(state)
+    }
 
     /** At [state]: [npc]'s talk closed after one page, a relog, and the stage is still [state]. */
     private fun PlaythroughBuilder.closedAndRelogged(state: Int, npc: String, at: CoordGrid, scripted: Boolean = false) {
@@ -923,6 +1076,13 @@ class DragonSlayerIIPlaythroughTest {
         }
     }
 
+    private fun PlaythroughBuilder.journalNotSays(text: String) {
+        server("the journal no longer: $text") { player ->
+            val shown = QuestJournalText.currentText(player, DRAGON_SLAYER_II.listRow)
+            check(text !in shown) { "the journal still says: $shown" }
+        }
+    }
+
     private companion object {
         /**
          * The Spawn's kill needs the npc hit/death scripts (NpcKilledEvent, TempSpawns' onKilled). The
@@ -963,6 +1123,10 @@ class DragonSlayerIIPlaythroughTest {
 
         /** The key pieces: the Tristan piece's npcs, the census bookcase and the spade. */
         val KEY_SCRIPTS = SCRIPTS + arrayOf(Ds2Keys::class, AnimalMagnetism::class, GhostsAhoyRobes::class, SpadeDig::class)
+        /** The four pieces' own scripts (the key pieces' stages). */
+        val PIECE_SCRIPTS = KEY_SCRIPTS + arrayOf(Ds2Crypt::class, Ds2Maze::class)
+        /** The forge, the vault and A World United (the forge to the fleet). */
+        val FLEET_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class, Ds2Vault::class, Ds2Leaders::class)
         val RELDO = CoordGrid(3209, 3492, 0) // Quest Helper
         val BOOKCASE = CoordGrid(3211, 3495, 0) // Wiki
         val SARAH = CoordGrid(3675, 3469, 0) // infobox spawn
