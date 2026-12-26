@@ -3,6 +3,7 @@ package org.rsmod.content.quests.framework.spec
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.dataformat.toml.TomlFactory
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.content.quests.framework.QuestDialogue
 
 /**
  * A quest spec (content/quests/specs/<key>.toml, format in QUEST_SCHEMA.md). The quest's own
@@ -181,6 +182,14 @@ public data class QuestSpec(
         val then: List<String>,
         val after: List<After>,
         val authored: Authored?,
+        /**
+         * Resume points (opt-in): exact line of [section] -> `set_state:<n>` actions, run just
+         * before that line shows; they only move the stage forward, so a replayed line never sets
+         * it back. The loader refuses a line the section doesn't say.
+         */
+        val marks: Map<String, List<String>> = emptyMap(),
+        /** Start [section] at its one line saying this (a resume point); refused on no or two matches. */
+        val from: String? = null,
     )
 
     public data class After(val ifAll: List<String>, val actions: List<String>)
@@ -436,6 +445,10 @@ public object QuestSpecs {
             t.tables("rules").map { r ->
                 @Suppress("UNCHECKED_CAST")
                 val authored = (r["authored"] as? Map<String, Any?>)?.let { QuestSpec.Authored(it.str("mood"), it.str("text")) }
+                @Suppress("UNCHECKED_CAST")
+                val marks = (r["marks"] as? Map<String, Any?>).orEmpty().mapValues { (_, v) -> v.asStrings() }
+                if ("marks" in r && r["marks"] !is Map<*, *>) throw QuestSpecException("[[talk.rules]] marks must be a table")
+                if ("from" in r && r["from"] !is String) throw QuestSpecException("[[talk.rules]] from must be a string")
                 QuestSpec.TalkRule(
                     whenAll = r.strings("when"),
                     start = r["start"] as? Boolean ?: false,
@@ -443,6 +456,8 @@ public object QuestSpecs {
                     then = r.strings("then"),
                     after = r.tables("after").map { QuestSpec.After(it["if"].asStrings(), it["do"].asStrings()) },
                     authored = authored,
+                    marks = marks,
+                    from = r["from"] as? String,
                 )
             }
         if ("wants" in t && (t["wants"] !is List<*> || t.strings("wants").isEmpty())) {
@@ -451,6 +466,27 @@ public object QuestSpecs {
         return QuestSpec.Talk(
             t.strings("npcs"), useItems, rules, conditions, options, visible, t["default"] as? Boolean ?: false, t.strings("wants"),
         )
+    }
+
+    /**
+     * Resume points against the quest's dialogue: each `marks` line is said by the rule's section,
+     * each `from` line exactly once (no match would start nowhere, two would start at a guess).
+     */
+    public fun resumeErrors(spec: QuestSpec, dialogue: QuestDialogue): List<String> {
+        val errors = ArrayList<String>()
+        val all =
+            spec.talks.flatMapIndexed { t, talk -> talk.rules.mapIndexed { r, rule -> "talk[$t].rules[$r]" to rule } } +
+                spec.interacts.flatMapIndexed { t, it -> it.rules.mapIndexed { r, rule -> "interact[$t].rules[$r]" to rule } }
+        for ((where, rule) in all) {
+            val section = rule.section ?: continue
+            for (line in rule.marks.keys) {
+                if (dialogue.lineCount(section, line) == 0) errors += "$where marks '$line': section \"$section\" has no such line"
+            }
+            val from = rule.from ?: continue
+            val n = dialogue.lineCount(section, from)
+            if (n != 1) errors += "$where from '$from': section \"$section\" says it $n times (needs exactly 1)"
+        }
+        return errors
     }
 
     /** Every predicate/action in [spec] is one the runner builds, with its set or section named. */
@@ -511,6 +547,14 @@ public object QuestSpecs {
                     after.actions.forEach { action(it, "$where.after") }
                 }
                 if (rule.section != null && rule.authored != null) errors += "$where: section and authored both set"
+                if ((rule.marks.isNotEmpty() || rule.from != null) && rule.section == null) {
+                    errors += "$where: marks and from need a section"
+                }
+                for ((line, actions) in rule.marks) {
+                    if (actions.isEmpty() || actions.any { !Regex("set_state:\\d+").matches(it) }) {
+                        errors += "$where: marks '$line' may only set_state:<n> (a resume point moves the stage, nothing else)"
+                    }
+                }
                 val handsIn = rule.then.any { it.startsWith("hand_in:") }
                 // Only hook: actions: the Kotlin hook owns the conversation (speclint wants a kotlin_talk_allow.tsv row).
                 val hookOnly = rule.then.isNotEmpty() && rule.then.all { it.startsWith("hook:") }

@@ -170,6 +170,12 @@ One block per npc group: `npcs = [...]` (cache; every multinpc child that carrie
   - `when`: conditions. `section`: the transcript section to run. `then`: actions after it.
   - `after = [{ if = "...", do = [...] }]`: checked after `section` (e.g. the hand-in that follows
     "If the player already has all four beads").
+  - `marks = { "<line>" = ["set_state:<n>"] }` (extension 7): resume points inside `section`. When
+    that line is spoken, the stage moves to n (forward only: a higher stage stays). Only `set_state`,
+    and only on a rule with `section`. Each line must be in the section (else the boot fails).
+  - `from = "<line>"` (extension 7): run `section` from this line on (it, its following lines, then
+    outward what follows each enclosing branch). The line must be in the section exactly once. For the
+    Transcript's "Talking ... after starting ..." resumes of a chat that was closed part-way.
   - `authored = { mood = "happy", text = "..." }`: a line the Wiki has none for, instead of
     `section` (`# Authored (not Wiki).`). Only for post-quest chatter.
 - `[talk.conditions]`: transcript `cond` text → predicate (the dialogue's branch lines).
@@ -285,3 +291,6 @@ symbols are on different decks).
   a talk's menus out (`action end`, else the first option that doesn't loop back) when the spec names no option.
 - 5 (2026-12-22, extension 6, worker 2): additive. `[speakers]` (speaker name → npc chathead for
   multi-npc sections): loader + BUILT_TABLES + bind checks (npc exists, name speaks) + speclint `sym`.
+- 5 (2026-12-26, extension 7): additive. `[[talk.rules]]` `marks` (line -> `set_state:<n>`, forward only) and
+  `from` (run the section from a line); bind fails on a missing line or a `from` not said exactly once
+  (QuestSpecs.resumeErrors). Hooks get `onLine`.

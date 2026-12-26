@@ -258,7 +258,13 @@ public class SimpleQuestHooks(
     private val actions: Map<String, suspend () -> Unit> = emptyMap(),
     private val rewrites: (String) -> String = { it },
     private val visibility: Map<String, () -> Boolean> = emptyMap(),
+    /** Exact line text -> what runs just before it shows (a spec's `marks`). */
+    private val lines: Map<String, () -> Unit> = emptyMap(),
 ) : QuestDialogueHooks {
+    override suspend fun Dialogue.onLine(text: String) {
+        lines[text]?.invoke()
+    }
+
     override fun visible(label: String): Boolean = visibility[label]?.invoke() ?: true
 
     override fun condition(text: String): Boolean =
@@ -308,8 +314,10 @@ public suspend fun ProtectedAccess.runQuestSection(
     section: String,
     hooks: QuestDialogueHooks = SimpleQuestHooks(),
     speakers: Map<String, NpcType> = emptyMap(),
+    /** A resume point: start at [section]'s one line saying this (see [QuestDialogue.from]). */
+    from: String? = null,
 ) {
-    val nodes = dialogue.section(section)
+    val nodes = if (from == null) dialogue.section(section) else dialogue.from(section, from)
     if (npc != null) {
         startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, nodes) }
     } else {
