@@ -279,7 +279,7 @@ internal class EclipseMoonSpecials(
     /** [player]'s last click while bound points the way of ([dx], [dz]). */
     fun faces(player: Player, dx: Int, dz: Int): Boolean {
         val (at, _) = FrozenClicks.last(player) ?: return false
-        return (at.x - player.x).sign == dx && (at.z - player.z).sign == dz
+        return (at.x - player.coords.x).sign == dx && (at.z - player.coords.z).sign == dz
     }
 
     companion object {

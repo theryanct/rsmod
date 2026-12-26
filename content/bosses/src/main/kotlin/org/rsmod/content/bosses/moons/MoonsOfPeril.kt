@@ -362,6 +362,14 @@ constructor(
     /** The storms of her running Frost Storm. */
     public fun storms(fight: Fight): List<Npc> = blue.specialOf(fight)?.storms?.map { it.npc }.orEmpty()
 
+    /* The Eclipse Moon's specials, for tests. */
+
+    /** The shield of her running Searing Rays (null: none running). */
+    public fun shieldOf(fight: Fight): Npc? = eclipse.specialOf(fight)?.takeIf { !it.full }?.shield
+
+    /** The clones of her running Clones still to attack. */
+    public fun clonesOf(fight: Fight): List<Npc> = eclipse.specialOf(fight)?.clones?.map { it.npc }.orEmpty()
+
     /** The fight whose chamber [player] stands in. */
     public fun fightOf(player: Player): Fight? = fights.values.firstOrNull { specs.getValue(it.moon).contains(player.coords) }
 
