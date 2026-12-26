@@ -9,6 +9,7 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.features.bossDropMultiplier
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -52,8 +53,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
- * The Moons of Peril's fight, shared by the three Moons (specs/blue_moon.toml runs the Blue Moon's stats, her three
- * hits, her chamber's way in and her drops-free death). Wiki "Moons of Peril", "Moons of Peril/Strategies":
+ * The Moons of Peril's fight, shared by the three Moons (specs/blue_moon.toml and specs/eclipse_moon.toml run each one's
+ * stats, three hits, chamber's way in and drops-free death). Wiki "Moons of Peril", "Moons of Peril/Strategies":
  * - Eyatlalli's glyph: "Surrounding the Moon are eight sigils ... the player should stand on the sigil that is imbued, or
  *   they will take rapid damage; this initially starts at 1 damage per tick, but will quickly double up to 16 damage per
  *   tick while also applying a stack of the curse". "The sigil will rotate clockwise after the Moon makes two standard
@@ -61,11 +62,11 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   player is generally allowed to stand anywhere in the arena." Her hits only reach a player on it (lands_if).
  * - The curse: "Each standard attack in the 3-hit cycle applies 1, 2, and 5 stacks ... maxes out at 127 and slowly
  *   degrades by 2 every 5 ticks ... disappears fully after defeating a Moon of Peril." What it does is each Moon's.
- * - After six standard attacks a special (the Blue Moon's: [BlueMoonSpecials]).
+ * - After six standard attacks a special ([BlueMoonSpecials], [EclipseMoonSpecials]).
  * - The kill: the Moon is subdued; the player stands in the next campsite and may claim the Lunar Chest
  *   ([LunarChestScript]). A player who dies as she dies has subdued her all the same.
  * - The glyph's damage stops at the kill, on leaving her chamber, at logout and at death.
- * Not built: the Blood and Eclipse Moons (their statues say so); the Moons' self-damage (rsmod-backlog#1554); each
+ * Not built: the Blood Moon (her statue says so); the Moons' self-damage (rsmod-backlog#1554); each
  * player's own health of the Moon (one health for all here). Estimates (the Wiki gives no number): the glyph she starts
  * on, the tiles of the eight sigils, the ticks after a rotation before the glyph hurts, her hits' timing (the spec).
  */
@@ -81,6 +82,7 @@ constructor(
     private val unequipOp: WornUnequipOp,
     private val worldRepo: WorldRepository,
     private val ai: AiPlayerInteractions,
+    private val npcInteractions: NpcInteractions,
 ) : PluginScript() {
     /** What one player has of a Moon's fight. */
     public class Fighter {
@@ -111,6 +113,7 @@ constructor(
 
     private val fights = IdentityHashMap<Npc, Fight>()
     private lateinit var blue: BlueMoonSpecials
+    private lateinit var eclipse: EclipseMoonSpecials
     private lateinit var specs: Map<Moon, BossSpec>
 
     override fun ScriptContext.startup() {
@@ -119,6 +122,7 @@ constructor(
             BlueMoonSpecials(
                 this@MoonsOfPerilScript, random, npcRepo, npcTypes, collision, mapClock, players, unequipOp, worldRepo,
             )
+        eclipse = EclipseMoonSpecials(this@MoonsOfPerilScript, random, npcRepo, npcTypes, collision, mapClock, npcInteractions)
         for (moon in Moon.entries) {
             if (!moon.built) {
                 onOpLoc1(moon.statue(MoonLocs)) { mes(UNBUILT_MESSAGE) }
@@ -138,6 +142,7 @@ constructor(
         onEvent<NpcKilledEvent> { fights[npc]?.let { killed(it, hero) } }
         onPlayerLogout { leave(player) }
         with(blue) { bind() }
+        with(eclipse) { bind() }
         live = this@MoonsOfPerilScript
     }
 
@@ -158,6 +163,7 @@ constructor(
         fight.marker = null
         for (player in fight.fighters.keys.toList()) leaveFight(fight, player)
         if (fight.moon == Moon.Blue) blue.end(fight)
+        if (fight.moon == Moon.Eclipse) eclipse.end(fight)
         if (fight.npc.isSlotAssigned) BossAttackLimits.limit(fight.npc, null)
     }
 
@@ -221,6 +227,7 @@ constructor(
         fight.fullMoonNext = !full
         when (fight.moon) {
             Moon.Blue -> blue.start(fight, full)
+            Moon.Eclipse -> eclipse.start(fight, full)
             else -> specialDone(fight)
         }
     }
@@ -261,6 +268,7 @@ constructor(
                 burn(fight, player, fighter, now)
             }
             if (fight.moon == Moon.Blue) blue.tick(fight, now)
+            if (fight.moon == Moon.Eclipse) eclipse.tick(fight, now)
         }
     }
 
@@ -290,6 +298,7 @@ constructor(
     private fun leaveFight(fight: Fight, player: Player) {
         fight.fighters.remove(player) ?: return
         if (fight.moon == Moon.Blue) blue.left(fight, player)
+        if (fight.moon == Moon.Eclipse) eclipse.left(fight, player)
     }
 
     private fun leave(player: Player) {
@@ -364,6 +373,8 @@ constructor(
         public const val FULL_MOON: Int = 4
         public const val NEW_MOON: Int = 0
         public const val GLYPH_SIZE: Int = 2
+        /** Each Moon's npc is a 5x5. */
+        public const val MOON_SIZE: Int = 5
         public const val ROTATE_AFTER: Int = 2
         public const val SPECIAL_AFTER: Int = 6
         public const val GRACE_TICKS: Int = 3
@@ -404,7 +415,7 @@ constructor(
 public enum class Moon(public val key: String, public val label: String, private val sw: CoordGrid?) {
     Blood("blood_moon", "Blood Moon", null),
     Blue("blue_moon", "Blue Moon", CoordGrid(1438, 9678, 0)),
-    Eclipse("eclipse_moon", "Eclipse Moon", null);
+    Eclipse("eclipse_moon", "Eclipse Moon", CoordGrid(1486, 9630, 0));
 
     public val built: Boolean
         get() = sw != null
@@ -423,7 +434,8 @@ public enum class Moon(public val key: String, public val label: String, private
     internal fun npc(npcs: MoonNpcs) =
         when (this) {
             Blue -> npcs.blue
-            Blood, Eclipse -> error("the $label isn't built")
+            Eclipse -> npcs.eclipse
+            Blood -> error("the $label isn't built")
         }
 
     internal fun subdued(varbits: MoonVarBits) =
@@ -440,6 +452,10 @@ internal object MoonNpcs : NpcReferences() {
     val glyph = find("pmoon_boss_threat_circle")
     val ice_blocks = listOf(find("pmoon_boss_icicle_1"), find("pmoon_boss_icicle_2"), find("pmoon_boss_icicle_3"))
     val storm = find("pmoon_boss_winter_storm")
+    val eclipse = find("pmoon_boss_eclipse_moon")
+    /** Her Clones' clones and her Searing Rays' shield. */
+    val eclipse_clone = find("pmoon_boss_eclipse_clone")
+    val eclipse_shield = find("pmoon_boss_eclipse_moon_shield")
 }
 
 /**
@@ -448,9 +464,11 @@ internal object MoonNpcs : NpcReferences() {
  */
 internal object MoonNpcEditor : NpcEditor() {
     init {
-        edit(MoonNpcs.blue) {
-            wanderRange = 0
-            moveRestrict = nomove
+        for (moon in listOf(MoonNpcs.blue, MoonNpcs.eclipse)) {
+            edit(moon) {
+                wanderRange = 0
+                moveRestrict = nomove
+            }
         }
     }
 }
@@ -481,7 +499,7 @@ internal object MoonVarBits : VarBitReferences() {
  * - "Each Moon defeated grants a 1/56 chance at receiving a unique from the respective Moon's set". The piece: one the
  *   player hasn't had yet, if any ("duplicate protection": the collection log's counts say which), else any of the set.
  * - Without a unique: the standard table, rolled once for one Moon, three times for two, six for all three.
- * - Its rule that all three Moons must be subdued once before it pays waits for the last Moon (the other two aren't
+ * - Its rule that all three Moons must be subdued once before it pays waits for the last Moon (the Blood Moon isn't
  *   here yet).
  * The boss drop multiplier (default 1x) claims that many times, as the Gauntlet's chest does.
  */
