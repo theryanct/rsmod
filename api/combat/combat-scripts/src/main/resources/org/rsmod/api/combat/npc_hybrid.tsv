@@ -84,3 +84,5 @@ hybrid	pmoon_boss_blue_moon	20
 hybrid	pmoon_boss_eclipse_moon	20
 # The Blood Moon: as the other Moons, her three hits reach a player anywhere in her chamber (Wiki); 20 is her spec's range (spec blood_moon).
 hybrid	pmoon_boss_blood_moon	20
+# Robert the Strong (Dragon Slayer II): his bow, and his Strong Arrow from afar, across his arena (spec robert_the_strong).
+hybrid	dream_robert_combat	10

@@ -144,6 +144,8 @@ public object BossAttackRules {
          * ([BossHitLandsEvent]): the Moons of Peril's three hits only reach a player on Eyatlalli's glyph.
          */
         val landsIf: String? = null,
+        /** `prayers_off`, with [unlessHidden]: a hit that lands (the player not hidden) turns their prayers off. */
+        val prayersOff: Boolean = false,
     ) {
         /** How the hit meets the player's protection prayer. */
         public val modifier: PlayerHitModifier
@@ -261,6 +263,7 @@ public object BossAttackRules {
                 hiddenMessage = hit["hidden_message"] as? String,
                 against = hit["against"] as? String,
                 landsIf = hit["lands_if"] as? String,
+                prayersOff = hit["prayers_off"] == true,
             )
         }
 
@@ -332,6 +335,10 @@ public object BossAttackRules {
             }
             if (attack.missSpotanim != null && special?.effects?.any { it.effect == "hits" } != true) {
                 problems += "attack ${attack.name}: miss_spotanim is for a special's hits"
+            }
+            // `cooldown_first` opens the fight inside this attack's own window: without one it would do nothing.
+            if (attack.cooldownFirst && (attack.cooldownAttacks <= 0 || attack.special == null)) {
+                problems += "attack ${attack.name}: cooldown_first needs a special and cooldown_attacks"
             }
         }
         if (spec.byDistance && spec.attacks.none { reaches(it, close = true) }) problems += "no attack for next to the player"
@@ -880,6 +887,9 @@ public object BossAttackRules {
             // Such a hit never publishes his attack: an after_style or every_attacks count would miss it.
             if (hit["unless_hidden"] == true && params["as_attack"] == true) problems += "an unless_hidden hit can't be as_attack: it doesn't count as his attack"
             if ("hidden_message" in hit && hit["unless_hidden"] != true) problems += "hidden_message needs unless_hidden"
+            if ("prayers_off" in hit && hit["prayers_off"] !is Boolean) problems += "a hit's prayers_off is true or false"
+            // As it lands, only on a player it reaches: the landing rule that says so is unless_hidden.
+            if (hit["prayers_off"] == true && hit["unless_hidden"] != true) problems += "prayers_off needs unless_hidden: it goes off as the hit lands"
             if ("hidden_message" in hit && hit["hidden_message"] !is String) problems += "a hit's hidden_message is a line"
             if ("lands_if" in hit) {
                 if (hit["lands_if"] !is String) problems += "a hit's lands_if names one of his hooks"
@@ -930,7 +940,7 @@ public object BossAttackRules {
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message", "against", "lands_if")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message", "against", "lands_if", "prayers_off")
     /** `against`'s names: the player's melee defences. */
     internal val MELEE_KINDS: List<String> = listOf("stab", "slash", "crush")
 

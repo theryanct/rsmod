@@ -118,6 +118,9 @@ constructor(
     /** Plain attacks left before a spec_attacks special may be picked again (`cooldown_attacks`). */
     private val specialCooldown = java.util.IdentityHashMap<Npc, Int>()
 
+    /** Npcs whose `cooldown_first` window was opened (once each: their first attack choice). */
+    private val cooledFirst: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+
     private val hooks = HashMap<String, (Npc, Player) -> Unit>()
 
     /** What the effect `hook` with this [name] does. Before the boss that uses it is registered. */
@@ -689,6 +692,8 @@ constructor(
                         hit.hiddenMessage?.let { target.mes(it) }
                     } else {
                         target.queueHit(npc, 1, hit.type, damage, modifier = hit.modifier)
+                        // `prayers_off`: the hit got to them (Robert the Strong's Strong Arrow).
+                        if (hit.prayersOff) target.disablePrayers()
                     }
                 }
                 continue
@@ -933,6 +938,8 @@ constructor(
         val measures = spec.attacks.any { it.meleeReach != null }
         val counted = spec.specials.filter { BossAttackRules.EVERY_ATTACKS in it.trigger }.map { it.name }.toSet()
         val betweens = spec.specials.filter { BossAttackRules.BETWEEN_ATTACKS in it.trigger }.map { it.name }.toSet()
+        // `cooldown_first`: the fight opens inside that attack's window (his first special comes after it).
+        val firstWindow = spec.attacks.filter { it.cooldownFirst }.maxOfOrNull { it.cooldownAttacks } ?: 0
         registerCounted(spec)
         registerBetween(spec)
         registerLimitClear(spec)
@@ -944,6 +951,7 @@ constructor(
             val form = npc.visType.internalName
             // While a `cooldown_attacks` window runs only plain attacks are picked (the chooser runs
             // every tick; the window counts real attacks, see NpcAttackHitEvent).
+            if (firstWindow > 0 && cooledFirst.add(npc)) specialCooldown[npc] = firstWindow
             val cooling = (specialCooldown[npc] ?: 0) > 0
             val reachable =
                 spec.attacks.filter {

@@ -7,10 +7,12 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FIND_BOB
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.IN_DREAM
@@ -72,6 +74,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val spawns: TempSpawns,
     private val launcher: ProtectedAccessLauncher,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
 
@@ -135,7 +138,23 @@ constructor(
             "DS2: ds2_dream_barrier has no 'Pass-through' op"
         }
         onEvent<NpcKilledEvent> { robertKilled(this) }
+        // His bow and his Strong Arrow (specs/robert_the_strong.toml).
+        fight.start(this, ROBERT_SPEC)
+        onPlayerLogin { wakeAfterRobert(player) }
     }
+
+    /**
+     * rsmod-backlog#1299: his death saves 115 at once and the win scene moves the player a moment later; a save in
+     * between, then a hard stop, logs them in inside the dream, where nothing talks to them at 115 or later. They wake by
+     * the brazier, where the scene would have put them.
+     */
+    private fun wakeAfterRobert(player: Player) {
+        if (player.questState(DRAGON_SLAYER_II) < ROBERT_KILLED || !inDream(player.coords)) return
+        player.coords = BY_BRAZIER
+    }
+
+    private fun inDream(coords: CoordGrid): Boolean =
+        coords.level == DREAM_ENTRY.level && coords.mx == DREAM_ENTRY.mx && coords.mz == DREAM_ENTRY.mz
 
     /* 90: Bob, found with the compass */
 
@@ -352,6 +371,8 @@ constructor(
         val BY_BRAZIER = CoordGrid(2074, 3911, 0) // Beside Quest Helper DragonSlayerII.java:800 (2074,3912,0); the exact tile is authored, off by 1 tiles (Manhattan).
 
         private const val ROBERT_KEY = "ds2_robert"
+        /** His boss spec (content/bosses specs). */
+        const val ROBERT_SPEC = "robert_the_strong"
         private const val ROBERT_LIFETIME = 3000
 
         /**

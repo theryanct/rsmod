@@ -9,6 +9,9 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
 import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.generic.locs.water.WaterSources
@@ -301,7 +304,8 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Chapter 4 (90 -> 125): Bob, the Sphinx, the Oneiromancer, the potion, the dream and Robert. */
     @Test
-    fun GameTestState.`dragon slayer ii chapter 4`() =
+    fun GameTestState.`dragon slayer ii chapter 4`() {
+        var world: GameTestScope? = null
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
                 combat = true
@@ -387,14 +391,31 @@ class DragonSlayerIIPlaythroughTest {
                 talk("not_bob", at = DREAM_NOT_BOB)
                 expectHeard("Pass through the barrier and defeat the guardian.")
                 locOp("ds2_dream_barrier", "Pass-through", near = BARRIER, radius = 10)
-                // The real fight: Protect from Missiles (his ranged max hit is 34, Wiki), sharks below half.
+                // The real fight: Protect from Missiles (his ranged max hit is 34, Wiki), sharks below half, and behind a
+                // pillar from his Strong Arrow (RobertPillarHide).
                 setCombatStats(CombatStats.END_GAME)
                 // An abyssal whip: no quest needed (the dragon scimitar wants Monkey Madness I).
                 give("abyssal_whip")
                 wear("abyssal_whip")
                 give("shark", 20)
                 pray("protect_from_missiles")
-                fightToDeath("dream_robert_combat", CombatStats.END_GAME, at = Ds2Dream.ROBERT_AT, maxTicks = 1500, spawned = true, food = "shark", eatBelow = 50)
+                server("Robert the Strong is beaten, hiding from his Strong Arrow") { _ ->
+                    val scope = checkNotNull(world)
+                    val robert =
+                        scope.npcRepo.findAll(ZoneKey.from(Ds2Dream.ROBERT_AT), 2).filter { it.type.internalName == "dream_robert_combat" && it.hitpoints > 0 }.toList()
+                    check(robert.size == 1) { "want one Robert near ${Ds2Dream.ROBERT_AT}, found ${robert.map { it.coords }}" }
+                    val hide = RobertPillarHide(scope, robert[0], collision)
+                    val fight = RealFight(scope, food = "shark", react = hide::react)
+                    val previous = CombatHooks.listener
+                    CombatHooks.listener = hide
+                    try {
+                        fight.fight(robert[0], "protect_from_missiles", maxTicks = 1500)
+                    } finally {
+                        CombatHooks.listener = previous
+                        println("ROBERT-FIGHT ${fight.result}; ${hide.strongArrows} strong arrows, ${hide.hides} hides")
+                    }
+                    check(hide.strongArrows == 0 || hide.hides > 0) { "his strong arrow came and nobody hid" }
+                }
                 // No dialogue on his death (the kill hook wakes you by the brazier): let the death sequence end.
                 idle(10)
                 expectState(DragonSlayerII.ROBERT_KILLED)
@@ -407,6 +428,28 @@ class DragonSlayerIIPlaythroughTest {
                 talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
                 expectHeard("Could you remind me where those key pieces are?")
                 expectState(DragonSlayerII.KEYS)
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * rsmod-backlog#1299: saved in Bob's dream after Robert's death (115, the win scene's move to the brazier never
+     * came), a login brings the player out to the brazier; before his death (111) it leaves them in the dream.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii a login in the dream after robert's death wakes by the brazier`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
+                setVarbit("ds2", DragonSlayerII.ROBERT)
+                standAt(Ds2Dream.DREAM_ENTRY, teleport = true)
+                relog()
+                expectNear(Ds2Dream.DREAM_ENTRY, 2)
+                setVarbit("ds2", DragonSlayerII.ROBERT_KILLED)
+                relog()
+                expectNear(Ds2Dream.BY_BRAZIER, 2)
+                expectState(DragonSlayerII.ROBERT_KILLED)
             }
         )
 

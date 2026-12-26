@@ -1,0 +1,75 @@
+# Robert the Strong, Bob's dream in Dragon Slayer II. Format: SCHEMA.md ("Quest bosses"). The quest's part is in
+# content/quests, dragonslayer2/Ds2Dream.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Robert the Strong": ranged only, max hit 34, speed 4, aggressive; "only partially reduced by Protect from
+# Missiles". Wiki "Dragon Slayer II": his special "occurs after he says 'See if you can hide from this!' ... approximately
+# every twenty-five seconds. He fires a purple arrow at the player, which will deal 50+ damage and deactivate any current
+# prayer(s) if it hits. Hide behind any of the four pillars to dodge the attack."
+# Estimates (the Wiki has no numbers): Protect from Missiles blocks half of his arrows; the special comes after 9 plain
+# arrows (about 25 seconds at speed 4), never as his first; it hits exactly 50, landing 6 ticks after his shout (his bow
+# charges first: ds2_robert_bow_charge); his bow anim and arrow are the human bow's and a rune arrow's. The four pillars
+# (ds2_dream_pillar, 2x2) block his line of sight on the real map.
+# Left out: "Face me you coward!" (he teleports a player who stays hidden back to him); the lightning on his bow
+# (ds2_robert_spec_launch).
+key = "robert_the_strong"
+quest_boss = true
+display = "Robert the Strong"
+wiki_page = "Robert the Strong"
+
+[npc]
+main = "dream_robert_combat"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 280
+attack = 0
+strength = 0
+defence = 140
+magic = 128
+ranged = 328
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 126
+def_stab = 140
+def_slash = 180
+def_crush = 60
+def_magic = 940
+def_light = 860
+def_standard = 860
+def_heavy = 860
+
+[[attacks]]
+name = "arrow"
+style = "ranged"
+max_hit = 34
+range = 10
+speed = 4
+weight = 1
+anim = "human_bow"
+projectile = "rune_arrow_travel"
+prayer_blocks = 50
+
+# The row's max_hit is the infobox's ranged one (34); the arrow's own 50 is its special's hit.
+[[attacks]]
+name = "strong_arrow"
+style = "ranged"
+max_hit = 34
+range = 10
+speed = 4
+weight = 100
+anim = "ds2_robert_special"
+projectile = "ds2_robert_spec_travel"
+special = "strong_arrow"
+cooldown_attacks = 9
+cooldown_first = true
+
+[[specials]]
+name = "strong_arrow"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+telegraph_text = "See if you can hide from this!"
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ max_hit = 50, always_max = true, through_prayer = true, delay = 6, unless_hidden = true, prayers_off = true }] }

@@ -46,13 +46,16 @@ import org.rsmod.map.CoordGrid
 class BossToolkitKeysTest {
     class Deps @Inject constructor(val attacks: BossSpecAttacks, val moves: BossMovesScript)
 
-    /** Only Duke Sucellus and Araxxor (after_style) use the new keys: every other boss takes the old way (the tests below show the old way is kept). */
+    /**
+     * Only Duke Sucellus, Araxxor (after_style) and Robert the Strong (unless_hidden, prayers_off) use the new keys:
+     * every other boss takes the old way (the tests below show the old way is kept).
+     */
     @Test
-    fun `only duke sucellus and araxxor use the new keys`() {
+    fun `only duke sucellus, araxxor and robert the strong use the new keys`() {
         val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { usesNewKeys(it) }.map { it.key }.toSet()
         check(users == KEY_USERS) { "bosses using the new keys: $users, listed: $KEY_USERS" }
         // The check itself sees each key.
-        for ((key, text) in listOf("after_style" to AFTER_STYLE, "unless_hidden" to HIDDEN, "scatter style" to SCATTER, "lasting_pool" to POOL)) {
+        for ((key, text) in listOf("after_style" to AFTER_STYLE, "unless_hidden" to HIDDEN, "prayers_off" to PRAYERS_OFF, "scatter style" to SCATTER, "lasting_pool" to POOL)) {
             check(usesNewKeys(BossSpecLoader.parseText("keys", text))) { "the usage check misses $key" }
         }
     }
@@ -149,6 +152,38 @@ class BossToolkitKeysTest {
             check(always.lost == GAZE_HIT) { "without unless_hidden lost ${always.lost} behind the pillar, not $GAZE_HIT" }
             check(HIDDEN_MESSAGE !in always.heard) { "'$HIDDEN_MESSAGE' without unless_hidden: ${always.heard}" }
         }
+
+    /**
+     * prayers_off (Robert the Strong's Strong Arrow, "deactivate any current prayer(s) if it hits"): a hit that gets to
+     * the player in the open turns their prayer off; behind the pillar it stays on; without the key it stays on too.
+     */
+    @Test
+    fun GameTestState.`a prayers_off hit turns prayers off only as it lands, and without the key never`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(SPAWN)
+            val pillar = findLocTypes { it.internalName == PILLAR_LOC }.first()
+            placeMapLoc(PILLAR, pillar, LocShape.CentrepieceStraight, LocAngle.West)
+            val spec = BossSpecLoader.parseText("hidden", PRAYERS_OFF)
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            val open = gaze(deps, boss, spec, at = VISIBLE, praying = true)
+            check(open.lost == GAZE_HIT && !open.prayerOn) { "in the open: lost ${open.lost}, prayer still on ${open.prayerOn}" }
+            val behind = gaze(deps, boss, spec, at = BEHIND, praying = true)
+            check(behind.lost == 0 && behind.prayerOn) { "behind the pillar: lost ${behind.lost}, prayer on ${behind.prayerOn}" }
+            val plain = gaze(deps, boss, BossSpecLoader.parseText("hidden", HIDDEN), at = VISIBLE, praying = true)
+            check(plain.lost == GAZE_HIT && plain.prayerOn) { "without prayers_off: lost ${plain.lost}, prayer on ${plain.prayerOn}" }
+        }
+
+    @Test
+    fun `prayers_off that could never work is refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("hidden", text)).joinToString("; ")
+        check(problems(PRAYERS_OFF).isEmpty()) { "the good spec: ${problems(PRAYERS_OFF)}" }
+        val bad =
+            listOf(
+                "a hit's prayers_off is true or false" to PRAYERS_OFF.replace("prayers_off = true", "prayers_off = \"yes\""),
+                "prayers_off needs unless_hidden" to PRAYERS_OFF.replace("unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\", ", ""),
+            )
+        for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+    }
 
     @Test
     fun `unless_hidden and hidden_message that could never work are refused`() {
@@ -312,9 +347,10 @@ class BossToolkitKeysTest {
      * [spec]'s gaze thrown with the player at [VISIBLE] (in his sight), who then stands on [at] until it lands: what
      * they lost and what they were told.
      */
-    private fun GameTestScope.gaze(deps: Deps, boss: Npc, spec: BossSpec, at: CoordGrid): Gaze {
+    private fun GameTestScope.gaze(deps: Deps, boss: Npc, spec: BossSpec, at: CoordGrid, praying: Boolean = false): Gaze {
         player.placeAt(VISIBLE)
         setUpPlayer()
+        if (praying) VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
         val attack = spec.attacks.single { it.special == "gaze" }
         deps.attacks.runHits(boss, player, attack, spec.specials.single { it.name == "gaze" })
         player.placeAt(at)
@@ -324,11 +360,11 @@ class BossToolkitKeysTest {
             advance(ticks = 1)
             heard += client.mapOf(MessageGame::message)
         }
-        return Gaze(HELD_HP - player.hitpoints, heard)
+        return Gaze(HELD_HP - player.hitpoints, heard, player.vars[varbits.protect_from_magic] == 1)
     }
 
-    /** What a gaze cost the player, and every game message they got while it flew. */
-    private class Gaze(val lost: Int, val heard: List<String>)
+    /** What a gaze cost the player, every game message they got while it flew, and whether their prayer is still on. */
+    private class Gaze(val lost: Int, val heard: List<String>, val prayerOn: Boolean)
 
     private fun GameTestScope.setUpPlayer() {
         player.setBaseLevel(stats.hitpoints, 99)
@@ -360,10 +396,11 @@ class BossToolkitKeysTest {
         const val MAIN = "duke_sucellus_awake"
 
         /** Boss specs that use a new key: the boss they were made for, and Araxxor (after_style on his drains). */
-        val KEY_USERS: Set<String> = setOf("duke_sucellus", "araxxor")
+        /** Robert the Strong: his Strong Arrow's unless_hidden and prayers_off. */
+        val KEY_USERS: Set<String> = setOf("duke_sucellus", "araxxor", "robert_the_strong")
 
         val NEW_TRIGGER_KEYS = setOf("after_style")
-        val NEW_HIT_KEYS = setOf("unless_hidden", "hidden_message")
+        val NEW_HIT_KEYS = setOf("unless_hidden", "hidden_message", "prayers_off")
         val NEW_SCATTER_KEYS = setOf("style", "prayer_blocks")
         val NEW_POOL_KEYS = setOf("at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent")
 
@@ -430,6 +467,10 @@ class BossToolkitKeysTest {
                 "[[specials.effects]]\neffect = \"hits\"\n" +
                 "params = { hits = [{ style = \"magic\", max_hit = $GAZE_HIT, always_max = true, delay = 4, through_prayer = true, " +
                 "unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\" }] }\n"
+
+        /** [HIDDEN]'s gaze with prayers_off: it turns the player's prayers off as it lands. */
+        val PRAYERS_OFF: String =
+            HIDDEN.replace("unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\" }", "unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\", prayers_off = true }")
 
         /** A strike after his magic on the player's own tile: 40, melee, a quarter blocked by the prayer. */
         val SCATTER: String =

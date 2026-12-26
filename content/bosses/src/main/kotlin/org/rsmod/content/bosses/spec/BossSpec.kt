@@ -168,6 +168,8 @@ public data class SpecAttack(
     val special: String? = null,
     /** After this attack, only plain (non-special) attacks for this many attacks (Wiki cooldowns). */
     val cooldownAttacks: Int = 0,
+    /** `cooldown_first`: the fight starts in this attack's `cooldown_attacks` window. */
+    val cooldownFirst: Boolean = false,
     /** `near` (next to the player) or `far` (not next to them): the only place it is used from; null = both. */
     val distance: String? = null,
     /** Shown on the player when the attack misses (a special's `hits`). */
@@ -350,6 +352,7 @@ public object BossSpecFiles {
             "elvarg",
             "dad",
             "jungle_demon",
+            "robert_the_strong",
         )
 }
 
@@ -461,6 +464,7 @@ public object BossSpecLoader {
                         whenForm = it["when"] as? String,
                         special = it["special"] as? String,
                         cooldownAttacks = it.int("cooldown_attacks", 0),
+                        cooldownFirst = it["cooldown_first"] == true,
                         distance = it["distance"] as? String,
                         missSpotanim = it["miss_spotanim"] as? String,
                         whenPrayer = it["when_prayer"] as? String,
