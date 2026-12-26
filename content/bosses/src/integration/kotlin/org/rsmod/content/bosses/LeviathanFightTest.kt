@@ -93,7 +93,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`its first volley is magic and ranged that the right prayers block fully`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val fight = fight(enter(deps))
             check(fight.stage == 0 && fight.shotsLeft == script().shots(0)) { "stage ${fight.stage}, ${fight.shotsLeft} shots" }
             VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
@@ -119,7 +119,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`its orbs hit a player without prayers`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val fight = fight(enter(deps))
             var hurt = false
             fun watch() {
@@ -136,7 +136,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`the volley's end roars, drops its boulder off the player and moves to the next stage`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val fight = fight(enter(deps))
             val stand = player.coords
             advanceUntil({ topUp(); fight.stage == 1 }, timeoutTicks = VOLLEY_TICKS) { "no roar: stage ${fight.stage}, ${fight.shotsLeft} shots" }
@@ -148,7 +148,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`the bite beside the pool is no shot of the volley`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val fight = fight(enter(deps))
             player.placeAt(BESIDE_POOL)
             check(LeviathanScript.nextToPool(BESIDE_POOL)) { "$BESIDE_POOL isn't beside the pool" }
@@ -165,7 +165,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`a boulder is never placed on the landing by the handholds nor on another`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val fight = fight(enter(deps))
             check(!script().place(fight, LeviathanScript.ENTRY_LAND)) { "a boulder went on the landing" }
             check(script().place(fight, FREE)) { "no boulder on $FREE" }
@@ -174,7 +174,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`a shadow spell stuns it 15 ticks, capped at 10, and the volley waits`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
             val before = boss.hitpoints
@@ -193,7 +193,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`its wound doubles magic, sets the volleys back and starts a special at 33 percent less`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
             fight.stage = 4
@@ -215,7 +215,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`its wound's ranged hits for 65 percent of the max or more`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             player.setBaseLevel(stats.ranged, 99)
             player.setCurrentLevel(stats.ranged, 99)
@@ -233,7 +233,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`a stun after 25 percent of its health sets the volleys back`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
             fight.stage = 3
@@ -244,7 +244,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`lightning barrage is told, hits the side its cone faces and ends`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
             fight.lightningNext = true
@@ -259,7 +259,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`smoke blast is told and spits ten boulders, never leaving the player on one`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
             fight.lightningNext = false
@@ -275,7 +275,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`its enrage at 180 sends the pathfinder from the north-west clockwise`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
             boss.hitpoints = LeviathanScript.ENRAGE_AT
@@ -292,7 +292,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`with debris in the north-west the pathfinder comes in the north-east`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
             check(script().place(fight, LeviathanScript.CORNERS[0].translate(1, 1))) { "no boulder in the north-west" }
@@ -301,7 +301,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`ranged in the pathfinder's aura hits for 20 percent of the max or more`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
             player.setBaseLevel(stats.ranged, 99)
@@ -320,7 +320,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`melee does nothing to it`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val before = boss.hitpoints
             hit(deps, boss, HitType.Melee, BIG_HIT)
@@ -330,7 +330,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`its death clears every boulder and the pathfinder`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = boulders(deps, boss)
             boss.hitpoints = 1
@@ -342,7 +342,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`the player's death clears every boulder`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = boulders(deps, boss)
             player.setCurrentLevel(stats.hitpoints, 1)
@@ -353,7 +353,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`logging out clears every boulder and the player comes back outside`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val fight = boulders(deps, enter(deps))
             relog()
             advance(ticks = RESET_TICKS)
@@ -363,7 +363,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`a teleport out clears every boulder`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val fight = boulders(deps, enter(deps))
             player.teleport(ISLAND)
             advance(ticks = RESET_TICKS)
@@ -372,7 +372,7 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`the climb out by the handholds clears every boulder`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val fight = boulders(deps, enter(deps))
             val type = findLocTypes { it.internalName == HANDHOLDS }.first()
             val loc = placeMapLoc(HANDHOLDS_AT, type, LocShape.CentrepieceStraight, LocAngle.West)
@@ -385,10 +385,11 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`a second player who climbs in joins the fight under way`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = boulders(deps, boss)
-            val second = registerPlayer(SECOND)
+            val second = registerPlayer(OUTSIDE)
+            second.placeAt(SECOND)
             prepare(second)
             BossArenas.enter(second, LeviathanScript.KEY)
             advance(ticks = 2)
@@ -401,7 +402,7 @@ class LeviathanFightTest {
     /** Poison, venom and recoil (typeless) on its wound side don't end the stun: only an attack on its back does. */
     @Test
     fun GameTestState.`a typeless hit on its wound side doesn't end the stun`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = fight(boss)
             hit(deps, boss, HitType.Magic, 0, objs.spell_shadow_rush)
@@ -418,9 +419,29 @@ class LeviathanFightTest {
             check(fight.special != null && fight.stunnedUntil < 0) { "a magic hit on its back didn't end the stun" }
         }
 
+    /** "After the wound on its back is successfully hit": a magic splash there (a hit of 0) leaves the stun running. */
+    @Test
+    fun GameTestState.`a magic splash on its wound leaves the stun running`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            hit(deps, boss, HitType.Magic, 0, objs.spell_shadow_rush)
+            advance(ticks = 1)
+            check(fight.stunnedUntil > 0 && fight.back == LeviathanScript.Side.East) { "not stunned facing west" }
+            val until = fight.stunnedUntil
+            player.placeAt(EAST)
+            hit(deps, boss, HitType.Magic, 0)
+            advance(ticks = 1)
+            check(fight.stunnedUntil == until && fight.back == LeviathanScript.Side.East) { "a splash on its wound ended the stun" }
+            check(fight.special == null) { "a splash on its wound started its special" }
+            hit(deps, boss, HitType.Magic, 1)
+            advance(ticks = 1)
+            check(fight.special != null && fight.stunnedUntil < 0) { "a landed magic hit on its wound didn't end the stun" }
+        }
+
     @Test
     fun GameTestState.`its kill drops loot the player picks up`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, ObjTakePlugin::class) { deps ->
+        fightTest(ObjTakePlugin::class) { deps ->
             val boss = enter(deps)
             VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
             VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
@@ -439,10 +460,11 @@ class LeviathanFightTest {
 
     @Test
     fun GameTestState.`one player leaving while another stays keeps the fight and its boulders`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val fight = boulders(deps, boss)
-            val second = registerPlayer(SECOND)
+            val second = registerPlayer(OUTSIDE)
+            second.placeAt(SECOND)
             prepare(second)
             BossArenas.enter(second, LeviathanScript.KEY)
             advance(ticks = 2)
@@ -463,7 +485,7 @@ class LeviathanFightTest {
     /** Without the key a hook can only lower a hit (the Eclipse Moon's); with it, it may raise one (its wound). */
     @Test
     fun GameTestState.`only hit_hook_raises lets a hit hook raise a hit`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+        fightTest { deps ->
             val boss = enter(deps)
             val plain = BossHitOnHimEvent(boss, null, "h", HitType.Magic, 10, null)
             plain.damage = 20
@@ -489,6 +511,25 @@ class LeviathanFightTest {
     }
 
     /* Helpers */
+
+    /**
+     * Every test of the class: its fight ends and its boulders go once the test is over, pass or fail. The arena's
+     * collision zones are shared between tests (GameTestScope copies the game's zone arrays), so a boulder one test
+     * left blocked the next test's tile (CI 51897530051).
+     */
+    private fun GameTestState.fightTest(vararg extra: KClass<out PluginScript>, body: GameTestScope.(Deps) -> Unit) =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, *extra) { deps ->
+            try {
+                body(deps)
+            } finally {
+                endFights(deps)
+            }
+        }
+
+    private fun endFights(deps: Deps) {
+        val live = LeviathanScript.live ?: return
+        for (npc in deps.npcs.filter { it.type.internalName == MAIN }) live.fightOf(npc)?.let { live.end(it) }
+    }
 
     private fun script(): LeviathanScript = checkNotNull(LeviathanScript.live) { "the Leviathan's script isn't running" }
 
@@ -645,6 +686,8 @@ class LeviathanFightTest {
         val BESIDE_POOL = CoordGrid(2076, 6372, 0)
         val FREE = CoordGrid(2073, 6380, 0)
         val SECOND = CoordGrid(2073, 6366, 0)
+        /** Outside the arena: a player logging in inside goes to its safe_logout (BossArena). */
+        val OUTSIDE = EXIT_LAND
         val PLACED = listOf(CoordGrid(2080, 6381, 0), CoordGrid(2088, 6364, 0), CoordGrid(2072, 6375, 0))
 
         /** A spec with a raising hit_hook and nothing else for hits on him. */

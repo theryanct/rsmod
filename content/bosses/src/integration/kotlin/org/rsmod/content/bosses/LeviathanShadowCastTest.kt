@@ -98,9 +98,16 @@ class LeviathanShadowCastTest {
                     if (fight.stunnedUntil < 0) advance()
                 }
             }
-            check(fight.stunnedUntil > 0) { "no stun in $casts casts ($landed landed); messages=$messages" }
-            check(landed > 0) { "stunned with no Shadow Rush landed" }
-            check(fight.back == LeviathanScript.Side.East) { "cast from the west, its back is ${fight.back}" }
+            try {
+                check(fight.stunnedUntil > 0) { "no stun in $casts casts ($landed landed); messages=$messages" }
+                // "Shadow spells to stun the Leviathan (which will always succeed)": a splash stuns as well, so the first
+                // cast does it, whether it landed or not.
+                check(casts == 1) { "stunned only at cast $casts ($landed landed): a cast before it didn't stun" }
+                check(fight.back == LeviathanScript.Side.East) { "cast from the west, its back is ${fight.back}" }
+            } finally {
+                // Its boulders' collision is shared with the next test (LeviathanFightTest.fightTest).
+                script().end(fight)
+            }
         }
 
     private fun script(): LeviathanScript = checkNotNull(LeviathanScript.live) { "the Leviathan's script isn't running" }

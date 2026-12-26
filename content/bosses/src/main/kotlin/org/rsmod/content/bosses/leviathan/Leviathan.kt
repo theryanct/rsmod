@@ -426,7 +426,10 @@ constructor(
         when {
             fight.stunnedUntil >= 0 && now < fight.stunnedUntil ->
                 // Only an attack on its back ends the stun: poison, venom and recoil (typeless) are capped as any other hit.
-                if (hit.type != HitType.Typeless && fight.back != null && side(attacker.coords) == fight.back) wound(fight, attacker, hit)
+                // "After the wound on its back is successfully hit": ranged "will always land", magic rolls as normal, and a
+                // splash (a magic hit of 0: the hit carries no accuracy roll, so a successful roll of 0 reads as one)
+                // leaves the stun running.
+                if (fight.back != null && side(attacker.coords) == fight.back && woundHit(hit)) wound(fight, attacker, hit)
                 else hit.damage = minOf(hit.damage, STUN_CAP)
             fight.special != null -> hit.damage = hit.damage * (100 - SPECIAL_REDUCTION) / 100
             fight.enraged -> if (fight.pathfinder != null && inAura(fight, attacker.coords)) boost(fight, attacker, hit, AURA_RANGED_MIN)
@@ -437,6 +440,10 @@ constructor(
         }
         fight.dealtSinceReset += hit.damage
     }
+
+    /** A hit that strikes the wound: any ranged one, a magic one that didn't splash. */
+    private fun woundHit(hit: BossHitOnHimEvent): Boolean =
+        hit.type == HitType.Ranged || (hit.type == HitType.Magic && hit.damage > 0)
 
     /** A shadow spell from [attacker]: stunned for 15 ticks, facing them; its wound is on the far side. */
     public fun stun(fight: Fight, attacker: Player, now: Int) {
