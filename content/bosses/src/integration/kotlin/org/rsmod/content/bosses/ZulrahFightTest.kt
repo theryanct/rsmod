@@ -484,11 +484,20 @@ class ZulrahFightTest {
             val attacks = fight.attacks
             val full = boss.hitpoints
             hit(deps, boss, HitType.Ranged, BIG_HIT)
-            // Only while she is under: on her surfacing tick the hit she took under may already be dealt.
-            advanceUntil({ topUp(); if (fight.diving) check(boss.hitpoints == full && boss.isSlotAssigned) { "a hit landed under water" }; !fight.diving }, timeoutTicks = ZulrahScript.DIVE_TICKS + 2) {
+            // Only while she is under: on her surfacing tick she is up, the hit she took under may already be dealt and
+            // she may attack (no retaliation's delay holds her: none is made under water).
+            var underAttacks = attacks
+            advanceUntil({
+                topUp()
+                if (fight.diving) {
+                    check(boss.hitpoints == full && boss.isSlotAssigned) { "a hit landed under water" }
+                    underAttacks = fight.attacks
+                }
+                !fight.diving
+            }, timeoutTicks = ZulrahScript.DIVE_TICKS + 2) {
                 "she never surfaced"
             }
-            check(fight.attacks == attacks) { "she attacked under water" }
+            check(underAttacks == attacks) { "she attacked under water: ${underAttacks - attacks}" }
             // The hit she took under: dealt now, and capped as any other.
             advanceUntil({ topUp(); boss.hitpoints < full }, timeoutTicks = 4) { "the hit taken under water never came: ${state(boss)}" }
             check(full - boss.hitpoints in ZulrahScript.CAP_MIN..ZulrahScript.DAMAGE_CAP) { "the hit of $BIG_HIT taken under water dealt ${full - boss.hitpoints}" }

@@ -176,10 +176,12 @@ class ZulrahStrictRouteTest {
         /** The snakeling last clicked while she was under, and how many such clicks. */
         private var onSnakeling: Npc? = null
         private var snakelingClicks = 0
+        /** Every snakeling of hers seen in the fight, to tell in the story how each went. */
+        private val snakelingsSeen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Npc, Boolean>())
         val firstRotation: Int = zul.rotation
 
         fun story(): String =
-            "tails $tails (no tile to step to $noTileForTail; landed on the player: ${ZulrahDamageScript.tails()}), cloud steps $cloudSteps, held $held, snakeling clicks while she was under $snakelingClicks; she is ${boss.visType.internalName} at ${boss.coords}, " +
+            "tails $tails (no tile to step to $noTileForTail; landed on the player: ${ZulrahDamageScript.tails()}), cloud steps $cloudSteps, held $held, snakeling clicks while she was under $snakelingClicks; ${snakelings()}; she is ${boss.visType.internalName} at ${boss.coords}, " +
                 "phases ${zul.forms}, attacks ${zul.attacks}, diving ${zul.diving}; player at ${scope.player.coords} with ${scope.player.hitpoints}; " +
                 "damage taken by source: ${ZulrahDamageScript.story()}"
 
@@ -193,6 +195,7 @@ class ZulrahStrictRouteTest {
 
         fun react(npc: Npc): Boolean {
             val p = scope.player
+            snakelingsSeen += zul.snakelings
             val swung = zul.attacks > seen
             seen = zul.attacks
             if (swung && npc.visType.internalName == MAGMA) {
@@ -260,6 +263,12 @@ class ZulrahStrictRouteTest {
             return free.filter { gap(it) <= reach() && script.sees(boss, it) }.minWithOrNull(order)
                 ?: free.filter { gap(it) <= reach() }.minWithOrNull(order)
                 ?: free.minWithOrNull(order)
+        }
+
+        private fun snakelings(): String {
+            val killed = snakelingsSeen.count { it.hitpoints <= 0 }
+            val up = snakelingsSeen.count { it.isSlotAssigned && it.hitpoints > 0 }
+            return "snakelings ${snakelingsSeen.size} (killed $killed, timed out ${snakelingsSeen.size - killed - up}, up $up)"
         }
 
         /** Her phase's steps left are only barrages and orbs (they land on the island): no shot of hers is coming. */
