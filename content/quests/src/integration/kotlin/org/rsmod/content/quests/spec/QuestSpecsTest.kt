@@ -5,8 +5,13 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.spec.QuestSpec
 import org.rsmod.content.quests.framework.spec.QuestSpecException
+import org.rsmod.content.quests.framework.spec.QuestSpecHooks
+import org.rsmod.content.quests.framework.spec.locHookMisuse
+import org.rsmod.content.quests.framework.spec.rewriteMisuse
 import org.rsmod.content.quests.framework.spec.QuestSpecs
 
 /**
@@ -128,6 +133,46 @@ class QuestSpecsTest {
             val error = assertThrows<QuestSpecException>(bad) { QuestSpecs.parseText("x", spec(bad)) }
             assertTrue("needs section, authored or a hand_in action" in error.message.orEmpty()) { error.message.orEmpty() }
         }
+    }
+
+    /** A loc hook (QuestSpecHooks.action with ClickedLoc) runs only from an `[[interact]]` loc rule; from a talk the bind refuses it. */
+    @Test
+    fun `a loc hook binds from a loc rule and is refused from a talk`() {
+        fun spec(talkThen: String) =
+            """
+            schema_version = 2
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            hooks = ["greet", "plinth"]
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            when = ["state=0"]
+            then = $talkThen
+            [[interact]]
+            loc = "ds2_tomb_plinth_empty"
+            op = "Search"
+            [[interact.rules]]
+            when = ["state=0"]
+            then = ["hook:plinth"]
+            """.trimIndent()
+        val hooks = QuestSpecHooks().apply {
+            action("greet") {}
+            action("plinth", QuestSpecHooks.ClickedLoc) {}
+        }
+        assertEquals(null, locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:greet"]""")), hooks))
+        val refused = locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:plinth"]""")), hooks)
+        assertTrue(refused.orEmpty().startsWith("talk[0] runs loc hook 'plinth'")) { refused.orEmpty() }
+        // Registered as a plain action, the same name is no loc hook.
+        val plain = QuestSpecHooks().apply { action("greet") {}; action("plinth") {} }
+        assertEquals(null, locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:plinth"]""")), plain))
     }
 
     /**
@@ -338,6 +383,31 @@ class QuestSpecsTest {
         bad("""["not_started"]""", """["hand_in:nope"]""").let { assertTrue("names no [[hand_ins]] key" in it) { it } }
     }
 
+    @Test
+    fun `kills load, and a bad one is refused`() {
+        fun spec(kill: String) = v5Spec("""["not_started"]""", "[]") + "\n" + kill.trimIndent()
+        val good =
+            """
+            [[kills]]
+            npc = "imp"
+            when = ["state=1"]
+            do = ["set_state:2", "set_flag:imp", "mes:The imp is dead."]
+            """
+        val kill = QuestSpecs.parseText("x", spec(good)).kills.single()
+        assertEquals("imp", kill.npc)
+        assertEquals(listOf("state=1"), kill.whenAll)
+        assertEquals(listOf("set_state:2", "set_flag:imp", "mes:The imp is dead."), kill.actions)
+        fun bad(kill: String): String = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec(kill)) }.message.orEmpty()
+        bad("[[kills]]\nwhen = []\ndo = [\"set_state:2\"]").let { assertTrue("needs npc" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = []").let { assertTrue("needs do" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"give:spade\"]").let { assertTrue("can't run on a kill" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"complete\"]").let { assertTrue("can't run on a kill" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"mes:x\", \"set_state:2\"]").let { assertTrue("go after the var actions" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = [\"nope:1\"]\ndo = [\"set_state:2\"]").let { assertTrue("is not built yet" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"set_var:imp\"]").let { assertTrue("needs set_var" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"set_state:2\"]\nhero = true").let { assertTrue("is not built yet" in it) { it } }
+    }
+
     private fun v5Spec(whenAll: String, then: String): String =
         """
         schema_version = 5
@@ -390,6 +460,52 @@ class QuestSpecsTest {
         start = true
         then = ["mes:Authored test line."]
         """.trimIndent()
+
+    /** A hook rewrite stands for a transcript placeholder: one whose token is in no line (a typo) fails the bind. */
+    @Test
+    fun `a rewrite binds when its token is in a line and is refused when it is in none`() {
+        val dialogue = QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii")
+        assertEquals(null, rewriteMisuse(dialogue, QuestSpecHooks()))
+        val good = QuestSpecHooks().apply {
+            rewrite("[Fremennik name]") { "Hero" }
+            rewrite("[Lathas/Thoros]") { "Lathas" }
+        }
+        assertEquals(null, rewriteMisuse(dialogue, good))
+        val typo = QuestSpecHooks().apply { rewrite("[Fremenik name]") { "Hero" } }
+        assertEquals("rewrite '[Fremenik name]' is in no line", rewriteMisuse(dialogue, typo))
+    }
+
+    /** `[talk.speakers]` (opt-in): one talk's own chatheads, read as a table of names; anything else is refused. */
+    @Test
+    fun `a talk's own speakers load as a table and anything else is refused`() {
+        fun spec(speakers: String) =
+            """
+            schema_version = 2
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            $speakers
+            [[talk.rules]]
+            when = ["state=0"]
+            authored = { mood = "neutral", text = "Hello." }
+            """.trimIndent()
+        val plain = QuestSpecs.parseText("x", spec(""))
+        assertEquals(emptyMap<String, String>(), plain.talks.single().speakers)
+        val own = QuestSpecs.parseText("x", spec("speakers = { \"Wizard Mizgog\" = \"wizard_mizgog\" }"))
+        assertEquals(mapOf("Wizard Mizgog" to "wizard_mizgog"), own.talks.single().speakers)
+        val notTable = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec("speakers = \"wizard_mizgog\"")) }
+        assertTrue("must be a table" in notTable.message.orEmpty()) { notTable.message.orEmpty() }
+        val notNpc = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec("speakers = { \"Wizard Mizgog\" = 3 }")) }
+        assertTrue("must name an npc" in notNpc.message.orEmpty()) { notNpc.message.orEmpty() }
+    }
 
     private fun specsDir(): File =
         listOf(File("specs"), File("content/quests/specs")).firstOrNull { it.isDirectory } ?: File("specs")

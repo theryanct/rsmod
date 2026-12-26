@@ -316,8 +316,15 @@ public suspend fun ProtectedAccess.runQuestSection(
     speakers: Map<String, NpcType> = emptyMap(),
     /** A resume point: start at [section]'s one line saying this (see [QuestDialogue.from]). */
     from: String? = null,
+    /** Stop after [section]'s one top-level line saying this (see [QuestDialogue.until]). */
+    until: String? = null,
 ) {
-    val nodes = if (from == null) dialogue.section(section) else dialogue.from(section, from)
+    val nodes =
+        when {
+            from != null -> dialogue.from(section, from)
+            until != null -> dialogue.until(section, until)
+            else -> dialogue.section(section)
+        }
     if (npc != null) {
         startDialogue(npc) { QuestDialogueRunner(hooks, speakers).run(this, nodes) }
     } else {

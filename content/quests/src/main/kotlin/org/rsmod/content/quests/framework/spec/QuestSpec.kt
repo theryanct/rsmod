@@ -32,6 +32,8 @@ public data class QuestSpec(
     val followers: List<Follower>,
     val drops: List<Drop>,
     val rewards: Rewards,
+    /** v5 extension 8: `[[kills]]`. */
+    val kills: List<Kill> = emptyList(),
     /** v5: hand-in lists run by the `hand_in:<key>` action. */
     val handIns: List<HandIn> = emptyList(),
     /** v5: locs/npcs the quest's code owns outside the spec (documentation; linted, not bound). */
@@ -138,6 +140,12 @@ public data class QuestSpec(
          * quest there.
          */
         val wants: List<String> = emptyList(),
+        /**
+         * Opt-in: transcript speaker -> npc for this talk's sections only, over the quest's `[speakers]` (a scene whose
+         * people are other npcs of the same names: the Varrock meeting's leaders). Each npc must exist and each name
+         * must say a line (the bind fails).
+         */
+        val speakers: Map<String, String> = emptyMap(),
     ) {
         /**
          * Whether the quest wants the player here ([holds] tests one predicate): a rule applies, and [wants] (if given)
@@ -160,6 +168,8 @@ public data class QuestSpec(
         val rules: List<TalkRule>,
         val conditions: Map<String, String>,
         val options: Map<String, List<String>>,
+        /** `[interact.speakers]`: as a talk's own ([Talk.speakers]). */
+        val speakers: Map<String, String> = emptyMap(),
     )
 
     public data class Spawn(
@@ -173,6 +183,18 @@ public data class QuestSpec(
     public data class Follower(val key: String, val npc: String, val whenAll: List<String>)
 
     public data class Drop(val npc: String, val obj: String, val count: Int, val whenAll: List<String>)
+
+    /**
+     * `[[kills]]` (v5 extension 8): when the player who gets the kill (NpcKilledEvent's hero, nobody else) of [npc] (the
+     * spawned type, a multinpc's base) meets [whenAll], [actions] run for them. Var actions run at once; `section` and
+     * `mes` then run in a dialogue. A `set_state` here only moves the stage forward.
+     */
+    public data class Kill(
+        val npc: String,
+        val whenAll: List<String>,
+        val actions: List<String>,
+        val conditions: Map<String, String>,
+    )
 
     public data class TalkRule(
         val whenAll: List<String>,
@@ -190,6 +212,17 @@ public data class QuestSpec(
         val marks: Map<String, List<String>> = emptyMap(),
         /** Start [section] at its one line saying this (a resume point); refused on no or two matches. */
         val from: String? = null,
+        /**
+         * Stop [section] after its one top-level line saying this (opt-in): a scene that breaks part-way, its
+         * rest picked up by a later talk's [from]. Refused on no or two matches, inside a menu or branch, or
+         * with [from].
+         */
+        val until: String? = null,
+        /**
+         * Opt-in: actions run before [section] (where the chat happens: a teleport into a scene's room). Only
+         * [BEFORE_ACTIONS], and only on a rule with [section]; the loader refuses anything else.
+         */
+        val before: List<String> = emptyList(),
     )
 
     public data class After(val ifAll: List<String>, val actions: List<String>)
@@ -258,8 +291,14 @@ public object QuestSpecs {
         setOf(
             "schema_version", "quest", "requirements", "items", "journal", "talk", "interact",
             "spawns", "followers", "drops", "rewards", "test", "hand_ins", "external", "item_sources", "specplayer",
-            "speakers",
+            "speakers", "kills",
         )
+
+    /** The actions a rule's `before` may run: where the chat happens, nothing a closed chat could lose. */
+    public val BEFORE_ACTIONS: Set<String> = setOf("tele", "spawn", "despawn", "mes")
+
+    /** The actions a `[[kills]]` rule may run: var writes (at once) and lines (then, in a dialogue). */
+    public val KILL_ACTIONS: Set<String> = setOf("set_state", "set_flag", "clear_flag", "set_var", "add_var", "section", "mes")
 
     /** Keys per table the loader reads; any other key there is not built yet. */
     private val BUILT_KEYS =
@@ -269,6 +308,7 @@ public object QuestSpecs {
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
+            "kills" to setOf("npc", "when", "do", "conditions"),
             "rewards" to setOf("lines", "xp", "items", "choice"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
@@ -331,6 +371,7 @@ public object QuestSpecs {
                     rules = t.rules,
                     conditions = t.conditions,
                     options = t.options,
+                    speakers = t.speakers,
                 )
             }
         val spawns =
@@ -347,6 +388,15 @@ public object QuestSpecs {
         val drops =
             data.tables("drops").map {
                 QuestSpec.Drop(it.str("npc"), it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1, it.strings("when"))
+            }
+        val kills =
+            data.tables("kills").map {
+                QuestSpec.Kill(
+                    npc = it["npc"] as? String ?: "",
+                    whenAll = it.strings("when"),
+                    actions = it.strings("do"),
+                    conditions = it.table("conditions").mapValues { (_, v) -> v.toString() },
+                )
             }
         val rewards = data.table("rewards")
         val handIns =
@@ -386,6 +436,7 @@ public object QuestSpecs {
                 spawns = spawns,
                 followers = followers,
                 drops = drops,
+                kills = kills,
                 rewards =
                     QuestSpec.Rewards(
                         lines = rewards.strings("lines"),
@@ -449,6 +500,7 @@ public object QuestSpecs {
                 val marks = (r["marks"] as? Map<String, Any?>).orEmpty().mapValues { (_, v) -> v.asStrings() }
                 if ("marks" in r && r["marks"] !is Map<*, *>) throw QuestSpecException("[[talk.rules]] marks must be a table")
                 if ("from" in r && r["from"] !is String) throw QuestSpecException("[[talk.rules]] from must be a string")
+                if ("until" in r && r["until"] !is String) throw QuestSpecException("[[talk.rules]] until must be a string")
                 QuestSpec.TalkRule(
                     whenAll = r.strings("when"),
                     start = r["start"] as? Boolean ?: false,
@@ -458,19 +510,28 @@ public object QuestSpecs {
                     authored = authored,
                     marks = marks,
                     from = r["from"] as? String,
+                    until = r["until"] as? String,
+                    before = r.strings("before"),
                 )
             }
         if ("wants" in t && (t["wants"] !is List<*> || t.strings("wants").isEmpty())) {
             throw QuestSpecException("[[talk]] wants must be a list of at least one predicate")
         }
+        if ("speakers" in t && t["speakers"] !is Map<*, *>) throw QuestSpecException("[talk.speakers] must be a table")
+        val speakers =
+            (t["speakers"] as? Map<*, *>).orEmpty().entries.associate { (name, npc) ->
+                (name as String) to (npc as? String ?: throw QuestSpecException("[talk.speakers] '$name' must name an npc"))
+            }
         return QuestSpec.Talk(
             t.strings("npcs"), useItems, rules, conditions, options, visible, t["default"] as? Boolean ?: false, t.strings("wants"),
+            speakers,
         )
     }
 
     /**
      * Resume points against the quest's dialogue: each `marks` line is said by the rule's section,
-     * each `from` line exactly once (no match would start nowhere, two would start at a guess).
+     * each `from` line exactly once (no match would start nowhere, two would start at a guess), each `until` line
+     * exactly once and among the section's own (top-level) lines.
      */
     public fun resumeErrors(spec: QuestSpec, dialogue: QuestDialogue): List<String> {
         val errors = ArrayList<String>()
@@ -481,6 +542,14 @@ public object QuestSpecs {
             val section = rule.section ?: continue
             for (line in rule.marks.keys) {
                 if (dialogue.lineCount(section, line) == 0) errors += "$where marks '$line': section \"$section\" has no such line"
+            }
+            rule.until?.let { until ->
+                val n = dialogue.lineCount(section, until)
+                if (n != 1) {
+                    errors += "$where until '$until': section \"$section\" says it $n times (needs exactly 1)"
+                } else if (dialogue.topLevelCount(section, until) != 1) {
+                    errors += "$where until '$until': the line is inside a menu or branch of \"$section\" (needs a top-level line)"
+                }
             }
             val from = rule.from ?: continue
             val n = dialogue.lineCount(section, from)
@@ -547,8 +616,17 @@ public object QuestSpecs {
                     after.actions.forEach { action(it, "$where.after") }
                 }
                 if (rule.section != null && rule.authored != null) errors += "$where: section and authored both set"
-                if ((rule.marks.isNotEmpty() || rule.from != null) && rule.section == null) {
-                    errors += "$where: marks and from need a section"
+                if ((rule.marks.isNotEmpty() || rule.from != null || rule.until != null) && rule.section == null) {
+                    errors += "$where: marks, from and until need a section"
+                }
+                if (rule.from != null && rule.until != null) errors += "$where: from and until both set (not built)"
+                if (rule.before.isNotEmpty() && rule.section == null) errors += "$where: before needs a section"
+                for (a in rule.before) {
+                    if (a.substringBefore(':') !in BEFORE_ACTIONS) {
+                        errors += "$where: before '$a': only ${BEFORE_ACTIONS.sorted()} (where the chat happens, nothing it could lose)"
+                    } else {
+                        action(a, "$where.before")
+                    }
                 }
                 for ((line, actions) in rule.marks) {
                     if (actions.isEmpty() || actions.any { !Regex("set_state:\\d+").matches(it) }) {
@@ -604,6 +682,25 @@ public object QuestSpecs {
         }
         for ((i, f) in spec.followers.withIndex()) f.whenAll.forEach { predicate(it, "followers[$i]") }
         for ((i, d) in spec.drops.withIndex()) d.whenAll.forEach { predicate(it, "drops[$i]") }
+        for ((i, k) in spec.kills.withIndex()) {
+            val where = "kills[$i]"
+            if (k.npc.isEmpty()) errors += "$where: needs npc"
+            if (k.actions.isEmpty()) errors += "$where: needs do"
+            k.whenAll.forEach { predicate(it, where) }
+            k.conditions.forEach { (text, p) -> predicate(p, "$where.conditions '$text'") }
+            for (a in k.actions) {
+                if (a.substringBefore(':') !in KILL_ACTIONS) {
+                    errors += "$where: '$a' can't run on a kill (only ${KILL_ACTIONS.sorted().joinToString()})"
+                } else {
+                    action(a, where)
+                }
+            }
+            // The lines come after the vars: a dialogue the player is too busy for is lost, the stage is not.
+            val firstLine = k.actions.indexOfFirst { it.startsWith("section:") || it.startsWith("mes:") }
+            if (firstLine >= 0 && k.actions.drop(firstLine).any { !it.startsWith("section:") && !it.startsWith("mes:") }) {
+                errors += "$where: section and mes go after the var actions"
+            }
+        }
         for ((i, sp) in spec.spawns.withIndex()) if (sp.at.size != 3) errors += "spawns[$i]: at needs [x, z, level]"
         val dupSpawns = spec.spawns.groupBy { it.key }.filter { it.value.size > 1 }.keys
         val dupFollowers = spec.followers.groupBy { it.key }.filter { it.value.size > 1 }.keys
