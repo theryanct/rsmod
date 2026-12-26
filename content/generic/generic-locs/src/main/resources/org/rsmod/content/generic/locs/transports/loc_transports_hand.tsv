@@ -360,3 +360,9 @@
 53004	Escape	1440	9666	0	1441	9637	1		1	Stairs
 53004	Escape	1441	9666	0	1441	9637	1		1	Stairs
 53004	Escape	1442	9666	0	1441	9637	1		1	Stairs
+#
+# The Eclipse Moon's chamber stairs (pmoon_boss_exit_stairs, its side at 1474): Escape, as above, from the tiles and to
+# the landing of the generated file's Quick-escape rows (53003). No confirmation: our choice, not sourced.
+53003	Escape	1474	9631	0	1441	9637	1		1	Stairs
+53003	Escape	1474	9632	0	1441	9637	1		1	Stairs
+53003	Escape	1474	9633	0	1441	9637	1		1	Stairs

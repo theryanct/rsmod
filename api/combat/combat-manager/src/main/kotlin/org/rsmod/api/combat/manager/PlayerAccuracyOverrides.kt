@@ -52,8 +52,11 @@ public object PlayerAccuracyOverrides {
      * style, spell, special and bolt) is the one cut, also for the specials that roll their own damage from that max
      * (the Eclipse Moon's glancing hits: "Glancing attacks reduce your max hit by 12", Wiki "Moons of
      * Peril/Strategies"). The rule gets the attack's style ("melee", "ranged" or "magic"). It is asked once each time
-     * a max is worked out: once a roll, so each hit of a many-hit special by itself. Keyed by [owner] as
-     * [registerSureHit].
+     * a max is worked out: once a roll, so each hit of a many-hit special by itself. The bow specials (magic shortbow
+     * and (i), magic longbow, magic comp bow, seercull) cut their own bow-spec max the same way. Our choice, not
+     * sourced: a part of a hit rolled from no max is never cut (the Saradomin sword's extra 1-16 Magic hit), and a flat
+     * part added after the roll stays whole (the granite hammer's +5: its roll up to the cut max - 5, then + 5).
+     * Keyed by [owner] as [registerSureHit].
      */
     public fun registerMaxHitCut(owner: String, rule: (player: Player, npc: Npc, style: String) -> Int) {
         maxHitCuts[owner] = rule

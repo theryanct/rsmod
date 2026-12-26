@@ -31,8 +31,8 @@ import org.rsmod.map.zone.ZoneKey
 /**
  * The Eclipse Moon on the real map with every live script (bosses specs/eclipse_moon.toml, moons/MoonsOfPeril.kt,
  * moons/EclipseMoon.kt and the Lunar Chest): from the Neypotzli antechamber by the eclipse statue's Use into her chamber,
- * where the arena spawns her (on_entry) with her numbers as the spec has them, and out by the stairs' Quick-escape. In
- * again, she is killed as a player kills her ([RealFight]: Attack clicked, food eaten, nothing refilled), standing on
+ * where the arena spawns her (on_entry) with her numbers as the spec has them, and out by the stairs' Quick-escape, and
+ * in and out again by their Escape. In again, she is killed as a player kills her ([RealFight]: Attack clicked, food eaten, nothing refilled), standing on
  * Eyatlalli's glyph as it moves, behind the shield in her Searing Rays and clicking toward each clone in her Clones. Her
  * kill counts, the player stands in the next camp (the Earthbound Cavern: the Blood Moon isn't subdued), and the Lunar
  * Chest's Claim pays her once. Prints ECLIPSE-MOON-ROUTE-FIGHT with the kill's ticks and food.
@@ -59,19 +59,28 @@ class EclipseMoonRouteTest {
                     player.setBossDifficulty(BossDifficulty.Normal)
                     player.setBossAutoPrayer(false)
                 }
+                // Her light burns from entry: each way out starts from full health (the fight's own food stays for it).
+                fun stairs(way: String) {
+                    server("alive in her chamber before the stairs' $way") { player ->
+                        println("ECLIPSE-MOON-ROUTE-STAIRS $way hp ${player.hitpoints} at ${player.coords}")
+                        check(player.hitpoints > 0) { "dead before the stairs' $way" }
+                        check(MoonsOfPerilScript.live?.fightOf(player) != null) { "not in her chamber at ${player.coords}" }
+                    }
+                    locOp(STAIRS, way, near = STAIRS_AT, radius = 2)
+                    expectNear(ESCAPE_LAND, radius = 0, walkable = true)
+                    server("health back after the stairs' $way") { player ->
+                        with(checkNotNull(world)) { player.setCurrentLevel(stats.hitpoints, player.baseHitpointsLvl) }
+                    }
+                }
                 standAt(ANTECHAMBER, teleport = true)
                 locOp(STATUE, "Use", near = STATUE_AT, radius = 0)
                 expectNear(CHAMBER_LAND, radius = 0, walkable = true)
-                server("alive in her chamber before the stairs") { player ->
-                    println("ECLIPSE-MOON-ROUTE-STAIRS hp ${player.hitpoints} at ${player.coords}")
-                    check(player.hitpoints > 0) { "dead before the stairs" }
-                    check(MoonsOfPerilScript.live?.fightOf(player) != null) { "not in her chamber at ${player.coords}" }
-                }
-                locOp(STAIRS, "Quick-escape", near = STAIRS_AT, radius = 2)
-                expectNear(ESCAPE_LAND, radius = 0, walkable = true)
-                server("health back after the stairs") { player ->
-                    with(checkNotNull(world)) { player.setCurrentLevel(stats.hitpoints, player.baseHitpointsLvl) }
-                }
+                stairs("Quick-escape")
+                // The stairs' other option, Escape (loc_transports_hand.tsv), leads to the same landing.
+                standAt(ANTECHAMBER, teleport = true)
+                locOp(STATUE, "Use", near = STATUE_AT, radius = 0)
+                expectNear(CHAMBER_LAND, radius = 0, walkable = true)
+                stairs("Escape")
                 standAt(ANTECHAMBER, teleport = true)
                 locOp(STATUE, "Use", near = STATUE_AT, radius = 0)
                 expectNear(CHAMBER_LAND, radius = 0, walkable = true)
@@ -109,10 +118,15 @@ class EclipseMoonRouteTest {
                     waited = 0
                     while (player.coords != MoonsOfPerilScript.EARTHBOUND_CAMP && waited++ < CAMP_TICKS) scope.advance()
                     check(player.coords == MoonsOfPerilScript.EARTHBOUND_CAMP) { "after her kill the player is at ${player.coords}" }
-                    // Her specials come after every six of her chains (moons/MoonsOfPeril.kt): each one her chains started came.
+                    // Her specials come after every six of her chains (moons/MoonsOfPeril.kt): each one her chains started came,
+                    // both kinds came (her health is held up until they have: [Moves.floor]), and each was answered.
                     val after = MoonsOfPerilScript.SPECIAL_AFTER
                     check(moves.chains >= after) { "only ${moves.chains} chains of hers in the kill: she never fought" }
                     check(moves.specials >= moves.chains / after - 1) { "${moves.specials} specials seen after ${moves.chains} chains" }
+                    check(moves.rays >= 1) { "no Searing Rays in the kill" }
+                    check(moves.clones >= 1) { "no Clones in the kill" }
+                    check(moves.shieldSteps > 0) { "the player never kept behind the shield" }
+                    check(moves.faced > 0) { "the player never faced a clone" }
                     fought = "${fight.result}; $KIT"
                     println("ECLIPSE-MOON-ROUTE-FIGHT $fought")
                 }
@@ -162,6 +176,15 @@ class EclipseMoonRouteTest {
         private var inSpecial = false
         private val answered = HashSet<Npc>()
 
+        /**
+         * The test's own hold on the kill: until both her specials have begun, her health never stays below [FLOOR] (a
+         * quick kill could end before her second), so the kill always goes through both. Nothing else of hers is changed.
+         */
+        private fun floor() {
+            if (rays > 0 && clones > 0) return
+            if (boss.hitpoints in 1 until FLOOR) boss.hitpoints = FLOOR
+        }
+
         fun react(npc: Npc): Boolean {
             val fight = script.fightOf(boss) ?: return false
             val p = scope.player
@@ -173,6 +196,7 @@ class EclipseMoonRouteTest {
                 if (shield != null) rays++ else clones++
             }
             inSpecial = fight.special
+            floor()
             if (shield != null) {
                 val behind = outward(shield.coords)
                 if (p.coords != behind) {
@@ -260,6 +284,8 @@ class EclipseMoonRouteTest {
         val SHRINE_LAND = CoordGrid(1513, 9563, 0)
         val CHEST_AT = CoordGrid(1512, 9579, 0)
 
+        /** Her health held up to until both her specials have begun ([Moves.floor]): above a few hits of the player's. */
+        const val FLOOR = 100
         const val SPAWN_TICKS = 10
         /** Her 500 hitpoints less 6 a hit, her specials: with room. */
         const val MAX_TICKS = 4000

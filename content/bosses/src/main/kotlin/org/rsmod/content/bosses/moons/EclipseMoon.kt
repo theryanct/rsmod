@@ -37,7 +37,9 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   scaling up to 100% at 100 stacks of the curse", with "Blinded by the Eclipse Moon's light, your attack glances off
  *   its shield!". Here a cut of the max hit of the player's attack on her ([PlayerAccuracyOverrides.registerMaxHitCut]),
  *   rolled once a max is worked out: each hit of a many-hit special by itself where it works out its own max. Hits that
- *   roll no player max (thralls, a cannon, recoil, Vengeance, poison) never glance.
+ *   roll no player max (thralls, a cannon, recoil, Vengeance, poison) never glance. Our choice, not sourced: the
+ *   Saradomin sword's extra 1-16 Magic hit (no max) is never cut, and the granite hammer's flat +5 stays whole (its roll
+ *   up to the cut max - 5, then + 5).
  * - Flat armour 6, "reduced to 4 during her Clone special attack", where "Only melee weapons will damage the boss during
  *   this phase" (her spec's `flat_armour`, and its `hit_hook` here: [hitOnHer]).
  * - New Moon, Searing Rays: "A moon shield will appear, and the Eclipse Moon will forcefully shove you behind it ... rays
@@ -273,7 +275,8 @@ internal class EclipseMoonSpecials(
             npcInteractions.interact(player, fight.npc, InteractionOp.Op2)
             return
         }
-        player.queueHit(clone.npc, 1, HitType.Typeless, random.of(1, estimate("clone_max")))
+        // Hers (the clone is gone by now, and a hit from a removed npc never lands).
+        player.queueHit(fight.npc, 1, HitType.Typeless, random.of(1, estimate("clone_max")))
     }
 
     /** [player]'s last click while bound points the way of ([dx], [dz]). */
