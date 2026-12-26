@@ -3915,7 +3915,7 @@ coords = '0_34_47_26_41'
 # Zul-Cheray
 [[spawn]]
 npc = 'snakeboss_gnome_1'
-coords = '0_34_47_26_43'
+coords = '0_34_47_26_43'  # her west-facing chair in the Wiki square (pin 2204,3051 r=2 is the hut's table, walled in); she sits facing west, never turns (cache)
 
 # Sacrifice
 [[spawn]]
