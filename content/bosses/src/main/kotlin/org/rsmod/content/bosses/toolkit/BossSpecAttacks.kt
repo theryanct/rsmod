@@ -628,7 +628,8 @@ constructor(
             "knockback" -> knockback(npc, target, p)
             "unequip" -> unequip(target, p)
             "hits" -> hits(npc, target, checkNotNull(attack), p)
-            "dragonfire" -> dragonfire.breathe(npc, target)
+            // The attack's own projectile and anim, if it names them (Vorkath's three fires); else the dragon's.
+            "dragonfire" -> dragonfire.breathe(npc, target, attack?.projectile?.let(::spot), attack?.anim?.let(::seq))
             "hook" -> runHook(p["name"] as String, npc, target)
             // Multi-tick specials (BossMovesScript).
             in BossMovesScript.EFFECTS -> eventBus.publish(BossMoveEvent(npc, target, effect))

@@ -286,7 +286,8 @@ constructor(
         npc.anim(anim ?: DragonfireSeqs.breath)
         var delay = 1
         var defendDelay = 0
-        if (NpcAttackChoosers.meleeReach(npc, target)) {
+        // Vorkath's fires always fly (each its own projectile), next to the player too.
+        if (!family.vorkath && NpcAttackChoosers.meleeReach(npc, target)) {
             npc.spotanim(DragonfireSpots.breath, height = BREATH_HEIGHT)
         } else {
             val (serverDelay, clientDelay) =
