@@ -155,7 +155,7 @@ constructor(
             action("voyage_take", QuestSpecHooks.ClickedLoc) { take(it) }
             action("voyage_fix", QuestSpecHooks.ClickedLoc) { fix(it.coords) }
             // [quest.leave_hooks]: a logout, a login after a restart (nothing sails then) or a death at 175.
-            leave("voyage_ashore") { ashore(it) }
+            leave("voyage_ashore") { player, _ -> ashore(player) }
             action("wreck_escape") { escape() }
         }
         live = this

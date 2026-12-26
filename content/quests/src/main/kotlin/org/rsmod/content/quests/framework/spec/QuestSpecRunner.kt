@@ -112,14 +112,11 @@ public class QuestSpecHooks {
 
     /**
      * A `[quest.leave_hooks]` clean-up hook ([QuestLeaveHooks]): run as a player in the stages the spec states for it
-     * logs out, logs in or dies. It only cleans up (frees a place, puts the player off it): it never sets a stage.
+     * logs out, logs in or dies, told which ([QuestLeaveHooks.Moment]; a hook may ignore it, v5 extension 11: a login
+     * may start a `[quest.rounds]` round again, [startRound]). It only cleans up (frees a place, puts the player off
+     * it, ends a round): it never sets a stage.
      */
-    public fun leave(name: String, block: (Player) -> Unit) {
-        leaves[name] = { player, _ -> block(player) }
-    }
-
-    /** [leave], told which it is (v5 extension 11): a login may start a `[quest.rounds]` round again ([startRound]). */
-    public fun leaveOn(name: String, block: (Player, QuestLeaveHooks.Moment) -> Unit) {
+    public fun leave(name: String, block: (Player, QuestLeaveHooks.Moment) -> Unit) {
         leaves[name] = block
     }
 

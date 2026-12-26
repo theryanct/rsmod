@@ -217,11 +217,11 @@ class QuestSpecsTest {
             val error = assertThrows<QuestSpecException>(quest) { QuestSpecs.parseText("x", spec(quest)) }
             assertTrue(says in error.message.orEmpty()) { "$quest: ${error.message}" }
         }
-        val both = QuestSpecHooks().apply { action("greet") {}; leave("ashore") {} }
+        val both = QuestSpecHooks().apply { action("greet") {}; leave("ashore") { _, _ -> } }
         assertEquals(null, leaveHookMisuse(good, both))
         val none = QuestSpecHooks().apply { action("greet") {}; action("ashore") {} }
         assertEquals("leave hook 'ashore' has no leave(\"ashore\") behind it", leaveHookMisuse(good, none))
-        val extra = QuestSpecHooks().apply { action("greet") {}; leave("ashore") {}; leave("other") {} }
+        val extra = QuestSpecHooks().apply { action("greet") {}; leave("ashore") { _, _ -> }; leave("other") { _, _ -> } }
         assertEquals("leave(\"other\") is not in [quest.leave_hooks]", leaveHookMisuse(good, extra))
         val runAsAction = QuestSpecs.parseText("x", spec("$hooks\nleave_hooks = { ashore = [\"state=1\"] }", """["hook:ashore"]"""))
         assertTrue(leaveHookMisuse(runAsAction, both).orEmpty().startsWith("leave hook 'ashore' is run as hook:ashore")) {

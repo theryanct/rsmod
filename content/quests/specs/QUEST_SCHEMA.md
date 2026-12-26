@@ -352,5 +352,5 @@ symbols are on different decks).
   `share` from the loader's built keys and checks no [[interact]] keys. Dragon Slayer II's battle uses both.
 - 5 (2026-12-26, extension 11): additive. `[[kills]] do` may run spawn:/despawn:, `[quest] rounds` (spawn lists the
   anchor starts by name), the `killed:<spawn key>` predicate, `[[spawns]] aggro_range` and `owner_only` (both off by default), with
-  `hooks.leaveOn` (a leave hook told logout, login or death), and `[quest] hazards` (off by default). Loader refusals and QuestSpecsTest; a quest without the
+  `hooks.leave` told which it is (logout, login or death), and `[quest] hazards` (off by default). Loader refusals and QuestSpecsTest; a quest without the
   keys behaves as before. Dragon Slayer II's grand ship (185-199) uses them.

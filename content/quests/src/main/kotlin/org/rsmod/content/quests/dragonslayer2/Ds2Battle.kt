@@ -69,7 +69,7 @@ constructor(
             action("battle_cross", QuestSpecHooks.ClickedLoc) { cross(it) }
             // [quest.leave_hooks]: a logout, login or death in the battle's squares at 180-199. A login on the grand
             // ship's deck starts its fight again; a death ends it.
-            leaveOn("battle_checkpoint") { player, moment ->
+            leave("battle_checkpoint") { player, moment ->
                 when (moment) {
                     QuestLeaveHooks.Moment.Login -> {
                         checkpoint(player)
