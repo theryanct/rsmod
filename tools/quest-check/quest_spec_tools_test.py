@@ -1015,6 +1015,47 @@ class Progression(unittest.TestCase):
         self.assertNotIn(5, G.progression(ok)[0])
 
 
+class LeaveHooks(unittest.TestCase):
+    """[quest].leave_hooks (the DS2 voyage): a leave hook is registered with hooks.leave("x"), never by an action."""
+
+    SRC = 'hooks.action("greet") {}\nleave("ashore") { ashore(it) }\npredicate(DOCK) { true }\nconst val DOCK = "dock"\n'
+
+    def test_leave_registrations_are_their_own_kind(self):
+        self.assertEqual({"greet", "dock"}, SL.registered_hooks(self.SRC))
+        self.assertEqual({"ashore"}, SL.registered_hooks(self.SRC, ("leave",)))
+
+    def test_a_leave_hook_without_leave_is_red(self):
+        got = SL.leave_hook_findings({"greet", "ashore"}, {"ashore": ["state=1"]}, {"greet"}, set())
+        self.assertEqual([("error", "hook_unregistered", "leave hook 'ashore' is not registered (hooks.leave(\"ashore\"))")], got)
+        self.assertEqual([], SL.leave_hook_findings({"greet", "ashore"}, {"ashore": ["state=1"]}, {"greet"}, {"ashore"}))
+
+    def test_an_action_of_the_name_is_no_leave_hook(self):
+        got = SL.leave_hook_findings({"ashore"}, {"ashore": ["state=1"]}, {"ashore"}, set())
+        self.assertEqual(["hook_unregistered"], [r for _, r, _ in got])
+        # and a leave() is no action: a plain hook registered only by leave() stays red.
+        got = SL.leave_hook_findings({"greet"}, {}, set(), {"greet"})
+        self.assertIn(("error", "hook_unregistered", "hook 'greet' is not registered (hooks.action/predicate(\"greet\"))"), got)
+
+    def test_a_leave_the_spec_does_not_name_is_unused(self):
+        got = SL.leave_hook_findings({"greet"}, {}, {"greet"}, {"other"})
+        self.assertEqual([("warn", "hook_unused", "leave(\"other\") is registered but [quest].leave_hooks doesn't name it")], got)
+
+    def test_without_the_key_nothing_changes(self):
+        self.assertEqual([], SL.leave_hook_findings({"greet"}, {}, {"greet"}, set()))
+        self.assertEqual([], SL.leave_hook_shape({"hooks": ["greet"]}))
+
+    def test_shape_refusals(self):
+        for q, says in (
+            ({"leave_hooks": {}}, "is empty"),
+            ({"hooks": [], "leave_hooks": {"ashore": ["state=1"]}}, "no such hook"),
+            ({"hooks": ["ashore"], "leave_hooks": {"ashore": []}}, "an empty list"),
+            ({"hooks": ["ashore"], "leave_hooks": {"ashore": ["carries:hammer"]}}, "not a stage condition"),
+            ({"leave_hooks": ["ashore"]}, "must be a table"),
+        ):
+            self.assertTrue(any(says in m for m, _ in SL.leave_hook_shape(q)), (q, SL.leave_hook_shape(q)))
+        self.assertEqual([], SL.leave_hook_shape({"hooks": ["ashore"], "leave_hooks": {"ashore": ["state in 1..2"]}}))
+
+
 class HookNpcHandlers(unittest.TestCase):
     def test_only_real_npc_handlers_count(self):
         # skilling/manager 12-09 (LD dream npcs): a registered npc op handler covers its talk step;
