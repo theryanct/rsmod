@@ -36,6 +36,8 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.seq.SeqType
+import org.rsmod.game.type.spot.SpotanimType
 
 /**
  * Dragonfire (OSRS Wiki "Dragonfire"), opt-in per npc through `dragonfire.tsv` (npc -> family).
@@ -90,6 +92,7 @@ constructor(
         // One that picks its own attacks breathes when it picks that, and never besides.
         if (NpcAttackChoosers.has(access.npc)) return false
         val family = family(access.npc, target) ?: return false
+        if (family.vorkath) return false
         return access.random.of(1, family.chance) <= family.breaths
     }
 
@@ -220,6 +223,8 @@ constructor(
         /** The King Black Dragon's four breaths ([kbdBreathe]) instead of these max hits. */
         val kbd: Boolean = false,
         val withAntifire: WithAntifire? = null,
+        /** Vorkath's table ([VorkathFire]) instead of these max hits; he breathes only as a boss template attack. */
+        val vorkath: Boolean = false,
     ) {
         fun maxHit(shield: Boolean, prayer: Boolean, antifire: Antifire): Int {
             val usePrayer = prayer && magicPrayer != null
@@ -272,24 +277,81 @@ constructor(
     private val worldRepo: WorldRepository,
     private val random: GameRandom,
 ) {
-    public fun breathe(npc: Npc, target: Player) {
+    /**
+     * [projectile]: what flies from afar (Vorkath's venomous and prayer-disabling fires have their own), else the King
+     * Black Dragon's fire. [anim]: the npc's own breath anim, else the dragon rig's.
+     */
+    public fun breathe(npc: Npc, target: Player, projectile: SpotanimType? = null, anim: SeqType? = null) {
         val family = DragonfireData.families.getValue(checkNotNull(npc.type.internalName))
-        npc.anim(DragonfireSeqs.breath)
+        npc.anim(anim ?: DragonfireSeqs.breath)
         var delay = 1
         var defendDelay = 0
         if (NpcAttackChoosers.meleeReach(npc, target)) {
             npc.spotanim(DragonfireSpots.breath, height = BREATH_HEIGHT)
         } else {
             val (serverDelay, clientDelay) =
-                worldRepo.projAnim(npc, target, DragonfireSpots.kbd_fire, projanims.magic_spell).durations
+                worldRepo.projAnim(npc, target, projectile ?: DragonfireSpots.kbd_fire, projanims.magic_spell).durations
             delay = maxOf(1, serverDelay)
             defendDelay = clientDelay
         }
-        val damage = rollBreath(family, npc, target, random, accuracy)
+        val damage = if (family.vorkath) rollVorkathBreath(npc, target, random, accuracy) else rollBreath(family, npc, target, random, accuracy)
         target.queueHit(npc, delay, HitType.Typeless, damage)
         target.combatPlayDefendAnim(types.objs, defendDelay)
         eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Typeless, damage))
     }
+}
+
+/**
+ * Vorkath's fire (Wiki "Dragonfire/Vorkath"): his table, which has a column for a player who won the accuracy roll and
+ * one for the ancient wyvern shield; the messages are its legend's.
+ */
+private fun rollVorkathBreath(npc: Npc, target: Player, random: GameRandom, accuracy: AccuracyFormulae): Int {
+    val shield = DragonfireObjs.shields.any { invTotalWorn(target, it.id) > 0 }
+    val wyvern = invTotalWorn(target, DragonfireObjs.wyvern_shield.id) > 0
+    val magicPrayer = target.vars[varbits.protect_from_magic] == 1
+    // rollMagicAccuracy is true when his roll passes: the player "failed the accuracy roll".
+    val resisted = !accuracy.rollMagicAccuracy(npc, target, random)
+    val max = VorkathFire.maxHit(shield, wyvern, magicPrayer, antifire(target), resisted)
+    target.mes(if (resisted) "You manage to resist some of the dragon fire!" else "You're horribly burnt by the dragon fire!")
+    return random.of(0..max)
+}
+
+/** Wiki "Dragonfire/Vorkath": his max hits by what the player wears, prays and drank. */
+public object VorkathFire {
+    /**
+     * Unprotected 80 (the player failed the accuracy roll) or 50 (won it); an antifire makes that 70/40, a super
+     * antifire 60/30. Then whatever the roll: Protect from Magic 30, an ancient wyvern shield 25, an anti-dragon shield
+     * 20; with an antifire 20/15/10, with a super antifire 10/5/0. A shield beats the prayer (shield + prayer = shield).
+     */
+    public fun maxHit(shield: Boolean, wyvern: Boolean, prayer: Boolean, antifire: Dragonfire.Antifire, resisted: Boolean): Int {
+        val level =
+            when (antifire) {
+                Dragonfire.Antifire.None -> 0
+                Dragonfire.Antifire.Regular -> 1
+                Dragonfire.Antifire.Super -> 2
+            }
+        return when {
+            shield -> intArrayOf(20, 10, 0)[level]
+            wyvern -> intArrayOf(25, 15, 5)[level]
+            prayer -> intArrayOf(30, 20, 10)[level]
+            resisted -> intArrayOf(50, 40, 30)[level]
+            else -> intArrayOf(80, 70, 60)[level]
+        }
+    }
+
+    /** [maxHit] by flags (tests and tools). */
+    public fun maxHit(shield: Boolean, wyvern: Boolean, prayer: Boolean, regularAntifire: Boolean, superAntifire: Boolean, resisted: Boolean): Int =
+        maxHit(
+            shield,
+            wyvern,
+            prayer,
+            when {
+                superAntifire -> Dragonfire.Antifire.Super
+                regularAntifire -> Dragonfire.Antifire.Regular
+                else -> Dragonfire.Antifire.None
+            },
+            resisted,
+        )
 }
 
 /** What a breath of [family] does to [target], by what they wear, pray and drank, and the message they get. */
@@ -377,7 +439,10 @@ public object DragonfireRules {
     public val rows: Map<String, String>
         get() = DragonfireData.names
 
-    /** The highest hit of [npc]'s breath; the King Black Dragon's are in [KbdBreath]. */
+    /**
+     * The highest hit of [npc]'s breath; the King Black Dragon's are in [KbdBreath]. Vorkath's: [VorkathFire] for a
+     * player who failed the accuracy roll, without an ancient wyvern shield.
+     */
     public fun maxHit(npc: String, shield: Boolean, prayer: Boolean, regularAntifire: Boolean, superAntifire: Boolean): Int {
         val antifire =
             when {
@@ -385,7 +450,9 @@ public object DragonfireRules {
                 regularAntifire -> Dragonfire.Antifire.Regular
                 else -> Dragonfire.Antifire.None
             }
-        return DragonfireData.families.getValue(npc).maxHit(shield, prayer, antifire)
+        val family = DragonfireData.families.getValue(npc)
+        if (family.vorkath) return VorkathFire.maxHit(shield, wyvern = false, prayer, antifire, resisted = false)
+        return family.maxHit(shield, prayer, antifire)
     }
 }
 
@@ -436,6 +503,17 @@ internal object DragonfireData {
                 Dragonfire.WithAntifire(unprotected = 55, shield = 7, magicPrayer = 40, shieldAndPrayer = 4),
         )
 
+    /** Vorkath: his numbers are [VorkathFire]'s; these fields aren't read for him. */
+    private val VORKATH =
+        Dragonfire.Family(
+            unprotected = 80,
+            shield = 20,
+            magicPrayer = 30,
+            shieldAndPrayer = 20,
+            chance = 1,
+            vorkath = true,
+        )
+
     val names: Map<String, String> by lazy {
         val stream =
             checkNotNull(Dragonfire::class.java.getResourceAsStream("scripts/dragonfire.tsv")) {
@@ -456,6 +534,7 @@ internal object DragonfireData {
                 "metallic" -> METALLIC
                 "elvarg" -> ELVARG
                 "kbd" -> KBD
+                "vorkath" -> VORKATH
                 else -> error("dragonfire.tsv: unknown family '$family' for $npc")
             }
         }

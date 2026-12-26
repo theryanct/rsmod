@@ -44,9 +44,49 @@ class DragonfireTableTest {
     @Test
     fun `the same dragons breathe fire as before`() {
         val count = DragonfireRules.rows.values.groupingBy { it }.eachCount()
-        assertEquals(mapOf("chromatic" to 30, "metallic" to 9, "elvarg" to 4, "kbd" to 1), count)
+        assertEquals(mapOf("chromatic" to 30, "metallic" to 9, "elvarg" to 4, "kbd" to 1, "vorkath" to 1), count)
         val elvarg = DragonfireRules.rows.filterValues { it == "elvarg" }.keys.toList()
         assertEquals(listOf("elvarg", "nzone_elvarg_normal", "nzone_elvarg_hard", "elvarg_alive"), elvarg)
+    }
+
+    /**
+     * Wiki "Dragonfire/Vorkath", every row: shield, wyvern shield, Protect from Magic, antifire, super antifire, and the
+     * max hit for a player who failed the accuracy roll and one who won it.
+     */
+    @Test
+    fun `vorkath's fire has the Wiki's max hits`() {
+        data class V(val shield: Boolean, val wyvern: Boolean, val prayer: Boolean, val anti: Boolean, val superAnti: Boolean, val failed: Int, val won: Int)
+        val rows =
+            listOf(
+                V(false, false, false, false, false, 80, 50),
+                V(false, false, false, true, false, 70, 40),
+                V(false, false, false, false, true, 60, 30),
+                V(false, false, true, false, false, 30, 30),
+                V(false, true, false, false, false, 25, 25),
+                V(true, false, false, false, false, 20, 20),
+                V(false, true, true, false, false, 25, 25),
+                V(true, false, true, false, false, 20, 20),
+                V(false, false, true, true, false, 20, 20),
+                V(false, true, false, true, false, 15, 15),
+                V(false, true, true, true, false, 15, 15),
+                V(true, false, false, true, false, 10, 10),
+                V(true, false, true, true, false, 10, 10),
+                V(false, false, true, false, true, 10, 10),
+                V(false, true, false, false, true, 5, 5),
+                V(false, true, true, false, true, 5, 5),
+                V(true, false, false, false, true, 0, 0),
+                V(true, false, true, false, true, 0, 0),
+            )
+        val wrong =
+            rows.flatMap { r ->
+                listOf(false to r.failed, true to r.won).mapNotNull { (resisted, want) ->
+                    val max = VorkathFire.maxHit(r.shield, r.wyvern, r.prayer, r.anti, r.superAnti, resisted)
+                    if (max == want) null else "$r resisted=$resisted: $max"
+                }
+            }
+        assertEquals(emptyList<String>(), wrong)
+        // The template reads the unprotected max (failed roll) as the attack's max_hit.
+        assertEquals(80, DragonfireRules.maxHit("vorkath", shield = false, prayer = false, regularAntifire = false, superAntifire = false))
     }
 
     private fun matches(family: String, expected: (Row) -> Int) {
