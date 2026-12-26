@@ -1776,6 +1776,13 @@ then = ["hook:voyage_take"]
 [[interact]]
 loc = "ds2_viking_ship_leak"
 op = "Fill"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_leak"
 use = ["ds2_swamppaste"]
 
 [[interact.rules]]
@@ -1785,6 +1792,13 @@ then = ["hook:voyage_fix"]
 [[interact]]
 loc = "ds2_viking_ship_fire"
 op = "Douse"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_fire"
 use = ["ds2_water_container"]
 
 [[interact.rules]]
@@ -1794,6 +1808,13 @@ then = ["hook:voyage_fix"]
 [[interact]]
 loc = "ds2_viking_ship_mast_broken"
 op = "Repair"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_mast_broken"
 use = ["hammer"]
 
 [[interact.rules]]
@@ -1803,6 +1824,13 @@ then = ["hook:voyage_fix"]
 [[interact]]
 loc = "ds2_viking_ship_soldier_hurt"
 op = "Heal"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_soldier_hurt"
 use = ["ds2_potion"]
 
 [[interact.rules]]
@@ -1812,6 +1840,13 @@ then = ["hook:voyage_fix"]
 [[interact]]
 loc = "ds2_viking_ship_soldier_hurt_m"
 op = "Heal"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_soldier_hurt_m"
 use = ["ds2_potion"]
 
 [[interact.rules]]
