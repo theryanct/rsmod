@@ -35,7 +35,8 @@ The format is QUEST_SCHEMA.md (the contract). This page covers how to put one qu
    npc the spec already binds: a second handler crashes boot.
    A stage that is set part-way through a chat (Quest Helper has a step for it, but the Transcript
    section runs on past it) is a `marks` line on that rule, and the chat closed there resumes with a
-   rule `from` the line the Transcript's "after starting ..." section opens with.
+   rule `from` the line the Transcript's "after starting ..." section opens with. Twilight's Promise
+   (states 2, 28, 30, 32 and 48) is the worked example.
 5. **Checks.** `QuestSpecsTest` loads every spec and checks that each section, cond and option it
    names is in the `.dialogue`. Then run the usual gate (prepush, run_checks, testsyms,
    questlints, symcheck) and the playthrough.

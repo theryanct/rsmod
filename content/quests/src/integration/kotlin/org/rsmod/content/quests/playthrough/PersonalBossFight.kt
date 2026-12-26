@@ -63,6 +63,11 @@ internal class PersonalBossFight(
     private val returns: Boolean = false,
     /** He sees the player by himself, as on the live server (aggressive_npcs.tsv). */
     private val hunts: Boolean = false,
+    /**
+     * Opt-in, for a boss one weapon can't beat (a `prayer_switch`): how the last fight is fought, with the same
+     * [RealFight] and the player; it ends with him dead. Default: [RealFight.fight] with [kit] to his death.
+     */
+    private val winBy: (RealFight.(Npc, Player) -> Unit)? = null,
 ) {
     /** [npc], who comes when the one before him is dead; [before]: what is true by then. */
     class NextForm(val npc: String, val before: PlaythroughBuilder.() -> Unit)
@@ -207,7 +212,8 @@ internal class PersonalBossFight(
     private fun fightOn(fight: RealFight, name: String) {
         for (i in 1..FORM_WITHIN) if (FinaleSight.npc(name) == null) scope.advance()
         val npc = checkNotNull(FinaleSight.npc(name)) { "$name never came" }
-        fight.fight(npc, kit.pray, maxTicks = 2000)
+        val by = winBy
+        if (by != null && name == boss) fight.by(npc, scope.player) else fight.fight(npc, kit.pray, maxTicks = 2000)
         // The quest hears of it when he has finished dying.
         for (i in 1..DIES_WITHIN) if (npc.isSlotAssigned) scope.advance()
         check(!npc.isSlotAssigned) { "$name is dead, but still here" }
