@@ -22,6 +22,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.fremenniktrials.fremennikName
 import org.rsmod.game.MapClock
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.util.PathingEntityCommon
@@ -71,7 +72,7 @@ object Ds2Voyage {
  *
  * Not on the Wiki (authored, flagged for the checker): which parts are damaged and in what order, the messages, how
  * many swamp pastes and potions a crate gives and that each repair uses one, where the crew and the dragons are, the
- * tile you board on and the busy line. Past the wreck (185 on) Torfinn is the later stages'.
+ * tile you board on and the busy line. Past the wreck Torfinn takes you back to the battle's checkpoints ([go]).
  */
 @Singleton
 public class Ds2VoyageHooks
@@ -80,6 +81,7 @@ constructor(
     private val locRepo: LocRepository,
     private val spawns: TempSpawns,
     private val players: PlayerList,
+    private val npcs: NpcList,
     private val objTypes: ObjTypeList,
     private val collision: CollisionFlagMap,
     private val clock: MapClock,
@@ -155,23 +157,33 @@ constructor(
             // [quest.leave_hooks]: a logout, a login after a restart (nothing sails then) or a death at 175.
             leave("voyage_ashore") { ashore(it) }
             action("wreck_escape") { escape() }
+            // [quest.leave_hooks]: a logout or login in the battle's squares at 180-184 (Ds2Battle).
+            leave("battle_checkpoint") { Ds2Battle.checkpoint(it) }
         }
         live = this
     }
 
     /* Torfinn */
 
+    /** Aboard at 170-175; back to the last checkpoint after: the wreck (180-184), Varrock's grand ship (185-199). */
     private suspend fun ProtectedAccess.go() {
-        if (ds2 >= Ds2Voyage.WRECKED) telejump(WRECK) else board()
+        when {
+            ds2 >= Ds2Voyage.GRAND_SHIP -> telejump(Ds2Battle.GRAND_SHIP_DECK)
+            ds2 >= Ds2Voyage.WRECKED -> telejump(WRECK)
+            else -> board()
+        }
     }
 
     /**
-     * Brundt's "Escape" (his cache op) on the wreck, 180-199: back to land at Torfinn's dock after a confirmation (the
-     * Wiki: the way to escape "has a confirmation"), the stage kept, so Torfinn takes you back to the checkpoint.
-     * Authored (not Wiki): the confirmation's lines and where it lands. Closing it changes nothing.
+     * Brundt's "Escape" (his cache op) on the wreck, and the leaders' on the ships, 180-199: back to land at Torfinn's
+     * dock after a confirmation (the Wiki: the way to escape "has a confirmation"), the stage kept, so Torfinn takes
+     * you back to the checkpoint. A dragon fighting the player stops. Authored (not Wiki): the confirmation's lines and
+     * where it lands. Closing it changes nothing.
      */
     private suspend fun ProtectedAccess.escape() {
-        if (choice2(ESCAPE_YES, true, ESCAPE_NO, false, title = ESCAPE_TITLE)) telejump(Ds2Ungael.RELLEKKA)
+        if (!choice2(ESCAPE_YES, true, ESCAPE_NO, false, title = ESCAPE_TITLE)) return
+        Ds2Battle.release(npcs, player)
+        telejump(Ds2Ungael.RELLEKKA)
     }
 
     /* Aboard */

@@ -3986,3 +3986,33 @@ coords = '0_24_159_14_54'
 [[spawn]]
 npc = 'ds2_fleet_brundt'
 coords = '0_26_88_31_30'
+
+# Dragon Slayer II, the battle's Part II (Ds2Battle.SHIPS): each ship's dragon on its deck and the two leaders beside it.
+# Authored tiles (not Wiki), on the decks of the cache map (server level 2).
+[[spawn]]
+npc = 'ds2_red_dragon'
+coords = '2_25_88_37_29'
+[[spawn]]
+npc = 'ds2_battle_wom'
+coords = '2_25_88_38_37'
+[[spawn]]
+npc = 'ds2_battle_brundt'
+coords = '2_25_88_40_37'
+[[spawn]]
+npc = 'ds2_iron_dragon'
+coords = '2_26_89_11_16'
+[[spawn]]
+npc = 'ds2_battle_achietties'
+coords = '2_26_89_11_8'
+[[spawn]]
+npc = 'ds2_battle_jardric'
+coords = '2_26_89_13_8'
+[[spawn]]
+npc = 'ds2_brut_green_dragon'
+coords = '2_26_89_35_45'
+[[spawn]]
+npc = 'ds2_battle_oneiromancer'
+coords = '2_26_89_36_35'
+[[spawn]]
+npc = 'ds2_battle_sir_tiffy_cashien'
+coords = '2_26_89_38_35'

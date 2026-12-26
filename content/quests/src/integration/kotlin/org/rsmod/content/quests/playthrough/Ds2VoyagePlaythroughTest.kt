@@ -216,7 +216,7 @@ class Ds2VoyagePlaythroughTest {
                     timedRun("a logout at sea with and without the leave hook") {
                         board()
                         server("the voyage's leave hook taken away") { _ ->
-                            check(QuestLeaveHooks.registered(DRAGON_SLAYER_II) == listOf(ASHORE)) { "leave hooks ${QuestLeaveHooks.registered(DRAGON_SLAYER_II)}" }
+                            check(QuestLeaveHooks.registered(DRAGON_SLAYER_II).sorted() == listOf(CHECKPOINT, ASHORE)) { "leave hooks ${QuestLeaveHooks.registered(DRAGON_SLAYER_II)}" }
                             taken = checkNotNull(QuestLeaveHooks.remove(DRAGON_SLAYER_II, ASHORE))
                         }
                         relog()
@@ -522,6 +522,8 @@ class Ds2VoyagePlaythroughTest {
         val VOYAGE_SCRIPTS = DragonSlayerIIPlaythroughTest.UNGAEL_SCRIPTS + arrayOf(QuestLeaveHooksScript::class)
         /** The spec's leave hook for the voyage. */
         const val ASHORE = "voyage_ashore"
+        /** The battle's leave hook (the wreck's checkpoint, 180-184). */
+        const val CHECKPOINT = "battle_checkpoint"
         /** Torfinn's form at the docks once Ungael's part is done. */
         const val TORFINN_NPC = "torfinn_collect_rellekka"
         /** A round's gap (2 ticks) and more. */
