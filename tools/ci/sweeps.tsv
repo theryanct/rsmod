@@ -19,6 +19,7 @@ api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_(hybrid|at
 -	-	CraftingStationBindingsTest	asks only for crafting stations: their module always runs it
 -	-	DragonSlayerIIPlaythroughTest	the quest's Vorkath fought in his crater in the world with every script; what it names leads to it
 -	-	F2pPart2PlaythroughTest	looks up one spawn, wormbrain, by its name
+-	-	GalvekArenaTest	Galvek's deck on the real map, placed in the world with every script; what it names leads to it
 -	-	GodWarsDungeonTest	one dungeon in the world with every script; what it names leads to it
 -	-	HauntedMineLiftLandingTest	the Haunted Mine lift and its landing in the world with every script; what it names leads to it
 -	-	MarimGateTest	one gate in the world with every script; what it names leads to it
