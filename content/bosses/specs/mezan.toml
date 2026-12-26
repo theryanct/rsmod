@@ -1,10 +1,10 @@
 # Mezan, the Colosseum knight of Twilight's Promise, in his spar. Format: SCHEMA.md ("Quest bosses"). The quest's part is
 # in content/quests, twilightspromise/TwilightsPromise.kt. [wiki]/[cache] keys are importer-owned.
-# The Wiki has no monster page for him (Knight of Varlamore (Children of the Sun), an Infobox NPC): his levels are the
-# cache's (vmq2_knight_6_combat). Wiki "Twilight's Promise": "he will start praying against the one currently being
+# His numbers are his Wiki monster page's, "Knight of Varlamore (Twilight's Promise)" (snapshot in
+# tools/bosses/wiki_snapshot): levels, bonuses (0), defences, and his attack (slash, max 8, every 5 ticks); the cache
+# (vmq2_knight_6_combat) agrees. Wiki "Twilight's Promise": "he will start praying against the one currently being
 # used every four attacks. If no attack style is used 4 times in a row ... then he will never use protection prayers".
 # His lines as he prays are the Transcript's ("While fighting Mezan"), one at each switch in turn.
-# Authored (not Wiki): his attack (a sword slash, max 8, every 5 ticks) and his bonuses (0).
 key = "mezan"
 quest_boss = true
 display = "Knight of Varlamore"

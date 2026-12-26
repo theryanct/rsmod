@@ -444,6 +444,11 @@ class BossSpecLoadTest {
                 good + form to "can't go with [[forms]]",
                 good.replace(key, key + "gives_up_at = 10\n") to "can't go with gives_up_at",
                 good.replace(key, key + "last_blow_back_to = 12\n") to "can't go with last_blow_back_to",
+                good.replace(key, key + "hit_hook = \"blood_hits\"\n") to "can't go with hit_hook",
+                good.replace(key, key + "flat_armour = 6\n") to "can't go with flat_armour",
+                good.replace(key, key + "shielded_by = [\"y\"]\n") to "can't go with shielded_by",
+                good + "[[specials]]\nname = \"afar\"\ntrigger = { hit_from_afar = 1 }\neffect = \"appear_beside\"\nparams = { goes_after = 3, goes_say = \"Bored.\" }\n" to
+                    "can't go with hit_from_afar",
             )
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
     }

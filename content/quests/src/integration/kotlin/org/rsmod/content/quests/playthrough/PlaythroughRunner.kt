@@ -56,6 +56,7 @@ import org.rsmod.content.other.teleportjewellery.TeleportJewelleryScript
 import org.rsmod.api.player.input.ResumePCountDialogInput
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestJournalText
+import org.rsmod.content.quests.framework.applyCompletionVars
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
@@ -2143,6 +2144,8 @@ class PlaythroughRunner(
         if (other == quest) fail("completeOtherQuest is for requirements, not ${quest.name} itself")
         player.setQuestState(other, other.complete)
         if (!player.isQuestComplete(other)) fail("${other.name} doesn't read complete after setting it")
+        // The world state every real ending leaves (QuestDef.completionVars), as the game's completion does.
+        player.applyCompletionVars(other)
     }
 
     private fun expectState(expected: Int) {

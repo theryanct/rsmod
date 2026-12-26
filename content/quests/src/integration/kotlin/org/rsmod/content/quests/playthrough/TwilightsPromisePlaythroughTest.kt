@@ -162,7 +162,8 @@ class TwilightsPromisePlaythroughTest {
         runPlaythrough(
             playthrough(TWILIGHTS_PROMISE, TwilightsPromise::class) {
                 standAt(ENNIUS_OUTER, teleport = true)
-                talk("vmq2_ennius_outer_palace", at = ENNIUS_OUTER)
+                // The Transcript has no refusal (Varlamore needs Children of the Sun): the runner's message, no chat.
+                npcOp("vmq2_ennius_outer_palace", "Talk-to", at = ENNIUS_OUTER, expectDialogue = false)
                 expectMessage("You don't meet the requirements to start Twilight's Promise.")
                 expectState(0)
                 completeOtherQuest(CHILDREN_OF_THE_SUN)

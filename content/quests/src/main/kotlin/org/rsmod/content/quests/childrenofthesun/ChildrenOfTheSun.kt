@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -454,6 +455,9 @@ constructor(
                 rewards = listOf("Access to Varlamore"),
                 scrollObj = { CotsObjs.scroll },
                 listRow = "quest_childrenofthesun",
+                // Wiki Rewards: access to Varlamore. Prince Itzla sends the player to Regulus Cento outside Varrock's
+                // east gate, so every ending shows him (Twilight's Promise raises it further, never lowers it).
+                completionVars = listOf(CompletionVar({ CotsVarBits.first_travel }, 1)),
             )
     }
 }
@@ -518,6 +522,9 @@ internal object CotsVarBits : VarBitReferences() {
             find("vmq1_guard_9"),
             find("vmq1_guard_10"),
         )
+
+    /** The Varrock Regulus Cento's multinpc var: 0 hides him; the quest's completion shows him (1). */
+    val first_travel = find("vmq2_first_travel")
 }
 
 internal object CotsTimers : TimerReferences() {

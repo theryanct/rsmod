@@ -108,6 +108,8 @@ constructor(
         onLocOpLabel(locTypes, EaaLocs.crates, "Search") { section(null, "Searching the two crates") }
         onHeldOpLabel(objTypes, EaaObjs.notes, "Read") { inspectNotes() }
         onOpNpc3(EaaNpcs.haig) { pickpocketHaig() }
+        // His Travel: the same trip as his talk's "Yes please.", without the talk.
+        onOpNpc3(EaaNpcs.regulus) { telejump(VARROCK_LANDING) }
         // Using the sails on Artima runs the same conversation.
         onOpNpcU(EaaNpcs.artima, EaaObjs.tattered_sail) { questTalk(it.npc, EaaNpcs.artima) }
         with(QuestTalk) {

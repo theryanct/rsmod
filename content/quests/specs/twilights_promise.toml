@@ -29,6 +29,11 @@ skills = []  # Wiki Quest details
 [items]
 required = ["vmq2_crest", "vmq2_amulet", "vmq2_incriminating_letter", "vmq2_quetzal_feed"]  # all quest-made
 
+# The letter read (still 26 until the twins hear of it): the Quick guide's next step, back to the twins.
+[[journal]]
+when = ["state=26", "flag:vmq2_message_read"]
+step = 10
+
 [speakers]
 "Ennius Tullus" = "vmq2_ennius_vis"
 "Furia Tullus" = "vmq2_furia_vis"
@@ -62,15 +67,18 @@ then = ["set_state:4"]
 when = ["state in 4..10"]
 section = "Talking to either again"
 
-[[talk.rules]]
-when = ["state=12", "not_flag:vmq2_given_crest"]
-section = "Talking to the Tullus twins"
-after = [{ if = ["inv_space"], do = ["give:vmq2_crest", "set_flag:vmq2_given_crest", "set_state:14", "set_var:vmq2_drunk_knight_vis=1"] }]
-
+# The crest (12 -> 14): the stage moves at Furia's crest line, so a chat closed after it (or one with no room for the
+# crest) goes on with "Talking to either again before getting the crest", which hands it over.
 [[talk.rules]]
 when = ["state=12"]
+section = "Talking to the Tullus twins"
+marks = { "This crest will mark you as a representative of the Queen herself. Show it to them and they will not refuse." = ["set_state:14"] }
+after = [{ if = ["inv_space"], do = ["give:vmq2_crest", "set_flag:vmq2_given_crest", "set_var:vmq2_drunk_knight_vis=1"] }]
+
+[[talk.rules]]
+when = ["state in 14..20", "not_flag:vmq2_given_crest"]
 section = "Talking to either again before getting the crest"
-after = [{ if = ["inv_space"], do = ["give:vmq2_crest", "set_flag:vmq2_given_crest", "set_state:14", "set_var:vmq2_drunk_knight_vis=1"] }]
+after = [{ if = ["inv_space"], do = ["give:vmq2_crest", "set_flag:vmq2_given_crest", "set_var:vmq2_drunk_knight_vis=1"] }]
 
 [[talk.rules]]
 when = ["state in 14..20"]
