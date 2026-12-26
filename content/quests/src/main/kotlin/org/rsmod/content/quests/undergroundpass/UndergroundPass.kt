@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.pets.PetHooks
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
@@ -1114,7 +1115,8 @@ constructor(
         advance(DOLL_FOUND)
     }
 
-    private fun ProtectedAccess.catspeak(): Boolean = UpObjs.catspeak.any { wears(it) }
+    /** Cats talk to the player: an amulet of catspeak worn, or Dragon Slayer II's enchantment (pets' check). */
+    private fun ProtectedAccess.catspeak(): Boolean = PetHooks.talksToCats(player)
 
     private suspend fun ProtectedAccess.pickUpCat() {
         val holding = carries(UpObjs.cat)
@@ -1649,7 +1651,6 @@ internal object UpObjs : ObjReferences() {
     val stew = find("stew")
     val prayer_potion = find("2doseprayerrestore")
     val attack_potion = find("2dose1attack")
-    val catspeak = listOf(find("twocats_amuletofcatspeak"), find("ics_little_amulet_of_catspeak"))
 
     /** Arrow -> its oily-cloth (unlit fire arrow) form. */
     val arrowTiers: List<Pair<ObjType, ObjType>> =

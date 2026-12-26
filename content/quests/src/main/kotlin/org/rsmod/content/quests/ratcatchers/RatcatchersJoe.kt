@@ -90,7 +90,7 @@ class RatcatchersJoe @Inject constructor(private val npcTypes: NpcTypeList) : Pl
             return
         }
         val cat = PetHooks.follower(player)
-        val catspeak = RcObjs.catspeak.any { it in worn }
+        val catspeak = PetHooks.talksToCats(player)
         val hooks =
             SimpleQuestHooks(
                 conditions =

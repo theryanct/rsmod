@@ -612,9 +612,9 @@ constructor(
 
     private suspend fun ProtectedAccess.talkCat(npc: Npc) {
         if (!ownsCat(npc)) return
-        // Ryan: without an amulet of catspeak a cat only meows; with one it talks (Wiki
-        // Transcript:Kitten / Transcript:Cat, "With a catspeak amulet").
-        if (CatspeakObjs.amulets.any { it in player.worn }) {
+        // Without an amulet of catspeak (or Dragon Slayer II's enchantment) a cat only meows; with one
+        // it talks (Wiki Transcript:Kitten / Transcript:Cat, "With a catspeak amulet").
+        if (PetHooks.talksToCats(player)) {
             when {
                 CatspeakObjs.ears.any { it in player.worn } -> catEars(npc)
                 isKitten(npc) -> kittenCatspeak(npc)
@@ -1145,4 +1145,14 @@ object PetHooks {
 
     /** The kind of cat following [player], or null when no cat (or no pet) follows. */
     fun catKind(player: Player): PetForms.CatKind? = catKindLookup(player)
+
+    /**
+     * What else, besides a worn amulet of catspeak, lets a player talk to cats (Dragon Slayer II's
+     * Sphinx enchantment), keyed by the granting script like [ratCaught].
+     */
+    val catTalkers: MutableMap<String, (Player) -> Boolean> = LinkedHashMap()
+
+    /** Whether cats talk to [player]: an amulet of catspeak worn, or a [catTalkers] grant. */
+    fun talksToCats(player: Player): Boolean =
+        CatspeakObjs.amulets.any { it in player.worn } || catTalkers.values.any { it(player) }
 }

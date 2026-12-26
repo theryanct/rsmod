@@ -137,8 +137,8 @@ constructor(
         return null
     }
 
-    private fun ProtectedAccess.wearsCatspeak(): Boolean =
-        player.worn.objs.any { it.isType(TotcObjs.amulet) || it.isType(TotcObjs.amulet_e) }
+    /** Cats talk to the player: an amulet of catspeak worn, or Dragon Slayer II's enchantment (pets' check). */
+    private fun ProtectedAccess.wearsCatspeak(): Boolean = PetHooks.talksToCats(player)
 
     /* Unferth */
 

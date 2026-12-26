@@ -157,7 +157,7 @@ class Ratcatchers @Inject constructor(private val npcTypes: NpcTypeList, private
     private fun ProtectedAccess.jimmyHooks(full: Boolean): SimpleQuestHooks {
         val carried = RcObjs.directions in inv
         val banked = RcObjs.directions in bank
-        val catspeak = RcObjs.catspeak.any { it in worn }
+        val catspeak = PetHooks.talksToCats(player)
         return SimpleQuestHooks(
             conditions =
                 mapOf(
@@ -193,7 +193,7 @@ class Ratcatchers @Inject constructor(private val npcTypes: NpcTypeList, private
 
     private fun ProtectedAccess.hooks(): SimpleQuestHooks {
         val caught = vars[RcVarBits.rats]
-        val catspeak = RcObjs.catspeak.any { it in worn }
+        val catspeak = PetHooks.talksToCats(player)
         return SimpleQuestHooks(
             conditions =
                 mapOf(
@@ -270,7 +270,6 @@ internal object RcObjs : ObjReferences() {
     val medal = find("felinemedal")
     val directions = find("ratcatchers_party_directions")
     val manual = find("ratpits_manual")
-    val catspeak = listOf(find("ics_little_amulet_of_catspeak"), find("twocats_amuletofcatspeak"))
 }
 
 internal object RcVarBits : VarBitReferences() {

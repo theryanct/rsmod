@@ -43,6 +43,7 @@ import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
+import org.rsmod.content.other.pets.PetHooks
 import org.rsmod.content.other.pets.Pets
 import org.rsmod.content.quests.legends.LegendsQuest
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
@@ -683,6 +684,28 @@ class DragonSlayerIIPlaythroughTest {
                 talk("ics_little_sphinx", at = SPHINX, options = listOf("Ask the Sphinx for help with Bob's memories."))
                 expectHeard("More walking? Why don't we ever get a nice easy teleport for these things?")
                 expectState(DragonSlayerII.ONEIROMANCER)
+            }
+        )
+
+    /**
+     * The Sphinx's enchantment reaches every cat (the pets' check, which the other quests' cat talk reads too):
+     * before it, without an amulet, no cat talks; after it, the player's own cat answers with no amulet worn.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii cats talk without the amulet after the sphinx`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS, Pets::class) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.SOPHANEM)
+                server("no amulet and no enchantment: cats don't talk") { check(!PetHooks.talksToCats(it)) { "cats talk before the Sphinx" } }
+                setVarbit("ds2", DragonSlayerII.ONEIROMANCER)
+                server("the Sphinx's enchantment: cats talk") { check(PetHooks.talksToCats(it)) { "no cat talk after the Sphinx" } }
+                give("growncatobject")
+                standAt(SPHINX.translate(0, -2), teleport = true)
+                heldOp("growncatobject", "Drop", expectDialogue = false)
+                idle(2)
+                talk("growncat", at = SPHINX.translate(0, -2), options = listOf("How old are you now?"))
+                expectHeard("I'm not too old, and not too young. In fact I think I'm just right.")
             }
         )
 

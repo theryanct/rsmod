@@ -126,6 +126,8 @@ constructor(
     private fun ProtectedAccess.setState(value: Int) = player.setQuestState(DRAGON_SLAYER_II, value)
 
     override fun ScriptContext.startup() {
+        // The Sphinx's enchantment: every cat talks to the player from here on, amulet or not.
+        PetHooks.catTalkers["Dragon Slayer II"] = { it.questState(DRAGON_SLAYER_II) >= ONEIROMANCER }
         BobSearches.register("Dragon Slayer II") { p ->
             if (p.questState(DRAGON_SLAYER_II) in FIND_BOB until ONEIROMANCER) BOB_SPOT else null
         }
@@ -463,7 +465,7 @@ constructor(
 
         /**
          * The Sphinx's enchantment (ds2 100 on): cats talk to the player without the catspeak amulet.
-         * TODO(final): every cat-talk check reads this (DS2 reward "Talk to cats without the amulet").
+         * The other quests' and the pets' cat talk read the same grant through PetHooks.talksToCats.
          */
         fun canTalkToCats(player: Player): Boolean =
             player.questState(DRAGON_SLAYER_II) >= ONEIROMANCER ||
