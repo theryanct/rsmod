@@ -31,6 +31,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
+import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
@@ -224,6 +225,11 @@ class VorkathStrictRouteTest {
             (docks["unless"] as List<*>).map(::range),
             "the docks' talk yields while the quest wants him",
         )
+        assertEquals(
+            listOf("$QUEST ${DragonSlayerII.TO_THE_FLEET}..${Ds2Voyage.GRAND_SHIP}"),
+            (docks["unless_also"] as List<*>).map(::range),
+            "the docks' talk yields from the fleet's sailing to the wreck (Ds2Voyage's Torfinn)",
+        )
         val island = row("torfinn_ungael", "Talk-to")
         assertEquals(listOf("$QUEST ${DragonSlayerII.KEYS}..null"), (island["unless"] as List<*>).map(::range), "Ungael's talk yields from the keys")
         fun to(t: Map<String, Any?>): CoordGrid = (t["to"] as List<*>).map { (it as Number).toInt() }.let { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) }
@@ -255,6 +261,10 @@ class VorkathStrictRouteTest {
                         Triple(DragonSlayerII.KEYS, Ds2Ungael.TALKED, false),
                         Triple(DragonSlayerII.FORGE - 1, Ds2Ungael.DEFEATED, false),
                         Triple(DragonSlayerII.FORGE, Ds2Ungael.DEFEATED, true),
+                        Triple(DragonSlayerII.TO_THE_FLEET - 1, Ds2Ungael.DEFEATED, true),
+                        Triple(DragonSlayerII.TO_THE_FLEET, Ds2Ungael.DEFEATED, false),
+                        Triple(Ds2Voyage.GRAND_SHIP - 1, Ds2Ungael.DEFEATED, false),
+                        Triple(Ds2Voyage.GRAND_SHIP, Ds2Ungael.DEFEATED, true),
                     )
                 for ((quest, frem, boat) in docks) {
                     setVarbit(QUEST, quest)
