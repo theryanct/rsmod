@@ -32,6 +32,7 @@ import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.clearInteractionRoute
+import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
@@ -50,6 +51,7 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -78,6 +80,7 @@ import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Zulrah (specs/zulrah.toml, zulrah/Zulrah.kt) in her shrine, spawned by the arena (on_entry), with the real combat
@@ -261,7 +264,10 @@ class ZulrahFightTest {
             check(fight.attacks >= expected.sumOf { it.steps.size }) { "${fight.attacks} attacks over ${expected.sumOf { it.steps.size }} steps" }
             check(venomed) { "her shots never envenomed the player through prayer" }
             println("ZULRAH rotation 1: $ticks ticks, ${fight.attacks} attacks, world queue at most $maxQueued")
-            script().end(fight)
+            // Her fight ended as the arena ends it: the player leaves and its reset takes her fight (a bare end() left her
+            // alive with her target, free to make one more barrage).
+            player.teleport(SAFE_LOGOUT)
+            advanceUntil({ fight.over }, timeoutTicks = RESET_TICKS) { "the arena's reset didn't end her fight after the player left" }
             advance(ticks = QUEUE_DRAIN)
             check(queued(deps) == 0) { "${queued(deps)} entries left on the world queue after her fight ended" }
         }
@@ -614,6 +620,81 @@ class ZulrahFightTest {
             }
         }
 
+    /**
+     * As she dives her attack on the player ends: no attack of hers from her dive to her surfacing, in each of her three
+     * forms (her opening's green, rotation 1's red and blue, then green again). Before, with nothing named for her the
+     * combat script made a plain attack in its place: two on every dive (the route's red "melee" hits).
+     */
+    @Test
+    fun GameTestState.`under water she makes no attack in any of her forms`() =
+        fightTest(HerAttacks::class) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            HerAttacks.seen.clear()
+            val dived = LinkedHashSet<ZulrahScript.Form>()
+            var ticks = 0
+            while (fight.forms.size < DIVES_SEEN + 1 && ticks++ < DIVES_WAIT) {
+                if (fight.diving) dived += fight.phase.form
+                tick()
+                if (player.isVenomed) player.cureVenom()
+            }
+            check(dived == ZulrahScript.Form.entries.toSet()) { "she dived as $dived in $ticks ticks: ${state(boss)}" }
+            val under = HerAttacks.seen.filter { it.diving }
+            check(under.isEmpty()) { "${under.size} attacks of hers while she was under: $under" }
+        }
+
+    /**
+     * A player in her shrine behind a pillar, out of her sight, through a whole phase (rotation 1's blue in the middle,
+     * four attacks): no attack of hers reaches them, each is spent at her pace, and she dives on time. Derived, not
+     * quoted: the Wiki calls such tiles safespots and advises hiding through a phase, which works only if it runs on.
+     */
+    @Test
+    fun GameTestState.`behind a pillar her phase runs on and she dives on time`() =
+        fightTest(HerAttacks::class) { deps ->
+            val boss = enter(deps)
+            val fight = fight(boss)
+            pray()
+            val blue = ZulrahScript.ROTATIONS[0][1]
+            check(blue.form == ZulrahScript.Form.Blue && blue.spot == ZulrahScript.Spot.Middle) { "rotation 1's phase 1 is ${blue.form}/${blue.spot}" }
+            advanceUntil({ topUp(); fight.attacks >= 1 && fight.target === player }, timeoutTicks = FIRST_ATTACK) { "no first attack: ${state(boss)}" }
+            // Straight into her blue middle phase, by her own surfacing (as the Jad case), the player behind the pillar.
+            player.teleport(HIDDEN_FROM_MIDDLE)
+            fight.rotation = 0
+            fight.phaseIndex = 0
+            fight.spent = false
+            fight.diving = true
+            fight.surfaceAt = 0
+            advanceUntil({ topUp(); fight.phase === blue && !fight.diving }, timeoutTicks = WAIT_TICKS) { "she didn't surface as blue: ${state(boss)}" }
+            HerAttacks.seen.clear()
+            val spentBefore = fight.unseenSpent
+            var ticks = 0
+            while (!fight.diving && ticks++ < HIDDEN_PHASE_TICKS) {
+                tick()
+                if (player.isVenomed) player.cureVenom()
+            }
+            check(player.coords == HIDDEN_FROM_MIDDLE) { "the player was moved off the pillar's tile: ${player.coords}" }
+            check(fight.diving) { "behind the pillar she never dived in $HIDDEN_PHASE_TICKS ticks: ${state(boss)}" }
+            check(fight.unseenSpent - spentBefore == blue.steps.size) { "${fight.unseenSpent - spentBefore} attacks spent unseen of ${blue.steps.size}" }
+            check(HerAttacks.seen.isEmpty()) { "${HerAttacks.seen.size} attacks of hers reached the player behind the pillar: ${HerAttacks.seen}" }
+        }
+
+    /** Every attack of hers (NvPCombat's NpcAttackHitEvent), with whether she was under as she made it. */
+    class HerAttacks : PluginScript() {
+        override fun ScriptContext.startup() {
+            onEvent<NpcAttackHitEvent> {
+                if (npc.type.internalName != MAIN) return@onEvent
+                seen += Seen(npc.visType.internalName.orEmpty(), type, ZulrahScript.live?.fightOf(npc)?.diving == true)
+            }
+        }
+
+        data class Seen(val form: String, val type: HitType, val diving: Boolean)
+
+        companion object {
+            val seen: MutableList<Seen> = java.util.Collections.synchronizedList(ArrayList())
+        }
+    }
+
     /* Helpers */
 
     /** Every test: her fight ends once it is over, pass or fail (the arena's zones are shared between tests). */
@@ -782,6 +863,14 @@ class ZulrahFightTest {
         const val DIVE_WAIT = 30
         /** A whole rotation: 75 attacks of speed 3 (the tail 6), 11 dives, with room. */
         const val CYCLE_TICKS = 900
+        /** Her opening's green, rotation 1's red and blue, and green again: each form dived at least once. */
+        const val DIVES_SEEN = 4
+        /** The opening (4), red (2 tails of 6), blue (4) and green's 11 attacks, four dives, with room. */
+        const val DIVES_WAIT = 250
+        /** Four attacks at her speed 3 and her last's 3 ticks before she sinks, with room. */
+        const val HIDDEN_PHASE_TICKS = 24
+        /** On the island, out of her sight from her middle spot (a pillar between: the real map's line of sight). */
+        val HIDDEN_FROM_MIDDLE = CoordGrid(2264, 3070, 0)
         /** How many of her last ticks a stalled phase's failure message shows. */
         const val TRACE_TICKS = 30
         /** Her rotation 1 Jad phase (Green at West): its index in ZulrahScript.ROTATIONS[0]. */

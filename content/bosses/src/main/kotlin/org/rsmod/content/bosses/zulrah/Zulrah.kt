@@ -15,6 +15,7 @@ import org.rsmod.api.player.poison.applyVenom
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.type.editors.npc.NpcEditor
@@ -28,7 +29,10 @@ import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAttackLimits
 import org.rsmod.content.bosses.toolkit.BossHitOnHimEvent
 import org.rsmod.content.bosses.toolkit.BossHookEvent
+import org.rsmod.content.bosses.toolkit.BossMoveEvent
+import org.rsmod.content.bosses.toolkit.bossHiddenFrom
 import org.rsmod.content.bosses.toolkit.contains
+import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -84,7 +88,10 @@ constructor(
     private val collision: CollisionFlagMap,
     private val clock: MapClock,
     private val aiInteractions: AiPlayerInteractions,
+    private val lines: RayCastValidator,
 ) : PluginScript() {
+    private lateinit var events: EventBus
+
     /** A hit on her while she was under: dealt as she resurfaces. */
     public class Deferred(public val player: Player, public val type: HitType, public val damage: Int)
 
@@ -101,6 +108,8 @@ constructor(
         public var stepIndex: Int = 0
         /** Every attack she has made this fight (one `zulrah_step` each). */
         public var attacks: Int = 0
+        /** Her aimed attacks spent with no hit on a player she couldn't see ([unseen]), of [attacks]. */
+        public var unseenSpent: Int = 0
         /** Her phase's attacks are spent: she dives once her last is done. */
         public var spent: Boolean = false
         public var diving: Boolean = false
@@ -122,6 +131,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         spec = BossSpecLoader.load(KEY)
+        events = eventBus
         BossArenas.onSpawn(KEY) { npc -> start(npc) }
         BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight) }
         for (form in Form.entries) onAiTimer(form.npc) { tick(npc) }
@@ -145,6 +155,9 @@ constructor(
     }
 
     public fun fightOf(npc: Npc): Fight? = fights[npc]
+
+    /** Whether [npc] (her, where she is now) can see a player on [tile]: the line of sight her attacks need ([unseen]). */
+    public fun sees(npc: Npc, tile: CoordGrid): Boolean = !bossHiddenFrom(lines, npc.coords, npc.visType.size, tile)
 
     /** Players in her shrine. */
     public fun inside(): List<Player> = players.filter { it.isSlotAssigned && spec.contains(it.coords) }
@@ -216,6 +229,35 @@ constructor(
         name(fight)
     }
 
+    /**
+     * A player in her shrine she can't see (a pillar between them): her attack, due now, can't be made at them (it
+     * needs line of sight), and her phase would wait for it for good. Derived, not quoted: the Wiki calls such tiles
+     * safespots and advises hiding through a phase, which works only if the phase runs on. So the attack is spent at
+     * her pace (its speed): an aimed one (a shot, the tail) with no hit; a barrage or an orb, which lands on the island
+     * and not on the player, as it would be made. Then her step, as after any attack: the phase runs on and she dives
+     * on time. With nobody in her shrine she still waits.
+     */
+    private fun unseen(fight: Fight, now: Int) {
+        val npc = fight.npc
+        val target = fight.target?.takeIf { it.isSlotAssigned && spec.contains(it.coords) } ?: inside().firstOrNull() ?: return
+        if (sees(npc, target.coords)) return
+        val names = next(fight)
+        val attack = spec.attacks.firstOrNull { it.name in names } ?: return
+        npc.actionDelay = now + attack.speed
+        if (attack.name in AIMED) {
+            fight.unseen++
+        } else {
+            val special = spec.specials.firstOrNull { it.name == attack.special }
+            for (effect in special?.effects.orEmpty()) {
+                when {
+                    effect.effect != HOOK_EFFECT -> events.publish(BossMoveEvent(npc, target, effect))
+                    effect.params["name"] == ORB_HOOK -> orb(npc, target)
+                }
+            }
+        }
+        stepped(npc, target)
+    }
+
     /** Her phase is spent and her last attack done: she sinks. */
     private fun dive(fight: Fight, now: Int) {
         val npc = fight.npc
@@ -226,6 +268,9 @@ constructor(
         npc.anim(ZulrahSeqs.sink)
         npc.hideAllOps()
         BossAttackLimits.limit(npc, emptySet())
+        // Her attack on the player ends as she sinks: with nothing named her chooser has no attack, and the combat
+        // script would make a plain one in its place (two a dive). Up again, she targets the player herself (surface).
+        npc.resetMode()
         // "If struck with a hit just as it dives, the hit will register on Zulrah shortly after it resurfaces".
         val queued = npc.queueList.iterator() ?: return
         while (queued.hasNext()) {
@@ -275,6 +320,7 @@ constructor(
         when {
             fight.diving -> if (now >= fight.surfaceAt) surface(fight, now)
             fight.spent -> if (now >= npc.actionDelay) dive(fight, now)
+            now >= npc.actionDelay -> unseen(fight, now)
         }
         // The spawn and a reset clear a limit (BossAttackLimits): named again each tick.
         BossAttackLimits.limit(npc, next(fight))
@@ -403,6 +449,9 @@ constructor(
         private val TANZANITE = setOf("tanzanite_magic", "tanzanite_ranged")
         private val TAIL = setOf("tail")
         private val ORB = setOf("orb")
+        /** Her attacks aimed at the player (not at the island): spent with no hit on one she can't see. */
+        private val AIMED: Set<String> = RANGED + MAGIC + TANZANITE + TAIL
+        private const val HOOK_EFFECT = "hook"
         /** Her barrages in turn: the clouds nearest the player first, so four fill the shrine. */
         private val CLOUDS = listOf(setOf("clouds_near"), setOf("clouds_mid"), setOf("clouds_far"))
 

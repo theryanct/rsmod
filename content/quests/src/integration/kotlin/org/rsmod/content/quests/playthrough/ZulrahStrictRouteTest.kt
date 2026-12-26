@@ -5,6 +5,7 @@ package org.rsmod.content.quests.playthrough
 import it.unimi.dsi.fastutil.shorts.ShortArrayList
 import jakarta.inject.Inject
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -32,6 +33,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -164,14 +166,20 @@ class ZulrahStrictRouteTest {
         private var stepTo: CoordGrid? = null
         private var stepTicks = 0
         private var tails = 0
-        private var tailHits = 0
+        /** Swings with no free island tile two out of her stare (the player stayed). */
+        private var noTileForTail = 0
+        /** The tick the tail the player stepped from lands. */
+        private var tailLandsAt = 0
         private var cloudSteps = 0
         /** Ticks the Attack click waited: nothing free in the bow's reach of her. */
         private var held = 0
+        /** The snakeling last clicked while she was under, and how many such clicks. */
+        private var onSnakeling: Npc? = null
+        private var snakelingClicks = 0
         val firstRotation: Int = zul.rotation
 
         fun story(): String =
-            "tails $tails (stepped from all but $tailHits), cloud steps $cloudSteps, held $held; she is ${boss.visType.internalName} at ${boss.coords}, " +
+            "tails $tails (no tile to step to $noTileForTail; landed on the player: ${ZulrahDamageScript.tails()}), cloud steps $cloudSteps, held $held, snakeling clicks while she was under $snakelingClicks; she is ${boss.visType.internalName} at ${boss.coords}, " +
                 "phases ${zul.forms}, attacks ${zul.attacks}, diving ${zul.diving}; player at ${scope.player.coords} with ${scope.player.hitpoints}; " +
                 "damage taken by source: ${ZulrahDamageScript.story()}"
 
@@ -191,16 +199,35 @@ class ZulrahStrictRouteTest {
                 tails++
                 val stare = p.coords
                 val out = pick { it.chebyshevDistance(stare) >= 2 }
-                if (out != null) return walk(out)
-                tailHits++
+                if (out != null) {
+                    // No Attack click until it has landed: the click could walk them back into its 3x3.
+                    tailLandsAt = scope.mapClock.cycle + TAIL_LANDS
+                    return walk(out)
+                }
+                noTileForTail++
             }
             if (pending()) return true
+            if (scope.mapClock.cycle < tailLandsAt) return true
             val clouds = cloudTiles()
             if (p.coords in clouds) {
                 val out = pick { it !in clouds }
                 if (out != null) {
                     cloudSteps++
                     return walk(out)
+                }
+            }
+            // Strategies, Snakelings: "If you are hiding from Zulrah, it is best to use this time to kill the snakelings"
+            // (1 hitpoint each). While she is under, or her phase's attacks are spent, an Attack click on the nearest;
+            // one hit and the player's attack ends, so the fight's own click puts them back on her as she surfaces.
+            if (zul.diving || zul.spent) {
+                val snakeling = zul.snakelings.filter { it.isSlotAssigned && it.hitpoints > 0 }.minByOrNull { it.coords.chebyshevDistance(p.coords) }
+                if (snakeling != null) {
+                    if (onSnakeling !== snakeling || p.interaction == null) {
+                        scope.clickAttack(snakeling)
+                        onSnakeling = snakeling
+                        snakelingClicks++
+                    }
+                    return true
                 }
             }
             // Out of the bow's reach of her (she surfaced far off, or a cloud put the player there): the Attack click
@@ -226,7 +253,11 @@ class ZulrahStrictRouteTest {
             val p = scope.player.coords
             val free = island.filter { it !in clouds && !underHer(it) && also(it) }
             val order = compareBy<CoordGrid>({ gap(it) }, { it.chebyshevDistance(p) })
-            return free.filter { gap(it) <= reach() }.minWithOrNull(order) ?: free.minWithOrNull(order)
+            // In the bow's reach and in her sight from where she is (a pillar between and the Attack click walks the
+            // player back out, into her tail or a cloud: run 51914481648, ticks 222-240), then in reach, then any.
+            return free.filter { gap(it) <= reach() && script.sees(boss, it) }.minWithOrNull(order)
+                ?: free.filter { gap(it) <= reach() }.minWithOrNull(order)
+                ?: free.minWithOrNull(order)
         }
 
         /** The worn weapon's attack range (its attackrange param, as PlayerCommons reads it). */
@@ -280,6 +311,8 @@ class ZulrahStrictRouteTest {
             const val CLOUD_SIZE = 3
             const val MAGMA = "snakeboss_boss_melee"
             const val TANZANITE = "snakeboss_boss_magic"
+            /** From her tail's swing to its landing (specs/zulrah.toml land_ticks 5), and the tick after. */
+            const val TAIL_LANDS = 6
             /** Her spec's green magic, the Jad phase's other attack. */
             const val JAD_MAGIC = "magic"
             const val MAGIC_PRAYER = "protect_from_magic"
@@ -339,11 +372,6 @@ class ZulrahStrictRouteTest {
 internal const val ZULRAH_MULTI = "Zulrah"
 
 /**
- * Marks multiway.json's area for her shrine ([MultiwayJson]) tile by tile in the test world's area index, as the live
- * boot does from the cache (as AraxxorMultiwayScript: a tile that holds exactly multiway is left, anything else fails);
- * [multi] reads it back as the combat scripts do.
- */
-/**
  * What hurt the player on the route, by source: the npc's form (or none: venom) and the hit's type, each hit as it was
  * queued. Read for the route's story; it changes no hit. The modifier list is rebuilt with each test world.
  */
@@ -351,17 +379,32 @@ class ZulrahDamageScript @Inject constructor(private val npcs: NpcList) : Plugin
     override fun ScriptContext.startup() {
         taken.clear()
         counts.clear()
+        tailHits.set(0)
+        tailDamage.set(0)
         PlayerHitModifiers.register { _ ->
             val source = if (isFromNpc) sourceSlot?.let { npcs[it] }?.visType?.internalName ?: "npc gone" else "no npc"
             val key = "$source ${type.name.lowercase()}"
             taken.merge(key, damage, Int::plus)
             counts.merge(key, 1, Int::plus)
+            // Her tail: typeless from her magma form, 20-30 (a cloud's tick is 1-5, while it lingers into her red phase).
+            if (source == MAGMA_FORM && type == HitType.Typeless && damage >= TAIL_MIN) {
+                tailHits.incrementAndGet()
+                tailDamage.addAndGet(damage)
+            }
         }
     }
 
     companion object {
+        private const val MAGMA_FORM = "snakeboss_boss_melee"
+        /** specs/zulrah.toml's tail: damage 20-30. */
+        private const val TAIL_MIN = 20
         private val taken: MutableMap<String, Int> = ConcurrentHashMap()
         private val counts: MutableMap<String, Int> = ConcurrentHashMap()
+        private val tailHits = AtomicInteger()
+        private val tailDamage = AtomicInteger()
+
+        /** Her tails that hit the player: how many, and their damage. */
+        fun tails(): String = "${tailHits.get()} for ${tailDamage.get()}"
 
         /** e.g. "snakeboss_minion_melee melee 120 in 14 hits", the most first. */
         fun story(): String =
@@ -369,6 +412,11 @@ class ZulrahDamageScript @Inject constructor(private val npcs: NpcList) : Plugin
     }
 }
 
+/**
+ * Marks multiway.json's area for her shrine ([MultiwayJson]) tile by tile in the test world's area index, as the live
+ * boot does from the cache (as AraxxorMultiwayScript: a tile that holds exactly multiway is left, anything else fails);
+ * [multi] reads it back as the combat scripts do.
+ */
 class ZulrahMultiwayScript @Inject constructor(private val index: AreaIndex) : PluginScript() {
     override fun ScriptContext.startup() {
         val id = listOf(areas.multiway.id.toShort())
