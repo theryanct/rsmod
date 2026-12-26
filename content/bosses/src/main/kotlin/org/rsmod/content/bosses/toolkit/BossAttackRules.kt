@@ -956,7 +956,7 @@ public object BossAttackRules {
             "qte" to
                 setOf("interface", "model", "varbit", "fewest", "most", "window_ticks", "damage", "setup_script", "fade_script", "message", "escape_message", "fail_message"),
             "prayers_off" to setOf("message"),
-            "scatter_strikes" to setOf("count", "radius", "land_ticks", "damage", "spotanim", "style", "prayer_blocks", "stun_ticks"),
+            "scatter_strikes" to setOf("count", "radius", "land_ticks", "damage", "spotanim", "style", "prayer_blocks", "stun_ticks", AoeTarget.LANDS_AFTER_DEATH),
             "lasting_pool" to
                 setOf("loc", "delay_ticks", "ticks", "damage", "at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent", "loc_footprint"),
             "breakable_blocks" to setOf("npc", "count", "radius", "ticks", "heal", "message", "pool"),
