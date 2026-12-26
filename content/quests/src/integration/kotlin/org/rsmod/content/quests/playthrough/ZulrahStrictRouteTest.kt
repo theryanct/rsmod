@@ -351,8 +351,6 @@ class ZulrahStrictRouteTest {
             const val TANZANITE = "snakeboss_boss_magic"
             /** From her tail's swing to its landing (specs/zulrah.toml land_ticks 5), and the tick after. */
             const val TAIL_LANDS = 6
-            /** Her spec's green magic, the Jad phase's other attack. */
-            const val JAD_MAGIC = "magic"
             /** Her spec's green ranged, her serpentine form's and the Jad phase's other attack. */
             const val GREEN_RANGED = "ranged"
             const val MAGIC_PRAYER = "protect_from_magic"
