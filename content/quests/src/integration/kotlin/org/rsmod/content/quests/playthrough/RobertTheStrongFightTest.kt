@@ -26,6 +26,7 @@ import org.rsmod.game.entity.util.AnimListener
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /** Robert the Strong's fight (Wiki "Dragon Slayer II", spec robert_the_strong). The prayers_off key itself: BossToolkitKeysTest. */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -224,7 +225,51 @@ class RobertTheStrongFightTest {
                 println("ROBERT-FACE-ME\n" + trace.joinToString("\n"))
                 assertTrue(hidAt != null, "no strong arrow: $trace")
                 assertTrue(player.coords.chebyshevDistance(boss.coords) == 1, "the player at ${player.coords}, he at ${boss.coords}: $trace")
+                val flags = map[player.coords.x, player.coords.z, player.coords.level]
+                assertTrue(flags and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC) == 0, "landed on ${player.coords}, not a free tile (flags $flags): $trace")
                 assertTrue(Ds2Dream.FACE_ME in said, "his lines: $said")
+            }
+        }
+
+    /**
+     * The other side: a player who hides as he shouts and is back out in his sight before the window ends (8 ticks, as
+     * the chapter's fight steps out) stays where they stood, and he says nothing. Prints ROBERT-STEPPED-OUT.
+     */
+    @Test
+    fun GameTestState.`a player who steps out in time is not teleported`() =
+        FinaleHits.recorded { hits ->
+            val map = collision
+            inHisArena { boss ->
+                val said = sayings(boss)
+                var back: org.rsmod.map.CoordGrid? = null
+                val trace = ArrayList<String>()
+                for (tick in 1..140) {
+                    if (back == null && boss.interaction == null) boss.opPlayer2(player)
+                    player.setCurrentLevel(stats.hitpoints, 99)
+                    advance()
+                    trace += "$tick: he at ${boss.coords}, the player at ${player.coords}"
+                    if (back == null && STRONG_ARROW in hits.specials) {
+                        val stood = player.coords
+                        player.placeAt(RobertPillarHide.hideTile(RayCastValidator(map), map, boss.coords, player.coords))
+                        repeat(RobertPillarHide.AWAY_TICKS) {
+                            player.setCurrentLevel(stats.hitpoints, 99)
+                            advance()
+                        }
+                        player.placeAt(stood)
+                        back = stood
+                        trace += "he shouted; the player hid and is back on $stood"
+                        repeat(Ds2Dream.FACE_ME_TICKS) {
+                            player.setCurrentLevel(stats.hitpoints, 99)
+                            advance()
+                            trace += "after: he at ${boss.coords}, the player at ${player.coords}"
+                        }
+                        break
+                    }
+                }
+                println("ROBERT-STEPPED-OUT\n" + trace.joinToString("\n"))
+                assertTrue(back != null, "no strong arrow: $trace")
+                assertEquals(back, player.coords, "the player was moved: $trace")
+                assertTrue(Ds2Dream.FACE_ME !in said, "his lines: $said")
             }
         }
 

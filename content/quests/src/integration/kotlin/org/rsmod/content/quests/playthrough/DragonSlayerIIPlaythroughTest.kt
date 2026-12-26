@@ -391,7 +391,7 @@ class DragonSlayerIIPlaythroughTest {
                 expectState(DragonSlayerII.ROBERT)
                 talk("not_bob", at = DREAM_NOT_BOB)
                 expectHeard("Pass through the barrier and defeat the guardian.")
-                locOp("ds2_dream_barrier", "Pass-through", near = BARRIER, radius = 10)
+                // Kitted before the barrier (beyond it he is on the player at once, and a Wear click waits for his fight).
                 // The real fight: Protect from Missiles (his ranged max hit is 34, Wiki), sharks below half, and behind a
                 // pillar from his Strong Arrow (RobertPillarHide).
                 setCombatStats(CombatStats.END_GAME)
@@ -403,6 +403,7 @@ class DragonSlayerIIPlaythroughTest {
                     wear(obj)
                 }
                 give(ROBERT_KIT.food, 20)
+                locOp("ds2_dream_barrier", "Pass-through", near = BARRIER, radius = 10)
                 pray("protect_from_missiles")
                 server("Robert the Strong is beaten, hiding from his Strong Arrow") { _ ->
                     val scope = checkNotNull(world)

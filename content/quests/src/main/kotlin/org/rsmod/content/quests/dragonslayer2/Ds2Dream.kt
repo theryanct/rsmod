@@ -47,13 +47,13 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 import java.util.WeakHashMap
 
 /**
@@ -391,7 +391,8 @@ constructor(
     /**
      * Wiki "Dragon Slayer II": "If you do not run back out to fight him, Robert will teleport you back to him, telling you
      * to 'Face me you coward!', though it does not deal damage or have any other effect". The player his arrow was for,
-     * still in his arena and still out of his sight, lands on the free tile beside him nearest to where they hid.
+     * still in his arena and still out of his sight, lands on the free tile beside him nearest to where they hid (none free:
+     * no teleport).
      * Estimates: [FACE_ME_TICKS] after his shout (the Wiki gives no time), and the tile.
      */
     private fun faceMe(npc: Npc) {
@@ -401,11 +402,15 @@ constructor(
         if (!inArena(target.coords) || !bossHiddenFrom(lines, npc.coords, npc.visType.size, target.coords)) return
         val beside =
             (-1..1).flatMap { dx -> (-1..1).map { dz -> npc.coords.translate(dx, dz) } }
-                .filter { it != npc.coords && inArena(it) && !collision.isWalkBlocked(it) }
+                .filter { it != npc.coords && inArena(it) && free(it) }
                 .minByOrNull { it.chebyshevDistance(target.coords) } ?: return
         npc.say(FACE_ME)
         PathingEntityCommon.telejump(target, collision, beside)
     }
+
+    /** A tile a player may stand on: no wall and no loc (a pillar sets LOC, not BLOCK_WALK), as telejumpNear's. */
+    private fun free(c: CoordGrid): Boolean =
+        collision.isZoneValid(c) && collision[c.x, c.z, c.level] and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC) == 0
 
     /** His arena inside its invisible walls (the real map, read by a probe): the floor between x 1815-1833, z 5214-5232. */
     private fun inArena(c: CoordGrid): Boolean = c.level == ROBERT_AT.level && c.x in ARENA_X && c.z in ARENA_Z
