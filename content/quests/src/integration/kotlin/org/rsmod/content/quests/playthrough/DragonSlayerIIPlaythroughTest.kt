@@ -665,6 +665,18 @@ class DragonSlayerIIPlaythroughTest {
                 talk("raidquest_library_historian", at = ISTORIA, options = listOf("What is this place?", "What is this place?", "None"))
                 expectHeard("Here you'll find historical documents and texts from all eras of Great Kourend's history")
                 expectVarbit("ds2_zeah", 0)
+                // Imerominia's "Horologist?" in both lead-in sections (ds2_zeah 0 and 15): her standard talk answers it.
+                for (zeah in listOf(0, 15)) {
+                    setVarbit("ds2_zeah", zeah)
+                    talk(
+                        "raidquest_library_horologist",
+                        at = IMEROMINIA,
+                        options = listOf("Horologist? What does that mean?", "Horologist? What does that mean?", "Goodbye."),
+                    )
+                    expectHeard("Horology is the study and measurement of time.")
+                    expectVarbit("ds2_zeah", zeah)
+                }
+                setVarbit("ds2_zeah", 0)
                 setVarbit("ds2", DragonSlayerII.RECRUIT)
                 setVarbit("ds2_brundt", 1)
                 talk("viking_brundt_child", at = BRUNDT, options = listOf("Ask about a Seal of Passage."))
@@ -795,8 +807,11 @@ class DragonSlayerIIPlaythroughTest {
                 expectHeard("There's an old dungeon in the south east corner of the jungle.")
                 expectHeard("You're more than welcome, Bwana.")
                 expectVarbit("ds2_karam", Ds2Gujuo.ASKED)
-                talk("gujuo", options = listOf("I'm looking for an ancient temple.", "Okay, thanks for your help."))
+                // "Gujuo disappears...": he is gone until the bullroarer calls him again.
+                expectNpc("gujuo", MAZE_CAVE, radius = 12, present = false)
+                heldOp("bullroarer", "Swing", expectDialogue = true, options = listOf("I'm looking for an ancient temple.", "Okay, thanks for your help."))
                 expectHeard("Did you try that dungeon in the south east corner of the jungle, Bwana?")
+                expectNpc("gujuo", MAZE_CAVE, radius = 12, present = false)
                 expectVarbit("ds2_karam", Ds2Gujuo.ASKED)
             }
         )

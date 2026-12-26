@@ -1576,7 +1576,7 @@ constructor(
     private suspend fun ProtectedAccess.ds2TempleHint(npc: Npc): Boolean {
         val hint = org.rsmod.content.quests.dragonslayer2.Ds2Gujuo
         if (!hint.wants(player)) return false
-        with(hint) { talkGujuo(npc) }
+        with(hint) { talkGujuo(npc) { dismissGujuo() } }
         return true
     }
 

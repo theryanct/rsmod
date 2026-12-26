@@ -273,7 +273,8 @@ public object Ds2Gujuo {
     public fun wants(player: Player): Boolean =
         player.questState(DRAGON_SLAYER_II) in KEYS until KEY_FORGED && player.vars[Ds2MazeVarBits.karam] < Ds2Maze.PIECE
 
-    public suspend fun ProtectedAccess.talkGujuo(npc: Npc) {
+    /** [dismiss]: Legends' own removal of its bullroarer Gujuo, at the transcript's "Gujuo disappears..." box. */
+    public suspend fun ProtectedAccess.talkGujuo(npc: Npc, dismiss: () -> Unit) {
         val first = player.vars[Ds2MazeVarBits.karam] < ASKED
         val hooks =
             SimpleQuestHooks(
@@ -285,6 +286,13 @@ public object Ds2Gujuo {
                     ),
                 // Legends' own: shown only before the guild (Legends' Gujuo), so never by now.
                 visibility = mapOf("I've lost the totem pole you gave me." to { false }),
+                boxes =
+                    mapOf(
+                        "Gujuo disappears into the Kharazi Jungle as swiftly as he appeared." to {
+                            dismiss()
+                            false
+                        }
+                    ),
             )
         runQuestSection(npc, dialogue, if (first) "Talking to Gujuo" else "Talking to Gujuo again", hooks)
     }

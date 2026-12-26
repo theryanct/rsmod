@@ -692,6 +692,8 @@ when = ["state in 125..134", "var:ds2_zeah<15"]
 section = "Talking to Imerominia"
 
 [talk.options]
+# Her other topic: her own (standard) talk.
+"Horologist? What does that mean?" = ["hook:talk_elsewhere"]
 "Have you ever heard of Camorra?" = ["set_var:ds2_zeah=15"]
 
 [[talk]]
@@ -701,6 +703,9 @@ wants = ["state in 125..134", "var:ds2_zeah>=15", "var:ds2_zeah<20"]
 [[talk.rules]]
 when = ["state in 125..134", "var:ds2_zeah>=15", "var:ds2_zeah<20"]
 section = "Talking to Imerominia again"
+
+[talk.options]
+"Horologist? What does that mean?" = ["hook:talk_elsewhere"]
 
 [[talk]]
 npcs = ["shayzien_historian"]
