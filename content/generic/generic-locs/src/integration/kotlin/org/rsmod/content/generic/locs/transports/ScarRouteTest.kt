@@ -21,7 +21,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * The rows take a player where they say, and on the booted server's real map every landing walks on: the Catalytic
  * Guardian's landing to the stepping stones, past them to the camp's rowboat, the island's landing to its rowboat and to
  * the handholds; and each way back (the stones, the island's rowboat, the rift out to the Temple of the Eye). The
- * handholds stay shut while the Leviathan isn't built.
+ * island's handholds are the Leviathan's arena's (content/quests LeviathanRouteTest climbs them); its DT2-only
+ * north-eastern ones stay shut.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ScarRouteTest {
@@ -59,9 +60,9 @@ class ScarRouteTest {
     }
 
     @Test
-    fun GameTestState.`the handholds stay shut while the Leviathan isn't built`() =
+    fun GameTestState.`the DT2-only handholds stay shut`() =
         runGameTest(TransportFallback::class, ScarHandholds::class) {
-            for ((name, at, shape) in HANDHOLDS) {
+            for ((name, at, shape) in HANDHOLDS.filter { it.first.endsWith("exit") }) {
                 val type = findLocTypes { it.internalName == name }.first()
                 allocZoneCollision(at)
                 val loc = placeMapLoc(at, type, shape.first, shape.second)

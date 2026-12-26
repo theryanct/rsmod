@@ -712,6 +712,20 @@ public object Bosses {
                         "Her -2 flat armour makes every hit on her 2 higher; she is weak to slash.",
                     ),
             ),
+            BossDef(
+                index = 57,
+                display = "The Leviathan",
+                kcName = "the leviathan",
+                npcs = listOf("leviathan"),
+                // Its volleys mix magic, ranged and melee orbs; magic opens the first.
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Pray against each orb's colour: blue magic, green ranged, orange melee. Keep off the tiles beside the pool.",
+                        "Step off your tile as it roars: the debris on it stays for the rest of the fight.",
+                        "Cast a shadow spell to stun it, then hit its back from behind for a special; at 180 stand in the pathfinder's aura.",
+                    ),
+            ),
         )
 }
 
