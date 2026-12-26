@@ -527,6 +527,7 @@ class QuestSpecsTest {
         [[talk.rules]]
         when = ["state=0"]
         then = ["mes:Authored test line."]
+        section = "Talking to Mizgog"
         [[spawns]]
         key = "imp_a"
         npc = "imp"

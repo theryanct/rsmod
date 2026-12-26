@@ -177,6 +177,10 @@ constructor(
     public fun chasing(player: Player): List<String> =
         npcs.filter { inSquares(it.coords) && (it.interaction as? InteractionPlayer)?.target === player }.map { "${it.type.internalName}@${it.coords}" }
 
+    /** The grand ship's fight dragons alive on its deck, every player's (tests). */
+    public fun grandShipDragons(): List<Npc> =
+        npcs.filter { onGrandShip(it.coords) && it.isSlotAssigned && it.type.internalName in GRAND_SHIP_DRAGONS }
+
     public enum class Kind(private val seq: () -> SeqType) {
         Jump({ Ds2BattleSeqs.jump }),
         Stone({ Ds2BattleSeqs.stone }),
@@ -259,6 +263,10 @@ constructor(
                 in WAVE_ONE until WAVE_TWO -> ROUND_WAVE_ONE
                 else -> null
             }
+
+        /** The npcs of the grand ship's fights so far (dragon_slayer_ii.toml's [[spawns]] there). */
+        public val GRAND_SHIP_DRAGONS: Set<String> =
+            setOf("ds2_green_dragon", "ds2_blue_dragon", "ds2_black_dragon", "ds2_steel_dragon", "ds2_brut_red_dragon")
 
         public const val WAVE_ONE: Int = 190
         public const val WAVE_TWO: Int = 195

@@ -56,6 +56,10 @@ constructor(
         val falling = ArrayList<Falling>()
     }
 
+    init {
+        live = this
+    }
+
     private val bound = ArrayList<Bound>()
 
     // transient: a hazard's timers and what is falling, per Player object: a logout drops them, a login starts clean.
@@ -126,5 +130,10 @@ constructor(
                 if (hit.first > 0) player.queueHit(0, HitType.Typeless, hit.first)
             }
         }
+    }
+
+    public companion object {
+        /** The world's hazards (tests read what is falling). */
+        @Volatile public var live: QuestHazards? = null
     }
 }
