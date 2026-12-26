@@ -37,7 +37,7 @@ import org.rsmod.map.zone.ZoneKey
  * Ancient Magicks shadow spells (Wiki "Shadow Rush/Burst/Blitz/Barrage"): fixed max hits 14/18/24/28; each hit that
  * lands lowers the target's Attack by 10% (Rush, Burst) or 15% (Blitz, Barrage) of its base level, only while it is not
  * lowered already ("does not stack"). Burst and Barrage, in a multi-combat area, also hit every other attackable npc in
- * the 3x3 around the target, up to nine targets in all, each rolled on its own; they have no projectile. Runes,
+ * the 3x3 centred on the target's south-west tile, up to nine targets in all, each rolled on its own; they have no projectile. Runes,
  * levels and the spellbook come from the cache's spell data, as every combat spell's.
  *
  * Not built: the area hit on players (PvP); the Abyssal Sire's disorientation by Barrage.
@@ -101,6 +101,8 @@ class ShadowSpells @Inject constructor(private val eventBus: EventBus, private v
             }
             anim(anim)
             val spell: ObjType = attack.spell.obj
+            // Multi-combat is read where the caster stands, as our other combat reads it. This is our choice: the
+            // Wiki's trivia names the targets' zone instead.
             val targets = listOf(target) + if (area && target is Npc && mapMultiway()) others(target) else emptyList()
             for (each in targets) strike(each, attack, castResult, spell)
             manager.continueCombatIfAutocast(this, target)
@@ -157,7 +159,7 @@ class ShadowSpells @Inject constructor(private val eventBus: EventBus, private v
             return server to (server - 1) * 30
         }
 
-        /** The other attackable npcs in the 3x3 round [target]'s footprint, up to eight. */
+        /** The other attackable npcs in the 3x3 centred on [target]'s south-west tile, up to eight. */
         private fun ProtectedAccess.others(target: Npc): List<Npc> =
             npcRepo
                 .findAll(ZoneKey.from(target.coords), zoneRadius = 1)
@@ -167,12 +169,15 @@ class ShadowSpells @Inject constructor(private val eventBus: EventBus, private v
                 .take(AREA_TARGETS - 1)
                 .toList()
 
-        /** [other]'s footprint overlaps the square one tile out round [target]'s. */
+        /**
+         * [other]'s footprint overlaps the 3x3 centred on [target]'s south-west tile (Wiki Ancient Magicks and
+         * "Multicombat area": the 3x3 is the target's tile and the eight round it, whatever the target's size).
+         */
         private fun touches(target: Npc, other: Npc): Boolean {
             val x1 = target.coords.x - 1
             val z1 = target.coords.z - 1
-            val x2 = target.coords.x + target.size
-            val z2 = target.coords.z + target.size
+            val x2 = target.coords.x + 1
+            val z2 = target.coords.z + 1
             return other.coords.x <= x2 && other.coords.x + other.size - 1 >= x1 && other.coords.z <= z2 && other.coords.z + other.size - 1 >= z1
         }
 
