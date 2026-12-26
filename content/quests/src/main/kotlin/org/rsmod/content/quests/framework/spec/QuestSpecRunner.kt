@@ -34,6 +34,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.isQuestStarted
+import org.rsmod.content.quests.framework.onLocApLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questPoints
@@ -42,6 +43,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
@@ -101,6 +103,16 @@ public class QuestSpecHooks {
 
     /** Marks an [action] that takes the clicked loc. */
     public object ClickedLoc
+
+    internal val leaves = HashMap<String, (Player) -> Unit>()
+
+    /**
+     * A `[quest.leave_hooks]` clean-up hook ([QuestLeaveHooks]): run as a player in the stages the spec states for it
+     * logs out, logs in or dies. It only cleans up (frees a place, puts the player off it): it never sets a stage.
+     */
+    public fun leave(name: String, block: (Player) -> Unit) {
+        leaves[name] = block
+    }
 }
 
 /**
@@ -168,6 +180,19 @@ public fun locHookMisuse(spec: QuestSpec, hooks: QuestSpecHooks): String? {
 }
 
 /**
+ * The first mismatch of [spec]'s `[quest.leave_hooks]` and [hooks]' [QuestSpecHooks.leave] hooks, said as the bind's
+ * refusal: a leave hook with no function behind it, a function the spec doesn't name there, or a leave hook run as a
+ * `hook:` action or predicate (it is only ever called on a logout, a login or a death); null if none.
+ */
+public fun leaveHookMisuse(spec: QuestSpec, hooks: QuestSpecHooks): String? {
+    spec.leaveHooks.keys.firstOrNull { it !in hooks.leaves }?.let { return "leave hook '$it' has no leave(\"$it\") behind it" }
+    hooks.leaves.keys.firstOrNull { it !in spec.leaveHooks }?.let { return "leave(\"$it\") is not in [quest.leave_hooks]" }
+    // Every part of a spec is a data class, so its text holds each `hook:<name>` any rule, option or condition runs.
+    val used = Regex("hook:([a-z0-9_]+)").findAll(spec.toString()).map { it.groupValues[1] }.toSet()
+    return spec.leaveHooks.keys.firstOrNull { it in used }?.let { "leave hook '$it' is run as hook:$it: a leave hook only runs on leaving" }
+}
+
+/**
  * Runs a quest spec (QUEST_SCHEMA.md) for the quest's own script, its Kotlin anchor:
  * ```
  * override fun ScriptContext.startup() { with(spec) { bind(IMP_CATCHER, "imp_catcher", ImpCatcher::class.java) } }
@@ -192,6 +217,7 @@ constructor(
     private val questDrops: QuestDrops,
     private val diaries: AchievementDiaries,
     private val launcher: ProtectedAccessLauncher,
+    private val players: PlayerList,
 ) {
     /** One bound spec: the quest, its dialogue, its resolved obj sets and its hooks. */
     private class Bound(
@@ -227,12 +253,13 @@ constructor(
     ) {
         val spec = QuestSpecs.load(key)
         for (name in spec.hooks) {
-            if (name !in hooks.actions && name !in hooks.predicates && name !in hooks.locActions) {
+            if (name !in hooks.actions && name !in hooks.predicates && name !in hooks.locActions && name !in hooks.leaves) {
                 throw QuestSpecException("$key: hook '$name' is in [quest] hooks but the anchor registers none")
             }
         }
         // A loc hook needs the clicked loc: run from a talk, an npc or a held-item rule it would have none.
         locHookMisuse(spec, hooks)?.let { throw QuestSpecException("$key: $it") }
+        leaveHookMisuse(spec, hooks)?.let { throw QuestSpecException("$key: $it") }
         fun npcNamed(npcName: String): NpcType? = npcTypes.values.firstOrNull { it.internalName == npcName }
         fun speakerNpcs(names: Map<String, String>): Map<String, NpcType> = names.mapValues { (_, npcName) -> npcNamed(npcName)!! }
         // An npc no type has is refused just below, once the dialogue (the bound's) can be read too.
@@ -266,6 +293,11 @@ constructor(
         for (o in spec.itemSources.filterValues { it.kind == "drop" }.keys + spec.drops.map { it.obj }) {
             QuestDropItems.register(obj(o).id)
         }
+        for ((name, conditions) in spec.leaveHooks) {
+            val applies = { player: Player -> conditions.all { test(bound, player, it) } }
+            val block = hooks.leaves.getValue(name)
+            QuestLeaveHooks.register(QuestLeaveHooks.Entry(quest, name, applies) { player, _ -> block(player) })
+        }
         if (spec.journal.isNotEmpty()) {
             JournalStages.register(quest) { player ->
                 spec.journal.firstOrNull { rule -> rule.whenAll.all { test(bound, player, it) } }?.step
@@ -290,15 +322,17 @@ constructor(
             val type = npc(k.npc)
             onEvent<NpcKilledEvent> {
                 if (npc.type.id != type.id) return@onEvent
-                // Only the player who got the kill.
-                val player = hero
-                if (!k.whenAll.all { test(bound, player, it) }) return@onEvent
-                val lines = k.actions.filter { it.startsWith("section:") || it.startsWith("mes:") }
-                for (a in k.actions) if (a !in lines) killVar(bound, player, a)
-                if (lines.isNotEmpty()) {
-                    launcher.launch(player) {
-                        val hooks = SimpleQuestHooks(conditions = k.conditions.mapValues { (_, p) -> { test(bound, player, p) } })
-                        for (a in lines) act(bound, null, a, hooks)
+                // Only the player who got the kill; with share, everyone who damaged it and is still near.
+                val credited = if (k.share) sharers(npc) else listOf(hero)
+                for (player in credited) {
+                    if (!k.whenAll.all { test(bound, player, it) }) continue
+                    val lines = k.actions.filter { it.startsWith("section:") || it.startsWith("mes:") }
+                    for (a in k.actions) if (a !in lines) killVar(bound, player, a)
+                    if (lines.isNotEmpty()) {
+                        launcher.launch(player) {
+                            val hooks = SimpleQuestHooks(conditions = k.conditions.mapValues { (_, p) -> { test(bound, player, p) } })
+                            for (a in lines) act(bound, null, a, hooks)
+                        }
                     }
                 }
             }
@@ -335,6 +369,8 @@ constructor(
                 if (i.op != null && !onLocOpLabel(locTypes, loc, i.op) { atLoc(bound, it) { runRules(bound, rules, null) } }) {
                     throw QuestSpecException("$key: loc '${i.loc}' has no '${i.op}' op")
                 }
+                // v5 ext 10: the same op from up to ap tiles (line of sight), next to the walk-up bind.
+                if (i.ap != null && i.op != null) onLocApLabel(locTypes, loc, i.op, i.ap) { atLoc(bound, it) { runRules(bound, rules, null) } }
                 for (o in useObjs) onOpLocU(loc, o) { atLoc(bound, it.loc) { runRules(bound, rules, null) } }
             } else if (i.obj != null) {
                 // v4: an item used on a held item, in either order (the engine binds both).
@@ -353,6 +389,17 @@ constructor(
                 }
                 for (o in useObjs) onOpNpcU(npc, o) { runRules(bound, rules, it.npc) }
             }
+        }
+    }
+
+    /**
+     * `[[kills]] share` (v5 ext 10): the online players with hero points on [npc] (they damaged it), still on its level
+     * within [QuestSpecs.SHARE_RANGE] tiles, each once.
+     */
+    private fun sharers(npc: Npc): List<Player> {
+        val damaged = npc.heroPoints.toMutableList().filter { it.points > 0 }.map { it.uuid }.toSet()
+        return players.filter { p ->
+            p.uuid in damaged && p.coords.level == npc.coords.level && p.coords.chebyshevDistance(npc.coords) <= QuestSpecs.SHARE_RANGE
         }
     }
 

@@ -66,6 +66,12 @@ public data class QuestSpec(
      * one conversation). Optional: without it every non-player line is the talked-to npc's, as before.
      */
     val speakers: Map<String, String> = emptyMap(),
+    /**
+     * `[quest.leave_hooks]` (v5 extension, 12-26): `hook name = [stage conditions]`, clean-up hooks ([QuestSpecHooks.leave])
+     * run for a player in those stages as they log out, log in or die ([QuestLeaveHooks]): a place of the quest (a ship,
+     * a room) freed when its player leaves it without its own way out. Optional: without it nothing runs.
+     */
+    val leaveHooks: Map<String, List<String>> = emptyMap(),
 ) {
     public data class Pin(val value: Int, val reason: String)
 
@@ -170,6 +176,11 @@ public data class QuestSpec(
         val options: Map<String, List<String>>,
         /** `[interact.speakers]`: as a talk's own ([Talk.speakers]). */
         val speakers: Map<String, String> = emptyMap(),
+        /**
+         * `ap = <tiles>` (v5 extension 10, loc ops only): the op also runs from up to that many tiles away with line of
+         * sight, for a loc no tile beside it reaches (debris in water). The op's own walk-up stays bound too.
+         */
+        val ap: Int? = null,
     )
 
     public data class Spawn(
@@ -188,12 +199,16 @@ public data class QuestSpec(
      * `[[kills]]` (v5 extension 8): when the player who gets the kill (NpcKilledEvent's hero, nobody else) of [npc] (the
      * spawned type, a multinpc's base) meets [whenAll], [actions] run for them. Var actions run at once; `section` and
      * `mes` then run in a dialogue. A `set_state` here only moves the stage forward.
+     *
+     * [share] (v5 extension 10, off by default): every player who damaged it instead, who meets [whenAll] and is still
+     * within [SHARE_RANGE] tiles of it, each once.
      */
     public data class Kill(
         val npc: String,
         val whenAll: List<String>,
         val actions: List<String>,
         val conditions: Map<String, String>,
+        val share: Boolean = false,
     )
 
     public data class TalkRule(
@@ -300,15 +315,43 @@ public object QuestSpecs {
     /** The actions a `[[kills]]` rule may run: var writes (at once) and lines (then, in a dialogue). */
     public val KILL_ACTIONS: Set<String> = setOf("set_state", "set_flag", "clear_flag", "set_var", "add_var", "section", "mes")
 
+    /** The longest `[[interact]] ap` (v5 extension 10): about a ship's width, no farther than the engine's ap range. */
+    public const val MAX_AP: Int = 10
+
+    /** How near a `[[kills]] share` player must still be to the npc when it dies (v5 extension 10). */
+    public const val SHARE_RANGE: Int = 15
+
+    /** `[[interact]] ap`: a whole number of tiles in 1..[MAX_AP], on a loc op only; anything else is refused. */
+    private fun apTiles(it: Map<String, Any?>, errors: MutableList<String>): Int? {
+        if ("ap" !in it) return null
+        val raw = it["ap"]
+        val where = "[[interact]] ${it["loc"] ?: it["npc"] ?: it["obj"]}: ap"
+        val tiles = (raw as? Long)?.toInt() ?: (raw as? Int)
+        when {
+            tiles == null -> errors += "$where must be a whole number of tiles (got $raw)"
+            tiles !in 1..MAX_AP -> errors += "$where must be 1..$MAX_AP tiles (got $tiles)"
+            it["loc"] == null -> errors += "$where is for loc ops only"
+            it["op"] == null -> errors += "$where needs an op (it is that op from a distance)"
+        }
+        return tiles
+    }
+
+    /** `[[kills]] share`: true or false only. */
+    private fun shareFlag(it: Map<String, Any?>, errors: MutableList<String>): Boolean {
+        val raw = it["share"] ?: return false
+        if (raw !is Boolean) errors += "[[kills]] ${it["npc"]}: share must be true or false (got $raw)"
+        return raw == true
+    }
+
     /** Keys per table the loader reads; any other key there is not built yet. */
     private val BUILT_KEYS =
         mapOf(
-            "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks", "hook_states", "def_name"),
+            "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks", "hook_states", "def_name", "leave_hooks"),
             "requirements" to setOf("quests", "skills", "qp", "refuse", "combat"),
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
-            "kills" to setOf("npc", "when", "do", "conditions"),
+            "kills" to setOf("npc", "when", "do", "conditions", "share"),
             "rewards" to setOf("lines", "xp", "items", "choice"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
@@ -372,6 +415,7 @@ public object QuestSpecs {
                     conditions = t.conditions,
                     options = t.options,
                     speakers = t.speakers,
+                    ap = apTiles(it, errors),
                 )
             }
         val spawns =
@@ -396,6 +440,7 @@ public object QuestSpecs {
                     whenAll = it.strings("when"),
                     actions = it.strings("do"),
                     conditions = it.table("conditions").mapValues { (_, v) -> v.toString() },
+                    share = shareFlag(it, errors),
                 )
             }
         val rewards = data.table("rewards")
@@ -456,7 +501,9 @@ public object QuestSpecs {
                         QuestSpec.Pin((m["value"] as? Number)?.toInt() ?: -1, (m["reason"] as? String).orEmpty())
                     },
                 speakers = data.table("speakers").mapValues { (_, v) -> v.toString() },
+                leaveHooks = quest.table("leave_hooks").mapValues { (_, v) -> v.asStrings() },
             )
+        errors += leaveHookErrors(quest, spec)
         for ((v, pin) in spec.pins) {
             if (pin.reason.isBlank()) errors += "[specplayer] pin '$v' needs a reason"
             if (pin.value < 0) errors += "[specplayer] pin '$v' needs value = <n>"
@@ -467,6 +514,27 @@ public object QuestSpecs {
         errors += validateExpressions(spec)
         if (errors.isNotEmpty()) throw QuestSpecException("quest spec $key:\n  " + errors.joinToString("\n  "))
         return spec
+    }
+
+    /**
+     * `[quest.leave_hooks]`'s refusals: an empty table, a hook not in `[quest] hooks`, and a hook whose list is empty or
+     * holds anything but stage conditions (`state=..`, `state in a..b`, `state>=..`): it runs only for the stages it states.
+     */
+    private fun leaveHookErrors(quest: Map<String, Any?>, spec: QuestSpec): List<String> {
+        if ("leave_hooks" !in quest) return emptyList()
+        if (quest["leave_hooks"] !is Map<*, *>) return listOf("[quest] leave_hooks must be a table: hook name = [stage conditions]")
+        if (spec.leaveHooks.isEmpty()) return listOf("[quest] leave_hooks is empty: leave the key out")
+        val errors = ArrayList<String>()
+        for ((name, conditions) in spec.leaveHooks) {
+            val where = "[quest] leave_hooks.$name"
+            if (name !in spec.hooks) errors += "$where: no such hook in [quest] hooks"
+            if (conditions.isEmpty()) errors += "$where: an empty list (it needs the stages it runs in)"
+            for (c in conditions) {
+                val stage = c.substringBefore('=').substringBefore('<').substringBefore('>').substringBefore(' ').trim()
+                if (stage != "state") errors += "$where: '$c' is not a stage condition (state=.., state in a..b)"
+            }
+        }
+        return errors
     }
 
     /** `x1,z1,x2,z2[,level]` (corners inclusive, either order); null when malformed. */
@@ -680,6 +748,7 @@ public object QuestSpecs {
         for ((i, e) in spec.external.withIndex()) {
             if ((e.loc == null) == (e.npc == null)) errors += "external[$i]: needs exactly one of loc / npc"
         }
+        for ((name, conditions) in spec.leaveHooks) conditions.forEach { predicate(it, "quest.leave_hooks.$name") }
         for ((i, f) in spec.followers.withIndex()) f.whenAll.forEach { predicate(it, "followers[$i]") }
         for ((i, d) in spec.drops.withIndex()) d.whenAll.forEach { predicate(it, "drops[$i]") }
         for ((i, k) in spec.kills.withIndex()) {

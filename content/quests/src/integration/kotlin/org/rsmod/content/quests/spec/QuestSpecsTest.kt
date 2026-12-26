@@ -10,6 +10,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.spec.QuestSpec
 import org.rsmod.content.quests.framework.spec.QuestSpecException
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
+import org.rsmod.content.quests.framework.spec.leaveHookMisuse
 import org.rsmod.content.quests.framework.spec.locHookMisuse
 import org.rsmod.content.quests.framework.spec.rewriteMisuse
 import org.rsmod.content.quests.framework.spec.speakersMisuse
@@ -174,6 +175,58 @@ class QuestSpecsTest {
         // Registered as a plain action, the same name is no loc hook.
         val plain = QuestSpecHooks().apply { action("greet") {}; action("plinth") {} }
         assertEquals(null, locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:plinth"]""")), plain))
+    }
+
+    /**
+     * `[quest.leave_hooks]` is opt-in (none without the key), and refused at load for an empty table, a hook not in
+     * `[quest] hooks`, an empty list and a condition that isn't a stage; at bind for a hook with no `leave()` behind it,
+     * a `leave()` the key doesn't name, and a leave hook run as `hook:`.
+     */
+    @Test
+    fun `leave hooks are opt-in and refused when wrong`() {
+        fun spec(quest: String, talkThen: String = """["hook:greet"]""") =
+            """
+            schema_version = 5
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            $quest
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            when = ["state=0"]
+            then = $talkThen
+            """.trimIndent()
+        val hooks = """hooks = ["greet", "ashore"]"""
+        assertEquals(emptyMap<String, List<String>>(), QuestSpecs.parseText("x", spec("""hooks = ["greet"]""")).leaveHooks)
+        val good = QuestSpecs.parseText("x", spec("$hooks\nleave_hooks = { ashore = [\"state in 1..2\"] }"))
+        assertEquals(mapOf("ashore" to listOf("state in 1..2")), good.leaveHooks)
+        for ((quest, says) in listOf(
+            "$hooks\nleave_hooks = {}" to "leave_hooks is empty",
+            """hooks = ["greet"]""" + "\nleave_hooks = { ashore = [\"state=1\"] }" to "no such hook in [quest] hooks",
+            "$hooks\nleave_hooks = { ashore = [] }" to "an empty list",
+            "$hooks\nleave_hooks = { ashore = [\"carries:hammer\"] }" to "not a stage condition",
+            "$hooks\nleave_hooks = [\"ashore\"]" to "must be a table",
+        )) {
+            val error = assertThrows<QuestSpecException>(quest) { QuestSpecs.parseText("x", spec(quest)) }
+            assertTrue(says in error.message.orEmpty()) { "$quest: ${error.message}" }
+        }
+        val both = QuestSpecHooks().apply { action("greet") {}; leave("ashore") {} }
+        assertEquals(null, leaveHookMisuse(good, both))
+        val none = QuestSpecHooks().apply { action("greet") {}; action("ashore") {} }
+        assertEquals("leave hook 'ashore' has no leave(\"ashore\") behind it", leaveHookMisuse(good, none))
+        val extra = QuestSpecHooks().apply { action("greet") {}; leave("ashore") {}; leave("other") {} }
+        assertEquals("leave(\"other\") is not in [quest.leave_hooks]", leaveHookMisuse(good, extra))
+        val runAsAction = QuestSpecs.parseText("x", spec("$hooks\nleave_hooks = { ashore = [\"state=1\"] }", """["hook:ashore"]"""))
+        assertTrue(leaveHookMisuse(runAsAction, both).orEmpty().startsWith("leave hook 'ashore' is run as hook:ashore")) {
+            leaveHookMisuse(runAsAction, both).orEmpty()
+        }
     }
 
     /** A hand-in's then runs wherever its hand_in action runs (a talk too), so a loc hook there is refused as well. */
@@ -442,6 +495,38 @@ class QuestSpecsTest {
         bad("[[kills]]\nnpc = \"imp\"\nwhen = [\"nope:1\"]\ndo = [\"set_state:2\"]").let { assertTrue("is not built yet" in it) { it } }
         bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"set_var:imp\"]").let { assertTrue("needs set_var" in it) { it } }
         bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"set_state:2\"]\nhero = true").let { assertTrue("is not built yet" in it) { it } }
+    }
+
+    /** v5 extension 10: `share` is off unless set, true or false only. */
+    @Test
+    fun `kills share is off by default and must be true or false`() {
+        fun spec(extra: String) = v5Spec("""["not_started"]""", "[]") + "\n[[kills]]\nnpc = \"imp\"\nwhen = [\"state=1\"]\ndo = [\"set_state:2\"]\n$extra"
+        assertEquals(false, QuestSpecs.parseText("x", spec("")).kills.single().share)
+        assertEquals(true, QuestSpecs.parseText("x", spec("share = true")).kills.single().share)
+        assertEquals(false, QuestSpecs.parseText("x", spec("share = false")).kills.single().share)
+        val notBool = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec("share = \"yes\"")) }.message.orEmpty()
+        assertTrue("share must be true or false" in notBool) { notBool }
+    }
+
+    /** v5 extension 10: `ap` is a loc op's reach in whole tiles, 1..MAX_AP; anything else fails the load. */
+    @Test
+    fun `interact ap loads on a loc op and is refused otherwise`() {
+        fun spec(target: String, ap: String) =
+            v5Spec("""["not_started"]""", "[]") + "\n[[interact]]\n$target\nap = $ap\n[[interact.rules]]\nwhen = [\"state=1\"]\nthen = [\"mes:Authored test line.\"]"
+        val loc = "loc = \"fountain\"\nop = \"Search\""
+        assertEquals(3, QuestSpecs.parseText("x", spec(loc, "3")).interacts.single().ap)
+        assertEquals(QuestSpecs.MAX_AP, QuestSpecs.parseText("x", spec(loc, "${QuestSpecs.MAX_AP}")).interacts.single().ap)
+        assertEquals(null, QuestSpecs.parseText("x", v4Spec("loc = \"fountain\"\nop = \"Search\"")).interacts.single().ap)
+        fun bad(target: String, ap: String): String = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec(target, ap)) }.message.orEmpty()
+        mapOf(
+                (loc to "2.5") to "must be a whole number of tiles",
+                (loc to "\"3\"") to "must be a whole number of tiles",
+                (loc to "0") to "must be 1..${QuestSpecs.MAX_AP} tiles",
+                (loc to "${QuestSpecs.MAX_AP + 1}") to "must be 1..${QuestSpecs.MAX_AP} tiles",
+                ("npc = \"imp\"\nop = \"Attack\"" to "3") to "is for loc ops only",
+                ("loc = \"fountain\"\nuse = [\"spade\"]" to "3") to "needs an op",
+            )
+            .forEach { (case, want) -> bad(case.first, case.second).let { assertTrue(want in it) { "$case: $it" } } }
     }
 
     private fun v5Spec(whenAll: String, then: String): String =

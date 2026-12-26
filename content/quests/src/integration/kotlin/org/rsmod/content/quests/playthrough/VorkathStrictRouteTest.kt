@@ -30,7 +30,9 @@ import org.rsmod.content.bosses.vorkath.VorkathScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.dragonslayer2.Ds2Battle
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
+import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
@@ -224,6 +226,11 @@ class VorkathStrictRouteTest {
             (docks["unless"] as List<*>).map(::range),
             "the docks' talk yields while the quest wants him",
         )
+        assertEquals(
+            listOf("$QUEST ${DragonSlayerII.TO_THE_FLEET}..${Ds2Battle.ARRIVAL_SCENE}"),
+            (docks["unless_also"] as List<*>).map(::range),
+            "the docks' talk yields from the fleet's sailing until Galvek's arrival (Ds2Voyage's Torfinn)",
+        )
         val island = row("torfinn_ungael", "Talk-to")
         assertEquals(listOf("$QUEST ${DragonSlayerII.KEYS}..null"), (island["unless"] as List<*>).map(::range), "Ungael's talk yields from the keys")
         fun to(t: Map<String, Any?>): CoordGrid = (t["to"] as List<*>).map { (it as Number).toInt() }.let { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) }
@@ -255,6 +262,15 @@ class VorkathStrictRouteTest {
                         Triple(DragonSlayerII.KEYS, Ds2Ungael.TALKED, false),
                         Triple(DragonSlayerII.FORGE - 1, Ds2Ungael.DEFEATED, false),
                         Triple(DragonSlayerII.FORGE, Ds2Ungael.DEFEATED, true),
+                        Triple(DragonSlayerII.TO_THE_FLEET - 1, Ds2Ungael.DEFEATED, true),
+                        Triple(DragonSlayerII.TO_THE_FLEET, Ds2Ungael.DEFEATED, false),
+                        Triple(Ds2Voyage.GRAND_SHIP - 1, Ds2Ungael.DEFEATED, false),
+                        Triple(Ds2Voyage.GRAND_SHIP, Ds2Ungael.DEFEATED, false),
+                        Triple(Ds2Battle.ARRIVAL_SCENE - 1, Ds2Ungael.DEFEATED, false),
+                        Triple(Ds2Battle.ARRIVAL_SCENE, Ds2Ungael.DEFEATED, true),
+                        // Past the fleet (205 on) and the quest done: the boat's, as before the voyage was built.
+                        Triple(AFTER_GALVEK, Ds2Ungael.DEFEATED, true),
+                        Triple(DS2_COMPLETE, Ds2Ungael.DEFEATED, true),
                     )
                 for ((quest, frem, boat) in docks) {
                     setVarbit(QUEST, quest)
@@ -653,6 +669,9 @@ class VorkathStrictRouteTest {
         /** The quest's varbits the travel rows and the quest's claim on the chunks read. */
         const val FREM = "ds2_frem"
         const val QUEST = "ds2"
+        /** Quest Helper's ds2 past the fleet (the grand ship's fight won) and the cache's end state. */
+        const val AFTER_GALVEK = 205
+        const val DS2_COMPLETE = 215
         const val CHUNKS = "ungael_crater_entrance"
         const val BOAT = "ungael_boat"
         /** Noted: Feature.NotedDrops is on by default (PlayerFeatures), as for every player on the server. */

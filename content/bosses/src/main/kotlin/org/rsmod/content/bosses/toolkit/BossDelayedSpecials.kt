@@ -458,17 +458,22 @@ constructor(
         val damage = AoeTarget.range(params["damage"]) ?: return
         for (player in players) {
             if (run.spec.questBoss && player !== run.target) continue
+            if (BossArenas.passesOver(run.spec.key, player)) continue
             for (hit in AoeTarget.edgeHits(player.coords, landings, radius, damage, edge)) {
                 player.queueHit(npc, 0, HitType.Typeless, random.of(hit.first, hit.last))
             }
         }
     }
 
-    /** Everyone on [tiles]; a quest's boss hurts only the player whose boss he is ([target]). */
+    /**
+     * Everyone on [tiles]; a quest's boss hurts only the player whose boss he is ([target]), and none hurts a player his
+     * arena passes over ([BossArenas.passesOver]).
+     */
     private fun damagePlayersOn(npc: Npc, target: Player?, tiles: Set<CoordGrid>, p: PendingSpecial) {
         for (player in players) {
             if (player.coords !in tiles) continue
             if (p.spec.questBoss && player !== target) continue
+            if (BossArenas.passesOver(p.spec.key, player)) continue
             val damage = BossAttackRules.damage(p.resolved.params, player.statBase(stats.hitpoints)) ?: return
             player.queueHit(npc, 0, HitType.Typeless, random.of(damage.first, damage.last))
         }
