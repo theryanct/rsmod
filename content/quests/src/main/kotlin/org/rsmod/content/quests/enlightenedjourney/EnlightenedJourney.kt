@@ -285,11 +285,14 @@ constructor(
             (carries(EjObjs.structure) && candle) ||
                 (carries(EjObjs.papyrus) && carries(EjObjs.ball_of_wool) && candle)
         when {
-            carries(EjObjs.origami) -> {
-                runQuestSection(npc, dialogue, "Showing Auguste the finished origami balloon", speakers = speakers)
-                invDel(inv, EjObjs.origami, 1)
-                setState(FIRST_TEST)
-            }
+            // The balloon is shown: a chat closed part-way still counts it, once.
+            carries(EjObjs.origami) ->
+                commitOnClose({
+                    invDel(inv, EjObjs.origami, 1)
+                    setState(FIRST_TEST)
+                }) {
+                    runQuestSection(npc, dialogue, "Showing Auguste the finished origami balloon", speakers = speakers)
+                }
             EjObjs.dyed.any { carries(it.second) } -> origamiMenu(npc, "Giving Auguste a dyed origami balloon")
             canMake -> runQuestSection(npc, dialogue, WITH_MATERIALS, speakers = speakers)
             else ->
@@ -330,6 +333,7 @@ constructor(
     private suspend fun ProtectedAccess.secondTest(npc: Npc) {
         val papyrus = carries(EjObjs.papyrus, 2)
         val sack = carries(EjObjs.sack_of_potatoes)
+        var offered = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -338,13 +342,18 @@ constructor(
                         "If the player does not have potatoes or enough papyrus:" to { !papyrus && !sack },
                         "If the player does not have potatoes:" to { !sack },
                         "If the player does not have enough papyrus:" to { !papyrus },
-                    )
+                    ),
+                options = mapOf(HAVE_THEM to { offered = true }),
             )
-        runQuestSection(npc, dialogue, "Second experiment", hooks, speakers)
-        if (papyrus && sack) {
-            invDel(inv, EjObjs.papyrus, 2)
-            invDel(inv, EjObjs.sack_of_potatoes, 1)
-            setState(SECOND_TEST)
+        // Checked before the chat: once "Yes, I have them here." is picked, a close part-way still hands them in, once.
+        commitOnClose({
+            if (offered && papyrus && sack) {
+                invDel(inv, EjObjs.papyrus, 2)
+                invDel(inv, EjObjs.sack_of_potatoes, 1)
+                setState(SECOND_TEST)
+            }
+        }) {
+            runQuestSection(npc, dialogue, "Second experiment", hooks, speakers)
         }
     }
 
@@ -358,11 +367,15 @@ constructor(
                         "If there are not two open inventory spaces:" to { !room },
                     )
             )
-        runQuestSection(npc, dialogue, "Talking to him after the second experiment", hooks, speakers)
-        if (room) {
-            invAdd(inv, EjObjs.sapling)
-            invAdd(inv, EjObjs.apples)
-            setState(EXPEDITION)
+        // The room is checked before the chat, which has no choice: a close part-way still gives them, once.
+        commitOnClose({
+            if (room) {
+                invAdd(inv, EjObjs.sapling)
+                invAdd(inv, EjObjs.apples)
+                setState(EXPEDITION)
+            }
+        }) {
+            runQuestSection(npc, dialogue, "Talking to him after the second experiment", hooks, speakers)
         }
     }
 
@@ -627,15 +640,20 @@ constructor(
                         "If the player does not have 2 free inventory spaces:" to { !room },
                     )
             )
-        runQuestSection(npc, dialogue, "Talking to Auguste", hooks, speakers)
-        if (!room) return
-        invAdd(inv, EjObjs.bomber_jacket)
-        invAdd(inv, EjObjs.bomber_cap)
-        statAdvance(stats.crafting, CRAFTING_XP * xpMods.get(player, stats.crafting))
-        statAdvance(stats.farming, FARMING_XP * xpMods.get(player, stats.farming))
-        statAdvance(stats.woodcutting, WOODCUTTING_XP * xpMods.get(player, stats.woodcutting))
-        statAdvance(stats.firemaking, FIREMAKING_XP * xpMods.get(player, stats.firemaking))
-        completeQuest(ENLIGHTENED_JOURNEY)
+        // The room is checked before the chat, which has no choice: a close part-way still finishes the quest, once.
+        commitOnClose({
+            if (room) {
+                invAdd(inv, EjObjs.bomber_jacket)
+                invAdd(inv, EjObjs.bomber_cap)
+                statAdvance(stats.crafting, CRAFTING_XP * xpMods.get(player, stats.crafting))
+                statAdvance(stats.farming, FARMING_XP * xpMods.get(player, stats.farming))
+                statAdvance(stats.woodcutting, WOODCUTTING_XP * xpMods.get(player, stats.woodcutting))
+                statAdvance(stats.firemaking, FIREMAKING_XP * xpMods.get(player, stats.firemaking))
+                completeQuest(ENLIGHTENED_JOURNEY)
+            }
+        }) {
+            runQuestSection(npc, dialogue, "Talking to Auguste", hooks, speakers)
+        }
     }
 
     /* After the quest */
@@ -859,6 +877,7 @@ constructor(
             "Talking to Auguste with the required materials before making an origami balloon"
         private const val HOW_ORIGAMI = "How do you make the origami balloon?"
         private const val LOST_ITEMS = "I lost some items, what do I need again?"
+        private const val HAVE_THEM = "Yes, I have them here."
         private const val ALL_HANDED_IN = "If all the materials are finally handed in:"
         private const val LOST_SAPLING = "I have lost my willow sapling. Can I buy a replacement?"
         private const val YES = "Yes."
