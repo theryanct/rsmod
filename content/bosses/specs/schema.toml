@@ -110,6 +110,8 @@ transform = { type = "npc", source = "person" }
 attacks = { type = "list", source = "person" }
 on_enter = { type = "string", source = "person" }
 speed = { type = "int", source = "wiki" }
+at = { type = "list", source = "person" }
+reset_defence = { type = "bool", source = "wiki" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }

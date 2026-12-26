@@ -749,6 +749,14 @@ public object BossAttackRules {
                 }
             }
             if ("on_enter" in phase && phase["on_enter"] !is String) problems += "phase ${i + 1}: on_enter is a hook's name"
+            problems += phaseAtProblems(spec, i, phase)
+            // `reset_defence`: his Defence back to its base as he enters the phase. A first phase without a threshold starts the fight, at his own Defence.
+            if ("reset_defence" in phase) {
+                when {
+                    phase["reset_defence"] != true -> problems += "phase ${i + 1}: reset_defence is true or left out"
+                    i == 0 && "below_hp_percent" !in phase -> problems += "phase 1: reset_defence on his first phase changes nothing (a fight starts at his own Defence)"
+                }
+            }
             // `speed`: his plain attacks in the phase take it instead of their own (faster or slower); specials keep theirs.
             if ("speed" in phase) {
                 val speed = (phase["speed"] as? Number)?.toInt()
@@ -762,6 +770,23 @@ public object BossAttackRules {
             }
         }
         return problems
+    }
+
+    /**
+     * `at` of phase [i]: `[x, z, level]`, his south-west tile as he enters it. It needs an arena, and his footprint
+     * ([SpecNpc.size]) must touch the arena's box: he fights the players in it.
+     */
+    private fun phaseAtProblems(spec: BossSpec, i: Int, phase: Map<String, Any?>): List<String> {
+        if ("at" !in phase) return emptyList()
+        val at = (phase["at"] as? List<*>)?.map { it as? Number }
+        if (at == null || at.size != 3 || at.any { it == null }) return listOf("phase ${i + 1}: at is [x, z, level]")
+        val (x, z, level) = at.map { checkNotNull(it).toInt() }
+        val sw = spec.arena.southWest
+        val ne = spec.arena.northEast
+        if (sw == null || ne == null) return listOf("phase ${i + 1}: at needs an [arena] area")
+        val size = spec.npc.size.coerceAtLeast(1)
+        val touches = level == sw.level && x <= ne.x && x + size - 1 >= sw.x && z <= ne.z && z + size - 1 >= sw.z
+        return if (touches) emptyList() else listOf("phase ${i + 1}: at puts none of his tiles in the arena")
     }
 
     /** A special that the quest starts itself (`QuestBossFight.scene`). */
@@ -982,7 +1007,7 @@ public object BossAttackRules {
             "knockback" to setOf("tiles", "stun_ticks", "anim", "message", "unless_prayer"),
             "dash_strikes" to setOf("count_by_hp", "first_ticks", "land_ticks", "max_hit", "anim", "warn_spotanim", "strike_spotanim"),
             "sweeping_hazards" to
-                setOf("npc", "size", "paths", "steps", "windup_ticks", "windup_anim", "anim", "count_by_hp", "extra_percent", "extra_above", "extra_below", "max_hit", "prayer_blocks", "bleed"),
+                setOf("npc", "size", "paths", "steps", "windup_ticks", "windup_anim", "anim", "count_by_hp", "extra_percent", "extra_above", "extra_below", "max_hit", "prayer_blocks", "bleed", "min_hit", "style"),
             "gaze" to setOf("npc", "spread", "flight_ticks", "projectile", "style", "prayer_drain", "lock_ticks", "message", "locked_message"),
             "qte" to
                 setOf("interface", "model", "varbit", "fewest", "most", "window_ticks", "damage", "setup_script", "fade_script", "message", "escape_message", "fail_message"),

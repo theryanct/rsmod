@@ -256,6 +256,7 @@ constructor(
                 problems += "lasting_pool's below_hp_percent is from 1 to 99"
             }
         }
+        if (move.effect == "sweeping_hazards") problems += sweepProblems(p)
         if (move.effect == "entangle") {
             if (((p["ticks"] as? Number)?.toInt() ?: 0) < 1) problems += "entangle's ticks is a number from 1"
             if ("damage" in p && ((p["damage"] as? Number)?.toInt() ?: -1) < 0) problems += "entangle's damage is a number from 0"
@@ -655,14 +656,42 @@ constructor(
 
     private fun axeHit(npc: Npc, player: Player, p: Map<String, Any?>) {
         val max = (p["max_hit"] as? Number)?.toInt() ?: 0
-        val share = (p["prayer_blocks"] as? Number)?.toInt()
-        val modifier = share?.let { PartialPrayerHitModifier(it) } ?: SpecialStandardHitModifier
-        player.queueHit(npc, 1, HitType.Melee, random.of(0..max), modifier = modifier)
+        // Opt-in `min_hit`: a hit rolls from it (Galvek's tsunami, Mod Ash: "70-120 inclusive"). Without it, from 0.
+        val min = (p["min_hit"] as? Number)?.toInt() ?: 0
+        if (p["style"] == TYPELESS) {
+            // Opt-in `style = "typeless"`: no prayer stands in its way (a wave, not a weapon).
+            player.queueHit(npc, 1, HitType.Typeless, random.of(min..max))
+        } else {
+            val share = (p["prayer_blocks"] as? Number)?.toInt()
+            val modifier = share?.let { PartialPrayerHitModifier(it) } ?: SpecialStandardHitModifier
+            player.queueHit(npc, 1, HitType.Melee, random.of(min..max), modifier = modifier)
+        }
         val bleed = p["bleed"] as? Map<*, *> ?: return
         val damage = (bleed["damage"] as Number).toInt()
         val every = (bleed["every"] as Number).toInt()
         val ticks = (bleed["ticks"] as Number).toInt()
         addBleed(player, damage, every, ticks)
+    }
+
+    /**
+     * `sweeping_hazards`' opt-in keys: `min_hit` from 1 up to its `max_hit`; `style` only "typeless" (left out: the
+     * melee hit a prayer meets), which no prayer meets, so it can't go with `prayer_blocks`.
+     */
+    private fun sweepProblems(p: Map<String, Any?>): List<String> {
+        val problems = ArrayList<String>()
+        if ("min_hit" in p) {
+            val min = p["min_hit"] as? Number
+            val max = (p["max_hit"] as? Number)?.toInt()
+            when {
+                min == null || min.toDouble() != min.toInt().toDouble() || min.toInt() < 1 -> problems += "sweeping_hazards' min_hit is a number from 1"
+                max == null || min.toInt() > max -> problems += "sweeping_hazards' min_hit needs a max_hit at least as high"
+            }
+        }
+        if ("style" in p) {
+            if (p["style"] != TYPELESS) problems += "sweeping_hazards' style is \"typeless\" or left out"
+            else if ("prayer_blocks" in p) problems += "sweeping_hazards' typeless hit meets no prayer: prayer_blocks can't go with it"
+        }
+        return problems
     }
 
     /** A bleed on [player] from now (a new one takes the place of the one they had). */
@@ -902,6 +931,8 @@ constructor(
         /** The effects this script runs (BossSpecAttacks passes them on as [BossMoveEvent]s). */
         public val EFFECTS: Set<String> =
             setOf("dash_strikes", "sweeping_hazards", "gaze", "qte", "scatter_strikes", "lasting_pool", "breakable_blocks", "entangle")
+        /** `sweeping_hazards`' `style` that meets no prayer. */
+        private const val TYPELESS: String = "typeless"
         /** How far from him an entangle holds (his arena's reach; leaving the arena frees the player anyway). */
         private const val ENTANGLE_RANGE: Int = 64
         /** The effects whose count, damage and heal are [lo, hi] ranges (Amoxliatl's). */
