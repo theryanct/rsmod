@@ -1609,6 +1609,8 @@ class PlaythroughRunner(
                         at.x in step.coords.x - step.radius..step.coords.x + step.radius &&
                         at.z in step.coords.z - step.radius..step.coords.z + step.radius
                 }
+                // An npc the step must call or send away (a temp npc dismissed at the chat's end).
+                is PlaythroughStep.ExpectNpc -> (spawnedNear(step.npc, step.near, step.radius) != null) == step.present
                 else -> true
             }
         }
