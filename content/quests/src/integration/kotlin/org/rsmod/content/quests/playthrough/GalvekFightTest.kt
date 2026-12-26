@@ -402,13 +402,13 @@ class GalvekFightTest {
             val wave = heard.hits.filter { it.source == WAVE }
             println("GALVEK-WAVE-HIT column $column, the wave's ${wave.map { it.damage }}; all hits ${heard.hits}")
             check(wave.size == 1 && wave[0].damage in WAVE_MIN..WAVE_MAX) { "the wave's hits: $wave; all hits ${heard.hits}" }
-            // The Wiki's figure for each: his plain hits 28, a bomb 115 on its tile and 57 beside it, his dragonfire 121 (the infobox).
+            // The Wiki's figure for each: his plain hits 28, a bomb 115 on its tile and 57 beside it, his dragonfire 18 (the kit wears the anti-dragon shield: Dragonfire/Galvek).
             val wrong =
                 heard.hits.filter {
                     when (it.source) {
                         PLAIN -> it.damage > PLAIN_MAX
                         BOMB -> it.damage != BOMB_ON_MAX && it.damage != BOMB_BESIDE_MIN
-                        FIRE -> it.damage > DRAGONFIRE_MAX
+                        FIRE -> it.damage > SHIELDED_FIRE_MAX
                         WAVE -> false
                         // A typeless hit with no source of his: none in this phase.
                         else -> true
@@ -1522,9 +1522,10 @@ class GalvekFightTest {
         const val WAVE_MAX = 120
         /** Infobox: his ranged, magic and slash hit 28 at most. */
         const val PLAIN_MAX = 28
-        /** Dragon Slayer II: the bomb's fixed 115 on its tile; his dragonfire's 121 unprotected (the spec's max_hit, the infobox). */
+        /** Dragon Slayer II: the bomb's fixed 115 on its tile. */
         const val BOMB_ON_MAX = 115
-        const val DRAGONFIRE_MAX = 121
+        /** Wiki "Dragonfire/Galvek": his fire on a player with an anti-dragon shield, at most 18 (no antifire). */
+        const val SHIELDED_FIRE_MAX = 18
         /** A hit's source in the wave test. */
         const val PLAIN = "his plain attack"
         const val BOMB = "a bomb"
