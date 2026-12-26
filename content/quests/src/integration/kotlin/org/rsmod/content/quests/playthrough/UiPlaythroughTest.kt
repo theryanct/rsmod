@@ -240,6 +240,10 @@ class UiPlaythroughTest {
     fun GameTestState.`recruitment drive table's right statue with the chat closed counts`() =
         runPlaythroughWith(
             playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class, TempSpawnsScript::class) {
+                // Every roll 1 up to her room: Sir Tiffy's first room is Lady Table, and her statue layout is 1
+                // (rd_statue_multi_6 missing). A fill, not one pin each: each talk with her rolls a new layout (and
+                // shows it), so a re-done talk must roll the same one.
+                fillRandom(1)
                 talk("sir_amik_varze", at = AMIK, options = listOf("Yes."))
                 expectState(RecruitmentDrive.STARTED)
                 talk("rd_teleporter_guy", at = TIFFY, options = listOf("Yes, let's go!"))
@@ -255,15 +259,14 @@ class UiPlaythroughTest {
                 expectVarbit("rd_room2_complete", 1)
                 expectState(RecruitmentDrive.STARTED)
                 // On to the next room (1st of the six unsolved: Sir Spishyus).
+                clearPins()
+                pinRandom(0)
                 locOp("rd_room2_exitdoor", "Open", near = TABLE_ARRIVAL, radius = 16, expectDialogue = true)
                 expectNear(SPISHYUS_ARRIVAL, radius = 8)
             },
             {
                 complete(BLACK_KNIGHTS_FORTRESS)
                 complete(DRUIDIC_RITUAL)
-                random.next = 1 // Sir Tiffy's first room: Lady Table.
-                random.then = 1 // Her statue layout 1 (rd_statue_multi_6 missing).
-                random.then = 0 // After Lady Table: Sir Spishyus.
             },
         )
 
