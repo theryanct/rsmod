@@ -12,7 +12,7 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.events.NpcAttackHitEvent
-import org.rsmod.api.npc.events.NpcCombatEvents
+import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.npc.queueDeath
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
@@ -434,7 +434,7 @@ class GalvekFightTest {
                     npc.hitpoints = npc.baseHitpointsLvl * WIND_PERCENT / 100
                     with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
                     val typeless = ArrayList<Pair<Boolean, Int>>()
-                    scope.eventBus.subscribeUnbound(NpcCombatEvents.AnyImpact::class.java) {
+                    scope.eventBus.subscribeUnbound(NpcHitEvents.AnyImpact::class.java) {
                         if (this.npc === npc && hit.type == HitType.Typeless && hit.isFromPlayer) typeless += hit.isSecondaryObj(objs.spell_vengeance) to hit.damage
                     }
                     with(scope) { clickAttack(npc) }
@@ -605,6 +605,84 @@ class GalvekFightTest {
             }
             check(theirs.isEmpty()) { "the player hit him: $theirs" }
         }
+
+    /**
+     * No safe spot (the Wiki names none): from every deck tile where the player's crossbow hits him, in every phase, he
+     * attacks within his speed and a tick of the player's first hit. Tiles the crossbow can't hit him from are counted.
+     */
+    @Test
+    fun GameTestState.`from every tile the crossbow hits him from he attacks within his speed`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        val deck = fill(checkNotNull(realCollision()) { "no real collision loaded" }, LANDING)
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                into()
+                server("every deck tile, every phase") { player ->
+                    val scope = checkNotNull(world)
+                    val npc = galvek(scope)
+                    val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
+                    val f = checkNotNull(script.fightOf(npc)) { "no fight of his" }
+                    var his = -1
+                    var theirs = -1
+                    scope.eventBus.subscribeUnbound(NpcAttackHitEvent::class.java) { if (this.npc === npc) his = scope.mapClock.cycle }
+                    val silent = ArrayList<String>()
+                    var unhit = 0
+                    var checked = 0
+                    heardOnHim(npc, ArrayList()) {
+                        val previous = CombatHooks.listener
+                        CombatHooks.listener = Heard(previous) { target, hit -> if (target === npc && hit.isFromPlayer && theirs < 0) theirs = scope.mapClock.cycle }
+                        try {
+                            for ((phase, percent) in listOf(0 to FULL_PERCENT, 1 to WIND_PERCENT, 2 to WATER_PERCENT, 3 to EARTH_PERCENT)) {
+                                npc.hitpoints = npc.baseHitpointsLvl * percent / 100
+                                with(scope) { player.placeAt(BOW_FRONT) }
+                                with(scope) { clickAttack(npc) }
+                                var t = 0
+                                while (f.phase != phase && t++ < WAIT_TICKS) scope.advance()
+                                check(f.phase == phase) { "phase ${phase + 1} never began: phase ${f.phase + 1}" }
+                                for (tile in deck.sortedWith(compareBy({ it.z }, { it.x }))) {
+                                    if (tile.x in npc.coords.x until npc.coords.x + npc.size && tile.z in npc.coords.z until npc.coords.z + npc.size) continue
+                                    npc.hitpoints = npc.baseHitpointsLvl * percent / 100
+                                    with(scope) {
+                                        player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                                        player.clearInteraction()
+                                        player.placeAt(tile)
+                                    }
+                                    scope.advance()
+                                    // Stood there, not walking: the crossbow hits from here or the tile doesn't count.
+                                    theirs = -1
+                                    his = -1
+                                    val seen = BossSpecEngine.fired.size
+                                    with(scope) { clickAttack(npc) }
+                                    t = 0
+                                    while (theirs < 0 && player.coords == tile && t++ < SPEED * 2) scope.advance()
+                                    if (theirs < 0 || player.coords != tile) {
+                                        unhit++
+                                        continue
+                                    }
+                                    checked++
+                                    t = 0
+                                    fun attacked() = his >= theirs || BossSpecEngine.fired.drop(seen).any { it.startsWith("${GalvekScript.KEY}:") }
+                                    while (!attacked() && t++ < SPEED + 1) scope.advance()
+                                    if (!attacked()) {
+                                        silent += "phase ${phase + 1} at ${tile.x},${tile.z} (he at ${npc.coords.x},${npc.coords.z}, distance ${player.coords.chebyshevDistance(npc.coords)}, " +
+                                            "his interaction ${npc.interaction?.javaClass?.simpleName}, mode ${npc.mode}, delayed ${npc.isDelayed}, action delay ${npc.actionDelay - npc.currentMapClock})"
+                                    }
+                                }
+                            }
+                        } finally {
+                            CombatHooks.listener = previous
+                        }
+                    }
+                    println("GALVEK-EVERY-TILE checked $checked tiles over 4 phases, $unhit the crossbow didn't hit him from; silent ${silent.size}: ${silent.take(SILENT_SHOWN)}")
+                    check(checked > 0) { "no tile checked" }
+                    check(silent.isEmpty()) { "he didn't attack within ${SPEED + 1} ticks from ${silent.size} tiles: ${silent.take(SILENT_SHOWN)}" }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
 
     /** Typeless hits his fight queues on [player] while [block] runs (his bomb, his traps), by [CombatHooks.listener]. */
     private fun heard(player: Player, npc: Npc, into: MutableList<Int>, block: () -> Unit) {
@@ -808,6 +886,7 @@ class GalvekFightTest {
                         CombatHooks.listener = previous
                         println("GALVEK-FIGHT ${fight.result}; ${act.story()}")
                         println("GALVEK-HITS every hit of $BIG_HIT or more: ${act.allBigHits()}")
+                        println("GALVEK-SILENCES ${act.allSilences().size}: ${act.allSilences()}")
                     }
                     println("WON-FIGHT galvek phase 4: ${fight.result}; ${act.story()}")
                     val seen = BossSpecEngine.fired.filter { it.startsWith("${GalvekScript.KEY}:") }.map { it.substringAfter(':') }.toSet()
@@ -853,6 +932,11 @@ class GalvekFightTest {
         /** His last special and his last plain attack's style (the listener). */
         private var lastSpecial: String? = null
         private var lastStyle: String? = null
+        /** His silences of [SILENCE_TICKS] ticks or more, with the state of both. */
+        private val silences = ArrayList<String>()
+
+        fun allSilences(): List<String> = silences
+
         /** The tick his hitpoints first went below each threshold. */
         private val crossed = LinkedHashMap<Int, Int>()
         /** By phase (his fight's): the tick it began, his attacks in it, the player's hits on him and their damage. */
@@ -948,6 +1032,14 @@ class GalvekFightTest {
             ticks++
             lastTrapHits = f.trapHits
             val percent = boss.hitpoints * 100 / boss.baseHitpointsLvl.coerceAtLeast(1)
+            // A long silence of his: what both stood where, his interaction and delays, once per silence.
+            val lastAttack = attacks.lastOrNull() ?: 0
+            if (ticks - lastAttack == SILENCE_TICKS) {
+                silences += "t$ticks silent since t$lastAttack: player at ${p.coords.x},${p.coords.z} (interaction ${p.interaction?.javaClass?.simpleName}), " +
+                    "he at ${boss.coords.x},${boss.coords.z} size ${boss.size}, distance ${p.coords.chebyshevDistance(boss.coords)}, " +
+                    "his interaction ${boss.interaction?.javaClass?.simpleName}, mode ${boss.mode}, delayed ${boss.isDelayed}, " +
+                    "action delay ${boss.actionDelay - boss.currentMapClock}, limit ${BossAttackLimits.of(boss)}, phase ${f.phase + 1}, $percent%"
+            }
             for (below in GalvekFightTest.THRESHOLDS) if (percent < below && below !in crossed) crossed[below] = ticks
             if (BossSpecEngine.fired.size > firedSeen) {
                 val mine = BossSpecEngine.fired.drop(firedSeen).count { it.startsWith("${GalvekScript.KEY}:") }
@@ -1149,6 +1241,10 @@ class GalvekFightTest {
         /** A hit on the player this big goes into the fight's story, the last few of them. */
         const val BIG_HIT = 20
         const val BIG_HITS_SHOWN = 8
+        const val FULL_PERCENT = 100
+        /** Twice his speed without an attack of his: a silence worth logging. */
+        const val SILENCE_TICKS = 2 * SPEED
+        const val SILENT_SHOWN = 12
         /** The deck's inner tiles (a tile in from each edge of GalvekArenaTest's box). */
         val DECK_X_IN = 1627..1635
         val DECK_Z_IN = 5712..5731
