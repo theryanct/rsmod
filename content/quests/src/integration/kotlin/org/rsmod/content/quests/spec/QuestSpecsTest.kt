@@ -338,6 +338,31 @@ class QuestSpecsTest {
         bad("""["not_started"]""", """["hand_in:nope"]""").let { assertTrue("names no [[hand_ins]] key" in it) { it } }
     }
 
+    @Test
+    fun `kills load, and a bad one is refused`() {
+        fun spec(kill: String) = v5Spec("""["not_started"]""", "[]") + "\n" + kill.trimIndent()
+        val good =
+            """
+            [[kills]]
+            npc = "imp"
+            when = ["state=1"]
+            do = ["set_state:2", "set_flag:imp", "mes:The imp is dead."]
+            """
+        val kill = QuestSpecs.parseText("x", spec(good)).kills.single()
+        assertEquals("imp", kill.npc)
+        assertEquals(listOf("state=1"), kill.whenAll)
+        assertEquals(listOf("set_state:2", "set_flag:imp", "mes:The imp is dead."), kill.actions)
+        fun bad(kill: String): String = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec(kill)) }.message.orEmpty()
+        bad("[[kills]]\nwhen = []\ndo = [\"set_state:2\"]").let { assertTrue("needs npc" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = []").let { assertTrue("needs do" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"give:spade\"]").let { assertTrue("can't run on a kill" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"complete\"]").let { assertTrue("can't run on a kill" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"mes:x\", \"set_state:2\"]").let { assertTrue("go after the var actions" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = [\"nope:1\"]\ndo = [\"set_state:2\"]").let { assertTrue("is not built yet" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"set_var:imp\"]").let { assertTrue("needs set_var" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"set_state:2\"]\nhero = true").let { assertTrue("is not built yet" in it) { it } }
+    }
+
     private fun v5Spec(whenAll: String, then: String): String =
         """
         schema_version = 5

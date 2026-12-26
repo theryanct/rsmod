@@ -632,6 +632,25 @@ public object QuestSpecs {
         }
         for ((i, f) in spec.followers.withIndex()) f.whenAll.forEach { predicate(it, "followers[$i]") }
         for ((i, d) in spec.drops.withIndex()) d.whenAll.forEach { predicate(it, "drops[$i]") }
+        for ((i, k) in spec.kills.withIndex()) {
+            val where = "kills[$i]"
+            if (k.npc.isEmpty()) errors += "$where: needs npc"
+            if (k.actions.isEmpty()) errors += "$where: needs do"
+            k.whenAll.forEach { predicate(it, where) }
+            k.conditions.forEach { (text, p) -> predicate(p, "$where.conditions '$text'") }
+            for (a in k.actions) {
+                if (a.substringBefore(':') !in KILL_ACTIONS) {
+                    errors += "$where: '$a' can't run on a kill (only ${KILL_ACTIONS.sorted().joinToString()})"
+                } else {
+                    action(a, where)
+                }
+            }
+            // The lines come after the vars: a dialogue the player is too busy for is lost, the stage is not.
+            val firstLine = k.actions.indexOfFirst { it.startsWith("section:") || it.startsWith("mes:") }
+            if (firstLine >= 0 && k.actions.drop(firstLine).any { !it.startsWith("section:") && !it.startsWith("mes:") }) {
+                errors += "$where: section and mes go after the var actions"
+            }
+        }
         for ((i, sp) in spec.spawns.withIndex()) if (sp.at.size != 3) errors += "spawns[$i]: at needs [x, z, level]"
         val dupSpawns = spec.spawns.groupBy { it.key }.filter { it.value.size > 1 }.keys
         val dupFollowers = spec.followers.groupBy { it.key }.filter { it.value.size > 1 }.keys

@@ -2,15 +2,18 @@ package org.rsmod.content.quests.framework.spec
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.invs
+import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.QuestDropItems
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
@@ -96,6 +99,7 @@ constructor(
     private val tempSpawns: TempSpawns,
     private val questDrops: QuestDrops,
     private val diaries: AchievementDiaries,
+    private val launcher: ProtectedAccessLauncher,
 ) {
     /** One bound spec: the quest, its dialogue, its resolved obj sets and its hooks. */
     private class Bound(
@@ -192,6 +196,23 @@ constructor(
         }
         for (d in spec.drops) {
             questDrops.register(npc(d.npc), obj(d.obj), { player -> d.whenAll.all { test(bound, player, it) } }, d.count)
+        }
+        for (k in spec.kills) {
+            val type = npc(k.npc)
+            onEvent<NpcKilledEvent> {
+                if (npc.type.id != type.id) return@onEvent
+                // Only the player who got the kill.
+                val player = hero
+                if (!k.whenAll.all { test(bound, player, it) }) return@onEvent
+                val lines = k.actions.filter { it.startsWith("section:") || it.startsWith("mes:") }
+                for (a in k.actions) if (a !in lines) killVar(bound, player, a)
+                if (lines.isNotEmpty()) {
+                    launcher.launch(player) {
+                        val hooks = SimpleQuestHooks(conditions = k.conditions.mapValues { (_, p) -> { test(bound, player, p) } })
+                        for (a in lines) act(bound, null, a, hooks)
+                    }
+                }
+            }
         }
         for (talk in spec.talks) {
             val rules = Rules(talk.rules, talk.conditions, talk.options, talk.visible)
@@ -528,6 +549,22 @@ constructor(
             else -> throw QuestSpecException("${bound.spec.key}: action '$expr' is not built")
         }
         return true
+    }
+
+    /** A `[[kills]]` var action, for the hero at once (no dialogue needed): a `set_state` only moves the stage forward. */
+    private fun killVar(bound: Bound, player: Player, expr: String) {
+        val arg = expr.substringAfter(':', "")
+        when (expr.substringBefore(':')) {
+            "set_state" -> if (player.questState(bound.quest) < arg.toInt()) player.setQuestState(bound.quest, arg.toInt())
+            "set_flag" -> writeVar(player, arg, 1)
+            "clear_flag" -> writeVar(player, arg, 0)
+            "set_var" -> writeVar(player, arg.substringBefore('='), arg.substringAfter('=').toInt())
+            "add_var" -> {
+                val name = arg.takeWhile { it != '+' && it != '-' }
+                writeVar(player, name, readVar(player, name) + arg.removePrefix(name).toInt())
+            }
+            else -> throw QuestSpecException("${bound.spec.key}: action '$expr' can't run on a kill")
+        }
     }
 
     /** A var by name: varbit first (most quest flags), then varp. */
