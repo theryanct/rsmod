@@ -182,6 +182,9 @@ One block per npc group: `npcs = [...]` (cache; every multinpc child that carrie
   - `until = "<line>"` (2026-12-26): run `section` up to and including this line, then stop: a scene that
     breaks part-way (a teleport, a new place), its rest picked up by a later talk's `from`. The line must be
     one of the section's own (top-level) lines, said once; not with `from`, and only on a rule with `section`.
+  - `before = [...]` (2026-12-26): actions run before `section`: where the chat happens (a teleport into
+    the scene's room). Only `tele`, `spawn`, `despawn` and `mes` (nothing a closed chat could lose), and
+    only on a rule with `section`.
   - `authored = { mood = "happy", text = "..." }`: a line the Wiki has none for, instead of
     `section` (`# Authored (not Wiki).`). Only for post-quest chatter.
 - `[talk.conditions]`: transcript `cond` text → predicate (the dialogue's branch lines).
@@ -190,6 +193,7 @@ One block per npc group: `npcs = [...]` (cache; every multinpc child that carrie
 - `[talk.speakers]` (2026-12-26): `<transcript speaker> = "<npc>"` for this talk's sections only, over the
   quest's `[speakers]`: a scene whose people are other npcs of the same names (the vault's Dallas, the
   Varrock meeting's leaders). Each npc must exist and each name must say a line (the bind fails).
+  `[interact.speakers]` is the same for an `[[interact]]` (a scene that starts at a door).
 
 ## `[speakers]` (v5 extension 6, 2026-12-22)
 
@@ -310,4 +314,5 @@ symbols are on different decks).
   hooks `rewrite("[token]")` (a transcript placeholder; bind fails on a token in no line) and `action("name", ClickedLoc)` (an action
   that takes the clicked loc; bind fails when one runs from anything but an `[[interact]]` loc rule). Talk rules' `until`
   (stop a section after one of its own lines; refused on no or two matches, inside a menu, with `from` or without a
-  section) and `[talk.speakers]` (one talk's own chatheads over `[speakers]`).
+  section), `before` (tele/spawn/despawn/mes ahead of the section) and `[talk.speakers]` / `[interact.speakers]` (one
+  talk's or interact's own chatheads over `[speakers]`).

@@ -28,6 +28,7 @@ import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.BLOCKAGE
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Ds2Release
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.MapFind
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -36,6 +37,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
+import org.rsmod.content.quests.fremenniktrials.fremennikName
 import org.rsmod.content.quests.ghostsahoy.GaObjs
 import org.rsmod.content.quests.totc.BobSearches
 import org.rsmod.content.skills.mining.scripts.Mining
@@ -113,6 +115,13 @@ constructor(
             // Reforging the key: the forge burns once all three dragon heads are lit (Ds2Forge.kt).
             predicate("forge_lit") { Ds2Forge.forgeLit(it) }
             action("remake_key") { remakeKey() }
+            // A World United: Song of the Elves isn't built, so it's always King Lathas; the Fremennik name is Trials'.
+            rewrite("[Lathas/Thoros]") { "Lathas" }
+            rewrite("[Fremennik name]") { it.fremennikName }
+            // A leader's other topics ("Talk about something else.", "Ask about a Seal of Passage."...): their own talk.
+            action("talk_elsewhere") { npc -> if (npc != null) with(QuestTalk) { talkDefault(npc, npc.type) } }
+            // Authored (not Wiki): the dining room is private until the meeting.
+            action("dining_locked") { mesbox("The door is locked.") }
         }
 
     /* Reforging the key */

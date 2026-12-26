@@ -119,6 +119,19 @@ class QuestSpecResumeTest {
     }
 
     @Test
+    fun `before takes where the chat happens, and only with a section`() {
+        val ok = spec("$twins\nbefore = [\"tele:3222,3480,0\", \"mes:You enter.\"]")
+        assertEquals(listOf("tele:3222,3480,0", "mes:You enter."), ok.talks.single().rules.single().before)
+        // A stage move or an item before the chat could be lost by closing it: refused.
+        for (bad in listOf("set_state:30", "give:coins", "take:coins", "hook:x", "section:Talking to the Tullus twins (2)")) {
+            val error = assertThrows<QuestSpecException>(bad) { spec("$twins\nbefore = [\"$bad\"]") }
+            assertTrue("before '$bad': only" in error.message.orEmpty()) { error.message.orEmpty() }
+        }
+        val bare = assertThrows<QuestSpecException> { spec("then = [\"set_state:34\"]\nbefore = [\"tele:3222,3480,0\"]") }
+        assertTrue("before needs a section" in bare.message.orEmpty()) { bare.message.orEmpty() }
+    }
+
+    @Test
     fun `until stops the section after its line`() {
         val texts = dialogue.until("Talking to the Tullus twins (2)", "You killed him!").mapNotNull { (it as? QuestDialogue.Node.Line)?.text }
         assertEquals("You killed him!", texts.last())

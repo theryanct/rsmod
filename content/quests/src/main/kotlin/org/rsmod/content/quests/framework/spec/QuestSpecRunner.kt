@@ -196,7 +196,8 @@ constructor(
         val speakers = speakerNpcs("[speakers]", spec.speakers)
         val bound = Bound(quest, spec, anchor, spec.items.mapValues { (_, names) -> names.map(::obj) }, hooks, speakers)
         val talkSpeakers = spec.talks.map { speakerNpcs("[talk.speakers]", it.speakers) }
-        val named = speakers.keys + spec.talks.flatMap { it.speakers.keys }
+        val interactSpeakers = spec.interacts.map { speakerNpcs("[interact.speakers]", it.speakers) }
+        val named = speakers.keys + spec.talks.flatMap { it.speakers.keys } + spec.interacts.flatMap { it.speakers.keys }
         if (named.isNotEmpty()) {
             val said = HashSet<String>()
             fun walk(nodes: List<QuestDialogue.Node>) {
@@ -309,8 +310,8 @@ constructor(
                 with(HandIns) { useOnTalk(npc, useObjs) { runRules(bound, rules, it) } }
             }
         }
-        for (i in spec.interacts) {
-            val rules = Rules(i.rules, i.conditions, i.options, emptyMap(), bound.speakers)
+        for ((n, i) in spec.interacts.withIndex()) {
+            val rules = Rules(i.rules, i.conditions, i.options, emptyMap(), bound.speakers + interactSpeakers[n])
             val useObjs = i.use.flatMap { bound.sets[it] ?: listOf(obj(it)) }
             if (i.loc != null) {
                 val loc = loc(i.loc)
@@ -393,6 +394,8 @@ constructor(
             )
         val authored = rule.authored
         val section = rule.section
+        // Opt-in: where the chat happens (a teleport into the scene's room), before its section.
+        if (!runActions(bound, npc, rule.before, hooks)) return
         try {
             if (authored != null && npc != null) {
                 startDialogue(npc) {

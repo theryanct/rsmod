@@ -17,7 +17,7 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
 # (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135).
@@ -1156,6 +1156,410 @@ then = ["set_state:155", "despawn:ds2_bob_escaped", "despawn:ds2_jardric_escaped
 "Mysterious Voice" = "zorgoth_cutscene"
 "Dragonkin" = "zorgoth_cutscene"
 "Zorgoth" = "zorgoth_vault"
+
+
+# A World United (ds2 155 -> 170): King Roald sends you to the other leaders (160); Sir Amik Varze, King Lathas and
+# Brundt each agree (ds2_amik / ds2_lathas / ds2_brundt 1); with all three (161) Bob and Jardric wait by Varrock
+# Castle's dining room; the meeting there (Ryan's call: dialogue + teleports) to Bob's word outside (165); Bob outside:
+# Galvek must die, to the fleet (170). Bob's and Jardric's spots are Quest Helper's (3222,3476); Jardric's is authored.
+
+[[spawns]]
+key = "ds2_bob_varrock"
+npc = "death_growncat_black_child"
+at = [3222, 3476, 0]
+lifetime = 6000
+
+[[spawns]]
+key = "ds2_jardric_varrock"
+npc = "jardric_lithkren"
+at = [3224, 3476, 0]
+lifetime = 6000
+
+[[talk]]
+npcs = ["king_roald"]
+wants = ["state=155"]
+
+[[talk.rules]]
+when = ["state=155"]
+section = "Talking to King Roald"
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+"Talk about the dragon threat." = ["set_state:160"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["king_roald"]
+wants = ["state=160"]
+
+[[talk.rules]]
+when = ["state=160"]
+section = "Talking to King Roald again"
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["king_roald"]
+wants = ["state in 161..164"]
+
+[[talk.rules]]
+when = ["state in 161..164"]
+section = "Talking to King Roald after gathering the leaders"
+# Bob and Jardric by the dining room (temp npcs: a relog brings them back on this talk).
+then = ["spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"]
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["sir_amik_varze"]
+wants = ["state in 160..164"]
+
+[[talk.rules]]
+when = ["state=160", "var:ds2_amik=0"]
+section = "Talking to Sir Amik Varze"
+after = [{ if = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"], do = ["set_state:161", "spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"] }]
+
+[[talk.rules]]
+when = ["state in 160..164"]
+section = "Talking to Sir Amik Varze again"
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+"Talk about the dragon threat." = ["set_var:ds2_amik=1"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["kinglathas_vis"]
+wants = ["state=160", "var:ds2_lathas=0"]
+
+[[talk.rules]]
+when = ["state=160", "var:ds2_lathas=0"]
+section = "King Lathas"
+after = [{ if = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"], do = ["set_state:161", "spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"] }]
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+"Talk about the dragon threat." = ["set_var:ds2_lathas=1"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["viking_brundt_child"]
+wants = ["state in 160..164"]
+
+[[talk.rules]]
+when = ["state=160", "var:ds2_brundt=0"]
+section = "Brundt the Chieftain"
+after = [{ if = ["state=160", "var:ds2_amik=1", "var:ds2_lathas=1", "var:ds2_brundt=1"], do = ["set_state:161", "spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"] }]
+
+[[talk.rules]]
+when = ["state in 160..164"]
+section = "Talking to Brundt the Chieftain again"
+
+[talk.options]
+# A leader's other topics: their own talk.
+"Talk about something else." = ["hook:talk_elsewhere"]
+"Ask about a Seal of Passage." = ["hook:talk_elsewhere"]
+"Ask about the mountain camp." = ["hook:talk_elsewhere"]
+"Ask about V's Shield." = ["hook:talk_elsewhere"]
+"Ask about anything else." = ["hook:talk_elsewhere"]
+"Ask about the dragon threat." = ["set_var:ds2_brundt=1"]
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["death_growncat_black_child"]
+wants = ["state in 161..169"]
+
+[[talk.rules]]
+# Outside after the meeting: the scene goes on from Bob's word (from); Galvek must die, to the fleet.
+when = ["state=165"]
+section = "Meeting Between Leaders"
+from = "Hello, Bob."
+then = ["set_state:170", "despawn:ds2_bob_varrock"]
+
+[[talk.rules]]
+when = ["state in 161..169"]
+section = "Talking to Bob before the meeting"
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[talk]]
+npcs = ["jardric_lithkren"]
+wants = ["state in 161..164"]
+
+[[talk.rules]]
+when = ["state in 161..164"]
+section = "Talking to Jardric before the meeting"
+
+[talk.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
+
+[[interact]]
+loc = "ds2_varrock_door"
+op = "Open"
+
+# The meeting, in the dining room, to Bob's "Could I have a word with you outside" (until); then outside.
+[[interact.rules]]
+when = ["state=161"]
+before = ["tele:3222,3480,0"]
+section = "Meeting Between Leaders"
+until = "Could I have a word with you outside, {player}? There's something we need to discuss."
+then = ["set_state:165", "despawn:ds2_jardric_varrock", "tele:3222,3478,0", "spawn:ds2_bob_varrock"]
+
+[[interact.rules]]
+when = ["state>=0"]
+then = ["hook:dining_locked"]
+
+[interact.conditions]
+# Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never hold (King Lathas, not
+# Thoros), and nobody is exiled.
+"If the player has not completed Darkness of Hallowvale:" = "state>=0"
+"If the player has completed Darkness of Hallowvale:" = "state<0"
+"If the player has completed Regicide but has not completed Song of the Elves:" = "quest:Regicide"
+"If the player has not completed Song of the Elves:" = "state>=0"
+"If the player has completed Song of the Elves:" = "state<0"
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[interact.speakers]
+# The leaders' scene chatheads (as the scene showed them): the meeting's npcs, and its Jardric.
+"King Roald" = "ds2_meeting_king_roald"
+"Aeonisig Raispher" = "ds2_meeting_aeonisig_raispher"
+"Sir Amik Varze" = "ds2_meeting_sir_amik_varze"
+"King Lathas" = "ds2_meeting_king_lathas"
+"King Lathas/Thoros" = "ds2_meeting_king_lathas"
+"King Thoros" = "ds2_meeting_king_thoros"
+"King Arthur" = "ds2_meeting_king_arthur"
+"Sir Tiffy Cashien" = "ds2_meeting_sir_tiffy_cashien"
+"Denulth" = "ds2_meeting_denulth"
+"Oneiromancer" = "ds2_meeting_oneiromancer"
+"Brundt the Chieftain" = "ds2_meeting_brundt"
+"Jardric" = "ds2_meeting_jardric"
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).

@@ -168,6 +168,8 @@ public data class QuestSpec(
         val rules: List<TalkRule>,
         val conditions: Map<String, String>,
         val options: Map<String, List<String>>,
+        /** `[interact.speakers]`: as a talk's own ([Talk.speakers]). */
+        val speakers: Map<String, String> = emptyMap(),
     )
 
     public data class Spawn(
@@ -216,6 +218,11 @@ public data class QuestSpec(
          * with [from].
          */
         val until: String? = null,
+        /**
+         * Opt-in: actions run before [section] (where the chat happens: a teleport into a scene's room). Only
+         * [BEFORE_ACTIONS], and only on a rule with [section]; the loader refuses anything else.
+         */
+        val before: List<String> = emptyList(),
     )
 
     public data class After(val ifAll: List<String>, val actions: List<String>)
@@ -286,6 +293,9 @@ public object QuestSpecs {
             "spawns", "followers", "drops", "rewards", "test", "hand_ins", "external", "item_sources", "specplayer",
             "speakers", "kills",
         )
+
+    /** The actions a rule's `before` may run: where the chat happens, nothing a closed chat could lose. */
+    public val BEFORE_ACTIONS: Set<String> = setOf("tele", "spawn", "despawn", "mes")
 
     /** The actions a `[[kills]]` rule may run: var writes (at once) and lines (then, in a dialogue). */
     public val KILL_ACTIONS: Set<String> = setOf("set_state", "set_flag", "clear_flag", "set_var", "add_var", "section", "mes")
@@ -361,6 +371,7 @@ public object QuestSpecs {
                     rules = t.rules,
                     conditions = t.conditions,
                     options = t.options,
+                    speakers = t.speakers,
                 )
             }
         val spawns =
@@ -500,6 +511,7 @@ public object QuestSpecs {
                     marks = marks,
                     from = r["from"] as? String,
                     until = r["until"] as? String,
+                    before = r.strings("before"),
                 )
             }
         if ("wants" in t && (t["wants"] !is List<*> || t.strings("wants").isEmpty())) {
@@ -608,6 +620,14 @@ public object QuestSpecs {
                     errors += "$where: marks, from and until need a section"
                 }
                 if (rule.from != null && rule.until != null) errors += "$where: from and until both set (not built)"
+                if (rule.before.isNotEmpty() && rule.section == null) errors += "$where: before needs a section"
+                for (a in rule.before) {
+                    if (a.substringBefore(':') !in BEFORE_ACTIONS) {
+                        errors += "$where: before '$a': only ${BEFORE_ACTIONS.sorted()} (where the chat happens, nothing it could lose)"
+                    } else {
+                        action(a, "$where.before")
+                    }
+                }
                 for ((line, actions) in rule.marks) {
                     if (actions.isEmpty() || actions.any { !Regex("set_state:\\d+").matches(it) }) {
                         errors += "$where: marks '$line' may only set_state:<n> (a resume point moves the stage, nothing else)"

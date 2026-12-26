@@ -627,9 +627,15 @@ class DragonSlayerIIPlaythroughTest {
                 expectHeard("It's not the dragons I'm worried about")
                 locOp("ds2_varrock_door", "Open", near = Ds2Leaders.DINING_DOOR, radius = 1, expectDialogue = true, options = listOf("It's a good plan."))
                 expectHeard("Good luck to us all.")
+                // The meeting stops at Bob's word (until), with the meeting's own Roald (its [interact.speakers]).
+                expectNotHeard("Hello, Bob.")
+                expectChathead("ds2_meeting_king_roald")
+                expectNear(Ds2Leaders.OUTSIDE_DINING, radius = 1)
                 expectState(DragonSlayerII.MEETING_DONE)
                 talk("death_growncat_black_child", at = Ds2Leaders.BOB_AT, scripted = true)
                 expectHeard("So Galvek must die?")
+                // Outside it goes on from the line after Bob's word (from).
+                expectHeard("Hello, Bob.")
                 expectState(DragonSlayerII.TO_THE_FLEET)
             }
         )
@@ -766,7 +772,8 @@ class DragonSlayerIIPlaythroughTest {
         const val UNGAEL_ENTER = "Enter"
         val FORGE_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class)
         val VAULT_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class, Ds2Vault::class)
-        val LEADER_SCRIPTS = SCRIPTS + arrayOf(Ds2Leaders::class)
+        // A World United plays from the spec (DragonSlayerII binds it).
+        val LEADER_SCRIPTS = SCRIPTS
         val ROALD = CoordGrid(3222, 3473, 0) // Quest Helper
         val AMIK = CoordGrid(2962, 3338, 2) // Quest Helper
         val LATHAS = CoordGrid(2578, 3293, 1) // Quest Helper
