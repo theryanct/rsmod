@@ -3,6 +3,7 @@ package org.rsmod.content.quests.dragonslayer2
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.WeakHashMap
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -20,8 +21,10 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.fremenniktrials.fremennikName
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
@@ -31,6 +34,7 @@ import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Dragon Slayer II: the voyage to Ungael (Wiki "The Assault", Part I; Quest Helper takeBoatToUngael and keepShipAfloat).
@@ -57,8 +61,9 @@ object Ds2Voyage {
  * The ship is one place in the world, not a copy per player: one player sails at a time, and another is told it is
  * busy. It frees itself on every way off it: the crash, a logout (ashore by Torfinn), a death, a teleport, and a
  * login on its deck after a restart (ashore). A ship whose sailor has left by a teleport is freed, its crew and
- * dragons gone, as soon as anyone asks Torfinn. Each tile it changed (its crates' Take forms, the damage) gets the
- * map's loc back.
+ * dragons gone, as soon as anyone asks Torfinn; so is one whose sailor has stood idle on its deck for 5 minutes, when
+ * someone else asks (the idle one goes back to Torfinn's dock and is told). Each tile it changed (its crates' Take
+ * forms, the damage) gets the map's loc back.
  *
  * Simplified (the owner's DS2 call 1, "a scripted set-path: fixed holes always patched on click, attackers scripted,
  * then arrive"): four fixed rounds of damage, each starting once the last is put right, in place of the Wiki's four
@@ -76,9 +81,14 @@ constructor(
     private val spawns: TempSpawns,
     private val players: PlayerList,
     private val objTypes: ObjTypeList,
+    private val collision: CollisionFlagMap,
+    private val clock: MapClock,
 ) {
-    /** The one sailing: whose it is, its [round], the damage left in it, and each changed tile's map loc (or none). */
-    private class Sailing(val owner: Long) {
+    /**
+     * The one sailing: whose it is, its [round], the damage left in it, each changed tile's map loc (or none), and the
+     * clock of its sailor's last crate or repair ([IDLE_TICKS]).
+     */
+    private class Sailing(val owner: Long, var lastActive: Int) {
         var round = 0
         val open = HashMap<CoordGrid, Damage>()
         val changed = HashMap<CoordGrid, LocInfo?>()
@@ -167,7 +177,7 @@ constructor(
             return
         }
         leaveShip(player)
-        val ship = Sailing(player.ownerKey)
+        val ship = Sailing(player.ownerKey, clock.cycle)
         sailing = ship
         // The map's own crates are the kind without a "Take" option: the Take kind stands in for them while it sails.
         for (crate in CRATES) {
@@ -188,12 +198,13 @@ constructor(
         }
         val dragon = DRAGONS[ship.round % DRAGONS.size]
         spawns.spawn(player, key(dragon), dragon, DRAGON_AT, LIFETIME)
-        mes("The dragons attack the ship! Put the damage right before she sinks.")
+        mes("The dragons attack the ship! Put the damage right.")
     }
 
     /** A crate's Take: its item, again whenever the player has none (dropped or used up). */
     private fun ProtectedAccess.take(loc: BoundLocInfo) {
-        if (sailing?.owner != player.ownerKey) return
+        val ship = sailing?.takeIf { it.owner == player.ownerKey } ?: return
+        ship.lastActive = clock.cycle
         val crate = CRATES.firstOrNull { it.at == loc.coords } ?: return
         if (carries(crate.gives)) {
             mes("You already have ${crate.name}.")
@@ -210,6 +221,7 @@ constructor(
 
     private suspend fun ProtectedAccess.fix(at: CoordGrid) {
         val ship = sailing?.takeIf { it.owner == player.ownerKey } ?: return
+        ship.lastActive = clock.cycle
         val damage = ship.open[at] ?: return
         if (!carries(damage.tool)) {
             mes("You need ${damage.needs}.")
@@ -260,13 +272,21 @@ constructor(
 
     /**
      * Whether another player sails now, so [player] can't board. A sailing whose player has left it (a teleport, or
-     * offline) is ended here, its crew and dragons gone, so the ship is [player]'s to take at once.
+     * offline) is ended here, its crew and dragons gone, so the ship is [player]'s to take at once. So is one whose
+     * sailor has taken no crate and made no repair for [IDLE_TICKS]: they go back to Torfinn's dock, still at 175, and
+     * are told why. Nobody asking: nothing happens to an idle sailor.
      */
     public fun busyFor(player: Player): Boolean {
         val current = sailing ?: return false
         if (current.owner == player.ownerKey) return false
         val sailor = players.firstOrNull { it.ownerKey == current.owner }
-        if (sailor != null && onDeck(sailor.coords) && sailor.questState(DRAGON_SLAYER_II) == Ds2Voyage.VOYAGE) return true
+        if (sailor != null && onDeck(sailor.coords) && sailor.questState(DRAGON_SLAYER_II) == Ds2Voyage.VOYAGE) {
+            if (clock.cycle - current.lastActive < IDLE_TICKS) return true
+            leaveShip(sailor)
+            PathingEntityCommon.telejump(sailor, collision, Ds2Ungael.RELLEKKA)
+            sailor.mes(IDLE_SENT_ASHORE)
+            return false
+        }
         if (sailor != null) leaveShip(sailor) else free(current)
         return false
     }
@@ -329,6 +349,12 @@ constructor(
 
         /** Authored (not Wiki: the ship is an instance there). */
         public const val BUSY: String = "The fleet is already sailing with someone aboard. Try again in a moment."
+
+        /** Authored: the sailor sent ashore for being idle while someone else waits. */
+        public const val IDLE_SENT_ASHORE: String = "You stood idle too long and the fleet sailed without you. Talk to Torfinn to try again."
+
+        /** Authored: 5 minutes (500 ticks) without a crate or a repair frees the ship for someone who asks. */
+        public const val IDLE_TICKS: Int = 500
 
         /** The running hooks (tests). */
         @Volatile public var live: Ds2VoyageHooks? = null

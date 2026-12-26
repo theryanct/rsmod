@@ -50,15 +50,25 @@ public object QuestLeaveHooks {
     /** The hooks registered for [quest] (tests). */
     public fun registered(quest: QuestDef): List<String> = entries.values.filter { it.quest.name == quest.name }.map { it.name }
 
-    /** Runs every hook whose stages [player] is in. Never throws. */
+    /**
+     * Runs every hook whose stages [player] is in. Never throws, an Error included: a death's stat restore and a
+     * logout's save run after it.
+     */
     public fun fire(player: Player, moment: Moment) {
         for (entry in entries.values) {
-            val before = runCatching { player.questState(entry.quest) }.getOrNull() ?: continue
             try {
-                if (entry.applies(player)) entry.block(player, moment)
-            } catch (e: Exception) {
-                logger.error(e) { "${entry.quest.name}: leave hook '${entry.name}' threw on $moment for ${player.username}" }
+                fireOne(entry, player, moment)
+            } catch (t: Throwable) {
+                logger.error(t) { "${entry.quest.name}: leave hook '${entry.name}' failed on $moment for ${player.username}" }
             }
+        }
+    }
+
+    private fun fireOne(entry: Entry, player: Player, moment: Moment) {
+        val before = player.questState(entry.quest)
+        try {
+            if (entry.applies(player)) entry.block(player, moment)
+        } finally {
             if (player.questState(entry.quest) != before) {
                 logger.error { "${entry.quest.name}: leave hook '${entry.name}' changed the stage on $moment: put back to $before" }
                 player.setQuestState(entry.quest, before)

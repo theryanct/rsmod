@@ -21,7 +21,12 @@ import org.rsmod.content.quests.framework.spec.QuestLeaveHooksScript
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.RouteFinding
 
 /**
@@ -275,6 +280,64 @@ class Ds2VoyagePlaythroughTest {
         }
     }
 
+    /**
+     * Nobody holds the ship forever: a sailor idle on the deck for 5 minutes (no crate, no repair) is sent back to
+     * Torfinn's dock, still at 175 and told why, once a second player asks; the ship is then the second player's.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii an idle sailor gives up the ship to a second player (stage set by hand)`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                timedRun("an idle sailor and a second player") {
+                    board()
+                    locNearPlayer("ds2_viking_ship_paste", op = "Take")
+                    idle(Ds2VoyageHooks.IDLE_TICKS)
+                    server("a second player at Torfinn after 5 idle minutes") { player ->
+                        val other = checkNotNull(world).registerPlayer(DragonSlayerIIPlaythroughTest.TORFINN.translate(1, -1), uuid = OTHER_UUID)
+                        val voyage = checkNotNull(Ds2VoyageHooks.live) { "the voyage's script isn't running" }
+                        check(!voyage.busyFor(other)) { "the ship stayed busy for a sailor idle 5 minutes" }
+                        check(!voyage.sailingNow) { "the ship wasn't freed" }
+                        check(!Ds2VoyageHooks.onDeck(player.coords)) { "the idle sailor is still on the deck at ${player.coords}" }
+                    }
+                    expectMessage(Ds2VoyageHooks.IDLE_SENT_ASHORE)
+                    expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                    expectState(Ds2Voyage.VOYAGE)
+                    expectNoLeftovers()
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /** An idle sailor with nobody waiting keeps the ship: 5 minutes on, it still sails and they are still aboard. */
+    @Test
+    fun GameTestState.`dragon slayer ii an idle sailor keeps the ship while nobody waits (stage set by hand)`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                timedRun("an idle sailor alone") {
+                    board()
+                    idle(Ds2VoyageHooks.IDLE_TICKS + ROUND_TICKS)
+                    server("5 idle minutes and nobody asking") { player ->
+                        val voyage = checkNotNull(Ds2VoyageHooks.live) { "the voyage's script isn't running" }
+                        check(voyage.sailingNow) { "the ship was freed with nobody waiting" }
+                        check(Ds2VoyageHooks.onDeck(player.coords)) { "the sailor left the deck: ${player.coords}" }
+                    }
+                    expectState(Ds2Voyage.VOYAGE)
+                    // Still theirs to finish.
+                    locNearPlayer("ds2_viking_ship_paste", op = "Take")
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectMessage("You fill the leak.")
+                }
+            }
+        )
+    }
+
     /** Wiki: "you need 4 free inventory spaces". */
     @Test
     fun GameTestState.`dragon slayer ii no voyage without four free spaces (stage set by hand)`() {
@@ -293,30 +356,56 @@ class Ds2VoyagePlaythroughTest {
     }
 
     /**
-     * The ship is a real place: level 1 of square 26,86 is loaded, the tile you board on walks to a tile beside each
-     * crate and each damaged part, the map's crates (the kind without Take) are on their tiles, and the deck doesn't lead
-     * off the ship (open air counts as walkable, so a route off it would mean the level is wrong).
+     * The ship is a real place: level 1 of square 26,86 is loaded; the map's crates (the kind without Take), both masts
+     * and the three warriors are on their tiles; the tile you board on reaches each of them, and each tile damage is put
+     * on, the way the game routes to a loc (its size, shape and angle, no fallback); and the deck doesn't lead off the
+     * ship (open air counts as walkable, so a route off it would mean the level is wrong).
      */
     @Test
     fun GameTestState.`dragon slayer ii brundt's ship is on the map where the voyage puts you`() = runAdvancedGameTest { advanced ->
         val real = advanced.readOnly.collision
+        val registry = advanced.readOnly.locRegistry
         val board = Ds2VoyageHooks.BOARD_AT
         check(real.isZoneAllocated(board.x, board.z, board.level)) { "no map at $board" }
+        val routes = RouteFinding(real)
         fun walksTo(to: CoordGrid): Boolean {
-            val route = RouteFinding(real).findRoute(level = board.level, srcX = board.x, srcZ = board.z, destX = to.x, destZ = to.z, moveNear = false)
+            val route = routes.findRoute(level = board.level, srcX = board.x, srcZ = board.z, destX = to.x, destZ = to.z, moveNear = false)
             return route.success && !route.alternative
         }
-        fun besideReached(tile: CoordGrid): Boolean = SIDES.any { (dx, dz) -> walksTo(tile.translate(dx, dz)) }
-        for (tile in Ds2VoyageHooks.CRATE_AT + Ds2VoyageHooks.ROUND_TILES.flatten()) {
+        fun mapLoc(name: String, at: CoordGrid): LocInfo? {
+            val type = cacheTypes.locs.values.first { it.internalName == name }
+            return registry.findType(at, type.id)
+        }
+        // The map's loc on a tile, or what the voyage puts on an empty one (a 1x1 centrepiece facing east).
+        fun reached(at: CoordGrid): Boolean {
+            val here = registry.findAll(ZoneKey.from(at)).firstOrNull { it.coords == at && it.layer == CENTREPIECE_LAYER }
+            val loc = here?.let { BoundLocInfo(it, checkNotNull(cacheTypes.locs[it.id])) }
+            val route =
+                routes.findRoute(
+                    level = board.level, srcX = board.x, srcZ = board.z, destX = at.x, destZ = at.z,
+                    destWidth = loc?.width ?: 1, destLength = loc?.length ?: 1,
+                    locAngle = loc?.angleId ?: LocAngle.East.id, locShape = loc?.shapeId ?: LocShape.CentrepieceStraight.id,
+                    blockAccessFlags = loc?.forceApproachFlags ?: 0, moveNear = false,
+                )
+            return route.success && !route.alternative
+        }
+        val crates = listOf("ds2_viking_ship_hammers_noop", "ds2_viking_ship_water_noop", "ds2_viking_ship_paste_noop", "ds2_viking_ship_potions_noop")
+        for ((name, at) in crates.zip(Ds2VoyageHooks.CRATE_AT)) assertTrue(mapLoc(name, at) != null) { "no $name at $at" }
+        val tiles = Ds2VoyageHooks.ROUND_TILES
+        val parts =
+            listOf(
+                "ds2_viking_ship_mast" to tiles[1][0],
+                "ds2_viking_ship_mast" to tiles[3][0],
+                "ds2_viking_ship_soldier" to tiles[1][1],
+                "ds2_viking_ship_soldier" to tiles[3][3],
+                "ds2_viking_ship_soldier_m" to tiles[2][2],
+            )
+        for ((name, at) in parts) assertTrue(mapLoc(name, at) != null) { "no $name at $at" }
+        for (tile in Ds2VoyageHooks.CRATE_AT + tiles.flatten()) {
             assertTrue(Ds2VoyageHooks.onDeck(tile)) { "$tile is off the ship's box" }
-            assertTrue(besideReached(tile)) { "from $board no tile beside $tile is reached" }
+            assertTrue(reached(tile)) { "from $board the loc at $tile is not reached" }
         }
         assertFalse(walksTo(OFF_THE_SHIP)) { "$board leads off the ship to $OFF_THE_SHIP: it isn't on the deck" }
-        val crates = listOf("ds2_viking_ship_hammers_noop", "ds2_viking_ship_water_noop", "ds2_viking_ship_paste_noop", "ds2_viking_ship_potions_noop")
-        for ((name, at) in crates.zip(Ds2VoyageHooks.CRATE_AT)) {
-            val type = cacheTypes.locs.values.first { it.internalName == name }
-            assertTrue(advanced.readOnly.locRegistry.findType(at, type.id) != null) { "no $name at $at" }
-        }
     }
 
     private fun PlaythroughBuilder.voyageStart() {
@@ -411,6 +500,7 @@ class Ds2VoyagePlaythroughTest {
         const val OTHER_UUID = 778L
         /** Over the water off the starboard side, on the deck's level. */
         val OFF_THE_SHIP = CoordGrid(1712, 5536, Ds2VoyageHooks.SHIP_LEVEL)
-        val SIDES = listOf(0 to 1, 0 to -1, 1 to 0, -1 to 0)
+        /** The loc layer of a centrepiece (crates, masts, warriors, damage). */
+        const val CENTREPIECE_LAYER = 2
     }
 }

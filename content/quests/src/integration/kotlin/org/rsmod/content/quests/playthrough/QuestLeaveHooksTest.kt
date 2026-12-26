@@ -77,6 +77,37 @@ class QuestLeaveHooksTest {
         )
     }
 
+    /** An Error (not an Exception) after the hook set a stage: the stage is put back and the death's restore still runs. */
+    @Test
+    fun GameTestState.`a leave hook that throws an error after setting a stage still lets the death restore the stats`() {
+        val ran = Collections.synchronizedList(ArrayList<Moment>())
+        runPlaythrough(
+            playthrough(IMP_CATCHER, *SCRIPTS) {
+                combat = true
+                server("a leave hook that sets the stage, then throws an Error") { _ ->
+                    QuestLeaveHooks.register(
+                        QuestLeaveHooks.Entry(IMP_CATCHER, THROWS, { true }) { player, moment ->
+                            player.setQuestState(IMP_CATCHER, 1)
+                            throw Error("a broken leave hook on $moment")
+                        }
+                    )
+                    QuestLeaveHooks.register(QuestLeaveHooks.Entry(IMP_CATCHER, COUNTS, { true }) { _, moment -> ran += moment })
+                }
+                standAt(AWAY, teleport = true)
+                server("a hit nobody survives") { player -> player.queueHit(1, HitType.Typeless, FATAL) }
+                idle(DEATH_TICKS)
+                server("respawned in full, the stage put back, the other hook run") { player ->
+                    check(player.hitpoints == player.baseHitpointsLvl) { "hitpoints ${player.hitpoints} after the death" }
+                    check(player.coords.chebyshevDistance(AWAY) > RESPAWN_FAR) { "still at ${player.coords}" }
+                    check(ran == listOf(Moment.Death)) { "the other hook ran on $ran" }
+                }
+                expectState(0)
+                relog()
+                expectState(0)
+            }
+        )
+    }
+
     companion object {
         val SCRIPTS = arrayOf(ImpCatcher::class, QuestLeaveHooksScript::class, PlayerDeathScript::class)
         const val COUNTS = "test_counts"
