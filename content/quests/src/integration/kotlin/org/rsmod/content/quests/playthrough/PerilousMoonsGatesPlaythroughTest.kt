@@ -8,6 +8,8 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.mapMultiway
@@ -196,8 +198,16 @@ class PerilousMoonsGatesPlaythroughTest {
                         }
                         val swingMessages = messagesOf(other)
                         val magicXp = other.statMap.getFineXP(stats.magic)
+                        println(
+                            "PM-NAGUA before the spell: interaction ${other.interaction}, delayed ${other.isDelayed}, " +
+                                "aggressive_npc ${other.vars[varps.aggressive_npc]}, spellbook ${other.vars[varbits.spellbook]}, " +
+                                "own nagua ${NaguaProbe.own(other)?.coords}, owner's at ${nagua.coords}, other at ${other.coords}"
+                        )
                         with(scope) { other.castOnNpc(nagua, windStrike) }
-                        scope.advance(ticks = SWING_TICKS)
+                        repeat(SWING_TICKS) { tick ->
+                            scope.advance(ticks = 1)
+                            println("PM-NAGUA spell tick $tick: interaction ${other.interaction}, delayed ${other.isDelayed}, other at ${other.coords}")
+                        }
                         val runes = with(scope) { other.inv.count(air) to other.inv.count(mind) }
                         val messages = messagesOf(other)
                         println("PM-NAGUA another player at $stage: multiway $multi, swings told $swingMessages, after the spell $messages, runes $runes, magic xp $magicXp -> ${other.statMap.getFineXP(stats.magic)}, nagua ${nagua.hitpoints}/$full")

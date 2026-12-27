@@ -120,7 +120,10 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         setVarp("option_nodef", 1)
         // The end game melee set (its 99s), worn piece by piece, and its three anglerfish.
         putOn(CombatGear.END_GAME_MELEE)
-        with(bank) { stockBank() }
+        with(bank) {
+            ownWorn()
+            stockBank()
+        }
         server("the bosses as the Wiki has them, no prayer flicked for the player") { player ->
             player.setBossDifficulty(BossDifficulty.Normal)
             player.setBossAutoPrayer(false)

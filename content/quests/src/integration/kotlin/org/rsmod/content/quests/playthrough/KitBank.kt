@@ -85,6 +85,20 @@ internal class KitBank(
     }
 
     /**
+     * The set the setup put on is the account's own too: each worn untradeable from the collection log is logged, as
+     * [stockBank] logs the bank's, so the login's sync finds nothing new and a relog changes nothing.
+     */
+    fun PlaythroughBuilder.ownWorn() {
+        server("the worn set is the account's own: its untradeables logged") { player ->
+            for (obj in player.worn) {
+                if (obj == null) continue
+                val type = world().objTypes.types.getValue(obj.id)
+                if (!type.stockmarket) world().eventBus.publish(CollectionLogObtained(player, type.id, obj.count))
+            }
+        }
+    }
+
+    /**
      * One visit at [booth] (loc name) by [near]: everything in, then [take] out (stock items or quest items held), then
      * [toWear] put on. [carried] is what the player brings that isn't stock, in inventory order and then worn order, each
      * with its count. After the visit, [carried] is either taken back or listed in [leave], so nothing goes missing.
