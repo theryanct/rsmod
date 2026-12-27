@@ -17,7 +17,7 @@ class PickClicksTest {
         runGameTest {
             player.teleport(START)
             advance()
-            val pick = PickClicks(this, "guard check", mapLocs = null) { error("no interface here: $it") }
+            val pick = PickClicks(this, "guard check", mapLocs = null, deps = null)
             player.teleport(START.translate(FAR, 0))
             val failure = assertThrows(IllegalStateException::class.java) { pick.tick() }
             assertTrue("with no transport clicked" in failure.message.orEmpty()) { failure.message }
@@ -28,7 +28,7 @@ class PickClicksTest {
         runGameTest {
             player.teleport(START)
             advance()
-            val pick = PickClicks(this, "guard check", mapLocs = null) { error("no interface here: $it") }
+            val pick = PickClicks(this, "guard check", mapLocs = null, deps = null)
             val to = START.translate(WALK, 0)
             pick.walk(to)
             assertEquals(to, player.coords)

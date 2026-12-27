@@ -883,8 +883,15 @@ sealed class PlaythroughStep {
             get() = "expect within $radius of $coords" + if (walkable) " (walkable)" else ""
     }
 
-    /** Asserts the last dialogue step's chat pages did ([heard]) or did not show [text]. */
-    class ExpectHeard(val text: String, val heard: Boolean) : PlaythroughStep() {
+    /**
+     * Asserts the last dialogue step's chat pages did ([heard]) or did not show [text]; with [textOf], the text is
+     * worked out when the step runs (a random pick's text) and [text] only names it.
+     */
+    class ExpectHeard(
+        val text: String,
+        val heard: Boolean,
+        val textOf: ((org.rsmod.game.entity.Player) -> String)? = null,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = if (heard) "expect heard \"$text\"" else "expect not heard \"$text\""
     }
@@ -1588,6 +1595,14 @@ class PlaythroughBuilder {
      */
     fun expectHeard(text: String) {
         steps += PlaythroughStep.ExpectHeard(text, heard = true)
+    }
+
+    /**
+     * [expectHeard] of a text known only when the step runs ([text] of the player, e.g. from a random pick's varp);
+     * [what] names it in the step list.
+     */
+    fun expectHeardOf(what: String, text: (org.rsmod.game.entity.Player) -> String) {
+        steps += PlaythroughStep.ExpectHeard(what, heard = true, textOf = text)
     }
 
     /**

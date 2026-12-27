@@ -8,7 +8,6 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
-import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -24,13 +23,14 @@ import org.rsmod.map.zone.ZoneKey
  * [done] prints one line: the value, the clicks, the ticks, the transports.
  *
  * [mapLocs]: the booted server's map ([realMapLocs]); a loc the test world lacks is copied from it, as the runner does.
- * [components]: a component by the name the runner uses ("interface:component").
+ * [deps]: the playthrough's handlers ([PlaythroughTypes.deps]): a loc's op is read off the form the player sees
+ * (a multiloc), a button found by its name. Null outside a playthrough: loc ops on the base form, no buttons.
  */
 internal class PickClicks(
     private val scope: GameTestScope,
     private val what: String,
     private val mapLocs: LocRegistry?,
-    private val components: (String) -> ComponentType,
+    private val deps: PlaythroughDeps?,
 ) {
     private val player: Player
         get() = scope.player
@@ -100,11 +100,16 @@ internal class PickClicks(
     }
 
     /**
-     * The loc [name] nearest [near] (within [radius]), its [op] (1-5) clicked; its effect is [until], within [max]
-     * ticks. [transport]: the click may move the player off by more than a step (a ladder, stairs).
+     * The loc [name] nearest [near] (within [radius]), its op labelled [label] clicked (on the form the player sees);
+     * its effect is [until], within [max] ticks. [transport]: the click may move the player off by more than a step
+     * (a ladder, stairs).
      */
-    fun locOp(name: String, near: CoordGrid, op: Int, radius: Int = LOC_RADIUS, transport: Boolean = false, max: Int = WALK_TICKS, until: () -> Boolean) {
+    fun locOp(name: String, near: CoordGrid, label: String, radius: Int = LOC_RADIUS, transport: Boolean = false, max: Int = WALK_TICKS, until: () -> Boolean) {
         val loc = locFor(name, near, radius)
+        val base = scope.locTypes[loc]
+        val shown = deps?.locInteractions?.multiLoc(loc, base, player.vars)?.let { scope.locTypes[it] } ?: base
+        val op = shown.op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
+        check(op in 1..5) { "$what: $name at ${loc.coords} has no $label (${shown.op.toList()})" }
         click()
         transportAllowed = transport
         with(scope) {
@@ -117,7 +122,17 @@ internal class PickClicks(
                 else -> error("$what: no loc op $op")
             }
         }
-        check(waitFor(max, until)) { "$what: op $op on $name at ${loc.coords} had no effect in $max ticks (player at ${player.coords})" }
+        check(waitFor(max, until)) { "$what: $label on $name at ${loc.coords} had no effect in $max ticks (player at ${player.coords})" }
+    }
+
+    /** [obj] used on the loc [name] nearest [near] (the client's item-on-loc click); its effect is [until]. */
+    fun useOnLoc(obj: String, name: String, near: CoordGrid, radius: Int = LOC_RADIUS, max: Int = WALK_TICKS, until: () -> Boolean) {
+        val loc = locFor(name, near, radius)
+        val id = PlaythroughNames.obj(obj)
+        val slot = player.inv.indices.firstOrNull { player.inv[it]?.id == id } ?: error("$what: no $obj carried")
+        click()
+        with(scope) { player.useOnLoc(loc, slot) }
+        check(waitFor(max, until)) { "$what: $obj on $name at ${loc.coords} had no effect in $max ticks (player at ${player.coords})" }
     }
 
     /** The inventory click on [obj]'s [op], as the client sends it; its effect is [until]. */
@@ -133,11 +148,26 @@ internal class PickClicks(
 
     /** A button of an open interface ([component] as the runner names it), [sub] its slot; its effect is [until]. */
     fun button(component: String, sub: Int = -1, op: Int = 1, max: Int = HELD_TICKS, until: () -> Boolean) {
-        val type = components(component)
+        val all = checkNotNull(deps) { "$what: no buttons outside a playthrough" }.componentTypes
+        val type = all[org.rsmod.game.ui.Component(PlaythroughNames.component(component))]
         click()
         with(scope) { player.ifButton(type, comsub = sub, op = IfButtonOp.entries.first { it.slot == op }) }
         check(waitFor(max, until)) { "$what: button $component ($sub, op $op) had no effect in $max ticks" }
     }
+
+    /** A drag on an open interface's [component], slot [from] onto slot [to] (one packet); its effect is [until]. */
+    fun drag(component: String, from: Int, to: Int, max: Int = HELD_TICKS, until: () -> Boolean) {
+        val all = checkNotNull(deps) { "$what: no buttons outside a playthrough" }.componentTypes
+        val type = all[org.rsmod.game.ui.Component(PlaythroughNames.component(component))]
+        click()
+        with(scope) { player.ifButtonD(type, fromComsub = from, intoComsub = to) }
+        check(waitFor(max, until)) { "$what: a drag on $component ($from to $to) had no effect in $max ticks" }
+    }
+
+    /** A varbit or varp of the player by its name, as the game holds it now (the pick's value). */
+    fun varbit(name: String): Int = player.vars[checkNotNull(deps) { "$what: no types" }.varBitTypes.types.getValue(PlaythroughNames.varbit(name))]
+
+    fun varp(name: String): Int = player.vars[checkNotNull(deps) { "$what: no types" }.varpTypes.types.getValue(PlaythroughNames.varp(name))]
 
     /** The pick's one line, for a red to be repeated. */
     fun done(value: Any) {
@@ -155,11 +185,18 @@ internal class PickClicks(
         val zones = LinkedHashMap<ZoneKey, CoordGrid>()
         for (dx in -radius..radius) for (dz in -radius..radius) near.translate(dx, dz).let { zones.putIfAbsent(ZoneKey.from(it), it) }
         fun closest(found: Sequence<LocInfo>) =
-            found.filter { it.id == id && it.coords.level == near.level && it.coords.chebyshevDistance(near) <= radius }.minByOrNull { it.coords.chebyshevDistance(near) }
+            found.filter { matches(it.id, id) && it.coords.level == near.level && it.coords.chebyshevDistance(near) <= radius }.minByOrNull { it.coords.chebyshevDistance(near) }
         val local = closest(zones.values.asSequence().flatMap { scope.findLocs(it) })
         if (local != null) return BoundLocInfo(local, scope.locTypes[local])
         val real = mapLocs?.let { reg -> closest(zones.keys.asSequence().flatMap { reg.findAll(it) }) } ?: error("$what: no $name within $radius of $near")
         return scope.placeMapLoc(real.coords, scope.locTypes.types.getValue(real.id), real.shape, real.angle)
+    }
+
+    /** As the runner: the loc itself, or a multiloc with [wanted] among its forms. */
+    private fun matches(locId: Int, wanted: Int): Boolean {
+        if (locId == wanted) return true
+        val type = scope.locTypes.types[locId] ?: return false
+        return type.multiLocDefault == wanted || type.multiLoc.any { (it.toInt() and 0xFFFF) == wanted }
     }
 
     companion object {

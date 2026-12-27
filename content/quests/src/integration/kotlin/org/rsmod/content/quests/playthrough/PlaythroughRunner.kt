@@ -227,6 +227,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
             PlaythroughMode.strictScopeBuilt = true
             PlaythroughTypes.varBits = deps.varBitTypes
             PlaythroughTypes.varps = deps.varpTypes
+            PlaythroughTypes.deps = deps
             setup()
             try {
                 PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
@@ -2035,15 +2036,18 @@ class PlaythroughRunner(
 
     private fun expectHeard(step: PlaythroughStep.ExpectHeard) {
         fun norm(text: String) = text.replace(Regex("<br\\s*/?>"), " ").replace(Regex("\\s+"), " ").trim()
-        val shown = norm(heard.joinToString(" "))
-        val found = norm(step.text) in shown
+        // A text worked out at run time is whole (a box over several pages): the pages' "continue" lines left out.
+        val pages = if (step.textOf == null) heard else heard.filterNot { norm(it) == PAUSE_TEXT }
+        val shown = norm(pages.joinToString(" "))
+        val text = step.textOf?.invoke(player) ?: step.text
+        val found = norm(text) in shown
         if (step.heard && !found && PlaythroughMode.interrupt && stepClosed) {
-            log("step $stepIndex heard", "\"${step.text}\" not shown: the step's dialogue was closed")
+            log("step $stepIndex heard", "\"$text\" not shown: the step's dialogue was closed")
             return
         }
         if (found != step.heard) {
             val what = if (step.heard) "never showed" else "showed"
-            fail("the last dialogue $what \"${step.text}\"; pages: ${heard.takeLast(LINES_SHOWN * 2)}")
+            fail("the last dialogue $what \"$text\"; pages: ${heard.takeLast(LINES_SHOWN * 2)}")
         }
     }
 
@@ -4855,6 +4859,9 @@ class PlaythroughRunner(
         /** Tiles around a quest-spawned npc whose collision zones [npcOpFrom] allocates. */
         const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6
+
+        /** A box page's pause line. */
+        const val PAUSE_TEXT = org.rsmod.api.config.Constants.cm_pausebutton
         const val MOVED_SHOWN = 14
         const val RECENT_MESSAGES = 20
         const val MAX_INTERRUPT_PAGES = 400

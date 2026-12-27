@@ -56,6 +56,9 @@ import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
 import org.rsmod.content.travel.desert.MagicCarpets
 import org.rsmod.content.travel.desert.ShantayPass
+import org.rsmod.content.quests.playthrough.Ds2Picks.cryptRiddle
+import org.rsmod.content.quests.playthrough.Ds2Picks.fossilMap
+import org.rsmod.content.quests.playthrough.Ds2Picks.tristanDig
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -180,13 +183,8 @@ class DragonSlayerIIPlaythroughTest {
 
     @Test
     fun GameTestState.`dragon slayer ii chapter 2`() {
-        // Solved but for two pieces' turns: slot 0 a quarter left (Rotate-right fixes it), slot 1 a
-        // quarter right (Rotate-left).
-        Ds2FossilMap.testLayout =
-            Ds2FossilMap.solved().also {
-                it.angles[0] = 3
-                it.angles[1] = 1
-            }
+        var world: GameTestScope? = null
+        val mapLocs = realMapLocs()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 requirements()
@@ -239,11 +237,9 @@ class DragonSlayerIIPlaythroughTest {
                 expectVarbit("fossil_map_piece_f6", 1)
                 expectState(DragonSlayerII.PUZZLE)
 
-                // The puzzle, from the grid.
+                // The puzzle as the game shuffled it (a random pick), from the grid.
                 locOp("fossil_dragonkin_map", "Complete", near = MAP)
-                ifButton("ds2_fossil_map:grid", sub = 0, op = 1)
-                expectState(DragonSlayerII.PUZZLE)
-                ifButton("ds2_fossil_map:grid", sub = 1, op = 2)
+                fossilMap({ checkNotNull(world) }, mapLocs)
                 expectState(DragonSlayerII.MAP_SOLVED)
 
                 talk("dallas_jones_fossil_island", at = DALLAS_HOUSE)
@@ -252,7 +248,9 @@ class DragonSlayerIIPlaythroughTest {
                 talk("dallas_jones_fossil_island", at = DALLAS_HOUSE)
                 expectHeard("We'll need a boat to get to Lithkren. Jardric should be able to help us. See if you can find him. He should be somewhere on the island.")
             }
-        )
+        ) {
+            world = this
+        }
     }
 
     @Test
@@ -531,7 +529,9 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Tristan's (Morytania) key piece: Reldo, the census, Sarah Corvo, Ava's locator orb, the dig. */
     @Test
-    fun GameTestState.`dragon slayer ii tristan's key piece`() =
+    fun GameTestState.`dragon slayer ii tristan's key piece`() {
+        var world: GameTestScope? = null
+        val mapLocs = realMapLocs()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *KEY_SCRIPTS) {
                 requirements()
@@ -567,21 +567,17 @@ class DragonSlayerIIPlaythroughTest {
                 expectCarrying("ds2_orb")
                 expectVarbit("ds2_mory", Ds2Keys.ORB)
 
-                // Mort Myre: the piece at the Wiki's first spot (the random pick pinned), found by the orb.
-                setVarbit("ds2_mory_coord", 1)
+                // Mort Myre: the piece where the game picked it (a random pick), found by the orb.
                 standAt(Ds2Keys.DIG_SPOTS[0].translateX(-8), teleport = true)
-                heldOp("ds2_orb", "Feel")
-                expectMessage("The locator orb is unstable and hurts you as you use it.")
-                expectMessage("The orb pulls you to the east.")
-                standAt(Ds2Keys.DIG_SPOTS[0], teleport = true)
-                heldOp("ds2_orb", "Feel")
-                expectMessage("The key piece must be buried right here.")
                 give("spade")
-                heldOp("spade", "Dig")
+                tristanDig({ checkNotNull(world) }, mapLocs)
                 expectCarrying("dragonkin_key_mory")
                 expectVarbit("ds2_mory", Ds2Keys.PIECE)
             }
-        )
+        ) {
+            world = this
+        }
+    }
 
     /**
      * Camorra's lead-in (Wiki: optional): Veos -> Istoria -> Imerominia, each "again" line after its first answer, and
@@ -687,7 +683,9 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Camorra's (Kourend) key piece: Amelia, the Shayzien Crypts, the bust riddle (one wrong try), the tomb. */
     @Test
-    fun GameTestState.`dragon slayer ii camorra's key piece`() =
+    fun GameTestState.`dragon slayer ii camorra's key piece`() {
+        var world: GameTestScope? = null
+        val mapLocs = realMapLocs()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *CRYPT_SCRIPTS) {
                 requirements()
@@ -722,9 +720,8 @@ class DragonSlayerIIPlaythroughTest {
                 expectNear(Ds2Crypt.CRYPT_TOP, radius = 2, walkable = true)
                 expectVarbit("ds2_plinth_north", 0)
                 cryptDown()
-                setVarp("ds2_crypt_riddle", 1)
-                locOp("ds2_tombstone_camorra", "Inspect", near = TOMB, expectDialogue = true)
-                placeBusts(listOf("tristan", "camorra", "aivas", "robert"))
+                // The new riddle as the game picked it (a random pick).
+                cryptRiddle({ checkNotNull(world) }, mapLocs)
                 expectVarbit("ds2_zeah", Ds2Crypt.OPENED)
 
                 locOp("ds2_tombstone_camorra", "Search", near = TOMB, expectDialogue = true)
@@ -733,7 +730,10 @@ class DragonSlayerIIPlaythroughTest {
                 locOp("ds2_tomb_exit", "Climb-up", near = CRYPT_EXIT, radius = 60)
                 expectNear(Ds2Crypt.SURFACE, radius = 2, walkable = true)
             }
-        )
+        ) {
+            world = this
+        }
+    }
 
     /** The player's own pet cat (the pets' cat check) has its transcript line at the Sphinx; without one, none. */
     @Test
