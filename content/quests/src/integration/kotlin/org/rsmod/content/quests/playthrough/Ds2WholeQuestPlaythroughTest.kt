@@ -109,6 +109,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Finale
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.stat.hitpoints
 
 /**
  * Dragon Slayer II played from its start, one chapter after another, in strict mode: every step walked to with the
@@ -517,24 +518,20 @@ class Ds2WholeQuestPlaythroughTest {
                 expectState(DragonSlayerII.TO_THE_FLEET)
                 relogValues("a world united")
 
-                // The voyage and the wreck: Camelot's teleport to the bank (the runes back, food for the wreck's three
-                // dragons out), a walk to Torfinn in Rellekka, Brundt's ship through its four rounds to the wreck, then
-                // the wreck's route across the three ships to Varrock's grand ship, each ship's dragon fought on the way in
-                // the kit already worn (ranged, the ward for the fire tiles).
+                // The voyage and the wreck: Camelot's teleport to the bank, the wreck chapter's kit put on (end-game melee
+                // with a dragonfire shield: Ds2WreckPlaythroughTest.GEAR; the Wiki's "Put on your dragonfire protection"),
+                // then the runes back and its food; a walk to Torfinn in Rellekka, Brundt's ship through its four rounds to
+                // the wreck, then the wreck's route across the three ships to Varrock's grand ship, each ship's dragon
+                // fought on the way. Nothing was worn before this visit: Tristan's visit took the Vorkath kit off (run
+                // 52172744301 fought the red dragon unarmed).
                 camelotToSeers()
                 with(bank) {
-                    visit(
-                        SEERS_BOOTH,
-                        SEERS_BANK,
-                        "the voyage and the wreck: food for the wreck's dragons",
-                        radius = SEERS_BOOTH_RADIUS,
-                        carried = CARRIED_AFTER_VAULT,
-                        take = VORKATH_RUNES,
-                        leave = listOf(PENDANT_AFTER_FOUR),
-                        takeAfter = TO_WRECK,
-                        keepWorn = true,
-                    )
+                    visit(SEERS_BOOTH, SEERS_BANK, "the wreck's kit on", radius = SEERS_BOOTH_RADIUS, carried = CARRIED_AFTER_VAULT,
+                        take = WRECK_KIT, toWear = WRECK_KIT.map { it.first }, leave = CARRIED_AFTER_VAULT.map { it.first })
+                    visit(SEERS_BOOTH, SEERS_BANK, "the voyage and the wreck: the runes back, food for the wreck's dragons",
+                        radius = SEERS_BOOTH_RADIUS, take = VORKATH_RUNES, takeAfter = TO_WRECK, keepWorn = true)
                 }
+                expectWornKit("the wreck's dragons", WRECK_KIT.map { it.first })
                 packCount("the voyage and the wreck")
                 // The voyage's and the battle's checkpoints: a login on Brundt's ship puts the player ashore by Torfinn, in
                 // the battle's squares on the wreck at 180-184 and on the grand ship's deck from 185.
@@ -566,7 +563,7 @@ class Ds2WholeQuestPlaythroughTest {
                         worldNpc(Ds2WreckPlaythroughTest.DRAGONS[gate], ship.dragonAt)
                         with(Ds2WreckPlaythroughTest) { crossing(step) }
                         expectMessage(Ds2WreckPlaythroughTest.GATE_REFUSALS[gate])
-                        fightToDeath(Ds2WreckPlaythroughTest.DRAGONS[gate], CombatStats.END_GAME, at = ship.dragonAt, spawned = true, food = MAZE_FOOD)
+                        fightToDeath(Ds2WreckPlaythroughTest.DRAGONS[gate], CombatStats.END_GAME, at = ship.dragonAt, spawned = true, food = Ds2WreckPlaythroughTest.FOOD)
                         expectState(ship.kill)
                         expectMessage(ship.killed)
                     }
@@ -598,6 +595,9 @@ class Ds2WholeQuestPlaythroughTest {
                 setVarp("com_mode", GalvekFightTest.RAPID)
                 toTheDeck()
                 expectState(Ds2Voyage.GRAND_SHIP)
+                // The chapter's levels before its fight, base and current (its putOn sets them so): hitpoints and prayer full again after the trip to the bank, which the run doesn't wait out.
+                setCombatStats(Ds2GrandShipPlaythroughTest.WAVE_GEAR.stats)
+                expectWornKit("Part III's four and the first wave", WAVE_ONE_KIT.map { it.first })
                 timedRun("Part III's four: a relog mid-fight is a leave") {
                     server("Part III's four, the one on the player first each time") { _ -> Ds2GrandShipPlaythroughTest.fightFour(checkNotNull(world), flags) }
                 }
@@ -622,6 +622,9 @@ class Ds2WholeQuestPlaythroughTest {
                 with(Ds2GrandShipPlaythroughTest) { autocastEarthWave { checkNotNull(world) } }
                 toTheDeck()
                 expectState(Ds2Battle.WAVE_TWO)
+                // The chapter's levels before its fight, base and current (its putOn sets them so): hitpoints and prayer full again after the trip to the bank, which the run doesn't wait out.
+                setCombatStats(Ds2GrandShipPlaythroughTest.WAVE_GEAR.stats)
+                expectWornKit("the second wave", WAVE_TWO_KIT.map { it.first })
                 timedRun("the second wave: a relog mid-wave is a leave") {
                     server("the second wave, off each fireball's tile and out of the electric bolts") { _ ->
                         Ds2GrandShipPlaythroughTest.fightWave(checkNotNull(world), flags, deck, vortex, Ds2GrandShipPlaythroughTest.MAGIC_REACH,
@@ -654,6 +657,10 @@ class Ds2WholeQuestPlaythroughTest {
                 }
                 toTheDeck()
                 expectState(Ds2Finale.READY)
+                // The run's own levels (END_GAME, 99s) topped up as before the waves; GalvekFightTest fights him at the
+                // quest's 70s (GEAR.stats), so a higher level here only helps.
+                setCombatStats(CombatStats.END_GAME)
+                expectWornKit("Galvek", GALVEK_KIT.map { it.first })
                 heldOp(GalvekFightTest.EXTENDED_ANTIFIRE, "Drink")
                 heldOp(GalvekFightTest.RANGING_POTION, "Drink")
                 timedRun("Galvek's fight: a relog in it loses it, by design") {
@@ -843,6 +850,20 @@ class Ds2WholeQuestPlaythroughTest {
             expectLevel(0)
             locOp("ds2_lithkren_surface_staircase_down", "Climb-down", near = LITHKREN_STAIRS_DOWN)
             expectNear(LITHKREN_DUNGEON, radius = 3)
+        }
+
+        /**
+         * Before [fight]: [kit] and nothing else really worn (a refused Wear, a visit that kept nothing on or a piece left
+         * on from an earlier kit fails here, by name), and what is worn and the hitpoints printed for the run's log.
+         */
+        fun PlaythroughBuilder.expectWornKit(fight: String, kit: List<String>) {
+            server("$fight: the kit really worn") { player ->
+                val wornIds = player.worn.indices.mapNotNull { player.worn[it]?.id }
+                val missing = kit.filter { PlaythroughNames.obj(it) !in wornIds }
+                val extra = wornIds.filter { id -> kit.none { PlaythroughNames.obj(it) == id } }
+                println("DS2-WHOLE kit at $fight: worn ids $wornIds; hp ${player.hitpoints} (the fight step prints its levels)")
+                check(missing.isEmpty() && extra.isEmpty()) { "$fight: not worn: $missing; worn but not the kit's: ids $extra (worn ids $wornIds)" }
+            }
         }
 
         /** A walk to Torfinn at Rellekka's docks and his boat to the grand ship's deck (the battle's own way back). */
@@ -1060,10 +1081,12 @@ class Ds2WholeQuestPlaythroughTest {
         val CARRIED_AFTER_VAULT: List<Pair<String, Int>> = VORKATH_RUNES.reversed() + listOf(PENDANT_AFTER_FOUR to 1)
 
         /**
-         * The wreck's food: 20 sharks for its three dragons (Ds2WreckPlaythroughTest's count). With the runes, 22 slots:
-         * the voyage's four crates need four free.
+         * The wreck's food: Ds2WreckPlaythroughTest's, for its three dragons. With the runes, 22 slots: the voyage's four
+         * crates need four free.
          */
-        val TO_WRECK = listOf(MAZE_FOOD to 20)
+        val TO_WRECK = listOf(Ds2WreckPlaythroughTest.FOOD to Ds2WreckPlaythroughTest.FOOD_COUNT)
+        /** The wreck chapter's worn kit (Ds2WreckPlaythroughTest.GEAR), in wear order, the weapon last. */
+        val WRECK_KIT: List<Pair<String, Int>> = (Ds2WreckPlaythroughTest.GEAR.armour + Ds2WreckPlaythroughTest.GEAR.weapon).map { it to 1 }
 
         /**
          * Into the bank after the wreck, in pack order: the runes as the voyage's visit took them (in as law, air after the
@@ -1102,6 +1125,8 @@ class Ds2WholeQuestPlaythroughTest {
          * Myths' Guild ("Charter ship - to Corsair Cove and run west"); Castle Wars has no way on foot to it.
          */
         const val CORSAIR_FARE = 1000
+        /** The brews left out of Galvek's pack for the law and air runes and the coins. */
+        const val GALVEK_BREWS_OUT = 3
 
         /** Wiki "Mythical cape": 10,000 coins from Jack, in the Myths' Guild's top floor store. */
         const val MYTHICAL_CAPE = "mythical_cape"
@@ -1145,12 +1170,18 @@ class Ds2WholeQuestPlaythroughTest {
         val FALADOR_ROAD = listOf(CoordGrid(3097, 3421, 0), CoordGrid(2966, 3380, 0))
         val ARDOUGNE_ROAD = CoordGrid(2641, 3415, 0)
         val RELLEKKA_ROAD = CoordGrid(2659, 3559, 0)
-        /** Part V's pack (GalvekFightTest.packPartV): the extended antifire, a ranging potion, brews, restores; the fare. */
+        /**
+         * Part V's pack (GalvekFightTest.packPartV): the set's sharks and the prayer potions (PART_V.pack), the extended
+         * antifire, a ranging potion, brews, restores; the fare. 28 slots with the law and air runes: three brews fewer than
+         * the chapter's 16 make room for the runes and the coins (the Wiki's "remaining slots" are brews and restores).
+         */
         val GALVEK_PACK: List<Pair<String, Int>> =
             listOf(
+                GalvekFightTest.GEAR.food to CombatGear.FOOD,
+                "4doseprayerrestore" to GalvekFightTest.PART_V.restores,
                 GalvekFightTest.EXTENDED_ANTIFIRE to 1,
                 GalvekFightTest.RANGING_POTION to 1,
-                "4dose${Brews().brew}" to GalvekFightTest.BREWS,
+                "4dose${Brews().brew}" to GalvekFightTest.BREWS - GALVEK_BREWS_OUT,
                 "4dose${Brews().restore}" to GalvekFightTest.SUPER_RESTORES,
                 "coins" to CORSAIR_FARE + CAPE_PRICE,
             )
@@ -1215,7 +1246,7 @@ class Ds2WholeQuestPlaythroughTest {
         val BANK_STOCK: List<Pair<String, Int>> =
             (BOAT_KIT + TO_SOPHANEM + ROBERT_WORN.map { it to 1 } + TO_LUNAR_ISLE +
                 VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) } + VORKATH_PACK +
-                TO_TRISTAN + TO_CAMORRA + TO_KARAMJA + TO_FORGE + TO_WRECK + END_STOCK)
+                TO_TRISTAN + TO_CAMORRA + TO_KARAMJA + TO_FORGE + WRECK_KIT + TO_WRECK + END_STOCK)
                 .groupBy({ it.first }, { it.second })
                 .map { (obj, counts) -> obj to counts.sum() + 1 }
                 .let { stock -> stock + (POTION_LEFTOVERS + CUT_LEFTOVERS).filter { left -> stock.none { it.first == left.first } } }
