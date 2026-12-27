@@ -417,7 +417,13 @@ class Ds2GrandShipTest {
                     scope.advance()
                     val dragon = own(player).singleOrNull() ?: error("wanted $BLACK alone: ${names(own(player))}")
                     check(dragon.type.internalName == BLACK) { "wanted $BLACK: ${dragon.type.internalName}" }
-                    with(scope) { player.teleport(DIAGONAL_SPOT) }
+                    with(scope) {
+                        player.teleport(DIAGONAL_SPOT)
+                        // 99 hitpoints as the other quest tests' players (the kit's 70 left too thin a margin); food and
+                        // gear as they are, so it stays a real fight.
+                        player.setBaseLevel(stats.hitpoints, SHOOTER_BASE_HP)
+                        player.setCurrentLevel(stats.hitpoints, SHOOTER_BASE_HP)
+                    }
                     scope.advance()
                     // Nothing held: the player's own health, food and the kit's shield against his fire. Galvek's fireballs
                     // (115 on the tile, 57 a tile off) are stepped off as a player does (Wiki: "move away from the area"):
@@ -496,6 +502,8 @@ class Ds2GrandShipTest {
                         }
                     }
                 }
+                // No auto-retaliate: a ranged hit would walk the player up to the dragon (the distance then is theirs, not his).
+                setVarp("option_nodef", 1)
                 // One step for the six: a relog between them is a leave, and the wave starts again at its first (Wiki
                 // checkpoints; the runner's relog after a step would make it so).
                 server("each in turn: the black dragon walks up beside the player, the others keep off and attack from range") { player ->
@@ -514,6 +522,8 @@ class Ds2GrandShipTest {
                         var hits = 0
                         listen({ target, hit -> if (target === player && hit.isFromNpc) hits++ }) {
                             repeat(RANGE_TICKS) {
+                                // The keeping-off five: the player stays on their spot (a hit can't move them off it).
+                                if (name != BLACK && player.coords != RANGE_SPOT) with(scope) { player.teleport(RANGE_SPOT) }
                                 hold(scope, player)
                                 nearest = minOf(nearest, footprintDistance(dragon, player.coords))
                                 if (track.lastOrNull() != dragon.coords) track += dragon.coords
@@ -525,7 +535,8 @@ class Ds2GrandShipTest {
                                     "engine ${engineStep(dragon, player.coords).text}; ${rowAhead(dragon, player.coords)}"
                             }
                         } else {
-                            check(dragon.coords == start) { "$name walked from $start to ${dragon.coords}" }
+                            // He never leaves his tile, any tick (not only the last).
+                            check(track == listOf(start)) { "$name walked from $start: $track" }
                             check(nearest >= RANGE_AT) { "$name came to $nearest" }
                         }
                         check(hits > 0) { "$name never attacked in $RANGE_TICKS ticks" }
@@ -1140,6 +1151,7 @@ class Ds2GrandShipTest {
                 food = 18,
             )
         const val SHOOT_TICKS = 900
+        const val SHOOTER_BASE_HP = 99
         /** Ticks after a death for the next dragon (the wave's own spawn delay is inside it). */
         const val NEXT_TICKS = 60
         const val TILE_SPOTANIM = "galvek_area_travel"
