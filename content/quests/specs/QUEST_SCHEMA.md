@@ -229,6 +229,9 @@ are not built yet. A combination another plugin already binds fails the boot (fa
   `owner_only = true` (extension 11, absent = off): nobody but its owner fights it. In single combat anyone else's
   Attack or spell is refused ("Someone else is fighting that."); a hit from them that gets past it (an area spell, a
   thrall, a cannon) lands 0. It is its type's one hit rule: a type another script binds one for refuses at start.
+  `keep = true` (absent = off): one whose lifetime runs out unkilled comes back where it stood while its owner is
+  online, from any `spawn:` (a before-rule's too) or Kotlin spawn under its key that asks for keep; its despawn, its
+  kill or the owner's logout ends it.
 - `followers`: `{ key, npc, when = [...], max_jump = 12, lost_section = "..." }` (Followers).
 - `passages`: `{ loc, when = [...], refuse = "<section or message>", to = [x,z,level] }` (LockedPassages).
 - `drops`: `{ npc, obj, when = [...], once = true }` (QuestDrops).

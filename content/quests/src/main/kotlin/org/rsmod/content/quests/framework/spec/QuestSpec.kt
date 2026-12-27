@@ -222,6 +222,12 @@ public data class QuestSpec(
          * spell is refused, and a hit from them that gets past that lands 0 ([TempSpawns]).
          */
         val ownerOnly: Boolean = false,
+        /**
+         * `keep = true` (off by default): one whose lifetime runs out unkilled comes back where it stood while its owner
+         * is online, wherever it was spawned from (TempSpawns' keep); its despawn, its kill or the owner's logout ends it.
+         * For a quest's companion who must stand there until a step moves on (DS2's Bob and Jardric).
+         */
+        val keep: Boolean = false,
     )
 
     public data class Follower(val key: String, val npc: String, val whenAll: List<String>)
@@ -443,6 +449,13 @@ public object QuestSpecs {
         return raw == true
     }
 
+    /** `[[spawns]] keep`: true or false only; absent = off. */
+    private fun keep(it: Map<String, Any?>, errors: MutableList<String>): Boolean {
+        val raw = it["keep"] ?: return false
+        if (raw !is Boolean) errors += "[[spawns]] ${it["key"]}: keep must be true or false (got $raw)"
+        return raw == true
+    }
+
     /** `[[kills]] wait`: a table of `when` (a list) and `ticks` (an int) only; absent = off. */
     private fun killWait(it: Map<String, Any?>, errors: MutableList<String>): QuestSpec.KillWait? {
         val raw = it["wait"] ?: return null
@@ -470,7 +483,7 @@ public object QuestSpecs {
         mapOf(
             "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks", "hook_states", "def_name", "leave_hooks", "rounds", "hazards"),
             "requirements" to setOf("quests", "skills", "qp", "refuse", "combat"),
-            "spawns" to setOf("key", "npc", "at", "lifetime", "attack", "aggro_range", "owner_only"),
+            "spawns" to setOf("key", "npc", "at", "lifetime", "attack", "aggro_range", "owner_only", "keep"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
             "kills" to setOf("npc", "when", "do", "conditions", "share", "wait"),
@@ -550,6 +563,7 @@ public object QuestSpecs {
                     attack = it["attack"] as? Boolean ?: false,
                     aggroRange = aggroRange(it, errors),
                     ownerOnly = ownerOnly(it, errors),
+                    keep = keep(it, errors),
                 )
             }
         val followers = data.tables("followers").map { QuestSpec.Follower(it.str("key"), it.str("npc"), it.strings("when")) }

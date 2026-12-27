@@ -1231,12 +1231,14 @@ key = "ds2_bob_escaped"
 npc = "death_growncat_black_child"
 at = [3548, 10480, 0]
 lifetime = 100000
+keep = true
 
 [[spawns]]
 key = "ds2_jardric_escaped"
 npc = "jardric_lithkren"
 at = [3550, 10480, 0]
 lifetime = 100000
+keep = true
 
 [[interact]]
 loc = "ds2_lithkren_dungeon_vault_door_unlockable"
@@ -1326,16 +1328,19 @@ then = ["set_state:155", "despawn:ds2_bob_escaped", "despawn:ds2_jardric_escaped
 # Galvek must die, to the fleet (170). Bob's and Jardric's spots are Quest Helper's (3222,3476); Jardric's is authored.
 
 [[spawns]]
+# Kept (Ds2Company too): Bob and Jardric stand there until a step moves on, a lifetime's end online brings them back.
 key = "ds2_bob_varrock"
 npc = "death_growncat_black_child"
 at = [3222, 3476, 0]
 lifetime = 6000
+keep = true
 
 [[spawns]]
 key = "ds2_jardric_varrock"
 npc = "jardric_lithkren"
 at = [3224, 3476, 0]
 lifetime = 6000
+keep = true
 
 [[talk]]
 npcs = ["king_roald"]
@@ -1436,13 +1441,12 @@ wants = ["state in 161..165"]
 
 [[talk.rules]]
 when = ["state in 161..164"]
-# Bob and Jardric by the dining room: Ds2Company.bring spawns them kept (back while the player is online) at the
-# gathering, at the meeting's end and at login; this talk's spawn returns the live one (a before-rule runs no hook).
+# Bob and Jardric by the dining room: their spawns are kept (keep = true), so this one is too when none is live.
 before = ["spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"]
 section = "Talking to King Roald after gathering the leaders"
 
 [[talk.rules]]
-# After the meeting, before Bob's word outside: Bob back (his lifetime can run out online); Roald's word after
+# After the meeting, before Bob's word outside: Bob back if he is gone (kept, keep = true); Roald's word after
 # the meeting.
 when = ["state=165"]
 before = ["spawn:ds2_bob_varrock"]

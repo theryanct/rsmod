@@ -835,7 +835,7 @@ constructor(
         val s = bound.spec.spawns.first { it.key == key }
         tempSpawns.spawn(
             player, s.key, npc(s.npc), CoordGrid(s.at[0], s.at[1], s.at[2]), s.lifetime,
-            attack = s.attack, aggro = s.aggroRange, keep = keep, ownerOnly = s.ownerOnly,
+            attack = s.attack, aggro = s.aggroRange, keep = keep || s.keep, ownerOnly = s.ownerOnly,
         )
     }
 

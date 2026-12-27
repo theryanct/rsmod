@@ -1125,13 +1125,25 @@ class DragonSlayerIIPlaythroughTest {
                     expectHeard(heard)
                     expectState(DragonSlayerII.LEADERS_GATHERED)
                 }
-                // 165 after Bob's lifetime ran out online: Roald brings him back.
+                // 165 with Bob's lifetime run out online: he is kept, back by the dining room without a relog.
                 setVarbit("ds2", DragonSlayerII.MEETING_DONE)
                 idle(Ds2Leaders.LIFETIME + 1)
-                expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2, present = false)
-                talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
-                expectHeard("Speak to Torfinn in Rellekka when you are ready")
                 expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+                // 165 with no Bob at all (a relog at 160 took him, then 165 set with no login): Roald's own spawn of him
+                // is kept too ([[spawns]] keep), so his lifetime running out online doesn't take him again.
+                // (Brundt's agreement off first, or the login at 160 gathers them; no auto relog after the talk, whose
+                // login would bring Bob back by itself.)
+                setVarbit("ds2_brundt", 0)
+                relogged(DragonSlayerII.RECRUIT)
+                setVarbit("ds2", DragonSlayerII.MEETING_DONE)
+                expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2, present = false)
+                timedRun("Roald's own spawn of Bob, kept online") {
+                    talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
+                    expectHeard("Speak to Torfinn in Rellekka when you are ready")
+                    expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+                    idle(Ds2Leaders.LIFETIME + 1)
+                    expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+                }
             }
         )
 
