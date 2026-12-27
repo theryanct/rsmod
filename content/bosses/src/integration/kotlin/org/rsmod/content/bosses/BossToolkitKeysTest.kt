@@ -34,6 +34,8 @@ import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.varbit.VarBitTypeList
@@ -285,6 +287,76 @@ class BossToolkitKeysTest {
             check(found.isEmpty()) { "${spec.key}: $found" }
         }
     }
+
+    /**
+     * Opt-in `accuracy` on a melee_slash hit (the quest's Sulphur Nagua: 6 and 5 an attack): each hit rolls his slash
+     * against the player's slash defence, so a player with defence 99 in rune plate is hit less often than one with
+     * defence 1 and nothing on; Protect from Melee stops both hits. Without the key a melee hit has no roll: it lands
+     * every time, as before. No spec but the Nagua's has the key.
+     */
+    @Test
+    fun GameTestState.`a melee hit with accuracy rolls on slash defence and meets protect from melee, without it lands`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, PrayerTabScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            val spec = BossSpecLoader.parseText("split", SPLIT)
+            check(BossAttackRules.problems(spec).isEmpty()) { "the split spec: ${BossAttackRules.problems(spec)}" }
+            val attack = spec.attacks.single()
+            val special = spec.specials.single()
+            val params = special.effects.single().params
+            val hits = BossAttackRules.hits(attack, params)
+            check(hits.map { it.maxHit } == listOf(6, 5)) { "the two hits' maximums: $hits" }
+            check(hits.all { it.type == HitType.Melee && it.accuracy && it.meleeKind == "slash" }) { "rolled slash hits: $hits" }
+            // Without the key: the same hits, no roll, every one lands (the old way).
+            val plain = BossAttackRules.hits(attack, params + ("hits" to listOf(mapOf<String, Any>(), mapOf("max_hit" to 5))))
+            check(plain.all { !it.accuracy && it.meleeKind == null }) { "without accuracy: $plain" }
+            check(plain.all { h -> (1..SPLIT_ROLLS).all { deps.attacks.rollsIn(boss, player, h) } }) { "a melee hit without accuracy missed" }
+            fun landed(defence: Int, plate: Boolean): Int {
+                player.setBaseLevel(stats.defence, defence)
+                player.setCurrentLevel(stats.defence, defence)
+                for ((slot, name) in listOf(Wearpos.Torso.slot to "rune_platebody", Wearpos.Legs.slot to "rune_platelegs")) {
+                    player.worn[slot] = if (plate) InvObj(objTypes.values.first { it.internalName == name }) else null
+                }
+                return (1..SPLIT_ROLLS).count { deps.attacks.rollsIn(boss, player, hits.first()) }
+            }
+            val bare = landed(1, plate = false)
+            val armoured = landed(99, plate = true)
+            check(bare - armoured >= SPLIT_ROLLS / 20) { "of $SPLIT_ROLLS: $bare landed on defence 1, $armoured on 99 in rune plate" }
+            // Thrown for real: through Protect from Melee nothing of either hit; without it they hurt.
+            fun lost(praying: Boolean): Int {
+                VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, if (praying) 1 else 0)
+                var total = 0
+                repeat(SPLIT_THROWS) {
+                    player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                    player.setCurrentLevel(stats.prayer, 99)
+                    deps.attacks.runHits(boss, player, attack, special)
+                    advance(ticks = 2)
+                    total += HELD_HP - player.hitpoints
+                }
+                return total
+            }
+            landed(1, plate = false)
+            val prayed = lost(praying = true)
+            check(prayed == 0) { "through Protect from Melee: lost $prayed in $SPLIT_THROWS attacks" }
+            val open = lost(praying = false)
+            check(open > 0) { "without the prayer: lost nothing in $SPLIT_THROWS attacks" }
+            // Only the Nagua's spec has it.
+            for (s in BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()) {
+                val uses =
+                    s.specials.any { sp ->
+                        val styles = s.attacks.filter { it.special == sp.name }.map { it.style }
+                        sp.effects.filter { it.effect == "hits" }.any { e ->
+                            (e.params["hits"] as? List<*>).orEmpty().any { h ->
+                                val hit = h as? Map<*, *> ?: return@any false
+                                val own = hit["style"] as? String
+                                hit["accuracy"] == true && (listOfNotNull(own) + if (own == null) styles else emptyList()).any { it.startsWith("melee") }
+                            }
+                        }
+                    }
+                check(!uses || s.key == "pm_quest_nagua") { "${s.key} has a melee hit with accuracy" }
+            }
+        }
 
     /**
      * scatter_strikes style melee with prayer_blocks 25: Protect from Melee takes a quarter off (40 -> 30); without the
@@ -914,6 +986,16 @@ class BossToolkitKeysTest {
         val SECOND_NEAREST = OPEN.translate(3, 0)
 
         const val HELD_HP = 250
+        const val SPLIT_ROLLS = 400
+        const val SPLIT_THROWS = 30
+
+        /** One melee_slash attack (6) whose special throws two slash hits with accuracy, 6 and 5 (the quest's Sulphur Nagua). */
+        val SPLIT: String =
+            "index = 97\nkc_key = \"split\"\nwiki_page = \"Split\"\nhooks = [\"spec_attacks\"]\n" +
+                "[npc]\nmain = \"$MAIN\"\n[stats.normal]\nhitpoints = 100\n" +
+                "[[attacks]]\nname = \"slash\"\nstyle = \"melee_slash\"\nmax_hit = 6\nrange = 1\nspeed = 4\nspecial = \"split\"\n" +
+                "[[specials]]\nname = \"split\"\ntrigger = { passive = true }\nimmediate = true\neffect = \"hits\"\n" +
+                "params = { hits = [{ delay = 1, accuracy = true }, { delay = 1, max_hit = 5, accuracy = true }], as_attack = true }\n"
         const val GAZE_HIT = 20
         const val GAZE_LANDS = 6
         const val MIN_GAZE = 15
