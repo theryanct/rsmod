@@ -58,7 +58,7 @@ class Ds2CryptLaddersTest {
                 // prints every landing (down and back up) and not one per round.
                 val bad = mutableListOf<String>()
                 for (leg in LEGS) {
-                    server("before ${leg.ladder}: stand where it is walked to") { player -> toBeside(checkNotNull(world), real, player, leg.ladder, leg.near) }
+                    server("before ${leg.ladder}: stand where it is walked to") { player -> toBeside(checkNotNull(world), real, player, leg.ladder, leg.near, leg.from) }
                     locOp(leg.ladder, leg.op, near = leg.near, radius = SEARCH)
                     server("${leg.ladder}'s ${leg.op} landing walks on to ${leg.nextWhat}") { player -> walksOn(checkNotNull(world), real, player, leg)?.let { bad += it } }
                 }
@@ -69,7 +69,8 @@ class Ds2CryptLaddersTest {
         }
     }
 
-    private class Leg(val ladder: String, val op: String, val near: CoordGrid, val next: String, val nextNear: CoordGrid, val nextWhat: String)
+    /** [from]: the hand row's origin, stood on before the climb (null: the first four legs, walked on from the last). */
+    private class Leg(val ladder: String, val op: String, val near: CoordGrid, val next: String, val nextNear: CoordGrid, val nextWhat: String, val from: CoordGrid? = null)
 
     /**
      * The booted server's map locs ([realMapLocs]). A test scope's own registry starts empty: the runner reads a
@@ -97,8 +98,11 @@ class Ds2CryptLaddersTest {
     /** The tiles a player can stand on to touch [loc]: around its footprint. */
     private fun around(scope: GameTestScope, loc: LocInfo): List<CoordGrid> {
         val t = scope.locTypes[loc]
-        val w = t.width.coerceAtLeast(1)
-        val l = t.length.coerceAtLeast(1)
+        // The footprint as placed: an odd angle swaps width and length (the 4x2 stairs at angle 1 and 3; run 52157641612
+        // read them unrotated and asked for tiles inside them).
+        val odd = loc.angleId and 1 == 1
+        val w = (if (odd) t.length else t.width).coerceAtLeast(1)
+        val l = (if (odd) t.width else t.length).coerceAtLeast(1)
         return (-1..w).flatMap { dx -> (-1..l).map { dz -> loc.coords.translate(dx, dz) } }
             .filter { it.x !in loc.coords.x until loc.coords.x + w || it.z !in loc.coords.z until loc.coords.z + l }
     }
@@ -110,8 +114,17 @@ class Ds2CryptLaddersTest {
         return r.success && !r.alternative
     }
 
-    /** Teleports the player onto a tile beside [name] that walks to it from the crypt's other tiles (the first found). */
-    private fun toBeside(scope: GameTestScope, real: CollisionFlagMap, player: Player, name: String, near: CoordGrid) {
+    /**
+     * Before a leg: on its hand row's origin ([Leg.from], the open tile a player climbs from), or else onto a tile beside
+     * [name] that walks to it from here (the first found).
+     */
+    private fun toBeside(scope: GameTestScope, real: CollisionFlagMap, player: Player, name: String, near: CoordGrid, from: CoordGrid? = null) {
+        if (from != null) {
+            println("DS2-CRYPT before $name: from ${player.coords} onto its row's origin $from")
+            with(scope) { player.teleport(from) }
+            scope.advance()
+            return
+        }
         val loc = find(scope, name, near)
         val here = player.coords
         val beside = around(scope, loc).filter { routes(real, here, it) }
@@ -166,16 +179,16 @@ class Ds2CryptLaddersTest {
                 // Every other climb of the crypt, both ways (the cache's whole list: 6 pairs and the exit). The whole
                 // quest's way out took the west ladder up and was walled in on its landing (52154686811, step 1209).
                 // Its top is a real three-tile ledge: its one way on is its own ladder back down.
-                Leg("ds2_tomb_ladder_left", "Climb-up", CoordGrid(1483, 9933, 2), "ds2_tomb_ladder_top_left", CoordGrid(1483, 9933, 3), "its own way back down (the ledge is a dead end)"),
-                Leg("ds2_tomb_ladder_top_left", "Climb-down", CoordGrid(1483, 9933, 3), "ds2_tomb_stairs", CoordGrid(1503, 9925, 2), "the south stairs up"),
-                Leg("ds2_tomb_stairs", "Climb-up", CoordGrid(1503, 9925, 2), "ds2_tomb_exit", DragonSlayerIIPlaythroughTest.CRYPT_EXIT, "the crypt's exit ladder"),
-                Leg("ds2_tomb_stairs_top", "Climb-down", CoordGrid(1503, 9927, 3), "ds2_tomb_ladder_top", CoordGrid(1479, 9950, 2), "the west ladder down"),
-                Leg("ds2_tomb_ladder_top", "Climb-down", CoordGrid(1479, 9950, 2), "ds2_tomb_stairs", CoordGrid(1494, 9978, 1), "the north-west stairs up"),
-                Leg("ds2_tomb_stairs", "Climb-up", CoordGrid(1494, 9978, 1), "ds2_tomb_stairs_top", CoordGrid(1510, 9978, 2), "the north-east stairs down"),
-                Leg("ds2_tomb_stairs_top", "Climb-down", CoordGrid(1510, 9978, 2), "ds2_tomb_stairs", CoordGrid(1510, 9978, 1), "the same stairs back up"),
-                Leg("ds2_tomb_stairs", "Climb-up", CoordGrid(1510, 9978, 1), "ds2_tomb_stairs_top", CoordGrid(1496, 9978, 2), "the north-west stairs down"),
-                Leg("ds2_tomb_stairs_top", "Climb-down", CoordGrid(1496, 9978, 2), "ds2_tomb_ladder", CoordGrid(1479, 9950, 1), "the west ladder up"),
-                Leg("ds2_tomb_ladder", "Climb-up", CoordGrid(1479, 9950, 1), "ds2_tomb_ladder_right", CoordGrid(1524, 9967, 2), "the east ladder up"),
+                Leg("ds2_tomb_ladder_left", "Climb-up", CoordGrid(1483, 9933, 2), "ds2_tomb_ladder_top_left", CoordGrid(1483, 9933, 3), "its own way back down (the ledge is a dead end)", from = CoordGrid(1484, 9933, 2)),
+                Leg("ds2_tomb_ladder_top_left", "Climb-down", CoordGrid(1483, 9933, 3), "ds2_tomb_stairs", CoordGrid(1503, 9925, 2), "the south stairs up", from = CoordGrid(1483, 9934, 3)),
+                Leg("ds2_tomb_stairs", "Climb-up", CoordGrid(1503, 9925, 2), "ds2_tomb_exit", DragonSlayerIIPlaythroughTest.CRYPT_EXIT, "the crypt's exit ladder", from = CoordGrid(1502, 9926, 2)),
+                Leg("ds2_tomb_stairs_top", "Climb-down", CoordGrid(1503, 9927, 3), "ds2_tomb_ladder_top", CoordGrid(1479, 9950, 2), "the west ladder down", from = CoordGrid(1503, 9929, 3)),
+                Leg("ds2_tomb_ladder_top", "Climb-down", CoordGrid(1479, 9950, 2), "ds2_tomb_stairs", CoordGrid(1494, 9978, 1), "the north-west stairs up", from = CoordGrid(1479, 9949, 2)),
+                Leg("ds2_tomb_stairs", "Climb-up", CoordGrid(1494, 9978, 1), "ds2_tomb_stairs_top", CoordGrid(1510, 9978, 2), "the north-east stairs down", from = CoordGrid(1493, 9978, 1)),
+                Leg("ds2_tomb_stairs_top", "Climb-down", CoordGrid(1510, 9978, 2), "ds2_tomb_stairs", CoordGrid(1510, 9978, 1), "the same stairs back up", from = CoordGrid(1509, 9978, 2)),
+                Leg("ds2_tomb_stairs", "Climb-up", CoordGrid(1510, 9978, 1), "ds2_tomb_stairs_top", CoordGrid(1496, 9978, 2), "the north-west stairs down", from = CoordGrid(1514, 9978, 1)),
+                Leg("ds2_tomb_stairs_top", "Climb-down", CoordGrid(1496, 9978, 2), "ds2_tomb_ladder", CoordGrid(1479, 9950, 1), "the west ladder up", from = CoordGrid(1497, 9977, 2)),
+                Leg("ds2_tomb_ladder", "Climb-up", CoordGrid(1479, 9950, 1), "ds2_tomb_ladder_right", CoordGrid(1524, 9967, 2), "the east ladder up", from = CoordGrid(1479, 9949, 1)),
             )
         val CRYPT_SW = CoordGrid(1464, 9920, 0)
         val CRYPT_NE = CoordGrid(1544, 9984, 0)

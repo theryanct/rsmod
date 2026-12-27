@@ -742,10 +742,11 @@ class Ds2WholeQuestPlaythroughTest {
             // X Marks the Spot's ending moves Veos out of Lumbridge (XMarksTheSpot.showVeos, at the end and at every login):
             // the value a player who finished it has, which completeOtherQuest's completion vars (raise-only) can't lower.
             setVarbit("veos_lumbridge_vis", 0)
-            // The newer rewards of the prerequisites that have one (QuestRewardUpdates) came with their completion, as
-            // for a player who did them since: the login's catch-up (lamps, XP) has nothing left to give.
-            setVarp(CATCH_UP_VARP, CAUGHT_UP.fold(0) { bits, quest -> bits or (1 shl checkNotNull(QuestRewardUpdates.updateFor(quest)).bit) })
             requirements()
+            // The newer rewards of the prerequisites that have one (QuestRewardUpdates) came with their completion, as
+            // for a player who did them since: the login's catch-up (lamps, XP) has nothing left to give. After
+            // requirements(), which sets the bits of its own nested quests only.
+            setVarp(CATCH_UP_VARP, CAUGHT_UP.fold(0) { bits, quest -> bits or (1 shl checkNotNull(QuestRewardUpdates.updateFor(quest)).bit) })
             setCombatStats(CombatStats.END_GAME)
             // The insulated boots' own requirement (Ds2GrandShipPlaythroughTest's): 37 Slayer, no combat level.
             setLevel("slayer", Ds2GrandShipPlaythroughTest.INSULATED_BOOTS_SLAYER)
@@ -1028,7 +1029,7 @@ class Ds2WholeQuestPlaythroughTest {
 
         /**
          * What the border's cuts leave (JungleCutting: 0 to 2 logs a cut), stocked: the next visit deposits however many
-         * there are onto their own slot, and its carried list (stock left out) needs no count of them.
+         * there are onto their own slot (noted, as Feature.NotedGathering hands them over: the bank un-notes a deposit, and KitBank counts a stock item's note as stock), and its carried list (stock left out) needs no count of them.
          */
         val CUT_LEFTOVERS = listOf("logs" to 2)
 
@@ -1048,9 +1049,14 @@ class Ds2WholeQuestPlaythroughTest {
                 Cut("kharazi_jungle_tree1", CoordGrid(2939, 2939, 0), CoordGrid(2939, 2940, 0), CoordGrid(2939, 2938, 0)),
             )
 
-        /** Into the bank after the temple, in pack order: the runes as taken (law, air), then the Karamjan piece. */
+        /**
+         * Into the bank after the temple, in pack order: the runes as the Karamjan visit took them, then the Karamjan piece.
+         * Quest items come back from the last bank slot down, so a pair comes back the other way round from how it went
+         * in: in law, air (after Camorra), out air, law (run 52157635621). The order matters: a deposit puts quest items
+         * after the stock in the order carried, and the later visits' clicks are worked out from those slots.
+         */
         val CARRIED_AFTER_KARAMJA: List<Pair<String, Int>> =
-            VORKATH_RUNES.reversed() + listOf("dragonkin_key_karam" to 1)
+            VORKATH_RUNES + listOf("dragonkin_key_karam" to 1)
 
         const val PENDANT_AFTER_THREE = "necklace_of_digsite_2"
         const val PENDANT_AFTER_FOUR = "necklace_of_digsite_1"
@@ -1058,7 +1064,7 @@ class Ds2WholeQuestPlaythroughTest {
         /**
          * The forge's and the vault's quest items, back from the bank: the runes, the pendant (two Rubs left), the four
          * pieces and Ungael's ancient key. They come out from the last bank slot down (an emptied slot closes up, so a
-         * deposit goes last): the Karamjan piece, the runes just put in (air, law), Camorra's and Tristan's pieces, the
+         * deposit goes last): the Karamjan piece, the runes just put in (law, air: in as air, law), Camorra's and Tristan's pieces, the
          * ancient key and Ungael's piece, the pendant: slots 0 to 7.
          */
         val TO_FORGE_QUEST: List<Pair<String, Int>> =
@@ -1082,9 +1088,9 @@ class Ds2WholeQuestPlaythroughTest {
 
         /**
          * Into the bank after the vault, in pack order: the four pieces became the key (gone into the doors), the ancient
-         * key went into the mithril door; the air and law runes stay in slots 1 and 2, the pendant in slot 7.
+         * key went into the mithril door; the law and air runes stay in slots 1 and 2, the pendant in slot 7.
          */
-        val CARRIED_AFTER_VAULT: List<Pair<String, Int>> = VORKATH_RUNES + listOf(PENDANT_AFTER_FOUR to 1)
+        val CARRIED_AFTER_VAULT: List<Pair<String, Int>> = VORKATH_RUNES.reversed() + listOf(PENDANT_AFTER_FOUR to 1)
 
         /**
          * The wreck's food: 20 sharks for its three dragons (Ds2WreckPlaythroughTest's count). With the runes, 22 slots:
@@ -1093,11 +1099,11 @@ class Ds2WholeQuestPlaythroughTest {
         val TO_WRECK = listOf(MAZE_FOOD to 20)
 
         /**
-         * Into the bank after the wreck, in pack order: the runes as the voyage's visit took them (the law slot was the
-         * higher, so law came out first), the voyage's water container (its paste and potions were used up, the hammer is
-         * stock).
+         * Into the bank after the wreck, in pack order: the runes as the voyage's visit took them (in as law, air after the
+         * vault, so the air slot was the higher and air came out first), the voyage's water container (its paste and
+         * potions were used up, the hammer is stock).
          */
-        val CARRIED_AFTER_WRECK: List<Pair<String, Int>> = VORKATH_RUNES.reversed() + listOf("ds2_water_container" to 1)
+        val CARRIED_AFTER_WRECK: List<Pair<String, Int>> = VORKATH_RUNES + listOf("ds2_water_container" to 1)
         val LEFT_AFTER_WRECK = CARRIED_AFTER_WRECK.map { it.first }
 
         /** The waves' worn kit (Ds2GrandShipPlaythroughTest.WAVE_GEAR) in wear order, the bolts last with their count. */

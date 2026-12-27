@@ -139,7 +139,13 @@ internal class KitBank(
         // keepWorn: the worn set as it was, slot by slot, for the exact check at the end.
         var wornBefore: List<InvObj?> = emptyList()
         server("bank, $why: the player carries only stock and $carriedNames, in that order") { player ->
-            val stockIds = stockNames.map { PlaythroughNames.obj(it) }.toSet()
+            // A stock item's note is stock too: noted gathering (Feature.NotedGathering) hands the border's logs over
+            // noted (run 52157635621), and the deposit puts a note onto its item's own slot.
+            val types = world().objTypes
+            val stockIds = stockNames.flatMap { name ->
+                val type = types.types.getValue(PlaythroughNames.obj(name))
+                listOf(type.id, types.cert(type).id)
+            }.toSet()
             val inv = player.inv.indices.mapNotNull { player.inv[it] }
             wornBefore = player.worn.indices.map { player.worn[it] }
             val worn = if (keepWorn) emptyList() else player.worn.indices.mapNotNull { player.worn[it] }

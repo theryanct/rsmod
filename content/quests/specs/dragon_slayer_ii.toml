@@ -42,7 +42,9 @@ rounds = { grand_ship_four = ["spawn:ds2_gs_green_1", "spawn:ds2_gs_green_2", "s
 
 [requirements]
 # Wiki Quest details. Also the Barbarian Training pyre-ship lesson (hook:ds2_meets, the section's own condition).
-quests = ["Legends' Quest", "Dream Mentor", "Animal Magnetism", "Ghosts Ahoy", "Bone Voyage", "Client of Kourend", "A Tail of Two Cats"]
+# The direct ones, then the ones they need, as the Wiki lists them all (the start checks each).
+quests = ["Legends' Quest", "Dream Mentor", "Animal Magnetism", "Ghosts Ahoy", "Bone Voyage", "Client of Kourend", "A Tail of Two Cats",
+    "Family Crest", "Heroes' Quest", "Shield of Arrav", "Lost City", "Merlin's Crystal", "Dragon Slayer I", "Underground Pass", "Biohazard"]
 skills = [
     { stat = "magic", level = 75 },
     { stat = "smithing", level = 70 },
@@ -60,6 +62,18 @@ refuse = "Talking to Alec Kincade"
 # The forge's anvil: all four pieces and a hammer.
 ds2_key_pieces = ["dragonkin_key_frem", "dragonkin_key_zeah", "dragonkin_key_mory", "dragonkin_key_karam"]
 ds2_hammers = ["hammer", "imcando_hammer"]
+# The Wiki's Quest details items, each only as our game asks for it (the code that does, per item):
+# a pickaxe for the mine's blockage (DragonSlayerIIHooks.mineBlockage, Mining.findPickaxe); an axe and a machete for the
+# Kharazi border (JungleCutting's dense jungle); the rowboat's oak planks, swamp paste, nails and saw (DragonSlayerII);
+# the catspeak amulet for Bob and the tinderbox for the brazier (Ds2Dream); the ghostspeak amulet for Morytania's ghosts
+# (hook:ghostspeak); the dream potion's goutweed and astral rune, ground with the pestle and mortar (dream_mentor.toml);
+# the orb's dragonstone, molten glass and glassblowing pipe (the [[interact]] below); a spade for the dig spot (SpadeDig);
+# the seal of passage, without which the Moon Clan won't talk (LunarIsleHooks.SealCheck); Fire Wave's runes at the forge
+# (Ds2Forge).
+required = ["bronze_pickaxe", "bronze_axe", "machette", "plank_oak", "swamppaste", "nails", "poh_saw", "ics_little_amulet_of_catspeak",
+    "tinderbox", "amulet_of_ghostspeak", "eadgar_goutweed_herb", "astralrune", "pestle_and_mortar", "dragonstone", "molten_glass",
+    "glassblowingpipe", "spade", "lunar_seal_of_passage"]
+fire_wave = ["firerune", "bloodrune", "airrune"]
 
 # The journal: each Quick guide step is pinned to the state it starts at (quest_dragonslayer2.journal). These rules
 # keep the steps the pins alone would show differently, as the quest showed them: at the doors (75) step 15 (16-17 are

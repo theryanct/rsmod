@@ -16,8 +16,16 @@ import org.rsmod.content.bosses.toolkit.BossHitRulesScript
 import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
 import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.generic.locs.water.WaterSources
+import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
 import org.rsmod.content.quests.dragonslayer2.Ds2Dream
 import org.rsmod.content.quests.dreammentor.DreamMentor
+import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
+import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
+import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
 import org.rsmod.content.quests.dragonslayer2.Ds2Forge
@@ -30,6 +38,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.taleoftherighteous.TotrPrison
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
+import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.framework.SpadeDig
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
@@ -38,6 +47,7 @@ import org.rsmod.content.quests.clientofkourend.ClientOfKourend
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
+import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.xmarksthespot.XMarksTheSpot.Companion.X_MARKS_THE_SPOT
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
@@ -124,6 +134,24 @@ class DragonSlayerIIPlaythroughTest {
                 talk("alec_kincade", at = ALEC)
                 expectHeard("I have nothing for you right now.")
                 expectState(0)
+            }
+        )
+
+    /**
+     * A nested requirement counts (the Wiki's Quest details list it with the direct ones): all else done, Biohazard
+     * not, and Alec turns you away the same way; then done, and he starts it.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii start is refused without a nested requirement`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                standAt(ALEC.translate(0, -1), teleport = true)
+                requirements(without = BIOHAZARD)
+                talk("alec_kincade", at = ALEC, options = listOf("How can I gain access to the Guild?"))
+                expectHeard("You do not meet all of the requirements to start the Dragon Slayer II quest.")
+                expectState(0)
+                completeOtherQuest(BIOHAZARD)
+                alecStarts()
             }
         )
 
@@ -1127,12 +1155,24 @@ class DragonSlayerIIPlaythroughTest {
     }
 
     internal companion object {
+        /** [requirements]' quests the direct ones need (dragon_slayer_ii.toml [requirements].quests, the Wiki's list). */
+        val NESTED_REQUIREMENTS = listOf(FAMILY_CREST, HEROES_QUEST, SHIELD_OF_ARRAV, LOST_CITY, MERLINS_CRYSTAL, DRAGON_SLAYER, UNDERGROUND_PASS, BIOHAZARD)
+
         /** The Wiki's requirements: quests, skills, 200 QP, A Tail of Two Cats and Otto's pyre lesson. */
-        internal fun PlaythroughBuilder.requirements() {
+        internal fun PlaythroughBuilder.requirements(without: QuestDef? = null) {
             // Icthlarin's Little Helper: A Tail of Two Cats needs it, and the carpet to Sophanem checks it.
             for (quest in listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, ICTHLARINS_LITTLE_HELPER, LunarDiplomacy.LUNAR_DIPLOMACY, TOTC)) {
                 completeOtherQuest(quest)
             }
+            // The spec's nested requirements (the Wiki's Quest details list them; the start checks them all).
+            // [without]: one of them left undone (the refusal's own test).
+            for (quest in NESTED_REQUIREMENTS) if (quest != without) completeOtherQuest(quest)
+            // Their newer rewards came with their completion, as for a player who did them since (QuestRewardUpdates):
+            // a login has no lamp or XP to catch up. The whole quest sets every prerequisite's bit after this.
+            setVarp(
+                Ds2WholeQuestPlaythroughTest.CATCH_UP_VARP,
+                NESTED_REQUIREMENTS.mapNotNull { QuestRewardUpdates.updateFor(it) }.fold(0) { bits, update -> bits or (1 shl update.bit) },
+            )
             // TODO(final): Otto's pyre lesson through Barbarian Training's own steps, not set.
             setVarbit("brut_craft_ship", 1)
             for ((stat, level) in SKILLS) setLevel(stat, level)
