@@ -4,6 +4,9 @@ import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.Ds2Dream
+import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
+import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.map.CoordGrid
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -24,6 +27,7 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ALEC
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.BLOCKAGE
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.BRIAR
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.BRUNDT
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.CHEST_1
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.CHEST_2
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_BOAT
@@ -49,6 +53,9 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.STAIRS
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.STAIRS_TOP
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TRAPDOOR
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TORFINN
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.UNGAEL_ENTER
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.UNGAEL_LAB_DOOR
 import org.rsmod.content.quests.playthrough.Ds2Picks.fossilMap
 
 /**
@@ -396,6 +403,72 @@ internal object Ds2Chapters {
         talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
         expectHeard("Could you remind me where those key pieces are?")
         expectState(DragonSlayerII.KEYS)
+    }
+
+    /**
+     * The Fremennik key piece: Brundt in his longhall, then Torfinn's boat to Ungael. Staged: the player is put by each
+     * of them; not staged, walked there.
+     */
+    fun PlaythroughBuilder.brundtToUngael(staged: Boolean) {
+        standAt(BRUNDT.translate(0, -1), teleport = staged)
+        // Every live script: his Lunar Diplomacy and Fremennik Trials talks are offered too, so the quest is picked first.
+        talk("viking_brundt_child", at = BRUNDT, options = listOf("Speak about Dragon Slayer II", "Ask about the dragonkin fortress."))
+        expectHeard("Go see Torfinn on the docks. He can take you to Ungael.")
+        expectVarbit("ds2_frem", Ds2Ungael.TALKED)
+        standAt(TORFINN.translate(0, -1), teleport = staged)
+        talk("torfinn_no_travel", at = TORFINN, options = listOf("I'm ready."))
+        expectNear(Ds2Ungael.ARRIVAL, radius = 2)
+    }
+
+    /**
+     * The quest's Vorkath, fought for real in his crater (VorkathStrictRouteTest's kit, Wiki "Vorkath/Strategies"), and
+     * back over the ice chunks. Staged: the kit packed here, before the chunks (inside he is on the player at once); not
+     * staged, it is worn and carried already.
+     */
+    fun PlaythroughBuilder.questVorkath(world: () -> GameTestScope, floor: Set<CoordGrid>, crumble: ComponentType, staged: Boolean) {
+        // No auto-retaliate and the crossbow's Rapid: the strategy's settings.
+        setVarp("option_nodef", 1)
+        if (staged) {
+            with(VorkathStrictRouteTest.KIT) { pack() }
+            give(VorkathStrictRouteTest.VENOM_CURE + "4", VorkathStrictRouteTest.VENOM_CURE_POTIONS)
+            give(VorkathStrictRouteTest.ANTIFIRE, VorkathStrictRouteTest.ANTIFIRES)
+            for ((rune, count) in VorkathStrictRouteTest.CRUMBLE_RUNES) give(rune, count)
+        }
+        setVarp("com_mode", VorkathStrictRouteTest.RAPID)
+        heldOp(VorkathStrictRouteTest.ANTIFIRE, "Drink")
+        locOp(VorkathStrictRouteTest.CHUNKS, "Climb-over", near = VorkathStrictRouteTest.CHUNKS_AT, radius = 0)
+        expectNear(Ds2Ungael.CRATER_LAND, radius = 0, walkable = true)
+        server("the quest's Vorkath, awake, killed as a player kills him") { _ ->
+            val fought = VorkathStrictRouteTest.fightQuestVorkath(world(), floor, crumble)
+            println("WON-FIGHT vorkath_quest: $fought; the kit of VorkathStrictRouteTest")
+        }
+        idle(10)
+        expectVarbit("ds2_frem", Ds2Ungael.DEFEATED)
+        locOp(VorkathStrictRouteTest.CHUNKS, "Climb-over", near = VorkathStrictRouteTest.CHUNKS_AT, radius = 0)
+        expectNear(VorkathStrictRouteTest.SAFE_LOGOUT, radius = 0, walkable = true)
+    }
+
+    /**
+     * Past him, the laboratory: a note, then the lever, the door and the chest with the key piece and the ancient cavern
+     * key. Staged: the player is put by each; not staged, walked there.
+     */
+    fun PlaythroughBuilder.ungaelLab(staged: Boolean) {
+        standAt(UNGAEL_LAB_DOOR.translate(0, -1), teleport = staged)
+        locOp("ungael_lab_entrance", UNGAEL_ENTER, near = UNGAEL_LAB_DOOR)
+        expectNear(Ds2Ungael.LAB_IN, radius = 2)
+        standAt(CoordGrid(2254, 10466, 0), teleport = staged)
+        locOp("ungael_lab_machine_notes", "Inspect", near = CoordGrid(2254, 10465, 0), radius = 1)
+        expectCarrying("ds2_ungael_notes_1")
+        standAt(CoordGrid(2260, 10463, 0), teleport = staged)
+        locOp("ungael_lab_lever_off", "Pull", near = CoordGrid(2260, 10464, 0), radius = 1)
+        standAt(CoordGrid(2287, 10465, 0), teleport = staged)
+        locOp("ungael_lab_door", "Open", near = CoordGrid(2288, 10465, 0), radius = 1)
+        standAt(CoordGrid(2292, 10465, 0), teleport = staged)
+        locOp("ungael_lab_chest_open_quest", "Search", near = CoordGrid(2292, 10466, 0), radius = 1)
+        expectCarrying("dragonkin_key_frem")
+        expectCarrying("ancient_cavern_key")
+        expectVarbit("ds2_frem", Ds2Ungael.PIECE)
+        expectState(DragonSlayerII.KEYS + 1)
     }
 
     /** The Spawn's weapon: a whip, behind no quest (a dragon scimitar wants Monkey Madness I). */

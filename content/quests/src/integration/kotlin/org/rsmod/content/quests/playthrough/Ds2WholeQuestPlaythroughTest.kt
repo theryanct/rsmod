@@ -25,6 +25,7 @@ import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.plaguecity.PlagueCity
 import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ALEC
@@ -38,6 +39,9 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.playthrough.Ds2Chapters.BOAT_KIT
 import org.rsmod.content.quests.playthrough.Ds2Chapters.ROBERT_FOOD
 import org.rsmod.content.quests.playthrough.Ds2Chapters.SPAWN_WEAPON
+import org.rsmod.content.quests.playthrough.Ds2Chapters.brundtToUngael
+import org.rsmod.content.quests.playthrough.Ds2Chapters.questVorkath
+import org.rsmod.content.quests.playthrough.Ds2Chapters.ungaelLab
 import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
 import org.rsmod.content.quests.playthrough.Ds2Chapters.boatsToLunarIsle
 import org.rsmod.content.quests.playthrough.Ds2Chapters.bobAtCatherby
@@ -107,8 +111,10 @@ class Ds2WholeQuestPlaythroughTest {
         var world: GameTestScope? = null
         val mapLocs = realMapLocs()
         val bank = KitBank(BANK_STOCK, cacheTypes.invs[invs.bank]) { checkNotNull(world) }
+        val floor = VorkathStrictRouteTest.walkableFloor(collision)
+        val crumble = cacheTypes.components.values.first { it.internalName == VorkathStrictRouteTest.Dodge.CRUMBLE_UNDEAD }
         runPlaythrough(
-            playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.CH4_SCRIPTS) {
+            playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.CH4_SCRIPTS, Ds2Ungael::class, VorkathMultiwayScript::class) {
                 combat = true
                 strictStart = ALEC.translate(0, -1)
                 account()
@@ -212,6 +218,34 @@ class Ds2WholeQuestPlaythroughTest {
                 brazierToDream(staged = false)
                 robert({ checkNotNull(world) }, collision, staged = false)
                 bobsMemories()
+
+                // The Fremennik key piece: Camelot's teleport off Lunar Isle to the bank, the quest's Vorkath kit worn and
+                // packed, then a walk to Brundt in Rellekka and Torfinn's boat to Ungael; Vorkath, and the laboratory walked.
+                camelotToSeers()
+                with(bank) {
+                    visit(
+                        SEERS_BOOTH,
+                        SEERS_BANK,
+                        "the quest's Vorkath kit",
+                        radius = SEERS_BOOTH_RADIUS,
+                        carried = CARRIED_AFTER_LUNAR,
+                        take = VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) },
+                        toWear = VORKATH_WORN,
+                        leave = CARRIED_AFTER_LUNAR.map { it.first },
+                        takeAfter = VORKATH_PACK,
+                    )
+                    visit(
+                        SEERS_BOOTH,
+                        SEERS_BANK,
+                        "Crumble Undead's air runes, the kit kept on",
+                        radius = SEERS_BOOTH_RADIUS,
+                        take = listOf(RUNES.first { it.first == "airrune" }),
+                        keepWorn = true,
+                    )
+                }
+                brundtToUngael(staged = false)
+                questVorkath({ checkNotNull(world) }, floor, crumble, staged = false)
+                ungaelLab(staged = false)
 
                 runReadings(started)
             }
@@ -333,11 +367,41 @@ class Ds2WholeQuestPlaythroughTest {
             )
 
         /**
+         * Into the bank after chapter 4, in pack order: the seal visit's quest items, taken back from the last bank slot
+         * down (the stock before them was used up or is stock); Robert's kit worn is stock.
+         */
+        val CARRIED_AFTER_LUNAR =
+            listOf(
+                "waterrune" to 1,
+                "airrune" to RUNES.first { it.first == "airrune" }.second,
+                "lawrune" to RUNES.first { it.first == "lawrune" }.second,
+                SEAL to 1,
+            )
+
+        /** The quest's Vorkath kit worn (VorkathStrictRouteTest.GEAR): the armour, the crossbow and its bolts. */
+        val VORKATH_WORN: List<String> =
+            VorkathStrictRouteTest.GEAR.let { g -> g.armour + g.weapon + checkNotNull(g.ammo) }
+
+        /**
+         * Packed with the kit on (VorkathStrictRouteTest.KIT): its food and the set's, prayer potions, anti-venoms, the
+         * antifire, and Crumble Undead's earth and chaos runes. The air runes are the teleport runes' (one slot is left
+         * for them): no cast takes runes while infinite runes are on.
+         */
+        val VORKATH_PACK: List<Pair<String, Int>> =
+            listOf(
+                VorkathStrictRouteTest.GEAR.food to VorkathStrictRouteTest.KIT.food + CombatGear.FOOD,
+                "4doseprayerrestore" to VorkathStrictRouteTest.KIT.restores,
+                VorkathStrictRouteTest.VENOM_CURE + "4" to VorkathStrictRouteTest.VENOM_CURE_POTIONS,
+                VorkathStrictRouteTest.ANTIFIRE to VorkathStrictRouteTest.ANTIFIRES,
+            ) + VorkathStrictRouteTest.CRUMBLE_RUNES.filter { it.first != "airrune" }
+
+        /**
          * The bank, stocked once with what a player buys or fetches again: each line with one spare that stays. Every
          * visit's take is added up, since a visit counts on nothing coming back.
          */
         val BANK_STOCK: List<Pair<String, Int>> =
-            (BOAT_KIT + TO_SOPHANEM + ROBERT_WORN.map { it to 1 } + TO_LUNAR_ISLE)
+            (BOAT_KIT + TO_SOPHANEM + ROBERT_WORN.map { it to 1 } + TO_LUNAR_ISLE +
+                VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) } + VORKATH_PACK)
                 .groupBy({ it.first }, { it.second })
                 .map { (obj, counts) -> obj to counts.sum() + 1 }
 
