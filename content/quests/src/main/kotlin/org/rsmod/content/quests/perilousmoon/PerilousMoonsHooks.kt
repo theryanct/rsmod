@@ -23,9 +23,17 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 @Singleton
 class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList) {
-    /** Eyatlalli's spawned base forwards her Talk-to to the child the cache shows (multinpc on pmoon_quest). */
+    /**
+     * The spawned bases forward their Talk-to to the child the cache shows (multinpc on pmoon_quest): the gate forms of
+     * Attala and Zuma and the builders' plank form have no ops of their own; Eyatlalli's base has its own Talk-to.
+     */
     fun ScriptContext.bindNpcs() {
-        with(QuestTalk) { forwardBase(npcTypes, PmNpcs.eyatlalli, PmNpcs.eyatlalli_vis) }
+        with(QuestTalk) {
+            forwardBase(npcTypes, PmNpcs.eyatlalli, PmNpcs.eyatlalli_vis)
+            forwardBase(npcTypes, PmNpcs.attala_gates, PmNpcs.attala_vis)
+            forwardBase(npcTypes, PmNpcs.zuma_gates, PmNpcs.zuma_vis)
+            forwardBase(npcTypes, PmNpcs.builders_plank, PmNpcs.builders_plank_vis)
+        }
     }
 
     fun hooks(): QuestSpecHooks =

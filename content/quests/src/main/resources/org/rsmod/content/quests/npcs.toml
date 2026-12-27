@@ -4116,3 +4116,19 @@ coords = '2_25_89_36_15'
 [[spawn]]
 npc = 'pmoon_eyatlalli'
 coords = '1_22_150_37_39'
+# Perilous Moons at the gates of Cam Torum (each a multinpc on pmoon_quest: the gate forms show 0-4, the builders'
+# plank form 0-5, the quest's Sulphur Nagua only at 2). Attala: Wiki and Quest Helper 1435,3124. Zuma: authored, the
+# tile beside her (the Wiki maps only his place after the quest). The builders: Wiki 1436,3122. The nagua: Quest
+# Helper 1453,3129 by the outflow spring.
+[[spawn]]
+npc = 'pmoon_attala_gates'
+coords = '0_22_48_27_52'
+[[spawn]]
+npc = 'pmoon_zuma_gates'
+coords = '0_22_48_26_52'
+[[spawn]]
+npc = 'pmoon_digsite_workers_plank'
+coords = '0_22_48_28_50'
+[[spawn]]
+npc = 'pmoon_quest_nagua'
+coords = '0_22_48_45_57'

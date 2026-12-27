@@ -49926,11 +49926,17 @@ examine = 'Hard at work?'
 [[config]]
 npc = 'pmoon_quest_nagua'
 examine = 'Brittle, rocky skin hiding pockets of volatile explosive sulphur.'
+attack_anim = 11530
+defend_anim = 10999
+death_anim = 10992
 
 [[config]]
 npc = 'pmoon_quest_nagua_vis'
 examine = 'Brittle, rocky skin hiding pockets of volatile explosive sulphur.'
 slayer_req = 48
+attack_anim = 11530
+defend_anim = 10999
+death_anim = 10992
 
 [[config]]
 npc = 'pmoon_quest_guard'

@@ -91,6 +91,12 @@ constructor(
 internal object PmNpcs : NpcReferences() {
     val eyatlalli = find("pmoon_eyatlalli")
     val eyatlalli_vis = find("pmoon_eyatlalli_vis")
+    val attala_gates = find("pmoon_attala_gates")
+    val attala_vis = find("pmoon_attala_vis")
+    val zuma_gates = find("pmoon_zuma_gates")
+    val zuma_vis = find("pmoon_zuma_vis")
+    val builders_plank = find("pmoon_digsite_workers_plank")
+    val builders_plank_vis = find("pmoon_digsite_workers_plank_vis")
 }
 
 internal object PmVarBits : VarBitReferences() {

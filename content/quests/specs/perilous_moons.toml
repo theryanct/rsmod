@@ -29,8 +29,13 @@ refuse = "Talking to Zuma or Attala"
 "Zuma" = "pmoon_zuma_vis"
 "Guard" = "pmoon_quest_guard"
 "Eyatlalli" = "pmoon_eyatlalli_vis"
+"Builder 1" = "pmoon_builder1_chathead_spoof"
+"Builder 2" = "pmoon_builder2_chathead_spoof"
 
-# Attala and Zuma at the gates of Cam Torum (Quest Helper 1435,3124): the start ("Yes." -> 2).
+# Attala and Zuma at the gates of Cam Torum (Wiki and Quest Helper 1435,3124; their gate forms show 0-4, spawned in
+# the quests' npcs.toml, Talk-to forwarded from the bases in PerilousMoonsHooks): the start ("Yes." -> 2), the reminder
+# at 2 and 4's return. The return is 5 at the builder's line on Jess, the scene's last part: a chat closed before it
+# stays at 4 and plays again in full (nothing is given in it), one closed after it is past the gates.
 [[talk]]
 npcs = ["pmoon_attala_vis", "pmoon_zuma_vis"]
 
@@ -43,12 +48,42 @@ section = "Talking to Zuma or Attala"
 when = ["state=2"]
 section = "Talking to either again"
 
+[[talk.rules]]
+when = ["state=4"]
+section = "Returning to Attala"
+marks = { "Thanks for that, mate. You should speak to Jess inside. She'll be in the north of the city. She could use a problem solver like yourself." = ["set_state:5"] }
+
 [talk.options]
 "Yes." = ["set_state:2"]
 
 [talk.conditions]
 "If the player does not meet the quest requirements:" = "!hook:pm_meets"
 "If the player meets the quest requirements:" = "hook:pm_meets"
+
+# The builders on the bridge (Wiki 1436,3122; their plank form shows 0-5): their chat at the gates, then a pointer to
+# Jess once the player may go in. "Talking to the Builders after Zuma departs" (the return's end again) is not used:
+# the return is 5 only at that line, so its rest is all that a chat closed there misses.
+[[talk]]
+npcs = ["pmoon_digsite_workers_plank_vis"]
+
+[[talk.rules]]
+when = ["state in 0..4"]
+section = "Talking to the builders"
+
+[[talk.rules]]
+when = ["state=5"]
+section = "Talking to the builders again"
+
+# The quest's Sulphur Nagua by the outflow spring (Quest Helper 1453,3129; it shows only at 2): every player who
+# damaged it and is at 2 (Wiki: "as long as both accounts do damage to the nagua ... on the same quest stage").
+# Simplified: each of them hears the killer's line; the Transcript's two shared-kill lines need a damage share the
+# kill event doesn't carry.
+[[kills]]
+npc = "pmoon_quest_nagua"
+when = ["state=2"]
+share = true
+do = ["set_state:4", "section:Killing the Sulphur Nagua"]
+conditions = { "If the player is the primary person to kill the Nagua:" = "state=4" }
 
 [items]
 ritual = ["pmoon_fish_scales", "pmoon_lizard_tail", "moonlight_grub_paste"]
