@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.game.process.player.PlayerLogoutProcessor
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -61,6 +62,48 @@ class BossArenaRelocateTest {
             check(inZone(deps, player, player.coords)) { "the respawned player isn't in their zone" }
             // The test's own: the respawned player's block (the test world drops them without del).
             player.removeBlockWalkCollision(deps.collision, player.coords)
+        }
+
+    @Test
+    fun GameTestState.`a death and a logout in the same tick leave no npc block and no zone entry`() =
+        runInjectedGameTest(Deps::class, null, BossArenaScript::class, PlayerHitScript::class, PlayerDeathScript::class) { deps ->
+            val at = BOTH_AT
+            val leaving = player
+            stand(deps, at)
+            leaving.queueHit(delay = 1, type = HitType.Typeless, damage = FATAL)
+            advanceUntil({ leaving.hitpoints == 0 }, timeoutTicks = DEATH_TICKS) { "the fatal hit didn't land: ${leaving.hitpoints}" }
+            // The tick the hit landed: the death queued, not yet played out, and the logout with its save at once.
+            deps.injector.getInstance(PlayerLogoutProcessor::class.java).process(leaving)
+            val movedTo = leaving.coords
+            check(movedTo == SAFE_LOGOUT) { "the arena's logout put the dying player at $movedTo" }
+            deps.registry.del(leaving)
+            // The death's own ticks after: nothing of theirs comes back on either tile.
+            repeat(DEATH_TICKS) { advance() }
+            check(!npcBlocked(deps, at)) { "the tile died and logged out on, ${at.x},${at.z}: npc block not ok" }
+            check(!npcBlocked(deps, movedTo)) { "the safe_logout tile kept the logged-out player's npc block" }
+            check(!inZone(deps, leaving, at)) { "the zone left still has the logged-out player (a ghost entry)" }
+            check(!inZone(deps, leaving, movedTo)) { "the safe_logout's zone still has the logged-out player" }
+        }
+
+    @Test
+    fun GameTestState.`a hidden player's logout puts down no npc block, and leaves no zone entry`() =
+        runInjectedGameTest(Deps::class, null, BossArenaScript::class) { deps ->
+            val at = HIDDEN_AT
+            val leaving = player
+            stand(deps, at)
+            deps.registry.hide(leaving)
+            check(!leaving.isVisible) { "hide left the player visible" }
+            check(!npcBlocked(deps, at)) { "a hidden player kept the npc block at $at" }
+            deps.injector.getInstance(PlayerLogoutProcessor::class.java).process(leaving)
+            val movedTo = leaving.coords
+            check(movedTo == SAFE_LOGOUT) { "the arena's logout put the hidden player at $movedTo" }
+            // relocate moves no block for a hidden player: none was taken from [at], none put on the safe_logout.
+            check(!npcBlocked(deps, movedTo)) { "the hidden player's logout put an npc block on the safe_logout tile" }
+            check(inZone(deps, leaving, movedTo)) { "the hidden player's zone entry didn't follow them to the safe_logout" }
+            deps.registry.del(leaving)
+            check(!npcBlocked(deps, at)) { "the tile logged out on, ${at.x},${at.z}: npc block not ok" }
+            check(!inZone(deps, leaving, at)) { "the zone left still has the hidden player (a ghost entry)" }
+            check(!inZone(deps, leaving, movedTo)) { "the safe_logout's zone still has the logged-out hidden player" }
         }
 
     @Test
@@ -130,6 +173,8 @@ class BossArenaRelocateTest {
         val LATER_AT = CoordGrid(3220, 9935, 0)
         val SAME_AT = CoordGrid(3222, 9935, 0)
         val DEATH_AT = CoordGrid(3224, 9935, 0)
+        val BOTH_AT = CoordGrid(3220, 9940, 0)
+        val HIDDEN_AT = CoordGrid(3222, 9940, 0)
         val EXIT_AT = CoordGrid(3226, 9938, 0)
         val SAFE_LOGOUT = CoordGrid(3174, 9900, 0)
         val EXIT_LAND = CoordGrid(3174, 9900, 0)
