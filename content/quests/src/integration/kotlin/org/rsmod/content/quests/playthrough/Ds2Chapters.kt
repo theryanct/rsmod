@@ -434,7 +434,7 @@ internal object Ds2Chapters {
 
     /**
      * The quest's Vorkath, fought for real in his crater (VorkathStrictRouteTest's kit, Wiki "Vorkath/Strategies"), and
-     * back over the ice chunks. Staged: the kit packed here, before the chunks (inside he is on the player at once); not
+     * out over the north ice chunks to the lab side. Staged: the kit packed here, before the chunks (inside he is on the player at once); not
      * staged, it is worn and carried already.
      */
     fun PlaythroughBuilder.questVorkath(world: () -> GameTestScope, floor: Set<CoordGrid>, crumble: ComponentType, staged: Boolean) {
@@ -456,9 +456,22 @@ internal object Ds2Chapters {
         }
         idle(10)
         expectVarbit("ds2_frem", Ds2Ungael.DEFEATED)
-        locOp(VorkathStrictRouteTest.CHUNKS, "Climb-over", near = VorkathStrictRouteTest.CHUNKS_AT, radius = 0)
-        expectNear(VorkathStrictRouteTest.SAFE_LOGOUT, radius = 0, walkable = true)
+        // Wiki: "Once he is defeated, move past him to the north-west to find a Dragonkin laboratory": out over the
+        // north ice chunks, whose Climb-over the cache shows from here on.
+        climbNorth(out = true)
     }
+
+    /** The crater's north ice chunks (specs/vorkath.toml [[arena.ways]]): out onto the lab side, or in onto the floor. */
+    fun PlaythroughBuilder.climbNorth(out: Boolean) {
+        locOp(NORTH_CHUNKS, "Climb-over", near = NORTH_CHUNKS_AT, radius = 0)
+        expectNear(if (out) NORTH_OUT else NORTH_LAND, radius = 1, walkable = true)
+    }
+
+    /** The north ice chunks (a multiloc: Climb-over from ds2_frem 30), where the map has them, and their two landings. */
+    const val NORTH_CHUNKS = "ungael_crater_exit"
+    val NORTH_CHUNKS_AT = CoordGrid(2272, 4077, 0)
+    val NORTH_LAND = CoordGrid(2272, 4076, 0)
+    val NORTH_OUT = CoordGrid(2272, 4078, 0)
 
     /**
      * Past him, the laboratory: a note, then the lever, the door and the chest with the key piece and the ancient cavern
