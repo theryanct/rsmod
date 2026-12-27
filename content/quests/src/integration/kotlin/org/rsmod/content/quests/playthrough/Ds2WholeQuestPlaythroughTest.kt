@@ -482,7 +482,9 @@ class Ds2WholeQuestPlaythroughTest {
                 expectHeard("I'm here to talk about dragons.")
                 expectState(DragonSlayerII.RECRUIT)
                 for (step in FALADOR_ROAD) standAt(step)
-                talk("sir_amik_varze", at = AMIK, options = listOf("Talk about the dragon threat."))
+                // Black Knights' Fortress not done: Amik starts it too, so QuestTalk's "Speak about" menu comes first (as at
+                // Lathas below; whole quest 52165412193), then Dragon Slayer II's own.
+                talk("sir_amik_varze", at = AMIK, options = listOf("Speak about Dragon Slayer II", "Talk about the dragon threat."))
                 expectHeard("Very well, I shall head to Varrock. Thank you for passing on this message.")
                 expectVarbit("ds2_amik", 1)
                 camelotToLanding()
