@@ -1,6 +1,10 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.config.refs.invs
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -18,7 +22,14 @@ import org.rsmod.map.CoordGrid
  * Not proven from the map yet: that Seers' booths are `kr_bankbooth` (the local cache's map keys couldn't be read). This
  * test's first run proves it or goes red on the booth.
  */
+@Isolated
+@Execution(ExecutionMode.SAME_THREAD)
 class KitBankTest {
+    @AfterEach
+    fun reset() {
+        PlaythroughMode.reset()
+    }
+
     @Test
     fun GameTestState.`a kit swap at a booth by the bank's own buttons, and the items left come back`() {
         var world: GameTestScope? = null
@@ -141,10 +152,12 @@ class KitBankTest {
     /**
      * A stocked untradeable from the collection log is logged as the account's own (stockBank), so a relog's login
      * sync (CollectionLogScript.syncOwned) has nothing to catch up: the relog changes nothing (the strict relog check,
-     * as it is). Before, the whole quest's first relog read collection_count 0 -> 1 as a change.
+     * as it is). Before, the whole quest's first relog read collection_count 0 -> 1 as a change. Strict, as the whole
+     * quest is: every script loads, the collection log's own (CollectionLogScript, which records the stocking) with it.
      */
     @Test
     fun GameTestState.`a stocked untradeable from the collection log is logged, so a relog changes nothing`() {
+        PlaythroughMode.strict = true
         var world: GameTestScope? = null
         val bank = KitBank(LOGGED_STOCK, cacheTypes.invs[invs.bank]) { checkNotNull(world) }
         runPlaythrough(
