@@ -262,6 +262,8 @@ internal class RealFight(
             if (potion != null) {
                 held(potion, "Drink")
                 doses++
+                // A super restore for prayer brings the other stats back too: counted as one ([restored]).
+                if (brews != null && potion in brews.doses(brews.restore)) restored++
                 busyUntil = ticks + BUSY
             }
         }

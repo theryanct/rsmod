@@ -5,8 +5,11 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
@@ -14,6 +17,10 @@ import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.poison.isPoisonImmune
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.ui.ifOpenOverlay
+import org.rsmod.api.registry.zone.ZoneUpdateMap
+import org.rsmod.api.registry.zone.ZoneUpdateTransformer
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.galvek.GalvekScript
@@ -32,7 +39,6 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.skills.magic.utility.MagicUtilityScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.util.CombatHooks
-import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.LineValidator
@@ -71,6 +77,7 @@ class Ds2GrandShipPlaythroughTest {
         var world: GameTestScope? = null
         val flags = checkNotNull(realCollision()) { "no real collision loaded" }
         val deck = GalvekFightTest.fill(flags, GalvekFightTest.LANDING)
+        val vortex = cacheTypes.spotanims.values.first { it.internalName == ELECTRIC_SPOTANIM }.id
         val bank = KitBank(BANK_STOCK, cacheTypes.invs[invs.bank]) { checkNotNull(world) }
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
@@ -84,12 +91,16 @@ class Ds2GrandShipPlaythroughTest {
                 }
                 expectState(Ds2Battle.WAVE_ONE)
                 timedRun("the first wave: a relog mid-wave is a leave") {
-                    server("the first wave, off each fireball's tile") { _ -> fightWave(checkNotNull(world), flags, deck, WAVE_ONE, Ds2Battle.WAVE_TWO, brews = null) }
+                    server("the first wave, off each fireball's tile") { _ ->
+                        fightWave(checkNotNull(world), flags, deck, vortex, REACH, WAVE_ONE, Ds2Battle.WAVE_TWO, brews = null, boost = RANGING)
+                    }
                 }
                 expectState(Ds2Battle.WAVE_TWO)
                 restock(bank) { checkNotNull(world) }
                 timedRun("the second wave: a relog mid-wave is a leave") {
-                    server("the second wave, off each fireball's tile") { _ -> fightWave(checkNotNull(world), flags, deck, WAVE_TWO, Ds2Finale.READY, WAVE_TWO_BREWS) }
+                    server("the second wave, off each fireball's tile and out of the electric bolts") { _ ->
+                        fightWave(checkNotNull(world), flags, deck, vortex, MAGIC_REACH, WAVE_TWO, Ds2Finale.READY, WAVE_TWO_BREWS, boost = null, alsoPray = listOf(MYSTIC_MIGHT))
+                    }
                 }
                 expectState(Ds2Finale.READY)
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = DECK_RADIUS)
@@ -137,16 +148,28 @@ class Ds2GrandShipPlaythroughTest {
      * galvek_fireball: a shadow on the tile for 4 ticks, 115 on it and 57 beside it) stepped off by a move click, two
      * tiles off its tile on the deck, then Attack again ([Fireballs]); between two dragons too. Until the stage is [next].
      */
-    private fun fightWave(scope: GameTestScope, flags: CollisionFlagMap, deck: Set<CoordGrid>, wave: List<String>, next: Int, brews: Brews?) {
+    private fun fightWave(
+        scope: GameTestScope,
+        flags: CollisionFlagMap,
+        deck: Set<CoordGrid>,
+        vortex: Int,
+        reach: Int,
+        wave: List<String>,
+        next: Int,
+        brews: Brews?,
+        boost: String?,
+        alsoPray: List<String> = emptyList(),
+    ) {
         val player = scope.player
-        val fireballs = Fireballs(scope, flags, deck)
-        val drinks = WaveDrinks(scope)
+        val fireballs = Fireballs(scope, flags, deck, vortex, reach)
+        val drinks = WaveDrinks(scope, boost)
         // Each dragon's numbers so far, in the failure message too (a CI log keeps no stdout).
         val perDragon = ArrayList<String>()
         var low = player.hitpoints
         lateinit var fight: RealFight
         fun tick() {
             scope.advance()
+            fireballs.sawElectric()
             low = minOf(low, player.hitpoints)
             drinks.tick(fight)
         }
@@ -161,6 +184,7 @@ class Ds2GrandShipPlaythroughTest {
                 food = WAVE_GEAR.food,
                 tick = ::tick,
                 brews = brews,
+                alsoPray = alsoPray,
                 react = { npc -> fireballs.react(npc) },
                 potions = { drinks.due(fight) },
             ) {
@@ -184,8 +208,7 @@ class Ds2GrandShipPlaythroughTest {
             println("DS2-CHAPTER wave: $name at ${found.coords}")
             low = player.hitpoints
             val lost = fight.fight(found, PRAYERS.getValue(name), maxTicks = DRAGON_TICKS)
-            val bolts = player.worn[Wearpos.Quiver.slot]?.count ?: 0
-            perDragon += "$name: lost $lost, lowest $low, ${foodLeft(scope)} ${WAVE_GEAR.food} left, doses ${drinks.left(fight)}, bolts $bolts"
+            perDragon += "$name: lost $lost, lowest $low, ${foodLeft(scope)} ${WAVE_GEAR.food} left, doses ${drinks.left(fight)}"
             println("DS2-CHAPTER after ${perDragon.last()}")
         }
         var t = 0
@@ -212,10 +235,10 @@ class Ds2GrandShipPlaythroughTest {
      * apart (Herblore's nextDrink), and a ranging dose after each super restore. Prayer potions, brews and super restores
      * are [RealFight]'s.
      */
-    private class WaveDrinks(private val scope: GameTestScope) {
+    private class WaveDrinks(private val scope: GameTestScope, private val boost: String?) {
         private var ticks = 0
         private var lastDrink = -DRINK_GAP
-        private val due = ArrayDeque(listOf(RANGING, ANTIFIRE, ANTIPOISON))
+        private val due = ArrayDeque(listOfNotNull(boost, ANTIFIRE, ANTIPOISON))
         private val drunk = LinkedHashMap<String, Int>()
         private var refused = 0
         private var restores = 0
@@ -226,26 +249,34 @@ class Ds2GrandShipPlaythroughTest {
         fun left(fight: RealFight): Map<String, Int> =
             (POTIONS + PRAYER + WAVE_TWO_BREWS.brew + WAVE_TWO_BREWS.restore).associateWith { base -> (1..4).sumOf { n -> scope.player.inv.count(fight.obj("${n}dose$base")) * n } }
 
-        /** The dose handed out last ([due]) and its count before the click, checked at the next [tick]. */
-        private var pending: Pair<String, Int>? = null
+        /**
+         * The dose handed out last ([due]), with its count and the count of what it leaves (the dose below, or the empty
+         * vial) before the click, checked at the next [tick]: drunk only if one went and the other came, so a dose that
+         * left the inventory any other way isn't counted as drunk.
+         */
+        private var pending: Pending? = null
 
-        /** Each tick: the last dose's outcome, and what falls due (the timers, a ranging dose after a super restore). */
+        private class Pending(val dose: String, val count: Int, val leaves: String, val leavesCount: Int)
+
+        private fun count(fight: RealFight, name: String) = scope.player.inv.count(fight.obj(name))
+
+        /** Each tick: the last dose's outcome, and what falls due (the timers, a [boost] dose after a super restore). */
         fun tick(fight: RealFight) {
             ticks++
-            val (dose, before) = pending ?: (null to 0)
-            if (dose != null) {
+            val last = pending
+            if (last != null) {
                 pending = null
-                if (scope.player.inv.count(fight.obj(dose)) < before) {
+                if (count(fight, last.dose) < last.count && count(fight, last.leaves) > last.leavesCount) {
                     val base = due.removeFirst()
                     drunk[base] = (drunk[base] ?: 0) + 1
                 } else {
                     refused++
                 }
             }
-            // A super restore (the brews' drain back) brings Ranged to 99 only: a ranging dose after it.
+            // A super restore (the brews' drain back) brings the boosted level to 99 only: a [boost] dose after it.
             if (fight.restored > restores) {
                 restores = fight.restored
-                due += RANGING
+                if (boost != null) due += boost
             }
             if (ticks % ANTIFIRE_AGAIN == 0) due += ANTIFIRE
             if (ticks % ANTIPOISON_AGAIN == 0) due += ANTIPOISON
@@ -264,7 +295,9 @@ class Ds2GrandShipPlaythroughTest {
                     due.removeFirst()
                     continue
                 }
-                pending = dose to scope.player.inv.count(fight.obj(dose))
+                val n = dose.first().digitToInt()
+                val leaves = if (n > 1) "${n - 1}${dose.drop(1)}" else EMPTY_VIAL
+                pending = Pending(dose, count(fight, dose), leaves, count(fight, leaves))
                 lastDrink = ticks
                 return dose
             }
@@ -281,13 +314,26 @@ class Ds2GrandShipPlaythroughTest {
     /**
      * Galvek's fireballs as a player meets them (QuestHazards, the spec's galvek_fireball): while one falls within a tile of
      * the player, a move click to the nearest deck tile two off every falling one, and no Attack click until every
-     * fireball it stepped from has landed (an Attack sooner walks the player back beside it), unless the dragon is in the
-     * crossbow's reach from the clear tile the player stands on, in sight, with nothing falling on it or beside it: then
-     * the Attack is fired from there, with no step towards him. The check that none landed on the player's tile or beside
-     * it (the hazard lands in the world's tick, before the player moves).
+     * fireball it stepped from has landed (an Attack sooner walks the player back beside it), unless the dragon is in
+     * [reach] from the clear tile the player stands on, in sight, with nothing falling on it or beside it: then the Attack
+     * is fired from there, with no step towards him. The check that none landed on the player's tile or beside it (the
+     * hazard lands in the world's tick, before the player moves).
+     *
+     * The rune dragon's electric bolts the same way (Wiki Dragon_Slayer_II.wiki:583/:590, "can be avoided by moving out
+     * of the way"; Rune_dragon.wiki:81): the [vortex] spotanim drawn on the middle of its square (BossMoves' lasting_pool,
+     * around_player 2: the 5x5 round the tile the player stood on), seen in the map's updates as the client sees it. A
+     * player in it clicks to the nearest deck tile out of every live square and two off every falling fireball; the
+     * Attack waits the same way. The steps cost the ticks they take: no Attack is clicked on the way.
      */
-    private class Fireballs(private val scope: GameTestScope, flags: CollisionFlagMap, private val deck: Set<CoordGrid>) {
+    private class Fireballs(
+        private val scope: GameTestScope,
+        flags: CollisionFlagMap,
+        private val deck: Set<CoordGrid>,
+        private val vortex: Int,
+        private val reach: Int,
+    ) {
         private val sight = LineValidator(flags)
+        private val zones: ZoneUpdateMap = zoneUpdates()
         private var steps = 0
         private var dodged = 0
         private var onTile = 0
@@ -296,20 +342,52 @@ class Ds2GrandShipPlaythroughTest {
         private var reclicks = 0
         private var resumed = 0
         private var movedAfterResume = 0
+        private var zaps = 0
+        private var zapSteps = 0
+        private var zapTicks = 0
+        private var ticks = 0
         private var resumedAt: CoordGrid? = null
         private var stepTo: CoordGrid? = null
         /** The fireballs falling as the player stepped off: no Attack until they are all down. */
         private var waitFor: List<CoordGrid> = emptyList()
+        /** The electric squares the player stepped out of: no Attack until they are gone, as for [waitFor]. */
+        private var zapFrom: List<CoordGrid> = emptyList()
         private var falling: List<CoordGrid> = emptyList()
         private var lastTile: CoordGrid? = null
+        /** Live electric squares: each one's middle tile, and the tick it is gone at. */
+        private val electric = LinkedHashMap<CoordGrid, Int>()
 
         fun story(): String =
             "fireballs thrown ${QuestHazards.live?.thrown}, stepped off $steps, landed clear $dodged, " +
                 "115 on the tile $onTile, 57 beside $beside, no tile $stuck, clicked again $reclicks, " +
-                "attacked from the clear tile $resumed (moved off it after $movedAfterResume)"
+                "attacked from the clear tile $resumed (moved off it after $movedAfterResume); " +
+                "electric squares $zaps, stepped out $zapSteps, ticks in one $zapTicks"
 
         /** Whether any fireball is falling anywhere on the deck. */
         fun anyFalling(): Boolean = checkNotNull(QuestHazards.live) { "no quest hazards running" }.fallingAt(scope.player).isNotEmpty()
+
+        /**
+         * After each tick: the electric squares drawn in it. The test's WorldRepository keeps its map updates (no
+         * post-tick sends and clears them, as the live server's does): read, then cleared, so each tick sees its own.
+         */
+        fun sawElectric() {
+            ticks++
+            electric.values.removeIf { it <= ticks }
+            for (t in deck) {
+                val drawn = ZoneUpdateTransformer.toMapAnimProt(vortex, t, 0, 0)
+                if (zones[ZoneKey.from(t).packed]?.any { it == drawn || it.toString() == drawn.toString() } == true) {
+                    electric[t] = ticks + ELECTRIC_TICKS
+                    zaps++
+                }
+            }
+            zones.clear()
+            if (zapped(scope.player.coords)) zapTicks++
+        }
+
+        private fun zapped(t: CoordGrid): Boolean = electric.keys.any { it.chebyshevDistance(t) <= ELECTRIC_RADIUS }
+
+        /** A tile a step may end on: out of every live electric square, two off every falling fireball. */
+        private fun safe(t: CoordGrid, now: List<CoordGrid>): Boolean = now.all { it.chebyshevDistance(t) >= 2 } && !zapped(t)
 
         /**
          * True while a step or its wait is under way: it holds up the Attack click this tick. [target]: the dragon fought,
@@ -318,7 +396,7 @@ class Ds2GrandShipPlaythroughTest {
         fun react(target: Npc?): Boolean {
             val p = scope.player
             val from = resumedAt
-            if (from != null && waitFor.isNotEmpty() && p.coords != from) movedAfterResume++
+            if (from != null && (waitFor.isNotEmpty() || zapFrom.isNotEmpty()) && p.coords != from) movedAfterResume++
             val now = checkNotNull(QuestHazards.live) { "no quest hazards running" }.fallingAt(p)
             for (at in falling.filter { it !in now }) {
                 when (lastTile?.chebyshevDistance(at)) {
@@ -331,7 +409,8 @@ class Ds2GrandShipPlaythroughTest {
             falling = now
             lastTile = p.coords
             waitFor = waitFor.filter { it in now }
-            if (waitFor.isEmpty()) {
+            zapFrom = zapFrom.filter { it in electric }
+            if (waitFor.isEmpty() && zapFrom.isEmpty()) {
                 stepTo = null
                 resumedAt = null
             }
@@ -341,7 +420,8 @@ class Ds2GrandShipPlaythroughTest {
                 with(scope) { p.moveGameClick(going) }
                 reclicks++
             }
-            if (now.none { it.chebyshevDistance(p.coords) <= 1 }) {
+            val inZap = zapped(p.coords)
+            if (now.none { it.chebyshevDistance(p.coords) <= 1 } && !inZap) {
                 if (going == null) return false
                 // On the clear tile, stopped, the dragon in reach and in sight from it: the Attack needs no step.
                 if (target != null && p.coords == going && p.routeDestination.isEmpty() && inReach(p.coords, target)) {
@@ -351,12 +431,14 @@ class Ds2GrandShipPlaythroughTest {
                 }
                 return true
             }
-            // On the way already, to a tile still clear of every falling one: no new click.
-            if (going != null && now.all { it.chebyshevDistance(going) >= 2 }) {
+            val squares = electric.keys.filter { it.chebyshevDistance(p.coords) <= ELECTRIC_RADIUS }
+            // On the way already, to a tile still clear of every falling one and every square: no new click.
+            if (going != null && safe(going, now)) {
                 waitFor = now
+                zapFrom = (zapFrom + squares).distinct()
                 return true
             }
-            val out = deck.filter { t -> now.all { it.chebyshevDistance(t) >= 2 } }.minByOrNull { it.chebyshevDistance(p.coords) }
+            val out = deck.filter { safe(it, now) }.minByOrNull { it.chebyshevDistance(p.coords) }
             if (out == null) {
                 stuck++
                 return false
@@ -364,14 +446,15 @@ class Ds2GrandShipPlaythroughTest {
             if (out != stepTo) {
                 with(scope) { p.moveGameClick(out) }
                 stepTo = out
-                steps++
+                if (inZap) zapSteps++ else steps++
             }
             waitFor = now
+            zapFrom = (zapFrom + squares).distinct()
             return true
         }
 
         /**
-         * [npc] within [REACH] of [at] (to the nearest tile of his footprint) and in sight from it: an Attack from [at]
+         * [npc] within [reach] of [at] (to the nearest tile of his footprint) and in sight from it: an Attack from [at]
          * shoots without a step.
          */
         private fun inReach(at: CoordGrid, npc: Npc): Boolean {
@@ -379,8 +462,15 @@ class Ds2GrandShipPlaythroughTest {
             val dx = maxOf(npc.coords.x - at.x, at.x - (npc.coords.x + size - 1), 0)
             val dz = maxOf(npc.coords.z - at.z, at.z - (npc.coords.z + size - 1), 0)
             // Under him (0) the Attack steps out first.
-            if (maxOf(dx, dz) !in 1..REACH) return false
+            if (maxOf(dx, dz) !in 1..reach) return false
             return sight.hasLineOfSight(at.level, at.x, at.z, npc.coords.x, npc.coords.z, destWidth = size, destLength = size)
+        }
+
+        /** The map updates of the world's repository (read as Ds2GrandShipTest does). */
+        private fun zoneUpdates(): ZoneUpdateMap {
+            val hazards = checkNotNull(QuestHazards.live) { "no quest hazards running" }
+            val repo = QuestHazards::class.java.getDeclaredField("worldRepo").apply { isAccessible = true }.get(hazards) as WorldRepository
+            return WorldRepository::class.java.getDeclaredField("zoneUpdates").apply { isAccessible = true }.get(repo) as ZoneUpdateMap
         }
     }
 
@@ -513,11 +603,12 @@ class Ds2GrandShipPlaythroughTest {
                 SEERS_BANK,
                 "the second wave's kit after the first",
                 radius = SEERS_BOOTH_RADIUS,
-                take = WORN.map { it to 1 } + listOf(checkNotNull(WAVE_GEAR.ammo) to CombatGear.AMMO),
-                toWear = WORN + checkNotNull(WAVE_GEAR.ammo),
+                take = WAVE_TWO_WORN.map { it to 1 },
+                toWear = WAVE_TWO_WORN,
                 takeAfter = WAVE_TWO_PACK,
             )
         }
+        autocastEarthWave(world)
         byTorfinn()
         expectState(Ds2Battle.WAVE_TWO)
         server("the second wave starts clean: no first-wave dragon, no fireball on or beside the player") { player ->
@@ -528,8 +619,28 @@ class Ds2GrandShipPlaythroughTest {
             check(falling.none { it.chebyshevDistance(player.coords) <= 1 }) { "a fireball falls by the player on arrival at ${player.coords}: $falling" }
             println(
                 "DS2-CHAPTER back at 195: dragons $dragons, falling $falling, health ${player.hitpoints}, " +
-                    "prayer ${player.stat(stats.prayer)}, ranged ${player.stat(stats.ranged)}, poison immune ${player.isPoisonImmune}",
+                    "prayer ${player.stat(stats.prayer)}, magic ${player.stat(stats.magic)}, poison immune ${player.isPoisonImmune}",
             )
+        }
+    }
+
+    /**
+     * Earth Wave on autocast, by the combat tab's clicks: "Choose spell" (AutocastPickerScript opens the picker), then the
+     * spell's child ([EARTH_WAVE_AUTOCAST]). The live client's gameframe has the combat tab open; the headless player has
+     * no gameframe, so it is opened as the runner opens the spellbook for a spell click.
+     */
+    private fun PlaythroughBuilder.autocastEarthWave(world: () -> GameTestScope) {
+        server("the combat tab, as the gameframe has it") { player ->
+            if (!player.ui.containsOverlay(interfaces.combat_interface)) {
+                with(world()) { player.ifOpenOverlay(interfaces.combat_interface, components.toplevel_target_side0, eventBus) }
+            }
+        }
+        ifButton("combat_interface:autocast_normal")
+        ifButton("autocast:spells", sub = EARTH_WAVE_AUTOCAST)
+        server("Earth Wave on autocast") { player ->
+            check(player.vars[varbits.autocast_set] == 1 && player.vars[varbits.autocast_spell] == EARTH_WAVE_AUTOCAST) {
+                "autocast ${player.vars[varbits.autocast_set]}, spell ${player.vars[varbits.autocast_spell]}; not Earth Wave ($EARTH_WAVE_AUTOCAST)"
+            }
         }
     }
 
@@ -567,11 +678,44 @@ class Ds2GrandShipPlaythroughTest {
         val WORN = WAVE_GEAR.armour + WAVE_GEAR.weapon
 
         /**
+         * The second wave's kit, from the restock at 195: Earth Wave (70 Magic, standard spellbook; 1 blood, 5 air, 7
+         * earth), the mithril, adamant and rune dragons' weakness (each Wiki infobox: earth, 50%; npcs.toml), autocast
+         * from the combat tab. Each piece drops or is sold here: Ahrim's hood, robetop and robeskirt (Barrows), the smoke
+         * battlestaff (the Thermonuclear smoke devil; one-handed, so the dragonfire shield stays, and it gives the air
+         * runes: +10% accuracy and damage with the standard spellbook, MagicAccuracyOperations / MagicMaxHitOperations),
+         * the occult necklace (Kraken), the tormented bracelet (zenyte_bracelet_enchanted: a zenyte shard from demonic
+         * gorillas, enchanted), the Saradomin cape (Mage Arena; the imbued one is Mage Arena II, not here), the seers ring
+         * (drop_tables), the insulated boots (the Slayer shop). Blood runes are sold, earth runes too.
+         */
+        val WAVE_TWO_GEAR =
+            CombatGear(
+                "Ahrim's, smoke battlestaff, Earth Wave, dragonfire shield, insulated boots",
+                CombatStats.END_GAME,
+                weapon = "smoke_battlestaff",
+                armour =
+                    listOf(
+                        "barrows_ahrim_head", "barrows_ahrim_body", "barrows_ahrim_legs", "occult_necklace", "zenyte_bracelet_enchanted",
+                        "saradomin_cape", "seer_ring", INSULATED_BOOTS, "dragonfire_shield",
+                    ),
+                food = WAVE_GEAR.food,
+                runes = mapOf("bloodrune" to 1, "earthrune" to 7),
+            )
+        val WAVE_TWO_WORN = WAVE_TWO_GEAR.armour + WAVE_TWO_GEAR.weapon
+        /** Earth Wave's child in the autocast picker: its id in enum autocast_spells (1986: 15 -> obj 3319, 70_earth_wave). */
+        const val EARTH_WAVE_AUTOCAST = 15
+        /** Runes carried for the second wave ([EndlessSupplies] puts back what each cast takes). */
+        const val CASTS = 100
+        const val MYSTIC_MIGHT = "mystic_might"
+
+        /**
          * Each dragon's protection prayer. The Wiki's table (Dragon_Slayer_II.wiki:540-583): the black dragon "Use
          * Protect from Melee", the brutal red "use Protect from Magic", the mithril "use Protect from Ranged and tank
          * magic hits". The steel dragon fights in melee only (its row: "Melee only"), so Protect from Melee. The adamant
          * and rune dragons' rows name none: their ranged specials hit "through Protect from Missiles"
-         * (Adamant_dragon.wiki:78, Rune_dragon.wiki:83), so Protect from Magic (ours).
+         * (Adamant_dragon.wiki:78, Rune_dragon.wiki:83). In the second wave's robes (ranged defence 23, magic defence
+         * 96) Protect from Missiles, ours: it stops their plain ranged hit (31 the rune dragon's, 20 the adamant's), and
+         * the robes take most of the magic one. Protect from Magic would stop only one attack of the rune dragon's too:
+         * its electric bolts' damage is the pool's (lasting_pool, through any prayer), not the attack's.
          */
         val PRAYERS =
             mapOf(
@@ -579,8 +723,8 @@ class Ds2GrandShipPlaythroughTest {
                 Ds2GrandShipTest.STEEL to "protect_from_melee",
                 Ds2GrandShipTest.BRUTAL_RED to "protect_from_magic",
                 Ds2GrandShipTest.MITHRIL to "protect_from_missiles",
-                Ds2GrandShipTest.ADAMANT to "protect_from_magic",
-                Ds2GrandShipTest.RUNE to "protect_from_magic",
+                Ds2GrandShipTest.ADAMANT to "protect_from_missiles",
+                Ds2GrandShipTest.RUNE to "protect_from_missiles",
             )
         const val RANGING = "rangerspotion"
         /** Extended antifire (HerbloreData: 12 minutes). */
@@ -595,18 +739,21 @@ class Ds2GrandShipPlaythroughTest {
          * The second wave's healing, the longest fights: Saradomin brews and super restores 3 to 1 ([Brews], as
          * GalvekFightTest.PART_V packs them; the Wiki's "food" for Part IV and its own ratio for Part V). A brew's dose
          * heals 15% + 2, 16 at 99 Hitpoints: 64 a slot to an anglerfish's 22. The super restores give prayer back too,
-         * so no prayer potion. The brews drain Ranged and a super restore only brings it back to 99: a ranging potion's
-         * dose after each restore ([WaveDrinks]), so two of them.
+         * so no prayer potion. The brews drain Magic and a super restore brings it back to 99: no boost potion (a magic
+         * potion's +4 after each restore was worth under one point in a hundred waves in the simulation).
          */
         private val WAVE_TWO_BREWS = Brews()
         const val BREW_POTIONS = 14
         const val SUPER_RESTORES = 5
-        const val RANGING_POTIONS = 2
-        /** 28 slots: 2 ranging potions, the extended antifire, the super antipoison, the brews, restores and these. */
+        /** The second wave's potions: the extended antifire and the super antipoison. */
+        val WAVE_TWO_POTIONS = listOf(ANTIFIRE, ANTIPOISON)
+        /** 28 slots: the extended antifire, the super antipoison, the brews, restores, the blood and earth runes, these. */
         const val WAVE_TWO_FOOD = 5
+        val WAVE_TWO_RUNES: List<Pair<String, Int>> = WAVE_TWO_GEAR.runes.map { (rune, n) -> rune to n * CASTS }
         val WAVE_TWO_PACK: List<Pair<String, Int>> =
-            POTIONS.map { "4dose$it" to if (it == RANGING) RANGING_POTIONS else 1 } +
+            WAVE_TWO_POTIONS.map { "4dose$it" to 1 } +
                 listOf("4dose${WAVE_TWO_BREWS.brew}" to BREW_POTIONS, "4dose${WAVE_TWO_BREWS.restore}" to SUPER_RESTORES) +
+                WAVE_TWO_RUNES +
                 listOf(WAVE_GEAR.food to WAVE_TWO_FOOD)
         /** Ticks between two doses (Herblore's DRINK_DELAY). */
         const val DRINK_GAP = 3
@@ -624,22 +771,29 @@ class Ds2GrandShipPlaythroughTest {
         const val SEERS_BOOTH = "kr_bankbooth"
         const val SEERS_BOOTH_RADIUS = 5
         /**
-         * The bank, stocked once in the setup: the waves' gear and bolts, each potion at every dose and the empty vial (a
-         * wave's leftovers stack onto them), the second wave's food; one of each stays in it.
+         * The bank, stocked once in the setup: the waves' gear, bolts and runes, each potion at every dose and the empty
+         * vial (a wave's leftovers stack onto them), the second wave's food; one of each stays in it.
          */
         val BANK_STOCK: List<Pair<String, Int>> =
-            WORN.map { it to 2 } +
+            (WORN + WAVE_TWO_WORN).distinct().map { it to 2 } +
                 listOf(checkNotNull(WAVE_GEAR.ammo) to CombatGear.AMMO + 1) +
+                WAVE_TWO_RUNES.map { (rune, n) -> rune to n + 1 } +
                 (POTIONS + PRAYER + WAVE_TWO_BREWS.brew + WAVE_TWO_BREWS.restore).flatMap { base ->
                     (4 downTo 1).map { n -> "${n}dose$base" to if (n == 4) (FOUR_DOSES[base] ?: 1) + 1 else 2 }
                 } +
                 listOf(EMPTY_VIAL to 2, WAVE_GEAR.food to WAVE_TWO_FOOD + 1)
         /** 4-dose potions the second wave takes, where more than one. */
-        val FOUR_DOSES: Map<String, Int> get() = mapOf(WAVE_TWO_BREWS.brew to BREW_POTIONS, WAVE_TWO_BREWS.restore to SUPER_RESTORES, RANGING to RANGING_POTIONS)
+        val FOUR_DOSES: Map<String, Int> get() = mapOf(WAVE_TWO_BREWS.brew to BREW_POTIONS, WAVE_TWO_BREWS.restore to SUPER_RESTORES)
         /** What a last dose leaves (HerbloreData.VIAL). */
         const val EMPTY_VIAL = "vial_empty"
         /** The crossbow's reach from a clear tile, one short of its 7: room for the dragon's step. */
         const val REACH = 6
+        /** Earth Wave's reach the same way: a spell's 10, one short. */
+        const val MAGIC_REACH = 9
+        /** The rune dragon's electric square (ds2_rune_dragon.toml: lasting_pool, around_player 2, 5 ticks). */
+        const val ELECTRIC_SPOTANIM = "rune_dragon_electovortex"
+        const val ELECTRIC_RADIUS = 2
+        const val ELECTRIC_TICKS = 5
         /** A dragon's fight, the next one's coming included. */
         const val DRAGON_TICKS = 900
         /** The deck's middle: every deck tile is within the runner's 12-tile lookup of it (x 1626-1636, z 5711-5732). */
