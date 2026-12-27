@@ -394,3 +394,15 @@
 57723	Pass	3670	3452	0	3670	3454	0		2	Energy Barrier
 57723	Pass	3669	3454	0	3669	3452	0		2	Energy Barrier
 57723	Pass	3670	3454	0	3670	3452	0		2	Energy Barrier
+
+#
+# The Shayzien Crypts' ladders down to Camorra's tomb (Dragon Slayer II; Wiki: the north-east ladder, then far east),
+# both ways. No plugin row; LadderFallback landed the first one on 1524,9966,2, walled in (whole quest step 1199).
+# Each ladder's pair stands on its own x,z a level down (vanilla cache rev 243, archive 5). The landings are the
+# tiles beside the pair that walk on, from the cache's terrain + loc collision (scratch crypt_walk.py; it reproduces
+# the trace's two facts: on level 3 only 1524,9966 reaches top_right, and 1524,9966,2 is a one-tile pocket): down
+# to 1523,9967,2 (the only one) and 1527,9950,1; up to 1527,9950,2 and 1524,9966,3 (the only one).
+32397	Climb-down	1524	9967	3	1523	9967	2		1	ds2_tomb_ladder_top_right
+32395	Climb-down	1528	9950	2	1527	9950	1		1	ds2_tomb_ladder_top
+32396	Climb-up	1528	9950	1	1527	9950	2		1	ds2_tomb_ladder
+32398	Climb-up	1524	9967	2	1524	9966	3		1	ds2_tomb_ladder_right
