@@ -5,7 +5,9 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.Constants
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.script.onApLoc2
@@ -18,13 +20,17 @@ import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Level-free obstacles (stiles, low walls and fences, railings, stepping stones), bound by op label
@@ -38,7 +44,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class GenericObstacles
 @Inject
-constructor(private val locTypes: LocTypeList, private val locRepo: LocRepository) : PluginScript() {
+constructor(
+    private val locTypes: LocTypeList,
+    private val locRepo: LocRepository,
+    private val npcRepo: NpcRepository,
+    private val collision: CollisionFlagMap,
+) : PluginScript() {
     private val logger = InlineLogger()
 
     /**
@@ -154,6 +165,10 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
             if (loc.coords != from) moveWith(ObstacleSeqs.stepping_stone, from, loc.coords)
             return
         }
+        if (locTypes[loc].internalName in DWARF_DOORS) {
+            squeezeDwarfDoor(loc)
+            return
+        }
         val (start, dest) = crossing(player.coords, loc) ?: return
         // Diagnostics for obstacle direction reports (Ryan).
         logger.info {
@@ -176,6 +191,91 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
                 Kind.SteppingStone -> ObstacleSeqs.stepping_stone
             }
         moveWith(anim, from, dest)
+    }
+
+    /**
+     * Cam Torum's dwarf doors (OSRS Wiki "Door (Cam Torum)": "Since they were built for dwarves, players have to squeeze
+     * through them"): 2-wide in a wall, so through the doorway is across the SHORT side, from the tile beside it to
+     * the tile beyond (the long-side rule above would put the player in the wall). The two north doors are the
+     * guarded buildings' (Wiki "Guard (Cam Torum)"): the nearest guard stops the player ([guardStops]). A door with no
+     * open tile beyond leaves the player where they are with a line (unsourced: the Wiki gives none).
+     */
+    private suspend fun ProtectedAccess.squeezeDwarfDoor(loc: BoundLocInfo) {
+        if (loc.coords in GUARDED_DOORS) {
+            guardStops(loc)
+            return
+        }
+        val (start, dest) = doorway(player.coords, loc)
+        if (!open(dest) || (start != player.coords && !open(start))) {
+            mes(DOOR_GOES_NOWHERE)
+            return
+        }
+        if (player.coords != start) {
+            exactMove(player.coords, start, 0, CLIENT_CYCLES_PER_TICK, direction(start, dest))
+            delay(1)
+        }
+        moveWith(ObstacleSeqs.squeeze, start, dest)
+    }
+
+    /** (beside, beyond) across the door's short side, in line with the player (clamped onto the door's width). */
+    private fun doorway(player: CoordGrid, loc: BoundLocInfo): Pair<CoordGrid, CoordGrid> {
+        val minX = loc.coords.x
+        val minZ = loc.coords.z
+        val maxX = minX + loc.adjustedWidth - 1
+        val maxZ = minZ + loc.adjustedLength - 1
+        val level = loc.coords.level
+        return if (loc.adjustedWidth < loc.adjustedLength) {
+            val z = player.z.coerceIn(minZ, maxZ)
+            val west = CoordGrid(minX - 1, z, level)
+            val east = CoordGrid(maxX + 1, z, level)
+            if (player.x < minX) west to east else east to west
+        } else {
+            val x = player.x.coerceIn(minX, maxX)
+            val south = CoordGrid(x, minZ - 1, level)
+            val north = CoordGrid(x, maxZ + 1, level)
+            if (player.z < minZ) south to north else north to south
+        }
+    }
+
+    private fun open(tile: CoordGrid): Boolean =
+        (collision[tile.x, tile.z, tile.level] and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC)) == 0
+
+    /**
+     * Transcript:Guard (Cam Torum), "Squeezing-through door": the player stays outside on every branch; each beard
+     * question costs a tenth of current Hitpoints, rounded down (Wiki "Guard (Cam Torum)"). The guard is the nearest
+     * Cam Torum guard; with none in range the player is told the door is watched (unsourced line).
+     */
+    private suspend fun ProtectedAccess.guardStops(loc: BoundLocInfo) {
+        val guard =
+            npcRepo
+                .findAll(ZoneKey.from(loc.coords), GUARD_ZONE_RADIUS)
+                .filter { it.visType.internalName?.startsWith(GUARD_PREFIX) == true }
+                .minByOrNull { it.coords.chebyshevDistance(loc.coords) }
+        if (guard == null) {
+            mes(DOOR_WATCHED)
+            return
+        }
+        startDialogue(guard, faceFar = true) {
+            chatNpc(angry, "What do you think you're doing, human?")
+            chatPlayer(neutral, "Oh... I was just going to check out the inside of this house.")
+            chatNpc(angry, "This isn't a house, it's a... Actually, human, it's none of your business!")
+            chatPlayer(quiz, "Well now you've just made me curious. What's in there?")
+            chatNpc(angry, "Go away!")
+            chatPlayer(quiz, "Is it a really large anvil?")
+            chatNpc(angry, "Final warning!")
+            var ask = choice2(BEARD, true, LEAVING, false)
+            var first = true
+            while (ask) {
+                if (!first) chatPlayer(neutral, "If you insist...")
+                chatPlayer(quiz, BEARD)
+                // Instant: a queued hit would wait for (or close) the open dialogue.
+                takeInstantHit(HitType.Typeless, player.hitpoints / 10)
+                chatNpc(angry, if (first) "Why don't you ask me again?!" else "Ask me another question! I dare you!")
+                first = false
+                ask = choice2("If you insist...", true, LEAVING, false)
+            }
+            chatPlayer(neutral, LEAVING)
+        }
     }
 
     private suspend fun ProtectedAccess.moveWith(anim: SeqType, from: CoordGrid, dest: CoordGrid) {
@@ -281,6 +381,17 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
                 "karamja_dungeon_stepping_stone_end",
                 "tobquest_stepping_stone",
             )
+        /** Cam Torum's 2-wide dwarf doors ([squeezeDwarfDoor]); the Teumo house's door is the same kind. */
+        public val DWARF_DOORS: Set<String> = setOf("dungeonkit_imcando02_door01_2x1", "vmq4_teumo_house_door")
+        /** The doors of the guarded buildings in the north of Cam Torum (the two that open north, z 9588). */
+        public val GUARDED_DOORS: Set<CoordGrid> = setOf(CoordGrid(1426, 9588, 1), CoordGrid(1448, 9588, 1))
+        public const val DOOR_GOES_NOWHERE: String = "This door doesn't lead anywhere."
+        public const val DOOR_WATCHED: String = "A guard is watching this door. You'd better not."
+        private const val BEARD = "Is it a dwarf with a really long beard?"
+        private const val LEAVING = "Okay, okay! I'm leaving."
+        private const val GUARD_PREFIX = "cam_torum_guard"
+        /** Zones (8 tiles each) round the door searched for its guard. */
+        private const val GUARD_ZONE_RADIUS = 2
         private const val MOVE_TICKS = 2
         /** Tiles from which a stepping stone can be jumped onto (the bank or the previous stone). */
         private const val STONE_REACH = 2
