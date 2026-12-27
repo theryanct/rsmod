@@ -11937,10 +11937,7 @@ coords = '1_22_149_43_34'
 npc = 'cam_torum_shop_barber'
 coords = '1_22_149_47_20'
 
-# Jessamine
-[[spawn]]
-npc = 'pmoon_jessica'
-coords = '1_22_150_32_39'
+# removed: pmoon_jessica 1_22_150_32_39: Jessamine in the ruins is Perilous Moons' pmoon_jessica_dungeon on this tile (quests npcs.toml); this one has no multinpc, so it stood beside her at every stage and never answered
 
 # Callio
 [[spawn]]

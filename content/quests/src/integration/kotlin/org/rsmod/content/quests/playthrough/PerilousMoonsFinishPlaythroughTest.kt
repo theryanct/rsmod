@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import jakarta.inject.Inject
+import java.io.File
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -13,6 +14,7 @@ import org.rsmod.content.quests.framework.applyCompletionVars
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.perilousmoon.PerilousMoons
 import org.rsmod.content.quests.perilousmoon.PerilousMoons.Companion.PERILOUS_MOONS
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.map.CoordGrid
 
 /**
@@ -104,6 +106,38 @@ class PerilousMoonsFinishPlaythroughTest {
             assertTrue(failures.isEmpty()) { failures.joinToString("\n") }
         }
 
+    /**
+     * Jessamine in the ruins, from every `[[spawn]]` file of the repo: at 0 none shows there, at 8 and at 36 (the quest
+     * done) exactly one, and the one shown answers Talk-to. Before, the world spawns had a second, plain Jessamine on
+     * the quest's tile, shown at every stage and silent.
+     */
+    @Test
+    fun GameTestState.`perilous moons one jessamine in the ruins, and she answers, before during and after`() =
+        runInjectedGameTest(Deps::class, null, PerilousMoons::class) { deps ->
+            val quest = cacheTypes.varbits.types.values.first { it.internalName == "pmoon_quest" }
+            val here = ruinsJessamines()
+            check(here.isNotEmpty()) { "no Jessamine spawn in the ruins in any spawn file" }
+            val spawned = here.map { (name, at) -> spawnNpc(at, cacheTypes.npcs.values.first { it.internalName == name }) }
+            val failures = mutableListOf<String>()
+            for ((state, wanted) in listOf(0 to 0, PerilousMoons.MURALS to 1, PerilousMoons.COMPLETE to 1)) {
+                VarPlayerIntMapSetter.set(player, quest, state)
+                if (state == PerilousMoons.COMPLETE) player.applyCompletionVars(PERILOUS_MOONS)
+                val shown =
+                    spawned.mapNotNull { npc ->
+                        val base = npc.type
+                        val form = if (base.multiNpc.isEmpty() && base.multiNpcDefault <= 0) base else deps.npcs.multiNpc(base, player.vars)
+                        form?.let { npc to it }
+                    }
+                if (shown.size != wanted) failures += "at $state: ${shown.size} shown, wanted $wanted: ${shown.map { "${it.second.internalName}@${it.first.coords}" }}"
+                for ((npc, form) in shown) {
+                    val slot = form.op.indexOfFirst { it.equals("Talk-to", ignoreCase = true) }
+                    if (slot != 0) failures += "at $state: ${form.internalName} has no Talk-to in op1: ${form.op.toList()}"
+                    else if (!deps.npcs.hasOpTrigger(player, npc, InteractionOp.Op1)) failures += "at $state: ${form.internalName} at ${npc.coords} doesn't answer Talk-to"
+                }
+            }
+            assertTrue(failures.isEmpty()) { failures.joinToString("\n") }
+        }
+
     class Deps @Inject constructor(val npcs: NpcInteractions)
 
     @Test
@@ -148,6 +182,29 @@ class PerilousMoonsFinishPlaythroughTest {
     }
 
     private companion object {
+        /** Every `[[spawn]]` of a Jessamine type (pmoon_jessica*) within [RUINS_RADIUS] of [JESS], from the content tomls. */
+        fun ruinsJessamines(): List<Pair<String, CoordGrid>> {
+            val world = "content/areas/misc/world-spawns/src/main/resources"
+            val root =
+                generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                    .firstOrNull { File(it, world).isDirectory }
+                    ?: error("No $world above ${System.getProperty("user.dir")}")
+            return File(root, "content")
+                .walkTopDown()
+                .filter { it.isFile && it.extension == "toml" && "src${File.separator}main${File.separator}resources" in it.path }
+                .flatMap { file -> SPAWN.findAll(file.readText()).map { it.groupValues[1] to it.groupValues[2] } }
+                .filter { (name, _) -> name.startsWith("pmoon_jessica") }
+                .map { (name, coords) ->
+                    val (level, mx, mz, lx, lz) = coords.split('_').map { it.toInt() }
+                    name to CoordGrid(mx * 64 + lx, mz * 64 + lz, level)
+                }
+                .filter { (_, at) -> at.level == JESS.level && at.x in JESS.x - RUINS_RADIUS..JESS.x + RUINS_RADIUS && at.z in JESS.z - RUINS_RADIUS..JESS.z + RUINS_RADIUS }
+                .toList()
+        }
+
+        val SPAWN = Regex("""npc\s*=\s*'([^']+)'\s*\r?\ncoords\s*=\s*'([^']+)'""")
+        const val RUINS_RADIUS = 16
+
         const val JESS_VIS = "pmoon_jessica_vis"
         const val ATTALA_VIS = "pmoon_attala_vis"
         const val ZUMA_VIS = "pmoon_zuma_vis"
