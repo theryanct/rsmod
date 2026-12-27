@@ -71,12 +71,12 @@ class BossToolkitKeysTest {
      * share a key's name (scatter_strikes' lands_after_death, Zulrah's tail: its own key, BossMoves).
      */
     @Test
-    fun `only the deranged archaeologist uses aoe_target's opt-in keys`() {
+    fun `only the deranged archaeologist and the adamant dragon use aoe_target's opt-in keys`() {
         val users =
             (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses())
                 .filter { s -> s.specials.any { sp -> sp.effects.any { e -> e.effect == "aoe_target" && e.params.keys.any { it in AoeTarget.KEYS } } } }
                 .map { it.key }
-        check(users == listOf("deranged_archaeologist")) { "bosses with aoe_target's opt-in keys: $users" }
+        check(users == listOf("deranged_archaeologist", "ds2_adamant_dragon")) { "bosses with aoe_target's opt-in keys: $users" }
     }
 
     /** after_style melee: only after a melee attack (here his as_attack icicles); without the key after any attack. */

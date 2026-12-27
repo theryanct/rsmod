@@ -24,6 +24,8 @@ import org.rsmod.api.registry.zone.ZoneUpdateTransformer
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.content.bosses.toolkit.SelfStartingBosses
+import org.rsmod.routefinder.StepValidator
+import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
@@ -393,11 +395,37 @@ class Ds2GrandShipTest {
     fun GameTestState.`dragon slayer ii only the black dragon walks up, the others attack from range`() {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
+        val map = checkNotNull(realCollision()) { "no real map loaded" }
         check(StrictProblems.install()) { "script errors can't be noticed" }
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 combat = true
                 onDeck(Ds2Battle.WAVE_ONE, byTorfinn = true)
+                server("$BLACK, the player diagonal from him: he comes beside them, or the step ahead is not free") { player ->
+                    val scope = checkNotNull(world)
+                    hold(scope, player)
+                    val dragon = own(player).singleOrNull() ?: error("wanted $BLACK alone: ${names(own(player))}")
+                    with(scope) { player.teleport(DIAGONAL_SPOT) }
+                    val ticks = ArrayList<String>()
+                    var nearest = Int.MAX_VALUE
+                    repeat(RANGE_TICKS) {
+                        hold(scope, player)
+                        nearest = minOf(nearest, footprintDistance(dragon, player.coords))
+                        ticks += "${dragon.coords.x},${dragon.coords.z}"
+                    }
+                    if (nearest != 1) {
+                        val others = battle().grandShipDragons().filter { it !== dragon }
+                        val ahead = stepsAhead(map, dragon, player.coords, others)
+                        // A deck object or another dragon in the way is the game's own walking: he stands, as he would in
+                        // the game. A free step he doesn't take is a fault in his walking.
+                        val steps = ahead.map { (k, v) -> k + if (v) " ok" else " not ok" }
+                        check(ahead.values.none { it }) {
+                            "$BLACK stopped with a free step ahead: size ${dragon.size}, player ${player.coords.x},${player.coords.z}, " +
+                                "his tiles by tick $ticks, steps ahead $steps, " +
+                                "other dragons ${others.map { "${it.type.internalName} ${it.coords.x},${it.coords.z}" }}"
+                        }
+                    }
+                }
                 for (name in listOf(BLACK, STEEL, BRUTAL_RED, MITHRIL, ADAMANT, RUNE)) {
                     server("$name: ${if (name == BLACK) "walks up beside the player" else "keeps off and attacks from range"}") { player ->
                         val scope = checkNotNull(world)
@@ -407,15 +435,17 @@ class Ds2GrandShipTest {
                         with(scope) { player.teleport(RANGE_SPOT) }
                         val start = dragon.coords
                         var nearest = Int.MAX_VALUE
+                        val track = ArrayList<CoordGrid>()
                         var hits = 0
                         listen({ target, hit -> if (target === player && hit.isFromNpc) hits++ }) {
                             repeat(RANGE_TICKS) {
                                 hold(scope, player)
                                 nearest = minOf(nearest, footprintDistance(dragon, player.coords))
+                                if (track.lastOrNull() != dragon.coords) track += dragon.coords
                             }
                         }
                         if (name == BLACK) {
-                            check(nearest == 1) { "$name never came beside the player: nearest $nearest from $start" }
+                            check(nearest == 1) { "$name never came beside the player at ${player.coords}: nearest $nearest, its tiles $track" }
                         } else {
                             check(dragon.coords == start) { "$name walked from $start to ${dragon.coords}" }
                             check(nearest >= RANGE_AT) { "$name came to $nearest" }
@@ -777,6 +807,27 @@ class Ds2GrandShipTest {
         return WorldRepository::class.java.getDeclaredField("zoneUpdates").apply { isAccessible = true }.get(repo) as ZoneUpdateMap
     }
 
+    /**
+     * The steps [npc] could take toward [to]: the diagonal, along x and along z, each whether his footprint can move so on
+     * the real map ([map]) without standing on one of [others].
+     */
+    private fun stepsAhead(map: CollisionFlagMap, npc: Npc, to: CoordGrid, others: List<Npc>): Map<String, Boolean> {
+        val size = npc.size
+        val dx = if (to.x < npc.coords.x) -1 else if (to.x > npc.coords.x + size - 1) 1 else 0
+        val dz = if (to.z < npc.coords.z) -1 else if (to.z > npc.coords.z + size - 1) 1 else 0
+        val walk = StepValidator(map)
+        fun free(sx: Int, sz: Int): Boolean {
+            if (sx == 0 && sz == 0) return false
+            if (!walk.canTravel(npc.coords.level, npc.coords.x, npc.coords.z, sx, sz, size)) return false
+            val at = npc.coords.translate(sx, sz)
+            return others.none { o ->
+                o.coords.level == at.level && o.coords.x < at.x + size && at.x < o.coords.x + o.size &&
+                    o.coords.z < at.z + size && at.z < o.coords.z + o.size
+            }
+        }
+        return linkedMapOf("diagonal $dx,$dz" to free(dx, dz), "x $dx" to free(dx, 0), "z $dz" to free(0, dz))
+    }
+
     /** Tiles from [npc]'s footprint to [at] (1: beside it). */
     private fun footprintDistance(npc: Npc, at: CoordGrid): Int {
         val size = npc.size
@@ -822,8 +873,13 @@ class Ds2GrandShipTest {
         const val COUNTED = 5
         const val WAVE_ONE_SIZE = 3
         const val WAVE_TWO_SIZE = 3
-        /** Where the player stands to be attacked from range: 5 tiles from a dragon on its spot, inside its aggro range 6. */
-        val RANGE_SPOT = CoordGrid(1636, 5713, 2)
+        /**
+         * Where the player stands to be attacked from range: straight south of a dragon on its spot (its south-west tile
+         * [1629, 5718]), 5 tiles from its footprint, inside its aggro range 6; the black dragon walks straight down to them.
+         */
+        val RANGE_SPOT = CoordGrid(1630, 5713, 2)
+        /** Diagonal from the dragons' spot, south-east, 5 tiles from the footprint. */
+        val DIAGONAL_SPOT = CoordGrid(1636, 5713, 2)
         const val RANGE_AT = 5
         const val RANGE_TICKS = 16
         const val TILE_SPOTANIM = "galvek_area_travel"
