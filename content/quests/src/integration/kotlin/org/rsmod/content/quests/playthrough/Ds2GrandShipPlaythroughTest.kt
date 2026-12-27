@@ -662,7 +662,11 @@ class Ds2GrandShipPlaythroughTest {
         val WAVE_TWO_WORN = WAVE_TWO_GEAR.armour + WAVE_TWO_GEAR.weapon
         /** Earth Wave's child in the autocast picker: its id in enum autocast_spells (1986: 15 -> obj 3319, 70_earth_wave). */
         const val EARTH_WAVE_AUTOCAST = 15
-        /** Runes carried for the second wave ([EndlessSupplies] puts back what each cast takes). */
+        /**
+         * Runes carried for the second wave: a player's 100 casts. No cast takes runes while infinite runes are on
+         * (MagicRuneManager.attemptCast, the default), so the count stays as carried; RealFight's [EndlessSupplies]
+         * would put back any a cast did take.
+         */
         const val CASTS = 100
         const val MYSTIC_MIGHT = "mystic_might"
 
