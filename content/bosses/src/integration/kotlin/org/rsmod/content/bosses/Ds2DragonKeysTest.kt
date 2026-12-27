@@ -59,6 +59,22 @@ class Ds2DragonKeysTest {
     class Deps @Inject constructor(val attacks: BossSpecAttacks, val moves: BossMovesScript, val ai: AiPlayerInteractions)
 
     /**
+     * Wiki "Mithril dragon", Attacks: physical 60% (melee beside the player, ranged if not), magic 40%; "If the chosen
+     * style was ranged or magic, a 20% chance is then rolled for the attack to be replaced with a dragonfire attack".
+     * So beside him 60 melee, 32 magic, 8 fire; from afar 48 ranged, 32 magic, 20 fire.
+     */
+    @Test
+    fun `the mithril dragon rolls dragonfire only after a ranged or magic pick`() {
+        val attacks = BossSpecLoader.load("ds2_mithril_dragon").attacks
+        fun weights(reach: String) =
+            attacks.filter { it.distance == null || it.distance == reach }.groupBy { it.style }.mapValues { (_, a) -> a.sumOf { it.weight } }
+        val near = weights("near")
+        val far = weights("far")
+        check(near == mapOf("melee_stab" to 60, "magic" to 32, "dragonfire" to 8)) { "beside the player: $near" }
+        check(far == mapOf("ranged" to 48, "magic" to 32, "dragonfire" to 20)) { "from afar: $far" }
+    }
+
+    /**
      * Wiki "Adamant dragon" (:78): "hits through Protect from Missiles", "the dragon sacrifices 10% of its current
      * hitpoints to deal damage equal to 20% of the player's current hitpoints". Never his own last hitpoint (ours).
      * Without the keys the hit rolls as any hit and he keeps his hitpoints.
