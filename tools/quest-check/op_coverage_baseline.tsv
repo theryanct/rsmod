@@ -1060,11 +1060,6 @@ loc	31578	op2	Preferences	15949	Log storage
 loc	31578	op3	Check	13110	Log storage
 loc	31578	op3	Check	15949	Log storage
 loc	31606	op1	Enter	9772	Cave entrance
-loc	31616	op1	Pass	9772	Magical Barrier
-loc	31618	op1	Enter	9772	Portal of Champions
-loc	31621	op1	Enter	9772	Portal of Heroes
-loc	31622	op1	Enter	9772	Portal of Legends
-loc	31626	op1	Enter	9772	Mythic Statue
 loc	31681	op1	Go-through	13623	Roof Entrance
 loc	31681	op2	Unlock	13623	Roof Entrance
 loc	31714	op1	Inspect	5942	Old Memorial

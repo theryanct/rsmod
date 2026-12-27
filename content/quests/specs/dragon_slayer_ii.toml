@@ -2294,3 +2294,155 @@ lines = ["5 Quest Points", "80,000 Smithing experience", "60,000 Mining experien
 
 [test]
 start = [2918, 3146, 0]
+
+# The Myths' Guild (Wiki "Myths' Guild", "Magical Barrier", "Mythic Statue", "Portal of Champions/Heroes/Legends"): only
+# players who completed the quest pass the barriers, go down the statue or use the portals. While the release is
+# closed (hook:ds2_closed) each answers as it did with no handler. Leaving through a barrier always works. The
+# refusal lines are authored (the Wiki gives none). Tiles: the cache's placements (barriers 2456-2458,2861,0 with
+# Alec north of them; 1968,8986-8987 in the basement with Ponts east of them); the landings are authored.
+[[interact]]
+loc = "ds2_guild_bridge_entrance"
+op = "Pass"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["at:2456,2860,2456,2860,0"]
+then = ["tele:2456,2862,0"]
+
+[[interact.rules]]
+when = ["at:2457,2860,2457,2860,0"]
+then = ["tele:2457,2862,0"]
+
+[[interact.rules]]
+when = ["at:2458,2860,2458,2860,0"]
+then = ["tele:2458,2862,0"]
+
+[[interact.rules]]
+when = ["at:2440,2800,2475,2860,0"]
+then = ["tele:2457,2862,0"]
+
+[[interact.rules]]
+when = ["complete", "at:2456,2862,2456,2862,0"]
+then = ["tele:2456,2860,0"]
+
+[[interact.rules]]
+when = ["complete", "at:2457,2862,2457,2862,0"]
+then = ["tele:2457,2860,0"]
+
+[[interact.rules]]
+when = ["complete", "at:2458,2862,2458,2862,0"]
+then = ["tele:2458,2860,0"]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:2457,2860,0"]
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to pass the barrier."]  # Authored (not Wiki).
+
+# The basement's barrier: the guild's side is west (x 1967), the ogresses' and Ponts' east (x 1969).
+[[interact]]
+loc = "ds2_guild_dungeon_entrance"
+op = "Pass"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["at:1967,8986,1967,8986,1"]
+then = ["tele:1969,8986,1"]
+
+[[interact.rules]]
+when = ["at:1967,8987,1967,8987,1"]
+then = ["tele:1969,8987,1"]
+
+[[interact.rules]]
+when = ["at:1900,8960,1967,9050,1"]
+then = ["tele:1969,8986,1"]
+
+[[interact.rules]]
+when = ["complete", "at:1969,8986,1969,8986,1"]
+then = ["tele:1967,8986,1"]
+
+[[interact.rules]]
+when = ["complete", "at:1969,8987,1969,8987,1"]
+then = ["tele:1967,8987,1"]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:1967,8986,1"]
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to pass the barrier."]  # Authored (not Wiki).
+
+# Down to the basement, beside its ladder (the ladder back up is a hand transport row, generic-locs).
+[[interact]]
+loc = "ds2_guild_statue_entrance"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:1937,9010,1"]  # Authored (not Wiki): the Wiki gives no tile.
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to enter."]  # Authored (not Wiki).
+
+# One-way portals on the top floor: Champions' Guild's entrance, Heroes' Guild's entrance, Legends' Guild's front yard.
+[[interact]]
+loc = "ds2_guild_portal_champ"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:3191,3364,0"]  # Authored (not Wiki): outside the door (championdoor 3191,3363).
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to use this portal."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_guild_portal_hero"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:2903,3510,0"]  # Authored (not Wiki): outside the door (herodoor 2902,3510; the hall is west of it).
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to use this portal."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_guild_portal_legend"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:2728,3351,0"]  # Authored (not Wiki): the front yard, past the gate (legendsguildgatel 2728,3349).
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to use this portal."]  # Authored (not Wiki).

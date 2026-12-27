@@ -104,8 +104,6 @@ champions_arenaladder
 chickenquest_chamber_exit
 # isolated quest base at 3559,4552; no SP rows
 dov_base_exit
-# SP row 1936,9009,0 -> 2457,2849,0 gated by Dragon Slayer II (also: the loc sits on raw lv1, SP origin is lv0)
-ds2_guild_dungeon_ladder
 # Dragon Slayer II Karamja maze; no SP row
 ds2_karamja_maze_staircase
 # DT2 Lassar shadow realm (x-256 copy of the Undercity); the real copy is served; entry is a quest script; no SP rows
