@@ -598,7 +598,7 @@ class Ds2GrandShipPlaythroughTest {
          * so no prayer potion. The brews drain Ranged and a super restore only brings it back to 99: a ranging potion's
          * dose after each restore ([WaveDrinks]), so two of them.
          */
-        val WAVE_TWO_BREWS = Brews()
+        private val WAVE_TWO_BREWS = Brews()
         const val BREW_POTIONS = 14
         const val SUPER_RESTORES = 5
         const val RANGING_POTIONS = 2
