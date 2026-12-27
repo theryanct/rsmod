@@ -103,8 +103,10 @@ class GhostsAhoyPlaythroughTest {
         amuletFromUrhney()
         // Brought (Quick guide "Items required": 31 ecto-tokens): the captain's 25 are given at
         // his step; the other 6 pay the town barrier's 2-token toll on the way in (Quick guide
-        // "Pay 2 ecto-tokens").
-        give("ectotoken", 6)
+        // "Pay 2 ecto-tokens"). Two more for the last way in, from Necrovarus's temple back to Velorina: the Quick
+        // guide's 31 run out one toll short on this route (strict run 52155014341 step 112, "You need 2 ecto-tokens to
+        // pass through the barrier.").
+        give("ectotoken", 8)
         setLevel("agility", 25)
         setLevel("cooking", 20)
         // The test player is a bare Player(), every stat 1: one fall on the stepping rocks (1-3, GhostsAhoyBook) killed
