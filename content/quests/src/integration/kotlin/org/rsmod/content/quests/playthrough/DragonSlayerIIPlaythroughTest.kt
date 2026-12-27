@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -12,14 +13,20 @@ import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.game.entity.util.CombatHooks
-import org.rsmod.map.zone.ZoneKey
 import org.rsmod.content.bosses.toolkit.BossHitRulesScript
 import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
 import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.generic.locs.water.WaterSources
+import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
 import org.rsmod.content.quests.dragonslayer2.Ds2Dream
 import org.rsmod.content.quests.dreammentor.DreamMentor
+import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
+import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
+import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
 import org.rsmod.content.quests.dragonslayer2.Ds2Forge
@@ -32,14 +39,17 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.taleoftherighteous.TotrPrison
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
+import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.framework.SpadeDig
+import org.rsmod.content.quests.framework.spec.QuestSpecs
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
+import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.xmarksthespot.XMarksTheSpot.Companion.X_MARKS_THE_SPOT
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
@@ -56,7 +66,32 @@ import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
 import org.rsmod.content.travel.desert.MagicCarpets
 import org.rsmod.content.travel.desert.ShantayPass
+import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
+import org.rsmod.content.quests.playthrough.Ds2Chapters.bobAtCatherby
+import org.rsmod.content.quests.playthrough.Ds2Chapters.bobsMemories
+import org.rsmod.content.quests.playthrough.Ds2Chapters.boatsToLunarIsle
+import org.rsmod.content.quests.playthrough.Ds2Chapters.brazierToDream
+import org.rsmod.content.quests.playthrough.Ds2Chapters.carpetsToSophanem
+import org.rsmod.content.quests.playthrough.Ds2Chapters.oneiromancer
+import org.rsmod.content.quests.playthrough.Ds2Chapters.potion
+import org.rsmod.content.quests.playthrough.Ds2Chapters.robert
+import org.rsmod.content.quests.playthrough.Ds2Chapters.sphinx
+import org.rsmod.content.quests.playthrough.Ds2Chapters.dallasAtMusa
+import org.rsmod.content.quests.playthrough.Ds2Chapters.houseOnTheHill
+import org.rsmod.content.quests.playthrough.Ds2Chapters.jardricAtCamp
+import org.rsmod.content.quests.playthrough.Ds2Chapters.lairToLab
+import org.rsmod.content.quests.playthrough.Ds2Chapters.lithkrenDoors
+import org.rsmod.content.quests.playthrough.Ds2Chapters.rowboatToLithkren
+import org.rsmod.content.quests.playthrough.Ds2Chapters.spawnAndMural
+import org.rsmod.content.quests.playthrough.Ds2Picks.cryptRiddle
+import org.rsmod.content.quests.playthrough.Ds2Chapters.avaInstructions
+import org.rsmod.content.quests.playthrough.Ds2Chapters.avaOrb
+import org.rsmod.content.quests.playthrough.Ds2Chapters.cryptDown
+import org.rsmod.content.quests.playthrough.Ds2Chapters.reldoAndCensus
+import org.rsmod.content.quests.playthrough.Ds2Chapters.sarahCorvo
+import org.rsmod.content.quests.playthrough.Ds2Chapters.tristanPiece
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
@@ -82,10 +117,13 @@ class DragonSlayerIIPlaythroughTest {
         DragonSlayerII.Ds2Release.open = true
     }
 
+    /** The release flag as this test found it (read before @BeforeEach): put back afterwards, on or off. */
+    private val releaseFound = DragonSlayerII.Ds2Release.open
+
     @AfterEach
     fun resetMap() {
         Ds2FossilMap.testLayout = null
-        DragonSlayerII.Ds2Release.open = false
+        DragonSlayerII.Ds2Release.open = releaseFound
         PlaythroughMode.reset()
     }
 
@@ -105,6 +143,29 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /** The start's hook (ds2_meets) checks the spec's own quest list, no more and no fewer (focused 52160389978). */
+    @Test
+    fun `dragon slayer ii start checks the spec's requirement quests`() {
+        val spec = QuestSpecs.load("dragon_slayer_ii")
+        assertEquals(spec.requirements.quests, DragonSlayerII.REQUIRED_QUESTS.map { it.name }, "REQUIRED_QUESTS vs [requirements].quests")
+    }
+
+    /**
+     * A nested requirement counts (the Wiki's Quest details list it with the direct ones): all else done, Biohazard
+     * not, and Alec turns you away the same way (chapter 1 starts it with all of them done).
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii start is refused without a nested requirement`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                standAt(ALEC.translate(0, -1), teleport = true)
+                requirements(without = BIOHAZARD)
+                talk("alec_kincade", at = ALEC, options = listOf("How can I gain access to the Guild?"))
+                expectHeard("You do not meet all of the requirements to start the Dragon Slayer II quest.")
+                expectState(0)
+            }
+        )
+
     @Test
     fun GameTestState.`dragon slayer ii chapter 1`() =
         runPlaythrough(
@@ -120,73 +181,19 @@ class DragonSlayerIIPlaythroughTest {
                 // The requirements (Wiki): quests, skills, 200 QP and Otto's pyre lesson.
                 requirements()
 
-                talk("alec_kincade", at = ALEC, options = listOf("How can I gain access to the Guild?", "Yes."))
-                expectHeard("Head to Karamja Wines, Spirits, and Beers at Musa Point.")
-                expectState(DragonSlayerII.STARTED)
-
+                alecStarts()
                 standAt(DALLAS_MUSA.translate(0, -1), teleport = true)
-                talk("dallas_jones_musa", at = DALLAS_MUSA, options = listOf("Yes I know it well."))
-                expectHeard("Meet me in Elvarg's Lair beneath Crandor when you're ready to begin.")
-                expectState(DragonSlayerII.LAIR)
-
+                dallasAtMusa()
                 standAt(DALLAS_LAIR.translate(0, -1), teleport = true)
-                talk("dallas_jones_crandor_lair", at = DALLAS_LAIR)
-                expectHeard("Elvarg's attack on Crandor is a bit of an anomaly. We're here to work out why.")
-                expectState(DragonSlayerII.LOOK_AROUND)
-
-                // The blockage: Investigate, then mine through it (a pickaxe first).
-                locOp("dragon_slayer_mine_tunnel_right", "Investigate", near = BLOCKAGE)
-                expectState(DragonSlayerII.BLOCKAGE)
-                talk("dallas_jones_crandor_lair", at = DALLAS_LAIR, options = listOf("Let's talk about the investigation."))
-                expectHeard("Good work. I'm afraid you'll need to be the one to do the mining.")
-                locOp("dragon_slayer_mine_tunnel_right", "Mine", near = BLOCKAGE)
-                expectMessage("You need a pickaxe to mine through the blockage.")
-                expectState(DragonSlayerII.BLOCKAGE)
-                give("bronze_pickaxe")
-                locOp("dragon_slayer_mine_tunnel_right", "Mine", near = BLOCKAGE)
-                expectState(DragonSlayerII.TUNNEL)
-
-                // The laboratory.
-                locOp("dragon_slayer_mine_tunnel_right", "Enter", near = BLOCKAGE, expectDialogue = true)
-                expectHeard("Goodness me! What is this place?")
-                expectNear(DragonSlayerII.LAB_ARRIVAL, radius = 2, walkable = true)
-                expectState(DragonSlayerII.LAB_FOUND)
-                locOp("crandor_lab_machine_notes", "Inspect", near = MACHINERY, expectDialogue = true)
-                expectHeard("You find some notes next to the machinery.")
-                expectCarrying("ds2_crandor_notes")
-
-                // The mural lets the Spawn out of the strange egg, and it strikes first; killed, the mural again.
-                setCombatStats(CombatStats.END_GAME)
-                give("dragon_scimitar")
-                wear("dragon_scimitar")
-                locOp("crandor_lab_birthing_pool_mural", "Investigate", near = MURAL)
-                expectState(DragonSlayerII.SPAWN)
-                // The real fight (b229): the game's own Spawn, fought to death.
-                fightToDeath("strange_spawn", CombatStats.END_GAME, at = DragonSlayerII.SPAWN_AT, spawned = true)
-                expectState(DragonSlayerII.SPAWN_KILLED)
-                talk("dallas_jones_crandor_lab", at = DALLAS_LAB)
-                expectHeard("What was that creature?")
-                locOp("crandor_lab_birthing_pool_mural", "Investigate", near = MURAL, expectDialogue = true)
-                expectHeard("The mural has images of dragons and fungi along with the word 'Lithkren'.")
-                expectState(DragonSlayerII.MURAL_SEEN)
-
-                talk("dallas_jones_crandor_lab", at = DALLAS_LAB)
-                expectHeard("Of course! Fossil Island!")
-                expectState(DragonSlayerII.FOSSIL)
-                talk("dallas_jones_crandor_lab", at = DALLAS_LAB)
-                expectHeard("It looks like we've found everything here.")
+                lairToLab(staged = true)
+                spawnAndMural(staged = true)
             }
         )
 
     @Test
     fun GameTestState.`dragon slayer ii chapter 2`() {
-        // Solved but for two pieces' turns: slot 0 a quarter left (Rotate-right fixes it), slot 1 a
-        // quarter right (Rotate-left).
-        Ds2FossilMap.testLayout =
-            Ds2FossilMap.solved().also {
-                it.angles[0] = 3
-                it.angles[1] = 1
-            }
+        var world: GameTestScope? = null
+        val mapLocs = realMapLocs()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 requirements()
@@ -194,65 +201,11 @@ class DragonSlayerIIPlaythroughTest {
 
                 // The basement (where the trapdoor lands).
                 standAt(BASEMENT, teleport = true)
-                talk("dallas_jones_fossil_island", at = DALLAS_HOUSE)
-                expectHeard("Good luck. Once you have all of the pieces, bring them here and we'll see about putting this map together.")
-                expectState(DragonSlayerII.PIECES)
-
-                // The basement's chest: five pieces, handed to Dallas.
-                locOp("ds2_map_chest_1", "Search", near = CHEST_1)
-                expectMessage("You find 5 map pieces.")
-                expectCarrying("fossil_map_piece_a1")
-                talk("dallas_jones_fossil_island", at = DALLAS_HOUSE, options = listOf("Let's talk about the investigation."))
-                expectHeard("Not yet. We have 19 pieces left to find. I suspect they'll either be in this building or very close by.")
-                expectNotCarrying("fossil_map_piece_a1")
-                expectVarbit("fossil_map_piece_a1", 1)
-                locOp("ds2_map_chest_1", "Search", near = CHEST_1)
-                expectMessage("You find nothing else of interest.")
-
-                // Upstairs, then outside.
-                locOp("fossil_dkl_trapdoor_ladder", "Climb-up", near = LADDER)
-                expectLevel(1)
-                locOp("ds2_map_chest_2", "Search", near = CHEST_2)
-                expectMessage("You find 3 map pieces.")
-                locOp("fossil_dkl_staircase_top", "Descend", near = STAIRS_TOP)
-                expectLevel(0)
-                locOp("ds2_map_fungi", "Search", near = FUNGI)
-                expectMessage("You find 4 map pieces.")
-                locOp("ds2_map_bush", "Search", near = BRIAR)
-                expectMessage("You find 7 map pieces.")
-                locOp("ds2_map_tree", "Search", near = MUSHTREE)
-                expectMessage("You find 5 map pieces.")
-                expectCarrying("fossil_map_piece_f6")
-
-                // Back down to Dallas with the rest.
-                locOp("fossil_dkl_staircase", "Climb", near = STAIRS)
-                expectLevel(1)
-                locOp("fossil_dkl_trapdoor_open", "Climb-down", near = TRAPDOOR)
-                expectLevel(0)
-                talk(
-                    "dallas_jones_fossil_island",
-                    at = DALLAS_HOUSE,
-                    options = listOf("Let's talk about the investigation.", "Not right now."),
-                )
-                expectHeard("Now then, shall we see about finishing this map?")
-                expectNotCarrying("fossil_map_piece_f6")
-                expectVarbit("fossil_map_piece_f6", 1)
-                expectState(DragonSlayerII.PUZZLE)
-
-                // The puzzle, from the grid.
-                locOp("fossil_dragonkin_map", "Complete", near = MAP)
-                ifButton("ds2_fossil_map:grid", sub = 0, op = 1)
-                expectState(DragonSlayerII.PUZZLE)
-                ifButton("ds2_fossil_map:grid", sub = 1, op = 2)
-                expectState(DragonSlayerII.MAP_SOLVED)
-
-                talk("dallas_jones_fossil_island", at = DALLAS_HOUSE)
-                expectHeard("I do believe you've got it! Yes, we should be able to find Lithkren now.")
-                expectState(DragonSlayerII.JARDRIC)
-                talk("dallas_jones_fossil_island", at = DALLAS_HOUSE)
-                expectHeard("We'll need a boat to get to Lithkren. Jardric should be able to help us. See if you can find him. He should be somewhere on the island.")
+                houseOnTheHill({ checkNotNull(world) }, mapLocs)
             }
-        )
+        ) {
+            world = this
+        }
     }
 
     @Test
@@ -263,58 +216,10 @@ class DragonSlayerIIPlaythroughTest {
                 setVarbit("ds2", DragonSlayerII.JARDRIC)
 
                 standAt(JARDRIC_CAMP.translate(0, -1), teleport = true)
-                talk("jardric_camp", at = JARDRIC_CAMP)
-                expectHeard("There should be a good spot to build the boat on the west side of the island, near the mushroom forest.")
-                expectState(DragonSlayerII.BUILD_BOAT)
-
-                // The rowboat space: nothing to build with, then Jardric's list.
+                jardricAtCamp()
                 standAt(DragonSlayerII.FOSSIL_LANDING, teleport = true)
-                locOp("fossil_rowboat_lithkren", "Build", near = ROWBOAT)
-                expectMessage("You need a hammer, a saw, 8 oak planks, 10 swamp paste, 12 nails to build the boat.")
-                talk("jardric_boat", at = JARDRIC_BOAT)
-                expectHeard("Hello again. This should be a good place to build the boat.")
-                give("hammer")
-                give("poh_saw")
-                give("plank_oak", 8)
-                give("swamppaste", 10)
-                give("nails_iron", 12)
-                locOp("fossil_rowboat_lithkren", "Build", near = ROWBOAT, expectDialogue = true, options = listOf("Not yet."))
-                expectHeard("Well don't take too long. We've had to wait years for this. I don't want to wait much longer.")
-                expectState(DragonSlayerII.BOAT_BUILT)
-                expectNotCarrying("plank_oak")
-                expectNotCarrying("nails_iron")
-                talk("dallas_jones_fossil_boat", at = DALLAS_BOAT, options = listOf("I'm ready."))
-                expectHeard("Look at this place! I'm going to explore and see what I can find.")
-                expectNear(DragonSlayerII.LITHKREN_LANDING, radius = 2)
-                expectState(DragonSlayerII.DOORS)
-
-                // Lithkren: up the courtyard stairs, down the trapdoor, down the north staircase.
-                locOp("ds2_lithkren_surface_staircase_1", "Climb-up", near = LITHKREN_STAIRS)
-                expectLevel(1)
-                locOp("ds2_lithkren_surface_trapdoor_1", "Climb-down", near = LITHKREN_TRAPDOOR)
-                expectLevel(0)
-                locOp("ds2_lithkren_surface_staircase_down", "Climb-down", near = LITHKREN_STAIRS_DOWN)
-                expectNear(LITHKREN_DUNGEON, radius = 3)
-
-                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
-                expectHeard("Well a keyhole isn't much good if there isn't a key. We should look around and see if there are any clues nearby.")
-                expectState(DragonSlayerII.LOOK_AROUND_DOORS)
-                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
-                expectHeard("Me neither.")
-
-                locOp("lithkren_dungeon_skeleton", "Search", near = SKELETON, expectDialogue = true)
-                expectHeard("You find an old book next to the skeleton.")
-                expectCarrying("lithkren_diary")
-                expectState(DragonSlayerII.DIARY_FOUND)
-                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
-                expectHeard("Well read it and see what it says. It could well contain the information we need.")
-                heldOp("lithkren_diary", "Read", expectDialogue = true)
-                expectState(DragonSlayerII.DIARY_READ)
-                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
-                expectHeard("This is all very confusing. You go find this cat of yours. I need to sit down and clear my head of all this weirdness.")
-                expectState(DragonSlayerII.FIND_BOB)
-                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
-                expectHeard("Well keep at it. We need to get through these doors.")
+                rowboatToLithkren(staged = true)
+                lithkrenDoors()
             }
         )
 
@@ -331,125 +236,25 @@ class DragonSlayerIIPlaythroughTest {
                 // Bob at A Tail of Two Cats' Catherby spot: he talks to a catspeak amulet.
                 give("twocats_amuletofcatspeak")
                 wear("twocats_amuletofcatspeak")
-                talk("death_growncat_black", at = Ds2Dream.BOB_SPOT, scripted = true)
-                expectHeard("Well that all sounds great to me")
-                expectState(DragonSlayerII.SOPHANEM)
-                talk("death_growncat_black", at = Ds2Dream.BOB_SPOT, scripted = true)
-                expectHeard("I'm on my way to Sophanem to see the Sphinx.")
+                bobAtCatherby()
 
-                // Wiki Dragon Slayer II quick guide ("Bob the Cat"): "Travel to Sophanem", with coins for the
-                // magic carpet. AUTHORED routing (no source names the legs; Wiki "Magic carpet" gives the
-                // stops): walk to the Shantay Pass carpet, ride it to Pollnivneach, walk to the south
-                // carpet and ride it to Sophanem, all real in-server actions (200 coins a ride).
-                // The Shantay Pass gate takes one Shantay pass (Wiki "Shantay pass (item)": 5 coins from Shantay).
+                // The carpets' coins and the Shantay pass: accepted shortcuts, as the Wiki names them.
                 give("shantay_pass")
                 give("coins", 400)
-                talk("magic_carpet_seller1", at = SHANTAY_CARPET, options = listOf("Yes please.", "I want to travel to Pollnivneach."))
-                talk("magic_carpet_seller3", at = POLLNIVNEACH_CARPET, options = listOf("Yes please.", "I want to travel to Sophanem."))
+                carpetsToSophanem()
+                sphinx()
 
-                // The Sphinx: cats talk to the player from here on, amulet or not.
-                talk("ics_little_sphinx", at = SPHINX, options = listOf("Ask the Sphinx for help with Bob's memories."))
-                expectHeard("You feel a strange tingling as the Sphinx casts her enchantment upon you.")
-                expectState(DragonSlayerII.ONEIROMANCER)
-
-                // Wiki quick guide: "Head to Lunar Isle ... bring your Seal of Passage". In-server route
-                // (Lunar Diplomacy's own): Lokar Searunner at Rellekka sails to Pirates' Cove, and Captain
-                // Bentley sails on to Lunar Isle (Transcript:Lokar Searunner, Transcript:Captain Bentley);
-                // the landing tiles are that quest's authored ones (lunar_diplomacy.toml).
-                // AUTHORED routing: no source names these legs for Dragon Slayer II. The gives (Shantay
-                // pass 5 coins, coins, the Seal of Passage) are accepted shortcuts, as the Wiki names them.
-                // Lunar Diplomacy is complete through Dream Mentor, not a Dragon Slayer II requirement itself.
+                // The Seal of Passage: an accepted shortcut. Lunar Diplomacy is complete through Dream Mentor, not a
+                // Dragon Slayer II requirement itself.
                 give("lunar_seal_of_passage")
-                talk("lunar_fremennik_pirate_1op", at = LOKAR, options = listOf("Go now."))
-                talk("lunar_pirate_captain_1op", at = BENTLEY)
+                boatsToLunarIsle()
+                oneiromancer()
 
-                // The Oneiromancer (Bob beside her): the shared dream, and a dream vial.
-                // Lunar Diplomacy is loaded here too, so the Oneiromancer opens the quest chooser in every mode (not speakAbout: plain runs).
-                talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Speak about Dragon Slayer II", "No thanks."))
-                expectHeard("Here's a vial for your potion. Good luck.")
-                expectCarrying("dream_vial_empty")
-                expectState(DragonSlayerII.POTION)
-
-                // The Potion of Shared Dreaming (Dream Mentor's recipe, taken at ds2 105).
                 standAt(BY_SINK, teleport = true)
-                useOnLoc("dream_vial_empty", "lunar_moonclan_sink_small", near = SINK, radius = 2)
-                idle(3)
-                expectCarrying("dream_vial_water")
-                give("eadgar_goutweed_herb")
-                useOnHeld("eadgar_goutweed_herb", "dream_vial_water")
-                expectCarrying("dream_vial_weed")
-                give("astralrune")
-                give("hammer")
-                useOnHeld("hammer", "astralrune")
-                expectCarrying("dream_astral_shards")
-                give("pestle_and_mortar")
-                useOnHeld("pestle_and_mortar", "dream_astral_shards")
-                expectCarrying("dream_groundastral")
-                useOnHeld("dream_groundastral", "dream_vial_weed")
-                expectCarrying("dream_vial_full")
-
-                // The Ceremonial Brazier: lit, Bob there, the potion into the flames.
-                give("tinderbox")
-                standAt(BY_BRAZIER_TILE, teleport = true)
-                useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
-                expectVarbit("lunar_brazier_lit", 1)
-                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
-                expectHeard("Good stuff. Add the potion to the brazier and we can begin.")
-                useOnLoc("dream_vial_full", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2, options = listOf("Yes."))
-                expectNear(Ds2Dream.DREAM_ENTRY, 2)
-                expectNotCarrying("dream_vial_full")
-                expectState(DragonSlayerII.IN_DREAM)
-
-                // Bob's dream: Bob and Not Bob, then through the barrier to the guardian.
-                talk("death_growncat_black_dream", at = DREAM_BOB)
-                expectHeard("Looks like it's up to me then. Wish me luck.")
-                expectState(DragonSlayerII.ROBERT)
-                talk("not_bob", at = DREAM_NOT_BOB)
-                expectHeard("Pass through the barrier and defeat the guardian.")
-                // Kitted before the barrier (beyond it he is on the player at once, and a Wear click waits for his fight).
-                // The real fight: Protect from Missiles (his ranged max hit is 34, Wiki), sharks below half, and behind a
-                // pillar from his Strong Arrow (RobertPillarHide).
-                setCombatStats(CombatStats.END_GAME)
-                // Wiki "Robert the Strong": "Crush attacks work the best, as his crush defence is the lowest" (60, slash
-                // 180: a bare whip hit 19% and lost). The end game melee armour with an inquisitor's mace, none of it behind
-                // a quest. Piety is left out: it wants King's Ransom, which Dragon Slayer II doesn't.
-                for (obj in ROBERT_KIT.armour + ROBERT_KIT.weapon) {
-                    give(obj)
-                    wear(obj)
-                }
-                give(ROBERT_KIT.food, 20)
-                locOp("ds2_dream_barrier", "Pass-through", near = BARRIER, radius = 10)
-                pray("protect_from_missiles")
-                server("Robert the Strong is beaten, hiding from his Strong Arrow") { _ ->
-                    val scope = checkNotNull(world)
-                    val robert =
-                        scope.npcRepo.findAll(ZoneKey.from(Ds2Dream.ROBERT_AT), 2).filter { it.type.internalName == "dream_robert_combat" && it.hitpoints > 0 }.toList()
-                    check(robert.size == 1) { "want one Robert near ${Ds2Dream.ROBERT_AT}, found ${robert.map { it.coords }}" }
-                    val hide = RobertPillarHide(scope, robert[0], collision)
-                    val fight = RealFight(scope, food = ROBERT_KIT.food, react = hide::react)
-                    val previous = CombatHooks.listener
-                    CombatHooks.listener = hide
-                    try {
-                        fight.fight(robert[0], "protect_from_missiles", maxTicks = 1500)
-                    } finally {
-                        CombatHooks.listener = previous
-                        println("ROBERT-FIGHT ${fight.result}; ${hide.strongArrows} strong arrows, ${hide.hides} hides, highest hit ${hide.highest}")
-                    }
-                    check(hide.hides == hide.strongArrows) { "${hide.strongArrows} strong arrows, ${hide.hides} hides" }
-                    check(hide.highest < STRONG_ARROW_MIN) { "a hit of ${hide.highest} got through: a strong arrow reached the hidden player" }
-                }
-                // No dialogue on his death (the kill hook wakes you by the brazier): let the death sequence end.
-                idle(10)
-                expectState(DragonSlayerII.ROBERT_KILLED)
-                expectNear(Ds2Dream.BY_BRAZIER, 2)
-
-                // Bob's memories, then the key pieces.
-                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
-                expectHeard("Don't worry, I'll be careful.")
-                expectState(DragonSlayerII.MEMORIES)
-                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
-                expectHeard("Could you remind me where those key pieces are?")
-                expectState(DragonSlayerII.KEYS)
+                potion(staged = true)
+                brazierToDream(staged = true)
+                robert({ checkNotNull(world) }, collision, staged = true)
+                bobsMemories()
             }
         ) {
             world = this
@@ -531,57 +336,33 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Tristan's (Morytania) key piece: Reldo, the census, Sarah Corvo, Ava's locator orb, the dig. */
     @Test
-    fun GameTestState.`dragon slayer ii tristan's key piece`() =
+    fun GameTestState.`dragon slayer ii tristan's key piece`() {
+        var world: GameTestScope? = null
+        val mapLocs = realMapLocs()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *KEY_SCRIPTS) {
                 requirements()
                 setVarbit("ds2", DragonSlayerII.KEYS)
 
-                talk("reldo_normal", at = RELDO, options = listOf("Ask about Tristan."))
-                expectHeard("It's red if I remember right.")
-                expectVarbit("ds2_mory", Ds2Keys.RELDO)
-                locOp("ds2_varrock_bookcase", "Search", near = BOOKCASE, expectDialogue = true)
-                expectHeard("You find an interesting looking book.")
-                expectCarrying("ds2_tristan_book")
-                talk("reldo_normal", at = RELDO, options = listOf("Ask about Tristan."))
-                expectHeard("Perhaps you'll find what you're looking for")
-                expectNotCarrying("ds2_tristan_book")
-                expectVarbit("ds2_mory", Ds2Keys.RELDO_READ)
-
+                reldoAndCensus()
                 give("amulet_of_ghostspeak")
                 wear("amulet_of_ghostspeak")
-                talk("sarah_corvo", at = SARAH)
-                expectHeard("Time for me to visit Draynor Manor.")
-                expectVarbit("ds2_mory", Ds2Keys.SARAH)
-
-                talk("anma_assistant", at = AVA, options = listOf("I need your help with a key piece."))
-                expectHeard("Use a glassblowing pipe to craft a glass orb")
-                expectVarbit("ds2_mory", Ds2Keys.AVA)
+                sarahCorvo()
+                avaInstructions()
                 give("glassblowingpipe")
                 give("dragonstone")
                 give("molten_glass", 2)
-                useOnHeld("glassblowingpipe", "dragonstone")
-                expectCarrying("ds2_orb_inert")
-                talk("anma_assistant", at = AVA, options = listOf("I need your help with a key piece."))
-                expectHeard("Ava gives you the finished locator orb.")
-                expectCarrying("ds2_orb")
-                expectVarbit("ds2_mory", Ds2Keys.ORB)
+                avaOrb()
 
-                // Mort Myre: the piece at the Wiki's first spot (the random pick pinned), found by the orb.
-                setVarbit("ds2_mory_coord", 1)
-                standAt(Ds2Keys.DIG_SPOTS[0].translateX(-8), teleport = true)
-                heldOp("ds2_orb", "Feel")
-                expectMessage("The locator orb is unstable and hurts you as you use it.")
-                expectMessage("The orb pulls you to the east.")
-                standAt(Ds2Keys.DIG_SPOTS[0], teleport = true)
-                heldOp("ds2_orb", "Feel")
-                expectMessage("The key piece must be buried right here.")
+                // Mort Myre: the piece where the game picked it (a random pick), found by the orb.
+                standAt(Ds2Picks.SWAMP_INSIDE, teleport = true)
                 give("spade")
-                heldOp("spade", "Dig")
-                expectCarrying("dragonkin_key_mory")
-                expectVarbit("ds2_mory", Ds2Keys.PIECE)
+                tristanPiece({ checkNotNull(world) }, mapLocs, collision)
             }
-        )
+        ) {
+            world = this
+        }
+    }
 
     /**
      * Camorra's lead-in (Wiki: optional): Veos -> Istoria -> Imerominia, each "again" line after its first answer, and
@@ -687,7 +468,9 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Camorra's (Kourend) key piece: Amelia, the Shayzien Crypts, the bust riddle (one wrong try), the tomb. */
     @Test
-    fun GameTestState.`dragon slayer ii camorra's key piece`() =
+    fun GameTestState.`dragon slayer ii camorra's key piece`() {
+        var world: GameTestScope? = null
+        val mapLocs = realMapLocs()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *CRYPT_SCRIPTS) {
                 requirements()
@@ -722,9 +505,8 @@ class DragonSlayerIIPlaythroughTest {
                 expectNear(Ds2Crypt.CRYPT_TOP, radius = 2, walkable = true)
                 expectVarbit("ds2_plinth_north", 0)
                 cryptDown()
-                setVarp("ds2_crypt_riddle", 1)
-                locOp("ds2_tombstone_camorra", "Inspect", near = TOMB, expectDialogue = true)
-                placeBusts(listOf("tristan", "camorra", "aivas", "robert"))
+                // The new riddle as the game picked it (a random pick).
+                cryptRiddle({ checkNotNull(world) }, mapLocs)
                 expectVarbit("ds2_zeah", Ds2Crypt.OPENED)
 
                 locOp("ds2_tombstone_camorra", "Search", near = TOMB, expectDialogue = true)
@@ -733,7 +515,10 @@ class DragonSlayerIIPlaythroughTest {
                 locOp("ds2_tomb_exit", "Climb-up", near = CRYPT_EXIT, radius = 60)
                 expectNear(Ds2Crypt.SURFACE, radius = 2, walkable = true)
             }
-        )
+        ) {
+            world = this
+        }
+    }
 
     /** The player's own pet cat (the pets' cat check) has its transcript line at the Sphinx; without one, none. */
     @Test
@@ -773,6 +558,27 @@ class DragonSlayerIIPlaythroughTest {
                 idle(2)
                 talk("growncat", at = SPHINX.translate(0, -2), options = listOf("How old are you now?"), scripted = true, closeAt = CloseAt.AfterPages(2))
                 expectHeard("I'm not too old, and not too young. In fact I think I'm just right.")
+            }
+        )
+
+    /**
+     * The Oneiromancer with a full pack: her line, no vial, the stage kept, so the player can come back (Ds2Dream's
+     * talkLunarIsle). With a slot freed, the vial and the potion stage.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii the oneiromancer keeps the vial for a full pack until there is room`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.ONEIROMANCER)
+                give("lunar_seal_of_passage")
+                give(FILLER, FULL_PACK - 1)
+                talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Speak about Dragon Slayer II", "No thanks."))
+                expectHeard("You'll need to make some room in your inventory for this vial. Come back to me when you have.")
+                expectNotCarrying("dream_vial_empty")
+                expectState(DragonSlayerII.ONEIROMANCER)
+                heldOp(FILLER, "Drop")
+                oneiromancer()
             }
         )
 
@@ -919,6 +725,33 @@ class DragonSlayerIIPlaythroughTest {
                 // Outside it goes on from the line after Bob's word (from).
                 expectHeard("Hello, Bob.")
                 expectState(DragonSlayerII.TO_THE_FLEET)
+            }
+        )
+
+    /**
+     * Fire Wave from a few tiles away, with combat loaded as on the live server: each head lights (whole quest
+     * 52160384446: the north head, cast at from two tiles, went to combat's default spell handler, "You can't attack
+     * this npc."). A head already lit: "Nothing interesting happens." (the cast's runes aren't checked: infinite runes are on by default).
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii fire wave lights each dragon head from range`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VAULT_SCRIPTS) {
+                combat = true
+                requirements()
+                setVarbit("ds2", DragonSlayerII.FORGE)
+                setLevel("magic", 99)
+                give("airrune", 25)
+                give("bloodrune", 5)
+                give("staff_of_fire")
+                wear("staff_of_fire")
+                standAt(Ds2Forge.ORB_ROOM, teleport = true)
+                for ((head, dx, dz) in listOf(Triple("ds2_dragon_head_west", 2, 0), Triple("ds2_dragon_head_north", -2, 0), Triple("ds2_dragon_head_east", -2, 0))) {
+                    castOnNpcFrom("magic_spellbook:fire_wave", head, dx = dx, dz = dz)
+                    expectVarbit(head, 1)
+                }
+                castOnNpcFrom("magic_spellbook:fire_wave", "ds2_dragon_head_north", dx = -2, dz = 0)
+                expectMessage("Nothing interesting happens.")
             }
         )
 
@@ -1252,7 +1085,18 @@ class DragonSlayerIIPlaythroughTest {
      * it; an account left at 160 with all three agreed moves on at the login, or at Amik's, Brundt's or Roald's talk.
      */
     @Test
-    fun GameTestState.`dragon slayer ii gathers the leaders whichever chat is closed last`() =
+    fun GameTestState.`dragon slayer ii gathers the leaders whichever chat is closed last`() {
+        var world: GameTestScope? = null
+        // Exactly [n] of [npc] by [at]: the kept spawn (Ds2Company) and the spec's own (King Roald's before-rules) share a
+        // key, so there is never a second Bob or Jardric, and none where the spec has taken him.
+        fun PlaythroughBuilder.exactly(n: Int, npc: String, at: CoordGrid) =
+            server("exactly $n $npc by $at") { _ ->
+                val found = checkNotNull(world).npcRepo.findAll(ZoneKey.from(at), 2).count {
+                    it.type.internalName == npc && it.isSlotAssigned && it.coords.level == at.level &&
+                        kotlin.math.abs(it.coords.x - at.x) <= 2 && kotlin.math.abs(it.coords.z - at.z) <= 2
+                }
+                check(found == n) { "$found $npc by $at, not $n" }
+            }
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *LEADER_SCRIPTS) {
                 requirements()
@@ -1273,6 +1117,8 @@ class DragonSlayerIIPlaythroughTest {
                     expectState(DragonSlayerII.LEADERS_GATHERED)
                     expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
                     expectNpc("jardric_lithkren", Ds2Leaders.JARDRIC_AT, radius = 2)
+                    exactly(1, "death_growncat_black_child", Ds2Leaders.BOB_AT)
+                    exactly(1, "jardric_lithkren", Ds2Leaders.JARDRIC_AT)
                 }
                 // An account saved at 160 with all three agreed (the old after-the-chat gathering): the login moves it
                 // on (a declared relog: the plain relog check would call that move a loss).
@@ -1296,15 +1142,37 @@ class DragonSlayerIIPlaythroughTest {
                     expectHeard(heard)
                     expectState(DragonSlayerII.LEADERS_GATHERED)
                 }
-                // 165 after Bob's lifetime ran out online: Roald brings him back.
+                // 165 with Bob's lifetime run out online: he is kept, back by the dining room without a relog.
                 setVarbit("ds2", DragonSlayerII.MEETING_DONE)
                 idle(Ds2Leaders.LIFETIME + 1)
-                expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2, present = false)
-                talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
-                expectHeard("Speak to Torfinn in Rellekka when you are ready")
                 expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+                // 165 with no Bob at all (a relog at 160 took him, then 165 set with no login): Roald's own spawn of him
+                // is kept too ([[spawns]] keep), so his lifetime running out online doesn't take him again.
+                // (Brundt's agreement off first, or the login at 160 gathers them; 165 set inside a timed run, as no auto
+                // relog may follow it or the talk: that login would bring Bob back by itself, run 52182357581 step 105.)
+                setVarbit("ds2_brundt", 0)
+                relogged(DragonSlayerII.RECRUIT)
+                timedRun("Roald's own spawn of Bob, kept online") {
+                    setVarbit("ds2", DragonSlayerII.MEETING_DONE)
+                    expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2, present = false)
+                    talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
+                    expectHeard("Speak to Torfinn in Rellekka when you are ready")
+                    expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+                    exactly(1, "death_growncat_black_child", Ds2Leaders.BOB_AT)
+                    // At 165 Roald's rule spawns Bob only: Jardric left with the meeting.
+                    exactly(0, "jardric_lithkren", Ds2Leaders.JARDRIC_AT)
+                    idle(Ds2Leaders.LIFETIME + 1)
+                    expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+                    exactly(1, "death_growncat_black_child", Ds2Leaders.BOB_AT)
+                    // A second talk: the spec's spawn finds the kept one live, no second Bob.
+                    talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
+                    exactly(1, "death_growncat_black_child", Ds2Leaders.BOB_AT)
+                }
             }
-        )
+        ) {
+            world = this
+        }
+    }
 
     /** How many Karamjan key pieces [player] holds. */
     private fun karamPieces(player: org.rsmod.game.entity.Player): Int {
@@ -1337,16 +1205,6 @@ class DragonSlayerIIPlaythroughTest {
         expectState(next)
     }
 
-    /** The entrance to the bottom floor and through Camorra's doors (Wiki: NE ladder, then far east). */
-    private fun PlaythroughBuilder.cryptDown() {
-        locOp("ds2_tomb_entry", "Enter", near = CRYPT_ENTRY)
-        expectNear(Ds2Crypt.CRYPT_TOP, radius = 2, walkable = true)
-        locOp("ds2_tomb_ladder_top_right", "Climb-down", near = CoordGrid(1524, 9967, 3), radius = 60)
-        locOp("ds2_tomb_ladder_top", "Climb-down", near = CoordGrid(1528, 9950, 2), radius = 30)
-        locOp("ds2_tomb_door_camorra_l", "Open", near = CoordGrid(1504, 9944, 1), radius = 40)
-        expectNear(CoordGrid(1504, 9943, 1), radius = 2)
-    }
-
     /** Takes each bust from its corner and places them north, east, south, west. */
     private fun PlaythroughBuilder.placeBusts(order: List<String>) {
         for (hero in order) locOp("ds2_tomb_bust_$hero", "Take", near = TOMB, radius = 6)
@@ -1370,12 +1228,24 @@ class DragonSlayerIIPlaythroughTest {
     }
 
     internal companion object {
+        /** [requirements]' quests the direct ones need (dragon_slayer_ii.toml [requirements].quests, the Wiki's list). */
+        val NESTED_REQUIREMENTS = listOf(FAMILY_CREST, HEROES_QUEST, SHIELD_OF_ARRAV, LOST_CITY, MERLINS_CRYSTAL, DRAGON_SLAYER, UNDERGROUND_PASS, BIOHAZARD)
+
         /** The Wiki's requirements: quests, skills, 200 QP, A Tail of Two Cats and Otto's pyre lesson. */
-        internal fun PlaythroughBuilder.requirements() {
+        internal fun PlaythroughBuilder.requirements(without: QuestDef? = null) {
             // Icthlarin's Little Helper: A Tail of Two Cats needs it, and the carpet to Sophanem checks it.
             for (quest in listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, ICTHLARINS_LITTLE_HELPER, LunarDiplomacy.LUNAR_DIPLOMACY, TOTC)) {
                 completeOtherQuest(quest)
             }
+            // The spec's nested requirements (the Wiki's Quest details list them; the start checks them all).
+            // [without]: one of them left undone (the refusal's own test).
+            for (quest in NESTED_REQUIREMENTS) if (quest != without) completeOtherQuest(quest)
+            // Their newer rewards came with their completion, as for a player who did them since (QuestRewardUpdates):
+            // a login has no lamp or XP to catch up. The whole quest sets every prerequisite's bit after this.
+            setVarp(
+                Ds2WholeQuestPlaythroughTest.CATCH_UP_VARP,
+                NESTED_REQUIREMENTS.mapNotNull { QuestRewardUpdates.updateFor(it) }.fold(0) { bits, update -> bits or (1 shl update.bit) },
+            )
             // TODO(final): Otto's pyre lesson through Barbarian Training's own steps, not set.
             setVarbit("brut_craft_ship", 1)
             for ((stat, level) in SKILLS) setLevel(stat, level)
@@ -1432,6 +1302,9 @@ class DragonSlayerIIPlaythroughTest {
         val PIECE_SCRIPTS = KEY_SCRIPTS + arrayOf(Ds2Crypt::class, Ds2Maze::class)
         /** The forge, the vault and A World United (the forge to the fleet). */
         val FLEET_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class, Ds2Vault::class, Ds2Leaders::class)
+        /** A pack's slots, and what fills them (one log a slot). */
+        const val FULL_PACK = 28
+        const val FILLER = "logs"
         val RELDO = CoordGrid(3209, 3492, 0) // Quest Helper
         val BOOKCASE = CoordGrid(3211, 3495, 0) // Wiki
         val SARAH = CoordGrid(3675, 3469, 0) // infobox spawn

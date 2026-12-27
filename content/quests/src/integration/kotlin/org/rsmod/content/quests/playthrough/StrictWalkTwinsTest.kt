@@ -106,6 +106,38 @@ class StrictWalkTwinsTest {
             assertNull(slot, "ahoy_questvar 8 shows ahoy_town_barrier_post_quest, which has no '$TOLL'")
         }
 
+    @Test
+    fun GameTestState.`after Ghosts Ahoy the barrier's Pass rows are read from the toll-free form`() =
+        runInjectedGameTest(PlaythroughDeps::class) { deps ->
+            val loc = barrier()
+            val questvar = deps.varBitTypes.types.getValue(PlaythroughNames.varbit("ahoy_questvar"))
+            VarPlayerIntMapSetter.set(player, questvar, 8)
+            val slot = shownEdgeSlot(locTypes, deps.locInteractions, player, loc, locId(POST_QUEST)) { it == PASS }
+            assertTrue(slot != null, "ahoy_questvar 8 shows $POST_QUEST, whose '$PASS' the hand rows use")
+        }
+
+    @Test
+    fun GameTestState.`before Ghosts Ahoy is done the Pass rows stay unusable`() =
+        runInjectedGameTest(PlaythroughDeps::class) { deps ->
+            // Must fail without the shown-form read: at 0-7 the player sees the tolled ahoy_town_barrier, not the row's loc.
+            val loc = barrier()
+            val slot = shownEdgeSlot(locTypes, deps.locInteractions, player, loc, locId(POST_QUEST)) { it == PASS }
+            assertNull(slot, "ahoy_questvar 0 shows the tolled barrier: the $POST_QUEST rows can't be used")
+        }
+
+    @Test
+    fun GameTestState.`strict - after Ghosts Ahoy the town is walked into through its west barrier`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                setVarbit("ahoy_questvar", 8)
+                standAt(OUTSIDE_WEST_GATE, teleport = true)
+                standAt(INSIDE_TOWN)
+            }
+        )
+        assertAllScripts()
+    }
+
     /** From a trapdoor row's origin to its landing below. */
     private fun down(from: CoordGrid, to: CoordGrid): Playthrough =
         playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
@@ -128,6 +160,11 @@ class StrictWalkTwinsTest {
 
     private companion object {
         const val TOLL = "Pay-toll(2-Ecto)"
+        const val PASS = "Pass"
+        const val POST_QUEST = "ahoy_town_barrier_post_quest"
+        // loc_transports_hand.tsv: 57723 'Pass' 3651,3486 -> 3653,3486, the west gate's two sides (the 16105 toll rows' tiles).
+        val OUTSIDE_WEST_GATE = CoordGrid(3651, 3486, 0)
+        val INSIDE_TOWN = CoordGrid(3653, 3486, 0)
         // loc_transports.tsv: 1581 'Climb-down' 3405,3506 -> 3405,9906; 6435 3118,3243 -> 3118,9644.
         val PATERDOMUS_ROW_ORIGIN = CoordGrid(3405, 3506, 0)
         val UNDER_PATERDOMUS = CoordGrid(3405, 9906, 0)

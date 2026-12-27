@@ -18,6 +18,7 @@ import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.freeze.unfreeze
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.poison.applyVenom
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
@@ -288,6 +289,10 @@ constructor(
     private fun poke(npc: Npc, player: Player) {
         if (!BossArenas.isBoss(npc) || npc.transmog == null || npc in fights) return
         if (!spec.contains(player.coords)) return
+        pokeRefusal?.invoke(player)?.let { line ->
+            player.mes(line)
+            return
+        }
         npc.resetTransmog()
         fights[npc] = Fight(npc, player)
         npc.aiTimer(1)
@@ -560,6 +565,15 @@ constructor(
 
         /** The running script (tests). */
         @Volatile public var live: VorkathScript? = null
+
+        /**
+         * Opt-in, from content code: who may not wake the boss. Given the poker it returns the line the poke gives
+         * instead, or null to wake him as before. Only the boss's poke reads it, never the quest's Vorkath. One, replaced
+         * on each boot. Dragon Slayer II: once its release is open, the boss is for players who completed the quest
+         * (Vorkath.wiki:100, "After completing Dragon Slayer II, players may fight Vorkath again"), a flag this module
+         * can't read.
+         */
+        @Volatile public var pokeRefusal: ((Player) -> String?)? = null
     }
 }
 

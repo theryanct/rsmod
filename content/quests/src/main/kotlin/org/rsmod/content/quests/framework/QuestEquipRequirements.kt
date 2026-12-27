@@ -1,9 +1,14 @@
 package org.rsmod.content.quests.framework
 
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.worn.EquipRequirements
+import org.rsmod.content.other.teleportjewellery.MythicalCapeGate
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Ds2Release
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
@@ -14,6 +19,7 @@ import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECR
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.content.quests.rovingelves.RovingElves.Companion.ROVING_ELVES
 import org.rsmod.content.quests.slugmenace.SlugMenace.Companion.SLUG_MENACE
+import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -93,16 +99,29 @@ public object QuestEquipRequirements {
                 it.statBase(stats.agility) >= 50
             }
         crystal.forEach { EquipRequirements.register(it, agility) }
-        // Mythical cape (Wiki: Dragon Slayer II's reward, bought from Jack at the Mythical Cape Store
-        // in the Myths' Guild for 10,000 coins).
-        // TODO(DS2): Dragon Slayer II isn't built, so it stays locked; gate on its QuestDef then.
-        val ds2 = EquipRequirements.Requirement(key = "quest:Dragon Slayer II", message = DS2_MESSAGE) { false }
+        // Mythical cape (Wiki: "can only be worn by those who have completed the Dragon Slayer II quest"; bought from
+        // Jack at the Mythical Cape Store in the Myths' Guild for 10,000 coins). While the quest's release is closed it
+        // can't be finished here, so the cape stays locked for everyone (lock on sight).
+        val ds2 = EquipRequirements.Requirement(key = "quest:Dragon Slayer II", message = DS2_MESSAGE) { canWearDs2(it) }
         UNBUILT_DS2.forEach { EquipRequirements.register(it, ds2) }
+        // Its teleports (held, worn, mounted): open to every owner while the release is closed; once it is open,
+        // only after the quest (Wiki: the guild is the quest's reward), while the player's QuestGates is on, as the
+        // equip requirements are.
+        MythicalCapeGate.register { player -> if (canTeleportDs2(player)) null else DS2_TELEPORT_MESSAGE }
     }
 
-    /** Items whose quest isn't built yet: locked until it is (lock on sight). */
+    /** Wearing a Dragon Slayer II item: only once the quest can be finished here, and then after it. */
+    public fun canWearDs2(player: Player): Boolean = Ds2Release.open && player.isQuestComplete(DRAGON_SLAYER_II)
+
+    /** The mythical cape's teleports: no check while the release is closed or QuestGates is off; else after the quest. */
+    public fun canTeleportDs2(player: Player): Boolean =
+        !Ds2Release.open || !player.isFeatureOn(Feature.QuestGates) || player.isQuestComplete(DRAGON_SLAYER_II)
+
+    /** Dragon Slayer II's equip-locked items: locked for everyone until the release opens, then after the quest. */
     public val UNBUILT_DS2: List<String> = listOf("mythical_cape")
     public const val DS2_MESSAGE: String = "You need to complete Dragon Slayer II to wear this."
+    // Authored (not Wiki): the Wiki gives no line for the teleport.
+    public const val DS2_TELEPORT_MESSAGE: String = "You need to complete Dragon Slayer II to use this teleport."
 }
 
 /** Installs [QuestEquipRequirements] at startup. */

@@ -30,6 +30,12 @@ DoricsQuest	dorics quest playthrough	PASS	11	11	-	-
 DragonSlayerII	dragon slayer ii chapter 4	PASS	92	92	-	-
 DreamMentor	dream mentor playthrough	PASS	136	136	-	-
 DruidicRitual	druidic ritual playthrough	PASS	23	23	-	-
+Ds2GrandShip	dragon slayer ii chapter galvek and the end	PASS	100	100	-	-
+Ds2GrandShipWaves	dragon slayer ii chapter the grand ship	PASS	325	325	-	-
+Ds2UngaelKey	dragon slayer ii ungael key piece	PASS	108	108	-	-
+Ds2Voyage	dragon slayer ii the voyage to ungael (stage set by hand)	PASS	91	91	-	-
+Ds2WholeQuest	dragon slayer ii from the start	PASS	4713	4713	-	-
+Ds2Wreck	dragon slayer ii part ii played from the wreck to the grand ship, kills and all	PASS	282	282	-	-
 DwarfCannon	dwarf cannon playthrough	FAIL	11	44	RELOG_LOSS	Inspect mcannonrailing6 until carrying 0 x mcannonrailing1_obj
 EadgarsRuse	eadgars ruse playthrough	FAIL	6	71	OTHER	Talk-to troll_eadgar
 EaglesPeak	eagles peak playthrough	FAIL	13	116	NO_ROUTE	Take eaglepeak_feather_pile

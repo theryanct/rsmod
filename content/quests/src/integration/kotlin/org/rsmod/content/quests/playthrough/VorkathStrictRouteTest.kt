@@ -80,6 +80,10 @@ class VorkathStrictRouteTest {
         val floor = walkableFloor(checkNotNull(realCollision()) { "no real collision loaded" })
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, VorkathMultiwayScript::class) {
+                // The Wiki's gate (Ds2Ungael.gated, once the release is open): a player who completed the quest. Set in
+                // the setup, before its first server step, so the warm-up relog absorbs login's backfill for it (DS2's
+                // music, musicmulti_17: probe 52145042415 read it as lost on the route's relog).
+                setVarbit(QUEST, DS2_COMPLETE)
                 setVarp("option_nodef", 1)
                 with(KIT) { pack() }
                 give(VENOM_CURE + "4", VENOM_CURE_POTIONS)
@@ -172,6 +176,7 @@ class VorkathStrictRouteTest {
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, VorkathMultiwayScript::class) {
                 setVarp("option_nodef", 1)
                 with(KIT) { pack() }
+                setVarbit(QUEST, DS2_COMPLETE)
                 standAt(RELLEKKA, teleport = true)
                 toUngael()
                 climbIn()
@@ -294,7 +299,7 @@ class VorkathStrictRouteTest {
                     val op3 = OpInterceptors.npc(player, torfinn, InteractionOp.Op3)?.auditName
                     check(op3 == TRAVEL) { "docks, frem ${Ds2Ungael.DEFEATED}: op3 is $op3, not the travel's" }
                 }
-                setVarbit(QUEST, 0)
+                setVarbit(QUEST, DS2_COMPLETE)
                 setVarbit(FREM, 0)
                 toUngael()
                 worldNpc("torfinn_ungael", UNGAEL)

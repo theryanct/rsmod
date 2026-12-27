@@ -392,13 +392,21 @@ constructor(
 
     private fun Player.onBridge(): Boolean = coords.level == 0 && coords.x == BRIDGE_X && coords.z in DECK
 
-    private fun Player.bridgeMended(): Boolean =
-        questState(IN_SEARCH_OF_THE_MYREQUE) >= BRIDGE_REPAIRED || allPieces()
+    private fun Player.bridgeMended(): Boolean = bridgeMended(this)
 
     private fun Player.allPieces(): Boolean = BridgeVarBits.rungs.all { vars[it] == 1 }
 
     companion object {
         const val DIALOGUE = "in_search_of_the_myreque"
+
+        /**
+         * Whether [player] crosses the Hollows rope bridge in one click (either tree's "Cross-bridge"): at stage
+         * BRIDGE_REPAIRED or past it, or with all three pieces mended. The only way to its north side (Dragon Slayer
+         * II's first dig spot asks the same).
+         */
+        fun bridgeMended(player: Player): Boolean =
+            player.questState(IN_SEARCH_OF_THE_MYREQUE) >= BRIDGE_REPAIRED ||
+                BridgeVarBits.rungs.all { player.vars[it] == 1 }
 
         private const val PLANKS = 3
         private const val QUIZ_LENGTH = 3

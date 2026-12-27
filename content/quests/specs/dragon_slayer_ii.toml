@@ -17,13 +17,13 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix", "voyage_ashore", "wreck_escape", "battle_checkpoint", "battle_cross", "galvek_busy", "galvek_fight", "battle_ending", "deck_escape", "galvek_credit"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ava_wants", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "forge_open", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix", "voyage_ashore", "wreck_escape", "battle_checkpoint", "battle_cross", "galvek_busy", "galvek_fight", "battle_ending", "deck_escape", "galvek_credit", "company_back", "company_escaped"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
 # (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135). Aboard Brundt's ship
 # (170 -> 175), and the last repair's crash to the wreck (175 -> 180). The battle's kills and crossings (Ds2Battle: 180 ->
 # 181 -> 182 -> 183, the third ship left 183 -> 184, the grand ship's rope 184 -> 185).
-hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], galvek_fight = [201], deck_escape = [], "kotlin:ds2_diary" = ["81->85"], "kotlin:ds2_galvek_lost" = ["201->200"] }
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65, 75], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], galvek_fight = [201], "kotlin:ds2_diary" = ["81->85"], "kotlin:ds2_galvek_lost" = ["201->200"], all_recruited = [161], maze_plinth = [126, 127, 128, 129], take_karam_piece = [126, 127, 128, 129], search_tomb = [126, 127, 128, 129], ava_key_piece = [], bob_search = [], camorra_door = [], climb_trap_ew = [], climb_trap_ns = [], crypt_dark = [], deck_escape = [], dining_locked = [], disable_trap = [], ds2_handed_none = [], ds2_meets = [], ds2_pieces_left = [], enter_maze = [], ghostspeak = [], inspect_tomb = [], leave_maze = [], map_chosen = [], map_declined = [], map_find_briar = [], map_find_chest_1 = [], map_find_chest_2 = [], map_find_fungi = [], map_find_mushtree = [], place_bust_aivas = [], place_bust_camorra = [], place_bust_robert = [], place_bust_tristan = [], reldo_tristan = [], row_to_fossil = [], take_bust_aivas = [], take_bust_camorra = [], take_bust_robert = [], take_bust_tristan = [], take_from_plinth = [], talk_elsewhere = [], veos_travel = [], voyage_chosen = [], voyage_declined = [], voyage_take = [], wreck_escape = [], company_back = [], company_escaped = [] }
 # Off Brundt's ship as its sailor logs out, logs in (after a restart) or dies at 175: the ship freed, the player ashore.
 # Back on the wreck, its checkpoint, as a player in the battle's squares logs out or in at 180-184; from 185 on the
 # grand ship's deck (Ds2Battle); at 200-201 Galvek's fight is lost (201 -> 200, Ds2Finale). Galvek's fight started by Sir
@@ -42,7 +42,9 @@ rounds = { grand_ship_four = ["spawn:ds2_gs_green_1", "spawn:ds2_gs_green_2", "s
 
 [requirements]
 # Wiki Quest details. Also the Barbarian Training pyre-ship lesson (hook:ds2_meets, the section's own condition).
-quests = ["Legends' Quest", "Dream Mentor", "Animal Magnetism", "Ghosts Ahoy", "Bone Voyage", "Client of Kourend", "A Tail of Two Cats"]
+# The direct ones, then the ones they need, as the Wiki lists them all (the start checks each).
+quests = ["Legends' Quest", "Dream Mentor", "Animal Magnetism", "Ghosts Ahoy", "Bone Voyage", "Client of Kourend", "A Tail of Two Cats",
+    "Family Crest", "Heroes' Quest", "Shield of Arrav", "Lost City", "Merlin's Crystal", "Dragon Slayer I", "Underground Pass", "Biohazard"]
 skills = [
     { stat = "magic", level = 75 },
     { stat = "smithing", level = 70 },
@@ -60,6 +62,18 @@ refuse = "Talking to Alec Kincade"
 # The forge's anvil: all four pieces and a hammer.
 ds2_key_pieces = ["dragonkin_key_frem", "dragonkin_key_zeah", "dragonkin_key_mory", "dragonkin_key_karam"]
 ds2_hammers = ["hammer", "imcando_hammer"]
+# The Wiki's Quest details items, each only as our game asks for it (the code that does, per item):
+# a pickaxe for the mine's blockage (DragonSlayerIIHooks.mineBlockage, Mining.findPickaxe); an axe and a machete for the
+# Kharazi border (JungleCutting's dense jungle); the rowboat's oak planks, swamp paste, nails and saw (DragonSlayerII);
+# the catspeak amulet for Bob and the tinderbox for the brazier (Ds2Dream); the ghostspeak amulet for Morytania's ghosts
+# (hook:ghostspeak); the dream potion's goutweed and astral rune, ground with the pestle and mortar (dream_mentor.toml);
+# the orb's dragonstone, molten glass and glassblowing pipe (the [[interact]] below); a spade for the dig spot (SpadeDig);
+# the seal of passage, without which the Moon Clan won't talk (LunarIsleHooks.SealCheck); Fire Wave's runes at the forge
+# (Ds2Forge).
+required = ["bronze_pickaxe", "bronze_axe", "machette", "plank_oak", "swamppaste", "nails", "poh_saw", "ics_little_amulet_of_catspeak",
+    "tinderbox", "amulet_of_ghostspeak", "eadgar_goutweed_herb", "astralrune", "pestle_and_mortar", "dragonstone", "molten_glass",
+    "glassblowingpipe", "spade", "lunar_seal_of_passage"]
+fire_wave = ["firerune", "bloodrune", "airrune"]
 
 # The journal: each Quick guide step is pinned to the state it starts at (quest_dragonslayer2.journal). These rules
 # keep the steps the pins alone would show differently, as the quest showed them: at the doors (75) step 15 (16-17 are
@@ -123,6 +137,9 @@ step = 50
 "Dallas Jones" = "dallas_jones"
 "Jardric" = "jardric"
 "Bob" = "death_growncat_black_child"
+# The arrival scene on the grand ship (the rune dragon's kill): the cache's cutscene Zorgoth and Wise Old Man.
+"Zorgoth" = "zorgoth_fleet_cutscene"
+"Wise Old Man" = "ds2_cutscene_wom"
 
 # Alec Kincade, outside the Myths' Guild: the start, then how things progress.
 
@@ -602,7 +619,9 @@ section = "Talking to her again"
 [[talk]]
 npcs = ["anma_assistant"]
 use_items = ["ds2_orb_inert"]
-wants = ["state in 125..129", "var:ds2_mory>=35", "var:ds2_mory<55"]
+# ava_wants: 125-129 at ds2_mory 35-54 (the orb's making), or later while the pieces are open and both the locator orb
+# and the Mort Myre piece are lost (DragonSlayerIIHooks.avaWants): the spare orb finds the spot again.
+wants = ["hook:ava_wants"]
 
 [[talk.rules]]
 when = ["state in 125..129", "var:ds2_mory=35"]
@@ -618,7 +637,7 @@ section = "Talking to her again before making the orb"
 
 # A lost orb: the spare comes after the line that says so (the condition is read before it).
 [[talk.rules]]
-when = ["state in 125..129", "var:ds2_mory>=46", "var:ds2_mory<55"]
+when = ["hook:ava_wants", "var:ds2_mory>=46"]
 section = "Talking to her again after receiving the orb"
 after = [{ if = ["hook:ava_spare"], do = ["give:ds2_orb"] }]
 
@@ -1156,12 +1175,14 @@ op = "Climb-down"
 when = ["state>=0"]
 then = ["tele:1744,5325,0"]
 
+# forge_open: at 130, and at 135 again while the player owns no dragon key (a destroyed key: "You'll have to recover the
+# individual key pieces and remake it."). The forge stays lit; the 135 remake keeps the state (DragonSlayerIIHooks).
 [[interact]]
 loc = "ds2_ac_forge_anvil"
 op = "Smith"
 
 [[interact.rules]]
-when = ["!state=130"]
+when = ["!hook:forge_open"]
 then = ["mes:Nothing interesting happens."]
 
 [[interact.rules]]
@@ -1177,7 +1198,7 @@ when = ["carries_none:ds2_hammers"]
 then = ["mes:You need a hammer to work the metal with."]  # Authored (not Wiki).
 
 [[interact.rules]]
-when = ["state=130"]
+when = ["hook:forge_open"]
 then = ["hook:remake_key"]
 
 [[interact]]
@@ -1185,7 +1206,7 @@ loc = "ds2_ac_forge_anvil"
 use = ["dragonkin_key_frem", "dragonkin_key_zeah", "dragonkin_key_mory", "dragonkin_key_karam"]
 
 [[interact.rules]]
-when = ["!state=130"]
+when = ["!hook:forge_open"]
 then = ["mes:Nothing interesting happens."]
 
 [[interact.rules]]
@@ -1201,7 +1222,7 @@ when = ["carries_none:ds2_hammers"]
 then = ["mes:You need a hammer to work the metal with."]  # Authored (not Wiki).
 
 [[interact.rules]]
-when = ["state=130"]
+when = ["hook:forge_open"]
 then = ["hook:remake_key"]
 
 # The Ultimate Weapon (ds2 135 -> 155): the dragon key into the Ancient Doors under Lithkren (Wiki: "place the key into
@@ -1214,12 +1235,14 @@ key = "ds2_bob_escaped"
 npc = "death_growncat_black_child"
 at = [3548, 10480, 0]
 lifetime = 100000
+keep = true
 
 [[spawns]]
 key = "ds2_jardric_escaped"
 npc = "jardric_lithkren"
 at = [3550, 10480, 0]
 lifetime = 100000
+keep = true
 
 [[interact]]
 loc = "ds2_lithkren_dungeon_vault_door_unlockable"
@@ -1270,7 +1293,8 @@ wants = ["state in 140..149"]
 when = ["state in 140..149"]
 section = "Talking to either in the vault"
 until = "We'd better go!"
-then = ["set_state:150", "tele:3548,10478,0", "spawn:ds2_bob_escaped", "spawn:ds2_jardric_escaped"]
+# Bob and Jardric through Ds2Company.escaped: kept while the player is online (their lifetime can run out).
+then = ["set_state:150", "tele:3548,10478,0", "hook:company_escaped"]
 
 [talk.speakers]
 # The vault scene's people, as the scene showed them: Bob speaks for "Both"; the voice is the cutscene Zorgoth.
@@ -1308,16 +1332,19 @@ then = ["set_state:155", "despawn:ds2_bob_escaped", "despawn:ds2_jardric_escaped
 # Galvek must die, to the fleet (170). Bob's and Jardric's spots are Quest Helper's (3222,3476); Jardric's is authored.
 
 [[spawns]]
+# Kept (Ds2Company too): Bob and Jardric stand there until a step moves on, a lifetime's end online brings them back.
 key = "ds2_bob_varrock"
 npc = "death_growncat_black_child"
 at = [3222, 3476, 0]
 lifetime = 6000
+keep = true
 
 [[spawns]]
 key = "ds2_jardric_varrock"
 npc = "jardric_lithkren"
 at = [3224, 3476, 0]
 lifetime = 6000
+keep = true
 
 [[talk]]
 npcs = ["king_roald"]
@@ -1418,12 +1445,12 @@ wants = ["state in 161..165"]
 
 [[talk.rules]]
 when = ["state in 161..164"]
-# Bob and Jardric by the dining room (temp npcs, gone after their lifetime: this talk brings them back).
+# Bob and Jardric by the dining room: their spawns are kept (keep = true), so this one is too when none is live.
 before = ["spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"]
 section = "Talking to King Roald after gathering the leaders"
 
 [[talk.rules]]
-# After the meeting, before Bob's word outside: Bob back (his lifetime can run out online); Roald's word after
+# After the meeting, before Bob's word outside: Bob back if he is gone (kept, keep = true); Roald's word after
 # the meeting.
 when = ["state=165"]
 before = ["spawn:ds2_bob_varrock"]
@@ -1699,7 +1726,7 @@ when = ["state=161"]
 before = ["tele:3222,3480,0"]
 section = "Meeting Between Leaders"
 until = "Could I have a word with you outside, {player}? There's something we need to discuss."
-then = ["set_state:165", "despawn:ds2_jardric_varrock", "tele:3222,3478,0", "spawn:ds2_bob_varrock"]
+then = ["set_state:165", "despawn:ds2_jardric_varrock", "tele:3222,3478,0", "hook:company_back"]
 
 [[interact.rules]]
 when = ["state>=0"]
@@ -1907,6 +1934,18 @@ op = "Escape"
 
 [[interact.rules]]
 when = ["state in 180..199"]
+then = ["hook:wreck_escape"]
+
+# The debris by the grand ship's rope (ds2_battle_entry, 1635,5710,2): the cache shows its Escape form at 191-200 (Climb up
+# to 190, no ops from 201). The Wiki doesn't say what it does; ours is the battle's other Escapes' (Brundt's, the
+# leaders'): a confirmation, Torfinn's dock, the stage kept. Not bound: the Climb form (0-190), "Nothing interesting
+# happens." (a known gap).
+[[interact]]
+loc = "ds2_battle_entry_escape"
+op = "Escape"
+
+[[interact.rules]]
+when = ["state in 191..200"]
 then = ["hook:wreck_escape"]
 
 [[talk]]
@@ -2196,7 +2235,9 @@ do = ["set_state:183", "mes:You have slain the brutal green dragon."]
 # Part III (185, Quest Helper kill2Blue2Green): two green and two blue dragons on the grand ship's deck, each the
 # player's own (owner_only) and going for them once near (aggro_range: authored, the Wiki's "aggressive"). Their tiles
 # are a column of the deck clear of the landing, Sir Tiffy and Galvek's traps (proven on the map, 12-26). The last of
-# the four killed moves the stage on and sends the first wave's first dragon.
+# the four killed moves the stage to the checkpoint (190, Wiki "There is a checkpoint after killing these four dragons");
+# the first wave's start (Ds2Battle.startFight, on the deck only) moves it to 191 and its round sends the first dragon,
+# the one sender of it, as a return to the deck at 190 does.
 [[spawns]]
 key = "ds2_gs_green_1"
 npc = "ds2_green_dragon"
@@ -2232,14 +2273,14 @@ owner_only = true
 [[kills]]
 npc = "ds2_green_dragon"
 when = ["state in 185..189", "killed:ds2_gs_green_1", "killed:ds2_gs_green_2", "killed:ds2_gs_blue_1", "killed:ds2_gs_blue_2"]
-do = ["set_state:190", "spawn:ds2_gs_black"]
+do = ["set_state:190"]
 
 [[kills]]
 npc = "ds2_blue_dragon"
 when = ["state in 185..189", "killed:ds2_gs_green_1", "killed:ds2_gs_green_2", "killed:ds2_gs_blue_1", "killed:ds2_gs_blue_2"]
-do = ["set_state:190", "spawn:ds2_gs_black"]
+do = ["set_state:190"]
 
-# The first wave (190, Quest Helper killBlackSteelBrutalRedDragon): a black, a steel and a brutal red dragon, one at a
+# The first wave (190 its checkpoint, 191 under way; Quest Helper killBlackSteelBrutalRedDragon): a black, a steel and a brutal red dragon, one at a
 # time on the middle of the deck; each kill sends the next, the last moves the stage to the second wave (195) and sends
 # its first. The steel and brutal red dragons fight from range on the boss template (content/bosses/specs).
 [[spawns]]
@@ -2322,7 +2363,15 @@ do = ["spawn:ds2_gs_rune"]
 [[kills]]
 npc = "ds2_rune_dragon"
 when = ["state in 195..199", "killed:ds2_gs_rune"]
-do = ["set_state:200"]
+# The arrival (Wiki Transcript "Arrival of Zorgoth and Galvek", "The Heroes Arrive"), once, as the second wave ends: the
+# stage moves first (200, Ds2Battle.ARRIVAL_SCENE), then the chat plays on its own, so a chat closed early, a relog or a
+# death keeps 200 and Sir Tiffy's "The Final Fight Begins" still starts the fight. The rune dragon comes last in its
+# round (each dragon spawns on the one before's kill; a restarted round begins at the mithril again), so nothing of the
+# wave is left; the fireballs end at 199. Dialogue only: no camera, no npcs, nothing for another player on the deck.
+do = ["set_state:200", "section:Arrival of Zorgoth and Galvek", "section:The Heroes Arrive"]
+# The last hit's combat xp is often a level-up, whose box is open as the kill lands: the scene then plays once it is
+# closed, still at 200 (Sir Tiffy hasn't started the fight) on the deck, for up to 500 ticks.
+wait = { when = ["state=200", "at:1626,5711,1636,5732,2"], ticks = 500 }
 
 # Part V: Galvek (his live boss spec, content/bosses galvek; Ds2Finale), killed in the quest's own fight: at 201, or at
 # 200 only by a player who was at 201 in this same fight and lost it as he died (hook:galvek_credit; no third player on
@@ -2335,9 +2384,171 @@ npc = "galvek_fire"
 when = ["state in 200..201", "hook:galvek_credit"]
 do = ["set_state:205", "tele:2928,3556,0"]
 
+[item_sources]
+# Wiki Quest details "items required": molten glass (two, for the inert locator orb) is brought in. The quest's other
+# made items (the dream vials and ground astral, Ds2Dream; the dragonkin key, Ds2Forge; the ancient cavern key,
+# Ds2Ungael) come from Kotlin, which no source kind here names.
+molten_glass = "supply:"
+
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).
 lines = ["5 Quest Points", "80,000 Smithing experience", "60,000 Mining experience", "50,000 Agility experience", "50,000 Thieving experience", "Access to the Myths' Guild"]
+# Wiki Rewards' {{SCP}} lines, paid once by the ending (Alec's "Finishing up": `complete`) and by ::questcomplete.
+xp = [{ stat = "smithing", amount = 80000 }, { stat = "mining", amount = 60000 }, { stat = "agility", amount = 50000 }, { stat = "thieving", amount = 50000 }]
+# Wiki Rewards' "Locator orb": Ava makes it mid-quest (the inert orb, Ava's rule), so it is kept, not paid at the end.
+keep = [{ obj = "ds2_orb", count = 1 }]
 
 [test]
 start = [2918, 3146, 0]
+
+# The Myths' Guild (Wiki "Myths' Guild", "Magical Barrier", "Mythic Statue", "Portal of Champions/Heroes/Legends"): only
+# players who completed the quest pass the barriers, go down the statue or use the portals. While the release is
+# closed (hook:ds2_closed) each answers as it did with no handler. Leaving through a barrier always works. The
+# refusal lines are authored (the Wiki gives none). Tiles: the cache's placements (barriers 2456-2458,2861,0 with
+# Alec north of them; 1968,8986-8987 in the basement with Ponts east of them); the landings are authored.
+[[interact]]
+loc = "ds2_guild_bridge_entrance"
+op = "Pass"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["at:2456,2860,2456,2860,0"]
+then = ["tele:2456,2862,0"]
+
+[[interact.rules]]
+when = ["at:2457,2860,2457,2860,0"]
+then = ["tele:2457,2862,0"]
+
+[[interact.rules]]
+when = ["at:2458,2860,2458,2860,0"]
+then = ["tele:2458,2862,0"]
+
+[[interact.rules]]
+when = ["at:2440,2800,2475,2860,0"]
+then = ["tele:2457,2862,0"]
+
+[[interact.rules]]
+when = ["complete", "at:2456,2862,2456,2862,0"]
+then = ["tele:2456,2860,0"]
+
+[[interact.rules]]
+when = ["complete", "at:2457,2862,2457,2862,0"]
+then = ["tele:2457,2860,0"]
+
+[[interact.rules]]
+when = ["complete", "at:2458,2862,2458,2862,0"]
+then = ["tele:2458,2860,0"]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:2457,2860,0"]
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to pass the barrier."]  # Authored (not Wiki).
+
+# The basement's barrier: the guild's side is west (x 1967), the ogresses' and Ponts' east (x 1969).
+[[interact]]
+loc = "ds2_guild_dungeon_entrance"
+op = "Pass"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["at:1967,8986,1967,8986,1"]
+then = ["tele:1969,8986,1"]
+
+[[interact.rules]]
+when = ["at:1967,8987,1967,8987,1"]
+then = ["tele:1969,8987,1"]
+
+[[interact.rules]]
+when = ["at:1900,8960,1967,9050,1"]
+then = ["tele:1969,8986,1"]
+
+[[interact.rules]]
+when = ["complete", "at:1969,8986,1969,8986,1"]
+then = ["tele:1967,8986,1"]
+
+[[interact.rules]]
+when = ["complete", "at:1969,8987,1969,8987,1"]
+then = ["tele:1967,8987,1"]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:1967,8986,1"]
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to pass the barrier."]  # Authored (not Wiki).
+
+# Down to the basement, beside its ladder (the ladder back up is a hand transport row, generic-locs).
+[[interact]]
+loc = "ds2_guild_statue_entrance"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:1937,9010,1"]  # Authored (not Wiki): the Wiki gives no tile.
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to enter."]  # Authored (not Wiki).
+
+# One-way portals on the top floor: Champions' Guild's entrance, Heroes' Guild's entrance, Legends' Guild's front yard.
+[[interact]]
+loc = "ds2_guild_portal_champ"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:3191,3364,0"]  # Authored (not Wiki): outside the door (championdoor 3191,3363).
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to use this portal."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_guild_portal_hero"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:2903,3510,0"]  # Authored (not Wiki): outside the door (herodoor 2902,3510; the hall is west of it).
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to use this portal."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_guild_portal_legend"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:2728,3351,0"]  # Authored (not Wiki): the front yard, past the gate (legendsguildgatel 2728,3349).
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to use this portal."]  # Authored (not Wiki).

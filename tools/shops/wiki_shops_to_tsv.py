@@ -121,6 +121,11 @@ def hand_binds(nid, ops, op_name):
 
 def hand_trades(nid): return hand_binds(nid, trade_op, "Trade")
 MAX_RESTOCK_CYCLES = 65535  # InvTypeEncoder writes restockCycles with writeShort
+# Stores whose StoreTableHead sets no sellmultiplier and whose Wiki price is the store's own, x10 as the shop row. The
+# Wiki's Module:StoreTableHead defaults to 1000 (sell), 1000 (buy), 0 (delta), not this script's 1300/400/30; until
+# that default is fixed for every store (backlog), these take the Wiki's. Mythical Cape Store: Wiki "Mythical cape",
+# 10,000 coins from Jack, its value 10000 (MythicalCapeStoreTest).
+SELL_OVERRIDES = {"Mythical Cape Store": 1000}
 MAX_STOCK_ENTRIES = 255     # InvTypeEncoder: "Can only store up to 255 default stock"
 
 # Client inv sizes from the cache (config group 5, opcode 2).
@@ -277,6 +282,7 @@ for title, text in sorted(stores.items()):
         stats["non_coin_currency"] += 1; log.append((title, "", "non-coin currency (not supported yet)", currency)); continue
     sell, buy, delta = (int(re.match(r"\d+", head.get(k) or str(d)).group(0))
                         for k, d in (("sellmultiplier", 1300), ("buymultiplier", 400), ("delta", 30)))
+    if not head.get("sellmultiplier") and title in SELL_OVERRIDES: sell = SELL_OVERRIDES[title]
     stock = []
     for body in templates(text, "StoreLine"):
         f = fields(strip_nested(body))

@@ -2982,7 +2982,7 @@ shop	razmirebuildingstore_iron	5	0	1000	400	0	Mysterious Stranger (shop)
 npc	tob_stranger_2op	3
 stock	tob_teleport	9500	1
 
-shop	lanscape_gary_gilbert_finale_shop	14	0	1300	400	0	Mythical Cape Store
+shop	lanscape_gary_gilbert_finale_shop	14	0	1000	400	0	Mythical Cape Store
 npc	myths_guild_cape_seller	3
 stock	mythical_cape	50	500
 

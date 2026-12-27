@@ -71,6 +71,17 @@ class LoginRelocation(val x: IntRange, val z: IntRange, val level: Int?, val to:
 fun speakAbout(title: String): List<String> =
     if (PlaythroughMode.strict) listOf("Speak about $title") else emptyList()
 
+/**
+ * An option of a `talk` picked only if a menu offers it: at the menu it would be picked from, an absent one is
+ * dropped and the next listed option is matched instead, and it is never reported as "never offered". For a
+ * shared npc's quest chooser (`Speak about <title>`) that shows only while another quest wants the npc, as a
+ * player picks it when it is there.
+ */
+fun ifOffered(label: String): String = IF_OFFERED + label
+
+/** The mark of an option listed with [ifOffered]; PlaythroughRunner's option matcher reads it (its companion is private). */
+const val IF_OFFERED: String = "if offered: "
+
 fun playthrough(
     quest: QuestDef,
     vararg scripts: KClass<out PluginScript>,
@@ -896,8 +907,15 @@ sealed class PlaythroughStep {
             get() = "expect within $radius of $coords" + if (walkable) " (walkable)" else ""
     }
 
-    /** Asserts the last dialogue step's chat pages did ([heard]) or did not show [text]. */
-    class ExpectHeard(val text: String, val heard: Boolean) : PlaythroughStep() {
+    /**
+     * Asserts the last dialogue step's chat pages did ([heard]) or did not show [text]; with [textOf], the text is
+     * worked out when the step runs (a random pick's text) and [text] only names it.
+     */
+    class ExpectHeard(
+        val text: String,
+        val heard: Boolean,
+        val textOf: ((org.rsmod.game.entity.Player) -> String)? = null,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = if (heard) "expect heard \"$text\"" else "expect not heard \"$text\""
     }
@@ -1606,6 +1624,14 @@ class PlaythroughBuilder {
      */
     fun expectHeard(text: String) {
         steps += PlaythroughStep.ExpectHeard(text, heard = true)
+    }
+
+    /**
+     * [expectHeard] of a text known only when the step runs ([text] of the player, e.g. from a random pick's varp);
+     * [what] names it in the step list.
+     */
+    fun expectHeardOf(what: String, text: (org.rsmod.game.entity.Player) -> String) {
+        steps += PlaythroughStep.ExpectHeard(what, heard = true, textOf = text)
     }
 
     /**

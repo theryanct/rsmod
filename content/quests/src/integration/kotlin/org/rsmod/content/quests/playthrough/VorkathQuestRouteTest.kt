@@ -59,6 +59,8 @@ class VorkathQuestRouteTest {
                     give(VENOM_CURE + "4", VENOM_CURE_POTIONS)
                     give(ANTIFIRE, ANTIFIRES)
                     setVarp("com_mode", RAPID)
+                    // Sailed as a player who completed the quest (the Wiki's gate once the release is open), then set back.
+                    setVarbit(QUEST, DS2_COMPLETE)
                     standAt(RELLEKKA, teleport = true)
                     toUngael()
                     setVarbit(QUEST, DragonSlayerII.KEYS)

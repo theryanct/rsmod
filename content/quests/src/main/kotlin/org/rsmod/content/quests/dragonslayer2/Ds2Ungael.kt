@@ -20,7 +20,9 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossTravel
 import org.rsmod.content.bosses.vorkath.VorkathQuestWakeEvent
+import org.rsmod.content.bosses.vorkath.VorkathScript
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FORGE
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
@@ -30,8 +32,11 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
+import org.rsmod.content.quests.fremenniktrials.fremennikName
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -117,6 +122,43 @@ constructor(
         val chests = listOf(Ds2UngaelLocs.chest_closed, Ds2UngaelLocs.chest_open).count { bindFirstOp(it) { searchChest() } }
         check(chests > 0) { "DS2: no Ungael chest loc has an op" }
         BossEntryOverrides[VORKATH_ARENA] = { enterCrater() }
+        BossTravel.setRefusal(VORKATH_ARENA) { player, to -> torfinnRefusal(player, to) }
+        // The boss himself: a quest visit crosses his crater, but only a player who completed the quest wakes him.
+        VorkathScript.pokeRefusal = { player -> if (bossClosed(player)) POKE_REFUSED else null }
+    }
+
+    /* The gate: Wiki Vorkath/Strategies, "Completion of Dragon Slayer II for access to Ungael". */
+
+    /**
+     * The boss is for players who completed the quest, once the release is open (Vorkath.wiki:100, "After completing
+     * Dragon Slayer II, players may fight Vorkath again"; Vorkath_Strategies.wiki:2). The gate's own rule: [gated] lets
+     * the quest's visit through on top of it, the boss's poke never does.
+     */
+    private fun bossClosed(p: Player): Boolean =
+        DragonSlayerII.Ds2Release.open && p.questState(DRAGON_SLAYER_II) < DragonSlayerII.COMPLETE
+
+    /**
+     * Once the release is open, Ungael is for players who completed the quest, and for the quest's own visit: from
+     * Brundt's word (ds2_frem 10, at the keys) through the forge (130), so a lost ancient key or key piece is fetched
+     * again ("If you forget one of these items, you will need to return; fortunately, you do not need to fight Vorkath
+     * again", Dragon_Slayer_II.wiki:340), and at 135 only while the dragon key is destroyed, for its piece
+     * ([ds2PiecesOpen]). Once Vorkath is beaten the crater is the boss's own, asleep: the way north to the laboratory,
+     * no second fight. Before the release opens, everyone goes as before.
+     */
+    private fun gated(p: Player): Boolean {
+        if (!bossClosed(p)) return false
+        val ds2 = p.questState(DRAGON_SLAYER_II)
+        val visit = ds2 in KEYS..FORGE || p.ds2PiecesOpen()
+        return !(visit && p.vars[Ds2UngaelVarBits.frem] >= TALKED)
+    }
+
+    /**
+     * Torfinn's trip to Ungael, for a gated player: his Wiki lines from before the quest (Transcript:Torfinn, "Before The
+     * Fremennik Trials" / "After The Fremennik Trials but before Dragon Slayer II"). The way back is never refused.
+     */
+    private fun torfinnRefusal(p: Player, to: CoordGrid): String? {
+        if (to != ARRIVAL || !gated(p)) return null
+        return if (p.isQuestComplete(FREMENNIK_TRIALS)) "Good day to you, ${p.fremennikName}." else "Watch yourself, outerlander."
     }
 
     /* The crater */
@@ -131,6 +173,10 @@ constructor(
      */
     private fun ProtectedAccess.enterCrater(): Boolean {
         val inside = players.filter { it !== player && BossArenas.inside(VORKATH_ARENA, it.coords) }
+        if (gated(player)) {
+            mes(CRATER_GATED)
+            return true
+        }
         if (!fightsForQuest(player)) {
             if (inside.none(::fightsForQuest)) return false
             mes(CRATER_TAKEN)
@@ -271,10 +317,19 @@ constructor(
 
     private fun ProtectedAccess.searchChest() {
         if (frem < DEFEATED) return
-        val wantPiece = !carries(Ds2UngaelObjs.piece_frem) && ds2 in KEYS until FORGE
-        val wantKey = !carries(Ds2UngaelObjs.ancient_key) && frem < OPENED_DOOR
+        // Each one while the quest still needs it and the player owns none (held, worn or banked): the piece while the
+        // pieces are open (to 135 with no dragon key, ds2PiecesOpen), the ancient key until it opens the mithril door.
+        val wantPiece = player.ds2PiecesOpen() && !player.ds2Owns(Ds2UngaelObjs.piece_frem)
+        val wantKey = frem < OPENED_DOOR && !player.ds2Owns(Ds2UngaelObjs.ancient_key)
         if (!wantPiece && !wantKey) {
             mes("The chest is empty.") // Authored (not Wiki).
+            return
+        }
+        // Never to the ground, as the other three pieces: a dropped item would not be owned, and with no room nothing is
+        // taken or counted (before, a full pack dropped the key and still counted the piece).
+        val need = (if (wantPiece) 1 else 0) + (if (wantKey) 1 else 0)
+        if (inv.freeSpace() < need) {
+            mes(CHEST_NO_ROOM)
             return
         }
         if (wantPiece) invAddOrDrop(objRepo, Ds2UngaelObjs.piece_frem)
@@ -291,7 +346,7 @@ constructor(
         const val TALKED = 10
         const val DEFEATED = 30
         const val PIECE = 35
-        private const val OPENED_DOOR = 40
+        const val OPENED_DOOR = 40
         private const val VORKATH_KEY = "ds2_vorkath_quest"
         private const val SPIDER_KEY = "ds2_ungael_spider_"
         private const val VORKATH_LIFETIME = 6000
@@ -311,6 +366,12 @@ constructor(
         const val VORKATH_ARENA = "vorkath"
         /** Authored (not Wiki: the crater is an instance there): another player is fighting inside. */
         const val CRATER_TAKEN = "Someone is already fighting in the crater. Wait until they leave."
+        /** Authored (not Wiki: there nobody reaches Ungael before the quest): the ice chunks, gated. */
+        const val CRATER_GATED = "You need to have completed Dragon Slayer II to climb over the ice chunks."
+        /** Authored (not Wiki): the boss's poke for a player who hasn't completed the quest (release open). */
+        const val POKE_REFUSED = "Vorkath is in a deep sleep. You need to have completed Dragon Slayer II to wake him."
+        /** Authored (not Wiki): the chest with too little room for what it still holds for the player. */
+        const val CHEST_NO_ROOM = "You don't have enough inventory space to take what is in the chest."
         /** Wiki Torfinn's Ungael pins (2278,4034); the exact tile is authored. */
         val ARRIVAL: CoordGrid = CoordGrid(2278, 4034, 0)
         /** Wiki Torfinn's Rellekka pin (2641,3697); the exact tile is authored. */
