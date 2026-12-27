@@ -17,13 +17,13 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix", "voyage_ashore", "wreck_escape", "battle_checkpoint", "battle_cross", "galvek_busy", "galvek_fight", "battle_ending", "deck_escape", "galvek_credit"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix", "voyage_ashore", "wreck_escape", "battle_checkpoint", "battle_cross", "galvek_busy", "galvek_fight", "battle_ending", "deck_escape", "galvek_credit", "company_back", "company_escaped"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
 # (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135). Aboard Brundt's ship
 # (170 -> 175), and the last repair's crash to the wreck (175 -> 180). The battle's kills and crossings (Ds2Battle: 180 ->
 # 181 -> 182 -> 183, the third ship left 183 -> 184, the grand ship's rope 184 -> 185).
-hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65, 75], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], galvek_fight = [201], "kotlin:ds2_diary" = ["81->85"], "kotlin:ds2_galvek_lost" = ["201->200"], all_recruited = [161], maze_plinth = [126, 127, 128, 129], take_karam_piece = [126, 127, 128, 129], search_tomb = [126, 127, 128, 129], ava_key_piece = [], bob_search = [], camorra_door = [], climb_trap_ew = [], climb_trap_ns = [], crypt_dark = [], deck_escape = [], dining_locked = [], disable_trap = [], ds2_handed_none = [], ds2_meets = [], ds2_pieces_left = [], enter_maze = [], ghostspeak = [], inspect_tomb = [], leave_maze = [], map_chosen = [], map_declined = [], map_find_briar = [], map_find_chest_1 = [], map_find_chest_2 = [], map_find_fungi = [], map_find_mushtree = [], place_bust_aivas = [], place_bust_camorra = [], place_bust_robert = [], place_bust_tristan = [], reldo_tristan = [], row_to_fossil = [], take_bust_aivas = [], take_bust_camorra = [], take_bust_robert = [], take_bust_tristan = [], take_from_plinth = [], talk_elsewhere = [], veos_travel = [], voyage_chosen = [], voyage_declined = [], voyage_take = [], wreck_escape = [] }
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65, 75], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], galvek_fight = [201], "kotlin:ds2_diary" = ["81->85"], "kotlin:ds2_galvek_lost" = ["201->200"], all_recruited = [161], maze_plinth = [126, 127, 128, 129], take_karam_piece = [126, 127, 128, 129], search_tomb = [126, 127, 128, 129], ava_key_piece = [], bob_search = [], camorra_door = [], climb_trap_ew = [], climb_trap_ns = [], crypt_dark = [], deck_escape = [], dining_locked = [], disable_trap = [], ds2_handed_none = [], ds2_meets = [], ds2_pieces_left = [], enter_maze = [], ghostspeak = [], inspect_tomb = [], leave_maze = [], map_chosen = [], map_declined = [], map_find_briar = [], map_find_chest_1 = [], map_find_chest_2 = [], map_find_fungi = [], map_find_mushtree = [], place_bust_aivas = [], place_bust_camorra = [], place_bust_robert = [], place_bust_tristan = [], reldo_tristan = [], row_to_fossil = [], take_bust_aivas = [], take_bust_camorra = [], take_bust_robert = [], take_bust_tristan = [], take_from_plinth = [], talk_elsewhere = [], veos_travel = [], voyage_chosen = [], voyage_declined = [], voyage_take = [], wreck_escape = [], company_back = [], company_escaped = [] }
 # Off Brundt's ship as its sailor logs out, logs in (after a restart) or dies at 175: the ship freed, the player ashore.
 # Back on the wreck, its checkpoint, as a player in the battle's squares logs out or in at 180-184; from 185 on the
 # grand ship's deck (Ds2Battle); at 200-201 Galvek's fight is lost (201 -> 200, Ds2Finale). Galvek's fight started by Sir
@@ -1436,16 +1436,16 @@ wants = ["state in 161..165"]
 
 [[talk.rules]]
 when = ["state in 161..164"]
-# Bob and Jardric by the dining room (Ds2Company.bring: kept while the player is online, and a relog puts them
-# back; this talk brings them too).
-before = ["hook:company_back"]
+# Bob and Jardric by the dining room: Ds2Company.bring spawns them kept (back while the player is online) at the
+# gathering, at the meeting's end and at login; this talk's spawn returns the live one (a before-rule runs no hook).
+before = ["spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"]
 section = "Talking to King Roald after gathering the leaders"
 
 [[talk.rules]]
 # After the meeting, before Bob's word outside: Bob back (his lifetime can run out online); Roald's word after
 # the meeting.
 when = ["state=165"]
-before = ["hook:company_back"]
+before = ["spawn:ds2_bob_varrock"]
 section = "King Roald"
 
 [talk.options]
