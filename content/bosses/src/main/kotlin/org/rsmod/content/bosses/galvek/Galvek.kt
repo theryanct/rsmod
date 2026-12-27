@@ -178,7 +178,7 @@ constructor(
             // Outside the dream (a spell, a special, a thrall: anything the refused Attack doesn't stop): nothing lands,
             // and he is his dream fighter's again (the hit marked him in combat with them).
             val from = player
-            if (from != null && !inDream(from)) {
+            if (from != null && !inFight(from)) {
                 damage = 0
                 claim(npc)
             }
@@ -201,6 +201,13 @@ constructor(
 
     /** On the deck, once Dragon Slayer II is complete: the pool's dream, not the quest's fight. */
     public fun inDream(player: Player): Boolean = spec.contains(player.coords) && player.vars[GalvekVarBits.ds2] >= QUEST_COMPLETE
+
+    /**
+     * In a fight with him on the deck: the dream ([inDream]), or Dragon Slayer II's own fight with him, which his arena's
+     * `refuse.part_of` makes part of it (ds2 201). He hunts, hits and is hit only by these; the dream's own rules (the
+     * pool after a death or a kill) stay the dreamer's: the quester's are the quest's.
+     */
+    public fun inFight(player: Player): Boolean = inDream(player) || spec.contains(player.coords) && BossArenas.partOf(KEY, player)
 
     private fun start(npc: Npc) {
         places(npc.size)
@@ -270,8 +277,8 @@ constructor(
      * already fought by the dreamer.
      */
     private fun claim(npc: Npc) {
-        val target = (npc.interaction as? InteractionPlayer)?.target?.takeIf { inDream(it) }
-        val dreamer = target ?: players.firstOrNull { it.isSlotAssigned && inDream(it) } ?: return
+        val target = (npc.interaction as? InteractionPlayer)?.target?.takeIf { inFight(it) }
+        val dreamer = target ?: players.firstOrNull { it.isSlotAssigned && inFight(it) } ?: return
         npc.aggressivePlayer = dreamer.uid
         if (target != null) npc.lastCombat = maxOf(npc.lastCombat, dreamer.currentMapClock)
     }
@@ -285,11 +292,11 @@ constructor(
     private fun takeOn(npc: Npc) {
         // A player outside the dream he turned on (one who hit him) he leaves at once.
         val target = (npc.interaction as? InteractionPlayer)?.target
-        if (target != null && !inDream(target)) npc.resetMode()
+        if (target != null && !inFight(target)) npc.resetMode()
         if (npc.interaction != null || npc.isDelayed) return
         val near = ArrayList<Player>()
         for (player in players) {
-            if (!player.isValidTarget() || !inDream(player)) continue
+            if (!player.isValidTarget() || !inFight(player)) continue
             if (player.isFeatureOn(Feature.MonsterAggression)) near += player
         }
         if (near.isEmpty()) return
@@ -361,7 +368,7 @@ constructor(
         for ((_, tile) in due) {
             worldRepo.spotanimMap(GalvekSpots.boom, tile)
             for (player in players) {
-                if (!player.isSlotAssigned || player.coords.level != tile.level || !inDream(player)) continue
+                if (!player.isSlotAssigned || player.coords.level != tile.level || !inFight(player)) continue
                 // Dragon Slayer II: 115 on it, 57 beside it.
                 when (player.coords.chebyshevDistance(tile)) {
                     0 -> player.queueHit(fight.npc, 0, HitType.Typeless, BOMB_HIT)
@@ -388,7 +395,7 @@ constructor(
     private fun tickTraps(fight: Fight, now: Int) {
         for (trap in fight.traps.toList()) {
             if (now < trap.armedAt) continue
-            val near = players.any { it.isSlotAssigned && inDream(it) && it.coords.level == trap.centre.level && it.coords.chebyshevDistance(trap.centre) <= 1 }
+            val near = players.any { it.isSlotAssigned && inFight(it) && it.coords.level == trap.centre.level && it.coords.chebyshevDistance(trap.centre) <= 1 }
             if (near || now >= trap.fuseEnds) goOff(fight, trap)
         }
     }
@@ -405,7 +412,7 @@ constructor(
         trap.loc?.let { runCatching { locRepo.del(it, Int.MAX_VALUE) } }
         worldRepo.spotanimMap(GalvekSpots.boom, trap.centre)
         for (player in players) {
-            if (!player.isSlotAssigned || player.coords.level != trap.centre.level || !inDream(player)) continue
+            if (!player.isSlotAssigned || player.coords.level != trap.centre.level || !inFight(player)) continue
             if (player.coords.chebyshevDistance(trap.centre) > 1) continue
             fight.trapHits++
             player.queueHit(fight.npc, 0, HitType.Typeless, random.of(0..TRAP_MAX))
@@ -424,7 +431,7 @@ constructor(
         val due = fight.gusts.filter { it.first <= now }
         fight.gusts.removeAll(due)
         for ((_, player) in due) {
-            if (!player.isSlotAssigned || !inDream(player)) continue
+            if (!player.isSlotAssigned || !inFight(player)) continue
             for (stat in WIND_STATS) player.statSub(stat, WIND_DRAIN, 0)
             player.runEnergy = player.runEnergy - player.runEnergy * WIND_ENERGY_PERCENT / 100
         }
@@ -589,12 +596,12 @@ constructor(
          * His hunt: a player outside the dream isn't his. By type (a veto sees no npc): a quest's own Galvek must take on
          * its player itself, not by the hunt.
          */
-        private val OUTSIDE_HUNT = NpcHuntRules.HuntVeto { typeId, player -> typeId in formIds && live?.inDream(player) == false }
+        private val OUTSIDE_HUNT = NpcHuntRules.HuntVeto { typeId, player -> typeId in formIds && live?.inFight(player) == false }
 
         /** Attack on him from outside the dream: refused with [OUTSIDE_LINE]. */
         private object OutsideAttack : OpInterceptors.NpcOp {
             override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean =
-                op == InteractionOp.Op2 && npc.type.id in formIds && BossArenas.isBoss(npc) && live?.inDream(player) == false
+                op == InteractionOp.Op2 && npc.type.id in formIds && BossArenas.isBoss(npc) && live?.inFight(player) == false
 
             override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) {
                 mes(OUTSIDE_LINE)
