@@ -66,7 +66,35 @@ public data class QuestSpec(
      * one conversation). Optional: without it every non-player line is the talked-to npc's, as before.
      */
     val speakers: Map<String, String> = emptyMap(),
+    /**
+     * `[quest.leave_hooks]` (v5 extension, 12-26): `hook name = [stage conditions]`, clean-up hooks ([QuestSpecHooks.leave])
+     * run for a player in those stages as they log out, log in or die ([QuestLeaveHooks]): a place of the quest (a ship,
+     * a room) freed when its player leaves it without its own way out. Optional: without it nothing runs.
+     */
+    val leaveHooks: Map<String, List<String>> = emptyMap(),
+    /**
+     * `[quest.rounds]` (v5 extension 11, 12-26): `round name = [spawn:/despawn: actions]`, a fight of personal spawns the
+     * quest's Kotlin starts by name only ([QuestSpecHooks.startRound], [QuestSpecHooks.endRound]): no other action, so the
+     * spawns stay the spec's. Starting one clears what the player killed of it ([killed] predicate); starting it again
+     * while its npcs live spawns nothing twice. Optional: without it nothing runs.
+     */
+    val rounds: Map<String, List<String>> = emptyMap(),
+    /**
+     * `[quest.hazards]` (v5 extension 11, off by default): `name = { every, land_ticks, tile_spotanim, land_spotanim?,
+     * damage = [on the tile, within one tile?], when = [...] }`, thrown at each player while `when` holds
+     * (QuestHazards). Its spotanims are checked against the cache as the spec is bound.
+     */
+    val hazards: Map<String, Hazard> = emptyMap(),
 ) {
+    public data class Hazard(
+        val every: Int,
+        val landTicks: Int,
+        val tileSpotanim: String,
+        val landSpotanim: String?,
+        val damage: List<Int>,
+        val whenAll: List<String>,
+    )
+
     public data class Pin(val value: Int, val reason: String)
 
     /**
@@ -170,6 +198,11 @@ public data class QuestSpec(
         val options: Map<String, List<String>>,
         /** `[interact.speakers]`: as a talk's own ([Talk.speakers]). */
         val speakers: Map<String, String> = emptyMap(),
+        /**
+         * `ap = <tiles>` (v5 extension 10, loc ops only): the op also runs from up to that many tiles away with line of
+         * sight, for a loc no tile beside it reaches (debris in water). The op's own walk-up stays bound too.
+         */
+        val ap: Int? = null,
     )
 
     public data class Spawn(
@@ -178,6 +211,17 @@ public data class QuestSpec(
         val at: List<Int>,
         val lifetime: Int,
         val attack: Boolean,
+        /**
+         * `aggro_range = <tiles>` (v5 extension 11, off by default): it goes for its owner, only them, once they are this
+         * close (1..[QuestSpecs.MAX_AGGRO_RANGE]) on its level with line of sight, and not while they are in a chat, a jump
+         * or a scene ([TempSpawns]).
+         */
+        val aggroRange: Int? = null,
+        /**
+         * `owner_only = true` (v5 extension 11, off by default): nobody but its owner fights it: anyone else's Attack or
+         * spell is refused, and a hit from them that gets past that lands 0 ([TempSpawns]).
+         */
+        val ownerOnly: Boolean = false,
     )
 
     public data class Follower(val key: String, val npc: String, val whenAll: List<String>)
@@ -188,12 +232,16 @@ public data class QuestSpec(
      * `[[kills]]` (v5 extension 8): when the player who gets the kill (NpcKilledEvent's hero, nobody else) of [npc] (the
      * spawned type, a multinpc's base) meets [whenAll], [actions] run for them. Var actions run at once; `section` and
      * `mes` then run in a dialogue. A `set_state` here only moves the stage forward.
+     *
+     * [share] (v5 extension 10, off by default): every player who damaged it instead, who meets [whenAll] and is still
+     * within [SHARE_RANGE] tiles of it, each once.
      */
     public data class Kill(
         val npc: String,
         val whenAll: List<String>,
         val actions: List<String>,
         val conditions: Map<String, String>,
+        val share: Boolean = false,
     )
 
     public data class TalkRule(
@@ -276,7 +324,7 @@ public object QuestSpecs {
         setOf(
             "state", "started", "complete", "not_started", "carries", "carries_all", "carries_any",
             "carries_none", "flag", "not_flag", "var", "quest", "quest_started", "skill", "base",
-            "follower", "hook", "owns", "wears", "inv_space", "at", "handed", "can_hand_in", "handing",
+            "follower", "hook", "owns", "wears", "inv_space", "at", "handed", "can_hand_in", "handing", "killed",
         )
     public val BUILT_ACTIONS: Set<String> =
         setOf(
@@ -298,17 +346,91 @@ public object QuestSpecs {
     public val BEFORE_ACTIONS: Set<String> = setOf("tele", "spawn", "despawn", "mes")
 
     /** The actions a `[[kills]]` rule may run: var writes (at once) and lines (then, in a dialogue). */
-    public val KILL_ACTIONS: Set<String> = setOf("set_state", "set_flag", "clear_flag", "set_var", "add_var", "section", "mes")
+    public val KILL_ACTIONS: Set<String> =
+        setOf("set_state", "set_flag", "clear_flag", "set_var", "add_var", "section", "mes", "spawn", "despawn")
+
+    /** The actions a `[quest.rounds]` list may run (v5 extension 11): the player's own spawns, nothing else. */
+    public val ROUND_ACTIONS: Set<String> = setOf("spawn", "despawn")
+
+    /** The farthest a `[[spawns]] aggro_range` reaches (v5 extension 11): a ship's deck. */
+    public const val MAX_AGGRO_RANGE: Int = 10
+
+    /** The longest `[[interact]] ap` (v5 extension 10): about a ship's width, no farther than the engine's ap range. */
+    public const val MAX_AP: Int = 10
+
+    /** How near a `[[kills]] share` player must still be to the npc when it dies (v5 extension 10). */
+    public const val SHARE_RANGE: Int = 15
+
+    /** `[[interact]] ap`: a whole number of tiles in 1..[MAX_AP], on a loc op only; anything else is refused. */
+    private fun apTiles(it: Map<String, Any?>, errors: MutableList<String>): Int? {
+        if ("ap" !in it) return null
+        val raw = it["ap"]
+        val where = "[[interact]] ${it["loc"] ?: it["npc"] ?: it["obj"]}: ap"
+        val tiles = (raw as? Long)?.toInt() ?: (raw as? Int)
+        when {
+            tiles == null -> errors += "$where must be a whole number of tiles (got $raw)"
+            tiles !in 1..MAX_AP -> errors += "$where must be 1..$MAX_AP tiles (got $tiles)"
+            it["loc"] == null -> errors += "$where is for loc ops only"
+            it["op"] == null -> errors += "$where needs an op (it is that op from a distance)"
+        }
+        return tiles
+    }
+
+    /** `[[spawns]] aggro_range` (v5 extension 11): a whole number of tiles in 1..[MAX_AGGRO_RANGE]; absent = off. */
+    private fun aggroRange(it: Map<String, Any?>, errors: MutableList<String>): Int? {
+        val raw = it["aggro_range"] ?: return null
+        val where = "[[spawns]] ${it["key"]}: aggro_range"
+        val tiles = (raw as? Number)?.toDouble()
+        when {
+            tiles == null || tiles != Math.floor(tiles) -> errors += "$where must be a whole number of tiles (got $raw)"
+            tiles.toInt() !in 1..MAX_AGGRO_RANGE -> errors += "$where must be 1..$MAX_AGGRO_RANGE tiles (got ${tiles.toInt()})"
+            else -> return tiles.toInt()
+        }
+        return null
+    }
+
+    /**
+     * `[quest.rounds]`'s refusals (v5 extension 11): an empty table, an empty round, an action that isn't spawn:/despawn:
+     * (the other checks of each action are [validateExpressions]').
+     */
+    private fun roundErrors(quest: Map<String, Any?>, spec: QuestSpec): List<String> {
+        if ("rounds" !in quest) return emptyList()
+        if (quest["rounds"] !is Map<*, *>) return listOf("[quest] rounds must be a table: round name = [spawn:/despawn: actions]")
+        if (spec.rounds.isEmpty()) return listOf("[quest] rounds is empty: leave the key out")
+        val errors = ArrayList<String>()
+        for ((name, actions) in spec.rounds) {
+            val where = "[quest] rounds.$name"
+            if (actions.isEmpty()) errors += "$where: an empty round"
+            for (a in actions) {
+                if (a.substringBefore(':') !in ROUND_ACTIONS) errors += "$where: '$a' can't run in a round (only spawn: and despawn:)"
+            }
+        }
+        return errors
+    }
+
+    /** `[[spawns]] owner_only` (v5 extension 11): true or false only; absent = off. */
+    private fun ownerOnly(it: Map<String, Any?>, errors: MutableList<String>): Boolean {
+        val raw = it["owner_only"] ?: return false
+        if (raw !is Boolean) errors += "[[spawns]] ${it["key"]}: owner_only must be true or false (got $raw)"
+        return raw == true
+    }
+
+    /** `[[kills]] share`: true or false only. */
+    private fun shareFlag(it: Map<String, Any?>, errors: MutableList<String>): Boolean {
+        val raw = it["share"] ?: return false
+        if (raw !is Boolean) errors += "[[kills]] ${it["npc"]}: share must be true or false (got $raw)"
+        return raw == true
+    }
 
     /** Keys per table the loader reads; any other key there is not built yet. */
     private val BUILT_KEYS =
         mapOf(
-            "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks", "hook_states", "def_name"),
+            "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks", "hook_states", "def_name", "leave_hooks", "rounds", "hazards"),
             "requirements" to setOf("quests", "skills", "qp", "refuse", "combat"),
-            "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
+            "spawns" to setOf("key", "npc", "at", "lifetime", "attack", "aggro_range", "owner_only"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
-            "kills" to setOf("npc", "when", "do", "conditions"),
+            "kills" to setOf("npc", "when", "do", "conditions", "share"),
             "rewards" to setOf("lines", "xp", "items", "choice"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
@@ -372,6 +494,7 @@ public object QuestSpecs {
                     conditions = t.conditions,
                     options = t.options,
                     speakers = t.speakers,
+                    ap = apTiles(it, errors),
                 )
             }
         val spawns =
@@ -382,6 +505,8 @@ public object QuestSpecs {
                     at = it.list("at").map { n -> (n as Number).toInt() },
                     lifetime = (it["lifetime"] as? Number)?.toInt() ?: DEFAULT_SPAWN_LIFETIME,
                     attack = it["attack"] as? Boolean ?: false,
+                    aggroRange = aggroRange(it, errors),
+                    ownerOnly = ownerOnly(it, errors),
                 )
             }
         val followers = data.tables("followers").map { QuestSpec.Follower(it.str("key"), it.str("npc"), it.strings("when")) }
@@ -396,6 +521,7 @@ public object QuestSpecs {
                     whenAll = it.strings("when"),
                     actions = it.strings("do"),
                     conditions = it.table("conditions").mapValues { (_, v) -> v.toString() },
+                    share = shareFlag(it, errors),
                 )
             }
         val rewards = data.table("rewards")
@@ -456,7 +582,12 @@ public object QuestSpecs {
                         QuestSpec.Pin((m["value"] as? Number)?.toInt() ?: -1, (m["reason"] as? String).orEmpty())
                     },
                 speakers = data.table("speakers").mapValues { (_, v) -> v.toString() },
+                leaveHooks = quest.table("leave_hooks").mapValues { (_, v) -> v.asStrings() },
+                rounds = quest.table("rounds").mapValues { (_, v) -> v.asStrings() },
+                hazards = hazards(quest, errors),
             )
+        errors += leaveHookErrors(quest, spec)
+        errors += roundErrors(quest, spec)
         for ((v, pin) in spec.pins) {
             if (pin.reason.isBlank()) errors += "[specplayer] pin '$v' needs a reason"
             if (pin.value < 0) errors += "[specplayer] pin '$v' needs value = <n>"
@@ -467,6 +598,81 @@ public object QuestSpecs {
         errors += validateExpressions(spec)
         if (errors.isNotEmpty()) throw QuestSpecException("quest spec $key:\n  " + errors.joinToString("\n  "))
         return spec
+    }
+
+    /** A hazard's most damage: one hitsplat. */
+    private const val MAX_HAZARD_DAMAGE = 255.0
+
+    /** The keys a `[quest.hazards]` entry may have (v5 extension 11). */
+    public val HAZARD_KEYS: Set<String> = setOf("every", "land_ticks", "tile_spotanim", "land_spotanim", "damage", "when")
+
+    /**
+     * `[quest.hazards]` (v5 extension 11), with its refusals: not a table, an empty one, an entry with an unknown key,
+     * `land_ticks` below 1, `every` below `land_ticks + 1` (one falls at a time), a damage list that is empty, longer than
+     * two or not whole numbers from 1 to 255 (a hitsplat), no `tile_spotanim`, a missing or empty `when` (its predicates
+     * are checked with every other's).
+     */
+    private fun hazards(quest: Map<String, Any?>, errors: MutableList<String>): Map<String, QuestSpec.Hazard> {
+        if ("hazards" !in quest) return emptyMap()
+        val table = quest["hazards"] as? Map<*, *>
+        if (table == null) {
+            errors += "[quest] hazards must be a table: name = { every, land_ticks, tile_spotanim, damage, when }"
+            return emptyMap()
+        }
+        if (table.isEmpty()) errors += "[quest] hazards is empty: leave the key out"
+        val out = LinkedHashMap<String, QuestSpec.Hazard>()
+        for ((name, raw) in table) {
+            val where = "[quest] hazards.$name"
+            val h = raw as? Map<*, *>
+            if (h == null) {
+                errors += "$where must be a table"
+                continue
+            }
+            h.keys.filter { it !in HAZARD_KEYS }.forEach { errors += "$where: unknown key '$it'" }
+            fun whole(k: String): Int? = (h[k] as? Number)?.toDouble()?.takeIf { it == Math.floor(it) }?.toInt()
+            val every = whole("every")
+            val land = whole("land_ticks")
+            if (land == null || land < 1) errors += "$where: land_ticks must be a whole number of ticks from 1 (got ${h["land_ticks"]})"
+            val least = (land ?: 0).coerceAtLeast(1) + 1
+            if (every == null || every < least) {
+                errors += "$where: every must be a whole number of ticks from land_ticks + 1 ($least): one falls at a time (got ${h["every"]})"
+            }
+            val tile = h["tile_spotanim"] as? String
+            if (tile.isNullOrBlank()) errors += "$where: tile_spotanim is needed: the warning on the tile it falls on"
+            val landSpot = h["land_spotanim"]
+            if (landSpot != null && landSpot !is String) errors += "$where: land_spotanim must be a spotanim name"
+            val damage =
+                (h["damage"] as? List<*>)?.map { (it as? Number)?.toDouble()?.takeIf { d -> d in 1.0..MAX_HAZARD_DAMAGE && d == Math.floor(d) }?.toInt() }
+            if (damage == null || damage.isEmpty() || damage.size > 2 || damage.any { it == null }) {
+                errors += "$where: damage must be [on the tile] or [on the tile, within one tile], whole numbers from 1 to 255 (got ${h["damage"]})"
+            }
+            val whenAll = (h["when"] as? List<*>)?.map { it.toString() }
+            if (whenAll.isNullOrEmpty()) errors += "$where: when is needed: the stages and the place it falls in"
+            if (every == null || land == null || tile == null || damage == null || damage.any { it == null } || whenAll == null) continue
+            out[name.toString()] = QuestSpec.Hazard(every, land, tile, landSpot as? String, damage.map { it!! }, whenAll)
+        }
+        return out
+    }
+
+    /**
+     * `[quest.leave_hooks]`'s refusals: an empty table, a hook not in `[quest] hooks`, and a hook whose list is empty or
+     * holds anything but stage conditions (`state=..`, `state in a..b`, `state>=..`): it runs only for the stages it states.
+     */
+    private fun leaveHookErrors(quest: Map<String, Any?>, spec: QuestSpec): List<String> {
+        if ("leave_hooks" !in quest) return emptyList()
+        if (quest["leave_hooks"] !is Map<*, *>) return listOf("[quest] leave_hooks must be a table: hook name = [stage conditions]")
+        if (spec.leaveHooks.isEmpty()) return listOf("[quest] leave_hooks is empty: leave the key out")
+        val errors = ArrayList<String>()
+        for ((name, conditions) in spec.leaveHooks) {
+            val where = "[quest] leave_hooks.$name"
+            if (name !in spec.hooks) errors += "$where: no such hook in [quest] hooks"
+            if (conditions.isEmpty()) errors += "$where: an empty list (it needs the stages it runs in)"
+            for (c in conditions) {
+                val stage = c.substringBefore('=').substringBefore('<').substringBefore('>').substringBefore(' ').trim()
+                if (stage != "state") errors += "$where: '$c' is not a stage condition (state=.., state in a..b)"
+            }
+        }
+        return errors
     }
 
     /** `x1,z1,x2,z2[,level]` (corners inclusive, either order); null when malformed. */
@@ -570,6 +776,7 @@ public object QuestSpecs {
                 errors += "$where: '$p' names no [items] set"
             }
             if (name == "follower" && spec.followers.none { it.key == arg }) errors += "$where: '$p' names no [[followers]] key"
+            if (name == "killed" && spec.spawns.none { it.key == arg }) errors += "$where: '$p' names no [[spawns]] key"
             if (name == "hook" && arg !in spec.hooks) errors += "$where: '$p' is not in [quest] hooks"
             if (name in setOf("skill", "base", "var") && !Regex("[a-z0-9_]+(>=|<=|=|<|>)-?\\d+").matches(arg)) {
                 errors += "$where: '$p' needs <name><op><n>"
@@ -680,6 +887,9 @@ public object QuestSpecs {
         for ((i, e) in spec.external.withIndex()) {
             if ((e.loc == null) == (e.npc == null)) errors += "external[$i]: needs exactly one of loc / npc"
         }
+        for ((name, conditions) in spec.leaveHooks) conditions.forEach { predicate(it, "quest.leave_hooks.$name") }
+        for ((name, actions) in spec.rounds) actions.filter { it.substringBefore(':') in ROUND_ACTIONS }.forEach { action(it, "quest.rounds.$name") }
+        for ((name, h) in spec.hazards) h.whenAll.forEach { predicate(it, "quest.hazards.$name") }
         for ((i, f) in spec.followers.withIndex()) f.whenAll.forEach { predicate(it, "followers[$i]") }
         for ((i, d) in spec.drops.withIndex()) d.whenAll.forEach { predicate(it, "drops[$i]") }
         for ((i, k) in spec.kills.withIndex()) {

@@ -688,6 +688,16 @@ class BossToolkitKeysTest {
         check(users.sorted() == listOf("galvek", "vorkath")) { "bosses with travel or refuse: $users" }
     }
 
+    /**
+     * `refuse.outside` is opt-in: only Galvek's arena has it (Dragon Slayer II's battle shares his deck), so every other
+     * arena counts, moves and hits whoever stands in it, as before.
+     */
+    @Test
+    fun `only galvek's refusal is outside`() {
+        val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { it.arena.refuse.containsKey("outside") }.map { it.key }
+        check(users == listOf("galvek")) { "arenas with refuse.outside: $users" }
+    }
+
     /** The good spec: no problems, and each row is looked up (its npcs or loc, its option's slot, its ranges). */
     @Test
     fun GameTestState.`travel rows and the refusal are looked up at boot`() =
@@ -708,6 +718,7 @@ class BossToolkitKeysTest {
     fun `travel and refuse that could never work are refused`() {
         fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("travel", text)).joinToString("; ")
         check(problems(TRAVEL).isEmpty()) { "the good spec: ${problems(TRAVEL)}" }
+        check(problems(TRAVEL_ALSO).isEmpty()) { "the good spec with unless_also: ${problems(TRAVEL_ALSO)}" }
         val npcs = "npcs = [\"$TORFINN\", \"$TORFINN_FORM\"]\n"
         val bad =
             listOf(
@@ -725,8 +736,13 @@ class BossToolkitKeysTest {
                 "is empty: from 130 is not below until 125" to TRAVEL.replace("from = 125, until = 130", "from = 130, until = 125"),
                 "is empty: from 10 is not below until 10" to TRAVEL.replace("from = 10, until = 30", "from = 10, until = 10"),
                 "unknown key [to]" to TRAVEL.replace("{ varbit = \"$FREM\", from = 10 }", "{ varbit = \"$FREM\", from = 10, to = 3 }"),
+                "unless_also needs unless" to TRAVEL_ALSO.replace(UNLESS, ""),
+                "unless_also is a list of varbit ranges" to TRAVEL_ALSO.replace(UNLESS_ALSO, "unless_also = []\n"),
+                "unless_also[0] is empty: from 205 is not below until 170" to TRAVEL_ALSO.replace("from = 170, until = 205", "from = 205, until = 170"),
                 "arena.refuse needs message" to TRAVEL.replace(", message = \"$REFUSED\"", ""),
                 "arena.refuse needs an [arena] entry" to TRAVEL.replace(ENTRY, ""),
+                "arena.refuse.outside is true or left out" to TRAVEL.replace(", message = \"$REFUSED\"", ", message = \"$REFUSED\", outside = false"),
+                "arena.refuse.outside is true or left out" to TRAVEL.replace(", message = \"$REFUSED\"", ", message = \"$REFUSED\", outside = 1"),
             )
         for ((want, text) in bad) {
             check(text != TRAVEL) { "the bad case for '$want' changed nothing" }
@@ -797,6 +813,26 @@ class BossToolkitKeysTest {
             val without = BossSpecLoader.parseText("travel", TRAVEL.substringBefore(REFUSE_LINE))
             check(BossTravel.resolve(without, travelTypes(cacheTypes.varbits)).isEmpty()) { "rows without [[arena.travel]]" }
             check(BossTravel.resolveRefusal(without, travelTypes(cacheTypes.varbits)) == null) { "a refusal without refuse" }
+        }
+
+    /**
+     * `unless_also`: the row yields too while every one of its ranges holds (a quest wanting the npc in a second stretch),
+     * read on both sides of each end. Without the key the row claims in that stretch (the old way).
+     */
+    @Test
+    fun GameTestState.`a row with unless_also yields in its second stretch too, and without it claims there`() =
+        runInjectedGameTest(Deps::class, Module) { _ ->
+            val talk = BossTravel.resolve(BossSpecLoader.parseText("travel", TRAVEL_ALSO), travelTypes(cacheTypes.varbits))[0]
+            val plain = BossTravel.resolve(BossSpecLoader.parseText("travel", TRAVEL), travelTypes(cacheTypes.varbits))[0]
+            check(talk.unlessAlso.size == 1 && plain.unlessAlso.isEmpty()) { "unless_also read: ${talk.unlessAlso.size}, without: ${plain.unlessAlso.size}" }
+            val quest = cacheTypes.varbits.values.first { it.internalName == QUEST }
+            val frem = cacheTypes.varbits.values.first { it.internalName == FREM }
+            for ((q, yields) in listOf(ALSO_FROM - 1 to false, ALSO_FROM to true, ALSO_UNTIL - 1 to true, ALSO_UNTIL to false, QUEST_FROM to true)) {
+                VarPlayerIntMapSetter.set(player, quest, q)
+                VarPlayerIntMapSetter.set(player, frem, FREM_FROM)
+                check(talk.yields(player) == yields) { "unless_also, quest $q: yields ${talk.yields(player)}, want $yields" }
+                check(plain.yields(player) == (q == QUEST_FROM)) { "without unless_also, quest $q: yields ${plain.yields(player)}" }
+            }
         }
 
     private fun GameTestScope.travelTypes(varbitList: VarBitTypeList): BossTravel.Types {
@@ -919,6 +955,12 @@ class BossToolkitKeysTest {
                 "[[arena.travel]]\nnpcs = [\"$TORFINN\", \"$TORFINN_FORM\"]\nop = \"Talk-to\"\nto = [2278, 4034, 0]\n" +
                 "offer = \"$OFFER\"\noptions = [\"Yes.\", \"No.\"]\n" + UNLESS +
                 "[[arena.travel]]\nloc = \"$BOAT\"\nop = \"Travel\"\nto = [2641, 3696, 0]\n"
+
+        /** The Talk-to row's second stretch (DS2's fleet to its battle won): [ALSO_FROM, ALSO_UNTIL). */
+        const val ALSO_FROM = 170
+        const val ALSO_UNTIL = 205
+        const val UNLESS_ALSO = "unless_also = [{ varbit = \"$QUEST\", from = 170, until = 205 }]\n"
+        val TRAVEL_ALSO: String = TRAVEL.replace(UNLESS, UNLESS + UNLESS_ALSO)
 
         /** A boss with an icicles-like as_attack melee special and magic, and a slam after melee. */
         val AFTER_STYLE: String =
