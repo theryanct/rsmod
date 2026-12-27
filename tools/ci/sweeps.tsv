@@ -73,3 +73,4 @@ api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_(hybrid|at
 -	-	ZulrahStrictRouteTest	the boat from Zul-Andra to Zulrah, a real kill with each of her forms fought, her loot and the way back, in the world with every script; what it names leads to it
 -	-	KitBankTest	one of its cases is strict, in the world with every script; what it names leads to it
 -	-	StrictWalkLithkrenTest	Lithkren walked from the landing and back in the world with every script; what it names leads to it
+-	-	StrictWalkDs2LegsTest	Dragon Slayer II's charter, castle and whirlpool legs walked in the world with every script; what it names leads to it
