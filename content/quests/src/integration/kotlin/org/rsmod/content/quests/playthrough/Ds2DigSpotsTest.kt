@@ -89,6 +89,9 @@ class Ds2DigSpotsTest {
             playthrough(DRAGON_SLAYER_II, *KEY_SCRIPTS, InSearchOfTheMyreque::class) {
                 requirements()
                 completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                // The hellhound's kill shows the Stranger (InSearchOfTheMyrequeHooks.showStranger); a completed setup
+                // has no kill, and the login would set it at the next relog, which the strict check reads as a change.
+                setVarbit("thsfm_vanstrom_hide", 1)
                 for (rung in Ds2Picks.BRIDGE_RUNGS) setVarbit(rung, rungs)
                 setVarbit("ds2", DragonSlayerII.KEYS)
                 setVarbit("ds2_mory", Ds2Keys.ORB)

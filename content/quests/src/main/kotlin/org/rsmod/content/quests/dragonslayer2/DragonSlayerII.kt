@@ -219,7 +219,7 @@ constructor(
             )
 
         /** Off the rowboat on Lithkren's south-east shore, and back on Fossil Island's west coast. */
-        public val LITHKREN_LANDING: CoordGrid = CoordGrid(3580, 3972, 0) // Authored, unsourced: no Quest Helper or Wiki tile for it (flagged for the checker).
+        public val LITHKREN_LANDING: CoordGrid = CoordGrid(3583, 3973, 0) // The map's transport icon beside lithkren_rowboat (cache map); no Quest Helper or Wiki tile for it (flagged for the checker). The tile before, outside the fortress's low walls, had no way on foot to the courtyard.
         public val FOSSIL_LANDING: CoordGrid = CoordGrid(3660, 3849, 0) // Beside Quest Helper DragonSlayerII.java:759 (3659,3849,0); the exact tile is authored, off by 1 tiles (Manhattan).
 
         /** Inside the laboratory, north of its cave exit. */
