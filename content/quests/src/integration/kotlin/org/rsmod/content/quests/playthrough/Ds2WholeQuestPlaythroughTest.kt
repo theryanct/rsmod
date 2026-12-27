@@ -102,6 +102,9 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.AMIK
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LATHAS
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.BRUNDT
+import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
+import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
+import org.rsmod.content.quests.dragonslayer2.Ds2Battle
 
 /**
  * Dragon Slayer II played from its start, one chapter after another, in strict mode: every step walked to with the
@@ -494,6 +497,63 @@ class Ds2WholeQuestPlaythroughTest {
                 expectHeard("Hello, Bob.")
                 expectState(DragonSlayerII.TO_THE_FLEET)
                 relogValues("a world united")
+
+                // The voyage and the wreck: Camelot's teleport to the bank (the runes back, food for the wreck's three
+                // dragons out), a walk to Torfinn in Rellekka, Brundt's ship through its four rounds to the wreck, then
+                // the wreck's route across the three ships to Varrock's grand ship, each ship's dragon fought on the way in
+                // the kit already worn (ranged, the ward for the fire tiles).
+                camelotToSeers()
+                with(bank) {
+                    visit(
+                        SEERS_BOOTH,
+                        SEERS_BANK,
+                        "the voyage and the wreck: food for the wreck's dragons",
+                        radius = SEERS_BOOTH_RADIUS,
+                        carried = CARRIED_AFTER_VAULT,
+                        take = VORKATH_RUNES,
+                        leave = listOf(PENDANT_AFTER_FOUR),
+                        takeAfter = TO_WRECK,
+                        keepWorn = true,
+                    )
+                }
+                packCount("the voyage and the wreck")
+                // The voyage's and the battle's checkpoints: a login on Brundt's ship puts the player ashore by Torfinn, in
+                // the battle's squares on the wreck at 180-184 and on the grand ship's deck from 185.
+                expectLoginRelocation(Ds2VoyageHooks.SHIP_X, Ds2VoyageHooks.SHIP_Z, Ds2Ungael.RELLEKKA, "a logout on Brundt's ship", level = Ds2VoyageHooks.SHIP_LEVEL)
+                expectLoginRelocation(Ds2Battle.SQUARES_X, Ds2Battle.SQUARES_Z, Ds2VoyageHooks.WRECK, "the wreck is the battle's checkpoint (Ds2Battle)")
+                expectLoginRelocation(Ds2Battle.SQUARES_X, Ds2Battle.SQUARES_Z, Ds2Battle.GRAND_SHIP_DECK, "from 185 the grand ship's deck is (Ds2Battle)")
+                standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1))
+                talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
+                expectState(Ds2Voyage.VOYAGE)
+                expectNear(Ds2VoyageHooks.BOARD_AT, radius = 0, walkable = true)
+                timedRun("the voyage: a logout at sea puts the player ashore") {
+                    for (crate in VOYAGE_CRATES) {
+                        locNearPlayer(crate.first, op = "Take")
+                        expectCarrying(crate.second)
+                    }
+                    voyageRounds()
+                    expectHeard("I'll cover the rear.")
+                    expectState(Ds2Voyage.WRECKED)
+                    expectNear(Ds2VoyageHooks.WRECK, radius = 0, walkable = true)
+                }
+                relogValues("the wreck")
+                for (step in Ds2Battle.ROUTE) {
+                    val gate = Ds2Battle.GATE_STEPS.indexOf(step.index)
+                    if (gate in Ds2Battle.SHIPS.indices) {
+                        val ship = Ds2Battle.SHIPS[gate]
+                        worldNpc(Ds2WreckPlaythroughTest.DRAGONS[gate], ship.dragonAt)
+                        wreckCrossing(step)
+                        expectMessage(Ds2WreckPlaythroughTest.GATE_REFUSALS[gate])
+                        fightToDeath(Ds2WreckPlaythroughTest.DRAGONS[gate], CombatStats.END_GAME, at = ship.dragonAt, spawned = true, food = MAZE_FOOD)
+                        expectState(ship.kill)
+                        expectMessage(ship.killed)
+                    }
+                    wreckCrossing(step)
+                    expectNear(step.land, radius = 0, walkable = true)
+                }
+                expectState(Ds2Voyage.GRAND_SHIP)
+                expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0, walkable = true)
+                relogValues("Varrock's grand ship")
                 runReadings(started)
             }
         ) {
@@ -626,6 +686,46 @@ class Ds2WholeQuestPlaythroughTest {
             expectLevel(0)
             locOp("ds2_lithkren_surface_staircase_down", "Climb-down", near = LITHKREN_STAIRS_DOWN)
             expectNear(LITHKREN_DUNGEON, radius = 3)
+        }
+
+        /**
+         * Brundt's ship's four rounds, each part put right with the Wiki's item (Ds2VoyagePlaythroughTest's), the crates'
+         * paste and potions again before the rounds that use them; the last warrior healed ends the voyage at the wreck.
+         */
+        fun PlaythroughBuilder.voyageRounds() {
+            locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+            locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+            idle(Ds2VoyagePlaythroughTest.ROUND_TICKS)
+            locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
+            locNearPlayer("ds2_viking_ship_soldier_hurt", op = "Heal")
+            idle(Ds2VoyagePlaythroughTest.ROUND_TICKS)
+            for (round in 0 until 2) {
+                for (crate in VOYAGE_CRATES.filter { it.second in VOYAGE_RESTOCK }) {
+                    locNearPlayer(crate.first, op = "Take")
+                    expectCarrying(crate.second)
+                }
+                if (round == 0) {
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+                    locNearPlayer("ds2_viking_ship_soldier_hurt_m", op = "Heal")
+                    idle(Ds2VoyagePlaythroughTest.ROUND_TICKS)
+                }
+            }
+            locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
+            locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+            locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+            locOp("ds2_viking_ship_soldier_hurt", "Heal", near = Ds2VoyageHooks.ROUND_TILES.last().last(), radius = 0)
+        }
+
+        /** The wreck route's [step] by its op (the map's own ladders where the step is one), walked to by the engine. */
+        fun PlaythroughBuilder.wreckCrossing(step: Ds2Battle.Step) {
+            val loc =
+                when {
+                    step.kind != Ds2Battle.Kind.Ladder -> step.loc
+                    step.op == "Climb-up" -> Ds2WreckPlaythroughTest.MAP_LADDER_UP
+                    else -> Ds2WreckPlaythroughTest.MAP_LADDER_DOWN
+                }
+            locOp(loc, step.op, near = step.at, radius = 0)
         }
 
         /** The run's time and the heap so far, for the time limit and the 4096 MB heap. */
@@ -831,6 +931,23 @@ class Ds2WholeQuestPlaythroughTest {
          */
         val CARRIED_AFTER_VAULT: List<Pair<String, Int>> = VORKATH_RUNES + listOf(PENDANT_AFTER_FOUR to 1)
 
+        /**
+         * The wreck's food: 20 sharks for its three dragons (Ds2WreckPlaythroughTest's count). With the runes, 22 slots:
+         * the voyage's four crates need four free.
+         */
+        val TO_WRECK = listOf(MAZE_FOOD to 20)
+
+        /** Brundt's ship's crates and what each gives (Ds2VoyagePlaythroughTest's). */
+        val VOYAGE_CRATES =
+            listOf(
+                "ds2_viking_ship_hammers" to "hammer",
+                "ds2_viking_ship_water" to "ds2_water_container",
+                "ds2_viking_ship_paste" to "ds2_swamppaste",
+                "ds2_viking_ship_potions" to "ds2_potion",
+            )
+        /** The crates taken again before the third and fourth rounds (the paste and potions are used up). */
+        val VOYAGE_RESTOCK = setOf("ds2_swamppaste", "ds2_potion")
+
         /** The whirlpool in the lake above Baxtorian Falls (map), the shore tile north of it, its search radius. */
         val WHIRLPOOL = CoordGrid(2512, 3508, 0)
         val WHIRLPOOL_SHORE = CoordGrid(2512, 3511, 0)
@@ -884,7 +1001,7 @@ class Ds2WholeQuestPlaythroughTest {
         val BANK_STOCK: List<Pair<String, Int>> =
             (BOAT_KIT + TO_SOPHANEM + ROBERT_WORN.map { it to 1 } + TO_LUNAR_ISLE +
                 VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) } + VORKATH_PACK +
-                TO_TRISTAN + TO_CAMORRA + TO_KARAMJA + TO_FORGE)
+                TO_TRISTAN + TO_CAMORRA + TO_KARAMJA + TO_FORGE + TO_WRECK)
                 .groupBy({ it.first }, { it.second })
                 .map { (obj, counts) -> obj to counts.sum() + 1 } + POTION_LEFTOVERS + CUT_LEFTOVERS
 
