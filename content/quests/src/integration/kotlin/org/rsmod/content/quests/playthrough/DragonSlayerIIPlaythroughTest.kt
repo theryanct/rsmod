@@ -72,7 +72,11 @@ import org.rsmod.content.quests.playthrough.Ds2Chapters.lithkrenDoors
 import org.rsmod.content.quests.playthrough.Ds2Chapters.rowboatToLithkren
 import org.rsmod.content.quests.playthrough.Ds2Chapters.spawnAndMural
 import org.rsmod.content.quests.playthrough.Ds2Picks.cryptRiddle
-import org.rsmod.content.quests.playthrough.Ds2Picks.tristanDig
+import org.rsmod.content.quests.playthrough.Ds2Chapters.avaInstructions
+import org.rsmod.content.quests.playthrough.Ds2Chapters.avaOrb
+import org.rsmod.content.quests.playthrough.Ds2Chapters.reldoAndCensus
+import org.rsmod.content.quests.playthrough.Ds2Chapters.sarahCorvo
+import org.rsmod.content.quests.playthrough.Ds2Chapters.tristanPiece
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -300,42 +304,20 @@ class DragonSlayerIIPlaythroughTest {
                 requirements()
                 setVarbit("ds2", DragonSlayerII.KEYS)
 
-                talk("reldo_normal", at = RELDO, options = listOf("Ask about Tristan."))
-                expectHeard("It's red if I remember right.")
-                expectVarbit("ds2_mory", Ds2Keys.RELDO)
-                locOp("ds2_varrock_bookcase", "Search", near = BOOKCASE, expectDialogue = true)
-                expectHeard("You find an interesting looking book.")
-                expectCarrying("ds2_tristan_book")
-                talk("reldo_normal", at = RELDO, options = listOf("Ask about Tristan."))
-                expectHeard("Perhaps you'll find what you're looking for")
-                expectNotCarrying("ds2_tristan_book")
-                expectVarbit("ds2_mory", Ds2Keys.RELDO_READ)
-
+                reldoAndCensus()
                 give("amulet_of_ghostspeak")
                 wear("amulet_of_ghostspeak")
-                talk("sarah_corvo", at = SARAH)
-                expectHeard("Time for me to visit Draynor Manor.")
-                expectVarbit("ds2_mory", Ds2Keys.SARAH)
-
-                talk("anma_assistant", at = AVA, options = listOf("I need your help with a key piece."))
-                expectHeard("Use a glassblowing pipe to craft a glass orb")
-                expectVarbit("ds2_mory", Ds2Keys.AVA)
+                sarahCorvo()
+                avaInstructions()
                 give("glassblowingpipe")
                 give("dragonstone")
                 give("molten_glass", 2)
-                useOnHeld("glassblowingpipe", "dragonstone")
-                expectCarrying("ds2_orb_inert")
-                talk("anma_assistant", at = AVA, options = listOf("I need your help with a key piece."))
-                expectHeard("Ava gives you the finished locator orb.")
-                expectCarrying("ds2_orb")
-                expectVarbit("ds2_mory", Ds2Keys.ORB)
+                avaOrb()
 
                 // Mort Myre: the piece where the game picked it (a random pick), found by the orb.
                 standAt(Ds2Picks.SWAMP_INSIDE, teleport = true)
                 give("spade")
-                tristanDig({ checkNotNull(world) }, mapLocs, collision)
-                expectCarrying("dragonkin_key_mory")
-                expectVarbit("ds2_mory", Ds2Keys.PIECE)
+                tristanPiece({ checkNotNull(world) }, mapLocs, collision)
             }
         ) {
             world = this
@@ -536,6 +518,27 @@ class DragonSlayerIIPlaythroughTest {
                 idle(2)
                 talk("growncat", at = SPHINX.translate(0, -2), options = listOf("How old are you now?"), scripted = true, closeAt = CloseAt.AfterPages(2))
                 expectHeard("I'm not too old, and not too young. In fact I think I'm just right.")
+            }
+        )
+
+    /**
+     * The Oneiromancer with a full pack: her line, no vial, the stage kept, so the player can come back (Ds2Dream's
+     * talkLunarIsle). With a slot freed, the vial and the potion stage.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii the oneiromancer keeps the vial for a full pack until there is room`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.ONEIROMANCER)
+                give("lunar_seal_of_passage")
+                give(FILLER, FULL_PACK - 1)
+                talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Speak about Dragon Slayer II", "No thanks."))
+                expectHeard("You'll need to make some room in your inventory for this vial. Come back to me when you have.")
+                expectNotCarrying("dream_vial_empty")
+                expectState(DragonSlayerII.ONEIROMANCER)
+                heldOp(FILLER, "Drop")
+                oneiromancer()
             }
         )
 
@@ -1195,6 +1198,9 @@ class DragonSlayerIIPlaythroughTest {
         val PIECE_SCRIPTS = KEY_SCRIPTS + arrayOf(Ds2Crypt::class, Ds2Maze::class)
         /** The forge, the vault and A World United (the forge to the fleet). */
         val FLEET_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class, Ds2Vault::class, Ds2Leaders::class)
+        /** A pack's slots, and what fills them (one log a slot). */
+        const val FULL_PACK = 28
+        const val FILLER = "logs"
         val RELDO = CoordGrid(3209, 3492, 0) // Quest Helper
         val BOOKCASE = CoordGrid(3211, 3495, 0) // Wiki
         val SARAH = CoordGrid(3675, 3469, 0) // infobox spawn

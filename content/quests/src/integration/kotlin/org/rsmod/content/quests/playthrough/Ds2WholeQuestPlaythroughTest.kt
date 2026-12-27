@@ -43,6 +43,11 @@ import org.rsmod.content.quests.playthrough.Ds2Chapters.brundtToUngael
 import org.rsmod.content.quests.playthrough.Ds2Chapters.questVorkath
 import org.rsmod.content.quests.playthrough.Ds2Chapters.ungaelLab
 import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
+import org.rsmod.content.quests.playthrough.Ds2Chapters.avaInstructions
+import org.rsmod.content.quests.playthrough.Ds2Chapters.avaOrb
+import org.rsmod.content.quests.playthrough.Ds2Chapters.reldoAndCensus
+import org.rsmod.content.quests.playthrough.Ds2Chapters.sarahCorvo
+import org.rsmod.content.quests.playthrough.Ds2Chapters.tristanPiece
 import org.rsmod.content.quests.playthrough.Ds2Chapters.boatsToLunarIsle
 import org.rsmod.content.quests.playthrough.Ds2Chapters.bobAtCatherby
 import org.rsmod.content.quests.playthrough.Ds2Chapters.bobsMemories
@@ -237,20 +242,64 @@ class Ds2WholeQuestPlaythroughTest {
                         take = VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) },
                         toWear = VORKATH_WORN,
                         leave = CARRIED_AFTER_LUNAR.map { it.first },
-                        takeAfter = VORKATH_PACK,
                     )
+                    // The kit kept on: the runes first (slots 0 and 1, which no fight empties), then the pack. The lab's
+                    // three finds then come after the runes whatever the fight ate, so the next visit knows their order.
                     visit(
                         SEERS_BOOTH,
                         SEERS_BANK,
-                        "Crumble Undead's air runes, the kit kept on",
+                        "the teleport runes and the Vorkath pack, the kit kept on",
                         radius = SEERS_BOOTH_RADIUS,
-                        take = listOf(RUNES.first { it.first == "airrune" }),
+                        take = VORKATH_RUNES,
+                        takeAfter = VORKATH_PACK,
                         keepWorn = true,
                     )
+                }
+                server("the pack for Ungael leaves room for the lab's finds") { player ->
+                    val free = player.inv.indices.count { player.inv[it] == null }
+                    println("pack count, Ungael: ${player.inv.indices.size - free} slots used, $free free")
+                    check(free >= LAB_FINDS) { "only $free free slots for the lab's $LAB_FINDS finds" }
                 }
                 brundtToUngael(staged = false)
                 questVorkath({ checkNotNull(world) }, floor, crumble, staged = false)
                 ungaelLab(staged = false)
+
+                // Tristan's key piece: Camelot's teleport to the bank (the Vorkath kit and the lab's finds in; the amulet of
+                // ghostspeak, the orb's makings, the spade, the barrier's ecto-tokens and Varrock's fire rune out). Varrock's
+                // teleport to Reldo, a walk through Paterdomus to Sarah in Port Phasmatys, Varrock's teleport and a walk
+                // to Ava in Draynor Manor, Varrock's teleport and a walk to Mort Myre's gate, and the dig.
+                camelotToSeers()
+                with(bank) {
+                    visit(
+                        SEERS_BOOTH,
+                        SEERS_BANK,
+                        "Tristan's piece: the amulet, the orb's makings and the spade",
+                        radius = SEERS_BOOTH_RADIUS,
+                        carried = CARRIED_AFTER_UNGAEL,
+                        take = TO_TRISTAN + VORKATH_RUNES,
+                        leave = LEFT_AFTER_UNGAEL,
+                    )
+                }
+                packCount("Tristan's piece")
+                wear(GHOSTSPEAK)
+                varrockTeleport()
+                reldoAndCensus()
+                sarahCorvo()
+                varrockTeleport()
+                avaInstructions()
+                avaOrb()
+                varrockTeleport()
+                locOp(
+                    SWAMP_GATE,
+                    "Open",
+                    near = SWAMP_GATE_AT,
+                    radius = 1,
+                    options = listOf("Enter the swamp."),
+                    expectDialogue = true,
+                    side = Side.North,
+                )
+                expectNear(Ds2Picks.SWAMP_INSIDE, radius = 0, walkable = true)
+                tristanPiece({ checkNotNull(world) }, mapLocs, collision)
 
                 runReadings(started)
             }
@@ -338,6 +387,21 @@ class Ds2WholeQuestPlaythroughTest {
             expectNear(FOSSIL_PENDANT, radius = PENDANT_RADIUS)
         }
 
+        /** Varrock's teleport from carried runes (1 law, 3 air, 1 fire), and its landing. */
+        fun PlaythroughBuilder.varrockTeleport() {
+            ifButton("magic_spellbook:varrock_teleport")
+            idle(TELEPORT_TICKS)
+            expectNear(VARROCK_LANDING, radius = 2)
+        }
+
+        /** The pack as it leaves a bank, slot by slot used and free, for the run's log. */
+        fun PlaythroughBuilder.packCount(leg: String) {
+            server("pack count, $leg") { player ->
+                val free = player.inv.indices.count { player.inv[it] == null }
+                println("pack count, $leg: ${player.inv.indices.count() - free} slots used, $free free")
+            }
+        }
+
         /** The run's time and the heap so far, for the time limit and the 4096 MB heap. */
         fun PlaythroughBuilder.runReadings(started: Long) {
             server("the run's time and heap") { _ ->
@@ -408,13 +472,65 @@ class Ds2WholeQuestPlaythroughTest {
             VorkathStrictRouteTest.GEAR.let { g -> g.armour + g.weapon + checkNotNull(g.ammo) }
 
         /**
-         * Packed with the kit on (VorkathStrictRouteTest.KIT): its food and the set's, prayer potions, anti-venoms, the
-         * antifire, and Crumble Undead's earth and chaos runes. The air runes are the teleport runes' (one slot is left
-         * for them): no cast takes runes while infinite runes are on.
+         * Camelot's teleport runes, taken back from the bank for Ungael: the air runes are Crumble Undead's too (no cast
+         * takes runes while infinite runes are on), the law runes are for the teleport off the island.
          */
+        val VORKATH_RUNES = listOf(RUNES.first { it.first == "airrune" }, RUNES.first { it.first == "lawrune" })
+
+        /**
+         * Packed with the kit on (VorkathStrictRouteTest.KIT): food, prayer potions, anti-venoms, the antifire, and
+         * Crumble Undead's earth and chaos runes. With [VORKATH_RUNES] that is [VORKATH_FOOD] + 10 = 25 slots, so the
+         * lab's notes, key piece and cavern key fit even if he eats nothing.
+         */
+        /**
+         * Into the bank after Ungael, in pack order: the teleport runes in slots 0 and 1, then the lab's finds in the order
+         * found (the notes, then the chest's key piece and cavern key). The Vorkath kit, what is left of the pack and its
+         * potions' smaller doses and vials are stock.
+         */
+        val CARRIED_AFTER_UNGAEL: List<Pair<String, Int>> =
+            VORKATH_RUNES + listOf("ds2_ungael_notes_1" to 1, "dragonkin_key_frem" to 1, "ancient_cavern_key" to 1)
+        val LEFT_AFTER_UNGAEL = listOf("ds2_ungael_notes_1", "dragonkin_key_frem", "ancient_cavern_key")
+
+        /** Morytania's ghosts are heard with it worn (Sarah Corvo); taken from the bank. */
+        const val GHOSTSPEAK = "amulet_of_ghostspeak"
+
+        /**
+         * Tristan's piece: the amulet, Ava's orb makings (a glassblowing pipe, a dragonstone, 2 molten glass), the spade,
+         * Port Phasmatys's toll (2 ecto-tokens; leaving is free) and Varrock's fire rune. With the runes taken back that
+         * is 12 slots.
+         */
+        val TO_TRISTAN =
+            listOf(
+                GHOSTSPEAK to 1,
+                "glassblowingpipe" to 1,
+                "dragonstone" to 1,
+                "molten_glass" to 2,
+                "spade" to 1,
+                "ectotoken" to 2,
+                "firerune" to 1,
+            )
+        val VARROCK_LANDING = CoordGrid(3213, 3424, 0)
+        /** Mort Myre's gate from Canifis's side (NatureSpirit.swampGate; PostQuestPassagesTest). */
+        const val SWAMP_GATE = "mortmyre_metalgateclosed_l"
+        val SWAMP_GATE_AT = CoordGrid(3444, 3458, 0)
+
+        /** One fewer than the route kit's 16 (VorkathStrictRouteTest.KIT), for the lab's third find. */
+        const val VORKATH_FOOD = 15
+
+        /** The lab's three finds: the notes, the key piece and the ancient cavern key. */
+        const val LAB_FINDS = 3
+
+        /**
+         * What a fight leaves of the pack's potions, stocked so it stacks onto slots already there (KitBank): every
+         * smaller dose and the empty vial, each never taken.
+         */
+        val POTION_LEFTOVERS: List<Pair<String, Int>> =
+            ((1..3).flatMap { listOf("${it}doseprayerrestore", "${VorkathStrictRouteTest.VENOM_CURE}$it", "${it}dose4antidragon") } +
+                "vial_empty").map { it to 2 }
+
         val VORKATH_PACK: List<Pair<String, Int>> =
             listOf(
-                VorkathStrictRouteTest.GEAR.food to VorkathStrictRouteTest.KIT.food + CombatGear.FOOD,
+                VorkathStrictRouteTest.GEAR.food to VORKATH_FOOD,
                 "4doseprayerrestore" to VorkathStrictRouteTest.KIT.restores,
                 VorkathStrictRouteTest.VENOM_CURE + "4" to VorkathStrictRouteTest.VENOM_CURE_POTIONS,
                 VorkathStrictRouteTest.ANTIFIRE to VorkathStrictRouteTest.ANTIFIRES,
@@ -426,9 +542,10 @@ class Ds2WholeQuestPlaythroughTest {
          */
         val BANK_STOCK: List<Pair<String, Int>> =
             (BOAT_KIT + TO_SOPHANEM + ROBERT_WORN.map { it to 1 } + TO_LUNAR_ISLE +
-                VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) } + VORKATH_PACK)
+                VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) } + VORKATH_PACK +
+                TO_TRISTAN)
                 .groupBy({ it.first }, { it.second })
-                .map { (obj, counts) -> obj to counts.sum() + 1 }
+                .map { (obj, counts) -> obj to counts.sum() + 1 } + POTION_LEFTOVERS
 
         /**
          * What the player carries into Seers' bank after chapter 2, in pack order and then worn: the fare is paid, the

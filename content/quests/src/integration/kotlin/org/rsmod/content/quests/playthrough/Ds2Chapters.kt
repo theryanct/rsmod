@@ -4,6 +4,7 @@ import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.Ds2Dream
+import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.map.CoordGrid
@@ -56,7 +57,12 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TORFINN
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.UNGAEL_ENTER
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.UNGAEL_LAB_DOOR
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.AVA
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.BOOKCASE
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.RELDO
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.SARAH
 import org.rsmod.content.quests.playthrough.Ds2Picks.fossilMap
+import org.rsmod.content.quests.playthrough.Ds2Picks.tristanDig
 
 /**
  * Dragon Slayer II's chapter steps, from where each part starts to where it ends: shared by the chapter tests in
@@ -469,6 +475,51 @@ internal object Ds2Chapters {
         expectCarrying("ancient_cavern_key")
         expectVarbit("ds2_frem", Ds2Ungael.PIECE)
         expectState(DragonSlayerII.KEYS + 1)
+    }
+
+    /** Tristan's piece, first steps: Reldo in Varrock's palace library, the census bookcase, Reldo again. */
+    fun PlaythroughBuilder.reldoAndCensus() {
+        talk("reldo_normal", at = RELDO, options = listOf("Ask about Tristan."))
+        expectHeard("It's red if I remember right.")
+        expectVarbit("ds2_mory", Ds2Keys.RELDO)
+        locOp("ds2_varrock_bookcase", "Search", near = BOOKCASE, expectDialogue = true)
+        expectHeard("You find an interesting looking book.")
+        expectCarrying("ds2_tristan_book")
+        talk("reldo_normal", at = RELDO, options = listOf("Ask about Tristan."))
+        expectHeard("Perhaps you'll find what you're looking for")
+        expectNotCarrying("ds2_tristan_book")
+        expectVarbit("ds2_mory", Ds2Keys.RELDO_READ)
+    }
+
+    /** Sarah Corvo in Port Phasmatys, with the amulet of ghostspeak worn. */
+    fun PlaythroughBuilder.sarahCorvo() {
+        talk("sarah_corvo", at = SARAH)
+        expectHeard("Time for me to visit Draynor Manor.")
+        expectVarbit("ds2_mory", Ds2Keys.SARAH)
+    }
+
+    /** Ava in Draynor Manor: her instructions, then the orb blown from the dragonstone and handed over. */
+    fun PlaythroughBuilder.avaInstructions() {
+        talk("anma_assistant", at = AVA, options = listOf("I need your help with a key piece."))
+        expectHeard("Use a glassblowing pipe to craft a glass orb")
+        expectVarbit("ds2_mory", Ds2Keys.AVA)
+    }
+
+    /** The orb blown (the pipe on the dragonstone, the molten glass carried) and finished by Ava. */
+    fun PlaythroughBuilder.avaOrb() {
+        useOnHeld("glassblowingpipe", "dragonstone")
+        expectCarrying("ds2_orb_inert")
+        talk("anma_assistant", at = AVA, options = listOf("I need your help with a key piece."))
+        expectHeard("Ava gives you the finished locator orb.")
+        expectCarrying("ds2_orb")
+        expectVarbit("ds2_mory", Ds2Keys.ORB)
+    }
+
+    /** Tristan's dig, with the spade carried and the player inside the swamp: the piece where the game picked it. */
+    fun PlaythroughBuilder.tristanPiece(world: () -> GameTestScope, mapLocs: LocRegistry?, flags: CollisionFlagMap) {
+        tristanDig(world, mapLocs, flags)
+        expectCarrying("dragonkin_key_mory")
+        expectVarbit("ds2_mory", Ds2Keys.PIECE)
     }
 
     /** The Spawn's weapon: a whip, behind no quest (a dragon scimitar wants Monkey Madness I). */
