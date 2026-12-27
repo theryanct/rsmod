@@ -2291,6 +2291,8 @@ do = ["set_state:200"]
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).
 lines = ["5 Quest Points", "80,000 Smithing experience", "60,000 Mining experience", "50,000 Agility experience", "50,000 Thieving experience", "Access to the Myths' Guild"]
+# Wiki Rewards' {{SCP}} lines, paid once by the ending (Alec's "Finishing up": `complete`) and by ::questcomplete.
+xp = [{ stat = "smithing", amount = 80000 }, { stat = "mining", amount = 60000 }, { stat = "agility", amount = 50000 }, { stat = "thieving", amount = 50000 }]
 
 [test]
 start = [2918, 3146, 0]
