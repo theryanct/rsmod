@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Test
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.banks.BankBooth
@@ -21,10 +22,15 @@ class KitBankTest {
     @Test
     fun GameTestState.`a kit swap at a booth by the bank's own buttons, and the items left come back`() {
         var world: GameTestScope? = null
-        val bank = KitBank(STOCK) { checkNotNull(world) }
+        val bank = KitBank(STOCK, cacheTypes.invs[invs.bank]) { checkNotNull(world) }
         val kit = Ds2WreckPlaythroughTest.GEAR
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, BankBooth::class, BankOpenScript::class, BankInvScript::class) {
+                // The bank's worn-bonus panel reads the weapon's attack style (WeaponAttackStylesScript): the game's
+                // combat scripts, as in the world.
+                combat = true
+                // The kit's levels, so the bank's Wear/Wield takes it (HeldEquipOp checks each piece's requirement).
+                setCombatStats(kit.stats)
                 with(bank) { stockBank() }
                 standAt(SEERS_BANK, teleport = true)
                 give("coins", COINS)
@@ -36,9 +42,10 @@ class KitBankTest {
                         "the kit in, the two others left",
                         radius = BOOTH_RADIUS,
                         carried = listOf("coins" to COINS, GalvekFightTest.RANGING_POTION to 1),
-                        take = (kit.armour + kit.weapon).map { it to 1 } + listOf(kit.food to FOOD),
+                        take = (kit.armour + kit.weapon).map { it to 1 },
                         toWear = kit.armour + kit.weapon,
                         leave = listOf("coins", GalvekFightTest.RANGING_POTION),
+                        takeAfter = listOf(kit.food to FOOD),
                     )
                 }
                 expectNotCarrying("coins")

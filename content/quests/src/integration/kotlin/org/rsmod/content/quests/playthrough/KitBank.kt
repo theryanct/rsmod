@@ -1,9 +1,10 @@
 package org.rsmod.content.quests.playthrough
 
-import org.rsmod.api.config.refs.invs
+import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.inv.UnpackedInvType
 import org.rsmod.map.CoordGrid
 
 /**
@@ -22,10 +23,21 @@ import org.rsmod.map.CoordGrid
  *   carries anything else, or in another order, before a button is clicked.
  * - Withdrawals are 1, 5 and 10 clicks (bankmain:items ops 2, 3 and 4), stock first. Quest items are taken back in
  *   whole, from the last slot to the first, so an emptied slot never moves a slot still to be clicked.
+ * - Gear goes on with the bank still open, by the bank inventory's own Wear/Wield (bankside:items op 9,
+ *   BankInvScript.clickBanksideExtraOp). A visit that wears gear takes only that gear, one slot each (a stack of ammo
+ *   is one), into the inventory it has just emptied, so the n-th piece taken is in slot n; wearing one empties only
+ *   its own slot.
+ * - The bank inventory exists once the bank is first used (BankOpenScript's getOrPut); the stocking makes it the same
+ *   way.
  *
  * Every stock line prints as "granted (bank)", and every click as a "bank:" line.
  */
-internal class KitBank(stock: List<Pair<String, Int>>, private val world: () -> GameTestScope) {
+internal class KitBank(
+    stock: List<Pair<String, Int>>,
+    /** The bank's inv type (`cacheTypes.invs[invs.bank]`): the scope doesn't offer the inv types. */
+    private val bankType: UnpackedInvType,
+    private val world: () -> GameTestScope,
+) {
     private val stock: List<Pair<String, Int>> = stock.toList()
 
     /** The bank's slots, in order: the stock, then the quest items it holds now. */
@@ -49,6 +61,9 @@ internal class KitBank(stock: List<Pair<String, Int>>, private val world: () -> 
 
     /** The setup's one stocking, before stage 0: each item to its slot, in order, each printed as granted. */
     fun PlaythroughBuilder.stockBank() {
+        // The main tab's size, as the bank keeps it (BankTab.Main, bank_tab_main): its slots are the stock's, so a
+        // deposit of something new lands after them, not at slot 0.
+        setVarbit(MAIN_TAB_SIZE, stock.size)
         server("the bank stocked once, with ordinary supplies only") { player ->
             val bank = bankOf(player)
             check(bank.indices.all { bank[it] == null }) { "the bank isn't a new account's: it holds something already" }
@@ -64,6 +79,7 @@ internal class KitBank(stock: List<Pair<String, Int>>, private val world: () -> 
      * One visit at [booth] (loc name) by [near]: everything in, then [take] out (stock items or quest items held), then
      * [toWear] put on. [carried] is what the player brings that isn't stock, in inventory order and then worn order, each
      * with its count. After the visit, [carried] is either taken back or listed in [leave], so nothing goes missing.
+     * [takeAfter]: more stock, withdrawn once [toWear] is on (a kit that fills the inventory only once its gear is worn).
      */
     fun PlaythroughBuilder.visit(
         booth: String,
@@ -74,6 +90,7 @@ internal class KitBank(stock: List<Pair<String, Int>>, private val world: () -> 
         take: List<Pair<String, Int>>,
         toWear: List<String> = emptyList(),
         leave: List<String> = emptyList(),
+        takeAfter: List<Pair<String, Int>> = emptyList(),
     ) {
         val stockNames = stock.map { it.first }.toSet()
         val carriedNames = carried.map { it.first }
@@ -86,8 +103,18 @@ internal class KitBank(stock: List<Pair<String, Int>>, private val world: () -> 
         val missing = carriedNames.filter { n -> takenQuest.none { it.first == n } && n !in leave }
         check(missing.isEmpty()) { "$why: carried but neither taken back nor left: $missing" }
         val takeStock = take.filter { it.first in stockNames }
-        for ((name, count) in takeStock) {
+        // After the gear is on: stock only, none of it taken or worn before (its carried count is its own).
+        val before = take.map { it.first } + toWear
+        check(takeAfter.all { it.first in stockNames && it.first !in before }) { "$why: takeAfter is other stock: $takeAfter" }
+        for ((name, count) in takeStock + takeAfter) {
             check(count <= checkNotNull(takeable[name])) { "$why: $count x $name would take the spare" }
+            // What comes back later (a fight's leftovers) isn't known here: a later visit counts on none of it.
+            takeable[name] = checkNotNull(takeable[name]) - count
+        }
+        // Worn from the bank inventory by slot: then [take] is the gear alone, in [toWear]'s order, so piece n is slot n.
+        if (toWear.isNotEmpty()) {
+            check(take.map { it.first } == toWear) { "$why: a visit that wears gear takes only it, in its order: $take, $toWear" }
+            check(takenQuest.isEmpty()) { "$why: quest items with gear to wear: $takenQuest" }
         }
 
         println("bank: visit '$why' at $booth by $near; stock order ${stock.map { it.first }}")
@@ -103,6 +130,11 @@ internal class KitBank(stock: List<Pair<String, Int>>, private val world: () -> 
             }
         }
         locOp(booth, "Bank", near = near, radius = radius)
+        server("bank, $why: the booth opened the bank", keepModal = true) { player ->
+            check(player.ui.containsModal(interfaces.bank_main)) {
+                "bank, $why: $booth's Bank op opened no bank (modals ${player.ui.modals}); a script error is in the test's system-out (SCRIPT_ERROR)"
+            }
+        }
         click("bankmain:depositinv", why)
         click("bankmain:depositworn", why)
         // What went in: stock onto its own slots, quest items after the last slot, in deposit order.
@@ -110,7 +142,7 @@ internal class KitBank(stock: List<Pair<String, Int>>, private val world: () -> 
             if (name !in held) slots += name
             held[name] = (held[name] ?: 0) + count
         }
-        val have = HashMap<String, Int>()
+        val have = LinkedHashMap<String, Int>()
         for ((name, count) in takeStock) withdraw(name, count, why, have)
         // Quest items last, from the highest slot down: an emptied slot moves only those after it, already taken.
         for ((name, count) in takenQuest.sortedByDescending { slots.indexOf(it.first) }) {
@@ -118,7 +150,9 @@ internal class KitBank(stock: List<Pair<String, Int>>, private val world: () -> 
             slots.remove(name)
             held.remove(name)
         }
-        for (name in toWear) wear(name)
+        // The bank inventory's Wear/Wield, the bank still open; each piece in its own slot (see the class comment).
+        for ((slot, name) in toWear.withIndex()) click("bankside:items", why, sub = slot, op = BANKSIDE_WEAR, obj = name)
+        for ((name, count) in takeAfter) withdraw(name, count, why, have)
         val worn = toWear.toSet()
         server("bank, $why: the whole kit is there") { player ->
             for ((name, count) in have) {
@@ -138,6 +172,9 @@ internal class KitBank(stock: List<Pair<String, Int>>, private val world: () -> 
             }
         }
     }
+
+    /** The bank inventory, made on first use as the game makes it (BankOpenScript: invMap.getOrPut). */
+    private fun bankOf(player: Player) = player.invMap.getOrPut(bankType)
 
     private fun PlaythroughBuilder.click(component: String, why: String, sub: Int = -1, op: Int = 1, obj: String? = null) {
         println("bank: $why: click $component${if (sub >= 0) " slot $sub op $op ($obj)" else ""}")
@@ -161,7 +198,12 @@ internal class KitBank(stock: List<Pair<String, Int>>, private val world: () -> 
         /** bankmain:items: op 4 takes 10, op 3 takes 5, op 2 takes 1 (BankInvScript.mainInvWithdraw). */
         val WITHDRAW = listOf(4 to 10, 3 to 5, 2 to 1)
 
-        fun bankOf(player: Player) = player.invMap.values.first { it.type.id == invs.bank.id }
+        /** bankside:items op 9: an item's extra op, Wear or Wield for gear (BankInvScript.clickBanksideExtraOp). */
+        const val BANKSIDE_WEAR = 9
+
+        /** BankVarBits.tab_size_main. */
+        const val MAIN_TAB_SIZE = "bank_tab_main"
+
 
         /** Neighbouring entries of one obj as one (a stack carried in two slots deposits into one). */
         fun merged(list: List<Pair<Int, Int>>): List<Pair<Int, Int>> {

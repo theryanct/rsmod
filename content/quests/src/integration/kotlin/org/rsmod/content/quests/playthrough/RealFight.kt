@@ -107,6 +107,11 @@ internal class RealFight(
     private val prayNow: (String) -> String = { it },
     /** Opt-in: brews drunk before [food] is eaten, and super restores between them ([Brews]); null: food only. */
     private val brews: Brews? = null,
+    /**
+     * Opt-in: another potion's dose due now (an antifire, an antipoison, a boost), drunk by the same click at a tick no
+     * bite or dose of this fight's holds up (the 3 ticks between doses are shared); null from it: none due.
+     */
+    private val potions: (() -> String?)? = null,
     /** What led up to it, for a failure (last: callers pass it as a trailing lambda). */
     private val story: () -> String = { "" },
 ) {
@@ -236,6 +241,13 @@ internal class RealFight(
                     busyUntil = ticks + BUSY
                 }
             }
+            if (potions != null && ticks >= busyUntil) {
+                val dose = potions.invoke()
+                if (dose != null) {
+                    held(dose, "Drink")
+                    busyUntil = ticks + BUSY
+                }
+            }
             if (!reacting && npc.isSlotAssigned && npc.hitpoints > 0 && player.interaction == null && !player.isDelayed) attack(npc)
         }
         check(over(npc)) { "he left: ${state()}" }
@@ -250,6 +262,8 @@ internal class RealFight(
             if (potion != null) {
                 held(potion, "Drink")
                 doses++
+                // A super restore for prayer brings the other stats back too: counted as one ([restored]).
+                if (brews != null && potion in brews.doses(brews.restore)) restored++
                 busyUntil = ticks + BUSY
             }
         }
