@@ -47,8 +47,10 @@ tools/quests/transcript_to_dialogue.py), Quest Helper's stage values, the cache'
 - PmCamp.kt: the supply crates (menu + three direct ops, the Transcript's boxes), grub sapling (0.05 x Hunter),
   pestle on grub, river fishing spot with a big net (3 Fishing), knife on bream / raw lizard, the lizard rock trap
   and bush (trap varbits pmoon_lizard_trap_set_1..3; the raw lizard dropped on the trap's tile, 0.9 x Hunter up to 90).
-- Left out: extra catches at higher levels; the bream's net alignment; the Herblore crate's "too recently" wait; the
-  lizard's walk to the trap; the fizzle when leaving (the teleboxes' chapter). Messages outside the Transcript are
+- Left out (manager OK): the bream's net alignment; the lizard's walk to the trap. Left out because the Wiki gives
+  no numbers (manager: build to the Wiki's levels/ticks if it gives them, else leave out, marked Simplified): the
+  extra grub / double bream / two or three lizards, the Herblore crate's "too recently" wait. The fizzle when
+  leaving comes with the teleboxes' chapter. Messages outside the Transcript are
   authored and marked.
 - Eyatlalli: spawn in the quests' npcs.toml (1445,9639,1), Talk-to forwarded from the base; the spec's hand-in places
   each item at the line after its box, resumes by `from`, and the "after placing" sections cover lost items.

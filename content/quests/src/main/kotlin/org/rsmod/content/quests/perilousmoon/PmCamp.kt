@@ -36,10 +36,14 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   into the set trap of its group, the raw moss lizard lands on the trap's tile; a knife on it for the tail.
  * Before the cavern's camp is built, the rocks, saplings, fishing spot and bushes refuse with the Wiki's line.
  *
- * Simplified (authored, noted in PERILOUS_MOONS_WIP.md): one grub, one bream, one lizard each time (the Wiki's extra
- * catches at higher levels are left out); the bream's net-alignment is left out (the net catches after a short wait);
- * the Herblore crate's "too recently" wait is left out; the rope stays with the player; the lizard's own walk to the
- * trap is not shown. Authored lines are marked where they are used.
+ * Simplified (noted in PERILOUS_MOONS_WIP.md):
+ * - One grub, one bream, one lizard each time. The Wiki has the extra catches ("Your hunting knowledge allows you to
+ *   find an extra grub.", a bream double catch, two or three lizards) but gives no level or chance for any of them
+ *   (Moss Lizard is marked incomplete on exactly that), so they are left out rather than guessed.
+ * - The Herblore crate's "took herblore supplies too recently" refusal is left out: the Wiki gives no wait for it.
+ * - The bream's net alignment is left out (the net catches after a short wait); the lizard's own walk to the trap is
+ *   not shown; the rope stays with the player.
+ * Authored lines are marked where they are used.
  */
 @Singleton
 class PmCamp
@@ -105,6 +109,7 @@ constructor(private val locTypes: LocTypeList, private val objRepo: ObjRepositor
         val tookSecond: String,
     )
 
+    /** Simplified: no "too recently" refusal; the Wiki gives no wait for it. */
     private suspend fun ProtectedAccess.takeHerblore() {
         val pestle = !carries(PmObjs.pestle)
         if (inv.freeSpace() == 0) return mesbox("You don't have enough room to take everything you need from the crates. You need one free space.")
@@ -140,6 +145,7 @@ constructor(private val locTypes: LocTypeList, private val objRepo: ObjRepositor
         return false
     }
 
+    /** Simplified: always one grub; the Wiki's extra grub has no level or chance given. */
     private suspend fun ProtectedAccess.collectGrub(at: CoordGrid) {
         if (!campBuilt(at) || !roomFor()) return
         delay(GATHER_TICKS)
@@ -148,6 +154,7 @@ constructor(private val locTypes: LocTypeList, private val objRepo: ObjRepositor
         mes("You collect a moonlight grub.") // Authored (not Wiki).
     }
 
+    /** Simplified: always one bream, no net alignment; the Wiki's double catch has no level or chance given. */
     private suspend fun ProtectedAccess.fishBream(at: CoordGrid) {
         if (!campBuilt(at)) return
         if (!carries(PmObjs.big_net)) return mes("You need a big net to fish here.") // Authored (not Wiki).
@@ -171,6 +178,7 @@ constructor(private val locTypes: LocTypeList, private val objRepo: ObjRepositor
         mes("You set a trap between the rocks.") // Authored (not Wiki).
     }
 
+    /** Simplified: always one lizard; the Wiki gives no level or chance for two or three (its page is incomplete). */
     private suspend fun ProtectedAccess.rustle(at: CoordGrid) {
         if (!campBuilt(at)) return
         val group = TRAPS.filter { it.group == groupOf(at) }
