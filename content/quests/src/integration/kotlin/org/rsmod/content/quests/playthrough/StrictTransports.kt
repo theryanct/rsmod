@@ -351,6 +351,9 @@ internal class TransportGraph(
         private val CARPET_LEGS =
             listOf(
                 CarpetLeg(Station.Shantay, Station.PollnivneachNorth, Station.PollnivneachNorth.optionText, "carpet Shantay Pass -> Pollnivneach"),
+                // The ride back (MagicCarpets.kt: PollnivneachNorth -> Shantay, 58 ticks; Wiki "Magic carpet"): without it
+                // the way home from Sophanem was the whole desert on foot (A Tail of Two Cats, after the Sphinx).
+                CarpetLeg(Station.PollnivneachNorth, Station.Shantay, Station.PollnivneachNorth.backOption, "carpet Pollnivneach -> Shantay Pass"),
                 CarpetLeg(Station.PollnivneachSouth, Station.Sophanem, Station.Sophanem.optionText, "carpet Pollnivneach -> Sophanem"),
                 CarpetLeg(Station.Sophanem, Station.PollnivneachSouth, Station.Sophanem.backOption, "carpet Sophanem -> Pollnivneach"),
             )

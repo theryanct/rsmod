@@ -63,6 +63,7 @@ api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_(hybrid|at
 -	-	StrictWalkHazeelCultTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkLegendsCaveExitTest	one cave exit in the world with every script; what it names leads to it
 -	-	StrictWalkLegendsViyeldiTest	Legends' Quest's six crossings down the Viyeldi caves walked in the world with every script, and each crossed both ways; what it names leads to it
+-	-	StrictWalkDesertCarpetsTest	The Shantay Pass and the desert carpets (to Sophanem and home) walked in the world with every script; what it names leads to it
 -	-	WildernessDitchWarningTest	one screen in the world with every script; what it names leads to it
 -	-	StrictWalkHauntedMineTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkLostTribeHamTest	one walk in the world with every script; what it names leads to it

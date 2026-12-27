@@ -180,6 +180,9 @@ class TailOfTwoCatsPlaythroughTest {
         // Bob, search two: Draynor Manor's north fence.
         talk("death_growncat_black", at = TailOfTwoCats.BOB_SPOTS[1], scripted = true)
         expectState(TailOfTwoCats.LINEAGE_TOLD)
+        // The Sphinx is in Sophanem: through the Shantay Pass (a pass, 5 coins from Shantay) and the carpets (strict
+        // 52149197672 step 22: NO_ROUTE, the walker plans the gate south only with a pass held, as the game lets a player).
+        give("shantay_pass")
         talk("ics_little_sphinx", at = SPHINX, options = listOf("Ask the Sphinx for help for Bob.", "Skip cutscene and view summary."))
         expectState(TailOfTwoCats.CHORES)
         expectCarrying("twocats_chores")
