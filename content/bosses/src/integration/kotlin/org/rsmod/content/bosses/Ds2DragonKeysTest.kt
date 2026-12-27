@@ -289,36 +289,40 @@ class Ds2DragonKeysTest {
             BossSpecEngine.alwaysTrigger = true
             BossSpecEngine.forceSpecial = "poison_bomb"
             BossSpecEngine.aoeThrows.clear()
+            val throwLog = ArrayList<String>()
             try {
                 var tick = 0
                 var turn = 0
-                while (BossSpecEngine.aoeThrows.size < throws && tick++ < throws * TICKS_PER_BOMB) {
+                // One tick of the fight: a first throw (on the player's tile; a split comes from its own), whichever
+                // of this tick's throws it is: three squares off. Round a square (east, north, west, south), so no step
+                // comes back within two of a bomb or its splits still to land. Also in the last ticks, while the
+                // bombs thrown land: he goes on fighting and throwing then, and a player goes on stepping off.
+                fun fightTick() {
+                    tick++
+                    bombHits.tick = tick
                     if (tick % REENGAGE == 1) boss.opPlayer2(player, deps.ai)
                     if (immune) player.setPoisonValue(-IMMUNE_PERIODS)
                     val thrown = BossSpecEngine.aoeThrows.size
                     advance(ticks = 1)
                     player.setCurrentLevel(stats.hitpoints, 99)
-                    // A first throw (on the player's tile; a split comes from its own), whichever of this tick's throws
-                    // it is: three squares off. Round a square (east, north, west, south), so no step comes back within
-                    // two of a bomb or its splits still to land, as stepping back and forth did.
-                    val first = BossSpecEngine.aoeThrows.drop(thrown).any { player.coords in it }
-                    if (moveAway && first) {
+                    val now = BossSpecEngine.aoeThrows.drop(thrown)
+                    for (tiles in now) throwLog += "t$tick ${tiles.joinToString(" ") { "${it.x},${it.z}" }} (player ${player.coords.x},${player.coords.z})"
+                    if (moveAway && now.any { player.coords in it }) {
                         val (dx, dz) = SQUARE[turn++ % SQUARE.size]
                         player.placeAt(player.coords.translate(dx, dz))
                     }
                 }
-                repeat(LAND_TICKS) {
-                    advance(ticks = 1)
-                    player.setCurrentLevel(stats.hitpoints, 99)
-                }
+                while (BossSpecEngine.aoeThrows.size < throws && tick < throws * TICKS_PER_BOMB) fightTick()
+                repeat(LAND_TICKS) { fightTick() }
             } finally {
                 CombatHooks.listener = previous
                 BossSpecEngine.alwaysTrigger = false
                 BossSpecEngine.forceSpecial = null
             }
             check(BossSpecEngine.aoeThrows.size >= throws) { "only ${BossSpecEngine.aoeThrows.size} bombs thrown" }
-            val thrown = BossSpecEngine.aoeThrows.map { tiles -> tiles.map { "${it.x},${it.z}" } }
-            println("DS2-BOMBS moveAway $moveAway immune $immune: throws $thrown; hits ${bombHits.where}")
+            // Each throw: its tick, its squares, where the player stood; each hit at the player: its tick, type,
+            // damage, delay and the player's square (a first bomb lands 4 ticks after its throw, a split 2).
+            println("DS2-BOMBS moveAway $moveAway immune $immune: throws $throwLog; hits ${bombHits.where}")
             seen += bombHits.all
         }
         return seen
@@ -332,7 +336,12 @@ class Ds2DragonKeysTest {
         player.setCurrentLevel(stats.hitpoints, 99)
         advance(ticks = 2)
         val type = npcTypes.values.first { it.internalName == name }
-        return spawnNpc(SPOT.translate(-type.size - 4, 0), type)
+        val boss = spawnNpc(SPOT.translate(-type.size - 4, 0), type)
+        // A new npc's regeneration clock starts at 0 (NpcRegenProcessor): his first tick restores a point of each stat
+        // below its base, then waits his regen rate. Past it, the throws' few ticks see no regeneration.
+        advance(ticks = 1)
+        check(boss.regenClock > HIT_TICKS * REGEN_FREE_THROWS) { "his regeneration comes again within the throws: ${boss.regenClock}" }
+        return boss
     }
 
     private fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("ds2", text)).joinToString("; ")
@@ -360,14 +369,16 @@ class Ds2DragonKeysTest {
     private class Bombs(private val player: Player) : CombatListener {
         val all = ArrayList<Int>()
 
-        /** Each hit with the tile the player stood on as it was queued. */
+        /** The fight's tick, set by the test before each. */
+        var tick = 0
+
+        /** Every npc hit at the player (the bombs' and his attacks'), with the tile they stood on as it was queued. */
         val where = ArrayList<String>()
 
         override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
-            if (target === player && hit.isFromNpc && hit.type == HitType.Typeless && delay == 0) {
-                all += hit.damage
-                where += "${hit.damage} at ${player.coords.x},${player.coords.z}"
-            }
+            if (target !== player || !hit.isFromNpc) return
+            where += "t$tick ${hit.type} ${hit.damage} in $delay at ${player.coords.x},${player.coords.z}"
+            if (hit.type == HitType.Typeless && delay == 0) all += hit.damage
         }
 
         override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
@@ -395,6 +406,8 @@ class Ds2DragonKeysTest {
         const val BOOTS = "slayer_boots"
         val SPOT = CoordGrid(6400, 6400)
         const val HIT_TICKS = 3
+        /** The most throws one test makes at a field's boss (the blood forfeit's, a failure's message included). */
+        const val REGEN_FREE_THROWS = 6
         const val LEECH_HP = 100
         /** The bolts' 2 ticks to form and their 5, and a tick over. */
         const val BOLT_TICKS = 8

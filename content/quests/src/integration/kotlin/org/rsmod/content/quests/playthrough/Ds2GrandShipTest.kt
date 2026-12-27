@@ -419,8 +419,18 @@ class Ds2GrandShipTest {
                     check(dragon.type.internalName == BLACK) { "wanted $BLACK: ${dragon.type.internalName}" }
                     with(scope) { player.teleport(DIAGONAL_SPOT) }
                     scope.advance()
-                    // Nothing held: the player's own health, food and the kit's shield against his fire and the fireballs.
-                    val fight = RealFight(scope, food = RANGED_KIT.gear.food)
+                    // Nothing held: the player's own health, food and the kit's shield against his fire. Galvek's fireballs
+                    // (115 on the tile, 57 a tile off) are stepped off as a player does (Wiki: "move away from the area"):
+                    // a click two tiles along the deck's edge, between this spot and the one west of it.
+                    val spots = listOf(DIAGONAL_SPOT, DIAGONAL_SPOT.translate(-FIREBALL_STEP, 0))
+                    val react: (Npc) -> Boolean = react@{ _ ->
+                        val falling = hazards().fallingAt(player)
+                        if (falling.none { it.chebyshevDistance(player.coords) <= 1 }) return@react false
+                        val to = spots.firstOrNull { s -> falling.all { it.chebyshevDistance(s) > 1 } } ?: return@react false
+                        if (player.coords != to) with(scope) { player.moveGameClick(to) }
+                        true
+                    }
+                    val fight = RealFight(scope, food = RANGED_KIT.gear.food, react = react)
                     // harmless: from this spot he may have nothing that reaches the player (the reach test says).
                     fight.fight(dragon, maxTicks = SHOOT_TICKS, harmless = true)
                     check(!dragon.isSlotAssigned || dragon.hitpoints <= 0) { "$BLACK alive with ${dragon.hitpoints}: ${fight.result}" }
@@ -490,8 +500,11 @@ class Ds2GrandShipTest {
                     server("$name: ${if (name == BLACK) "walks up beside the player" else "keeps off and attacks from range"}") { player ->
                         val scope = checkNotNull(world)
                         hold(scope, player)
+                        // The one before goes and this one comes some ticks after its kill (as the diagonal case waits).
+                        var waited = 0
+                        while (own(player).map { it.type.internalName } != listOf(name) && waited++ < NEXT_TICKS) hold(scope, player)
                         val dragon = own(player).singleOrNull() ?: error("wanted $name alone: ${names(own(player))}")
-                        check(dragon.type.internalName == name) { "wanted $name: ${dragon.type.internalName}" }
+                        check(dragon.type.internalName == name) { "wanted $name $NEXT_TICKS ticks after the kill before: ${dragon.type.internalName}" }
                         with(scope) { player.teleport(RANGE_SPOT) }
                         val start = dragon.coords
                         var nearest = Int.MAX_VALUE
@@ -1065,11 +1078,13 @@ class Ds2GrandShipTest {
      * [kit]: packed and worn before the trip, as a player comes to the fight.
      */
     private fun PlaythroughBuilder.onDeck(stage: Int, byTorfinn: Boolean = false, kit: FightKit? = null) {
-        server("no npc block left over on the grand ship's deck") { clearDeckLeftovers() }
         with(DragonSlayerIIPlaythroughTest) { requirements() }
         if (kit != null) with(kit) { pack() }
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
         setVarbit("ds2", stage)
+        // After the setup steps (a server step ends them, PlaythroughRunner.isSetupStep: before them it made the stage's
+        // own relog a diffed one), before anyone comes on the deck.
+        server("no npc block left over on the grand ship's deck") { clearDeckLeftovers() }
         if (byTorfinn) {
             toTorfinn()
             expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
@@ -1102,6 +1117,8 @@ class Ds2GrandShipTest {
         const val MAX_RANGE = 7
         const val RANGE_AT = 5
         const val RANGE_TICKS = 16
+        /** How far the ranged kill steps off a fireball: two tiles, past its 57 a tile off. */
+        const val FIREBALL_STEP = 2
         /** The black dragon's size (a size-4 npc's body over a tile left behind). */
         const val DRAGON_SIZE = 4
         /** How far round a stopped dragon [rowAhead] lists the npcs. */
