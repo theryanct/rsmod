@@ -38,6 +38,17 @@ class GardenerShopTest {
             }
         )
 
+    /** Backlog #41: the star shop's soft clay pack had no Open. Wiki "Dusuri's Star Shop". */
+    @Test
+    fun GameTestState.`a star shop soft clay pack opens into 100 noted soft clay`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, ItemPacks::class) {
+                give("star_pack_softclay")
+                heldOp("star_pack_softclay", "Open")
+                expectCarrying("cert_softclay", 100)
+            }
+        )
+
     /**
      * manual_shops.tsv `alias`: the Falador shop assistant trades with the Falador General Store.
      */
