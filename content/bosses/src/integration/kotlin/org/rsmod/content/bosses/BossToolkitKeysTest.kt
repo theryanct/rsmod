@@ -700,11 +700,11 @@ class BossToolkitKeysTest {
         check(users == listOf("galvek")) { "arenas with refuse.outside: $users" }
     }
 
-    /** `[[arena.ways]]` is opt-in: no spec has it yet, so every arena is as before. */
+    /** `[[arena.ways]]` is opt-in: only Vorkath's crater has one (its north ice chunks), so every other arena is as before. */
     @Test
-    fun `no arena has more ways`() {
+    fun `only vorkath has more ways`() {
         val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { it.arena.ways.isNotEmpty() }.map { it.key }
-        check(users.isEmpty()) { "arenas with ways: $users" }
+        check(users == listOf("vorkath")) { "arenas with ways: $users" }
     }
 
     /** A way is read with both landings; one that could never work is refused when the spec is read. */

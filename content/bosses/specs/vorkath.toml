@@ -235,6 +235,16 @@ safe_logout = [2272, 4052, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 # Infobox: immunecannon = Yes (api/combat CannonImmuneNpcs too).
 cannon = false
+# The north ice chunks (Wiki Dragon Slayer II: "Once he is defeated, move past him to the north-west to find a
+# Dragonkin laboratory"): the same crater both ways, onto the floor's north edge and the lab side's tile beyond. The
+# cache shows their Climb-over (the multiloc's _op child) from ds2_frem 30, Vorkath beaten for the quest; before that
+# the chunks have no option.
+[[arena.ways]]
+target = "ungael_crater_exit_op"
+op = "Climb-over"
+land = [2272, 4076, 0]
+out = [2272, 4078, 0]
+
 # Until Dragon Slayer II opens, the way to him is for every player, with no fee and no quest value written. Its numbers
 # are the quest's own (content/quests dragonslayer2, Ds2Ungael's ds2_frem TALKED 10, ARRIVAL 2278,4034 and RELLEKKA
 # 2641,3696, with DragonSlayerII's ds2 KEYS 125 and FORGE 130), kept equal by VorkathStrictRouteTest.
