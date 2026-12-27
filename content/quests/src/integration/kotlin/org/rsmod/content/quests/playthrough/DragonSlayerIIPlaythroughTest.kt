@@ -1145,13 +1145,13 @@ class DragonSlayerIIPlaythroughTest {
                 expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
                 // 165 with no Bob at all (a relog at 160 took him, then 165 set with no login): Roald's own spawn of him
                 // is kept too ([[spawns]] keep), so his lifetime running out online doesn't take him again.
-                // (Brundt's agreement off first, or the login at 160 gathers them; no auto relog after the talk, whose
-                // login would bring Bob back by itself.)
+                // (Brundt's agreement off first, or the login at 160 gathers them; 165 set inside a timed run, as no auto
+                // relog may follow it or the talk: that login would bring Bob back by itself, run 52182357581 step 105.)
                 setVarbit("ds2_brundt", 0)
                 relogged(DragonSlayerII.RECRUIT)
-                setVarbit("ds2", DragonSlayerII.MEETING_DONE)
-                expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2, present = false)
                 timedRun("Roald's own spawn of Bob, kept online") {
+                    setVarbit("ds2", DragonSlayerII.MEETING_DONE)
+                    expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2, present = false)
                     talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
                     expectHeard("Speak to Torfinn in Rellekka when you are ready")
                     expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
