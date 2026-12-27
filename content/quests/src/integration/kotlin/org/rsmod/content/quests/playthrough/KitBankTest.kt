@@ -138,7 +138,35 @@ class KitBankTest {
         }
     }
 
+    /**
+     * A stocked untradeable from the collection log is logged as the account's own (stockBank), so a relog's login
+     * sync (CollectionLogScript.syncOwned) has nothing to catch up: the relog changes nothing (the strict relog check,
+     * as it is). Before, the whole quest's first relog read collection_count 0 -> 1 as a change.
+     */
+    @Test
+    fun GameTestState.`a stocked untradeable from the collection log is logged, so a relog changes nothing`() {
+        var world: GameTestScope? = null
+        val bank = KitBank(LOGGED_STOCK, cacheTypes.invs[invs.bank]) { checkNotNull(world) }
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, BankBooth::class, BankOpenScript::class, BankInvScript::class) {
+                with(bank) { stockBank() }
+                standAt(SEERS_BANK, teleport = true)
+                server("the stocked $LOGGED_ITEM is in the collection log") { player ->
+                    val id = PlaythroughNames.obj(LOGGED_ITEM)
+                    check((player.collectionLog.obtained[id] ?: 0) > 0) { "not logged: ${player.collectionLog.obtained}" }
+                }
+                relog()
+                relog()
+            }
+        ) {
+            world = this
+        }
+    }
+
     private companion object {
+        /** Untradeable and in the collection log (TzKal-Zuk's page). */
+        const val LOGGED_ITEM = "infernal_cape"
+        val LOGGED_STOCK: List<Pair<String, Int>> = listOf(LOGGED_ITEM to 1, "coins" to COINS)
         /** Seers' Village bank (Quest Helper's zone 2721-2730 x 3490-3495), inside it. */
         val SEERS_BANK = CoordGrid(2725, 3492, 0)
         /** Its booths. */
