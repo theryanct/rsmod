@@ -688,6 +688,11 @@ class Ds2WholeQuestPlaythroughTest {
                 }
                 expectState(Ds2Finale.FINISHING)
                 relogValues("Galvek")
+                // A login by the grave at 205 plays the ending again (Ds2Finale's battle_ending leave hook): the relog's
+                // ending clicked through as well, or the spell click is lost under it (run 52178739962, step 4673).
+                pauseButton("chat_left:continue", -1)
+                pauseButton("chat_right:continue", -1)
+                repeat(Ds2GrandShipPlaythroughTest.HEROES) { pauseButton("chat_left:continue", -1) }
 
                 // The reward: Camelot's teleport, a walk to Catherby's charter ship and the sea to Corsair Cove, west to the
                 // Myths' Guild, Alec told it all.
