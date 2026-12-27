@@ -811,7 +811,10 @@
 2	option	Can you tell me of the Dagon'hai?
 3	action	above
 2	option	At ease, soldier!
-3	action	above
+3	line	Player	At ease, soldier!
+3	line	Rat Burgiss	You shouldn't mock your commanding officer, private! Don't forget, I can still have you arrested for conspiracy with Surok!
+3	line	Player	Uh, yes, sorry! I forgot about that!
+3	action	initial
 2	option	What benefits do I get in the VPSG?
 3	action	above
 2	option	I've lost that ring I had!
