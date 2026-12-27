@@ -17,6 +17,8 @@ import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SL
 import org.rsmod.content.quests.framework.QuestEquipRequirements
 import org.rsmod.content.quests.framework.QuestEquipRequirementsScript
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.legends.LegendsQuest
+import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.UnpackedObjType
@@ -189,6 +191,30 @@ class Ds2MythsGuildTest {
                     walksTo(real, p.walksTo, p.walksToWhat)
                     notWalksTo(real, p.notTo, p.notToWhat)
                 }
+            }
+        )
+    }
+
+    /**
+     * The Legends' portal lands in the guild's front yard, behind its gate (Wiki). A player who finished Dragon Slayer II
+     * has finished Legends' Quest (one of its requirements), and the gate lets them out from the yard.
+     */
+    @Test
+    fun GameTestState.`the legends' portal's yard lets a player who finished the quest out through the gate`() {
+        DragonSlayerII.Ds2Release.open = true
+        val real = realMap()
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS, LegendsQuest::class) {
+                completeOtherQuest(LEGENDS_QUEST)
+                forceState(DragonSlayerII.COMPLETE)
+                standAt(TOP_FLOOR, teleport = true)
+                locOp("ds2_guild_portal_legend", "Enter", near = CoordGrid(2459, 2853, 2), radius = 1)
+                expectNear(CoordGrid(2728, 3351, 0), radius = 0)
+                locOp("legendsguildgatel", "Open", near = CoordGrid(2728, 3349, 0), radius = 0, side = Side.North)
+                server("out of the yard, south of the gate") { player ->
+                    check(player.coords.level == 0 && player.coords.z < 3349) { "still in the yard at ${player.coords}" }
+                }
+                walksTo(real, CoordGrid(2726, 3347, 0), "outside the yard's gate")
             }
         )
     }
