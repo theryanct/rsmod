@@ -10,6 +10,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.spec.QuestSpec
 import org.rsmod.content.quests.framework.spec.QuestSpecException
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
+import org.rsmod.content.quests.framework.spec.leaveHookMisuse
 import org.rsmod.content.quests.framework.spec.locHookMisuse
 import org.rsmod.content.quests.framework.spec.rewriteMisuse
 import org.rsmod.content.quests.framework.spec.speakersMisuse
@@ -174,6 +175,58 @@ class QuestSpecsTest {
         // Registered as a plain action, the same name is no loc hook.
         val plain = QuestSpecHooks().apply { action("greet") {}; action("plinth") {} }
         assertEquals(null, locHookMisuse(QuestSpecs.parseText("x", spec("""["hook:plinth"]""")), plain))
+    }
+
+    /**
+     * `[quest.leave_hooks]` is opt-in (none without the key), and refused at load for an empty table, a hook not in
+     * `[quest] hooks`, an empty list and a condition that isn't a stage; at bind for a hook with no `leave()` behind it,
+     * a `leave()` the key doesn't name, and a leave hook run as `hook:`.
+     */
+    @Test
+    fun `leave hooks are opt-in and refused when wrong`() {
+        fun spec(quest: String, talkThen: String = """["hook:greet"]""") =
+            """
+            schema_version = 5
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            $quest
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            when = ["state=0"]
+            then = $talkThen
+            """.trimIndent()
+        val hooks = """hooks = ["greet", "ashore"]"""
+        assertEquals(emptyMap<String, List<String>>(), QuestSpecs.parseText("x", spec("""hooks = ["greet"]""")).leaveHooks)
+        val good = QuestSpecs.parseText("x", spec("$hooks\nleave_hooks = { ashore = [\"state in 1..2\"] }"))
+        assertEquals(mapOf("ashore" to listOf("state in 1..2")), good.leaveHooks)
+        for ((quest, says) in listOf(
+            "$hooks\nleave_hooks = {}" to "leave_hooks is empty",
+            """hooks = ["greet"]""" + "\nleave_hooks = { ashore = [\"state=1\"] }" to "no such hook in [quest] hooks",
+            "$hooks\nleave_hooks = { ashore = [] }" to "an empty list",
+            "$hooks\nleave_hooks = { ashore = [\"carries:hammer\"] }" to "not a stage condition",
+            "$hooks\nleave_hooks = [\"ashore\"]" to "must be a table",
+        )) {
+            val error = assertThrows<QuestSpecException>(quest) { QuestSpecs.parseText("x", spec(quest)) }
+            assertTrue(says in error.message.orEmpty()) { "$quest: ${error.message}" }
+        }
+        val both = QuestSpecHooks().apply { action("greet") {}; leave("ashore") { _, _ -> } }
+        assertEquals(null, leaveHookMisuse(good, both))
+        val none = QuestSpecHooks().apply { action("greet") {}; action("ashore") {} }
+        assertEquals("leave hook 'ashore' has no leave(\"ashore\") behind it", leaveHookMisuse(good, none))
+        val extra = QuestSpecHooks().apply { action("greet") {}; leave("ashore") { _, _ -> }; leave("other") { _, _ -> } }
+        assertEquals("leave(\"other\") is not in [quest.leave_hooks]", leaveHookMisuse(good, extra))
+        val runAsAction = QuestSpecs.parseText("x", spec("$hooks\nleave_hooks = { ashore = [\"state=1\"] }", """["hook:ashore"]"""))
+        assertTrue(leaveHookMisuse(runAsAction, both).orEmpty().startsWith("leave hook 'ashore' is run as hook:ashore")) {
+            leaveHookMisuse(runAsAction, both).orEmpty()
+        }
     }
 
     /** A hand-in's then runs wherever its hand_in action runs (a talk too), so a loc hook there is refused as well. */
@@ -442,6 +495,166 @@ class QuestSpecsTest {
         bad("[[kills]]\nnpc = \"imp\"\nwhen = [\"nope:1\"]\ndo = [\"set_state:2\"]").let { assertTrue("is not built yet" in it) { it } }
         bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"set_var:imp\"]").let { assertTrue("needs set_var" in it) { it } }
         bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"set_state:2\"]\nhero = true").let { assertTrue("is not built yet" in it) { it } }
+    }
+
+    /** v5 extension 10: `share` is off unless set, true or false only. */
+    @Test
+    fun `kills share is off by default and must be true or false`() {
+        fun spec(extra: String) = v5Spec("""["not_started"]""", "[]") + "\n[[kills]]\nnpc = \"imp\"\nwhen = [\"state=1\"]\ndo = [\"set_state:2\"]\n$extra"
+        assertEquals(false, QuestSpecs.parseText("x", spec("")).kills.single().share)
+        assertEquals(true, QuestSpecs.parseText("x", spec("share = true")).kills.single().share)
+        assertEquals(false, QuestSpecs.parseText("x", spec("share = false")).kills.single().share)
+        val notBool = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec("share = \"yes\"")) }.message.orEmpty()
+        assertTrue("share must be true or false" in notBool) { notBool }
+    }
+
+    /** v5 extension 11: a quest spec with an imp spawn, [quest] extra keys and a kill. */
+    private fun ext11Spec(quest: String, kill: String = "", spawn: String = "") =
+        """
+        schema_version = 5
+        [quest]
+        key = "x"
+        name = "X"
+        wiki_page = "X"
+        varp = "imp"
+        complete = 2
+        quest_points = 1
+        scroll_obj = "amulet_of_accuracy"
+        dialogue = "imp_catcher"
+        $quest
+        [[talk]]
+        npcs = ["wizard_mizgog_quest"]
+        [[talk.rules]]
+        when = ["state=0"]
+        then = ["mes:Authored test line."]
+        section = "Talking to Mizgog"
+        [[spawns]]
+        key = "imp_a"
+        npc = "imp"
+        at = [3200, 3200, 0]
+        $spawn
+        [[spawns]]
+        key = "imp_b"
+        npc = "imp"
+        at = [3202, 3200, 0]
+        $kill
+        """.trimIndent()
+
+    /** v5 extension 11: rounds hold only spawn:/despawn: of real keys; absent = none. */
+    @Test
+    fun `rounds load and anything but spawn or despawn is refused`() {
+        assertEquals(emptyMap<String, List<String>>(), QuestSpecs.parseText("x", ext11Spec("")).rounds)
+        val good = QuestSpecs.parseText("x", ext11Spec("rounds = { deck = [\"spawn:imp_a\", \"spawn:imp_b\"] }"))
+        assertEquals(mapOf("deck" to listOf("spawn:imp_a", "spawn:imp_b")), good.rounds)
+        for ((quest, says) in listOf(
+            "rounds = {}" to "rounds is empty",
+            "rounds = { deck = [] }" to "an empty round",
+            "rounds = { deck = [\"set_state:2\"] }" to "can't run in a round",
+            "rounds = { deck = [\"hook:greet\"] }" to "can't run in a round",
+            "rounds = { deck = [\"spawn:nope\"] }" to "names no [[spawns]] key",
+            "rounds = [\"spawn:imp_a\"]" to "must be a table",
+        )) {
+            val error = assertThrows<QuestSpecException>(quest) { QuestSpecs.parseText("x", ext11Spec(quest)) }
+            assertTrue(says in error.message.orEmpty()) { "$quest: ${error.message}" }
+        }
+    }
+
+    /** v5 extension 11: a kill may spawn the next and test killed:<key>; killed of a key with no spawn is refused. */
+    @Test
+    fun `kills may spawn and despawn, and killed names a spawn key`() {
+        val kill = "[[kills]]\nnpc = \"imp\"\nwhen = [\"state=1\", \"killed:imp_a\", \"killed:imp_b\"]\ndo = [\"set_state:2\", \"despawn:imp_a\", \"spawn:imp_b\"]"
+        val loaded = QuestSpecs.parseText("x", ext11Spec("", kill)).kills.single()
+        assertEquals(listOf("set_state:2", "despawn:imp_a", "spawn:imp_b"), loaded.actions)
+        fun bad(kill: String): String = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", ext11Spec("", kill)) }.message.orEmpty()
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = [\"killed:nope\"]\ndo = [\"set_state:2\"]").let { assertTrue("names no [[spawns]] key" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"spawn:nope\"]").let { assertTrue("names no [[spawns]] key" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"tele:1,2,0\"]").let { assertTrue("can't run on a kill" in it) { it } }
+    }
+
+    /** v5 extension 11: aggro_range is off unless set, a whole number of tiles in 1..MAX_AGGRO_RANGE. */
+    @Test
+    fun `spawns aggro_range is off by default and bounded`() {
+        val spawns = QuestSpecs.parseText("x", ext11Spec("", spawn = "aggro_range = 6")).spawns
+        assertEquals(listOf(6, null), spawns.map { it.aggroRange })
+        fun bad(range: String): String =
+            assertThrows<QuestSpecException> { QuestSpecs.parseText("x", ext11Spec("", spawn = "aggro_range = $range")) }.message.orEmpty()
+        mapOf(
+                "0" to "must be 1..${QuestSpecs.MAX_AGGRO_RANGE} tiles",
+                "${QuestSpecs.MAX_AGGRO_RANGE + 1}" to "must be 1..${QuestSpecs.MAX_AGGRO_RANGE} tiles",
+                "2.5" to "must be a whole number of tiles",
+                "\"6\"" to "must be a whole number of tiles",
+            )
+            .forEach { (range, want) -> bad(range).let { assertTrue(want in it) { "$range: $it" } } }
+    }
+
+    /** v5 extension 11: owner_only is off unless set, and true or false only. */
+    @Test
+    fun `spawns owner_only is off by default and a boolean`() {
+        val spawns = QuestSpecs.parseText("x", ext11Spec("", spawn = "owner_only = true")).spawns
+        assertEquals(listOf(true, false), spawns.map { it.ownerOnly })
+        for (raw in listOf("1", "\"true\"")) {
+            val error = assertThrows<QuestSpecException>(raw) { QuestSpecs.parseText("x", ext11Spec("", spawn = "owner_only = $raw")) }
+            assertTrue("owner_only must be true or false" in error.message.orEmpty()) { "$raw: ${error.message}" }
+        }
+    }
+
+    /**
+     * v5 extension 11: `[quest] hazards` is off unless set; it loads its numbers and its `when`, and is refused at load
+     * for a wrong shape (land_ticks below 1, every below land_ticks + 1, an empty or long damage list, a damage outside
+     * 1..255, no tile_spotanim, no or an empty when, a predicate the loader doesn't know, an unknown key). The least
+     * every (land_ticks + 1) and the damage's ends load.
+     */
+    @Test
+    fun `hazards are off by default and refused when wrong`() {
+        assertEquals(emptyMap<String, QuestSpec.Hazard>(), QuestSpecs.parseText("x", ext11Spec("")).hazards)
+        fun hazard(body: String) = "hazards = { fireball = { $body } }"
+        val ok = "every = 10, land_ticks = 4, tile_spotanim = \"galvek_area_travel\", damage = [115, 57], when = [\"state=1\"]"
+        val good = QuestSpecs.parseText("x", ext11Spec(hazard(ok))).hazards.getValue("fireball")
+        assertEquals(QuestSpec.Hazard(10, 4, "galvek_area_travel", null, listOf(115, 57), listOf("state=1")), good)
+        val ends = ok.replace("every = 10", "every = 5").replace("damage = [115, 57]", "damage = [255, 1]")
+        val least = QuestSpecs.parseText("x", ext11Spec(hazard(ends))).hazards.getValue("fireball")
+        assertEquals(QuestSpec.Hazard(5, 4, "galvek_area_travel", null, listOf(255, 1), listOf("state=1")), least)
+        for ((quest, says) in listOf(
+            "hazards = {}" to "hazards is empty",
+            "hazards = [\"fireball\"]" to "must be a table",
+            hazard(ok.replace("every = 10", "every = 0")) to "every must be a whole number of ticks from land_ticks + 1 (5)",
+            hazard(ok.replace("every = 10", "every = 4")) to "every must be a whole number of ticks from land_ticks + 1 (5)",
+            hazard(ok.replace("land_ticks = 4", "land_ticks = 0")) to "land_ticks must be a whole number of ticks from 1",
+            hazard(ok.replace("damage = [115, 57]", "damage = []")) to "damage must be",
+            hazard(ok.replace("damage = [115, 57]", "damage = [115, 57, 1]")) to "damage must be",
+            hazard(ok.replace("damage = [115, 57]", "damage = [-1]")) to "damage must be",
+            hazard(ok.replace("damage = [115, 57]", "damage = [0]")) to "whole numbers from 1 to 255",
+            hazard(ok.replace("damage = [115, 57]", "damage = [256, 57]")) to "whole numbers from 1 to 255",
+            hazard(ok.replace("tile_spotanim = \"galvek_area_travel\", ", "")) to "tile_spotanim is needed",
+            hazard(ok.replace(", when = [\"state=1\"]", "")) to "when is needed",
+            hazard(ok.replace("when = [\"state=1\"]", "when = []")) to "when is needed",
+            hazard(ok.replace("when = [\"state=1\"]", "when = [\"weather:rain\"]")) to "weather:rain",
+            hazard("$ok, size = 3") to "unknown key 'size'",
+        )) {
+            val error = assertThrows<QuestSpecException>(quest) { QuestSpecs.parseText("x", ext11Spec(quest)) }
+            assertTrue(says in error.message.orEmpty()) { "$quest: ${error.message}" }
+        }
+    }
+
+    /** v5 extension 10: `ap` is a loc op's reach in whole tiles, 1..MAX_AP; anything else fails the load. */
+    @Test
+    fun `interact ap loads on a loc op and is refused otherwise`() {
+        fun spec(target: String, ap: String) =
+            v5Spec("""["not_started"]""", "[]") + "\n[[interact]]\n$target\nap = $ap\n[[interact.rules]]\nwhen = [\"state=1\"]\nthen = [\"mes:Authored test line.\"]"
+        val loc = "loc = \"fountain\"\nop = \"Search\""
+        assertEquals(3, QuestSpecs.parseText("x", spec(loc, "3")).interacts.single().ap)
+        assertEquals(QuestSpecs.MAX_AP, QuestSpecs.parseText("x", spec(loc, "${QuestSpecs.MAX_AP}")).interacts.single().ap)
+        assertEquals(null, QuestSpecs.parseText("x", v4Spec("loc = \"fountain\"\nop = \"Search\"")).interacts.single().ap)
+        fun bad(target: String, ap: String): String = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec(target, ap)) }.message.orEmpty()
+        mapOf(
+                (loc to "2.5") to "must be a whole number of tiles",
+                (loc to "\"3\"") to "must be a whole number of tiles",
+                (loc to "0") to "must be 1..${QuestSpecs.MAX_AP} tiles",
+                (loc to "${QuestSpecs.MAX_AP + 1}") to "must be 1..${QuestSpecs.MAX_AP} tiles",
+                ("npc = \"imp\"\nop = \"Attack\"" to "3") to "is for loc ops only",
+                ("loc = \"fountain\"\nuse = [\"spade\"]" to "3") to "needs an op",
+            )
+            .forEach { (case, want) -> bad(case.first, case.second).let { assertTrue(want in it) { "$case: $it" } } }
     }
 
     private fun v5Spec(whenAll: String, then: String): String =

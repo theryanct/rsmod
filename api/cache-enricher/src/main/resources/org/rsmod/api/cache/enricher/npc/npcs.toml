@@ -34100,14 +34100,23 @@ examine = 'A big powerful dragon.'
 [[config]]
 npc = 'ds2_red_dragon'
 examine = 'A big powerful dragon.'
+death_anim = 92
+attack_anim = 80
+defend_anim = 89
 
 [[config]]
 npc = 'ds2_iron_dragon'
 examine = 'Its scales seem to be made of iron.'
+death_anim = 92
+attack_anim = 80
+defend_anim = 89
 
 [[config]]
 npc = 'ds2_brut_green_dragon'
 examine = 'It appears intelligent and savage.'
+death_anim = 92
+attack_anim = 80
+defend_anim = 89
 
 [[config]]
 npc = 'ds2_green_dragon'

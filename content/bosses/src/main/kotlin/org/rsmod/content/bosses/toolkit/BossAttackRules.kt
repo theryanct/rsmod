@@ -149,6 +149,11 @@ public object BossAttackRules {
         val prayersOff: Boolean = false,
         /** `min_hit`: a hit that gets through rolls from this up to [maxHit] (Robert the Strong's Strong Arrow, 50-60); 0 = from 0. */
         val minHit: Int = 0,
+        /**
+         * `current_hp_percent`: the hit is this share of the player's hitpoints as it is thrown (rounded down), without a
+         * roll (the adamant dragon's Blood Forfeit: 20%).
+         */
+        val currentHpPercent: Int? = null,
     ) {
         /** How the hit meets the player's protection prayer. */
         public val modifier: PlayerHitModifier
@@ -291,6 +296,7 @@ public object BossAttackRules {
                 landsIf = hit["lands_if"] as? String,
                 prayersOff = hit["prayers_off"] == true,
                 minHit = (hit["min_hit"] as? Number)?.toInt() ?: 0,
+                currentHpPercent = (hit["current_hp_percent"] as? Number)?.toInt(),
             )
         }
 
@@ -346,6 +352,12 @@ public object BossAttackRules {
         }
         for (special in spec.specials) {
             for (problem in problems(spec, special)) problems += "special ${special.name}: $problem"
+            // BossMovesScript runs a quest_boss's lasting_pool only: any other of its effects would never happen.
+            if (spec.questBoss) {
+                for (e in special.effects.filter { it.effect in BossMovesScript.EFFECTS && it.effect != QUEST_BOSS_MOVE }) {
+                    problems += "special ${special.name}: effect ${e.effect} needs the boss engine, which doesn't run a quest_boss (of its moves only $QUEST_BOSS_MOVE does)"
+                }
+            }
         }
         for (attack in spec.attacks) {
             val special = spec.specials.firstOrNull { it.name == attack.special }
@@ -578,7 +590,8 @@ public object BossAttackRules {
             EVERY_ATTACKS in special.trigger -> problems += everyAttacksProblems(spec, special)
             BETWEEN_ATTACKS in special.trigger -> problems += betweenProblems(spec, special)
             special.immediate -> {
-                problems += names.filter { it !in IMMEDIATE_EFFECTS }.map { "effect $it can't be immediate" }
+                // heal_by_damage: by what the special's own hits dealt (immediateHealProblems).
+                problems += names.filter { it !in IMMEDIATE_EFFECTS && it != HEAL_BY_DAMAGE }.map { "effect $it can't be immediate" }
                 if (special.trigger.keys != setOf("passive")) problems += "immediate needs trigger = { passive = true }"
                 if (special.telegraphTicks > 0 || special.telegraphAnim != null) problems += "immediate can't be announced (use the attack's anim)"
                 if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
@@ -589,6 +602,7 @@ public object BossAttackRules {
                         problems += hitProblems(attack, effect.params)
                     }
                 }
+                problems += immediateHealProblems(special)
             }
             SCENE_TICKS in special.trigger -> problems += sceneProblems(spec, special)
             spec.questBoss && EVERY_TICKS in special.trigger -> problems += besideProblems(spec, special)
@@ -907,12 +921,33 @@ public object BossAttackRules {
         return problems
     }
 
+    /**
+     * `heal_by_damage` in an `immediate` special: he heals by the damage its `hits` dealt as each lands (after the
+     * protection prayer and the player's hitpoints), so it needs them, and hits that are judged as they land (by
+     * `unless_hidden`, `lands_if` or `prayer_at_landing`) aren't counted: refused.
+     */
+    private fun immediateHealProblems(special: SpecSpecial): List<String> {
+        if (special.effects.none { it.effect == HEAL_BY_DAMAGE }) return emptyList()
+        val hits = special.effects.filter { it.effect == "hits" }
+        if (hits.isEmpty()) return listOf("an immediate heal_by_damage needs a hits effect in the same special: it heals by what they dealt")
+        val judged = hits.flatMap { (it.params["hits"] as? List<*>).orEmpty() }.any { h ->
+            val hit = h as? Map<*, *> ?: return@any false
+            hit["unless_hidden"] == true || "lands_if" in hit || hit["prayer_at_landing"] == true
+        }
+        return if (judged) listOf("an immediate heal_by_damage can't go with a hit judged as it lands (unless_hidden, lands_if, prayer_at_landing)") else emptyList()
+    }
+
     private fun hitProblems(attack: SpecAttack, params: Map<String, Any?>): List<String> {
         val hits = (params["hits"] as? List<*>).orEmpty().map { it as? Map<*, *> ?: return listOf("hits needs a list of { .. }") }
         val problems = ArrayList<String>()
         if (hits.isEmpty()) problems += "no hits"
         if ("lands_one_in" in params && (number(params, "lands_one_in") ?: 0) < 1) problems += "lands_one_in is a number from 1"
         if ("as_attack" in params && params["as_attack"] !is Boolean) problems += "as_attack is true or false"
+        // `self_cost_percent`: as he throws them he gives up this share of his own hitpoints, never his last one
+        // (the adamant dragon's Blood Forfeit: 10%).
+        if ("self_cost_percent" in params && ((params["self_cost_percent"] as? Number)?.toInt() ?: 0) !in 1..99) {
+            problems += "self_cost_percent is a share from 1 to 99"
+        }
         // `chain`: a hit that misses makes every hit after it miss too (the Moons of Peril). Only hits that can miss.
         if ("chain" in params) {
             if (params["chain"] != true) problems += "chain is true, or left out"
@@ -980,6 +1015,11 @@ public object BossAttackRules {
                 if (hit["always_max"] == true) problems += "accuracy can't go with always_max"
                 if ("lands_one_in" in params) problems += "accuracy can't go with lands_one_in"
             }
+            if ("current_hp_percent" in hit) {
+                if (((hit["current_hp_percent"] as? Number)?.toInt() ?: 0) !in 1..100) problems += "a hit's current_hp_percent is a share from 1 to 100"
+                val rolled = listOf("max_hit", "min_hit", "always_max", "accuracy").filter { it in hit }
+                if (rolled.isNotEmpty()) problems += "current_hp_percent can't go with $rolled: it has no roll"
+            }
             if ("delay" !in hit && attack.projectile == null) problems += "a hit without a delay needs the attack's projectile"
         }
         return problems
@@ -1009,14 +1049,14 @@ public object BossAttackRules {
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message", "against", "lands_if", "prayers_off", "min_hit")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message", "against", "lands_if", "prayers_off", "min_hit", "current_hp_percent")
     /** `against`'s names: the player's melee defences. */
     internal val MELEE_KINDS: List<String> = listOf("stab", "slash", "crush")
 
     /** A typo in one of these would silently do something else. */
     private val PARAMS =
         mapOf(
-            "hits" to setOf("hits", "lands_one_in", "as_attack", "chain"),
+            "hits" to setOf("hits", "lands_one_in", "as_attack", "chain", "self_cost_percent"),
             "hook" to setOf("name"),
             "dragonfire" to setOf("family"),
             "charge" to setOf("anim", "tiles", "damage", "damage_percent", "repeats"),
@@ -1038,7 +1078,10 @@ public object BossAttackRules {
             "prayers_off" to setOf("message"),
             "scatter_strikes" to setOf("count", "radius", "land_ticks", "damage", "spotanim", "style", "prayer_blocks", "stun_ticks", AoeTarget.LANDS_AFTER_DEATH),
             "lasting_pool" to
-                setOf("loc", "delay_ticks", "ticks", "damage", "at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent", "loc_footprint"),
+                setOf(
+                    "loc", "delay_ticks", "ticks", "damage", "at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent",
+                    "loc_footprint", "around_player", "worn_damage",
+                ),
             "breakable_blocks" to setOf("npc", "count", "radius", "ticks", "heal", "message", "pool"),
             "entangle" to setOf("ticks", "damage", "loosen", "projectile", "spotanim", "message", "loosen_message", "free_message"),
         )
@@ -1074,4 +1117,7 @@ public object BossAttackRules {
             "prayers_off", "scatter_strikes", "lasting_pool",
         )
     private val IMMEDIATE_EFFECTS = FOLLOWING_EFFECTS - "heal_by_damage" + "hits" + "dragonfire" + BossMovesScript.EFFECTS
+    private const val HEAL_BY_DAMAGE: String = "heal_by_damage"
+    /** Of BossMovesScript's effects, the one that runs for a quest_boss (BossMovesScript loads only those specs). */
+    internal const val QUEST_BOSS_MOVE: String = "lasting_pool"
 }

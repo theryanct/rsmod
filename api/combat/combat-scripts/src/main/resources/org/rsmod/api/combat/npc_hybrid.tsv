@@ -57,6 +57,13 @@ hybrid	nezikchened	10
 hybrid	dream_inadequacy	10
 # Elvarg (Dragon Slayer I, specs/elvarg.toml): her fire; 10 is ours.
 hybrid	elvarg	10
+# Dragon Slayer II's grand ship: the waves' dragons but the black one keep off and attack from range (Wiki "Dragon
+# Slayer II": only the black dragon approaches); 10, the deck, is ours (specs/ds2_*_dragon.toml).
+hybrid	ds2_steel_dragon	10
+hybrid	ds2_brut_red_dragon	10
+hybrid	ds2_mithril_dragon	10
+hybrid	ds2_adamant_dragon	10
+hybrid	ds2_rune_dragon	10
 # Thermonuclear smoke devil: his typeless "magical ranged" attack reaches 8 tiles (Wiki attack range, specs/thermonuclear_smoke_devil.toml).
 hybrid	smoke_devil_boss	8
 # Scurrius (solo): tail beside the player, magic, ranged, bricks and rats from afar (Wiki); 10 covers his lair (spec scurrius).
