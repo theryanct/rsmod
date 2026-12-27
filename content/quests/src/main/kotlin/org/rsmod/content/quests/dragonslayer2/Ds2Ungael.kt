@@ -127,14 +127,19 @@ constructor(
     /* The gate: Wiki Vorkath/Strategies, "Completion of Dragon Slayer II for access to Ungael". */
 
     /**
-     * Once the release is open, Ungael is for players who completed the quest, and for the quest's own visit (Brundt's
-     * word to the key piece: the fight, then the laboratory past him). Before it opens, everyone goes as before.
+     * Once the release is open, Ungael is for players who completed the quest, and for the quest's own visit: from
+     * Brundt's word (ds2_frem 10, at the keys) through the forge (130), so a lost ancient key or key piece is fetched
+     * again ("If you forget one of these items, you will need to return; fortunately, you do not need to fight Vorkath
+     * again", Dragon_Slayer_II.wiki:340), and at 135 only while the dragon key is destroyed, for its piece
+     * ([ds2PiecesOpen]). Once Vorkath is beaten the crater is the boss's own, asleep: the way north to the laboratory,
+     * no second fight. Before the release opens, everyone goes as before.
      */
     private fun gated(p: Player): Boolean {
         if (!DragonSlayerII.Ds2Release.open) return false
         val ds2 = p.questState(DRAGON_SLAYER_II)
         if (ds2 >= DragonSlayerII.COMPLETE) return false
-        return !(ds2 in KEYS until FORGE && p.vars[Ds2UngaelVarBits.frem] >= TALKED)
+        val visit = ds2 in KEYS..FORGE || p.ds2PiecesOpen()
+        return !(visit && p.vars[Ds2UngaelVarBits.frem] >= TALKED)
     }
 
     /**
@@ -302,10 +307,19 @@ constructor(
 
     private fun ProtectedAccess.searchChest() {
         if (frem < DEFEATED) return
-        val wantPiece = !carries(Ds2UngaelObjs.piece_frem) && ds2 in KEYS until FORGE
-        val wantKey = !carries(Ds2UngaelObjs.ancient_key) && frem < OPENED_DOOR
+        // Each one while the quest still needs it and the player owns none (held, worn or banked): the piece while the
+        // pieces are open (to 135 with no dragon key, ds2PiecesOpen), the ancient key until it opens the mithril door.
+        val wantPiece = player.ds2PiecesOpen() && !player.ds2Owns(Ds2UngaelObjs.piece_frem)
+        val wantKey = frem < OPENED_DOOR && !player.ds2Owns(Ds2UngaelObjs.ancient_key)
         if (!wantPiece && !wantKey) {
             mes("The chest is empty.") // Authored (not Wiki).
+            return
+        }
+        // Never to the ground, as the other three pieces: a dropped item would not be owned, and with no room nothing is
+        // taken or counted (before, a full pack dropped the key and still counted the piece).
+        val need = (if (wantPiece) 1 else 0) + (if (wantKey) 1 else 0)
+        if (inv.freeSpace() < need) {
+            mes(CHEST_NO_ROOM)
             return
         }
         if (wantPiece) invAddOrDrop(objRepo, Ds2UngaelObjs.piece_frem)
@@ -322,7 +336,7 @@ constructor(
         const val TALKED = 10
         const val DEFEATED = 30
         const val PIECE = 35
-        private const val OPENED_DOOR = 40
+        const val OPENED_DOOR = 40
         private const val VORKATH_KEY = "ds2_vorkath_quest"
         private const val SPIDER_KEY = "ds2_ungael_spider_"
         private const val VORKATH_LIFETIME = 6000
@@ -344,6 +358,8 @@ constructor(
         const val CRATER_TAKEN = "Someone is already fighting in the crater. Wait until they leave."
         /** Authored (not Wiki: there nobody reaches Ungael before the quest): the ice chunks, gated. */
         const val CRATER_GATED = "You need to have completed Dragon Slayer II to climb over the ice chunks."
+        /** Authored (not Wiki): the chest with too little room for what it still holds for the player. */
+        const val CHEST_NO_ROOM = "You don't have enough inventory space to take what is in the chest."
         /** Wiki Torfinn's Ungael pins (2278,4034); the exact tile is authored. */
         val ARRIVAL: CoordGrid = CoordGrid(2278, 4034, 0)
         /** Wiki Torfinn's Rellekka pin (2641,3697); the exact tile is authored. */

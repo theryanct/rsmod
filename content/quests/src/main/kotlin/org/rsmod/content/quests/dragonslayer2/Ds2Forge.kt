@@ -3,6 +3,7 @@ package org.rsmod.content.quests.dragonslayer2
 import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -19,6 +20,8 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FORGE
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.game.entity.Npc
@@ -138,6 +141,26 @@ constructor(
         /** By the anvils (Quest Helper forgeDragonKey 1748,5288,1). */
         val BY_ANVIL: CoordGrid = CoordGrid(1749, 5288, 1) // Beside Quest Helper DragonSlayerII.java:936 (1748,5288,1); the exact tile is authored, off by 1 tiles (Manhattan).
     }
+}
+
+/** The player holds, wears or banks [obj] (as the spec's `owns:`): the key pieces and the key are untradeable. */
+internal fun Player.ds2Owns(obj: ObjType): Boolean =
+    obj in inv || obj in worn || invMap[invs.bank]?.contains(obj) == true
+
+/**
+ * The four key pieces can be found again, each at its own place: from the keys (125) until the forge remakes the key (135),
+ * and at 135 once more while the player owns no dragon key. A destroyed key's own text (cache-enricher objs.toml:27659):
+ * "You'll have to recover the individual key pieces and remake it." Never after 135: the Ancient Doors took the key.
+ */
+internal fun Player.ds2PiecesOpen(): Boolean {
+    val state = questState(DRAGON_SLAYER_II)
+    return state in KEYS until KEY_FORGED || (state == KEY_FORGED && !ds2Owns(Ds2ForgeObjs.dragon_key))
+}
+
+/** The anvil remakes the key: at the forge (130), and at 135 again while no dragon key is owned (see [ds2PiecesOpen]). */
+internal fun Player.ds2ForgeOpen(): Boolean {
+    val state = questState(DRAGON_SLAYER_II)
+    return state == FORGE || (state == KEY_FORGED && !ds2Owns(Ds2ForgeObjs.dragon_key))
 }
 
 internal object Ds2ForgeLocs : LocReferences() {

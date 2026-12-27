@@ -16,7 +16,9 @@ import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DIARY_FOU
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DIARY_READ
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DOORS
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FORGE
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FOSSIL_LANDING
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.LITHKREN_LANDING
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.LOOK_AROUND_DOORS
@@ -123,6 +125,10 @@ constructor(
             action("reldo_tristan") { reldoTristan() }
             action("ava_key_piece") { avaKeyPiece() }
             predicate("ava_spare") { avaSpare.remove(it) != null }
+            // Ava: the orb's making (125-129), and a lost locator orb again while the pieces are open and the Mort Myre
+            // piece is lost too (at 135 with no dragon key: the orb is the only way back to its spot).
+            predicate("ava_wants") { avaWants(it) }
+            predicate("pieces_open") { it.ds2PiecesOpen() }
             predicate("ghostspeak") { GaObjs.ghostspeak in it.worn || GaObjs.ghostspeak_enchanted in it.worn }
             // Camorra's key piece: the Shayzien Crypts.
             crypt.addTo(this)
@@ -136,6 +142,8 @@ constructor(
             finale.addTo(this)
             // Reforging the key: the forge burns once all three dragon heads are lit (Ds2Forge.kt).
             predicate("forge_lit") { Ds2Forge.forgeLit(it) }
+            // The anvil remakes the key at 130, and at 135 again while no dragon key is owned (destroyed).
+            predicate("forge_open") { it.ds2ForgeOpen() }
             action("remake_key") { remakeKey() }
             // A World United: Song of the Elves isn't built, so it's always King Lathas; the Fremennik name is Trials'.
             rewrite("[Lathas/Thoros]") { "Lathas" }
@@ -172,10 +180,12 @@ constructor(
                     mapOf(
                         "Yes" to
                             {
-                                if (pieces.all { carries(it) }) {
+                                // Asked again here: the section's chat takes time. At 135 (a destroyed key remade) the
+                                // state stays, so nothing is counted twice; owning a key already, no second one.
+                                if (pieces.all { carries(it) } && player.ds2ForgeOpen()) {
                                     for (piece in pieces) invDel(inv, piece, count = 1)
                                     invAddOrDrop(objRepo, Ds2ForgeObjs.dragon_key)
-                                    player.setQuestState(DRAGON_SLAYER_II, KEY_FORGED)
+                                    if (state < KEY_FORGED) player.setQuestState(DRAGON_SLAYER_II, KEY_FORGED)
                                 }
                             }
                     )
@@ -222,6 +232,15 @@ constructor(
     }
 
     private fun ProtectedAccess.ownsOrb(): Boolean = invTotal(inv, Ds2KeyObjs.orb) > 0 || invTotal(bank, Ds2KeyObjs.orb) > 0
+
+    /** The spec's hook:ava_wants: the orb's own stretch (125-129, ds2_mory 35 to the dig), or orb and piece both lost later. */
+    private fun avaWants(player: Player): Boolean {
+        val mory = player.vars[Ds2KeyVarBits.mory]
+        val making = player.questState(DRAGON_SLAYER_II) in KEYS until FORGE && mory in Ds2Keys.SARAH until Ds2Keys.PIECE
+        val lostBoth = mory >= Ds2Keys.ORB_GIVEN && player.ds2PiecesOpen() &&
+            !player.ds2Owns(Ds2KeyObjs.orb) && !player.ds2Owns(Ds2KeyObjs.piece)
+        return making || lostBoth
+    }
 
     /** The start's requirements, with the Wiki's "Started the Barbarian Training pyre-ship portion" (Otto's lesson). */
     private fun meetsRequirements(player: Player): Boolean =

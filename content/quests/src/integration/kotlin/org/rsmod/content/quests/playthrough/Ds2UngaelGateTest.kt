@@ -15,7 +15,8 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
  * The Wiki's gate on Ungael (Vorkath/Strategies: "Completion of Dragon Slayer II for access to Ungael"), Ds2Ungael's,
  * once the quest's release is open: Torfinn's trip and the crater's ice chunks refuse a player who hasn't completed the
  * quest, by a line, never silence (Torfinn's own Wiki line from before the quest; the chunks' is authored). The quest's
- * own visit goes (Brundt's word to the key piece: the quest's Vorkath, then the laboratory past him), a completed player
+ * own visit goes (Brundt's word through the forge: the quest's Vorkath, then the laboratory past him; a lost item fetched
+ * again, Ds2LostKeyItemsTest), a completed player
  * goes, and the way back is never refused. With the release closed everyone goes, as before.
  */
 @Isolated
@@ -36,10 +37,12 @@ class Ds2UngaelGateTest {
                 playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
                     standAt(RELLEKKA, teleport = true)
                     worldNpc(TORFINN, TORFINN_AT)
-                    // Never started, and between the quest's stretches (past the forge, before the fleet): refused.
-                    for (quest in listOf(0, DragonSlayerII.FORGE)) {
+                    // Never started; the key remade and still owned (135); past the Ancient Doors (140), before the fleet:
+                    // refused. The forge (130) and a destroyed key at 135 go (Ds2LostKeyItemsTest).
+                    for ((quest, frem) in listOf(0 to 0, DragonSlayerII.KEY_FORGED to Ds2Ungael.OPENED_DOOR, DragonSlayerII.DOORS_OPEN to Ds2Ungael.OPENED_DOOR)) {
                         setVarbit(QUEST, quest)
-                        setVarbit(FREM, 0)
+                        setVarbit(FREM, frem)
+                        if (quest == DragonSlayerII.KEY_FORGED) give("dragonkin_key")
                         talk(TORFINN, at = TORFINN_AT)
                         expectHeard(TORFINN_BEFORE)
                         expectNotHeard(OFFER)

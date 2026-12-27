@@ -619,7 +619,9 @@ section = "Talking to her again"
 [[talk]]
 npcs = ["anma_assistant"]
 use_items = ["ds2_orb_inert"]
-wants = ["state in 125..129", "var:ds2_mory>=35", "var:ds2_mory<55"]
+# ava_wants: 125-129 at ds2_mory 35-54 (the orb's making), or later while the pieces are open and both the locator orb
+# and the Mort Myre piece are lost (DragonSlayerIIHooks.avaWants): the spare orb finds the spot again.
+wants = ["hook:ava_wants"]
 
 [[talk.rules]]
 when = ["state in 125..129", "var:ds2_mory=35"]
@@ -635,7 +637,7 @@ section = "Talking to her again before making the orb"
 
 # A lost orb: the spare comes after the line that says so (the condition is read before it).
 [[talk.rules]]
-when = ["state in 125..129", "var:ds2_mory>=46", "var:ds2_mory<55"]
+when = ["hook:ava_wants", "var:ds2_mory>=46"]
 section = "Talking to her again after receiving the orb"
 after = [{ if = ["hook:ava_spare"], do = ["give:ds2_orb"] }]
 
@@ -1173,12 +1175,14 @@ op = "Climb-down"
 when = ["state>=0"]
 then = ["tele:1744,5325,0"]
 
+# forge_open: at 130, and at 135 again while the player owns no dragon key (a destroyed key: "You'll have to recover the
+# individual key pieces and remake it."). The forge stays lit; the 135 remake keeps the state (DragonSlayerIIHooks).
 [[interact]]
 loc = "ds2_ac_forge_anvil"
 op = "Smith"
 
 [[interact.rules]]
-when = ["!state=130"]
+when = ["!hook:forge_open"]
 then = ["mes:Nothing interesting happens."]
 
 [[interact.rules]]
@@ -1194,7 +1198,7 @@ when = ["carries_none:ds2_hammers"]
 then = ["mes:You need a hammer to work the metal with."]  # Authored (not Wiki).
 
 [[interact.rules]]
-when = ["state=130"]
+when = ["hook:forge_open"]
 then = ["hook:remake_key"]
 
 [[interact]]
@@ -1202,7 +1206,7 @@ loc = "ds2_ac_forge_anvil"
 use = ["dragonkin_key_frem", "dragonkin_key_zeah", "dragonkin_key_mory", "dragonkin_key_karam"]
 
 [[interact.rules]]
-when = ["!state=130"]
+when = ["!hook:forge_open"]
 then = ["mes:Nothing interesting happens."]
 
 [[interact.rules]]
@@ -1218,7 +1222,7 @@ when = ["carries_none:ds2_hammers"]
 then = ["mes:You need a hammer to work the metal with."]  # Authored (not Wiki).
 
 [[interact.rules]]
-when = ["state=130"]
+when = ["hook:forge_open"]
 then = ["hook:remake_key"]
 
 # The Ultimate Weapon (ds2 135 -> 155): the dragon key into the Ancient Doors under Lithkren (Wiki: "place the key into

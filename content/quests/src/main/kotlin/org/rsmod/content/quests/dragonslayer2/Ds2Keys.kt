@@ -12,7 +12,6 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
-import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
 import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -75,7 +74,10 @@ constructor(
             VarPlayerIntMapSetter.set(player, Ds2KeyVarBits.mory_coord, drawSpot(bridge = false, random))
         }
         val spot = digSpot()
-        if (spot == null || ds2 < KEYS || mory != ORB) {
+        // Also after the dig, for a lost piece while the pieces are open (Wiki, destroy: "You'll have to recover it from
+        // Mort Myre"): the piece lies at the same spot again, and without the pull it could not be found.
+        val lost = mory > ORB && player.ds2PiecesOpen() && !owns(Ds2KeyObjs.piece)
+        if (spot == null || ds2 < KEYS || (mory != ORB && !lost)) {
             mes("The orb doesn't seem to be pulling you anywhere.") // Authored (not Wiki).
             return
         }
@@ -90,8 +92,8 @@ constructor(
 
     private fun ProtectedAccess.digPiece(): Boolean {
         val spot = digSpot() ?: return false
-        // Only until the forge uses the pieces up (KEY_FORGED): after it nothing is buried here.
-        if (ds2 !in KEYS until KEY_FORGED || mory < ORB) return false
+        // Only while the pieces are open (ds2PiecesOpen: until the forge, and at 135 again with no dragon key).
+        if (!player.ds2PiecesOpen() || mory < ORB) return false
         if (player.coords.level != spot.level || player.coords.chebyshevDistance(spot) > DIG_RANGE) return false
         // Wiki (destroy): "You'll have to recover it from Mort Myre." Owned already: none more, but a save that owns
         // it at the orb's stage still counts it, so it is never stuck.
