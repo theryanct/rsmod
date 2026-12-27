@@ -59,7 +59,10 @@ import org.rsmod.content.travel.desert.ShantayPass
 import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
 import org.rsmod.content.quests.playthrough.Ds2Chapters.dallasAtMusa
 import org.rsmod.content.quests.playthrough.Ds2Chapters.houseOnTheHill
+import org.rsmod.content.quests.playthrough.Ds2Chapters.jardricAtCamp
 import org.rsmod.content.quests.playthrough.Ds2Chapters.lairToLab
+import org.rsmod.content.quests.playthrough.Ds2Chapters.lithkrenDoors
+import org.rsmod.content.quests.playthrough.Ds2Chapters.rowboatToLithkren
 import org.rsmod.content.quests.playthrough.Ds2Chapters.spawnAndMural
 import org.rsmod.content.quests.playthrough.Ds2Picks.cryptRiddle
 import org.rsmod.content.quests.playthrough.Ds2Picks.tristanDig
@@ -162,58 +165,10 @@ class DragonSlayerIIPlaythroughTest {
                 setVarbit("ds2", DragonSlayerII.JARDRIC)
 
                 standAt(JARDRIC_CAMP.translate(0, -1), teleport = true)
-                talk("jardric_camp", at = JARDRIC_CAMP)
-                expectHeard("There should be a good spot to build the boat on the west side of the island, near the mushroom forest.")
-                expectState(DragonSlayerII.BUILD_BOAT)
-
-                // The rowboat space: nothing to build with, then Jardric's list.
+                jardricAtCamp()
                 standAt(DragonSlayerII.FOSSIL_LANDING, teleport = true)
-                locOp("fossil_rowboat_lithkren", "Build", near = ROWBOAT)
-                expectMessage("You need a hammer, a saw, 8 oak planks, 10 swamp paste, 12 nails to build the boat.")
-                talk("jardric_boat", at = JARDRIC_BOAT)
-                expectHeard("Hello again. This should be a good place to build the boat.")
-                give("hammer")
-                give("poh_saw")
-                give("plank_oak", 8)
-                give("swamppaste", 10)
-                give("nails_iron", 12)
-                locOp("fossil_rowboat_lithkren", "Build", near = ROWBOAT, expectDialogue = true, options = listOf("Not yet."))
-                expectHeard("Well don't take too long. We've had to wait years for this. I don't want to wait much longer.")
-                expectState(DragonSlayerII.BOAT_BUILT)
-                expectNotCarrying("plank_oak")
-                expectNotCarrying("nails_iron")
-                talk("dallas_jones_fossil_boat", at = DALLAS_BOAT, options = listOf("I'm ready."))
-                expectHeard("Look at this place! I'm going to explore and see what I can find.")
-                expectNear(DragonSlayerII.LITHKREN_LANDING, radius = 2)
-                expectState(DragonSlayerII.DOORS)
-
-                // Lithkren: up the courtyard stairs, down the trapdoor, down the north staircase.
-                locOp("ds2_lithkren_surface_staircase_1", "Climb-up", near = LITHKREN_STAIRS)
-                expectLevel(1)
-                locOp("ds2_lithkren_surface_trapdoor_1", "Climb-down", near = LITHKREN_TRAPDOOR)
-                expectLevel(0)
-                locOp("ds2_lithkren_surface_staircase_down", "Climb-down", near = LITHKREN_STAIRS_DOWN)
-                expectNear(LITHKREN_DUNGEON, radius = 3)
-
-                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
-                expectHeard("Well a keyhole isn't much good if there isn't a key. We should look around and see if there are any clues nearby.")
-                expectState(DragonSlayerII.LOOK_AROUND_DOORS)
-                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
-                expectHeard("Me neither.")
-
-                locOp("lithkren_dungeon_skeleton", "Search", near = SKELETON, expectDialogue = true)
-                expectHeard("You find an old book next to the skeleton.")
-                expectCarrying("lithkren_diary")
-                expectState(DragonSlayerII.DIARY_FOUND)
-                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
-                expectHeard("Well read it and see what it says. It could well contain the information we need.")
-                heldOp("lithkren_diary", "Read", expectDialogue = true)
-                expectState(DragonSlayerII.DIARY_READ)
-                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
-                expectHeard("This is all very confusing. You go find this cat of yours. I need to sit down and clear my head of all this weirdness.")
-                expectState(DragonSlayerII.FIND_BOB)
-                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
-                expectHeard("Well keep at it. We need to get through these doors.")
+                rowboatToLithkren(staged = true)
+                lithkrenDoors()
             }
         )
 

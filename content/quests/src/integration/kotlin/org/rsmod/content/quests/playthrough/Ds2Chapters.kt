@@ -8,16 +8,26 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.BRIAR
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.CHEST_1
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.CHEST_2
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_BOAT
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_DOORS
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_HOUSE
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_LAB
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_LAIR
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_MUSA
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.FUNGI
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.JARDRIC_BOAT
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.JARDRIC_CAMP
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LADDER
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LITHKREN_DUNGEON
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LITHKREN_STAIRS
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LITHKREN_STAIRS_DOWN
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LITHKREN_TRAPDOOR
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.MACHINERY
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.MAP
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.MURAL
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.MUSHTREE
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ROWBOAT
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.SKELETON
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.STAIRS
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.STAIRS_TOP
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TRAPDOOR
@@ -161,5 +171,67 @@ internal object Ds2Chapters {
         expectState(DragonSlayerII.JARDRIC)
         talk("dallas_jones_fossil_island", at = DALLAS_HOUSE)
         expectHeard("We'll need a boat to get to Lithkren. Jardric should be able to help us. See if you can find him. He should be somewhere on the island.")
+    }
+
+    /** Chapter 3: Jardric at the museum camp. */
+    fun PlaythroughBuilder.jardricAtCamp() {
+        talk("jardric_camp", at = JARDRIC_CAMP)
+        expectHeard("There should be a good spot to build the boat on the west side of the island, near the mushroom forest.")
+        expectState(DragonSlayerII.BUILD_BOAT)
+    }
+
+    /** The rowboat's materials (Jardric's list): a hammer, a saw, 8 oak planks, 10 swamp paste, 12 nails. */
+    val BOAT_KIT = listOf("hammer" to 1, "poh_saw" to 1, "plank_oak" to 8, "swamppaste" to 10, "nails_iron" to 12)
+
+    /** Chapter 3: the rowboat built at its space ("Not yet.", then "I'm ready." with Dallas) and rowed to Lithkren. */
+    fun PlaythroughBuilder.rowboatToLithkren(staged: Boolean) {
+        // The rowboat space: nothing to build with, then Jardric's list.
+        if (staged) {
+            locOp("fossil_rowboat_lithkren", "Build", near = ROWBOAT)
+            expectMessage("You need a hammer, a saw, 8 oak planks, 10 swamp paste, 12 nails to build the boat.")
+        }
+        talk("jardric_boat", at = JARDRIC_BOAT)
+        expectHeard("Hello again. This should be a good place to build the boat.")
+        if (staged) for ((obj, count) in BOAT_KIT) give(obj, count)
+        locOp("fossil_rowboat_lithkren", "Build", near = ROWBOAT, expectDialogue = true, options = listOf("Not yet."))
+        expectHeard("Well don't take too long. We've had to wait years for this. I don't want to wait much longer.")
+        expectState(DragonSlayerII.BOAT_BUILT)
+        expectNotCarrying("plank_oak")
+        expectNotCarrying("nails_iron")
+        talk("dallas_jones_fossil_boat", at = DALLAS_BOAT, options = listOf("I'm ready."))
+        expectHeard("Look at this place! I'm going to explore and see what I can find.")
+        expectNear(DragonSlayerII.LITHKREN_LANDING, radius = 2)
+        expectState(DragonSlayerII.DOORS)
+    }
+
+    /** Chapter 3: Lithkren's way down, Dallas at the Ancient Doors, the charred skeleton's diary; Dallas sends you to Bob. */
+    fun PlaythroughBuilder.lithkrenDoors() {
+        // Lithkren: up the courtyard stairs, down the trapdoor, down the north staircase.
+        locOp("ds2_lithkren_surface_staircase_1", "Climb-up", near = LITHKREN_STAIRS)
+        expectLevel(1)
+        locOp("ds2_lithkren_surface_trapdoor_1", "Climb-down", near = LITHKREN_TRAPDOOR)
+        expectLevel(0)
+        locOp("ds2_lithkren_surface_staircase_down", "Climb-down", near = LITHKREN_STAIRS_DOWN)
+        expectNear(LITHKREN_DUNGEON, radius = 3)
+
+        talk("dallas_jones_dungeon", at = DALLAS_DOORS)
+        expectHeard("Well a keyhole isn't much good if there isn't a key. We should look around and see if there are any clues nearby.")
+        expectState(DragonSlayerII.LOOK_AROUND_DOORS)
+        talk("dallas_jones_dungeon", at = DALLAS_DOORS)
+        expectHeard("Me neither.")
+
+        locOp("lithkren_dungeon_skeleton", "Search", near = SKELETON, expectDialogue = true)
+        expectHeard("You find an old book next to the skeleton.")
+        expectCarrying("lithkren_diary")
+        expectState(DragonSlayerII.DIARY_FOUND)
+        talk("dallas_jones_dungeon", at = DALLAS_DOORS)
+        expectHeard("Well read it and see what it says. It could well contain the information we need.")
+        heldOp("lithkren_diary", "Read", expectDialogue = true)
+        expectState(DragonSlayerII.DIARY_READ)
+        talk("dallas_jones_dungeon", at = DALLAS_DOORS)
+        expectHeard("This is all very confusing. You go find this cat of yours. I need to sit down and clear my head of all this weirdness.")
+        expectState(DragonSlayerII.FIND_BOB)
+        talk("dallas_jones_dungeon", at = DALLAS_DOORS)
+        expectHeard("Well keep at it. We need to get through these doors.")
     }
 }

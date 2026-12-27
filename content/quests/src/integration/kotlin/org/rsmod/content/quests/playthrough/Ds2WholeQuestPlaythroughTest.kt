@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
@@ -28,13 +29,24 @@ import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ALEC
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_LAIR
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_MUSA
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.JARDRIC_CAMP
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TRAPDOOR
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.requirements
+import org.rsmod.content.quests.playthrough.Ds2Chapters.BOAT_KIT
 import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
 import org.rsmod.content.quests.playthrough.Ds2Chapters.dallasAtMusa
 import org.rsmod.content.quests.playthrough.Ds2Chapters.houseOnTheHill
+import org.rsmod.content.quests.playthrough.Ds2Chapters.jardricAtCamp
 import org.rsmod.content.quests.playthrough.Ds2Chapters.lairToLab
+import org.rsmod.content.quests.playthrough.Ds2Chapters.lithkrenDoors
+import org.rsmod.content.quests.playthrough.Ds2Chapters.rowboatToLithkren
 import org.rsmod.content.quests.playthrough.Ds2Chapters.spawnAndMural
+import org.rsmod.content.quests.playthrough.Ds2GrandShipPlaythroughTest.Companion.CAMELOT_AIR
+import org.rsmod.content.quests.playthrough.Ds2GrandShipPlaythroughTest.Companion.CAMELOT_LANDING
+import org.rsmod.content.quests.playthrough.Ds2GrandShipPlaythroughTest.Companion.SEERS_BANK
+import org.rsmod.content.quests.playthrough.Ds2GrandShipPlaythroughTest.Companion.SEERS_BOOTH
+import org.rsmod.content.quests.playthrough.Ds2GrandShipPlaythroughTest.Companion.SEERS_BOOTH_RADIUS
+import org.rsmod.content.quests.playthrough.Ds2GrandShipPlaythroughTest.Companion.TELEPORT_TICKS
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
@@ -78,12 +90,14 @@ class Ds2WholeQuestPlaythroughTest {
         val started = System.nanoTime()
         var world: GameTestScope? = null
         val mapLocs = realMapLocs()
+        val bank = KitBank(BANK_STOCK, cacheTypes.invs[invs.bank]) { checkNotNull(world) }
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.SCRIPTS) {
                 combat = true
                 strictStart = ALEC.translate(0, -1)
                 account()
                 brought()
+                with(bank) { stockBank() }
 
                 // Chapter 1: Alec, then Dallas at Musa Point (the boat from Port Sarim), then in Elvarg's lair (the
                 // Karamja volcano and the hidden wall), the laboratory and the Spawn.
@@ -102,6 +116,31 @@ class Ds2WholeQuestPlaythroughTest {
                 locOp("fossil_dkl_trapdoor_open", "Climb-down", near = TRAPDOOR)
                 expectLevel(0)
                 houseOnTheHill({ checkNotNull(world) }, mapLocs)
+
+                // Chapter 3: the rowboat's materials come from the bank (the map's pieces leave no room for them on the
+                // way): Camelot's teleport, Seers' booth, the pendant back to the island, a walk to Jardric's camp.
+                ifButton("magic_spellbook:camelot_teleport")
+                idle(TELEPORT_TICKS)
+                expectNear(CAMELOT_LANDING, radius = 1)
+                standAt(SEERS_BANK)
+                with(bank) {
+                    visit(
+                        SEERS_BOOTH,
+                        SEERS_BANK,
+                        "the rowboat's materials",
+                        radius = SEERS_BOOTH_RADIUS,
+                        // In pack order, then worn. The teleport's runes are still carried: no cast takes runes while
+                        // infinite runes are on (MagicRuneManager.attemptCast, the default).
+                        carried = CARRIED_AT_SEERS,
+                        take = BOAT_KIT + CARRIED_AT_SEERS.filter { it.first !in LEFT_AT_SEERS },
+                        leave = LEFT_AT_SEERS,
+                    )
+                }
+                toFossilIsland(PENDANT_AFTER_ONE)
+                standAt(JARDRIC_CAMP.translate(0, -1))
+                jardricAtCamp()
+                rowboatToLithkren(staged = false)
+                lithkrenDoors()
 
                 runReadings(started)
             }
@@ -137,13 +176,15 @@ class Ds2WholeQuestPlaythroughTest {
 
         /**
          * What the player brings to the start, bought or banked beforehand (each "granted" line is in the report): the
-         * boat's fare to Karamja, a pickaxe for the lair's blockage, a weapon for the Spawn (worn), a digsite pendant for
-         * Fossil Island (Bone Voyage's destination).
+         * boat's fare to Karamja, a pickaxe for the lair's blockage, a digsite pendant for Fossil Island (Bone Voyage's
+         * destination), Camelot's teleport runes (to the bank), a weapon for the Spawn (worn).
          */
         fun PlaythroughBuilder.brought() {
             give("bronze_pickaxe")
             give("coins", SARIM_FARE)
             give(DIGSITE_PENDANT)
+            give("lawrune")
+            give("airrune", CAMELOT_AIR)
             give("dragon_scimitar")
             wear("dragon_scimitar")
         }
@@ -169,6 +210,27 @@ class Ds2WholeQuestPlaythroughTest {
         /** The Port Sarim seamen's fare (PiratesTreasure's FARE). */
         const val SARIM_FARE = 30
         const val DIGSITE_PENDANT = "necklace_of_digsite_5"
+        const val PENDANT_AFTER_ONE = "necklace_of_digsite_4"
+
+        /** The bank, stocked once: the rowboat's materials, each with one spare that stays. */
+        val BANK_STOCK = BOAT_KIT.map { (obj, count) -> obj to count + 1 }
+
+        /**
+         * What the player carries into Seers' bank after chapter 2, in pack order and then worn: the fare is paid, the
+         * notes took its slot, the pendant has one Rub less.
+         */
+        val CARRIED_AT_SEERS =
+            listOf(
+                "bronze_pickaxe" to 1,
+                "ds2_crandor_notes" to 1,
+                PENDANT_AFTER_ONE to 1,
+                "lawrune" to 1,
+                "airrune" to CAMELOT_AIR,
+                "dragon_scimitar" to 1,
+            )
+
+        /** Left in the bank: the pickaxe and the scimitar have done their part. */
+        val LEFT_AT_SEERS = listOf("bronze_pickaxe", "dragon_scimitar")
         const val MB = 1024L * 1024L
 
         /** The digsite pendant's Fossil Island tile (jewellery.tsv) and its landing spread (telejumpNear). */
