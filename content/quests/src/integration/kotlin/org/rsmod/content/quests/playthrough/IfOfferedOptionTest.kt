@@ -11,7 +11,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 
 /**
  * [ifOffered]: a talk's option picked only if the menu offers it (a shared npc's quest chooser). On the Cook's start
- * (menu "What's wrong?" ..., then "Yes." ...): offered, it is picked; not offered, the next listed label is matched
+ * (menu "What's wrong?" ..., "Yes." ..., then the ingredients' menu, "Actually, I know where to find this stuff."): offered, it is picked; not offered, the next listed label is matched
  * at that menu; left over with no menu for it, the step still passes. Must fail: the label after it missing still
  * fails with "option label not found", and the same label listed without the mark fails where the mark passes.
  *
@@ -23,7 +23,7 @@ class IfOfferedOptionTest {
     fun GameTestState.`an offered option is picked`() =
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
-                talk("cook", at = COOK, options = listOf(ifOffered("What's wrong?"), "Yes."))
+                talk("cook", at = COOK, options = listOf(ifOffered("What's wrong?"), "Yes.", KNOW))
                 expectState(1)
             }
         )
@@ -32,7 +32,7 @@ class IfOfferedOptionTest {
     fun GameTestState.`an option not offered is dropped and the next label matches`() =
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
-                talk("cook", at = COOK, options = listOf(ifOffered(NOT_SHOWN), "What's wrong?", "Yes."))
+                talk("cook", at = COOK, options = listOf(ifOffered(NOT_SHOWN), "What's wrong?", "Yes.", KNOW))
                 expectState(1)
             }
         )
@@ -41,7 +41,7 @@ class IfOfferedOptionTest {
     fun GameTestState.`an option never reached by a menu does not fail the step`() =
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
-                talk("cook", at = COOK, options = listOf("What's wrong?", "Yes.", ifOffered(NOT_SHOWN)))
+                talk("cook", at = COOK, options = listOf("What's wrong?", "Yes.", KNOW, ifOffered(NOT_SHOWN)))
                 expectState(1)
             }
         )
@@ -79,5 +79,7 @@ class IfOfferedOptionTest {
         val COOK = coords("0_50_50_8_15")
         /** A shared npc's chooser entry the Cook never shows (he is Cook's Assistant's alone here). */
         const val NOT_SHOWN = "Speak about Dragon Slayer II"
+        /** The ingredients' menu after "Yes.": its last option closes it (F2pPlaythroughTest's Cook). */
+        const val KNOW = "Actually, I know where to find this stuff."
     }
 }

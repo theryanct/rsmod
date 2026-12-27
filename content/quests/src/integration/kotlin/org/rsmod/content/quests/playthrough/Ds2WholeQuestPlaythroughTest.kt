@@ -543,10 +543,13 @@ class Ds2WholeQuestPlaythroughTest {
                 expectLoginRelocation(Ds2Battle.SQUARES_X, Ds2Battle.SQUARES_Z, Ds2Battle.GRAND_SHIP_DECK, "from 185 the grand ship's deck is (Ds2Battle)")
                 standAt(RELLEKKA_ROAD)
                 standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1))
-                talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf(ifOffered("Speak about Dragon Slayer II"), "Yes please."))
-                expectState(Ds2Voyage.VOYAGE)
-                expectNear(Ds2VoyageHooks.BOARD_AT, radius = 0, walkable = true)
+                // The boarding talk is in the timed run, as Ds2VoyagePlaythroughTest's board() is: it starts the assault (the crew
+                // and the dragon), and a logout at sea is a leave (ashore by Torfinn, the ship free: that test's "a logout on the
+                // voyage starts it over"). The runner's mid-relog would undo the move ashore and redo the talk from the empty deck.
                 timedRun("the voyage: a logout at sea puts the player ashore") {
+                    talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf(ifOffered("Speak about Dragon Slayer II"), "Yes please."))
+                    expectState(Ds2Voyage.VOYAGE)
+                    expectNear(Ds2VoyageHooks.BOARD_AT, radius = 0, walkable = true)
                     for (crate in VOYAGE_CRATES) {
                         locNearPlayer(crate.first, op = "Take")
                         expectCarrying(crate.second)
