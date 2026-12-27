@@ -85,7 +85,9 @@ class Ds2GrandShipPlaythroughTest {
     /**
      * Part III's four (two blue, two green) as a player fights them on the single-combat deck: Attack on the dragon that
      * is on them (the game refuses any other: "I'm already under attack."), else the nearest; each to its death, one
-     * [RealFight] (food never refilled).
+     * [RealFight] (food never refilled). Single combat as checked: multiway.json (the cache's areas) has none on the deck,
+     * and neither Dragon_Slayer_II.wiki (Part III: "the dragons will shift their aggression towards you") nor
+     * Multicombat_area.wiki names it multicombat.
      */
     private fun fightFour(scope: GameTestScope) {
         val player = scope.player
