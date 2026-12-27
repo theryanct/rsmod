@@ -29,6 +29,8 @@ class KitBankTest {
                 // The bank's worn-bonus panel reads the weapon's attack style (WeaponAttackStylesScript): the game's
                 // combat scripts, as in the world.
                 combat = true
+                // The kit's levels, so the bank's Wear/Wield takes it (HeldEquipOp checks each piece's requirement).
+                setCombatStats(kit.stats)
                 with(bank) { stockBank() }
                 standAt(SEERS_BANK, teleport = true)
                 give("coins", COINS)
