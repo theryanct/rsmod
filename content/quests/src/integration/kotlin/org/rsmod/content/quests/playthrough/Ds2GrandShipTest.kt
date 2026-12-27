@@ -1116,14 +1116,7 @@ class Ds2GrandShipTest {
      */
     private fun clearDeckLeftovers() {
         val world = checkNotNull(DeckWorld.live) { "DeckWorld isn't running" }
-        val level = Ds2Battle.GRAND_SHIP_DECK.level
-        fun covered(x: Int, z: Int): Boolean =
-            world.npcs.any { it.isVisible && it.coords.level == level && x in it.coords.x until it.coords.x + it.size && z in it.coords.z until it.coords.z + it.size } ||
-                world.players.any { it.coords.level == level && it.coords.x == x && it.coords.z == z }
-        for (x in Ds2Battle.GRAND_SHIP_X) for (z in Ds2Battle.GRAND_SHIP_Z) {
-            if (!world.flags.isZoneValid(CoordGrid(x, z, level)) || covered(x, z)) continue
-            world.flags.remove(x, z, level, CollisionFlag.BLOCK_NPCS)
-        }
+        clearDeckLeftovers(world.flags, world.npcs.toList(), world.players.map { it.coords })
     }
 
     /** Whether an npc block stands on [at]. */
@@ -1274,4 +1267,24 @@ class DeckWorld @Inject constructor(
     companion object {
         @Volatile var live: DeckWorld? = null
     }
+}
+
+/**
+ * Takes off the npc blocks on the grand ship's deck that no visible npc in [npcs] and no player on [players] stands on,
+ * and returns their tiles (coordinates only). The test world drops a player without PlayerRegistry.del's removal: an
+ * earlier test's player in the same JVM leaves an npc block behind on the deck (Ds2GrandShipTest.clearDeckLeftovers).
+ */
+internal fun clearDeckLeftovers(flags: CollisionFlagMap, npcs: List<Npc>, players: List<CoordGrid>): List<String> {
+    val level = Ds2Battle.GRAND_SHIP_DECK.level
+    fun covered(x: Int, z: Int): Boolean =
+        npcs.any { it.isVisible && it.coords.level == level && x in it.coords.x until it.coords.x + it.size && z in it.coords.z until it.coords.z + it.size } ||
+            players.any { it.level == level && it.x == x && it.z == z }
+    val cleared = ArrayList<String>()
+    for (x in Ds2Battle.GRAND_SHIP_X) for (z in Ds2Battle.GRAND_SHIP_Z) {
+        if (!flags.isZoneValid(CoordGrid(x, z, level)) || covered(x, z)) continue
+        if (flags[x, z, level] and CollisionFlag.BLOCK_NPCS == 0) continue
+        flags.remove(x, z, level, CollisionFlag.BLOCK_NPCS)
+        cleared += "$x,$z"
+    }
+    return cleared
 }

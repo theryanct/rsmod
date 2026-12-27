@@ -74,7 +74,7 @@ class Ds2GrandShipWavesPlaythroughTest {
                 expectState(Ds2Voyage.GRAND_SHIP)
                 timedRun("Part III's four: a relog mid-fight is a leave") {
                     // All four at once on a single-combat deck: the one on the player is the one they can attack.
-                    server("Part III's four, the one on the player first each time") { _ -> fightFour(checkNotNull(world)) }
+                    server("Part III's four, the one on the player first each time") { _ -> fightFour(checkNotNull(world), flags) }
                 }
                 expectState(Ds2Battle.WAVE_ONE)
                 timedRun("the first wave: a relog mid-wave is a leave") {
@@ -106,6 +106,7 @@ class Ds2GrandShipWavesPlaythroughTest {
         PlaythroughMode.strict = true
         check(StrictProblems.install()) { "script errors can't be noticed" }
         var world: GameTestScope? = null
+        val flags = checkNotNull(realCollision()) { "no real collision loaded" }
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
                 combat = true
@@ -123,7 +124,7 @@ class Ds2GrandShipWavesPlaythroughTest {
                 talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER, closeAt = CloseAt.AfterPages(0))
                 expectState(Ds2Voyage.GRAND_SHIP)
                 timedRun("Part III's four after the closed chats") {
-                    server("Part III's four, the one on the player first each time") { _ -> fightFour(checkNotNull(world)) }
+                    server("Part III's four, the one on the player first each time") { _ -> fightFour(checkNotNull(world), flags) }
                 }
                 expectState(Ds2Battle.WAVE_ONE)
             }
