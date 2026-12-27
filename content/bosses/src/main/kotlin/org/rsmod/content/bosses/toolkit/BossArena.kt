@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import java.util.Collections
 import java.util.IdentityHashMap
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
@@ -21,6 +22,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.repo.npc.NpcRepository
@@ -71,7 +73,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - `on_enter` / `on_enter_if_empty`: [BossArenas.enter] (called by the entry: dig, loc op, teleport)
  *   resets the boss (always / only when nobody else is inside).
  * - `on_leave` / `on_death`: a player soft timer notices the player is no longer inside (walked
- *   out, climbed out, died and respawned elsewhere); the boss resets once the arena is empty.
+ *   out, climbed out, died and respawned elsewhere); the boss resets once the arena is empty. A logout
+ *   before that check (just out) runs it at once for the arenas that also reset `on_logout`.
  * - `on_logout`: the boss resets once the arena is empty; a spec with `safe_logout` (bosses behind
  *   an entrance, Ryan's rule) also saves the player there, outside the entrance,
  *   so a relog never finds a half-dead boss or stale special/phase state.
@@ -98,6 +101,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val locRepo: LocRepository,
     private val diaries: AchievementDiaries,
+    private val playerRegistry: PlayerRegistry,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -148,16 +152,25 @@ constructor(
         onPlayerLogin {
             for (s in standIns) placeStandIn(s)
             arenaOf(player)?.let { spec ->
-                if (movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
+                if (movesOnLogout(spec, player)) spec.arena.safeLogout?.let { player.coords = it.grid() }
                 player.softTimer(ArenaTimers.inside, CHECK_TICKS)
             }
         }
         onPlayerLogout {
             // `arena.heal` cooldowns are kept in memory: a logout resets them.
             player.uuid?.let(lastHealed::remove)
-            val spec = arenaOf(player) ?: return@onPlayerLogout
+            val spec = arenaOf(player)
+            if (spec == null) {
+                // Out of every arena but its leave check not come yet (they left less than CHECK_TICKS ago): that check
+                // never comes now. Its resets, for the arenas that also reset on a logout ([tick]'s, nothing more).
+                if (leaveUnchecked(player)) {
+                    for (s in BossArenas.specs) if ("on_logout" in s.arena.reset && leaves(s) && isEmpty(s, except = player)) reset(s)
+                }
+                return@onPlayerLogout
+            }
             val empty = sharing(spec).filter { "on_logout" in it.arena.reset && isEmpty(it, except = player) }
-            if ("on_logout" in spec.arena.reset && movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
+            // relocate, not coords: their npc block and zone entry go with them (a set coords left both behind).
+            if ("on_logout" in spec.arena.reset && movesOnLogout(spec, player)) spec.arena.safeLogout?.let { playerRegistry.relocate(player, it.grid()) }
             for (s in empty) reset(s)
         }
     }
@@ -248,6 +261,7 @@ constructor(
     private fun bindTravel(specs: List<BossSpec>) {
         refusals.clear()
         BossArenas.outsiders.clear()
+        BossArenas.partOfs.clear()
         val npc = LinkedHashMap<String, List<BossTravel.Route>>()
         val loc = LinkedHashMap<String, List<BossTravel.Route>>()
         for (spec in specs) {
@@ -255,6 +269,7 @@ constructor(
                 refusals[spec.key] = refusal
                 if (spec.arena.refuse["outside"] == true) BossArenas.outsiders[spec.key] = refusal.first
             }
+            BossTravel.resolvePartOf(spec, travelTypes)?.let { BossArenas.partOfs[spec.key] = it }
             val routes = BossTravel.resolve(spec, travelTypes)
             routes.filter { it.locId == null }.takeIf { it.isNotEmpty() }?.let { npc[spec.key] = it }
             routes.filter { it.locId != null }.takeIf { it.isNotEmpty() }?.let { loc[spec.key] = it }
@@ -572,7 +587,7 @@ constructor(
      * Elemental, Chaos Fanatic, Crazy Archaeologist, Brutus's cow field) set none and keep the
      * logout tile. (Scorpia's old in-lair tile sat in the cave wall and stuck him.)
      */
-    private fun movesOnLogout(spec: BossSpec): Boolean = spec.arena.safeLogout != null
+    private fun movesOnLogout(spec: BossSpec, player: Player): Boolean = spec.arena.safeLogout != null && !BossArenas.partOf(spec.key, player)
 
     private fun isAlive(npc: Npc): Boolean = npc.hitpoints > 0 || npc.respawns
 
@@ -600,12 +615,18 @@ constructor(
         if (arenaOf(player) != null) return
         player.clearSoftTimer(ArenaTimers.inside)
         for (spec in BossArenas.specs) {
-            val rules = spec.arena.reset
-            if (("on_leave" in rules || "on_death" in rules) && isEmpty(spec, except = player)) {
+            if (leaves(spec) && isEmpty(spec, except = player)) {
                 reset(spec)
             }
         }
     }
+
+    /** [player]'s leave check ([tick]) is still to come: the inside timer, which only [tick] ends, is set. */
+    @OptIn(InternalApi::class)
+    private fun leaveUnchecked(player: Player): Boolean = player.softTimerMap[ArenaTimers.inside.id] != null
+
+    /** [spec] resets once its last player is out of it ([tick]'s leave check). */
+    private fun leaves(spec: BossSpec): Boolean = "on_leave" in spec.arena.reset || "on_death" in spec.arena.reset
 
     /** The arena [player] is part of: the one they stand in, unless its `refuse.outside` passes over them. */
     private fun arenaOf(player: Player): BossSpec? = BossArenas.specs.firstOrNull { it.holds(player) }
@@ -839,7 +860,18 @@ public object BossArenas {
      * login or logout, isn't counted inside (its resets, its "already out"), and its boss's area damage passes over them.
      * False for every arena without `outside`.
      */
-    public fun passesOver(key: String, player: Player): Boolean = outsiders[key]?.holds(player) == true
+    public fun passesOver(key: String, player: Player): Boolean = outsiders[key]?.holds(player) == true && !partOf(key, player)
+
+    /** `[arena] refuse` `part_of`, by spec key: its range (the refusal's varbit). Absent: [partOf] is false. */
+    internal val partOfs = HashMap<String, BossTravel.ResolvedRange>()
+
+    /**
+     * Whether [player] is one of the players `refuse.outside` would pass over whom `refuse.part_of` makes part of boss
+     * [key]'s arena after all (Dragon Slayer II at 201, in its own fight with Galvek). They count inside and its boss's
+     * area damage reaches them, but the arena never moves them on login or logout: their content does. False for every
+     * arena without `part_of`.
+     */
+    public fun partOf(key: String, player: Player): Boolean = partOfs[key]?.holds(player) == true
 
     /** [passesOver] for the boss [npc] (his `main`, a variant or a form of his): false for any other npc. */
     public fun passesOver(npc: Npc, player: Player): Boolean {

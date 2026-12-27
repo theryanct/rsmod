@@ -216,7 +216,7 @@ class Ds2VoyagePlaythroughTest {
                     timedRun("a logout at sea with and without the leave hook") {
                         board()
                         server("the voyage's leave hook taken away") { _ ->
-                            check(QuestLeaveHooks.registered(DRAGON_SLAYER_II).sorted() == listOf(CHECKPOINT, ASHORE)) { "leave hooks ${QuestLeaveHooks.registered(DRAGON_SLAYER_II)}" }
+                            check(QuestLeaveHooks.registered(DRAGON_SLAYER_II).sorted() == listOf(CHECKPOINT, ENDING, ASHORE)) { "leave hooks ${QuestLeaveHooks.registered(DRAGON_SLAYER_II)}" }
                             taken = checkNotNull(QuestLeaveHooks.remove(DRAGON_SLAYER_II, ASHORE))
                         }
                         relog()
@@ -524,6 +524,8 @@ class Ds2VoyagePlaythroughTest {
         const val ASHORE = "voyage_ashore"
         /** The battle's leave hook (its checkpoints: the wreck at 180-184, the grand ship's deck at 185-199). */
         const val CHECKPOINT = "battle_checkpoint"
+        /** Galvek's ending by Bob's grave at 205 (Ds2Finale). */
+        const val ENDING = "battle_ending"
         /** Torfinn's form at the docks once Ungael's part is done. */
         const val TORFINN_NPC = "torfinn_collect_rellekka"
         /** A round's gap (2 ticks) and more. */

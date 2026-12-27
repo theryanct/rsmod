@@ -9,6 +9,7 @@ import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.PlayerSkillXP
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -47,6 +48,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.loc.LocTypeList
@@ -61,6 +63,7 @@ import org.rsmod.game.type.stat.UnpackedStatType
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
@@ -243,6 +246,7 @@ constructor(
     private val diaries: AchievementDiaries,
     private val launcher: ProtectedAccessLauncher,
     private val players: PlayerList,
+    private val collision: CollisionFlagMap,
 ) {
     /** One bound spec: the quest, its dialogue, its resolved obj sets and its hooks. */
     private class Bound(
@@ -776,6 +780,13 @@ constructor(
                 writeVar(player, name, readVar(player, name) + arg.removePrefix(name).toInt())
             }
             "spawn", "despawn" -> roundAction(bound, player, expr)
+            // At once, out of the kill's place; not a player dying as it lands (their respawn puts them somewhere), nor
+            // one who is gone.
+            "tele" -> {
+                if (players.none { it === player } || player.hitpoints <= 0) return
+                val (x, z, level) = arg.split(',').map { it.trim().toInt() }
+                PathingEntityCommon.telejump(player, collision, CoordGrid(x, z, level))
+            }
             else -> throw QuestSpecException("${bound.spec.key}: action '$expr' can't run on a kill")
         }
     }

@@ -71,6 +71,12 @@ import org.rsmod.routefinder.flag.CollisionFlag
 public data class BossMoveEvent(val npc: Npc, val target: Player, val effect: SpecEffect) : UnboundEvent
 
 /**
+ * [player]'s quest stage moved on (the quest publishes it): the lasting pools a quest_boss threw at them (each hurts
+ * only them) end at once, he alive or not. A live boss's pools (no single target) are not touched.
+ */
+public data class BossQuestPoolsEnd(val player: Player) : UnboundEvent
+
+/**
  * The multi-tick specials (see SCHEMA.md, "specials"): each runs over several ticks from the attack that starts it, on
  * the world's queue, and ends with the fight (his arena's reset or his respawn). Built for Vardorvis (Wiki "Vardorvis",
  * "Vardorvis/Strategies"), with every number a param:
@@ -120,6 +126,8 @@ constructor(
         val pools = HashMap<CoordGrid, Pool>()
         /** The tiles of his last scatter_strikes, fixed as it was cast (tests). */
         var strikes: Set<CoordGrid> = emptySet()
+        /** A quest_boss's target -> the clock their pools were last ended at ([BossQuestPoolsEnd]); one cast before it never forms. */
+        val poolsEnded = IdentityHashMap<Player, Int>()
     }
 
     /**
@@ -190,6 +198,7 @@ constructor(
         // queues itself for the next tick is walked again in the same walk when another node follows it; two such loops
         // (two fights' pools, or a pool and a bleed) follow each other for ever and the cycle never ends.
         onEvent<GameLifecycle.StartCycle> { tickLasting() }
+        onEvent<BossQuestPoolsEnd> { endPoolsOf(player) }
         if (specs.isEmpty()) return
         onEvent<BossMoveEvent> { start(npc, target, effect) }
         // entangle: each tick of the boss's timer (the npc phase, after the players' clicks became routes) and his death.
@@ -342,7 +351,12 @@ constructor(
                 val at = target.coords
                 val tiles = around(at, (p["around_player"] as? Number)?.toInt() ?: 0)
                 val only = if (spec.questBoss) target else null
-                later(fight, npc, ticks(p, "delay_ticks", 0)) { pool(fight, npc, tiles, p, onFloor = true, only = only) }
+                val cast = clock.cycle
+                later(fight, npc, ticks(p, "delay_ticks", 0)) {
+                    // Not if the target's stage moved on between the cast and now ([BossQuestPoolsEnd]).
+                    if (only != null && (fight.poolsEnded[only] ?: -1) >= cast) return@later
+                    pool(fight, npc, tiles, p, onFloor = true, only = only)
+                }
             }
             "breakable_blocks" -> blocks(spec, fight, npc, target, effect.params)
             "entangle" -> entangle(spec, fight, npc, target, effect.params)
@@ -564,6 +578,20 @@ constructor(
             player.queueHit(npc, 1, HitType.Typeless, if (worn) random.of(pool.wornMin, pool.wornMax) else random.of(pool.min, pool.max))
             // `prayer_drain`: that many prayer points each tick on it (Duke Sucellus's gas).
             if (pool.drain > 0) player.statSub(stats.prayer, pool.drain, 0)
+        }
+    }
+
+    /** [BossQuestPoolsEnd]: every fight's pools thrown at [player] alone go, with their locs, and none cast before forms. */
+    private fun endPoolsOf(player: Player) {
+        for ((npc, fight) in fights) {
+            // A live boss's fight is never touched (his pools have no single target).
+            if (specs[npc.type.internalName.orEmpty()]?.questBoss != true) continue
+            fight.poolsEnded[player] = clock.cycle
+            val mine = fight.pools.filterValues { it.only === player }
+            for ((tile, pool) in mine) {
+                pool.loc?.let { loc -> locRepo.findExact(tile, loc)?.let { locRepo.del(it, Int.MAX_VALUE) } }
+                fight.pools.remove(tile)
+            }
         }
     }
 

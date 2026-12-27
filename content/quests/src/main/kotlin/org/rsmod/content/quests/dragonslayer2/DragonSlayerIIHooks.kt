@@ -67,6 +67,7 @@ constructor(
     private val maze: Ds2MazeHooks,
     private val voyage: Ds2VoyageHooks,
     private val battle: Ds2Battle,
+    private val finale: Ds2Finale,
     private val company: Ds2Company,
     private val npcInteractions: NpcInteractions,
     private val diaries: AchievementDiaries,
@@ -131,6 +132,8 @@ constructor(
             voyage.addTo(this)
             // The battle's Part II: the debris crossings and the checkpoint (Ds2Battle.kt).
             battle.addTo(this)
+            // Part V: Galvek on the grand ship, and the ending (Ds2Finale.kt).
+            finale.addTo(this)
             // Reforging the key: the forge burns once all three dragon heads are lit (Ds2Forge.kt).
             predicate("forge_lit") { Ds2Forge.forgeLit(it) }
             action("remake_key") { remakeKey() }
