@@ -359,7 +359,8 @@ symbols are on different decks).
   `hooks.leave` told which it is (logout, login or death), and `[quest] hazards` (off by default). Loader refusals and QuestSpecsTest; a quest without the
   keys behaves as before. Dragon Slayer II's grand ship (185-194) uses them.
 - 5 (2026-12-27, extension 12): additive. `[[kills]] wait = { when = [...], ticks = N }` (opt-in, off by default): the
-  kill's section/mes lines, if the player is busy at the kill (a level-up's box, an interface), play once they are free,
+  kill's section/mes lines, if the player is busy at the kill (a level-up's box, an interface), play once they are free
+  (and not at 0 hitpoints, a death on its way),
   while every `when` holds, for at most N ticks (1..500); past that, or once one fails (or a logout), they are dropped,
   as without it. The var actions run at the kill either way. Refused: no lines, no `when`, ticks out of range, with
   `share`, not a table, any other key (QuestSpecKillWaitTest). Dragon Slayer II's arrival scene (the rune dragon's kill)

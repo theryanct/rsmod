@@ -408,7 +408,8 @@ constructor(
                                 if (!player.isSlotAssigned || left-- <= 0 || !wait.whenAll.all { test(bound, player, it) }) {
                                     false
                                 } else {
-                                    player.isAccessProtected || !play()
+                                    // At 0 hitpoints a death is coming (its queue may not have started yet): no chat then.
+                                    player.isAccessProtected || player.hitpoints <= 0 || !play()
                                 }
                             }
                         }

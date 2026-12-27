@@ -366,14 +366,14 @@ public object QuestSpecs {
     /** The actions a rule's `before` may run: where the chat happens, nothing a closed chat could lose. */
     public val BEFORE_ACTIONS: Set<String> = setOf("tele", "spawn", "despawn", "mes")
 
+    /** The longest a kill's `wait` may hold its lines for a busy player: 5 minutes. */
+    public const val MAX_KILL_WAIT_TICKS: Int = 500
+
     /**
      * The actions a `[[kills]]` rule may run: var writes (at once) and lines (then, in a dialogue). Opt-in `tele:x,z,level`
      * (at once, the credited player out of the kill's place: Dragon Slayer II's Galvek to Bob's grave): once a rule, and
      * not with `share` (it would move every helper too); a player dying as the kill lands is left to their respawn.
      */
-    /** The longest a kill's `wait` may hold its lines for a busy player: 5 minutes. */
-    public const val MAX_KILL_WAIT_TICKS: Int = 500
-
     public val KILL_ACTIONS: Set<String> =
         setOf("set_state", "set_flag", "clear_flag", "set_var", "add_var", "section", "mes", "spawn", "despawn", "tele")
 

@@ -7,7 +7,9 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varns
 import org.rsmod.api.npc.queueDeath
+import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.api.player.queueDeath as queuePlayerDeath
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -24,8 +26,11 @@ import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.player.PlayerUid
+import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.stat.PlayerSkillXPTable
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Dragon Slayer II's arrival scene (Wiki Transcript "Arrival of Zorgoth and Galvek" and "The Heroes Arrive"): the rune
@@ -81,6 +86,10 @@ class Ds2ArrivalSceneTest {
                     val o = checkNotNull(other)
                     check(o.ui.modals.isEmpty()) { "the other player got a chat: ${o.ui.modals.values}" }
                     check(o.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_TWO) { "the other player's stage moved: ${o.questState(DRAGON_SLAYER_II)}" }
+                    // The second player goes, and with them their npc block on the deck (the world's map outlives the case).
+                    scope.unregisterPlayer(o)
+                    other = null
+                    clearDeckLeftovers()
                 }
                 fightStillStarts()
             }
@@ -229,6 +238,50 @@ class Ds2ArrivalSceneTest {
     }
 
     /**
+     * Busy at the kill (the collection log), then free but at 0 hitpoints (a death on its way, no queue yet): the waiting
+     * scene holds off while they are at 0, and plays once they have hitpoints again.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii the waiting arrival scene holds off at 0 hitpoints`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        check(StrictProblems.install()) { "script errors can't be noticed" }
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                onDeckAtWaveTwo()
+                timedRun("the second wave's last kill busy, then free at 0 hitpoints") {
+                    server("the mithril and adamant dragons, then the collection log open at the rune dragon's kill") { player ->
+                        val scope = checkNotNull(world)
+                        for (name in listOf(MITHRIL, ADAMANT)) kill(scope, player, next(scope, player, name))
+                        val rune = next(scope, player, RUNE)
+                        with(scope) { player.ifOpenMain(interfaces.collection) }
+                        kill(scope, player, rune)
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "after the kill: ${player.questState(DRAGON_SLAYER_II)}" }
+                    }
+                    // A server step closes the interface first, as Esc does: free, but at 0 hitpoints in the same tick.
+                    server("free at 0 hitpoints: no scene") { player ->
+                        val scope = checkNotNull(world)
+                        with(scope) { player.setCurrentLevel(stats.hitpoints, 0) }
+                        repeat(WAIT_TICKS) { scope.advance() }
+                        check(player.ui.modals.isEmpty()) { "the scene opened at 0 hitpoints: ${player.ui.modals.values}" }
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "at 0 hitpoints: ${player.questState(DRAGON_SLAYER_II)}" }
+                        with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+                        waitOpen(scope, player)
+                    }
+                    scene()
+                }
+                server("the scene over: 200, nothing open, free", keepModal = true) { player ->
+                    freeAtReady(checkNotNull(world), player, "0 hitpoints and the scene")
+                }
+                fightStillStarts()
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
      * A level-up as the rune dragon dies (its box open at the kill, through the real level-up script): 200 at once, the
      * box not taken over; once it is closed the scene plays, then nothing holds them; Sir Tiffy starts the fight.
      */
@@ -279,6 +332,8 @@ class Ds2ArrivalSceneTest {
         setVarbit("ds2", Ds2Battle.WAVE_TWO)
         // No auto-retaliate: the player stays where they stand.
         setVarp("option_nodef", 1)
+        // Before anyone comes on the deck (an earlier case's player can leave theirs behind).
+        server("no npc block left over on the grand ship's deck") { clearDeckLeftovers() }
         toTorfinn()
         expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
         expectState(Ds2Battle.WAVE_TWO)
@@ -330,6 +385,24 @@ class Ds2ArrivalSceneTest {
         hold(scope, player, KILL_TICKS)
         check(!dragon.isSlotAssigned || dragon.hitpoints <= 0) { "${dragon.type.internalName} still alive" }
     }
+
+    /**
+     * Takes off the npc blocks on the grand ship's deck that nobody stands on: the test world's map is the JVM's one, and
+     * a player dropped without PlayerRegistry.del leaves theirs behind (as Ds2GrandShipTest does).
+     */
+    private fun clearDeckLeftovers() {
+        val world = checkNotNull(DeckWorld.live) { "DeckWorld isn't running" }
+        val level = Ds2Battle.GRAND_SHIP_DECK.level
+        fun covered(x: Int, z: Int): Boolean =
+            world.npcs.any { it.isVisible && it.coords.level == level && x in it.coords.x until it.coords.x + it.size && z in it.coords.z until it.coords.z + it.size } ||
+                world.players.any { it.coords.level == level && it.coords.x == x && it.coords.z == z }
+        for (x in Ds2Battle.GRAND_SHIP_X) for (z in Ds2Battle.GRAND_SHIP_Z) {
+            if (!world.flags.isZoneValid(CoordGrid(x, z, level)) || covered(x, z)) continue
+            world.flags.remove(x, z, level, CollisionFlag.BLOCK_NPCS)
+        }
+    }
+
+    private val Npc.lastAttacker: PlayerUid? by typePlayerUidVarn(varns.aggressive_player)
 
     /** [player]'s own grand ship dragons (owner_only spawns: their last attacker). */
     private fun own(player: Player): List<Npc> = battle().grandShipDragons().filter { it.lastAttacker == player.uid }
