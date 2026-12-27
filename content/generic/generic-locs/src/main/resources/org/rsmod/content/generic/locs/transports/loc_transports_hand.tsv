@@ -406,3 +406,12 @@
 32395	Climb-down	1528	9950	2	1527	9950	1		1	ds2_tomb_ladder_top
 32396	Climb-up	1528	9950	1	1527	9950	2		1	ds2_tomb_ladder
 32398	Climb-up	1524	9967	2	1524	9966	3		1	ds2_tomb_ladder_right
+#
+# The Myths' Guild's main staircase (Dragon Slayer II's guild), both ways. No plugin row; LadderFallback lands on
+# the reachable tile nearest the pair's own x,z, and for this 5x3 staircase (x 2455-2459, z 2836-2838, both levels)
+# those are its west/south sides: open void on level 1 that walks nowhere, the room on its north side three tiles
+# off. Both land on the middle of the north row (2457,2839), which walks on to the first floor and the middle stairs
+# (level 1) and the guild's ground floor (level 0): vanilla cache rev 243 terrain + loc collision (scratch
+# crypt_walk.py guild). The middle stairs need none: their nearest tiles are in the room on both levels.
+31627	Climb-up	2455	2836	0	2457	2839	1		1	ds2_guild_stairs_up
+32206	Climb-down	2455	2836	1	2457	2839	0		1	ds2_guild_stairs_down
