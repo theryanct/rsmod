@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
 import org.rsmod.content.quests.dragonslayer2.Ds2Dream
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
@@ -57,10 +58,15 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TORFINN
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.UNGAEL_ENTER
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.UNGAEL_LAB_DOOR
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.AMELIA
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.AVA
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.BOOKCASE
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.CRYPT_ENTRY
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.CRYPT_EXIT
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TOMB
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.RELDO
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.SARAH
+import org.rsmod.content.quests.playthrough.Ds2Picks.cryptRiddle
 import org.rsmod.content.quests.playthrough.Ds2Picks.fossilMap
 import org.rsmod.content.quests.playthrough.Ds2Picks.tristanDig
 
@@ -520,6 +526,34 @@ internal object Ds2Chapters {
         tristanDig(world, mapLocs, flags)
         expectCarrying("dragonkin_key_mory")
         expectVarbit("ds2_mory", Ds2Keys.PIECE)
+    }
+
+    /** The crypt's entrance to the bottom floor and through Camorra's doors (Wiki: NE ladder, then far east). */
+    fun PlaythroughBuilder.cryptDown() {
+        locOp("ds2_tomb_entry", "Enter", near = CRYPT_ENTRY)
+        expectNear(Ds2Crypt.CRYPT_TOP, radius = 2, walkable = true)
+        locOp("ds2_tomb_ladder_top_right", "Climb-down", near = CoordGrid(1524, 9967, 3), radius = 60)
+        locOp("ds2_tomb_ladder_top", "Climb-down", near = CoordGrid(1528, 9950, 2), radius = 30)
+        locOp("ds2_tomb_door_camorra_l", "Open", near = CoordGrid(1504, 9944, 1), radius = 40)
+        expectNear(CoordGrid(1504, 9943, 1), radius = 2)
+    }
+
+    /**
+     * Camorra's piece, a light source carried: Amelia in Shayzien, the crypt walked down, the plaque's riddle as the
+     * game picked it, the tomb searched and the crypt left by its exit ladder.
+     */
+    fun PlaythroughBuilder.camorraPiece(world: () -> GameTestScope, mapLocs: LocRegistry?) {
+        talk("shayzien_historian", at = AMELIA)
+        expectHeard("You'll find the entrance to the crypts in the Graveyard of Heroes")
+        expectVarbit("ds2_zeah", Ds2Crypt.AMELIA)
+        cryptDown()
+        cryptRiddle(world, mapLocs)
+        expectVarbit("ds2_zeah", Ds2Crypt.OPENED)
+        locOp("ds2_tombstone_camorra", "Search", near = TOMB, expectDialogue = true)
+        expectCarrying("dragonkin_key_zeah")
+        expectVarbit("ds2_zeah", Ds2Crypt.PIECE)
+        locOp("ds2_tomb_exit", "Climb-up", near = CRYPT_EXIT, radius = 60)
+        expectNear(Ds2Crypt.SURFACE, radius = 2, walkable = true)
     }
 
     /** The Spawn's weapon: a whip, behind no quest (a dragon scimitar wants Monkey Madness I). */

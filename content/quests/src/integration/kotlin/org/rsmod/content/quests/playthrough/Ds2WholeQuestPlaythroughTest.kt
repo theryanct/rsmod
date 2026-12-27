@@ -45,6 +45,7 @@ import org.rsmod.content.quests.playthrough.Ds2Chapters.ungaelLab
 import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
 import org.rsmod.content.quests.playthrough.Ds2Chapters.avaInstructions
 import org.rsmod.content.quests.playthrough.Ds2Chapters.avaOrb
+import org.rsmod.content.quests.playthrough.Ds2Chapters.camorraPiece
 import org.rsmod.content.quests.playthrough.Ds2Chapters.reldoAndCensus
 import org.rsmod.content.quests.playthrough.Ds2Chapters.sarahCorvo
 import org.rsmod.content.quests.playthrough.Ds2Chapters.tristanPiece
@@ -302,6 +303,24 @@ class Ds2WholeQuestPlaythroughTest {
                 expectNear(Ds2Picks.SWAMP_INSIDE, radius = 0, walkable = true)
                 tristanPiece({ checkNotNull(world) }, mapLocs, collision)
 
+                // Camorra's key piece: Camelot's teleport to the bank (the orb and Tristan's piece in; a charter's fare,
+                // a lit torch and the teleport runes out), a walk to Catherby's charter ship and the sea to Kourend, a
+                // walk to Amelia in Shayzien and the crypt.
+                camelotToSeers()
+                with(bank) {
+                    visit(
+                        SEERS_BOOTH,
+                        SEERS_BANK,
+                        "Camorra's piece: the charter's fare and a light",
+                        radius = SEERS_BOOTH_RADIUS,
+                        carried = CARRIED_AFTER_TRISTAN,
+                        take = TO_CAMORRA + VORKATH_RUNES,
+                        leave = LEFT_AFTER_TRISTAN,
+                    )
+                }
+                packCount("Camorra's piece")
+                camorraPiece({ checkNotNull(world) }, mapLocs)
+
                 runReadings(started)
             }
         ) {
@@ -511,6 +530,23 @@ class Ds2WholeQuestPlaythroughTest {
                 "ectotoken" to 2,
                 "firerune" to 1,
             )
+        /**
+         * Into the bank after Tristan's dig, in pack order. The amulet's slot 0 took the census book and, once that was
+         * handed back, Ava's inert orb (the glass and dragonstone it was made from had emptied 2 to 4), then the finished
+         * orb; the piece dug up took slot 2. The runes come after, as taken (the air runes from the last bank slot).
+         */
+        val CARRIED_AFTER_TRISTAN: List<Pair<String, Int>> =
+            listOf("ds2_orb" to 1, "dragonkin_key_mory" to 1) + VORKATH_RUNES
+        val LEFT_AFTER_TRISTAN = listOf("ds2_orb", "dragonkin_key_mory")
+
+        /**
+         * Camorra's piece: a charter's fare from Catherby to Kourend (Land's End's 2200, the dearest of its two ports;
+         * charter.tsv) and a lit torch for the crypt. With the runes that is 4 slots, 5 with the piece, and the 4 busts
+         * held at once at the tomb make 9.
+         */
+        val TO_CAMORRA = listOf("coins" to CHARTER_FARE, "torch_lit" to 1)
+        const val CHARTER_FARE = 2200
+
         val VARROCK_LANDING = CoordGrid(3213, 3424, 0)
         /** Mort Myre's gate from Canifis's side (NatureSpirit.swampGate; PostQuestPassagesTest). */
         const val SWAMP_GATE = "mortmyre_metalgateclosed_l"
@@ -545,7 +581,7 @@ class Ds2WholeQuestPlaythroughTest {
         val BANK_STOCK: List<Pair<String, Int>> =
             (BOAT_KIT + TO_SOPHANEM + ROBERT_WORN.map { it to 1 } + TO_LUNAR_ISLE +
                 VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) } + VORKATH_PACK +
-                TO_TRISTAN)
+                TO_TRISTAN + TO_CAMORRA)
                 .groupBy({ it.first }, { it.second })
                 .map { (obj, counts) -> obj to counts.sum() + 1 } + POTION_LEFTOVERS
 

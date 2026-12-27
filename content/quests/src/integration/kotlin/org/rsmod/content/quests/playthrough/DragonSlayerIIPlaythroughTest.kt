@@ -74,6 +74,7 @@ import org.rsmod.content.quests.playthrough.Ds2Chapters.spawnAndMural
 import org.rsmod.content.quests.playthrough.Ds2Picks.cryptRiddle
 import org.rsmod.content.quests.playthrough.Ds2Chapters.avaInstructions
 import org.rsmod.content.quests.playthrough.Ds2Chapters.avaOrb
+import org.rsmod.content.quests.playthrough.Ds2Chapters.cryptDown
 import org.rsmod.content.quests.playthrough.Ds2Chapters.reldoAndCensus
 import org.rsmod.content.quests.playthrough.Ds2Chapters.sarahCorvo
 import org.rsmod.content.quests.playthrough.Ds2Chapters.tristanPiece
@@ -1101,16 +1102,6 @@ class DragonSlayerIIPlaythroughTest {
         closedAndRelogged(state, npc, at, scripted)
         talk(npc, at = at, options = options, scripted = scripted)
         expectState(next)
-    }
-
-    /** The entrance to the bottom floor and through Camorra's doors (Wiki: NE ladder, then far east). */
-    private fun PlaythroughBuilder.cryptDown() {
-        locOp("ds2_tomb_entry", "Enter", near = CRYPT_ENTRY)
-        expectNear(Ds2Crypt.CRYPT_TOP, radius = 2, walkable = true)
-        locOp("ds2_tomb_ladder_top_right", "Climb-down", near = CoordGrid(1524, 9967, 3), radius = 60)
-        locOp("ds2_tomb_ladder_top", "Climb-down", near = CoordGrid(1528, 9950, 2), radius = 30)
-        locOp("ds2_tomb_door_camorra_l", "Open", near = CoordGrid(1504, 9944, 1), radius = 40)
-        expectNear(CoordGrid(1504, 9943, 1), radius = 2)
     }
 
     /** Takes each bust from its corner and places them north, east, south, west. */
