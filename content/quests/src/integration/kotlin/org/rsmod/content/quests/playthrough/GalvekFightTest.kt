@@ -532,6 +532,8 @@ class GalvekFightTest {
         val windStrike = cacheTypes.components.values.first { it.internalName == WIND_STRIKE }
         dream("a quester on the deck through a dream fight") { scope, player, npc, script ->
             var quester = scope.registerPlayer(QUESTER_AT, uuid = OTHER_UUID)
+            // A real base: a held 250 over a base of 1 is a headbar fill past 255.
+            with(scope) { quester.setBaseLevel(stats.hitpoints, QUESTER_BASE_HP) }
             VarPlayerIntMapSetter.set(quester, quest, QUESTER_STAGE)
             check(!script.inDream(quester) && script.inDream(player)) { "in the dream: quester ${script.inDream(quester)}, dreamer ${script.inDream(player)}" }
             val onQuester = ArrayList<Int>()
@@ -674,7 +676,9 @@ class GalvekFightTest {
                 check(onQuester.isEmpty()) { "hits on the quester before their relog: $onQuester" }
                 relogged = true
                 quester = scope.relog(quester)
-                println("GALVEK-QUESTER relogged at ${quester.coords}")
+                println("GALVEK-QUESTER relogged at ${quester.coords}, base hitpoints ${quester.baseHitpointsLvl}")
+                // Its base again, whatever the save kept: the held hitpoints go on over it.
+                with(scope) { quester.setBaseLevel(stats.hitpoints, QUESTER_BASE_HP) }
                 check(quester.coords.level == DECK_LEVEL && quester.coords.x in GalvekScript.DECK_X && quester.coords.z in GalvekScript.DECK_Z) {
                     "the quester's relog took them to ${quester.coords}"
                 }
@@ -711,6 +715,8 @@ class GalvekFightTest {
                 Ds2Battle.live?.endFight(quester)
             }
             check(onQuester.isEmpty()) { "hits on the quester: $onQuester" }
+            // Every other hit after the relog is from their own grand ship fight's dragons: an unnamed one may be his.
+            check(othersOnQuester.all { it.startsWith("ds2_") }) { "hits on the quester from no dragon of theirs: $othersOnQuester" }
             check(onHim.all { it == 0 }) { "the quester's hits on him: $onHim" }
             check(takenOn == 0) { "he took the quester on for $takenOn ticks" }
         }
@@ -1768,6 +1774,7 @@ class GalvekFightTest {
         /** A deck tile by the landing; Dragon Slayer II's grand ship stage (185, its battle on this deck). */
         val QUESTER_AT = CoordGrid(1631, 5713, 2)
         const val QUESTER_STAGE = 185
+        const val QUESTER_BASE_HP = 99
         const val WIND_STRIKE = "magic_spellbook:wind_strike"
         /** The game's single-combat refusal (PvNCombatScript), for a hit on him it no longer counts. */
         const val SOMEONE_ELSE = "Someone else is fighting that."
