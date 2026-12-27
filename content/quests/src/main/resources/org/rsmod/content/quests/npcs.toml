@@ -4111,3 +4111,8 @@ coords = '2_26_89_38_35'
 [[spawn]]
 npc = 'ds2_battle_sir_tiffy_cashien'
 coords = '2_25_89_36_15'
+# Perilous Moons: Eyatlalli in the Neypotzli antechamber by the monolith (Quest Helper 1445,9639,1); the cache's multinpc
+# on pmoon_quest shows her from 20 (and her post-quest form by its own var), nothing before.
+[[spawn]]
+npc = 'pmoon_eyatlalli'
+coords = '1_22_150_37_39'

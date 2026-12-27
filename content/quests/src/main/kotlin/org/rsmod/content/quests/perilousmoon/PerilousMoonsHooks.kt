@@ -1,14 +1,18 @@
 package org.rsmod.content.quests.perilousmoon
 
+import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.TWILIGHTS_PROMISE
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Perilous Moons' Kotlin parts (spec: content/quests/specs/perilous_moons.toml). Each is here because the schema can't
@@ -18,7 +22,12 @@ import org.rsmod.game.type.varbit.VarBitType
  *   cleared at the Lunar Chest) or by a kill count of hers, so kills from before the quest count too.
  */
 @Singleton
-class PerilousMoonsHooks {
+class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList) {
+    /** Eyatlalli's spawned base forwards her Talk-to to the child the cache shows (multinpc on pmoon_quest). */
+    fun ScriptContext.bindNpcs() {
+        with(QuestTalk) { forwardBase(npcTypes, PmNpcs.eyatlalli, PmNpcs.eyatlalli_vis) }
+    }
+
     fun hooks(): QuestSpecHooks =
         QuestSpecHooks().apply {
             predicate("pm_meets") { meetsRequirements(it) }

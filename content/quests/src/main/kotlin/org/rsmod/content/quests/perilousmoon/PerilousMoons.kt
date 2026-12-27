@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.perilousmoon
 
 import jakarta.inject.Inject
+import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
@@ -25,8 +26,14 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class PerilousMoons
 @Inject
-constructor(private val spec: QuestSpecRunner, private val pm: PerilousMoonsHooks) : PluginScript() {
+constructor(
+    private val spec: QuestSpecRunner,
+    private val pm: PerilousMoonsHooks,
+    private val camp: PmCamp,
+) : PluginScript() {
     override fun ScriptContext.startup() {
+        with(camp) { bindCamp() }
+        with(pm) { bindNpcs() }
         with(spec) { bind(PERILOUS_MOONS, SPEC, PerilousMoons::class.java, pm.hooks()) }
     }
 
@@ -81,13 +88,35 @@ constructor(private val spec: QuestSpecRunner, private val pm: PerilousMoonsHook
     }
 }
 
+internal object PmNpcs : NpcReferences() {
+    val eyatlalli = find("pmoon_eyatlalli")
+    val eyatlalli_vis = find("pmoon_eyatlalli_vis")
+}
+
 internal object PmVarBits : VarBitReferences() {
     val quest = find("pmoon_quest")
     val blue_dead = find("pmoon_boss_blue_dead")
     val blood_dead = find("pmoon_boss_blood_dead")
     val eclipse_dead = find("pmoon_boss_eclipse_dead")
+    val camp_earth = find("pmoon_camp_2")
+    val camp_stream = find("pmoon_camp_3")
+    val trap_1 = find("pmoon_lizard_trap_set_1")
+    val trap_2 = find("pmoon_lizard_trap_set_2")
+    val trap_3 = find("pmoon_lizard_trap_set_3")
 }
 
 internal object PmObjs : ObjReferences() {
     val icosahedron = find("pmoon_icosahedron")
+    val knife = find("knife")
+    val big_net = find("big_net")
+    val rope = find("rope")
+    val insect_net = find("hunting_butterfly_net")
+    val pestle = find("pestle_and_mortar")
+    val vial_water = find("vial_water")
+    val grub = find("moonlight_grub")
+    val paste = find("moonlight_grub_paste")
+    val bream = find("bream_fish_raw")
+    val scales = find("pmoon_fish_scales")
+    val lizard = find("raw_lizard")
+    val tail = find("pmoon_lizard_tail")
 }

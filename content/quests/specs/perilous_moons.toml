@@ -28,6 +28,7 @@ refuse = "Talking to Zuma or Attala"
 "Attala" = "pmoon_attala_vis"
 "Zuma" = "pmoon_zuma_vis"
 "Guard" = "pmoon_quest_guard"
+"Eyatlalli" = "pmoon_eyatlalli_vis"
 
 # Attala and Zuma at the gates of Cam Torum (Quest Helper 1435,3124): the start ("Yes." -> 2).
 [[talk]]
@@ -48,6 +49,67 @@ section = "Talking to either again"
 [talk.conditions]
 "If the player does not meet the quest requirements:" = "!hook:pm_meets"
 "If the player meets the quest requirements:" = "hook:pm_meets"
+
+[items]
+ritual = ["pmoon_fish_scales", "pmoon_lizard_tail", "moonlight_grub_paste"]
+after_scales = ["pmoon_lizard_tail", "moonlight_grub_paste"]
+
+# Eyatlalli by the monolith (her spawn: npcs.toml; her Talk-to forwarded from the base, PerilousMoonsHooks): the ritual
+# items (23 -> 28, Quest Helper: 24 scales used, 25 tail, 26 paste). Each is placed at the line after its box, so a chat
+# closed part-way keeps what was placed, and the next talk goes on from the next item ("Talking to Eyatlalli after
+# placing the ...", or the items' section from that line while the player still has the rest).
+[[talk]]
+npcs = ["pmoon_eyatlalli_vis"]
+
+[[talk.rules]]
+when = ["state=23", "carries_all:ritual"]
+section = "Talking to Eyatlalli with the items"
+marks = { "Place the lizard tail beneath it as the earth." = ["take:pmoon_fish_scales", "set_state:24"], "Now carve the earth in two with the paste, as the stream carves the earth." = ["take:pmoon_lizard_tail", "set_state:25"], "The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour." = ["take:moonlight_grub_paste", "set_state:26"], "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat." = ["set_state:27"] }
+after = [{ if = ["state=27"], do = ["set_state:28"] }]
+
+[[talk.rules]]
+when = ["state=23"]
+section = "Talking to Eyatlalli again"
+
+[[talk.rules]]
+when = ["state=24", "carries_all:after_scales"]
+section = "Talking to Eyatlalli with the items"
+from = "Place the lizard tail beneath it as the earth."
+marks = { "Now carve the earth in two with the paste, as the stream carves the earth." = ["take:pmoon_lizard_tail", "set_state:25"], "The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour." = ["take:moonlight_grub_paste", "set_state:26"], "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat." = ["set_state:27"] }
+after = [{ if = ["state=27"], do = ["set_state:28"] }]
+
+[[talk.rules]]
+when = ["state=24"]
+section = "Talking to Eyatlalli after placing the scales"
+
+[[talk.rules]]
+when = ["state=25", "carries:moonlight_grub_paste"]
+section = "Talking to Eyatlalli with the items"
+from = "Now carve the earth in two with the paste, as the stream carves the earth."
+marks = { "The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour." = ["take:moonlight_grub_paste", "set_state:26"], "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat." = ["set_state:27"] }
+after = [{ if = ["state=27"], do = ["set_state:28"] }]
+
+[[talk.rules]]
+when = ["state=25"]
+section = "Talking to Eyatlalli after placing the tail"
+
+[[talk.rules]]
+when = ["state=26"]
+section = "Talking to Eyatlalli with the items"
+from = "The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour."
+marks = { "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat." = ["set_state:27"] }
+after = [{ if = ["state=27"], do = ["set_state:28"] }]
+
+[[talk.rules]]
+when = ["state=27"]
+section = "Talking to Eyatlalli with the items"
+from = "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat."
+after = [{ if = ["state=27"], do = ["set_state:28"] }]
+
+[talk.conditions]
+"If the player lost the lizard tail:" = "!carries_all:after_scales"
+"If the player lost the grub paste:" = "!carries:moonlight_grub_paste"
+"If the player has completed One Small Favour:" = "quest:One Small Favour"
 
 # The Moons (28..29, Quest Helper goDefeatMoons): each one's kill plays Eyatlalli's voice; the last of the three (or any
 # kill once all three are subdued, a kill from before the quest included) sends the player back to her. The stage

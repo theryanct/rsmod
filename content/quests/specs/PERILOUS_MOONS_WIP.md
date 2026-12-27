@@ -43,12 +43,20 @@ tools/quests/transcript_to_dialogue.py), Quest Helper's stage values, the cache'
 - pmoon_quest_nagua: only at 2 (op2 Attack). pmoon_quest_guard: 0. Builders: _plank 0-5, _noplank 8-36.
 - Nahta (cam_torum_shop_magic) and the blacksmith: Talk-to + Trade; QuestTalk, Trade kept at every stage.
 
+## Chapter 2 (ritual items): built, simplified (tell the manager)
+- PmCamp.kt: the supply crates (menu + three direct ops, the Transcript's boxes), grub sapling (0.05 x Hunter),
+  pestle on grub, river fishing spot with a big net (3 Fishing), knife on bream / raw lizard, the lizard rock trap
+  and bush (trap varbits pmoon_lizard_trap_set_1..3; the raw lizard dropped on the trap's tile, 0.9 x Hunter up to 90).
+- Left out: extra catches at higher levels; the bream's net alignment; the Herblore crate's "too recently" wait; the
+  lizard's walk to the trap; the fizzle when leaving (the teleboxes' chapter). Messages outside the Transcript are
+  authored and marked.
+- Eyatlalli: spawn in the quests' npcs.toml (1445,9639,1), Talk-to forwarded from the base; the spec's hand-in places
+  each item at the line after its box, resumes by `from`, and the "after placing" sections cover lost items.
+
 ## Missing: hooks to build (nothing in content handles these locs yet)
 - Camp ranges (pmoon_range, 3 tiles) and the building-supplies crates (pmoon_camp_supplies_1..3: as many supplies
   as camps left, plus hammer and saw); the telebox entries' refusals before the quest ("speak to the others",
   "grab the supplies", the boss entrance line).
-- Supply crates (pmoon_supply_crate: herblore / fishing / hunting tools), grub sapling, pestle on grub, big-net
-  fishing spot for bream, knife on bream / moss lizard, the lizard rock trap and bush (only what the quest needs).
 - Talisman "Locate" (direction from the one tile), Eyatlalli's appearance, Zuma's disappearance at the Eclipse Moon.
 - The nagua: spawned at 1453,3129,0 (Quest Helper), attack refused unless stage 2 at every way in (op2, spell,
   ranged); [[kills]] for 2 -> 4.

@@ -1,0 +1,65 @@
+# Generated from the OSRS Wiki page "Transcript:Supply crates (Neypotzli)" by tools/quests/transcript_to_dialogue.py
+0	section	Take-from Supply crates
+1	select	Select an Option
+1	option	Take fishing supplies.
+2	action	(Continues with Fishing section.)
+1	option	Take hunting supplies.
+2	action	(Continues with Hunting section.)
+1	option	Take herblore supplies.
+2	action	(Continues with Herblore section.)
+1	option	Take nothing.
+2	action	end
+0	section	Take-from Fishing
+1	cond	If the player already has all fishing supplies:
+2	box	You already have all of the fishing supplies you need.
+2	action	end
+1	cond	If the player has insufficient inventory space:
+2	box	You don't have enough room to take all of the fishing supplies you need. You need [two/one] free [spaces/space].
+2	action	end
+1	cond	If the player takes both a knife and big fishing net:
+2	box	You take a knife and a big net from the crates.
+2	action	end
+1	cond	If the player takes a knife:
+2	box	You take a knife from the crates.
+2	action	end
+1	cond	If the player takes a big fishing net:
+2	box	You take a big net from the crates.
+2	action	end
+0	section	Take-from Hunting
+1	cond	If the player alredy has the hunting supplies:
+2	box	You already have all of the hunting supplies you need.
+2	action	end
+1	cond	If the player has insufficient inventory space:
+2	box	You don't have enough room to take all of the hunting supplies you need. You need [two/one] free [spaces/space].
+2	action	end
+1	cond	If the player takes a rope and an insect net:
+2	box	You take some rope and an insect net from the crates.
+2	action	end
+1	cond	If the player takes a rope:
+2	box	You take some rope from the crates.
+2	action	end
+1	cond	If the player takes an insect net:
+2	box	You take an insect net from the crates.
+2	action	end
+0	section	Take-from Herblore
+1	cond	If the player took herblore supplies too recently:
+2	line	Player	I should leave some supplies for other explorers.
+2	action	end
+1	cond	If the player has insufficient inventory space:
+2	box	You don't have enough room to take everything you need from the crates. You need one free space.
+2	action	end
+1	cond	If the player takes a pestle and mortar and 2 vials of water:
+2	box	You take a pestle and mortar and some vials of water from the crates.
+2	action	end
+1	cond	If the player takes a pestle and mortar and 1 vial of water:
+2	box	You take a pestle and mortar and a vial of water from the crates.
+2	action	end
+1	cond	If the player takes a pestle and mortar:
+2	box	You take a pestle and mortar from the crates.
+2	action	end
+1	cond	If the player takes 2 vials of water:
+2	box	You take some vials of water from the crates.
+2	action	end
+1	cond	If the player takes 1 vial of water:
+2	box	You take a vial of water from the crates.
+2	action	end
