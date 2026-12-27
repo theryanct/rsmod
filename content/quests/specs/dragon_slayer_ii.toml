@@ -2203,6 +2203,8 @@ do = ["set_state:190", "spawn:ds2_gs_black"]
 
 # The first wave (190, Quest Helper killBlackSteelBrutalRedDragon): a black, a steel and a brutal red dragon, one at a
 # time on the middle of the deck; each kill sends the next, the last moves the stage to the second wave (195).
+# The steel and brutal red dragons fight as their types do for now; their ranged attacks (Wiki) come with their boss
+# specs in the second wave's part.
 [[spawns]]
 key = "ds2_gs_black"
 npc = "ds2_black_dragon"
