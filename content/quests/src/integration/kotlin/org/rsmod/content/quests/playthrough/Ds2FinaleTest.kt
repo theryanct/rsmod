@@ -586,41 +586,46 @@ class Ds2FinaleTest {
                 ready()
                 preloadZone(POOL_AT)
                 worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
-                server("Sir Tiffy's scene opens", keepModal = true) { player -> sceneOpen(checkNotNull(world), player) }
-                // Zorgoth's first line: Galvek comes for the rest of it.
-                pauseButton("chat_left:continue", -1)
-                server("Galvek on the deck as scenery; the deck and the dream refused", keepModal = true) { player ->
-                    val scope = checkNotNull(world)
-                    val npc = checkNotNull(sceneGalvek(scope)) { "no Galvek on the deck during the scene" }
-                    println("DS2-FINALE the scene's Galvek at ${npc.coords}: targetable ${npc.isTargetable}, out ${script().isOut()}")
-                    check(!npc.isTargetable && !npc.isValidTarget()) { "the scene's Galvek can be targeted" }
-                    check(!script().isOut() && !script().inFight(player)) { "the scene's Galvek is a fight: out ${script().isOut()}" }
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "in the scene: ${player.questState(DRAGON_SLAYER_II)}" }
-                    val late = scope.relog(otherAt(scope, Ds2Battle.GRAND_SHIP_DECK, LATE_UUID, Ds2Battle.WAVE_TWO))
-                    println("DS2-FINALE a login at ${Ds2Battle.WAVE_TWO} on the deck during the scene: at ${late.coords}")
-                    check(late.coords == Ds2Ungael.RELLEKKA) { "a login at ${Ds2Battle.WAVE_TWO} got onto the deck during the scene: ${late.coords}" }
-                    scope.unregisterPlayer(late)
-                    val other = dreamOf(scope)
-                    repeat(WAIT_TICKS) { scope.advance() }
-                    check(other.coords.level == 0 && !script().isOut()) { "the dream let them in during the scene: ${other.coords}" }
-                    scope.unregisterPlayer(other)
-                    check(player.ui.modals.isNotEmpty() && sceneGalvek(scope) === npc) { "the scene didn't wait" }
+                // A logout ends the scene (Galvek gone, 200 kept: the next case), as it ends his fight: no auto relog in it.
+                timedRun(SCENE_RUN) {
+                    server("Sir Tiffy's scene opens", keepModal = true) { player -> sceneOpen(checkNotNull(world), player) }
+                    // Zorgoth's first line: Galvek comes for the rest of it.
+                    pauseButton("chat_left:continue", -1)
+                    server("Galvek on the deck as scenery; the deck and the dream refused", keepModal = true) { player ->
+                        val scope = checkNotNull(world)
+                        val npc = checkNotNull(sceneGalvek(scope)) { "no Galvek on the deck during the scene" }
+                        println("DS2-FINALE the scene's Galvek at ${npc.coords}: targetable ${npc.isTargetable}, out ${script().isOut()}")
+                        check(!npc.isTargetable && !npc.isValidTarget()) { "the scene's Galvek can be targeted" }
+                        check(!script().isOut() && !script().inFight(player)) { "the scene's Galvek is a fight: out ${script().isOut()}" }
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "in the scene: ${player.questState(DRAGON_SLAYER_II)}" }
+                        val late = scope.relog(otherAt(scope, Ds2Battle.GRAND_SHIP_DECK, LATE_UUID, Ds2Battle.WAVE_TWO))
+                        println("DS2-FINALE a login at ${Ds2Battle.WAVE_TWO} on the deck during the scene: at ${late.coords}")
+                        check(late.coords == Ds2Ungael.RELLEKKA) { "a login at ${Ds2Battle.WAVE_TWO} got onto the deck during the scene: ${late.coords}" }
+                        scope.unregisterPlayer(late)
+                        val other = dreamOf(scope)
+                        repeat(WAIT_TICKS) { scope.advance() }
+                        check(other.coords.level == 0 && !script().isOut()) { "the dream let them in during the scene: ${other.coords}" }
+                        scope.unregisterPlayer(other)
+                        check(player.ui.modals.isNotEmpty() && sceneGalvek(scope) === npc) { "the scene didn't wait" }
+                    }
+                    server("the scene closed early: Galvek gone, 200, the deck free") { player ->
+                        val scope = checkNotNull(world)
+                        with(scope) { player.ifClose() }
+                        sceneOver(scope, player)
+                    }
                 }
-                server("the scene closed early: Galvek gone, 200, the deck free") { player ->
-                    val scope = checkNotNull(world)
-                    with(scope) { player.ifClose() }
-                    sceneOver(scope, player)
+                timedRun("the scene again, then the fight") {
+                    startFight()
+                    server("the scene again, to its end: his fight") { player ->
+                        val scope = checkNotNull(world)
+                        galvek(scope)
+                        check(script().inFight(player)) { "the scene's end didn't start the quester's fight" }
+                        hold(scope, player, 1)
+                    }
+                    npcOp(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, "Escape", options = listOf(Ds2VoyageHooks.ESCAPE_YES), at = Ds2Battle.GRAND_SHIP_LEADER)
+                    expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                    server("after the Escape") { player -> lostAndFreed(checkNotNull(world), player, "the Escape") }
                 }
-                startFight()
-                server("the scene again, to its end: his fight") { player ->
-                    val scope = checkNotNull(world)
-                    galvek(scope)
-                    check(script().inFight(player)) { "the scene's end didn't start the quester's fight" }
-                    hold(scope, player, 1)
-                }
-                npcOp(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, "Escape", options = listOf(Ds2VoyageHooks.ESCAPE_YES), at = Ds2Battle.GRAND_SHIP_LEADER)
-                expectNear(Ds2Ungael.RELLEKKA, radius = 0)
-                server("after the Escape") { player -> lostAndFreed(checkNotNull(world), player, "the Escape") }
             }
         ) {
             world = this
@@ -639,14 +644,17 @@ class Ds2FinaleTest {
                 expectLoginRelocation(Ds2Battle.GRAND_SHIP_X, Ds2Battle.GRAND_SHIP_Z, Ds2Battle.GRAND_SHIP_DECK, "battle_checkpoint: the grand ship's landing", level = DECK_LEVEL)
                 ready()
                 worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
-                server("Sir Tiffy's scene opens", keepModal = true) { player -> sceneOpen(checkNotNull(world), player) }
-                pauseButton("chat_left:continue", -1)
-                server("Galvek on the deck", keepModal = true) { _ -> checkNotNull(sceneGalvek(checkNotNull(world))) { "no Galvek on the deck during the scene" } }
-                relogHere(restart = false)
-                idle(LOGIN_TICKS)
-                server("after the logout: Galvek gone, 200 on the deck") { player ->
-                    sceneOver(checkNotNull(world), player)
-                    check(Ds2Battle.onGrandShip(player.coords)) { "the login at 200 isn't on the deck: ${player.coords}" }
+                // The logout here is the test's own: no auto relog before it.
+                timedRun(SCENE_RUN) {
+                    server("Sir Tiffy's scene opens", keepModal = true) { player -> sceneOpen(checkNotNull(world), player) }
+                    pauseButton("chat_left:continue", -1)
+                    server("Galvek on the deck", keepModal = true) { _ -> checkNotNull(sceneGalvek(checkNotNull(world))) { "no Galvek on the deck during the scene" } }
+                    relogHere(restart = false)
+                    idle(LOGIN_TICKS)
+                    server("after the logout: Galvek gone, 200 on the deck") { player ->
+                        sceneOver(checkNotNull(world), player)
+                        check(Ds2Battle.onGrandShip(player.coords)) { "the login at 200 isn't on the deck: ${player.coords}" }
+                    }
                 }
                 timedRun("the scene again, then the fight") {
                     startFight()
@@ -986,6 +994,8 @@ class Ds2FinaleTest {
         const val LOGIN_TICKS = 2
         /** The scene's Galvek gone after it ends early: within a few ticks. */
         const val SCENE_GONE_TICKS = 3
+        /** "The Final Fight Begins" is a timed run: a logout ends it, Galvek gone and 200 kept (Ds2Finale.finalFight). */
+        const val SCENE_RUN = "the final fight's scene: a logout ends it, by design"
         /** A second quester's walk to Sir Tiffy and the scene's pages, with room. */
         const val SCENE_TICKS = 20
         /** A respawn's spread round its tile (PlayerDeath: a walkable square up to 2 away). */
