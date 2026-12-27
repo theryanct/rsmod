@@ -37,9 +37,9 @@ class SelfStartingBossesTest {
     }
 
     @Test
-    fun `only Elvarg asks for it`() {
+    fun `only Elvarg and the grand ship's dragons ask for it`() {
         val quests = BossSpecLoader.loadQuestBosses()
-        assertEquals(listOf(ELVARG), quests.filter { it.startsItself }.map { it.key })
+        assertEquals(STARTS_ITSELF, quests.filter { it.startsItself }.map { it.key }.toSet())
         assertEquals(listOf(ELVARG to 10), quests.filter { it.npc.sight != null }.map { it.key to it.npc.sight })
         assertTrue(BossSpecLoader.loadAll().none { it.startsItself || it.npc.sight != null })
     }
@@ -78,6 +78,7 @@ class SelfStartingBossesTest {
 
     private companion object {
         const val ELVARG = "elvarg"
+        val STARTS_ITSELF = setOf(ELVARG, "ds2_steel_dragon", "ds2_brutal_red_dragon", "ds2_mithril_dragon", "ds2_adamant_dragon", "ds2_rune_dragon")
         const val PLAIN = "ithoi"
         var refused: String? = null
     }

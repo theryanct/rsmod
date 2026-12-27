@@ -1,0 +1,64 @@
+# Dragon Slayer II's steel dragon, the first wave's second on Varrock's grand ship. Format: SCHEMA.md ("Quest bosses").
+# [wiki]/[cache] keys are importer-owned. The quest's part is in content/quests: the spec's [[spawns]] ds2_gs_steel
+# (owner_only), its kill and the wave (dragon_slayer_ii.toml, Ds2Battle.kt); it starts itself (starts_itself).
+# Wiki "Dragon Slayer II" (the battle's table and :584): "the black dragon is the only dragon that will approach you due
+# to not having long-range dragonfire". Wiki "Steel dragon" (its first Infobox, :24 and :51-54; the quest's 8086 isn't
+# listed, the cache has the same levels): 22 melee and 50 dragonfire, every 4 ticks.
+# His reach from afar: api/combat npc_hybrid.tsv (10, the deck: ours). Authored (not Wiki): beside the player one attack
+# in three is fire, as Elvarg's.
+key = "ds2_steel_dragon"
+quest_boss = true
+starts_itself = true
+display = "Steel dragon"
+wiki_page = "Steel_dragon"
+
+[npc]
+main = "ds2_steel_dragon"
+size = 4
+respawn_ticks = 30
+aggressive = true
+
+[stats.normal]
+hitpoints = 210
+attack = 215
+strength = 215
+defence = 215
+magic = 100
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 70
+def_crush = 70
+def_magic = 30
+def_light = 90
+def_standard = 90
+def_heavy = 10
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 22
+range = 1
+speed = 4
+weight = 2
+distance = "near"
+
+[[attacks]]
+name = "fire"
+style = "dragonfire"
+max_hit = 50
+range = 10
+speed = 4
+weight = 1
+special = "fire"
+
+[[specials]]
+name = "fire"
+trigger = { passive = true }
+immediate = true
+
+[[specials.effects]]
+effect = "dragonfire"

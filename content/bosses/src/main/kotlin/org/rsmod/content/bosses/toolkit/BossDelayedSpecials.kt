@@ -11,6 +11,7 @@ import org.rsmod.api.player.freeze.NPC_SOURCE_RANGE
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.poison.isPoisonImmune
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
@@ -456,20 +457,29 @@ constructor(
             return
         }
         val damage = AoeTarget.range(params["damage"]) ?: return
+        val immune = AoeTarget.range(params[AoeTarget.IMMUNE_DAMAGE])
         for (player in players) {
             if (run.spec.questBoss && player !== run.target) continue
-            for (hit in AoeTarget.edgeHits(player.coords, landings, radius, damage, edge)) {
+            if (BossArenas.passesOver(run.spec.key, player)) continue
+            val own = if (immune != null && player.isPoisonImmune) immune else damage
+            for (hit in AoeTarget.edgeHits(player.coords, landings, radius, own, edge)) {
                 player.queueHit(npc, 0, HitType.Typeless, random.of(hit.first, hit.last))
             }
         }
     }
 
-    /** Everyone on [tiles]; a quest's boss hurts only the player whose boss he is ([target]). */
+    /**
+     * Everyone on [tiles]; a quest's boss hurts only the player whose boss he is ([target]), and none hurts a player his
+     * arena passes over ([BossArenas.passesOver]).
+     */
     private fun damagePlayersOn(npc: Npc, target: Player?, tiles: Set<CoordGrid>, p: PendingSpecial) {
         for (player in players) {
             if (player.coords !in tiles) continue
             if (p.spec.questBoss && player !== target) continue
-            val damage = BossAttackRules.damage(p.resolved.params, player.statBase(stats.hitpoints)) ?: return
+            if (BossArenas.passesOver(p.spec.key, player)) continue
+            // `immune_damage` (aoe_target): what a player immune to poison takes instead.
+            val immune = AoeTarget.range(p.resolved.params[AoeTarget.IMMUNE_DAMAGE])?.takeIf { player.isPoisonImmune }
+            val damage = immune ?: BossAttackRules.damage(p.resolved.params, player.statBase(stats.hitpoints)) ?: return
             player.queueHit(npc, 0, HitType.Typeless, random.of(damage.first, damage.last))
         }
     }
