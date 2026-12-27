@@ -665,6 +665,34 @@ class Ds2WholeQuestPlaythroughTest {
                 expectHeard("You tell Alec about your quest and all that you discovered.")
                 expectComplete()
                 relogValues("the reward")
+
+                // The guild, the quest's reward (Wiki "Myths' Guild"): through the barrier, up its stairs to Jack on the
+                // top floor for a mythical cape, the cape's teleport back down, the Mythic Statue to the basement, its
+                // barrier to Ponts' side and back, the ladder up.
+                standAt(GUILD_OUTSIDE)
+                locOp(GUILD_BARRIER, "Pass", near = GUILD_BARRIER_AT, radius = 0, side = Side.North)
+                expectNear(GUILD_INSIDE, radius = 0)
+                locOp(GUILD_STAIRS, "Climb-up", near = GUILD_STAIRS_AT, radius = 0)
+                expectNear(GUILD_FLOOR_ONE, radius = STAIRS_LANDING, walkable = true)
+                locOp(GUILD_MID_STAIRS, "Climb-up", near = GUILD_MID_STAIRS_AT, radius = 0)
+                expectNear(GUILD_FLOOR_TWO, radius = STAIRS_LANDING, walkable = true)
+                buyFrom("myths_guild_cape_seller", MYTHICAL_CAPE, at = JACK)
+                heldOp(MYTHICAL_CAPE, "Teleport")
+                expectNear(MythicalCapeScript.MYTHS_GUILD, radius = 3)
+                standAt(GUILD_LADDER_OUT)
+                locOp(GUILD_STATUE, "Enter", near = GUILD_STATUE_AT, radius = 1)
+                expectNear(GUILD_STATUE_DOWN, radius = 0)
+                standAt(BASEMENT_WAY)
+                standAt(BASEMENT_SIDE)
+                locOp(BASEMENT_BARRIER, "Pass", near = BASEMENT_BARRIER_AT, radius = 0, side = Side.West)
+                expectNear(PONTS_SIDE, radius = 0)
+                locOp(BASEMENT_BARRIER, "Pass", near = BASEMENT_BARRIER_AT, radius = 0, side = Side.East)
+                expectNear(BASEMENT_SIDE, radius = 0)
+                standAt(BASEMENT_WAY)
+                standAt(GUILD_STATUE_DOWN)
+                locOp(BASEMENT_LADDER, "Climb-up", near = BASEMENT_LADDER_AT, radius = 0)
+                expectNear(GUILD_LADDER_OUT, radius = 0)
+                relogValues("the guild")
                 runReadings(started)
             }
         ) {
@@ -1096,6 +1124,41 @@ class Ds2WholeQuestPlaythroughTest {
          */
         const val CORSAIR_FARE = 1000
 
+        /** Wiki "Mythical cape": 10,000 coins from Jack, in the Myths' Guild's top floor store. */
+        const val MYTHICAL_CAPE = "mythical_cape"
+        const val CAPE_PRICE = 10_000
+
+        /**
+         * The Myths' Guild (Ds2MythsGuildTest's locs and tiles): the barrier south of Alec, the stairs up (south-east
+         * corner) and the middle stairs to the top floor (LadderFallback climbs them), Jack's spawn there, the Mythic
+         * Statue and the basement's ladder back up, the basement's barrier to Ponts' side; the basement's walk, 85 tiles
+         * on the live map, with a waypoint.
+         */
+        const val GUILD_BARRIER = "ds2_guild_bridge_entrance"
+        val GUILD_BARRIER_AT = CoordGrid(2457, 2861, 0)
+        val GUILD_OUTSIDE = CoordGrid(2457, 2862, 0)
+        val GUILD_INSIDE = CoordGrid(2457, 2860, 0)
+        const val GUILD_STAIRS = "ds2_guild_stairs_up"
+        val GUILD_STAIRS_AT = CoordGrid(2455, 2836, 0)
+        val GUILD_FLOOR_ONE = CoordGrid(2457, 2840, 1)
+        const val GUILD_MID_STAIRS = "ds2_guild_mid_stairs"
+        val GUILD_MID_STAIRS_AT = CoordGrid(2450, 2847, 1)
+        val GUILD_FLOOR_TWO = CoordGrid(2450, 2848, 2)
+        /** LadderFallback lands beside the paired stairs: within this of the floor's tile at their foot. */
+        const val STAIRS_LANDING = 5
+        val JACK = CoordGrid(2451, 2847, 2)
+        const val GUILD_STATUE = "ds2_guild_statue_entrance"
+        val GUILD_STATUE_AT = CoordGrid(2456, 2846, 0)
+        val GUILD_STATUE_DOWN = CoordGrid(1937, 9010, 1)
+        val GUILD_LADDER_OUT = CoordGrid(2457, 2849, 0)
+        const val BASEMENT_LADDER = "ds2_guild_dungeon_ladder"
+        val BASEMENT_LADDER_AT = CoordGrid(1937, 9009, 1)
+        const val BASEMENT_BARRIER = "ds2_guild_dungeon_entrance"
+        val BASEMENT_BARRIER_AT = CoordGrid(1968, 8986, 1)
+        val BASEMENT_SIDE = CoordGrid(1967, 8986, 1)
+        val PONTS_SIDE = CoordGrid(1969, 8986, 1)
+        val BASEMENT_WAY = CoordGrid(1946, 8989, 1)
+
         /**
          * Waypoints on the long walks to the leaders and to Rellekka (the strict walker's reach is about 96 tiles): tiles
          * of the way on foot on the live map (doors opened, no multiloc rows), about a third to half way along.
@@ -1110,7 +1173,7 @@ class Ds2WholeQuestPlaythroughTest {
                 GalvekFightTest.RANGING_POTION to 1,
                 "4dose${Brews().brew}" to GalvekFightTest.BREWS,
                 "4dose${Brews().restore}" to GalvekFightTest.SUPER_RESTORES,
-                "coins" to CORSAIR_FARE,
+                "coins" to CORSAIR_FARE + CAPE_PRICE,
             )
         /**
          * The grand ship's and Galvek's bank stock: the waves test's own (gear, bolts, runes, each potion at every dose, food)
