@@ -243,8 +243,9 @@ class Ds2WholeQuestPlaythroughTest {
                         toWear = VORKATH_WORN,
                         leave = CARRIED_AFTER_LUNAR.map { it.first },
                     )
-                    // The kit kept on: the runes first (slots 0 and 1, which no fight empties), then the pack. The lab's
-                    // three finds then come after the runes whatever the fight ate, so the next visit knows their order.
+                    // The kit kept on: the runes first (slots 0 and 1, law then air, which no fight empties), then the
+                    // pack. The lab's three finds then come after the runes whatever the fight ate, so the next visit
+                    // knows their order.
                     visit(
                         SEERS_BOOTH,
                         SEERS_BANK,
@@ -483,12 +484,13 @@ class Ds2WholeQuestPlaythroughTest {
          * lab's notes, key piece and cavern key fit even if he eats nothing.
          */
         /**
-         * Into the bank after Ungael, in pack order: the teleport runes in slots 0 and 1, then the lab's finds in the order
-         * found (the notes, then the chest's key piece and cavern key). The Vorkath kit, what is left of the pack and its
-         * potions' smaller doses and vials are stock.
+         * Into the bank after Ungael, in pack order: the teleport runes in slots 0 and 1 (taken from the last bank slot
+         * down: the law runes were deposited after the air runes), then the lab's finds in the order found (the notes,
+         * then the chest's key piece and cavern key). The Vorkath kit, what is left of the pack and its potions' smaller
+         * doses and vials are stock.
          */
         val CARRIED_AFTER_UNGAEL: List<Pair<String, Int>> =
-            VORKATH_RUNES + listOf("ds2_ungael_notes_1" to 1, "dragonkin_key_frem" to 1, "ancient_cavern_key" to 1)
+            VORKATH_RUNES.reversed() + listOf("ds2_ungael_notes_1" to 1, "dragonkin_key_frem" to 1, "ancient_cavern_key" to 1)
         val LEFT_AFTER_UNGAEL = listOf("ds2_ungael_notes_1", "dragonkin_key_frem", "ancient_cavern_key")
 
         /** Morytania's ghosts are heard with it worn (Sarah Corvo); taken from the bank. */
