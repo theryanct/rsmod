@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.shops.GenericShopsScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
@@ -21,7 +22,8 @@ class MythicalCapeStoreTest {
         val cape = objId(CAPE)
         val coins = objId(COINS)
         runPlaythrough(
-            playthrough(COOKS_ASSISTANT, CooksAssistant::class, GenericShopsScript::class) {
+            // ShopScript handles the shop's buttons: without it the Buy click had no handler (cape probe 52150513493).
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, GenericShopsScript::class, ShopScript::class) {
                 give(COINS, PRICE)
                 buyFrom(JACK_NPC, CAPE, at = JACK)
                 server("one cape for 10,000 coins") { player ->
