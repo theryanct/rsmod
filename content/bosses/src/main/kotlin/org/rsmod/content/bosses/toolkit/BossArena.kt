@@ -272,7 +272,7 @@ constructor(
             for ((name, c) in listOf("land" to way.land, "out" to way.out)) {
                 if (!collision.isZoneAllocated(c.x, c.z, c.level)) continue
                 val flags = collision[c.x, c.z, c.level]
-                check(flags and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC) == 0) {
+                check((flags and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC)) == 0) {
                     "boss spec ${spec.key}: arena.ways '${way.target}' $name $c is a blocked tile"
                 }
             }
