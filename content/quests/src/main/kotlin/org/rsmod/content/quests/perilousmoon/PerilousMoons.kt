@@ -30,9 +30,11 @@ constructor(
     private val spec: QuestSpecRunner,
     private val pm: PerilousMoonsHooks,
     private val camp: PmCamp,
+    private val build: PmBuild,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         with(camp) { bindCamp() }
+        with(build) { bindBuild() }
         with(pm) { bindNpcs() }
         PmPassages.register()
         with(spec) { bind(PERILOUS_MOONS, SPEC, PerilousMoons::class.java, pm.hooks()) }
@@ -115,6 +117,7 @@ internal object PmVarBits : VarBitReferences() {
     val blue_dead = find("pmoon_boss_blue_dead")
     val blood_dead = find("pmoon_boss_blood_dead")
     val eclipse_dead = find("pmoon_boss_eclipse_dead")
+    val camp_prison = find("pmoon_camp_1")
     val camp_earth = find("pmoon_camp_2")
     val camp_stream = find("pmoon_camp_3")
     val trap_1 = find("pmoon_lizard_trap_set_1")

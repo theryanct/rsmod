@@ -16,6 +16,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -34,7 +35,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - a bream from the stream's fishing spot with a big net (3 Fishing xp), a knife on it for the scales;
  * - a moss lizard: a rope on a trappable rock sets the trap between it and its neighbour, rustling a bush sends a lizard
  *   into the set trap of its group, the raw moss lizard lands on the trap's tile; a knife on it for the tail.
- * Before the cavern's camp is built, the rocks, saplings, fishing spot and bushes refuse with the Wiki's line.
+ * At the camps' task (10-11), before the cavern's camp is built, the rocks, saplings, fishing spot and bushes refuse
+ * with the Wiki's line; below 10 that refusal comes only with the whole quest's doors (QuestGates).
  *
  * Simplified (noted in PERILOUS_MOONS_WIP.md):
  * - One grub, one bream, one lizard each time. The Wiki has the extra catches ("Your hunting knowledge allows you to
@@ -132,9 +134,13 @@ constructor(private val locTypes: LocTypeList, private val objRepo: ObjRepositor
     /** The camp of the cavern [at] is in (the Earthbound north-west, the Streambound north-east). */
     private fun campOf(at: CoordGrid): VarBitType = if (at.x < STREAMBOUND_WEST) PmVarBits.camp_earth else PmVarBits.camp_stream
 
-    /** Before the cavern's camp: the Wiki's refusal ("... before building the camps"). */
+    /**
+     * At the camps' task (10-11), before the cavern's camp is built: the Wiki's refusal ("... before building the
+     * camps"). Every other stage gathers as it can today; the refusal below 10 comes only with the whole quest's doors.
+     */
     private suspend fun ProtectedAccess.campBuilt(at: CoordGrid): Boolean {
-        if (player.vars[campOf(at)] != 0) return true
+        val state = player.questState(PerilousMoons.PERILOUS_MOONS)
+        if (state !in PerilousMoons.CAMPS..PerilousMoons.CAMPS + 1 || player.vars[campOf(at)] != 0) return true
         runQuestSection(null, dialogue, "Trapping rocks, collecting from grubby saplings, fishing, or rustling bushes before building the camps")
         return false
     }
@@ -156,6 +162,8 @@ constructor(private val locTypes: LocTypeList, private val objRepo: ObjRepositor
 
     /** Simplified: always one bream, no net alignment; the Wiki's double catch has no level or chance given. */
     private suspend fun ProtectedAccess.fishBream(at: CoordGrid) {
+        // The same fishing spot type stands elsewhere in the cache map too: the bream is the Streambound's only.
+        if (at.x !in NEYPOTZLI_X || at.z !in NEYPOTZLI_Z) return mes("Nothing interesting happens.")
         if (!campBuilt(at)) return
         if (!carries(PmObjs.big_net)) return mes("You need a big net to fish here.") // Authored (not Wiki).
         if (!roomFor()) return
@@ -252,6 +260,10 @@ constructor(private val locTypes: LocTypeList, private val objRepo: ObjRepositor
 
         /** The Streambound Cavern starts east of this x (the Earthbound and its saplings are west). */
         const val STREAMBOUND_WEST = 1440
+
+        /** Neypotzli's caverns on the cache map. */
+        val NEYPOTZLI_X = 1340..1530
+        val NEYPOTZLI_Z = 9530..9730
 
         /** Authored (not Wiki): the tool-on-catch messages. */
         const val PASTE_LINE = "You grind the grub into a paste."

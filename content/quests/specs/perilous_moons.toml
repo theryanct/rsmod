@@ -17,7 +17,8 @@ dialogue = "perilous_moons"
 qh = "perilousmoon"
 hooks = ["pm_meets", "moons_subdued"]
 # Kotlin (PmPassages): 5->6 through Cam Torum's surface passage, 7->8 through the passage into the ruins (Quest Helper).
-hook_states = { "kotlin:pm_cam_torum" = ["5->6"], "kotlin:pm_ruins" = ["7->8"] }
+# Kotlin (PmBuild): the third camp built, 10->12 (11 is not used here).
+hook_states = { "kotlin:pm_cam_torum" = ["5->6"], "kotlin:pm_ruins" = ["7->8"], "kotlin:pm_camps" = ["10->12"] }
 
 [requirements]
 quests = ["Twilight's Promise"]  # Wiki Quest details
@@ -180,8 +181,13 @@ section = "Talking to the builders again"
 npcs = ["pmoon_digsite_workers_noplank_vis"]
 
 [[talk.rules]]
-when = ["state>=8"]
+when = ["state in 8..11"]
 section = "Talking to the builders (2)"
+
+# The three camps built (12; later chapters' builders' lines take over from theirs).
+[[talk.rules]]
+when = ["state>=12"]
+section = "Talking to the builders after setting up all three camps"
 
 # The quest's Sulphur Nagua by the outflow spring (Quest Helper 1453,3129; it shows only at 2): every player who
 # damaged it and is at 2 (Wiki: "as long as both accounts do damage to the nagua ... on the same quest stage").
