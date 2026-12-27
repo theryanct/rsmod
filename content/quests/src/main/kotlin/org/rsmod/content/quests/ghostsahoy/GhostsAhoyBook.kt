@@ -333,53 +333,38 @@ constructor(
     /* Dragontooth Island */
 
     private suspend fun ProtectedAccess.talkCaptain(npc: Npc, toIsland: Boolean) {
+        if (!toIsland) {
+            islandCaptain(npc)
+            return
+        }
         if (!wearingGhostspeak()) {
             startDialogue(npc) { chatNpc(neutral, "Woooo wooo wooooo woooo") }
             return
         }
-        val dest = if (toIsland) ISLAND_LANDING else DOCK_LANDING
         if (progress() and UNLIMITED != 0) {
-            startDialogue(npc) {
-                if (toIsland) {
-                    // authored: unlimited-pass boarding line (not on the Wiki)
-                    chatNpc(happy, "All aboard, then!")
-                } else {
-                    chatNpc(happy, "Yes, climb in.")
-                }
-            }
-            rowTo(
-                toIsland,
-                dest,
-                fare = 0,
-                message = "The ghost captain rows you across.",
-                collision = collision,
-            )
+            // authored: unlimited-pass boarding line (not on the Wiki)
+            startDialogue(npc) { chatNpc(happy, "All aboard, then!") }
+            rowTo(true, ISLAND_LANDING, fare = 0, message = "The ghost captain rows you across.", collision = collision)
             return
         }
         val tokens = invTotal(inv, GaObjs.ecto_token)
-        val where = if (toIsland) "Dragontooth Island" else "Port Phasmatys"
         startDialogue(npc) {
-            if (toIsland) {
-                chatNpc(
-                    neutral,
-                    "Would you like to visit Dragontooth Island? It is a most pleasant island in " +
-                        "the sea between Morytania and the lands of the east. It'll cost you 25 " +
-                        "ectotokens for the return trip.",
-                )
-            } else {
-                // authored: the Wiki has no paid prompt for the return leg
-                chatNpc(neutral, "Would you like to visit $where? It's 25 ecto-tokens a trip.")
-            }
+            chatNpc(
+                neutral,
+                "Would you like to visit Dragontooth Island? It is a most pleasant island in " +
+                    "the sea between Morytania and the lands of the east. It'll cost you 25 " +
+                    "ectotokens for the return trip.",
+            )
         }
         val choice =
-                choice3(
-                    "Okay, here's 25 ectotokens. Let's go.",
-                    1,
-                    "If I pay 500 ectotokens, can I get unlimited trips?",
-                    2,
-                    "Not now, thanks.",
-                    0,
-                )
+            choice3(
+                "Okay, here's 25 ectotokens. Let's go.",
+                1,
+                "If I pay 500 ectotokens, can I get unlimited trips?",
+                2,
+                "Not now, thanks.",
+                0,
+            )
         when {
             choice == 2 && tokens >= UNLIMITED_PRICE -> {
                 invDel(inv, GaObjs.ecto_token, UNLIMITED_PRICE)
@@ -392,13 +377,48 @@ constructor(
                 return
             }
         }
-        rowTo(
-            toIsland,
-            dest,
-            fare = 0,
-            message = "The ghost captain rows you across.",
-            collision = collision,
-        )
+        rowTo(true, ISLAND_LANDING, fare = 0, message = "The ghost captain rows you across.", collision = collision)
+    }
+
+    /**
+     * The island's captain (Transcript:Ghost captain, "Standard dialogue - Dragontooth Island"): the dock's 25 ecto-tokens
+     * paid "for the return trip" (Wiki "Dragontooth Island": "will take the player there and back for 25 ecto-tokens"), so
+     * the way back is free. It charged a second 25.
+     */
+    private suspend fun ProtectedAccess.islandCaptain(npc: Npc) {
+        var back = false
+        if (!wearingGhostspeak()) {
+            mesbox("The ghost sailor wails at you incomprehensibly, and points at the boat, nodding his ghostly head.")
+            back = true
+        } else {
+            startDialogue(npc) {
+                when (
+                    choice3(
+                        "Can you take me back to Phasmatys, now?",
+                        1,
+                        "There isn't much on this island, is there?",
+                        2,
+                        "Actually, I don't want anything.",
+                        0,
+                    )
+                ) {
+                    1 -> {
+                        chatPlayer(neutral, "Can you take me back to Phasmatys, now?")
+                        chatNpc(happy, "Yes, climb in.")
+                        back = true
+                    }
+                    2 -> {
+                        chatPlayer(neutral, "There isn't much on this island, is there?")
+                        chatNpc(happy, "Beautiful isn't it?")
+                        chatPlayer(neutral, "But it cost me a lot of ectotokens to get here!")
+                        chatNpc(happy, "Worth every token, if you ask me.")
+                    }
+                    else -> chatPlayer(neutral, "Actually, I don't want anything.")
+                }
+            }
+        }
+        if (!back) return
+        rowTo(false, DOCK_LANDING, fare = 0, message = "The ghost captain rows you across.", collision = collision)
     }
 
     /** The captain's crossing; Morytania Medium: "Travel to Dragontooth Isle." */

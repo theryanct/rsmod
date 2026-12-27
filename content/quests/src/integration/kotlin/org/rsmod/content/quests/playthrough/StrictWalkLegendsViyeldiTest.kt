@@ -50,6 +50,26 @@ class StrictWalkLegendsViyeldiTest {
                     }
                     println("VIYELDI-LOCS player at ${player.coords.x},${player.coords.z}")
                 }
+                preloadZone(GRID_CENTRE, radius = 24)
+                server("the walkable grid") { player ->
+                    val flags = collision
+                    val blocked = org.rsmod.routefinder.flag.CollisionFlag.LOC or org.rsmod.routefinder.flag.CollisionFlag.BLOCK_WALK
+                    for (z in GRID_CENTRE.z + 20 downTo GRID_CENTRE.z - 16) {
+                        val row = StringBuilder()
+                        for (x in GRID_CENTRE.x - 22..GRID_CENTRE.x + 22) {
+                            row.append(
+                                when {
+                                    x == player.coords.x && z == player.coords.z -> 'P'
+                                    !flags.isZoneAllocated(x, z, 0) -> ' '
+                                    (flags[x, z, 0] and blocked) != 0 -> '#'
+                                    else -> '.'
+                                }
+                            )
+                        }
+                        println("VIYELDI-GRID $z $row")
+                    }
+                    println("VIYELDI-GRID x from ${GRID_CENTRE.x - 22}")
+                }
                 standAt(SAN_TOJALON_SIDE)
                 expectNear(SAN_TOJALON_SIDE, radius = 2)
             }
@@ -61,5 +81,6 @@ class StrictWalkLegendsViyeldiTest {
     private companion object {
         /** LegendsQuestPlaythroughTest WARRIORS: San Tojalon's spawn 2393,4713, the floor's tile beside him. */
         val SAN_TOJALON_SIDE = CoordGrid(2392, 4712, 0)
+        val GRID_CENTRE = CoordGrid(2386, 4714, 0)
     }
 }
