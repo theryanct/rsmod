@@ -36,13 +36,11 @@ import org.rsmod.content.quests.framework.blocks.QuestHazards
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.skills.magic.utility.MagicUtilityScript
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.LineValidator
 import org.rsmod.routefinder.collision.CollisionFlagMap
-import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Dragon Slayer II's last chapter played for real, strict (every live script), on the real map, no stage set past its
@@ -127,15 +125,8 @@ class Ds2GrandShipPlaythroughTest {
             }
             // An earlier test's player in this JVM can leave an npc block on the deck (clearDeckLeftovers): off before the fight.
             val npcs = scope.npcRepo.findAll(ZoneKey.from(DECK_MIDDLE), DECK_ZONES).toList()
-            println("DS2-TRACE part iii: leftover npc blocks cleared off the deck: ${clearDeckLeftovers(flags, npcs, listOf(player.coords))}")
-            var traced = 0
-            // Every few ticks one line per dragon fought: his tile, his target, the player's tile, and whether an npc block
-            // stands on each tile of the step towards the player (ok / not ok only).
-            val trace: (Npc) -> Boolean = { npc ->
-                if (traced++ % TRACE_EVERY == 0) println("DS2-TRACE part iii: ${traceLine(scope, flags, npc)}")
-                false
-            }
-            val fight = RealFight(scope, food = WAVE_GEAR.food, react = trace) { "PART-III ${player.coords}" }
+            println("part iii: leftover npc blocks cleared off the deck: ${clearDeckLeftovers(flags, npcs, listOf(player.coords))}")
+            val fight = RealFight(scope, food = WAVE_GEAR.food) { "PART-III ${player.coords}" }
             repeat(Ds2GrandShipTest.FOUR.size) {
                 val left = deckDragons(scope)
                 check(left.isNotEmpty()) { "no dragon left on the deck after ${Ds2GrandShipTest.FOUR.size - it} kill(s)" }
@@ -483,23 +474,6 @@ class Ds2GrandShipPlaythroughTest {
             }
         }
 
-        /** [npc]'s tile and target, the player's tile, and the npc-block answer for each tile of his step towards them. */
-        private fun traceLine(scope: GameTestScope, flags: CollisionFlagMap, npc: Npc): String {
-            val player = scope.player
-            val c = npc.coords
-            val size = npc.size
-            val dx = Integer.signum(player.coords.x - player.coords.x.coerceIn(c.x, c.x + size - 1))
-            val dz = Integer.signum(player.coords.z - player.coords.z.coerceIn(c.z, c.z + size - 1))
-            val ahead =
-                (0 until size).flatMap { i -> (0 until size).map { j -> CoordGrid(c.x + dx + i, c.z + dz + j, c.level) } }
-                    .filter { t -> t.x !in c.x until c.x + size || t.z !in c.z until c.z + size }
-                    .map { t -> "${t.x},${t.z} ${if (flags[t.x, t.z, t.level] and CollisionFlag.BLOCK_NPCS != 0) "not ok" else "ok"}" }
-            val target = (npc.interaction as? InteractionPlayer)?.target
-            val aim = if (target === player) "player" else if (target != null) "other" else "none"
-            return "${npc.type.internalName} at ${c.x},${c.z} target $aim mode ${npc.mode?.javaClass?.simpleName}, player at " +
-                "${player.coords.x},${player.coords.z}; step $dx,$dz: ${if (dx == 0 && dz == 0) "beside" else ahead.toString()}"
-        }
-
         /** The grand ship's dragons alive on its deck. */
         private fun deckDragons(scope: GameTestScope): List<Npc> =
             scope.npcRepo.findAll(ZoneKey.from(DECK_MIDDLE), DECK_ZONES).filter {
@@ -788,8 +762,6 @@ class Ds2GrandShipPlaythroughTest {
         const val ELECTRIC_TICKS = 5
         /** A dragon's fight, the next one's coming included. */
         const val DRAGON_TICKS = 900
-        /** Part III's trace: one line per this many ticks of a fight. */
-        const val TRACE_EVERY = 4
         /** The deck's middle: every deck tile is within the runner's 12-tile lookup of it (x 1626-1636, z 5711-5732). */
         val DECK_MIDDLE = CoordGrid(1631, 5722, 2)
         /** His death and the kill's move to the grave, with room. */
