@@ -25,6 +25,12 @@ import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.content.bosses.toolkit.SelfStartingBosses
 import org.rsmod.routefinder.StepValidator
+import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.NpcList
+import jakarta.inject.Inject
+import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.api.testing.scope.GameTestScope
@@ -411,18 +417,25 @@ class Ds2GrandShipTest {
                     repeat(RANGE_TICKS) {
                         hold(scope, player)
                         nearest = minOf(nearest, footprintDistance(dragon, player.coords))
-                        ticks += "${dragon.coords.x},${dragon.coords.z}"
+                        val target = (dragon.interaction as? InteractionPlayer)?.target
+                        val reach = dragon.spawnCoords.chebyshevDistance(player.coords)
+                        ticks +=
+                            "${dragon.coords.x},${dragon.coords.z} mode ${dragon.mode?.javaClass?.simpleName} " +
+                                "target ${if (target === player) "player" else target?.let { "other" } ?: "none"} spawn-player $reach/$MAX_RANGE"
                     }
+                    val spawn = "${dragon.spawnCoords.x},${dragon.spawnCoords.z}"
+                    // One line either way, so a pass says what happened.
+                    if (nearest == 1) println("DS2-REACH diagonal: $BLACK came beside the player; spawn $spawn; by tick $ticks")
                     if (nearest != 1) {
-                        val others = battle().grandShipDragons().filter { it !== dragon }
-                        val ahead = stepsAhead(map, dragon, player.coords, others)
-                        // A deck object or another dragon in the way is the game's own walking: he stands, as he would in
-                        // the game. A free step he doesn't take is a fault in his walking.
-                        val steps = ahead.map { (k, v) -> k + if (v) " ok" else " not ok" }
-                        check(ahead.values.none { it }) {
-                            "$BLACK stopped with a free step ahead: size ${dragon.size}, player ${player.coords.x},${player.coords.z}, " +
-                                "his tiles by tick $ticks, steps ahead $steps, " +
-                                "other dragons ${others.map { "${it.type.internalName} ${it.coords.x},${it.coords.z}" }}"
+                        val ahead = stepsAhead(map, dragon, player.coords)
+                        // A deck object, another npc or a player in the way is the game's own walking: he stands, as he
+                        // would in the game. A free step he doesn't take is a fault in his walking.
+                        val steps = ahead.map { it.text }
+                        println("DS2-REACH diagonal: $BLACK stopped at ${dragon.coords.x},${dragon.coords.z}, size ${dragon.size}, spawn $spawn, " +
+                            "player ${player.coords.x},${player.coords.z}, steps $steps; by tick $ticks")
+                        check(ahead.none { it.free }) {
+                            "$BLACK stopped with a free step ahead: size ${dragon.size}, spawn $spawn, player ${player.coords.x},${player.coords.z}, " +
+                                "steps $steps, by tick $ticks"
                         }
                     }
                 }
@@ -807,25 +820,40 @@ class Ds2GrandShipTest {
         return WorldRepository::class.java.getDeclaredField("zoneUpdates").apply { isAccessible = true }.get(repo) as ZoneUpdateMap
     }
 
+    private class Step(val free: Boolean, val text: String)
+
     /**
-     * The steps [npc] could take toward [to]: the diagonal, along x and along z, each whether his footprint can move so on
-     * the real map ([map]) without standing on one of [others].
+     * The steps [npc]'s chase tries toward [to], as the engine picks them: its naive destination (RouteFinding), then the
+     * diagonal, along x and along z (StepFactory.validated). Each: whether his footprint can move so on the real map
+     * ([map]), and every npc and player of the world ([DeckWorld]) on the tiles it would take.
      */
-    private fun stepsAhead(map: CollisionFlagMap, npc: Npc, to: CoordGrid, others: List<Npc>): Map<String, Boolean> {
+    private fun stepsAhead(map: CollisionFlagMap, npc: Npc, to: CoordGrid): List<Step> {
         val size = npc.size
-        val dx = if (to.x < npc.coords.x) -1 else if (to.x > npc.coords.x + size - 1) 1 else 0
-        val dz = if (to.z < npc.coords.z) -1 else if (to.z > npc.coords.z + size - 1) 1 else 0
+        val dest = RouteFinding.naiveDestination(npc.coords.x, npc.coords.z, size, size, to.x, to.z, 1, 1)
+        val sx = Integer.signum(dest.x - npc.coords.x)
+        val sz = Integer.signum(dest.z - npc.coords.z)
         val walk = StepValidator(map)
-        fun free(sx: Int, sz: Int): Boolean {
-            if (sx == 0 && sz == 0) return false
-            if (!walk.canTravel(npc.coords.level, npc.coords.x, npc.coords.z, sx, sz, size)) return false
-            val at = npc.coords.translate(sx, sz)
-            return others.none { o ->
-                o.coords.level == at.level && o.coords.x < at.x + size && at.x < o.coords.x + o.size &&
-                    o.coords.z < at.z + size && at.z < o.coords.z + o.size
-            }
+        val world = checkNotNull(DeckWorld.live) { "DeckWorld isn't running" }
+        fun step(name: String, dx: Int, dz: Int): Step? {
+            if (dx == 0 && dz == 0) return null
+            val onMap = walk.canTravel(npc.coords.level, npc.coords.x, npc.coords.z, dx, dz, size)
+            val at = npc.coords.translate(dx, dz)
+            fun overlaps(c: CoordGrid, w: Int): Boolean =
+                c.level == at.level && c.x < at.x + size && at.x < c.x + w && c.z < at.z + size && at.z < c.z + w
+            val inWay =
+                world.npcs.filter { it !== npc && it.isSlotAssigned && overlaps(it.coords, it.size) }
+                    .map { "npc ${it.type.internalName} ${it.coords.x},${it.coords.z}" } +
+                    world.players.filter { overlaps(it.coords, 1) }.map { "player ${it.coords.x},${it.coords.z}" }
+            val npcsInWay = inWay.filter { it.startsWith("npc ") }
+            val text = "$name $dx,$dz map ${if (onMap) "ok" else "not ok"}" + if (inWay.isEmpty()) "" else " in the way $inWay"
+            return Step(onMap && npcsInWay.isEmpty(), text)
         }
-        return linkedMapOf("diagonal $dx,$dz" to free(dx, dz), "x $dx" to free(dx, 0), "z $dz" to free(0, dz))
+        return listOfNotNull(
+            Step(false, "dest ${dest.x},${dest.z}"),
+            step("diagonal", sx, sz),
+            if (sx != 0) step("x", sx, 0) else null,
+            if (sz != 0) step("z", 0, sz) else null,
+        )
     }
 
     /** Tiles from [npc]'s footprint to [at] (1: beside it). */
@@ -867,7 +895,7 @@ class Ds2GrandShipTest {
     }
 
     companion object {
-        val SCRIPTS = Ds2WreckPlaythroughTest.BATTLE_SCRIPTS + arrayOf(SelfStartingBosses::class)
+        val SCRIPTS = Ds2WreckPlaythroughTest.BATTLE_SCRIPTS + arrayOf(SelfStartingBosses::class, DeckWorld::class)
         /** The spec's galvek_fireball: every 10 ticks, landing 4 later; Wiki 115 on the tile, 57 within one. */
         const val TIMEOUT_SECONDS = 600L
         const val COUNTED = 5
@@ -880,6 +908,8 @@ class Ds2GrandShipTest {
         val RANGE_SPOT = CoordGrid(1630, 5713, 2)
         /** Diagonal from the dragons' spot, south-east, 5 tiles from the footprint. */
         val DIAGONAL_SPOT = CoordGrid(1636, 5713, 2)
+        /** An npc type's default maxrange (NpcTypeBuilder.DEFAULT_MAX_RANGE): how far from its spawn it may engage. */
+        const val MAX_RANGE = 7
         const val RANGE_AT = 5
         const val RANGE_TICKS = 16
         const val TILE_SPOTANIM = "galvek_area_travel"
@@ -917,5 +947,16 @@ class Ds2GrandShipTest {
         const val ADAMANT = "ds2_adamant_dragon"
         const val RUNE = "ds2_rune_dragon"
         val FOUR = listOf(BLUE, BLUE, GREEN, GREEN)
+    }
+}
+
+/** The world's npc and player lists, for [Ds2GrandShipTest]'s look at what stands in a dragon's way. */
+class DeckWorld @Inject constructor(val npcs: NpcList, val players: PlayerList) : PluginScript() {
+    override fun ScriptContext.startup() {
+        live = this
+    }
+
+    companion object {
+        @Volatile var live: DeckWorld? = null
     }
 }
