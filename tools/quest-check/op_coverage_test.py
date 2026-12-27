@@ -194,6 +194,14 @@ def op19_cases(built, keep, keep_base, hk):
     out.append(check("must-fail: a base with op19 0 never hides its shown child (the row's id decides)",
                      run([row(25438, 25591, "View", e75[4], name="Telescope")], built + tele,
                          locs={25591: loc(0, "null"), 25438: loc(1, "Telescope")}), 1))
+    out.append(check("must-fail: a child with op19 0 under a placed base with op19 1 is still judged (the base may be asked)",
+                     run([row(25438, 25591)], built, locs={25591: loc(1, "Telescope"), 25438: loc(0)}), 1))
+    out.append(check("must-fail: a child with op19 0 under a base the cache doesn't have is still judged",
+                     run([row(25438, 25591)], built, locs={25438: loc(0)}), 1))
+    out.append(check("must-pass: a child with op19 0 under a base with op19 0 is not judged",
+                     run([row(25438, 25591)], built, locs={25591: loc(0), 25438: loc(0)}), 0))
+    out.append(check("must-pass: a child with op19 0 under a base with op19 unset is not judged",
+                     run([row(25438, 25591)], built, locs={25591: loc(None), 25438: loc(0)}), 0))
     out.append(check("must-fail: an npc row is never hidden, whatever a loc of that id is",
                      run([row(32235, 32235, kind="npc")], built, locs={32235: loc(0)}), 1))
     out.append(check("must-pass: an op19 0 row beside a baselined row still leaves a judged dump",

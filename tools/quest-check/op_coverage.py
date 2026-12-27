@@ -923,8 +923,9 @@ def runtime(args, flags):
     built = {sq for sq, a in area.items() if a == "A" or use == "B"}
     # The dump lists every non-blank label, also on a loc type whose op19 is 0: the client builds no menu for it (release
     # run 52019246715: loc 32235 "Jump to"). Only that counts here, per shown variant (the row's id, never its base: an
-    # unnamed multiloc base can have shown children, ESC-75). shown_ops (static) also hides a nameless type; runtime does
-    # not, as nothing shows the client hides a nameless loc whose op19 is 1 or unset (12-26).
+    # unnamed multiloc base can have shown children, ESC-75). A multiloc's placed base may be what the client asks, so a
+    # base with op19 1 keeps its op19-0 child judged, and so does a base the cache doesn't have. shown_ops (static) also
+    # hides a nameless type; runtime does not, as nothing shows the client hides a nameless loc whose op19 is 1 or unset.
     locs = runtime_locs(args)
     if locs is None:
         print(f"op_coverage: FAIL no enriched cache at {cache_dir_of(args)} (--cache or RSMOD_CACHE): runtime mode reads"
@@ -941,7 +942,8 @@ def runtime(args, flags):
         if key in BOOT_FIXTURE or int(c[5]) not in built:
             continue
         shown = locs.get(int(c[1])) if c[0] == "loc" and c[1].isdigit() else None
-        if shown is not None and shown["i19"] == 0:
+        placed = shown if base == c[1] else (locs.get(int(base)) if base.isdigit() else None)
+        if shown is not None and shown["i19"] == 0 and placed is not None and placed["i19"] != 1:
             hidden += 1
             continue
         g = gaps.setdefault(key, {"name": c[2], "count": 0, "shown": set(), "sample": c[7],
@@ -997,7 +999,7 @@ def runtime(args, flags):
           f" instances {sum(g['count'] for g in gaps.values())}); allow {allow_rows}, baseline"
           f" {sum(1 for k in gaps if k in baseline)}, NEW {len(new)}; stale baseline rows {len(stale_base)},"
           f" stale allow rows {len(stale_allow)}")
-    print(f"C1 hidden loc rows {hidden}: shown type's op19 is 0, the client shows no menu (not judged)")
+    print(f"C1 hidden loc rows {hidden}: shown type's op19 is 0 and its base's isn't 1, the client shows no menu (not judged)")
     if allow_rows > 0.2 * max(1, len(gaps)):
         print(f"op_coverage: FAIL allow-listed rows {allow_rows} are over 20% of {len(gaps)} gaps")
         new.append("allow cap")
