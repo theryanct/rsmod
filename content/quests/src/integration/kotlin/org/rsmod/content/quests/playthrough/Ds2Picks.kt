@@ -23,7 +23,7 @@ internal object Ds2Picks {
      * by move clicks along the way on foot from wherever the player stands in the swamp ([PickClicks.walkFar], on the
      * live map [flags]); the orb says "right here" there, the spade digs. The orb is felt first and the spot read after
      * it (a saved bridge spot the player can't cross is drawn again at a Feel). The bridge spot ([Ds2Keys.BRIDGE_SPOT])
-     * is reached as a player does: on foot to the Hollows rope bridge's south tree, its "Cross-bridge", on foot again.
+     * is reached as a player does: on foot to the Hollows rope bridge's south tree, the op it shows, on foot again.
      */
     fun PlaythroughBuilder.tristanDig(world: () -> GameTestScope, mapLocs: LocRegistry?, flags: CollisionFlagMap) {
         server("Tristan's dig spot: random pick, clicks inside this step") { player ->
@@ -40,7 +40,10 @@ internal object Ds2Picks {
             }
             if (index == Ds2Keys.BRIDGE_SPOT) {
                 pick.walkFar(InSearchOfTheMyrequeHooks.BRIDGE_SOUTH, flags)
-                pick.locOp(BRIDGE_TREE, BRIDGE_SOUTH_TREE, "Cross-bridge", radius = 0, transport = true) {
+                // The op the tree shows: "Cross-bridge" once the three pieces are mended, "Climb" before (a quest done
+                // without them, an older save); both cross the whole bridge for anyone past its repair (HollowsBridgeTest).
+                val mended = BRIDGE_RUNGS.all { pick.varbit(it) == 1 }
+                pick.locOp(BRIDGE_TREE, BRIDGE_SOUTH_TREE, if (mended) "Cross-bridge" else "Climb", radius = 0, transport = true) {
                     player.coords == InSearchOfTheMyrequeHooks.BRIDGE_NORTH
                 }
             }
@@ -140,6 +143,8 @@ internal object Ds2Picks {
     /** The Hollows rope bridge's south tree (In Search of the Myreque): "Cross-bridge" once the bridge is mended. */
     private const val BRIDGE_TREE = "spooky_tree_base_forbridge"
     private val BRIDGE_SOUTH_TREE = CoordGrid(3502, 3426, 0)
+    /** The bridge's three pieces (BridgeVarBits.rungs): the tree shows "Cross-bridge" once all are mended. */
+    val BRIDGE_RUNGS = listOf("bridgerung1", "bridgerung2", "bridgerung3")
     private const val BURIED_HERE = "The key piece must be buried right here."
     private const val DIG_TICKS = 8
     private const val TOMB_RADIUS = 6

@@ -69,14 +69,27 @@ class Ds2DigSpotsTest {
         )
     }
 
+    /** A player who mended the bridge in the quest: the tree shows "Cross-bridge". */
     @Test
-    fun GameTestState.`with the hollows bridge mended the bridge spot is reached over it and its piece dug up`() {
+    fun GameTestState.`with the hollows bridge mended the bridge spot is reached over it and its piece dug up`() =
+        bridgeSpotDug(rungs = 1)
+
+    /**
+     * The quest done but the pieces' varbits at 0 (a quest completed by command, an older save): the tree shows "Climb",
+     * which crosses the whole bridge too, so the bridge spot is still reached.
+     */
+    @Test
+    fun GameTestState.`with the quest done and the pieces unset the tree's climb crosses and the piece is dug up`() =
+        bridgeSpotDug(rungs = 0)
+
+    private fun GameTestState.bridgeSpotDug(rungs: Int) {
         var world: GameTestScope? = null
         val mapLocs = realMapLocs()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *KEY_SCRIPTS, InSearchOfTheMyreque::class) {
                 requirements()
                 completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                for (rung in Ds2Picks.BRIDGE_RUNGS) setVarbit(rung, rungs)
                 setVarbit("ds2", DragonSlayerII.KEYS)
                 setVarbit("ds2_mory", Ds2Keys.ORB)
                 setVarbit("ds2_mory_coord", Ds2Keys.BRIDGE_SPOT)

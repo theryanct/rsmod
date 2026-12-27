@@ -67,6 +67,7 @@ import org.rsmod.content.quests.playthrough.Ds2GrandShipPlaythroughTest.Companio
 import org.rsmod.content.quests.playthrough.Ds2GrandShipPlaythroughTest.Companion.TELEPORT_TICKS
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
@@ -276,6 +277,15 @@ class Ds2WholeQuestPlaythroughTest {
                 DIG_SITE, X_MARKS_THE_SPOT, GERTRUDES_CAT,
             )
 
+        /**
+         * The prerequisites with a reward added later (QuestRewardUpdates.UPDATES), by name: Rune Mysteries' and Merlin's
+         * Crystal's and Lost City's XP, Shield of Arrav's and Ernest the Chicken's lamps. Only these: a lamp missing
+         * anywhere else still shows.
+         */
+        val CAUGHT_UP = listOf(RUNE_MYSTERIES, SHIELD_OF_ARRAV, ERNEST, MERLINS_CRYSTAL, LOST_CITY)
+        /** QuestRewardUpdates' saved bits, one per update granted. */
+        const val CATCH_UP_VARP = "qmko_catchup"
+
         /** The account at the start: the whole requirement tree complete, the requirement skills, end-game combat. */
         fun PlaythroughBuilder.account() {
             for (quest in PREREQUISITES) completeOtherQuest(quest)
@@ -285,6 +295,9 @@ class Ds2WholeQuestPlaythroughTest {
             // X Marks the Spot's ending moves Veos out of Lumbridge (XMarksTheSpot.showVeos, at the end and at every login):
             // the value a player who finished it has, which completeOtherQuest's completion vars (raise-only) can't lower.
             setVarbit("veos_lumbridge_vis", 0)
+            // The newer rewards of the prerequisites that have one (QuestRewardUpdates) came with their completion, as
+            // for a player who did them since: the login's catch-up (lamps, XP) has nothing left to give.
+            setVarp(CATCH_UP_VARP, CAUGHT_UP.fold(0) { bits, quest -> bits or (1 shl checkNotNull(QuestRewardUpdates.updateFor(quest)).bit) })
             requirements()
             setCombatStats(CombatStats.END_GAME)
         }
