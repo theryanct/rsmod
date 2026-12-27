@@ -603,8 +603,12 @@ class Ds2GrandShipPlaythroughTest {
                 SEERS_BANK,
                 "the second wave's kit after the first",
                 radius = SEERS_BOOTH_RADIUS,
+                // The teleport's law and air runes are still carried: no cast takes runes while infinite runes are on
+                // (MagicRuneManager.attemptCast, the default). They go in after the stock, in pack order, and stay there.
+                carried = listOf("lawrune" to 1, "airrune" to CAMELOT_AIR),
                 take = WAVE_TWO_WORN.map { it to 1 },
                 toWear = WAVE_TWO_WORN,
+                leave = listOf("lawrune", "airrune"),
                 takeAfter = WAVE_TWO_PACK,
             )
         }
@@ -683,7 +687,7 @@ class Ds2GrandShipPlaythroughTest {
          * from the combat tab. Each piece drops or is sold here: Ahrim's hood, robetop and robeskirt (Barrows), the smoke
          * battlestaff (the Thermonuclear smoke devil; one-handed, so the dragonfire shield stays, and it gives the air
          * runes: +10% accuracy and damage with the standard spellbook, MagicAccuracyOperations / MagicMaxHitOperations),
-         * the occult necklace (Kraken), the tormented bracelet (zenyte_bracelet_enchanted: a zenyte shard from demonic
+         * the occult necklace (smoke devils, drop_tables), the tormented bracelet (zenyte_bracelet_enchanted: a zenyte shard from demonic
          * gorillas, enchanted), the Saradomin cape (Mage Arena; the imbued one is Mage Arena II, not here), the seers ring
          * (drop_tables), the insulated boots (the Slayer shop). Blood runes are sold, earth runes too.
          */
