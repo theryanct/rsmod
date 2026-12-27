@@ -15,6 +15,7 @@ import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYE
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.Ds2FossilMap
+import org.rsmod.content.quests.dragonslayer2.Ds2Maze
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
 import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
@@ -32,6 +33,7 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_LAIR
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_MUSA
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.JARDRIC_CAMP
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.MAZE_CAVE
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.BY_SINK
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ROBERT_KIT
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TRAPDOOR
@@ -314,12 +316,60 @@ class Ds2WholeQuestPlaythroughTest {
                         "Camorra's piece: the charter's fare and a light",
                         radius = SEERS_BOOTH_RADIUS,
                         carried = CARRIED_AFTER_TRISTAN,
-                        take = TO_CAMORRA + VORKATH_RUNES,
+                        // The runes first (slots 0 and 1), the rest after: the piece then comes after the runes
+                        // whatever the fare leaves of the coins, so the next visit knows the order.
+                        take = VORKATH_RUNES,
                         leave = LEFT_AFTER_TRISTAN,
+                        takeAfter = TO_CAMORRA,
+                        keepWorn = true,
                     )
                 }
                 packCount("Camorra's piece")
                 camorraPiece({ checkNotNull(world) }, mapLocs)
+
+                // The Karamjan piece: Camelot's teleport to the bank (Camorra's piece in; the runes, a fare to Karamja,
+                // an axe and a machete for the Kharazi Jungle's border, sharks for the temple's traps out), the strict
+                // planner's way to the border, two cuts through it, and the Karamjan Temple at the quest's own Agility
+                // and Thieving: each trap climbed again until it is crossed, at most PlaythroughDsl's attempts.
+                camelotToSeers()
+                with(bank) {
+                    visit(
+                        SEERS_BOOTH,
+                        SEERS_BANK,
+                        "the Karamjan piece: the border's tools and the maze's food",
+                        radius = SEERS_BOOTH_RADIUS,
+                        carried = CARRIED_AFTER_CAMORRA,
+                        take = VORKATH_RUNES,
+                        leave = LEFT_AFTER_CAMORRA,
+                        takeAfter = TO_KARAMJA,
+                        keepWorn = true,
+                    )
+                }
+                packCount("the Karamjan piece")
+                standAt(BORDER_NORTH)
+                for (cut in BORDER_CUTS) {
+                    locOp(cut.loc, "Chop-down", near = cut.at, radius = 1, from = cut.from)
+                    expectNear(cut.lands, radius = 0)
+                }
+                locOp("ds2_maze_entrance", "Enter", near = MAZE_CAVE)
+                expectNear(Ds2Maze.INSIDE, radius = 2, walkable = true)
+                pray("protect_from_melee")
+                for ((stand, trap, land) in StrictWalkDs2MazeTest.ROUTE) {
+                    standAt(stand)
+                    eatIfBelow(MAZE_FOOD, StrictWalkDs2MazeTest.EAT_BELOW)
+                    val kind = if (trap.x == stand.x) "ds2_agility_trap_ns" else "ds2_agility_trap_ew"
+                    locOpUntilAt(kind, "Climb-over", near = trap, from = stand, land = land, radius = 1)
+                    eatIfBelow(MAZE_FOOD, StrictWalkDs2MazeTest.EAT_BELOW)
+                }
+                standAt(Ds2Maze.BY_CENTRE)
+                locOp("ds2_maze_plinth_middle", "Take-from", near = Ds2Maze.CENTRE_PLINTH)
+                expectCarrying("dragonkin_key_karam")
+                expectVarbit("ds2_karam", Ds2Maze.PIECE)
+                // Out: the centre plinth back to the entrance (Wiki), up the stairs.
+                locOp("ds2_maze_plinth_middle", "Activate", near = Ds2Maze.CENTRE_PLINTH)
+                expectNear(Ds2Maze.INSIDE, radius = 2, walkable = true)
+                locOp("ds2_karamja_maze_staircase", "Climb-up", near = MAZE_STAIRS)
+                expectNear(Ds2Maze.OUTSIDE, radius = 2, walkable = true)
 
                 runReadings(started)
             }
@@ -547,6 +597,49 @@ class Ds2WholeQuestPlaythroughTest {
         val TO_CAMORRA = listOf("coins" to CHARTER_FARE, "torch_lit" to 1)
         const val CHARTER_FARE = 2200
 
+        /**
+         * Into the bank after the crypt, in pack order: the runes in slots 0 and 1 (the law runes from the last bank
+         * slot), then Camorra's piece in a slot the busts had held. The coins and the torch are stock.
+         */
+        val CARRIED_AFTER_CAMORRA: List<Pair<String, Int>> =
+            VORKATH_RUNES.reversed() + listOf("dragonkin_key_zeah" to 1)
+        val LEFT_AFTER_CAMORRA = listOf("dragonkin_key_zeah")
+
+        /** The maze's food, eaten below [StrictWalkDs2MazeTest.EAT_BELOW] hitpoints. */
+        const val MAZE_FOOD = "shark"
+
+        /**
+         * The Karamjan piece: a fare to Karamja (Catherby's charters to Brimhaven and Musa Point are 480, charter.tsv;
+         * 100 over), an axe and a machete for the Kharazi border (JungleCutting), 17 sharks. With the runes that is 22
+         * slots: the border's logs (0 to 2 a cut, a slot each) and the piece fit.
+         */
+        val TO_KARAMJA = listOf("coins" to 580, "bronze_axe" to 1, "machette" to 1, MAZE_FOOD to 17)
+
+        /**
+         * What the border's cuts leave (JungleCutting: 0 to 2 logs a cut), stocked: the next visit deposits however many
+         * there are onto their own slot, and its carried list (stock left out) needs no count of them.
+         */
+        val CUT_LEFTOVERS = listOf("logs" to 2)
+
+        /** One cut through the Kharazi border: [loc] at [at], cut from [from], landing on [lands] (JungleCutting.farSide). */
+        data class Cut(val loc: String, val at: CoordGrid, val from: CoordGrid, val lands: CoordGrid)
+
+        /** The border's north side, on the way from Brimhaven, above the Karamjan Temple's cave. */
+        val BORDER_NORTH = CoordGrid(2939, 2943, 0)
+
+        /**
+         * The fewest cuts from [BORDER_NORTH] into the jungle (RfdWaysTest.wayThrough's planning, read off the map): a
+         * 2x2 tree, which puts the player on the tile just past it (a bush's), then the tree south of that.
+         */
+        val BORDER_CUTS =
+            listOf(
+                Cut("kharazi_jungle_tree2", CoordGrid(2938, 2941, 0), BORDER_NORTH, CoordGrid(2939, 2940, 0)),
+                Cut("kharazi_jungle_tree1", CoordGrid(2939, 2939, 0), CoordGrid(2939, 2940, 0), CoordGrid(2939, 2938, 0)),
+            )
+
+        /** The Karamjan Temple's stairs up (the chapter test's). */
+        val MAZE_STAIRS = CoordGrid(2846, 9293, 0)
+
         val VARROCK_LANDING = CoordGrid(3213, 3424, 0)
         /** Mort Myre's gate from Canifis's side (NatureSpirit.swampGate; PostQuestPassagesTest). */
         const val SWAMP_GATE = "mortmyre_metalgateclosed_l"
@@ -581,9 +674,9 @@ class Ds2WholeQuestPlaythroughTest {
         val BANK_STOCK: List<Pair<String, Int>> =
             (BOAT_KIT + TO_SOPHANEM + ROBERT_WORN.map { it to 1 } + TO_LUNAR_ISLE +
                 VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) } + VORKATH_PACK +
-                TO_TRISTAN + TO_CAMORRA)
+                TO_TRISTAN + TO_CAMORRA + TO_KARAMJA)
                 .groupBy({ it.first }, { it.second })
-                .map { (obj, counts) -> obj to counts.sum() + 1 } + POTION_LEFTOVERS
+                .map { (obj, counts) -> obj to counts.sum() + 1 } + POTION_LEFTOVERS + CUT_LEFTOVERS
 
         /**
          * What the player carries into Seers' bank after chapter 2, in pack order and then worn: the fare is paid, the
