@@ -345,9 +345,13 @@ public object QuestSpecs {
     /** The actions a rule's `before` may run: where the chat happens, nothing a closed chat could lose. */
     public val BEFORE_ACTIONS: Set<String> = setOf("tele", "spawn", "despawn", "mes")
 
-    /** The actions a `[[kills]]` rule may run: var writes (at once) and lines (then, in a dialogue). */
+    /**
+     * The actions a `[[kills]]` rule may run: var writes (at once) and lines (then, in a dialogue). Opt-in `tele:x,z,level`
+     * (at once, the credited player out of the kill's place: Dragon Slayer II's Galvek to Bob's grave): once a rule, and
+     * not with `share` (it would move every helper too); a player dying as the kill lands is left to their respawn.
+     */
     public val KILL_ACTIONS: Set<String> =
-        setOf("set_state", "set_flag", "clear_flag", "set_var", "add_var", "section", "mes", "spawn", "despawn")
+        setOf("set_state", "set_flag", "clear_flag", "set_var", "add_var", "section", "mes", "spawn", "despawn", "tele")
 
     /** The actions a `[quest.rounds]` list may run (v5 extension 11): the player's own spawns, nothing else. */
     public val ROUND_ACTIONS: Set<String> = setOf("spawn", "despawn")
@@ -905,6 +909,9 @@ public object QuestSpecs {
                     action(a, where)
                 }
             }
+            val teles = k.actions.count { it.startsWith("tele:") }
+            if (teles > 1) errors += "$where: one tele a kill"
+            if (teles > 0 && k.share) errors += "$where: tele can't go with share (it would move every helper)"
             // The lines come after the vars: a dialogue the player is too busy for is lost, the stage is not.
             val firstLine = k.actions.indexOfFirst { it.startsWith("section:") || it.startsWith("mes:") }
             if (firstLine >= 0 && k.actions.drop(firstLine).any { !it.startsWith("section:") && !it.startsWith("mes:") }) {
