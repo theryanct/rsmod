@@ -74,14 +74,17 @@ class Ds2ArrivalSceneTest {
                         wave(scope, player)
                         waitOpen(scope, player)
                         check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "stage at the scene: ${player.questState(DRAGON_SLAYER_II)}" }
+                        noGalvek("the scene's first page", other)
                     }
-                    scene()
+                    scene { page -> noGalvek("after the scene's page $page", other) }
                 }
                 server("the scene over, and not again", keepModal = true) { player ->
                     val scope = checkNotNull(world)
                     check(player.ui.modals.isEmpty()) { "the scene still open after its pages: ${player.ui.modals.values}" }
+                    noGalvek("the scene over", other)
                     hold(scope, player, WAIT_TICKS)
                     check(player.ui.modals.isEmpty()) { "something opened again after the scene: ${player.ui.modals.values}" }
+                    noGalvek("$WAIT_TICKS ticks after the scene", other)
                     check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "after the scene: ${player.questState(DRAGON_SLAYER_II)}" }
                     val o = checkNotNull(other)
                     check(o.ui.modals.isEmpty()) { "the other player got a chat: ${o.ui.modals.values}" }
@@ -90,6 +93,7 @@ class Ds2ArrivalSceneTest {
                     scope.unregisterPlayer(o)
                     other = null
                     clearDeckLeftovers()
+                    noGalvek("the deck cleared, before Sir Tiffy's talk", null)
                 }
                 fightStillStarts()
             }
@@ -351,8 +355,21 @@ class Ds2ArrivalSceneTest {
      * The scene's pages (dragon_slayer_ii.dialogue): "Arrival of Zorgoth and Galvek", 14 (Zorgoth's and Bob's on the left,
      * the player's on the right), then "The Heroes Arrive", 3.
      */
-    private fun PlaythroughBuilder.scene() {
-        for (page in ARRIVAL_PAGES + HEROES_PAGES) pauseButton(page, -1)
+    private fun PlaythroughBuilder.scene(afterPage: ((Int) -> Unit)? = null) {
+        for ((i, page) in (ARRIVAL_PAGES + HEROES_PAGES).withIndex()) {
+            pauseButton(page, -1)
+            if (afterPage != null) server("Galvek not out after page ${i + 1}", keepModal = true) { _ -> afterPage(i + 1) }
+        }
+    }
+
+    /**
+     * Galvek isn't out [where]: not his boss (that comes only at 201, Sir Tiffy's fight), and not the scene's Galvek on
+     * the bow (Sir Tiffy's "The Final Fight Begins" only), which would show as the deck taken for [other].
+     */
+    private fun noGalvek(where: String, other: Player?) {
+        val finale = checkNotNull(Ds2Finale.live) { "the finale's script isn't running" }
+        check(!finale.galvekOut()) { "Galvek out at $where" }
+        if (other != null) check(!finale.deckTaken(other)) { "the scene's Galvek on the deck at $where" }
     }
 
     /** Sir Tiffy at 200 starts the fight (201); his Escape ends it again (200, at Rellekka). */
