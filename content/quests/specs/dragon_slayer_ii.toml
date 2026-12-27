@@ -123,6 +123,9 @@ step = 50
 "Dallas Jones" = "dallas_jones"
 "Jardric" = "jardric"
 "Bob" = "death_growncat_black_child"
+# The arrival scene on the grand ship (the rune dragon's kill): the cache's cutscene Zorgoth and Wise Old Man.
+"Zorgoth" = "zorgoth_fleet_cutscene"
+"Wise Old Man" = "ds2_cutscene_wom"
 
 # Alec Kincade, outside the Myths' Guild: the start, then how things progress.
 
@@ -2313,7 +2316,12 @@ do = ["spawn:ds2_gs_rune"]
 [[kills]]
 npc = "ds2_rune_dragon"
 when = ["state in 195..199", "killed:ds2_gs_rune"]
-do = ["set_state:200"]
+# The arrival (Wiki Transcript "Arrival of Zorgoth and Galvek", "The Heroes Arrive"), once, as the second wave ends: the
+# stage moves first (200, Ds2Battle.ARRIVAL_SCENE), then the chat plays on its own, so a chat closed early, a relog or a
+# death keeps 200 and Sir Tiffy's "The Final Fight Begins" still starts the fight. The rune dragon comes last in its
+# round (each dragon spawns on the one before's kill; a restarted round begins at the mithril again), so nothing of the
+# wave is left; the fireballs end at 199. Dialogue only: no camera, no npcs, nothing for another player on the deck.
+do = ["set_state:200", "section:Arrival of Zorgoth and Galvek", "section:The Heroes Arrive"]
 
 # Part V: Galvek (his live boss spec, content/bosses galvek; Ds2Finale), killed in the quest's own fight (201; 200 if it
 # lands as the fight is lost). The quest moves on (205) and the player goes to Bob's grave in Burthorpe (Wiki "End of
@@ -2323,6 +2331,12 @@ do = ["set_state:200"]
 npc = "galvek_fire"
 when = ["state in 200..201"]
 do = ["set_state:205", "tele:2928,3556,0"]
+
+[item_sources]
+# Wiki Quest details "items required": molten glass (two, for the inert locator orb) is brought in. The quest's other
+# made items (the dream vials and ground astral, Ds2Dream; the dragonkin key, Ds2Forge; the ancient cavern key,
+# Ds2Ungael) come from Kotlin, which no source kind here names.
+molten_glass = "supply:"
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).
