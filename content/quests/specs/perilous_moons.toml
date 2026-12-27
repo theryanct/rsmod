@@ -15,10 +15,11 @@ quest_points = 2
 scroll_obj = "pmoon_icosahedron"
 dialogue = "perilous_moons"
 qh = "perilousmoon"
-hooks = ["pm_meets", "moons_subdued", "pm_ritual_placed"]
+hooks = ["pm_meets", "moons_subdued", "pm_ritual_placed", "pm_enchant", "pm_infuse", "pm_lost_any", "pm_lost_one", "pm_lost_both", "pm_no_room", "pm_regive_earth", "pm_regive_water", "pm_regive"]
 # Kotlin (PmPassages): 5->6 through Cam Torum's surface passage, 7->8 through the passage into the ruins (Quest Helper).
 # Kotlin (PmBuild): the third camp built, 10->12 (11 is not used here).
-hook_states = { "kotlin:pm_cam_torum" = ["5->6"], "kotlin:pm_ruins" = ["7->8"], "kotlin:pm_camps" = ["10->12"] }
+# Kotlin (PmTalismans): Nahta enchants the talismans, 15->16; the blacksmith infuses them, 16->17.
+hook_states = { "kotlin:pm_cam_torum" = ["5->6"], "kotlin:pm_ruins" = ["7->8"], "kotlin:pm_camps" = ["10->12"], "kotlin:pm_enchant" = ["15->16"], "kotlin:pm_infuse" = ["16->17"] }
 
 [requirements]
 quests = ["Twilight's Promise"]  # Wiki Quest details
@@ -34,6 +35,8 @@ refuse = "Talking to Zuma or Attala"
 "Builder 1" = "pmoon_builder1_chathead_spoof"
 "Builder 2" = "pmoon_builder2_chathead_spoof"
 "Jessamine" = "pmoon_jessica_vis"
+"Nahta" = "cam_torum_shop_magic"
+"Blacksmith" = "cam_torum_shop_blacksmith"
 
 # Attala and Zuma at the gates of Cam Torum (Wiki and Quest Helper 1435,3124; their gate forms show 0-4, spawned in
 # the quests' npcs.toml, Talk-to forwarded from the bases in PerilousMoonsHooks): the start ("Yes." -> 2), the reminder
@@ -72,9 +75,32 @@ then = ["set_var:pmoon_murals_inspected=1"]
 when = ["state=8"]
 section = "Talking to Attala (2)"
 
+# Chapter 6 (12 -> 17): the talismans' reminders; the first talk once they are infused sets
+# pmoon_talisman_return_dialogue at its end (a chat closed before it plays again).
 [[talk.rules]]
-when = ["state in 10..11"]
+when = ["state=14", "!inv_space:2"]
+section = "Talking to Attala before getting the two talismans"
+
+[[talk.rules]]
+when = ["state in 10..14"]
 section = "Talking to either Attala or Zuma again"
+
+[[talk.rules]]
+when = ["state=15"]
+section = "Talking to Attala before finishing the talismans"
+
+[[talk.rules]]
+when = ["state=16"]
+section = "Talking to Attala after getting the enchanted talismans"
+
+[[talk.rules]]
+when = ["state=17", "var:pmoon_talisman_return_dialogue=0"]
+section = "Talking to Attala after infusing the talismans"
+then = ["set_flag:pmoon_talisman_return_dialogue"]
+
+[[talk.rules]]
+when = ["state=17"]
+section = "Talking to Attala again"
 
 [talk.options]
 "Yes." = ["set_state:2"]
@@ -82,6 +108,7 @@ section = "Talking to either Attala or Zuma again"
 [talk.conditions]
 "If the player does not meet the quest requirements:" = "!hook:pm_meets"
 "If the player meets the quest requirements:" = "hook:pm_meets"
+"If the player does not have a water talisman in their inventory:" = "!carries:water_talisman"
 
 [[talk]]
 npcs = ["pmoon_zuma_vis"]
@@ -118,8 +145,24 @@ when = ["state=8"]
 section = "Talking to Zuma (2)"
 
 [[talk.rules]]
-when = ["state in 10..11"]
+when = ["state=14", "!inv_space:2"]
+section = "Talking to Zuma before getting the two talismans"
+
+[[talk.rules]]
+when = ["state in 10..14"]
 section = "Talking to either Attala or Zuma again"
+
+[[talk.rules]]
+when = ["state in 15..16"]
+section = "Talking to Zuma before finishing the talismans"
+
+[[talk.rules]]
+when = ["state=17", "var:pmoon_talisman_return_dialogue=0"]
+section = "Talking to Zuma after enchanting the talismans"
+
+[[talk.rules]]
+when = ["state=17"]
+section = "Talking to Zuma after talking to Attala about the infused talismans"
 
 [talk.options]
 "Yes." = ["set_state:2"]
@@ -155,12 +198,107 @@ section = "Talking to Jessamine before talking to Attala and Zuma"
 when = ["state in 10..11"]
 section = "Talking to Jessamine again"
 
+# The camps built (12): the inscription, then the two talismans. Hearing them (the player's "Interesting...") is 13;
+# with two free spaces she hands them over at the talk's end (15), without them it is 14 and Attala's line asks for
+# room. At 13..14 the talk picks up at Attala's line once there is room. A chat closed before its end plays again.
+[[talk.rules]]
+when = ["state=12"]
+section = "Talking to Jessamine after setting up all three camps"
+marks = { "Interesting..." = ["set_state:13"] }
+after = [{ if = ["state=13", "inv_space:2"], do = ["give:earth_talisman", "give:water_talisman", "set_state:15"] }, { if = ["state=13"], do = ["set_state:14"] }]
+
+[[talk.rules]]
+when = ["state in 13..14", "inv_space:2"]
+section = "Talking to Jessamine after setting up all three camps"
+from = "Hmm... Nahta will know what to do with these. {player}, take them to him in Cam Torum's magic shop. Tell him I sent you."
+after = [{ if = ["inv_space:2"], do = ["give:earth_talisman", "give:water_talisman", "set_state:15"] }]
+
+[[talk.rules]]
+when = ["state in 13..14"]
+section = "Talking to Jessamine before getting the two talismans"
+
+[[talk.rules]]
+when = ["state in 15..16"]
+section = "Talking to Jessamine before finishing the talismans"
+
+[[talk.rules]]
+when = ["state=17", "var:pmoon_talisman_return_dialogue=0"]
+section = "Talking to Jessamine after enchanting the talismans"
+
+[[talk.rules]]
+when = ["state=17"]
+section = "Talking to Jessamine after talking to Attala about the infused talismans"
+
 [talk.options]
 "Can I be of any help with the dig?" = ["set_state:7"]
 
 [talk.conditions]
 "If the player has not completed The Garden of Death:" = "!quest:The Garden of Death"
 "If the player has completed The Garden of Death:" = "quest:The Garden of Death"
+"If the player has no inventory space:" = "!inv_space:2"
+
+# Nahta in the Runic Emporium (cam_torum_shop_magic, Quest Helper 1424,9568,1) and the blacksmith by the anvils
+# (cam_torum_shop_blacksmith, 1448,9584,1): their Talk-to is the quest's at its stages only; Trade (generic shops) is
+# theirs at every stage. Each swap is at the option (PmTalismans), so the "misplaced them" branch is the stage not
+# having moved. Lost enchanted (16) or infused (17) talismans are handed back, only the ones the player has nowhere and
+# only with room for them. Using a talisman on either runs the same talk ("Using a ... on ..." is that talk's opening
+# shortened). Simplified: the infusion is the blacksmith's box, not the cutscene; "Yes please." / "What do you have?"
+# end the chat (Trade opens the shop).
+[[talk]]
+npcs = ["cam_torum_shop_magic"]
+use_items = ["earth_talisman", "water_talisman", "enchanted_earth_talisman", "enchanted_water_talisman"]
+
+[[talk.rules]]
+when = ["state=15"]
+section = "Talking to Nahta"
+
+[[talk.rules]]
+when = ["state=16", "hook:pm_lost_any"]
+section = "Reclaming enchanted talismans"
+then = ["hook:pm_regive"]
+
+[[talk.rules]]
+when = ["state=16"]
+section = "Talking to Nahta again"
+
+[talk.options]
+"Actually, I've been sent by Attala." = ["hook:pm_enchant"]
+
+[talk.conditions]
+"If the player lost a talisman:" = "state=15"
+"If the player lost one of the talismans:" = "hook:pm_lost_one"
+"If the player lost both talismans:" = "hook:pm_lost_both"
+"If the player has no inventory space:" = "hook:pm_no_room"
+"If the player lost the earth talisman:" = "hook:pm_regive_earth"
+"If the player lost the water talisman:" = "hook:pm_regive_water"
+
+[[talk]]
+npcs = ["cam_torum_shop_blacksmith"]
+use_items = ["enchanted_earth_talisman", "enchanted_water_talisman", "infused_earth_talisman", "infused_water_talisman"]
+
+[[talk.rules]]
+when = ["state=16"]
+section = "Talking to the blacksmith"
+
+[[talk.rules]]
+when = ["state=17", "hook:pm_lost_any"]
+section = "Reclaming infused talismans"
+then = ["hook:pm_regive"]
+
+[[talk.rules]]
+when = ["state=17"]
+section = "Talking to the blacksmith again"
+
+[talk.options]
+"Can you help?" = ["hook:pm_infuse"]
+
+[talk.conditions]
+"If the player does not have the talismans with them:" = "state=16"
+"If the player lost one of the talismans:" = "hook:pm_lost_one"
+"If the player lost both talismans:" = "hook:pm_lost_both"
+"If the player has no inventory space:" = "hook:pm_no_room"
+"If the player lost the earth talisman:" = "hook:pm_regive_earth"
+"If the player lost the water talisman:" = "hook:pm_regive_water"
 
 # The builders on the bridge (Wiki 1436,3122; their plank form shows 0-5): their chat at the gates, then a pointer to
 # Jess once the player may go in. "Talking to the Builders after Zuma departs" (the return's end again) is not used:
