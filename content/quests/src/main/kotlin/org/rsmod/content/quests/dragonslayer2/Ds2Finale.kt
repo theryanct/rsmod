@@ -95,6 +95,8 @@ constructor(
     private val sceneSpeakers by lazy { mapOf("Zorgoth" to Ds2FinaleNpcs.zorgoth, "Sir Tiffy Cashien" to Ds2FinaleNpcs.sir_tiffy_deck) }
 
     public fun addTo(hooks: QuestSpecHooks) {
+        // At boot, not at a player's first fight: the scene's rest starts at its one line saying SCENE_REST ([finalFight]).
+        check(dialogue.lineCount(SCENE, SCENE_REST) == 1) { "\"$SCENE\" has no one line \"$SCENE_REST\" for Galvek's scene" }
         with(hooks) {
             predicate("galvek_busy") { busy(it) }
             predicate("galvek_credit") { credited(it) }
@@ -360,7 +362,7 @@ constructor(
          * Ticks Galvek stays gone before his fight counts as over ([endWithFight]): past his spawn after Sir Tiffy's start
          * and his death's credit (authored).
          */
-        private const val OUT_WAIT = 10
+        public const val OUT_WAIT: Int = 10
 
         /** Round [GRAVESIDE]: a death here at 205 is the kill's (authored). */
         private const val GRAVE_RADIUS = 8
