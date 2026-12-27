@@ -19,7 +19,7 @@ hooks = ["pm_meets", "moons_subdued", "pm_ritual_placed", "pm_enchant", "pm_infu
 # Kotlin (PmPassages): 5->6 through Cam Torum's surface passage, 7->8 through the passage into the ruins (Quest Helper).
 # Kotlin (PmBuild): the third camp built, 10->12 (11 is not used here).
 # Kotlin (PmTalismans): Nahta enchants the talismans, 15->16; the blacksmith infuses them, 16->17.
-hook_states = { "kotlin:pm_cam_torum" = ["5->6"], "kotlin:pm_ruins" = ["7->8"], "kotlin:pm_camps" = ["10->12"], "kotlin:pm_enchant" = ["15->16"], "kotlin:pm_infuse" = ["16->17"] }
+hook_states = { "kotlin:pm_cam_torum" = ["5->6"], "kotlin:pm_ruins" = ["7->8"], "kotlin:pm_camps" = ["10->12"], "kotlin:pm_enchant" = ["15->16"], "kotlin:pm_infuse" = ["16->17"], "kotlin:pm_search" = ["17->18", "18->19"] }
 
 [requirements]
 quests = ["Twilight's Promise"]  # Wiki Quest details
@@ -94,13 +94,37 @@ when = ["state=16"]
 section = "Talking to Attala after getting the enchanted talismans"
 
 [[talk.rules]]
-when = ["state=17", "var:pmoon_talisman_return_dialogue=0"]
+when = ["state in 17..18", "var:pmoon_talisman_return_dialogue=0"]
 section = "Talking to Attala after infusing the talismans"
 then = ["set_flag:pmoon_talisman_return_dialogue"]
 
 [[talk.rules]]
-when = ["state=17"]
+when = ["state in 17..18"]
 section = "Talking to Attala again"
+
+[[talk.rules]]
+when = ["state=19"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+from = "{player}, what's going on?!"
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
+
+[[talk.rules]]
+when = ["state=20"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+from = "Never mind the introductions, what was that shaking?!"
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
+
+[[talk.rules]]
+when = ["state=21"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+from = "Zuma did something. We were discussing the murals and when we turned around, he was gone!"
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
+
+[[talk.rules]]
+when = ["state=22"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+from = "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron."
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
 
 [talk.options]
 "Yes." = ["set_state:2"]
@@ -157,11 +181,11 @@ when = ["state in 15..16"]
 section = "Talking to Zuma before finishing the talismans"
 
 [[talk.rules]]
-when = ["state=17", "var:pmoon_talisman_return_dialogue=0"]
+when = ["state in 17..18", "var:pmoon_talisman_return_dialogue=0"]
 section = "Talking to Zuma after enchanting the talismans"
 
 [[talk.rules]]
-when = ["state=17"]
+when = ["state in 17..18"]
 section = "Talking to Zuma after talking to Attala about the infused talismans"
 
 [talk.options]
@@ -222,12 +246,35 @@ when = ["state in 15..16"]
 section = "Talking to Jessamine before finishing the talismans"
 
 [[talk.rules]]
-when = ["state=17", "var:pmoon_talisman_return_dialogue=0"]
+when = ["state in 17..18", "var:pmoon_talisman_return_dialogue=0"]
 section = "Talking to Jessamine after enchanting the talismans"
 
 [[talk.rules]]
-when = ["state=17"]
+when = ["state in 17..18"]
 section = "Talking to Jessamine after talking to Attala about the infused talismans"
+
+[[talk.rules]]
+when = ["state=19"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
+
+[[talk.rules]]
+when = ["state=20"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+from = "Never mind the introductions, what was that shaking?!"
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
+
+[[talk.rules]]
+when = ["state=21"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+from = "Zuma did something. We were discussing the murals and when we turned around, he was gone!"
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
+
+[[talk.rules]]
+when = ["state=22"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+from = "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron."
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
 
 [talk.options]
 "Can I be of any help with the dig?" = ["set_state:7"]
@@ -282,12 +329,12 @@ when = ["state=16"]
 section = "Talking to the blacksmith"
 
 [[talk.rules]]
-when = ["state=17", "hook:pm_lost_any"]
+when = ["state in 17..18", "hook:pm_lost_any"]
 section = "Reclaming infused talismans"
 then = ["hook:pm_regive"]
 
 [[talk.rules]]
-when = ["state=17"]
+when = ["state in 17..18"]
 section = "Talking to the blacksmith again"
 
 [talk.options]
@@ -351,6 +398,30 @@ after_scales = ["pmoon_lizard_tail", "moonlight_grub_paste"]
 # included.
 [[talk]]
 npcs = ["pmoon_eyatlalli_vis"]
+
+[[talk.rules]]
+when = ["state=19"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+from = "{player}, what's going on?!"
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
+
+[[talk.rules]]
+when = ["state=20"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+from = "Never mind the introductions, what was that shaking?!"
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
+
+[[talk.rules]]
+when = ["state=21"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+from = "Zuma did something. We were discussing the murals and when we turned around, he was gone!"
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
+
+[[talk.rules]]
+when = ["state=22"]
+section = "Talking to Jessamine after meeting Eyatlalli"
+from = "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron."
+marks = { "Never mind the introductions, what was that shaking?!" = ["set_state:20"], "Zuma did something. We were discussing the murals and when we turned around, he was gone!" = ["set_state:21"], "Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron." = ["set_state:22"], "Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual." = ["set_state:23"] }
 
 [[talk.rules]]
 when = ["state=23", "carries_all:ritual"]

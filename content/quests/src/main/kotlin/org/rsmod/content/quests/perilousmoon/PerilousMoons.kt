@@ -31,11 +31,13 @@ constructor(
     private val pm: PerilousMoonsHooks,
     private val camp: PmCamp,
     private val build: PmBuild,
+    private val search: PmSearch,
     private val talismans: PmTalismans,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         with(camp) { bindCamp() }
         with(build) { bindBuild() }
+        with(search) { bindSearch() }
         with(pm) { bindNpcs() }
         PmPassages.register()
         with(spec) { bind(PERILOUS_MOONS, SPEC, PerilousMoons::class.java, pm.hooks().apply { with(talismans) { talismanHooks() } }) }

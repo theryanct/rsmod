@@ -56,11 +56,11 @@ class PmTalismans @Inject constructor(private val objTypes: ObjTypeList) {
         for (obj in lost) invAdd(inv, obj, 1)
     }
 
-    /** The pair the player should hold now: enchanted while going to the blacksmith, infused for the search. */
+    /** The pair the player should hold now: enchanted while going to the blacksmith, infused for the search (17-18). */
     private fun pair(player: Player): Pair<ObjType, ObjType>? =
         when (player.questState(PERILOUS_MOONS)) {
             PerilousMoons.BLACKSMITH -> PmTalismanObjs.enchanted
-            PerilousMoons.SEARCH -> PmTalismanObjs.infused
+            PerilousMoons.SEARCH, PerilousMoons.EYATLALLI_FOUND -> PmTalismanObjs.infused
             else -> null
         }
 

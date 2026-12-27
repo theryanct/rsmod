@@ -49,7 +49,7 @@ class PmBuild @Inject constructor(private val locTypes: LocTypeList, private val
 
     private fun placeCrate() {
         if (locRepo.findExact(BUILDING_SUPPLIES_TILE, PmBuildLocs.building_supplies) != null) return
-        locRepo.add(BUILDING_SUPPLIES_TILE,PmBuildLocs.building_supplies, Int.MAX_VALUE, LocAngle.North, LocShape.CentrepieceStraight)
+        locRepo.add(BUILDING_SUPPLIES_TILE, PmBuildLocs.building_supplies, Int.MAX_VALUE, LocAngle.North, LocShape.CentrepieceStraight)
     }
 
     /** The Transcript's "Taking building supplies": room first, then the supplies left, the hammer and the saw. */
