@@ -14,6 +14,7 @@ import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.script.onOpWorn2
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjTypeList
@@ -60,6 +61,11 @@ constructor(private val objTypes: ObjTypeList, private val locTypes: LocTypeList
     }
 
     private suspend fun ProtectedAccess.teleport(fromItem: Boolean) {
+        val refusal = MythicalCapeGate.refusal(player)
+        if (refusal != null) {
+            mes(refusal)
+            return
+        }
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         if (fromItem && TeleportJewelleryScript.wildernessLevel(player.coords) > MAX_WILDERNESS) {
             mes("You can't use this teleport after level $MAX_WILDERNESS Wilderness.")
@@ -81,6 +87,21 @@ constructor(private val objTypes: ObjTypeList, private val locTypes: LocTypeList
         const val TELEPORT_DELAY = 3
         const val SPOT_HEIGHT = 92
     }
+}
+
+/**
+ * The cape's quest check, for every teleport (held, worn, mounted). Wiki "Mythical cape": a Dragon Slayer II reward. This
+ * module can't see quest state, so the quest registers the check at startup (content/quests QuestEquipRequirements);
+ * nothing registered = no check. The check returns the refusal line, or null to let the teleport go.
+ */
+public object MythicalCapeGate {
+    @Volatile private var check: ((Player) -> String?)? = null
+
+    public fun register(check: (Player) -> String?) {
+        this.check = check
+    }
+
+    public fun refusal(player: Player): String? = check?.invoke(player)
 }
 
 internal object MythicalCapeObjs : ObjReferences() {

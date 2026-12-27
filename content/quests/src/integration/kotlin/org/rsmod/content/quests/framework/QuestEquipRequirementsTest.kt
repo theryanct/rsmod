@@ -12,6 +12,9 @@ import org.rsmod.api.player.worn.EquipRequirements
 import org.rsmod.api.player.worn.HeldEquipOp
 import org.rsmod.api.player.worn.HeldEquipResult
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Ds2Release
 import org.rsmod.events.EventBus
 import org.rsmod.game.inv.InvObj
 
@@ -52,19 +55,53 @@ class QuestEquipRequirementsTest {
         }
     }
 
+    /** While Dragon Slayer II's release is closed nobody can finish it here, so the cape is locked for everyone. */
     @Test
-    fun GameTestState.`mythical cape stays locked until dragon slayer ii is built`() = runBasicGameTest {
+    fun GameTestState.`mythical cape stays locked while dragon slayer ii's release is closed`() = runBasicGameTest {
         QuestEquipRequirements.install()
+        Ds2Release.open = false
         withPlayerInit {
             setMaxLevels(this)
             setFeature(Feature.QuestGates, true)
             val op = HeldEquipOp(cacheTypes.objs, EventBus())
             val type = cacheTypes.objs.values.first { it.internalName == "mythical_cape" }
-            inv[4] = InvObj(type)
-            val refused = op.equip(this, invSlot = 4, inventory = inv)
-            assertInstanceOf<HeldEquipResult.Fail.QuestRequirements>(refused)
-            assertEquals(listOf(QuestEquipRequirements.DS2_MESSAGE), refused.messages)
-            assertEquals(InvObj(type), inv[4])
+            for (state in listOf(0, DragonSlayerII.ONEIROMANCER, DragonSlayerII.COMPLETE)) {
+                for (i in worn.indices) worn[i] = null
+                setQuestState(DRAGON_SLAYER_II, state)
+                inv[4] = InvObj(type)
+                val refused = op.equip(this, invSlot = 4, inventory = inv)
+                assertInstanceOf<HeldEquipResult.Fail.QuestRequirements>(refused, "state $state")
+                assertEquals(listOf(QuestEquipRequirements.DS2_MESSAGE), refused.messages)
+                assertEquals(InvObj(type), inv[4])
+            }
+        }
+    }
+
+    /** Wiki "Mythical cape": "can only be worn by those who have completed the Dragon Slayer II quest". */
+    @Test
+    fun GameTestState.`with the release open the mythical cape is worn only after dragon slayer ii`() = runBasicGameTest {
+        QuestEquipRequirements.install()
+        Ds2Release.open = true
+        try {
+            withPlayerInit {
+                setMaxLevels(this)
+                setFeature(Feature.QuestGates, true)
+                val op = HeldEquipOp(cacheTypes.objs, EventBus())
+                val type = cacheTypes.objs.values.first { it.internalName == "mythical_cape" }
+                for (state in listOf(0, DragonSlayerII.ONEIROMANCER, DragonSlayerII.ALEC_TOLD)) {
+                    for (i in worn.indices) worn[i] = null
+                    setQuestState(DRAGON_SLAYER_II, state)
+                    inv[4] = InvObj(type)
+                    val refused = op.equip(this, invSlot = 4, inventory = inv)
+                    assertInstanceOf<HeldEquipResult.Fail.QuestRequirements>(refused, "state $state")
+                    assertEquals(listOf(QuestEquipRequirements.DS2_MESSAGE), refused.messages)
+                    assertEquals(InvObj(type), inv[4], "state $state: the cape stays in the inventory")
+                }
+                setQuestState(DRAGON_SLAYER_II, DragonSlayerII.COMPLETE)
+                assertInstanceOf<HeldEquipResult.Success>(op.equip(this, invSlot = 4, inventory = inv))
+            }
+        } finally {
+            Ds2Release.open = false
         }
     }
 

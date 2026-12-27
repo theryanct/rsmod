@@ -28,9 +28,8 @@ vocabulary that is silently ignored. Built: `[quest]` (incl. `hooks`, `list_row`
 skills, qp, refuse), `[items]`, `[[journal]]`, `[[talk]]` (rules incl. `start`,
 conditions/options/visible/use_items/authored, `default`), `[[interact]]`, `[[spawns]]` (key, npc, at,
 lifetime, attack), `[[followers]]` (key, npc, when), `[[drops]]` (npc, obj, count, when),
-`[rewards]` (lines, xp, items), `[test]` (read by the playthrough generator only). Predicates: all
-but `wears`, `owns`. Actions: all. **Not built yet:** `rewards.keep` /
-`unlocks`, `[[passages]]`, `[[hand_ins]]`, `[[diary]]` (use the `diary:` action), `spawns.when` /
+`[rewards]` (lines, xp, items, choice, keep), `[test]` (read by the playthrough generator only). Predicates: all.
+Actions: all. **Not built yet:** `rewards.unlocks`, `[[passages]]`, `[[hand_ins]]`, `[[diary]]` (use the `diary:` action), `spawns.when` /
 `despawn_when`, `followers.max_jump` / `lost_section`, `drops.once`. The rest of this document is the agreed
 contract; each part is switched on as a quest needs it, with a changelog line here.
 
@@ -240,7 +239,7 @@ are not built yet. A combination another plugin already binds fails the boot (fa
   `section`; then `last` + `then` when every item is marked, else `another`. Call it from a
   `[[talk]]` rule (`when = ["can_hand_in:<key>"]`); use_items on that talk covers item-on-npc.
 - `diary`: `{ task = "LumbKeldagrimTrain", on = "hook:<name>" | "loc:<loc>" | "npc:<npc>" , when = [...] }`.
-- `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds (`share = true`, extension 10: everyone who damaged it and is still near).
+- `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds (`share = true`, extension 10: everyone who damaged it and is still near; `wait = { when, ticks }`, extension 12: a busy player's lines play once they are free, see below).
   `do` takes var actions only (set_state, which moves the stage forward only; set_flag, clear_flag, set_var,
   add_var), at once, then lines (section, mes); anything else fails the load. Extension 11: also `spawn:`/`despawn:`
   (the next of a wave; nothing for a player gone in the same tick). An `owner_only` spawn's kill credits its owner only;
@@ -271,7 +270,9 @@ checks the name exists. Exactly one of loc / npc.
 
 `lines = [...]` (scroll text, Wiki order), `xp = [{ stat = "magic", amount = 875 }]` (the xp
 modifiers apply, as `QuestRewards` does), `items = [{ obj = "amulet_of_accuracy", count = 1 }]`,
-`keep = [{ obj, count, always }]` (QuestRewards.keepItems), `unlocks = ["..."]` (documentation).
+`keep = [{ obj, count, always }]` (QuestRewards.keepItems: an item got mid-quest that the player keeps; the real
+ending never grants it, `::questcomplete` tops it up to `count` unless `always`; refused if also in `items`, listed
+twice or `count` < 1; an unknown obj fails the boot), `unlocks = ["..."]` (documentation).
 v5: `choice = [{ obj, count }]` documents an in-dialogue pick (Roving Elves' bow or shield): the
 `hook:` that grants one owns it; the reward hook never grants these.
 
@@ -356,3 +357,10 @@ symbols are on different decks).
   anchor starts by name), the `killed:<spawn key>` predicate, `[[spawns]] aggro_range` and `owner_only` (both off by default), with
   `hooks.leave` told which it is (logout, login or death), and `[quest] hazards` (off by default). Loader refusals and QuestSpecsTest; a quest without the
   keys behaves as before. Dragon Slayer II's grand ship (185-194) uses them.
+- 5 (2026-12-27, extension 12): additive. `[[kills]] wait = { when = [...], ticks = N }` (opt-in, off by default): the
+  kill's section/mes lines, if the player is busy at the kill (a level-up's box, an interface), play once they are free
+  (and not at 0 hitpoints, a death on its way: also at the kill itself, for a kill with `wait`),
+  while every `when` holds, for at most N ticks (1..500); past that, or once one fails (or a logout), they are dropped,
+  as without it. The var actions run at the kill either way. Refused: no lines, no `when`, ticks out of range, with
+  `share`, not a table, any other key (QuestSpecKillWaitTest). Dragon Slayer II's arrival scene (the rune dragon's kill)
+  uses it; no other quest's kills change.

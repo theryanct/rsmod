@@ -32,6 +32,7 @@ import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.blocks.QuestDrops
 import org.rsmod.content.quests.framework.blocks.QuestHazards
+import org.rsmod.content.quests.framework.blocks.QuestTicks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
@@ -247,6 +248,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val players: PlayerList,
     private val collision: CollisionFlagMap,
+    private val ticks: QuestTicks,
 ) {
     /** One bound spec: the quest, its dialogue, its resolved obj sets and its hooks. */
     private class Bound(
@@ -305,6 +307,11 @@ constructor(
         spec.requirements.skills.forEach { stat(it.stat) }
         spec.spawns.forEach { npc(it.npc) }
         spec.rewards.choice.forEach { obj(it.obj) }
+        // Kept items (got mid-quest): `::questcomplete` tops them up, the real ending never grants them.
+        if (spec.rewards.keep.isNotEmpty()) {
+            val kept = spec.rewards.keep.map { QuestRewards.KeptItem(obj(it.obj), it.count, it.always) }
+            QuestRewards.keepItems(quest, *kept.toTypedArray())
+        }
         for (hand in spec.handIns) {
             for (item in hand.items) {
                 obj(item.obj)
@@ -386,9 +393,27 @@ constructor(
                     val lines = k.actions.filter { it.startsWith("section:") || it.startsWith("mes:") }
                     for (a in k.actions) if (a !in lines) killVar(bound, player, a)
                     if (lines.isNotEmpty()) {
-                        launcher.launch(player) {
-                            val hooks = SimpleQuestHooks(conditions = k.conditions.mapValues { (_, p) -> { test(bound, player, p) } })
-                            for (a in lines) act(bound, null, a, hooks)
+                        val play: () -> Boolean = {
+                            launcher.launch(player) {
+                                val hooks = SimpleQuestHooks(conditions = k.conditions.mapValues { (_, p) -> { test(bound, player, p) } })
+                                for (a in lines) act(bound, null, a, hooks)
+                            }
+                        }
+                        val wait = k.wait
+                        // Busy at the kill (a level-up's box, an interface): without wait the lines are lost; with it they
+                        // play once the player is free, while its when holds, for at most its ticks.
+                        // With wait, a player at 0 hitpoints at the kill waits too (a death on its way); without, as before.
+                        val playedNow = if (wait != null && player.hitpoints <= 0) false else play()
+                        if (!playedNow && wait != null) {
+                            var left = wait.ticks
+                            ticks.add {
+                                if (!player.isSlotAssigned || left-- <= 0 || !wait.whenAll.all { test(bound, player, it) }) {
+                                    false
+                                } else {
+                                    // At 0 hitpoints a death is coming (its queue may not have started yet): no chat then.
+                                    player.isAccessProtected || player.hitpoints <= 0 || !play()
+                                }
+                            }
                         }
                     }
                 }

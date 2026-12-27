@@ -23,7 +23,7 @@ hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_fi
 # (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135). Aboard Brundt's ship
 # (170 -> 175), and the last repair's crash to the wreck (175 -> 180). The battle's kills and crossings (Ds2Battle: 180 ->
 # 181 -> 182 -> 183, the third ship left 183 -> 184, the grand ship's rope 184 -> 185).
-hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], galvek_fight = [201], deck_escape = [], "kotlin:ds2_diary" = ["81->85"], "kotlin:ds2_galvek_lost" = ["201->200"] }
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65, 75], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], galvek_fight = [201], "kotlin:ds2_diary" = ["81->85"], "kotlin:ds2_galvek_lost" = ["201->200"], all_recruited = [161], maze_plinth = [126, 127, 128, 129], take_karam_piece = [126, 127, 128, 129], search_tomb = [126, 127, 128, 129], ava_key_piece = [], bob_search = [], camorra_door = [], climb_trap_ew = [], climb_trap_ns = [], crypt_dark = [], deck_escape = [], dining_locked = [], disable_trap = [], ds2_handed_none = [], ds2_meets = [], ds2_pieces_left = [], enter_maze = [], ghostspeak = [], inspect_tomb = [], leave_maze = [], map_chosen = [], map_declined = [], map_find_briar = [], map_find_chest_1 = [], map_find_chest_2 = [], map_find_fungi = [], map_find_mushtree = [], place_bust_aivas = [], place_bust_camorra = [], place_bust_robert = [], place_bust_tristan = [], reldo_tristan = [], row_to_fossil = [], take_bust_aivas = [], take_bust_camorra = [], take_bust_robert = [], take_bust_tristan = [], take_from_plinth = [], talk_elsewhere = [], veos_travel = [], voyage_chosen = [], voyage_declined = [], voyage_take = [], wreck_escape = [] }
 # Off Brundt's ship as its sailor logs out, logs in (after a restart) or dies at 175: the ship freed, the player ashore.
 # Back on the wreck, its checkpoint, as a player in the battle's squares logs out or in at 180-184; from 185 on the
 # grand ship's deck (Ds2Battle); at 200-201 Galvek's fight is lost (201 -> 200, Ds2Finale). Galvek's fight started by Sir
@@ -123,6 +123,9 @@ step = 50
 "Dallas Jones" = "dallas_jones"
 "Jardric" = "jardric"
 "Bob" = "death_growncat_black_child"
+# The arrival scene on the grand ship (the rune dragon's kill): the cache's cutscene Zorgoth and Wise Old Man.
+"Zorgoth" = "zorgoth_fleet_cutscene"
+"Wise Old Man" = "ds2_cutscene_wom"
 
 # Alec Kincade, outside the Myths' Guild: the start, then how things progress.
 
@@ -2322,7 +2325,15 @@ do = ["spawn:ds2_gs_rune"]
 [[kills]]
 npc = "ds2_rune_dragon"
 when = ["state in 195..199", "killed:ds2_gs_rune"]
-do = ["set_state:200"]
+# The arrival (Wiki Transcript "Arrival of Zorgoth and Galvek", "The Heroes Arrive"), once, as the second wave ends: the
+# stage moves first (200, Ds2Battle.ARRIVAL_SCENE), then the chat plays on its own, so a chat closed early, a relog or a
+# death keeps 200 and Sir Tiffy's "The Final Fight Begins" still starts the fight. The rune dragon comes last in its
+# round (each dragon spawns on the one before's kill; a restarted round begins at the mithril again), so nothing of the
+# wave is left; the fireballs end at 199. Dialogue only: no camera, no npcs, nothing for another player on the deck.
+do = ["set_state:200", "section:Arrival of Zorgoth and Galvek", "section:The Heroes Arrive"]
+# The last hit's combat xp is often a level-up, whose box is open as the kill lands: the scene then plays once it is
+# closed, still at 200 (Sir Tiffy hasn't started the fight) on the deck, for up to 500 ticks.
+wait = { when = ["state=200", "at:1626,5711,1636,5732,2"], ticks = 500 }
 
 # Part V: Galvek (his live boss spec, content/bosses galvek; Ds2Finale), killed in the quest's own fight: at 201, or at
 # 200 only by a player who was at 201 in this same fight and lost it as he died (hook:galvek_credit; no third player on
@@ -2335,9 +2346,171 @@ npc = "galvek_fire"
 when = ["state in 200..201", "hook:galvek_credit"]
 do = ["set_state:205", "tele:2928,3556,0"]
 
+[item_sources]
+# Wiki Quest details "items required": molten glass (two, for the inert locator orb) is brought in. The quest's other
+# made items (the dream vials and ground astral, Ds2Dream; the dragonkin key, Ds2Forge; the ancient cavern key,
+# Ds2Ungael) come from Kotlin, which no source kind here names.
+molten_glass = "supply:"
+
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).
 lines = ["5 Quest Points", "80,000 Smithing experience", "60,000 Mining experience", "50,000 Agility experience", "50,000 Thieving experience", "Access to the Myths' Guild"]
+# Wiki Rewards' {{SCP}} lines, paid once by the ending (Alec's "Finishing up": `complete`) and by ::questcomplete.
+xp = [{ stat = "smithing", amount = 80000 }, { stat = "mining", amount = 60000 }, { stat = "agility", amount = 50000 }, { stat = "thieving", amount = 50000 }]
+# Wiki Rewards' "Locator orb": Ava makes it mid-quest (the inert orb, Ava's rule), so it is kept, not paid at the end.
+keep = [{ obj = "ds2_orb", count = 1 }]
 
 [test]
 start = [2918, 3146, 0]
+
+# The Myths' Guild (Wiki "Myths' Guild", "Magical Barrier", "Mythic Statue", "Portal of Champions/Heroes/Legends"): only
+# players who completed the quest pass the barriers, go down the statue or use the portals. While the release is
+# closed (hook:ds2_closed) each answers as it did with no handler. Leaving through a barrier always works. The
+# refusal lines are authored (the Wiki gives none). Tiles: the cache's placements (barriers 2456-2458,2861,0 with
+# Alec north of them; 1968,8986-8987 in the basement with Ponts east of them); the landings are authored.
+[[interact]]
+loc = "ds2_guild_bridge_entrance"
+op = "Pass"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["at:2456,2860,2456,2860,0"]
+then = ["tele:2456,2862,0"]
+
+[[interact.rules]]
+when = ["at:2457,2860,2457,2860,0"]
+then = ["tele:2457,2862,0"]
+
+[[interact.rules]]
+when = ["at:2458,2860,2458,2860,0"]
+then = ["tele:2458,2862,0"]
+
+[[interact.rules]]
+when = ["at:2440,2800,2475,2860,0"]
+then = ["tele:2457,2862,0"]
+
+[[interact.rules]]
+when = ["complete", "at:2456,2862,2456,2862,0"]
+then = ["tele:2456,2860,0"]
+
+[[interact.rules]]
+when = ["complete", "at:2457,2862,2457,2862,0"]
+then = ["tele:2457,2860,0"]
+
+[[interact.rules]]
+when = ["complete", "at:2458,2862,2458,2862,0"]
+then = ["tele:2458,2860,0"]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:2457,2860,0"]
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to pass the barrier."]  # Authored (not Wiki).
+
+# The basement's barrier: the guild's side is west (x 1967), the ogresses' and Ponts' east (x 1969).
+[[interact]]
+loc = "ds2_guild_dungeon_entrance"
+op = "Pass"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["at:1967,8986,1967,8986,1"]
+then = ["tele:1969,8986,1"]
+
+[[interact.rules]]
+when = ["at:1967,8987,1967,8987,1"]
+then = ["tele:1969,8987,1"]
+
+[[interact.rules]]
+when = ["at:1900,8960,1967,9050,1"]
+then = ["tele:1969,8986,1"]
+
+[[interact.rules]]
+when = ["complete", "at:1969,8986,1969,8986,1"]
+then = ["tele:1967,8986,1"]
+
+[[interact.rules]]
+when = ["complete", "at:1969,8987,1969,8987,1"]
+then = ["tele:1967,8987,1"]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:1967,8986,1"]
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to pass the barrier."]  # Authored (not Wiki).
+
+# Down to the basement, beside its ladder (the ladder back up is a hand transport row, generic-locs).
+[[interact]]
+loc = "ds2_guild_statue_entrance"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:1937,9010,1"]  # Authored (not Wiki): the Wiki gives no tile.
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to enter."]  # Authored (not Wiki).
+
+# One-way portals on the top floor: Champions' Guild's entrance, Heroes' Guild's entrance, Legends' Guild's front yard.
+[[interact]]
+loc = "ds2_guild_portal_champ"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:3191,3364,0"]  # Authored (not Wiki): outside the door (championdoor 3191,3363).
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to use this portal."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_guild_portal_hero"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:2903,3510,0"]  # Authored (not Wiki): outside the door (herodoor 2902,3510; the hall is west of it).
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to use this portal."]  # Authored (not Wiki).
+
+[[interact]]
+loc = "ds2_guild_portal_legend"
+op = "Enter"
+
+[[interact.rules]]
+when = ["hook:ds2_closed"]
+then = ["mes:Nothing interesting happens."]
+
+[[interact.rules]]
+when = ["complete"]
+then = ["tele:2728,3351,0"]  # Authored (not Wiki): the front yard, past the gate (legendsguildgatel 2728,3349).
+
+[[interact.rules]]
+when = []
+then = ["mes:You need to have completed Dragon Slayer II to use this portal."]  # Authored (not Wiki).
