@@ -176,6 +176,9 @@ private const val PRAY_TICKS = 3
 /** A potion's own delay (3 ticks, as the 3-tick food delay): the fight's next prayer drink waits it out. */
 private const val DRINK_WAIT_TICKS = 3
 
+/** Prayer-potion clicks in a row that change nothing before the fight step fails. */
+private const val IDLE_DRINKS_MAX = 3
+
 /** Varps that regenerate on a timer: a relog may see them rise (never fall). */
 private val REGEN_VARPS = setOf("sa_energy")
 
@@ -2400,8 +2403,23 @@ class PlaythroughRunner(
         }
         val potion = step.drink.reversed().firstOrNull { name -> player.inv.count(objType(name)) > 0 } ?: return false
         sinceDrink = 0
-        return clickEat(potion)
+        val before = player.inv.count(objType(potion))
+        val points = player.stat(org.rsmod.api.config.refs.stats.prayer)
+        val clicked = clickEat(potion)
+        // A drink that takes no dose and gives no points is no drink (focused 52162735310: 80 clicks, "4 -> 4 held",
+        // no potion script loaded). Waited out twice for a refused click (a delay), the third stops the fight.
+        if (player.inv.count(objType(potion)) == before && player.stat(org.rsmod.api.config.refs.stats.prayer) <= points) {
+            if (++idleDrinks >= IDLE_DRINKS_MAX) {
+                fail("'${step.desc}': drinking $potion changed nothing $IDLE_DRINKS_MAX times running (still $before held, prayer $points): is its drink script loaded?")
+            }
+        } else {
+            idleDrinks = 0
+        }
+        return clicked
     }
+
+    /** [drinkPrayer]'s clicks in a row that took no dose. */
+    private var idleDrinks = 0
 
     /** Ticks since [drinkPrayer]'s last click (-1: none waiting). */
     private var sinceDrink = -1

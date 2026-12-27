@@ -6,14 +6,23 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.locs.doors.DoorScript
+import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
+import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.legends.LegendsQuest
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
+import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.map.CoordGrid
 
 /**
@@ -29,10 +38,14 @@ class LegendsQuestPlaythroughTest {
     @Test
     fun GameTestState.`legends quest - start to finish`() =
         runPlaythrough(
-            playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class, DoorScript::class) {
+            // Herblore: the prayer potions' Drink (focused 52162735310 without it: every drink took nothing).
+            playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class, DoorScript::class, Herblore::class) {
                 // Nezikchened's three fights are fought for real (fightToDeath), with the prayer tab.
                 combat = true
-                for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
+                // The whole requirement chain (Wiki): Heroes' Quest's own (Shield of Arrav, Lost City, Merlin's Crystal,
+                // Dragon Slayer I: the platebody and the dragon longsword need the last two), Shilo Village's (Jungle
+                // Potion, Druidic Ritual) and Underground Pass's (Biohazard, Plague City).
+                for (quest in REQUIREMENT_CHAIN) {
                     completeOtherQuest(quest)
                 }
                 setQuestPoints(107)
@@ -242,6 +255,8 @@ class LegendsQuestPlaythroughTest {
                 for (piece in KIT_WORN) {
                     give(piece)
                     wear(piece)
+                    // Worn, not refused (focused 52162735310: "You need to complete Lost City to wield this.").
+                    expectNotCarrying(piece)
                 }
                 roomFor(KIT_FOOD + KIT_POTIONS, "the fights' food and potions")
                 give("shark", KIT_FOOD)
@@ -450,6 +465,11 @@ class LegendsQuestPlaythroughTest {
     }
 
     private companion object {
+        val REQUIREMENT_CHAIN =
+            listOf(
+                SHIELD_OF_ARRAV, LOST_CITY, MERLINS_CRYSTAL, DRAGON_SLAYER, HEROES_QUEST, FAMILY_CREST, DRUIDIC_RITUAL,
+                JUNGLE_POTION, SHILO_VILLAGE, PLAGUE_CITY, BIOHAZARD, UNDERGROUND_PASS, WATERFALL_QUEST,
+            )
         /** The fights' levels (manager 12-27): set once, before the first, and only checked by each fight. */
         val KIT_STATS = CombatStats(attack = 60, strength = 60, defence = 60, hitpoints = 70, ranged = 1, magic = 56, prayer = 43)
         val KIT_LEVELS =

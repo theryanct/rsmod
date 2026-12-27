@@ -8,6 +8,7 @@ import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
@@ -73,7 +74,10 @@ class DreamMentorSceneHitTest {
                                 previous?.hitQueued(target, hit, delay)
                                 if (target !== player) return
                                 val line = "damage ${hit.damage} delay $delay hp ${player.hitpoints}"
-                                if (player.ui.modals.isNotEmpty()) {
+                                // A line is open while the player's script waits for its continue click. Not "a modal
+                                // is registered": the chatbox stays registered after the last click, while the script
+                                // goes on in that same tick (focused 52162735310 counted the first hit that way).
+                                if (player.activeCoroutine?.isAwaiting(ResumePauseButtonInput::class) == true) {
                                     during += line
                                 } else {
                                     if (after.isEmpty()) firstHp[0] = player.hitpoints
