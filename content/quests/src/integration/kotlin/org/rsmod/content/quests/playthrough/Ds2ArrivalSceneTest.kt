@@ -262,8 +262,11 @@ class Ds2ArrivalSceneTest {
                     // A server step closes the interface first, as Esc does: free, but at 0 hitpoints in the same tick.
                     server("free at 0 hitpoints: no scene") { player ->
                         val scope = checkNotNull(world)
-                        with(scope) { player.setCurrentLevel(stats.hitpoints, 0) }
-                        repeat(WAIT_TICKS) { scope.advance() }
+                        // Each tick at 0 again: health regen lifts 0 to 1 on its own timer.
+                        repeat(WAIT_TICKS) {
+                            with(scope) { player.setCurrentLevel(stats.hitpoints, 0) }
+                            scope.advance()
+                        }
                         check(player.ui.modals.isEmpty()) { "the scene opened at 0 hitpoints: ${player.ui.modals.values}" }
                         check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "at 0 hitpoints: ${player.questState(DRAGON_SLAYER_II)}" }
                         with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
@@ -437,9 +440,13 @@ class Ds2ArrivalSceneTest {
         check(!player.isAccessProtected) { "held after $how: delayed ${player.isDelayed}" }
     }
 
+    /** One tick at a time, [player]'s health held above any one hit, and the second player's too (the fireballs fall on both). */
     private fun hold(scope: GameTestScope, player: Player, ticks: Int) {
         repeat(ticks) {
-            with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+            with(scope) {
+                player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                for (other in players.filter { it.uuid == OTHER_UUID }) other.setCurrentLevel(stats.hitpoints, HELD_HP)
+            }
             scope.advance()
         }
     }

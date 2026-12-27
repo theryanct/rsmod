@@ -402,7 +402,9 @@ constructor(
                         val wait = k.wait
                         // Busy at the kill (a level-up's box, an interface): without wait the lines are lost; with it they
                         // play once the player is free, while its when holds, for at most its ticks.
-                        if (!play() && wait != null) {
+                        // With wait, a player at 0 hitpoints at the kill waits too (a death on its way); without, as before.
+                        val playedNow = if (wait != null && player.hitpoints <= 0) false else play()
+                        if (!playedNow && wait != null) {
                             var left = wait.ticks
                             ticks.add {
                                 if (!player.isSlotAssigned || left-- <= 0 || !wait.whenAll.all { test(bound, player, it) }) {
