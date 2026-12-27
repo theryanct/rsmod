@@ -10,8 +10,8 @@ import org.rsmod.map.CoordGrid
 
 /**
  * What a fight's test player died of, for the failure only: the hits queued on [player] (the tick they land, damage, type,
- * source, the player's tile as it was queued and as it landed, health after) and the eat or drink clicks (what, health, whether anything took the click, the dose or bite gone
- * and the health a tick on). [install] chains onto [CombatHooks.listener]; [uninstall] puts the one before back. It
+ * source, the player's tile as it was queued and as it landed, health after) and the eat or drink clicks (what, health,
+ * whether anything took the click, the dose or bite gone and the health a tick on). [install] chains onto [CombatHooks.listener]; [uninstall] puts the one before back. It
  * changes nothing in the fight: a passing fight never reads it.
  */
 internal class DeathTrace(private val player: Player) {
@@ -47,7 +47,7 @@ internal class DeathTrace(private val player: Player) {
 
             override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
                 previous?.maxHit(source, target, style, max)
-                if (target === player) lastSource = "${name(source)} $style max $max"
+                if (target === player) lastSource = "${nameOf(source)} $style max $max"
             }
 
             override fun attackDelay(player: Player, cycles: Int) {
@@ -56,7 +56,8 @@ internal class DeathTrace(private val player: Player) {
 
             override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
                 previous?.special(source, name, trigger)
-                lastSource = "${name(source)} special $name"
+                // [nameOf], not name(): the parameter shadows it here.
+                lastSource = "${nameOf(source)} special $name"
             }
         }
 
@@ -107,7 +108,7 @@ internal class DeathTrace(private val player: Player) {
 
     private fun tile(t: CoordGrid): String = "${t.x},${t.z}"
 
-    private fun name(entity: PathingEntity): String = if (entity is Npc) entity.type.internalName else "a player"
+    private fun nameOf(entity: PathingEntity): String = if (entity is Npc) entity.type.internalName.orEmpty() else "a player"
 
     private fun <T> remember(list: ArrayDeque<T>, item: T, kept: Int) {
         list.addLast(item)

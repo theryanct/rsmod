@@ -293,7 +293,9 @@ internal class RealFight(
             return
         }
         val before = player.inv.count(type)
-        trace?.attempted(name, click(name, type, op), before) { player.inv.count(type) }
+        // The click first: a null trace (outside a fight) must still eat or drink.
+        val taken = click(name, type, op)
+        trace?.attempted(name, taken, before) { player.inv.count(type) }
     }
 
     /** The held op's click on [name]; true if anything took it (else it fails). */
