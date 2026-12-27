@@ -104,6 +104,8 @@ internal class KitBank(
         check(takeAfter.all { it.first in stockNames && it.first !in before }) { "$why: takeAfter is other stock: $takeAfter" }
         for ((name, count) in takeStock + takeAfter) {
             check(count <= checkNotNull(takeable[name])) { "$why: $count x $name would take the spare" }
+            // What comes back later (a fight's leftovers) isn't known here: a later visit counts on none of it.
+            takeable[name] = checkNotNull(takeable[name]) - count
         }
         // Worn from the bank inventory by slot: then [take] is the gear alone, in [toWear]'s order, so piece n is slot n.
         if (toWear.isNotEmpty()) {

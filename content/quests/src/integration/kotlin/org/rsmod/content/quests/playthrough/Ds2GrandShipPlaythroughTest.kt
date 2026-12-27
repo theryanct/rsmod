@@ -32,6 +32,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.skills.magic.utility.MagicUtilityScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.LineValidator
@@ -74,8 +75,7 @@ class Ds2GrandShipPlaythroughTest {
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 combat = true
-                with(bank) { stockBank() }
-                start(Ds2Voyage.GRAND_SHIP)
+                start(Ds2Voyage.GRAND_SHIP, bank = bank)
                 byTorfinn()
                 expectState(Ds2Voyage.GRAND_SHIP)
                 timedRun("Part III's four: a relog mid-fight is a leave") {
@@ -84,12 +84,12 @@ class Ds2GrandShipPlaythroughTest {
                 }
                 expectState(Ds2Battle.WAVE_ONE)
                 timedRun("the first wave: a relog mid-wave is a leave") {
-                    server("the first wave, off each fireball's tile") { _ -> fightWave(checkNotNull(world), flags, deck, WAVE_ONE, Ds2Battle.WAVE_TWO) }
+                    server("the first wave, off each fireball's tile") { _ -> fightWave(checkNotNull(world), flags, deck, WAVE_ONE, Ds2Battle.WAVE_TWO, brews = null) }
                 }
                 expectState(Ds2Battle.WAVE_TWO)
                 restock(bank) { checkNotNull(world) }
                 timedRun("the second wave: a relog mid-wave is a leave") {
-                    server("the second wave, off each fireball's tile") { _ -> fightWave(checkNotNull(world), flags, deck, WAVE_TWO, Ds2Finale.READY) }
+                    server("the second wave, off each fireball's tile") { _ -> fightWave(checkNotNull(world), flags, deck, WAVE_TWO, Ds2Finale.READY, WAVE_TWO_BREWS) }
                 }
                 expectState(Ds2Finale.READY)
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = DECK_RADIUS)
@@ -137,7 +137,7 @@ class Ds2GrandShipPlaythroughTest {
      * galvek_fireball: a shadow on the tile for 4 ticks, 115 on it and 57 beside it) stepped off by a move click, two
      * tiles off its tile on the deck, then Attack again ([Fireballs]); between two dragons too. Until the stage is [next].
      */
-    private fun fightWave(scope: GameTestScope, flags: CollisionFlagMap, deck: Set<CoordGrid>, wave: List<String>, next: Int) {
+    private fun fightWave(scope: GameTestScope, flags: CollisionFlagMap, deck: Set<CoordGrid>, wave: List<String>, next: Int, brews: Brews?) {
         val player = scope.player
         val fireballs = Fireballs(scope, flags, deck)
         val drinks = WaveDrinks(scope)
@@ -148,10 +148,11 @@ class Ds2GrandShipPlaythroughTest {
         fun tick() {
             scope.advance()
             low = minOf(low, player.hitpoints)
+            drinks.tick(fight)
         }
         fun between() {
             fireballs.react(null)
-            drinks.tick(fight)
+            drinks.between(fight)
             tick()
         }
         fight =
@@ -159,7 +160,9 @@ class Ds2GrandShipPlaythroughTest {
                 scope,
                 food = WAVE_GEAR.food,
                 tick = ::tick,
-                react = { npc -> fireballs.react(npc) or drinks.tick(fight) },
+                brews = brews,
+                react = { npc -> fireballs.react(npc) },
+                potions = { drinks.due(fight) },
             ) {
                 "WAVE ${player.coords}; ${fireballs.story()}; ${drinks.story()}; $perDragon"
             }
@@ -174,21 +177,28 @@ class Ds2GrandShipPlaythroughTest {
             // The fight opens with an Attack click: a fireball still being waited out is waited out first.
             var w = 0
             while (fireballs.react(null) && w++ < KILL_TICKS) {
-                drinks.tick(fight)
+                drinks.between(fight)
                 tick()
             }
             check(w <= KILL_TICKS) { "a fireball's wait still going after $KILL_TICKS ticks before $name; ${fireballs.story()}" }
             println("DS2-CHAPTER wave: $name at ${found.coords}")
             low = player.hitpoints
             val lost = fight.fight(found, PRAYERS.getValue(name), maxTicks = DRAGON_TICKS)
-            perDragon += "$name: lost $lost, lowest $low, ${foodLeft(scope)} ${WAVE_GEAR.food} left, doses ${drinks.left(fight)}"
+            val bolts = player.worn[Wearpos.Quiver.slot]?.count ?: 0
+            perDragon += "$name: lost $lost, lowest $low, ${foodLeft(scope)} ${WAVE_GEAR.food} left, doses ${drinks.left(fight)}, bolts $bolts"
             println("DS2-CHAPTER after ${perDragon.last()}")
         }
         var t = 0
         while (player.questState(DRAGON_SLAYER_II) != next && t++ < KILL_TICKS) between()
-        // Off the deck only once nothing falls near (the teleport's cast takes ticks): a player waits for the last one.
-        var c = 0
-        while (next == Ds2Battle.WAVE_TWO && fireballs.anyFalling() && c++ < KILL_TICKS) between()
+        // Off the deck right after a fireball lands (the teleport's cast takes ticks, the next one is 10 ticks on): a
+        // player waits for one to be thrown and come down, then casts.
+        if (next == Ds2Battle.WAVE_TWO) {
+            val hazards = checkNotNull(QuestHazards.live) { "no quest hazards running" }
+            val thrown = hazards.thrown
+            var c = 0
+            while ((hazards.thrown == thrown || fireballs.anyFalling()) && c++ < KILL_TICKS) between()
+            check(c <= KILL_TICKS) { "no fireball thrown and landed in $KILL_TICKS ticks before the teleport; ${fireballs.story()}" }
+        }
         println("DS2-CHAPTER wave ${wave.first()}..: ${fight.result}; ${fireballs.story()}; ${drinks.story()}; ${foodLeft(scope)} ${WAVE_GEAR.food} left")
     }
 
@@ -199,7 +209,8 @@ class Ds2GrandShipPlaythroughTest {
      * The Wiki's Part IV potions as a player drinks them, by the inventory's Drink clicks: at the wave's start a ranging
      * potion, the extended antifire and the super antipoison (the dragons' fire, the adamant dragon's poison bombs), then
      * the antifire and antipoison again before they wear off (12 and 6 minutes, HerbloreData), one dose at a time, 3 ticks
-     * apart (Herblore's nextDrink). Prayer potions are [RealFight]'s, at a third of the points.
+     * apart (Herblore's nextDrink), and a ranging dose after each super restore. Prayer potions, brews and super restores
+     * are [RealFight]'s.
      */
     private class WaveDrinks(private val scope: GameTestScope) {
         private var ticks = 0
@@ -207,35 +218,63 @@ class Ds2GrandShipPlaythroughTest {
         private val due = ArrayDeque(listOf(RANGING, ANTIFIRE, ANTIPOISON))
         private val drunk = LinkedHashMap<String, Int>()
         private var refused = 0
+        private var restores = 0
 
         fun story(): String = "potions drunk $drunk, refused $refused"
 
         /** Doses left of each potion. */
         fun left(fight: RealFight): Map<String, Int> =
-            (POTIONS + PRAYER).associateWith { base -> (1..4).sumOf { n -> scope.player.inv.count(fight.obj("${n}dose$base")) * n } }
+            (POTIONS + PRAYER + WAVE_TWO_BREWS.brew + WAVE_TWO_BREWS.restore).associateWith { base -> (1..4).sumOf { n -> scope.player.inv.count(fight.obj("${n}dose$base")) * n } }
 
-        /** One tick's drink, if one is due; true: a Drink was clicked (it holds up the Attack click this tick). */
-        fun tick(fight: RealFight): Boolean {
+        /** The dose handed out last ([due]) and its count before the click, checked at the next [tick]. */
+        private var pending: Pair<String, Int>? = null
+
+        /** Each tick: the last dose's outcome, and what falls due (the timers, a ranging dose after a super restore). */
+        fun tick(fight: RealFight) {
             ticks++
+            val (dose, before) = pending ?: (null to 0)
+            if (dose != null) {
+                pending = null
+                if (scope.player.inv.count(fight.obj(dose)) < before) {
+                    val base = due.removeFirst()
+                    drunk[base] = (drunk[base] ?: 0) + 1
+                } else {
+                    refused++
+                }
+            }
+            // A super restore (the brews' drain back) brings Ranged to 99 only: a ranging dose after it.
+            if (fight.restored > restores) {
+                restores = fight.restored
+                due += RANGING
+            }
             if (ticks % ANTIFIRE_AGAIN == 0) due += ANTIFIRE
             if (ticks % ANTIPOISON_AGAIN == 0) due += ANTIPOISON
-            val base = due.firstOrNull() ?: return false
-            if (ticks - lastDrink < DRINK_GAP) return false
-            val dose = (1..4).map { "${it}dose$base" }.firstOrNull(fight::holds)
-            if (dose == null) {
-                due.removeFirst()
-                return false
+        }
+
+        /**
+         * The dose to drink now, if one is due and carried; [RealFight] clicks it at a tick none of its own doses or
+         * bites holds up ([RealFight]'s `potions`), so the 3 ticks between doses are kept in one place.
+         */
+        fun due(fight: RealFight): String? {
+            if (pending != null) return null
+            while (true) {
+                val base = due.firstOrNull() ?: return null
+                val dose = (1..4).map { "${it}dose$base" }.firstOrNull(fight::holds)
+                if (dose == null) {
+                    due.removeFirst()
+                    continue
+                }
+                pending = dose to scope.player.inv.count(fight.obj(dose))
+                lastDrink = ticks
+                return dose
             }
-            val before = scope.player.inv.count(fight.obj(dose))
+        }
+
+        /** Between two dragons, with no fight's doses to share the 3 ticks with: the due dose, by the same click. */
+        fun between(fight: RealFight) {
+            if (ticks - lastDrink < DRINK_GAP) return
+            val dose = due(fight) ?: return
             fight.held(dose, "Drink")
-            lastDrink = ticks
-            if (scope.player.inv.count(fight.obj(dose)) < before) {
-                due.removeFirst()
-                drunk[base] = (drunk[base] ?: 0) + 1
-            } else {
-                refused++
-            }
-            return true
         }
     }
 
@@ -415,8 +454,12 @@ class Ds2GrandShipPlaythroughTest {
         while (scope.player.questState(DRAGON_SLAYER_II) != Ds2Finale.FINISHING && t++ < KILL_TICKS) scope.advance()
     }
 
-    /** The quest's requirements, a kit worn and packed, at [stage]; the battle's checkpoint declared. */
-    private fun PlaythroughBuilder.start(stage: Int, galvekKit: Boolean = false) {
+    /**
+     * The quest's requirements, a kit worn and packed, at [stage]; the battle's checkpoint declared; [bank] stocked last.
+     * The stocking is a server step, which ends the runner's setup: it comes after the stage is set, so the setup's relog
+     * sees the stage as setup and not as a change.
+     */
+    private fun PlaythroughBuilder.start(stage: Int, galvekKit: Boolean = false, bank: KitBank? = null) {
         with(DragonSlayerIIPlaythroughTest) { requirements() }
         setVarbit("ds2", stage)
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
@@ -447,6 +490,7 @@ class Ds2GrandShipPlaythroughTest {
         give("lawrune")
         give("airrune", CAMELOT_AIR)
         give(WAVE_GEAR.food, WAVE_ONE_FOOD - CombatGear.FOOD)
+        if (bank != null) with(bank) { stockBank() }
     }
 
     /**
@@ -454,6 +498,8 @@ class Ds2GrandShipPlaythroughTest {
      * wave one. If so, you should teleport out"): Camelot's teleport off the deck (it ends the fight, Ds2Battle), a walk to
      * Seers' bank, its booth by the bank's own buttons ([KitBank]: the gear back on, the second wave's potions and food),
      * Torfinn back to the deck. There the second wave starts fresh: no first-wave dragon and nothing falling on the player.
+     * The way from Seers' to Torfinn is [byTorfinn]'s, travel not under test here: the whole-quest playthrough makes that
+     * trip for real.
      */
     private fun PlaythroughBuilder.restock(bank: KitBank, world: () -> GameTestScope) {
         ifButton("magic_spellbook:camelot_teleport")
@@ -469,7 +515,7 @@ class Ds2GrandShipPlaythroughTest {
                 radius = SEERS_BOOTH_RADIUS,
                 take = WORN.map { it to 1 } + listOf(checkNotNull(WAVE_GEAR.ammo) to CombatGear.AMMO),
                 toWear = WORN + checkNotNull(WAVE_GEAR.ammo),
-                takeAfter = WAVE_PACK.map { it to 1 } + listOf(WAVE_GEAR.food to WAVE_TWO_FOOD),
+                takeAfter = WAVE_TWO_PACK,
             )
         }
         byTorfinn()
@@ -545,6 +591,23 @@ class Ds2GrandShipPlaythroughTest {
         val POTIONS = listOf(RANGING, ANTIFIRE, ANTIPOISON)
         /** One 4-dose potion of each, and one prayer potion (99 Prayer, one protection prayer at a time). */
         val WAVE_PACK = (POTIONS + PRAYER).map { "4dose$it" }
+        /**
+         * The second wave's healing, the longest fights: Saradomin brews and super restores 3 to 1 ([Brews], as
+         * GalvekFightTest.PART_V packs them; the Wiki's "food" for Part IV and its own ratio for Part V). A brew's dose
+         * heals 15% + 2, 16 at 99 Hitpoints: 64 a slot to an anglerfish's 22. The super restores give prayer back too,
+         * so no prayer potion. The brews drain Ranged and a super restore only brings it back to 99: a ranging potion's
+         * dose after each restore ([WaveDrinks]), so two of them.
+         */
+        val WAVE_TWO_BREWS = Brews()
+        const val BREW_POTIONS = 14
+        const val SUPER_RESTORES = 5
+        const val RANGING_POTIONS = 2
+        /** 28 slots: 2 ranging potions, the extended antifire, the super antipoison, the brews, restores and these. */
+        const val WAVE_TWO_FOOD = 5
+        val WAVE_TWO_PACK: List<Pair<String, Int>> =
+            POTIONS.map { "4dose$it" to if (it == RANGING) RANGING_POTIONS else 1 } +
+                listOf("4dose${WAVE_TWO_BREWS.brew}" to BREW_POTIONS, "4dose${WAVE_TWO_BREWS.restore}" to SUPER_RESTORES) +
+                listOf(WAVE_GEAR.food to WAVE_TWO_FOOD)
         /** Ticks between two doses (Herblore's DRINK_DELAY). */
         const val DRINK_GAP = 3
         /** The antifire again before its 1,200 ticks run out, the antipoison before its 600. */
@@ -552,8 +615,6 @@ class Ds2GrandShipPlaythroughTest {
         const val ANTIPOISON_AGAIN = 550
         /** 28 slots: the 4 potions, the law and air runes, these. */
         const val WAVE_ONE_FOOD = 22
-        /** 28 slots: the 4 potions, these. */
-        const val WAVE_TWO_FOOD = 24
         /** Camelot Teleport: 1 law, 5 air (MagicUtilityScript). */
         const val CAMELOT_AIR = 5
         const val TELEPORT_TICKS = 8
@@ -569,8 +630,12 @@ class Ds2GrandShipPlaythroughTest {
         val BANK_STOCK: List<Pair<String, Int>> =
             WORN.map { it to 2 } +
                 listOf(checkNotNull(WAVE_GEAR.ammo) to CombatGear.AMMO + 1) +
-                (POTIONS + PRAYER).flatMap { base -> (4 downTo 1).map { "${it}dose$base" to 2 } } +
+                (POTIONS + PRAYER + WAVE_TWO_BREWS.brew + WAVE_TWO_BREWS.restore).flatMap { base ->
+                    (4 downTo 1).map { n -> "${n}dose$base" to if (n == 4) (FOUR_DOSES[base] ?: 1) + 1 else 2 }
+                } +
                 listOf(EMPTY_VIAL to 2, WAVE_GEAR.food to WAVE_TWO_FOOD + 1)
+        /** 4-dose potions the second wave takes, where more than one. */
+        val FOUR_DOSES: Map<String, Int> get() = mapOf(WAVE_TWO_BREWS.brew to BREW_POTIONS, WAVE_TWO_BREWS.restore to SUPER_RESTORES, RANGING to RANGING_POTIONS)
         /** What a last dose leaves (HerbloreData.VIAL). */
         const val EMPTY_VIAL = "vial_empty"
         /** The crossbow's reach from a clear tile, one short of its 7: room for the dragon's step. */

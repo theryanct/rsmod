@@ -107,6 +107,11 @@ internal class RealFight(
     private val prayNow: (String) -> String = { it },
     /** Opt-in: brews drunk before [food] is eaten, and super restores between them ([Brews]); null: food only. */
     private val brews: Brews? = null,
+    /**
+     * Opt-in: another potion's dose due now (an antifire, an antipoison, a boost), drunk by the same click at a tick no
+     * bite or dose of this fight's holds up (the 3 ticks between doses are shared); null from it: none due.
+     */
+    private val potions: (() -> String?)? = null,
     /** What led up to it, for a failure (last: callers pass it as a trailing lambda). */
     private val story: () -> String = { "" },
 ) {
@@ -233,6 +238,13 @@ internal class RealFight(
                 if (cure != null) {
                     held(cure, "Drink")
                     cures++
+                    busyUntil = ticks + BUSY
+                }
+            }
+            if (potions != null && ticks >= busyUntil) {
+                val dose = potions.invoke()
+                if (dose != null) {
+                    held(dose, "Drink")
                     busyUntil = ticks + BUSY
                 }
             }
