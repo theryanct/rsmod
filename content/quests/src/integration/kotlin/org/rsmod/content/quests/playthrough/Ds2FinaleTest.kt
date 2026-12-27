@@ -28,6 +28,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -556,6 +557,9 @@ class Ds2FinaleTest {
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
                 with(DragonSlayerIIPlaythroughTest) { requirements() }
+                // Regicide done, as for a player who did it: else its King's Messenger walks up 100 ticks after each login
+                // (RegicideScenes: Underground Pass done, Regicide at 0) and his chat lands in a case's checks.
+                completeOtherQuest(REGICIDE)
                 setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
                 setVarbit("ds2", Ds2Finale.FINISHING)
                 standAt(Ds2Battle.GRAND_SHIP_DECK, teleport = true)
@@ -821,6 +825,9 @@ class Ds2FinaleTest {
     /** The quest at 200 on the grand ship's deck, the second wave done (requirements, the door open). */
     private fun PlaythroughBuilder.ready() {
         with(DragonSlayerIIPlaythroughTest) { requirements() }
+        // Regicide done, as for a player who did it: else its King's Messenger walks up 100 ticks after each login
+        // (RegicideScenes: Underground Pass done, Regicide at 0) and his chat lands in a case's checks.
+        completeOtherQuest(REGICIDE)
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
         setVarbit("ds2", Ds2Finale.READY)
         // No auto-retaliate: the player stays where they stand.

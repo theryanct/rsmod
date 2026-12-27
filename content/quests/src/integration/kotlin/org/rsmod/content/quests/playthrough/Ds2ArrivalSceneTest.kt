@@ -24,6 +24,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.PlayerUid
@@ -349,6 +350,9 @@ class Ds2ArrivalSceneTest {
     /** The quest's start to the wreck, then 195 on the grand ship's deck by Torfinn: the second wave's fight starts. */
     private fun PlaythroughBuilder.onDeckAtWaveTwo() {
         with(DragonSlayerIIPlaythroughTest) { requirements() }
+        // Regicide done, as for a player who did it: with Underground Pass done and Regicide at 0, its King's Messenger walks
+        // up 100 ticks after every login (RegicideScenes) and his chat comes in the middle of a case's checks.
+        completeOtherQuest(REGICIDE)
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
         setVarbit("ds2", Ds2Battle.WAVE_TWO)
         // No auto-retaliate: the player stays where they stand.
