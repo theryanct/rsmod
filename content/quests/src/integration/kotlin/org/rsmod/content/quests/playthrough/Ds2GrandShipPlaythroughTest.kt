@@ -76,6 +76,38 @@ class Ds2GrandShipPlaythroughTest {
     }
 
     /**
+     * At 185 Torfinn's chat closed after "Yes please.": still on the dock, no fight started; asked again he takes the
+     * player to the deck and Part III's four come. Sir Tiffy's word on the deck, closed at once, changes nothing.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii the grand ship's chats closed early`() {
+        PlaythroughMode.strict = true
+        check(StrictProblems.install()) { "script errors can't be noticed" }
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                start(Ds2Voyage.GRAND_SHIP)
+                standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = true)
+                talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."), closeAt = CloseAt.AfterPages(0))
+                expectState(Ds2Voyage.GRAND_SHIP)
+                expectNear(DragonSlayerIIPlaythroughTest.TORFINN, radius = 2)
+                server("still on the dock: no fight") { player ->
+                    check(Ds2Battle.live?.watched(player) == false) { "a closed chat started the grand ship's fight" }
+                }
+                byTorfinn()
+                expectState(Ds2Voyage.GRAND_SHIP)
+                worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
+                talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER, closeAt = CloseAt.AfterPages(0))
+                expectState(Ds2Voyage.GRAND_SHIP)
+                timedRun("Part III's four after the closed chats") {
+                    for (dragon in Ds2GrandShipTest.FOUR) fight(dragon)
+                }
+                expectState(Ds2Battle.WAVE_ONE)
+            }
+        )
+    }
+
+    /**
      * 200 to the end: Sir Tiffy's "The Final Fight Begins", Galvek fought to his death through his four phases; 205 by
      * Bob's grave, "End of the Battle" there; Alec hears it all and the quest completes.
      */

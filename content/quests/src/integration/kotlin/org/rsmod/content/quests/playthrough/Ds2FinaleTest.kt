@@ -288,6 +288,46 @@ class Ds2FinaleTest {
     }
 
     /**
+     * Sir Tiffy's "The Final Fight Begins" closed on its first page: still 200, no Galvek, the deck free; talked to again
+     * and heard to its end, the fight starts (201), and his kill ends it as ever.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii sir tiffy's chat closed early starts no fight and the next one does`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                ready()
+                worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
+                talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER, closeAt = CloseAt.AfterPages(0))
+                expectState(Ds2Finale.READY)
+                server("the chat closed early: no Galvek, the deck free") { player ->
+                    val scope = checkNotNull(world)
+                    repeat(SPAWN_TICKS) { hold(scope, player, 1) }
+                    check(!script().isOut() && Ds2Finale.live?.busy(player) == false) { "a closed chat started his fight: out ${script().isOut()}" }
+                }
+                timedRun("the chat again, to his kill") {
+                    startFight()
+                    server("his kill: 205 and by the grave") { player ->
+                        val scope = checkNotNull(world)
+                        win(scope, player, galvek(scope))
+                        hold(scope, player, MOVE_TICKS)
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.FINISHING && byGrave(player)) {
+                            "after his kill: ${player.questState(DRAGON_SLAYER_II)} at ${player.coords}"
+                        }
+                    }
+                    server("the ending open by the grave", keepModal = true) { player -> waitOpen(checkNotNull(world), player) }
+                    ending()
+                }
+                server("the ending played to its end", keepModal = true) { player -> endingOver(player) }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
      * Nobody else gets into the quester's fight. Before it, another player's battle on the deck (190) keeps the
      * quester's start off it. While it is on, a player at 195 who logs in on the deck lands at Torfinn's dock, and a
      * player at 200 who was never at 201 in it gets nothing from his kill, though they did most of the damage.
