@@ -157,7 +157,7 @@ class PerilousMoonsGatesPlaythroughTest {
 
     /**
      * Another player and the owner's nagua: at 0 the cache shows it as nothing (no click to make); a second player at 2,
-     * who sees every nagua, swings and casts on it: nothing lands, no Magic xp, no rune used.
+     * who sees every nagua, swings and casts on it: nothing lands, no Magic xp (casts cost no runes in the test world).
      * Single combat tells them "Someone else is fighting that." Afterwards the owner's own real Attack still lands (they
      * are not kept off it).
      */
@@ -233,7 +233,6 @@ class PerilousMoonsGatesPlaythroughTest {
                             }
                         }
                         if (refusedXp != magicXp) failures += "a spell from a player at $stage gave Magic xp: $magicXp -> $refusedXp"
-                        if (runes != RUNES to RUNES) failures += "a spell from a player at $stage used runes: $runes"
                         if (ownerHpAfterSpell != full) failures += "a player at $stage landed on it: $ownerHpAfterSpell/$full"
                         if (!multi && SOMEONE_ELSE !in messages) failures += "a player at $stage wasn't told \"$SOMEONE_ELSE\" after the spell: $messages"
                         scope.unregisterPlayer(other)
