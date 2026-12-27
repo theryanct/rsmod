@@ -63,6 +63,17 @@ class DreamMentorPlaythroughTest {
         give("lunar_seal_of_passage")
         // Combat 85 (Wiki): 99 melee stats; melee outweighs ranged/magic, so he wants the melee set.
         for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
+        // Brought into the dream (Wiki, "The battles": "Strong melee armour, a shield with high ranged defence, and
+        // plenty of high-healing food are recommended"; no item limit, prayers can't be used). Armour and weapon a
+        // player with these requirements can wear (no quest needed): the four fears hit for real in strict mode
+        // (strict run 52150026607: unarmed and bare, the Inadequacy killed him from 99 right after the scene).
+        for (item in GEAR) {
+            give(item)
+            wear(item)
+        }
+        // Auto Retaliate off (the combat tab's own setting, kept with the save): he stands while the scene's last
+        // line closes instead of walking into the Inadequacy with the talk still running.
+        setVarp("option_nodef", 1)
     }
 
     /** Quick guide: crawl into the cave, talk to the fallen man, feed and talk him back to health. */
@@ -140,6 +151,8 @@ class DreamMentorPlaythroughTest {
 
     /** Light the brazier, give Cyrisus the potion, and fight his fears (Quest Helper's order). */
     private fun PlaythroughBuilder.theDream() {
+        // The last bank stop before the dream (Lunar Isle's bank): the Wiki's "good food such as sharks".
+        give("shark", SHARKS)
         give("tinderbox")
         standAt(BY_BRAZIER_TILE, teleport = true)
         useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
@@ -148,14 +161,20 @@ class DreamMentorPlaythroughTest {
         expectNear(DreamMentorHooks.ARENA_ENTRY, 2)
         // The Inadequacy waits out the 20-line scene ("Cyrisus' Courage"): nobody is hurt in it (strict run 52148031609
         // step 104: he attacked through it and killed a 99 Hitpoints player).
+        // He attacks once the last line closes: at most one of his shots (max 20, DreamMentorHooks.SHOT_MAX; the player
+        // is 13 tiles off, so ranged) can land in the 2 ticks the talk settles. Through the scene he killed a 99.
         server("unhurt by the scene") { player ->
-            check(player.hitpoints == player.baseHitpointsLvl) { "hurt in the scene: ${player.hitpoints}/${player.baseHitpointsLvl}" }
+            check(player.hitpoints >= player.baseHitpointsLvl - INADEQUACY_SHOT_MAX) { "hurt in the scene: ${player.hitpoints}/${player.baseHitpointsLvl}" }
         }
         expectVarbit("dream_cutscene_seen", 1)
         expectNotCarrying("dream_vial_full")
         // The Illusive's death opens "Defeating the Illusive" (killSpawned drives it), then back to
         // Lunar Isle by the brazier.
-        for (fear in FEARS) killSpawned(fear, near = DreamMentorHooks.FEAR_POST, radius = 16)
+        // Each fear attacks as it spawns (Wiki max hits 18/20+, 24, 26, 8): a shark first whenever below 60%.
+        for (fear in FEARS) {
+            eatIfBelow("shark", EAT_BELOW)
+            killSpawned(fear, near = DreamMentorHooks.FEAR_POST, radius = 16)
+        }
         idle(2)
         expectState(DreamMentorHooks.CONQUERED)
         expectNear(DreamMentorHooks.BY_BRAZIER, 2)
@@ -222,6 +241,14 @@ class DreamMentorPlaythroughTest {
         val BRAZIER = CoordGrid(2072, 3911, 0)
         val BY_BRAZIER_TILE = CoordGrid(2072, 3909, 0)
         val FEARS = listOf("dream_inadequacy", "dream_everlasting", "dream_untouchable", "dream_illusive")
+
+        /** Melee armour (no quest needed: rune platebody would need Dragon Slayer), a kiteshield, a whip (70 Attack). */
+        val GEAR = listOf("rune_full_helm", "rune_chainbody", "rune_platelegs", "rune_kiteshield", "abyssal_whip")
+        const val SHARKS = 10
+        const val EAT_BELOW = 60
+
+        /** The Inadequacy's ranged max (DreamMentorHooks.SHOT_MAX; Wiki "20+"). */
+        const val INADEQUACY_SHOT_MAX = 20
 
         /** Bank slots of the melee set: abyssal whip, dragon med helm, Ahrim's robetop, Ahrim's robeskirt, ranger boots. */
         val MELEE_SLOTS = listOf(19, 15, 2, 27, 30)
