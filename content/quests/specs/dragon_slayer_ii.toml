@@ -1287,7 +1287,8 @@ wants = ["state in 140..149"]
 when = ["state in 140..149"]
 section = "Talking to either in the vault"
 until = "We'd better go!"
-then = ["set_state:150", "tele:3548,10478,0", "spawn:ds2_bob_escaped", "spawn:ds2_jardric_escaped"]
+# Bob and Jardric through Ds2Company.escaped: kept while the player is online (their lifetime can run out).
+then = ["set_state:150", "tele:3548,10478,0", "hook:company_escaped"]
 
 [talk.speakers]
 # The vault scene's people, as the scene showed them: Bob speaks for "Both"; the voice is the cutscene Zorgoth.
@@ -1435,15 +1436,16 @@ wants = ["state in 161..165"]
 
 [[talk.rules]]
 when = ["state in 161..164"]
-# Bob and Jardric by the dining room (temp npcs, gone after their lifetime: this talk brings them back).
-before = ["spawn:ds2_bob_varrock", "spawn:ds2_jardric_varrock"]
+# Bob and Jardric by the dining room (Ds2Company.bring: kept while the player is online, and a relog puts them
+# back; this talk brings them too).
+before = ["hook:company_back"]
 section = "Talking to King Roald after gathering the leaders"
 
 [[talk.rules]]
 # After the meeting, before Bob's word outside: Bob back (his lifetime can run out online); Roald's word after
 # the meeting.
 when = ["state=165"]
-before = ["spawn:ds2_bob_varrock"]
+before = ["hook:company_back"]
 section = "King Roald"
 
 [talk.options]
@@ -1716,7 +1718,7 @@ when = ["state=161"]
 before = ["tele:3222,3480,0"]
 section = "Meeting Between Leaders"
 until = "Could I have a word with you outside, {player}? There's something we need to discuss."
-then = ["set_state:165", "despawn:ds2_jardric_varrock", "tele:3222,3478,0", "spawn:ds2_bob_varrock"]
+then = ["set_state:165", "despawn:ds2_jardric_varrock", "tele:3222,3478,0", "hook:company_back"]
 
 [[interact.rules]]
 when = ["state>=0"]

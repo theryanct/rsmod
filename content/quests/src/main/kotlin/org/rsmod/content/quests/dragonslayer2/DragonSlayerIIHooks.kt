@@ -157,6 +157,8 @@ constructor(
             // the topic can't leave all three agreed at 160; the again talks and Roald's call it too, for accounts
             // already left there.
             action("all_recruited") { company.gather(player) }
+            action("company_back") { company.bring(player) }
+            action("company_escaped") { company.escaped(player) }
         }
 
     /* Reforging the key */

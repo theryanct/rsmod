@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.BOB_ESCAPED
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.LEADERS_GATHERED
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.MEETING_DONE
@@ -30,7 +31,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * It all plays from the spec (dragon_slayer_ii.toml: the talks, the door, Bob's and Jardric's spawns; the meeting's
  * own chatheads are the door's [interact.speakers]); the other topics and the locked door are DragonSlayerIIHooks'.
  * This script moves an account left at 160 with all three agreed on, and puts Bob (and Jardric before the meeting)
- * back after a relog (the spec's spawns have no login rule). The tiles below are the spec's, which the playthrough
+ * back after a relog (the spec's spawns have no login rule); the spec's spawns of them go through [Ds2Company] (hook
+ * company_back), which keeps them while the player is online. The tiles below are the spec's, which the playthrough
  * checks.
  *
  * Song of the Elves and Darkness of Hallowvale aren't built: their "completed" branches never
@@ -74,14 +76,26 @@ class Ds2Company @Inject constructor(private val spawns: TempSpawns) {
         bring(player)
     }
 
-    /** Bob from the gathering to his word outside (161-169); Jardric until the meeting (161-164). */
+    /**
+     * Bob from the gathering to his word outside (161-169); Jardric until the meeting (161-164). Kept: one whose lifetime
+     * runs out while the player is still online comes back where he stood (TempSpawns' keep), so a player who doesn't
+     * know a relog helps isn't left without him; the spec's despawn (Jardric at 165, Bob at 170) or a logout ends it.
+     * One of each: a live one is returned, never a second.
+     */
     fun bring(player: Player) {
         val state = player.questState(DRAGON_SLAYER_II)
         if (state !in LEADERS_GATHERED until TO_THE_FLEET) return
-        spawns.spawn(player, Ds2Leaders.BOB_KEY, Ds2VaultNpcs.bob, Ds2Leaders.BOB_AT, Ds2Leaders.LIFETIME)
+        spawns.spawn(player, Ds2Leaders.BOB_KEY, Ds2VaultNpcs.bob, Ds2Leaders.BOB_AT, Ds2Leaders.LIFETIME, keep = true)
         if (state < MEETING_DONE) {
-            spawns.spawn(player, Ds2Leaders.JARDRIC_KEY, Ds2VaultNpcs.jardric, Ds2Leaders.JARDRIC_AT, Ds2Leaders.LIFETIME)
+            spawns.spawn(player, Ds2Leaders.JARDRIC_KEY, Ds2VaultNpcs.jardric, Ds2Leaders.JARDRIC_AT, Ds2Leaders.LIFETIME, keep = true)
         }
+    }
+
+    /** Bob and Jardric outside the vault after the escape (150), kept the same way until their talk there (155). */
+    fun escaped(player: Player) {
+        if (player.questState(DRAGON_SLAYER_II) != BOB_ESCAPED) return
+        spawns.spawn(player, Ds2Vault.BOB_KEY, Ds2VaultNpcs.bob, Ds2Vault.BOB_OUTSIDE, Ds2Vault.BOB_LIFETIME, keep = true)
+        spawns.spawn(player, Ds2Vault.JARDRIC_KEY, Ds2VaultNpcs.jardric, Ds2Vault.JARDRIC_OUTSIDE, Ds2Vault.BOB_LIFETIME, keep = true)
     }
 }
 
