@@ -331,9 +331,9 @@ class DragonSlayerIIPlaythroughTest {
                 expectVarbit("ds2_mory", Ds2Keys.ORB)
 
                 // Mort Myre: the piece where the game picked it (a random pick), found by the orb.
-                standAt(Ds2Keys.DIG_SPOTS[0].translateX(-8), teleport = true)
+                standAt(Ds2Picks.SWAMP_INSIDE, teleport = true)
                 give("spade")
-                tristanDig({ checkNotNull(world) }, mapLocs)
+                tristanDig({ checkNotNull(world) }, mapLocs, collision)
                 expectCarrying("dragonkin_key_mory")
                 expectVarbit("ds2_mory", Ds2Keys.PIECE)
             }

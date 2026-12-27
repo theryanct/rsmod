@@ -11,6 +11,8 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.routefinder.StepValidator
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * The clicks of one random pick (a value the game picks at run time: Tristan's dig spot, the crypt's riddle, the fossil
@@ -86,24 +88,56 @@ internal class PickClicks(
     }
 
     /**
-     * Walks to [to] by move clicks of at most [hop] tiles each, as a player clicks across a big area; each click must
-     * bring the player nearer.
+     * Walks to within [near] of [to] by move clicks of at most [hop] tiles each, as a player who knows the way clicks
+     * across a big area full of trees and water (Mort Myre): the way on foot is read off the live map [flags] (the
+     * engine's own step rules, [StepValidator]), and each click lands on open ground along it, never on a tree or a
+     * pool. Each click must bring the player onto its tile; one that doesn't (something stood in the way) is planned
+     * again from where the player stopped, at most [MAX_HOPS] clicks in all. No way on foot within [SEARCH] tiles fails.
      */
-    fun walkFar(to: CoordGrid, near: Int = 0, hop: Int = HOP) {
+    fun walkFar(to: CoordGrid, flags: CollisionFlagMap, near: Int = 0, hop: Int = HOP) {
         var n = 0
-        while (player.coords.chebyshevDistance(to) > near) {
+        while (player.coords.chebyshevDistance(to) > near || player.coords.level != to.level) {
+            val way = wayOnFoot(flags, player.coords, to, near)
+            checkNotNull(way) { "$what: no way on foot from ${player.coords} to within $near of $to (searched $SEARCH tiles round)" }
+            val step = way[minOf(hop, way.size) - 1]
             check(n++ < MAX_HOPS) { "$what: $MAX_HOPS move clicks and still ${player.coords.chebyshevDistance(to)} tiles from $to" }
-            val from = player.coords
-            val dx = (to.x - from.x).coerceIn(-hop, hop)
-            val dz = (to.z - from.z).coerceIn(-hop, hop)
-            val step = CoordGrid(from.x + dx, from.z + dz, to.level)
+            val at = player.coords
             click()
             with(scope) { player.moveGameClick(step) }
-            waitFor(WALK_TICKS) { player.routeDestination.isEmpty() && player.coords != from }
-            check(player.coords.chebyshevDistance(to) < from.chebyshevDistance(to)) {
-                "$what: a move click towards $to (on $step) brought the player no nearer: ${player.coords}"
+            waitFor(WALK_TICKS) { player.routeDestination.isEmpty() && player.coords != at }
+            if (player.coords != step) println("$what: a move click on $step stopped at ${player.coords}; planned again")
+        }
+    }
+
+    /**
+     * The tiles a player walks from [from] to the nearest tile within [near] of [to] (breadth first, 8 ways, by
+     * [StepValidator] on [flags]), [from] left out; null if there is none within [SEARCH] tiles of [from].
+     */
+    private fun wayOnFoot(flags: CollisionFlagMap, from: CoordGrid, to: CoordGrid, near: Int): List<CoordGrid>? {
+        val steps = StepValidator(flags)
+        val came = HashMap<CoordGrid, CoordGrid>()
+        val queue = ArrayDeque(listOf(from))
+        came[from] = from
+        while (queue.isNotEmpty()) {
+            val at = queue.removeFirst()
+            if (at.chebyshevDistance(to) <= near) {
+                val way = ArrayList<CoordGrid>()
+                var tile = at
+                while (tile != from) {
+                    way += tile
+                    tile = came.getValue(tile)
+                }
+                return way.asReversed()
+            }
+            for ((dx, dz) in WAYS) {
+                val next = at.translate(dx, dz)
+                if (next in came || next.chebyshevDistance(from) > SEARCH) continue
+                if (!steps.canTravel(at.level, at.x, at.z, dx, dz)) continue
+                came[next] = at
+                queue += next
             }
         }
+        return null
     }
 
     /**
@@ -211,6 +245,10 @@ internal class PickClicks(
         const val STEP = 2
         const val HOP = 20
         const val MAX_HOPS = 40
+        /** [walkFar]: how far round the player the way on foot is looked for (Mort Myre: the gate to its far corners). */
+        const val SEARCH = 160
+        /** The 8 ways a player steps. */
+        private val WAYS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, 1 to -1, -1 to 1, -1 to -1)
         const val WALK_TICKS = 40
         const val HELD_TICKS = 5
         const val LOC_RADIUS = 8

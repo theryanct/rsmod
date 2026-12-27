@@ -7,6 +7,8 @@ import org.rsmod.content.quests.dragonslayer2.Ds2FossilMap
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TOMB
 import org.rsmod.game.entity.Player
+import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Dragon Slayer II's three random picks, played as the game picked them: Tristan's dig spot, the crypt's riddle, the
@@ -17,9 +19,10 @@ import org.rsmod.game.entity.Player
 internal object Ds2Picks {
     /**
      * Mort Myre: the spot the locator orb points to (varbit `ds2_mory_coord`, set when Ava hands the orb over), walked to
-     * by move clicks from wherever the player stands in the swamp; the orb says "right here" there, the spade digs.
+     * by move clicks along the way on foot from wherever the player stands in the swamp ([PickClicks.walkFar], on the
+     * live map [flags]); the orb says "right here" there, the spade digs.
      */
-    fun PlaythroughBuilder.tristanDig(world: () -> GameTestScope, mapLocs: LocRegistry?) {
+    fun PlaythroughBuilder.tristanDig(world: () -> GameTestScope, mapLocs: LocRegistry?, flags: CollisionFlagMap) {
         server("Tristan's dig spot: random pick, clicks inside this step") { player ->
             val pick = PickClicks(world(), "Tristan's dig spot", mapLocs, PlaythroughTypes.deps)
             val index = pick.varbit("ds2_mory_coord")
@@ -31,7 +34,8 @@ internal object Ds2Picks {
                 val pull = "The orb pulls you to the ${Ds2Keys.direction(here, spot)}."
                 pick.heldOp("ds2_orb", "Feel") { pick.heard(pull) }
             }
-            pick.walkFar(spot)
+            // Within the orb's range: the spot itself may be a tree or a pool.
+            pick.walkFar(spot, flags, near = Ds2Keys.DIG_RANGE)
             pick.heldOp("ds2_orb", "Feel") { pick.heard(BURIED_HERE) }
             pick.heldOp("spade", "Dig", max = DIG_TICKS) { carries(player, "dragonkin_key_mory") }
             pick.done("spot $index $spot")
@@ -115,6 +119,12 @@ internal object Ds2Picks {
         val id = PlaythroughNames.obj(obj)
         return player.inv.any { it?.id == id }
     }
+
+    /**
+     * Just inside the Gate of Nature (MorytaniaDiaryEasyTest's MORT_MYRE_SOUTH): the swamp's open ground, on foot to
+     * every dig spot but the first (a closed pocket north of the swamp). Where a staged test puts the player.
+     */
+    val SWAMP_INSIDE = CoordGrid(3444, 3457, 0)
 
     private const val BURIED_HERE = "The key piece must be buried right here."
     private const val DIG_TICKS = 8
