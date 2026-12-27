@@ -80,7 +80,7 @@ import org.slf4j.LoggerFactory
  * - The fight: a real kill through his four phases by a player who acts (Wiki "Galvek"): in phase 1 they keep to the
  *   line in front of him between the traps, where the traps going off at his phase change hit nobody; every bomb is left
  *   two tiles off; the wave's gap is run into as it rises; the earth rock's tile is stepped off. The quest's level
- *   ([KIT]), food counted, Auto Retaliate off; prints WON-FIGHT per phase.
+ *   with the Wiki's Part V supplies ([PART_V]), nothing refilled, Auto Retaliate off; prints WON-FIGHT per phase.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -1354,15 +1354,15 @@ class GalvekFightTest {
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
                 setVarbit(QUEST, COMPLETE)
                 setVarp("option_nodef", 1)
-                with(KIT) { pack() }
-                give(ANTIFIRE, ANTIFIRES)
+                packPartV()
                 setVarp("com_mode", RAPID)
                 server("the boss as the Wiki has him, no prayer flicked for the player") { player ->
                     player.setBossDifficulty(BossDifficulty.Normal)
                     player.setBossAutoPrayer(false)
                 }
                 standAt(BY_POOL, teleport = true)
-                heldOp(ANTIFIRE, "Drink")
+                heldOp(EXTENDED_ANTIFIRE, "Drink")
+                heldOp(RANGING_POTION, "Drink")
                 locOp(POOL_LOC, "Reminisce", near = POOL_AT, radius = 1)
                 expectNear(LANDING, radius = 1, walkable = true)
                 server("Galvek fought through his four phases as a player fights him") { player ->
@@ -1372,19 +1372,7 @@ class GalvekFightTest {
                     // Cleared before the Act reads its size: cleared after, it counted none of his specials (silences).
                     BossSpecEngine.fired.clear()
                     val act = Act(scope, npc, script, deck)
-                    val fight =
-                        RealFight(
-                            scope,
-                            food = KIT.gear.food,
-                            react = act::react,
-                            eatBelow = EAT_BELOW,
-                            prayFor = { act.prayer() },
-                        ) { "GALVEK ${act.story()}" }
-                    act.antifire = {
-                        val dose = (1..4).map { "${it}dose1antidragon" }.firstOrNull(fight::holds)
-                        if (dose != null) fight.held(dose, "Drink")
-                        dose != null
-                    }
+                    val fight = partVFight(scope, act)
                     act.onPhase = { from, ticks ->
                         won += "phase ${from + 1} in $ticks ticks; ${fight.result}"
                         println("WON-FIGHT galvek phase ${from + 1}: $ticks ticks; ${fight.result}; ${act.story()}")
@@ -1396,7 +1384,7 @@ class GalvekFightTest {
                         fight.fight(npc, "protect_from_magic", maxTicks = MAX_TICKS)
                     } finally {
                         CombatHooks.listener = previous
-                        println("GALVEK-FIGHT ${fight.result}; ${act.story()}")
+                        println("GALVEK-FIGHT ${fight.result}; brews ${fight.brewed}, super restores ${fight.restored}; ${act.story()}")
                         println("GALVEK-HITS every hit of $BIG_HIT or more: ${act.allBigHits()}")
                         println("GALVEK-SILENCES ${act.allSilences().size}: ${act.allSilences()}")
                     }
@@ -1696,8 +1684,56 @@ class GalvekFightTest {
                 pray = "protect_from_magic",
                 restores = 4,
             )
-        /** Antifire, plain (the anti-dragon shield's partner on the Wiki table: 3). */
-        const val ANTIFIRE = "4dose1antidragon"
+        /**
+         * The Wiki's Part V list for his fight (Dragon_Slayer_II.wiki, Part V): [GEAR] (the quest's levels, a rune
+         * crossbow, the anti-dragon shield), a prayer potion, an extended antifire, a ranging potion, "the remaining slots
+         * ... Saradomin brews and super restores in a ratio of 3 brews to 1 super restore". 28 slots: the set's 3 sharks, 2
+         * prayer potions, 1 extended antifire, 1 ranging potion, [BREWS] brews and [SUPER_RESTORES] super restores. Left
+         * out: ruby and diamond bolts (e) (our crossbow has no bolt effects, so they would only be weaker bolts), the
+         * stamina potion and the emergency teleport (the fight is fought to its end).
+         */
+        val PART_V =
+            FightKit(
+                GEAR,
+                "Wiki, Dragon Slayer II Part V: prayer, extended antifire and ranging potions, brews and super restores 3 to 1",
+                food = 0,
+                pray = "protect_from_magic",
+                restores = 2,
+            )
+        const val EXTENDED_ANTIFIRE = "4dose2antidragon"
+        /** Ranging potion(4): +4 and 10% Ranged (HerbloreData's Drink). */
+        const val RANGING_POTION = "4doserangerspotion"
+        const val BREWS = 16
+        const val SUPER_RESTORES = 5
+
+        /** [PART_V] worn and packed. */
+        fun PlaythroughBuilder.packPartV() {
+            with(PART_V) { pack() }
+            give(EXTENDED_ANTIFIRE)
+            give(RANGING_POTION)
+            give("4dose${Brews().brew}", BREWS)
+            give("4dose${Brews().restore}", SUPER_RESTORES)
+        }
+
+        /** His fight with [PART_V] as [act] plays it: brews where food would be eaten, the extended antifire again. */
+        fun partVFight(scope: GameTestScope, act: Act): RealFight {
+            val fight =
+                RealFight(
+                    scope,
+                    food = PART_V.gear.food,
+                    react = act::react,
+                    eatBelow = EAT_BELOW,
+                    prayFor = { act.prayer() },
+                    brews = Brews(),
+                ) { "GALVEK ${act.story()}" }
+            act.antifire = {
+                val dose = (1..4).map { "${it}dose2antidragon" }.firstOrNull(fight::holds)
+                if (dose != null) fight.held(dose, "Drink")
+                dose != null
+            }
+            return fight
+        }
+
         /** com_mode's value for a crossbow's second stance (Rapid). */
         const val RAPID = 1
         const val QUEST = "ds2"
@@ -1717,7 +1753,6 @@ class GalvekFightTest {
         const val GALVEK = "galvek_fire"
         /** Something carried in: still carried after the safe death. */
         const val KEPT = "coins"
-        const val ANTIFIRES = 2
         /** Our estimate: a shark heals 20; his plain hits reach 28, two in a row before the next bite leave them up. */
         const val EAT_BELOW = 45
         /** In phase 3 (his health under 50%), then in phase 4 (under 25%). */

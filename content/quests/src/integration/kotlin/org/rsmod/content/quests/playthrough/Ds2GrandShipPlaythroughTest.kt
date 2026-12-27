@@ -136,8 +136,8 @@ class Ds2GrandShipPlaythroughTest {
                 start(Ds2Finale.READY, galvekKit = true)
                 byTorfinn()
                 expectState(Ds2Finale.READY)
-                heldOp(GalvekFightTest.ANTIFIRE, "Drink")
-                heldOp(RANGING_POTION, "Drink")
+                heldOp(GalvekFightTest.EXTENDED_ANTIFIRE, "Drink")
+                heldOp(GalvekFightTest.RANGING_POTION, "Drink")
                 timedRun("Galvek's fight: a relog in it loses it, by design") {
                     worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
                     talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER)
@@ -170,26 +170,14 @@ class Ds2GrandShipPlaythroughTest {
         val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
         BossSpecEngine.fired.clear()
         val act = GalvekFightTest.Act(scope, npc, script, deck)
-        val fight =
-            RealFight(
-                scope,
-                food = GalvekFightTest.KIT.gear.food,
-                react = act::react,
-                eatBelow = GalvekFightTest.EAT_BELOW,
-                prayFor = { act.prayer() },
-            ) { "GALVEK ${act.story()}" }
-        act.antifire = {
-            val dose = (1..4).map { "${it}dose1antidragon" }.firstOrNull(fight::holds)
-            if (dose != null) fight.held(dose, "Drink")
-            dose != null
-        }
+        val fight = GalvekFightTest.partVFight(scope, act)
         val previous = CombatHooks.listener
         CombatHooks.listener = act.listen(previous)
         try {
             fight.fight(npc, "protect_from_magic", maxTicks = GalvekFightTest.MAX_TICKS)
         } finally {
             CombatHooks.listener = previous
-            println("DS2-CHAPTER galvek ${fight.result}; ${act.story()}")
+            println("DS2-CHAPTER galvek ${fight.result}; brews ${fight.brewed}, super restores ${fight.restored}; ${act.story()}")
         }
         check(act.phasesSeen == listOf(0, 1, 2, 3)) { "phases seen ${act.phasesSeen}; ${act.story()}" }
         var t = 0
@@ -203,16 +191,12 @@ class Ds2GrandShipPlaythroughTest {
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
         expectLoginRelocation(Ds2Battle.SQUARES_X, Ds2Battle.SQUARES_Z, Ds2Battle.GRAND_SHIP_DECK, "from 185 the grand ship's deck is the battle's checkpoint (Ds2Battle)")
         if (galvekKit) {
-            // GalvekFightTest's kit: the quest's levels, a rune crossbow on Rapid, the anti-dragon shield and antifire; the
-            // boss as the Wiki has him.
+            // GalvekFightTest's real kill's kit, the Wiki's Part V list (GalvekFightTest.PART_V): the quest's levels, a
+            // rune crossbow on Rapid, the anti-dragon shield, extended antifire, a ranging potion, brews and super restores
+            // 3 to 1. With sharks and plain antifire the kill ran 989 ticks down to 22 health, and the quest's one died at
+            // 245 of 1200 left; nothing is refilled in the fight. The boss as the Wiki has him.
             setVarp("option_nodef", 1)
-            with(GalvekFightTest.KIT) { pack() }
-            give(GalvekFightTest.ANTIFIRE, GalvekFightTest.ANTIFIRES)
-            // The quick guide's Part V list (Dragon_Slayer_II_Quick_guide.wiki, "The Final Battle": "ranging potion(4)")
-            // in the kit's last free slot. GalvekFightTest's kill without it ran 989 ticks down to 22 health; the quest's
-            // one died at 245 of 1200 left. Its ruby bolts (e) are left out: our crossbow has no bolt effects, so they
-            // would only be weaker bolts.
-            give(RANGING_POTION)
+            with(GalvekFightTest) { packPartV() }
             setVarp("com_mode", GalvekFightTest.RAPID)
             server("the boss as the Wiki has him, no prayer flicked for the player") { player ->
                 player.setBossDifficulty(BossDifficulty.Normal)
@@ -248,8 +232,6 @@ class Ds2GrandShipPlaythroughTest {
         /** Zones round [DECK_MIDDLE] that hold the whole deck (x 1626-1636, z 5711-5732). */
         const val DECK_ZONES = 2
         const val HEROES = 6
-        /** Ranging potion(4): +4 and 10% Ranged (HerbloreData's Drink). */
-        const val RANGING_POTION = "4doserangerspotion"
         /** A fight's last tile on the deck, wherever it ended. */
         const val DECK_RADIUS = 25
     }

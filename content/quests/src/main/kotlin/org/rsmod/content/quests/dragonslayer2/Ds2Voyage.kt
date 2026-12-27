@@ -171,8 +171,8 @@ constructor(
         when {
             // Part V (200-201): the deck, refused while Galvek is someone else's (Ds2Finale).
             ds2 >= Ds2Finale.READY -> Ds2Finale.live?.run { toDeck() }
-            // The battle's last fights (185-199): refused while Galvek is out on the deck (a dream, a quester's fight).
-            ds2 >= Ds2Voyage.GRAND_SHIP && Ds2Finale.live?.galvekOut() == true -> mes(Ds2Finale.BUSY)
+            // The battle's last fights (185-199): refused while the deck is Galvek's (a dream, a quester's fight or scene).
+            ds2 >= Ds2Voyage.GRAND_SHIP && Ds2Finale.live?.deckTaken(player) == true -> mes(Ds2Finale.BUSY)
             ds2 >= Ds2Voyage.GRAND_SHIP -> {
                 telejump(Ds2Battle.GRAND_SHIP_DECK)
                 Ds2Battle.live?.startFight(player)

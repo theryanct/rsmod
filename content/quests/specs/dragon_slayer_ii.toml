@@ -2003,9 +2003,12 @@ authored = { mood = "neutral", text = "Show that dragon what for, old bean!" }  
 when = ["state=200", "at:1626,5711,1636,5732,2", "hook:galvek_busy"]
 authored = { mood = "neutral", text = "Someone else has the deck just now, old bean. Hold fast until it's clear." }  # Authored (not Wiki).
 
+# The section's first line here, then Galvek lands on the bow (Wiki: he boarded with Zorgoth in Part IV) and the hook
+# plays the rest of it with him there, as scenery (Ds2Finale.finalFight); its end is the fight's start.
 [[talk.rules]]
 when = ["state=200", "at:1626,5711,1636,5732,2"]
 section = "The Final Fight Begins"
+until = "Enough of this! You've had your fun! But that fun is at an end!"
 then = ["hook:galvek_fight"]
 
 # On the deck after the quest (the dream's deck) and on the way to Alec.
