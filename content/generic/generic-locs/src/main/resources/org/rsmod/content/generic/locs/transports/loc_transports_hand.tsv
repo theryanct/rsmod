@@ -377,3 +377,20 @@
 # out beside the statue (2456-2458,2846-2848) on its north side: the Shortest Path plugin's row (1936,9009,0 ->
 # 2457,2849,0, which it gates on the quest). The origin is the loc's own level here (1), as the cache places it.
 32205	Climb-up	1937	9009	1	2457	2849	0		1	ds2_guild_dungeon_ladder
+#
+# Port Phasmatys after Ghosts Ahoy (Wiki "Port Phasmatys": no toll once the quest is done; Quest Helper ghostsahoy
+# enterPhasFinal "You don't need ecto-tokens for this any more."): at ahoy_questvar 8 the barrier multiloc shows
+# ahoy_town_barrier_post_quest, 'Pass' only (PortPhasmatys.kt passes through the wall). The Shortest Path plugin records
+# only the tolled form (loc_transports.tsv's 16105 'Pay-toll(2-Ecto)'): the same tiles, both ways, for the three gates.
+57723	Pass	3659	3509	0	3659	3507	0		2	Energy Barrier
+57723	Pass	3660	3509	0	3660	3507	0		2	Energy Barrier
+57723	Pass	3659	3507	0	3659	3509	0		2	Energy Barrier
+57723	Pass	3660	3507	0	3660	3509	0		2	Energy Barrier
+57723	Pass	3651	3486	0	3653	3486	0		2	Energy Barrier
+57723	Pass	3651	3485	0	3653	3485	0		2	Energy Barrier
+57723	Pass	3653	3486	0	3651	3486	0		2	Energy Barrier
+57723	Pass	3653	3485	0	3651	3485	0		2	Energy Barrier
+57723	Pass	3669	3452	0	3669	3454	0		2	Energy Barrier
+57723	Pass	3670	3452	0	3670	3454	0		2	Energy Barrier
+57723	Pass	3669	3454	0	3669	3452	0		2	Energy Barrier
+57723	Pass	3670	3454	0	3670	3452	0		2	Energy Barrier
