@@ -9,9 +9,11 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.player.events.interact.LocEvents
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 
 /**
@@ -84,12 +86,13 @@ class JewelleryBoxTest {
             assertTrue(player.coords.chebyshevDistance(EDGEVILLE) <= 3) { "glory Edgeville: at ${player.coords}" }
         }
 
-    /** Wiki "Mythical cape (mounted)": the quest hall trophy's Teleport goes to the Myths' Guild. */
+    /** Wiki "Mythical cape (mounted)": the quest hall trophy's Teleport goes to the Myths' Guild (Dragon Slayer II completed). */
     @Test
     fun GameTestState.`the mounted mythical cape teleports to the myths' guild`() =
         runGameTest(MythicalCapeScript::class) {
             allocZoneCollision(TILE)
             allocZoneCollision(MythicalCapeScript.MYTHS_GUILD)
+            completedDs2(cacheTypes.varbits)
             player.teleport(TILE)
             advance(ticks = 1)
             val type = loc("poh_trophy_mythical_cape")
@@ -108,6 +111,14 @@ class JewelleryBoxTest {
             assertTrue(at.chebyshevDistance(MythicalCapeScript.MYTHS_GUILD) <= 3) { "mythical cape mount: at $at" }
         }
 
+    /**
+     * Dragon Slayer II completed: once its release is open the cape's teleports are only for those who completed it
+     * (content/quests QuestEquipRequirements registers MythicalCapeGate; every module's tests boot that module).
+     */
+    private fun GameTestScope.completedDs2(varbits: VarBitTypeList) {
+        VarPlayerIntMapSetter.set(player, varbits.values.first { it.internalName == DS2 }, DS2_COMPLETE)
+    }
+
     private fun GameTestState.component(name: String) =
         cacheTypes.components.values.first { it.internalName == name }
 
@@ -124,6 +135,9 @@ class JewelleryBoxTest {
         }
 
     private companion object {
+        /** Dragon Slayer II's quest varbit and its completed state (DragonSlayerII.COMPLETE, content/quests). */
+        const val DS2 = "ds2"
+        const val DS2_COMPLETE = 215
         val BOXES = listOf("poh_jewellery_box_1", "poh_jewellery_box_2", "poh_jewellery_box_3")
         val MOUNT_VARIANTS =
             listOf(

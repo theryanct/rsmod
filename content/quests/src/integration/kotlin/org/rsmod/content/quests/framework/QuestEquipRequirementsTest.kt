@@ -12,6 +12,7 @@ import org.rsmod.api.player.worn.EquipRequirements
 import org.rsmod.api.player.worn.HeldEquipOp
 import org.rsmod.api.player.worn.HeldEquipResult
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.other.teleportjewellery.MythicalCapeGate
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Ds2Release
@@ -105,6 +106,37 @@ class QuestEquipRequirementsTest {
                 }
                 setQuestState(DRAGON_SLAYER_II, DragonSlayerII.COMPLETE)
                 assertInstanceOf<HeldEquipResult.Success>(op.equip(this, invSlot = 4, inventory = inv))
+            }
+        } finally {
+            Ds2Release.open = found
+        }
+    }
+
+    /**
+     * The cape's teleports (MythicalCapeGate, read by every held, worn and mounted Teleport): with the release open, refused
+     * with its line before the quest is done and let through after; with the release closed, or QuestGates off, nobody is
+     * refused.
+     */
+    @Test
+    fun GameTestState.`with the release open the mythical cape's teleports are refused until dragon slayer ii is done`() = runBasicGameTest {
+        QuestEquipRequirements.install()
+        val found = Ds2Release.open
+        Ds2Release.open = true
+        try {
+            withPlayerInit {
+                setFeature(Feature.QuestGates, true)
+                for (state in listOf(0, DragonSlayerII.ONEIROMANCER, DragonSlayerII.ALEC_TOLD)) {
+                    setQuestState(DRAGON_SLAYER_II, state)
+                    assertEquals(QuestEquipRequirements.DS2_TELEPORT_MESSAGE, MythicalCapeGate.refusal(this), "state $state")
+                }
+                setQuestState(DRAGON_SLAYER_II, DragonSlayerII.COMPLETE)
+                assertEquals(null, MythicalCapeGate.refusal(this), "completed")
+                setQuestState(DRAGON_SLAYER_II, 0)
+                setFeature(Feature.QuestGates, false)
+                assertEquals(null, MythicalCapeGate.refusal(this), "QuestGates off")
+                setFeature(Feature.QuestGates, true)
+                Ds2Release.open = false
+                assertEquals(null, MythicalCapeGate.refusal(this), "the release closed")
             }
         } finally {
             Ds2Release.open = found

@@ -73,6 +73,7 @@ import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.map.collision.toggleLoc
 import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -90,6 +91,9 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - The acid: a pool on the player's tile, his hits taken halved, no attack of his own but the rapid fire.
  * - A player's typeless hit does nothing to him (infobox: thralls and recoil).
  * - Killed, his kill ends the fight and he is back asleep.
+ * Every player here has completed Dragon Slayer II ([completed], ds2 215), as a real Vorkath fighter has: once its release
+ * is open the quest (content/quests Ds2Ungael, booted in every module's tests) refuses the chunks and the poke to anyone
+ * else (that refusal: Ds2UngaelGateTest, Ds2VorkathBossGateTest, Ds2QuestVorkathTest).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class VorkathFightTest {
@@ -671,6 +675,7 @@ class VorkathFightTest {
             val fight = fight(boss)
             withNorthChunks(deps) { chunks ->
                 val other = registerPlayer(coords = NORTH_OUT)
+                completed(other)
                 other.setBaseLevel(stats.hitpoints, PLAYER_HP)
                 other.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 when (locTypes[chunks].op.indexOfFirst { it.equals(CLIMB, ignoreCase = true) } + 1) {
@@ -711,6 +716,7 @@ class VorkathFightTest {
 
     private fun GameTestState.fightTest(vararg extra: KClass<out PluginScript>, body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, *extra) { deps ->
+            ds2 = cacheTypes.varbits.values.first { it.internalName == DS2 }
             HisAttacks.seen.clear()
             HisAttacks.order.clear()
             QuestAttacks.order.clear()
@@ -765,6 +771,7 @@ class VorkathFightTest {
             for (zone in CraterMultiway.zones()) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
             marked = deps.index
         }
+        completed(player)
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
         for (stat in listOf(stats.hitpoints, stats.ranged, stats.defence)) {
@@ -803,6 +810,14 @@ class VorkathFightTest {
             "the climb didn't land by $to: at ${who.coords}"
         }
     }
+
+    /** Dragon Slayer II completed: its quest varbit at its last state (DragonSlayerII.COMPLETE, content/quests). */
+    private fun completed(who: Player) {
+        VarPlayerIntMapSetter.set(who, checkNotNull(ds2) { "fightTest didn't look up $DS2" }, DS2_COMPLETE)
+    }
+
+    /** The quest's varbit, looked up by [fightTest]. */
+    private var ds2: VarBitType? = null
 
     private fun CoordGrid.chebyshev(other: CoordGrid): Int = maxOf(kotlin.math.abs(x - other.x), kotlin.math.abs(z - other.z))
 
@@ -915,6 +930,9 @@ class VorkathFightTest {
         const val WYVERN_SUPER_MAX = 5
         const val WYVERN_SHIELD = "wyvern_shield"
         const val SUPER_ANTIFIRE = "super_antifire_potion"
+        /** Dragon Slayer II's quest varbit and its completed state (DragonSlayerII.COMPLETE). */
+        const val DS2 = "ds2"
+        const val DS2_COMPLETE = 215
         /** The super antifire's ticks left (any above 0). */
         const val ANTIFIRE_LEFT = 50
         const val BREATHS = 30

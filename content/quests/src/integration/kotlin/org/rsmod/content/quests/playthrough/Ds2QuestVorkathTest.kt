@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -46,9 +47,19 @@ import org.rsmod.map.CoordGrid
  * - The win counts even if the player dies in the same tick, and he gives no drop, kill count or pet.
  * - A quest player in while the boss's own Vorkath dies: the arena's late reset leaves the quest fight, and the clear the
  *   quest asked for is not left over for the boss's next player.
+ * With the release open (each case sets it): the boss's own players have completed the quest ([bossPlayer], ds2 215), as
+ * a real Vorkath fighter has; a player who hasn't is refused at the chunks, even while a quest fight runs inside.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class Ds2QuestVorkathTest {
+    /** The release flag as this test found it (read before the test): put back afterwards, on or off. */
+    private val releaseFound = DragonSlayerII.Ds2Release.open
+
+    @AfterEach
+    fun reset() {
+        DragonSlayerII.Ds2Release.open = releaseFound
+    }
+
     @Test
     fun GameTestState.`a quest player over the chunks meets his quest's vorkath awake and alone`() =
         crater { bits ->
@@ -71,6 +82,7 @@ class Ds2QuestVorkathTest {
     fun GameTestState.`the boss's own vorkath asleep with nobody inside goes for the quest fight and comes back after it`() =
         crater { bits ->
             val other = registerPlayer(OUTSIDE, uuid = OTHER_UUID)
+            bossPlayer(other, bits)
             climb(other)
             check(listed().size == 1) { "the other player's entry brought no boss: ${state()}" }
             other.placeAt(FAR)
@@ -89,6 +101,7 @@ class Ds2QuestVorkathTest {
     fun GameTestState.`someone inside keeps the quest player out with one line and nothing changed`() =
         crater { bits ->
             val other = registerPlayer(OUTSIDE, uuid = OTHER_UUID)
+            bossPlayer(other, bits)
             climb(other)
             questPlayer(player, bits)
             val inv = player.inv.objs.toList()
@@ -108,11 +121,32 @@ class Ds2QuestVorkathTest {
             questPlayer(player, bits)
             climb(player)
             val other = registerPlayer(OUTSIDE, uuid = OTHER_UUID)
+            bossPlayer(other, bits)
             claim(other)
             assertMessageSent(Ds2Ungael.CRATER_TAKEN, other)
             advance(ticks = 2)
             assertEquals(OUTSIDE, other.coords, "the other player got in")
             check(listed().isEmpty()) { "the boss's Vorkath came out beside the quest's: ${state()}" }
+        }
+
+    /**
+     * With the release open, a player who hasn't completed the quest (ds2 0) is refused at the chunks with the gate's
+     * line, not the crater's "someone is fighting" one, while a quest fight runs inside: the gate is read first
+     * (Ds2Ungael.enterCrater). Nothing changes inside.
+     */
+    @Test
+    fun GameTestState.`a player who has not completed the quest is refused at the chunks while a quest fight runs`() =
+        crater { bits ->
+            questPlayer(player, bits)
+            climb(player)
+            val quest = theQuests()
+            val other = registerPlayer(OUTSIDE, uuid = OTHER_UUID)
+            assertEquals(0, other.vars[bits.getValue(QUEST)], "the other player's ds2")
+            claim(other)
+            assertMessageSent(Ds2Ungael.CRATER_GATED, other)
+            advance(ticks = 2)
+            assertEquals(OUTSIDE, other.coords, "the refused player moved")
+            check(quest.isSlotAssigned && script().fightOf(quest)?.target === player && listed().isEmpty()) { "the refusal changed the crater: ${state()}" }
         }
 
     @Test
@@ -134,6 +168,7 @@ class Ds2QuestVorkathTest {
         crater { bits ->
             var p = player
             val next = registerPlayer(FAR, uuid = OTHER_UUID)
+            bossPlayer(next, bits)
             for ((i, way) in WAYS.withIndex()) {
                 questPlayer(p, bits)
                 p.placeAt(OUTSIDE)
@@ -156,7 +191,7 @@ class Ds2QuestVorkathTest {
                 check(!BossArenas.inside(VorkathScript.KEY, p.coords)) { "$way: still inside at ${p.coords}" }
                 check(script().fightOf(npc) == null) { "$way: his fight is left" }
                 assertEquals(Ds2Ungael.TALKED, p.vars[bits.getValue(FREM)], "$way: ds2_frem")
-                // The crater free: the next player, not in the quest, climbs in to the boss's own Vorkath, then leaves.
+                // The crater free: the next player, who completed the quest, climbs in to the boss's own Vorkath, then leaves.
                 next.placeAt(OUTSIDE)
                 climb(next)
                 check(BossArenas.inside(VorkathScript.KEY, next.coords) && listed().size == 1) { "$way: the next player's fight didn't start: ${state()}" }
@@ -198,6 +233,7 @@ class Ds2QuestVorkathTest {
     fun GameTestState.`a quest player in while the boss's own vorkath dies keeps the quest fight through the late reset`() =
         crater { bits ->
             val other = registerPlayer(OUTSIDE, uuid = OTHER_UUID)
+            bossPlayer(other, bits)
             val listed = killedAsTheyLeave(other)
             questPlayer(player, bits)
             climb(player)
@@ -215,6 +251,7 @@ class Ds2QuestVorkathTest {
     fun GameTestState.`a quest player in and out while the boss's own vorkath dies leaves the next death's respawn`() =
         crater { bits ->
             val other = registerPlayer(OUTSIDE, uuid = OTHER_UUID)
+            bossPlayer(other, bits)
             val listed = killedAsTheyLeave(other)
             questPlayer(player, bits)
             climb(player)
@@ -260,6 +297,7 @@ class Ds2QuestVorkathTest {
                     BossArenaScript::class, BossMovesScript::class, VorkathScript::class, VorkathHeadScript::class, Ds2Ungael::class,
                 )
         val modules = StrictScripts.childModule(all = false, extra = CombatScripts.MODULES)
+        DragonSlayerII.Ds2Release.open = true
         runInjectedGameTest(PlainQuestBossBaselineTest.Deps::class, modules, *scripts.toTypedArray()) {
             for (x in ZONES_X) for (z in ZONES_Z) allocZoneCollision(CoordGrid(x, z, 0))
             allocZoneCollision(FAR)
@@ -273,6 +311,11 @@ class Ds2QuestVorkathTest {
     private fun questPlayer(p: Player, bits: Map<String, org.rsmod.game.type.varbit.VarBitType>) {
         VarPlayerIntMapSetter.set(p, bits.getValue(QUEST), DragonSlayerII.KEYS)
         VarPlayerIntMapSetter.set(p, bits.getValue(FREM), Ds2Ungael.TALKED)
+    }
+
+    /** A player of the boss's own Vorkath: Dragon Slayer II completed (the Wiki's gate once the release is open). */
+    private fun bossPlayer(p: Player, bits: Map<String, org.rsmod.game.type.varbit.VarBitType>) {
+        VarPlayerIntMapSetter.set(p, bits.getValue(QUEST), DragonSlayerII.COMPLETE)
     }
 
     /** The chunks' Climb-over as the arena runs it: the quest's claim first, else the arena's own entry. */
