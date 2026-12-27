@@ -496,19 +496,22 @@ class Ds2WholeQuestPlaythroughTest {
                 expectVarbit("ds2_lathas", 1)
                 camelotToLanding()
                 standAt(RELLEKKA_ROAD)
-                talk("viking_brundt_child", at = BRUNDT, options = listOf("Ask about the dragon threat."))
+                // Every later talk takes the quest chooser if it shows: Brundt's Lunar Diplomacy after-quest talk
+                // (Transcript: Lunar Diplomacy, "Talking to Brundt the Chieftain after the quest") wants him too
+                // (whole quest 52166640823 step 1570); the others as a player picks it when it is there.
+                talk("viking_brundt_child", at = BRUNDT, options = listOf(ifOffered("Speak about Dragon Slayer II"), "Ask about the dragon threat."))
                 expectHeard("Pah! Outerlanders and their meetings. I will attend, but this better not take long. We have dragons to kill!")
                 expectState(DragonSlayerII.LEADERS_GATHERED)
                 varrockTeleport()
-                talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
+                talk("king_roald", at = ROALD, options = listOf(ifOffered("Speak about Dragon Slayer II"), "Talk about the dragon threat."))
                 expectHeard("Good work gathering the other leaders. The meeting will begin shortly. Head into the dining room when you are ready.")
-                talk("death_growncat_black_child", at = Ds2Leaders.BOB_AT, scripted = true)
+                talk("death_growncat_black_child", at = Ds2Leaders.BOB_AT, options = listOf(ifOffered("Speak about Dragon Slayer II")), scripted = true)
                 expectHeard("It's not the dragons I'm worried about")
                 locOp("ds2_varrock_door", "Open", near = Ds2Leaders.DINING_DOOR, radius = 1, expectDialogue = true, options = listOf("It's a good plan."))
                 expectHeard("Good luck to us all.")
                 expectNear(Ds2Leaders.OUTSIDE_DINING, radius = 1)
                 expectState(DragonSlayerII.MEETING_DONE)
-                talk("death_growncat_black_child", at = Ds2Leaders.BOB_AT, scripted = true)
+                talk("death_growncat_black_child", at = Ds2Leaders.BOB_AT, options = listOf(ifOffered("Speak about Dragon Slayer II")), scripted = true)
                 expectHeard("So Galvek must die?")
                 expectHeard("Hello, Bob.")
                 expectState(DragonSlayerII.TO_THE_FLEET)
@@ -540,7 +543,7 @@ class Ds2WholeQuestPlaythroughTest {
                 expectLoginRelocation(Ds2Battle.SQUARES_X, Ds2Battle.SQUARES_Z, Ds2Battle.GRAND_SHIP_DECK, "from 185 the grand ship's deck is (Ds2Battle)")
                 standAt(RELLEKKA_ROAD)
                 standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1))
-                talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
+                talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf(ifOffered("Speak about Dragon Slayer II"), "Yes please."))
                 expectState(Ds2Voyage.VOYAGE)
                 expectNear(Ds2VoyageHooks.BOARD_AT, radius = 0, walkable = true)
                 timedRun("the voyage: a logout at sea puts the player ashore") {
@@ -652,7 +655,7 @@ class Ds2WholeQuestPlaythroughTest {
                 heldOp(GalvekFightTest.RANGING_POTION, "Drink")
                 timedRun("Galvek's fight: a relog in it loses it, by design") {
                     worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
-                    talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER)
+                    talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER, options = listOf(ifOffered("Speak about Dragon Slayer II")))
                     expectState(Ds2Finale.FIGHTING)
                     server("Galvek fought through his four phases as a player fights him") { _ -> Ds2GrandShipPlaythroughTest.fightGalvek(checkNotNull(world), deck) }
                     expectState(Ds2Finale.FINISHING)
@@ -668,7 +671,7 @@ class Ds2WholeQuestPlaythroughTest {
                 // The reward: Camelot's teleport, a walk to Catherby's charter ship and the sea to Corsair Cove, west to the
                 // Myths' Guild, Alec told it all.
                 camelotToLanding()
-                talk("alec_kincade", at = ALEC, options = listOf("Let's talk about my quest."))
+                talk("alec_kincade", at = ALEC, options = listOf(ifOffered("Speak about Dragon Slayer II"), "Let's talk about my quest."))
                 expectHeard("You tell Alec about your quest and all that you discovered.")
                 expectComplete()
                 relogValues("the reward")
@@ -883,7 +886,7 @@ class Ds2WholeQuestPlaythroughTest {
         fun PlaythroughBuilder.toTheDeck() {
             standAt(RELLEKKA_ROAD)
             standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1))
-            talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
+            talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf(ifOffered("Speak about Dragon Slayer II"), "Yes please."))
             expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
         }
 

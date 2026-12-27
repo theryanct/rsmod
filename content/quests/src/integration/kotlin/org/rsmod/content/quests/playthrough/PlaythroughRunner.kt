@@ -3532,6 +3532,11 @@ class PlaythroughRunner(
                     continue
                 }
             }
+            // An option listed with ifOffered and absent from this menu: dropped, the next one is matched.
+            while (pending.firstOrNull()?.startsWith(IF_OFFERED) == true && labelIndex(shown, pending.first()) < 0) {
+                log("step $stepIndex menu", "not offered: \"${pending.first().removePrefix(IF_OFFERED)}\" in $shown")
+                pending.removeFirst()
+            }
             val want =
                 pending.firstOrNull()
                     ?: if (botMode) throw BotMenuPending(shown)
@@ -3570,7 +3575,7 @@ class PlaythroughRunner(
                     "lines seen: ${seen.takeLast(LINES_SHOWN)}"
             )
         }
-        if (pending.isNotEmpty() && !closed) {
+        if (pending.any { !it.startsWith(IF_OFFERED) } && !closed) {
             fail("options never offered: $pending; lines seen: ${seen.takeLast(LINES_SHOWN)}")
         }
         // A sweep close (softClosed) already closed it: the step's own close point was passed.
@@ -3582,7 +3587,8 @@ class PlaythroughRunner(
         }
     }
 
-    private fun labelIndex(shown: List<String>, label: String): Int {
+    private fun labelIndex(shown: List<String>, listed: String): Int {
+        val label = listed.removePrefix(IF_OFFERED)
         val exact = shown.indexOf(label)
         return if (exact >= 0) exact else shown.indexOfFirst { it.equals(label, ignoreCase = true) }
     }
@@ -4859,6 +4865,9 @@ class PlaythroughRunner(
         /** Tiles around a quest-spawned npc whose collision zones [npcOpFrom] allocates. */
         const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6
+
+        /** The mark of an option listed with ifOffered (picked only if the menu offers it). */
+        const val IF_OFFERED = "if offered: "
 
         /** A box page's pause line. */
         const val PAUSE_TEXT = org.rsmod.api.config.Constants.cm_pausebutton

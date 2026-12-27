@@ -68,6 +68,14 @@ class LoginRelocation(val x: IntRange, val z: IntRange, val level: Int?, val to:
 fun speakAbout(title: String): List<String> =
     if (PlaythroughMode.strict) listOf("Speak about $title") else emptyList()
 
+/**
+ * An option of a `talk` picked only if a menu offers it: at the menu it would be picked from, an absent one is
+ * dropped and the next listed option is matched instead, and it is never reported as "never offered". For a
+ * shared npc's quest chooser (`Speak about <title>`) that shows only while another quest wants the npc, as a
+ * player picks it when it is there.
+ */
+fun ifOffered(label: String): String = PlaythroughRunner.IF_OFFERED + label
+
 fun playthrough(
     quest: QuestDef,
     vararg scripts: KClass<out PluginScript>,
