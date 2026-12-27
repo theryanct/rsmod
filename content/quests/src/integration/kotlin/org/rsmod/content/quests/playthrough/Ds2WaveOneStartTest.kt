@@ -55,7 +55,7 @@ class Ds2WaveOneStartTest {
     }
 
     @Test
-    fun GameTestState.`dragon slayer ii left at 190, back by the rope, torfinn and a login: 191 once, one black dragon`() =
+    fun GameTestState.`dragon slayer ii left at 190, back by the rope, torfinn and a login give 191 once and one black dragon`() =
         play { world ->
             setUp(Ds2Battle.WAVE_ONE)
             standAt(ROPE.from, teleport = true)
@@ -86,7 +86,7 @@ class Ds2WaveOneStartTest {
         }
 
     @Test
-    fun GameTestState.`dragon slayer ii a teleport the cycle after the fourth kill: the wave ran, then ended`() =
+    fun GameTestState.`dragon slayer ii a teleport the cycle after the fourth kill ends the wave that ran`() =
         play { world ->
             setUp(Ds2Voyage.GRAND_SHIP)
             toDeck()
@@ -106,7 +106,7 @@ class Ds2WaveOneStartTest {
         }
 
     @Test
-    fun GameTestState.`dragon slayer ii off the deck before the cycle after the fourth kill: 190 and no dragon`() =
+    fun GameTestState.`dragon slayer ii off the deck before the cycle after the fourth kill keeps 190 and sends no dragon`() =
         play { world ->
             setUp(Ds2Voyage.GRAND_SHIP)
             toDeck()
