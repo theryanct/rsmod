@@ -40,6 +40,7 @@ import org.rsmod.content.bosses.toolkit.BossSpecEngine
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.dragonslayer2.Ds2Battle
+import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
@@ -79,7 +80,7 @@ import org.slf4j.LoggerFactory
  * - The fight: a real kill through his four phases by a player who acts (Wiki "Galvek"): in phase 1 they keep to the
  *   line in front of him between the traps, where the traps going off at his phase change hit nobody; every bomb is left
  *   two tiles off; the wave's gap is run into as it rises; the earth rock's tile is stepped off. The quest's level
- *   ([KIT]), food counted, Auto Retaliate off; prints WON-FIGHT per phase.
+ *   with the Wiki's Part V supplies ([PART_V]), nothing refilled, Auto Retaliate off; prints WON-FIGHT per phase.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -523,7 +524,7 @@ class GalvekFightTest {
      * (specs/galvek.toml `refuse.outside`, Galvek.kt). Through one dream fight: he never takes them on; their Attack on
      * him, from beside him, is refused with its line; their spell on him with no target queues a 0, and the dreamer's
      * Attack the tick after lands (no "Someone else is fighting that."); one while he fights the dreamer is refused; his bomb on their tile, his traps beside them (and going off at his phase change) and his wave
-     * over them hit them never, and they set off no trap; their relog keeps them on the deck; the dreamer's leaving ends
+     * over them hit them never, and they set off no trap; their relog puts them at Torfinn's dock (the deck is the dream's for now); the dreamer's leaving ends
      * his fight with them still there, and the pool lets the dreamer in again (not "already out").
      */
     @Test
@@ -537,8 +538,8 @@ class GalvekFightTest {
             VarPlayerIntMapSetter.set(quester, quest, QUESTER_STAGE)
             check(!script.inDream(quester) && script.inDream(player)) { "in the dream: quester ${script.inDream(quester)}, dreamer ${script.inDream(player)}" }
             val onQuester = ArrayList<Int>()
-            // After their relog: a login on the deck at 185 starts their own grand ship fight (Ds2Battle.startFight), and
-            // its dragons' hits are theirs, not his: only his count, the others are told by name.
+            // After their relog (at Torfinn's dock: Ds2Finale.battleRefused) only his hits count; any other is told by
+            // name, and none is expected.
             var relogged = false
             var him = npc
             val othersOnQuester = ArrayList<String>()
@@ -672,22 +673,22 @@ class GalvekFightTest {
                 with(scope) { quester.placeAt(CoordGrid(column, FAR_Z, DECK_LEVEL)) }
                 tick(WAVE_TICKS)
                 println("GALVEK-QUESTER the wave's column $column, phase ${f.phase + 1}: hits on them $onQuester, taken on $takenOn")
-                // Their relog on the deck: still on the deck, not by the pool.
+                // Their relog on the deck while he is out: at Torfinn's dock (Ds2Finale.battleRefused), not in the
+                // dream and with no grand ship fight of their own started.
                 check(onQuester.isEmpty()) { "hits on the quester before their relog: $onQuester" }
                 relogged = true
                 quester = scope.relog(quester)
                 println("GALVEK-QUESTER relogged at ${quester.coords}, base hitpoints ${quester.baseHitpointsLvl}")
                 // Its base again, whatever the save kept: the held hitpoints go on over it.
                 with(scope) { quester.setBaseLevel(stats.hitpoints, QUESTER_BASE_HP) }
-                check(quester.coords.level == DECK_LEVEL && quester.coords.x in GalvekScript.DECK_X && quester.coords.z in GalvekScript.DECK_Z) {
-                    "the quester's relog took them to ${quester.coords}"
-                }
+                check(quester.coords == Ds2Ungael.RELLEKKA) { "the quester's relog took them to ${quester.coords}" }
+                check(!script.inDream(quester)) { "the quester is in the dream after their relog" }
                 // The dreamer leaves (a relog: by the pool); his fight ends with the quester still on the deck.
                 val back = scope.relog(player)
                 tick(2)
                 println("GALVEK-QUESTER dreamer out at ${back.coords}; he out ${npc.isSlotAssigned}, quester at ${quester.coords}")
                 check(!npc.isSlotAssigned && script.fightOf(npc) == null) { "his fight goes on with only the quester on the deck" }
-                check(back.coords.level == 0 && quester.coords.level == DECK_LEVEL) { "dreamer at ${back.coords}, quester at ${quester.coords}" }
+                check(back.coords.level == 0 && quester.coords == Ds2Ungael.RELLEKKA) { "dreamer at ${back.coords}, quester at ${quester.coords}" }
                 // The pool opens again.
                 val pool = checkNotNull(scope.findLocs(POOL_AT).firstOrNull { it.coords == POOL_AT && scope.locTypes[it].internalName == POOL_LOC }) { "no pool" }
                 val type = scope.locTypes[pool]
@@ -711,12 +712,12 @@ class GalvekFightTest {
                 check(back.coords.chebyshevDistance(LANDING) <= 1 && script.fightOf(again) != null) { "the pool didn't let the dreamer in again: at ${back.coords}" }
             } finally {
                 CombatHooks.listener = previous
-                // Their own grand ship fight, which their relog started, ends here.
+                // A grand ship fight of theirs, had one started, ends here.
                 Ds2Battle.live?.endFight(quester)
             }
             check(onQuester.isEmpty()) { "hits on the quester: $onQuester" }
-            // Every other hit after the relog is from their own grand ship fight's dragons: an unnamed one may be his.
-            check(othersOnQuester.all { it.startsWith("ds2_") }) { "hits on the quester from no dragon of theirs: $othersOnQuester" }
+            // At the dock after the relog: nothing hits them there.
+            check(othersOnQuester.isEmpty()) { "hits on the quester after their relog: $othersOnQuester" }
             check(onHim.all { it == 0 }) { "the quester's hits on him: $onHim" }
             check(takenOn == 0) { "he took the quester on for $takenOn ticks" }
         }
@@ -1353,15 +1354,15 @@ class GalvekFightTest {
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
                 setVarbit(QUEST, COMPLETE)
                 setVarp("option_nodef", 1)
-                with(KIT) { pack() }
-                give(ANTIFIRE, ANTIFIRES)
+                packPartV()
                 setVarp("com_mode", RAPID)
                 server("the boss as the Wiki has him, no prayer flicked for the player") { player ->
                     player.setBossDifficulty(BossDifficulty.Normal)
                     player.setBossAutoPrayer(false)
                 }
                 standAt(BY_POOL, teleport = true)
-                heldOp(ANTIFIRE, "Drink")
+                heldOp(EXTENDED_ANTIFIRE, "Drink")
+                heldOp(RANGING_POTION, "Drink")
                 locOp(POOL_LOC, "Reminisce", near = POOL_AT, radius = 1)
                 expectNear(LANDING, radius = 1, walkable = true)
                 server("Galvek fought through his four phases as a player fights him") { player ->
@@ -1371,19 +1372,7 @@ class GalvekFightTest {
                     // Cleared before the Act reads its size: cleared after, it counted none of his specials (silences).
                     BossSpecEngine.fired.clear()
                     val act = Act(scope, npc, script, deck)
-                    val fight =
-                        RealFight(
-                            scope,
-                            food = KIT.gear.food,
-                            react = act::react,
-                            eatBelow = EAT_BELOW,
-                            prayFor = { act.prayer() },
-                        ) { "GALVEK ${act.story()}" }
-                    act.antifire = {
-                        val dose = (1..4).map { "${it}dose1antidragon" }.firstOrNull(fight::holds)
-                        if (dose != null) fight.held(dose, "Drink")
-                        dose != null
-                    }
+                    val fight = partVFight(scope, act)
                     act.onPhase = { from, ticks ->
                         won += "phase ${from + 1} in $ticks ticks; ${fight.result}"
                         println("WON-FIGHT galvek phase ${from + 1}: $ticks ticks; ${fight.result}; ${act.story()}")
@@ -1395,7 +1384,7 @@ class GalvekFightTest {
                         fight.fight(npc, "protect_from_magic", maxTicks = MAX_TICKS)
                     } finally {
                         CombatHooks.listener = previous
-                        println("GALVEK-FIGHT ${fight.result}; ${act.story()}")
+                        println("GALVEK-FIGHT ${fight.result}; brews ${fight.brewed}, super restores ${fight.restored}; ${act.story()}")
                         println("GALVEK-HITS every hit of $BIG_HIT or more: ${act.allBigHits()}")
                         println("GALVEK-SILENCES ${act.allSilences().size}: ${act.allSilences()}")
                     }
@@ -1695,8 +1684,56 @@ class GalvekFightTest {
                 pray = "protect_from_magic",
                 restores = 4,
             )
-        /** Antifire, plain (the anti-dragon shield's partner on the Wiki table: 3). */
-        const val ANTIFIRE = "4dose1antidragon"
+        /**
+         * The Wiki's Part V list for his fight (Dragon_Slayer_II.wiki, Part V): [GEAR] (the quest's levels, a rune
+         * crossbow, the anti-dragon shield), a prayer potion, an extended antifire, a ranging potion, "the remaining slots
+         * ... Saradomin brews and super restores in a ratio of 3 brews to 1 super restore". 28 slots: the set's 3 sharks, 2
+         * prayer potions, 1 extended antifire, 1 ranging potion, [BREWS] brews and [SUPER_RESTORES] super restores. Left
+         * out: ruby and diamond bolts (e) (our crossbow has no bolt effects, so they would only be weaker bolts), the
+         * stamina potion and the emergency teleport (the fight is fought to its end).
+         */
+        val PART_V =
+            FightKit(
+                GEAR,
+                "Wiki, Dragon Slayer II Part V: prayer, extended antifire and ranging potions, brews and super restores 3 to 1",
+                food = 0,
+                pray = "protect_from_magic",
+                restores = 2,
+            )
+        const val EXTENDED_ANTIFIRE = "4dose2antidragon"
+        /** Ranging potion(4): +4 and 10% Ranged (HerbloreData's Drink). */
+        const val RANGING_POTION = "4doserangerspotion"
+        const val BREWS = 16
+        const val SUPER_RESTORES = 5
+
+        /** [PART_V] worn and packed. */
+        fun PlaythroughBuilder.packPartV() {
+            with(PART_V) { pack() }
+            give(EXTENDED_ANTIFIRE)
+            give(RANGING_POTION)
+            give("4dose${Brews().brew}", BREWS)
+            give("4dose${Brews().restore}", SUPER_RESTORES)
+        }
+
+        /** His fight with [PART_V] as [act] plays it: brews where food would be eaten, the extended antifire again. */
+        fun partVFight(scope: GameTestScope, act: Act): RealFight {
+            val fight =
+                RealFight(
+                    scope,
+                    food = PART_V.gear.food,
+                    react = act::react,
+                    eatBelow = EAT_BELOW,
+                    prayFor = { act.prayer() },
+                    brews = Brews(),
+                ) { "GALVEK ${act.story()}" }
+            act.antifire = {
+                val dose = (1..4).map { "${it}dose2antidragon" }.firstOrNull(fight::holds)
+                if (dose != null) fight.held(dose, "Drink")
+                dose != null
+            }
+            return fight
+        }
+
         /** com_mode's value for a crossbow's second stance (Rapid). */
         const val RAPID = 1
         const val QUEST = "ds2"
@@ -1716,7 +1753,6 @@ class GalvekFightTest {
         const val GALVEK = "galvek_fire"
         /** Something carried in: still carried after the safe death. */
         const val KEPT = "coins"
-        const val ANTIFIRES = 2
         /** Our estimate: a shark heals 20; his plain hits reach 28, two in a row before the next bite leave them up. */
         const val EAT_BELOW = 45
         /** In phase 3 (his health under 50%), then in phase 4 (under 25%). */

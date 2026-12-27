@@ -8,6 +8,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.registry.player.PlayerRegistry
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.content.bosses.galvek.GalvekScript
 import org.rsmod.content.bosses.toolkit.BossArenas
@@ -21,16 +22,19 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestLeaveHooks
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.fremenniktrials.fremennikName
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 
 /**
  * Dragon Slayer II's Part V (Wiki "The Final Fight Begins", "End of the Battle"; Quest Helper 200 and 205): Galvek on
  * Varrock's grand ship, on his live script (content/bosses galvek), and the ending.
  *
- * - 200, after the second wave: Sir Tiffy on the deck plays "The Final Fight Begins" and the fight starts ([start]): 201,
- *   and Galvek's arena entered, which brings him out (galvek.toml's `refuse.part_of`, 201 only, makes the quester his).
+ * - 200, after the second wave: Sir Tiffy on the deck plays "The Final Fight Begins", Galvek on the deck as scenery from
+ *   its second line ([finalFight]), and at its end the fight starts ([start]): 201, and Galvek's arena entered, which
+ *   brings him out (galvek.toml's `refuse.part_of`, 201 only, makes the quester his).
  *   One Galvek and one fight on the deck: while he is out for anyone (his body too, until it is gone), or anyone else at
  *   185-214 is on the deck, it is refused, the stage kept ([busy]).
  * - No checkpoint inside the fight (Wiki): a logout, a death, a teleport or an escape loses it, back to 200 ([lost]; a
@@ -56,6 +60,8 @@ constructor(
     private val players: PlayerList,
     private val launcher: ProtectedAccessLauncher,
     private val playerDeath: PlayerDeath,
+    private val npcRepo: NpcRepository,
+    private val npcTypes: NpcTypeList,
 ) {
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
 
@@ -80,11 +86,19 @@ constructor(
     // transient: the number of Galvek's current fight ([start]), so an old fight's end clears nothing of a new one.
     private var fight = 0
 
+    /** "The Final Fight Begins" playing for [player], with Galvek on the bow as scenery ([npc]). */
+    private class Scene(val player: Player, val npc: Npc)
+
+    // transient: the one scene on the deck ([showGalvek]); a scene's end, or its player's leaving, takes it away.
+    private var scene: Scene? = null
+
+    private val sceneSpeakers by lazy { mapOf("Zorgoth" to Ds2FinaleNpcs.zorgoth, "Sir Tiffy Cashien" to Ds2FinaleNpcs.sir_tiffy_deck) }
+
     public fun addTo(hooks: QuestSpecHooks) {
         with(hooks) {
             predicate("galvek_busy") { busy(it) }
             predicate("galvek_credit") { credited(it) }
-            action("galvek_fight") { start() }
+            action("galvek_fight") { finalFight(it) }
             action("deck_escape") { deckEscape() }
             // [quest.leave_hooks] battle_ending (205): a login by the grave plays the ending again.
             leave("battle_ending") { player, moment -> if (moment == QuestLeaveHooks.Moment.Login) watch(player) }
@@ -107,10 +121,16 @@ constructor(
      * (the battle's last fights, another quester): no fight for [player].
      */
     public fun busy(player: Player): Boolean =
-        galvekOut() || players.any { it !== player && it.isSlotAssigned && Ds2Battle.onGrandShip(it.coords) && it.questState(DRAGON_SLAYER_II) in ON_DECK }
+        deckTaken(player) || players.any { it !== player && it.isSlotAssigned && Ds2Battle.onGrandShip(it.coords) && it.questState(DRAGON_SLAYER_II) in ON_DECK }
 
-    /** Galvek is out for anyone, the dream included: the battle's way onto the deck at 185-199 is refused. */
+    /** Galvek is out for anyone, the dream included (his boss, not the scene's [showGalvek]). */
     public fun galvekOut(): Boolean = GalvekScript.live?.isOut() == true
+
+    /**
+     * The deck is someone else's than [player]'s: Galvek out ([galvekOut]), or another player's "The Final Fight Begins"
+     * playing ([scene]). The battle's way onto the deck at 185-199 is refused then, and a fight's start.
+     */
+    public fun deckTaken(player: Player): Boolean = galvekOut() || scene?.let { it.player !== player } == true
 
     private fun questerOnDeck(): Boolean = players.any { it.isSlotAssigned && Ds2Battle.onGrandShip(it.coords) && it.questState(DRAGON_SLAYER_II) in QUESTERS }
 
@@ -121,6 +141,56 @@ constructor(
             READY -> player in fighters
             else -> false
         }
+
+    /**
+     * Sir Tiffy at 200, after the scene's first line (the spec's rule plays it to Zorgoth's first line, `until`): Galvek
+     * on the bow for the rest of it (Wiki: Zorgoth and Galvek boarded the ship in Part IV), then the fight ([start]).
+     * While the scene plays he is scenery: no boss of his arena, nothing may target him, and nobody is his ([GalvekScript]
+     * passes over a player not at 201). The deck is the scene's player's meanwhile ([deckTaken]); a chat closed early, a
+     * logout, a death or leaving the deck takes him away and leaves 200, to start again with Sir Tiffy.
+     */
+    private suspend fun ProtectedAccess.finalFight(tiffy: Npc?) {
+        if (player.questState(DRAGON_SLAYER_II) != READY || !Ds2Battle.onGrandShip(player.coords)) return
+        if (busy(player)) {
+            mes(BUSY)
+            return
+        }
+        val shown = showGalvek(player)
+        var played = false
+        try {
+            runQuestSection(tiffy, dialogue, SCENE, speakers = sceneSpeakers, from = SCENE_REST)
+            played = true
+        } finally {
+            hideGalvek(shown)
+        }
+        if (played) start()
+    }
+
+    /** Galvek on the bow for [player]'s scene, untargetable; gone once the scene is over or its player leaves it. */
+    private fun showGalvek(player: Player): Scene {
+        scene?.let { hideGalvek(it) }
+        val npc = Npc(npcTypes[Ds2FinaleNpcs.galvek], GALVEK_AT)
+        npc.untargetableUntil = Int.MAX_VALUE
+        npcRepo.add(npc, SCENE_LIFETIME)
+        val shown = Scene(player, npc)
+        scene = shown
+        // The chat's own end (played, closed, cancelled by a logout or a death) takes him away ([finalFight]); this is
+        // for whatever leaves it hanging: its player gone, dying, off the deck or off 200.
+        ticks.add {
+            if (scene !== shown) return@add false
+            val playing =
+                player.isSlotAssigned && player.hitpoints > 0 && player.questState(DRAGON_SLAYER_II) == READY &&
+                    Ds2Battle.onGrandShip(player.coords)
+            if (!playing) hideGalvek(shown)
+            playing
+        }
+        return shown
+    }
+
+    private fun hideGalvek(shown: Scene) {
+        if (scene === shown) scene = null
+        if (shown.npc.isSlotAssigned) npcRepo.del(shown.npc, Int.MAX_VALUE)
+    }
 
     /** Sir Tiffy's "The Final Fight Begins" over: 201 and Galvek out, unless someone took the deck meanwhile. */
     private fun ProtectedAccess.start() {
@@ -237,7 +307,7 @@ constructor(
      */
     public fun battleRefused(player: Player, moment: QuestLeaveHooks.Moment, registry: PlayerRegistry): Boolean {
         if (player.questState(DRAGON_SLAYER_II) !in Ds2Voyage.GRAND_SHIP until READY) return false
-        if (!Ds2Battle.onGrandShip(player.coords) || !galvekOut()) return false
+        if (!Ds2Battle.onGrandShip(player.coords) || !deckTaken(player)) return false
         Ds2Battle.moveOnLeave(player, Ds2Ungael.RELLEKKA, moment, registry)
         return true
     }
@@ -275,6 +345,13 @@ constructor(
         public val ON_DECK: IntRange = Ds2Voyage.GRAND_SHIP until DragonSlayerII.COMPLETE
 
         public const val ENDING: String = "End of the Battle"
+        /** Sir Tiffy's scene at 200; the spec's rule plays its first line, [finalFight] the rest from [SCENE_REST]. */
+        public const val SCENE: String = "The Final Fight Begins"
+        public const val SCENE_REST: String = "You will now face the full might of my power!"
+        /** Where the scene shows Galvek: his arena's spawn (galvek.toml `[arena] spawn`), where his fight brings him. */
+        public val GALVEK_AT: CoordGrid = CoordGrid(1628, 5733, 2)
+        /** The scene's Galvek at most this long (an hour), should nothing else take him away (authored). */
+        private const val SCENE_LIFETIME = 6000
         private const val FREMENNIK_NAME = "[Fremennik name]"
 
         /** Bob's grave (ds2_grave, 2930,3556, east of Unferth's house): two tiles west of it. Authored. */
@@ -298,6 +375,9 @@ internal object Ds2FinaleNpcs : NpcReferences() {
     val jardric = find("ds2_battle_jardric_final")
     val oneiromancer = find("ds2_battle_oneiromancer_final")
     val sir_tiffy = find("ds2_battle_sir_tiffy_cashien_final")
+    /** The spec's [talk.speakers] Sir Tiffy, the one on the deck who plays "The Final Fight Begins". */
+    val sir_tiffy_deck = find("ds2_battle_sir_tiffy_cashien")
+    val galvek = find("galvek_fire")
     val wom = find("ds2_battle_wom_final")
     val brundt = find("ds2_battle_brundt_final")
     val achietties = find("ds2_battle_achietties_final")

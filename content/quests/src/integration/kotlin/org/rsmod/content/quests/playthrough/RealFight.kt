@@ -45,6 +45,16 @@ internal class FightKit(
     override fun toString(): String = "$gear${if (pray != null) " with $pray" else ""} ($why)"
 }
 
+/**
+ * Brews and super restores as a player drinks them (Wiki Dragon Slayer II, Part V: "Saradomin brews and super restores in
+ * a ratio of 3 brews to 1 super restore"): a [brew] dose where food would be eaten, and after every [perRestore] of them a
+ * [restore] dose at the next free tick (the brews' drain back). Doses by their objs, `1dose<name>` to `4dose<name>`, the
+ * fewest first.
+ */
+internal class Brews(val brew: String = "potionofsaradomin", val restore: String = "2restore", val perRestore: Int = 3) {
+    fun doses(name: String): List<String> = (1..4).map { "${it}dose$name" }
+}
+
 /** How a won fight went, over all the bosses fought with the same food. */
 internal class Fought(
     val ticks: Int,
@@ -95,6 +105,8 @@ internal class RealFight(
     private val alsoPray: List<String> = emptyList(),
     /** The prayer kept on this tick, from the one chosen above (a swap the strategy calls for, e.g. once a mage is up). */
     private val prayNow: (String) -> String = { it },
+    /** Opt-in: brews drunk before [food] is eaten, and super restores between them ([Brews]); null: food only. */
+    private val brews: Brews? = null,
     /** What led up to it, for a failure (last: callers pass it as a trailing lambda). */
     private val story: () -> String = { "" },
 ) {
@@ -111,6 +123,12 @@ internal class RealFight(
     /** Venom cure doses drunk ([venomCure]). */
     var cures = 0
         private set
+    /** Brew and super restore doses drunk ([brews]); a restore is due after every [Brews.perRestore] brews. */
+    var brewed = 0
+        private set
+    var restored = 0
+        private set
+    private var restoreDue = false
     private var busyUntil = 0
     private var packed = false
     private var neverAttacked = false
@@ -185,7 +203,19 @@ internal class RealFight(
             watch.checkStyle()
             val below = eatBelowNow?.invoke(npc) ?: eatBelow
             val hungry = if (below != null) now < below else now * 2 < player.baseHitpointsLvl
-            if (hungry && ticks >= busyUntil && holds(food)) {
+            val brew = brews?.let { b -> b.doses(b.brew).firstOrNull(::holds) }
+            val restore = brews?.let { b -> b.doses(b.restore).firstOrNull(::holds) }
+            if (restoreDue && ticks >= busyUntil && restore != null) {
+                held(restore, "Drink")
+                restoreDue = false
+                restored++
+                busyUntil = ticks + BUSY
+            } else if (hungry && ticks >= busyUntil && brew != null) {
+                held(brew, "Drink")
+                brewed++
+                if (brewed % checkNotNull(brews).perRestore == 0) restoreDue = true
+                busyUntil = ticks + BUSY
+            } else if (hungry && ticks >= busyUntil && holds(food)) {
                 held(food, "Eat")
                 eaten++
                 busyUntil = ticks + BUSY
@@ -231,7 +261,9 @@ internal class RealFight(
         }
     }
 
-    private fun potion(): String? = (1..4).map { "${it}doseprayerrestore" }.firstOrNull(::holds)
+    /** A prayer potion's dose, else (with [brews]) a super restore's: it restores prayer too (HerbloreData). */
+    private fun potion(): String? =
+        (1..4).map { "${it}doseprayerrestore" }.firstOrNull(::holds) ?: brews?.let { b -> b.doses(b.restore).firstOrNull(::holds) }
 
     /** The prayer tab's button for [name], and the prayer. */
     private fun prayer(name: String) =
