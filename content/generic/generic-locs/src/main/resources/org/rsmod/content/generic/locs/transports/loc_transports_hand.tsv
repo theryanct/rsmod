@@ -375,8 +375,10 @@
 #
 # The Myths' Guild basement's ladder back up, for everyone (the way down is the Mythic Statue, Dragon Slayer II's spec):
 # out beside the statue (2456-2458,2846-2848) on its north side: the Shortest Path plugin's row (1936,9009,0 ->
-# 2457,2849,0, which it gates on the quest). The origin is the loc's own level here (1), as the cache places it.
-32205	Climb-up	1937	9009	1	2457	2849	0		1	ds2_guild_dungeon_ladder
+# 2457,2849,0, which it gates on the quest). The origin is the loc's own level here (1), as the cache places it, on
+# the plugin's stand tile west of the ladder (1936,9009): the strict planner keys a row on its origin and never
+# stands on the loc (1937,9009).
+32205	Climb-up	1936	9009	1	2457	2849	0		1	ds2_guild_dungeon_ladder
 #
 # Port Phasmatys after Ghosts Ahoy (Wiki "Port Phasmatys": no toll once the quest is done; Quest Helper ghostsahoy
 # enterPhasFinal "You don't need ecto-tokens for this any more."): at ahoy_questvar 8 the barrier multiloc shows
