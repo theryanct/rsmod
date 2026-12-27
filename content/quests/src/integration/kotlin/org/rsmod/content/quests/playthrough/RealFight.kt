@@ -123,6 +123,9 @@ internal class RealFight(
     /** Venom cure doses drunk ([venomCure]). */
     var cures = 0
         private set
+    // The running fight's hits and eat or drink clicks, shown only if the player dies ([DeathTrace]).
+    private var trace: DeathTrace? = null
+
     /** Brew and super restore doses drunk ([brews]); a restore is due after every [Brews.perRestore] brews. */
     var brewed = 0
         private set
@@ -151,9 +154,13 @@ internal class RealFight(
             FightWatch.over(scope, npc, runes = true, safe = safe) { watch ->
                 if (!harmless) checkPacked(npc, pray)
                 watch.check(unarmed)
+                val trace = DeathTrace(player).also { it.install() }
+                this.trace = trace
                 try {
                     fought(npc, pray, maxTicks, over, watch)
                 } finally {
+                    trace.uninstall()
+                    this.trace = null
                     val above = watch.hits.count { it > 0 }
                     println("FOUGHT ${npc.type.internalName}: he attacked ${watch.hits.size} times, $above above 0, highest ${watch.hits.maxOrNull()}; $watch")
                     attacked += watch.hits.size
@@ -192,10 +199,11 @@ internal class RealFight(
             watch.refill()
             tick()
             ticks++
+            trace?.ticked()
             val now = player.hitpoints
             lost += maxOf(0, before - now)
             lowest = minOf(lowest, now)
-            check(now > 0) { "the player died: ${state()}" }
+            check(now > 0) { "the player died: ${state()}; $trace" }
             if (ticks - start > maxTicks) watch.checkLost()
             check(ticks - start <= maxTicks) { "not over after $maxTicks ticks: ${state()}" }
             val reacting = npc.isSlotAssigned && npc.hitpoints > 0 && react(npc)
@@ -280,6 +288,16 @@ internal class RealFight(
     /** The inventory click on [name]'s [op] ("Drop" is the client's own when the item has none). */
     fun held(name: String, op: String) {
         val type = obj(name)
+        if (op != "Eat" && op != "Drink") {
+            click(name, type, op)
+            return
+        }
+        val before = player.inv.count(type)
+        trace?.attempted(name, click(name, type, op), before) { player.inv.count(type) }
+    }
+
+    /** The held op's click on [name]; true if anything took it (else it fails). */
+    private fun click(name: String, type: UnpackedObjType, op: String): Boolean {
         val slot = player.inv.indices.first { player.inv[it]?.id == type.id }
         var index = type.iop.indexOfFirst { it.equals(op, ignoreCase = true) }
         if (index < 0 && op == "Drop" && type.iop.getOrNull(4) == null) index = 4
@@ -287,6 +305,7 @@ internal class RealFight(
         check(scope.eventBus.publish(IfOverlayButton(player, components.inv_items, slot, type, HELD_OPS[index]))) {
             "nothing handles $op on $name"
         }
+        return true
     }
 
     private companion object {
