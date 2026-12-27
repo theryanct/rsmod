@@ -75,6 +75,18 @@ then = ["set_var:pmoon_murals_inspected=1"]
 when = ["state=8"]
 section = "Talking to Attala (2)"
 
+[[talk.rules]]
+when = ["state in 28..29"]
+section = "Talking to Attala (3)"
+
+[[talk.rules]]
+when = ["state in 30..35"]
+section = "Talking to Attala after defeating the moons"
+
+[[talk.rules]]
+when = ["complete"]
+section = "Talking to Attalla"
+
 # Chapter 6 (12 -> 17): the talismans' reminders; the first talk once they are infused sets
 # pmoon_talisman_return_dialogue at its end (a chat closed before it plays again).
 [[talk.rules]]
@@ -188,6 +200,19 @@ section = "Talking to Zuma after enchanting the talismans"
 when = ["state in 17..18"]
 section = "Talking to Zuma after talking to Attala about the infused talismans"
 
+[[talk.rules]]
+when = ["state=30"]
+section = "Talking to Zuma or the builders"
+marks = { "Interesting. Maybe there was some sort of connection between Ranul and this place after all." = ["set_state:31"] }
+
+[[talk.rules]]
+when = ["state in 31..35"]
+section = "Talking to Zuma again"
+
+[[talk.rules]]
+when = ["complete"]
+section = "Talking to Zuma (3)"
+
 [talk.options]
 "Yes." = ["set_state:2"]
 
@@ -221,6 +246,23 @@ section = "Talking to Jessamine before talking to Attala and Zuma"
 [[talk.rules]]
 when = ["state in 10..11"]
 section = "Talking to Jessamine again"
+
+[[talk.rules]]
+when = ["state in 28..29", "hook:moons_subdued"]
+section = "Talking to Jessamine after defeating the moons"
+marks = { "Did you do it?" = ["set_state:30"] }
+
+[[talk.rules]]
+when = ["state in 28..29"]
+section = "Talking to Jessamine (3)"
+
+[[talk.rules]]
+when = ["state in 30..35"]
+section = "Talking to Jessamine after defeating the moons"
+
+[[talk.rules]]
+when = ["complete"]
+section = "Talking to Jessamine (4)"
 
 # The camps built (12): the inscription, then the two talismans. Hearing them (the player's "Interesting...") is 13;
 # with two free spaces she hands them over at the talk's end (15), without them it is 14 and Attala's line asks for
@@ -370,9 +412,26 @@ npcs = ["pmoon_digsite_workers_noplank_vis"]
 when = ["state in 8..11"]
 section = "Talking to the builders (2)"
 
+[[talk.rules]]
+when = ["state in 28..29"]
+section = "Talking to the builders (3)"
+
+[[talk.rules]]
+when = ["state=30"]
+section = "Talking to Zuma or the builders"
+marks = { "Interesting. Maybe there was some sort of connection between Ranul and this place after all." = ["set_state:31"] }
+
+[[talk.rules]]
+when = ["state in 31..35"]
+section = "Talking to the builders again (2)"
+
+[[talk.rules]]
+when = ["complete"]
+section = "Talking to the builders (4)"
+
 # The three camps built (12; later chapters' builders' lines take over from theirs).
 [[talk.rules]]
-when = ["state>=12"]
+when = ["state in 12..27"]
 section = "Talking to the builders after setting up all three camps"
 
 # The quest's Sulphur Nagua by the outflow spring (Quest Helper 1453,3129; it shows only at 2): every player who
@@ -474,6 +533,15 @@ section = "Talking to Eyatlalli with the items"
 from = "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat."
 then = ["hook:pm_ritual_placed"]
 after = [{ if = ["state=27"], do = ["set_state:28"] }]
+
+[[talk.rules]]
+when = ["state=31"]
+section = "Talking to Eyatlalli after defeating the moons"
+then = ["complete"]
+
+[[talk.rules]]
+when = ["complete"]
+section = "Talking to Eyatlalli"
 
 [talk.conditions]
 "If the player lost the lizard tail:" = "!carries_all:after_scales"
