@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.invs
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.perilousmoon.PerilousMoons
 import org.rsmod.content.quests.perilousmoon.PerilousMoons.Companion.PERILOUS_MOONS
@@ -154,6 +155,46 @@ class PerilousMoonsTalismansPlaythroughTest {
     }
 
     @Test
+    fun GameTestState.`perilous moons a swap closed at any page is whole, never half`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(PERILOUS_MOONS, PerilousMoons::class, TempSpawnsScript::class) {
+                campsBuilt()
+                // Nahta's talk has 12 pages up to its last menu; the swap is all or nothing at each.
+                standAt(NAHTA.translate(1, 0), teleport = true)
+                for (page in 1..NAHTA_PAGES) {
+                    forceState(PerilousMoons.NAHTA)
+                    server("plain talismans only, before page $page") { holdOnly(it, PLAIN) }
+                    talkAndClose(NAHTA_NPC, closeAfter = page, options = listOf("Actually, I've been sent by Attala."), at = NAHTA)
+                    server("Nahta closed at page $page") {
+                        whole(it, PerilousMoons.NAHTA, PLAIN, PerilousMoons.BLACKSMITH, ENCHANTED)
+                    }
+                    relogHere()
+                    server("Nahta closed at page $page, after a relog") {
+                        whole(it, PerilousMoons.NAHTA, PLAIN, PerilousMoons.BLACKSMITH, ENCHANTED)
+                    }
+                }
+                expectState(PerilousMoons.BLACKSMITH)
+                // The blacksmith's talk has 14 pages.
+                standAt(SMITH.translate(0, -1), teleport = true)
+                for (page in 1..SMITH_PAGES) {
+                    forceState(PerilousMoons.BLACKSMITH)
+                    server("enchanted talismans only, before page $page") { holdOnly(it, ENCHANTED) }
+                    talkAndClose(SMITH_NPC, closeAfter = page, options = SMITH_OPTIONS, at = SMITH)
+                    server("the blacksmith closed at page $page") {
+                        whole(it, PerilousMoons.BLACKSMITH, ENCHANTED, PerilousMoons.SEARCH, INFUSED)
+                    }
+                    relogHere()
+                    server("the blacksmith closed at page $page, after a relog") {
+                        whole(it, PerilousMoons.BLACKSMITH, ENCHANTED, PerilousMoons.SEARCH, INFUSED)
+                    }
+                }
+                expectState(PerilousMoons.SEARCH)
+            }
+        )
+    }
+
+    @Test
     fun GameTestState.`perilous moons nahta and the blacksmith give nothing outside the talismans' stages`() {
         PlaythroughMode.strict = true
         runPlaythrough(
@@ -162,10 +203,13 @@ class PerilousMoonsTalismansPlaythroughTest {
                 give("water_talisman")
                 standAt(NAHTA.translate(1, 0), teleport = true)
                 npcOp(NAHTA_NPC, "Talk-to", at = NAHTA, expectDialogue = false)
+                // As before the quest: the engine's answer to an op nothing handles.
+                expectMessage("Nothing interesting happens.")
                 expectState(0)
                 for (obj in ENCHANTED) expectNotCarrying(obj)
                 standAt(SMITH.translate(0, -1), teleport = true)
                 npcOp(SMITH_NPC, "Talk-to", at = SMITH, expectDialogue = false)
+                expectMessage("Nothing interesting happens.")
                 expectState(0)
                 for (obj in INFUSED) expectNotCarrying(obj)
                 expectCarrying("earth_talisman")
@@ -222,6 +266,25 @@ class PerilousMoonsTalismansPlaythroughTest {
         check(free == leave) { "free $free, want $leave" }
     }
 
+    /** All six talismans out of the inventory and bank, then one of each of [names] in the inventory. */
+    private fun GameTestState.holdOnly(player: Player, names: List<String>) {
+        val all = (PLAIN + ENCHANTED + INFUSED).map { objType(it).id }.toSet()
+        for (inv in listOf(player.inv, bankOf(player))) {
+            for (slot in inv.objs.indices) if (inv.objs[slot]?.id in all) inv[slot] = null
+        }
+        for (name in names) player.inv[player.inv.objs.indexOfFirst { it == null }] = InvObj(objType(name), 1)
+    }
+
+    /** Either still [before] with one of each of [had] and none of [got], or [after] with the reverse: never a half. */
+    private fun GameTestState.whole(player: Player, before: Int, had: List<String>, after: Int, got: List<String>) {
+        val state = player.questState(PERILOUS_MOONS)
+        fun held(names: List<String>) = names.map { player.inv.count(objType(it)) }
+        val ok =
+            (state == before && held(had).all { it == 1 } && held(got).all { it == 0 }) ||
+                (state == after && held(had).all { it == 0 } && held(got).all { it == 1 })
+        check(ok) { "state $state, $had ${held(had)}, $got ${held(got)}" }
+    }
+
     private fun GameTestState.counts(player: Player, names: List<String>, inv: Int, bank: Int) {
         for (name in names) {
             val type = objType(name)
@@ -242,6 +305,10 @@ class PerilousMoonsTalismansPlaythroughTest {
         val INSCRIPTION = listOf("What does the inscription say?", "What do we do now?")
         val NAHTA_OPTIONS = listOf("Actually, I've been sent by Attala.", "Okay, thanks for the help.")
         val SMITH_OPTIONS = listOf("I need your help with these talismans.", "Can you help?")
+        /** "Talking to Nahta" up to its last menu, and "Talking to the blacksmith" up to "Now, get out!". */
+        const val NAHTA_PAGES = 12
+        const val SMITH_PAGES = 14
+        val PLAIN = listOf("earth_talisman", "water_talisman")
         val ENCHANTED = listOf("enchanted_earth_talisman", "enchanted_water_talisman")
         val INFUSED = listOf("infused_earth_talisman", "infused_water_talisman")
 

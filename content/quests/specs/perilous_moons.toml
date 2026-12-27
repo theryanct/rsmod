@@ -238,8 +238,9 @@ section = "Talking to Jessamine after talking to Attala about the infused talism
 "If the player has no inventory space:" = "!inv_space:2"
 
 # Nahta in the Runic Emporium (cam_torum_shop_magic, Quest Helper 1424,9568,1) and the blacksmith by the anvils
-# (cam_torum_shop_blacksmith, 1448,9584,1): their Talk-to is the quest's at its stages only; Trade (generic shops) is
-# theirs at every stage. Each swap is at the option (PmTalismans), so the "misplaced them" branch is the stage not
+# (cam_torum_shop_blacksmith, 1448,9584,1): their Talk-to is the quest's at its stages only, and outside them
+# "Nothing interesting happens." as before the quest (PerilousMoonsHooks); Trade (generic shops) is theirs at every
+# stage. Each swap is at the option (PmTalismans), so the "misplaced them" branch is the stage not
 # having moved. Lost enchanted (16) or infused (17) talismans are handed back, only the ones the player has nowhere and
 # only with room for them. Using a talisman on either runs the same talk ("Using a ... on ..." is that talk's opening
 # shortened). Simplified: the infusion is the blacksmith's box, not the cutscene; "Yes please." / "What do you have?"

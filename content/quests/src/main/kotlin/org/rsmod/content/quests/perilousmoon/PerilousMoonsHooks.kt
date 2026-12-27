@@ -2,8 +2,10 @@ package org.rsmod.content.quests.perilousmoon
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.script.onModifyNpcHit
@@ -49,6 +51,11 @@ class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList, 
             forwardBase(npcTypes, PmNpcs.jessamine_camtorum, PmNpcs.jessamine_vis)
             forwardBase(npcTypes, PmNpcs.jessamine_dungeon, PmNpcs.jessamine_vis)
             forwardBase(npcTypes, PmNpcs.builders_noplank, PmNpcs.builders_noplank_vis)
+            // Nahta and the blacksmith had no Talk-to before the quest: outside its stages theirs stays the engine's
+            // own answer to an op nothing handles.
+            for (shopkeeper in listOf(PmNpcs.nahta, PmNpcs.blacksmith)) {
+                default(npcTypes, shopkeeper) { mes(constants.dm_default, ChatType.Engine) }
+            }
         }
         onModifyNpcHit(PmNpcs.quest_nagua) { naguaHit(npc, hit) }
     }
@@ -75,8 +82,9 @@ class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList, 
         }
 
     /**
-     * The ritual items Eyatlalli has placed (each stage past its own) leave the inventory, one of each: the spec's marks
-     * move the stage at her lines, and this runs when her talk ends.
+     * The ritual items Eyatlalli has placed (each stage past its own) leave the inventory and the bank: the spec's marks
+     * move the stage at her lines, and this runs when any talk with her ends, so one closed, logged out of or died in
+     * after a mark is made good by the next. Every copy goes: the three serve nothing else, before or after the quest.
      */
     private fun ProtectedAccess.ritualPlaced() {
         val state = player.questState(PerilousMoons.PERILOUS_MOONS)
@@ -87,7 +95,9 @@ class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList, 
                 PerilousMoons.PASTE_PLACED to PmObjs.paste,
             )
         for ((placed, obj) in placedAt) {
-            if (state >= placed && invTotal(inv, obj) > 0) invDel(inv, obj, 1)
+            if (state < placed) continue
+            invTotal(inv, obj).takeIf { it > 0 }?.let { invDel(inv, obj, it) }
+            invTotal(bank, obj).takeIf { it > 0 }?.let { invDel(bank, obj, it) }
         }
     }
 

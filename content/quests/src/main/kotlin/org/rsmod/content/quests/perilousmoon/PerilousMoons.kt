@@ -111,6 +111,8 @@ internal object PmNpcs : NpcReferences() {
     val zuma_dungeon = find("pmoon_zuma_dungeon")
     val builders_noplank = find("pmoon_digsite_workers_noplank")
     val builders_noplank_vis = find("pmoon_digsite_workers_noplank_vis")
+    val nahta = find("cam_torum_shop_magic")
+    val blacksmith = find("cam_torum_shop_blacksmith")
 }
 
 internal object PmVarBits : VarBitReferences() {
