@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -19,8 +20,10 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Finale
 import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 
 /**
  * Dragon Slayer II's last two chapters played for real, strict (every live script), on the real map, no stage set past
@@ -52,6 +55,7 @@ class Ds2GrandShipPlaythroughTest {
     fun GameTestState.`dragon slayer ii chapter the grand ship`() {
         PlaythroughMode.strict = true
         check(StrictProblems.install()) { "script errors can't be noticed" }
+        var world: GameTestScope? = null
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
                 combat = true
@@ -59,7 +63,8 @@ class Ds2GrandShipPlaythroughTest {
                 byTorfinn()
                 expectState(Ds2Voyage.GRAND_SHIP)
                 timedRun("Part III's four: a relog mid-fight is a leave") {
-                    for (dragon in Ds2GrandShipTest.FOUR) fight(dragon)
+                    // All four at once on a single-combat deck: the one on the player is the one they can attack.
+                    server("Part III's four, the one on the player first each time") { _ -> fightFour(checkNotNull(world)) }
                 }
                 expectState(Ds2Battle.WAVE_ONE)
                 timedRun("the first wave: a relog mid-wave is a leave") {
@@ -72,8 +77,42 @@ class Ds2GrandShipPlaythroughTest {
                 expectState(Ds2Finale.READY)
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = DECK_RADIUS)
             }
-        )
+        ) {
+            world = this
+        }
     }
+
+    /**
+     * Part III's four (two blue, two green) as a player fights them on the single-combat deck: Attack on the dragon that
+     * is on them (the game refuses any other: "I'm already under attack."), else the nearest; each to its death, one
+     * [RealFight] (food never refilled).
+     */
+    private fun fightFour(scope: GameTestScope) {
+        val player = scope.player
+        // The kit's levels, as the waves' fight steps set them.
+        for ((stat, level) in Ds2WreckPlaythroughTest.GEAR.stats.levels) {
+            with(scope) {
+                player.setBaseLevel(stat, level)
+                player.setCurrentLevel(stat, level)
+            }
+        }
+        val fight = RealFight(scope, food = Ds2WreckPlaythroughTest.FOOD) { "PART-III ${player.coords}" }
+        repeat(Ds2GrandShipTest.FOUR.size) {
+            val left = deckDragons(scope)
+            check(left.isNotEmpty()) { "no dragon left on the deck after ${Ds2GrandShipTest.FOUR.size - it} kill(s)" }
+            val on = left.firstOrNull { it.uid.packed == player.vars[varps.aggressive_npc] }
+            val target = on ?: left.minBy { it.coords.chebyshevDistance(player.coords) }
+            println("DS2-CHAPTER part iii: ${target.type.internalName} at ${target.coords} (${if (on != null) "on the player" else "nearest"})")
+            fight.fight(target, maxTicks = DRAGON_TICKS)
+        }
+        println("DS2-CHAPTER part iii's four: ${fight.result}")
+    }
+
+    /** The grand ship's dragons alive on its deck. */
+    private fun deckDragons(scope: GameTestScope): List<Npc> =
+        scope.npcRepo.findAll(ZoneKey.from(DECK_MIDDLE), DECK_ZONES).filter {
+            it.isSlotAssigned && it.hitpoints > 0 && it.type.internalName in Ds2Battle.GRAND_SHIP_DRAGONS && Ds2Battle.onGrandShip(it.coords)
+        }.toList()
 
     /**
      * 200 to the end: Sir Tiffy's "The Final Fight Begins", Galvek fought to his death through his four phases; 205 by
@@ -194,6 +233,8 @@ class Ds2GrandShipPlaythroughTest {
         val DECK_MIDDLE = CoordGrid(1631, 5722, 2)
         /** His death and the kill's move to the grave, with room. */
         const val KILL_TICKS = 30
+        /** Zones round [DECK_MIDDLE] that hold the whole deck (x 1626-1636, z 5711-5732). */
+        const val DECK_ZONES = 2
         const val HEROES = 6
         /** A fight's last tile on the deck, wherever it ended. */
         const val DECK_RADIUS = 25
