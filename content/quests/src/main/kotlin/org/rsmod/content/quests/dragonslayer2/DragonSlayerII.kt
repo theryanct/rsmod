@@ -81,13 +81,15 @@ constructor(
     internal class MapFind(val loc: org.rsmod.game.type.loc.LocType, val pieces: List<MapPiece>)
 
     /**
-     * The release gate (manager 2026-12-13): the start is refused while this is off, until the
-     * Ungael key piece, the voyage and Galvek (PRs 4-6) make the quest completable. Tests flip it.
+     * The release gate (manager 2026-12-13): the start is refused while this is off. Open since the release
+     * (12-27): the Ungael key piece, the voyage and Galvek make the quest completable, and the whole quest
+     * (Ds2WholeQuestPlaythroughTest) plays it from its start. Tests that check the closed game turn it off and
+     * back on.
      *
      * Checklist before the flag flips: strict DS2 must pass with no strict_gate_baseline row.
      */
     public object Ds2Release {
-        @Volatile public var open: Boolean = false
+        @Volatile public var open: Boolean = true
     }
 
     public companion object {

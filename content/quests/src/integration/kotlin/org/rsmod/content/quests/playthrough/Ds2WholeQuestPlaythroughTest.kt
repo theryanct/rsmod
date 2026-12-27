@@ -136,7 +136,7 @@ class Ds2WholeQuestPlaythroughTest {
     @AfterEach
     fun resetMap() {
         Ds2FossilMap.testLayout = null
-        DragonSlayerII.Ds2Release.open = false
+        DragonSlayerII.Ds2Release.open = true
         PlaythroughMode.reset()
     }
 

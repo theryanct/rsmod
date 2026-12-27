@@ -42,7 +42,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 class Ds2MythsGuildTest {
     @AfterEach
     fun reset() {
-        DragonSlayerII.Ds2Release.open = false
+        DragonSlayerII.Ds2Release.open = true
         PlaythroughMode.reset()
     }
 

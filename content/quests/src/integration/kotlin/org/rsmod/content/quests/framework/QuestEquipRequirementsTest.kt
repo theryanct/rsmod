@@ -60,20 +60,24 @@ class QuestEquipRequirementsTest {
     fun GameTestState.`mythical cape stays locked while dragon slayer ii's release is closed`() = runBasicGameTest {
         QuestEquipRequirements.install()
         Ds2Release.open = false
-        withPlayerInit {
-            setMaxLevels(this)
-            setFeature(Feature.QuestGates, true)
-            val op = HeldEquipOp(cacheTypes.objs, EventBus())
-            val type = cacheTypes.objs.values.first { it.internalName == "mythical_cape" }
-            for (state in listOf(0, DragonSlayerII.ONEIROMANCER, DragonSlayerII.COMPLETE)) {
-                for (i in worn.indices) worn[i] = null
-                setQuestState(DRAGON_SLAYER_II, state)
-                inv[4] = InvObj(type)
-                val refused = op.equip(this, invSlot = 4, inventory = inv)
-                assertInstanceOf<HeldEquipResult.Fail.QuestRequirements>(refused, "state $state")
-                assertEquals(listOf(QuestEquipRequirements.DS2_MESSAGE), refused.messages)
-                assertEquals(InvObj(type), inv[4])
+        try {
+            withPlayerInit {
+                setMaxLevels(this)
+                setFeature(Feature.QuestGates, true)
+                val op = HeldEquipOp(cacheTypes.objs, EventBus())
+                val type = cacheTypes.objs.values.first { it.internalName == "mythical_cape" }
+                for (state in listOf(0, DragonSlayerII.ONEIROMANCER, DragonSlayerII.COMPLETE)) {
+                    for (i in worn.indices) worn[i] = null
+                    setQuestState(DRAGON_SLAYER_II, state)
+                    inv[4] = InvObj(type)
+                    val refused = op.equip(this, invSlot = 4, inventory = inv)
+                    assertInstanceOf<HeldEquipResult.Fail.QuestRequirements>(refused, "state $state")
+                    assertEquals(listOf(QuestEquipRequirements.DS2_MESSAGE), refused.messages)
+                    assertEquals(InvObj(type), inv[4])
+                }
             }
+        } finally {
+            Ds2Release.open = true
         }
     }
 
@@ -101,7 +105,7 @@ class QuestEquipRequirementsTest {
                 assertInstanceOf<HeldEquipResult.Success>(op.equip(this, invSlot = 4, inventory = inv))
             }
         } finally {
-            Ds2Release.open = false
+            Ds2Release.open = true
         }
     }
 

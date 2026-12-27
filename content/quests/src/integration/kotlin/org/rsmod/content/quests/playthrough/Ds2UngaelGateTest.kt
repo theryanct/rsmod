@@ -24,7 +24,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 class Ds2UngaelGateTest {
     @AfterEach
     fun reset() {
-        DragonSlayerII.Ds2Release.open = false
+        DragonSlayerII.Ds2Release.open = true
         PlaythroughMode.reset()
     }
 

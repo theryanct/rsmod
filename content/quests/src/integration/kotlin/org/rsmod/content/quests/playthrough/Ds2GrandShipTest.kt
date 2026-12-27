@@ -80,7 +80,7 @@ class Ds2GrandShipTest {
 
     @AfterEach
     fun reset() {
-        DragonSlayerII.Ds2Release.open = false
+        DragonSlayerII.Ds2Release.open = true
         PlaythroughMode.reset()
         StrictProblems.uninstall()
         // The test's own hold on its finished world (its npc and player lists): nothing keeps it after the case.

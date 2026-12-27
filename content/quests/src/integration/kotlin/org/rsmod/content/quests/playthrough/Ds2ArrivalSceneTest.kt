@@ -49,7 +49,7 @@ class Ds2ArrivalSceneTest {
 
     @AfterEach
     fun reset() {
-        DragonSlayerII.Ds2Release.open = false
+        DragonSlayerII.Ds2Release.open = true
         PlaythroughMode.reset()
         StrictProblems.uninstall()
     }
