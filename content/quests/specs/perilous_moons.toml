@@ -41,7 +41,7 @@ refuse = "Talking to Zuma or Attala"
 # stays at 4 and plays again in full (nothing is given in it), one closed after it is past the gates.
 # Chapter 4 (5 -> 10): in Cam Torum (their camtorum forms, 5-7) each has a talk of their own; in the Neypotzli
 # antechamber (their dungeon forms, 8 on) the murals go Attala, then Zuma (pmoon_murals_inspected 1, 2; Quest Helper),
-# then Jessamine. Each mural line is set at the talk's last line, so a chat closed before it plays again.
+# then Jessamine. Each mural var is set when the talk ends, so a chat closed before its end plays again.
 [[talk]]
 npcs = ["pmoon_attala_vis"]
 
@@ -66,7 +66,7 @@ section = "Talking to Attala"
 [[talk.rules]]
 when = ["state=8", "var:pmoon_murals_inspected=0"]
 section = "Talking to Attala (2)"
-marks = { "Now where is that fool priest?" = ["set_var:pmoon_murals_inspected=1"] }
+then = ["set_var:pmoon_murals_inspected=1"]
 
 [[talk.rules]]
 when = ["state=8"]
@@ -111,7 +111,7 @@ section = "Talking to Zuma before talking to Attala"
 [[talk.rules]]
 when = ["state=8", "var:pmoon_murals_inspected=1"]
 section = "Talking to Zuma (2)"
-marks = { "Alright, calm down, both of you. Let's go see what the actual archaeologist has to say." = ["set_var:pmoon_murals_inspected=2"] }
+then = ["set_var:pmoon_murals_inspected=2"]
 
 [[talk.rules]]
 when = ["state=8"]
