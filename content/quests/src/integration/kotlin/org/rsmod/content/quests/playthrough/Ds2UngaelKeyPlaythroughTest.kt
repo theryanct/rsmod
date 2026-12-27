@@ -141,7 +141,7 @@ class Ds2UngaelKeyPlaythroughTest {
             for ((name, value) in listOf("ds2" to DragonSlayerII.KEYS, "ds2_frem" to Ds2Ungael.TALKED)) {
                 VarPlayerIntMapSetter.set(other, cacheTypes.varbits.values.first { it.internalName == name }, value)
             }
-            other.setBaseLevel(stats.hitpoints, FIGHTER_HP)
+            other.setBaseLevel(stats.hitpoints, BASE_HP)
             other.setCurrentLevel(stats.hitpoints, FIGHTER_HP)
             val info = findLocs(VorkathStrictRouteTest.CHUNKS_AT).first { locTypes[it].internalName == VorkathStrictRouteTest.CHUNKS }
             other.opLoc1(BoundLocInfo(info, locTypes[info]))
@@ -158,7 +158,9 @@ class Ds2UngaelKeyPlaythroughTest {
         /** Ungael's lab: the cave entrance (3x3) and the way out inside (3x2), their south-west tiles in the map. */
         val LAB_ENTRANCE_AT = CoordGrid(2248, 4077, 0)
         val LAB_EXIT_AT = CoordGrid(2257, 10481, 0)
-        /** The other player's Hitpoints, boosted: the quest's Vorkath's few ticks on them can't kill. */
+        /** The other player's base Hitpoints: a real level, no more than 99. */
+        const val BASE_HP = 99
+        /** The other player's current Hitpoints, a boost over [BASE_HP]: the quest's Vorkath's few ticks on them can't kill. */
         const val FIGHTER_HP = 250
         const val GONE_TICKS = 30
         /** Where the other player goes once done: off the island (Rellekka's docks), clear of the main player's way. */
