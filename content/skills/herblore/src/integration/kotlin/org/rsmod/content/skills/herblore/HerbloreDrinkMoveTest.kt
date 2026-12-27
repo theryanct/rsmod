@@ -16,6 +16,9 @@ import org.rsmod.map.CoordGrid
 /**
  * A dose and a walk click: drinking leaves the player free to walk at once (only the 3 ticks between doses are a
  * potion's), so a move click sent right after a drink is kept, as after a bite of food.
+ *
+ * Only the first case goes red with the old one-tick delay after a dose. The other two pass either way: they guard the
+ * walk under way and the 3 ticks between doses.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class HerbloreDrinkMoveTest {

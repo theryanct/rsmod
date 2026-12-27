@@ -136,9 +136,9 @@ class Ds2GrandShipPlaythroughTest {
                 scope.advance()
                 dragon = deckDragons(scope).firstOrNull { it.type.internalName == name }
             }
-            checkNotNull(dragon) { "no $name on the deck in $KILL_TICKS ticks; ${fireballs.story()}" }
-            println("DS2-CHAPTER wave: $name at ${dragon.coords}")
-            fight.fight(dragon, maxTicks = DRAGON_TICKS)
+            val found = checkNotNull(dragon) { "no $name on the deck in $KILL_TICKS ticks; ${fireballs.story()}" }
+            println("DS2-CHAPTER wave: $name at ${found.coords}")
+            fight.fight(found, maxTicks = DRAGON_TICKS)
         }
         var t = 0
         while (player.questState(DRAGON_SLAYER_II) != next && t++ < KILL_TICKS) {
@@ -153,51 +153,61 @@ class Ds2GrandShipPlaythroughTest {
 
     /**
      * Galvek's fireballs as a player meets them (QuestHazards, the spec's galvek_fireball): while one falls within a tile of
-     * the player, a move click to the nearest deck tile two off every falling one, no other click until there; and the
-     * check that none landed on the player's tile (the hazard lands in the world's tick, before the player moves).
+     * the player, a move click to the nearest deck tile two off every falling one, and no Attack click until every
+     * fireball it stepped from has landed (an Attack sooner walks the player back beside it). The check that none landed
+     * on the player's tile or beside it (the hazard lands in the world's tick, before the player moves).
      */
     private class Fireballs(private val scope: GameTestScope, private val deck: Set<CoordGrid>) {
         private var steps = 0
         private var dodged = 0
+        private var onTile = 0
+        private var beside = 0
         private var stuck = 0
         private var stepTo: CoordGrid? = null
-        private var stepTicks = 0
+        /** The fireballs falling as the player stepped off: no Attack until they are all down. */
+        private var waitFor: List<CoordGrid> = emptyList()
         private var falling: List<CoordGrid> = emptyList()
         private var lastTile: CoordGrid? = null
 
-        fun story(): String = "fireballs thrown ${QuestHazards.live?.thrown}, stepped off $steps, landed off the player $dodged, no tile $stuck"
+        fun story(): String =
+            "fireballs thrown ${QuestHazards.live?.thrown}, stepped off $steps, landed clear $dodged, " +
+                "115 on the tile $onTile, 57 beside $beside, no tile $stuck"
 
-        /** True while a step is under way: it holds up the Attack click (and RealFight's own) this tick. */
+        /** True while a step or its wait is under way: it holds up the Attack click this tick. */
         fun react(): Boolean {
             val p = scope.player
             val now = checkNotNull(QuestHazards.live) { "no quest hazards running" }.fallingAt(p)
             for (at in falling.filter { it !in now }) {
-                check(lastTile != at) { "a fireball landed on the player at $at; ${story()}" }
-                dodged++
+                when (lastTile?.chebyshevDistance(at)) {
+                    0 -> onTile++
+                    1 -> beside++
+                    else -> dodged++
+                }
+                check(onTile == 0 && beside == 0) { "a fireball landed at $at with the player at $lastTile; ${story()}" }
             }
             falling = now
             lastTile = p.coords
+            waitFor = waitFor.filter { it in now }
+            if (waitFor.isEmpty()) stepTo = null
+            if (now.none { it.chebyshevDistance(p.coords) <= 1 }) return stepTo != null
+            // On the way already, to a tile still clear of every falling one: no new click.
             val going = stepTo
-            if (going != null) {
-                if (p.coords != going && ++stepTicks <= STEP_TICKS) return true
-                stepTo = null
+            if (going != null && now.all { it.chebyshevDistance(going) >= 2 }) {
+                waitFor = now
+                return true
             }
-            if (now.none { it.chebyshevDistance(p.coords) <= 1 }) return false
             val out = deck.filter { t -> now.all { it.chebyshevDistance(t) >= 2 } }.minByOrNull { it.chebyshevDistance(p.coords) }
             if (out == null) {
                 stuck++
                 return false
             }
-            with(scope) { p.moveGameClick(out) }
-            stepTo = out
-            stepTicks = 0
-            steps++
+            if (out != stepTo) {
+                with(scope) { p.moveGameClick(out) }
+                stepTo = out
+                steps++
+            }
+            waitFor = now
             return true
-        }
-
-        private companion object {
-            /** A step's most ticks: two tiles walking, with room. */
-            const val STEP_TICKS = 4
         }
     }
 
