@@ -281,19 +281,19 @@ class Ds2GrandShipTest {
                     check(names(own(player)) == FOUR) { "after the relog: ${names(own(player))}" }
                     check(player.questState(DRAGON_SLAYER_II) == Ds2Voyage.GRAND_SHIP) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
                 }
-                server("all four (green first this time, the last two in one tick): 190 once, the black dragon alone") { player ->
+                server("all four (green first this time, the last two in one tick): 190, then 191 once, the black dragon alone") { player ->
                     val scope = checkNotNull(world)
                     val four = own(player).sortedBy { if (it.type.internalName == GREEN) 0 else 1 }
                     kill(scope, player, four.take(2))
                     check(player.questState(DRAGON_SLAYER_II) == Ds2Voyage.GRAND_SHIP) { "stage after two" }
                     kill(scope, player, four.drop(2))
                     hold(scope, player)
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)} after four" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)} after four" }
                     check(names(own(player)) == listOf(BLACK)) { "the first wave: ${names(own(player))}" }
                     kill(scope, player, own(player))
                     hold(scope, player)
                     check(names(own(player)) == listOf(STEEL)) { "after the black: ${names(own(player))}" }
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
                 }
                 server("a death halfway through the wave: its dragons gone") { player ->
                     val scope = checkNotNull(world)
@@ -307,7 +307,7 @@ class Ds2GrandShipTest {
                 server("Torfinn back: the wave from its start; the black dragon killed") { player ->
                     val scope = checkNotNull(world)
                     hold(scope, player)
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
                     check(names(own(player)) == listOf(BLACK)) { "the wave's start: ${names(own(player))}" }
                     kill(scope, player, own(player))
                     hold(scope, player)
@@ -317,7 +317,7 @@ class Ds2GrandShipTest {
                 server("a relog mid-wave: no progress, the black dragon's kill forgotten, the wave from its start") { player ->
                     val scope = checkNotNull(world)
                     hold(scope, player)
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)} after the relog" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)} after the relog" }
                     check(names(own(player)) == listOf(BLACK)) { "after the relog: ${names(own(player))}" }
                 }
                 server("a teleport off the deck mid-wave ends the fight: its dragons gone, no tick job left") { player ->
@@ -331,7 +331,7 @@ class Ds2GrandShipTest {
                     check(own(player).isEmpty()) { "left on the deck after a teleport: ${names(own(player))}" }
                     check(!battle().watched(player)) { "still watched off the deck" }
                     check(ticks.size == before - FIGHT_JOBS) { "quest ticks after the teleport: ${ticks.size}, before: $before" }
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)} after the teleport" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)} after the teleport" }
                 }
                 toTorfinn()
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
@@ -660,7 +660,7 @@ class Ds2GrandShipTest {
                     val before = ticks.size
                     kill(scope, player, own(player))
                     hold(scope, player)
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
                     check(names(own(player)) == listOf(BLACK)) { "the first wave: ${names(own(player))}" }
                     check(ticks.size == before - FOUR.size + 1) { "quest ticks with the black dragon: ${ticks.size}, before: $before" }
                     waitThrown(scope, player)
@@ -1159,7 +1159,8 @@ class Ds2GrandShipTest {
         } else {
             standAt(LANDING, teleport = true)
         }
-        expectState(stage)
+        // Torfinn starts the fight at the checkpoint after the four (190): the first wave under way, 191 (Ds2Battle.startFight).
+        expectState(if (byTorfinn && stage == Ds2Battle.WAVE_ONE) Ds2Battle.WAVE_ONE_FIGHTING else stage)
     }
 
     private fun PlaythroughBuilder.toTorfinn() {

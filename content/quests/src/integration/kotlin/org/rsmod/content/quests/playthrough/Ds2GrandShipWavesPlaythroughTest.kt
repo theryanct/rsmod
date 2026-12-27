@@ -76,7 +76,7 @@ class Ds2GrandShipWavesPlaythroughTest {
                     // All four at once on a single-combat deck: the one on the player is the one they can attack.
                     server("Part III's four, the one on the player first each time") { _ -> fightFour(checkNotNull(world), flags) }
                 }
-                expectState(Ds2Battle.WAVE_ONE)
+                expectState(Ds2Battle.WAVE_ONE_FIGHTING)
                 timedRun("the first wave: a relog mid-wave is a leave") {
                     server("the first wave, off each fireball's tile") { _ ->
                         fightWave(checkNotNull(world), flags, deck, vortex, REACH, WAVE_ONE, Ds2Battle.WAVE_TWO, brews = null, boost = RANGING)
@@ -126,7 +126,7 @@ class Ds2GrandShipWavesPlaythroughTest {
                 timedRun("Part III's four after the closed chats") {
                     server("Part III's four, the one on the player first each time") { _ -> fightFour(checkNotNull(world), flags) }
                 }
-                expectState(Ds2Battle.WAVE_ONE)
+                expectState(Ds2Battle.WAVE_ONE_FIGHTING)
             }
         ) {
             world = this

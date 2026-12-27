@@ -560,6 +560,8 @@ class Ds2WholeQuestPlaythroughTest {
                         expectState(ship.kill)
                         expectMessage(ship.killed)
                     }
+                    // Past the third ship, at the grand ship's rope (Quest Helper getToMainShip): 184 before climbing it.
+                    if (step.index == Ds2Battle.GATE_STEPS.last()) expectState(Ds2Battle.AT_GRAND_SHIP)
                     wreckCrossing(step)
                     expectNear(step.land, radius = 0, walkable = true)
                 }
@@ -588,7 +590,7 @@ class Ds2WholeQuestPlaythroughTest {
                 timedRun("Part III's four: a relog mid-fight is a leave") {
                     server("Part III's four, the one on the player first each time") { _ -> Ds2GrandShipPlaythroughTest.fightFour(checkNotNull(world), flags) }
                 }
-                expectState(Ds2Battle.WAVE_ONE)
+                expectState(Ds2Battle.WAVE_ONE_FIGHTING)
                 timedRun("the first wave: a relog mid-wave is a leave") {
                     server("the first wave, off each fireball's tile") { _ ->
                         Ds2GrandShipPlaythroughTest.fightWave(checkNotNull(world), flags, deck, vortex, Ds2GrandShipPlaythroughTest.REACH,

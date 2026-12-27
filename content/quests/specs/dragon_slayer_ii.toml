@@ -1912,6 +1912,18 @@ op = "Escape"
 when = ["state in 180..199"]
 then = ["hook:wreck_escape"]
 
+# The debris by the grand ship's rope (ds2_battle_entry, 1635,5710,2): the cache shows its Escape form at 191-200 (Climb up
+# to 190, no ops from 201). The Wiki doesn't say what it does; ours is the battle's other Escapes' (Brundt's, the
+# leaders'): a confirmation, Torfinn's dock, the stage kept. Not bound: the Climb form (0-190), "Nothing interesting
+# happens." (a known gap).
+[[interact]]
+loc = "ds2_battle_entry_escape"
+op = "Escape"
+
+[[interact.rules]]
+when = ["state in 191..200"]
+then = ["hook:wreck_escape"]
+
 [[talk]]
 npcs = ["ds2_battle_brundt"]
 
@@ -2199,7 +2211,9 @@ do = ["set_state:183", "mes:You have slain the brutal green dragon."]
 # Part III (185, Quest Helper kill2Blue2Green): two green and two blue dragons on the grand ship's deck, each the
 # player's own (owner_only) and going for them once near (aggro_range: authored, the Wiki's "aggressive"). Their tiles
 # are a column of the deck clear of the landing, Sir Tiffy and Galvek's traps (proven on the map, 12-26). The last of
-# the four killed moves the stage on and sends the first wave's first dragon.
+# the four killed moves the stage to the checkpoint (190, Wiki "There is a checkpoint after killing these four dragons");
+# the first wave's start (Ds2Battle.startFight, on the deck only) moves it to 191 and its round sends the first dragon,
+# the one sender of it, as a return to the deck at 190 does.
 [[spawns]]
 key = "ds2_gs_green_1"
 npc = "ds2_green_dragon"
@@ -2235,14 +2249,14 @@ owner_only = true
 [[kills]]
 npc = "ds2_green_dragon"
 when = ["state in 185..189", "killed:ds2_gs_green_1", "killed:ds2_gs_green_2", "killed:ds2_gs_blue_1", "killed:ds2_gs_blue_2"]
-do = ["set_state:190", "spawn:ds2_gs_black"]
+do = ["set_state:190"]
 
 [[kills]]
 npc = "ds2_blue_dragon"
 when = ["state in 185..189", "killed:ds2_gs_green_1", "killed:ds2_gs_green_2", "killed:ds2_gs_blue_1", "killed:ds2_gs_blue_2"]
-do = ["set_state:190", "spawn:ds2_gs_black"]
+do = ["set_state:190"]
 
-# The first wave (190, Quest Helper killBlackSteelBrutalRedDragon): a black, a steel and a brutal red dragon, one at a
+# The first wave (190 its checkpoint, 191 under way; Quest Helper killBlackSteelBrutalRedDragon): a black, a steel and a brutal red dragon, one at a
 # time on the middle of the deck; each kill sends the next, the last moves the stage to the second wave (195) and sends
 # its first. The steel and brutal red dragons fight from range on the boss template (content/bosses/specs).
 [[spawns]]

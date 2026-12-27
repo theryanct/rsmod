@@ -136,10 +136,10 @@ class Ds2GrandShipPlaythroughTest {
                 fight.fight(target, maxTicks = DRAGON_TICKS)
             }
             println("DS2-CHAPTER part iii's four: ${fight.result}; ${foodLeft(scope)} ${WAVE_GEAR.food} left")
-            // A fight ends as the last one's health reaches 0; its kill (the stage, the black dragon) comes with its death a
-            // few ticks on, and a server step doesn't tick by itself.
+            // A fight ends as the last one's health reaches 0; its kill (the checkpoint, 190) comes with its death a few ticks
+            // on, and the first wave's start (191, the black dragon) the cycle after it; a server step doesn't tick by itself.
             var t = 0
-            while (player.questState(DRAGON_SLAYER_II) != Ds2Battle.WAVE_ONE && t++ < KILL_TICKS) scope.advance()
+            while (player.questState(DRAGON_SLAYER_II) != Ds2Battle.WAVE_ONE_FIGHTING && t++ < KILL_TICKS) scope.advance()
         }
 
         /**
