@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossTravel
 import org.rsmod.content.bosses.vorkath.VorkathQuestWakeEvent
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FORGE
@@ -30,8 +31,11 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
+import org.rsmod.content.quests.fremenniktrials.fremennikName
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -117,6 +121,29 @@ constructor(
         val chests = listOf(Ds2UngaelLocs.chest_closed, Ds2UngaelLocs.chest_open).count { bindFirstOp(it) { searchChest() } }
         check(chests > 0) { "DS2: no Ungael chest loc has an op" }
         BossEntryOverrides[VORKATH_ARENA] = { enterCrater() }
+        BossTravel.setRefusal(VORKATH_ARENA) { player, to -> torfinnRefusal(player, to) }
+    }
+
+    /* The gate: Wiki Vorkath/Strategies, "Completion of Dragon Slayer II for access to Ungael". */
+
+    /**
+     * Once the release is open, Ungael is for players who completed the quest, and for the quest's own visit (Brundt's
+     * word to the key piece: the fight, then the laboratory past him). Before it opens, everyone goes as before.
+     */
+    private fun gated(p: Player): Boolean {
+        if (!DragonSlayerII.Ds2Release.open) return false
+        val ds2 = p.questState(DRAGON_SLAYER_II)
+        if (ds2 >= DragonSlayerII.COMPLETE) return false
+        return !(ds2 in KEYS until FORGE && p.vars[Ds2UngaelVarBits.frem] >= TALKED)
+    }
+
+    /**
+     * Torfinn's trip to Ungael, for a gated player: his Wiki lines from before the quest (Transcript:Torfinn, "Before The
+     * Fremennik Trials" / "After The Fremennik Trials but before Dragon Slayer II"). The way back is never refused.
+     */
+    private fun torfinnRefusal(p: Player, to: CoordGrid): String? {
+        if (to != ARRIVAL || !gated(p)) return null
+        return if (p.isQuestComplete(FREMENNIK_TRIALS)) "Good day to you, ${p.fremennikName}." else "Watch yourself, outerlander."
     }
 
     /* The crater */
@@ -131,6 +158,10 @@ constructor(
      */
     private fun ProtectedAccess.enterCrater(): Boolean {
         val inside = players.filter { it !== player && BossArenas.inside(VORKATH_ARENA, it.coords) }
+        if (gated(player)) {
+            mes(CRATER_GATED)
+            return true
+        }
         if (!fightsForQuest(player)) {
             if (inside.none(::fightsForQuest)) return false
             mes(CRATER_TAKEN)
@@ -311,6 +342,8 @@ constructor(
         const val VORKATH_ARENA = "vorkath"
         /** Authored (not Wiki: the crater is an instance there): another player is fighting inside. */
         const val CRATER_TAKEN = "Someone is already fighting in the crater. Wait until they leave."
+        /** Authored (not Wiki: there nobody reaches Ungael before the quest): the ice chunks, gated. */
+        const val CRATER_GATED = "You need to have completed Dragon Slayer II to climb over the ice chunks."
         /** Wiki Torfinn's Ungael pins (2278,4034); the exact tile is authored. */
         val ARRIVAL: CoordGrid = CoordGrid(2278, 4034, 0)
         /** Wiki Torfinn's Rellekka pin (2641,3697); the exact tile is authored. */

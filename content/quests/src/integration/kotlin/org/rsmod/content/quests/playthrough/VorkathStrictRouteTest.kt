@@ -91,6 +91,8 @@ class VorkathStrictRouteTest {
                     player.setBossDifficulty(BossDifficulty.Normal)
                     player.setBossAutoPrayer(false)
                 }
+                // The Wiki's gate (Ds2Ungael.gated, once the release is open): a player who completed the quest.
+                setVarbit(QUEST, DS2_COMPLETE)
                 standAt(RELLEKKA, teleport = true)
                 toUngael()
                 // Strategies: "Maintain at least a super antifire potion"; drunk before the chunks (six minutes).
@@ -172,6 +174,7 @@ class VorkathStrictRouteTest {
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, VorkathMultiwayScript::class) {
                 setVarp("option_nodef", 1)
                 with(KIT) { pack() }
+                setVarbit(QUEST, DS2_COMPLETE)
                 standAt(RELLEKKA, teleport = true)
                 toUngael()
                 climbIn()
@@ -294,7 +297,7 @@ class VorkathStrictRouteTest {
                     val op3 = OpInterceptors.npc(player, torfinn, InteractionOp.Op3)?.auditName
                     check(op3 == TRAVEL) { "docks, frem ${Ds2Ungael.DEFEATED}: op3 is $op3, not the travel's" }
                 }
-                setVarbit(QUEST, 0)
+                setVarbit(QUEST, DS2_COMPLETE)
                 setVarbit(FREM, 0)
                 toUngael()
                 worldNpc("torfinn_ungael", UNGAEL)

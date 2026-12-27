@@ -8,7 +8,10 @@
 # - "Until the spawn is killed/explodes, Vorkath is immune to damage"; in the acid phase "a flat 50% damage reduction"
 #   (his hit_hook, vorkath_hits). The infobox: immune to thralls and recoil (the hook too), poison and venom.
 # - The dragonfire bomb lands on "the player's position when it was fired" (vorkath_bomb).
-# The Dragon Slayer II gate is left out until the quest opens (requires.quest returns with it). The quest's own Vorkath
+# The Dragon Slayer II gate (Wiki Vorkath/Strategies: "Completion of Dragon Slayer II for access to Ungael") is the
+# quest's (content/quests Ds2Ungael): once its release is open, the ice chunks and Torfinn's trip refuse a player who
+# hasn't completed it, except the quest's own visit (Brundt's word to the key piece); before, everyone goes. It is not
+# requires.quest here: that would also shut the quest's own players out of the laboratory past him. The quest's own Vorkath
 # (vorkath_quest, specs/vorkath_quest.toml) is fought in this crater: the quest claims the chunks first (content/quests
 # Ds2Ungael), one fight inside at a time. Estimates are in the comments, each beside the Wiki's words.
 # His head on the 50th kill is his script's (vorkath/VorkathHead.kt; the 1/50 drop is his table's).
@@ -245,7 +248,8 @@ op = "Climb-over"
 land = [2272, 4076, 0]
 out = [2272, 4078, 0]
 
-# Until Dragon Slayer II opens, the way to him is for every player, with no fee and no quest value written. Its numbers
+# The way to him, with no fee and no quest value written: for every player until Dragon Slayer II opens, then for those
+# who completed it (the quest's refusal on the trip to Ungael, BossTravel.setRefusal; the way back never). Its numbers
 # are the quest's own (content/quests dragonslayer2, Ds2Ungael's ds2_frem TALKED 10, ARRIVAL 2278,4034 and RELLEKKA
 # 2641,3696, with DragonSlayerII's ds2 KEYS 125 and FORGE 130), kept equal by VorkathStrictRouteTest.
 

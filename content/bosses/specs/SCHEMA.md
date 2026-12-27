@@ -230,6 +230,8 @@ Each row is a claim on the option (OpInterceptors): nothing is bound to the npc 
 | `unless` | [table] | Varbit ranges (as `refuse`'s, without `message`): while every one holds the row yields, and the option is whatever else binds it (a quest that still wants the npc). Each varbit must exist (boot fails otherwise). |
 | `unless_also` | [table] | Opt-in, needs `unless`: a second set of ranges, for a quest that wants the npc in two stretches. While every one of these holds the row yields too. Checked as `unless`'s ranges are. |
 
+Not a spec key: content code may set one refusal per boss (`BossTravel.setRefusal(key) { player, to -> line or null }`). A row that doesn't yield asks it first; a line is said instead of the trip (the npc speaks it, a loc row's is a game message), null goes on as before. Dragon Slayer II: Torfinn's trip to Ungael once the quest's release is open (a flag the spec can't read).
+
 ## `[top_damage_reward]` (person; a boss whose players share a reward by damage: the Gemstone Crab)
 | key | type | meaning |
 |---|---|---|
