@@ -29,6 +29,8 @@ class LegendsQuestPlaythroughTest {
     fun GameTestState.`legends quest - start to finish`() =
         runPlaythrough(
             playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class, DoorScript::class) {
+                // Nezikchened's three fights are fought for real (fightToDeath), with the prayer tab.
+                combat = true
                 for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
                     completeOtherQuest(quest)
                 }
@@ -230,18 +232,29 @@ class LegendsQuestPlaythroughTest {
                 expectCarrying("book_of_binding")
                 expectState(LegendsQuest.PURE_WATER)
                 // Part C: the pure water parts the flames; the binding book draws out Nezikchened.
-                // In strict he hits back. An ordinary level for this quest, and Auto Retaliate off: the runner waits for
-                // an idle player, who would otherwise box him to the death first (runs 50479829329, 50480515229).
-                setLevel("hitpoints", 70)
+                // He is fought for real, three times. The Wiki's kit ("Weapon, armour, food and several prayer
+                // potions"): rune armour and a dragon longsword at 60 Attack, Strength and Defence, 70 Hitpoints, 43
+                // Prayer; sharks and prayer potions, all brought before the first fight. Auto Retaliate off: the runner
+                // waits for an idle player, who would otherwise box him first (runs 50479829329, 50480515229).
+                for ((stat, level) in KIT_LEVELS) setLevel(stat, level)
                 setVarp("option_nodef", 1)
+                for (piece in KIT_WORN) {
+                    give(piece)
+                    wear(piece)
+                }
+                roomFor(KIT_FOOD + KIT_POTIONS, "the fights' food and potions")
+                give("shark", KIT_FOOD)
+                give(PRAYER_DOSES.first(), KIT_POTIONS)
                 standAt(OUTSIDE_FLAMES, teleport = true)
                 // The wall is on the tile's south edge: its own tile is the outside reach tile (useOnLoc's
                 // from= is where the use fires, not an approach start).
                 useOnLoc("goldbowlbless_pure", "lqfirewall_straight", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true, from = FLAME_WALL_NORTH)
                 expectNear(LegendsQuest.OCTAGRAM_INSIDE, 2)
                 expectCarrying("goldbowlbless_empty")
+                // Protect from Melee first (the quick guide's advice); his drain takes the prayer to a tenth.
+                pray("protect_from_melee")
                 useOnNpc("book_of_binding", "ungadulu_good")
-                killSpawned("nezikchened", near = LegendsQuest.NEZIKCHENED_SPOT)
+                fightNezikchened(LegendsQuest.NEZIKCHENED_SPOT)
                 expectState(LegendsQuest.FREED)
                 // Part D1: Ungadulu's Yommi tree seeds.
                 talk("ungadulu_good", options = listOf("I need to collect some Yommi tree seeds for Gujuo.", "Okay, thanks..."))
@@ -325,8 +338,11 @@ class LegendsQuestPlaythroughTest {
                 useOnNpc("deathdagger", "ungadulu_good")
                 expectCarrying("holyforce")
                 standAt(SOURCE_STAND, teleport = true)
+                eatIfBelow("shark", EAT_BELOW)
+                pray("protect_from_melee")
+                // The spell halves what is left of the prayer (the quest's page).
                 heldOp("holyforce", "Cast Spell", expectDialogue = true)
-                killSpawned("nezikchened", near = SOURCE_STAND, radius = 10)
+                fightNezikchened(SOURCE_STAND)
                 expectState(LegendsQuest.SOURCE_FREED)
                 npcOp("boulder_legends", "Push", at = SOURCE_BOULDER)
                 useOnLoc("goldbowlbless_empty", "lgwaterpool", near = SOURCE_BOULDER, radius = 3, expectDialogue = true)
@@ -346,8 +362,11 @@ class LegendsQuestPlaythroughTest {
                 locOp("yommitree_totem", "Lift", near = SOIL, radius = 2, expectDialogue = true)
                 expectCarrying("thtotempole")
                 standAt(OLD_TOTEM_STAND, teleport = true)
+                eatIfBelow("shark", EAT_BELOW)
+                // Wiki: "turn on Protect from Melee before replacing the totem": his four hits while he speaks.
+                pray("protect_from_melee")
                 useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
-                killSpawned("nezikchened", near = OLD_TOTEM, radius = 10)
+                fightNezikchened(OLD_TOTEM)
                 expectState(LegendsQuest.DEMON_SLAIN)
                 useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
                 expectCarrying("thtotempolegift")
@@ -396,7 +415,54 @@ class LegendsQuestPlaythroughTest {
             }
         )
 
+    /**
+     * Nezikchened fought to his death as the player is (the drain kept, nothing restored by the test): sharks below
+     * [EAT_BELOW]% health, a prayer potion as soon as the prayer is under [DRINK_BELOW] (his drain, then Protect from
+     * Melee's own drain), and the prayer back on if it went off.
+     */
+    private fun PlaythroughBuilder.fightNezikchened(at: CoordGrid) {
+        fightToDeath(
+            "nezikchened",
+            KIT_STATS,
+            at = at,
+            maxTicks = FIGHT_TICKS,
+            spawned = true,
+            food = "shark",
+            eatBelow = EAT_BELOW,
+            asTheyAre = true,
+            drink = PRAYER_DOSES,
+            drinkBelow = DRINK_BELOW,
+            keepPraying = "protect_from_melee",
+        )
+        server("after the fight: what the player has left") { player ->
+            val held = player.inv.indices.mapNotNull { player.inv[it] }
+            println("LEGENDS-KIT after the fight at $at: hp ${player.hitpoints}, ${held.size} slots: ${held.map { "${it.id} x${it.count}" }}")
+        }
+    }
+
+    /** Fails, with what is carried, unless [slots] are free: a give into a full pack would lose its items. */
+    private fun PlaythroughBuilder.roomFor(slots: Int, why: String) {
+        server("room for $why") { player ->
+            val free = player.inv.indices.count { player.inv[it] == null }
+            check(free >= slots) { "$why: $free free slots, $slots needed; carried ${player.inv.indices.mapNotNull { player.inv[it]?.id }}" }
+        }
+    }
+
     private companion object {
+        /** The fights' levels (manager 12-27): set once, before the first, and only checked by each fight. */
+        val KIT_STATS = CombatStats(attack = 60, strength = 60, defence = 60, hitpoints = 70, ranged = 1, magic = 56, prayer = 43)
+        val KIT_LEVELS =
+            listOf("attack" to 60, "strength" to 60, "defence" to 60, "hitpoints" to 70, "ranged" to 1, "magic" to 56, "prayer" to 43)
+        val KIT_WORN = listOf("rune_full_helm", "rune_platebody", "rune_platelegs", "rune_kiteshield", "dragon_longsword")
+        const val KIT_FOOD = 10
+        const val KIT_POTIONS = 4
+        /** Prayer potion doses, full first. */
+        val PRAYER_DOSES = listOf("4doseprayerrestore", "3doseprayerrestore", "2doseprayerrestore", "1doseprayerrestore")
+        /** Hitpoints % below which a shark is eaten: two of his 18s still leave the player standing. */
+        const val EAT_BELOW = 60
+        /** Prayer points below which a potion is drunk (a dose gives 17 at 43 Prayer: none wasted). */
+        const val DRINK_BELOW = 10
+        const val FIGHT_TICKS = 1000
         val GATE = CoordGrid(2728, 3349, 0)
         val HUT_DOOR = CoordGrid(2726, 3368, 0)
         val HUT_EAST = CoordGrid(2727, 3368, 0)
