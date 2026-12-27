@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.commons.npc.lastAttackingPlayerUid
 import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.spotanims
@@ -495,7 +496,7 @@ class Ds2GrandShipTest {
                     // the hit rule gives the dragon back to the quester): the retaliation is gone with it.
                     idle.queueCombatRetaliate(other)
                     with(scope) { idle.queueHit(other, 1, HitType.Melee, 1) }
-                    check(idle.aggressivePlayer == player.uid) { "the hit didn't give ${idle.type.internalName} back" }
+                    check(idle.lastAttackingPlayerUid == player.uid) { "the hit didn't give ${idle.type.internalName} back" }
                     check(queues.com_retaliate_player !in idle.queueList) { "the other's retaliation is still queued" }
                     repeat(SWING_TICKS) { hold(scope, player, other) }
                     check(idle.interaction == null) { "a queued swing woke ${idle.type.internalName}: ${idle.interaction}" }
