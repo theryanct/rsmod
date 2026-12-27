@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -41,6 +42,7 @@ import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.framework.SpadeDig
+import org.rsmod.content.quests.framework.spec.QuestSpecs
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend
@@ -136,6 +138,13 @@ class DragonSlayerIIPlaythroughTest {
                 expectState(0)
             }
         )
+
+    /** The start's hook (ds2_meets) checks the spec's own quest list, no more and no fewer (focused 52160389978). */
+    @Test
+    fun `dragon slayer ii start checks the spec's requirement quests`() {
+        val spec = QuestSpecs.load("dragon_slayer_ii")
+        assertEquals(spec.requirements.quests, DragonSlayerII.REQUIRED_QUESTS.map { it.name }, "REQUIRED_QUESTS vs [requirements].quests")
+    }
 
     /**
      * A nested requirement counts (the Wiki's Quest details list it with the direct ones): all else done, Biohazard

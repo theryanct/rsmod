@@ -196,10 +196,10 @@ constructor(
 
         /**
          * The start's quests (hook:ds2_meets): the direct ones, then the ones they need, as the Wiki's Quest details list
-         * them all and dragon_slayer_ii.toml [requirements].quests does (keep the two the same). With the direct ones only,
+         * them all and dragon_slayer_ii.toml [requirements].quests does (DragonSlayerIIPlaythroughTest checks the two are the same). With the direct ones only,
          * Alec offered the quest to a player without Biohazard (focused 52160389978).
          */
-        internal val REQUIRED_QUESTS: List<QuestDef> by lazy {
+        val REQUIRED_QUESTS: List<QuestDef> by lazy {
             listOf(
                 LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC,
                 FAMILY_CREST, HEROES_QUEST, SHIELD_OF_ARRAV, LOST_CITY, MERLINS_CRYSTAL, DRAGON_SLAYER, UNDERGROUND_PASS, BIOHAZARD,
