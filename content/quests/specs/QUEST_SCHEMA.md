@@ -240,7 +240,7 @@ are not built yet. A combination another plugin already binds fails the boot (fa
   `section`; then `last` + `then` when every item is marked, else `another`. Call it from a
   `[[talk]]` rule (`when = ["can_hand_in:<key>"]`); use_items on that talk covers item-on-npc.
 - `diary`: `{ task = "LumbKeldagrimTrain", on = "hook:<name>" | "loc:<loc>" | "npc:<npc>" , when = [...] }`.
-- `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds (`share = true`, extension 10: everyone who damaged it and is still near).
+- `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds (`share = true`, extension 10: everyone who damaged it and is still near; `wait = { when, ticks }`, extension 12: a busy player's lines play once they are free, see below).
   `do` takes var actions only (set_state, which moves the stage forward only; set_flag, clear_flag, set_var,
   add_var), at once, then lines (section, mes); anything else fails the load. Extension 11: also `spawn:`/`despawn:`
   (the next of a wave; nothing for a player gone in the same tick). An `owner_only` spawn's kill credits its owner only;
@@ -358,3 +358,9 @@ symbols are on different decks).
   anchor starts by name), the `killed:<spawn key>` predicate, `[[spawns]] aggro_range` and `owner_only` (both off by default), with
   `hooks.leave` told which it is (logout, login or death), and `[quest] hazards` (off by default). Loader refusals and QuestSpecsTest; a quest without the
   keys behaves as before. Dragon Slayer II's grand ship (185-194) uses them.
+- 5 (2026-12-27, extension 12): additive. `[[kills]] wait = { when = [...], ticks = N }` (opt-in, off by default): the
+  kill's section/mes lines, if the player is busy at the kill (a level-up's box, an interface), play once they are free,
+  while every `when` holds, for at most N ticks (1..500); past that, or once one fails (or a logout), they are dropped,
+  as without it. The var actions run at the kill either way. Refused: no lines, no `when`, ticks out of range, with
+  `share`, not a table, any other key (QuestSpecKillWaitTest). Dragon Slayer II's arrival scene (the rune dragon's kill)
+  uses it; no other quest's kills change.

@@ -9,9 +9,11 @@ import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.queueDeath
 import org.rsmod.api.player.queueDeath as queuePlayerDeath
+import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.other.levelup.LevelUpScript
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.Ds2Battle
@@ -22,6 +24,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.stat.PlayerSkillXPTable
 import org.rsmod.map.CoordGrid
 
 /**
@@ -187,7 +190,7 @@ class Ds2ArrivalSceneTest {
 
     /**
      * An interface open at the kill (the collection log): the kill still counts (200), the interface isn't taken over,
-     * and once it is closed nothing holds them; Sir Tiffy starts the fight.
+     * and once it is closed the scene plays (the kill's wait), then nothing holds them; Sir Tiffy starts the fight.
      */
     @Test
     fun GameTestState.`dragon slayer ii an interface open at the rune dragon's kill leaves no scene in the way`() {
@@ -211,8 +214,56 @@ class Ds2ArrivalSceneTest {
                     }
                 }
                 // A server step closes the open interface first, as Esc does.
-                server("the interface closed: 200, nothing open, free") { player ->
-                    freeAtReady(checkNotNull(world), player, "the interface")
+                timedRun("the scene, once the interface is closed") {
+                    server("the interface closed: the scene opens") { player -> waitOpen(checkNotNull(world), player) }
+                    scene()
+                }
+                server("the scene over: 200, nothing open, free", keepModal = true) { player ->
+                    freeAtReady(checkNotNull(world), player, "the interface and the scene")
+                }
+                fightStillStarts()
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * A level-up as the rune dragon dies (its box open at the kill, through the real level-up script): 200 at once, the
+     * box not taken over; once it is closed the scene plays, then nothing holds them; Sir Tiffy starts the fight.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii a level-up at the rune dragon's kill plays the scene after it`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        check(StrictProblems.install()) { "script errors can't be noticed" }
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS, LevelUpScript::class) {
+                combat = true
+                onDeckAtWaveTwo()
+                setLevel("cooking", LEVEL_BEFORE)
+                timedRun("the second wave, its last kill with a level-up's box open") {
+                    server("the mithril and adamant dragons, then a level-up's box open at the rune dragon's kill") { player ->
+                        val scope = checkNotNull(world)
+                        for (name in listOf(MITHRIL, ADAMANT)) kill(scope, player, next(scope, player, name))
+                        val rune = next(scope, player, RUNE)
+                        player.statMap.setXP(stats.cooking, PlayerSkillXPTable.getXPFromLevel(LEVEL_BEFORE + 1) - XP_SHORT)
+                        player.statAdvance(stats.cooking, (2 * XP_SHORT).toDouble(), rate = 1.0, globalRate = 1.0)
+                        var t = 0
+                        while (player.ui.modals.isEmpty() && t++ < WAIT_TICKS) hold(scope, player, 1)
+                        check(player.ui.modals.isNotEmpty()) { "the level-up's box never opened" }
+                        val box = player.ui.modals.values.toList()
+                        kill(scope, player, rune)
+                        println("DS2-ARRIVAL kill with a level-up's box open: state ${player.questState(DRAGON_SLAYER_II)}, modals ${player.ui.modals.values}")
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "after the kill: ${player.questState(DRAGON_SLAYER_II)}" }
+                        check(player.ui.modals.values.toList() == box) { "the level-up's box was taken over: $box, now ${player.ui.modals.values}" }
+                    }
+                    // A server step closes the level-up's box first, as Esc does.
+                    server("the box closed: the scene opens") { player -> waitOpen(checkNotNull(world), player) }
+                    scene()
+                }
+                server("the scene over: 200, nothing open, free", keepModal = true) { player ->
+                    freeAtReady(checkNotNull(world), player, "the level-up and the scene")
                 }
                 fightStillStarts()
             }
@@ -348,5 +399,8 @@ class Ds2ArrivalSceneTest {
         /** The player's death: 1 tick queued, 6 to the respawn, and some over. */
         const val DEATH_TICKS = 30
         const val WAIT_TICKS = 20
+        /** The level-up case: cooking from this level, [XP_SHORT] short of the next, then twice that gained. */
+        const val LEVEL_BEFORE = 50
+        const val XP_SHORT = 10
     }
 }

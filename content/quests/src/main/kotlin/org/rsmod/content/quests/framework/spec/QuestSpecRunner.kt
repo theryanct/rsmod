@@ -32,6 +32,7 @@ import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.blocks.QuestDrops
 import org.rsmod.content.quests.framework.blocks.QuestHazards
+import org.rsmod.content.quests.framework.blocks.QuestTicks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
@@ -247,6 +248,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val players: PlayerList,
     private val collision: CollisionFlagMap,
+    private val ticks: QuestTicks,
 ) {
     /** One bound spec: the quest, its dialogue, its resolved obj sets and its hooks. */
     private class Bound(
@@ -391,9 +393,24 @@ constructor(
                     val lines = k.actions.filter { it.startsWith("section:") || it.startsWith("mes:") }
                     for (a in k.actions) if (a !in lines) killVar(bound, player, a)
                     if (lines.isNotEmpty()) {
-                        launcher.launch(player) {
-                            val hooks = SimpleQuestHooks(conditions = k.conditions.mapValues { (_, p) -> { test(bound, player, p) } })
-                            for (a in lines) act(bound, null, a, hooks)
+                        val play: () -> Boolean = {
+                            launcher.launch(player) {
+                                val hooks = SimpleQuestHooks(conditions = k.conditions.mapValues { (_, p) -> { test(bound, player, p) } })
+                                for (a in lines) act(bound, null, a, hooks)
+                            }
+                        }
+                        val wait = k.wait
+                        // Busy at the kill (a level-up's box, an interface): without wait the lines are lost; with it they
+                        // play once the player is free, while its when holds, for at most its ticks.
+                        if (!play() && wait != null) {
+                            var left = wait.ticks
+                            ticks.add {
+                                if (!player.isSlotAssigned || left-- <= 0 || !wait.whenAll.all { test(bound, player, it) }) {
+                                    false
+                                } else {
+                                    player.isAccessProtected || !play()
+                                }
+                            }
                         }
                     }
                 }

@@ -2322,6 +2322,9 @@ when = ["state in 195..199", "killed:ds2_gs_rune"]
 # round (each dragon spawns on the one before's kill; a restarted round begins at the mithril again), so nothing of the
 # wave is left; the fireballs end at 199. Dialogue only: no camera, no npcs, nothing for another player on the deck.
 do = ["set_state:200", "section:Arrival of Zorgoth and Galvek", "section:The Heroes Arrive"]
+# The last hit's combat xp is often a level-up, whose box is open as the kill lands: the scene then plays once it is
+# closed, still at 200 (Sir Tiffy hasn't started the fight) on the deck, for up to 500 ticks.
+wait = { when = ["state=200", "at:1626,5711,1636,5732,2"], ticks = 500 }
 
 # Part V: Galvek (his live boss spec, content/bosses galvek; Ds2Finale), killed in the quest's own fight (201; 200 if it
 # lands as the fight is lost). The quest moves on (205) and the player goes to Bob's grave in Burthorpe (Wiki "End of

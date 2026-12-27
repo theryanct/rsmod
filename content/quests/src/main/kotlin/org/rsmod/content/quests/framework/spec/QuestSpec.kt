@@ -235,6 +235,10 @@ public data class QuestSpec(
      *
      * [share] (v5 extension 10, off by default): every player who damaged it instead, who meets [whenAll] and is still
      * within [SHARE_RANGE] tiles of it, each once.
+     *
+     * [wait] (v5 extension 12, opt-in, off by default): a player too busy for the lines at the kill (a level-up's box,
+     * an interface) gets them as soon as they are free, while all of its `when` still hold, for at most its `ticks`;
+     * past that, or once one fails, they are dropped as without it. The var actions ran at the kill either way.
      */
     public data class Kill(
         val npc: String,
@@ -242,7 +246,11 @@ public data class QuestSpec(
         val actions: List<String>,
         val conditions: Map<String, String>,
         val share: Boolean = false,
+        val wait: KillWait? = null,
     )
+
+    /** `[[kills]] wait = { when = [...], ticks = N }`: see [Kill.wait]. */
+    public data class KillWait(val whenAll: List<String>, val ticks: Int)
 
     public data class TalkRule(
         val whenAll: List<String>,
@@ -363,6 +371,9 @@ public object QuestSpecs {
      * (at once, the credited player out of the kill's place: Dragon Slayer II's Galvek to Bob's grave): once a rule, and
      * not with `share` (it would move every helper too); a player dying as the kill lands is left to their respawn.
      */
+    /** The longest a kill's `wait` may hold its lines for a busy player: 5 minutes. */
+    public const val MAX_KILL_WAIT_TICKS: Int = 500
+
     public val KILL_ACTIONS: Set<String> =
         setOf("set_state", "set_flag", "clear_flag", "set_var", "add_var", "section", "mes", "spawn", "despawn", "tele")
 
@@ -432,6 +443,21 @@ public object QuestSpecs {
         return raw == true
     }
 
+    /** `[[kills]] wait`: a table of `when` (a list) and `ticks` (an int) only; absent = off. */
+    private fun killWait(it: Map<String, Any?>, errors: MutableList<String>): QuestSpec.KillWait? {
+        val raw = it["wait"] ?: return null
+        val where = "[[kills]] ${it["npc"]}: wait"
+        if (raw !is Map<*, *>) {
+            errors += "$where must be a table { when = [...], ticks = N } (got $raw)"
+            return null
+        }
+        val extra = raw.keys.map { k -> k.toString() } - setOf("when", "ticks")
+        if (extra.isNotEmpty()) errors += "$where: unknown keys $extra (only when, ticks)"
+        val whenAll = (raw["when"] as? List<*>)?.map { w -> w.toString() } ?: emptyList()
+        val ticks = (raw["ticks"] as? Number)?.toInt() ?: 0
+        return QuestSpec.KillWait(whenAll, ticks)
+    }
+
     /** `[[kills]] share`: true or false only. */
     private fun shareFlag(it: Map<String, Any?>, errors: MutableList<String>): Boolean {
         val raw = it["share"] ?: return false
@@ -447,7 +473,7 @@ public object QuestSpecs {
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack", "aggro_range", "owner_only"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
-            "kills" to setOf("npc", "when", "do", "conditions", "share"),
+            "kills" to setOf("npc", "when", "do", "conditions", "share", "wait"),
             "rewards" to setOf("lines", "xp", "items", "choice", "keep"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
@@ -539,6 +565,7 @@ public object QuestSpecs {
                     actions = it.strings("do"),
                     conditions = it.table("conditions").mapValues { (_, v) -> v.toString() },
                     share = shareFlag(it, errors),
+                    wait = killWait(it, errors),
                 )
             }
         val rewards = data.table("rewards")
@@ -940,6 +967,14 @@ public object QuestSpecs {
             val firstLine = k.actions.indexOfFirst { it.startsWith("section:") || it.startsWith("mes:") }
             if (firstLine >= 0 && k.actions.drop(firstLine).any { !it.startsWith("section:") && !it.startsWith("mes:") }) {
                 errors += "$where: section and mes go after the var actions"
+            }
+            val wait = k.wait
+            if (wait != null) {
+                if (firstLine < 0) errors += "$where: wait needs a section or mes to wait with"
+                if (wait.whenAll.isEmpty()) errors += "$where: wait needs a when (where and while the lines still fit)"
+                if (wait.ticks !in 1..MAX_KILL_WAIT_TICKS) errors += "$where: wait ticks must be 1..$MAX_KILL_WAIT_TICKS (got ${wait.ticks})"
+                if (k.share) errors += "$where: wait can't go with share (one player's lines)"
+                wait.whenAll.forEach { predicate(it, "$where.wait") }
             }
         }
         for ((i, sp) in spec.spawns.withIndex()) if (sp.at.size != 3) errors += "spawns[$i]: at needs [x, z, level]"
