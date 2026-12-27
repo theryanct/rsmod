@@ -417,7 +417,13 @@ class Ds2GrandShipTest {
                     scope.advance()
                     val dragon = own(player).singleOrNull() ?: error("wanted $BLACK alone: ${names(own(player))}")
                     check(dragon.type.internalName == BLACK) { "wanted $BLACK: ${dragon.type.internalName}" }
-                    with(scope) { player.teleport(DIAGONAL_SPOT) }
+                    with(scope) {
+                        player.teleport(DIAGONAL_SPOT)
+                        // 99 hitpoints as the other quest tests' players (the kit's 70 left too thin a margin); food and
+                        // gear as they are, so it stays a real fight.
+                        player.setBaseLevel(stats.hitpoints, SHOOTER_BASE_HP)
+                        player.setCurrentLevel(stats.hitpoints, SHOOTER_BASE_HP)
+                    }
                     scope.advance()
                     // Nothing held: the player's own health, food and the kit's shield against his fire. Galvek's fireballs
                     // (115 on the tile, 57 a tile off) are stepped off as a player does (Wiki: "move away from the area"):
@@ -1145,6 +1151,7 @@ class Ds2GrandShipTest {
                 food = 18,
             )
         const val SHOOT_TICKS = 900
+        const val SHOOTER_BASE_HP = 99
         /** Ticks after a death for the next dragon (the wave's own spawn delay is inside it). */
         const val NEXT_TICKS = 60
         const val TILE_SPOTANIM = "galvek_area_travel"
