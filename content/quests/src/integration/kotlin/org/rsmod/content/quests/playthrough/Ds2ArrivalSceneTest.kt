@@ -430,8 +430,8 @@ class Ds2ArrivalSceneTest {
     private fun battle(): Ds2Battle = checkNotNull(Ds2Battle.live) { "the battle's script isn't running" }
 
     /** A second player on the deck at 195 (their own wave, if it starts, is theirs: owner_only). */
-    private fun otherOnDeck(scope: GameTestScope): Player {
-        val quest = scope.cacheTypes.varbits.values.first { it.internalName == QUEST }
+    private fun GameTestState.otherOnDeck(scope: GameTestScope): Player {
+        val quest = cacheTypes.varbits.values.first { it.internalName == QUEST }
         val other = scope.registerPlayer(OTHER_AT, uuid = OTHER_UUID)
         VarPlayerIntMapSetter.set(other, quest, Ds2Battle.WAVE_TWO)
         with(scope) {

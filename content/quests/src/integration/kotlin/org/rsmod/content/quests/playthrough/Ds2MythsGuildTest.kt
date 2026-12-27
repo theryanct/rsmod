@@ -20,6 +20,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.legends.LegendsQuest
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
@@ -245,9 +246,9 @@ class Ds2MythsGuildTest {
                     player.teleport(LUMBRIDGE)
                     advance(ticks = 1)
                     when (way) {
-                        "held" -> heldTeleport()
-                        "worn" -> wornTeleport()
-                        else -> mountedTeleport()
+                        "held" -> heldTeleport(cacheTypes)
+                        "worn" -> wornTeleport(cacheTypes)
+                        else -> mountedTeleport(cacheTypes)
                     }
                     val at = player.coords
                     val what = "release open=$open, state $state, $way"
@@ -268,8 +269,8 @@ class Ds2MythsGuildTest {
     private val GameTestState.cape: UnpackedObjType
         get() = cacheTypes.objs.values.first { it.internalName == "mythical_cape" }
 
-    private fun GameTestScope.heldTeleport() {
-        val type = cacheTypes.objs.values.first { it.internalName == "mythical_cape" }
+    private fun GameTestScope.heldTeleport(types: TypeListMap) {
+        val type = types.objs.values.first { it.internalName == "mythical_cape" }
         val op = type.iop.indexOfFirst { it.equals("Teleport", ignoreCase = true) } + 1
         assertTrue(op > 0) { "mythical cape has no held Teleport: ${type.iop.toList()}" }
         player.inv[0] = InvObj(type)
@@ -286,8 +287,8 @@ class Ds2MythsGuildTest {
     }
 
     /** Worn op 2 (the first after Remove), as MythicalCapeScript binds it. */
-    private fun GameTestScope.wornTeleport() {
-        val type = cacheTypes.objs.values.first { it.internalName == "mythical_cape" }
+    private fun GameTestScope.wornTeleport(types: TypeListMap) {
+        val type = types.objs.values.first { it.internalName == "mythical_cape" }
         val obj = InvObj(type)
         player.worn[CAPE_SLOT] = obj
         val script = checkNotNull(eventBus.suspend[WornObjEvents.Op2::class.java, type.id]) { "no worn op 2 on the cape" }
@@ -295,8 +296,8 @@ class Ds2MythsGuildTest {
         advance(ticks = 8)
     }
 
-    private fun GameTestScope.mountedTeleport() {
-        val type: UnpackedLocType = cacheTypes.locs.types.values.first { it.internalName == "poh_trophy_mythical_cape" }
+    private fun GameTestScope.mountedTeleport(types: TypeListMap) {
+        val type: UnpackedLocType = types.locs.types.values.first { it.internalName == "poh_trophy_mythical_cape" }
         val op = type.op.indexOfFirst { it.equals("Teleport", ignoreCase = true) } + 1
         assertTrue(op in 1..5) { "poh_trophy_mythical_cape ops: ${type.op.toList()}" }
         val mount = placeMapLoc(LUMBRIDGE.translate(1, 0), type)
