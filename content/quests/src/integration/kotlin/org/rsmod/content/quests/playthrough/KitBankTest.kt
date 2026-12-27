@@ -148,8 +148,8 @@ class KitBankTest {
         const val FOOD = 12
         val STOCK: List<Pair<String, Int>> =
             Ds2WreckPlaythroughTest.GEAR.let { kit -> (kit.armour + kit.weapon).map { it to 2 } + listOf(kit.food to 30) }
-        /** A one-handed weapon in place of the kit's (the defender stays on). */
-        const val SWAP_WEAPON = "dragon_scimitar"
+        /** A one-handed weapon in place of the kit's (the defender stays on), behind no quest: a dragon scimitar wants Monkey Madness I. */
+        const val SWAP_WEAPON = "rune_scimitar"
         val KEEP_STOCK: List<Pair<String, Int>> = STOCK + listOf(SWAP_WEAPON to 2)
     }
 }
