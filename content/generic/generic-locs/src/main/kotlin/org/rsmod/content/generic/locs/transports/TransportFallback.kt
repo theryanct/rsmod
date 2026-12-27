@@ -128,6 +128,12 @@ internal constructor(
                 mes(refusal)
                 return
             }
+            // Its dialogue refusal (TransportPassages.Refuse): only a false return goes on to the passage.
+            val refuse = hook?.refuse
+            if (refuse != null && refuse.invoke(this)) {
+                logger.info { "TRANSPORT refused ${type.internalName ?: type.id} '$label' ${loc.coords}: passage hook" }
+                return
+            }
             with(rules) {
                 val short = skillRefusal(row)
                 if (short != null) {
