@@ -587,9 +587,12 @@ class Ds2WholeQuestPlaythroughTest {
                 // (the Wiki's restock after wave one), Ahrim's and Earth Wave on autocast for the second.
                 camelotToLanding()
                 standAt(SEERS_BANK)
+                // What the wreck left of hitpoints and prayer (run 52175343637 printed hp 55, prayer 9 at its dragons), put
+                // right as a player does at the bank: a prayer potion drunk and food eaten.
+                topUpAtBank(bank, "the waves", carried = CARRIED_AFTER_WRECK)
                 with(bank) {
-                    visit(SEERS_BOOTH, SEERS_BANK, "the waves' kit on", radius = SEERS_BOOTH_RADIUS, carried = CARRIED_AFTER_WRECK,
-                        take = WAVE_ONE_KIT, toWear = WAVE_ONE_KIT.map { it.first }, leave = LEFT_AFTER_WRECK)
+                    visit(SEERS_BOOTH, SEERS_BANK, "the waves' kit on", radius = SEERS_BOOTH_RADIUS,
+                        take = WAVE_ONE_KIT, toWear = WAVE_ONE_KIT.map { it.first })
                     visit(SEERS_BOOTH, SEERS_BANK, "the first wave's runes, potions and food", radius = SEERS_BOOTH_RADIUS,
                         take = VORKATH_RUNES, takeAfter = WAVE_ONE_PACK, keepWorn = true)
                 }
@@ -613,9 +616,10 @@ class Ds2WholeQuestPlaythroughTest {
                 camelotToLanding()
                 expectState(Ds2Battle.WAVE_TWO)
                 standAt(SEERS_BANK)
+                topUpAtBank(bank, "the second wave", carried = WAVE_CARRIED)
                 with(bank) {
-                    visit(SEERS_BOOTH, SEERS_BANK, "the second wave's kit on", radius = SEERS_BOOTH_RADIUS, carried = WAVE_CARRIED,
-                        take = WAVE_TWO_KIT, toWear = WAVE_TWO_KIT.map { it.first }, leave = WAVE_CARRIED.map { it.first })
+                    visit(SEERS_BOOTH, SEERS_BANK, "the second wave's kit on", radius = SEERS_BOOTH_RADIUS,
+                        take = WAVE_TWO_KIT, toWear = WAVE_TWO_KIT.map { it.first })
                     visit(SEERS_BOOTH, SEERS_BANK, "the second wave's law runes, potions, runes and food", radius = SEERS_BOOTH_RADIUS,
                         take = LAW_ONLY, takeAfter = WAVE_TWO_PACK_WITH_LAW, keepWorn = true)
                 }
@@ -642,9 +646,10 @@ class Ds2WholeQuestPlaythroughTest {
                 // his four phases, "End of the Battle" by Bob's grave; Camelot, the charter and a walk to Alec.
                 camelotToLanding()
                 standAt(SEERS_BANK)
+                topUpAtBank(bank, "Galvek", carried = LAW_ONLY)
                 with(bank) {
-                    visit(SEERS_BOOTH, SEERS_BANK, "Galvek's kit on", radius = SEERS_BOOTH_RADIUS, carried = LAW_ONLY,
-                        take = GALVEK_KIT, toWear = GALVEK_KIT.map { it.first }, leave = LAW_ONLY.map { it.first })
+                    visit(SEERS_BOOTH, SEERS_BANK, "Galvek's kit on", radius = SEERS_BOOTH_RADIUS,
+                        take = GALVEK_KIT, toWear = GALVEK_KIT.map { it.first })
                     visit(SEERS_BOOTH, SEERS_BANK, "Galvek's potions, the runes and the fare", radius = SEERS_BOOTH_RADIUS,
                         take = VORKATH_RUNES, takeAfter = GALVEK_PACK, keepWorn = true)
                 }
@@ -852,6 +857,20 @@ class Ds2WholeQuestPlaythroughTest {
          * Before [fight]: [kit] and nothing else really worn (a refused Wear, a visit that kept nothing on or a piece left
          * on from an earlier kit fails here, by name), and what is worn, the hitpoints and the prayer points printed for the run's log.
          */
+        /**
+         * At Seers' bank before [fight]'s trip: everything in ([carried] left there), then [TOP_UP] out, the prayer potion's
+         * four doses drunk and the food eaten, as a player puts a fight's leftover hitpoints and prayer right. The empty
+         * vial is stock: the next visit puts it back.
+         */
+        fun PlaythroughBuilder.topUpAtBank(bank: KitBank, fight: String, carried: List<Pair<String, Int>>) {
+            with(bank) {
+                visit(SEERS_BOOTH, SEERS_BANK, "$fight: hitpoints and prayer back", radius = SEERS_BOOTH_RADIUS, carried = carried,
+                    take = TOP_UP, leave = carried.map { it.first })
+            }
+            for (dose in 4 downTo 1) heldOp("${dose}dose$TOP_UP_PRAYER", "Drink")
+            repeat(TOP_UP_FOOD) { heldOp(Ds2WreckPlaythroughTest.FOOD, "Eat") }
+        }
+
         fun PlaythroughBuilder.expectWornKit(fight: String, kit: List<String>) {
             server("$fight: the kit really worn") { player ->
                 val wornIds = player.worn.indices.mapNotNull { player.worn[it]?.id }
@@ -1081,16 +1100,20 @@ class Ds2WholeQuestPlaythroughTest {
          * crates need four free.
          */
         val TO_WRECK = listOf(Ds2WreckPlaythroughTest.FOOD to Ds2WreckPlaythroughTest.FOOD_COUNT)
+        /** The bank's top-up before each of the last three trips: a prayer potion (4 doses) and food. */
+        const val TOP_UP_PRAYER = "prayerrestore"
+        const val TOP_UP_FOOD = 4
+        val TOP_UP: List<Pair<String, Int>> = listOf("4dose$TOP_UP_PRAYER" to 1, Ds2WreckPlaythroughTest.FOOD to TOP_UP_FOOD)
         /** The wreck chapter's worn kit (Ds2WreckPlaythroughTest.GEAR), in wear order, the weapon last. */
         val WRECK_KIT: List<Pair<String, Int>> = (Ds2WreckPlaythroughTest.GEAR.armour + Ds2WreckPlaythroughTest.GEAR.weapon).map { it to 1 }
 
         /**
          * Into the bank after the wreck, in pack order: the runes as the voyage's visit took them (in as law, air after the
-         * vault, so the air slot was the higher and air came out first), the voyage's water container (its paste and
-         * potions were used up, the hammer is stock).
+         * vault, so the air slot was the higher and air came out first), the voyage's water container and the paste and
+         * potions its rounds left over (two of each, run 52175343637); the hammer is stock.
          */
-        val CARRIED_AFTER_WRECK: List<Pair<String, Int>> = VORKATH_RUNES + listOf("ds2_water_container" to 1)
-        val LEFT_AFTER_WRECK = CARRIED_AFTER_WRECK.map { it.first }
+        val CARRIED_AFTER_WRECK: List<Pair<String, Int>> =
+            VORKATH_RUNES + listOf("ds2_water_container" to 1, "ds2_swamppaste" to 2, "ds2_potion" to 2)
 
         /** The waves' worn kit (Ds2GrandShipPlaythroughTest.WAVE_GEAR) in wear order, the bolts last with their count. */
         val WAVE_ONE_KIT: List<Pair<String, Int>> =
@@ -1242,7 +1265,7 @@ class Ds2WholeQuestPlaythroughTest {
         val BANK_STOCK: List<Pair<String, Int>> =
             (BOAT_KIT + TO_SOPHANEM + ROBERT_WORN.map { it to 1 } + TO_LUNAR_ISLE +
                 VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) } + VORKATH_PACK +
-                TO_TRISTAN + TO_CAMORRA + TO_KARAMJA + TO_FORGE + WRECK_KIT + TO_WRECK + END_STOCK)
+                TO_TRISTAN + TO_CAMORRA + TO_KARAMJA + TO_FORGE + WRECK_KIT + TO_WRECK + TOP_UP + TOP_UP + TOP_UP + END_STOCK)
                 .groupBy({ it.first }, { it.second })
                 .map { (obj, counts) -> obj to counts.sum() + 1 }
                 .let { stock -> stock + (POTION_LEFTOVERS + CUT_LEFTOVERS).filter { left -> stock.none { it.first == left.first } } }
