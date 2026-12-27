@@ -82,6 +82,8 @@ class CamTorumDoorsTest {
         PlaythroughMode.strict = true
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                // A test player starts at 1 Hitpoints, where a tenth rounds to nothing.
+                setLevel("hitpoints", 50)
                 var before = 0
                 server("hitpoints before the guard") { before = it.hitpoints }
                 worldNpc(GUARD, GUARD_AT)
