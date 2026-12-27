@@ -21,7 +21,9 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.spec.SpecCoord
 import org.rsmod.content.bosses.spec.SpecEffect
+import org.rsmod.content.bosses.spec.SpecWay
 import org.rsmod.content.bosses.toolkit.AoeTarget
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAttackRules
@@ -32,12 +34,12 @@ import org.rsmod.content.bosses.toolkit.BossTravel
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
-import org.rsmod.map.zone.ZoneKey
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 
 /**
  * The spec keys added for Duke Sucellus, on made-up specs (no boss of [org.rsmod.content.bosses.spec.BossSpecFiles]
@@ -698,6 +700,35 @@ class BossToolkitKeysTest {
         check(users == listOf("galvek")) { "arenas with refuse.outside: $users" }
     }
 
+    /** `[[arena.ways]]` is opt-in: no spec has it yet, so every arena is as before. */
+    @Test
+    fun `no arena has more ways`() {
+        val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { it.arena.ways.isNotEmpty() }.map { it.key }
+        check(users.isEmpty()) { "arenas with ways: $users" }
+    }
+
+    /** A way is read with both landings; one that could never work is refused when the spec is read. */
+    @Test
+    fun `a way is read, and one that could never work is refused`() {
+        val way = BossSpecLoader.parseText("ways", WAYS).arena.ways.single()
+        check(way == SpecWay(WAY_LOC, WAY_OP, SpecCoord(3100, 6461, 0), SpecCoord(3100, 6463, 0))) { "the way read: $way" }
+        fun refused(text: String): String? = runCatching { BossSpecLoader.parseText("ways", text) }.exceptionOrNull()?.message
+        val cases =
+            mapOf(
+                "no land" to WAYS.replace(WAY_LAND, ""),
+                "no out" to WAYS.replace(WAY_OUT, ""),
+                "no op" to WAYS.replace("op = \"$WAY_OP\"\n", ""),
+                "no target" to WAYS.replace("target = \"$WAY_LOC\"\n", ""),
+                "land without a level" to WAYS.replace(WAY_LAND, "land = [3100, 6461]\n"),
+                "land on out" to WAYS.replace(WAY_LAND, "land = [3100, 6463, 0]\n"),
+                "the entry's loc" to WAYS.replace("target = \"$WAY_LOC\"", "target = \"ungael_crater_entrance\""),
+                "the same loc twice" to WAYS + WAY_ROW,
+                "no via_entry exit" to WAYS.replace(WAY_EXIT, ""),
+                "an unknown key" to WAYS.replace(WAY_OUT, WAY_OUT + "message = \"x\"\n"),
+            )
+        for ((case, text) in cases) check(refused(text) != null) { "$case: not refused" }
+    }
+
     /** The good spec: no problems, and each row is looked up (its npcs or loc, its option's slot, its ranges). */
     @Test
     fun GameTestState.`travel rows and the refusal are looked up at boot`() =
@@ -956,6 +987,15 @@ class BossToolkitKeysTest {
                 "[[arena.travel]]\nnpcs = [\"$TORFINN\", \"$TORFINN_FORM\"]\nop = \"Talk-to\"\nto = [2278, 4034, 0]\n" +
                 "offer = \"$OFFER\"\noptions = [\"Yes.\", \"No.\"]\n" + UNLESS +
                 "[[arena.travel]]\nloc = \"$BOAT\"\nop = \"Travel\"\nto = [2641, 3696, 0]\n"
+
+        /** A made-up two-way arena (the travel arena with a via_entry exit) and one more way in, its loc the crater's north chunks. */
+        const val WAY_LOC = "ungael_crater_exit_op"
+        const val WAY_OP = "Climb-over"
+        const val WAY_EXIT = "exit = { kind = \"via_entry\", land = [3100, 6446, 0] }\n"
+        const val WAY_LAND = "land = [3100, 6461, 0]\n"
+        const val WAY_OUT = "out = [3100, 6463, 0]\n"
+        const val WAY_ROW = "[[arena.ways]]\ntarget = \"$WAY_LOC\"\nop = \"$WAY_OP\"\n$WAY_LAND$WAY_OUT"
+        val WAYS: String = TRAVEL.replace(ENTRY, ENTRY + WAY_EXIT) + WAY_ROW
 
         /** The Talk-to row's second stretch (DS2's fleet to its battle won): [ALSO_FROM, ALSO_UNTIL). */
         const val ALSO_FROM = 170

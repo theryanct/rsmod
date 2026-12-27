@@ -22,18 +22,18 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onGameStartup
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
-import org.rsmod.api.script.onGameStartup
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
@@ -46,6 +46,7 @@ import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SpecCoord
+import org.rsmod.content.bosses.spec.SpecWay
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
@@ -66,6 +67,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Boss arenas (Ryan: no instances; the boss's real static map squares). A spec's `[arena]` gives the
@@ -135,7 +137,11 @@ constructor(
             bindNotices(spec)
             bindHeal(spec)
             bindExit(spec)
+            bindWays(spec)
         }
+        // `[[arena.ways]]` lands on open ground both sides (the map is in by the game's start).
+        val withWays = arenas.filter { it.arena.ways.isNotEmpty() }
+        if (withWays.isNotEmpty()) onGameStartup { for (spec in withWays) checkWayTiles(spec) }
         // Stand-ins from every spec, with an arena or not (the demonic gorillas' way in: world spawns, no arena): a spec
         // without an arena area places only its stand-ins. One swap per tile and loc, whichever specs list it.
         val standIns = BossArenas.standInsOf(loaded).map { standIn(it) }
@@ -218,6 +224,57 @@ constructor(
                 3 -> onOpLoc3(loc) { use() }
                 4 -> onOpLoc4(loc) { use() }
                 5 -> onOpLoc5(loc) { use() }
+            }
+        }
+    }
+
+    /*
+     * Ways: `[[arena.ways]]` rows are more locs that work as the `via_entry` entry does, each with its own landings: from
+     * outside the row's `op` goes in through [enterVia] (the quest claim, the refusal, the requirements, "already out", the
+     * reset) onto its `land`, from inside out through [leaveVia] onto its `out`. Logout, death and relog are the arena's
+     * own (`safe_logout`), whichever way the player came in. A multiloc's shown child is the target (the engine runs the op
+     * of the form the player sees: LocInteractions.multiLoc).
+     */
+
+    private fun ScriptContext.bindWays(spec: BossSpec) {
+        val byName = locTypes.values.associateBy { it.internalName }
+        for (way in spec.arena.ways) {
+            val loc = byName[way.target] ?: error("boss spec ${spec.key}: arena.ways: no loc '${way.target}'")
+            val op = loc.op.indexOfFirst { it?.trim().equals(way.op, ignoreCase = true) } + 1
+            if (op == 0) error("boss spec ${spec.key}: arena.ways: loc '${way.target}' has no op '${way.op}' (${loc.op.toList()})")
+            if (isLocOpBound(loc, op)) error("boss spec ${spec.key}: arena.ways: loc '${way.target}' op '${way.op}' bound twice")
+            val use: suspend ProtectedAccess.() -> Unit = {
+                if (insideWay(spec, way, player.coords)) leaveVia(spec, way.out.grid()) else enterVia(spec, land = way.land.grid())
+            }
+            when (op) {
+                1 -> onOpLoc1(loc) { use() }
+                2 -> onOpLoc2(loc) { use() }
+                3 -> onOpLoc3(loc) { use() }
+                4 -> onOpLoc4(loc) { use() }
+                5 -> onOpLoc5(loc) { use() }
+            }
+        }
+    }
+
+    /** As [insideSide], for one of [spec]'s ways: in the area, or nearer its `land` than its `out`. */
+    private fun insideWay(spec: BossSpec, way: SpecWay, at: CoordGrid): Boolean {
+        if (spec.contains(at)) return true
+        fun dist(c: SpecCoord) = maxOf(kotlin.math.abs(c.x - at.x), kotlin.math.abs(c.z - at.z))
+        return dist(way.land) < dist(way.out)
+    }
+
+    /**
+     * Each way's `land` and `out` must be a tile a player can stand on: boot fails otherwise. Only where the map is loaded
+     * (a test world without those squares has nothing to check).
+     */
+    private fun checkWayTiles(spec: BossSpec) {
+        for (way in spec.arena.ways) {
+            for ((name, c) in listOf("land" to way.land, "out" to way.out)) {
+                if (!collision.isZoneAllocated(c.x, c.z, c.level)) continue
+                val flags = collision[c.x, c.z, c.level]
+                check(flags and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC) == 0) {
+                    "boss spec ${spec.key}: arena.ways '${way.target}' $name $c is a blocked tile"
+                }
             }
         }
     }
@@ -453,12 +510,12 @@ constructor(
         return dist(inLand) < dist(outLand)
     }
 
-    /** Leave through the exit: optional message, land outside, then the boss's exit hooks. */
-    private fun ProtectedAccess.leaveVia(spec: BossSpec) {
+    /** Leave through the exit: optional message, land outside ([to], an `[[arena.ways]]` row's, or the exit's), then the boss's exit hooks. */
+    private fun ProtectedAccess.leaveVia(spec: BossSpec, to: CoordGrid? = null) {
         val exit = spec.arena.exit
-        val land = (exit["land"] as? List<*>)?.map { (it as Number).toInt() } ?: return
+        val land = to ?: (exit["land"] as? List<*>)?.map { (it as Number).toInt() }?.let { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) } ?: return
         (exit["message"] as? String)?.let { mes(it) }
-        telejumpNear(CoordGrid(land[0], land[1], land.getOrElse(2) { 0 }), radius = 1)
+        telejumpNear(land, radius = 1)
         BossArenas.exitHooks[spec.key]?.forEach { it(player) }
     }
 
@@ -507,7 +564,8 @@ constructor(
             else -> emptyList()
         }
 
-    private suspend fun ProtectedAccess.enterVia(spec: BossSpec, claimOverride: Boolean = true) {
+    /** In by the entry ([land]: an `[[arena.ways]]` row's landing, else the entry's own). */
+    private suspend fun ProtectedAccess.enterVia(spec: BossSpec, claimOverride: Boolean = true, land: CoordGrid? = null) {
         // A quest that still needs the entry (Ides of Milk's pen gate before Brutus is beaten).
         if (claimOverride && BossEntryOverrides.claim(spec.key, this)) return
         // `refuse`: inside its range the entry gives its line and nothing else (it only reads).
@@ -528,10 +586,8 @@ constructor(
         val confirm = spec.arena.entry["confirm"] as? String
         if (confirm != null && !choice2("Yes.", true, "No.", false, title = confirm)) return
         (spec.arena.entry["message"] as? String)?.let { mes(it) }
-        (spec.arena.entry["land"] as? List<*>)?.let { l ->
-            val c = l.map { (it as Number).toInt() }
-            telejumpNear(CoordGrid(c[0], c[1], c.getOrElse(2) { 0 }), radius = 1)
-        }
+        val to = land ?: (spec.arena.entry["land"] as? List<*>)?.map { (it as Number).toInt() }?.let { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) }
+        to?.let { telejumpNear(it, radius = 1) }
         // Wilderness Easy: "Enter the King Black Dragon's lair." (the Lava Maze Dungeon lever).
         if (spec.key == KBD_KEY) diaries.complete(player, DiaryTask.WildernessKbdLair)
         enter(player, spec)

@@ -246,7 +246,12 @@ public data class SpecArena(
     val travel: List<Map<String, Any?>> = emptyList(),
     /** `refuse`: a varbit range in which the entry refuses, and its line (see SCHEMA.md, toolkit BossTravel). */
     val refuse: Map<String, Any?> = emptyMap(),
+    /** `[[arena.ways]]`: more two-way loc ops in and out besides a `via_entry` entry (see SCHEMA.md). */
+    val ways: List<SpecWay> = emptyList(),
 )
+
+/** One `[[arena.ways]]` row: [op] on [target] lands inside on [land], and from inside out on [out]. */
+public data class SpecWay(val target: String, val op: String, val land: SpecCoord, val out: SpecCoord)
 
 /** Every boss spec file, by key. Append only ([BossSpec.index] is saved). */
 public object BossSpecFiles {
@@ -545,6 +550,7 @@ public object BossSpecLoader {
                     },
                     travel = arena.tables("travel"),
                     refuse = arena.table("refuse"),
+                    ways = ways(arena),
                 ),
             dropTable = data.table("drops")["table"] as? String,
             tips = data.table("tips").strList("lines"),
@@ -667,6 +673,33 @@ public object BossSpecLoader {
 
     /** `[top_damage_reward] count` at most: players ranked by damage, a few world-boss crowds' worth. */
     private const val MAX_REWARDED = 64
+
+    /**
+     * `[[arena.ways]]`: each needs `target`, `op`, `land` and `out` (`[x,z,l]` both); the arena's entry a `loc_op` one that
+     * works both ways (`exit.kind = "via_entry"`); no loc twice, the entry's included. Nothing else is read.
+     */
+    private fun ways(arena: Map<String, Any?>): List<SpecWay> {
+        val rows = arena.tables("ways")
+        if (rows.isEmpty()) return emptyList()
+        val entry = arena.table("entry")
+        if (entry["kind"] != "loc_op" || arena.table("exit")["kind"] != "via_entry") {
+            throw BossSpecException("boss spec: arena.ways needs a loc_op entry with exit.kind = \"via_entry\"")
+        }
+        val seen = (entry["target"] as? List<*>)?.map { it.toString() }?.toMutableSet() ?: mutableSetOf(entry["target"].toString())
+        return rows.map { row ->
+            val target = row["target"] as? String ?: throw BossSpecException("boss spec: an arena.ways row needs a loc 'target'")
+            val op = row["op"] as? String ?: throw BossSpecException("boss spec: arena.ways '$target' needs an 'op' label")
+            fun side(k: String): SpecCoord {
+                val c = row[k] as? List<*>
+                if (c == null || c.size != 3 || c.any { it !is Number }) throw BossSpecException("boss spec: arena.ways '$target' needs '$k' = [x, z, level]")
+                return coord(c)
+            }
+            val way = SpecWay(target, op, side("land"), side("out"))
+            if (way.land == way.out) throw BossSpecException("boss spec: arena.ways '$target': 'land' and 'out' are one tile")
+            if (!seen.add(target)) throw BossSpecException("boss spec: arena.ways '$target' is the entry's loc or listed twice")
+            way
+        }
+    }
 
     private fun coord(xz: Any?, level: Any? = null): SpecCoord {
         val l = xz as List<*>
