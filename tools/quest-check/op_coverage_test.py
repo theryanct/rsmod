@@ -9,12 +9,15 @@
   a missing dump (exit 2); an empty dump (exit 2).
 - interceptors: a loc_transports_gated.tsv row (quest / var / item gated transports) claims its op
   as "transport", like the ungated loc_transports(_hand).tsv rows; not 7 tiles off, not another label.
+- op19 (12-26): a loc row whose shown type has op19 0 in the cache is not judged; nameless, unknown, npc,
+  a base's op19 and a variant with op19 1 still are; no enriched cache is exit 2.
 
 usage: python3 -I tools/quest-check/op_coverage_test.py
 """
 import contextlib
 import io
 import os
+import re
 import sys
 import tempfile
 
@@ -29,7 +32,24 @@ SQ_FALADOR = (2944 >> 6 << 8) | (3380 >> 6)
 SQ_EMPTY = (2500 >> 6 << 8) | (2500 >> 6)
 
 
-def run(rows, squares, allow="", baseline="", missing=False):
+def loc(i19, name="Rock"):
+    """A decoded loc type as load_types gives it, as far as runtime() reads it."""
+    return {"name": name, "i19": i19, "ops": ["Jump to", None, None, None, None], "multi": [], "active": True}
+
+
+def run(rows, squares, allow="", baseline="", missing=False, locs=None, cache=None):
+    """locs: the enriched cache's loc types runtime() sees (default none known: no row is hidden). cache: a real
+    --cache folder instead, for the no-cache case."""
+    real = op_coverage.runtime_locs
+    if cache is None:
+        op_coverage.runtime_locs = lambda args: dict(locs or {})
+    try:
+        return _run(rows, squares, allow, baseline, missing, cache)
+    finally:
+        op_coverage.runtime_locs = real
+
+
+def _run(rows, squares, allow, baseline, missing, cache):
     with tempfile.TemporaryDirectory() as d:
         if missing:
             rows = squares = None
@@ -46,7 +66,8 @@ def run(rows, squares, allow="", baseline="", missing=False):
             f.write(baseline)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = op_coverage.main(["--runtime", d, "--allow", allow_p, "--baseline", base_p, "--quiet"])
+            code = op_coverage.main(["--runtime", d, "--allow", allow_p, "--baseline", base_p, "--quiet"]
+                                    + (["--cache", cache] if cache is not None else []))
         return code, out.getvalue()
 
 
@@ -143,6 +164,45 @@ def area_cases():
     ]
 
 
+def op19_cases(built, keep, keep_base, hk):
+    """A loc row whose shown type has op19 0 is not judged (release run 52019246715: loc 32235 "Jump to", 12-26). Only
+    op19 0, only the shown variant (the row's id), only locs; a nameless type is still judged; no cache = exit 2."""
+    def row(i, base, label="Jump to", sq=SQ_LUMB, kind="loc", name="null"):
+        return f"{kind}\t{i}\t{name}\top1\t{label}\t{sq}\t1\t3222,3218,0\t\t{base}"
+
+    e75 = hk["ESC-75"]  # the Observatory telescope: an unnamed multiloc base 25591 whose children are named
+    tele = [(int(e75[4]), "A")]
+    hidden = run([row(32235, 32235)], built, locs={32235: loc(0, "null")})
+    out = []
+    out.append(check("must-pass: loc 32235, op19 0 on its shown type, is not judged", hidden, 0))
+    out.append(check("must-pass: ... and the boot log says so on its own line", (
+        "\nC1 hidden loc rows 1:" in hidden[1] and not any(l.startswith("op_coverage: ") and "hidden" in l
+                                                           for l in hidden[1].splitlines()), ""), True))
+    out.append(check("must-pass: the summary line keeps its shape (release_count's op_coverage: N gaps ... NEW n)",
+                     (any(re.match(r"op_coverage: \d+ gaps.*\bNEW 0\b", l) for l in hidden[1].splitlines()), ""), True))
+    out.append(check("must-fail: the same row, its type not in the cache", run([row(32235, 32235)], built, locs={}), 1))
+    for i19 in (1, None):
+        out.append(check(f"must-fail: a nameless loc with op19 {i19} is still judged",
+                         run([row(32235, 32235)], built, locs={32235: loc(i19, "null")}), 1))
+        out.append(check(f"must-fail: a named loc with op19 {i19} is still judged",
+                         run([row(32235, 32235)], built, locs={32235: loc(i19, "Ship")}), 1))
+    out.append(check("must-fail: one variant op19 0 and another 1 under one key: the shown one is judged",
+                     run([row(32235, 32235), row(32236, 32235)], built, locs={32235: loc(0), 32236: loc(1)}), 1))
+    out.append(check("must-fail: ESC-75 telescope, unnamed base and named children, is still caught",
+                     run([row(25438, 25591, "View", e75[4], name="Telescope")], built + tele,
+                         locs={25591: loc(1, "null"), 25438: loc(1, "Telescope"), 25439: loc(1, "Telescope")}), 1))
+    out.append(check("must-fail: a base with op19 0 never hides its shown child (the row's id decides)",
+                     run([row(25438, 25591, "View", e75[4], name="Telescope")], built + tele,
+                         locs={25591: loc(0, "null"), 25438: loc(1, "Telescope")}), 1))
+    out.append(check("must-fail: an npc row is never hidden, whatever a loc of that id is",
+                     run([row(32235, 32235, kind="npc")], built, locs={32235: loc(0)}), 1))
+    out.append(check("must-pass: an op19 0 row beside a baselined row still leaves a judged dump",
+                     run([keep, row(32235, 32235)], built, baseline=keep_base, locs={32235: loc(0)}), 0))
+    with tempfile.TemporaryDirectory() as empty:
+        out.append(check("must-fail: no enriched cache (exit 2)", run([keep], built, baseline=keep_base, cache=empty), 2))
+    return out
+
+
 def check(name, got, want):
     ok = got[0] == want
     print(f"{'ok  ' if ok else 'FAIL'} {name}: exit {got[0]} (want {want})")
@@ -203,7 +263,7 @@ def main():
         check("uncovered: a gated row 7 tiles away claims nothing", gated_cover(2517, 3494), None),
         check("uncovered: a gated row claims only its own label", gated_cover(2511, 3494, "Inspect"), None),
         check("must-pass: the scan does not depend on the file system's listing order", (walk_order_free(), ""), True),
-    ] + [check(name, (ok, ""), True) for name, ok in area_cases()]
+    ] + [check(name, (ok, ""), True) for name, ok in area_cases()] + op19_cases(built, keep, keep_base, hk)
     print(f"OP-COVERAGE-FIXTURES cases={len(results)} passed={sum(results)}")
     return 0 if all(results) else 1
 
