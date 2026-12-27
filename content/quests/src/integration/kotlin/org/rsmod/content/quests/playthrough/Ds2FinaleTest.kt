@@ -1,17 +1,23 @@
 package org.rsmod.content.quests.playthrough
 
+import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
+import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.npc.queueDeath
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.capture.CaptureClient
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.galvek.GalvekScript
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
@@ -655,8 +661,120 @@ class Ds2FinaleTest {
         }
     }
 
+    /**
+     * A fight's players are its own ([Ds2Finale]'s fighters, cleared once it is over): a quester who lost their fight
+     * (the Escape, 200), Galvek gone [Ds2Finale.OUT_WAIT] ticks, gets nothing from a later kill of his (a dream's) though
+     * they are its hero.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii a lost galvek fight's player gets nothing from a later dream's kill`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                ready()
+                preloadZone(POOL_AT)
+                timedRun("the fight, then Sir Tiffy's Escape") {
+                    startFight()
+                    server("Galvek out") { player -> galvek(checkNotNull(world)).also { hold(checkNotNull(world), player, 1) } }
+                    npcOp(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, "Escape", options = listOf(Ds2VoyageHooks.ESCAPE_YES), at = Ds2Battle.GRAND_SHIP_LEADER)
+                    expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                    server("after the Escape") { player -> lostAndFreed(checkNotNull(world), player, "the Escape") }
+                }
+                server("his fight over: a dream's kill with the quester as its hero credits them nothing") { player ->
+                    val scope = checkNotNull(world)
+                    hold(scope, player, Ds2Finale.OUT_WAIT + 1)
+                    val dreamer = dreamOf(scope)
+                    var t = 0
+                    while (!script().inDream(dreamer) && t++ < WAIT_TICKS) scope.advance()
+                    check(script().inDream(dreamer)) { "the dream didn't let them in: ${dreamer.coords}" }
+                    kill(scope, player, galvek(scope), hero = player, other = dreamer)
+                    println("DS2-FINALE a dream's kill with the last fight's quester as hero: quester ${player.questState(DRAGON_SLAYER_II)}")
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "a lost fight's quester got a dream's kill: ${player.questState(DRAGON_SLAYER_II)}" }
+                    scope.unregisterPlayer(dreamer)
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * A new fight's players are its own from its start: a second quester's fight started at once after the first one's
+     * Galvek went (within [Ds2Finale.OUT_WAIT] ticks, before the first fight's own end clears it), and his kill there with
+     * the first quester (200, off the deck) as its hero credits them nothing.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii a new galvek fight at once leaves the last one's player out of its kill`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                ready()
+                timedRun("the fight, then Sir Tiffy's Escape") {
+                    startFight()
+                    server("Galvek out") { player -> galvek(checkNotNull(world)).also { hold(checkNotNull(world), player, 1) } }
+                    npcOp(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, "Escape", options = listOf(Ds2VoyageHooks.ESCAPE_YES), at = Ds2Battle.GRAND_SHIP_LEADER)
+                    expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                }
+                server("a second quester's fight at once: its kill with the first quester as its hero credits them nothing") { player ->
+                    val scope = checkNotNull(world)
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "after the Escape: ${player.questState(DRAGON_SLAYER_II)}" }
+                    var t = 0
+                    while (script().isOut() && t++ < FREED_TICKS) hold(scope, player, 1)
+                    check(!script().isOut()) { "Galvek still out $FREED_TICKS ticks after the Escape" }
+                    val next = otherAt(scope, Ds2Battle.GRAND_SHIP_DECK, NEXT_UUID, Ds2Finale.READY)
+                    val ticks = startFor(scope, next)
+                    println("DS2-FINALE the second quester at ${Ds2Finale.FIGHTING} $ticks tick(s) after the first fight's Galvek went")
+                    check(ticks < Ds2Finale.OUT_WAIT) { "the second fight started $ticks ticks on: the first one's own end came first, this tests nothing" }
+                    kill(scope, player, galvek(scope), hero = player, other = next)
+                    println("DS2-FINALE the second fight's kill with the first quester as hero: quester ${player.questState(DRAGON_SLAYER_II)}")
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "the last fight's quester got the new fight's kill: ${player.questState(DRAGON_SLAYER_II)}" }
+                    scope.unregisterPlayer(next)
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
     /** Sir Tiffy's Talk-to by the player's own click, until the scene's first page is open. */
     private fun sceneOpen(scope: GameTestScope, player: Player) {
+        talkToTiffy(scope, player)
+        waitOpen(scope, player)
+        check(sceneGalvek(scope) == null) { "Galvek on the deck before Zorgoth's first line" }
+    }
+
+    /**
+     * [other]'s fight started by their own clicks: Sir Tiffy's Talk-to, then each of the scene's pages continued (the
+     * client's pause-button packet), until 201; the ticks it took.
+     */
+    private fun GameTestState.startFor(scope: GameTestScope, other: Player): Int {
+        val resume = ResumePauseButtonHandler(cacheTypes.interfaces, cacheTypes.components)
+        talkToTiffy(scope, other)
+        var t = 0
+        while (other.questState(DRAGON_SLAYER_II) != Ds2Finale.FIGHTING && t < SCENE_TICKS) {
+            val button =
+                when {
+                    other.ui.containsModal(interfaces.chat_left) -> components.chat_left_pbutton
+                    other.ui.containsModal(interfaces.chat_right) -> components.chat_right_pbutton
+                    other.ui.containsModal(interfaces.messagebox) -> components.messagebox_pbutton
+                    else -> null
+                }
+            if (button != null) {
+                (other.client as CaptureClient).queue(resume, ResumePauseButton(CombinedId(button.interfaceId, button.component), -1))
+            }
+            with(scope) { other.setCurrentLevel(stats.hitpoints, HELD_HP) }
+            hold(scope, scope.player, 1)
+            t++
+        }
+        check(other.questState(DRAGON_SLAYER_II) == Ds2Finale.FIGHTING) { "the second quester's scene never started a fight: at ${other.coords}" }
+        return t
+    }
+
+    private fun talkToTiffy(scope: GameTestScope, player: Player) {
         val tiffy =
             checkNotNull(
                 scope.npcRepo.findAll(ZoneKey.from(Ds2Battle.GRAND_SHIP_LEADER), ZONE_RADIUS).firstOrNull {
@@ -673,8 +791,6 @@ class Ds2FinaleTest {
                 else -> error("no Talk-to on Sir Tiffy: ${tiffy.visType.op.toList()}")
             }
         }
-        waitOpen(scope, player)
-        check(sceneGalvek(scope) == null) { "Galvek on the deck before Zorgoth's first line" }
     }
 
     /** The scene's Galvek on the deck, if any (no boss of his arena: not out). */
@@ -870,6 +986,8 @@ class Ds2FinaleTest {
         const val LOGIN_TICKS = 2
         /** The scene's Galvek gone after it ends early: within a few ticks. */
         const val SCENE_GONE_TICKS = 3
+        /** A second quester's walk to Sir Tiffy and the scene's pages, with room. */
+        const val SCENE_TICKS = 20
         /** A respawn's spread round its tile (PlayerDeath: a walkable square up to 2 away). */
         const val RESPAWN_SPREAD = 2
 
