@@ -16,16 +16,10 @@ import org.rsmod.map.CoordGrid
 /**
  * `[arena] refuse` `part_of` (BossTravel, BossArenas.partOf), on Galvek's deck (specs/galvek.toml: refused and passed
  * over below ds2 215, part of the arena at 200-201, Part V's fight): who it makes part of the arena, that the arena never moves them on
- * login or logout (their quest does), what is refused, and that only Galvek sets it. Without it a player is passed
+ * login or logout (their quest does) and what is refused; that only Galvek sets it is BossSpecLoadTest's. Without it a player is passed
  * over as before: ds2 199 and 202, the values next to its range, show the old way on the same deck.
  */
 class BossArenaPartOfTest {
-    @Test
-    fun `only galvek sets refuse part_of`() {
-        val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { "part_of" in it.arena.refuse }.map { it.key }
-        check(users == listOf(GALVEK)) { "specs with refuse.part_of: $users" }
-    }
-
     @Test
     fun `part_of that could never work is refused`() {
         val good = specText()
