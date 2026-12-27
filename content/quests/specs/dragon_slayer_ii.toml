@@ -31,13 +31,13 @@ leave_hooks = { voyage_ashore = ["state=175"], battle_checkpoint = ["state in 18
 # The grand ship's fights (v5 ext 11), each started by the battle's Kotlin (Ds2Battle) as the player comes on its deck at
 # that stage (the rope, Torfinn, a login there) and ended by leaving the deck any way (a death, an escape, a teleport):
 # Part III's four dragons at 185, the
-# first wave one at a time from 190 (its kills spawn the next). Leaving loses only the fight under way (Wiki checkpoints).
+# first wave one at a time from 190 and the second from 195 (each kill spawns the next). Leaving loses only the fight under way (Wiki checkpoints).
 # Galvek's fireballs over the grand ship (v5 ext 11 hazards) during the waves: Galvek boards only after Part III's four
-# (Wiki), so from 190. Wiki "up to 115 damage on direct hit and 57 if the player is within one tile", typeless (prayer
+# (Wiki), so from 190, through both waves. Wiki "up to 115 damage on direct hit and 57 if the player is within one tile", typeless (prayer
 # takes nothing off), the fireball's shadow on the tile for the 4 ticks it falls. Authored (not Wiki): how often (every
-# 10 ticks). This part covers 185-194; the second wave (195) is its own part.
-hazards = { galvek_fireball = { every = 10, land_ticks = 4, tile_spotanim = "galvek_area_travel", land_spotanim = "galvek_boom", damage = [115, 57], when = ["state in 190..194", "at:1626,5711,1636,5732,2"] } }
-rounds = { grand_ship_four = ["spawn:ds2_gs_green_1", "spawn:ds2_gs_green_2", "spawn:ds2_gs_blue_1", "spawn:ds2_gs_blue_2"], grand_ship_wave_one = ["despawn:ds2_gs_steel", "despawn:ds2_gs_brutal_red", "spawn:ds2_gs_black"] }
+# 10 ticks). Both waves: 190-199; 200 is the arrival scene.
+hazards = { galvek_fireball = { every = 10, land_ticks = 4, tile_spotanim = "galvek_area_travel", land_spotanim = "galvek_boom", damage = [115, 57], when = ["state in 190..199", "at:1626,5711,1636,5732,2"] } }
+rounds = { grand_ship_four = ["spawn:ds2_gs_green_1", "spawn:ds2_gs_green_2", "spawn:ds2_gs_blue_1", "spawn:ds2_gs_blue_2"], grand_ship_wave_one = ["despawn:ds2_gs_steel", "despawn:ds2_gs_brutal_red", "spawn:ds2_gs_black"], grand_ship_wave_two = ["despawn:ds2_gs_adamant", "despawn:ds2_gs_rune", "spawn:ds2_gs_mithril"] }
 
 [requirements]
 # Wiki Quest details. Also the Barbarian Training pyre-ship lesson (hook:ds2_meets, the section's own condition).
@@ -2203,9 +2203,8 @@ when = ["state in 185..189", "killed:ds2_gs_green_1", "killed:ds2_gs_green_2", "
 do = ["set_state:190", "spawn:ds2_gs_black"]
 
 # The first wave (190, Quest Helper killBlackSteelBrutalRedDragon): a black, a steel and a brutal red dragon, one at a
-# time on the middle of the deck; each kill sends the next, the last moves the stage to the second wave (195).
-# The steel and brutal red dragons fight as their types do for now; their ranged attacks (Wiki) come with their boss
-# specs in the second wave's part.
+# time on the middle of the deck; each kill sends the next, the last moves the stage to the second wave (195) and sends
+# its first. The steel and brutal red dragons fight from range on the boss template (content/bosses/specs).
 [[spawns]]
 key = "ds2_gs_black"
 npc = "ds2_black_dragon"
@@ -2243,7 +2242,50 @@ do = ["spawn:ds2_gs_brutal_red"]
 [[kills]]
 npc = "ds2_brut_red_dragon"
 when = ["state in 190..194", "killed:ds2_gs_brutal_red"]
-do = ["set_state:195"]
+do = ["set_state:195", "spawn:ds2_gs_mithril"]
+
+# The second wave (195; Wiki "Dragon Slayer II" :563-583): a mithril, an
+# adamant and a rune dragon, one at a time as the first wave; the last kill ends the battle (200, the arrival scene).
+# They fight on the boss template (content/bosses/specs ds2_mithril_dragon, ds2_adamant_dragon, ds2_rune_dragon).
+# Left out: the leaders' help in this wave (Wiki :586, "allowing the allies to deal most of the damage").
+[[spawns]]
+key = "ds2_gs_mithril"
+npc = "ds2_mithril_dragon"
+at = [1629, 5718, 2]
+lifetime = 100000
+aggro_range = 6
+owner_only = true
+
+[[spawns]]
+key = "ds2_gs_adamant"
+npc = "ds2_adamant_dragon"
+at = [1629, 5718, 2]
+lifetime = 100000
+aggro_range = 6
+owner_only = true
+
+[[spawns]]
+key = "ds2_gs_rune"
+npc = "ds2_rune_dragon"
+at = [1629, 5718, 2]
+lifetime = 100000
+aggro_range = 6
+owner_only = true
+
+[[kills]]
+npc = "ds2_mithril_dragon"
+when = ["state in 195..199", "killed:ds2_gs_mithril"]
+do = ["spawn:ds2_gs_adamant"]
+
+[[kills]]
+npc = "ds2_adamant_dragon"
+when = ["state in 195..199", "killed:ds2_gs_adamant"]
+do = ["spawn:ds2_gs_rune"]
+
+[[kills]]
+npc = "ds2_rune_dragon"
+when = ["state in 195..199", "killed:ds2_gs_rune"]
+do = ["set_state:200"]
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).

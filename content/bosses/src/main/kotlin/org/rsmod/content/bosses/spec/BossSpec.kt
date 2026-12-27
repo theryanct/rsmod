@@ -370,6 +370,11 @@ public object BossSpecFiles {
             "mezan",
             "vorkath_quest",
             "robert_the_strong",
+            "ds2_steel_dragon",
+            "ds2_brutal_red_dragon",
+            "ds2_mithril_dragon",
+            "ds2_adamant_dragon",
+            "ds2_rune_dragon",
         )
 }
 

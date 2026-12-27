@@ -1,0 +1,94 @@
+# Dragon Slayer II's mithril dragon, the second wave's first on Varrock's grand ship. Format: SCHEMA.md ("Quest bosses").
+# [wiki]/[cache] keys are importer-owned. The quest's part is in content/quests: the spec's [[spawns]] ds2_gs_mithril
+# (owner_only), its kill and the wave (dragon_slayer_ii.toml, Ds2Battle.kt); it starts itself (starts_itself).
+# Wiki "Dragon Slayer II" (:563-569): melee, magic and ranged, dragonfire, "Stay out of melee range, use Protect from
+# Ranged and tank magic hits". Wiki "Mithril dragon" (its Infobox lists 8089, the quest's; :15-42): 28 stab, 18 magic,
+# 18 magical ranged, 50 dragonfire, every 4 ticks; immune to poison and venom (:43-44); :77-78, "a physical attack 60% of
+# the time (melee if the player is in melee distance, ranged if not), and a magic attack 40% of the time", with "a 20%
+# chance" of dragonfire instead: the weights below (48, 32, 20 in each reach). The ranged is "magical ranged": his ranged
+# against the player's magic defence, met by Protect from Missiles.
+# His reach from afar: api/combat npc_hybrid.tsv (10, the deck: ours). Authored (not Wiki): when the ranged hit lands
+# (2 ticks), and the looks (the game's defaults).
+key = "ds2_mithril_dragon"
+quest_boss = true
+starts_itself = true
+display = "Mithril dragon"
+wiki_page = "Mithril_dragon"
+
+[npc]
+main = "ds2_mithril_dragon"
+size = 4
+respawn_ticks = 100
+aggressive = false
+
+[stats.normal]
+hitpoints = 254
+attack = 268
+strength = 268
+defence = 268
+magic = 168
+ranged = 168
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 100
+def_crush = 70
+def_magic = 30
+def_light = 90
+def_standard = 90
+def_heavy = 20
+immune_poison = true
+immune_venom = true
+
+[[attacks]]
+name = "melee"
+style = "melee_stab"
+max_hit = 28
+range = 1
+speed = 4
+weight = 48
+distance = "near"
+
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 18
+range = 10
+speed = 4
+weight = 48
+distance = "far"
+special = "magical_ranged"
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 18
+range = 10
+speed = 4
+weight = 32
+
+[[attacks]]
+name = "fire"
+style = "dragonfire"
+max_hit = 50
+range = 10
+speed = 4
+weight = 20
+special = "fire"
+
+[[specials]]
+name = "magical_ranged"
+trigger = { passive = true }
+immediate = true
+effect = "hits"
+params = { hits = [{ delay = 2, accuracy = true, against_magic_defence = true }] }
+
+[[specials]]
+name = "fire"
+trigger = { passive = true }
+immediate = true
+
+[[specials.effects]]
+effect = "dragonfire"

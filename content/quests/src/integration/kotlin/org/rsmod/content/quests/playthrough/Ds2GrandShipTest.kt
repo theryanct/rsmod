@@ -23,6 +23,7 @@ import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.registry.zone.ZoneUpdateTransformer
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.content.bosses.toolkit.SelfStartingBosses
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
@@ -163,7 +164,7 @@ class Ds2GrandShipTest {
                 server("past the stage, one falling lands on nothing and none falls after") { player ->
                     val scope = checkNotNull(world)
                     val hazards = hazards()
-                    val hits = fireballHits(scope, player) { _ -> player.setQuestState(DRAGON_SLAYER_II, Ds2Battle.WAVE_TWO) }
+                    val hits = fireballHits(scope, player) { _ -> player.setQuestState(DRAGON_SLAYER_II, Ds2Battle.ARRIVAL_SCENE) }
                     check(hits.isEmpty()) { "past the stage: $hits" }
                     val before = hazards.thrown
                     repeat(EVERY_TICKS * 2) { hold(scope, player) }
@@ -324,14 +325,39 @@ class Ds2GrandShipTest {
                     check(names(own(player)) == listOf(BLACK)) { "after the teleport and Torfinn: ${names(own(player))}" }
                     check(own(player).all { it.hitpoints == it.baseHitpointsLvl }) { "not fresh: ${own(player).map { it.hitpoints }}" }
                 }
-                server("one at a time to 195; a fireball in flight at the last kill lands on nothing, and none after") { player ->
+                server("one at a time to 195, the second wave's first sent, the fireballs going on") { player ->
                     val scope = checkNotNull(world)
-                    for (next in listOf(BLACK, STEEL)) {
+                    for (next in listOf(BLACK, STEEL, BRUTAL_RED)) {
                         check(names(own(player)) == listOf(next)) { "wanted $next alone: ${names(own(player))}" }
                         kill(scope, player, own(player))
                         hold(scope, player)
                     }
-                    check(names(own(player)) == listOf(BRUTAL_RED)) { "wanted $BRUTAL_RED alone: ${names(own(player))}" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_TWO) { "stage ${player.questState(DRAGON_SLAYER_II)} after the first wave" }
+                    check(names(own(player)) == listOf(MITHRIL)) { "the second wave: ${names(own(player))}" }
+                    check(battle().watched(player)) { "the second wave's fight isn't watched" }
+                    waitThrown(scope, player)
+                }
+                server("a death in the second wave: back by Torfinn, the second wave from its start") { player ->
+                    val scope = checkNotNull(world)
+                    kill(scope, player, own(player))
+                    hold(scope, player)
+                    check(names(own(player)) == listOf(ADAMANT)) { "after the mithril: ${names(own(player))}" }
+                    player.queueHit(1, HitType.Typeless, Ds2VoyagePlaythroughTest.FATAL)
+                    repeat(Ds2VoyagePlaythroughTest.DEATH_TICKS) { scope.advance() }
+                    check(own(player).isEmpty()) { "left on the deck: ${names(own(player))}" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_TWO) { "stage ${player.questState(DRAGON_SLAYER_II)} after the death" }
+                }
+                toTorfinn()
+                expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
+                server("one at a time to 200; a fireball in flight at the last kill lands on nothing, and none after") { player ->
+                    val scope = checkNotNull(world)
+                    hold(scope, player)
+                    for (next in listOf(MITHRIL, ADAMANT)) {
+                        check(names(own(player)) == listOf(next)) { "wanted $next alone: ${names(own(player))}" }
+                        kill(scope, player, own(player))
+                        hold(scope, player)
+                    }
+                    check(names(own(player)) == listOf(RUNE)) { "wanted $RUNE alone: ${names(own(player))}" }
                     val hazards = hazards()
                     val heard = ArrayList<Int>()
                     listen({ target, hit -> if (target === player && hit.type == HitType.Typeless && !hit.isFromNpc && !hit.isFromPlayer) heard += hit.damage }) {
@@ -342,13 +368,65 @@ class Ds2GrandShipTest {
                             npc.queueDeath()
                         }
                         var t = 0
-                        while (player.questState(DRAGON_SLAYER_II) != Ds2Battle.WAVE_TWO && t++ < LAND_TICKS - 1) hold(scope, player)
-                        check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_TWO) { "stage ${player.questState(DRAGON_SLAYER_II)} ${LAND_TICKS - 1} ticks after the last kill" }
+                        while (player.questState(DRAGON_SLAYER_II) != Ds2Battle.ARRIVAL_SCENE && t++ < LAND_TICKS - 1) hold(scope, player)
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.ARRIVAL_SCENE) { "stage ${player.questState(DRAGON_SLAYER_II)} ${LAND_TICKS - 1} ticks after the last kill" }
                         check(hazards.fallingAt(player).isNotEmpty()) { "the fireball landed before the stage moved on" }
                         noneFor(scope, player, "after the last kill")
                     }
                     check(heard.isEmpty()) { "hit after the last kill: $heard" }
                     check(own(player).isEmpty()) { "left after the wave: ${names(own(player))}" }
+                    check(!battle().watched(player)) { "the fight still watched after the battle" }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * Wiki "Dragon Slayer II" (:584): "the black dragon is the only dragon that will approach you due to not having
+     * long-range dragonfire". Each of the waves' dragons in turn, the player [RANGE_AT] tiles off: the black one walks up
+     * beside them; the others stay where they are and attack from there (their boss specs and npc_hybrid.tsv rows).
+     */
+    @Test
+    @Timeout(value = TIMEOUT_SECONDS, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    fun GameTestState.`dragon slayer ii only the black dragon walks up; the others attack from range`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        check(StrictProblems.install()) { "script errors can't be noticed" }
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                combat = true
+                onDeck(Ds2Battle.WAVE_ONE, byTorfinn = true)
+                for (name in listOf(BLACK, STEEL, BRUTAL_RED, MITHRIL, ADAMANT, RUNE)) {
+                    server("$name: ${if (name == BLACK) "walks up beside the player" else "keeps off and attacks from range"}") { player ->
+                        val scope = checkNotNull(world)
+                        hold(scope, player)
+                        val dragon = own(player).singleOrNull() ?: error("wanted $name alone: ${names(own(player))}")
+                        check(dragon.type.internalName == name) { "wanted $name: ${dragon.type.internalName}" }
+                        with(scope) { player.teleport(RANGE_SPOT) }
+                        val start = dragon.coords
+                        var nearest = Int.MAX_VALUE
+                        var hits = 0
+                        listen({ target, hit -> if (target === player && hit.isFromNpc) hits++ }) {
+                            repeat(RANGE_TICKS) {
+                                hold(scope, player)
+                                nearest = minOf(nearest, footprintDistance(dragon, player.coords))
+                            }
+                        }
+                        if (name == BLACK) {
+                            check(nearest == 1) { "$name never came beside the player: nearest $nearest from $start" }
+                        } else {
+                            check(dragon.coords == start) { "$name walked from $start to ${dragon.coords}" }
+                            check(nearest >= RANGE_AT) { "$name came to $nearest" }
+                        }
+                        check(hits > 0) { "$name never attacked in $RANGE_TICKS ticks" }
+                        kill(scope, player, listOf(dragon))
+                        hold(scope, player)
+                    }
+                }
+                server("all six fought: the battle is over") { player ->
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.ARRIVAL_SCENE) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
                 }
             }
         ) {
@@ -425,7 +503,7 @@ class Ds2GrandShipTest {
                     waitThrown(scope, player)
                     check(ticks.size == before) { "quest ticks after the failure: ${ticks.size}, before: $before" }
                 }
-                server("the wave's kills leave no job behind") { player ->
+                server("the waves' kills leave no job behind") { player ->
                     val scope = checkNotNull(world)
                     val ticks = checkNotNull(QuestTicks.live)
                     val before = ticks.size
@@ -434,6 +512,13 @@ class Ds2GrandShipTest {
                         hold(scope, player)
                     }
                     check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_TWO) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
+                    // The first wave's last dragon's tend went, the second wave's first's came.
+                    check(ticks.size == before) { "quest ticks at the second wave: ${ticks.size}, before: $before" }
+                    repeat(WAVE_TWO_SIZE) {
+                        kill(scope, player, own(player))
+                        hold(scope, player)
+                    }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.ARRIVAL_SCENE) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
                     // The last dragon's tend and the fight's leave watch.
                     check(ticks.size == before - FIGHT_JOBS) { "quest ticks after the wave: ${ticks.size}, before: $before" }
                     check(!battle().watched(player)) { "the fight still watched after the wave" }
@@ -692,6 +777,14 @@ class Ds2GrandShipTest {
         return WorldRepository::class.java.getDeclaredField("zoneUpdates").apply { isAccessible = true }.get(repo) as ZoneUpdateMap
     }
 
+    /** Tiles from [npc]'s footprint to [at] (1: beside it). */
+    private fun footprintDistance(npc: Npc, at: CoordGrid): Int {
+        val size = npc.size
+        val dx = maxOf(npc.coords.x - at.x, 0, at.x - (npc.coords.x + size - 1))
+        val dz = maxOf(npc.coords.z - at.z, 0, at.z - (npc.coords.z + size - 1))
+        return maxOf(dx, dz)
+    }
+
     /** Whether [spot] is drawn on [at] in this cycle's updates. */
     private fun shown(zones: ZoneUpdateMap, spot: Int, at: CoordGrid): Boolean {
         val drawn = ZoneUpdateTransformer.toMapAnimProt(spot, at, 0, 0)
@@ -723,11 +816,16 @@ class Ds2GrandShipTest {
     }
 
     companion object {
-        val SCRIPTS = Ds2WreckPlaythroughTest.BATTLE_SCRIPTS
+        val SCRIPTS = Ds2WreckPlaythroughTest.BATTLE_SCRIPTS + arrayOf(SelfStartingBosses::class)
         /** The spec's galvek_fireball: every 10 ticks, landing 4 later; Wiki 115 on the tile, 57 within one. */
         const val TIMEOUT_SECONDS = 600L
         const val COUNTED = 5
         const val WAVE_ONE_SIZE = 3
+        const val WAVE_TWO_SIZE = 3
+        /** Where the player stands to be attacked from range: 5 tiles from a dragon on its spot, inside its aggro range 6. */
+        val RANGE_SPOT = CoordGrid(1636, 5713, 2)
+        const val RANGE_AT = 5
+        const val RANGE_TICKS = 16
         const val TILE_SPOTANIM = "galvek_area_travel"
         const val LAND_SPOTANIM = "galvek_boom"
         const val EVERY_TICKS = 10
@@ -759,6 +857,9 @@ class Ds2GrandShipTest {
         const val BLACK = "ds2_black_dragon"
         const val STEEL = "ds2_steel_dragon"
         const val BRUTAL_RED = "ds2_brut_red_dragon"
+        const val MITHRIL = "ds2_mithril_dragon"
+        const val ADAMANT = "ds2_adamant_dragon"
+        const val RUNE = "ds2_rune_dragon"
         val FOUR = listOf(BLUE, BLUE, GREEN, GREEN)
     }
 }

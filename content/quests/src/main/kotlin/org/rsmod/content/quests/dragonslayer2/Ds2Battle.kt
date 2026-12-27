@@ -49,7 +49,7 @@ import org.rsmod.map.CoordGrid
  * wreck is the checkpoint of 180-184 (Wiki), the grand ship's deck from 185: a logout or a login in the battle puts the
  * player back on it, a death or a teleport needs Torfinn, who takes them back to it; the stage they have is kept.
  *
- * On the grand ship (Part III, 185, and the first wave, 190) the fights are the spec's `[quest.rounds]`: started as the
+ * On the grand ship (Part III, 185, the first wave, 190, and the second, 195) the fights are the spec's `[quest.rounds]`: started as the
  * player comes on its deck at that stage (the rope, Torfinn, a login there: [startFight]) and ended as they leave the
  * deck by any route, a death, an escape or a teleport ([endFight]); a logout takes the player's spawns with it. Leaving
  * loses the fight under way: back on the deck, the part starts again with fresh dragons (Wiki checkpoints).
@@ -282,18 +282,23 @@ constructor(
         /** `[quest.rounds]` names (dragon_slayer_ii.toml). */
         public const val ROUND_FOUR: String = "grand_ship_four"
         public const val ROUND_WAVE_ONE: String = "grand_ship_wave_one"
+        public const val ROUND_WAVE_TWO: String = "grand_ship_wave_two"
 
-        /** The grand ship's fight at [stage]: Part III's four dragons at 185-189, the first wave at 190-194. */
+        /** The grand ship's fight at [stage]: Part III's four dragons at 185-189, the first wave at 190-194, the second at 195-199. */
         public fun roundOf(stage: Int): String? =
             when (stage) {
                 in Ds2Voyage.GRAND_SHIP until WAVE_ONE -> ROUND_FOUR
                 in WAVE_ONE until WAVE_TWO -> ROUND_WAVE_ONE
+                in WAVE_TWO until ARRIVAL_SCENE -> ROUND_WAVE_TWO
                 else -> null
             }
 
-        /** The npcs of the grand ship's fights so far (dragon_slayer_ii.toml's [[spawns]] there). */
+        /** The npcs of the grand ship's fights (dragon_slayer_ii.toml's [[spawns]] there). */
         public val GRAND_SHIP_DRAGONS: Set<String> =
-            setOf("ds2_green_dragon", "ds2_blue_dragon", "ds2_black_dragon", "ds2_steel_dragon", "ds2_brut_red_dragon")
+            setOf(
+                "ds2_green_dragon", "ds2_blue_dragon", "ds2_black_dragon", "ds2_steel_dragon", "ds2_brut_red_dragon",
+                "ds2_mithril_dragon", "ds2_adamant_dragon", "ds2_rune_dragon",
+            )
 
         public const val WAVE_ONE: Int = 190
         public const val WAVE_TWO: Int = 195
