@@ -587,6 +587,16 @@ class Ds2WholeQuestPlaythroughTest {
                 // (the Wiki's restock after wave one), Ahrim's and Earth Wave on autocast for the second.
                 camelotToLanding()
                 standAt(SEERS_BANK)
+                // The voyage's supplies the rounds left: the bank won't take them ("Some of your items cannot be stored in the
+                // bank.", run 52177099670) and nothing after the voyage uses them. Dropped (the paste's Wiki option) and the
+                // water container destroyed (its only option, Wiki "Water container": "You can get another on the ship.").
+                heldOp("ds2_swamppaste", "Drop")
+                expectNotCarrying("ds2_swamppaste")
+                heldOp("ds2_potion", "Drop")
+                expectNotCarrying("ds2_potion")
+                heldOp("ds2_water_container", "Destroy", settle = false)
+                pauseButton(DESTROY_CONFIRM, DESTROY_YES)
+                expectNotCarrying("ds2_water_container")
                 // What the wreck left of hitpoints and prayer (run 52175343637 printed hp 55, prayer 9 at its dragons), put
                 // right as a player does at the bank: a prayer potion drunk and food eaten.
                 topUpAtBank(bank, "the waves", carried = CARRIED_AFTER_WRECK)
@@ -867,8 +877,16 @@ class Ds2WholeQuestPlaythroughTest {
                 visit(SEERS_BOOTH, SEERS_BANK, "$fight: hitpoints and prayer back", radius = SEERS_BOOTH_RADIUS, carried = carried,
                     take = TOP_UP, leave = carried.map { it.first })
             }
-            for (dose in 4 downTo 1) heldOp("${dose}dose$TOP_UP_PRAYER", "Drink")
-            repeat(TOP_UP_FOOD) { heldOp(Ds2WreckPlaythroughTest.FOOD, "Eat") }
+            // A dose or a bite at a time, each after the last one's delay (Herblore's DRINK_DELAY, food's the same).
+            for (dose in 4 downTo 1) {
+                heldOp("${dose}dose$TOP_UP_PRAYER", "Drink")
+                idle(Ds2GrandShipPlaythroughTest.DRINK_GAP)
+            }
+            repeat(TOP_UP_FOOD) {
+                heldOp(Ds2WreckPlaythroughTest.FOOD, "Eat")
+                idle(Ds2GrandShipPlaythroughTest.DRINK_GAP)
+            }
+            expectNotCarrying(Ds2WreckPlaythroughTest.FOOD)
         }
 
         fun PlaythroughBuilder.expectWornKit(fight: String, kit: List<String>) {
@@ -1109,11 +1127,13 @@ class Ds2WholeQuestPlaythroughTest {
 
         /**
          * Into the bank after the wreck, in pack order: the runes as the voyage's visit took them (in as law, air after the
-         * vault, so the air slot was the higher and air came out first), the voyage's water container and the paste and
-         * potions its rounds left over (two of each, run 52175343637); the hammer is stock.
+         * vault, so the air slot was the higher and air came out first). The voyage's paste, potions and water container
+         * are dropped and destroyed before it (the bank won't take them); the hammer is stock.
          */
-        val CARRIED_AFTER_WRECK: List<Pair<String, Int>> =
-            VORKATH_RUNES + listOf("ds2_water_container" to 1, "ds2_swamppaste" to 2, "ds2_potion" to 2)
+        val CARRIED_AFTER_WRECK: List<Pair<String, Int>> = VORKATH_RUNES
+        /** The destroy box (ProtectedAccess.confirmDestroy: components.confirmdestroy_pbutton) and its Yes (subcomponent 1). */
+        const val DESTROY_CONFIRM = "confirmdestroy:universe"
+        const val DESTROY_YES = 1
 
         /** The waves' worn kit (Ds2GrandShipPlaythroughTest.WAVE_GEAR) in wear order, the bolts last with their count. */
         val WAVE_ONE_KIT: List<Pair<String, Int>> =

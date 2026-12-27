@@ -195,9 +195,11 @@ constructor(
         }
 
         /**
-         * The start's quests (hook:ds2_meets): the direct ones, then the ones they need, as the Wiki's Quest details list
-         * them all and dragon_slayer_ii.toml [requirements].quests does (DragonSlayerIIPlaythroughTest checks the two are the same). With the direct ones only,
-         * Alec offered the quest to a player without Biohazard (focused 52160389978).
+         * The start's quests (hook:ds2_meets), as dragon_slayer_ii.toml [requirements].quests has them
+         * (DragonSlayerIIPlaythroughTest checks the two are the same): the Wiki's seven direct ones, then eight of the
+         * quests they need. It is not the Wiki's whole Quest details list, which has more (Plague City, Waterfall Quest,
+         * Lunar Diplomacy, The Fremennik Trials and others) that are not checked here. With the direct ones only, Alec
+         * offered the quest to a player without Biohazard (focused 52160389978).
          */
         val REQUIRED_QUESTS: List<QuestDef> by lazy {
             listOf(
