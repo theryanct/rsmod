@@ -167,6 +167,47 @@ class Ds2MythsGuildTest {
     }
 
     /**
+     * The guild's two staircases, up to Jack's top floor and back down, as a player climbs them: no transport row and no
+     * content group, so LadderFallback carries them (a stair-like name, a bare Climb-up / Climb-down, level + 1 / - 1,
+     * landing by the paired staircase). Each landing must walk on to the floor's own spot (Jack on the top floor, the
+     * statue's tile on the ground floor). The cache's names and ops of all four are printed for the hand rows, if needed.
+     */
+    @Test
+    fun GameTestState.`the guild's staircases take a player up to jack and back down`() {
+        DragonSlayerII.Ds2Release.open = true
+        val real = realMap()
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                forceState(DragonSlayerII.COMPLETE)
+                server("the guild's four staircases as the cache has them") { _ -> with(checkNotNull(world)) {
+                    for ((name, near) in STAIRS_ALL) {
+                        val found = (-STAIRS_SEARCH..STAIRS_SEARCH).flatMap { dx ->
+                            (-STAIRS_SEARCH..STAIRS_SEARCH).flatMap { dz -> findLocs(near.translate(dx, dz)).toList() }
+                        }.distinct().filter { locTypes[it].internalName == name && it.coords.level == near.level }
+                        for (loc in found) {
+                            val t = locTypes[loc]
+                            println("DS2-GUILD-STAIRS $name id=${t.id} name='${t.name}' ops=${t.op.toList()} at=${loc.coords} size=${t.width}x${t.length}")
+                        }
+                        check(found.isNotEmpty()) { "no $name within $STAIRS_SEARCH of $near" }
+                    }
+                } }
+                standAt(INSIDE_GUILD, teleport = true)
+                locOp(STAIRS_UP, "Climb-up", near = STAIRS_UP_AT, radius = STAIRS_SEARCH)
+                walksTo(real, FLOOR_ONE, "the first floor's landing")
+                locOp(MID_STAIRS, "Climb-up", near = MID_STAIRS_AT, radius = STAIRS_SEARCH)
+                walksTo(real, JACK_FRONT, "Jack's store on the top floor")
+                locOp(MID_STAIRS_TOP, "Climb-down", near = MID_STAIRS_AT.translateLevel(1), radius = STAIRS_SEARCH)
+                walksTo(real, FLOOR_ONE, "the first floor, back down")
+                locOp(STAIRS_DOWN, "Climb-down", near = STAIRS_UP_AT.translateLevel(1), radius = STAIRS_SEARCH)
+                walksTo(real, LADDER_OUT, "the ground floor by the statue")
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
      * The top floor's one-way portals: refused before and during the quest; after it, each to its guild (Wiki: the
      * Champions' and Heroes' Guilds' entrances, the Legends' Guild's front yard). Each landing walks on outside its
      * guild's building (the Champions' and Heroes' doors stay between), and the Legends' yard is the one past its gate.
@@ -390,6 +431,26 @@ class Ds2MythsGuildTest {
         val LADDER_OUT = CoordGrid(2457, 2849, 0)
         /** The top floor, by the weapon seller's spawn. */
         val TOP_FLOOR = CoordGrid(2464, 2847, 2)
+
+        /** The staircases (Ds2WholeQuestPlaythroughTest's tiles: the ground's up at 2455,2836, the first floor's at 2450,2847). */
+        const val STAIRS_UP = "ds2_guild_stairs_up"
+        const val STAIRS_DOWN = "ds2_guild_stairs_down"
+        const val MID_STAIRS = "ds2_guild_mid_stairs"
+        const val MID_STAIRS_TOP = "ds2_guild_mid_stairs_top"
+        val STAIRS_UP_AT = CoordGrid(2455, 2836, 0)
+        val MID_STAIRS_AT = CoordGrid(2450, 2847, 1)
+        /** Each staircase's search box: the down forms sit on the floor above, on or near the up form's tiles. */
+        const val STAIRS_SEARCH = 6
+        val STAIRS_ALL =
+            listOf(
+                STAIRS_UP to STAIRS_UP_AT,
+                STAIRS_DOWN to STAIRS_UP_AT.translateLevel(1),
+                MID_STAIRS to MID_STAIRS_AT,
+                MID_STAIRS_TOP to MID_STAIRS_AT.translateLevel(1),
+            )
+        /** The first floor's spot (the whole quest's landing) and the tile before Jack's spawn (2451,2847,2). */
+        val FLOOR_ONE = CoordGrid(2457, 2840, 1)
+        val JACK_FRONT = CoordGrid(2451, 2846, 2)
 
         val PORTALS =
             listOf(
