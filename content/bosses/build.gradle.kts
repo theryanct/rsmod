@@ -21,6 +21,8 @@ dependencies {
     implementation(projects.content.interfaces.skillGuides)
     // Vorkath's zombified spawn dies to a landed Crumble Undead (api/spells SpellHitEvent).
     implementation(projects.api.spells)
+    // A logout in an arena moves the player out through PlayerRegistry.relocate (their npc block and zone entry go with them).
+    implementation(projects.api.registry)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.combat.combatScripts)
@@ -35,6 +37,8 @@ dependencies {
     integrationImplementation(projects.content.interfaces.collectionLog)
     integrationImplementation(projects.engine.routefinder)
     integrationImplementation(projects.api.registry)
+    // BossArenaRelocateTest: a real logout through PlayerLogoutProcessor.
+    integrationImplementation(projects.api.gameProcess)
     // AlchemicalHydraAnimRigsTest: each seq his script plays, on his form's rig (SeqSkeletons reads the cache).
     integrationImplementation(projects.content.other.animLog)
     integrationImplementation(libs.openrs2.cache)

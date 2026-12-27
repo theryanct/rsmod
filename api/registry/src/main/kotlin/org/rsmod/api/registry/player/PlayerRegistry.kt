@@ -8,6 +8,7 @@ import org.rsmod.game.entity.PathingEntity.Companion.INVALID_SLOT
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.player.SessionStateEvent
+import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -75,6 +76,31 @@ constructor(
     public fun reveal(player: Player) {
         player.addBlockWalkCollision(collision, player.coords)
         player.hidden = false
+    }
+
+    /**
+     * Puts [player] on [to] at once, outside their movement (a logout or death handler moving them out of an arena):
+     * their npc block goes off the tile they stood on and onto [to] (none for a hidden player, as [hide]), and their zone
+     * entry from the zone they were last processed in to [to]'s, with [Player.lastProcessedZone] following, so the next
+     * tick's zone update finds them already there and moves nothing. Setting coords alone left both behind: the next
+     * removal ([del], a telejump) takes the block off the new tile, and a [del] before the next tick's zone update
+     * looked for the entry in [to]'s zone (a ghost entry in the old one).
+     *
+     * Not at a login: a login has no block and no zone entry yet; its first tick puts both down.
+     */
+    public fun relocate(player: Player, to: CoordGrid) {
+        if (player.isVisible) {
+            player.removeBlockWalkCollision(collision, player.coords)
+            player.addBlockWalkCollision(collision, to)
+        }
+        player.coords = to
+        val last = player.lastProcessedZone
+        val next = ZoneKey.from(to)
+        // NULL: never processed, so in no zone yet; the zone update adds them to [to]'s as for any new player.
+        if (last != ZoneKey.NULL && last != next) {
+            change(player, from = last, to = next)
+            player.lastProcessedZone = next
+        }
     }
 
     public fun change(player: Player, from: ZoneKey, to: ZoneKey) {

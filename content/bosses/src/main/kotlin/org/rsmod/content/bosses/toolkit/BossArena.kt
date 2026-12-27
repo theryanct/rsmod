@@ -21,6 +21,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.repo.npc.NpcRepository
@@ -98,6 +99,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val locRepo: LocRepository,
     private val diaries: AchievementDiaries,
+    private val playerRegistry: PlayerRegistry,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -157,7 +159,8 @@ constructor(
             player.uuid?.let(lastHealed::remove)
             val spec = arenaOf(player) ?: return@onPlayerLogout
             val empty = sharing(spec).filter { "on_logout" in it.arena.reset && isEmpty(it, except = player) }
-            if ("on_logout" in spec.arena.reset && movesOnLogout(spec, player)) spec.arena.safeLogout?.let { player.coords = it.grid() }
+            // relocate, not coords: their npc block and zone entry go with them (a set coords left both behind).
+            if ("on_logout" in spec.arena.reset && movesOnLogout(spec, player)) spec.arena.safeLogout?.let { playerRegistry.relocate(player, it.grid()) }
             for (s in empty) reset(s)
         }
     }

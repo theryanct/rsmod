@@ -355,7 +355,7 @@ constructor(
         chosen.remove(player)
         leaveShip(player)
         // The player's npc block goes with them (Ds2Battle.moveOnLeave): none is left on the deck's tile.
-        if (onDeck(player.coords)) Ds2Battle.moveOnLeave(player, Ds2Ungael.RELLEKKA, moment, collision, playerRegistry)
+        if (onDeck(player.coords)) Ds2Battle.moveOnLeave(player, Ds2Ungael.RELLEKKA, moment, playerRegistry)
     }
 
     public companion object {
