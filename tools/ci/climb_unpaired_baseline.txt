@@ -104,12 +104,6 @@ champions_arenaladder
 chickenquest_chamber_exit
 # isolated quest base at 3559,4552; no SP rows
 dov_base_exit
-# Dragon Slayer II fleet boats block (1600-1710,5530-5740); no SP rows in the region
-ds2_boat_asg_agility_climb
-# Dragon Slayer II fleet boats block (1600-1710,5530-5740); no SP rows in the region
-ds2_boat_kand_agility_climb
-# Dragon Slayer II fleet boats block (1600-1710,5530-5740); no SP rows in the region
-ds2_boat_mist_agility_climb
 # SP row 1936,9009,0 -> 2457,2849,0 gated by Dragon Slayer II (also: the loc sits on raw lv1, SP origin is lv0)
 ds2_guild_dungeon_ladder
 # Dragon Slayer II Karamja maze; no SP row

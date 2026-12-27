@@ -396,7 +396,7 @@ constructor(
     private fun strikeTiles(npc: Npc, tiles: Set<CoordGrid>, p: Map<String, Any?>) {
         val max = (p["max_hit"] as? Number)?.toInt() ?: 0
         for (player in players) {
-            if (player.coords !in tiles) continue
+            if (player.coords !in tiles || BossArenas.passesOver(npc, player)) continue
             player.queueHit(npc, 1, HitType.Typeless, random.of(0..max))
         }
     }
@@ -433,7 +433,7 @@ constructor(
             // An npc that left the world can't deal its hit (it is dropped): its stun goes with it, both or neither.
             if (!npc.isSlotAssigned) return@strike
             for (player in players) {
-                if (player.coords !in tiles) continue
+                if (player.coords !in tiles || BossArenas.passesOver(npc, player)) continue
                 if (type == null) {
                     player.queueHit(npc, 1, HitType.Typeless, random.of(min, max))
                 } else {
@@ -514,7 +514,7 @@ constructor(
         if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
         for (player in players) {
             val pool = fight.pools[player.coords] ?: continue
-            if (pool.formed >= now) continue
+            if (pool.formed >= now || BossArenas.passesOver(npc, player)) continue
             player.queueHit(npc, 1, HitType.Typeless, random.of(pool.min, pool.max))
             // `prayer_drain`: that many prayer points each tick on it (Duke Sucellus's gas).
             if (pool.drain > 0) player.statSub(stats.prayer, pool.drain, 0)
@@ -648,7 +648,8 @@ constructor(
                     val z2 = maxOf(legFrom.z, legTo.z) + size - 1
                     for (player in players) {
                         val c = player.coords
-                        if (c.level != axe.coords.level || c.x !in x1..x2 || c.z !in z1..z2 || !struck.add(player)) continue
+                        if (c.level != axe.coords.level || c.x !in x1..x2 || c.z !in z1..z2) continue
+                        if (BossArenas.passesOver(npc, player) || !struck.add(player)) continue
                         axeHit(npc, player, p)
                     }
                 }

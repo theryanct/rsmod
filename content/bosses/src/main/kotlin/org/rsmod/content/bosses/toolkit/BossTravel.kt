@@ -20,7 +20,8 @@ import org.rsmod.map.CoordGrid
  *   ranges: while every one holds, the row yields and the op is whatever else binds it (a quest that still wants that
  *   npc). The rows are claims on OpInterceptors: nothing is bound to the npc or loc itself.
  * - The refusal is one varbit range and a line: entering while it holds gives the line and nothing else. It only
- *   reads (no value is written).
+ *   reads (no value is written). Opt-in `outside = true`: a player it holds for is no part of the arena even standing
+ *   in it (another fight shares its tiles: Dragon Slayer II's battle on Galvek's deck), [BossArenas.passesOver].
  * A varbit range is `{ varbit, from, until }`: `from` included, `until` not, either may be left out (no bound that
  * side), not both. Its names, ops and varbits are looked up at boot ([resolve]): an unknown one fails the boot.
  */
@@ -53,9 +54,11 @@ public object BossTravel {
         public val offer: String?,
         public val options: List<String>,
         public val unless: List<ResolvedRange>,
+        public val unlessAlso: List<ResolvedRange> = emptyList(),
     ) {
-        /** Every `unless` range holds: the row yields. */
-        public fun yields(player: Player): Boolean = unless.isNotEmpty() && unless.all { it.holds(player) }
+        /** Every `unless` range holds, or every `unless_also` one: the row yields. */
+        public fun yields(player: Player): Boolean =
+            (unless.isNotEmpty() && unless.all { it.holds(player) }) || (unlessAlso.isNotEmpty() && unlessAlso.all { it.holds(player) })
     }
 
     /** What [spec]'s rows and refusal ask for that can't work (BossAttackRules.problems). */
@@ -84,12 +87,20 @@ public object BossTravel {
                 if (unless !is List<*> || unless.isEmpty()) problems += "$where.unless is a list of varbit ranges"
                 else unless.forEachIndexed { j, r -> problems += rangeProblems(r, "$where.unless[$j]") }
             }
+            val also = row["unless_also"]
+            if (also != null) {
+                if (unless == null) problems += "$where.unless_also needs unless"
+                if (also !is List<*> || also.isEmpty()) problems += "$where.unless_also is a list of varbit ranges"
+                else also.forEachIndexed { j, r -> problems += rangeProblems(r, "$where.unless_also[$j]") }
+            }
         }
         val refuse = spec.arena.refuse
         if (refuse.isNotEmpty()) {
             problems += rangeProblems(refuse, "arena.refuse")
             if (refuse["message"] !is String) problems += "arena.refuse needs message (the line the player gets)"
             if (spec.arena.entry.isEmpty()) problems += "arena.refuse needs an [arena] entry: it is the entry's refusal"
+            val outside = refuse["outside"]
+            if (outside != null && outside != true) problems += "arena.refuse.outside is true or left out"
         }
         return problems
     }
@@ -98,7 +109,7 @@ public object BossTravel {
     public fun rangeProblems(t: Any?, where: String): List<String> {
         val m = t as? Map<*, *> ?: return listOf("$where is a varbit range { varbit, from, until }")
         val problems = ArrayList<String>()
-        val unknown = m.keys.filter { it !in RANGE_KEYS && !(where == "arena.refuse" && it == "message") }
+        val unknown = m.keys.filter { it !in RANGE_KEYS && !(where == "arena.refuse" && it in REFUSE_KEYS) }
         if (unknown.isNotEmpty()) problems += "$where: unknown key $unknown"
         if (m["varbit"] !is String) problems += "$where needs varbit"
         val from = m["from"]
@@ -151,6 +162,7 @@ public object BossTravel {
                     Triple<Set<Int>, Int?, Int>(emptySet(), type.id, slot)
                 }
             val unless = (row["unless"] as? List<*>).orEmpty().map { resolveRange(it, types, where) }
+            val unlessAlso = (row["unless_also"] as? List<*>).orEmpty().map { resolveRange(it, types, where) }
             val to = checkNotNull(coord(row["to"]))
             Route(
                 npcIds = npcIds,
@@ -160,6 +172,7 @@ public object BossTravel {
                 offer = row["offer"] as? String,
                 options = (row["options"] as? List<*>).orEmpty().map { it as String },
                 unless = unless,
+                unlessAlso = unlessAlso,
             )
         }
     }
@@ -193,6 +206,8 @@ public object BossTravel {
     }
 
     private val RANGE_KEYS = setOf("varbit", "from", "until")
+    /** `refuse`'s own keys beside its range: its line, and `outside` (BossArenas.passesOver). */
+    private val REFUSE_KEYS = setOf("message", "outside")
 
     /** [spec]'s npc rows as one claim. */
     public class NpcClaim(private val key: String, private val routes: List<Route>) : OpInterceptors.NpcOp {

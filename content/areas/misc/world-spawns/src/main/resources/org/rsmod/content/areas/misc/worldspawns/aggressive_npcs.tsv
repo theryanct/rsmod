@@ -496,6 +496,7 @@ dream_robert_combat	ranged	Robert the Strong
 ds2_adamant_dragon	melee	Adamant dragon
 ds2_black_dragon	melee	Black dragon
 ds2_brut_black_dragon	melee	Brutal black dragon
+ds2_blue_dragon	melee	Blue dragon
 ds2_brut_red_dragon	melee	Brutal red dragon
 ds2_golem_magic	ranged	Stone Guardian
 ds2_golem_melee	melee	Stone Guardian
@@ -510,6 +511,7 @@ ds2_rune_dragon	melee	Rune dragon
 ds2_skeleton_magic	ranged	Skeleton (Shayzien Crypts)
 ds2_skeleton_melee	melee	Skeleton (Shayzien Crypts)
 ds2_skeleton_ranged	ranged	Skeleton (Shayzien Crypts)
+ds2_steel_dragon	melee	Steel dragon
 ds2_zombie_magic	ranged	Zombie (Shayzien Crypts)
 ds2_zombie_melee	melee	Zombie (Shayzien Crypts)
 ds2_zombie_ranged	ranged	Zombie (Shayzien Crypts)

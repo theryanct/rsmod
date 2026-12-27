@@ -17,11 +17,27 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix", "voyage_ashore", "wreck_escape", "battle_checkpoint", "battle_cross"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
-# (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135).
-hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], "kotlin:ds2_diary" = ["81->85"] }
+# (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135). Aboard Brundt's ship
+# (170 -> 175), and the last repair's crash to the wreck (175 -> 180). The battle's kills and crossings (Ds2Battle: 180 ->
+# 181 -> 182 -> 183, the third ship left 183 -> 184, the grand ship's rope 184 -> 185).
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], "kotlin:ds2_diary" = ["81->85"] }
+# Off Brundt's ship as its sailor logs out, logs in (after a restart) or dies at 175: the ship freed, the player ashore.
+# Back on the wreck, its checkpoint, as a player in the battle's squares logs out or in at 180-184; from 185 on the
+# grand ship's deck (Ds2Battle).
+leave_hooks = { voyage_ashore = ["state=175"], battle_checkpoint = ["state in 180..199"] }
+# The grand ship's fights (v5 ext 11), each started by the battle's Kotlin (Ds2Battle) as the player comes on its deck at
+# that stage (the rope, Torfinn, a login there) and ended by leaving the deck any way (a death, an escape, a teleport):
+# Part III's four dragons at 185, the
+# first wave one at a time from 190 (its kills spawn the next). Leaving loses only the fight under way (Wiki checkpoints).
+# Galvek's fireballs over the grand ship (v5 ext 11 hazards) during the waves: Galvek boards only after Part III's four
+# (Wiki), so from 190. Wiki "up to 115 damage on direct hit and 57 if the player is within one tile", typeless (prayer
+# takes nothing off), the fireball's shadow on the tile for the 4 ticks it falls. Authored (not Wiki): how often (every
+# 10 ticks). This part covers 185-194; the second wave (195) is its own part.
+hazards = { galvek_fireball = { every = 10, land_ticks = 4, tile_spotanim = "galvek_area_travel", land_spotanim = "galvek_boom", damage = [115, 57], when = ["state in 190..194", "at:1626,5711,1636,5732,2"] } }
+rounds = { grand_ship_four = ["spawn:ds2_gs_green_1", "spawn:ds2_gs_green_2", "spawn:ds2_gs_blue_1", "spawn:ds2_gs_blue_2"], grand_ship_wave_one = ["despawn:ds2_gs_steel", "despawn:ds2_gs_brutal_red", "spawn:ds2_gs_black"] }
 
 [requirements]
 # Wiki Quest details. Also the Barbarian Training pyre-ship lesson (hook:ds2_meets, the section's own condition).
@@ -71,6 +87,12 @@ step = 25
 [[journal]]
 when = ["state=105"]
 step = 24
+
+# Part II (180-184): the steps of the assault pinned to 170 are done, "Make your way towards Varrock's grand ship" is
+# the current one.
+[[journal]]
+when = ["state in 180..184"]
+step = 72
 
 # The key pieces (125-129, the main state only counts them): the Quick guide takes them in its order (Karamja's maze
 # 31-33, Morytania 34-41, Ungael 42-49, Zeah's crypt 50-53), so the step shown is the first piece in that order not yet
@@ -1707,6 +1729,521 @@ then = ["hook:dining_locked"]
 "Oneiromancer" = "ds2_meeting_oneiromancer"
 "Brundt the Chieftain" = "ds2_meeting_brundt"
 "Jardric" = "ds2_meeting_jardric"
+
+# The Assault (170 -> 175 -> 180): Torfinn on the Rellekka docks takes you to the fleet ("Talking to Torfinn (2)"),
+# once the chat has ended; from the battle's checkpoints he takes you back to the last (the wreck 180-184, Varrock's
+# grand ship 185-199). Brundt's ship (one sailing at a
+# time, its crates, the four rounds of damage, the crash, freeing it on every way off): Ds2VoyageHooks (Ds2Voyage.kt).
+[[talk]]
+npcs = ["torfinn_no_travel", "torfinn_travel_rellekka", "torfinn_collect_rellekka"]
+wants = ["state in 170..199"]
+
+[[talk.rules]]
+when = ["state in 170..199"]
+section = "Talking to Torfinn (2)"
+# "Yes please.": aboard (or to the wreck) after the player's own line, once the chat has ended.
+then = ["hook:voyage_go"]
+
+[talk.options]
+"Yes please." = ["hook:voyage_chosen"]
+"Do you have any of my items?" = ["hook:voyage_declined"]
+"No thank you." = ["hook:voyage_declined"]
+
+[talk.conditions]
+# Exile isn't tracked (as at Ungael): nobody is exiled.
+"If the player is not exiled:" = "state>=0"
+"If the player is exiled:" = "state<0"
+
+[talk.speakers]
+"Torfinn" = "torfinn_no_travel"
+"Thorvald the Warrior" = "ds2_fleet_thorvald"
+
+# Brundt's ship's crates (the Take kind the voyage puts on the map's own): the Wiki's hammer, water container, swamp
+# paste and revitalisation potions, again whenever the player has none.
+[[interact]]
+loc = "ds2_viking_ship_hammers"
+op = "Take"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_take"]
+
+[[interact]]
+loc = "ds2_viking_ship_water"
+op = "Take"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_take"]
+
+[[interact]]
+loc = "ds2_viking_ship_paste"
+op = "Take"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_take"]
+
+[[interact]]
+loc = "ds2_viking_ship_potions"
+op = "Take"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_take"]
+
+# The damage, each put right with the item the Wiki names for it (by its op or the item used on it): swamp paste
+# fills a leak, water douses a fire, a hammer repairs a mast, a revitalisation potion heals a warrior. The last
+# repair's crash moves the quest to the wreck (180).
+[[interact]]
+loc = "ds2_viking_ship_leak"
+op = "Fill"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_leak"
+use = ["ds2_swamppaste"]
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_fire"
+op = "Douse"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_fire"
+use = ["ds2_water_container"]
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_mast_broken"
+op = "Repair"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_mast_broken"
+use = ["hammer"]
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_soldier_hurt"
+op = "Heal"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_soldier_hurt"
+use = ["ds2_potion"]
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_soldier_hurt_m"
+op = "Heal"
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+[[interact]]
+loc = "ds2_viking_ship_soldier_hurt_m"
+use = ["ds2_potion"]
+
+[[interact.rules]]
+when = ["state=175"]
+then = ["hook:voyage_fix"]
+
+# The wreck (180-199): Brundt on its deck, his cache op Escape, back to land at Torfinn's dock after a confirmation
+# (Wiki: the way to escape "has a confirmation"); the stage stays, Torfinn takes the player back. Ds2VoyageHooks.
+[[interact]]
+npc = "ds2_fleet_brundt"
+op = "Escape"
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:wreck_escape"]
+
+# The battle's ships (180-199): the leaders beside each ship's dragon (Ds2Battle). Talk-to tells the player what to do,
+# before the ship's kill and after it; the lines are ours (the transcript has none for them). Escape, their cache op, is
+# Brundt's on the wreck.
+[[talk]]
+npcs = ["ds2_battle_wom"]
+
+[[talk.rules]]
+when = ["state in 180..180"]
+authored = { mood = "neutral", text = "Don't just stand there! That red dragon won't slay itself." }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state in 181..199"]
+authored = { mood = "neutral", text = "Well fought! Now on to the next ship, to the north-east." }  # Authored (not Wiki).
+
+[[interact]]
+npc = "ds2_battle_wom"
+op = "Escape"
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:wreck_escape"]
+
+[[talk]]
+npcs = ["ds2_battle_brundt"]
+
+[[talk.rules]]
+when = ["state in 180..180"]
+authored = { mood = "neutral", text = "The red beast has us pinned down. Cut it down and we press on!" }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state in 181..199"]
+authored = { mood = "neutral", text = "Ha! The way is clear. Make for the ship to the north-east!" }  # Authored (not Wiki).
+
+[[interact]]
+npc = "ds2_battle_brundt"
+op = "Escape"
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:wreck_escape"]
+
+[[talk]]
+npcs = ["ds2_battle_achietties"]
+
+[[talk.rules]]
+when = ["state in 180..181"]
+authored = { mood = "neutral", text = "Our blades barely scratch this iron dragon. Bring it down!" }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state in 182..199"]
+authored = { mood = "neutral", text = "Excellent work. The next ship lies to the north-east; hurry." }  # Authored (not Wiki).
+
+[[interact]]
+npc = "ds2_battle_achietties"
+op = "Escape"
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:wreck_escape"]
+
+[[talk]]
+npcs = ["ds2_battle_jardric"]
+
+[[talk.rules]]
+when = ["state in 180..181"]
+authored = { mood = "neutral", text = "That iron dragon's hide is as tough as a hull. Go for it!" }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state in 182..199"]
+authored = { mood = "neutral", text = "Good work! Keep heading north-east to the next ship." }  # Authored (not Wiki).
+
+[[interact]]
+npc = "ds2_battle_jardric"
+op = "Escape"
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:wreck_escape"]
+
+[[talk]]
+npcs = ["ds2_battle_oneiromancer"]
+
+[[talk.rules]]
+when = ["state in 180..182"]
+authored = { mood = "neutral", text = "This brutal green dragon is strong in magic. Slay it and we can go on." }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state in 183..199"]
+authored = { mood = "neutral", text = "Thank you. Varrock's grand ship is to the west; make your way there." }  # Authored (not Wiki).
+
+[[interact]]
+npc = "ds2_battle_oneiromancer"
+op = "Escape"
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:wreck_escape"]
+
+[[talk]]
+npcs = ["ds2_battle_sir_tiffy_cashien"]
+
+# His second spawn, on Varrock's grand ship (Ds2Battle.GRAND_SHIP_LEADER), from 185 on.
+[[talk.rules]]
+when = ["state in 185..199", "at:1626,5711,1636,5732,2"]
+authored = { mood = "neutral", text = "Steady now! The dragons are coming for Varrock's ship. Escape if you must." }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state in 180..182"]
+authored = { mood = "neutral", text = "What ho! That brutal green dragon needs seeing to, old bean." }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state in 183..199"]
+authored = { mood = "neutral", text = "Splendid! Now make for Varrock's grand ship, to the west." }  # Authored (not Wiki).
+
+[[interact]]
+npc = "ds2_battle_sir_tiffy_cashien"
+op = "Escape"
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:wreck_escape"]
+
+# Part II's crossings: the cache's debris and the ships' hulls and masts (Ds2Battle.kt's route). In water no tile
+# is beside most of them, so each op also runs from up to 3 tiles (ap); the hook moves the player along the route.
+
+[[interact]]
+loc = "ds2_agility_jump_1x2"
+op = "Jump"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_jump_2x1"
+op = "Jump"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_jump_ship"
+op = "Jump"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_diagonal_hop_op"
+op = "Cross"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_diagonal_hop_ap"
+op = "Cross"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_stepping_stone"
+op = "Jump-to"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_stepping_stone_ship"
+op = "Jump-to"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_boat_kand_agility_climb"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_boat_alk_agility_climb"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_boat_asg_agility_climb"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_boat_mist_agility_climb"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_climb_hull"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_climb_hull+porthole"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+[[interact]]
+loc = "ds2_agility_mast_1"
+op = "Climb-up"
+ap = 3
+
+[[interact.rules]]
+when = ["state in 180..199"]
+then = ["hook:battle_cross"]
+
+# Part II's kills: every player who damaged the ship's dragon and is still near, at the stage before it (share).
+# Authored (not Wiki): the messages.
+[[kills]]
+npc = "ds2_red_dragon"
+when = ["state=180"]
+share = true
+do = ["set_state:181", "mes:You have slain the red dragon."]
+
+[[kills]]
+npc = "ds2_iron_dragon"
+when = ["state=181"]
+share = true
+do = ["set_state:182", "mes:You have slain the iron dragon."]
+
+[[kills]]
+npc = "ds2_brut_green_dragon"
+when = ["state=182"]
+share = true
+do = ["set_state:183", "mes:You have slain the brutal green dragon."]
+
+# Part III (185, Quest Helper kill2Blue2Green): two green and two blue dragons on the grand ship's deck, each the
+# player's own (owner_only) and going for them once near (aggro_range: authored, the Wiki's "aggressive"). Their tiles
+# are a column of the deck clear of the landing, Sir Tiffy and Galvek's traps (proven on the map, 12-26). The last of
+# the four killed moves the stage on and sends the first wave's first dragon.
+[[spawns]]
+key = "ds2_gs_green_1"
+npc = "ds2_green_dragon"
+at = [1629, 5713, 2]
+lifetime = 100000
+aggro_range = 6
+owner_only = true
+
+[[spawns]]
+key = "ds2_gs_green_2"
+npc = "ds2_green_dragon"
+at = [1629, 5718, 2]
+lifetime = 100000
+aggro_range = 6
+owner_only = true
+
+[[spawns]]
+key = "ds2_gs_blue_1"
+npc = "ds2_blue_dragon"
+at = [1629, 5723, 2]
+lifetime = 100000
+aggro_range = 6
+owner_only = true
+
+[[spawns]]
+key = "ds2_gs_blue_2"
+npc = "ds2_blue_dragon"
+at = [1629, 5728, 2]
+lifetime = 100000
+aggro_range = 6
+owner_only = true
+
+[[kills]]
+npc = "ds2_green_dragon"
+when = ["state in 185..189", "killed:ds2_gs_green_1", "killed:ds2_gs_green_2", "killed:ds2_gs_blue_1", "killed:ds2_gs_blue_2"]
+do = ["set_state:190", "spawn:ds2_gs_black"]
+
+[[kills]]
+npc = "ds2_blue_dragon"
+when = ["state in 185..189", "killed:ds2_gs_green_1", "killed:ds2_gs_green_2", "killed:ds2_gs_blue_1", "killed:ds2_gs_blue_2"]
+do = ["set_state:190", "spawn:ds2_gs_black"]
+
+# The first wave (190, Quest Helper killBlackSteelBrutalRedDragon): a black, a steel and a brutal red dragon, one at a
+# time on the middle of the deck; each kill sends the next, the last moves the stage to the second wave (195).
+# The steel and brutal red dragons fight as their types do for now; their ranged attacks (Wiki) come with their boss
+# specs in the second wave's part.
+[[spawns]]
+key = "ds2_gs_black"
+npc = "ds2_black_dragon"
+at = [1629, 5718, 2]
+lifetime = 100000
+aggro_range = 6
+owner_only = true
+
+[[spawns]]
+key = "ds2_gs_steel"
+npc = "ds2_steel_dragon"
+at = [1629, 5718, 2]
+lifetime = 100000
+aggro_range = 6
+owner_only = true
+
+[[spawns]]
+key = "ds2_gs_brutal_red"
+npc = "ds2_brut_red_dragon"
+at = [1629, 5718, 2]
+lifetime = 100000
+aggro_range = 6
+owner_only = true
+
+[[kills]]
+npc = "ds2_black_dragon"
+when = ["state in 190..194", "killed:ds2_gs_black"]
+do = ["spawn:ds2_gs_steel"]
+
+[[kills]]
+npc = "ds2_steel_dragon"
+when = ["state in 190..194", "killed:ds2_gs_steel"]
+do = ["spawn:ds2_gs_brutal_red"]
+
+[[kills]]
+npc = "ds2_brut_red_dragon"
+when = ["state in 190..194", "killed:ds2_gs_brutal_red"]
+do = ["set_state:195"]
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).
