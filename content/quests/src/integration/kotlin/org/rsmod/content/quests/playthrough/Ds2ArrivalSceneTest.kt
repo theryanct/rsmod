@@ -121,8 +121,14 @@ class Ds2ArrivalSceneTest {
                     pauseButton(NPC_PAGE, -1)
                     pauseButton(PLAYER_PAGE, -1)
                 }
-                // A server step closes the open chat first, as Esc does.
-                server("closed early: 200, nothing open, free") { player -> freeAtReady(checkNotNull(world), player, "closed early") }
+                // Closed as a player closes a chat: a walk click (on their own tile: no step taken). A server step's
+                // Esc leaves a chat that waits for its click open (the player's script is suspended in it).
+                server("closed early: a walk click, then 200, nothing open, free", keepModal = true) { player ->
+                    val scope = checkNotNull(world)
+                    check(player.ui.modals.isNotEmpty()) { "the scene's third page isn't open to close" }
+                    with(scope) { player.moveGameClick(player.coords) }
+                    freeAtReady(scope, player, "closed early")
+                }
                 fightStillStarts()
             }
         ) {
@@ -318,8 +324,12 @@ class Ds2ArrivalSceneTest {
                         check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "after the kill: ${player.questState(DRAGON_SLAYER_II)}" }
                         check(player.ui.modals.values.toList() == box) { "the level-up's box was taken over: $box, now ${player.ui.modals.values}" }
                     }
-                    // A server step closes the level-up's box first, as Esc does.
-                    server("the box closed: the scene opens") { player -> waitOpen(checkNotNull(world), player) }
+                    // The level-up's box clicked away, as a player does (Esc leaves a box that waits for its click).
+                    pauseButton(LEVELUP_PAGE, -1)
+                    server("the box clicked away: the scene opens", keepModal = true) { player ->
+                        waitOpen(checkNotNull(world), player)
+                        check(LEVELUP_ID !in player.ui.modals.values) { "the level-up's box still open: ${player.ui.modals.values}" }
+                    }
                     scene()
                 }
                 server("the scene over: 200, nothing open, free", keepModal = true) { player ->
@@ -475,6 +485,9 @@ class Ds2ArrivalSceneTest {
         const val RUNE = "ds2_rune_dragon"
         const val NPC_PAGE = "chat_left:continue"
         const val PLAYER_PAGE = "chat_right:continue"
+        const val LEVELUP_PAGE = "levelup_display:continue"
+        /** levelup_display's interface id, as the modals hold it. */
+        const val LEVELUP_ID = 233
         /** Zorgoth, the player, Zorgoth x3, Bob, Zorgoth, Bob, the player, Zorgoth, the player, Zorgoth, the player, Zorgoth. */
         val ARRIVAL_PAGES =
             listOf(

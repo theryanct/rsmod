@@ -212,8 +212,9 @@ class Ds2MythsGuildTest {
                 locOp("ds2_guild_portal_legend", "Enter", near = CoordGrid(2459, 2853, 2), radius = 1)
                 expectNear(CoordGrid(2728, 3351, 0), radius = 0)
                 locOp("legendsguildgatel", "Open", near = CoordGrid(2728, 3349, 0), radius = 0, side = Side.North)
+                // The gate is on its tile's north edge: through it, the player stands on that tile (2728,3349), outside.
                 server("out of the yard, south of the gate") { player ->
-                    check(player.coords.level == 0 && player.coords.z < 3349) { "still in the yard at ${player.coords}" }
+                    check(player.coords.level == 0 && player.coords.z <= 3349) { "still in the yard at ${player.coords}" }
                 }
                 walksTo(real, CoordGrid(2726, 3347, 0), "outside the yard's gate")
             }
@@ -394,7 +395,8 @@ class Ds2MythsGuildTest {
             listOf(
                 Portal(
                     "ds2_guild_portal_champ", CoordGrid(2456, 2856, 2), CoordGrid(3191, 3364, 0),
-                    CoordGrid(3205, 3379, 0), "Varrock's south (a guard's spawn)", CoordGrid(3191, 3360, 0), "the guildmaster inside",
+                    // Outside Varrock's south gate (the guard's spawn, 3205,3379, is inside a guardhouse behind its door).
+                    CoordGrid(3211, 3379, 0), "outside Varrock's south gate", CoordGrid(3191, 3360, 0), "the guildmaster inside",
                 ),
                 Portal(
                     "ds2_guild_portal_hero", CoordGrid(2455, 2853, 2), CoordGrid(2903, 3510, 0),
