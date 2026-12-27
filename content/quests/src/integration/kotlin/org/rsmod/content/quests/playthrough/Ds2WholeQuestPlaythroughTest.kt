@@ -87,6 +87,8 @@ class Ds2WholeQuestPlaythroughTest {
     @Test
     fun GameTestState.`dragon slayer ii from the start`() {
         PlaythroughMode.strict = true
+        // No teleport the player wasn't given: the walker grants none, every teleport is cast from carried runes.
+        PlaythroughMode.walkTeleports = false
         val started = System.nanoTime()
         var world: GameTestScope? = null
         val mapLocs = realMapLocs()
@@ -102,6 +104,9 @@ class Ds2WholeQuestPlaythroughTest {
                 // Chapter 1: Alec, then Dallas at Musa Point (the boat from Port Sarim), then in Elvarg's lair (the
                 // Karamja volcano and the hidden wall), the laboratory and the Spawn.
                 alecStarts()
+                ifButton("magic_spellbook:falador_teleport")
+                idle(TELEPORT_TICKS)
+                expectNear(FALADOR_LANDING, radius = 2)
                 standAt(DALLAS_MUSA.translate(0, -1))
                 dallasAtMusa()
                 locOp(HIDDEN_WALL, "Open", near = WALL, radius = 1, from = WALL_SOUTH)
@@ -177,14 +182,14 @@ class Ds2WholeQuestPlaythroughTest {
         /**
          * What the player brings to the start, bought or banked beforehand (each "granted" line is in the report): the
          * boat's fare to Karamja, a pickaxe for the lair's blockage, a digsite pendant for Fossil Island (Bone Voyage's
-         * destination), Camelot's teleport runes (to the bank), a weapon for the Spawn (worn).
+         * destination), the runes for Falador's teleport (towards Port Sarim) and Camelot's (to the bank), a weapon for the
+         * Spawn (worn).
          */
         fun PlaythroughBuilder.brought() {
             give("bronze_pickaxe")
             give("coins", SARIM_FARE)
             give(DIGSITE_PENDANT)
-            give("lawrune")
-            give("airrune", CAMELOT_AIR)
+            for ((rune, count) in RUNES) give(rune, count)
             give("dragon_scimitar")
             wear("dragon_scimitar")
         }
@@ -212,6 +217,13 @@ class Ds2WholeQuestPlaythroughTest {
         const val DIGSITE_PENDANT = "necklace_of_digsite_5"
         const val PENDANT_AFTER_ONE = "necklace_of_digsite_4"
 
+        /**
+         * Falador's teleport (1 law, 3 air, 1 water) and Camelot's (1 law, 5 air), StrictTransports' costs. No cast takes
+         * runes while infinite runes are on (MagicRuneManager.attemptCast, the default), so these stay carried.
+         */
+        val RUNES = listOf("lawrune" to 2, "airrune" to 3 + CAMELOT_AIR, "waterrune" to 1)
+        val FALADOR_LANDING = CoordGrid(2964, 3378, 0)
+
         /** The bank, stocked once: the rowboat's materials, each with one spare that stays. */
         val BANK_STOCK = BOAT_KIT.map { (obj, count) -> obj to count + 1 }
 
@@ -224,8 +236,7 @@ class Ds2WholeQuestPlaythroughTest {
                 "bronze_pickaxe" to 1,
                 "ds2_crandor_notes" to 1,
                 PENDANT_AFTER_ONE to 1,
-                "lawrune" to 1,
-                "airrune" to CAMELOT_AIR,
+                *RUNES.toTypedArray(),
                 "dragon_scimitar" to 1,
             )
 
