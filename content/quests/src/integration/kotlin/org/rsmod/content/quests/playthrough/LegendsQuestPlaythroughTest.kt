@@ -159,6 +159,11 @@ class LegendsQuestPlaythroughTest {
                 useOnLoc("gold_bar", "anvil", near = ANVIL, radius = 2, expectDialogue = true, options = listOf("Yes."))
                 idle(4)
                 expectCarrying("goldbowl_empty")
+                // The sketch only shows how to make the bowl (Gujuo's state-8 talk): made, a player drops it. Strict carries
+                // one thing more than focused here (soa_lamp, Shield of Arrav's reward); strict 52166850849 step 222 was a
+                // slot short at the third crystal.
+                heldOp("goldbowlpic", "Drop")
+                expectNotCarrying("goldbowlpic")
                 // Gujuo blesses it (42 Prayer; the failure roll pinned).
                 setLevel("prayer", 42)
                 standAt(MAP_MIDDLE, teleport = true)
@@ -318,6 +323,9 @@ class LegendsQuestPlaythroughTest {
                 useOnHeld("vial_water", "ardrigal")
                 useOnHeld("ardrigal_sol", "snake_weed", expectDialogue = true)
                 heldOp("bravery_pot", "Drink", expectDialogue = true, options = listOf("Yes, I'll bravely drink the Bravery Potion."))
+                // Drunk, it leaves its vial (LegendsQuest.drinkBravery); nothing later fills it, so it is dropped (the op fails
+                // without one). No "none left" check: a prayer potion drunk dry leaves a vial of the same kind.
+                heldOp("vial_empty", "Drop")
                 for (item in listOf("rope", "stafforb")) give(item)
                 give("waterrune", 30)
                 give("cosmicrune", 3)
