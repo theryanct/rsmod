@@ -1,0 +1,436 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.npc.queueDeath
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.galvek.GalvekScript
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
+import org.rsmod.content.quests.dragonslayer2.Ds2Battle
+import org.rsmod.content.quests.dragonslayer2.Ds2Finale
+import org.rsmod.content.quests.dragonslayer2.Ds2Forge
+import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
+import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
+import org.rsmod.content.quests.framework.questState
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
+
+/**
+ * Dragon Slayer II's Part V on the real map with every live script (Ds2Finale): Galvek on his live boss script, started
+ * by Sir Tiffy at 200 (201 in it); every way out of the fight loses it (200) and frees the deck; his kill ends at 205 by
+ * Bob's grave, a death as it lands included, and "End of the Battle" plays there, and again on each login there at 205 (it
+ * writes no stage: Alec's is next); one Galvek in the world, the dream's or the quest's, both ways round.
+ *
+ * Same-thread: the quest framework's registries are global. Lean: no world or player is kept past a case.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class Ds2FinaleTest {
+    @BeforeEach
+    fun openRelease() {
+        DragonSlayerII.Ds2Release.open = true
+    }
+
+    @AfterEach
+    fun reset() {
+        DragonSlayerII.Ds2Release.open = false
+        PlaythroughMode.reset()
+        StrictProblems.uninstall()
+    }
+
+    /**
+     * Sir Tiffy starts the fight (201) and Galvek comes; his kill: 205, by Bob's grave, his fight over. A logout with the
+     * ending open: the login plays it again from its start, and played to its end it closes, still 205.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii galvek's kill ends by bob's grave and the ending plays again after a relog`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                ready()
+                timedRun("Galvek's fight: a relog in it loses it, by design") {
+                    startFight()
+                    server("his kill: 205 and by the grave") { player ->
+                        val scope = checkNotNull(world)
+                        win(scope, player, galvek(scope))
+                        hold(scope, player, MOVE_TICKS)
+                        println("DS2-FINALE won: state ${player.questState(DRAGON_SLAYER_II)} at ${player.coords}")
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.FINISHING) { "after his kill: ${player.questState(DRAGON_SLAYER_II)}" }
+                        check(byGrave(player)) { "not by the grave after his kill: ${player.coords}" }
+                        freed(scope, player)
+                    }
+                    // The ending is open: a logout now leaves it unseen.
+                    relogHere(restart = false)
+                    // Checked inside the step that keeps it open: a step closing it would leave it unseen again.
+                    server("the ending opens again by the grave, at 205", keepModal = true) { player ->
+                        check(byGrave(player) && player.questState(DRAGON_SLAYER_II) == Ds2Finale.FINISHING) {
+                            "after the login: ${player.questState(DRAGON_SLAYER_II)} at ${player.coords}"
+                        }
+                        waitOpen(checkNotNull(world), player)
+                    }
+                    ending()
+                }
+                server("the ending played to its end, still 205 for Alec", keepModal = true) { player -> endingOver(player) }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * Every way out of his fight loses it (200) and frees the deck, nobody keeping it: Sir Tiffy's Escape, a teleport, a
+     * death and a logout (its login on the deck at 200, never stuck); each time the fight starts again, and the win last.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii every way out of galvek's fight frees the deck and the fight starts again`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                // battle_checkpoint: a login on the deck is at its landing.
+                expectLoginRelocation(Ds2Battle.GRAND_SHIP_X, Ds2Battle.GRAND_SHIP_Z, Ds2Battle.GRAND_SHIP_DECK, "battle_checkpoint: the grand ship's landing", level = DECK_LEVEL)
+                ready()
+                give(TABLET)
+                // Sir Tiffy's Escape.
+                timedRun("the fight, then Sir Tiffy's Escape") {
+                    startFight()
+                    server("Galvek out") { player -> galvek(checkNotNull(world)).also { hold(checkNotNull(world), player, 1) } }
+                    npcOp(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, "Escape", options = listOf(Ds2VoyageHooks.ESCAPE_YES), at = Ds2Battle.GRAND_SHIP_LEADER)
+                    expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                    server("after the Escape") { player -> lostAndFreed(checkNotNull(world), player, "Sir Tiffy's Escape") }
+                }
+                backByTorfinn()
+                // A teleport.
+                timedRun("the fight, then a teleport") {
+                    startFight()
+                    server("Galvek out") { player -> galvek(checkNotNull(world)).also { hold(checkNotNull(world), player, 1) } }
+                    heldOp(TABLET, "Break")
+                    idle(TABLET_TICKS)
+                    server("after the teleport") { player -> lostAndFreed(checkNotNull(world), player, "a teleport") }
+                }
+                backByTorfinn()
+                // A death.
+                timedRun("the fight, then a death") {
+                    startFight()
+                    server("Galvek out, and a hit nobody survives") { player ->
+                        galvek(checkNotNull(world))
+                        player.queueHit(1, HitType.Typeless, FATAL)
+                    }
+                    idle(DEATH_TICKS)
+                    server("after the death") { player -> lostAndFreed(checkNotNull(world), player, "a death") }
+                }
+                backByTorfinn()
+                // A logout: the login is on the deck at 200, and Sir Tiffy starts it again.
+                timedRun("the fight, then a logout") {
+                    startFight()
+                    server("Galvek out") { player -> galvek(checkNotNull(world)).also { hold(checkNotNull(world), player, 1) } }
+                    relogHere(restart = false)
+                    server("after the logout") { player ->
+                        lostAndFreed(checkNotNull(world), player, "a logout")
+                        check(Ds2Battle.onGrandShip(player.coords)) { "the login at 200 isn't on the deck: ${player.coords}" }
+                    }
+                    // The win, after all of them.
+                    startFight()
+                    server("his kill after every way out") { player ->
+                        val scope = checkNotNull(world)
+                        win(scope, player, galvek(scope))
+                        hold(scope, player, MOVE_TICKS)
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.FINISHING && byGrave(player)) {
+                            "after his kill: ${player.questState(DRAGON_SLAYER_II)} at ${player.coords}"
+                        }
+                        freed(scope, player)
+                    }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * A death as his kill lands (the player's fatal hit in, then his death): 205, the respawn by the grave and only there
+     * (alive, and still there ticks on); a second death there at 205 respawns by the grave again; the ending, after a
+     * relog, played to its end.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii a death as galvek dies ends by bob's grave alive and once`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                ready()
+                timedRun("the fight, then a death and his kill together") {
+                    startFight()
+                    server("the player's fatal hit and his kill") { player ->
+                        val scope = checkNotNull(world)
+                        val npc = galvek(scope)
+                        player.queueHit(1, HitType.Typeless, FATAL)
+                        var t = 0
+                        while (player.hitpoints > 0 && t++ < DEATH_TICKS) scope.advance()
+                        check(player.hitpoints <= 0) { "the fatal hit didn't land: ${player.hitpoints}" }
+                        npc.heroPoints(player, npc.baseHitpointsLvl)
+                        npc.hitpoints = 0
+                        npc.queueDeath()
+                        t = 0
+                        while ((player.hitpoints <= 0 || !byGrave(player)) && t++ < DEATH_TICKS * 2) scope.advance()
+                        println("DS2-FINALE dying as he died: state ${player.questState(DRAGON_SLAYER_II)} at ${player.coords}, hp ${player.hitpoints}")
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.FINISHING) { "dying as he died: ${player.questState(DRAGON_SLAYER_II)}" }
+                        check(byGrave(player) && player.hitpoints > 0) { "dying as he died: at ${player.coords}, hp ${player.hitpoints}" }
+                        // Once: still by the grave, no second respawn moving them.
+                        val at = player.coords
+                        repeat(DEATH_TICKS) { scope.advance() }
+                        check(player.coords == at || byGrave(player)) { "moved after the respawn: $at to ${player.coords}" }
+                        freed(scope, player)
+                        // A second death there at 205: by the grave again.
+                        player.queueHit(1, HitType.Typeless, FATAL)
+                        t = 0
+                        while (player.hitpoints > 0 && t++ < DEATH_TICKS) scope.advance()
+                        t = 0
+                        while ((player.hitpoints <= 0) && t++ < DEATH_TICKS * 2) scope.advance()
+                        check(byGrave(player) && player.hitpoints > 0) { "the second death at 205: at ${player.coords}, hp ${player.hitpoints}" }
+                    }
+                    relogHere(restart = false)
+                    server("the ending opens", keepModal = true) { player -> waitOpen(checkNotNull(world), player) }
+                    ending()
+                }
+                server("the ending played to its end, still 205 for Alec", keepModal = true) { player -> endingOver(player) }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * One Galvek: with a quester at 200 on the deck the dream is refused at the pool (his line), nothing spawned; with the
+     * dream on, the quester (off the deck by the Escape) is refused by Torfinn, still at 200 and off the deck; the dream
+     * over, Torfinn takes them on and Sir Tiffy starts their fight.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii a dream and the quest's galvek fight never share the deck`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        var dreamer: Player? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                ready()
+                server("a finished player at the pool, the quester on the deck: refused") { _ ->
+                    val scope = checkNotNull(world)
+                    val other = dreamOf(scope)
+                    dreamer = other
+                    repeat(WAIT_TICKS) { scope.advance() }
+                    println("DS2-FINALE the dream with a quester on the deck: at ${other.coords}, Galvek out ${script().isOut()}")
+                    check(other.coords.level == 0 && !script().isOut()) { "the dream let them in: ${other.coords}, out ${script().isOut()}" }
+                }
+                npcOp(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, "Escape", options = listOf(Ds2VoyageHooks.ESCAPE_YES), at = Ds2Battle.GRAND_SHIP_LEADER)
+                expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                server("the quester off the deck: the dream lets them in") { _ ->
+                    val scope = checkNotNull(world)
+                    val other = checkNotNull(dreamer)
+                    reminisce(scope, other)
+                    var t = 0
+                    while (other.coords.level != DECK_LEVEL && t++ < WAIT_TICKS) scope.advance()
+                    check(script().inDream(other)) { "the dream didn't let them in: ${other.coords}" }
+                    galvek(scope)
+                }
+                toTorfinn()
+                server("Torfinn refuses while the dream is on") { player ->
+                    val scope = checkNotNull(world)
+                    with(scope) { checkNotNull(dreamer).setCurrentLevel(stats.hitpoints, HELD_HP) }
+                    scope.advance()
+                    check(!Ds2Battle.onGrandShip(player.coords) && player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) {
+                        "with the dream on the quester got to ${player.coords} at ${player.questState(DRAGON_SLAYER_II)}"
+                    }
+                    // The dream over (a relog: by the pool); his fight goes.
+                    dreamer = scope.relog(checkNotNull(dreamer))
+                    freed(scope, player)
+                }
+                backByTorfinn()
+                timedRun("their fight, the dream over") {
+                    startFight()
+                    server("Galvek out for the quester") { player ->
+                        val scope = checkNotNull(world)
+                        galvek(scope)
+                        check(!script().inDream(checkNotNull(dreamer)) && script().inFight(player)) { "not the quester's fight" }
+                        hold(scope, player, 1)
+                    }
+                    // The test's own end: the fight lost by the Escape, the deck freed.
+                    npcOp(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, "Escape", options = listOf(Ds2VoyageHooks.ESCAPE_YES), at = Ds2Battle.GRAND_SHIP_LEADER)
+                    expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                    server("after the Escape") { player -> lostAndFreed(checkNotNull(world), player, "the Escape") }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /** The quest at 200 on the grand ship's deck, the second wave done (requirements, the door open). */
+    private fun PlaythroughBuilder.ready() {
+        with(DragonSlayerIIPlaythroughTest) { requirements() }
+        setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
+        setVarbit("ds2", Ds2Finale.READY)
+        // No auto-retaliate: the player stays where they stand.
+        setVarp("option_nodef", 1)
+        setLevel("hitpoints", BASE_HP)
+        standAt(Ds2Battle.GRAND_SHIP_DECK, teleport = true)
+        expectState(Ds2Finale.READY)
+    }
+
+    /** Sir Tiffy's "The Final Fight Begins": 201. */
+    private fun PlaythroughBuilder.startFight() {
+        worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
+        talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER)
+        expectState(Ds2Finale.FIGHTING)
+    }
+
+    private fun PlaythroughBuilder.toTorfinn() {
+        standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = true)
+        talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
+    }
+
+    /** Torfinn at 200: back on the deck. */
+    private fun PlaythroughBuilder.backByTorfinn() {
+        toTorfinn()
+        expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
+        expectState(Ds2Finale.READY)
+    }
+
+    /** "End of the Battle"'s pages: Zorgoth, the player, then six of the heroes. */
+    private fun PlaythroughBuilder.ending() {
+        pauseButton("chat_left:continue", -1)
+        pauseButton("chat_right:continue", -1)
+        repeat(HEROES) { pauseButton("chat_left:continue", -1) }
+    }
+
+    private fun script(): GalvekScript = checkNotNull(GalvekScript.live) { "Galvek's script isn't running" }
+
+    /** Galvek on the deck once he has come. */
+    private fun galvek(scope: GameTestScope): Npc {
+        var found: Npc? = null
+        var t = 0
+        while (found == null && t++ < SPAWN_TICKS) {
+            found = scope.npcRepo.findAll(ZoneKey.from(DECK_MIDDLE), ZONE_RADIUS).firstOrNull { it.type.internalName == GALVEK && it.isSlotAssigned }
+            if (found == null) scope.advance()
+        }
+        val npc = checkNotNull(found) { "Galvek never came on the deck" }
+        check(script().isOut()) { "Galvek on the deck but not out" }
+        return npc
+    }
+
+    /** His kill by [player], their health held: until the stage moves on. */
+    private fun win(scope: GameTestScope, player: Player, npc: Npc) {
+        npc.heroPoints(player, npc.baseHitpointsLvl)
+        npc.hitpoints = 0
+        npc.queueDeath()
+        var t = 0
+        while (player.questState(DRAGON_SLAYER_II) < Ds2Finale.FINISHING && t++ < DEATH_TICKS) hold(scope, player, 1)
+    }
+
+    /** Galvek gone within [FREED_TICKS]: the deck is nobody's. */
+    private fun freed(scope: GameTestScope, player: Player) {
+        var t = 0
+        while (script().isOut() && t++ < FREED_TICKS) hold(scope, player, 1)
+        check(!script().isOut()) { "Galvek still out $FREED_TICKS ticks on" }
+        check(Ds2Finale.live?.busy(player) == false) { "the deck still busy for the quester" }
+    }
+
+    /** After a way out of the fight: 200, and the deck freed. */
+    private fun lostAndFreed(scope: GameTestScope, player: Player, how: String) {
+        println("DS2-FINALE after $how: state ${player.questState(DRAGON_SLAYER_II)} at ${player.coords}")
+        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "after $how: ${player.questState(DRAGON_SLAYER_II)}" }
+        freed(scope, player)
+    }
+
+    private fun hold(scope: GameTestScope, player: Player, ticks: Int) {
+        repeat(ticks) {
+            with(scope) { player.setCurrentLevel(stats.hitpoints, HELD_HP) }
+            scope.advance()
+        }
+    }
+
+    private fun byGrave(player: Player): Boolean = player.coords.level == Ds2Finale.GRAVESIDE.level && player.coords.chebyshevDistance(Ds2Finale.GRAVESIDE) <= 1
+
+    /** The ending's first page open, within [WAIT_TICKS]. */
+    private fun waitOpen(scope: GameTestScope, player: Player) {
+        var t = 0
+        while (player.ui.modals.isEmpty() && t++ < WAIT_TICKS) scope.advance()
+        check(player.ui.modals.isNotEmpty()) { "the ending never opened after the login" }
+    }
+
+    /** "End of the Battle" closed by its last page, the stage left for Alec. */
+    private fun endingOver(player: Player) {
+        check(player.ui.modals.isEmpty()) { "the ending still open after its pages: ${player.ui.modals.values}" }
+        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.FINISHING) { "after the ending: ${player.questState(DRAGON_SLAYER_II)}" }
+    }
+
+    /** A second player who finished the quest, at the pool, Reminisce on it. */
+    private fun dreamOf(scope: GameTestScope): Player {
+        val quest = scope.cacheTypes.varbits.values.first { it.internalName == QUEST }
+        val other = scope.registerPlayer(GalvekScript.POOL, uuid = DREAMER_UUID)
+        VarPlayerIntMapSetter.set(other, quest, GalvekScript.QUEST_COMPLETE)
+        with(scope) {
+            other.setBaseLevel(stats.hitpoints, BASE_HP)
+            other.setCurrentLevel(stats.hitpoints, HELD_HP)
+        }
+        reminisce(scope, other)
+        return other
+    }
+
+    private fun reminisce(scope: GameTestScope, player: Player) {
+        val pool = checkNotNull(scope.findLocs(POOL_AT).firstOrNull { it.coords == POOL_AT && scope.locTypes[it].internalName == POOL_LOC }) { "no pool" }
+        val type = scope.locTypes[pool]
+        val bound = BoundLocInfo(pool, type)
+        with(scope) {
+            when (type.op.indexOfFirst { it.equals("Reminisce", ignoreCase = true) }) {
+                0 -> player.opLoc1(bound)
+                1 -> player.opLoc2(bound)
+                2 -> player.opLoc3(bound)
+                3 -> player.opLoc4(bound)
+                4 -> player.opLoc5(bound)
+                else -> error("no Reminisce on the pool: ${type.op.toList()}")
+            }
+        }
+    }
+
+    companion object {
+        const val QUEST = "ds2"
+        const val GALVEK = "galvek_fire"
+        const val POOL_LOC = "ds2_guild_dream_pool"
+        val POOL_AT = CoordGrid(2466, 2846, 0)
+        val DECK_MIDDLE = CoordGrid(1631, 5721, 2)
+        const val DECK_LEVEL = 2
+        const val ZONE_RADIUS = 3
+        const val TABLET = "poh_tablet_varrockteleport"
+        const val TABLET_TICKS = 10
+        const val FATAL = 1000
+        const val DEATH_TICKS = 30
+        const val SPAWN_TICKS = 10
+        /** His death and the arena's reset (his on_leave/on_death), with room. */
+        const val FREED_TICKS = 30
+        const val WAIT_TICKS = 20
+        /** The kill's tele and the ending's launch. */
+        const val MOVE_TICKS = 3
+        const val HEROES = 6
+        const val BASE_HP = 99
+        /** Above any one of his hits. */
+        const val HELD_HP = 250
+        const val DREAMER_UUID = 792L
+    }
+}

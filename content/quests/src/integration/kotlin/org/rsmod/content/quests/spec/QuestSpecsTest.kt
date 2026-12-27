@@ -568,7 +568,18 @@ class QuestSpecsTest {
         fun bad(kill: String): String = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", ext11Spec("", kill)) }.message.orEmpty()
         bad("[[kills]]\nnpc = \"imp\"\nwhen = [\"killed:nope\"]\ndo = [\"set_state:2\"]").let { assertTrue("names no [[spawns]] key" in it) { it } }
         bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"spawn:nope\"]").let { assertTrue("names no [[spawns]] key" in it) { it } }
-        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"tele:1,2,0\"]").let { assertTrue("can't run on a kill" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"give:spade\"]").let { assertTrue("can't run on a kill" in it) { it } }
+    }
+
+    /** A kill's opt-in tele: once a rule, never with share, its args checked; absent = no kill moves anyone. */
+    @Test
+    fun `a kill may tele once and never with share`() {
+        val kill = "[[kills]]\nnpc = \"imp\"\nwhen = [\"state=1\"]\ndo = [\"set_state:2\", \"tele:3200,3201,0\"]"
+        assertEquals(listOf("set_state:2", "tele:3200,3201,0"), QuestSpecs.parseText("x", ext11Spec("", kill)).kills.single().actions)
+        fun bad(kill: String): String = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", ext11Spec("", kill)) }.message.orEmpty()
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"tele:1,2,0\", \"tele:3,4,0\"]").let { assertTrue("one tele a kill" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"tele:1,2,0\"]\nshare = true").let { assertTrue("tele can't go with share" in it) { it } }
+        bad("[[kills]]\nnpc = \"imp\"\nwhen = []\ndo = [\"tele:1,2\"]").let { assertTrue("needs tele:x,z,level" in it) { it } }
     }
 
     /** v5 extension 11: aggro_range is off unless set, a whole number of tiles in 1..MAX_AGGRO_RANGE. */
