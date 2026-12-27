@@ -5,12 +5,15 @@
 # adamant dragon's poison attack ... can be avoided by moving out of the way". Wiki "Adamant dragon" (its Infobox lists
 # 8090, the quest's; :11, :15, :24-45): size 5, 29 slash, 20 ranged, 20 magic, 50 dragonfire, every 4 ticks; immune to
 # poison and venom. :76, the poison bomb: it "lands on the player's position and splits into two more projectiles around
-# the original projectile in a 5x5 area", 14-25 each; "moving three squares away from their original position" avoids
-# it: three on distinct tiles within 2 of the player's, each hitting its own tile.
-# Not built yet (its key comes next in this part): the bomb's 4-8 under poison protection (:76) and Blood Forfeit (:78).
+# the original projectile in a 5x5 area", 14-25 each, "reduced to 4-8 by being under the effect of any poison
+# protection" (immune_damage; it poisons nobody: the Wiki names no poison from it); "moving three squares away from
+# their original position" avoids it: one on the player's tile, then two on other tiles within 2 of it (split), each
+# hitting its own tile. :78, Blood Forfeit: "a Ranged attack that hits through Protect from Missiles", "the dragon
+# sacrifices 10% of its current hitpoints to deal damage equal to 20% of the player's current hitpoints"
+# (self_cost_percent, current_hp_percent; never his last hitpoint: ours).
 # His reach from afar: api/combat npc_hybrid.tsv (10, the deck: ours). Authored (not Wiki): the weights (each attack
-# alike in its reach), the bomb after every 4-6 attacks, its fall (4 ticks), and the looks (the cache's
-# adamant_dragon_poisonball on the tiles; the rest the game's defaults).
+# alike in its reach), the bomb after every 4-6 attacks, its fall (4 ticks) and the split's (2), Blood Forfeit landing
+# 2 ticks on, and the looks (the cache's adamant_dragon_poisonball on the tiles; the rest the game's defaults).
 key = "ds2_adamant_dragon"
 quest_boss = true
 starts_itself = true
@@ -79,6 +82,15 @@ speed = 4
 weight = 1
 special = "fire"
 
+[[attacks]]
+name = "blood_forfeit"
+style = "ranged"
+max_hit = 20   # The Wiki's ranged max; the hit itself is 20% of the player's hitpoints.
+range = 10
+speed = 4
+weight = 1
+special = "blood_forfeit"
+
 [[specials]]
 name = "fire"
 trigger = { passive = true }
@@ -88,15 +100,23 @@ immediate = true
 effect = "dragonfire"
 
 [[specials]]
+name = "blood_forfeit"
+trigger = { passive = true }
+immediate = true
+effect = "hits"
+params = { self_cost_percent = 10, hits = [{ current_hp_percent = 20, delay = 2, through_prayer = true }] }
+
+[[specials]]
 name = "poison_bomb"
 effect = "aoe_target"
 trigger = { after_attacks = [4, 6] }
 
 [specials.params]
 tile_spotanim = "adamant_dragon_poisonball"
-count = 3
+count = 1
 spread = 2
-distinct = true
 radius = 0
 land_ticks = 4
 damage = [14, 25]
+immune_damage = [4, 8]
+split = { count = 2, land_ticks = 2 }

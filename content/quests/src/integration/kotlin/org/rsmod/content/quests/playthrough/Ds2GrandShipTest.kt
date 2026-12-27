@@ -32,6 +32,7 @@ import org.rsmod.game.entity.NpcList
 import jakarta.inject.Inject
 import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.route.StepFactory
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
@@ -392,6 +393,45 @@ class Ds2GrandShipTest {
     }
 
     /**
+     * From [DIAGONAL_SPOT] the player shoots the black dragon (the medium ranged set, real Attack clicks) until he dies
+     * of those hits, and the next dragon, the steel one, comes. Health is held each tick: the fight's reach is the point,
+     * not the player's food.
+     */
+    @Test
+    @Timeout(value = TIMEOUT_SECONDS, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    fun GameTestState.`dragon slayer ii the black dragon shot from the diagonal spot dies and the steel dragon comes`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        check(StrictProblems.install()) { "script errors can't be noticed" }
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                combat = true
+                onDeck(Ds2Battle.WAVE_ONE, byTorfinn = true)
+                with(RANGED_KIT) { pack() }
+                server("$BLACK shot from ${DIAGONAL_SPOT.x},${DIAGONAL_SPOT.z} until he dies, then $STEEL comes") { player ->
+                    val scope = checkNotNull(world)
+                    hold(scope, player)
+                    val dragon = own(player).singleOrNull() ?: error("wanted $BLACK alone: ${names(own(player))}")
+                    check(dragon.type.internalName == BLACK) { "wanted $BLACK: ${dragon.type.internalName}" }
+                    with(scope) { player.teleport(DIAGONAL_SPOT) }
+                    hold(scope, player)
+                    val fight = RealFight(scope, food = RANGED_KIT.gear.food, tick = { hold(scope, player) })
+                    // harmless: from this spot he may have nothing that reaches the player (the reach test says).
+                    fight.fight(dragon, maxTicks = SHOOT_TICKS, harmless = true)
+                    check(!dragon.isSlotAssigned || dragon.hitpoints <= 0) { "$BLACK alive with ${dragon.hitpoints}: ${fight.result}" }
+                    println("DS2-REACH ranged kill: $BLACK died of the player's hits from ${DIAGONAL_SPOT.x},${DIAGONAL_SPOT.z}: ${fight.result}")
+                    var t = 0
+                    fun next() = battle().grandShipDragons().filter { it.isSlotAssigned && it.hitpoints > 0 }
+                    while (next().none { it.type.internalName == STEEL } && t++ < NEXT_TICKS) hold(scope, player)
+                    check(next().any { it.type.internalName == STEEL }) { "no $STEEL $NEXT_TICKS ticks after $BLACK died: ${names(next())}" }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
      * Wiki "Dragon Slayer II" (:584): "the black dragon is the only dragon that will approach you due to not having
      * long-range dragonfire". Each of the waves' dragons in turn, the player [RANGE_AT] tiles off: the black one walks up
      * beside them; the others stay where they are and attack from there (their boss specs and npc_hybrid.tsv rows).
@@ -427,15 +467,17 @@ class Ds2GrandShipTest {
                     // One line either way, so a pass says what happened.
                     if (nearest == 1) println("DS2-REACH diagonal: $BLACK came beside the player; spawn $spawn; by tick $ticks")
                     if (nearest != 1) {
-                        val ahead = stepsAhead(map, dragon, player.coords)
-                        // A deck object, another npc or a player in the way is the game's own walking: he stands, as he
-                        // would in the game. A free step he doesn't take is a fault in his walking.
-                        val steps = ahead.map { it.text }
+                        val steps = stepsAhead(map, dragon, player.coords).map { it.text }
+                        // The engine's own answer (StepFactory on the live map, his own strategy, his footprint lifted as
+                        // NpcMovementProcessor lifts it): no step is the game's own walking, a safe spot (Wiki :585: the
+                        // boat has one). A step he doesn't take is a fault in his walking.
+                        val engine = engineStep(dragon, player.coords)
                         println("DS2-REACH diagonal: $BLACK stopped at ${dragon.coords.x},${dragon.coords.z}, size ${dragon.size}, spawn $spawn, " +
-                            "player ${player.coords.x},${player.coords.z}, steps $steps; by tick $ticks")
-                        check(ahead.none { it.free }) {
-                            "$BLACK stopped with a free step ahead: size ${dragon.size}, spawn $spawn, player ${player.coords.x},${player.coords.z}, " +
-                                "steps $steps, by tick $ticks"
+                            "player ${player.coords.x},${player.coords.z}, moveRestrict ${dragon.moveRestrict}, engine ${engine.text}, " +
+                            "static steps $steps; by tick $ticks")
+                        check(engine.step == null) {
+                            "$BLACK stopped though the engine gives him a step: ${engine.text}, moveRestrict ${dragon.moveRestrict}, " +
+                                "player ${player.coords.x},${player.coords.z}, static steps $steps, by tick $ticks"
                         }
                     }
                 }
@@ -822,6 +864,34 @@ class Ds2GrandShipTest {
 
     private class Step(val free: Boolean, val text: String)
 
+    /** The engine's next step for a chase ([step], null: none) and what it was asked. */
+    private class EngineStep(val step: CoordGrid?, val text: String)
+
+    /**
+     * [npc]'s next step as NpcMovementProcessor takes it: toward his route's first waypoint (else the naive destination
+     * toward [to]), by StepFactory on the live map with his own collision strategy, his own footprint's block lifted for
+     * the ask and put back at once.
+     */
+    private fun engineStep(npc: Npc, to: CoordGrid): EngineStep {
+        val world = checkNotNull(DeckWorld.live) { "DeckWorld isn't running" }
+        val size = npc.size
+        val naive = RouteFinding.naiveDestination(npc.coords.x, npc.coords.z, size, size, to.x, to.z, 1, 1)
+        val routed = npc.routeDestination.peekFirst()
+        val waypoint = routed ?: CoordGrid(naive.x, naive.z, npc.coords.level)
+        val from = "waypoint ${waypoint.x},${waypoint.z} (${if (routed != null) "his route" else "naive"})"
+        val strategy = npc.collisionStrategy ?: return EngineStep(null, "$from, no collision strategy: he never walks")
+        if (waypoint == npc.coords) return EngineStep(null, "$from, already on it")
+        npc.removeBlockWalkCollision(world.flags, npc.coords)
+        val step =
+            try {
+                world.steps.validated(npc, npc.coords, waypoint, strategy)
+            } finally {
+                npc.addBlockWalkCollision(world.flags, npc.coords)
+            }
+        if (step == CoordGrid.NULL) return EngineStep(null, "$from, strategy $strategy: no step")
+        return EngineStep(step, "$from, strategy $strategy: step to ${step.x},${step.z}")
+    }
+
     /**
      * The steps [npc]'s chase tries toward [to], as the engine picks them: its naive destination (RouteFinding), then the
      * diagonal, along x and along z (StepFactory.validated). Each: whether his footprint can move so on the real map
@@ -912,6 +982,11 @@ class Ds2GrandShipTest {
         const val MAX_RANGE = 7
         const val RANGE_AT = 5
         const val RANGE_TICKS = 16
+        /** The ranged kill's player: the medium ranged set (the Wiki's recommended gear isn't one; ours). */
+        val RANGED_KIT = FightKit(CombatGear.MEDIUM_RANGED, "ours: the medium ranged set, health held", food = 4)
+        const val SHOOT_TICKS = 900
+        /** Ticks after a death for the next dragon (the wave's own spawn delay is inside it). */
+        const val NEXT_TICKS = 60
         const val TILE_SPOTANIM = "galvek_area_travel"
         const val LAND_SPOTANIM = "galvek_boom"
         const val EVERY_TICKS = 10
@@ -951,7 +1026,12 @@ class Ds2GrandShipTest {
 }
 
 /** The world's npc and player lists, for [Ds2GrandShipTest]'s look at what stands in a dragon's way. */
-class DeckWorld @Inject constructor(val npcs: NpcList, val players: PlayerList) : PluginScript() {
+class DeckWorld @Inject constructor(
+    val npcs: NpcList,
+    val players: PlayerList,
+    val steps: StepFactory,
+    val flags: CollisionFlagMap,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         live = this@DeckWorld
     }

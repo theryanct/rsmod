@@ -2152,7 +2152,8 @@ do = ["set_state:182", "mes:You have slain the iron dragon."]
 
 [[kills]]
 npc = "ds2_brut_green_dragon"
-when = ["state=182"]
+# On the battle's squares only: the gallery (content/other/gallery npcs.tsv) has this npc too.
+when = ["state=182", "at:1600,5632,1727,5759"]
 share = true
 do = ["set_state:183", "mes:You have slain the brutal green dragon."]
 

@@ -122,8 +122,22 @@ constructor(
         var strikes: Set<CoordGrid> = emptySet()
     }
 
-    /** [formed]: the clock as it formed; it first hurts on the next tick. */
-    private class Pool(val loc: UnpackedLocType?, val formed: Int, val until: Int, val min: Int, val max: Int, val drain: Int = 0)
+    /**
+     * [formed]: the clock as it formed; it first hurts on the next tick. [only]: a quest_boss's pool hurts only the
+     * player he threw it at. [wornId]: a worn obj (-1: none) that lowers its damage to [wornMin]..[wornMax].
+     */
+    private class Pool(
+        val loc: UnpackedLocType?,
+        val formed: Int,
+        val until: Int,
+        val min: Int,
+        val max: Int,
+        val drain: Int = 0,
+        val only: Player? = null,
+        val wornId: Int = -1,
+        val wornMin: Int = 0,
+        val wornMax: Int = 0,
+    )
 
     /** Bleeds on players: [started] (clock; its first tick is the next), until, the last tick it hit, where the player stood. */
     private class Bleed(val damage: Int, val every: Int, val started: Int, val until: Int, var lastHit: Int, var at: CoordGrid)
@@ -157,11 +171,15 @@ constructor(
 
     override fun ScriptContext.startup() {
         events = eventBus
-        for (spec in BossSpecLoader.loadAll()) {
+        // A quest_boss's lasting_pool too (only that move: BossAttackRules refuses its others); his fight ends with him
+        // (tickLasting), not with an arena's reset.
+        val questPools = BossSpecLoader.loadQuestBosses().filter { s -> s.specials.any { sp -> sp.effects.any { it.effect == "lasting_pool" } } }
+        for (spec in BossSpecLoader.loadAll() + questPools) {
             val moves = spec.specials.flatMap { it.effects }.filter { it.effect in EFFECTS }
             if (moves.isEmpty()) continue
             for (move in moves) check(spec, move)
             specs[spec.npc.main] = spec
+            if (spec.questBoss) continue
             BossArenas.onReset(spec.key) { endFights(spec) }
             BossArenas.onSpawn(spec.key) { npc -> endFight(npc) }
             for (move in moves.filter { it.effect == "qte" }) registerQte(this, move.params)
@@ -243,7 +261,20 @@ constructor(
                 if (listed == null) problems += "lasting_pool's nearest needs at_nearest"
                 else if (nth == null || nth !in 1..listed) problems += "lasting_pool's nearest is from 1 to the tiles in at_nearest ($listed)"
             }
-            if ("spread" in p && "at_nearest" !in p) problems += "lasting_pool's spread needs at_nearest (on the player's tile it is one tile)"
+            if ("spread" in p && "at_nearest" !in p) problems += "lasting_pool's spread needs at_nearest (on the player's tile it is one tile: around_player)"
+            if ("around_player" in p) {
+                if (((p["around_player"] as? Number)?.toInt() ?: -1) !in 1..2) problems += "lasting_pool's around_player is 1 or 2"
+                if ("at_nearest" in p) problems += "lasting_pool's around_player can't go with at_nearest: one place"
+            }
+            if ("worn_damage" in p) {
+                val worn = p["worn_damage"] as? Map<*, *>
+                val item = worn?.get("item") as? String
+                if (worn == null || worn.keys != setOf("item", "damage") || item == null || !isRange(worn["damage"])) {
+                    problems += "lasting_pool's worn_damage is { item, damage = [lo, hi] }"
+                } else if (types.objs.types.values.none { it.internalName == item }) {
+                    problems += "lasting_pool's worn_damage: unknown item '$item'"
+                }
+            }
             // `loc_footprint`: one loc, as big as the square, on its south-west tile (Zulrah's 3x3 venom cloud).
             if ("loc_footprint" in p) {
                 if (p["loc_footprint"] !is Boolean) problems += "lasting_pool's loc_footprint is true or false"
@@ -306,9 +337,12 @@ constructor(
                     return
                 }
                 // The tile the player stood on: a floor, whatever the map's flags say (the test map's tile under the
-                // player read BLOCK_WALK, CI 51209336427, and the pool never formed).
+                // player read BLOCK_WALK, CI 51209336427, and the pool never formed). `around_player = S`: the square
+                // of S round it (the rune dragon's bolts, avoided by running 4-5 squares away).
                 val at = target.coords
-                later(fight, npc, ticks(p, "delay_ticks", 0)) { pool(fight, npc, listOf(at), p, onFloor = true) }
+                val tiles = around(at, (p["around_player"] as? Number)?.toInt() ?: 0)
+                val only = if (spec.questBoss) target else null
+                later(fight, npc, ticks(p, "delay_ticks", 0)) { pool(fight, npc, tiles, p, onFloor = true, only = only) }
             }
             "breakable_blocks" -> blocks(spec, fight, npc, target, effect.params)
             "entangle" -> entangle(spec, fight, npc, target, effect.params)
@@ -472,18 +506,22 @@ constructor(
         buildList { for (dx in -spread..spread) for (dz in -spread..spread) add(centre.translate(dx, dz)) }
 
     /** [onFloor]: the tiles are known floor (where the player stood), so the map isn't asked. */
-    private fun pool(fight: Fight, npc: Npc, tiles: Collection<CoordGrid>, p: Map<*, *>, onFloor: Boolean = false) {
+    private fun pool(fight: Fight, npc: Npc, tiles: Collection<CoordGrid>, p: Map<*, *>, onFloor: Boolean = false, only: Player? = null) {
         // A loc, or (`spotanim`, Duke Sucellus's gas: no loc in the cache) a spotanim as it forms and `end_spotanim`.
         val loc = (p["loc"] as? String)?.let { name -> types.locs.types.values.first { it.internalName == name } }
         val ticks = (p["ticks"] as Number).toInt()
         val (min, max) = range(p["damage"])
         val drain = (p["prayer_drain"] as? Number)?.toInt() ?: 0
+        // `worn_damage = { item, damage }`: a player wearing item takes that instead (insulated boots, the rune dragon's bolts).
+        val worn = p["worn_damage"] as? Map<*, *>
+        val wornId = (worn?.get("item") as? String)?.let { name -> types.objs.types.values.first { it.internalName == name }.id } ?: -1
+        val (wornMin, wornMax) = if (worn != null) range(worn["damage"]) else 0 to 0
         val formed = ArrayList<CoordGrid>()
         // `loc_footprint`: one loc covers the square, from its south-west tile; without it, one loc per tile.
         val footprint = if (p["loc_footprint"] == true) tiles.minWithOrNull(compareBy({ it.x }, { it.z })) else null
         for (t in tiles) {
             if ((!onFloor && !walkable(t)) || t in fight.pools) continue
-            fight.pools[t] = Pool(loc, clock.cycle, clock.cycle + ticks, min, max, drain)
+            fight.pools[t] = Pool(loc, clock.cycle, clock.cycle + ticks, min, max, drain, only, wornId, wornMin, wornMax)
             formed += t
             if (loc != null && (footprint == null || t == footprint)) locRepo.add(t, loc, ticks, LocAngle.West, LocShape.CentrepieceStraight)
         }
@@ -499,6 +537,12 @@ constructor(
     private fun tickLasting() {
         val now = clock.cycle
         if (fights.isNotEmpty()) for ((npc, fight) in fights.entries.toList()) poolTick(fight, npc, now)
+        // A quest_boss's fight (no arena resets it) goes once he is gone and his pools are over.
+        if (fights.isNotEmpty()) {
+            fights.entries.removeIf { (npc, fight) ->
+                !npc.isSlotAssigned && fight.pools.isEmpty() && specs[npc.type.internalName.orEmpty()]?.questBoss == true
+            }
+        }
         if (bleeds.isNotEmpty()) for ((player, bleed) in bleeds.entries.toList()) bleedTick(player, bleed, now)
         if (holds.isNotEmpty()) for ((player, hold) in holds.entries.toList()) if (holdGone(player, hold)) release(player, hold)
     }
@@ -515,7 +559,9 @@ constructor(
         for (player in players) {
             val pool = fight.pools[player.coords] ?: continue
             if (pool.formed >= now || BossArenas.passesOver(npc, player)) continue
-            player.queueHit(npc, 1, HitType.Typeless, random.of(pool.min, pool.max))
+            if (pool.only != null && player !== pool.only) continue
+            val worn = pool.wornId >= 0 && player.worn.objs.any { it?.id == pool.wornId }
+            player.queueHit(npc, 1, HitType.Typeless, if (worn) random.of(pool.wornMin, pool.wornMax) else random.of(pool.min, pool.max))
             // `prayer_drain`: that many prayer points each tick on it (Duke Sucellus's gas).
             if (pool.drain > 0) player.statSub(stats.prayer, pool.drain, 0)
         }

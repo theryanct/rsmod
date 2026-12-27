@@ -52,8 +52,9 @@ class WikiAggression @Inject constructor(private val npcTypes: NpcTypeList) : Pl
         /**
          * Aggressive on the Wiki, but the attack is scripted, not a hunt: the wall beast's hole
          * grabs whoever stops in front of it ([WallBeasts]). The Dragon Slayer II battle's dragons
-         * stand nowhere else (no spawn file or code has them) and are personal spawns: they go
-         * only for their owner, by the quest spec's aggro_range, never for whoever walks by.
+         * are personal spawns: they go only for their owner, by the quest spec's aggro_range, never
+         * for whoever walks by. No world spawn file has them; the gallery's list (content/other/gallery
+         * npcs.tsv) has the green, blue, steel and brutal green ones, spawned there by an admin.
          */
         private val SCRIPTED =
             setOf(
