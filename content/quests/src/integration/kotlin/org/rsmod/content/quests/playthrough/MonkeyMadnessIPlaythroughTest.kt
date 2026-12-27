@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -81,11 +80,6 @@ class MonkeyMadnessIPlaythroughTest {
      * get the enchanted bar from Zooknock when talked to again (Wiki: "Talk to Zooknock to get an
      * Enchanted bar and your M'amulet mould back").
      */
-    @Disabled(
-        "MonkeyMadnessI.kt:810 hands the enchanted bar over only at the end of the hand-in; closed " +
-            "at its first box, all three part flags stay set and talkZooknock (:732) never calls " +
-            "amuletDone, so the gold bar, mould and dentures are gone with nothing back."
-    )
     @Test
     fun GameTestState.`monkey madness i close at the gold bar hand-in`() =
         runPlaythrough(
