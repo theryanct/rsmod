@@ -11,6 +11,7 @@ import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -18,6 +19,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.stat.StatType
@@ -65,6 +67,15 @@ constructor(private val locTypes: LocTypeList, private val objRepo: ObjRepositor
         onOpHeldU(PmObjs.pestle, PmObjs.grub) { swap(PmObjs.grub, PmObjs.paste, PASTE_LINE) }
         onOpHeldU(PmObjs.knife, PmObjs.bream) { swap(PmObjs.bream, PmObjs.scales, SCALES_LINE) }
         onOpHeldU(PmObjs.knife, PmObjs.lizard) { swap(PmObjs.lizard, PmObjs.tail, TAIL_LINE) }
+        // A trap sprung when the player left (a logout, a restart) never gave its lizard: it is free again.
+        onPlayerLogin { clearSprung(player) }
+    }
+
+    /** Every trap left sprung (rustle's wait cut short) is unset: no lizard was dropped, the rocks can take a rope again. */
+    internal fun clearSprung(player: Player) {
+        for (trap in TRAPS) {
+            if (player.vars[trap.varbit] == TRAP_SPRUNG) VarPlayerIntMapSetter.set(player, trap.varbit, 0)
+        }
     }
 
     /* The supply crates (Wiki Transcript: Supply crates (Neypotzli)). */
@@ -181,7 +192,8 @@ constructor(private val locTypes: LocTypeList, private val objRepo: ObjRepositor
         if (!campBuilt(at)) return
         if (!carries(PmObjs.rope)) return mes("You need a rope to set a trap here.") // Authored (not Wiki).
         val trap = trapAt(at)
-        if (player.vars[trap.varbit] != 0) return mes("There's already a trap set here.") // Authored (not Wiki).
+        // A sprung trap (its lizard on the way, or lost at a logout) counts as free: only a set one refuses.
+        if (player.vars[trap.varbit] == TRAP_SET) return mes("There's already a trap set here.") // Authored (not Wiki).
         VarPlayerIntMapSetter.set(player, trap.varbit, TRAP_SET)
         mes("You set a trap between the rocks.") // Authored (not Wiki).
     }
