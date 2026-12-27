@@ -102,6 +102,7 @@ import org.rsmod.content.quests.observatory.ObservatoryQuest.Companion.OBSERVATO
 import org.rsmod.content.quests.olafsquest.OlafsQuest.Companion.OLAFS_QUEST
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.pandemonium.Pandemonium.Companion.PANDEMONIUM
+import org.rsmod.content.quests.perilousmoon.PerilousMoons.Companion.PERILOUS_MOONS
 import org.rsmod.content.quests.piratestreasure.PiratesTreasure.Companion.PIRATES_TREASURE
 import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
 import org.rsmod.content.quests.porcine.PorcineOfInterest.Companion.PORCINE
@@ -335,6 +336,7 @@ public object BuiltQuests {
             TROLL_ROMANCE,
             TROLL_STRONGHOLD,
             TWILIGHTS_PROMISE,
+            PERILOUS_MOONS,
             UNDERGROUND_PASS,
             REGICIDE,
             ROVING_ELVES,

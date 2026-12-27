@@ -1,0 +1,82 @@
+# Perilous Moons (OSRS Wiki "Perilous Moons", its Transcript and Quick guide). States are Quest Helper's pmoon_quest;
+# the end state 36 is the dbrow's (quest_perilousmoons). Kotlin parts (PerilousMoonsHooks.kt): `hook:moons_subdued`,
+# the three Moons subdued (the dead varbits the Moons' script sets, or a kill count from before the quest).
+# The Moons themselves are bosses (content/bosses/specs blue_moon, blood_moon, eclipse_moon; moons/MoonsOfPeril.kt).
+
+schema_version = 5
+
+[quest]
+key = "perilous_moons"
+name = "Perilous Moons"
+wiki_page = "Perilous_Moons"
+varbit = "pmoon_quest"
+complete = 36  # dbrow quest endstate (Quest Helper stops at 31)
+quest_points = 2
+scroll_obj = "pmoon_icosahedron"
+dialogue = "perilous_moons"
+qh = "perilousmoon"
+hooks = ["pm_meets", "moons_subdued"]
+hook_states = {}
+
+[requirements]
+quests = ["Twilight's Promise"]  # Wiki Quest details
+skills = [{ stat = "slayer", level = 48, boostable = false }, { stat = "hunter", level = 20, boostable = false }, { stat = "fishing", level = 20, boostable = false }, { stat = "runecrafting", level = 20, boostable = false }, { stat = "construction", level = 10, boostable = false }]  # Wiki Quest details
+# The Wiki's refusal is a branch of the gates talk itself.
+refuse = "Talking to Zuma or Attala"
+
+[speakers]
+"Attala" = "pmoon_attala_vis"
+"Zuma" = "pmoon_zuma_vis"
+"Guard" = "pmoon_quest_guard"
+
+# Attala and Zuma at the gates of Cam Torum (Quest Helper 1435,3124): the start ("Yes." -> 2).
+[[talk]]
+npcs = ["pmoon_attala_vis", "pmoon_zuma_vis"]
+
+[[talk.rules]]
+start = true
+when = ["state=0"]
+section = "Talking to Zuma or Attala"
+
+[[talk.rules]]
+when = ["state=2"]
+section = "Talking to either again"
+
+[talk.options]
+"Yes." = ["set_state:2"]
+
+[talk.conditions]
+"If the player does not meet the quest requirements:" = "!hook:pm_meets"
+"If the player meets the quest requirements:" = "hook:pm_meets"
+
+# The Moons (28..29, Quest Helper goDefeatMoons): each one's kill plays Eyatlalli's voice; the last of the three (or any
+# kill once all three are subdued, a kill from before the quest included) sends the player back to her. The stage
+# itself moves at Jessamine (29 -> 30), not here. The Moons' slayer xp is often a level-up, whose box is open as the
+# kill lands: the lines then play once it is closed.
+[[kills]]
+npc = "pmoon_boss_blue_moon"
+when = ["state in 28..29"]
+do = ["section:Defeating the Blue Moon"]
+conditions = { "If all 3 moons are defeated:" = "hook:moons_subdued" }
+wait = { when = ["state in 28..29"], ticks = 50 }
+
+[[kills]]
+npc = "pmoon_boss_blood_moon"
+when = ["state in 28..29"]
+do = ["section:Defeating the Blood Moon"]
+conditions = { "If all 3 moons are defeated:" = "hook:moons_subdued" }
+wait = { when = ["state in 28..29"], ticks = 50 }
+
+[[kills]]
+npc = "pmoon_boss_eclipse_moon"
+when = ["state in 28..29"]
+do = ["section:Defeating the Eclipse Moon"]
+conditions = { "If all 3 moons are defeated:" = "hook:moons_subdued" }
+wait = { when = ["state in 28..29"], ticks = 50 }
+
+[test]
+start = [1435, 3122, 0]  # by Attala and Zuma at the gates (Quest Helper 1435,3124)
+
+[rewards]
+lines = ["40,000 Slayer experience", "5,000 Runecraft experience", "5,000 Hunter experience", "5,000 Fishing experience", "Access to Neypotzli and the Moons of Peril", "The ability to be assigned lesser nagua as a Slayer task"]
+xp = [{ stat = "slayer", amount = 40000 }, { stat = "runecrafting", amount = 5000 }, { stat = "hunter", amount = 5000 }, { stat = "fishing", amount = 5000 }]

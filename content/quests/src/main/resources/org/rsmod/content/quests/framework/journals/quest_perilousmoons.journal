@@ -19,34 +19,34 @@ req	Level 20 Runecraft
 req	Level 10 Construction
 before	<col=000080>Recommendations:</col>
 req	Combat Level 75
-step	1	-	After starting the quest
+step	1	2	After starting the quest
 line	<col=000080>I spoke to <col=800000>Zuma</col>, a <col=800000>Priest of Ranul</col>, and <col=800000>Attala</col>, a <col=800000>Dwarven Official</col>, at the entrance to <col=800000>Cam Torum</col>. They were having a disagreement about some sort of <col=800000>Ruins</col> found beneath the city. However, before I could learn more, we were informed that a <col=800000>Creature</col> had escaped from these <col=800000>Ruins</col>. <col=800000>Attala</col> agreed to grant me access to <col=800000>Cam Torum</col> in return for dealing with this <col=800000>Creature</col>. I can find it by the <col=800000>Outflow Spring</col> north east of the city entrance.</col>
-step	2	-	After defeating the Creature
+step	2	4	After defeating the Creature
 line	<str>I spoke to Zuma, a Priest of Ranul, and Attala, a Dwarven Official, at the entrance to Cam Torum. They were having a disagreement about some sort of Ruins found beneath the city. However, before I could learn more, we were informed that a Creature had escaped from these Ruins.</str>
 line	<col=000080>I dealt with the <col=800000>Creature</col> that had escaped from the <col=800000>Ruins</col>. I should return to <col=800000>Attala</col> and let her know.</col>
-step	3	-	After entering the Ruins
+step	3	8	After entering the Ruins
 line	<str>I spoke to Zuma, a Priest of Ranul, and Attala, a Dwarven Official, at the entrance to Cam Torum. They were having a disagreement about some sort of Ruins found beneath the city. However, before I could learn more, we were informed that a Creature had escaped from these Ruins.</str>
 line	<str>I dealt with the Creature that had escaped from the Ruins and I was granted access to Cam Torum in return. Within the city, I was invited by Jessamine to join her expedition into the Ruins.</str>
 line	<col=000080>I entered the <col=800000>Ruins</col> below <col=800000>Cam Torum</col> with <col=800000>Jessamine</col>. <col=800000>Zuma</col> and <col=800000>Attala</col> decided to join the expedition as well. I should talk to the three of them inside.</col>
-step	4	-	After Jessamine deciphers the inscription
+step	4	12	After Jessamine deciphers the inscription
 line	<str>I spoke to Zuma, a Priest of Ranul, and Attala, a Dwarven Official, at the entrance to Cam Torum. They were having a disagreement about some sort of Ruins found beneath the city. However, before I could learn more, we were informed that a Creature had escaped from these Ruins.</str>
 line	<str>I dealt with the Creature that had escaped from the Ruins and I was granted access to Cam Torum in return. Within the city, I was invited by Jessamine to join her expedition into the Ruins.</str>
 line	<str>I entered the Ruins below Cam Torum with Jessamine. Zuma and Attala decided to join the expedition as well. Inside, we found a selection of Murals depicting apocalyptic scenes along with an Inscription. I established some Camps elsewhere in the Ruins while Jessamine worked on deciphering the Inscription.</str>
 line	<col=000080>Having deciphered the <col=800000>Inscription</col>, <col=800000>Jessamine</col> revealed the <col=800000>Ruins</col> to be called <col=800000>Neypotzli</col>, with them being built to house some sort of <col=800000>Emissaries</col> using the power of <col=800000>Earth</col> and <col=800000>Streams</col>. To locate the source of this power, <col=800000>Attala</col> suggested I take some <col=800000>Talismans</col> found by <col=800000>Jessamine</col> to <col=800000>Nahta</col> in <col=800000>Cam Torum's Magic Shop</col>.</col>
-step	5	-	After showing the Talismans to Nahta
+step	5	16	After showing the Talismans to Nahta
 line	<str>I spoke to Zuma, a Priest of Ranul, and Attala, a Dwarven Official, at the entrance to Cam Torum. They were having a disagreement about some sort of Ruins found beneath the city. However, before I could learn more, we were informed that a Creature had escaped from these Ruins.</str>
 line	<str>I dealt with the Creature that had escaped from the Ruins and I was granted access to Cam Torum in return. Within the city, I was invited by Jessamine to join her expedition into the Ruins.</str>
 line	<str>I entered the Ruins below Cam Torum with Jessamine. Zuma and Attala decided to join the expedition as well. Inside, we found a selection of Murals depicting apocalyptic scenes along with an Inscription. I established some Camps elsewhere in the Ruins while Jessamine worked on deciphering the Inscription.</str>
 line	<str>Having deciphered the Inscription, Jessamine revealed the Ruins to be called Neypotzli, with them being built to house some sort of Emissaries using the power of Earth and Streams. To locate the source of this power, Attala suggested I take some Talismans found by Jessamine to Nahta in Cam Torum's Magic Shop.</str>
 line	<col=000080>I spoke to <col=800000>Nahta</col> in <col=800000>Cam Torum's Magic Shop</col> and he enchanted the <col=800000>Talismans</col> found by <col=800000>Jessamine</col>. He told me to take them to <col=800000>Cam Torum's Blacksmith</col> to have them finished off.</col>
-step	6	-	After discovering the talismans' power
+step	6	18	After discovering the talismans' power
 line	<str>I spoke to Zuma, a Priest of Ranul, and Attala, a Dwarven Official, at the entrance to Cam Torum. They were having a disagreement about some sort of Ruins found beneath the city. However, before I could learn more, we were informed that a Creature had escaped from these Ruins.</str>
 line	<str>I dealt with the Creature that had escaped from the Ruins and I was granted access to Cam Torum in return. Within the city, I was invited by Jessamine to join her expedition into the Ruins.</str>
 line	<str>I entered the Ruins below Cam Torum with Jessamine. Zuma and Attala decided to join the expedition as well. Inside, we found a selection of Murals depicting apocalyptic scenes along with an Inscription. I established some Camps elsewhere in the Ruins while Jessamine worked on deciphering the Inscription.</str>
 line	<str>Having deciphered the Inscription, Jessamine revealed the Ruins to be called Neypotzli, with them being built to house some sort of Emissaries using the power of Earth and Streams. To locate the source of this power, Attala suggested I take some Talismans found by Jessamine to Nahta in Cam Torum's Magic Shop.</str>
 line	<str>I spoke to Nahta in Cam Torum's Magic Shop and he enchanted the Talismans found by Jessamine. He then sent me to Cam Torum's Blacksmith who finished them off for me.</str>
 line	<col=000080>I used the <col=800000>Talismans</col> to find the source of power in <col=800000>Neypotzli</col>. It turned out that this source of power was a creature known as a <col=800000>Nagua</col>. She introduced herself as <col=800000>Eyatlalli</col> and told me that <col=800000>Neypotzli</col> was built to contain three dangerous <col=800000>Nagua</col> called the <col=800000>Moons of Peril</col>. However, before she could tell me more, we were interrupted by a sudden shaking. I should quickly return to the <col=800000>Neypotzli Antechamber</col> and see what happened.</col>
-step	7	-	After returning to the antechamber and speaking to Jessamine
+step	7	23	After returning to the antechamber and speaking to Jessamine
 line	<str>I spoke to Zuma, a Priest of Ranul, and Attala, a Dwarven Official, at the entrance to Cam Torum. They were having a disagreement about some sort of Ruins found beneath the city. However, before I could learn more, we were informed that a Creature had escaped from these Ruins.</str>
 line	<str>I dealt with the Creature that had escaped from the Ruins and I was granted access to Cam Torum in return. Within the city, I was invited by Jessamine to join her expedition into the Ruins.</str>
 line	<str>I entered the Ruins below Cam Torum with Jessamine. Zuma and Attala decided to join the expedition as well. Inside, we found a selection of Murals depicting apocalyptic scenes along with an Inscription. I established some Camps elsewhere in the Ruins while Jessamine worked on deciphering the Inscription.</str>
@@ -59,7 +59,7 @@ line	<col=000080>I still need to gather the following from within <col=800000>Ne
 line	<col=800000>Bream Scales</col>
 line	<col=800000>Moss Lizard Tail</col>
 line	<col=800000>Moonlight Grub Paste</col>
-step	8	-	After returning to Eyatlalli
+step	8	28	After returning to Eyatlalli
 line	<str>I spoke to Zuma, a Priest of Ranul, and Attala, a Dwarven Official, at the entrance to Cam Torum. They were having a disagreement about some sort of Ruins found beneath the city. However, before I could learn more, we were informed that a Creature had escaped from these Ruins.</str>
 line	<str>I dealt with the Creature that had escaped from the Ruins and I was granted access to Cam Torum in return. Within the city, I was invited by Jessamine to join her expedition into the Ruins.</str>
 line	<str>I entered the Ruins below Cam Torum with Jessamine. Zuma and Attala decided to join the expedition as well. Inside, we found a selection of Murals depicting apocalyptic scenes along with an Inscription. I established some Camps elsewhere in the Ruins while Jessamine worked on deciphering the Inscription.</str>
@@ -73,7 +73,7 @@ line	<col=000080>I still need to face the following <col=800000>Moons of Peril</
 line	<col=800000>The Blood Moon</col>
 line	<col=800000>The Blue Moon</col>
 line	<col=800000>The Eclipse Moon</col>
-step	9	-	After facing the Moons of Peril
+step	9	30	After facing the Moons of Peril
 line	<str>I spoke to Zuma, a Priest of Ranul, and Attala, a Dwarven Official, at the entrance to Cam Torum. They were having a disagreement about some sort of Ruins found beneath the city. However, before I could learn more, we were informed that a Creature had escaped from these Ruins.</str>
 line	<str>I dealt with the Creature that had escaped from the Ruins and I was granted access to Cam Torum in return. Within the city, I was invited by Jessamine to join her expedition into the Ruins.</str>
 line	<str>I entered the Ruins below Cam Torum with Jessamine. Zuma and Attala decided to join the expedition as well. Inside, we found a selection of Murals depicting apocalyptic scenes along with an Inscription. I established some Camps elsewhere in the Ruins while Jessamine worked on deciphering the Inscription.</str>

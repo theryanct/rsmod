@@ -1,0 +1,93 @@
+package org.rsmod.content.quests.perilousmoon
+
+import jakarta.inject.Inject
+import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.spec.QuestSpecRunner
+import org.rsmod.content.quests.framework.spec.QuestSpecs
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * Perilous Moons (OSRS Wiki, its Transcript and Quick guide). Progress is the cache varbit `pmoon_quest` with Quest
+ * Helper's values (end state 36, the dbrow's):
+ * - 0 Attala or Zuma at the gates of Cam Torum -> 2; 2 the quest's Sulphur Nagua -> 4; 4 back to Attala -> 5;
+ * - 5..6 Jessamine in Cam Torum -> 7; 7 into Neypotzli -> 8; 8 Attala, Zuma and Jessamine at the murals -> 10;
+ * - 10 the three camps -> 12; 12..14 Jessamine, the two talismans -> 15; 15 Nahta -> 16; 16 the blacksmith -> 17;
+ * - 17 the talisman search -> 18; 18..22 Eyatlalli, then Jessamine -> 23; 23 the ritual items (24 scales, 25 tail,
+ *   26 paste) -> 27; 27 Eyatlalli -> 28;
+ * - 28..29 the three Moons (bosses: content/bosses/specs, moons/MoonsOfPeril.kt) -> 30 at Jessamine; 30 Zuma -> 31;
+ *   31 Eyatlalli -> complete (36).
+ *
+ * Spec-driven: content/quests/specs/perilous_moons.toml; [PerilousMoonsHooks] the parts in Kotlin. This script is the
+ * anchor.
+ */
+class PerilousMoons
+@Inject
+constructor(private val spec: QuestSpecRunner, private val pm: PerilousMoonsHooks) : PluginScript() {
+    override fun ScriptContext.startup() {
+        with(spec) { bind(PERILOUS_MOONS, SPEC, PerilousMoons::class.java, pm.hooks()) }
+    }
+
+    companion object {
+        const val SPEC = "perilous_moons"
+
+        /** "Yes." said at the gates: the quest's Sulphur Nagua. */
+        const val STARTED = 2
+        const val NAGUA_DEAD = 4
+        /** Let into Cam Torum: Jessamine (5 and 6 alike in Quest Helper). */
+        const val CAM_TORUM = 5
+        const val CAM_TORUM_2 = 6
+        const val TO_NEYPOTZLI = 7
+        const val MURALS = 8
+        const val CAMPS = 10
+        /** The camps built: Jessamine and the two talismans (12..14 alike in Quest Helper). */
+        const val CAMPS_BUILT = 12
+        const val TALISMANS_1 = 13
+        const val TALISMANS_2 = 14
+        const val NAHTA = 15
+        const val BLACKSMITH = 16
+        const val SEARCH = 17
+        const val EYATLALLI_FOUND = 18
+        /** Eyatlalli met: Jessamine (19..22 alike in Quest Helper). */
+        const val SHAKING = 19
+        const val SHAKING_2 = 20
+        const val SHAKING_3 = 21
+        const val SHAKING_4 = 22
+        const val RITUAL_ITEMS = 23
+        const val SCALES_PLACED = 24
+        const val TAIL_PLACED = 25
+        const val PASTE_PLACED = 26
+        const val RITUAL_DONE = 27
+        const val TO_MOONS = 28
+        const val TO_MOONS_2 = 29
+        const val MOONS_DONE = 30
+        const val ZUMA_DONE = 31
+        const val COMPLETE = 36
+
+        val PERILOUS_MOONS: QuestDef =
+            QuestSpecs.load(SPEC).let { s ->
+                QuestDef(
+                    name = s.name,
+                    varbit = { PmVarBits.quest },
+                    complete = s.complete,
+                    questPoints = s.questPoints,
+                    rewards = s.rewards.lines,
+                    scrollObj = { PmObjs.icosahedron },
+                    listRow = "quest_perilousmoons",
+                )
+            }
+    }
+}
+
+internal object PmVarBits : VarBitReferences() {
+    val quest = find("pmoon_quest")
+    val blue_dead = find("pmoon_boss_blue_dead")
+    val blood_dead = find("pmoon_boss_blood_dead")
+    val eclipse_dead = find("pmoon_boss_eclipse_dead")
+}
+
+internal object PmObjs : ObjReferences() {
+    val icosahedron = find("pmoon_icosahedron")
+}

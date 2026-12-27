@@ -1,0 +1,989 @@
+# Generated from the OSRS Wiki page "Transcript:Perilous Moons" by tools/quests/transcript_to_dialogue.py
+0	section	Ruins in Cam Torum
+0	section	Attempting to pass-through the entrance
+1	line	Attala	What do you think you're doing, human?
+1	line	Player	Er... Admiring these lovely gates?
+1	line	Attala	You can admire them from back here!
+1	action	end
+0	section	Talking to the builders
+1	line	Builder 1	It's a bit rude of 'em to take up the whole bridge with their conversation, isn't it, mate?
+1	line	Builder 2	Aye, mate, but wouldn't it be just as rude for us to interrupt?
+1	line	Builder 1	A good point well made, mate. Who are we to decide that the dig is more impor'ant than a personal disagreement between two people?
+1	line	Builder 2	You're not wrong, mate. We often place matters of industry above those of people, and it's chippin' away at our ability to relate to each other on a human level.
+1	select	Select an Option
+1	option	What's going on here?
+2	line	Player	What's going on here?
+2	line	Builder 1	We're part of a dig into some ruins beneath Cam Torum, but the way's blocked by these folks.
+2	line	Player	Have you tried asking them to move?
+2	line	Builder 2	We're considering the moral implications of doing exactly that, mate.
+2	action	initial
+1	option	Are you two philosophers?
+2	line	Player	Are you two philosophers?
+2	line	Builder 1	No mate, builders.
+2	line	Builder 2	But thinking, talking, discussing, it's what makes us human, mate.
+2	line	Player	It's not just humans that do those things.
+2	line	Builder 2	Fair play, mate. I guess we're reflecting more on the condition of sen'ience in general then.
+2	line	Player	...
+2	action	initial
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	line	Builder 2	Have a good one, mate.
+2	action	end
+0	section	Talking to Zuma or Attala
+1	line	Zuma	It is my right and duty as a follower of Ranul to document that which has been found beneath your city.
+1	line	Attala	Your beliefs do not grant you a right to anything in Cam Torum, not to document things, and especially not to get yourself killed.
+1	line	Attala	I don't want to give Fortis any excuses to come knocking on our door to investigate your untimely and idiotic demise.
+1	line	Zuma	I won't take no for an answer. I am bound by my divine oath.
+1	line	Attala	Oh yes? And will your divine oath feed you in there? Light your way? Keep you safe from cave-ins and monsters?
+1	line	Player	I don't know about cave-ins, but I can handle monsters.
+1	cond	If the player does not meet the quest requirements:
+2	line	Attala	Sorry, but I'm busy with a different arrogant human. You'll have to wait in line.
+2	box	You do not meet all of the requirements to start the Perilous Moons quest.
+2	action	end
+1	cond	If the player meets the quest requirements:
+2	line	Zuma	Ranul provides...
+2	line	Attala	No! We've more than enough humans in Cam Torum with this blasted Fortis mandated dig! I don't care how many deals it secured, it's not worth all this trouble!
+2	line	Guard	Advisor Attala...
+2	line	Attala	What?!
+2	line	Guard	Apologies, but I was sent to tell you that one of the creatures from the ruins managed to bypass our defenses.
+2	line	Guard	It escaped through the mountain's outflow spring, to the north east.
+2	line	Attala	The one that leads to the aqueduct?! We'll have Fortis guards barging into the city if they catch wind...
+2	line	Player	It sounds like you need help.
+2	line	Attala	Cam Torum does not need help, much less that of any humans!
+2	line	Attala	Wake the off-duty guards and put them to work. I'll ensure they're paid handsomely.
+2	line	Guard	I'm afraid we already have.
+2	line	Attala	Argh! Get back to your post!
+2	line	Attala	Alright, fine! Human, you look like you've seen a fight or two. Deal with the escaped creature by the mountain outflow spring.
+2	line	Player	Hang on, what's in it for me?
+2	line	Attala	What do you want?!
+2	select	Start the Perilous Moons quest?
+2	option	Yes.
+3	line	Player	Access to the city sounds nice.
+3	line	Attala	Fine, get to it!
+3	action	end
+2	option	No.
+3	line	Player	On secound thoughts, I don't like your attitude.
+3	line	Attala	Then go away!
+3	action	end
+0	section	Talking to either again
+1	line	Attala	Have you killed that creature yet?
+1	line	Player	Working on it.
+1	line	Attala	It's up by the mountain outflow spring, north east of here. Get to it before it makes its way to the aqueduct!
+1	action	end
+0	section	Killing the Sulphur Nagua
+1	cond	If the player is the primary person to kill the Nagua:
+2	line	Player	I should head back to Attala and let her know that the aqueduct is secure.
+2	action	end
+1	cond	If the player deals significant damage to the Nagua, which also receives damage from another player:
+2	line	Player	Good work team! Let's let Attala know we all killed it, together!
+2	action	end
+1	cond	If the player deals a small amount of damage to the Nagua, which is killed by another player:
+2	line	Player	Technically I helped kill it... Without me, the others might have been overwhelmed... Yes... I should let Attala know the aqueduct is secure.
+2	action	end
+0	section	Returning to Attala
+1	line	Player	I've taken care of the... What was that thing anyway?
+1	line	Attala	A spirit of sorts. Something far older than anything your people have bothered to remember. In any case, a deal is a deal. You may enter the city of Cam Torum.
+1	line	Zuma	What about me?
+1	line	Attala	Are you still here?!
+1	line	Zuma	Yes, and I'm not going anywhere!
+1	line	Attala	Fine! If it'll make you stop pestering me, you can join...
+1	line	Player	{player}.
+1	line	Attala	You can join {player}.
+1	line	Attala	{player}, he's your responsibility now. If either of you cause any trouble, you're both out!
+1	line	Player	Now, hang on...
+1	line	Zuma	Thank you, {player}. I'm Zuma, by the way. I'll meet you inside.
+1	line	Builder 1	Thanks for that, mate. You should speak to Jess inside. She'll be in the north of the city. She could use a problem solver like yourself.
+1	line	Player	Who's Jess?
+1	line	Builder 2	She's the archaeologist in charge of the dig into these ruins they've found. Discovering the mysteries of the past and that.
+1	action	end
+0	section	Talking to the Builders after Zuma departs
+1	line	Builder 1	Thanks for that, mate. You should speak to Jess inside. She'll be in the north of the city. She could use a problem solver like yourself.
+1	action	above
+0	section	Talking to the builders again
+1	line	Builder 1	You should head inside, mate. Remember, Jess will be in the north of the city. She could use a problem solver like yourself.
+1	action	end
+0	section	Walking through Cam Torum
+0	section	Dialogue 1
+1	line	Builder 1	To me!
+1	line	Builder 2	To you!
+1	line	Guard	Keep it down!
+1	action	end
+0	section	Dialogue 2
+1	line	Guard	I'm watching you, human.
+1	line	Player	I'm here to help, you know...
+1	action	end
+0	section	Dialogue 3
+1	line	Citizen	Hmph!
+1	line	Player	What did I do?
+1	action	end
+0	section	Dialogue 4
+1	line	Citizen	Every day they let more of your kind in.
+1	line	Player	There's no need for that.
+1	action	end
+0	section	Dialogue 5
+1	line	Citizen	Another human? Do what you need to and then be gone from here.
+1	line	Player	That was unnecessary.
+1	action	end
+0	section	Attempting to enter the ruins before talking to Jessamine
+1	line	Jessamine	Excuse me! I don't believe I've given you permission to enter the dig.
+1	action	end
+0	section	Talking to Attala
+1	line	Attala	Hello again.
+1	line	Player	What are you doing here?
+1	line	Attala	Well with the suitation outside dealt with, I now need to keep an eye on this expedition. Any mistakes made in these ruins could bring the ground out from beneath our city!
+1	line	Player	Is it really that dangerous in there?
+1	line	Attala	It might be if you don't know what you're dealing with. Your people often assume they do, which generally makes things worse.
+1	select	Select an Option
+1	option	The rest of your people don't seem very happy I'm here.
+2	line	Player	The rest of your people don't seem very happy I'm here.
+2	line	Attala	The rest?! I'm not happy you're here either.
+2	line	Player	I helped you with the aqueduct. You could afford to show a little bit of gratitude.
+2	line	Attala	You'll have my gratitude when you finish you business in Cam Torum and leave.
+2	action	initial
+1	option	Will the city's defense be okay without you?
+2	line	Player	Will the city's defense be okay without you?
+2	line	Attala	As I say, the situation has been dealt with for now. Besides, the only reason that situation existed in the first place is because of these ruins.
+2	line	Attala	At this point a smart person would call off this dig entirely, but as that doesn't seem set to happen, I'd say it's in our best interests we keep an eye on things.
+2	action	initial
+1	option	I take it you don't get on well with the humans?
+2	line	Player	I take it you don't get on well with the humans?
+2	line	Attala	It's not exactly that. You have your virtues, but you have short sight and even shorter memories, which can be very dangerous.
+2	line	Player	Why not share what you know with us then?
+2	line	Attala	I suspect some of your people wouldn't be too pleased if we did. The truth isn't something that everyone desires.
+2	line	Player	Well I'm always open to a bit of truth myself.
+2	line	Attala	Hmph! I doubt that.
+2	action	initial
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	end
+0	section	Talking to Zuma
+1	line	Zuma	Thank you for your help back there, {player}. Dwarves can be very stubborn.
+1	line	Player	So can you, apparently.
+1	line	Zuma	It is not stubbornness on my part. It is duty that drives me.
+1	line	Player	Duty to what?
+1	line	Zuma	I am a nelta of Ranul and I am bound by his tenets. One of them is to ensure that knowledge is protected and respected. These ruins they've found could contain all manner of things! I must find out!
+1	select	Select an Option
+1	option	How did you hear about the ruins?
+2	line	Player	How did you hear about these ruins?
+2	line	Zuma	The cave-in that revealed them shook the foundations of the Teomat!
+2	line	Zuma	The dwarves tried to hide them from us, but we eventually found out.
+2	action	initial
+1	option	What are you expecting to find down there?
+2	line	Player	What are you expecting to find down there?
+2	line	Zuma	I don't know exactly yet, but knowledge of some kind! Maybe even some undiscovered history regarding Ralos and Ranul!
+2	action	initial
+1	option	I take it you don't get on well with the dwarves?
+2	line	Player	I take it you don't get on well with the dwarves?
+2	line	Zuma	They are arrogant! They think they know it all, and worst of all, they are non-believers!
+2	line	Player	Technically I'm a non-believer.
+2	line	Zuma	But that is because you are ignorant of the truth, not because you outright reject it. Would you like me to tell you of the ways of Ranul?
+2	line	Player	Maybe some other time.
+2	action	initial
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	line	Zuma	Timoiva.
+2	action	end
+0	section	Talking to Jessamine
+1	line	Player	Hello.
+1	line	Jessamine	Nilsal! The name's Jessamine, though most people call me Jess. You must be {player}. I hear you sorted out the situation holding back the arrivial of our supplies. Thanks for that.
+1	line	Player	Don't mention it. So you're here for these ruins beneath the city?
+1	line	Jessamine	Yes, a cave-in revealed them! I'm here to lead the dig and see what we can discover.
+1	line	Player	There seems to be a lot of ancient ruins popping up lately.
+1	line	Jessamine	Gielinor has been around for a long time. We're really only just starting to scratch its surface!
+1	select	Select an Option
+1	option	Can I be of any help with the dig?
+2	line	Player	Can I be of any help with the dig?
+2	line	Jessamine	Well it seems our expedition has already gained a couple of new recruits somehow, but what I really need is someone more proactive who can fend for themselves. You seem perfect for the job!
+2	line	Jessamine	Meet me inside the ruins. We need help setting up some base camps for further exploration.
+2	action	other
+1	option	How come the dwarves let you in?
+2	line	Player	How come the dwarves let you in?
+2	line	Jessamine	I work at the museum in Fortis. The dwarves have a begrudging alliance with the capital, and so they begrudgingly let me in.
+2	line	Jessamine	They demanded agreement to some absurdly expensive export deals in exchange, and even exclusive rights to some imports from the mainland.
+2	line	Jessamine	It took weeks of negotiation, and they still don't seem entirely satisfied.
+2	line	Player	I take it you don't get on too well?
+2	line	Jessamine	No. It's a shame. They would be a great source of historical knowledge, if they were just more willing to share it.
+2	action	initial
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	line	Jessamine	See you later.
+2	action	end
+0	section	Talking to Jessamine again before entering the ruins
+1	line	Player	Hello again.
+1	line	Jessamine	Nilsal! When you're ready, meet me inside the ruins. We need help setting up some base camps for further exploration.
+1	select	Select an Option
+1	option	How come the dwarves let you in?
+2	action	above
+1	option	Goodbye.
+2	action	above
+0	section	Remnants of the Old Ones
+0	section	Attempting to enter any entrance before speaking to anyone
+1	line	Player	I should probably speak to the others before I go exploring.
+1	action	end
+0	section	Talking to the builders
+1	line	Builder 1	G'day, mate.
+1	line	Player	I'm surprised to see you both in such high spirits after walking past all those jeering dwarves.
+1	line	Builder 2	Ah, well it's unfortunate, but no reason to be sad. It's them that ought to be sad.
+1	line	Builder 1	Aye, mate. Livin' a life unable to connect with others because they look different must be miserable.
+1	line	Builder 2	We wish 'em the best. Hopefully their paths to personal growth are near and smooth.
+1	line	Player	...
+1	action	end
+0	section	Talking to Jessamine before talking to Attala and Zuma
+1	line	Jessamine	Xali.... Ates... Hmm, no, not quite right...
+1	action	end
+0	section	Talking to Zuma before talking to Attala
+1	line	Zuma	The moon blotting out the sun, could this be...
+1	action	end
+0	section	Talking to Attala
+1	line	Attala	Concerning...
+1	line	Player	What have you found?
+1	line	Attala	This is an old place, {player}. Older even than much of what we dwarves remember.
+1	line	Player	That's exciting.
+1	line	Attala	No, it's dangerous is what it is.
+1	line	Attala	Now where is that fool priest?
+1	action	end
+0	section	Talking to Zuma
+1	line	Zuma	Incredible...
+1	line	Player	What have you found?
+1	line	Zuma	This is sacred ground. This is most obviously a shrine built by emissaries of Ranul.
+1	line	Attala	You see a picture of a creature eating the sun and instead of a warning, you see evidence of your god? You really are beyond saving.
+1	line	Zuma	Enough! This mural may depict a scene straight from our holy scriptures! Show some respect!
+1	line	Player	Alright, calm down, both of you. Let's go see what the actual archaeologist has to say.
+1	action	end
+0	section	Talking to Jessamine
+1	line	Jessamine	Strange...
+1	line	Player	What have you found?
+1	line	Jessamine	This mural has an inscription beneath it, written in the language of the Old Ones. I think I'm getting there, but I'm going to need more time to decipher it.
+1	line	Attala	We don't need to be deciphering inscriptions to know that we shouldn't be here. I mean look at that... whatever that floating thing is. This place is dangerous!
+1	line	Jessamine	All the more reason to find out more about it then.
+1	cond	If the player has not completed The Garden of Death:
+2	line	Player	Do you need me to do anything in the meantime?
+2	action	continue
+1	cond	If the player has completed The Garden of Death:
+2	line	Player	Could I help with the translations? I actually have a bit of experience with this language.
+2	line	Jessamine	That's very kind of you to offer, but if it's okay with you, I actually have a different task I could use your help with.
+2	action	continue
+1	line	Jessamine	The surrounding caverns are quite large. If you could take some building supplies and set up some camps in each of them, it would make further exploration a lot easier.
+1	line	Player	I'll get right to it.
+1	action	end
+0	section	Talking to Jessamine again
+1	line	Jessamine	Have you finished setting up the camps?
+1	line	Player	Not quite.
+1	line	Jessamine	Let me know when you have. In the meantime, I've got to keep working on this inscription, whilst also making sure these two don't kill each other...
+1	line	Player	They're... er... Very passionate.
+1	line	Player	Speaking of which, what about you? Why a life of archaeology?
+1	line	Jessamine	I've always loved it. When I was a child, I had a friend in Fortis who I'd collect old trinkets with.
+1	line	Zuma	It's right here! It clearly says...
+1	line	Player	I see. I guess it was a natural next step then?
+1	line	Attala	I don't care what your book says! Your book won't keep us safe from...
+1	line	Jessamine	Indeed. The employees at the museum already knew me well by the time I applied. I've spent a lot of my life browsing it.
+1	line	Attala	The last time you humans did something like this...
+1	line	Player	You should visit the museum in Varrock some time. There's a lot to see!
+1	line	Zuma	Always 'you humans'. You do realise I am not my great-grandfather...
+1	line	Jessamine	I've been meaning to! Thing is, I couldn't turn down this opportunity when it came up.
+1	line	Attala	Keep this up and I'll have you kicked out of the...
+1	line	Player	Understandable. Right, I should get back to those camps.
+1	line	Zuma	The secrets of this dungeon belong to the Varlamorian people! You can't...
+1	action	end
+0	section	Talking to either Attala or Zuma again
+1	line	Attala	How can you make those claims so confidently?
+1	line	Zuma	It's in the holy scriptures! As I was saying...
+1	line	Jessamine	Can't get a word in edgeways with these two.
+1	line	Player	They're... er... Very passionate.
+1	action	above
+0	section	Attempting to enter an entrance without the building supplies
+1	line	Player	I should grab the camp building supplies before I do any more exploration.
+1	action	end
+0	section	Taking building supplies
+1	action	The following assumes that the player has not yet built any campsites. The player can only take as many building supplies as there are campsites left to build; the dialogue and item receipt amounts adjust accordingly if the player has built some but not all campsites.
+1	cond	If the player does not have sufficient inventory space:
+2	box	You don't have enough room to take everything you need from the crates. You need [one/two/three/four/five] free space[s].
+2	action	end
+1	cond	If the player already has some building supplies:
+2	cond	If the player has exactly one building supplies:
+3	box	You take some supplies from the crates.
+3	action	
+3	action	
+3	action	end
+2	cond	If the player has exactly two building supplies:
+3	box	You take some supplies from the crates.
+3	action	
+3	action	
+3	action	end
+2	cond	If the player has three or more building supplies:
+3	cond	If the player does not have a hammer or a saw:
+4	box	You take some supplies from the crates.
+4	action	end
+3	cond	If the player has a hammer but not a saw:
+4	box	You take some supplies from the crates.
+4	action	end
+3	box	You take some supplies from the crates.
+4	action	end
+3	box	You already have everything you need from these crates.
+3	action	end
+1	box	You take some supplies from the crates.
+1	action	
+1	action	end
+0	section	Attempting to enter a boss entrance
+1	line	Player	This entrance looks dangerous. I probably shouldn't go in here without a good reason.
+1	action	end
+0	section	Trapping rocks, collecting from grubby saplings, fishing, or rustling bushes before building the camps
+1	line	Player	I probably shouldn't touch anything until the others have had a chance to look around.
+1	action	end
+0	section	Talking to the builders after setting up all three camps
+1	line	Builder 1	G'day, mate.
+1	line	Builder 2	Thanks for taking care of those base camps, mate.
+1	line	Player	No problem. I hope there's no hard feelings over Jessamine asking me to do a part of your jobs.
+1	line	Builder 1	That's no worries, mate, I've no issue admitting you're better cut out for building camps in dangerous dungeons than I am.
+1	line	Builder 2	We may not be mul'i-disciplined adventurers like you, but we don't need to be. The world needs more than just heroes, don't it?
+1	line	Builder 1	Aye, mate, I'm content and proud to just be a hard working, decent builder.
+1	line	Builder 2	Besides, without us, building supplies wouldn't be there in the first place. Life's all about working together.
+1	line	Player	Glad to hear it. Keep up the good work then!
+1	line	Builder 2	You too, mate.
+1	action	end
+0	section	Talking to Jessamine after setting up all three camps
+1	line	Player	I've finished setting up the camps.
+1	line	Jessamine	Thanks. I'm all done deciphering the inscription. Some of it has worn away, so we're missing bits, but between it, the murals and the big floating monolith, we've already found some pretty exciting stuff!
+1	select	Select an Option
+1	option	What does the inscription say?
+2	line	Player	What does the inscription say?
+2	line	Jessamine	'Here in Neypotzli, by ??? of earth and streams, have these emissaries of ??? been sealed, ??? ??? ???.'
+2	line	Zuma	Emissaries of Ranul! We must work to free them at once.
+2	line	Attala	First they built the place, now they're sealed in it. These leaping assumptions are going to get us all killed!
+2	line	Player	Well I've only ever had good experiences opening ancient vaults.
+2	line	Jessamine	Attala is right to be cautious. These murals don't look all too friendly...
+2	line	Zuma	But these emissaries may have ancient knowledge lost to the ages! We must investigate further.
+2	line	Jessamine	These ruins are directly beneath the Teomat... I suppose it's possible there may be some links to Ralos and Ranul.
+2	line	Attala	I will not allow you to put Cam Torum in danger just because you're curious!
+2	line	Player	I'm not sure if these disagreements are really getting us anywhere...
+2	line	Attala	You make a good point.
+2	select	Select an Option
+2	option	What do we do now?
+3	line	Player	What do we do now?
+3	line	Jessamine	I think it would be unwise to go and start freeing emissaries that we know nothing about.
+3	line	Attala	Agreed!
+3	line	Jessamine	But we should still try and learn more about them. They may pose a risk to Cam Torum.
+3	line	Attala	Hmph! Very well.
+3	line	Jessamine	We know they were sealed by the power of earth and streams. This magic presumably originates from somewhere within these ruins. I also wonder if these talismans I found might be connected...
+3	box	Jessamine shows you an earth and a water talisman.
+3	line	Player	Interesting...
+3	line	Attala	Hmm... Nahta will know what to do with these. {player}, take them to him in Cam Torum's magic shop. Tell him I sent you.
+3	cond	If the player has no inventory space:
+4	line	Attala	Come back to me when you have space and I'll give you the talismans.
+3	box	Jessamine hands you the talismans.
+3	action	end
+2	option	What does the western mural depict?
+3	action	below
+2	option	What does the eastern mural depict?
+3	action	below
+2	option	What does the northern mural depict?
+3	action	below
+2	option	Goodbye.
+3	action	below
+1	option	What does the western mural depict?
+2	line	Player	What does the western mural depict?
+2	line	Attala	It's raining blood! It is clearly a depiction of death!
+2	line	Jessamine	It's not clear from the mural whether the creature depicted is calling the rain or lamenting its arrival.
+2	line	Zuma	It's an emissary of the blood moon! A bringer of rain and bountiful harvests!
+2	line	Jessamine	Blood moons don't usually bring good harvests, and I don't see any thriving crops depicted in the mural.
+2	line	Player	So what do you make of it?
+2	line	Zuma	You cannot deny us the Blood Moon's bounty!
+2	line	Jessamine	The blood moon is nothing more than a cosmic occurrence. We need more context to come to any conclusions.
+2	line	Attala	Cam Torum has no interest in bathing in blood!
+2	action	initial
+1	option	What does the eastern mural depict?
+2	line	Player	What does the eastern mural depict?
+2	line	Zuma	An emissary of the eclipsed moon! A herald of Ximoua!
+2	line	Attala	Ximoua? It is eating the sun, you fool! If it's a herald of anything, it's death!
+2	line	Jessamine	Given what is taught about Ximoua, that isn't too surprising.
+2	select	Select an Option
+2	option	What is Ximoua again?
+3	line	Player	What is Ximoua again?
+3	line	Zuma	An eclipse that marks the end of a cycle! The destruction of the world and its rebirth!
+3	line	Player	Ah yes, I remember now. Very pleasant.
+3	line	Zuma	Indeed, it is an event we all look forward to. It is said that when it happens, Ralos and Ranul unite all life as one! Can you imagine such an honour?
+3	action	initial
+2	option	Maybe we should focus on something else.
+3	line	Player	Maybe we should focus on something else.
+3	action	initial
+1	option	What does the northern mural depict?
+2	line	Player	What does the northern mural depict?
+2	line	Attala	A creature snapping a mountain in half. Care to explain this one, Zuma?
+2	line	Zuma	It's an emissary of the blue moon! Clearly... er... bringing an end to the winter?
+2	line	Player	Any thoughts on this one, Jess?
+2	line	Jessamine	Blue moons are exceedinly rare... They're only seen occasionally during volcanic eruptions. It's possible that this cracking mountain signals the appearance of a volcano.
+2	action	initial
+1	option	Goodbye.
+2	action	above
+0	section	Talking to Jessamine before getting the two talismans
+1	line	Jessamine	You'll need to make some space for those two talismans {player}.
+1	action	end
+0	section	Talking to Attala before getting the two talismans
+1	line	Attala	You'll need to make some space for those two talismans {player}.
+1	action	end
+0	section	Talking to Zuma before getting the two talismans
+1	line	Zuma	You'll need to make some space for those two talismans {player}.
+1	action	end
+0	section	Talking to Jessamine before finishing the talismans
+1	line	Jessamine	Do you have the enchanted talismans yet?
+1	line	Player	Still working on it.
+1	line	Jessamine	Let Attala know if you need any help.
+1	select	Select an Option
+1	option	Good job mediating those two.
+2	line	Player	Good job mediating those two.
+2	line	Jessamine	Thanks. It does feel a bit like I'm walking a tightrope over a scorpion nest at times.
+2	line	Player	Attala might be worse than a pit of scorpions!
+2	line	Attala	Did I hear my name?
+2	line	Jessamine	Yes! We were just saying how helpful you've been!
+2	line	Attala	Hmph.
+2	line	Jessamine	Quite!
+2	action	initial
+1	option	So how did you end up getting assigned to these ruins?
+2	line	Player	So how did you end up getting assigned to these ruins?
+2	line	Jessamine	The museum suspected there might be an Old One connection. It's one of my specialties, so exploring these kinds of places is what I do.
+2	action	initial
+1	option	Goodbye.
+2	action	above
+0	section	Talking to Attala before finishing the talismans
+1	line	Attala	Take the talismans to Nahta in Cam Torum's magic shop. Tell him I sent you.
+1	cond	If the player does not have a water talisman in their inventory:
+2	line	Player	What if I lost them?
+2	line	Attala	Then you'll need to find some more yourself, and take better care with them once you have!
+1	action	end
+0	section	Talking to Zuma before finishing the talismans
+1	line	Zuma	Any word on the enchanted talismans?
+1	line	Player	Still working on it.
+1	line	Zuma	I'm afraid you'll need to talk to Attala if you need any help.
+1	select	Select an Option
+1	option	What lead you to be such a devout follower of Ranul?
+2	line	Player	What lead you to be such a devout follower of Ranul?
+2	line	Zuma	Ralos appeals to many who wish to live fast-paced lives.
+2	line	Zuma	I do see that appeal, but there is a calmness and peace in Ranul that calls to me.
+2	line	Player	Doesn't Ranul govern over death? That doesn't put you off?
+2	line	Zuma	Making peace with death is one of the things that attracted me to Ranul's teachings.
+2	line	Zuma	That, and all the time I get to spend in nice and quiet libraries.
+2	action	initial
+1	option	So is this place what you were expecting?
+2	line	Player	So is this place what you were expecting?
+2	line	Zuma	Far more so! As much as Attala refuses to believe it, I think these ruins are connected to Ranul.
+2	line	Player	Is it because of all the moon symbology?
+2	line	Zuma	That's part of it, but there's also that thing at the centre of this room. Some of the markings remind me of something I once read about.
+2	line	Player	Interesting, if a bit vague. Care to elaborate on what it is you read about?
+2	line	Zuma	I can't really. I'm still not done putting my theory together.
+2	line	Player	Well I look forward to hearing more once you've done so.
+2	action	initial
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	line	Zuma	Timoiva.
+2	action	end
+0	section	Talking to Nahta
+1	line	Nahta	Are you in need of some runes?
+1	select	Select an Option
+1	option	Yes please.
+1	option	Where do you get your runes from?
+1	option	Actually, I've been sent by Attala.
+2	line	Player	Actually, I've been sent by Attala.
+2	line	Nahta	Attala? Why's that?
+2	line	Player	We're trying to find out more about a source of magic in the ruins beneath the city. She asked me to bring some talismans to you.
+2	line	Nahta	If she needs me to get involved, then no doubt this is something well beyond your people and probably highly dangerous.
+2	line	Nahta	But I suppose if she's okay with that... Go on then, let's have a look.
+2	cond	If the player lost a talisman:
+3	line	Player	Er... I seem to have misplaced them.
+3	line	Nahta	Then you'd better go and find them.
+3	action	end
+2	box	You show the talismans to Nahta.
+2	line	Nahta	How in the... Where did you get these?
+2	line	Nahta	Actually, on second thoughts, I'm not sure I want to know.
+2	box	Nahta casts a spell on the talismans.
+2	line	Nahta	There. Now take them to the blacksmith. Tell him they've been enchanted to react to naguanil magic and they need some finishing touches.
+2	select	Select an Option
+2	option	Naguanil? What's that?
+3	line	Player	Naguanil? What's that?
+3	line	Nahta	A type of magic your people have forgotten, alongside many other things. I don't have time to catch you up on the history of the word though, so you'll need to learn more somewhere else.
+3	action	end
+2	option	Okay, thanks for the help.
+3	line	Player	Okay, thanks for the help.
+3	action	end
+1	option	No thanks.
+0	section	Using a water or earth talisman on Nahta
+1	line	Nahta	Are you in need of some runes?
+1	line	Player	Actually, I've been sent by Attala.
+1	action	above
+0	section	Talking to Nahta again
+1	line	Nahta	Are you in need of some runes?
+1	select	Select an Option
+1	option	Yes please.
+1	option	Where do you get your runes from?
+1	option	Actually, I've been sent by Attala.
+2	line	Player	Actually, I've been sent by Attala.
+2	line	Nahta	And I already attuned your talismans. Take them to the blacksmith. Tell him they've been enchanted to react to naguanil magic and they need some finishing touches.
+2	select	Select an Option
+2	option	Naguanil? What's that?
+3	action	above
+2	option	Okay, thanks for the help.
+3	action	above
+1	option	No thanks.
+0	section	Reclaming enchanted talismans
+1	line	Nahta	Are you in need of some runes?
+1	cond	If the player lost one of the talismans:
+2	line	Player	I think I've lost one of the talismans you gave me.
+2	line	Nahta	Well luckily for you, I expected this might happen.
+2	cond	If the player has no inventory space:
+3	line	Nahta	Make some room and I'll get you sorted out.
+2	cond	If the player lost the earth talisman:
+3	box	Nahta hands you a new enchanted earth talisman.
+2	cond	If the player lost the water talisman:
+3	box	Nahta hands you a new enchanted water talisman.
+2	action	end
+1	cond	If the player lost both talismans:
+2	line	Player	I think I've lost the talismans you gave me.
+2	line	Nahta	Well luckily for you, I expected this might happen.
+2	cond	If the player has no inventory space:
+3	line	Nahta	Make some room and I'll get you sorted out.
+2	box	Nahta hands you some new enchanted talismans.
+2	action	end
+0	section	Talking to Attala after getting the enchanted talismans
+1	line	Attala	You're meant to be in Cam Torum sorting those talismans out. Return here once you have done so.
+1	action	end
+0	section	Talking to the blacksmith
+1	line	Blacksmith	A human? Either buy something or get out!
+1	select	Select an Option
+1	option	What do you have?
+1	option	I need your help with these talismans.
+2	line	Player	I need your help with these talismans.
+2	line	Blacksmith	I'm sure you could use my help with many things, human, but I'm very busy.
+2	line	Player	I was sent by Attala.
+2	line	Blacksmith	Attala? What's she got to do with you?
+2	line	Player	We're investigating whether the ruins beneath the city pose any threat to its citizens.
+2	line	Blacksmith	Oh... Well I suppose I can help then, as long as you make it quick. What did you say you needed?
+2	line	Player	The owner of the magic shop said something about these talismans detecting... aguatil?
+2	line	Blacksmith	Naguanil. Hmm...
+2	select	Select an Option
+2	option	Can you help?
+3	line	Player	Can you help?
+3	cond	If the player does not have the talismans with them:
+4	line	Blacksmith	Of course. This sort of magic is child's play. Where are the talismans?
+4	line	Player	Er... I seem to have lost them.
+4	line	Blacksmith	Then stop wasting my time!
+4	action	end
+3	line	Blacksmith	Of course. This sort of magic is child's play. Give me a moment...
+3	box	The blacksmith hands back the talismans.
+3	line	Blacksmith	All done. Take these back to Attala. She'll tell you what to do with them.
+3	line	Blacksmith	Now, get out!
+3	action	end
+2	option	What do you know about magic? Aren't you a blacksmith?
+3	line	Player	What do you know about magic? Aren't you a blacksmith?
+3	line	Blacksmith	I am one of the Dwarves of Cam Torum, human! Our metalwork and our magic are one. I am an expert in both.
+3	line	Player	That sounds interesting. Could you teach me how to mix smithing and magic?
+3	line	Blacksmith	Hah, that's a good joke!
+3	line	Player	Oh... But can you help with the talismans?
+3	action	above
+1	option	I'll get going.
+0	section	Using an enchanted talisman on the blacksmith
+1	line	Blacksmith	A human? Either buy something or get out!
+1	line	Player	I need your help with these talismans.
+1	action	above
+0	section	Talking to the blacksmith again
+1	line	Blacksmith	A human? Either buy something or get out!
+1	select	Select an Option
+1	option	What do you have?
+1	option	I need your help with these talismans.
+2	line	Player	I need your help with these talismans.
+2	line	Blacksmith	I already told you to take them back to Attala. She'll tell you what to do with them.
+2	select	Select an Option
+2	option	What do you know about magic? Aren't you a blacksmith?
+3	action	above
+2	option	Okay, thanks.
+3	line	Player	Okay, thanks.
+3	action	end
+1	option	I'll get going.
+0	section	Reclaming infused talismans
+1	line	Blacksmith	A human? Either buy something or get out!
+1	cond	If the player lost one of the talismans:
+2	line	Player	I think I've lost one of the talismans you gave me.
+2	line	Blacksmith	Humans! You're lucky I prepared for this!
+2	cond	If the player has no inventory space:
+3	line	Blacksmith	Make some room if you want my help!
+3	action	end
+2	cond	If the player lost the earth talisman:
+3	box	The blacksmith hands you a new infused earth talisman.
+2	cond	If the player lost the water talisman:
+3	box	The blacksmith hands you a new infused water talisman.
+2	action	end
+1	cond	If the player lost both talismans:
+2	line	Player	I've lost the talismans you gave me.
+2	line	Blacksmith	Humans! You're lucky I prepared for this!
+2	cond	If the player has no inventory space:
+3	line	Blacksmith	Make some room if you want my help!
+3	action	end
+2	box	The blacksmith hands you some new infused talismans.
+2	action	end
+0	section	Talking to Jessamine after enchanting the talismans
+1	line	Jessamine	Do you have the enchanted talismans yet?
+1	line	Player	Yes. I managed to get the dwarves to cooperate for just long enough to make them.
+1	line	Jessamine	That's no small feat! You should speak to Attala about it.
+1	select	Select an Option
+1	option	Good job mediating those two.
+2	action	above
+1	option	So how did you end up getting assigned to these ruins?
+2	action	above
+1	option	Goodbye.
+2	action	above
+0	section	Talking to Zuma after enchanting the talismans
+1	line	Zuma	Any word on the enchanted talismans?
+1	line	Player	Yes. The dwarves of Cam Torum are quite skilled, so it was relatively quick.
+1	line	Zuma	Hmph! All the skill in the world couldn't make up for their attitude.
+1	select	Select an Option
+1	option	What lead you to be such a devout follower of Ranul?
+2	action	above
+1	option	So is this place what you were expecting?
+2	action	above
+1	option	Goodbye.
+2	action	above
+0	section	Talking to Attala after infusing the talismans
+1	line	Player	I have the enchanted talismans.
+1	line	Attala	Good. Now let's not waste any more time. In theory, the talismans should guide you to the point in this place where these magics of earth and streams resonate most strongly.
+1	line	Attala	Of course, we've not tried something like this before, so I imagine it will require you to do some testing.
+1	select	Select an Option
+1	option	You seem to be well known by the other dwarves in Cam Torum.
+2	line	Player	You seem to be well known by the other dwarves in Cam Torum.
+2	line	Attala	Of course. I am a key advisor to Highlord Katlo himself. Few dwarves hold as much sway as I do. Not just anyone can authorise the entry of a human.
+2	line	Player	I suppose I should thank you for letting me in then.
+2	line	Attala	Hmph! Don't make me regret it.
+2	action	initial
+1	option	Your friends weren't very happy to see me.
+2	line	Player	Your friends weren't very happy to see me.
+2	line	Attala	That doesn't surprise me. They're busy people with much less patience for humans than I have.
+2	line	Player	You have patience for humans?
+2	line	Attala	Excuse me?
+2	line	Player	Nevermind.
+2	action	initial
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	end
+0	section	Talking to Attala again
+1	line	Attala	Have you managed to find the source of these earth and stream magics yet?
+1	line	Player	I'm still working on it.
+1	line	Attala	Remember, the talismans should guide you to the point in this place where these magics resonate most strongly.
+1	line	Attala	Of course, we've not tried something like this before, so I imagine it will require you to do some testing.
+1	select	Select an Option
+1	option	You seem to be well known by the other dwarves in Cam Torum.
+2	action	above
+1	option	Your friends weren't very happy to see me.
+2	action	above
+1	option	Goodbye.
+2	action	above
+0	section	Talking to Jessamine after talking to Attala about the infused talismans
+1	line	Jessamine	Nilsal, {player}.
+1	line	Player	Nilsal, Jess.
+1	select	Select an Option
+1	option	Good job mediating those two.
+2	action	above
+1	option	So how did you end up getting assigned to these ruins?
+2	action	above
+1	option	Goodbye.
+2	action	above
+0	section	Talking to Zuma after talking to Attala about the infused talismans
+1	line	Zuma	How goes the search, {player}?
+1	line	Player	Not too bad, thank you.
+1	select	Select an Option
+1	option	What lead you to be such a devout follower of Ranul?
+2	action	above
+1	option	So is this place what you were expecting?
+2	action	above
+1	option	Goodbye.
+2	action	above
+0	section	Locating the talismans at the correct position
+1	line	Player	Argh!
+1	line	Eyatlalli	Euat xita kemo? Euat iknil?
+1	line	Player	Er... What?
+1	line	Eyatlalli	A human? Interesting... In that case, allow me to use a language more familiar to you.
+1	line	Player	Thanks... I think. So who are you?
+1	line	Eyatlalli	I am Eyatlalli, a nagua of earth and streams.
+1	line	Player	Right... And what is this place?
+1	line	Eyatlalli	Neypotzli. A prison.
+1	line	Player	A prison? For who? You?
+1	line	Eyatlalli	For the Moons of Peril, and their long dead summoner.
+1	line	Player	Moons of Peril?
+1	line	Eyatlalli	Yes. Powerful and terrible nagua summoned to wreak havoc.
+1	line	Player	Why would anyone want to do that?
+1	line	Eyatlalli	In the face of inevitable death, a powerful shaman decided to lash out and inflict death on others.
+1	line	Eyatlalli	Her fellows disagreed with her actions. They created this prison, and they summoned me to watch over it.
+1	line	Player	What was that?
+1	line	Eyatlalli	The icosahedron...
+0	section	Talking to Jessamine after meeting Eyatlalli
+1	line	Jessamine	Argh!
+1	line	Jessamine	{player}, what's going on?!
+1	line	Player	I'm not sure!
+1	line	Attala	Hang on... is that...
+1	line	Eyatlalli	I am Eyatlalli, a nagua of-
+1	line	Jessamine	Never mind the introductions, what was that shaking?!
+1	line	Eyatlalli	The icosahedron has been disturbed.
+1	line	Player	The icosa-who?
+1	line	Eyatlalli	Icosahedron. An object of twenty facets, floating at the centre of this room.
+1	line	Player	Did anybody touch that thing whilst I was gone?
+1	line	Jessamine	Zuma did something. We were discussing the murals and when we turned around, he was gone!
+1	line	Attala	I knew I shouldn't have let that fool priest in!
+1	line	Player	What does the icosahedron do?
+1	line	Eyatlalli	It is key to the magics that keep the Moons of Peril contained. It reshapes and reweaves the magical seals as the Moons attempt to break them.
+1	line	Player	Isn't it a good thing it moved then?
+1	line	Eyatlalli	For it to have moved means that the seals must have needed reshaping. That has not happened for decades.
+1	line	Jessamine	Zuma must have done something!
+1	line	Player	Can we fix it?
+1	line	Eyatlalli	For centuries, the magic used to seal the Moons has been woven into Neypotzli and the creatures that inhabit it.
+1	line	Eyatlalli	Naguanil is the magic of nature. A ritual involving the living parts of this place could re-infuse the icosahedron.
+1	line	Jessamine	Living parts? As in the animals?
+1	line	Eyatlalli	Yes. Bring me scales of a bream, the tail of a moss lizard and paste made of moonlight grubs. I will begin preparing the rest of the ritual.
+1	action	end
+0	section	Talking to Jessamine, Attala, or Eyatlalli after Eyatlalli appears
+1	line	Jessamine	{player}, what's going on?!
+1	action	above
+0	section	Talking to Eyatlalli again
+1	line	Eyatlalli	The Moons of Peril rage against their bindings. Holding them back is exhausting. Please bring me the bream scales, moss lizard tail and moonlight grub paste from elsewhere in Neypotzli.
+1	select	Select an Option
+1	option	Where can I find bream?
+2	line	Player	Where can I find bream?
+2	line	Eyatlalli	They can be fished in the north east section of Neypotzli.
+2	action	initial
+1	option	Where can I find moss lizards?
+2	line	Player	Where can I find moss lizards?
+2	line	Eyatlalli	They can be caught in the north west section of Neypotzli. They'll likely be hiding in the bushes.
+2	action	initial
+1	option	Where can I find moonlight grubs?
+2	line	Player	Where can I find moonlight grubs?
+2	line	Eyatlalli	They can be picked off of the saplings growing all around the north of Neypotzli.
+2	action	initial
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	end
+0	section	Talking to Eyatlalli with the items
+1	line	Player	I have the items.
+1	line	Eyatlalli	Good. Arrange them as follows:
+1	line	Eyatlalli	Place the scales in the shape of the sun at high noon.
+1	box	You place the scales in the shape of the sun.
+1	line	Eyatlalli	Place the lizard tail beneath it as the earth.
+1	box	You place the lizard tail beneath the sun.
+1	line	Eyatlalli	Now carve the earth in two with the paste, as the stream carves the earth.
+1	box	You pull the tail apart and draw a line through it with the paste.
+1	line	Eyatlalli	The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour.
+1	cond	If the player has completed One Small Favour:
+2	line	Player	Please, no...
+2	action	continue
+1	line	Eyatlalli	The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat.
+1	line	Player	Aren't these things like unstoppable forces of nature or something? Am I going to be alright in there?
+1	line	Eyatlalli	Ordinarily, no. Their mere presence is enough to bring most creatures to an early death. However, you have my help.
+1	line	Eyatlalli	Whilst you fight them, look for my glyphs. They will protect and guide you. If the Moons become too enraged, I will transport you out of their chambers.
+1	select	Select an Option
+1	option	Could you remind me what your glyphs look like?
+2	line	Player	Could you remind me what your glyphs look like?
+2	line	Eyatlalli	Here. This is what to look for.
+2	action	initial
+1	option	What should I expect from the Blood Moon?
+2	line	Player	What should I expect from the Blood Moon?
+2	line	Eyatlalli	When it starts to rain blood, look to your feet. When the jaguars are summoned, prepare to leap back.
+2	action	initial
+1	option	What should I expect from the Blue Moon?
+2	line	Player	What should I expect from the Blue Moon?
+2	line	Eyatlalli	Be prepared to fight without your weapon. Ensure the room's braziers remain lit, for the cold will restore the Moon's strength.
+2	action	initial
+1	option	What should I expect from the Eclipse Moon?
+2	line	Player	What should I expect from the Eclipse Moon?
+2	line	Eyatlalli	Ensure it doesn't catch you with your back turned. Make sure to take cover when it fires its searing hot rays.
+2	action	initial
+1	option	Anything else I should know?
+2	line	Player	Anything else I should know?
+2	line	Eyatlalli	Any time the Moons of Peril inflict pain, they can heal themselves, freeze your joints, or blind your eyes. A defensive approach should be used against them.
+2	action	initial
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	end
+0	section	Talking to Eyatlalli after placing the scales
+1	cond	If the player lost the lizard tail:
+2	line	Eyatlalli	The Moons of Peril rage against their bindings. Holding them back is exhausting. Please bring me the moss lizard tail and moonlight grub paste from elsewhere in Neypotzli
+2	action	end
+1	line	Eyatlalli	Place the lizard tail beneath it as the earth.
+1	action	above
+0	section	Talking to Eyatlalli after placing the tail
+1	cond	If the player lost the grub paste:
+2	line	Eyatlalli	The Moons of Peril rage against their bindings. Holding them back is exhausting. Please bring me the moonlight grub paste from elsewhere in Neypotzli.
+2	action	end
+1	line	Eyatlalli	Now carve the earth in two with the paste, as the stream carves the earth.
+1	action	above
+0	section	Talking to Eyatlalli after placing the grub paste
+1	line	Eyatlalli	The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour.
+1	action	above
+0	section	The Moons of Peril
+0	section	Talking to Jessamine
+1	line	Player	This is quite the dilemma.
+1	line	Jessamine	It is, although I'd be lying if I didn't admit that it is also fascinating.
+1	line	Jessamine	Naguanil magic, ancient spirits of nature... This is the discovery of the century!
+1	line	Player	Let's make sure that Cam Torum is safe before we start celebrating.
+1	action	end
+0	section	Talking to Attala
+1	line	Attala	I'm sorry...
+1	line	Player	What for?
+1	line	Attala	After berating you about keeping an eye on the priest, I failed to do the same myself. I was caught up in the mystery.
+1	line	Attala	Perhaps there's a little human in me after all!
+1	line	Player	It's okay, we'll figure this out.
+1	action	end
+0	section	Talking to the builders
+1	line	Builder 1	G'day, mate.
+1	line	Player	You seem remarkably calm considering everything that's going on.
+1	line	Builder 2	Life's unpredictable, mate. No sense stressin' over what's out of your control.
+1	line	Builder 1	It's not like we're not aware of the danger we're in, but worryin' about it ain't productive.
+1	line	Player	Shouldn't you be getting out of here if you feel like you're in danger?
+1	line	Builder 2	We may not be in total control of our surroundings, but we can still impact them positively through our actions. Like bein' here to support you.
+1	line	Builder 1	Even if that's just emotionally. We believe in you, mate.
+1	line	Player	Thanks.
+1	line	Builder 2	No worries, mate. Go get 'em.
+1	action	end
+0	section	Defeating the Blue Moon
+1	box	Eyatlalli's voice echoes through the surrounding earth.
+1	cond	If all 3 moons are defeated:
+2	line	Eyatlalli	Thank you, iknil. The Moons are sufficiently distracted. You should now return to me.
+2	action	end
+1	line	Eyatlalli	Thank you, iknil. The Blue Moon of Peril is sufficiently distracted. You should now proceed on to the next one.
+1	action	end
+0	section	Defeating the Blood Moon
+1	box	Eyatlalli's voice echoes through the surrounding earth.
+1	cond	If all 3 moons are defeated:
+2	line	Eyatlalli	Thank you, iknil. The Moons are sufficiently distracted. You should now return to me.
+2	action	end
+1	line	Eyatlalli	Thank you, iknil. The Blood Moon of Peril is sufficiently distracted. You should now proceed on to the next one.
+1	action	end
+0	section	Encountering the Eclipse Moon
+1	line	Zuma	I can't believe it... An emissary of my god, standing before me...
+1	line	Player	Zuma, no! Step back!
+1	line	Player	Get out of here!
+0	section	Defeating the Eclipse Moon
+1	box	Eyatlalli's voice echoes through the surrounding earth.
+1	cond	If all 3 moons are defeated:
+2	line	Eyatlalli	Thank you, iknil. The Moons are sufficiently distracted. You should now return to me.
+2	action	end
+1	line	Eyatlalli	Thank you, iknil. Eclipse Moon of Peril is sufficiently distracted. You should now proceed on to the next one.
+1	action	end
+0	section	Attempting to enter the boss chambers
+1	line	Player	I've done everything I need to here. I should check in with Eyatlalli.
+1	action	end
+0	section	Finishing up
+0	section	Talking to Zuma or the builders
+1	line	Zuma	I am a fool...
+1	line	Player	Well... yes, a bit.
+1	line	Builder 1	You meant well. You thought you were helpin'. Can't fault you for that part, mate.
+1	line	Builder 2	You made a mistake. Coulda been any of us. Just gotta make sure we learn from our mistakes is all.
+1	line	Builder 1	And if yer genuinely sorry, best you can do is work to be better, not mope around. So keep your chin up, mate!
+1	line	Zuma	Thank you...
+1	line	Player	What did you do, anyway?
+1	line	Zuma	I saw sun and moon runes on that thing. Recalled something from Ranul's teachings, a rite he once performed...
+1	line	Zuma	I tried to emulate it, and it worked. I thought I had freed his emissaries. But they weren't that at all...
+1	line	Player	Interesting. Maybe there was some sort of connection between Ranul and this place after all.
+1	action	end
+0	section	Talking to Jessamine after defeating the moons
+1	line	Jessamine	Did you do it?
+1	line	Player	I think so.
+1	line	Jessamine	Good work, {player}. We made many significant discoveries today, even if it was a bit precarious.
+1	line	Player	Perilous, even.
+1	line	Jessamine	I'll be sticking around here for some time I reckon. There's still so much to discover in this place. See you around.
+1	action	end
+0	section	Talking to Attala after defeating the moons
+1	line	Attala	The nagua seems to have relaxed. I assume you were successful?
+1	line	Player	I think so.
+1	line	Attala	You have my gratitude, {player}. You have helped to ensure Cam Torum's safety. You will always be welcome back.
+1	line	Player	Something tells me the rest of your people won't be too happy about that.
+1	line	Attala	Well it's not their choice, so they'll just have to suck it up. Who knows, maybe given long enough, you might start to grow on them!
+1	action	end
+0	section	Talking to Zuma again
+1	line	Zuma	I suppose I should think about heading back to the Teomat. I might not mention everything that happened down here to the others...
+1	line	Player	I guess that's understandable.
+1	line	Zuma	I suppose I still have plenty to share. Maybe I'll write a book about it!
+1	line	Player	I'm sure it will be a great one. Until next time, Zuma.
+1	action	end
+0	section	Talking to the builders again
+1	line	Builder 1	Well, all's well that ends well.
+1	line	Builder 2	We never had any doubts! Always knew you'd get it sorted, mate.
+1	line	Player	Thanks.
+1	line	Builder 2	No worries, mate.
+1	action	end
+0	section	Talking to Eyatlalli after defeating the moons
+1	line	Eyatlalli	You have done well. The seal is repaired, but the Moons have seen a glimpse of freedom. Even now they rage against their bindings. It is... taxing.
+1	line	Player	Is there anything I can do to help?
+1	line	Eyatlalli	You could. Distracting them again will afford me some rest. In return, I am willing to repay you with trinkets from ancient times.
+1	line	Player	That sounds interesting.
+1	line	Eyatlalli	Very well. Come and claim your rewards from the chamber to the south east. Should you aid in containing them again, you can return there to receive more rewards.
+1	line	Eyatlalli	For now though, thank you for your help, iknil.
+1	action	end
+0	section	Post-quest dialogue
+0	section	Talking to Eyatlalli
+1	select	Select an Option
+1	option	Do you ever get tired of guarding this place?
+2	line	Player	Do you ever get tired of guarding this place?
+2	line	Eyatlalli	No.
+2	line	Player	Care to explain further?
+2	line	Eyatlalli	Does the stream tire of eroding the earth? Does the earth tire of forming the mountain?
+2	line	Player	Not that I can tell.
+2	line	Eyatlalli	I have more in common with them than I do with most of your kind, iknil. Think of me as you do them.
+2	action	initial
+1	option	This place is beautiful. I thought it was supposed to be a prison?
+2	line	Player	This place is beautiful. I thought it was supposed to be a prison?
+2	line	Eyatlalli	It is a prison. Everything around us serves that purpose.
+2	line	Player	Even the plants and the streams?
+2	line	Eyatlalli	I am a nagua of earth and stream. Being close to both empowers me to do my task.
+2	line	Eyatlalli	Just as being far from moonlight weakens the Moons of Peril.
+2	action	initial
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	end
+0	section	Talking to the builders
+1	line	Builder 1	Good to see you again, mate.
+1	line	Player	Good to see you both as well. How's things?
+1	line	Builder 2	Never better, mate. Never better. This here ruin was the find of the century!
+1	line	Builder 1	All credit to Jess, o'course, but we're glad to be doing our bit!
+1	line	Player	Glad to hear it.
+1	action	end
+0	section	Talking to Jessamine
+1	line	Jessamine	Nilsal, {player}. How are things going?
+1	line	Player	Pretty good, thanks. How about you? Made any more discoveries down here?
+1	line	Jessamine	More than you can count! I've found so much new information on the Old Ones and naguanil. The museum are hoping to include it all in some new exhibits soon!
+1	line	Player	Sounds awesome! I'll be sure to keep an eye out for them. On that note, I'll let you get back to it.
+1	action	end
+0	section	Talking to Attalla
+1	line	Attala	Hello there, {player}. What can I do for you?
+1	select	Select an Option
+1	option	How are things?
+2	line	Player	How are things?
+2	line	Attala	Now that the situation in the ruins is under control, things are nice and quiet, which is just what we need. That whole business down there got a lot of dwarves riled up.
+2	line	Attala	Naturally, most blame you humans.
+2	line	Player	Of course. Have you tried explaining to them that we actually helped?
+2	line	Attala	Ha! Good one. You think I'm going to make a laughing stock of myself by daring to claim a human did something positive? Keep dreaming!
+2	action	other
+1	option	So how long has Cam Torum been around?
+2	line	Player	So how long has Cam Torum been around?
+2	line	Attala	What am I, a historian?
+2	line	Player	No, but you're the only dwarf here that might be willing to share that sort of information with me.
+2	line	Attala	Hmph. Very well. The Varlamorians won't mention this, but we were the first to settle here. Our ancestors saw the writing on the wall when Xeric came to power in Kourend. They chose not to stick around.
+2	line	Player	Must have been a big thing for them, leaving their home.
+2	line	Attala	Doubtful. My people are all too familiar with that sort of thing. The Lovakengj dwarves have mostly forgotten their history, but we Dwarves of Cam Torum remember it all too well.
+2	line	Player	Remember what?
+2	line	Attala	Before Lovakengj, there was Imcandoria. Our ancestors there were forced to abandon their home, just as we were forced to leave Kourend.
+2	line	Attala	If you humans had had your way, we might have had to abandon Cam Torum by now as well.
+2	line	Player	You don't know that.
+2	line	Attala	But I do know that. As I said, we remember our history, and we know that those who don't are doomed to repeat it.
+2	line	Attala	The Varlamorians nearly destroyed themselves in their War of Betrayal, but it was not them who were betrayed, it was us.
+2	line	Attala	I was a young dwarf when their war risked destroying our home. I saw the results of their pride. Meanwhile, they've all but forgotten it.
+2	line	Player	Sorry. I didn't mean to dig up old wounds.
+2	line	Attala	Hmph. It's fine. Your intentions are good, {player}, which is more than can be said for most of your kind. Who knows, maybe one or two dwarves here might even grow to tolerate you.
+2	action	other
+1	option	I'd better get going.
+2	line	Player	I'd better get going.
+2	action	end
+0	section	Talking to Zuma
+1	line	Zuma	Nilsal, {player}.
+1	line	Player	Hello, Zuma. How are things?
+1	line	Zuma	A lot less stressful up here. I think I might leave the adventuring to people like you from now on.
+1	line	Zuma	Still, at least it gave me a lot to talk about. Those Moons of Peril are concerning, but exciting! I just wish we knew more about their potential links to Ranul.
+1	line	Player	So you still think there is a link?
+1	line	Zuma	Oh yes. It may not have been the one I originally thought, but there must be something! They're called Moons after all!
+1	line	Zuma	The all-powerful Ranul wouldn't have just let some random creatures take on a name like that!
+1	line	Player	Hmm... It's an interesting thought.
+1	line	Zuma	Indeed. And on that note, I have some research to do! Until next time.
+1	action	end
