@@ -825,7 +825,13 @@ constructor(
      * of each hit; public for the tests that count it over many rolls.
      */
     public fun rollsIn(npc: Npc, target: Player, hit: BossAttackRules.Hit): Boolean =
-        !hit.accuracy || if (hit.against != null) accurateAgainst(npc, target, hit.against) else accurate(npc, target, hit.type, hit.againstMagicDefence)
+        !hit.accuracy ||
+            when {
+                hit.against != null -> accurateAgainst(npc, target, hit.against)
+                // A melee hit's own kind (opt-in `accuracy` on melee_stab/slash/crush): his melee of it against that defence.
+                hit.meleeKind != null -> accurateAgainst(npc, target, hit.meleeKind)
+                else -> accurate(npc, target, hit.type, hit.againstMagicDefence)
+            }
 
     private fun accurate(npc: Npc, target: Player, type: HitType, againstMagicDefence: Boolean): Boolean =
         when (type) {
@@ -836,7 +842,7 @@ constructor(
             else -> error("accuracy of a $type hit")
         }
 
-    /** `against`: a typeless hit's accuracy, as his melee of that kind against the player's defence of it. */
+    /** `against` (a typeless hit) or a melee hit's own kind: its accuracy, as his melee of that kind against the player's defence of it. */
     private fun accurateAgainst(npc: Npc, target: Player, against: String): Boolean =
         accuracy.rollMeleeAccuracy(npc, target, MELEE_TYPES.getValue(against), random)
 

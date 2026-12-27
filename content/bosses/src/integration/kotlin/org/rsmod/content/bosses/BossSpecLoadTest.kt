@@ -323,7 +323,8 @@ class BossSpecLoadTest {
                 good.replace("accuracy = true", "accuracy = 1") to "accuracy is true or false",
                 good.replace("accuracy = true", "accuracy = true, always_max = true") to "accuracy can't go with always_max",
                 good.replace("accuracy = true", "accuracy = true, style = \"typeless\"") to "a typeless hit with accuracy needs against",
-                good.replace("accuracy = true", "accuracy = true, style = \"melee_slash\"") to "accuracy is for a ranged, a magic or a typeless hit",
+                good.replace("accuracy = true", "accuracy = true, style = \"melee\"") to "a melee hit with accuracy needs melee_stab, melee_slash or melee_crush",
+                good.replace("accuracy = true", "accuracy = true, style = \"melee_slash\", against = \"slash\"") to "against is for a typeless hit with accuracy",
                 good.replace("accuracy = true", "accuracy = true, against = \"slash\"") to "against is for a typeless hit with accuracy",
                 good.replace("accuracy = true", "style = \"typeless\", against = \"slash\"") to "against is for a typeless hit with accuracy",
                 good.replace("accuracy = true", "accuracy = true, style = \"typeless\", against = \"bite\"") to "a hit's against is one of",
@@ -342,6 +343,11 @@ class BossSpecLoadTest {
             )
         val magicalRanged = good.replace("accuracy = true", "accuracy = true, against_magic_defence = true")
         check("against_magic_defence" !in problems(magicalRanged)) { problems(magicalRanged) }
+        // Opt-in: a melee hit of a named kind may roll accuracy (the quest's Sulphur Nagua); it carries that kind.
+        for (kind in listOf("stab", "slash", "crush")) {
+            val melee = good.replace("accuracy = true", "accuracy = true, style = \"melee_$kind\"")
+            check(problems(melee) == "") { "melee_$kind: ${problems(melee)}" }
+        }
         // The Moons of Peril's three hits: typeless, each rolled against slash, a miss ending the rest.
         val moons = good.replace("accuracy = true }] }", "accuracy = true, style = \"typeless\", against = \"slash\" }, " +
             "{ delay = 2, accuracy = true, style = \"typeless\", against = \"slash\", lands_if = \"g\" }], chain = true }")

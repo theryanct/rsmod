@@ -154,6 +154,12 @@ public object BossAttackRules {
          * roll (the adamant dragon's Blood Forfeit: 20%).
          */
         val currentHpPercent: Int? = null,
+        /**
+         * Opt-in, a `melee_stab`/`melee_slash`/`melee_crush` hit with [accuracy]: its kind (`stab`, `slash`, `crush`); it
+         * may miss by his melee of that kind against the player's defence of it, and protection prayer meets it as any
+         * melee hit (the quest's Sulphur Nagua: two slash hits an attack). Null: the hit has no melee roll.
+         */
+        val meleeKind: String? = null,
     ) {
         /** How the hit meets the player's protection prayer. */
         public val modifier: PlayerHitModifier
@@ -297,6 +303,7 @@ public object BossAttackRules {
                 prayersOff = hit["prayers_off"] == true,
                 minHit = (hit["min_hit"] as? Number)?.toInt() ?: 0,
                 currentHpPercent = (hit["current_hp_percent"] as? Number)?.toInt(),
+                meleeKind = if (hit["accuracy"] == true) MELEE_STYLE_KINDS[style] else null,
             )
         }
 
@@ -1011,7 +1018,12 @@ public object BossAttackRules {
             if (hit["accuracy"] == true) {
                 val type = hitType(style)
                 if (type == HitType.Typeless && "against" !in hit) problems += "a typeless hit with accuracy needs against: the defence it rolls on"
-                if (type != HitType.Ranged && type != HitType.Magic && type != HitType.Typeless) problems += "accuracy is for a ranged, a magic or a typeless hit"
+                if (type == HitType.Melee && style !in MELEE_STYLE_KINDS) {
+                    problems += "a melee hit with accuracy needs melee_stab, melee_slash or melee_crush: the defence it rolls on"
+                }
+                if (type != HitType.Ranged && type != HitType.Magic && type != HitType.Typeless && type != HitType.Melee) {
+                    problems += "accuracy is for a ranged, a magic, a melee or a typeless hit"
+                }
                 if (hit["always_max"] == true) problems += "accuracy can't go with always_max"
                 if ("lands_one_in" in params) problems += "accuracy can't go with lands_one_in"
             }
@@ -1052,6 +1064,9 @@ public object BossAttackRules {
     private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message", "against", "lands_if", "prayers_off", "min_hit", "current_hp_percent")
     /** `against`'s names: the player's melee defences. */
     internal val MELEE_KINDS: List<String> = listOf("stab", "slash", "crush")
+
+    /** The melee styles a hit with `accuracy` may have, with the kind its roll and the player's defence are of. */
+    private val MELEE_STYLE_KINDS: Map<String, String> = mapOf("melee_stab" to "stab", "melee_slash" to "slash", "melee_crush" to "crush")
 
     /** A typo in one of these would silently do something else. */
     private val PARAMS =
