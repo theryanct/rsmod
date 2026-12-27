@@ -7,6 +7,8 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.locs.transports.TransportPassages
 import org.rsmod.content.quests.perilousmoon.PerilousMoons
@@ -16,10 +18,12 @@ import org.rsmod.map.CoordGrid
 /**
  * Perilous Moons' two stage moves on the Neypotzli passages (PmPassages, through generic-locs' TransportPassages),
  * strict, on the real map: through the surface passage 5 -> 6, through Cam Torum's north passage 7 -> 8, and nothing
- * else. Every Neypotzli passage ([NeypotzliPassagesTest.PASSAGES], one list) still lands where its row says at
- * stage 0, just below each move (4, 6), at it (5, 7), after it (8) and with the quest done; only those two rows have a
- * hook, so every other row is a passage without one. A player below 7 who logs in inside the ruins (the Moons'
- * safe_logout, 1441,9637,1) walks out to the surface through both passages. A relog keeps each moved stage.
+ * else; and the Transcript's doors. Every Neypotzli passage ([NeypotzliPassagesTest.PASSAGES], one list) at stage 0,
+ * around each move and each door's stages and with the quest done either lands where its row says or, for a way in
+ * below its stage ([refused]), plays its lines and leaves the player where they stood; every way out lands at every
+ * stage. A door closed part-way keeps the player out, over a relog too; building supplies open the corner passages at
+ * 10; quest gates off open every door. A player below 7 who logs in inside the ruins (the Moons' safe_logout,
+ * 1441,9637,1) walks out to the surface through both passages. A relog keeps each moved stage.
  *
  * Same-thread and isolated: the quest framework's registries and TransportPassages are global.
  */
@@ -40,9 +44,10 @@ class PerilousMoonsPassagesPlaythroughTest {
                     for (p in NeypotzliPassagesTest.PASSAGES) {
                         forceState(state)
                         standAt(p.stand, teleport = true)
-                        locOp(p.loc, NeypotzliPassagesTest.OP, near = p.at, radius = 0)
-                        expectNear(p.land, radius = 0, walkable = true)
-                        expectState(expected(state, p.at))
+                        val shut = refused(state, p.at)
+                        locOp(p.loc, NeypotzliPassagesTest.OP, near = p.at, radius = 0, expectDialogue = shut)
+                        expectNear(if (shut) p.stand else p.land, radius = 0, walkable = true)
+                        expectState(if (shut) state else expected(state, p.at))
                     }
                 }
             }
@@ -88,6 +93,46 @@ class PerilousMoonsPassagesPlaythroughTest {
     }
 
     @Test
+    fun GameTestState.`strict - a door closed part-way keeps the player out, supplies or quest gates off let them by`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(PERILOUS_MOONS, PerilousMoons::class) {
+                // Attala's three lines at the surface, closed after the first: still outside, and after a relog.
+                forceState(0)
+                standAt(SURFACE_STAND, teleport = true)
+                locOp(BOX, NeypotzliPassagesTest.OP, near = SURFACE, radius = 0, expectDialogue = true, closeAt = CloseAt.AfterPages(1))
+                expectNear(SURFACE_STAND, radius = 0, walkable = true)
+                relogHere()
+                expectNear(SURFACE_STAND, radius = 0, walkable = true)
+                expectState(0)
+                // A Moon's door at 12, closed on its only line: still in the cavern.
+                forceState(PerilousMoons.CAMPS_BUILT)
+                standAt(BLOOD_STAND, teleport = true)
+                locOp(BOX, NeypotzliPassagesTest.OP, near = BLOOD, radius = 0, expectDialogue = true, closeAt = CloseAt.AfterPages(0))
+                expectNear(BLOOD_STAND, radius = 0, walkable = true)
+                // At 10 a corner passage refuses without building supplies and lets a player with one through.
+                forceState(PerilousMoons.CAMPS)
+                standAt(CORNER_STAND, teleport = true)
+                locOp(DIAGONAL, NeypotzliPassagesTest.OP, near = CORNER, radius = 0, expectDialogue = true)
+                expectNear(CORNER_STAND, radius = 0, walkable = true)
+                standAt(CRATE.translate(0, -1), teleport = true)
+                locOp(CRATE_LOC, "Take-from", near = CRATE, radius = 0, expectDialogue = true)
+                standAt(CORNER_STAND, teleport = true)
+                locOp(DIAGONAL, NeypotzliPassagesTest.OP, near = CORNER, radius = 0)
+                expectNear(CORNER_LAND, radius = 0, walkable = true)
+                // Quest gates off: every door opens at stage 0, as before the quest.
+                server("quest gates off") { it.setFeature(Feature.QuestGates, false) }
+                forceState(0)
+                standAt(SURFACE_STAND, teleport = true)
+                locOp(BOX, NeypotzliPassagesTest.OP, near = SURFACE, radius = 0)
+                expectNear(GATE_LANDING, radius = 0, walkable = true)
+                expectState(0)
+                server("quest gates on again") { it.setFeature(Feature.QuestGates, true) }
+            }
+        )
+    }
+
+    @Test
     fun GameTestState.`a second hook on a row, or a hook on no row, stops boot with its coordinate`() {
         runPlaythrough(playthrough(PERILOUS_MOONS, PerilousMoons::class) { expectState(0) })
         val telebox = TELEBOX_ID
@@ -117,8 +162,17 @@ class PerilousMoonsPassagesPlaythroughTest {
         val RUINS_LANDING = CoordGrid(1440, 9615, 1)
         val RUINS_BACK = CoordGrid(1439, 9612, 1)
         val SAFE_LOGOUT = CoordGrid(1441, 9637, 1)
+        const val DIAGONAL = "pmoon_telebox_diagonal"
+        /** The building-supplies crate by Jessamine (PmBuild's tile). */
+        const val CRATE_LOC = "pmoon_camp_supplies_3"
+        val CRATE = CoordGrid(1436, 9637, 1)
+        val CORNER = CoordGrid(1421, 9613, 1)
+        val CORNER_STAND = CoordGrid(1423, 9615, 1)
+        val CORNER_LAND = CoordGrid(1388, 9575, 0)
+        val BLOOD = CoordGrid(1388, 9589, 0)
+        val BLOOD_STAND = CoordGrid(1387, 9591, 0)
 
-        /** Stage 0, just below each move, at each, after both, and the quest done. */
+        /** Stage 0, just below each move, at each, after both, at each door's own stages, and the quest done. */
         val STATES =
             listOf(
                 0,
@@ -127,8 +181,31 @@ class PerilousMoonsPassagesPlaythroughTest {
                 PerilousMoons.CAM_TORUM_2,
                 PerilousMoons.TO_NEYPOTZLI,
                 PerilousMoons.MURALS,
+                PerilousMoons.CAMPS,
+                PerilousMoons.CAMPS_BUILT,
+                PerilousMoons.RITUAL_DONE,
+                PerilousMoons.TO_MOONS,
+                PerilousMoons.MOONS_DONE,
                 PerilousMoons.COMPLETE,
             )
+
+        /** The ruins' corner passages and the caverns' passages to the Moons' antechambers (the Transcript's doors). */
+        val CORNERS = listOf(CoordGrid(1421, 9613, 1), CoordGrid(1421, 9650, 1), CoordGrid(1458, 9650, 1))
+        val BOSS = listOf(CoordGrid(1388, 9589, 0), CoordGrid(1388, 9591, 0), CoordGrid(1404, 9703, 0), CoordGrid(1509, 9673, 0))
+
+        /**
+         * Whether the passage at [at] refuses a player at [state] with quest gates on and no building supplies held:
+         * only the ways in, each below its stage; the Moons' doors again from 30 until the quest is done.
+         */
+        fun refused(state: Int, at: CoordGrid): Boolean =
+            state != PerilousMoons.COMPLETE &&
+                when (at) {
+                    SURFACE -> state < PerilousMoons.CAM_TORUM
+                    RUINS -> state < PerilousMoons.TO_NEYPOTZLI
+                    in CORNERS -> state < PerilousMoons.CAMPS_BUILT
+                    in BOSS -> state < PerilousMoons.TO_MOONS || state >= PerilousMoons.MOONS_DONE
+                    else -> false
+                }
 
         fun expected(state: Int, at: CoordGrid): Int =
             when {

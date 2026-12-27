@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
@@ -31,6 +33,8 @@ class NeypotzliPassagesTest {
         PlaythroughMode.strict = true
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                // The passages themselves, not Perilous Moons' doors (PerilousMoonsPassagesPlaythroughTest has those).
+                server("quest gates off") { it.setFeature(Feature.QuestGates, false) }
                 for (p in PASSAGES) {
                     standAt(p.stand, teleport = true)
                     locOp(p.loc, OP, near = p.at, radius = 0)
