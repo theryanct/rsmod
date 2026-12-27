@@ -40,6 +40,7 @@ import org.rsmod.content.bosses.toolkit.BossSpecEngine
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.dragonslayer2.Ds2Battle
+import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
@@ -523,7 +524,7 @@ class GalvekFightTest {
      * (specs/galvek.toml `refuse.outside`, Galvek.kt). Through one dream fight: he never takes them on; their Attack on
      * him, from beside him, is refused with its line; their spell on him with no target queues a 0, and the dreamer's
      * Attack the tick after lands (no "Someone else is fighting that."); one while he fights the dreamer is refused; his bomb on their tile, his traps beside them (and going off at his phase change) and his wave
-     * over them hit them never, and they set off no trap; their relog keeps them on the deck; the dreamer's leaving ends
+     * over them hit them never, and they set off no trap; their relog puts them at Torfinn's dock (the deck is the dream's for now); the dreamer's leaving ends
      * his fight with them still there, and the pool lets the dreamer in again (not "already out").
      */
     @Test
@@ -537,8 +538,8 @@ class GalvekFightTest {
             VarPlayerIntMapSetter.set(quester, quest, QUESTER_STAGE)
             check(!script.inDream(quester) && script.inDream(player)) { "in the dream: quester ${script.inDream(quester)}, dreamer ${script.inDream(player)}" }
             val onQuester = ArrayList<Int>()
-            // After their relog: a login on the deck at 185 starts their own grand ship fight (Ds2Battle.startFight), and
-            // its dragons' hits are theirs, not his: only his count, the others are told by name.
+            // After their relog (at Torfinn's dock: Ds2Finale.battleRefused) only his hits count; any other is told by
+            // name, and none is expected.
             var relogged = false
             var him = npc
             val othersOnQuester = ArrayList<String>()
@@ -672,22 +673,22 @@ class GalvekFightTest {
                 with(scope) { quester.placeAt(CoordGrid(column, FAR_Z, DECK_LEVEL)) }
                 tick(WAVE_TICKS)
                 println("GALVEK-QUESTER the wave's column $column, phase ${f.phase + 1}: hits on them $onQuester, taken on $takenOn")
-                // Their relog on the deck: still on the deck, not by the pool.
+                // Their relog on the deck while he is out: at Torfinn's dock (Ds2Finale.battleRefused), not in the
+                // dream and with no grand ship fight of their own started.
                 check(onQuester.isEmpty()) { "hits on the quester before their relog: $onQuester" }
                 relogged = true
                 quester = scope.relog(quester)
                 println("GALVEK-QUESTER relogged at ${quester.coords}, base hitpoints ${quester.baseHitpointsLvl}")
                 // Its base again, whatever the save kept: the held hitpoints go on over it.
                 with(scope) { quester.setBaseLevel(stats.hitpoints, QUESTER_BASE_HP) }
-                check(quester.coords.level == DECK_LEVEL && quester.coords.x in GalvekScript.DECK_X && quester.coords.z in GalvekScript.DECK_Z) {
-                    "the quester's relog took them to ${quester.coords}"
-                }
+                check(quester.coords == Ds2Ungael.RELLEKKA) { "the quester's relog took them to ${quester.coords}" }
+                check(!script.inDream(quester)) { "the quester is in the dream after their relog" }
                 // The dreamer leaves (a relog: by the pool); his fight ends with the quester still on the deck.
                 val back = scope.relog(player)
                 tick(2)
                 println("GALVEK-QUESTER dreamer out at ${back.coords}; he out ${npc.isSlotAssigned}, quester at ${quester.coords}")
                 check(!npc.isSlotAssigned && script.fightOf(npc) == null) { "his fight goes on with only the quester on the deck" }
-                check(back.coords.level == 0 && quester.coords.level == DECK_LEVEL) { "dreamer at ${back.coords}, quester at ${quester.coords}" }
+                check(back.coords.level == 0 && quester.coords == Ds2Ungael.RELLEKKA) { "dreamer at ${back.coords}, quester at ${quester.coords}" }
                 // The pool opens again.
                 val pool = checkNotNull(scope.findLocs(POOL_AT).firstOrNull { it.coords == POOL_AT && scope.locTypes[it].internalName == POOL_LOC }) { "no pool" }
                 val type = scope.locTypes[pool]
@@ -711,12 +712,12 @@ class GalvekFightTest {
                 check(back.coords.chebyshevDistance(LANDING) <= 1 && script.fightOf(again) != null) { "the pool didn't let the dreamer in again: at ${back.coords}" }
             } finally {
                 CombatHooks.listener = previous
-                // Their own grand ship fight, which their relog started, ends here.
+                // A grand ship fight of theirs, had one started, ends here.
                 Ds2Battle.live?.endFight(quester)
             }
             check(onQuester.isEmpty()) { "hits on the quester: $onQuester" }
-            // Every other hit after the relog is from their own grand ship fight's dragons: an unnamed one may be his.
-            check(othersOnQuester.all { it.startsWith("ds2_") }) { "hits on the quester from no dragon of theirs: $othersOnQuester" }
+            // At the dock after the relog: nothing hits them there.
+            check(othersOnQuester.isEmpty()) { "hits on the quester after their relog: $othersOnQuester" }
             check(onHim.all { it == 0 }) { "the quester's hits on him: $onHim" }
             check(takenOn == 0) { "he took the quester on for $takenOn ticks" }
         }
