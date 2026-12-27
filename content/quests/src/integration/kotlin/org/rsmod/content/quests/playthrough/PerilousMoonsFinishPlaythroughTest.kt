@@ -1,10 +1,15 @@
 package org.rsmod.content.quests.playthrough
 
+import jakarta.inject.Inject
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.interact.NpcInteractions
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.applyCompletionVars
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.perilousmoon.PerilousMoons
 import org.rsmod.content.quests.perilousmoon.PerilousMoons.Companion.PERILOUS_MOONS
@@ -56,9 +61,50 @@ class PerilousMoonsFinishPlaythroughTest {
                 talk(JESS_VIS, at = JESS)
                 talk(BUILDERS_VIS, at = BUILDERS)
                 expectComplete()
+                // Their post-quest places (the quests' npcs.toml), shown by the ending's completion vars.
+                for ((base, at) in POST_SPAWNS) worldNpc(base, at)
+                standAt(ATTALA_POST.translate(0, -2), teleport = true)
+                talk(ATTALA_POST_VIS, at = ATTALA_POST, options = ATTALA_POST_OPTIONS)
+                standAt(ZUMA_POST.translate(-1, 0), teleport = true)
+                talk(ZUMA_POST_VIS, at = ZUMA_POST)
+                standAt(EYATLALLI_POST.translate(-2, 0), teleport = true)
+                talk(EYATLALLI_POST_VIS, at = EYATLALLI_POST, options = EYATLALLI_POST_OPTIONS)
+                expectComplete()
             }
         )
     }
+
+    /**
+     * Every stage 0..36 as a player sees it: the post-quest Attala, Zuma and Eyatlalli nowhere before 36, each there with
+     * Talk-to at 36 (the completion vars applied as every ending applies them), and then none of their quest forms, so
+     * never two of one person.
+     */
+    @Test
+    fun GameTestState.`perilous moons attala, zuma and eyatlalli show at their post-quest places only once it is done`() =
+        runInjectedGameTest(Deps::class, null, PerilousMoons::class) { deps ->
+            val quest = cacheTypes.varbits.types.values.first { it.internalName == "pmoon_quest" }
+            fun shown(name: String): String? {
+                val base = cacheTypes.npcs.values.first { it.internalName == name }
+                val child = deps.npcs.multiNpc(base, player.vars) ?: return null
+                return child.internalName.takeIf { child.op.any { it.equals("Talk-to", ignoreCase = true) } }
+            }
+            val failures = mutableListOf<String>()
+            for (state in 0..PerilousMoons.COMPLETE) {
+                VarPlayerIntMapSetter.set(player, quest, state)
+                if (state == PerilousMoons.COMPLETE) player.applyCompletionVars(PERILOUS_MOONS)
+                for ((base, vis) in POST_FORMS) {
+                    val seen = shown(base)
+                    if (state < PerilousMoons.COMPLETE && seen != null) failures += "$base shows $seen at $state"
+                    if (state == PerilousMoons.COMPLETE && seen != vis) failures += "$base shows $seen at 36, not $vis with Talk-to"
+                }
+                if (state == PerilousMoons.COMPLETE) {
+                    for (base in QUEST_FORMS) shown(base)?.let { failures += "$base still shows $it at 36" }
+                }
+            }
+            assertTrue(failures.isEmpty()) { failures.joinToString("\n") }
+        }
+
+    class Deps @Inject constructor(val npcs: NpcInteractions)
 
     @Test
     fun GameTestState.`perilous moons the end's talks closed part-way keep their stage`() {
@@ -115,5 +161,40 @@ class PerilousMoonsFinishPlaythroughTest {
         val ZUMA = CoordGrid(1447, 9632, 1)
         val EYATLALLI = CoordGrid(1445, 9639, 1)
         val BUILDERS = CoordGrid(1433, 9637, 1)
+
+        /** After the quest (the quests' npcs.toml; Wiki maps): Attala's house, the Teomat upstairs, the shrine's east. */
+        val ATTALA_POST = CoordGrid(1440, 9549, 1)
+        val ZUMA_POST = CoordGrid(1458, 3193, 1)
+        val EYATLALLI_POST = CoordGrid(1525, 9580, 0)
+        const val ATTALA_POST_VIS = "cam_torum_attala_vis"
+        const val ZUMA_POST_VIS = "zuma_teomat_vis"
+        const val EYATLALLI_POST_VIS = "pmoon_eyatlalli_vis_postquest"
+        val POST_SPAWNS =
+            listOf("cam_torum_attala" to ATTALA_POST, "zuma_teomat" to ZUMA_POST, "pmoon_eyatlalli_postquest" to EYATLALLI_POST)
+        val POST_FORMS =
+            listOf(
+                "cam_torum_attala" to ATTALA_POST_VIS,
+                "zuma_teomat" to ZUMA_POST_VIS,
+                "pmoon_eyatlalli_postquest" to EYATLALLI_POST_VIS,
+            )
+        /** Their quest forms (spawned in the quests' npcs.toml), gone by 36. */
+        val QUEST_FORMS =
+            listOf(
+                "pmoon_attala_gates",
+                "pmoon_attala_camtorum",
+                "pmoon_attala_dungeon",
+                "pmoon_zuma_gates",
+                "pmoon_zuma_camtorum",
+                "pmoon_zuma_dungeon",
+                "pmoon_eyatlalli",
+            )
+        /** "Talking to Attalla" ends at "I'd better get going." (the menu comes back after each answer). */
+        val ATTALA_POST_OPTIONS = listOf("How are things?", "So how long has Cam Torum been around?", "I'd better get going.")
+        val EYATLALLI_POST_OPTIONS =
+            listOf(
+                "Do you ever get tired of guarding this place?",
+                "This place is beautiful. I thought it was supposed to be a prison?",
+                "Goodbye.",
+            )
     }
 }

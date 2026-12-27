@@ -132,6 +132,20 @@ class PerilousMoonsPassagesPlaythroughTest {
         )
     }
 
+    /**
+     * What makes [REFUSED_RADIUS] the side a refused player came from: every passage's landing is on another level or
+     * well away from its stand, so a player within [REFUSED_RADIUS] of the stand has not been let through.
+     */
+    @Test
+    fun `no passage lands within reach of its own stand`() {
+        val near =
+            NeypotzliPassagesTest.PASSAGES.filter { p ->
+                p.land.level == p.stand.level && p.land.chebyshevDistance(p.stand) <= REFUSED_RADIUS + 1
+            }
+        assertTrue(near.isEmpty(), "landings within ${REFUSED_RADIUS + 1} of their stand: $near")
+        assertTrue(NeypotzliPassagesTest.PASSAGES.isNotEmpty())
+    }
+
     @Test
     fun GameTestState.`a second hook on a row, or a hook on no row, stops boot with its coordinate`() {
         runPlaythrough(playthrough(PERILOUS_MOONS, PerilousMoons::class) { expectState(0) })

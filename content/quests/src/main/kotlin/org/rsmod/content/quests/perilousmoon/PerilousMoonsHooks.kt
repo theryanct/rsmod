@@ -52,6 +52,10 @@ constructor(private val npcTypes: NpcTypeList, private val players: PlayerList, 
             forwardBase(npcTypes, PmNpcs.jessamine_camtorum, PmNpcs.jessamine_vis)
             forwardBase(npcTypes, PmNpcs.jessamine_dungeon, PmNpcs.jessamine_vis)
             forwardBase(npcTypes, PmNpcs.builders_noplank, PmNpcs.builders_noplank_vis)
+            // After the quest: their post-quest forms play the spec's "complete" talks.
+            forwardBase(npcTypes, PmNpcs.attala_cam_torum, PmNpcs.attala_vis)
+            forwardBase(npcTypes, PmNpcs.zuma_teomat, PmNpcs.zuma_vis)
+            forwardBase(npcTypes, PmNpcs.eyatlalli_postquest, PmNpcs.eyatlalli_vis)
             // Nahta and the blacksmith had no Talk-to before the quest: outside its stages theirs stays the engine's
             // own answer to an op nothing handles.
             for (shopkeeper in listOf(PmNpcs.nahta, PmNpcs.blacksmith)) {

@@ -71,6 +71,9 @@ class PerilousMoonsGatesPlaythroughTest {
                 expectState(PerilousMoons.STARTED)
                 // No world spawn: their own Sulphur Nagua is there as they come near the spring.
                 standAt(NAGUA_SPAWN.translate(-1, -1), teleport = true)
+                // A relog beside her: she is back at once, and the fight below finds the game's own one or goes red.
+                expectNpc(NAGUA, NAGUA_SPAWN, radius = 2)
+                relogHere()
                 fightToDeath(NAGUA, CombatStats.END_GAME, at = NAGUA_SPAWN, spawned = true)
                 expectState(PerilousMoons.NAGUA_DEAD)
                 relogHere()
@@ -203,8 +206,8 @@ class PerilousMoonsGatesPlaythroughTest {
                             player.setCurrentLevel(stat, 99)
                         }
                     }
-                    t = 0
-                    while (nagua.hitpoints == full && t++ < OWNER_TICKS) {
+                    var waited = 0
+                    while (nagua.hitpoints == full && waited++ < OWNER_TICKS) {
                         if (player.interaction == null) with(scope) { player.opNpc2(nagua) }
                         scope.advance(ticks = 1)
                     }

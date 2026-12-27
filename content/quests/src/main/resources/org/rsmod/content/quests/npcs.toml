@@ -4154,3 +4154,16 @@ coords = '1_22_150_39_32'
 [[spawn]]
 npc = 'pmoon_digsite_workers_noplank'
 coords = '1_22_150_25_37'
+# Perilous Moons, after the quest (the cache shows each only then; the antechamber forms are gone by 36):
+# Zuma upstairs in the Teomat (zuma_teomat on pmoon_quest 36; Wiki 1458,3193,1), Eyatlalli on the east side of the
+# Ancient Shrine (on pmoon_eyatlalli_vis; Wiki 1525,9580), Attala at her house in Cam Torum (on
+# vmq4_attala_cam_torum_market_vis; Wiki 1440,9549,1). The quest's completionVars set both vars.
+[[spawn]]
+npc = 'zuma_teomat'
+coords = '1_22_49_50_57'
+[[spawn]]
+npc = 'pmoon_eyatlalli_postquest'
+coords = '0_23_149_53_44'
+[[spawn]]
+npc = 'cam_torum_attala'
+coords = '1_22_149_32_13'

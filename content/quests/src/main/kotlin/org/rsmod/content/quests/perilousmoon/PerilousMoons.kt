@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.spec.QuestSpecRunner
 import org.rsmod.content.quests.framework.spec.QuestSpecs
@@ -89,6 +90,13 @@ constructor(
                     rewards = s.rewards.lines,
                     scrollObj = { PmObjs.icosahedron },
                     listRow = "quest_perilousmoons",
+                    // After the quest (Wiki: Eyatlalli on the east side of the Ancient Shrine, Attala in Cam Torum):
+                    // their post-quest forms show by these vars; Zuma's in the Teomat shows at 36 by itself.
+                    completionVars =
+                        listOf(
+                            CompletionVar({ PmVarBits.eyatlalli_postquest }, 1),
+                            CompletionVar({ PmVarBits.attala_cam_torum }, 1),
+                        ),
                 )
             }
     }
@@ -115,6 +123,10 @@ internal object PmNpcs : NpcReferences() {
     val builders_noplank_vis = find("pmoon_digsite_workers_noplank_vis")
     val nahta = find("cam_torum_shop_magic")
     val blacksmith = find("cam_torum_shop_blacksmith")
+    /** After the quest: Attala in Cam Torum, Zuma upstairs in the Teomat, Eyatlalli at the Ancient Shrine. */
+    val attala_cam_torum = find("cam_torum_attala")
+    val zuma_teomat = find("zuma_teomat")
+    val eyatlalli_postquest = find("pmoon_eyatlalli_postquest")
 }
 
 internal object PmVarBits : VarBitReferences() {
@@ -128,6 +140,8 @@ internal object PmVarBits : VarBitReferences() {
     val trap_1 = find("pmoon_lizard_trap_set_1")
     val trap_2 = find("pmoon_lizard_trap_set_2")
     val trap_3 = find("pmoon_lizard_trap_set_3")
+    val eyatlalli_postquest = find("pmoon_eyatlalli_vis")
+    val attala_cam_torum = find("vmq4_attala_cam_torum_market_vis")
 }
 
 internal object PmObjs : ObjReferences() {

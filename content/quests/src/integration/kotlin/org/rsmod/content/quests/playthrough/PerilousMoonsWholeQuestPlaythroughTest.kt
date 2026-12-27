@@ -148,6 +148,9 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         talk(ZUMA_VIS, at = ZUMA_GATES)
         // No world spawn: their own Sulphur Nagua (the spec's pm_nagua) is there as they come near the spring.
         standAt(NAGUA_SPAWN.translate(-1, -1))
+        // A relog beside her: she is back at once, and the fight below finds the game's own one or goes red.
+        expectNpc(NAGUA, NAGUA_SPAWN, radius = 2)
+        relogHere()
         fightToDeath(NAGUA, CombatStats.END_GAME, at = NAGUA_SPAWN, spawned = true)
         expectState(PerilousMoons.NAGUA_DEAD)
         relogHere()
