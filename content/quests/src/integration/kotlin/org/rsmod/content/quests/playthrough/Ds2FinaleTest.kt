@@ -196,14 +196,14 @@ class Ds2FinaleTest {
                         npc.hitpoints = 0
                         npc.queueDeath()
                         t = 0
-                        while ((player.hitpoints <= 0 || !byGrave(player)) && t++ < DEATH_TICKS * 2) scope.advance()
+                        while ((player.hitpoints <= 0 || !byGrave(player, RESPAWN_SPREAD)) && t++ < DEATH_TICKS * 2) scope.advance()
                         println("DS2-FINALE dying as he died: state ${player.questState(DRAGON_SLAYER_II)} at ${player.coords}, hp ${player.hitpoints}")
                         check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.FINISHING) { "dying as he died: ${player.questState(DRAGON_SLAYER_II)}" }
-                        check(byGrave(player) && player.hitpoints > 0) { "dying as he died: at ${player.coords}, hp ${player.hitpoints}" }
+                        check(byGrave(player, RESPAWN_SPREAD) && player.hitpoints > 0) { "dying as he died: at ${player.coords}, hp ${player.hitpoints}" }
                         // Once: still by the grave, no second respawn moving them.
                         val at = player.coords
                         repeat(DEATH_TICKS) { scope.advance() }
-                        check(player.coords == at || byGrave(player)) { "moved after the respawn: $at to ${player.coords}" }
+                        check(player.coords == at || byGrave(player, RESPAWN_SPREAD)) { "moved after the respawn: $at to ${player.coords}" }
                         freed(scope, player)
                         // A second death there at 205: by the grave again.
                         player.queueHit(1, HitType.Typeless, FATAL)
@@ -211,7 +211,7 @@ class Ds2FinaleTest {
                         while (player.hitpoints > 0 && t++ < DEATH_TICKS) scope.advance()
                         t = 0
                         while ((player.hitpoints <= 0) && t++ < DEATH_TICKS * 2) scope.advance()
-                        check(byGrave(player) && player.hitpoints > 0) { "the second death at 205: at ${player.coords}, hp ${player.hitpoints}" }
+                        check(byGrave(player, RESPAWN_SPREAD) && player.hitpoints > 0) { "the second death at 205: at ${player.coords}, hp ${player.hitpoints}" }
                     }
                     relogHere(restart = false)
                     server("the ending opens", keepModal = true) { player -> waitOpen(checkNotNull(world), player) }
@@ -343,8 +343,6 @@ class Ds2FinaleTest {
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
                 combat = true
-                // Ds2Finale.leave: a login onto a deck someone else has lands at Torfinn's dock.
-                expectLoginRelocation(Ds2Battle.GRAND_SHIP_X, Ds2Battle.GRAND_SHIP_Z, Ds2Ungael.RELLEKKA, "Ds2Finale.leave: the deck someone else's", level = DECK_LEVEL)
                 ready()
                 timedRun("the fight, another's battle on the deck, a logout") {
                     startFight()
@@ -392,17 +390,15 @@ class Ds2FinaleTest {
                 ready()
                 timedRun("the fight, off the deck, a logout before the leave check") {
                     startFight()
-                    server("Galvek out, the player put off the deck") { player ->
+                    // A server step doesn't tick: off the deck and logged out with no tick between, so the arena's leave
+                    // check (every 4 ticks) can't come first; without BossArena's logout reset Galvek stays out.
+                    server("Galvek out, the player put off the deck, the logout next with no tick") { player ->
                         val scope = checkNotNull(world)
                         galvek(scope)
-                        check(script().isOut()) { "Galvek not out as they leave" }
-                        // A teleport off the deck (the next tick's), the logout right after it.
                         with(scope) { player.telejump(Ds2Ungael.RELLEKKA) }
-                    }
-                    idle(1)
-                    server("off the deck, the arena's leave check still to come") { player ->
                         println("DS2-FINALE off the deck at ${player.coords}: Galvek out ${script().isOut()}")
                         check(!Ds2Battle.onGrandShip(player.coords)) { "still on the deck: ${player.coords}" }
+                        check(script().isOut()) { "Galvek not out as they log out" }
                     }
                     relogHere(restart = false)
                     idle(LOGIN_TICKS)
@@ -662,7 +658,8 @@ class Ds2FinaleTest {
         }
     }
 
-    private fun byGrave(player: Player): Boolean = player.coords.level == Ds2Finale.GRAVESIDE.level && player.coords.chebyshevDistance(Ds2Finale.GRAVESIDE) <= RESPAWN_SPREAD
+    /** By the grave: on its tile after his kill (the kill's tele), within [spread] after a death (the respawn's spread). */
+    private fun byGrave(player: Player, spread: Int = 0): Boolean = player.coords.level == Ds2Finale.GRAVESIDE.level && player.coords.chebyshevDistance(Ds2Finale.GRAVESIDE) <= spread
 
     /** The ending's first page open, within [WAIT_TICKS]. */
     private fun waitOpen(scope: GameTestScope, player: Player) {

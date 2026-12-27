@@ -1733,7 +1733,7 @@ then = ["hook:dining_locked"]
 
 # The Assault (170 -> 175 -> 180): Torfinn on the Rellekka docks takes you to the fleet ("Talking to Torfinn (2)"),
 # once the chat has ended; from the battle's checkpoints he takes you back to the last (the wreck 180-184, Varrock's
-# grand ship 185-199). Brundt's ship (one sailing at a
+# grand ship 185-199, and its deck again for Galvek's fight at 200-201, Ds2Finale.toDeck). Brundt's ship (one sailing at a
 # time, its crates, the four rounds of damage, the crash, freeing it on every way off): Ds2VoyageHooks (Ds2Voyage.kt).
 [[talk]]
 npcs = ["torfinn_no_travel", "torfinn_travel_rellekka", "torfinn_collect_rellekka"]
