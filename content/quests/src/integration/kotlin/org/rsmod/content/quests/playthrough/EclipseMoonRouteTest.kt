@@ -161,7 +161,13 @@ class EclipseMoonRouteTest {
      * - in her Clones (bound), click toward each clone as it appears.
      * True holds up the Attack click on her this tick (in a special: always, so no Attack click turns the player away).
      */
-    private class Moves(private val scope: GameTestScope, private val script: MoonsOfPerilScript, private val boss: Npc) {
+    internal class Moves(
+        private val scope: GameTestScope,
+        private val script: MoonsOfPerilScript,
+        private val boss: Npc,
+        /** The test's own hold on her health ([floor]); off in the whole-quest playthrough, which kills her plainly. */
+        private val hold: Boolean = true,
+    ) {
         var steps = 0
             private set
         var shieldSteps = 0
@@ -176,6 +182,9 @@ class EclipseMoonRouteTest {
             private set
         var chains = 0
             private set
+        /** How often [floor] lifted her health: the whole-quest playthrough checks it stays 0. */
+        var floored = 0
+            private set
         private var inSpecial = false
         private val answered = HashSet<Npc>()
 
@@ -184,8 +193,11 @@ class EclipseMoonRouteTest {
          * quick kill could end before her second), so the kill always goes through both. Nothing else of hers is changed.
          */
         private fun floor() {
-            if (rays > 0 && clones > 0) return
-            if (boss.hitpoints in 1 until FLOOR) boss.hitpoints = FLOOR
+            if (!hold || (rays > 0 && clones > 0)) return
+            if (boss.hitpoints in 1 until FLOOR) {
+                boss.hitpoints = FLOOR
+                floored++
+            }
         }
 
         fun react(npc: Npc): Boolean {
@@ -253,7 +265,7 @@ class EclipseMoonRouteTest {
         override fun isActive(): Boolean = true
     }
 
-    private companion object {
+    internal companion object {
         /**
          * Wiki "Moons of Peril/Strategies": a stab weapon against her 0 stab defence (her armour takes 6 off each hit);
          * the end game melee set is 99s. Food: an estimate of a trip. No prayer: her hits are typeless.

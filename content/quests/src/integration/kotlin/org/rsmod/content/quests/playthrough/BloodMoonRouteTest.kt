@@ -222,7 +222,13 @@ class BloodMoonRouteTest {
      *   the tick after that).
      * True holds up the Attack click on her this tick (in a special: always, so no Attack click turns the player away).
      */
-    private class Moves(private val scope: GameTestScope, private val script: MoonsOfPerilScript, private val boss: Npc) {
+    internal class Moves(
+        private val scope: GameTestScope,
+        private val script: MoonsOfPerilScript,
+        private val boss: Npc,
+        /** The test's own hold on her health ([floor]); off in the whole-quest playthrough, which kills her plainly. */
+        private val hold: Boolean = true,
+    ) {
         var steps = 0
             private set
         var rainSteps = 0
@@ -241,6 +247,9 @@ class BloodMoonRouteTest {
             private set
         var cleaves = 0
             private set
+        /** How often [floor] lifted her health: the whole-quest playthrough checks it stays 0. */
+        var floored = 0
+            private set
         private var inSpecial = false
 
         /**
@@ -248,8 +257,11 @@ class BloodMoonRouteTest {
          * quick kill could end before her second), so the kill always goes through both. Nothing else of hers is changed.
          */
         private fun floor() {
-            if (rains > 0 && jaguars > 0) return
-            if (boss.hitpoints in 1 until FLOOR) boss.hitpoints = FLOOR
+            if (!hold || (rains > 0 && jaguars > 0)) return
+            if (boss.hitpoints in 1 until FLOOR) {
+                boss.hitpoints = FLOOR
+                floored++
+            }
         }
 
         fun react(npc: Npc): Boolean {
@@ -329,7 +341,7 @@ class BloodMoonRouteTest {
         override fun isActive(): Boolean = true
     }
 
-    private companion object {
+    internal companion object {
         /**
          * Wiki "Moons of Peril/Strategies": melee on the glyph, defence against her healing hits; the end game melee set is
          * 99s (its rapier stabs; her slash defence of 0 would suit a slash weapon better). Food: an estimate of a trip. No

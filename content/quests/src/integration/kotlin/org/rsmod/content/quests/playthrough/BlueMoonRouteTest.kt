@@ -174,7 +174,7 @@ class BlueMoonRouteTest {
      * - in her Frost Storm, light each brazier out.
      * True holds up the Attack click on her this tick.
      */
-    private class Glyph(
+    internal class Glyph(
         private val scope: GameTestScope,
         private val script: MoonsOfPerilScript,
         private val boss: Npc,
@@ -297,7 +297,7 @@ class BlueMoonRouteTest {
         override fun isActive(): Boolean = true
     }
 
-    private companion object {
+    internal companion object {
         /**
          * Wiki "Moons of Peril/Strategies": melee with a crush weapon against her 0 crush defence; the end game melee set
          * is 99s. Food: an estimate of a trip. No prayer: her hits are typeless.
