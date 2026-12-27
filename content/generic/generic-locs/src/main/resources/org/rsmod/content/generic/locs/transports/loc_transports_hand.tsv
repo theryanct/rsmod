@@ -402,16 +402,41 @@
 # tiles beside the pair that walk on, from the cache's terrain + loc collision (scratch crypt_walk.py; it reproduces
 # the trace's two facts: on level 3 only 1524,9966 reaches top_right, and 1524,9966,2 is a one-tile pocket): down
 # to 1523,9967,2 (the only one) and 1527,9950,1; up to 1527,9950,2 and 1524,9966,3 (the only one).
-32397	Climb-down	1524	9967	3	1523	9967	2		1	ds2_tomb_ladder_top_right
-32395	Climb-down	1528	9950	2	1527	9950	1		1	ds2_tomb_ladder_top
-32396	Climb-up	1528	9950	1	1527	9950	2		1	ds2_tomb_ladder
-32398	Climb-up	1524	9967	2	1524	9966	3		1	ds2_tomb_ladder_right
+# Every origin below (and the guild staircase's) is the open tile beside the loc a player climbs from, as the plugin's
+# rows have it: the strict planner keys a row on its origin tile and never stands on the loc, so a row on the loc's
+# own tile was one it could not plan with (52154686811 took the west ladder by its nearest-climb guess instead).
+32397	Climb-down	1524	9966	3	1523	9967	2		1	ds2_tomb_ladder_top_right
+32395	Climb-down	1527	9950	2	1527	9950	1		1	ds2_tomb_ladder_top
+32396	Climb-up	1527	9950	1	1527	9950	2		1	ds2_tomb_ladder
+32398	Climb-up	1523	9967	2	1524	9966	3		1	ds2_tomb_ladder_right
+# The crypts' other climbs, both ways, so no walk there rests on LadderFallback's guess (the strict whole quest climbed
+# the west ladder on its way out and was walled in on its landing, step 1209). Each lands on a tile beside the pair
+# that joins its level's main area (the region the quest's walk uses), by the same collision read; LadderFallback's
+# pick was a pocket for the west ladder up and for four of the six stair climbs. The west ladder's top really is a
+# three-tile ledge on level 3 (the cache, and the runner's own search there): it lands there, so the planner sees a
+# dead end, and its way down lands in the main area.
+32400	Climb-up	1484	9933	2	1483	9934	3		1	ds2_tomb_ladder_left
+32399	Climb-down	1483	9934	3	1484	9933	2		1	ds2_tomb_ladder_top_left
+32393	Climb-up	1493	9978	1	1498	9978	2		1	ds2_tomb_stairs
+32394	Climb-down	1497	9977	2	1493	9978	1		1	ds2_tomb_stairs_top
+32393	Climb-up	1514	9978	1	1509	9978	2		1	ds2_tomb_stairs
+32394	Climb-down	1509	9978	2	1514	9978	1		1	ds2_tomb_stairs_top
+32393	Climb-up	1502	9926	2	1503	9929	3		1	ds2_tomb_stairs
+32394	Climb-down	1503	9929	3	1502	9926	2		1	ds2_tomb_stairs_top
+# The west pair at 1479,9950 (levels 1-2): LadderFallback's pick both ways is the one-tile pocket west of it.
+32396	Climb-up	1479	9949	1	1480	9950	2		1	ds2_tomb_ladder
+32395	Climb-down	1479	9949	2	1480	9950	1		1	ds2_tomb_ladder_top
 #
 # The Myths' Guild's main staircase (Dragon Slayer II's guild), both ways. No plugin row; LadderFallback lands on
 # the reachable tile nearest the pair's own x,z, and for this 5x3 staircase (x 2455-2459, z 2836-2838, both levels)
 # those are its west/south sides: open void on level 1 that walks nowhere, the room on its north side three tiles
 # off. Both land on the middle of the north row (2457,2839), which walks on to the first floor and the middle stairs
 # (level 1) and the guild's ground floor (level 0): vanilla cache rev 243 terrain + loc collision (scratch
-# crypt_walk.py guild). The middle stairs need none: their nearest tiles are in the room on both levels.
-31627	Climb-up	2455	2836	0	2457	2839	1		1	ds2_guild_stairs_up
-32206	Climb-down	2455	2836	1	2457	2839	0		1	ds2_guild_stairs_down
+# crypt_walk.py guild). Origins: the same tile, the open one a player climbs from.
+31627	Climb-up	2457	2839	0	2457	2839	1		1	ds2_guild_stairs_up
+32206	Climb-down	2457	2839	1	2457	2839	0		1	ds2_guild_stairs_down
+# The middle stairs (3x1 at 2450,2847, level 1 to 2), both ways, so the strict planner can plan the floor-two leg
+# instead of guessing a climb: from and to the open tile west of them on each floor (2449,2847), which walks on to
+# the first floor's room and to Jack on floor two (the same collision read). LadderFallback lands there too.
+31609	Climb-up	2449	2847	1	2449	2847	2		1	ds2_guild_mid_stairs
+31610	Climb-down	2449	2847	2	2449	2847	1		1	ds2_guild_mid_stairs_top

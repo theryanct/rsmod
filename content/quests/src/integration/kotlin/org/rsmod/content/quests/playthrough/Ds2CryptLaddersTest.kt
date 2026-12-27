@@ -163,6 +163,19 @@ class Ds2CryptLaddersTest {
                 Leg("ds2_tomb_ladder_top", "Climb-down", CoordGrid(1528, 9950, 2), "ds2_tomb_door_camorra_l", CoordGrid(1504, 9944, 1), "Camorra's doors"),
                 Leg("ds2_tomb_ladder", "Climb-up", CoordGrid(1528, 9950, 1), "ds2_tomb_ladder_right", CoordGrid(1524, 9967, 2), "the next ladder up"),
                 Leg("ds2_tomb_ladder_right", "Climb-up", CoordGrid(1524, 9967, 2), "ds2_tomb_exit", DragonSlayerIIPlaythroughTest.CRYPT_EXIT, "the crypt's exit ladder"),
+                // Every other climb of the crypt, both ways (the cache's whole list: 6 pairs and the exit). The whole
+                // quest's way out took the west ladder up and was walled in on its landing (52154686811, step 1209).
+                // Its top is a real three-tile ledge: its one way on is its own ladder back down.
+                Leg("ds2_tomb_ladder_left", "Climb-up", CoordGrid(1483, 9933, 2), "ds2_tomb_ladder_top_left", CoordGrid(1483, 9933, 3), "its own way back down (the ledge is a dead end)"),
+                Leg("ds2_tomb_ladder_top_left", "Climb-down", CoordGrid(1483, 9933, 3), "ds2_tomb_stairs", CoordGrid(1503, 9925, 2), "the south stairs up"),
+                Leg("ds2_tomb_stairs", "Climb-up", CoordGrid(1503, 9925, 2), "ds2_tomb_exit", DragonSlayerIIPlaythroughTest.CRYPT_EXIT, "the crypt's exit ladder"),
+                Leg("ds2_tomb_stairs_top", "Climb-down", CoordGrid(1503, 9927, 3), "ds2_tomb_ladder_top", CoordGrid(1479, 9950, 2), "the west ladder down"),
+                Leg("ds2_tomb_ladder_top", "Climb-down", CoordGrid(1479, 9950, 2), "ds2_tomb_stairs", CoordGrid(1494, 9978, 1), "the north-west stairs up"),
+                Leg("ds2_tomb_stairs", "Climb-up", CoordGrid(1494, 9978, 1), "ds2_tomb_stairs_top", CoordGrid(1510, 9978, 2), "the north-east stairs down"),
+                Leg("ds2_tomb_stairs_top", "Climb-down", CoordGrid(1510, 9978, 2), "ds2_tomb_stairs", CoordGrid(1510, 9978, 1), "the same stairs back up"),
+                Leg("ds2_tomb_stairs", "Climb-up", CoordGrid(1510, 9978, 1), "ds2_tomb_stairs_top", CoordGrid(1496, 9978, 2), "the north-west stairs down"),
+                Leg("ds2_tomb_stairs_top", "Climb-down", CoordGrid(1496, 9978, 2), "ds2_tomb_ladder", CoordGrid(1479, 9950, 1), "the west ladder up"),
+                Leg("ds2_tomb_ladder", "Climb-up", CoordGrid(1479, 9950, 1), "ds2_tomb_ladder_right", CoordGrid(1524, 9967, 2), "the east ladder up"),
             )
         val CRYPT_SW = CoordGrid(1464, 9920, 0)
         val CRYPT_NE = CoordGrid(1544, 9984, 0)
