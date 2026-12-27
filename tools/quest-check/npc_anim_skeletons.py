@@ -74,6 +74,17 @@ def read_sym(path):
 def words(s): return {w for w in re.split(r"[_\d\s()'.-]+", s.lower()) if len(w) >= 3} - STOP
 
 
+def is_attackable(ops, parent_spawned):
+    """Gets the human combat defaults: an npc with an Attack op, or a multinpc child of a spawned npc that shows no
+    ops of its own (combat reads attack/defend from the shown type). A child whose own ops have no Attack (Perilous
+    Moons' digsite builders, pmoon_digsite_workers_plank_vis / _noplank_vis: Talk-to only) can't be attacked while
+    it shows, so its parent being spawned doesn't make it attackable."""
+    named = [o for o in ops if o]
+    if any(o.lower() == "attack" for o in named):
+        return True
+    return parent_spawned and not named
+
+
 def seq_delays(d):
     """A seq's frame delays (opcode 1), [] for a keyframe-only ("maya") seq."""
     return seq_timing(d)[0]
@@ -243,7 +254,7 @@ def main():
         ref = ready if ready != -1 else walk
         skel = seqs.get(ref, ("", -1))[1]
         have = config.get(npc, (None, {}))[1]
-        attackable = any(o.lower() == "attack" for o in ops) or bool(parents.get(npc, set()) & spawned)
+        attackable = is_attackable(ops, bool(parents.get(npc, set()) & spawned))
         in_scope = npc in scope
         fixed_here = False
         for field in FIELDS:
