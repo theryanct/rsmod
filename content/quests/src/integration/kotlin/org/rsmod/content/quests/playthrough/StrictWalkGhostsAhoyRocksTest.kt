@@ -49,9 +49,28 @@ class StrictWalkGhostsAhoyRocksTest {
                 standAt(ROCKS_SIDE, teleport = true)
                 standAt(ISLAND_CHEST_SIDE)
                 expectNear(ISLAND_CHEST_SIDE, radius = 1)
-                // A fall is no hurt (Wiki: "falling on your face"): a new account's 10 HP walker crosses whatever it rolls.
-                server("no fall hurt the player") { player ->
-                    check(player.hitpoints == player.baseHitpointsLvl) { "the rocks hurt: ${player.hitpoints}/${player.baseHitpointsLvl}" }
+            }
+        )
+    }
+
+    /**
+     * Every jump a fall (each roll 1: the fall's 1 in [FALL_ODDS], then a 1 hit): Wiki "Rock (wrecked ghost ship)", the
+     * player "will fall on their face on the other side, and take a small amount of damage", so a new account's 10 HP
+     * walker still gets across, hurt. Run 52144698530: a fall left the player where they stood, and the slips killed them.
+     */
+    @Test
+    fun GameTestState.`strict - a fall on the stepping rocks lands on the rock and hurts`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(GHOSTS_AHOY, *SCRIPTS) {
+                standAt(ROCKS_SIDE, teleport = true)
+                fillRandom(1)
+                standAt(ISLAND_CHEST_SIDE)
+                clearPins()
+                expectNear(ISLAND_CHEST_SIDE, radius = 1)
+                expectMessage(FALL)
+                server("hurt by the falls, alive") { player ->
+                    check(player.hitpoints in 1 until player.baseHitpointsLvl) { "hitpoints ${player.hitpoints}/${player.baseHitpointsLvl}" }
                 }
             }
         )
@@ -68,6 +87,8 @@ class StrictWalkGhostsAhoyRocksTest {
             playthrough(GHOSTS_AHOY, *SCRIPTS) {
                 standAt(ROCKS_SIDE, teleport = true)
                 server("onto the rock, as a jump lands") { player -> with(checkNotNull(world)) { player.telejump(FROM) } }
+                // On its own rock before the click (run 52144698530 clicked from 3605,3550: standAt never reached it).
+                expectNear(FROM, radius = 0)
                 locOp(ROCK, "Jump-To", near = FROM, radius = 0)
                 expectMessage(ON_THIS_ROCK)
                 expectNear(FROM, radius = 0)
@@ -82,6 +103,9 @@ class StrictWalkGhostsAhoyRocksTest {
         const val ROCK = "ahoy_rock_invisible"
         /** GhostsAhoyBook.ON_THIS_ROCK (its companion is internal to the main source set). */
         const val ON_THIS_ROCK = "You are already standing on that rock."
+        /** GhostsAhoyBook's fall line and odds. */
+        const val FALL = "You slip and fall onto the rock!"
+        const val FALL_ODDS = 5
         val FROM = CoordGrid(3604, 3550, 0)
         val TO = CoordGrid(3602, 3550, 0)
         /** GhostsAhoyBook.ROCKS_SIDE and GhostsAhoyPlaythroughTest's ISLAND_CHEST_SIDE. */
