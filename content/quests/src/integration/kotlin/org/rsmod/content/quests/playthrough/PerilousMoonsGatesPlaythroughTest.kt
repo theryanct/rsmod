@@ -211,6 +211,25 @@ class PerilousMoonsGatesPlaythroughTest {
                         val runes = with(scope) { other.inv.count(air) to other.inv.count(mind) }
                         val messages = messagesOf(other)
                         println("PM-NAGUA another player at $stage: multiway $multi, swings told $swingMessages, after the spell $messages, runes $runes, magic xp $magicXp -> ${other.statMap.getFineXP(stats.magic)}, nagua ${nagua.hitpoints}/$full")
+                        // Control: the same cast on their own nagua must land (xp, runes, its hp), else the cast never fired.
+                        val ownNagua = NaguaProbe.own(other)
+                        if (ownNagua == null) {
+                            failures += "control: the player at $stage has no nagua of their own"
+                        } else {
+                            val ownFull = ownNagua.hitpoints
+                            val xpBefore = other.statMap.getFineXP(stats.magic)
+                            with(scope) { other.castOnNpc(ownNagua, windStrike) }
+                            scope.advance(ticks = SWING_TICKS)
+                            val ownRunes = with(scope) { other.inv.count(air) to other.inv.count(mind) }
+                            val ownMessages = messagesOf(other)
+                            println(
+                                "PM-NAGUA control, own nagua: magic xp $xpBefore -> ${other.statMap.getFineXP(stats.magic)}, " +
+                                    "runes $ownRunes, own nagua ${ownNagua.hitpoints}/$ownFull, told $ownMessages"
+                            )
+                            if (other.statMap.getFineXP(stats.magic) == xpBefore && ownRunes == runes) {
+                                failures += "control: the cast on their own nagua did nothing either (told $ownMessages): the test's cast never fires"
+                            }
+                        }
                         if (other.statMap.getFineXP(stats.magic) != magicXp) failures += "a spell from a player at $stage gave Magic xp: $magicXp -> ${other.statMap.getFineXP(stats.magic)}"
                         if (runes != RUNES to RUNES) failures += "a spell from a player at $stage used runes: $runes"
                         if (nagua.hitpoints != full) failures += "a player at $stage landed on it: ${nagua.hitpoints}/$full"
