@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import java.util.Collections
 import java.util.IdentityHashMap
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
@@ -72,7 +73,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - `on_enter` / `on_enter_if_empty`: [BossArenas.enter] (called by the entry: dig, loc op, teleport)
  *   resets the boss (always / only when nobody else is inside).
  * - `on_leave` / `on_death`: a player soft timer notices the player is no longer inside (walked
- *   out, climbed out, died and respawned elsewhere); the boss resets once the arena is empty.
+ *   out, climbed out, died and respawned elsewhere); the boss resets once the arena is empty. A logout
+ *   before that check (just out) runs it at once for the arenas that also reset `on_logout`.
  * - `on_logout`: the boss resets once the arena is empty; a spec with `safe_logout` (bosses behind
  *   an entrance, Ryan's rule) also saves the player there, outside the entrance,
  *   so a relog never finds a half-dead boss or stale special/phase state.
@@ -157,7 +159,15 @@ constructor(
         onPlayerLogout {
             // `arena.heal` cooldowns are kept in memory: a logout resets them.
             player.uuid?.let(lastHealed::remove)
-            val spec = arenaOf(player) ?: return@onPlayerLogout
+            val spec = arenaOf(player)
+            if (spec == null) {
+                // Out of every arena but its leave check not come yet (they left less than CHECK_TICKS ago): that check
+                // never comes now. Its resets, for the arenas that also reset on a logout ([tick]'s, nothing more).
+                if (leaveUnchecked(player)) {
+                    for (s in BossArenas.specs) if ("on_logout" in s.arena.reset && leaves(s) && isEmpty(s, except = player)) reset(s)
+                }
+                return@onPlayerLogout
+            }
             val empty = sharing(spec).filter { "on_logout" in it.arena.reset && isEmpty(it, except = player) }
             // relocate, not coords: their npc block and zone entry go with them (a set coords left both behind).
             if ("on_logout" in spec.arena.reset && movesOnLogout(spec, player)) spec.arena.safeLogout?.let { playerRegistry.relocate(player, it.grid()) }
@@ -605,12 +615,18 @@ constructor(
         if (arenaOf(player) != null) return
         player.clearSoftTimer(ArenaTimers.inside)
         for (spec in BossArenas.specs) {
-            val rules = spec.arena.reset
-            if (("on_leave" in rules || "on_death" in rules) && isEmpty(spec, except = player)) {
+            if (leaves(spec) && isEmpty(spec, except = player)) {
                 reset(spec)
             }
         }
     }
+
+    /** [player]'s leave check ([tick]) is still to come: the inside timer, which only [tick] ends, is set. */
+    @OptIn(InternalApi::class)
+    private fun leaveUnchecked(player: Player): Boolean = player.softTimerMap[ArenaTimers.inside.id] != null
+
+    /** [spec] resets once its last player is out of it ([tick]'s leave check). */
+    private fun leaves(spec: BossSpec): Boolean = "on_leave" in spec.arena.reset || "on_death" in spec.arena.reset
 
     /** The arena [player] is part of: the one they stand in, unless its `refuse.outside` passes over them. */
     private fun arenaOf(player: Player): BossSpec? = BossArenas.specs.firstOrNull { it.holds(player) }

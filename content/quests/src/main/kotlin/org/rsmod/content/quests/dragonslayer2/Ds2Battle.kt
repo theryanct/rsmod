@@ -81,7 +81,8 @@ constructor(
                 when (moment) {
                     QuestLeaveHooks.Moment.Login -> {
                         checkpoint(player, moment, playerRegistry)
-                        startFight(player)
+                        // Onto the deck at 185-199 while Galvek is out (a dream, a quester's): Torfinn's dock instead.
+                        if (Ds2Finale.live?.battleRefused(player, moment, playerRegistry) != true) startFight(player)
                     }
                     QuestLeaveHooks.Moment.Logout -> checkpoint(player, moment, playerRegistry)
                     QuestLeaveHooks.Moment.Death -> endFight(player)
@@ -280,8 +281,9 @@ constructor(
         public val GRAND_SHIP_LEADER: CoordGrid = CoordGrid(1636, 5711, 2)
 
         /**
-         * The battle's squares (x 1600-1727, z 5632-5759): a logout or login in them at 180-199 puts the player on its
-         * checkpoint, the wreck at 180-184 and the grand ship's deck from 185 ([checkpoint]).
+         * The battle's squares (x 1600-1727, z 5632-5759): a logout or login in them at 180-201 puts the player on its
+         * checkpoint, the wreck at 180-184 and the grand ship's deck from 185 ([checkpoint]; at 200-201 Ds2Finale.leave
+         * next, at 185-199 a login while Galvek is out Ds2Finale.battleRefused).
          */
         public val SQUARES_X: IntRange = 1600..1727
         public val SQUARES_Z: IntRange = 5632..5759
@@ -319,7 +321,7 @@ constructor(
         public const val WAVE_TWO: Int = 195
 
         /**
-         * [quest.leave_hooks] battle_checkpoint (180-199), in the battle's squares: back on the wreck at 180-184, the kills
+         * [quest.leave_hooks] battle_checkpoint (180-201) at a logout or login, in the battle's squares: back on the wreck at 180-184, the kills
          * kept; on the grand ship's deck from 185 (Torfinn's checkpoint), wherever they were (the stern, an old save).
          */
         public fun checkpoint(player: Player, moment: QuestLeaveHooks.Moment, registry: PlayerRegistry) {
@@ -329,10 +331,10 @@ constructor(
         }
 
         /**
-         * Moves [player] to [to] at a leave hook's [moment]. At a logout or a death through [PlayerRegistry.relocate]:
-         * their npc block and zone entry go with them, so the logout's own removal (PlayerRegistry.del, at the coords
-         * it then finds) or the respawn's teleport leaves none behind. A login holds neither yet (its first tick puts
-         * them down): only the coords.
+         * Moves [player] to [to] at a leave hook's [moment] (a logout or a login; a death moves nobody here). At a
+         * logout through [PlayerRegistry.relocate]: their npc block and zone entry go with them, so the logout's own
+         * removal (PlayerRegistry.del, at the coords it then finds) leaves none behind. A login holds neither yet (its
+         * first tick puts them down): only the coords.
          */
         internal fun moveOnLeave(player: Player, to: CoordGrid, moment: QuestLeaveHooks.Moment, registry: PlayerRegistry) {
             if (moment == QuestLeaveHooks.Moment.Login) player.coords = to else registry.relocate(player, to)
