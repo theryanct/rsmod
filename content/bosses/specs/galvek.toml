@@ -332,7 +332,9 @@ spawn_mode = "on_entry"
 entry = { kind = "loc_op", target = "ds2_guild_dream_pool", op = "Reminisce", land = [1635, 5711, 2] }
 # Authored (the Wiki quotes no line): before the quest is complete (ds2 215, DragonSlayerII COMPLETE). `outside`: the
 # quest's own battle is on this deck (185-199): its players are no part of the dream, though they stand on it.
-refuse = { varbit = "ds2", until = 215, message = "You can't remember anything to reminisce about yet.", outside = true }
+# `part_of`: the quest's own fight with him (ds2 200-201, Dragon Slayer II's Part V) is his too, on his live script; the quest
+# puts its player in (Ds2Battle) and moves them itself on login and logout (its checkpoint), never the arena.
+refuse = { varbit = "ds2", until = 215, message = "You can't remember anything to reminisce about yet.", outside = true, part_of = { from = 200, until = 202 } }
 # Our own: by the pool, where the Wiki returns the player "regardless of victory or death".
 safe_logout = [2465, 2846, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]

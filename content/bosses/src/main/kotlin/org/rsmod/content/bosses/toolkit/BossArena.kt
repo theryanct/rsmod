@@ -148,7 +148,7 @@ constructor(
         onPlayerLogin {
             for (s in standIns) placeStandIn(s)
             arenaOf(player)?.let { spec ->
-                if (movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
+                if (movesOnLogout(spec, player)) spec.arena.safeLogout?.let { player.coords = it.grid() }
                 player.softTimer(ArenaTimers.inside, CHECK_TICKS)
             }
         }
@@ -157,7 +157,7 @@ constructor(
             player.uuid?.let(lastHealed::remove)
             val spec = arenaOf(player) ?: return@onPlayerLogout
             val empty = sharing(spec).filter { "on_logout" in it.arena.reset && isEmpty(it, except = player) }
-            if ("on_logout" in spec.arena.reset && movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
+            if ("on_logout" in spec.arena.reset && movesOnLogout(spec, player)) spec.arena.safeLogout?.let { player.coords = it.grid() }
             for (s in empty) reset(s)
         }
     }
@@ -248,6 +248,7 @@ constructor(
     private fun bindTravel(specs: List<BossSpec>) {
         refusals.clear()
         BossArenas.outsiders.clear()
+        BossArenas.partOfs.clear()
         val npc = LinkedHashMap<String, List<BossTravel.Route>>()
         val loc = LinkedHashMap<String, List<BossTravel.Route>>()
         for (spec in specs) {
@@ -255,6 +256,7 @@ constructor(
                 refusals[spec.key] = refusal
                 if (spec.arena.refuse["outside"] == true) BossArenas.outsiders[spec.key] = refusal.first
             }
+            BossTravel.resolvePartOf(spec, travelTypes)?.let { BossArenas.partOfs[spec.key] = it }
             val routes = BossTravel.resolve(spec, travelTypes)
             routes.filter { it.locId == null }.takeIf { it.isNotEmpty() }?.let { npc[spec.key] = it }
             routes.filter { it.locId != null }.takeIf { it.isNotEmpty() }?.let { loc[spec.key] = it }
@@ -572,7 +574,7 @@ constructor(
      * Elemental, Chaos Fanatic, Crazy Archaeologist, Brutus's cow field) set none and keep the
      * logout tile. (Scorpia's old in-lair tile sat in the cave wall and stuck him.)
      */
-    private fun movesOnLogout(spec: BossSpec): Boolean = spec.arena.safeLogout != null
+    private fun movesOnLogout(spec: BossSpec, player: Player): Boolean = spec.arena.safeLogout != null && !BossArenas.partOf(spec.key, player)
 
     private fun isAlive(npc: Npc): Boolean = npc.hitpoints > 0 || npc.respawns
 
@@ -839,7 +841,18 @@ public object BossArenas {
      * login or logout, isn't counted inside (its resets, its "already out"), and its boss's area damage passes over them.
      * False for every arena without `outside`.
      */
-    public fun passesOver(key: String, player: Player): Boolean = outsiders[key]?.holds(player) == true
+    public fun passesOver(key: String, player: Player): Boolean = outsiders[key]?.holds(player) == true && !partOf(key, player)
+
+    /** `[arena] refuse` `part_of`, by spec key: its range (the refusal's varbit). Absent: [partOf] is false. */
+    internal val partOfs = HashMap<String, BossTravel.ResolvedRange>()
+
+    /**
+     * Whether [player] is one of the players `refuse.outside` would pass over whom `refuse.part_of` makes part of boss
+     * [key]'s arena after all (Dragon Slayer II at 201, in its own fight with Galvek). They count inside and its boss's
+     * area damage reaches them, but the arena never moves them on login or logout: their content does. False for every
+     * arena without `part_of`.
+     */
+    public fun partOf(key: String, player: Player): Boolean = partOfs[key]?.holds(player) == true
 
     /** [passesOver] for the boss [npc] (his `main`, a variant or a form of his): false for any other npc. */
     public fun passesOver(npc: Npc, player: Player): Boolean {
