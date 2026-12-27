@@ -484,7 +484,7 @@ class Ds2GrandShipPlaythroughTest {
          * His fight as GalvekFightTest's real kill plays it (Wiki "Galvek"): off the bomb's tile, out of the traps, into the
          * wave's gap, the prayers he calls for, antifire again, food; until his kill takes the player to Bob's grave.
          */
-        private fun fightGalvek(scope: GameTestScope, deck: Set<CoordGrid>) {
+        internal fun fightGalvek(scope: GameTestScope, deck: Set<CoordGrid>) {
             val npc = GalvekFightTest.galvek(scope)
             val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
             BossSpecEngine.fired.clear()
@@ -592,7 +592,7 @@ class Ds2GrandShipPlaythroughTest {
          * spell's child ([EARTH_WAVE_AUTOCAST]). The live client's gameframe has the combat tab open; the headless player has
          * no gameframe, so it is opened as the runner opens the spellbook for a spell click.
          */
-        private fun PlaythroughBuilder.autocastEarthWave(world: () -> GameTestScope) {
+        internal fun PlaythroughBuilder.autocastEarthWave(world: () -> GameTestScope) {
             server("the combat tab, as the gameframe has it") { player ->
                 if (!player.ui.containsOverlay(interfaces.combat_interface)) {
                     with(world()) { player.ifOpenOverlay(interfaces.combat_interface, components.toplevel_target_side0, eventBus) }

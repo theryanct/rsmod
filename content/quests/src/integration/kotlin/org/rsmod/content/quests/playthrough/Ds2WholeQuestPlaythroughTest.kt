@@ -105,6 +105,10 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
 import org.rsmod.content.quests.dragonslayer2.Ds2Battle
+import org.rsmod.content.quests.dragonslayer2.Ds2Finale
+import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDifficulty
 
 /**
  * Dragon Slayer II played from its start, one chapter after another, in strict mode: every step walked to with the
@@ -143,6 +147,10 @@ class Ds2WholeQuestPlaythroughTest {
         val bank = KitBank(BANK_STOCK, cacheTypes.invs[invs.bank]) { checkNotNull(world) }
         val floor = VorkathStrictRouteTest.walkableFloor(collision)
         val crumble = cacheTypes.components.values.first { it.internalName == VorkathStrictRouteTest.Dodge.CRUMBLE_UNDEAD }
+        // The grand ship's deck for its waves and Galvek (Ds2GrandShipWavesPlaythroughTest's and Ds2GrandShipPlaythroughTest's).
+        val flags = checkNotNull(realCollision()) { "no real collision loaded" }
+        val deck = GalvekFightTest.fill(flags, GalvekFightTest.LANDING)
+        val vortex = cacheTypes.spotanims.values.first { it.internalName == Ds2GrandShipPlaythroughTest.ELECTRIC_SPOTANIM }.id
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.CH4_SCRIPTS, Ds2Ungael::class, VorkathMultiwayScript::class) {
                 combat = true
@@ -555,6 +563,103 @@ class Ds2WholeQuestPlaythroughTest {
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0, walkable = true)
                 relogValues("Varrock's grand ship")
                 runReadings(started)
+
+                // The grand ship: Camelot's teleport off the deck to the bank, the waves' kit on (the ranged set, the rune
+                // crossbow, the dragonfire shield, insulated boots: Wiki Part IV), the runes back with the first wave's
+                // potions and food; a walk to Torfinn and the deck; Part III's four and the first wave; Camelot out again
+                // (the Wiki's restock after wave one), Ahrim's and Earth Wave on autocast for the second.
+                camelotToLanding()
+                standAt(SEERS_BANK)
+                with(bank) {
+                    visit(SEERS_BOOTH, SEERS_BANK, "the waves' kit on", radius = SEERS_BOOTH_RADIUS, carried = CARRIED_AFTER_WRECK,
+                        take = WAVE_ONE_KIT, toWear = WAVE_ONE_KIT.map { it.first }, leave = LEFT_AFTER_WRECK)
+                    visit(SEERS_BOOTH, SEERS_BANK, "the first wave's runes, potions and food", radius = SEERS_BOOTH_RADIUS,
+                        take = VORKATH_RUNES, takeAfter = WAVE_ONE_PACK, keepWorn = true)
+                }
+                packCount("the grand ship's first wave")
+                setVarp("option_nodef", 1)
+                setVarp("com_mode", GalvekFightTest.RAPID)
+                toTheDeck()
+                expectState(Ds2Voyage.GRAND_SHIP)
+                timedRun("Part III's four: a relog mid-fight is a leave") {
+                    server("Part III's four, the one on the player first each time") { _ -> Ds2GrandShipPlaythroughTest.fightFour(checkNotNull(world), flags) }
+                }
+                expectState(Ds2Battle.WAVE_ONE)
+                timedRun("the first wave: a relog mid-wave is a leave") {
+                    server("the first wave, off each fireball's tile") { _ ->
+                        Ds2GrandShipPlaythroughTest.fightWave(checkNotNull(world), flags, deck, vortex, Ds2GrandShipPlaythroughTest.REACH,
+                            Ds2GrandShipPlaythroughTest.WAVE_ONE, Ds2Battle.WAVE_TWO, brews = null, boost = Ds2GrandShipPlaythroughTest.RANGING)
+                    }
+                }
+                expectState(Ds2Battle.WAVE_TWO)
+                camelotToLanding()
+                expectState(Ds2Battle.WAVE_TWO)
+                standAt(SEERS_BANK)
+                with(bank) {
+                    visit(SEERS_BOOTH, SEERS_BANK, "the second wave's kit on", radius = SEERS_BOOTH_RADIUS, carried = WAVE_CARRIED,
+                        take = WAVE_TWO_KIT, toWear = WAVE_TWO_KIT.map { it.first }, leave = WAVE_CARRIED.map { it.first })
+                    visit(SEERS_BOOTH, SEERS_BANK, "the second wave's law runes, potions, runes and food", radius = SEERS_BOOTH_RADIUS,
+                        take = LAW_ONLY, takeAfter = WAVE_TWO_PACK_WITH_LAW, keepWorn = true)
+                }
+                packCount("the grand ship's second wave")
+                with(Ds2GrandShipPlaythroughTest) { autocastEarthWave { checkNotNull(world) } }
+                toTheDeck()
+                expectState(Ds2Battle.WAVE_TWO)
+                timedRun("the second wave: a relog mid-wave is a leave") {
+                    server("the second wave, off each fireball's tile and out of the electric bolts") { _ ->
+                        Ds2GrandShipPlaythroughTest.fightWave(checkNotNull(world), flags, deck, vortex, Ds2GrandShipPlaythroughTest.MAGIC_REACH,
+                            Ds2GrandShipPlaythroughTest.WAVE_TWO, Ds2Finale.READY, Ds2GrandShipPlaythroughTest.WAVE_TWO_BREWS, boost = null,
+                            alsoPray = listOf(Ds2GrandShipPlaythroughTest.MYSTIC_MIGHT))
+                    }
+                }
+                expectState(Ds2Finale.READY)
+                relogValues("the grand ship's waves")
+
+                // Galvek: Camelot out (the smoke battlestaff gives the air runes), Galvek's kit on at the bank (the Wiki's
+                // Part V: ranged, the rune crossbow, the anti-dragon shield, extended antifire, a ranging potion, brews and
+                // super restores) with the runes and a ring of dueling; Torfinn to the deck, Sir Tiffy, the fight through
+                // his four phases, "End of the Battle" by Bob's grave; the ring to Castle Wars and a walk to Alec.
+                camelotToLanding()
+                standAt(SEERS_BANK)
+                with(bank) {
+                    visit(SEERS_BOOTH, SEERS_BANK, "Galvek's kit on", radius = SEERS_BOOTH_RADIUS, carried = LAW_ONLY,
+                        take = GALVEK_KIT, toWear = GALVEK_KIT.map { it.first }, leave = LAW_ONLY.map { it.first })
+                    visit(SEERS_BOOTH, SEERS_BANK, "Galvek's potions, the runes and the ring", radius = SEERS_BOOTH_RADIUS,
+                        take = VORKATH_RUNES, takeAfter = GALVEK_PACK, keepWorn = true)
+                }
+                packCount("Galvek")
+                setVarp("com_mode", GalvekFightTest.RAPID)
+                server("the boss as the Wiki has him, no prayer flicked for the player") { player ->
+                    player.setBossDifficulty(BossDifficulty.Normal)
+                    player.setBossAutoPrayer(false)
+                }
+                toTheDeck()
+                expectState(Ds2Finale.READY)
+                heldOp(GalvekFightTest.EXTENDED_ANTIFIRE, "Drink")
+                heldOp(GalvekFightTest.RANGING_POTION, "Drink")
+                timedRun("Galvek's fight: a relog in it loses it, by design") {
+                    worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
+                    talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER)
+                    expectState(Ds2Finale.FIGHTING)
+                    server("Galvek fought through his four phases as a player fights him") { _ -> Ds2GrandShipPlaythroughTest.fightGalvek(checkNotNull(world), deck) }
+                    expectState(Ds2Finale.FINISHING)
+                    expectNear(Ds2Finale.GRAVESIDE, radius = 1, walkable = true)
+                    // "End of the Battle": Zorgoth, the player, six heroes.
+                    pauseButton("chat_left:continue", -1)
+                    pauseButton("chat_right:continue", -1)
+                    repeat(Ds2GrandShipPlaythroughTest.HEROES) { pauseButton("chat_left:continue", -1) }
+                }
+                expectState(Ds2Finale.FINISHING)
+                relogValues("Galvek")
+
+                // The reward: the ring of dueling to Castle Wars, a walk to the Myths' Guild, Alec told it all.
+                heldOp(DUELING_RING, "Rub", options = listOf("Castle Wars"))
+                expectNear(CASTLE_WARS, radius = 3)
+                talk("alec_kincade", at = ALEC, options = listOf("Let's talk about my quest."))
+                expectHeard("You tell Alec about your quest and all that you discovered.")
+                expectComplete()
+                relogValues("the reward")
+                runReadings(started)
             }
         ) {
             world = this
@@ -602,6 +707,8 @@ class Ds2WholeQuestPlaythroughTest {
             setVarp(CATCH_UP_VARP, CAUGHT_UP.fold(0) { bits, quest -> bits or (1 shl checkNotNull(QuestRewardUpdates.updateFor(quest)).bit) })
             requirements()
             setCombatStats(CombatStats.END_GAME)
+            // The insulated boots' own requirement (Ds2GrandShipPlaythroughTest's): 37 Slayer, no combat level.
+            setLevel("slayer", Ds2GrandShipPlaythroughTest.INSULATED_BOOTS_SLAYER)
         }
 
         /**
@@ -726,6 +833,13 @@ class Ds2WholeQuestPlaythroughTest {
                     else -> Ds2WreckPlaythroughTest.MAP_LADDER_DOWN
                 }
             locOp(loc, step.op, near = step.at, radius = 0)
+        }
+
+        /** A walk to Torfinn at Rellekka's docks and his boat to the grand ship's deck (the battle's own way back). */
+        fun PlaythroughBuilder.toTheDeck() {
+            standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1))
+            talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
+            expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
         }
 
         /** The run's time and the heap so far, for the time limit and the 4096 MB heap. */
@@ -937,6 +1051,58 @@ class Ds2WholeQuestPlaythroughTest {
          */
         val TO_WRECK = listOf(MAZE_FOOD to 20)
 
+        /**
+         * Into the bank after the wreck, in pack order: the runes as the voyage's visit took them (the law slot was the
+         * higher, so law came out first), the voyage's water container (its paste and potions were used up, the hammer is
+         * stock).
+         */
+        val CARRIED_AFTER_WRECK: List<Pair<String, Int>> = VORKATH_RUNES.reversed() + listOf("ds2_water_container" to 1)
+        val LEFT_AFTER_WRECK = CARRIED_AFTER_WRECK.map { it.first }
+
+        /** The waves' worn kit (Ds2GrandShipPlaythroughTest.WAVE_GEAR) in wear order, the bolts last with their count. */
+        val WAVE_ONE_KIT: List<Pair<String, Int>> =
+            Ds2GrandShipPlaythroughTest.WORN.map { it to 1 } + listOf(checkNotNull(Ds2GrandShipPlaythroughTest.WAVE_GEAR.ammo) to CombatGear.AMMO)
+        /** 28 slots: the runes, the four potions, the waves test's 22 food. */
+        val WAVE_ONE_PACK: List<Pair<String, Int>> =
+            Ds2GrandShipPlaythroughTest.WAVE_PACK.map { it to 1 } +
+                listOf(Ds2GrandShipPlaythroughTest.WAVE_GEAR.food to Ds2GrandShipPlaythroughTest.WAVE_ONE_FOOD)
+
+        /** The runes, out to the restock: law first (the higher bank slot when they were taken back). */
+        val WAVE_CARRIED: List<Pair<String, Int>> = VORKATH_RUNES.reversed()
+        /** The second wave's worn kit (Ahrim's, the smoke battlestaff), in wear order. */
+        val WAVE_TWO_KIT: List<Pair<String, Int>> = Ds2GrandShipPlaythroughTest.WAVE_TWO_WORN.map { it to 1 }
+        /**
+         * The law runes alone for the second wave: the smoke battlestaff gives the air runes, so Camelot's teleport after
+         * the wave needs one slot. The waves test's pack fills 28 without it: one anglerfish fewer here.
+         */
+        val LAW_ONLY: List<Pair<String, Int>> = VORKATH_RUNES.filter { it.first == "lawrune" }
+        val WAVE_TWO_PACK_WITH_LAW: List<Pair<String, Int>> =
+            Ds2GrandShipPlaythroughTest.WAVE_TWO_PACK.map { (name, n) -> if (name == Ds2GrandShipPlaythroughTest.WAVE_GEAR.food) name to n - 1 else name to n }
+
+        /** Galvek's worn kit (GalvekFightTest.PART_V: GEAR's armour and crossbow), in wear order, the bolts last. */
+        val GALVEK_KIT: List<Pair<String, Int>> =
+            (GalvekFightTest.GEAR.armour + GalvekFightTest.GEAR.weapon).map { it to 1 } +
+                listOf(checkNotNull(GalvekFightTest.GEAR.ammo) to CombatGear.AMMO)
+        /** The ring of dueling for the way to Alec after the fight (Castle Wars, the Myths' Guild south of it). */
+        const val DUELING_RING = "ring_of_dueling_8"
+        val CASTLE_WARS = CoordGrid(2440, 3090, 0)
+        /** Part V's pack (GalvekFightTest.packPartV): the extended antifire, a ranging potion, brews, restores; the ring. */
+        val GALVEK_PACK: List<Pair<String, Int>> =
+            listOf(
+                GalvekFightTest.EXTENDED_ANTIFIRE to 1,
+                GalvekFightTest.RANGING_POTION to 1,
+                "4dose${Brews().brew}" to GalvekFightTest.BREWS,
+                "4dose${Brews().restore}" to GalvekFightTest.SUPER_RESTORES,
+                DUELING_RING to 1,
+            )
+        /**
+         * The grand ship's and Galvek's bank stock: the waves test's own (gear, bolts, runes, each potion at every dose, food)
+         * and Galvek's kit and pack apart, each with one to spare: what a fight brings back is counted on by no visit.
+         */
+        val END_STOCK: List<Pair<String, Int>> =
+            Ds2GrandShipPlaythroughTest.BANK_STOCK + listOf(Ds2GrandShipPlaythroughTest.WAVE_GEAR.food to WAVE_ONE_PACK.last().second) +
+                (GALVEK_KIT + GALVEK_PACK).map { (name, n) -> name to n + 1 }
+
         /** Brundt's ship's crates and what each gives (Ds2VoyagePlaythroughTest's). */
         val VOYAGE_CRATES =
             listOf(
@@ -1001,9 +1167,10 @@ class Ds2WholeQuestPlaythroughTest {
         val BANK_STOCK: List<Pair<String, Int>> =
             (BOAT_KIT + TO_SOPHANEM + ROBERT_WORN.map { it to 1 } + TO_LUNAR_ISLE +
                 VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) } + VORKATH_PACK +
-                TO_TRISTAN + TO_CAMORRA + TO_KARAMJA + TO_FORGE + TO_WRECK)
+                TO_TRISTAN + TO_CAMORRA + TO_KARAMJA + TO_FORGE + TO_WRECK + END_STOCK)
                 .groupBy({ it.first }, { it.second })
-                .map { (obj, counts) -> obj to counts.sum() + 1 } + POTION_LEFTOVERS + CUT_LEFTOVERS
+                .map { (obj, counts) -> obj to counts.sum() + 1 }
+                .let { stock -> stock + (POTION_LEFTOVERS + CUT_LEFTOVERS).filter { left -> stock.none { it.first == left.first } } }
 
         /**
          * What the player carries into Seers' bank after chapter 2, in pack order and then worn: the fare is paid, the
