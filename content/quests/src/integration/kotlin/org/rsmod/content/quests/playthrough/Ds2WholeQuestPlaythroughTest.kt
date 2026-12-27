@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.invs
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
@@ -110,6 +111,8 @@ import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.stat.statBase
 
 /**
  * Dragon Slayer II played from its start, one chapter after another, in strict mode: every step walked to with the
@@ -595,8 +598,6 @@ class Ds2WholeQuestPlaythroughTest {
                 setVarp("com_mode", GalvekFightTest.RAPID)
                 toTheDeck()
                 expectState(Ds2Voyage.GRAND_SHIP)
-                // The chapter's levels before its fight, base and current (its putOn sets them so): hitpoints and prayer full again after the trip to the bank, which the run doesn't wait out.
-                setCombatStats(Ds2GrandShipPlaythroughTest.WAVE_GEAR.stats)
                 expectWornKit("Part III's four and the first wave", WAVE_ONE_KIT.map { it.first })
                 timedRun("Part III's four: a relog mid-fight is a leave") {
                     server("Part III's four, the one on the player first each time") { _ -> Ds2GrandShipPlaythroughTest.fightFour(checkNotNull(world), flags) }
@@ -622,8 +623,6 @@ class Ds2WholeQuestPlaythroughTest {
                 with(Ds2GrandShipPlaythroughTest) { autocastEarthWave { checkNotNull(world) } }
                 toTheDeck()
                 expectState(Ds2Battle.WAVE_TWO)
-                // The chapter's levels before its fight, base and current (its putOn sets them so): hitpoints and prayer full again after the trip to the bank, which the run doesn't wait out.
-                setCombatStats(Ds2GrandShipPlaythroughTest.WAVE_GEAR.stats)
                 expectWornKit("the second wave", WAVE_TWO_KIT.map { it.first })
                 timedRun("the second wave: a relog mid-wave is a leave") {
                     server("the second wave, off each fireball's tile and out of the electric bolts") { _ ->
@@ -657,9 +656,6 @@ class Ds2WholeQuestPlaythroughTest {
                 }
                 toTheDeck()
                 expectState(Ds2Finale.READY)
-                // The run's own levels (END_GAME, 99s) topped up as before the waves; GalvekFightTest fights him at the
-                // quest's 70s (GEAR.stats), so a higher level here only helps.
-                setCombatStats(CombatStats.END_GAME)
                 expectWornKit("Galvek", GALVEK_KIT.map { it.first })
                 heldOp(GalvekFightTest.EXTENDED_ANTIFIRE, "Drink")
                 heldOp(GalvekFightTest.RANGING_POTION, "Drink")
@@ -854,14 +850,14 @@ class Ds2WholeQuestPlaythroughTest {
 
         /**
          * Before [fight]: [kit] and nothing else really worn (a refused Wear, a visit that kept nothing on or a piece left
-         * on from an earlier kit fails here, by name), and what is worn and the hitpoints printed for the run's log.
+         * on from an earlier kit fails here, by name), and what is worn, the hitpoints and the prayer points printed for the run's log.
          */
         fun PlaythroughBuilder.expectWornKit(fight: String, kit: List<String>) {
             server("$fight: the kit really worn") { player ->
                 val wornIds = player.worn.indices.mapNotNull { player.worn[it]?.id }
                 val missing = kit.filter { PlaythroughNames.obj(it) !in wornIds }
                 val extra = wornIds.filter { id -> kit.none { PlaythroughNames.obj(it) == id } }
-                println("DS2-WHOLE kit at $fight: worn ids $wornIds; hp ${player.hitpoints} (the fight step prints its levels)")
+                println("DS2-WHOLE kit at $fight: worn ids $wornIds; hp ${player.hitpoints}, prayer ${player.stat(stats.prayer)} of ${player.statBase(stats.prayer)}")
                 check(missing.isEmpty() && extra.isEmpty()) { "$fight: not worn: $missing; worn but not the kit's: ids $extra (worn ids $wornIds)" }
             }
         }
