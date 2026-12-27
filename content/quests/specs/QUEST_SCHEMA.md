@@ -66,6 +66,7 @@ Conditions (`when`, `if`, `[talk.conditions]` values) are strings; a list means 
 | `quest:<key>` / `quest_started:<key>` | another spec'd or built quest is complete / started |
 | `skill:<stat>>=<n>` | current level (`base:<stat>>=<n>` for unboosted) |
 | `follower:<key>` | the named follower is out |
+| `killed:<spawn key>` | the player's own spawn under that key died (not despawned) since its round started (v5 ext 11; in memory: a round start, a death or teleport via `endRound`, and a logout clear it; the kill that runs counts itself) |
 | `hook:<name>` | a Kotlin predicate registered under that name |
 | `!<predicate>` | negation |
 
@@ -106,6 +107,7 @@ Actions (`then`, `do`, `[talk.options]` values) are strings run in order:
 | `def_name` | string | optional | The QuestDef's name when it differs from `name`/`wiki_page` (RFD subquests: page "Recipe for Disaster/Freeing Pirate Pete", def "Freeing Pirate Pete"). Used for the journal/list row and QuestDef lookups; subquest requirement links also match it. Absent = `name`. |
 | `list_row` | string | cache | only when the dbrow isn't `quest_<name letters>` |
 | `hooks` | list | person | Kotlin hook scripts this quest needs (by name) |
+| `leave_hooks` | table | optional | `hook name = [stage conditions]` (`state=N`, `state in A..B`, `state>=N`): clean-up hooks the anchor registers with `hooks.leave("name") { player -> }`, run for a player in those stages as they log out, log in (after a restart) or die (QuestLeaveHooks). They only clean up: a plain call (it can't hold a logout, login or respawn), a throw is logged and stops nothing, a stage it changes is put back. Refused at load: an empty table, a name not in `hooks`, an empty list, a condition that isn't a stage; at bind: a name with no `leave()`, a `leave()` the key doesn't name, a leave hook run as `hook:`. Absent = nothing runs. Used by: dragon_slayer_ii (`voyage_ashore`, the ship at 175). |
 
 ## `[requirements]`
 
@@ -211,6 +213,11 @@ action rules: dig, search, untie) and `authored` needs an npc. E.g. the ASH dig 
 `{ loc = "...", use = ["trowel"] }` with rules `{ when = ["state=2", "!carries:artefact"],
 then = ["give:artefact", "mes:..."] }`.
 
+v5 extension 10: `ap = <tiles>` on a loc op (1..10, a whole number): the op also runs from up to that many tiles
+with line of sight, for a loc no tile beside it reaches (debris in water); the walk-up op stays bound too. Refused at
+load when not a whole number, out of range, not on a loc, or without an op. The hook it runs still checks where the
+player stands.
+
 v4: `obj = "<held obj>"` with `use = [<objs or one [items] set>]` is an item used on a held item,
 in either order (Dig Site's held item-on-item step). `obj` takes `use` only; ops on held items
 are not built yet. A combination another plugin already binds fails the boot (fail closed).
@@ -218,6 +225,11 @@ are not built yet. A combination another plugin already binds fails the boot (fa
 ## `[[spawns]]`, `[[followers]]`, `[[passages]]`, `[[drops]]`, `[[hand_ins]]`, `[[diary]]`
 
 - `spawns`: `{ key, npc, at = [x,z,level], when = [...], despawn_when = [...] }` (TempSpawns, per player).
+  Extension 11: `aggro_range = <tiles>` (1..10, a whole number; absent = off): the spawn goes for its owner, only
+  them, once they are that close on its level with line of sight and not in a chat, a jump or a scene.
+  `owner_only = true` (extension 11, absent = off): nobody but its owner fights it. In single combat anyone else's
+  Attack or spell is refused ("Someone else is fighting that."); a hit from them that gets past it (an area spell, a
+  thrall, a cannon) lands 0. It is its type's one hit rule: a type another script binds one for refuses at start.
 - `followers`: `{ key, npc, when = [...], max_jump = 12, lost_section = "..." }` (Followers).
 - `passages`: `{ loc, when = [...], refuse = "<section or message>", to = [x,z,level] }` (LockedPassages).
 - `drops`: `{ npc, obj, when = [...], once = true }` (QuestDrops).
@@ -228,9 +240,26 @@ are not built yet. A combination another plugin already binds fails the boot (fa
   `section`; then `last` + `then` when every item is marked, else `another`. Call it from a
   `[[talk]]` rule (`when = ["can_hand_in:<key>"]`); use_items on that talk covers item-on-npc.
 - `diary`: `{ task = "LumbKeldagrimTrain", on = "hook:<name>" | "loc:<loc>" | "npc:<npc>" , when = [...] }`.
-- `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds.
+- `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds (`share = true`, extension 10: everyone who damaged it and is still near).
   `do` takes var actions only (set_state, which moves the stage forward only; set_flag, clear_flag, set_var,
-  add_var), at once, then lines (section, mes); anything else fails the load.
+  add_var), at once, then lines (section, mes); anything else fails the load. Extension 11: also `spawn:`/`despawn:`
+  (the next of a wave; nothing for a player gone in the same tick). An `owner_only` spawn's kill credits its owner only;
+  any other npc's, a personal spawn's too, its hero as above (who killed it, not who it came for).
+- `[quest] rounds` (extension 11): `round name = [spawn:/despawn: actions]`. The anchor starts one by name only
+  (`hooks.startRound(player, "name")`, `hooks.endRound`): no other action can run, so the fight stays the spec's.
+  Starting it clears what the player killed of it (`killed:`) and spawns each npc not already alive (twice = once);
+  ending it takes them away. Refused at load: an empty table, an empty round, any other action, an unknown key.
+- `[quest] hazards` (extension 11, off by default): `name = { every, land_ticks, tile_spotanim, land_spotanim?,
+  damage = [on the tile, within one tile?], when = [predicates] }`. While every `when` predicate holds for a player
+  (the same predicates as anywhere else, e.g. `state in a..b`, `at:`), one falls on the tile they stand on every `every`
+  ticks, its `tile_spotanim` on that tile each tick until it lands `land_ticks` later; it hits typeless (prayer takes
+  nothing off) only the player it fell at, `damage[0]` on the tile and `damage[1]` within one tile (the boss toolkit's
+  AoeTarget rings). None falls while they are in a chat, a jump or a scene; one already falling lands without damage
+  if they are in one by then, or if `when` no longer holds. A logout ends a player's; a login starts clean. The warning
+  is a map spotanim: bystanders see it, but are never hit. Refused at load: not a table, an empty one, an unknown key,
+  `land_ticks` below 1, `every` below `land_ticks + 1` (one falls at a time), a damage list that is empty, longer than
+  two or not whole numbers from 1 to 255 (one hitsplat), no `tile_spotanim`, a missing or empty `when`, a bad
+  predicate; a spotanim the cache doesn't have fails the bind.
 
 ## `[[external]]` (v5)
 
@@ -316,3 +345,14 @@ symbols are on different decks).
   (stop a section after one of its own lines; refused on no or two matches, inside a menu, with `from` or without a
   section), `before` (tele/spawn/despawn/mes ahead of the section) and `[talk.speakers]` / `[interact.speakers]` (one
   talk's or interact's own chatheads over `[speakers]`).
+- 5 (2026-12-26, extension 9): additive. `[quest] leave_hooks` (clean-up hooks on a logout, a login or a death, for
+  the stages each states; hooks `leave("name")`): loader, bind and speclint `leave_hooks` refusals; QuestLeaveHooksTest
+  and QuestSpecsTest cover it. A quest without the key behaves as before.
+- 5 (2026-12-26, extension 10): additive. `[[interact]] ap = <tiles>` (above) and `[[kills]] share = true` (off by
+  default): every player who damaged the npc, is still within 15 tiles of it on its level and meets `when` gets the
+  kill's actions, each once; without it only the hero, as before. Loader refusals and QuestSpecsTest; speclint reads
+  `share` from the loader's built keys and checks no [[interact]] keys. Dragon Slayer II's battle uses both.
+- 5 (2026-12-26, extension 11): additive. `[[kills]] do` may run spawn:/despawn:, `[quest] rounds` (spawn lists the
+  anchor starts by name), the `killed:<spawn key>` predicate, `[[spawns]] aggro_range` and `owner_only` (both off by default), with
+  `hooks.leave` told which it is (logout, login or death), and `[quest] hazards` (off by default). Loader refusals and QuestSpecsTest; a quest without the
+  keys behaves as before. Dragon Slayer II's grand ship (185-194) uses them.
