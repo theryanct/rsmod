@@ -84,6 +84,19 @@ import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERG
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
 import org.rsmod.content.quests.xmarksthespot.XMarksTheSpot.Companion.X_MARKS_THE_SPOT
 import org.rsmod.map.CoordGrid
+import org.rsmod.content.quests.dragonslayer2.Ds2Forge
+import org.rsmod.content.quests.dragonslayer2.Ds2Vault
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_DOORS
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ANCIENT_DOORS
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_VAULT
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.CAVERN_DOOR
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.FORGE_STEPS
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.FORGE_ANVIL
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LITHKREN_STAIRS
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LITHKREN_TRAPDOOR
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LITHKREN_STAIRS_DOWN
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LITHKREN_DUNGEON
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ROWBOAT
 
 /**
  * Dragon Slayer II played from its start, one chapter after another, in strict mode: every step walked to with the
@@ -370,6 +383,77 @@ class Ds2WholeQuestPlaythroughTest {
                 expectNear(Ds2Maze.INSIDE, radius = 2, walkable = true)
                 locOp("ds2_karamja_maze_staircase", "Climb-up", near = MAZE_STAIRS)
                 expectNear(Ds2Maze.OUTSIDE, radius = 2, walkable = true)
+                expectState(DragonSlayerII.ALL_PIECES)
+
+                // The forge and the vault: Camelot's teleport to the bank (the four pieces, the ancient key, the
+                // pendant, the hammer, Fire Wave's runes, food and an antifire out), the pendant to Fossil Island, the
+                // rowboat to Lithkren and Dallas at the Ancient Doors; Camelot again, a walk to Baxtorian Falls and the
+                // whirlpool into the Ancient Cavern, the mithril door, the three dragon heads, the ledge's stairs down
+                // and the forge's steps up, the anvil; the pendant back, the doors, the vault and Bob outside.
+                camelotToSeers()
+                with(bank) {
+                    visit(
+                        SEERS_BOOTH,
+                        SEERS_BANK,
+                        "the forge and the vault: the pieces, the ancient key, the pendant, the spell's runes",
+                        radius = SEERS_BOOTH_RADIUS,
+                        carried = CARRIED_AFTER_KARAMJA,
+                        take = TO_FORGE_QUEST,
+                        takeAfter = TO_FORGE,
+                        keepWorn = true,
+                    )
+                }
+                packCount("the forge and the vault")
+                toFossilIsland(PENDANT_AFTER_TWO)
+                standAt(DragonSlayerII.FOSSIL_LANDING)
+                lithkrenAgain()
+                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
+                expectHeard("I've managed to recover the four key pieces, but I still need to reforge the key.")
+                expectState(DragonSlayerII.FORGE)
+
+                camelotToSeers()
+                standAt(WHIRLPOOL_SHORE)
+                locOp("brut_whirlpool", "Dive in", near = WHIRLPOOL, radius = WHIRLPOOL_REACH, expectDialogue = true, options = listOf("Yes, I wish to enter the unknown."))
+                expectNear(CAVERN_ARRIVAL, radius = 1)
+                standAt(Ds2Forge.OUTSIDE_DOOR)
+                locOp("brut_mithril_door", "Open", near = CAVERN_DOOR, radius = 1)
+                expectNear(Ds2Forge.ORB_ROOM, radius = 1)
+                expectNotCarrying("ancient_cavern_key")
+                for ((head, dx, dz) in FORGE_HEADS) {
+                    castOnNpcFrom("magic_spellbook:fire_wave", head, dx = dx, dz = dz)
+                    expectMessage("The dragon head roars into life.")
+                }
+                locOp("ds2_mithril_door", "Open", near = ORB_ROOM_DOOR, radius = 1)
+                expectNear(Ds2Forge.OUTSIDE_DOOR, radius = 1)
+                // The ledge's stairs down are the forge script's own (no transport row the walker plans with).
+                standAt(Ds2Forge.LEDGE)
+                locOp("brut_cave_stairs_top", "Climb-down", near = Ds2Forge.LEDGE, radius = 2)
+                expectNear(Ds2Forge.LEDGE_FOOT, radius = 0)
+                locOp("ds2_forge_stairs_bottom", "Climb-up", near = FORGE_STEPS, radius = 1)
+                expectNear(Ds2Forge.FORGE_TOP, radius = 1)
+                standAt(Ds2Forge.BY_ANVIL)
+                useOnLoc("dragonkin_key_zeah", "ds2_ac_forge_anvil", near = FORGE_ANVIL, radius = 1, options = listOf("Yes"))
+                expectHeard("You successfully remake the key.")
+                expectCarrying("dragonkin_key")
+                expectState(DragonSlayerII.KEY_FORGED)
+
+                toFossilIsland(PENDANT_AFTER_THREE)
+                standAt(DragonSlayerII.FOSSIL_LANDING)
+                lithkrenAgain()
+                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
+                expectHeard("Well no point waiting around. Let's get these doors open.")
+                locOp("ds2_lithkren_dungeon_vault_door", "Unlock", near = ANCIENT_DOORS, radius = 3)
+                expectState(DragonSlayerII.DOORS_OPEN)
+                locOp("ds2_lithkren_dungeon_vault_door", "Enter", near = ANCIENT_DOORS, radius = 3)
+                expectNear(Ds2Vault.VAULT_ENTRY, radius = 2)
+                talk("dallas_jones_vault", at = DALLAS_VAULT)
+                expectHeard("We'd better go!")
+                expectState(DragonSlayerII.BOB_ESCAPED)
+                expectNear(Ds2Vault.ESCAPED_TO, radius = 1)
+                talk("death_growncat_black_child", at = Ds2Vault.BOB_OUTSIDE, scripted = true)
+                expectHeard("Bob and Jardric depart.")
+                expectState(DragonSlayerII.SEE_ROALD)
+                relogValues("the vault")
 
                 runReadings(started)
             }
@@ -470,6 +554,32 @@ class Ds2WholeQuestPlaythroughTest {
                 val free = player.inv.indices.count { player.inv[it] == null }
                 println("pack count, $leg: ${player.inv.size - free} slots used, $free free")
             }
+        }
+
+        /**
+         * A chapter's end: its values printed (the quest's stage and each varbit of [RELOG_VARBITS]), then a relog, which
+         * the strict check fails on any saved value that changes.
+         */
+        fun PlaythroughBuilder.relogValues(chapter: String) {
+            server("relog values, $chapter") { player ->
+                val types = PlaythroughTypes.deps.varBitTypes.types
+                val values = RELOG_VARBITS.joinToString { "$it ${player.vars[types.getValue(PlaythroughNames.varbit(it))]}" }
+                println("relog values, $chapter: $values")
+            }
+            relog()
+        }
+
+        /** From Fossil Island's landing: the built rowboat to Lithkren, the courtyard's stairs, the trapdoor, the dungeon. */
+        fun PlaythroughBuilder.lithkrenAgain() {
+            locOp("fossil_rowboat_lithkren", "Travel", near = ROWBOAT)
+            expectMessage("You board the boat and travel to Lithkren.")
+            expectNear(DragonSlayerII.LITHKREN_LANDING, radius = 0)
+            locOp("ds2_lithkren_surface_staircase_1", "Climb-up", near = LITHKREN_STAIRS)
+            expectLevel(1)
+            locOp("ds2_lithkren_surface_trapdoor_1", "Climb-down", near = LITHKREN_TRAPDOOR)
+            expectLevel(0)
+            locOp("ds2_lithkren_surface_staircase_down", "Climb-down", near = LITHKREN_STAIRS_DOWN)
+            expectNear(LITHKREN_DUNGEON, radius = 3)
         }
 
         /** The run's time and the heap so far, for the time limit and the 4096 MB heap. */
@@ -637,6 +747,56 @@ class Ds2WholeQuestPlaythroughTest {
                 Cut("kharazi_jungle_tree1", CoordGrid(2939, 2939, 0), CoordGrid(2939, 2940, 0), CoordGrid(2939, 2938, 0)),
             )
 
+        /** Into the bank after the temple, in pack order: the runes as taken (law, air), then the Karamjan piece. */
+        val CARRIED_AFTER_KARAMJA: List<Pair<String, Int>> =
+            VORKATH_RUNES.reversed() + listOf("dragonkin_key_karam" to 1)
+
+        const val PENDANT_AFTER_THREE = "necklace_of_digsite_2"
+        const val PENDANT_AFTER_FOUR = "necklace_of_digsite_1"
+
+        /**
+         * The forge's and the vault's quest items, back from the bank: the runes, the pendant (two Rubs left), the four
+         * pieces and Ungael's ancient key. They come out from the last bank slot down (an emptied slot closes up, so a
+         * deposit goes last): the Karamjan piece, the runes just put in (air, law), Camorra's and Tristan's pieces, the
+         * ancient key and Ungael's piece, the pendant: slots 0 to 7.
+         */
+        val TO_FORGE_QUEST: List<Pair<String, Int>> =
+            VORKATH_RUNES +
+                listOf(
+                    PENDANT_AFTER_TWO to 1,
+                    "dragonkin_key_frem" to 1,
+                    "dragonkin_key_mory" to 1,
+                    "dragonkin_key_zeah" to 1,
+                    "dragonkin_key_karam" to 1,
+                    "ancient_cavern_key" to 1,
+                )
+
+        /**
+         * The forge's stock: the hammer for the anvil, Fire Wave's fire and blood runes (its air runes are carried),
+         * an antifire for the cavern's mithril dragons (the ward is worn), 10 sharks. With the quest items, 22 slots.
+         */
+        val TO_FORGE = listOf("hammer" to 1, "firerune" to 7, "bloodrune" to 1, VorkathStrictRouteTest.ANTIFIRE to 1, MAZE_FOOD to 10)
+
+        /**
+         * Into the bank after the vault, in pack order: the four pieces became the key (gone into the doors), the ancient
+         * key went into the mithril door; the air and law runes stay in slots 1 and 2, the pendant in slot 7.
+         */
+        val CARRIED_AFTER_VAULT: List<Pair<String, Int>> = VORKATH_RUNES + listOf(PENDANT_AFTER_FOUR to 1)
+
+        /** The whirlpool in the lake above Baxtorian Falls (map), the shore tile north of it, its search radius. */
+        val WHIRLPOOL = CoordGrid(2512, 3508, 0)
+        val WHIRLPOOL_SHORE = CoordGrid(2512, 3511, 0)
+        const val WHIRLPOOL_REACH = 3
+        /** BarbarianWhirlpool's landing in the Ancient Cavern. */
+        val CAVERN_ARRIVAL = CoordGrid(1768, 5366, 1)
+        /** The orb room's door (ds2_mithril_door). */
+        val ORB_ROOM_DOOR = CoordGrid(1555, 4875, 0)
+        /** The forge's three dragon heads and where each is cast at from (the chapter test's). */
+        val FORGE_HEADS = listOf(Triple("ds2_dragon_head_west", 2, 0), Triple("ds2_dragon_head_north", -2, 0), Triple("ds2_dragon_head_east", -2, 0))
+
+        /** Printed at each chapter's relog: the quest's stage and the four pieces' varbits. */
+        val RELOG_VARBITS = listOf("ds2", "ds2_mory", "ds2_zeah", "ds2_karam", "ds2_frem")
+
         /** The Karamjan Temple's stairs up (the chapter test's). */
         val MAZE_STAIRS = CoordGrid(2846, 9293, 0)
 
@@ -674,7 +834,7 @@ class Ds2WholeQuestPlaythroughTest {
         val BANK_STOCK: List<Pair<String, Int>> =
             (BOAT_KIT + TO_SOPHANEM + ROBERT_WORN.map { it to 1 } + TO_LUNAR_ISLE +
                 VORKATH_WORN.map { it to (if (it == VorkathStrictRouteTest.GEAR.ammo) CombatGear.AMMO else 1) } + VORKATH_PACK +
-                TO_TRISTAN + TO_CAMORRA + TO_KARAMJA)
+                TO_TRISTAN + TO_CAMORRA + TO_KARAMJA + TO_FORGE)
                 .groupBy({ it.first }, { it.second })
                 .map { (obj, counts) -> obj to counts.sum() + 1 } + POTION_LEFTOVERS + CUT_LEFTOVERS
 
