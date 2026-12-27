@@ -60,6 +60,9 @@ class DreamMentorSceneHitTest {
                 standAt(BY_BRAZIER_TILE, teleport = true)
                 // Cyrisus by the brazier is shown at login for this stage (DreamMentorHooks onPlayerLogin).
                 relog()
+                // The runner's automatic mid-sequence relog (once per quest npc: Cyrisus) follows this first action and
+                // puts the brazier out (focused 52159939035: no scene at all), so it is lit again after it.
+                useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
                 useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
                 expectVarbit("lunar_brazier_lit", 1)
                 server("record every hit queued on the player, and whether a line of the scene is open") { player ->
@@ -101,6 +104,10 @@ class DreamMentorSceneHitTest {
                 expectNear(DreamMentorHooks.ARENA_ENTRY, 2)
                 expectVarbit("dream_cutscene_seen", 1)
                 server("nothing was queued on the player while the scene was open") { player ->
+                    // The scene must have played, or "nothing during it" proves nothing.
+                    check(player.coords.level == DreamMentorHooks.ARENA_ENTRY.level && player.coords.chebyshevDistance(DreamMentorHooks.ARENA_ENTRY) <= 2) {
+                        "not in the dream: ${player.coords}"
+                    }
                     check(during.isEmpty()) { "hits queued during the scene: $during" }
                     check(after.isNotEmpty() || player.hitpoints == player.baseHitpointsLvl) { "hurt with no hit queued: ${player.hitpoints}/${player.baseHitpointsLvl}" }
                 }
