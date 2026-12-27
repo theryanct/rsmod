@@ -28,8 +28,8 @@ vocabulary that is silently ignored. Built: `[quest]` (incl. `hooks`, `list_row`
 skills, qp, refuse), `[items]`, `[[journal]]`, `[[talk]]` (rules incl. `start`,
 conditions/options/visible/use_items/authored, `default`), `[[interact]]`, `[[spawns]]` (key, npc, at,
 lifetime, attack), `[[followers]]` (key, npc, when), `[[drops]]` (npc, obj, count, when),
-`[rewards]` (lines, xp, items), `[test]` (read by the playthrough generator only). Predicates: all
-but `wears`, `owns`. Actions: all. **Not built yet:** `rewards.unlocks`, `[[passages]]`, `[[hand_ins]]`, `[[diary]]` (use the `diary:` action), `spawns.when` /
+`[rewards]` (lines, xp, items, choice, keep), `[test]` (read by the playthrough generator only). Predicates: all.
+Actions: all. **Not built yet:** `rewards.unlocks`, `[[passages]]`, `[[hand_ins]]`, `[[diary]]` (use the `diary:` action), `spawns.when` /
 `despawn_when`, `followers.max_jump` / `lost_section`, `drops.once`. The rest of this document is the agreed
 contract; each part is switched on as a quest needs it, with a changelog line here.
 
