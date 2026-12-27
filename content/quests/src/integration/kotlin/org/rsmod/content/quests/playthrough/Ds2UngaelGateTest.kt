@@ -89,6 +89,10 @@ class Ds2UngaelGateTest {
                     climbIn()
                     locOp(CHUNKS, "Climb-over", near = CHUNKS_AT, radius = 0)
                     expectNear(SAFE_LOGOUT, radius = 0, walkable = true)
+                    // The arena's inside check (bosses BossArenas.INSIDE_CHECK_TICKS, 4) sees the crater empty and resets
+                    // him: straight back in, the first visit's Vorkath was still out (probe 52145042415, "Vorkath is
+                    // already out.").
+                    idle(ARENA_RESET_TICKS)
                     setVarbit(QUEST, DS2_COMPLETE)
                     climbIn()
                 }
@@ -118,5 +122,7 @@ class Ds2UngaelGateTest {
         const val TORFINN_BEFORE = "Watch yourself, outerlander."
         /** specs/vorkath.toml: the docks' Talk-to offer. */
         const val OFFER = "I can sail you to Ungael, if you want to face the dragon there."
+        /** Two of the arena's 4-tick inside checks (internal to content/bosses), for the empty crater's reset. */
+        const val ARENA_RESET_TICKS = 9
     }
 }

@@ -80,6 +80,10 @@ class VorkathStrictRouteTest {
         val floor = walkableFloor(checkNotNull(realCollision()) { "no real collision loaded" })
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, VorkathMultiwayScript::class) {
+                // The Wiki's gate (Ds2Ungael.gated, once the release is open): a player who completed the quest. Set in
+                // the setup, before its first server step, so the warm-up relog absorbs login's backfill for it (DS2's
+                // music, musicmulti_17: probe 52145042415 read it as lost on the route's relog).
+                setVarbit(QUEST, DS2_COMPLETE)
                 setVarp("option_nodef", 1)
                 with(KIT) { pack() }
                 give(VENOM_CURE + "4", VENOM_CURE_POTIONS)
@@ -91,8 +95,6 @@ class VorkathStrictRouteTest {
                     player.setBossDifficulty(BossDifficulty.Normal)
                     player.setBossAutoPrayer(false)
                 }
-                // The Wiki's gate (Ds2Ungael.gated, once the release is open): a player who completed the quest.
-                setVarbit(QUEST, DS2_COMPLETE)
                 standAt(RELLEKKA, teleport = true)
                 toUngael()
                 // Strategies: "Maintain at least a super antifire potion"; drunk before the chunks (six minutes).
