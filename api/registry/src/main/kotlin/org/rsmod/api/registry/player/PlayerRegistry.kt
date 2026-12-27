@@ -79,7 +79,7 @@ constructor(
     }
 
     /**
-     * Puts [player] on [to] at once, outside their movement (a logout or death handler moving them out of an arena):
+     * Puts [player] on [to] at once, outside their movement (a logout handler moving them out of an arena):
      * their npc block goes off the tile they stood on and onto [to] (none for a hidden player, as [hide]), and their zone
      * entry from the zone they were last processed in to [to]'s, with [Player.lastProcessedZone] following, so the next
      * tick's zone update finds them already there and moves nothing. Setting coords alone left both behind: the next

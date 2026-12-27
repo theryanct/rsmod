@@ -71,6 +71,13 @@ class BossElementalWeaknessTest {
                 Triple("snakeboss_boss_ranged", CombatSpellAttributes.FireSpell, 50),
                 Triple("snakeboss_boss_melee", CombatSpellAttributes.FireSpell, 50),
                 Triple("snakeboss_boss_magic", CombatSpellAttributes.FireSpell, 50),
+                // Dragon Slayer II's grand ship dragons, the forms fought (their kinds' infoboxes).
+                Triple("ds2_black_dragon", CombatSpellAttributes.WaterSpell, 50),
+                Triple("ds2_steel_dragon", CombatSpellAttributes.EarthSpell, 50),
+                Triple("ds2_brut_red_dragon", CombatSpellAttributes.WaterSpell, 50),
+                Triple("ds2_mithril_dragon", CombatSpellAttributes.EarthSpell, 50),
+                Triple("ds2_adamant_dragon", CombatSpellAttributes.EarthSpell, 50),
+                Triple("ds2_rune_dragon", CombatSpellAttributes.EarthSpell, 50),
             ) +
                 listOf("1_melee", "1_ranged", "1_magic", "2_melee", "2_ranged", "2_magic").map {
                     Triple("mm2_demon_gorilla_$it", CombatSpellAttributes.WaterSpell, 35)
