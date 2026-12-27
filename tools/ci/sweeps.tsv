@@ -70,3 +70,4 @@ api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_(hybrid|at
 -	-	StrictWalkTempleOfIkovTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkDs2MazeTest	the Karamjan Temple walked in the world with every script; what it names leads to it
 -	-	ZulrahStrictRouteTest	the boat from Zul-Andra to Zulrah, a real kill with each of her forms fought, her loot and the way back, in the world with every script; what it names leads to it
+-	-	KitBankTest	one of its cases is strict, in the world with every script; what it names leads to it
