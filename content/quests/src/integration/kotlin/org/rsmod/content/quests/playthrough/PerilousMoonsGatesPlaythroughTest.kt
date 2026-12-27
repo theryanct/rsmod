@@ -9,11 +9,14 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.config.refs.varns
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.mapMultiway
 import org.rsmod.api.npc.queueDeath
+import org.rsmod.api.npc.vars.intVarn
+import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.queueDeath as queuePlayerDeath
 import org.rsmod.api.player.stat.hitpoints
@@ -202,6 +205,13 @@ class PerilousMoonsGatesPlaythroughTest {
                             "PM-NAGUA before the spell: interaction ${other.interaction}, delayed ${other.isDelayed}, " +
                                 "aggressive_npc ${other.vars[varps.aggressive_npc]}, spellbook ${other.vars[varbits.spellbook]}, " +
                                 "own nagua ${NaguaProbe.own(other)?.coords}, owner's at ${nagua.coords}, other at ${other.coords}"
+                        )
+                        // Where a refused cast can stop: the single-combat claim (PvNCombatScript.canAttack) or the
+                        // attack delay (PvNCombat: a delayed player only continues, silently).
+                        println(
+                            "PM-NAGUA claim: owner's nagua lastcombat ${nagua.diagLastCombat}, clock ${other.currentMapClock}, " +
+                                "aggressive_player ${nagua.diagAggressive} (owner ${player.uid}, other ${other.uid}), " +
+                                "other's action delay ${other.actionDelay}"
                         )
                         with(scope) { other.castOnNpc(nagua, windStrike) }
                         repeat(SWING_TICKS) { tick ->
@@ -541,3 +551,7 @@ constructor(
             current.interactions.multiNpc(npc.visType, player.vars)?.internalName
     }
 }
+
+/** The npc's single-combat claim, as PvNCombatScript.canAttack reads it (for the refused cast's print). */
+private val Npc.diagLastCombat: Int by intVarn(varns.lastcombat)
+private val Npc.diagAggressive by typePlayerUidVarn(varns.aggressive_player)
