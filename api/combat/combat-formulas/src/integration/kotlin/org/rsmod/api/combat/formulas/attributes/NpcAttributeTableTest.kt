@@ -38,7 +38,7 @@ class NpcAttributeTableTest {
 
     @Test
     fun GameTestState.`the table loads every wiki form`() = runBasicGameTest {
-        assertEquals(1325, NpcAttributeTable.size)
+        assertEquals(1327, NpcAttributeTable.size)
     }
 
     @Test
