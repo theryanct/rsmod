@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.features.BossDifficulty
@@ -69,7 +70,7 @@ class Ds2GrandShipPlaythroughTest {
         var world: GameTestScope? = null
         val flags = checkNotNull(realCollision()) { "no real collision loaded" }
         val deck = GalvekFightTest.fill(flags, GalvekFightTest.LANDING)
-        val bank = KitBank(BANK_STOCK) { checkNotNull(world) }
+        val bank = KitBank(BANK_STOCK, cacheTypes.invs[invs.bank]) { checkNotNull(world) }
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 combat = true

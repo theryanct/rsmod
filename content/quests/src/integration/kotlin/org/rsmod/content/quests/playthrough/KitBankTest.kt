@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Test
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.banks.BankBooth
@@ -21,7 +22,7 @@ class KitBankTest {
     @Test
     fun GameTestState.`a kit swap at a booth by the bank's own buttons, and the items left come back`() {
         var world: GameTestScope? = null
-        val bank = KitBank(STOCK) { checkNotNull(world) }
+        val bank = KitBank(STOCK, cacheTypes.invs[invs.bank]) { checkNotNull(world) }
         val kit = Ds2WreckPlaythroughTest.GEAR
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, BankBooth::class, BankOpenScript::class, BankInvScript::class) {
