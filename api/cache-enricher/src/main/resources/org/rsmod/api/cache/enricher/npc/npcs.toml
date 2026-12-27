@@ -34133,14 +34133,23 @@ examine = 'A fierce dragon with black scales!'
 [[config]]
 npc = 'ds2_black_dragon'
 examine = 'A fierce dragon with black scales!'
+# Wiki Black dragon infobox (its ids list 8085): elemental weakness Water, 50 percent.
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'ds2_steel_dragon'
 examine = 'Its scales seem to be made of steel.'
+# Wiki Steel dragon infobox: elemental weakness Earth, 50 percent (one field for every form; 8086 is not in its ids).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'ds2_brut_red_dragon'
 examine = 'It appears intelligent and savage.'
+# Wiki Brutal red dragon infobox (its ids list 8087): elemental weakness Water, 50 percent.
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'ds2_mithril_dragon_cutscene'
@@ -34149,14 +34158,23 @@ examine = 'Experimenting with mithril gone bad!'
 [[config]]
 npc = 'ds2_mithril_dragon'
 examine = 'Experimenting with mithril gone bad!'
+# Wiki Mithril dragon infobox (its ids list 8089): elemental weakness Earth, 50 percent.
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'ds2_adamant_dragon'
 examine = 'Its scales seem to be made of adamantite.'
+# Wiki Adamant dragon infobox (its ids list 8090): elemental weakness Earth, 50 percent.
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'ds2_rune_dragon'
 examine = 'Its scales seem to be made of runite.'
+# Wiki Rune dragon infobox (its ids list 8091): elemental weakness Earth, 50 percent.
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'ds2_brut_black_dragon_cutscene'
