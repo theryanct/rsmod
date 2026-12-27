@@ -52,7 +52,8 @@ class Ds2FinaleTest {
 
     /**
      * Sir Tiffy starts the fight (201) and Galvek comes; his kill: 205, by Bob's grave, his fight over. A logout with the
-     * ending open: the login plays it again from its start, and played to its end it closes, still 205.
+     * ending open: the login plays it again from its start, played to its end it closes, still 205, and Alec then
+     * completes the quest.
      */
     @Test
     fun GameTestState.`dragon slayer ii galvek's kill ends by bob's grave and the ending plays again after a relog`() {
@@ -85,6 +86,10 @@ class Ds2FinaleTest {
                     ending()
                 }
                 server("the ending played to its end, still 205 for Alec", keepModal = true) { player -> endingOver(player) }
+                // The logout during the ending left nothing in the way: Alec finishes the quest.
+                standAt(DragonSlayerIIPlaythroughTest.ALEC.translate(0, -1), teleport = true)
+                talk("alec_kincade", at = DragonSlayerIIPlaythroughTest.ALEC, options = listOf("Let's talk about my quest."))
+                expectComplete()
             }
         ) {
             world = this
