@@ -711,6 +711,8 @@ class GalvekFightTest {
                 Ds2Battle.live?.endFight(quester)
             }
             check(onQuester.isEmpty()) { "hits on the quester: $onQuester" }
+            // Every other hit after the relog is from their own grand ship fight's dragons: an unnamed one may be his.
+            check(othersOnQuester.all { it.startsWith("ds2_") }) { "hits on the quester from no dragon of theirs: $othersOnQuester" }
             check(onHim.all { it == 0 }) { "the quester's hits on him: $onHim" }
             check(takenOn == 0) { "he took the quester on for $takenOn ticks" }
         }
