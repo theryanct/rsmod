@@ -64,7 +64,8 @@ class CamTorumDoorsTest {
     }
 
     @Test
-    fun GameTestState.`a door with wall behind it leaves the player where they were, with a line`() {
+    fun GameTestState.`strict - a door with wall behind it leaves the player where they were, with a line`() {
+        PlaythroughMode.strict = true
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
                 standAt(BLIND_FRONT, teleport = true)
@@ -73,13 +74,16 @@ class CamTorumDoorsTest {
                 expectNear(BLIND_FRONT, radius = 0, walkable = true)
             }
         )
+        assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
     }
 
     @Test
-    fun GameTestState.`the guard stops a player at a north door, and each beard question hurts`() {
+    fun GameTestState.`strict - the guard stops a player at a north door, and each beard question hurts`() {
+        PlaythroughMode.strict = true
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
-                setLevel("hitpoints", 99)
+                var before = 0
+                server("hitpoints before the guard") { before = it.hitpoints }
                 worldNpc(GUARD, GUARD_AT)
                 standAt(GUARDED_FRONT, teleport = true)
                 locOp(
@@ -93,14 +97,20 @@ class CamTorumDoorsTest {
                 expectHeard("Why don't you ask me again?!")
                 expectHeard("Ask me another question! I dare you!")
                 expectNear(GUARDED_FRONT, radius = 0, walkable = true)
-                // 99 -> 90 -> 81: a tenth of current Hitpoints, rounded down, per question (Wiki "Guard (Cam Torum)").
-                server("two beard questions cost 9 then 9") { check(it.hitpoints == 81) { "hitpoints ${it.hitpoints}" } }
+                // A tenth of current Hitpoints, rounded down, per question (Wiki "Guard (Cam Torum)").
+                server("two beard questions cost a tenth each") {
+                    val once = before - before / 10
+                    val twice = once - once / 10
+                    check(before >= 10 && it.hitpoints == twice) { "hitpoints $before -> ${it.hitpoints}, wanted $twice" }
+                }
             }
         )
+        assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
     }
 
     @Test
-    fun GameTestState.`a stile and a hole still cross along their long side`() {
+    fun GameTestState.`strict - a stile and a hole still cross along their long side`() {
+        PlaythroughMode.strict = true
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
                 for (o in LONG_SIDE) {
@@ -110,6 +120,7 @@ class CamTorumDoorsTest {
                 }
             }
         )
+        assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
     }
 
     /** A 2-wide door at [at] (its south-west tile); [alongX]: 2x1 (through it north-south), else 1x2 (west-east). */

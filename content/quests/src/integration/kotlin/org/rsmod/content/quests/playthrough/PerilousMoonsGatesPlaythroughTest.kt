@@ -8,15 +8,10 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.config.refs.varbits
-import org.rsmod.api.config.refs.varns
-import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.mapMultiway
 import org.rsmod.api.npc.queueDeath
-import org.rsmod.api.npc.vars.intVarn
-import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.queueDeath as queuePlayerDeath
 import org.rsmod.api.player.stat.hitpoints
@@ -201,25 +196,15 @@ class PerilousMoonsGatesPlaythroughTest {
                         }
                         val swingMessages = messagesOf(other)
                         val magicXp = other.statMap.getFineXP(stats.magic)
-                        println(
-                            "PM-NAGUA before the spell: interaction ${other.interaction}, delayed ${other.isDelayed}, " +
-                                "aggressive_npc ${other.vars[varps.aggressive_npc]}, spellbook ${other.vars[varbits.spellbook]}, " +
-                                "own nagua ${NaguaProbe.own(other)?.coords}, owner's at ${nagua.coords}, other at ${other.coords}"
-                        )
-                        // Where a refused cast can stop: the single-combat claim (PvNCombatScript.canAttack) or the
-                        // attack delay (PvNCombat: a delayed player only continues, silently).
-                        println(
-                            "PM-NAGUA claim: owner's nagua lastcombat ${nagua.diagLastCombat}, clock ${other.currentMapClock}, " +
-                                "aggressive_player ${nagua.diagAggressive} (owner ${player.uid}, other ${other.uid}), " +
-                                "other's action delay ${other.actionDelay}"
-                        )
                         with(scope) { other.castOnNpc(nagua, windStrike) }
-                        repeat(SWING_TICKS) { tick ->
+                        // Each advance() clears the captured messages: keep every tick's, or the refusal of the
+                        // cast's tick is gone by the last one.
+                        val messages = mutableListOf<String>()
+                        repeat(SWING_TICKS) {
                             scope.advance(ticks = 1)
-                            println("PM-NAGUA spell tick $tick: interaction ${other.interaction}, delayed ${other.isDelayed}, other at ${other.coords}")
+                            messages += messagesOf(other)
                         }
                         val runes = with(scope) { other.inv.count(air) to other.inv.count(mind) }
-                        val messages = messagesOf(other)
                         println("PM-NAGUA another player at $stage: multiway $multi, swings told $swingMessages, after the spell $messages, runes $runes, magic xp $magicXp -> ${other.statMap.getFineXP(stats.magic)}, nagua ${nagua.hitpoints}/$full")
                         val refusedXp = other.statMap.getFineXP(stats.magic)
                         val ownerHpAfterSpell = nagua.hitpoints
@@ -551,7 +536,3 @@ constructor(
             current.interactions.multiNpc(npc.visType, player.vars)?.internalName
     }
 }
-
-/** The npc's single-combat claim, as PvNCombatScript.canAttack reads it (for the refused cast's print). */
-private val Npc.diagLastCombat: Int by intVarn(varns.lastcombat)
-private val Npc.diagAggressive by typePlayerUidVarn(varns.aggressive_player)
