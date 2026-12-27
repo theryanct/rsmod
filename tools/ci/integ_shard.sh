@@ -47,12 +47,13 @@ case "$quests" in
   -) ;;
   '*') # every quest class that no other part names
     if [ "$others" = - ]; then others=; fi
-    ( export INTEG_EXCLUDE="$others"; $G :content:quests:integration ) || rc=$? ;;
+    # Gradle counts excluded classes toward forkEvery too (~870 scanned), so 30 started a process every ~4 run classes.
+    ( export INTEG_EXCLUDE="$others" INTEG_FORK_EVERY=200; $G :content:quests:integration ) || rc=$? ;;
   *)
     args=()
     IFS=',' read -ra names <<< "$quests"
     for c in "${names[@]}"; do args+=(--tests "$c"); done
-    $G :content:quests:integration "${args[@]}" || rc=$? ;;
+    INTEG_FORK_EVERY=20 $G :content:quests:integration "${args[@]}" || rc=$? ;;
 esac
 # shellcheck disable=SC2086
 if [ "$modules" != - ]; then $G $modules || { r=$?; [ "$rc" -ne 0 ] || rc=$r; }; fi
