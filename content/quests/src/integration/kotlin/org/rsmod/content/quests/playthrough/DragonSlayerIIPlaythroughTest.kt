@@ -91,6 +91,7 @@ import org.rsmod.content.quests.playthrough.Ds2Chapters.reldoAndCensus
 import org.rsmod.content.quests.playthrough.Ds2Chapters.sarahCorvo
 import org.rsmod.content.quests.playthrough.Ds2Chapters.tristanPiece
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
@@ -1081,7 +1082,18 @@ class DragonSlayerIIPlaythroughTest {
      * it; an account left at 160 with all three agreed moves on at the login, or at Amik's, Brundt's or Roald's talk.
      */
     @Test
-    fun GameTestState.`dragon slayer ii gathers the leaders whichever chat is closed last`() =
+    fun GameTestState.`dragon slayer ii gathers the leaders whichever chat is closed last`() {
+        var world: GameTestScope? = null
+        // Exactly [n] of [npc] by [at]: the kept spawn (Ds2Company) and the spec's own (King Roald's before-rules) share a
+        // key, so there is never a second Bob or Jardric, and none where the spec has taken him.
+        fun PlaythroughBuilder.exactly(n: Int, npc: String, at: CoordGrid) =
+            server("exactly $n $npc by $at") { _ ->
+                val found = checkNotNull(world).npcRepo.findAll(ZoneKey.from(at), 2).count {
+                    it.type.internalName == npc && it.isSlotAssigned && it.coords.level == at.level &&
+                        kotlin.math.abs(it.coords.x - at.x) <= 2 && kotlin.math.abs(it.coords.z - at.z) <= 2
+                }
+                check(found == n) { "$found $npc by $at, not $n" }
+            }
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *LEADER_SCRIPTS) {
                 requirements()
@@ -1102,6 +1114,8 @@ class DragonSlayerIIPlaythroughTest {
                     expectState(DragonSlayerII.LEADERS_GATHERED)
                     expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
                     expectNpc("jardric_lithkren", Ds2Leaders.JARDRIC_AT, radius = 2)
+                    exactly(1, "death_growncat_black_child", Ds2Leaders.BOB_AT)
+                    exactly(1, "jardric_lithkren", Ds2Leaders.JARDRIC_AT)
                 }
                 // An account saved at 160 with all three agreed (the old after-the-chat gathering): the login moves it
                 // on (a declared relog: the plain relog check would call that move a loss).
@@ -1141,11 +1155,21 @@ class DragonSlayerIIPlaythroughTest {
                     talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
                     expectHeard("Speak to Torfinn in Rellekka when you are ready")
                     expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+                    exactly(1, "death_growncat_black_child", Ds2Leaders.BOB_AT)
+                    // At 165 Roald's rule spawns Bob only: Jardric left with the meeting.
+                    exactly(0, "jardric_lithkren", Ds2Leaders.JARDRIC_AT)
                     idle(Ds2Leaders.LIFETIME + 1)
                     expectNpc("death_growncat_black_child", Ds2Leaders.BOB_AT, radius = 2)
+                    exactly(1, "death_growncat_black_child", Ds2Leaders.BOB_AT)
+                    // A second talk: the spec's spawn finds the kept one live, no second Bob.
+                    talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
+                    exactly(1, "death_growncat_black_child", Ds2Leaders.BOB_AT)
                 }
             }
-        )
+        ) {
+            world = this
+        }
+    }
 
     /** How many Karamjan key pieces [player] holds. */
     private fun karamPieces(player: org.rsmod.game.entity.Player): Int {
