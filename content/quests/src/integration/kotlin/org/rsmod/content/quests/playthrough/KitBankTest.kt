@@ -26,6 +26,9 @@ class KitBankTest {
         val kit = Ds2WreckPlaythroughTest.GEAR
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, BankBooth::class, BankOpenScript::class, BankInvScript::class) {
+                // The bank's worn-bonus panel reads the weapon's attack style (WeaponAttackStylesScript): the game's
+                // combat scripts, as in the world.
+                combat = true
                 with(bank) { stockBank() }
                 standAt(SEERS_BANK, teleport = true)
                 give("coins", COINS)

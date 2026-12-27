@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -60,6 +61,9 @@ internal class KitBank(
 
     /** The setup's one stocking, before stage 0: each item to its slot, in order, each printed as granted. */
     fun PlaythroughBuilder.stockBank() {
+        // The main tab's size, as the bank keeps it (BankTab.Main, bank_tab_main): its slots are the stock's, so a
+        // deposit of something new lands after them, not at slot 0.
+        setVarbit(MAIN_TAB_SIZE, stock.size)
         server("the bank stocked once, with ordinary supplies only") { player ->
             val bank = bankOf(player)
             check(bank.indices.all { bank[it] == null }) { "the bank isn't a new account's: it holds something already" }
@@ -126,6 +130,11 @@ internal class KitBank(
             }
         }
         locOp(booth, "Bank", near = near, radius = radius)
+        server("bank, $why: the booth opened the bank", keepModal = true) { player ->
+            check(player.ui.containsModal(interfaces.bank_main)) {
+                "bank, $why: $booth's Bank op opened no bank (modals ${player.ui.modals}); a script error is in the test's system-out (SCRIPT_ERROR)"
+            }
+        }
         click("bankmain:depositinv", why)
         click("bankmain:depositworn", why)
         // What went in: stock onto its own slots, quest items after the last slot, in deposit order.
@@ -191,6 +200,9 @@ internal class KitBank(
 
         /** bankside:items op 9: an item's extra op, Wear or Wield for gear (BankInvScript.clickBanksideExtraOp). */
         const val BANKSIDE_WEAR = 9
+
+        /** BankVarBits.tab_size_main. */
+        const val MAIN_TAB_SIZE = "bank_tab_main"
 
 
         /** Neighbouring entries of one obj as one (a stack carried in two slots deposits into one). */
