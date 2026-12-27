@@ -196,6 +196,9 @@ constructor(
 
     public fun fightOf(npc: Npc): Fight? = fights[npc]
 
+    /** He is out for someone (a dream, Dragon Slayer II's own fight): his fight runs and he is in the world. */
+    public fun isOut(): Boolean = fights.keys.any { it.isSlotAssigned }
+
     /** The collision flags of [tile] in the world he runs in (tests: the zones [places] made). */
     public fun flagsAt(tile: CoordGrid): Int = collision[tile.x, tile.z, tile.level]
 

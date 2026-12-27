@@ -75,8 +75,8 @@ constructor(
     public fun addTo(hooks: QuestSpecHooks) {
         with(hooks) {
             action("battle_cross", QuestSpecHooks.ClickedLoc) { cross(it) }
-            // [quest.leave_hooks]: a logout, login or death in the battle's squares at 180-199. A login on the grand
-            // ship's deck starts its fight again; a death ends it.
+            // [quest.leave_hooks]: a logout, login or death in the battle's squares at 180-201. A login on the grand
+            // ship's deck starts its fight again; a death ends it. At 200-201 Galvek's fight is lost (Ds2Finale).
             leave("battle_checkpoint") { player, moment ->
                 when (moment) {
                     QuestLeaveHooks.Moment.Login -> {
@@ -86,6 +86,7 @@ constructor(
                     QuestLeaveHooks.Moment.Logout -> checkpoint(player, moment, playerRegistry)
                     QuestLeaveHooks.Moment.Death -> endFight(player)
                 }
+                Ds2Finale.live?.leave(player, moment, playerRegistry)
             }
         }
         this.hooks = hooks

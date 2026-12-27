@@ -17,17 +17,18 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix", "voyage_ashore", "wreck_escape", "battle_checkpoint", "battle_cross"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix", "voyage_ashore", "wreck_escape", "battle_checkpoint", "battle_cross", "galvek_busy", "galvek_fight", "battle_ending"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
 # (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135). Aboard Brundt's ship
 # (170 -> 175), and the last repair's crash to the wreck (175 -> 180). The battle's kills and crossings (Ds2Battle: 180 ->
 # 181 -> 182 -> 183, the third ship left 183 -> 184, the grand ship's rope 184 -> 185).
-hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], "kotlin:ds2_diary" = ["81->85"] }
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], galvek_fight = [201], "kotlin:ds2_diary" = ["81->85"], "kotlin:ds2_galvek_lost" = ["201->200"] }
 # Off Brundt's ship as its sailor logs out, logs in (after a restart) or dies at 175: the ship freed, the player ashore.
 # Back on the wreck, its checkpoint, as a player in the battle's squares logs out or in at 180-184; from 185 on the
-# grand ship's deck (Ds2Battle).
-leave_hooks = { voyage_ashore = ["state=175"], battle_checkpoint = ["state in 180..199"] }
+# grand ship's deck (Ds2Battle); at 200-201 Galvek's fight is lost (201 -> 200, Ds2Finale). Galvek's fight started by Sir
+# Tiffy (200 -> 201); "End of the Battle" by Bob's grave at 205, again on each login there (battle_ending).
+leave_hooks = { voyage_ashore = ["state=175"], battle_checkpoint = ["state in 180..201"], battle_ending = ["state=205"] }
 # The grand ship's fights (v5 ext 11), each started by the battle's Kotlin (Ds2Battle) as the player comes on its deck at
 # that stage (the rope, Torfinn, a login there) and ended by leaving the deck any way (a death, an escape, a teleport):
 # Part III's four dragons at 185, the
@@ -1736,10 +1737,11 @@ then = ["hook:dining_locked"]
 # time, its crates, the four rounds of damage, the crash, freeing it on every way off): Ds2VoyageHooks (Ds2Voyage.kt).
 [[talk]]
 npcs = ["torfinn_no_travel", "torfinn_travel_rellekka", "torfinn_collect_rellekka"]
-wants = ["state in 170..199"]
+wants = ["state in 170..201"]
 
+# 200-201 (Galvek's fight): back to the grand ship's deck, refused while he is someone else's (Ds2Finale).
 [[talk.rules]]
-when = ["state in 170..199"]
+when = ["state in 170..201"]
 section = "Talking to Torfinn (2)"
 # "Yes please.": aboard (or to the wreck) after the player's own line, once the chat has ended.
 then = ["hook:voyage_go"]
@@ -1991,6 +1993,26 @@ npcs = ["ds2_battle_sir_tiffy_cashien"]
 when = ["state in 185..199", "at:1626,5711,1636,5732,2"]
 authored = { mood = "neutral", text = "Steady now! The dragons are coming for Varrock's ship. Escape if you must." }  # Authored (not Wiki).
 
+# Part V (Ds2Finale): at 200, after the second wave, "The Final Fight Begins" and Galvek's fight (201), on his live boss
+# script; refused while he is out for anyone else or another quester waits on the deck (one Galvek in the world).
+[[talk.rules]]
+when = ["state=201", "at:1626,5711,1636,5732,2"]
+authored = { mood = "neutral", text = "Show that dragon what for, old bean!" }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state=200", "at:1626,5711,1636,5732,2", "hook:galvek_busy"]
+authored = { mood = "neutral", text = "Someone else is fighting Galvek right now. Hold fast, old bean." }  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state=200", "at:1626,5711,1636,5732,2"]
+section = "The Final Fight Begins"
+then = ["hook:galvek_fight"]
+
+# On the deck after the quest (the dream's deck) and on the way to Alec.
+[[talk.rules]]
+when = ["state>=205"]
+authored = { mood = "neutral", text = "Good show, old bean! Varrock owes you a great deal." }  # Authored (not Wiki).
+
 [[talk.rules]]
 when = ["state in 180..182"]
 authored = { mood = "neutral", text = "What ho! That brutal green dragon needs seeing to, old bean." }  # Authored (not Wiki).
@@ -1999,12 +2021,17 @@ authored = { mood = "neutral", text = "What ho! That brutal green dragon needs s
 when = ["state in 183..199"]
 authored = { mood = "neutral", text = "Splendid! Now make for Varrock's grand ship, to the west." }  # Authored (not Wiki).
 
+[talk.speakers]
+"Zorgoth" = "zorgoth_fleet"
+"Sir Tiffy Cashien" = "ds2_battle_sir_tiffy_cashien"
+
+# His Escape on the grand ship's deck: through Galvek's fight too (200-201; the fight is lost, Ds2Finale).
 [[interact]]
 npc = "ds2_battle_sir_tiffy_cashien"
 op = "Escape"
 
 [[interact.rules]]
-when = ["state in 180..199"]
+when = ["state in 180..201"]
 then = ["hook:wreck_escape"]
 
 # Part II's crossings: the cache's debris and the ships' hulls and masts (Ds2Battle.kt's route). In water no tile
@@ -2287,6 +2314,15 @@ do = ["spawn:ds2_gs_rune"]
 npc = "ds2_rune_dragon"
 when = ["state in 195..199", "killed:ds2_gs_rune"]
 do = ["set_state:200"]
+
+# Part V: Galvek (his live boss spec, content/bosses galvek; Ds2Finale), killed in the quest's own fight (201; 200 if it
+# lands as the fight is lost). The quest moves on (205) and the player goes to Bob's grave in Burthorpe (Wiki "End of
+# the Battle": "The scene changes to Burthorpe"); "End of the Battle" plays there (Ds2Finale). A player dying in the same
+# tick respawns by the grave instead. Authored (not Wiki): the tile, two west of the grave.
+[[kills]]
+npc = "galvek_fire"
+when = ["state in 200..201"]
+do = ["set_state:205", "tele:2928,3556,0"]
 
 [rewards]
 # Wiki Rewards, the scroll's lines (as the quest's QuestDef had them).

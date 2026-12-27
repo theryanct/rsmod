@@ -577,7 +577,7 @@ class Ds2GrandShipTest {
                     val moves = checkNotNull(DeckWorld.live).moves
                     for (name in listOf(MITHRIL, ADAMANT)) kill(scope, player, listOf(next(scope, player, name)))
                     val rune = next(scope, player, RUNE)
-                    val spec = BossSpecLoader.loadQuestBosses().single { it.key == RUNE }
+                    val spec = BossSpecLoader.load(RUNE)
                     val bolts = spec.specials.flatMap { it.effects }.single { it.effect == "lasting_pool" }
                     moves.startMove(spec, rune, player, bolts)
                     var t = 0

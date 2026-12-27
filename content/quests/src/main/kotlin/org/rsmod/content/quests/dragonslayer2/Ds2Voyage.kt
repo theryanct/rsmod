@@ -169,6 +169,8 @@ constructor(
     /** Aboard at 170-175; back to the last checkpoint after: the wreck (180-184), Varrock's grand ship (185-199). */
     private suspend fun ProtectedAccess.go() {
         when {
+            // Part V (200-201): the deck, refused while Galvek is someone else's (Ds2Finale).
+            ds2 >= Ds2Finale.READY -> Ds2Finale.live?.run { toDeck() }
             ds2 >= Ds2Voyage.GRAND_SHIP -> {
                 telejump(Ds2Battle.GRAND_SHIP_DECK)
                 Ds2Battle.live?.startFight(player)
