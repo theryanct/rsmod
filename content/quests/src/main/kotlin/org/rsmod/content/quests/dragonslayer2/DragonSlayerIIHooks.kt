@@ -128,7 +128,6 @@ constructor(
             // Ava: the orb's making (125-129), and a lost locator orb again while the pieces are open and the Mort Myre
             // piece is lost too (at 135 with no dragon key: the orb is the only way back to its spot).
             predicate("ava_wants") { avaWants(it) }
-            predicate("pieces_open") { it.ds2PiecesOpen() }
             predicate("ghostspeak") { GaObjs.ghostspeak in it.worn || GaObjs.ghostspeak_enchanted in it.worn }
             // Camorra's key piece: the Shayzien Crypts.
             crypt.addTo(this)
