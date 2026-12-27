@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.player.stat.baseHitpointsLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
@@ -47,21 +49,32 @@ class StrictWalkGhostsAhoyRocksTest {
                 standAt(ROCKS_SIDE, teleport = true)
                 standAt(ISLAND_CHEST_SIDE)
                 expectNear(ISLAND_CHEST_SIDE, radius = 1)
+                // A fall is no hurt (Wiki: "falling on your face"): a new account's 10 HP walker crosses whatever it rolls.
+                server("no fall hurt the player") { player ->
+                    check(player.hitpoints == player.baseHitpointsLvl) { "the rocks hurt: ${player.hitpoints}/${player.baseHitpointsLvl}" }
+                }
             }
         )
     }
 
-    /** The rock the player stands on: a line, and no move. */
+    /**
+     * The rock the player stands on (as a jump leaves them: on the rock's own tile, which standAt won't teleport to, the
+     * rock blocking it): a line, and no move.
+     */
     @Test
     fun GameTestState.`jump-to on the rock stood on says so and moves nobody`() {
+        var world: org.rsmod.api.testing.scope.GameTestScope? = null
         runPlaythrough(
             playthrough(GHOSTS_AHOY, *SCRIPTS) {
-                standAt(FROM, teleport = true)
+                standAt(ROCKS_SIDE, teleport = true)
+                server("onto the rock, as a jump lands") { player -> with(checkNotNull(world)) { player.telejump(FROM) } }
                 locOp(ROCK, "Jump-To", near = FROM, radius = 0)
                 expectMessage(ON_THIS_ROCK)
                 expectNear(FROM, radius = 0)
             }
-        )
+        ) {
+            world = this
+        }
     }
 
     private companion object {

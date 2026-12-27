@@ -7,6 +7,21 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
+ * A loc_transports row's (op, label) as the loc shows it. The generator split Shortest Path's "Walk through Cave
+ * entrance 2903" at the first space, into op "Walk" + label "through Cave entrance", an op no loc has, so the walker
+ * never found Legends' cave exit (strict run 52144704428 step 142: no route out of the shaman's cave). A label that
+ * starts with one of [SP_OP_WORDS] gives that word back to the op. A rejoined op the loc still doesn't show is planned
+ * around (TRANSPORT_MISSING), as before.
+ */
+internal fun spOption(op: String, label: String): Pair<String, String> {
+    val word = label.substringBefore(' ')
+    return if (' ' in label && word in SP_OP_WORDS) "$op $word" to label.substringAfter(' ') else op to label
+}
+
+/** The generated rows' split-off second words (loc_transports.tsv: Walk through, Jump on/off, Climb up/down). */
+private val SP_OP_WORDS = setOf("through", "on", "off", "up", "down")
+
+/**
  * One way the strict walker can move other than walking: stand on [origin], use the real op, land
  * near [dest]. [cost] is in ticks, for the planner.
  */
@@ -139,7 +154,6 @@ internal class TransportGraph(
         for (p in rows) {
             if (p.size < 9) continue
             val id = p[0].toIntOrNull() ?: continue
-            val op = p[1]
             val n = p.subList(2, 8).map { it.toIntOrNull() }
             if (n.any { it == null }) continue
             val origin = CoordGrid(n[0]!!, n[1]!!, n[2]!!)
@@ -147,7 +161,7 @@ internal class TransportGraph(
             if (origin == dest) continue
             val skills = SKILL.findAll(p[8]).map { it.groupValues[1].toInt() to it.groupValues[2].lowercase() }.toList()
             val ticks = p.getOrNull(9)?.toIntOrNull() ?: 1
-            val label = p.getOrNull(10) ?: "loc"
+            val (op, label) = spOption(p[1], p.getOrNull(10) ?: "loc")
             out += TransportEdge.Loc(origin, dest, id, op, skills, ticks + OP_COST, label)
             // The Shantay gate's rows run north (out of the desert, free); going south takes a pass
             // (ShantayPass.kt). Plan the way back as the same rows reversed, gated on the pass; the

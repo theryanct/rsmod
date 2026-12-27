@@ -6,7 +6,6 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
-import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -28,7 +27,6 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.travel.ships.sailTo
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -45,7 +43,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   while the wind is low; each part is red, blue or yellow, rolled per player). The old cabin
  *   boy on the shipwreck trades it for his chest key.
  * - Three map scraps: the captain's office chest (chest key), the chest at the end of the rocky
- *   island's stepping rocks (Jump-To; falls hurt 1-3), and the lower-deck chest a giant lobster
+ *   island's stepping rocks (Jump-To; a fall: no move, no damage), and the lower-deck chest a giant lobster
  *   guards (it vanishes after two minutes). Use one on another to make the map.
  * - The ghost captain sails to Dragontooth Island for 25 ecto-tokens (500 for unlimited trips);
  *   the map's Follow walks paces from the X, and the book is dug up at 3803-3804, 3529-3530.
@@ -316,8 +314,10 @@ constructor(
         anim(GaSeqs.jump)
         delay(1)
         if (random.of(1, FALL_ODDS) == 1) {
+            // Wiki "Ghosts Ahoy": "It is possible to fail the jumps by falling on your face but you won't fall in the
+            // water." No damage is given there, so a fall hurts nobody (it was an authored 1-3 hit, which killed a 10 HP
+            // player on the rocks: focused run 52144698530). The odds and the line stay authored.
             mes("You slip and fall onto the rock!")
-            player.queueHit(delay = 0, type = HitType.Typeless, damage = random.of(1, 3))
             return
         }
         telejump(rock.coords)

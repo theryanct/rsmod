@@ -108,6 +108,29 @@ class TailOfTwoCatsPlaythroughTest {
             }
         )
 
+    /**
+     * Found, then a relog: Bob is back where he was found (Wiki quick guide: "Bob may be in the same location you
+     * previously found him"; "you may need to logout and login again to get him to reappear"), and talks again.
+     * Strict run 52144704428: a relog in his first chat left nobody there.
+     */
+    @Test
+    fun GameTestState.`a tail of two cats bob is where he was found after a relog`() =
+        runPlaythrough(
+            playthrough(TOTC, TailOfTwoCats::class) {
+                start()
+                give("deathrune", 5)
+                talk("death_woman_indoors1", at = HILD)
+                expectState(TailOfTwoCats.AMULET_ENCHANTED)
+                talk("death_growncat_black", at = TailOfTwoCats.BOB_SPOTS[0], scripted = true)
+                expectState(TailOfTwoCats.BOB_FOUND)
+                relog()
+                // The game's own spawn, not one the runner stages (a scripted talk stages him when he's missing).
+                expectNpc("death_growncat_black", TailOfTwoCats.BOB_SPOTS[0], radius = 2)
+                talk("death_growncat_black", at = TailOfTwoCats.BOB_SPOTS[0], scripted = true)
+                expectState(TailOfTwoCats.BOB_FOUND)
+            }
+        )
+
     /** Hild without the runes keeps the amulet; with them, the (e) goes back on. */
     @Test
     fun GameTestState.`a tail of two cats hild needs the runes`() =

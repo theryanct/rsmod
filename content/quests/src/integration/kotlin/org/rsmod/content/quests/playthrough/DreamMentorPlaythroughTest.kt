@@ -113,7 +113,7 @@ class DreamMentorPlaythroughTest {
         locOp("dream_cave_wall_entrance", "Crawl-through", near = CAVE_EXIT, radius = 2)
         expectState(DreamMentorHooks.LEFT_CAVE)
         standAt(BY_ONEIROMANCER, teleport = true)
-        talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Cyrisus."))
+        talk("lunar_oneiromancer", at = ONEIROMANCER, options = speakAbout("Dream Mentor") + "Cyrisus.")
         expectState(DreamMentorHooks.POTION) // Quest Helper 24: from filling the vial to the last fight
         expectCarrying("dream_vial_empty")
         // Any water source fills it (WaterSources): the sink in the Moonclan houses.
@@ -169,7 +169,7 @@ class DreamMentorPlaythroughTest {
             qpBefore = it.questPoints
         }
         standAt(BY_ONEIROMANCER, teleport = true)
-        talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Cyrisus."))
+        talk("lunar_oneiromancer", at = ONEIROMANCER, options = speakAbout("Dream Mentor") + "Cyrisus.")
         expectComplete()
         expectCarrying("dream_lantern")
         server("2 qp, 15,000 hitpoints + 10,000 magic xp (Wiki)") {
