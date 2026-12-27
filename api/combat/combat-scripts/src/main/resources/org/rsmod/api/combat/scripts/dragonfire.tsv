@@ -16,6 +16,12 @@ red_dragon2	chromatic
 red_dragon3	chromatic
 red_dragon4	chromatic
 red_dragon5	chromatic
+ds2_red_dragon	chromatic
+ds2_brut_green_dragon	chromatic
+ds2_green_dragon	chromatic
+ds2_blue_dragon	chromatic
+ds2_black_dragon	chromatic
+ds2_brut_red_dragon	chromatic
 black_dragon	chromatic
 black_dragon2	chromatic
 black_dragon3	chromatic
@@ -35,6 +41,11 @@ bronze_dragon	metallic
 bronze_dragon_strongholdcave	metallic
 iron_dragon	metallic
 iron_dragon_strongholdcave	metallic
+ds2_iron_dragon	metallic
+ds2_steel_dragon	metallic
+ds2_mithril_dragon	metallic
+ds2_adamant_dragon	metallic
+ds2_rune_dragon	metallic
 steel_dragon	metallic
 steel_dragon_strongholdcave	metallic
 brut_mithril_dragon	metallic

@@ -17,12 +17,16 @@ import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varns
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.npc.queueDeath
+import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
@@ -35,15 +39,18 @@ import org.rsmod.content.bosses.toolkit.BossAttackLimits
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.dragonslayer2.Ds2Battle
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.obj.Wearpos
@@ -508,6 +515,210 @@ class GalvekFightTest {
             println("GALVEK-SECOND at ${other.coords}; first player at ${player.coords}, in the dream ${script.inDream(player)}")
             check(!script.inDream(other) && other.coords.level == 0) { "the second player got in: ${other.coords}" }
             check(script.fightOf(npc) != null && script.inDream(player)) { "the first player's fight ended" }
+        }
+    }
+
+    /**
+     * The deck is Dragon Slayer II's battle's too (185-199): a player on it at the quest's stage is no part of the dream
+     * (specs/galvek.toml `refuse.outside`, Galvek.kt). Through one dream fight: he never takes them on; their Attack on
+     * him, from beside him, is refused with its line; their spell on him with no target queues a 0, and the dreamer's
+     * Attack the tick after lands (no "Someone else is fighting that."); one while he fights the dreamer is refused; his bomb on their tile, his traps beside them (and going off at his phase change) and his wave
+     * over them hit them never, and they set off no trap; their relog keeps them on the deck; the dreamer's leaving ends
+     * his fight with them still there, and the pool lets the dreamer in again (not "already out").
+     */
+    @Test
+    fun GameTestState.`a quester on the deck is no part of the dream and keeps out of his fight`() {
+        val quest = cacheTypes.varbits.values.first { it.internalName == QUEST }
+        val windStrike = cacheTypes.components.values.first { it.internalName == WIND_STRIKE }
+        dream("a quester on the deck through a dream fight") { scope, player, npc, script ->
+            var quester = scope.registerPlayer(QUESTER_AT, uuid = OTHER_UUID)
+            // A real base: a held 250 over a base of 1 is a headbar fill past 255.
+            with(scope) { quester.setBaseLevel(stats.hitpoints, QUESTER_BASE_HP) }
+            VarPlayerIntMapSetter.set(quester, quest, QUESTER_STAGE)
+            check(!script.inDream(quester) && script.inDream(player)) { "in the dream: quester ${script.inDream(quester)}, dreamer ${script.inDream(player)}" }
+            val onQuester = ArrayList<Int>()
+            // After their relog: a login on the deck at 185 starts their own grand ship fight (Ds2Battle.startFight), and
+            // its dragons' hits are theirs, not his: only his count, the others are told by name.
+            var relogged = false
+            var him = npc
+            val othersOnQuester = ArrayList<String>()
+            val onHim = ArrayList<Int>()
+            val fromDreamer = ArrayList<Int>()
+            var takenOn = 0
+            fun watch() {
+                if ((npc.interaction as? InteractionPlayer)?.target === quester) takenOn++
+            }
+            fun tick(n: Int = 1) =
+                repeat(n) {
+                    with(scope) {
+                        player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                        quester.setCurrentLevel(stats.hitpoints, HELD_HP)
+                    }
+                    scope.advance()
+                    watch()
+                }
+            val previous = CombatHooks.listener
+            CombatHooks.listener =
+                Heard(previous) { target, hit ->
+                    if (target === quester) {
+                        val fromHim = hit.isFromNpc && hit.hitmark.npcSlot == him.slotId
+                        if (!relogged || fromHim) {
+                            onQuester += hit.damage
+                        } else {
+                            val slot = if (hit.isFromNpc) hit.hitmark.npcSlot else -1
+                            val from = Ds2Battle.live?.grandShipDragons()?.firstOrNull { it.slotId == slot }?.type?.internalName
+                            othersOnQuester += "${from ?: if (hit.isFromNpc) "npc slot $slot" else "no npc"} ${hit.damage}"
+                        }
+                    }
+                    if (target === npc && hit.isFromPlayer) {
+                        val from = hit.resolvePlayerSource(scope.players)
+                        if (from === quester) onHim += hit.damage
+                        if (from === player) fromDreamer += hit.damage
+                    }
+                }
+            var t: Int
+            try {
+                // Their Attack on him from beside him: refused with its line, no hit queued. One click; each tick's
+                // messages are read in that tick (the scope clears them as the next tick starts).
+                with(scope) { quester.placeAt(BOW_FRONT) }
+                fun told(line: String, who: Player) = runCatching { scope.assertMessagesSent(line, player = who) }.isSuccess
+                with(scope) { quester.opNpc2(npc) }
+                t = 0
+                var refused = false
+                while (!refused && t++ < SPEED * 2) {
+                    tick()
+                    refused = told(GalvekScript.OUTSIDE_LINE, quester)
+                    println(
+                        "GALVEK-QUESTER Attack tick $t: answered $refused; quester at ${quester.coords} delayed " +
+                            "${quester.isDelayed}; he at ${npc.coords} delayed ${npc.isDelayed} targetable ${npc.isTargetable}"
+                    )
+                }
+                check(refused) { "the quester's Attack beside him wasn't refused in ${SPEED * 2} ticks" }
+                check(onHim.isEmpty()) { "the quester's Attack queued hits on him: $onHim" }
+                // Their spell on him while he has no target (the dreamer within reach of him, not hunted), with every
+                // roll pinned to 1: it hits for 1 unless his hit hook takes it. It lands 0, he is the dreamer's again
+                // at once (the hook's claim, before his own tick), and the dreamer's Attack lands inside the 8 ticks
+                // the hit would otherwise have kept them off him for ("Someone else is fighting that.").
+                quester.inv[0] = InvObj(scope.objTypes.values.first { it.internalName == "airrune" }, RUNES)
+                quester.inv[1] = InvObj(scope.objTypes.values.first { it.internalName == "mindrune" }, RUNES)
+                with(scope) { quester.setCurrentLevel(stats.magic, MAX_LEVEL) }
+                player.setFeature(Feature.MonsterAggression, false)
+                with(scope) { player.placeAt(DREAMER_NEAR) }
+                npc.resetMode()
+                // Past any lock his own fight left, so the cast isn't refused for that.
+                tick(CLAIM_LOCK_TICKS + 1)
+                check(npc.interaction == null) { "he still has a target: ${npc.interaction}" }
+                var lastAttacker: PlayerUid? = null
+                try {
+                    repeat(ROLL_PINS) { scope.random.next = HIT_ROLL }
+                    with(scope) { quester.castOnNpc(npc, windStrike) }
+                    t = 0
+                    while (onHim.isEmpty() && t++ < SPEED * 2) {
+                        scope.advance()
+                        watch()
+                    }
+                    lastAttacker = npc.lastAttacker
+                } finally {
+                    scope.random.clearQueued()
+                }
+                println("GALVEK-QUESTER the quester's spell, him with no target: hits on him $onHim in $t ticks; his last attacker the dreamer ${lastAttacker == player.uid}")
+                check(onHim == listOf(0)) { "the quester's pinned spell on him with no target: hits $onHim" }
+                check(lastAttacker == player.uid) { "his last attacker after the quester's hit: $lastAttacker, not the dreamer" }
+                with(scope) { clickAttack(npc) }
+                t = 0
+                var shut = false
+                while (fromDreamer.isEmpty() && t++ < CLAIM_LOCK_TICKS) {
+                    tick()
+                    shut = shut || told(SOMEONE_ELSE, player)
+                }
+                println("GALVEK-QUESTER the dreamer's Attack the tick after: hits $fromDreamer in $t ticks, refused $shut")
+                check(!shut) { "the dreamer was told \"$SOMEONE_ELSE\" after the quester's spell" }
+                check(fromDreamer.isNotEmpty()) { "the dreamer's Attack after the spell landed nothing in $CLAIM_LOCK_TICKS ticks" }
+                player.setFeature(Feature.MonsterAggression, true)
+                // Their spell on him while he fights the dreamer: refused with the game's line, nothing queued.
+                val before = onHim.size
+                with(scope) { quester.castOnNpc(npc, windStrike) }
+                t = 0
+                refused = false
+                while (!refused && t++ < SPEED * 2) {
+                    tick()
+                    refused = told(SOMEONE_ELSE, quester)
+                }
+                println("GALVEK-QUESTER the quester's spell, him fighting the dreamer: refused $refused, hits on him ${onHim.drop(before)}")
+                check(refused) { "the quester's spell on him in his fight wasn't refused in ${SPEED * 2} ticks" }
+                check(onHim.size == before) { "the quester's spell on him in his fight queued ${onHim.drop(before)}" }
+                // His bomb at the dreamer, the quester on its tile as it lands.
+                val f = forced(scope, npc, script, "bomb") { it.bombs.isNotEmpty() }
+                val at = f.bombs.last().second
+                with(scope) { quester.placeAt(at) }
+                t = 0
+                while (f.bombs.isNotEmpty() && t++ < WAIT_TICKS) tick()
+                tick(2)
+                println("GALVEK-QUESTER bomb at ${at.x},${at.z}, quester at ${quester.coords.x},${quester.coords.z}: hits on them $onQuester")
+                // His traps, the dreamer at the landing, far from every one; the quester steps beside one once armed.
+                walkTo(scope, player, LANDING)
+                with(scope) { quester.placeAt(QUESTER_AT) }
+                forced(scope, npc, script, "traps") { it.trapsSet > 0 }
+                tick(GalvekScript.TRAP_WARN_TICKS + 1)
+                val goneOff = f.trapsGoneOff
+                with(scope) { quester.placeAt(BESIDE_TRAP) }
+                tick(TRAP_OUT_TICKS)
+                println("GALVEK-QUESTER beside the trap at ${quester.coords.x},${quester.coords.z}: gone off ${f.trapsGoneOff - goneOff}, hits on them $onQuester")
+                check(f.trapsGoneOff == goneOff) { "the quester set off ${f.trapsGoneOff - goneOff} traps" }
+                // Phase 3 (his traps go off as phase 1 ends, the quester still beside one), then his wave over them.
+                npc.hitpoints = npc.baseHitpointsLvl * WATER_PERCENT / 100
+                forced(scope, npc, script, "tsunami_south") { waves(scope).isNotEmpty() }
+                val column = waves(scope).first().coords.x
+                with(scope) { quester.placeAt(CoordGrid(column, FAR_Z, DECK_LEVEL)) }
+                tick(WAVE_TICKS)
+                println("GALVEK-QUESTER the wave's column $column, phase ${f.phase + 1}: hits on them $onQuester, taken on $takenOn")
+                // Their relog on the deck: still on the deck, not by the pool.
+                check(onQuester.isEmpty()) { "hits on the quester before their relog: $onQuester" }
+                relogged = true
+                quester = scope.relog(quester)
+                println("GALVEK-QUESTER relogged at ${quester.coords}, base hitpoints ${quester.baseHitpointsLvl}")
+                // Its base again, whatever the save kept: the held hitpoints go on over it.
+                with(scope) { quester.setBaseLevel(stats.hitpoints, QUESTER_BASE_HP) }
+                check(quester.coords.level == DECK_LEVEL && quester.coords.x in GalvekScript.DECK_X && quester.coords.z in GalvekScript.DECK_Z) {
+                    "the quester's relog took them to ${quester.coords}"
+                }
+                // The dreamer leaves (a relog: by the pool); his fight ends with the quester still on the deck.
+                val back = scope.relog(player)
+                tick(2)
+                println("GALVEK-QUESTER dreamer out at ${back.coords}; he out ${npc.isSlotAssigned}, quester at ${quester.coords}")
+                check(!npc.isSlotAssigned && script.fightOf(npc) == null) { "his fight goes on with only the quester on the deck" }
+                check(back.coords.level == 0 && quester.coords.level == DECK_LEVEL) { "dreamer at ${back.coords}, quester at ${quester.coords}" }
+                // The pool opens again.
+                val pool = checkNotNull(scope.findLocs(POOL_AT).firstOrNull { it.coords == POOL_AT && scope.locTypes[it].internalName == POOL_LOC }) { "no pool" }
+                val type = scope.locTypes[pool]
+                val bound = BoundLocInfo(pool, type)
+                with(scope) {
+                    when (type.op.indexOfFirst { it.equals("Reminisce", ignoreCase = true) }) {
+                        0 -> back.opLoc1(bound)
+                        1 -> back.opLoc2(bound)
+                        2 -> back.opLoc3(bound)
+                        3 -> back.opLoc4(bound)
+                        4 -> back.opLoc5(bound)
+                        else -> error("no Reminisce on the pool: ${type.op.toList()}")
+                    }
+                }
+                t = 0
+                while (back.coords.level != DECK_LEVEL && t++ < WAIT_TICKS) scope.advance()
+                val again = galvek(scope)
+                him = again
+                println("GALVEK-QUESTER the dreamer in again at ${back.coords}; his fight ${script.fightOf(again) != null}")
+                println("GALVEK-QUESTER after the relog, hits on the quester not his: $othersOnQuester")
+                check(back.coords.chebyshevDistance(LANDING) <= 1 && script.fightOf(again) != null) { "the pool didn't let the dreamer in again: at ${back.coords}" }
+            } finally {
+                CombatHooks.listener = previous
+                // Their own grand ship fight, which their relog started, ends here.
+                Ds2Battle.live?.endFight(quester)
+            }
+            check(onQuester.isEmpty()) { "hits on the quester: $onQuester" }
+            // Every other hit after the relog is from their own grand ship fight's dragons: an unnamed one may be his.
+            check(othersOnQuester.all { it.startsWith("ds2_") }) { "hits on the quester from no dragon of theirs: $othersOnQuester" }
+            check(onHim.all { it == 0 }) { "the quester's hits on him: $onHim" }
+            check(takenOn == 0) { "he took the quester on for $takenOn ticks" }
         }
     }
 
@@ -1452,6 +1663,9 @@ class GalvekFightTest {
         }
     }
 
+    /** His last attacker as the game keeps it (the varn single combat and lastAttackingPlayerUid read). */
+    private val Npc.lastAttacker: PlayerUid? by typePlayerUidVarn(varns.aggressive_player)
+
     private object ShownNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
     }
@@ -1557,6 +1771,22 @@ class GalvekFightTest {
         /** specs/galvek.toml [arena] safe_logout. */
         val SAFE_LOGOUT = CoordGrid(2465, 2846, 0)
         const val OTHER_UUID = 777L
+        /** A deck tile by the landing; Dragon Slayer II's grand ship stage (185, its battle on this deck). */
+        val QUESTER_AT = CoordGrid(1631, 5713, 2)
+        const val QUESTER_STAGE = 185
+        const val QUESTER_BASE_HP = 99
+        const val WIND_STRIKE = "magic_spellbook:wind_strike"
+        /** The game's single-combat refusal (PvNCombatScript), for a hit on him it no longer counts. */
+        const val SOMEONE_ELSE = "Someone else is fighting that."
+        /** How long an npc's last hit keeps others off it in single combat (the engine's active-combat delay). */
+        const val CLAIM_LOCK_TICKS = 8
+        /** Every roll of the quester's cast pinned to this: the accuracy roll under any chance, 1 damage. */
+        const val HIT_ROLL = 1
+        const val ROLL_PINS = 32
+        const val MAX_LEVEL = 99
+        /** The dreamer within 7 tiles of him in phase 1, on the line between his traps: an Attack is at once. */
+        val DREAMER_NEAR = CoordGrid(1631, 5727, 2)
+        const val RUNES = 100
         /** A hit on the player this big goes into the fight's story, the last few of them. */
         const val BIG_HIT = 20
         const val BIG_HITS_SHOWN = 8

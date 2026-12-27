@@ -1,0 +1,74 @@
+# Dragon Slayer II's brutal red dragon, the first wave's last on Varrock's grand ship. Format: SCHEMA.md ("Quest bosses").
+# [wiki]/[cache] keys are importer-owned. The quest's part is in content/quests: the spec's [[spawns]] ds2_gs_brutal_red
+# (owner_only), its kill and the wave (dragon_slayer_ii.toml, Ds2Battle.kt); it starts itself (starts_itself).
+# Wiki "Dragon Slayer II" (:555-561, :584): melee and magic, dragonfire, "Stay out of melee range, use Protect from
+# Magic"; only the black dragon approaches. Wiki "Brutal red dragon" (its Infobox lists 8087, the quest's; :13, :26-27):
+# 22 melee and magic, 50 dragonfire, every 4 ticks; immune to poison and venom.
+# His reach from afar: api/combat npc_hybrid.tsv (10, the deck: ours). Authored (not Wiki): the weights (beside the
+# player melee, magic and fire alike; from afar magic and fire alike), and the spell's look (the game's default).
+key = "ds2_brutal_red_dragon"
+quest_boss = true
+starts_itself = true
+display = "Brutal red dragon"
+wiki_page = "Brutal_red_dragon"
+
+[npc]
+main = "ds2_brut_red_dragon"
+size = 4
+respawn_ticks = 30
+aggressive = true
+
+[stats.normal]
+hitpoints = 285
+attack = 310
+strength = 210
+defence = 198
+magic = 250
+ranged = 0
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 70
+def_crush = 70
+def_magic = 60
+def_light = 50
+def_standard = 50
+def_heavy = 10
+immune_poison = true
+immune_venom = true
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 22
+range = 1
+speed = 4
+weight = 1
+distance = "near"
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 22
+range = 10
+speed = 4
+weight = 1
+
+[[attacks]]
+name = "fire"
+style = "dragonfire"
+max_hit = 50
+range = 10
+speed = 4
+weight = 1
+special = "fire"
+
+[[specials]]
+name = "fire"
+trigger = { passive = true }
+immediate = true
+
+[[specials.effects]]
+effect = "dragonfire"

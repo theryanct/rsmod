@@ -25,6 +25,7 @@ import org.rsmod.api.player.freeze.stun
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stat.statSub
@@ -594,7 +595,33 @@ constructor(
         happens(spec, special, npc)
         animNamed(npc, attack.anim)
         special.telegraphText?.let { npc.say(it) }
-        for (effect in special.effects) apply(effect, npc, target, damage = 0, attack)
+        val heals = healsByHits(special)
+        for (effect in special.effects) {
+            when {
+                heals && effect.effect == "heal_by_damage" -> Unit
+                heals && effect.effect == "hits" -> healingHits(npc, target, attack, effect.params)
+                else -> apply(effect, npc, target, damage = 0, attack)
+            }
+        }
+    }
+
+    /** `heal_by_damage` in an immediate special: he heals by what its hits dealt, each as it lands. */
+    private fun healsByHits(special: SpecSpecial): Boolean = special.effects.any { it.effect == "heal_by_damage" }
+
+    private fun healingHits(npc: Npc, target: Player, attack: SpecAttack, params: Map<String, Any?>) {
+        for ((dealt, delay) in hits(npc, target, attack, params)) healAsItLands(npc, dealt, delay)
+    }
+
+    /**
+     * Heals [npc] by [dealt] (a hit as queued: after the protection prayer and the player's hitpoints) as it lands,
+     * [delay] ticks on, unless he is dead or gone by then. A 0 heals nothing.
+     */
+    private fun healAsItLands(npc: Npc, dealt: Int, delay: Int) {
+        if (dealt <= 0) return
+        queues.add(maxOf(1, delay)) {
+            if (!npc.isSlotAssigned || npc.hitpoints <= 0) return@add
+            npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + BossSolo.heal(npc, dealt))
+        }
     }
 
     /** His `every_ticks` specials, on each tick of his timer: only while he fights a player he stands next to. */
@@ -668,7 +695,7 @@ constructor(
             "player_teleport" -> playerTeleport(npc, target, p)
             "knockback" -> knockback(npc, target, p)
             "unequip" -> unequip(target, p)
-            "hits" -> hits(npc, target, checkNotNull(attack), p)
+            "hits" -> { hits(npc, target, checkNotNull(attack), p) }
             // The attack's own projectile and anim, if it names them (Vorkath's three fires); else the dragon's.
             "dragonfire" -> dragonfire.breathe(npc, target, attack?.projectile?.let(::spot), attack?.anim?.let(::seq), p["family"] as? String)
             "hook" -> runHook(p["name"] as String, npc, target)
@@ -686,7 +713,7 @@ constructor(
      * itself, by the npc's accuracy for the hit's style. With `as_attack` the player defends and each hit is told to
      * everyone who follows attacks, as a plain attack's is, but with what prayer left of it.
      */
-    private fun hits(npc: Npc, target: Player, attack: SpecAttack, p: Map<String, Any?>) {
+    private fun hits(npc: Npc, target: Player, attack: SpecAttack, p: Map<String, Any?>): List<Pair<Int, Int>> {
         val flight =
             attack.projectile?.let {
                 val path = if (attack.style == "ranged") projanims.arrow else projanims.magic_spell
@@ -706,6 +733,8 @@ constructor(
                 val damage =
                     when {
                         !landed -> 0
+                        // `current_hp_percent`: that share of the player's hitpoints now, no roll (Blood Forfeit).
+                        hit.currentHpPercent != null -> target.hitpoints * hit.currentHpPercent / 100
                         hit.alwaysMax -> hit.maxHit
                         else -> {
                             val max = if (hit.type == HitType.Ranged) TrollRocks.maxHit(npc.type.internalName.orEmpty(), target, hit.maxHit) else hit.maxHit
@@ -715,7 +744,10 @@ constructor(
                     }
                 Triple(hit, landed, damage)
             }
+        // `self_cost_percent`: he gives up that share of his own hitpoints as he throws them, never his last one.
+        (p["self_cost_percent"] as? Number)?.toInt()?.let { pct -> npc.hitpoints = maxOf(1, npc.hitpoints - npc.hitpoints * pct / 100) }
         val asAttack = p["as_attack"] == true
+        val sentHits = ArrayList<Pair<Int, Int>>()
         for ((hit, landed, damage) in rolled) {
             val delay = hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay)
             // `prayer_at_landing`: the player's prayer is judged as it lands, not as it is thrown (a hit is judged as it
@@ -765,9 +797,11 @@ constructor(
                 continue
             }
             val sent = target.queueHit(npc, delay, hit.type, damage, modifier = hit.modifier)
+            sentHits += sent.damage to delay
             if (asAttack) eventBus.publish(NpcAttackHitEvent(npc, target, hit.type, sent.damage, landed))
         }
         if (asAttack) target.combatPlayDefendAnim(types.objs)
+        return sentHits
     }
 
     /**
@@ -775,7 +809,11 @@ constructor(
      * only (a made-up spec, without a fight): boot never calls it.
      */
     public fun runHits(npc: Npc, target: Player, attack: SpecAttack, special: SpecSpecial) {
-        for (effect in special.effects) if (effect.effect == "hits") hits(npc, target, attack, effect.params)
+        val heals = healsByHits(special)
+        for (effect in special.effects) {
+            if (effect.effect != "hits") continue
+            if (heals) healingHits(npc, target, attack, effect.params) else hits(npc, target, attack, effect.params)
+        }
     }
 
     /** [npc] can't see [target]: no line of sight from the player's tile to his footprint (another level: hidden). */

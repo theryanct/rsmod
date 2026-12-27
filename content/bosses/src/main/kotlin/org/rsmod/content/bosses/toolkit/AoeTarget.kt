@@ -12,6 +12,9 @@ import org.rsmod.map.CoordGrid
  * - `split = { count, land_ticks }`: the first thing (the one on the player's tile) throws `count` more from where it
  *   landed, onto tiles within `spread` none of the first ones hit, landing `land_ticks` later ("This book will burst
  *   into two additional books which also explode on impact after another delay").
+ * - `immune_damage = [lo, hi]`: a player immune to poison (antipoison, a serpentine helm) takes this instead of
+ *   `damage` (Wiki "Adamant dragon": the poison bomb's 14-25 "can be reduced to 4-8 by being under the effect of any
+ *   poison protection"). It poisons nobody.
  * - `lands_after_death = true`: they land even if he died meanwhile ("The attack will deal damage on impact even if
  *   the archaeologist dies before the books explode"). Without it nothing lands once he is dead (Vet'ion's lightning
  *   must not strike as his second form rises).
@@ -21,7 +24,8 @@ public object AoeTarget {
     public const val EDGE_DAMAGE: String = "edge_damage"
     public const val SPLIT: String = "split"
     public const val LANDS_AFTER_DEATH: String = "lands_after_death"
-    public val KEYS: Set<String> = setOf(DISTINCT, EDGE_DAMAGE, SPLIT, LANDS_AFTER_DEATH)
+    public const val IMMUNE_DAMAGE: String = "immune_damage"
+    public val KEYS: Set<String> = setOf(DISTINCT, EDGE_DAMAGE, SPLIT, LANDS_AFTER_DEATH, IMMUNE_DAMAGE)
 
     /**
      * `distinct` landings: [count] tiles, the first [from] itself when [onFrom], the rest picked among the tiles within
@@ -94,6 +98,10 @@ public object AoeTarget {
             }
         }
         if (LANDS_AFTER_DEATH in params && params[LANDS_AFTER_DEATH] !is Boolean) problems += "lands_after_death is true or false"
+        if (IMMUNE_DAMAGE in params) {
+            if (range(params[IMMUNE_DAMAGE]) == null) problems += "immune_damage is [lo, hi]"
+            if ("damage_percent" in params) problems += "immune_damage can't go with damage_percent"
+        }
         return problems
     }
 
