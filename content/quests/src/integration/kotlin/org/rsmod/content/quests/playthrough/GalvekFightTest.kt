@@ -1421,6 +1421,9 @@ class GalvekFightTest {
         private var phaseSince = 0
         private var bombsSeen = 0
         private var bombSteps = 0
+        /** The bombs falling at the last tick, and the player's tile then: his tick lands them before the player moves. */
+        private var falling: List<Pair<Int, CoordGrid>> = emptyList()
+        private var lastTile: CoordGrid? = null
         private var waveRuns = 0
         private var rockSteps = 0
         private var lineSteps = 0
@@ -1526,6 +1529,12 @@ class GalvekFightTest {
             val p = scope.player
             ticks++
             lastTrapHits = f.trapHits
+            // A bomb that landed since the last tick: the player was off its tile as it landed (his tick, before theirs).
+            for ((_, at) in falling.filter { it !in f.bombs }) {
+                check(lastTile != at) { "a bomb landed on the player at $at; ${story()}" }
+            }
+            falling = f.bombs.toList()
+            lastTile = p.coords
             val percent = boss.hitpoints * 100 / boss.baseHitpointsLvl.coerceAtLeast(1)
             // A long silence of his: what both stood where, his interaction and delays, once per silence.
             val lastAttack = attacks.lastOrNull() ?: 0

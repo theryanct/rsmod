@@ -6,16 +6,18 @@ import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.map.CoordGrid
 
 /**
  * What a fight's test player died of, for the failure only: the hits queued on [player] (the tick they land, damage, type,
- * source, health after) and the eat or drink clicks (what, health, whether anything took the click, the dose or bite gone
+ * source, the player's tile as it was queued and as it landed, health after) and the eat or drink clicks (what, health, whether anything took the click, the dose or bite gone
  * and the health a tick on). [install] chains onto [CombatHooks.listener]; [uninstall] puts the one before back. It
  * changes nothing in the fight: a passing fight never reads it.
  */
 internal class DeathTrace(private val player: Player) {
-    private class Landed(val queued: Int, val lands: Int, val damage: Int, val type: String, val source: String) {
+    private class Landed(val queued: Int, val lands: Int, val damage: Int, val type: String, val source: String, val queuedOn: CoordGrid) {
         var after: Int? = null
+        var on: CoordGrid? = null
     }
 
     private class Attempt(val tick: Int, val what: String, val hp: Int, val handled: Boolean, val held: Int, val count: () -> Int) {
@@ -36,7 +38,7 @@ internal class DeathTrace(private val player: Player) {
                 previous?.hitQueued(target, hit, delay)
                 if (target !== player) return
                 val source = if (hit.isFromPlayer) "a player" else if (hit.isFromNpc) lastSource else "no source"
-                remember(hits, Landed(tick, tick + delay, hit.damage, hit.type.toString(), source), HITS_KEPT)
+                remember(hits, Landed(tick, tick + delay, hit.damage, hit.type.toString(), source, player.coords), HITS_KEPT)
             }
 
             override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {
@@ -74,7 +76,11 @@ internal class DeathTrace(private val player: Player) {
     /** One tick over: health for the hits that landed on it and the clicks of the tick before. */
     fun ticked() {
         val hp = player.hitpoints
-        for (hit in hits) if (hit.after == null && hit.lands <= tick) hit.after = hp
+        for (hit in hits) {
+            if (hit.after != null || hit.lands > tick) continue
+            hit.after = hp
+            hit.on = player.coords
+        }
         for (attempt in attempts) {
             if (attempt.hpAfter != null || attempt.tick >= tick) continue
             attempt.hpAfter = hp
@@ -90,7 +96,7 @@ internal class DeathTrace(private val player: Player) {
 
     override fun toString(): String {
         val shown = hits.toList().takeLast(HITS_SHOWN).joinToString("; ") {
-            "t${it.lands} ${it.damage} ${it.type} from ${it.source} (queued t${it.queued}), health after ${it.after ?: "?"}"
+            "t${it.lands} ${it.damage} ${it.type} from ${it.source} (queued t${it.queued} on ${tile(it.queuedOn)}), on ${it.on?.let(::tile) ?: "?"}, health after ${it.after ?: "?"}"
         }
         val clicks = attempts.toList().takeLast(ATTEMPTS_SHOWN).joinToString("; ") {
             "t${it.tick} ${it.what} at ${it.hp} health: ${if (it.handled) "taken" else "nothing took it"}, " +
@@ -98,6 +104,8 @@ internal class DeathTrace(private val player: Player) {
         }
         return "last hits [${shown.ifEmpty { "none" }}]; last eat/drink clicks [${clicks.ifEmpty { "none" }}]"
     }
+
+    private fun tile(t: CoordGrid): String = "${t.x},${t.z}"
 
     private fun name(entity: PathingEntity): String = if (entity is Npc) entity.type.internalName else "a player"
 

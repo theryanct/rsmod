@@ -19,6 +19,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Battle
 import org.rsmod.content.quests.dragonslayer2.Ds2Finale
 import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
+import org.rsmod.content.quests.framework.blocks.QuestHazards
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.util.CombatHooks
@@ -56,6 +57,7 @@ class Ds2GrandShipPlaythroughTest {
         PlaythroughMode.strict = true
         check(StrictProblems.install()) { "script errors can't be noticed" }
         var world: GameTestScope? = null
+        val deck = GalvekFightTest.fill(checkNotNull(realCollision()) { "no real collision loaded" }, GalvekFightTest.LANDING)
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
                 combat = true
@@ -68,11 +70,11 @@ class Ds2GrandShipPlaythroughTest {
                 }
                 expectState(Ds2Battle.WAVE_ONE)
                 timedRun("the first wave: a relog mid-wave is a leave") {
-                    for (dragon in WAVE_ONE) fight(dragon)
+                    server("the first wave, off each fireball's tile") { _ -> fightWave(checkNotNull(world), deck, WAVE_ONE, Ds2Battle.WAVE_TWO) }
                 }
                 expectState(Ds2Battle.WAVE_TWO)
                 timedRun("the second wave: a relog mid-wave is a leave") {
-                    for (dragon in WAVE_TWO) fight(dragon)
+                    server("the second wave, off each fireball's tile") { _ -> fightWave(checkNotNull(world), deck, WAVE_TWO, Ds2Finale.READY) }
                 }
                 expectState(Ds2Finale.READY)
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = DECK_RADIUS)
@@ -107,11 +109,96 @@ class Ds2GrandShipPlaythroughTest {
             println("DS2-CHAPTER part iii: ${target.type.internalName} at ${target.coords} (${if (on != null) "on the player" else "nearest"})")
             fight.fight(target, maxTicks = DRAGON_TICKS)
         }
-        println("DS2-CHAPTER part iii's four: ${fight.result}")
+        println("DS2-CHAPTER part iii's four: ${fight.result}; ${foodLeft(scope)} ${Ds2WreckPlaythroughTest.FOOD} left")
         // A fight ends as the last one's health reaches 0; its kill (the stage, the black dragon) comes with its death a
         // few ticks on, and a server step doesn't tick by itself.
         var t = 0
         while (player.questState(DRAGON_SLAYER_II) != Ds2Battle.WAVE_ONE && t++ < KILL_TICKS) scope.advance()
+    }
+
+    /**
+     * A wave (Wiki Part IV: one dragon at a time, each kill sends the next) as a player fights it: Attack on each dragon as
+     * it comes, by [RealFight] (food never refilled), and Galvek's fireballs from 190 (dragon_slayer_ii.toml's
+     * galvek_fireball: a shadow on the tile for 4 ticks, 115 on it and 57 beside it) stepped off by a move click, two
+     * tiles off its tile on the deck, then Attack again ([Fireballs]); between two dragons too. Until the stage is [next].
+     */
+    private fun fightWave(scope: GameTestScope, deck: Set<CoordGrid>, wave: List<String>, next: Int) {
+        val player = scope.player
+        val fireballs = Fireballs(scope, deck)
+        val fight = RealFight(scope, food = Ds2WreckPlaythroughTest.FOOD, react = { fireballs.react() }) {
+            "WAVE ${player.coords}; ${fireballs.story()}"
+        }
+        for (name in wave) {
+            var t = 0
+            var dragon = deckDragons(scope).firstOrNull { it.type.internalName == name }
+            while (dragon == null && t++ < KILL_TICKS) {
+                fireballs.react()
+                scope.advance()
+                dragon = deckDragons(scope).firstOrNull { it.type.internalName == name }
+            }
+            checkNotNull(dragon) { "no $name on the deck in $KILL_TICKS ticks; ${fireballs.story()}" }
+            println("DS2-CHAPTER wave: $name at ${dragon.coords}")
+            fight.fight(dragon, maxTicks = DRAGON_TICKS)
+        }
+        var t = 0
+        while (player.questState(DRAGON_SLAYER_II) != next && t++ < KILL_TICKS) {
+            fireballs.react()
+            scope.advance()
+        }
+        println("DS2-CHAPTER wave ${wave.first()}..: ${fight.result}; ${fireballs.story()}; ${foodLeft(scope)} ${Ds2WreckPlaythroughTest.FOOD} left")
+    }
+
+    private fun foodLeft(scope: GameTestScope): Int =
+        with(scope) { player.count(firstObjType { it.internalName == Ds2WreckPlaythroughTest.FOOD }) }
+
+    /**
+     * Galvek's fireballs as a player meets them (QuestHazards, the spec's galvek_fireball): while one falls within a tile of
+     * the player, a move click to the nearest deck tile two off every falling one, no other click until there; and the
+     * check that none landed on the player's tile (the hazard lands in the world's tick, before the player moves).
+     */
+    private class Fireballs(private val scope: GameTestScope, private val deck: Set<CoordGrid>) {
+        private var steps = 0
+        private var dodged = 0
+        private var stuck = 0
+        private var stepTo: CoordGrid? = null
+        private var stepTicks = 0
+        private var falling: List<CoordGrid> = emptyList()
+        private var lastTile: CoordGrid? = null
+
+        fun story(): String = "fireballs thrown ${QuestHazards.live?.thrown}, stepped off $steps, landed off the player $dodged, no tile $stuck"
+
+        /** True while a step is under way: it holds up the Attack click (and RealFight's own) this tick. */
+        fun react(): Boolean {
+            val p = scope.player
+            val now = checkNotNull(QuestHazards.live) { "no quest hazards running" }.fallingAt(p)
+            for (at in falling.filter { it !in now }) {
+                check(lastTile != at) { "a fireball landed on the player at $at; ${story()}" }
+                dodged++
+            }
+            falling = now
+            lastTile = p.coords
+            val going = stepTo
+            if (going != null) {
+                if (p.coords != going && ++stepTicks <= STEP_TICKS) return true
+                stepTo = null
+            }
+            if (now.none { it.chebyshevDistance(p.coords) <= 1 }) return false
+            val out = deck.filter { t -> now.all { it.chebyshevDistance(t) >= 2 } }.minByOrNull { it.chebyshevDistance(p.coords) }
+            if (out == null) {
+                stuck++
+                return false
+            }
+            with(scope) { p.moveGameClick(out) }
+            stepTo = out
+            stepTicks = 0
+            steps++
+            return true
+        }
+
+        private companion object {
+            /** A step's most ticks: two tiles walking, with room. */
+            const val STEP_TICKS = 4
+        }
     }
 
     /** The grand ship's dragons alive on its deck. */
@@ -214,10 +301,6 @@ class Ds2GrandShipPlaythroughTest {
         standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = true)
         talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
         expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
-    }
-
-    private fun PlaythroughBuilder.fight(dragon: String) {
-        fightToDeath(dragon, Ds2WreckPlaythroughTest.GEAR.stats, at = DECK_MIDDLE, spawned = true, maxTicks = DRAGON_TICKS, food = Ds2WreckPlaythroughTest.FOOD)
     }
 
     companion object {

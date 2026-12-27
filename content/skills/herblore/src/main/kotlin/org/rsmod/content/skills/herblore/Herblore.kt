@@ -399,7 +399,7 @@ constructor(
 
     /* Drinking */
 
-    private suspend fun ProtectedAccess.drink(
+    private fun ProtectedAccess.drink(
         drink: HerbloreData.Drink,
         dose: String,
         next: String?,
@@ -425,7 +425,8 @@ constructor(
         } else {
             mes("You have finished your potion.")
         }
-        delay(1)
+        // No delay after it: the 3 ticks between doses are [nextDrink]'s, and a delay would drop a walk click sent in
+        // the next tick (a delayed player's move click is refused), as eating doesn't.
     }
 
     private fun ProtectedAccess.applyEffect(effect: Effect) {
