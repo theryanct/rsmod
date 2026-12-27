@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.game.process.player.PlayerLogoutProcessor
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.testing.GameTestState

@@ -1424,7 +1424,7 @@ class GalvekFightTest {
      * What a player who knows him does besides attacking (Wiki "Galvek"), by real clicks; what he does is read from his
      * fight only to see what a player sees (a trap, a bomb's tile, a wave, a rock in the air).
      */
-    private class Act(private val scope: GameTestScope, private val boss: Npc, private val script: GalvekScript, private val deck: Set<CoordGrid>) {
+    internal class Act(private val scope: GameTestScope, private val boss: Npc, private val script: GalvekScript, private val deck: Set<CoordGrid>) {
         var antifire: () -> Boolean = { false }
         var onPhase: (Int, Int) -> Unit = { _, _ -> }
         val phasesSeen = ArrayList<Int>()
@@ -1670,7 +1670,7 @@ class GalvekFightTest {
         override fun isActive(): Boolean = true
     }
 
-    private companion object {
+    internal companion object {
         /**
          * Dragon Slayer II's level (its requirements: 75 Magic, 50 Hitpoints; the medium set's 70s): Wiki "Galvek"
          * "Pray Magic" then "Pray Ranged"; the quick guide: an anti-dragon shield and an antifire both. A rune crossbow,

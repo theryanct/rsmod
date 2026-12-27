@@ -153,6 +153,7 @@ constructor(
     override fun ScriptContext.startup() {
         spec = BossSpecLoader.load(KEY)
         fights.clear()
+        lastSpawn = null
         BossArenas.onSpawn(KEY) { npc -> start(npc) }
         BossArenas.onReset(KEY) { for (fight in fights.values.toList()) end(fight) }
         for (form in GalvekNpcs.forms) onAiTimer(form) { tick(npc) }
@@ -196,8 +197,15 @@ constructor(
 
     public fun fightOf(npc: Npc): Fight? = fights[npc]
 
-    /** He is out for someone (a dream, Dragon Slayer II's own fight): his fight runs and he is in the world. */
-    public fun isOut(): Boolean = fights.keys.any { it.isSlotAssigned }
+    /**
+     * He is out for someone (a dream, Dragon Slayer II's own fight): his fight runs and he is in the world; and after his
+     * kill until his body is gone, so nobody's start finds the arena still holding the dead one (its entry spawns nobody
+     * until then).
+     */
+    public fun isOut(): Boolean = fights.keys.any { it.isSlotAssigned } || lastSpawn?.isSlotAssigned == true
+
+    /** His last spawn, dead or alive, until it leaves the world. */
+    private var lastSpawn: Npc? = null
 
     /** The collision flags of [tile] in the world he runs in (tests: the zones [places] made). */
     public fun flagsAt(tile: CoordGrid): Int = collision[tile.x, tile.z, tile.level]
@@ -217,6 +225,7 @@ constructor(
         fights[npc]?.let { end(it) }
         if (npc.transmog != null) npc.resetTransmog()
         fights[npc] = Fight(npc)
+        lastSpawn = npc
         npc.aiTimer(1)
     }
 

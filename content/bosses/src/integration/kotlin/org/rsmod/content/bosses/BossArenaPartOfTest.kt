@@ -15,9 +15,9 @@ import org.rsmod.map.CoordGrid
 
 /**
  * `[arena] refuse` `part_of` (BossTravel, BossArenas.partOf), on Galvek's deck (specs/galvek.toml: refused and passed
- * over below ds2 215, part of the arena at 200-201, Part V's fight): who it makes part of the arena, that the arena never moves them on
+ * over below ds2 215, part of the arena at 201, Part V's fight): who it makes part of the arena, that the arena never moves them on
  * login or logout (their quest does) and what is refused; that only Galvek sets it is BossSpecLoadTest's. Without it a player is passed
- * over as before: ds2 199 and 202, the values next to its range, show the old way on the same deck.
+ * over as before: ds2 200 and 202, the values next to its range, show the old way on the same deck.
  */
 class BossArenaPartOfTest {
     @Test
@@ -41,10 +41,10 @@ class BossArenaPartOfTest {
     }
 
     @Test
-    fun GameTestState.`players at 200 and 201 are part of his arena, at 199 and 202 passed over, and a finished one as before`() =
+    fun GameTestState.`a player at 201 is part of his arena, at 200 and 202 passed over, and a finished one as before`() =
         runGameTest(BossArenaScript::class) {
             onDeck()
-            for (stage in listOf(185, 199, 202, 214)) {
+            for (stage in listOf(185, 199, 200, 202, 214)) {
                 stage(player, stage)
                 check(BossArenas.passesOver(GALVEK, player) && !BossArenas.partOf(GALVEK, player)) { "ds2 $stage: not passed over" }
             }
@@ -54,7 +54,7 @@ class BossArenaPartOfTest {
             }
             stage(player, COMPLETE)
             check(!BossArenas.passesOver(GALVEK, player) && !BossArenas.partOf(GALVEK, player)) { "ds2 $COMPLETE: not as before" }
-            // Its range is the refusal's varbit, 200 and 201; without the key none is resolved.
+            // Its range is the refusal's varbit, 201 alone; without the key none is resolved.
             val types = BossTravel.Types({ null }, { null }, { null }, { null }, { name -> cacheTypes.varbits.values.firstOrNull { it.internalName == name } })
             val range = checkNotNull(BossTravel.resolvePartOf(BossSpecLoader.load(GALVEK), types)) { "galvek's part_of not resolved" }
             check(range.range == BossTravel.Range("ds2", QUESTERS.first, QUESTERS.last + 1)) { "resolved ${range.range}" }
@@ -62,7 +62,7 @@ class BossArenaPartOfTest {
         }
 
     /**
-     * The arena moves nobody it makes part of with part_of on login or logout: players at 200 and 201 relog where they
+     * The arena moves nobody it makes part of with part_of on login or logout: a player at 201 relogs where they
      * stood, whichever order the other logout handlers run in (none of them is loaded here, so any move would be the
      * arena's). A finished player (the dream) goes to his safe_logout tile by the pool, as before; one at 199 is no part
      * of the arena, also as before, and stays.
@@ -100,9 +100,9 @@ class BossArenaPartOfTest {
 
     private companion object {
         const val GALVEK = "galvek"
-        const val PART_OF = "part_of = { from = 200, until = 202 }"
-        /** Dragon Slayer II in its own fight with him (Part V): 200 the fight's start, 201 in it. */
-        val QUESTERS = 200..201
+        const val PART_OF = "part_of = { from = 201, until = 202 }"
+        /** Dragon Slayer II in its own fight with him (Part V): 201 (at 200 the fight hasn't started). */
+        val QUESTERS = 201..201
         const val OUTSIDE_STAGE = 199
         const val COMPLETE = 215
         /** From specs/galvek.toml: the deck's landing and the safe_logout tile by the pool. */

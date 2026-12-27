@@ -17,13 +17,13 @@ scroll_obj = "ds2_crandor_notes"
 dialogue = "dragon_slayer_ii"
 qh = "dragonslayerii"
 list_row = "quest_dragonslayer2"
-hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix", "voyage_ashore", "wreck_escape", "battle_checkpoint", "battle_cross", "galvek_busy", "galvek_fight", "battle_ending"]
+hooks = ["ds2_meets", "ds2_closed", "mine_blockage", "map_find_chest_1", "map_find_chest_2", "map_find_fungi", "map_find_briar", "map_find_mushtree", "hand_in_pieces", "ds2_handed_none", "ds2_pieces_left", "open_map", "map_chosen", "map_declined", "map_if_chosen", "build_rowboat", "row_to_lithkren", "row_to_fossil", "search_skeleton", "bob_search", "reldo_tristan", "ava_key_piece", "ava_spare", "ghostspeak", "ds2_light", "crypt_dark", "camorra_door", "inspect_tomb", "search_tomb", "take_from_plinth", "take_bust_tristan", "take_bust_camorra", "take_bust_aivas", "take_bust_robert", "place_bust_tristan", "place_bust_camorra", "place_bust_aivas", "place_bust_robert", "enter_maze", "leave_maze", "climb_trap_ns", "climb_trap_ew", "disable_trap", "take_karam_piece", "maze_plinth", "forge_lit", "remake_key", "talk_elsewhere", "dining_locked", "all_recruited", "veos_travel", "voyage_chosen", "voyage_declined", "voyage_go", "voyage_take", "voyage_fix", "voyage_ashore", "wreck_escape", "battle_checkpoint", "battle_cross", "galvek_busy", "galvek_fight", "battle_ending", "deck_escape", "galvek_credit"]
 # Kotlin moves: the blockage mined (16 -> 17), the hand-in of the last map piece (40 -> 45), the solved map (45 -> 50),
 # the boat built (60 -> 65), rowed over (65 -> 75), the diary found (80 -> 81); with no spec action, the diary read
 # (its Read is a held op: 81 -> 85). The key remade on the forge's anvil (130 -> 135). Aboard Brundt's ship
 # (170 -> 175), and the last repair's crash to the wreck (175 -> 180). The battle's kills and crossings (Ds2Battle: 180 ->
 # 181 -> 182 -> 183, the third ship left 183 -> 184, the grand ship's rope 184 -> 185).
-hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], galvek_fight = [201], "kotlin:ds2_diary" = ["81->85"], "kotlin:ds2_galvek_lost" = ["201->200"] }
+hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], map_if_chosen = [50], build_rowboat = [65], row_to_lithkren = [75], search_skeleton = [81], remake_key = [135], voyage_go = [175], voyage_fix = [180], battle_cross = [184, 185], galvek_fight = [201], deck_escape = [], "kotlin:ds2_diary" = ["81->85"], "kotlin:ds2_galvek_lost" = ["201->200"] }
 # Off Brundt's ship as its sailor logs out, logs in (after a restart) or dies at 175: the ship freed, the player ashore.
 # Back on the wreck, its checkpoint, as a player in the battle's squares logs out or in at 180-184; from 185 on the
 # grand ship's deck (Ds2Battle); at 200-201 Galvek's fight is lost (201 -> 200, Ds2Finale). Galvek's fight started by Sir
@@ -2025,7 +2025,9 @@ authored = { mood = "neutral", text = "Splendid! Now make for Varrock's grand sh
 "Zorgoth" = "zorgoth_fleet"
 "Sir Tiffy Cashien" = "ds2_battle_sir_tiffy_cashien"
 
-# His Escape on the grand ship's deck: through Galvek's fight too (200-201; the fight is lost, Ds2Finale).
+# His Escape on the grand ship's deck: through Galvek's fight too (200-201; the fight is lost, Ds2Finale). After it
+# (202 and up, the ending and the dream) it still answers: in the dream by the pool, as the dream's own end; anywhere
+# else as before (Ds2Finale deck_escape). Authored (not Wiki): the Wiki says nothing of it after the fight.
 [[interact]]
 npc = "ds2_battle_sir_tiffy_cashien"
 op = "Escape"
@@ -2033,6 +2035,10 @@ op = "Escape"
 [[interact.rules]]
 when = ["state in 180..201"]
 then = ["hook:wreck_escape"]
+
+[[interact.rules]]
+when = ["state in 202..215"]
+then = ["hook:deck_escape"]
 
 # Part II's crossings: the cache's debris and the ships' hulls and masts (Ds2Battle.kt's route). In water no tile
 # is beside most of them, so each op also runs from up to 3 tiles (ap); the hook moves the player along the route.
@@ -2315,13 +2321,15 @@ npc = "ds2_rune_dragon"
 when = ["state in 195..199", "killed:ds2_gs_rune"]
 do = ["set_state:200"]
 
-# Part V: Galvek (his live boss spec, content/bosses galvek; Ds2Finale), killed in the quest's own fight (201; 200 if it
-# lands as the fight is lost). The quest moves on (205) and the player goes to Bob's grave in Burthorpe (Wiki "End of
-# the Battle": "The scene changes to Burthorpe"); "End of the Battle" plays there (Ds2Finale). A player dying in the same
-# tick respawns by the grave instead. Authored (not Wiki): the tile, two west of the grave.
+# Part V: Galvek (his live boss spec, content/bosses galvek; Ds2Finale), killed in the quest's own fight: at 201, or at
+# 200 only by a player who was at 201 in this same fight and lost it as he died (hook:galvek_credit; no third player on
+# the deck). The quest moves on (205) and the player goes to Bob's grave in Burthorpe (Wiki "End of the Battle": "The
+# scene changes to Burthorpe"); "End of the Battle" plays there (Ds2Finale). A player dying on the deck as he dies
+# respawns by the grave instead; one whose death began a few ticks before respawns where any death does. Authored (not
+# Wiki): the tile, two west of the grave.
 [[kills]]
 npc = "galvek_fire"
-when = ["state in 200..201"]
+when = ["state in 200..201", "hook:galvek_credit"]
 do = ["set_state:205", "tele:2928,3556,0"]
 
 [rewards]

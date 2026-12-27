@@ -41,6 +41,7 @@ class Ds2FinaleTest {
     @BeforeEach
     fun openRelease() {
         DragonSlayerII.Ds2Release.open = true
+        check(StrictProblems.install()) { "script errors can't be noticed" }
     }
 
     @AfterEach
@@ -286,6 +287,134 @@ class Ds2FinaleTest {
         }
     }
 
+    /**
+     * Nobody else gets into the quester's fight. Before it, another player's battle on the deck (190) keeps the
+     * quester's start off it. While it is on, a player at 195 who logs in on the deck lands at Torfinn's dock, and a
+     * player at 200 who was never at 201 in it gets nothing from his kill, though they did most of the damage.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii nobody else gets into the quester's galvek fight or its kill`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                ready()
+                server("another player's battle at 190 on the deck: no start for the quester") { player ->
+                    val scope = checkNotNull(world)
+                    val battler = otherAt(scope, DECK_MIDDLE, BATTLER_UUID, Ds2Battle.WAVE_ONE)
+                    println("DS2-FINALE a battle at ${Ds2Battle.WAVE_ONE} at ${battler.coords}: busy ${Ds2Finale.live?.busy(player)}")
+                    check(Ds2Battle.onGrandShip(battler.coords) && !script().isOut()) { "the battle isn't on the deck: ${battler.coords}" }
+                    check(Ds2Finale.live?.busy(player) == true) { "the quester could start with another's battle on the deck" }
+                    scope.unregisterPlayer(battler)
+                    check(Ds2Finale.live?.busy(player) == false) { "the deck still busy with the battle gone" }
+                }
+                timedRun("the quester's fight, and the others around it") {
+                    startFight()
+                    server("a login at 195 on the deck, a bystander at 200 as his kill's hero") { player ->
+                        val scope = checkNotNull(world)
+                        val npc = galvek(scope)
+                        val late = scope.relog(otherAt(scope, Ds2Battle.GRAND_SHIP_DECK, LATE_UUID, Ds2Battle.WAVE_TWO))
+                        println("DS2-FINALE a login at ${Ds2Battle.WAVE_TWO} on the deck with Galvek out: at ${late.coords}")
+                        check(late.coords == Ds2Ungael.RELLEKKA) { "a login at ${Ds2Battle.WAVE_TWO} got onto the deck with Galvek out: ${late.coords}" }
+                        val bystander = otherAt(scope, DECK_MIDDLE, BYSTANDER_UUID, Ds2Finale.READY)
+                        // Most of the damage the bystander's: the kill's hero, were they credited.
+                        npc.heroPoints(player, 1)
+                        npc.heroPoints(bystander, npc.baseHitpointsLvl)
+                        npc.hitpoints = 0
+                        npc.queueDeath()
+                        var t = 0
+                        while (player.questState(DRAGON_SLAYER_II) < Ds2Finale.FINISHING && t++ < DEATH_TICKS) hold(scope, player, 1)
+                        repeat(MOVE_TICKS) { hold(scope, player, 1) }
+                        println("DS2-FINALE his kill with a bystander as hero: quester ${player.questState(DRAGON_SLAYER_II)}, bystander ${bystander.questState(DRAGON_SLAYER_II)}")
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.FINISHING) { "the quester's kill not credited: ${player.questState(DRAGON_SLAYER_II)}" }
+                        check(bystander.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "the bystander got his kill: ${bystander.questState(DRAGON_SLAYER_II)}" }
+                        for (other in listOf(late, bystander)) scope.unregisterPlayer(other)
+                    }
+                    server("the ending open by the grave", keepModal = true) { player -> waitOpen(checkNotNull(world), player) }
+                    ending()
+                }
+                server("the ending played to its end", keepModal = true) { player -> endingOver(player) }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * His kill frees the deck only once his body is gone: while it is still in the world after his fight ended, he is
+     * out and a second quester's start is refused (a start then would be 201 with no Galvek to come).
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii galvek's body keeps the deck until it is gone`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                ready()
+                timedRun("the fight to his kill") {
+                    startFight()
+                    server("after his kill, his body on the deck") { player ->
+                        val scope = checkNotNull(world)
+                        val npc = galvek(scope)
+                        val next = otherAt(scope, DECK_MIDDLE, NEXT_UUID, Ds2Finale.READY)
+                        npc.heroPoints(player, npc.baseHitpointsLvl)
+                        npc.hitpoints = 0
+                        npc.queueDeath()
+                        var bodyTicks = 0
+                        var t = 0
+                        while (npc.isSlotAssigned && t++ < DEATH_TICKS) {
+                            if (script().fightOf(npc) == null) {
+                                bodyTicks++
+                                // Out, not only busy: the quester may still stand on the deck these ticks.
+                                check(script().isOut() && Ds2Finale.live?.galvekOut() == true) { "his fight over, his body on the deck: not out" }
+                            }
+                            hold(scope, player, 1)
+                        }
+                        println("DS2-FINALE his body stayed $bodyTicks tick(s) after his fight ended")
+                        check(bodyTicks > 0) { "his body never outlived his fight: nothing to keep the deck for" }
+                        check(!npc.isSlotAssigned) { "his body still there after $DEATH_TICKS ticks" }
+                        freed(scope, next)
+                        scope.unregisterPlayer(next)
+                    }
+                    server("the ending open by the grave", keepModal = true) { player -> waitOpen(checkNotNull(world), player) }
+                    ending()
+                }
+                server("the ending played to its end", keepModal = true) { player -> endingOver(player) }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * Sir Tiffy's Escape always answers after the fight, the stage kept: at 205 on the deck (no dream before the quest's
+     * end) the battle's escape to Rellekka; at the quest's end the deck is the pool's dream, and it ends by the pool.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii sir tiffy's escape answers after galvek, by rellekka and in the dream`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                with(DragonSlayerIIPlaythroughTest) { requirements() }
+                setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
+                setVarbit("ds2", Ds2Finale.FINISHING)
+                standAt(Ds2Battle.GRAND_SHIP_DECK, teleport = true)
+                worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
+                npcOp(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, "Escape", options = listOf(Ds2VoyageHooks.ESCAPE_YES), at = Ds2Battle.GRAND_SHIP_LEADER)
+                expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                expectState(Ds2Finale.FINISHING)
+                setVarbit("ds2", GalvekScript.QUEST_COMPLETE)
+                standAt(Ds2Battle.GRAND_SHIP_DECK, teleport = true)
+                server("on the deck at the quest's end: the dream") { player -> check(script().inDream(player)) { "not in the dream at ${player.coords}" } }
+                npcOp(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, "Escape", at = Ds2Battle.GRAND_SHIP_LEADER)
+                expectNear(GalvekScript.POOL, radius = 0)
+                expectComplete()
+            }
+        )
+    }
+
     /** The quest at 200 on the grand ship's deck, the second wave done (requirements, the door open). */
     private fun PlaythroughBuilder.ready() {
         with(DragonSlayerIIPlaythroughTest) { requirements() }
@@ -386,8 +515,8 @@ class Ds2FinaleTest {
     }
 
     /** A second player who finished the quest, at the pool, Reminisce on it. */
-    private fun dreamOf(scope: GameTestScope): Player {
-        val quest = scope.cacheTypes.varbits.values.first { it.internalName == QUEST }
+    private fun GameTestState.dreamOf(scope: GameTestScope): Player {
+        val quest = cacheTypes.varbits.values.first { it.internalName == QUEST }
         val other = scope.registerPlayer(GalvekScript.POOL, uuid = DREAMER_UUID)
         VarPlayerIntMapSetter.set(other, quest, GalvekScript.QUEST_COMPLETE)
         with(scope) {
@@ -395,6 +524,18 @@ class Ds2FinaleTest {
             other.setCurrentLevel(stats.hitpoints, HELD_HP)
         }
         reminisce(scope, other)
+        return other
+    }
+
+    /** Another player at [at] with Dragon Slayer II at [stage], the quest's levels. */
+    private fun GameTestState.otherAt(scope: GameTestScope, at: CoordGrid, uuid: Long, stage: Int): Player {
+        val quest = cacheTypes.varbits.values.first { it.internalName == QUEST }
+        val other = scope.registerPlayer(at, uuid = uuid)
+        VarPlayerIntMapSetter.set(other, quest, stage)
+        with(scope) {
+            other.setBaseLevel(stats.hitpoints, BASE_HP)
+            other.setCurrentLevel(stats.hitpoints, HELD_HP)
+        }
         return other
     }
 
@@ -437,5 +578,10 @@ class Ds2FinaleTest {
         /** Above any one of his hits. */
         const val HELD_HP = 250
         const val DREAMER_UUID = 792L
+        /** The other players round the quester's fight. */
+        const val BATTLER_UUID = 793L
+        const val LATE_UUID = 794L
+        const val BYSTANDER_UUID = 795L
+        const val NEXT_UUID = 796L
     }
 }

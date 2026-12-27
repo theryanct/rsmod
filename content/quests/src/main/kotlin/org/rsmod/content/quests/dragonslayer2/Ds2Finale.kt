@@ -30,15 +30,19 @@ import org.rsmod.map.CoordGrid
  * Varrock's grand ship, on his live script (content/bosses galvek), and the ending.
  *
  * - 200, after the second wave: Sir Tiffy on the deck plays "The Final Fight Begins" and the fight starts ([start]): 201,
- *   and Galvek's arena entered, which brings him out (galvek.toml's `refuse.part_of` 200-201 makes the quester his). One
- *   Galvek in the world: while he is out for anyone, or another quester is on the deck, it is refused, the stage kept.
+ *   and Galvek's arena entered, which brings him out (galvek.toml's `refuse.part_of`, 201 only, makes the quester his).
+ *   One Galvek and one fight on the deck: while he is out for anyone (his body too, until it is gone), or anyone else at
+ *   185-214 is on the deck, it is refused, the stage kept ([busy]).
  * - No checkpoint inside the fight (Wiki): a logout, a death, a teleport or an escape loses it, back to 200 ([lost]); the
  *   arena's own resets take Galvek away once nobody is left in his fight. Torfinn takes a player at 200-201 back to the
- *   deck ([toDeck]), refused the same way while Galvek is out.
+ *   deck ([toDeck]), refused the same way; at 185-199 Torfinn and a login onto the deck are refused while Galvek is out
+ *   ([galvekOut]), the dream's too.
  * - The pool's dream is refused while a quester at 200-214 stands on the deck ([questerOnDeck]): the deck is theirs.
- * - His kill (the spec's [[kills]]): 205 and Bob's grave in Burthorpe; a death in the same tick respawns there ([GRAVESIDE])
- *   and nowhere else. "End of the Battle" plays there as soon as the player is free, and again on each login by the
- *   grave at 205 (Quest Helper has no stage between it and Alec's 210, so none is written for it).
+ * - His kill (the spec's [[kills]]): only a player at 201, or one who was at 201 in this same fight and lost it as he died
+ *   ([credited]), gets 205 and Bob's grave in Burthorpe. A player dying on the deck or by the grave at 205 respawns by the
+ *   grave ([GRAVESIDE]); one whose death began a few ticks before his respawns where any death does. "End of the Battle"
+ *   plays by the grave as soon as the player is free there, and again on each login by the grave at 205; one who never
+ *   gets there goes on to Alec all the same (Quest Helper has no stage between it and Alec's 210, so none is written).
  *
  * Authored (not Wiki): where by the grave the player lands, the refusal's line, and that the ending plays by the grave
  * (the Wiki's is a cutscene on the deck, then the grave); Neite isn't at the grave (the cache's is the dream's).
@@ -69,10 +73,15 @@ constructor(
     // transient: the players whose fight or ending [watch] follows (one job each); a login starts it again.
     private val watching = HashSet<Player>()
 
+    // transient: the players set to 201 in Galvek's current fight ([start]); a new fight starts it again.
+    private val fighters = HashSet<Player>()
+
     public fun addTo(hooks: QuestSpecHooks) {
         with(hooks) {
             predicate("galvek_busy") { busy(it) }
+            predicate("galvek_credit") { credited(it) }
             action("galvek_fight") { start() }
+            action("deck_escape") { deckEscape() }
             // [quest.leave_hooks] battle_ending (205): a login by the grave plays the ending again.
             leave("battle_ending") { player, moment -> if (moment == QuestLeaveHooks.Moment.Login) watch(player) }
         }
@@ -89,11 +98,25 @@ constructor(
         live = this
     }
 
-    /** Galvek is out (a dream's, another quester's), or another quester waits on the deck: no fight for [player]. */
+    /**
+     * Galvek is out (a dream's, another quester's, his body until it is gone), or anyone else at 185-214 is on the deck
+     * (the battle's last fights, another quester): no fight for [player].
+     */
     public fun busy(player: Player): Boolean =
-        GalvekScript.live?.isOut() == true || players.any { it !== player && it.isSlotAssigned && Ds2Battle.onGrandShip(it.coords) && it.questState(DRAGON_SLAYER_II) in QUESTERS }
+        galvekOut() || players.any { it !== player && it.isSlotAssigned && Ds2Battle.onGrandShip(it.coords) && it.questState(DRAGON_SLAYER_II) in ON_DECK }
+
+    /** Galvek is out for anyone, the dream included: the battle's way onto the deck at 185-199 is refused. */
+    public fun galvekOut(): Boolean = GalvekScript.live?.isOut() == true
 
     private fun questerOnDeck(): Boolean = players.any { it.isSlotAssigned && Ds2Battle.onGrandShip(it.coords) && it.questState(DRAGON_SLAYER_II) in QUESTERS }
+
+    /** His kill counts for [player]: at 201, or set to 201 in this same fight and lost it as he died (back at 200). */
+    private fun credited(player: Player): Boolean =
+        when (player.questState(DRAGON_SLAYER_II)) {
+            FIGHTING -> true
+            READY -> player in fighters
+            else -> false
+        }
 
     /** Sir Tiffy's "The Final Fight Begins" over: 201 and Galvek out, unless someone took the deck meanwhile. */
     private fun ProtectedAccess.start() {
@@ -102,9 +125,24 @@ constructor(
             mes(BUSY)
             return
         }
+        // A new fight (nobody's is on: busy): the last one's players are no part of it.
+        fighters.clear()
+        fighters += player
         player.setQuestState(DRAGON_SLAYER_II, FIGHTING)
         BossArenas.enter(player, GalvekScript.KEY)
         watch(player)
+    }
+
+    /**
+     * Sir Tiffy's Escape from 202 on: in the pool's dream, by the pool (the dream's own end, as after his kill); anywhere
+     * else the battle's escape to Rellekka. No stage changes. Authored (not Wiki).
+     */
+    private suspend fun ProtectedAccess.deckEscape() {
+        if (GalvekScript.live?.inDream(player) == true) {
+            telejump(GalvekScript.POOL)
+            return
+        }
+        Ds2VoyageHooks.live?.run { escape() }
     }
 
     /** Torfinn's way back at 200-201: the deck, the fight not yet on (refused while Galvek is out for anyone). */
@@ -124,8 +162,8 @@ constructor(
 
     /**
      * battle_checkpoint at 200-201, after the battle's own move (the deck): the fight is lost; a login onto a deck that is
-     * someone else's for now (Galvek out, another quester there) lands at Torfinn's dock instead, so a quester and a
-     * dreamer are never both in his fight.
+     * someone else's for now (Galvek out, anyone else at 185-214 there) lands at Torfinn's dock instead, so a quester and
+     * a dreamer are never both in his fight. At 185-199 it is [battleRefused]'s, before the battle's fight starts.
      */
     public fun leave(player: Player, moment: QuestLeaveHooks.Moment, registry: PlayerRegistry) {
         if (player.questState(DRAGON_SLAYER_II) !in READY..FIGHTING) return
@@ -136,9 +174,10 @@ constructor(
     }
 
     /**
-     * Each tick for [player]: in the fight (201) off the deck by any route it is lost; at 205 the ending plays once they
-     * are free (alive, not busy) by the grave. Ends with a logout, the ending started, away from the grave, or any other
-     * stage.
+     * Each tick for [player]: in the fight (201) off the deck by any route it is lost; lost (200), it goes on while his
+     * fight does, so a kill credited after it ([credited]) plays the ending at once; at 205 the ending plays once they are
+     * free (alive, not busy) by the grave. Ends with a logout, the ending started, away from the grave, his fight over at
+     * 200, or any other stage.
      */
     private fun watch(player: Player) {
         if (!watching.add(player)) return
@@ -146,13 +185,25 @@ constructor(
             val keep =
                 player.isSlotAssigned &&
                     when (player.questState(DRAGON_SLAYER_II)) {
-                        FIGHTING -> Ds2Battle.onGrandShip(player.coords).also { if (!it) lost(player) }
+                        FIGHTING -> true.also { if (!Ds2Battle.onGrandShip(player.coords)) lost(player) }
+                        READY -> player in fighters && galvekOut()
                         FINISHING -> player.hitpoints <= 0 || (byGrave(player) && !launcher.launch(player) { ending() })
                         else -> false
                     }
             if (!keep) watching.remove(player)
             keep
         }
+    }
+
+    /**
+     * A login at 185-199 onto the deck (the battle's checkpoint) while Galvek is out, the dream's too: at Torfinn's dock
+     * instead, the battle's fight not started; true if so.
+     */
+    public fun battleRefused(player: Player, moment: QuestLeaveHooks.Moment, registry: PlayerRegistry): Boolean {
+        if (player.questState(DRAGON_SLAYER_II) !in Ds2Voyage.GRAND_SHIP until READY) return false
+        if (!Ds2Battle.onGrandShip(player.coords) || !galvekOut()) return false
+        Ds2Battle.moveOnLeave(player, Ds2Ungael.RELLEKKA, moment, registry)
+        return true
     }
 
     /** Whether [player]'s fight or ending is watched (tests). */
@@ -176,7 +227,7 @@ constructor(
         /** The running script (tests). */
         @Volatile public var live: Ds2Finale? = null
 
-        /** Quest Helper: 200 the fight's start (Sir Tiffy), 201 in it; galvek.toml's `refuse.part_of`. */
+        /** Quest Helper: 200 the fight's start (Sir Tiffy), 201 in it (galvek.toml's `refuse.part_of`). */
         public const val READY: Int = 200
         public const val FIGHTING: Int = 201
         /** Galvek dead ([DragonSlayerII.FINISHING]), until Alec. */
@@ -184,6 +235,8 @@ constructor(
 
         /** A quester the deck is kept for: from the fight's start to the quest's end. */
         public val QUESTERS: IntRange = READY until DragonSlayerII.COMPLETE
+        /** Anyone on the deck who keeps another's fight off it: the battle's last fights (185-199) and the questers. */
+        public val ON_DECK: IntRange = Ds2Voyage.GRAND_SHIP until DragonSlayerII.COMPLETE
 
         public const val ENDING: String = "End of the Battle"
         private const val FREMENNIK_NAME = "[Fremennik name]"

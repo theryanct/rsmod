@@ -5,13 +5,22 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.galvek.GalvekScript
+import org.rsmod.content.bosses.toolkit.BossSpecEngine
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.Ds2Battle
 import org.rsmod.content.quests.dragonslayer2.Ds2Finale
 import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
+import org.rsmod.content.quests.framework.questState
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.map.CoordGrid
 
 /**
  * Dragon Slayer II's last two chapters played for real, strict (every live script), on the real map, no stage set past
@@ -74,17 +83,20 @@ class Ds2GrandShipPlaythroughTest {
     fun GameTestState.`dragon slayer ii chapter galvek and the end`() {
         PlaythroughMode.strict = true
         check(StrictProblems.install()) { "script errors can't be noticed" }
+        var world: GameTestScope? = null
+        val deck = GalvekFightTest.fill(checkNotNull(realCollision()) { "no real collision loaded" }, GalvekFightTest.LANDING)
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
                 combat = true
-                start(Ds2Finale.READY)
+                start(Ds2Finale.READY, galvekKit = true)
                 byTorfinn()
                 expectState(Ds2Finale.READY)
+                heldOp(GalvekFightTest.ANTIFIRE, "Drink")
                 timedRun("Galvek's fight: a relog in it loses it, by design") {
                     worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
                     talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER)
                     expectState(Ds2Finale.FIGHTING)
-                    fightToDeath(GALVEK, Ds2WreckPlaythroughTest.GEAR.stats, spawned = true, maxTicks = GALVEK_TICKS, food = Ds2WreckPlaythroughTest.FOOD)
+                    server("Galvek fought through his four phases as a player fights him") { _ -> fightGalvek(checkNotNull(world), deck) }
                     expectState(Ds2Finale.FINISHING)
                     expectNear(Ds2Finale.GRAVESIDE, radius = 1, walkable = true)
                     // "End of the Battle": Zorgoth, the player, six heroes.
@@ -98,16 +110,66 @@ class Ds2GrandShipPlaythroughTest {
                 expectHeard("You tell Alec about your quest and all that you discovered.")
                 expectComplete()
             }
-        )
+        ) {
+            world = this
+        }
     }
 
-    /** The quest's requirements, the kit worn and packed, at [stage]; the battle's checkpoint declared. */
-    private fun PlaythroughBuilder.start(stage: Int) {
-        give(Ds2WreckPlaythroughTest.KIT_CLOG_ITEM)
+    /**
+     * His fight as GalvekFightTest's real kill plays it (Wiki "Galvek"): off the bomb's tile, out of the traps, into the
+     * wave's gap, the prayers he calls for, antifire again, food; until his kill takes the player to Bob's grave.
+     */
+    private fun fightGalvek(scope: GameTestScope, deck: Set<CoordGrid>) {
+        val npc = GalvekFightTest.galvek(scope)
+        val script = checkNotNull(GalvekScript.live) { "his script isn't running" }
+        BossSpecEngine.fired.clear()
+        val act = GalvekFightTest.Act(scope, npc, script, deck)
+        val fight =
+            RealFight(
+                scope,
+                food = GalvekFightTest.KIT.gear.food,
+                react = act::react,
+                eatBelow = GalvekFightTest.EAT_BELOW,
+                prayFor = { act.prayer() },
+            ) { "GALVEK ${act.story()}" }
+        act.antifire = {
+            val dose = (1..4).map { "${it}dose1antidragon" }.firstOrNull(fight::holds)
+            if (dose != null) fight.held(dose, "Drink")
+            dose != null
+        }
+        val previous = CombatHooks.listener
+        CombatHooks.listener = act.listen(previous)
+        try {
+            fight.fight(npc, "protect_from_magic", maxTicks = GalvekFightTest.MAX_TICKS)
+        } finally {
+            CombatHooks.listener = previous
+            println("DS2-CHAPTER galvek ${fight.result}; ${act.story()}")
+        }
+        check(act.phasesSeen == listOf(0, 1, 2, 3)) { "phases seen ${act.phasesSeen}; ${act.story()}" }
+        var t = 0
+        while (scope.player.questState(DRAGON_SLAYER_II) != Ds2Finale.FINISHING && t++ < KILL_TICKS) scope.advance()
+    }
+
+    /** The quest's requirements, a kit worn and packed, at [stage]; the battle's checkpoint declared. */
+    private fun PlaythroughBuilder.start(stage: Int, galvekKit: Boolean = false) {
         with(DragonSlayerIIPlaythroughTest) { requirements() }
         setVarbit("ds2", stage)
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
         expectLoginRelocation(Ds2Battle.SQUARES_X, Ds2Battle.SQUARES_Z, Ds2Battle.GRAND_SHIP_DECK, "from 185 the grand ship's deck is the battle's checkpoint (Ds2Battle)")
+        if (galvekKit) {
+            // GalvekFightTest's kit: the quest's levels, a rune crossbow on Rapid, the anti-dragon shield and antifire; the
+            // boss as the Wiki has him.
+            setVarp("option_nodef", 1)
+            with(GalvekFightTest.KIT) { pack() }
+            give(GalvekFightTest.ANTIFIRE, GalvekFightTest.ANTIFIRES)
+            setVarp("com_mode", GalvekFightTest.RAPID)
+            server("the boss as the Wiki has him, no prayer flicked for the player") { player ->
+                player.setBossDifficulty(BossDifficulty.Normal)
+                player.setBossAutoPrayer(false)
+            }
+            return
+        }
+        give(Ds2WreckPlaythroughTest.KIT_CLOG_ITEM)
         putOn(Ds2WreckPlaythroughTest.GEAR)
         give(Ds2WreckPlaythroughTest.FOOD, Ds2WreckPlaythroughTest.FOOD_COUNT - CombatGear.FOOD)
     }
@@ -120,17 +182,18 @@ class Ds2GrandShipPlaythroughTest {
     }
 
     private fun PlaythroughBuilder.fight(dragon: String) {
-        fightToDeath(dragon, Ds2WreckPlaythroughTest.GEAR.stats, spawned = true, maxTicks = DRAGON_TICKS, food = Ds2WreckPlaythroughTest.FOOD)
+        fightToDeath(dragon, Ds2WreckPlaythroughTest.GEAR.stats, at = DECK_MIDDLE, spawned = true, maxTicks = DRAGON_TICKS, food = Ds2WreckPlaythroughTest.FOOD)
     }
 
     companion object {
         val WAVE_ONE = listOf(Ds2GrandShipTest.BLACK, Ds2GrandShipTest.STEEL, Ds2GrandShipTest.BRUTAL_RED)
         val WAVE_TWO = listOf(Ds2GrandShipTest.MITHRIL, Ds2GrandShipTest.ADAMANT, Ds2GrandShipTest.RUNE)
-        const val GALVEK = "galvek_fire"
         /** A dragon's fight, the next one's coming included. */
         const val DRAGON_TICKS = 900
-        /** His four phases, with room. */
-        const val GALVEK_TICKS = 3000
+        /** The deck's middle: every deck tile is within the runner's 12-tile lookup of it (x 1626-1636, z 5711-5732). */
+        val DECK_MIDDLE = CoordGrid(1631, 5722, 2)
+        /** His death and the kill's move to the grave, with room. */
+        const val KILL_TICKS = 30
         const val HEROES = 6
         /** A fight's last tile on the deck, wherever it ended. */
         const val DECK_RADIUS = 25
