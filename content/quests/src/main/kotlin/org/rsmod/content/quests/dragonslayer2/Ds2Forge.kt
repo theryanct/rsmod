@@ -8,6 +8,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.isLocOpBound
+import org.rsmod.api.script.onApNpcT
 import org.rsmod.api.script.onOpNpcT
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -72,9 +73,13 @@ constructor(
         transport(Ds2ForgeLocs.stairs_large_top, "Climb-down", GREEN_FLOOR)
         transport(Ds2ForgeLocs.stairs_ledge_low, "Climb-up", LEDGE)
         transport(Ds2ForgeLocs.stairs_ledge_top, "Climb-down", LEDGE_FOOT)
-        // Fire Wave or Fire Surge on a dragon head (a spell on an npc: the spec has no such interact).
+        // Fire Wave or Fire Surge on a dragon head (a spell on an npc: the spec has no such interact). Cast from range, as
+        // any spell is (the Ap trigger): with only the Op one, a cast from a tile not beside the head went to combat's
+        // default spell handler, which refuses it ("You can't attack this npc.", whole quest 52160384446, the north
+        // head cast at from two tiles away). The Op one stays for a cast from beside it.
         for ((npc, varbit) in heads) {
             for (spell in listOf(Ds2ForgeComponents.fire_wave to Ds2ForgeObjs.spell_fire_wave, Ds2ForgeComponents.fire_surge to Ds2ForgeObjs.spell_fire_surge)) {
+                onApNpcT(npc, spell.first) { lightHead(varbit, spell.second) }
                 onOpNpcT(npc, spell.first) { lightHead(varbit, spell.second) }
             }
         }

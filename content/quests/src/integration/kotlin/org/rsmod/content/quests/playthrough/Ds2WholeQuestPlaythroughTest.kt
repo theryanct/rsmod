@@ -438,7 +438,8 @@ class Ds2WholeQuestPlaythroughTest {
                 expectNotCarrying("ancient_cavern_key")
                 for ((head, dx, dz) in FORGE_HEADS) {
                     castOnNpcFrom("magic_spellbook:fire_wave", head, dx = dx, dz = dz)
-                    expectMessage("The dragon head roars into life.")
+                    // This head's own varbit: the message alone matched the head before's (52160384446, the north one).
+                    expectVarbit(head, 1)
                 }
                 locOp("ds2_mithril_door", "Open", near = ORB_ROOM_DOOR, radius = 1)
                 expectNear(Ds2Forge.OUTSIDE_DOOR, radius = 1)

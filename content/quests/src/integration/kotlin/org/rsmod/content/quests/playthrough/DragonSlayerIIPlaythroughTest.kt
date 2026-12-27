@@ -139,7 +139,7 @@ class DragonSlayerIIPlaythroughTest {
 
     /**
      * A nested requirement counts (the Wiki's Quest details list it with the direct ones): all else done, Biohazard
-     * not, and Alec turns you away the same way; then done, and he starts it.
+     * not, and Alec turns you away the same way (chapter 1 starts it with all of them done).
      */
     @Test
     fun GameTestState.`dragon slayer ii start is refused without a nested requirement`() =
@@ -150,8 +150,6 @@ class DragonSlayerIIPlaythroughTest {
                 talk("alec_kincade", at = ALEC, options = listOf("How can I gain access to the Guild?"))
                 expectHeard("You do not meet all of the requirements to start the Dragon Slayer II quest.")
                 expectState(0)
-                completeOtherQuest(BIOHAZARD)
-                alecStarts()
             }
         )
 
@@ -714,6 +712,33 @@ class DragonSlayerIIPlaythroughTest {
                 // Outside it goes on from the line after Bob's word (from).
                 expectHeard("Hello, Bob.")
                 expectState(DragonSlayerII.TO_THE_FLEET)
+            }
+        )
+
+    /**
+     * Fire Wave from a few tiles away, with combat loaded as on the live server: each head lights (whole quest
+     * 52160384446: the north head, cast at from two tiles, went to combat's default spell handler, "You can't attack
+     * this npc."). A head already lit: "Nothing interesting happens." (the cast's runes aren't checked: infinite runes are on by default).
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii fire wave lights each dragon head from range`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VAULT_SCRIPTS) {
+                combat = true
+                requirements()
+                setVarbit("ds2", DragonSlayerII.FORGE)
+                setLevel("magic", 99)
+                give("airrune", 25)
+                give("bloodrune", 5)
+                give("staff_of_fire")
+                wear("staff_of_fire")
+                standAt(Ds2Forge.ORB_ROOM, teleport = true)
+                for ((head, dx, dz) in listOf(Triple("ds2_dragon_head_west", 2, 0), Triple("ds2_dragon_head_north", -2, 0), Triple("ds2_dragon_head_east", -2, 0))) {
+                    castOnNpcFrom("magic_spellbook:fire_wave", head, dx = dx, dz = dz)
+                    expectVarbit(head, 1)
+                }
+                castOnNpcFrom("magic_spellbook:fire_wave", "ds2_dragon_head_north", dx = -2, dz = 0)
+                expectMessage("Nothing interesting happens.")
             }
         )
 
