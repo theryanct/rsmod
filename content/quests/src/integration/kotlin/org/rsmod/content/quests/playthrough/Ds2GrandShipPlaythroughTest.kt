@@ -108,6 +108,10 @@ class Ds2GrandShipPlaythroughTest {
             fight.fight(target, maxTicks = DRAGON_TICKS)
         }
         println("DS2-CHAPTER part iii's four: ${fight.result}")
+        // A fight ends as the last one's health reaches 0; its kill (the stage, the black dragon) comes with its death a
+        // few ticks on, and a server step doesn't tick by itself.
+        var t = 0
+        while (player.questState(DRAGON_SLAYER_II) != Ds2Battle.WAVE_ONE && t++ < KILL_TICKS) scope.advance()
     }
 
     /** The grand ship's dragons alive on its deck. */
@@ -133,6 +137,7 @@ class Ds2GrandShipPlaythroughTest {
                 byTorfinn()
                 expectState(Ds2Finale.READY)
                 heldOp(GalvekFightTest.ANTIFIRE, "Drink")
+                heldOp(RANGING_POTION, "Drink")
                 timedRun("Galvek's fight: a relog in it loses it, by design") {
                     worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
                     talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER)
@@ -203,6 +208,11 @@ class Ds2GrandShipPlaythroughTest {
             setVarp("option_nodef", 1)
             with(GalvekFightTest.KIT) { pack() }
             give(GalvekFightTest.ANTIFIRE, GalvekFightTest.ANTIFIRES)
+            // The quick guide's Part V list (Dragon_Slayer_II_Quick_guide.wiki, "The Final Battle": "ranging potion(4)")
+            // in the kit's last free slot. GalvekFightTest's kill without it ran 989 ticks down to 22 health; the quest's
+            // one died at 245 of 1200 left. Its ruby bolts (e) are left out: our crossbow has no bolt effects, so they
+            // would only be weaker bolts.
+            give(RANGING_POTION)
             setVarp("com_mode", GalvekFightTest.RAPID)
             server("the boss as the Wiki has him, no prayer flicked for the player") { player ->
                 player.setBossDifficulty(BossDifficulty.Normal)
@@ -238,6 +248,8 @@ class Ds2GrandShipPlaythroughTest {
         /** Zones round [DECK_MIDDLE] that hold the whole deck (x 1626-1636, z 5711-5732). */
         const val DECK_ZONES = 2
         const val HEROES = 6
+        /** Ranging potion(4): +4 and 10% Ranged (HerbloreData's Drink). */
+        const val RANGING_POTION = "4doserangerspotion"
         /** A fight's last tile on the deck, wherever it ended. */
         const val DECK_RADIUS = 25
     }
