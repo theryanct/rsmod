@@ -277,12 +277,25 @@ public data class QuestSpec(
 
     public data class Authored(val mood: String, val text: String)
 
-    /** [choice]: v5, documentation of an in-dialogue pick (a `hook:` grants one); never granted here. */
-    public data class Rewards(val lines: List<String>, val xp: List<Xp>, val items: List<Item>, val choice: List<Item> = emptyList())
+    /**
+     * [choice]: v5, documentation of an in-dialogue pick (a `hook:` grants one); never granted here. [keep]: items the
+     * quest hands out mid-quest that the player keeps (QuestRewards.keepItems): the real ending doesn't grant them,
+     * `::questcomplete` grants each one the player doesn't already own.
+     */
+    public data class Rewards(
+        val lines: List<String>,
+        val xp: List<Xp>,
+        val items: List<Item>,
+        val choice: List<Item> = emptyList(),
+        val keep: List<Kept> = emptyList(),
+    )
 
     public data class Xp(val stat: String, val amount: Double)
 
     public data class Item(val obj: String, val count: Int)
+
+    /** A [Rewards.keep] item: topped up to [count], or [always] granted in full (currency). */
+    public data class Kept(val obj: String, val count: Int, val always: Boolean)
 
     /**
      * v5: items handed in one at a time, each remembered by its [HandInItem.mark] (a varbit/varp
@@ -435,7 +448,7 @@ public object QuestSpecs {
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
             "kills" to setOf("npc", "when", "do", "conditions", "share"),
-            "rewards" to setOf("lines", "xp", "items", "choice"),
+            "rewards" to setOf("lines", "xp", "items", "choice", "keep"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
             "specplayer" to setOf("pins"),
@@ -573,6 +586,10 @@ public object QuestSpecs {
                         xp = rewards.tables("xp").map { QuestSpec.Xp(it.str("stat"), it.num("amount")) },
                         items = rewards.tables("items").map { QuestSpec.Item(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1) },
                         choice = rewards.tables("choice").map { QuestSpec.Item(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1) },
+                        keep =
+                            rewards.tables("keep").map {
+                                QuestSpec.Kept(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1, it["always"] == true)
+                            },
                     ),
                 handIns = handIns,
                 external = external,
@@ -886,6 +903,13 @@ public object QuestSpecs {
             val dupObjs = h.items.groupBy { it.obj }.filter { it.value.size > 1 }.keys
             if (dupObjs.isNotEmpty()) errors += "$where: duplicate items $dupObjs"
         }
+        // A kept item is got mid-quest, so the ending must not grant it as well (a second one); each once, from 1.
+        val kept = spec.rewards.keep.map { it.obj }
+        val keptAndGiven = kept.toSet() intersect spec.rewards.items.map { it.obj }.toSet()
+        if (keptAndGiven.isNotEmpty()) errors += "rewards: $keptAndGiven in both items and keep (kept items are got mid-quest)"
+        val dupKept = kept.groupBy { it }.filter { it.value.size > 1 }.keys
+        if (dupKept.isNotEmpty()) errors += "rewards: duplicate keep items $dupKept"
+        spec.rewards.keep.filter { it.count < 1 }.forEach { errors += "rewards: keep '${it.obj}' count must be >= 1 (got ${it.count})" }
         val dupHandIns = spec.handIns.groupBy { it.key }.filter { it.value.size > 1 }.keys
         if (dupHandIns.isNotEmpty()) errors += "duplicate [[hand_ins]] keys $dupHandIns"
         for ((i, e) in spec.external.withIndex()) {

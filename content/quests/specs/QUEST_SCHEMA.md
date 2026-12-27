@@ -271,7 +271,9 @@ checks the name exists. Exactly one of loc / npc.
 
 `lines = [...]` (scroll text, Wiki order), `xp = [{ stat = "magic", amount = 875 }]` (the xp
 modifiers apply, as `QuestRewards` does), `items = [{ obj = "amulet_of_accuracy", count = 1 }]`,
-`keep = [{ obj, count, always }]` (QuestRewards.keepItems), `unlocks = ["..."]` (documentation).
+`keep = [{ obj, count, always }]` (QuestRewards.keepItems: an item got mid-quest that the player keeps; the real
+ending never grants it, `::questcomplete` tops it up to `count` unless `always`; refused if also in `items`, listed
+twice or `count` < 1; an unknown obj fails the boot), `unlocks = ["..."]` (documentation).
 v5: `choice = [{ obj, count }]` documents an in-dialogue pick (Roving Elves' bow or shield): the
 `hook:` that grants one owns it; the reward hook never grants these.
 

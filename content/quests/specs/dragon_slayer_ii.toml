@@ -2329,6 +2329,8 @@ do = ["set_state:205", "tele:2928,3556,0"]
 lines = ["5 Quest Points", "80,000 Smithing experience", "60,000 Mining experience", "50,000 Agility experience", "50,000 Thieving experience", "Access to the Myths' Guild"]
 # Wiki Rewards' {{SCP}} lines, paid once by the ending (Alec's "Finishing up": `complete`) and by ::questcomplete.
 xp = [{ stat = "smithing", amount = 80000 }, { stat = "mining", amount = 60000 }, { stat = "agility", amount = 50000 }, { stat = "thieving", amount = 50000 }]
+# Wiki Rewards' "Locator orb": Ava makes it mid-quest (the inert orb, Ava's rule), so it is kept, not paid at the end.
+keep = [{ obj = "ds2_orb", count = 1 }]
 
 [test]
 start = [2918, 3146, 0]

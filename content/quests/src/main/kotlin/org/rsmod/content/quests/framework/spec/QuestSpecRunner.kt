@@ -305,6 +305,11 @@ constructor(
         spec.requirements.skills.forEach { stat(it.stat) }
         spec.spawns.forEach { npc(it.npc) }
         spec.rewards.choice.forEach { obj(it.obj) }
+        // Kept items (got mid-quest): `::questcomplete` tops them up, the real ending never grants them.
+        if (spec.rewards.keep.isNotEmpty()) {
+            val kept = spec.rewards.keep.map { QuestRewards.KeptItem(obj(it.obj), it.count, it.always) }
+            QuestRewards.keepItems(quest, *kept.toTypedArray())
+        }
         for (hand in spec.handIns) {
             for (item in hand.items) {
                 obj(item.obj)
