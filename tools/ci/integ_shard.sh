@@ -48,7 +48,8 @@ case "$quests" in
   '*') # every quest class that no other part names
     if [ "$others" = - ]; then others=; fi
     # Gradle counts excluded classes toward forkEvery too (~870 scanned), so 30 started a process every ~4 run classes.
-    ( export INTEG_EXCLUDE="$others" INTEG_FORK_EVERY=200; $G :content:quests:integration ) || rc=$? ;;
+    # 100 is about 12 run classes per process; 200 would be about 24, near the 30 per process that peaked at 3806 of 4096 MB.
+    ( export INTEG_EXCLUDE="$others" INTEG_FORK_EVERY=100; $G :content:quests:integration ) || rc=$? ;;
   *)
     args=()
     IFS=',' read -ra names <<< "$quests"

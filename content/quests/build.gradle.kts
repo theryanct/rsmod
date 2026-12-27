@@ -134,7 +134,7 @@ tasks.named<Test>("integration") {
     // classes toward forkEvery. A 34-class focused round started 17 processes at ~22 s each (2026-12-26).
     // A part's whole class names are filtered before counting; its excludes ('*' part) are not, so Gradle counts
     // every scanned class (~870) and the '*' part started ~29 processes for 106 classes (release run, 2026-12-26).
-    // tools/ci/integ_shard.sh sets INTEG_FORK_EVERY per part: 200 for the '*' part, 20 for a named part. Any other
+    // tools/ci/integ_shard.sh sets INTEG_FORK_EVERY per part: 100 for the '*' part, 20 for a named part. Any other
     // run (no value, or not 1-9999) keeps 30.
     val args = gradle.startParameter.taskRequests.flatMap { it.args }
     val wildcardTests =

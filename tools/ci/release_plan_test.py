@@ -1009,7 +1009,7 @@ FORK_PARTS = (  # parts.py's three lines per part: quest classes, other modules,
 
 
 def fork_every_cases():
-    """integ_shard.sh sets INTEG_FORK_EVERY per part (2026-12-26): 200 for the '*' part (Gradle counts its excluded classes
+    """integ_shard.sh sets INTEG_FORK_EVERY per part (2026-12-26): 100 for the '*' part (Gradle counts its excluded classes
     toward forkEvery), 20 for named classes, none for the other modules; the quests build reads it, else 30. The script
     runs for real against a stub ./gradlew and parts.py."""
     with tempfile.TemporaryDirectory() as d:
@@ -1047,8 +1047,8 @@ def fork_every_cases():
     yield "fork every: a named part runs its classes with 20, then its modules with none", calls[1] == (0, [
         ("20", "unset", g + ":content:quests:integration --tests x.ATest --tests x.BTest "),
         ("unset", "unset", g + ":api:m:integration ")])
-    yield "fork every: the '*' part runs with 200 and its excludes", calls[2] == (0, [
-        ("200", "x.ATest,x.BTest", g + ":content:quests:integration ")])
+    yield "fork every: the '*' part runs with 100 and its excludes", calls[2] == (0, [
+        ("100", "x.ATest,x.BTest", g + ":content:quests:integration ")])
     yield "fork every: a modules-only part sets none", calls[3] == (0, [("unset", "unset", g + ":api:n:integration ")])
     with open(os.path.join(HERE, "..", "..", "content", "quests", "build.gradle.kts"), encoding="utf-8") as f:
         kts = f.read()
