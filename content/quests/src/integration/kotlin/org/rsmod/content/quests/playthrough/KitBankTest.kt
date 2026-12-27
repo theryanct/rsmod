@@ -1,0 +1,74 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.generic.locs.banks.BankBooth
+import org.rsmod.content.interfaces.bank.scripts.BankInvScript
+import org.rsmod.content.interfaces.bank.scripts.BankOpenScript
+import org.rsmod.content.quests.cooksassistant.CooksAssistant
+import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.map.CoordGrid
+
+/**
+ * [KitBank] at a real booth (Seers' Village): a stocked bank, one visit that swaps in a kit and leaves two non-stock
+ * items behind, a second that takes them back. Its slots are worked out at build time; a wrong one is a red here.
+ *
+ * Not proven from the map yet: that Seers' booths are `kr_bankbooth` (the local cache's map keys couldn't be read). This
+ * test's first run proves it or goes red on the booth.
+ */
+class KitBankTest {
+    @Test
+    fun GameTestState.`a kit swap at a booth by the bank's own buttons, and the items left come back`() {
+        var world: GameTestScope? = null
+        val bank = KitBank(STOCK) { checkNotNull(world) }
+        val kit = Ds2WreckPlaythroughTest.GEAR
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, BankBooth::class, BankOpenScript::class, BankInvScript::class) {
+                with(bank) { stockBank() }
+                standAt(SEERS_BANK, teleport = true)
+                give("coins", COINS)
+                give(GalvekFightTest.RANGING_POTION)
+                with(bank) {
+                    visit(
+                        BOOTH,
+                        SEERS_BANK,
+                        "the kit in, the two others left",
+                        radius = BOOTH_RADIUS,
+                        carried = listOf("coins" to COINS, GalvekFightTest.RANGING_POTION to 1),
+                        take = (kit.armour + kit.weapon).map { it to 1 } + listOf(kit.food to FOOD),
+                        toWear = kit.armour + kit.weapon,
+                        leave = listOf("coins", GalvekFightTest.RANGING_POTION),
+                    )
+                }
+                expectNotCarrying("coins")
+                with(bank) {
+                    visit(
+                        BOOTH,
+                        SEERS_BANK,
+                        "the two others back",
+                        radius = BOOTH_RADIUS,
+                        take = listOf(kit.food to 1, "coins" to COINS, GalvekFightTest.RANGING_POTION to 1),
+                    )
+                }
+                expectCarrying("coins", COINS)
+                expectCarrying(GalvekFightTest.RANGING_POTION)
+                expectCarrying(kit.food)
+            }
+        ) {
+            world = this
+        }
+    }
+
+    private companion object {
+        /** Seers' Village bank (Quest Helper's zone 2721-2730 x 3490-3495), inside it. */
+        val SEERS_BANK = CoordGrid(2725, 3492, 0)
+        /** Its booths. */
+        const val BOOTH = "kr_bankbooth"
+        const val BOOTH_RADIUS = 5
+        const val COINS = 100
+        const val FOOD = 12
+        val STOCK: List<Pair<String, Int>> =
+            Ds2WreckPlaythroughTest.GEAR.let { kit -> (kit.armour + kit.weapon).map { it to 2 } + listOf(kit.food to 30) }
+    }
+}
