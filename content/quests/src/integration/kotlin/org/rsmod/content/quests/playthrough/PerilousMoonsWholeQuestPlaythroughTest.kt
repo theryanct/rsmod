@@ -207,7 +207,9 @@ class PerilousMoonsWholeQuestPlaythroughTest {
     private fun PlaythroughBuilder.camps() {
         locOp(CAMP_CRATE, "Take-from", near = CRATE, radius = 0, expectDialogue = true)
         expectCarrying(SUPPLIES, 3)
+        // Each camp's cavern by its passage: the ruins' south-west corner, then the caverns' own ways on.
         for ((i, camp) in CAMPS.withIndex()) {
+            through(CAMP_WAYS[i])
             standAt(camp.stand)
             useOnLoc(SUPPLIES, STOVE, near = camp.stove)
             expectVarbit(camp.varbit, 1)
@@ -221,7 +223,19 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         expectState(PerilousMoons.CAMPS_BUILT)
         relogHere()
         expectState(PerilousMoons.CAMPS_BUILT)
+        through(STREAM_TO_RUINS)
         talk(BUILDERS_VIS, at = BUILDERS)
+    }
+
+    /**
+     * Through the Neypotzli passage at [at] (NeypotzliPassagesTest's table) as a player goes: walked to its stand, its
+     * Pass-through, and on its landing. The strict walker takes stairs and ladders, not these, so each leg names them.
+     */
+    private fun PlaythroughBuilder.through(at: CoordGrid) {
+        val p = NeypotzliPassagesTest.PASSAGES.single { it.at == at }
+        standAt(p.stand)
+        locOp(p.loc, PASS, near = p.at, radius = 0)
+        expectNear(p.land, radius = 0, walkable = true)
     }
 
     /** 12 -> 17: Jessamine's talismans, Nahta's enchanting, the blacksmith's infusing, Attala told. */
@@ -235,6 +249,7 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         expectState(PerilousMoons.NAHTA)
         expectCarrying("earth_talisman")
         expectCarrying("water_talisman")
+        through(RUINS_TO_CAM_TORUM)
         talk(NAHTA_NPC, at = NAHTA, options = listOf("Actually, I've been sent by Attala.", "Okay, thanks for the help."))
         expectState(PerilousMoons.BLACKSMITH)
         relogHere()
@@ -245,6 +260,7 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         expectCarrying(WATER)
         relogHere()
         expectState(PerilousMoons.SEARCH)
+        through(RUINS)
         talk(ATTALA_VIS, at = ATTALA, options = listOf("Goodbye."))
         expectVarbit(RETURN_VAR, 1)
     }
@@ -253,6 +269,8 @@ class PerilousMoonsWholeQuestPlaythroughTest {
     private fun PlaythroughBuilder.search() {
         heldOp(EARTH, "Locate")
         expectMessage("The talisman pulls you to the east.")
+        through(RUINS_TO_STREAM)
+        through(STREAM_TO_SHRINE)
         standAt(SPOT)
         // Eyatlalli's scene closed on its first page: 18, and Locate plays it again.
         heldOp(WATER, "Locate", expectDialogue = true, closeAt = CloseAt.AfterPages(1))
@@ -263,6 +281,8 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         expectState(PerilousMoons.SHAKING)
         relogHere()
         expectState(PerilousMoons.SHAKING)
+        through(SHRINE_TO_STREAM)
+        through(STREAM_TO_RUINS)
         // Jessamine closed after "Zuma did something": 21; Attala picks up there.
         talkAndClose(JESS_VIS, closeAfter = ZUMA_GONE_PAGE, at = JESS)
         expectState(PerilousMoons.SHAKING_3)
@@ -274,6 +294,7 @@ class PerilousMoonsWholeQuestPlaythroughTest {
 
     /** 23 -> 28: the Streambound camp's paste and scales, the Earthbound camp's tail, Eyatlalli's ritual. */
     private fun PlaythroughBuilder.ritual() {
+        through(RUINS_TO_STREAM)
         locOp(SUPPLY_CRATE, "Take-from", near = STREAM_CRATE, options = listOf("Take herblore supplies."), expectDialogue = true)
         expectCarrying("pestle_and_mortar")
         locOp(SUPPLY_CRATE, "Take-from", near = STREAM_CRATE, options = listOf("Take fishing supplies."), expectDialogue = true)
@@ -287,12 +308,14 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         locOp("river_fishing_spot", "Fish", near = STREAM_FISHING)
         useOnHeld("knife", "bream_fish_raw")
         expectCarrying("pmoon_fish_scales")
+        through(STREAM_TO_EARTH)
         locOp("pmoon_lizard_rock", "Trap", near = EARTH_ROCK)
         expectVarbit("pmoon_lizard_trap_set_1", 1)
         locOp("pmoon_lizard_bush", "Rustle", near = EARTH_BUSH)
         pickUp("raw_lizard", near = EARTH_TRAP, radius = 1, placeIfMissing = false)
         useOnHeld("knife", "raw_lizard")
         expectCarrying("pmoon_lizard_tail")
+        through(EARTH_TO_RUINS)
         // "I have the items.", "Good. Arrange them...", the sun line, its box, then the tail line: the scales placed.
         talkAndClose(EYATLALLI_VIS, closeAfter = 5, at = EYATLALLI)
         expectState(PerilousMoons.SCALES_PLACED)
@@ -308,10 +331,11 @@ class PerilousMoonsWholeQuestPlaythroughTest {
     /**
      * 28: each Moon subdued, from Cam Torum's bank: the Blood Moon, the Blue Moon (the crush weapon worn at the bank) and
      * the Eclipse Moon (the stab weapon back). Each kill leaves the player in a camp (Wiki "Moons of Peril": the next one
-     * along); the walk back to the bank is the strict walker's.
+     * along); each way to a door and back to the bank goes through its passages ([through]).
      */
     private fun PlaythroughBuilder.moons(bank: KitBank, moons: List<MoonFight>, world: () -> GameTestScope) {
         // The quest's own things go into the bank and stay there; the kit's food comes out, the set stays worn.
+        through(RUINS_TO_CAM_TORUM)
         with(bank) {
             visit(
                 BANK_TABLE,
@@ -324,7 +348,13 @@ class PerilousMoonsWholeQuestPlaythroughTest {
                 keepWorn = true,
             )
         }
+        // The Blood Moon's door is in the Ancient Prison's cavern.
+        through(RUINS)
+        through(RUINS_TO_PRISON)
+        through(BLOOD_DOOR)
         fightMoon(moons[0], MoonsOfPerilScript.EARTHBOUND_CAMP, world)
+        through(EARTH_TO_RUINS)
+        through(RUINS_TO_CAM_TORUM)
         with(bank) {
             visit(
                 BANK_TABLE,
@@ -337,8 +367,13 @@ class PerilousMoonsWholeQuestPlaythroughTest {
                 keepWorn = true,
             )
         }
-        // Her kill with the Blood Moon's done: the Streambound camp.
+        // The Blue Moon's door is in the Earthbound cavern; her kill with the Blood Moon's done: the Streambound camp.
+        through(RUINS)
+        through(RUINS_TO_EARTH)
+        through(BLUE_DOOR)
         fightMoon(moons[1], MoonsOfPerilScript.STREAMBOUND_CAMP, world)
+        through(STREAM_TO_RUINS)
+        through(RUINS_TO_CAM_TORUM)
         with(bank) {
             visit(
                 BANK_TABLE,
@@ -351,6 +386,10 @@ class PerilousMoonsWholeQuestPlaythroughTest {
                 keepWorn = true,
             )
         }
+        // The Eclipse Moon's door is in the Streambound cavern.
+        through(RUINS)
+        through(RUINS_TO_STREAM)
+        through(ECLIPSE_DOOR)
         fightMoon(moons[2], MoonsOfPerilScript.STREAMBOUND_CAMP, world)
         expectState(PerilousMoons.TO_MOONS)
     }
@@ -401,6 +440,7 @@ class PerilousMoonsWholeQuestPlaythroughTest {
 
     /** 28 -> 36: Jessamine, Zuma and Eyatlalli; the end's talks closed part-way and a relog. */
     private fun PlaythroughBuilder.end() {
+        through(STREAM_TO_RUINS)
         // Closed on Jessamine's first line: 30 already.
         talkAndClose(JESS_VIS, closeAfter = 1, at = JESS)
         expectState(PerilousMoons.MOONS_DONE)
@@ -445,6 +485,24 @@ class PerilousMoonsWholeQuestPlaythroughTest {
 
     private companion object {
         const val PASS = "Pass-through"
+
+        /** The Neypotzli passages walked (each its `at` in NeypotzliPassagesTest.PASSAGES). */
+        val RUINS_TO_CAM_TORUM = CoordGrid(1439, 9612, 1)
+        val RUINS_TO_PRISON = CoordGrid(1421, 9613, 1)
+        val RUINS_TO_EARTH = CoordGrid(1421, 9650, 1)
+        val RUINS_TO_STREAM = CoordGrid(1458, 9650, 1)
+        val PRISON_TO_EARTH = CoordGrid(1345, 9590, 0)
+        val EARTH_TO_STREAM = CoordGrid(1389, 9674, 0)
+        val STREAM_TO_EARTH = CoordGrid(1521, 9720, 0)
+        val EARTH_TO_RUINS = CoordGrid(1404, 9716, 0)
+        val STREAM_TO_RUINS = CoordGrid(1480, 9667, 0)
+        val STREAM_TO_SHRINE = CoordGrid(1527, 9670, 0)
+        val SHRINE_TO_STREAM = CoordGrid(1512, 9597, 0)
+        val BLOOD_DOOR = CoordGrid(1388, 9589, 0)
+        val BLUE_DOOR = CoordGrid(1404, 9703, 0)
+        val ECLIPSE_DOOR = CoordGrid(1509, 9673, 0)
+        /** The way into each camp's cavern, in [CAMPS]' order: from the ruins, then from the camp before. */
+        val CAMP_WAYS = listOf(RUINS_TO_PRISON, PRISON_TO_EARTH, EARTH_TO_STREAM)
         const val BOX = "pmoon_telebox"
         const val NAGUA = "pmoon_quest_nagua"
         const val ATTALA_VIS = "pmoon_attala_vis"
