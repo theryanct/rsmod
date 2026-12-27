@@ -800,7 +800,8 @@ def grade(path, repo, wiki, notes):
             bad += 1
             f("error", "wrong_reward", "[rewards].items", f"Wiki reward '{norm(b)[:80]}' has no matching [rewards].items obj")
     wiki_reward_links = set(links(qr)) | link_names(qr)
-    for it in reward_entries(rw):
+    # Given rewards only: a `keep` item is one got mid-quest and kept (QUEST_SCHEMA.md), on the Wiki's reward list or not.
+    for it in [i for k in ("items", "choice") for i in (rw.get(k, []) or [])]:
         o = it.get("obj", "")
         if o and not reward_obj_matches(o, qr, wiki, repo):
             parts += 1

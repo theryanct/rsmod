@@ -895,8 +895,15 @@ class RewardKeep(Tmp):
     def test_keep_obj_matches_a_wiki_reward_bullet(self):
         self.assertEqual([], self.reward_errors('keep = [{ obj = "amulet_of_accuracy", count = 1 }]'))
 
-    def test_keep_obj_the_wiki_does_not_list_is_still_wrong(self):
+    def test_keep_obj_the_wiki_does_not_list_is_not_wrong(self):
+        # keep is an item got mid-quest and kept (QUEST_SCHEMA.md), on the Wiki's reward list or not
+        # (keep_items_pending.tsv: dwarf_goldrock_helmet, tog_bowl...): no wrong_reward for it.
         errs = self.reward_errors('keep = [{ obj = "amulet_of_accuracy", count = 1 }, { obj = "bronze_axe", count = 1 }]')
+        self.assertEqual([], errs)
+
+    def test_given_obj_the_wiki_does_not_list_is_still_wrong(self):
+        # The twin: the same obj given in items is not a Wiki reward.
+        errs = self.reward_errors('items = [{ obj = "amulet_of_accuracy", count = 1 }, { obj = "bronze_axe", count = 1 }]')
         self.assertTrue(any("bronze_axe" in x["msg"] for x in errs), errs)
 
     def test_no_reward_obj_at_all_is_wrong(self):
