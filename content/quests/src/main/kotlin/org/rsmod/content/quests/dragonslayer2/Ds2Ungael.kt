@@ -22,6 +22,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossTravel
 import org.rsmod.content.bosses.vorkath.VorkathQuestWakeEvent
+import org.rsmod.content.bosses.vorkath.VorkathScript
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FORGE
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
@@ -122,9 +123,19 @@ constructor(
         check(chests > 0) { "DS2: no Ungael chest loc has an op" }
         BossEntryOverrides[VORKATH_ARENA] = { enterCrater() }
         BossTravel.setRefusal(VORKATH_ARENA) { player, to -> torfinnRefusal(player, to) }
+        // The boss himself: a quest visit crosses his crater, but only a player who completed the quest wakes him.
+        VorkathScript.pokeRefusal = { player -> if (bossClosed(player)) POKE_REFUSED else null }
     }
 
     /* The gate: Wiki Vorkath/Strategies, "Completion of Dragon Slayer II for access to Ungael". */
+
+    /**
+     * The boss is for players who completed the quest, once the release is open (Vorkath.wiki:100, "After completing
+     * Dragon Slayer II, players may fight Vorkath again"; Vorkath_Strategies.wiki:2). The gate's own rule: [gated] lets
+     * the quest's visit through on top of it, the boss's poke never does.
+     */
+    private fun bossClosed(p: Player): Boolean =
+        DragonSlayerII.Ds2Release.open && p.questState(DRAGON_SLAYER_II) < DragonSlayerII.COMPLETE
 
     /**
      * Once the release is open, Ungael is for players who completed the quest, and for the quest's own visit: from
@@ -135,9 +146,8 @@ constructor(
      * no second fight. Before the release opens, everyone goes as before.
      */
     private fun gated(p: Player): Boolean {
-        if (!DragonSlayerII.Ds2Release.open) return false
+        if (!bossClosed(p)) return false
         val ds2 = p.questState(DRAGON_SLAYER_II)
-        if (ds2 >= DragonSlayerII.COMPLETE) return false
         val visit = ds2 in KEYS..FORGE || p.ds2PiecesOpen()
         return !(visit && p.vars[Ds2UngaelVarBits.frem] >= TALKED)
     }
@@ -358,6 +368,8 @@ constructor(
         const val CRATER_TAKEN = "Someone is already fighting in the crater. Wait until they leave."
         /** Authored (not Wiki: there nobody reaches Ungael before the quest): the ice chunks, gated. */
         const val CRATER_GATED = "You need to have completed Dragon Slayer II to climb over the ice chunks."
+        /** Authored (not Wiki): the boss's poke for a player who hasn't completed the quest (release open). */
+        const val POKE_REFUSED = "Vorkath is in a deep sleep. You need to have completed Dragon Slayer II to wake him."
         /** Authored (not Wiki): the chest with too little room for what it still holds for the player. */
         const val CHEST_NO_ROOM = "You don't have enough inventory space to take what is in the chest."
         /** Wiki Torfinn's Ungael pins (2278,4034); the exact tile is authored. */
