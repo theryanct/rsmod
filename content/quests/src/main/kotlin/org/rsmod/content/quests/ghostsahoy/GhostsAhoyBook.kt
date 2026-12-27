@@ -308,17 +308,11 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.jumpRock(rock: BoundLocInfo) {
-        // The rock the player stands on: no jump, and a line instead of nothing (authored: no Wiki line for it).
-        if (rock.coords == player.coords) {
-            mes(ON_THIS_ROCK)
-            return
-        }
         anim(GaSeqs.jump)
         delay(1)
         // Wiki "Rock (wrecked ghost ship)": "It is possible to fail the obstacle, in which case the player will fall on
         // their face on the other side, and take a small amount of damage." A fall lands on the rock all the same (it
-        // left the player where they stood, so a 10 HP walker slipped again and again until dead: focused run
-        // 52144698530). The odds, the line and the 1-3 hit stay authored (the Wiki gives no number).
+        // left the player where they stood). The odds, the line and the 1-3 hit stay authored (the Wiki gives no number).
         telejump(rock.coords)
         if (random.of(1, FALL_ODDS) == 1) {
             mes("You slip and fall onto the rock!")
@@ -479,8 +473,6 @@ constructor(
         const val LOBSTER_TICKS = 200
         const val FALL_ODDS = 5
         const val ROCK_REACH = 2
-        /** Authored (not Wiki, not cache): Jump-To on the rock the player stands on. */
-        const val ON_THIS_ROCK = "You are already standing on that rock."
 
         val COLOURS = listOf("white", "red", "blue", "yellow", "orange", "green", "purple")
 

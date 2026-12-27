@@ -173,9 +173,9 @@ class TailOfTwoCatsPlaythroughTest {
         expectState(TailOfTwoCats.BOB_FOUND)
         talk("gertrude_post", at = GERTRUDE, options = listOf("Ask about Bob's parents."))
         expectState(TailOfTwoCats.GERTRUDE_ASKED)
-        talk("reldo_normal", at = RELDO, options = listOf("I have a cat related question."))
+        talk("reldo_normal", at = RELDO, options = speakAbout("A Tail of Two Cats") + "I have a cat related question.")
         expectState(TailOfTwoCats.RELDO_READ)
-        talk("reldo_normal", at = RELDO, options = listOf("So, about Robert the Strong..."))
+        talk("reldo_normal", at = RELDO, options = speakAbout("A Tail of Two Cats") + "So, about Robert the Strong...")
         expectState(TailOfTwoCats.RELDO_DONE)
         // Bob, search two: Draynor Manor's north fence.
         talk("death_growncat_black", at = TailOfTwoCats.BOB_SPOTS[1], scripted = true)

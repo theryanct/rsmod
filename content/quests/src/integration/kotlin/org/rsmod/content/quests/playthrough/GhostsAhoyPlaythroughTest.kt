@@ -107,6 +107,9 @@ class GhostsAhoyPlaythroughTest {
         give("ectotoken", 6)
         setLevel("agility", 25)
         setLevel("cooking", 20)
+        // The test player is a bare Player(), every stat 1: one fall on the stepping rocks (1-3, GhostsAhoyBook) killed
+        // it (strict run 52148031609 step 51). A player of this quest fights the level 32 giant lobster.
+        setLevel("hitpoints", HITPOINTS)
         wear("amulet_of_ghostspeak")
         // Beginning 2-4: Velorina, Necrovarus at the Ectofuntus, Velorina again.
         talk("ahoy_velorina", at = VELORINA, options = VELORINA_START)
@@ -323,7 +326,9 @@ class GhostsAhoyPlaythroughTest {
         expectNotCarrying("ahoy_robes_of_necrovarus")
     }
 
-    private companion object {
+    internal companion object {
+        /** Our estimate for a player who can kill the level 32 giant lobster (not a Wiki number). */
+        const val HITPOINTS = 30
         /** Robin's spawn (quests npcs.toml `ahoy_robin` 0_57_54_28_38). */
         val ROBIN = CoordGrid(3676, 3494, 0)
         val SCRIPTS =
