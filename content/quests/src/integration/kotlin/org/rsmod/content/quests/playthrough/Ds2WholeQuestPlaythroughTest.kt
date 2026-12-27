@@ -680,7 +680,7 @@ class Ds2WholeQuestPlaythroughTest {
                 expectNear(GUILD_FLOOR_TWO, radius = STAIRS_LANDING, walkable = true)
                 buyFrom("myths_guild_cape_seller", MYTHICAL_CAPE, at = JACK)
                 heldOp(MYTHICAL_CAPE, "Teleport")
-                expectNear(MythicalCapeScript.MYTHS_GUILD, radius = 3)
+                expectNear(CAPE_LANDING, radius = 3)
                 standAt(GUILD_LADDER_OUT)
                 locOp(GUILD_STATUE, "Enter", near = GUILD_STATUE_AT, radius = 1)
                 expectNear(GUILD_STATUE_DOWN, radius = 0)
@@ -703,6 +703,8 @@ class Ds2WholeQuestPlaythroughTest {
     }
 
     internal companion object {
+        /** The mythical cape's Teleport (MythicalCapeScript.MYTHS_GUILD, teleport-jewellery: a module quests can't see). */
+        val CAPE_LANDING = CoordGrid(2457, 2850, 0)
         /** The quests Dragon Slayer II's own requirements ask for, by their start checks (and their specs' requirements). */
         val PREREQUISITES =
             listOf(
