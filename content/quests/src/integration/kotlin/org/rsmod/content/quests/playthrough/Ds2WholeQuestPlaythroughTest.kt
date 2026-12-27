@@ -1,0 +1,156 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
+import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
+import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
+import org.rsmod.content.quests.dragonslayer2.Ds2FossilMap
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
+import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
+import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
+import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
+import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
+import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
+import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
+import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ALEC
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_LAIR
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_MUSA
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.requirements
+import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
+import org.rsmod.content.quests.playthrough.Ds2Chapters.dallasAtMusa
+import org.rsmod.content.quests.playthrough.Ds2Chapters.lairToLab
+import org.rsmod.content.quests.playthrough.Ds2Chapters.spawnAndMural
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
+import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
+import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
+import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
+import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
+import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
+import org.rsmod.content.quests.xmarksthespot.XMarksTheSpot.Companion.X_MARKS_THE_SPOT
+import org.rsmod.map.CoordGrid
+
+/**
+ * Dragon Slayer II played from its start, one chapter after another, in strict mode: every step walked to with the
+ * engine's route finder, the travel between chapters a player's own (boats, a digsite pendant, a spell; no move by
+ * the test), and only what a player brings: the supplies below, carried from the start or banked, and what the quest
+ * itself hands over. The chapter tests in [DragonSlayerIIPlaythroughTest] play the same steps ([Ds2Chapters]) from a
+ * stage set by hand, for quick fault finding; this one is the quest the strict report plays.
+ *
+ * The account: every quest Dragon Slayer II asks for and every quest those ask for (their own start checks), complete;
+ * the other skills at the quest's requirement; the combat stats at the end-game set its fights were reviewed on.
+ *
+ * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class Ds2WholeQuestPlaythroughTest {
+    @BeforeEach
+    fun openRelease() {
+        DragonSlayerII.Ds2Release.open = true
+    }
+
+    @AfterEach
+    fun resetMap() {
+        Ds2FossilMap.testLayout = null
+        DragonSlayerII.Ds2Release.open = false
+        PlaythroughMode.reset()
+    }
+
+    @Test
+    fun GameTestState.`dragon slayer ii from the start`() {
+        PlaythroughMode.strict = true
+        val started = System.nanoTime()
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.SCRIPTS) {
+                combat = true
+                strictStart = ALEC.translate(0, -1)
+                account()
+                brought()
+
+                // Chapter 1: Alec, then Dallas at Musa Point (the boat from Port Sarim), then in Elvarg's lair (the
+                // Karamja volcano and the hidden wall), the laboratory and the Spawn.
+                alecStarts()
+                standAt(DALLAS_MUSA.translate(0, -1))
+                dallasAtMusa()
+                locOp(HIDDEN_WALL, "Open", near = WALL, radius = 1, from = WALL_SOUTH)
+                expectNear(WALL, radius = 0)
+                standAt(DALLAS_LAIR.translate(0, -1))
+                lairToLab(staged = false)
+                spawnAndMural(staged = false)
+
+                runReadings(started)
+            }
+        )
+    }
+
+    internal companion object {
+        /** The quests Dragon Slayer II's own requirements ask for, by their start checks (and their specs' requirements). */
+        val PREREQUISITES =
+            listOf(
+                // Legends' Quest
+                FAMILY_CREST, HEROES_QUEST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST,
+                // Heroes' Quest
+                SHIELD_OF_ARRAV, LOST_CITY, MERLINS_CRYSTAL, DRAGON_SLAYER,
+                // Shilo Village, Jungle Potion; Underground Pass, Biohazard
+                JUNGLE_POTION, DRUIDIC_RITUAL, BIOHAZARD, PLAGUE_CITY,
+                // Lunar Diplomacy and Dream Mentor; Eadgar's Ruse, Troll Stronghold
+                FREMENNIK_TRIALS, RUNE_MYSTERIES, EADGARS_RUSE, TROLL_STRONGHOLD, DEATH_PLATEAU,
+                // Animal Magnetism, Ghosts Ahoy
+                ERNEST, PRIEST_IN_PERIL, RESTLESS_GHOST,
+                // Bone Voyage; Client of Kourend; Icthlarin's Little Helper
+                DIG_SITE, X_MARKS_THE_SPOT, GERTRUDES_CAT,
+            )
+
+        /** The account at the start: the whole requirement tree complete, the requirement skills, end-game combat. */
+        fun PlaythroughBuilder.account() {
+            for (quest in PREREQUISITES) completeOtherQuest(quest)
+            requirements()
+            setCombatStats(CombatStats.END_GAME)
+        }
+
+        /**
+         * What the player brings to the start, bought or banked beforehand (each "granted" line is in the report): the
+         * boat's fare to Karamja, a pickaxe for the lair's blockage, a weapon for the Spawn (worn), a digsite pendant for
+         * Fossil Island (Bone Voyage's destination).
+         */
+        fun PlaythroughBuilder.brought() {
+            give("bronze_pickaxe")
+            give("coins", SARIM_FARE)
+            give(DIGSITE_PENDANT)
+            give("dragon_scimitar")
+            wear("dragon_scimitar")
+        }
+
+        /** The run's time and the heap so far, for the time limit and the 4096 MB heap. */
+        fun PlaythroughBuilder.runReadings(started: Long) {
+            server("the run's time and heap") { _ ->
+                val rt = Runtime.getRuntime()
+                val usedMb = (rt.totalMemory() - rt.freeMemory()) / MB
+                println("DS2-WHOLE readings: ${(System.nanoTime() - started) / 1_000_000} ms, heap used $usedMb MB of ${rt.maxMemory() / MB} MB")
+            }
+        }
+
+        /** The Port Sarim seamen's fare (PiratesTreasure's FARE). */
+        const val SARIM_FARE = 30
+        const val DIGSITE_PENDANT = "necklace_of_digsite_5"
+        const val MB = 1024L * 1024L
+
+        /** DS1's wall between the Karamja volcano dungeon and Crandor's: on the south edge of its tile, Karamja south. */
+        const val HIDDEN_WALL = "dragonsecretdoor"
+        val WALL = CoordGrid(2836, 9600, 0)
+        val WALL_SOUTH = CoordGrid(2836, 9599, 0)
+    }
+}
