@@ -486,7 +486,9 @@ class Ds2WholeQuestPlaythroughTest {
                 expectVarbit("ds2_amik", 1)
                 camelotToLanding()
                 standAt(ARDOUGNE_ROAD)
-                talk("kinglathas_vis", at = LATHAS, options = listOf("Talk about the dragon threat."))
+                // Underground Pass done, Regicide not: Lathas starts Regicide too, so QuestTalk's "Speak about" menu
+                // comes first (Regicide.lathasWants), then Dragon Slayer II's own (Wiki: "Talk about the dragon threat.").
+                talk("kinglathas_vis", at = LATHAS, options = listOf("Speak about Dragon Slayer II", "Talk about the dragon threat."))
                 expectHeard("An alliance with King Roald? Interesting. We have no quarrel with Misthalin. I accept.")
                 expectVarbit("ds2_lathas", 1)
                 camelotToLanding()

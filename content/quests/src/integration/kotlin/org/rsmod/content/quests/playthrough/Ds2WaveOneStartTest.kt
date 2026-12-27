@@ -17,6 +17,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -167,14 +168,22 @@ class Ds2WaveOneStartTest {
         }
     }
 
-    /** The requirements, Ungael's lab door opened (as the battle needs) and [stage], the player off the deck. */
+    /**
+     * The requirements, Ungael's lab door opened (as the battle needs) and [stage], the player off the deck. 190 is
+     * written after the setup's relog (a server step): set as setup, the strict warm-up's login puts the player on the
+     * deck at 190, which starts the wave (191).
+     */
     private fun PlaythroughBuilder.setUp(stage: Int) {
         with(DragonSlayerIIPlaythroughTest) { requirements() }
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
-        setVarbit("ds2", stage)
+        setVarbit("ds2", if (stage == Ds2Battle.WAVE_ONE) Ds2Voyage.GRAND_SHIP else stage)
         server("no npc block left over on the grand ship's deck") { _ ->
             val deck = checkNotNull(DeckWorld.live) { "DeckWorld isn't running" }
             clearDeckLeftovers(deck.flags, deck.npcs.toList(), deck.players.map { it.coords })
+        }
+        if (stage == Ds2Battle.WAVE_ONE) {
+            standAt(TORFINN_FRONT, teleport = true)
+            server("the checkpoint (190), off the deck") { player -> player.setQuestState(DRAGON_SLAYER_II, Ds2Battle.WAVE_ONE) }
         }
     }
 
@@ -207,7 +216,7 @@ class Ds2WaveOneStartTest {
     private fun killFour(scope: GameTestScope, player: Player) {
         hold(scope, player)
         val four = battle().grandShipDragons().filter { it.isSlotAssigned && it.type.internalName in FOUR }
-        check(four.size == FOUR.size) { "the four on the deck: ${four.map { it.type.internalName }}" }
+        check(four.size == FOUR_COUNT) { "the four on the deck: ${four.map { it.type.internalName }}" }
         for (npc in four) {
             npc.heroPoints(player, KILL_DAMAGE)
             npc.queueDeath()
@@ -233,7 +242,9 @@ class Ds2WaveOneStartTest {
         /** The debris by the grand ship's rope (GalvekArenaTest: ds2_battle_entry at 1635,5710, level 2). */
         val DEBRIS_AT = CoordGrid(1635, 5710, 2)
         const val BLACK = "ds2_black_dragon"
+        /** Part III's four: two of each. */
         val FOUR = setOf("ds2_green_dragon", "ds2_blue_dragon")
+        const val FOUR_COUNT = 4
         const val HELD_HP = 250
         const val KILL_DAMAGE = 10
         const val KILL_TICKS = 12

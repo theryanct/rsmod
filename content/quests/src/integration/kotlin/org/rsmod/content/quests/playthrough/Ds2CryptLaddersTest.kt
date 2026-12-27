@@ -1,0 +1,142 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
+import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
+import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.RouteFinding
+import org.rsmod.routefinder.collision.CollisionFlagMap
+
+/**
+ * The Shayzien Crypts' ladders down to Camorra's doors (Wiki: the north-east ladder, then far east), climbed as a
+ * player climbs them: none has a transport row, so LadderFallback lands the player beside the paired ladder. Each
+ * landing must walk on to the next ladder (and the last to Camorra's doors): the strict whole quest found the first
+ * one (ds2_tomb_ladder_top_right) landing on 1524,9966,2, walled in (probe 52147252600, step 1199). Every crypt loc, and
+ * the tiles around each landing that walk on, are printed for hand rows.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class Ds2CryptLaddersTest {
+    @BeforeEach
+    fun openRelease() {
+        DragonSlayerII.Ds2Release.open = true
+    }
+
+    @AfterEach
+    fun reset() {
+        DragonSlayerII.Ds2Release.open = false
+        PlaythroughMode.reset()
+    }
+
+    @Test
+    fun GameTestState.`dragon slayer ii the crypt's ladders each land where the next one is walked to`() {
+        val real = checkNotNull(realCollision()) { "no real map loaded" }
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.CRYPT_SCRIPTS) {
+                with(DragonSlayerIIPlaythroughTest) { requirements() }
+                setVarbit("ds2", DragonSlayerII.KEYS)
+                setVarbit("ds2_zeah", Ds2Crypt.AMELIA)
+                give("torch_lit")
+                standAt(Ds2Crypt.CRYPT_TOP, teleport = true)
+                server("every loc of the crypt, each level") { _ -> dump(checkNotNull(world)) }
+                for (leg in LEGS) {
+                    server("before ${leg.ladder}: stand where it is walked to") { player -> toBeside(checkNotNull(world), real, player, leg.ladder, leg.near) }
+                    locOp(leg.ladder, "Climb-down", near = leg.near, radius = SEARCH)
+                    server("${leg.ladder}'s landing walks on to ${leg.nextWhat}") { player -> walksOn(checkNotNull(world), real, player, leg) }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    private class Leg(val ladder: String, val near: CoordGrid, val next: String, val nextNear: CoordGrid, val nextWhat: String)
+
+    /** The [name] loc nearest [near] on its level, within [SEARCH]. */
+    private fun find(scope: GameTestScope, name: String, near: CoordGrid): LocInfo =
+        with(scope) {
+            val found = zonesAround(near, SEARCH).flatMap { findLocs(it).toList() }.distinct()
+                .filter { locTypes[it].internalName == name && it.coords.level == near.level }
+            checkNotNull(found.minByOrNull { it.coords.chebyshevDistance(near) }) { "no $name within $SEARCH of $near" }
+        }
+
+    private fun zonesAround(at: CoordGrid, r: Int): List<CoordGrid> =
+        (at.x - r..at.x + r step 8).flatMap { x -> (at.z - r..at.z + r step 8).map { z -> CoordGrid(x, z, at.level) } } +
+            listOf(CoordGrid(at.x + r, at.z + r, at.level), CoordGrid(at.x - r, at.z + r, at.level), CoordGrid(at.x + r, at.z - r, at.level), CoordGrid(at.x - r, at.z - r, at.level))
+
+    /** The tiles a player can stand on to touch [loc]: around its footprint. */
+    private fun around(scope: GameTestScope, loc: LocInfo): List<CoordGrid> {
+        val t = scope.locTypes[loc]
+        val w = t.width.coerceAtLeast(1)
+        val l = t.length.coerceAtLeast(1)
+        return (-1..w).flatMap { dx -> (-1..l).map { dz -> loc.coords.translate(dx, dz) } }
+            .filter { it.x !in loc.coords.x until loc.coords.x + w || it.z !in loc.coords.z until loc.coords.z + l }
+    }
+
+    private fun routes(real: CollisionFlagMap, from: CoordGrid, to: CoordGrid): Boolean {
+        if (from.level != to.level) return false
+        if (from == to) return true
+        val r = RouteFinding(real).findRoute(level = from.level, srcX = from.x, srcZ = from.z, destX = to.x, destZ = to.z, moveNear = false)
+        return r.success && !r.alternative
+    }
+
+    /** Teleports the player onto a tile beside [name] that walks to it from the crypt's other tiles (the first found). */
+    private fun toBeside(scope: GameTestScope, real: CollisionFlagMap, player: Player, name: String, near: CoordGrid) {
+        val loc = find(scope, name, near)
+        val here = player.coords
+        val beside = around(scope, loc).filter { routes(real, here, it) }
+        println("DS2-CRYPT before $name at ${loc.coords}: from $here, reachable beside: $beside")
+        if (beside.isEmpty()) {
+            // Not walked to from here (a landing short of it): stand beside it to read the next leg; walksOn already failed.
+            val any = around(scope, loc).firstOrNull { routes(real, it, it) } ?: loc.coords
+            with(scope) { player.teleport(any) }
+        }
+        scope.advance()
+    }
+
+    private fun walksOn(scope: GameTestScope, real: CollisionFlagMap, player: Player, leg: Leg) {
+        val landing = player.coords
+        val next = find(scope, leg.next, leg.nextNear)
+        val targets = around(scope, next)
+        val reaches = targets.filter { routes(real, landing, it) }
+        // The tiles within 4 of the landing, on its level, that do walk on to the next one: where a hand row should land.
+        val good = (-4..4).flatMap { dx -> (-4..4).map { dz -> landing.translate(dx, dz) } }
+            .filter { t -> targets.any { routes(real, t, it) } }
+        println("DS2-CRYPT ${leg.ladder} landed $landing; ${leg.next} at ${next.coords}; reaches=$reaches; tiles within 4 that walk on: $good")
+        check(reaches.isNotEmpty()) { "${leg.ladder} landed on $landing: no way on foot to ${leg.nextWhat} (${next.coords}); tiles that would: $good" }
+    }
+
+    private fun dump(scope: GameTestScope) {
+        with(scope) {
+            val zones = (CRYPT_SW.x..CRYPT_NE.x step 8).flatMap { x -> (CRYPT_SW.z..CRYPT_NE.z step 8).flatMap { z -> (0..3).map { l -> CoordGrid(x, z, l) } } }
+            val all = zones.flatMap { findLocs(it).toList() }.distinct()
+                .filter { locTypes[it].internalName.orEmpty().let { n -> n.startsWith("ds2_tomb") } }
+            for (loc in all.sortedWith(compareBy({ it.coords.level }, { it.coords.x }, { it.coords.z }))) {
+                val t = locTypes[loc]
+                println("DS2-CRYPT-LOC ${t.internalName} id=${t.id} name='${t.name}' ops=${t.op.toList()} at=${loc.coords} size=${t.width}x${t.length} shape=${loc.shape} angle=${loc.angle}")
+            }
+            check(all.isNotEmpty()) { "no ds2_tomb loc between $CRYPT_SW and $CRYPT_NE: the crypt's map isn't loaded here" }
+        }
+    }
+
+    private companion object {
+        const val SEARCH = 30
+        /** Ds2Chapters.cryptDown's tiles: the ladder down from the top floor (3), the next (2), Camorra's doors (1). */
+        val LEGS =
+            listOf(
+                Leg("ds2_tomb_ladder_top_right", CoordGrid(1524, 9967, 3), "ds2_tomb_ladder_top", CoordGrid(1528, 9950, 2), "the next ladder down"),
+                Leg("ds2_tomb_ladder_top", CoordGrid(1528, 9950, 2), "ds2_tomb_door_camorra_l", CoordGrid(1504, 9944, 1), "Camorra's doors"),
+            )
+        val CRYPT_SW = CoordGrid(1464, 9920, 0)
+        val CRYPT_NE = CoordGrid(1544, 9984, 0)
+    }
+}

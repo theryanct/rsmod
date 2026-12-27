@@ -74,7 +74,8 @@ class StrictWalkDs2LegsTest {
             setVarbit("ds2_amik", 1)
             standAt(CAMELOT_LANDING, teleport = true)
             standAt(ARDOUGNE_ROAD)
-            talk("kinglathas_vis", at = LATHAS, options = listOf("Talk about the dragon threat."))
+            // The whole quest's account has Underground Pass done: Regicide's start wants Lathas too (QuestTalk's menu).
+            talk("kinglathas_vis", at = LATHAS, options = listOf("Speak about Dragon Slayer II", "Talk about the dragon threat."))
             expectVarbit("ds2_lathas", 1)
         }
 

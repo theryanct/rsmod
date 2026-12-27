@@ -180,18 +180,20 @@ class Ds2MythsGuildTest {
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 forceState(DragonSlayerII.COMPLETE)
-                server("the guild's four staircases as the cache has them") { _ -> with(checkNotNull(world)) {
-                    // Every ds2_guild_* loc of the guild's zones, each level: where the staircases really stand.
+                // Inside the guild first: the last probe found no loc at all from Lumbridge (the map near the player).
+                standAt(INSIDE_GUILD, teleport = true)
+                server("every loc of the guild's zones as the cache has them") { _ -> with(checkNotNull(world)) {
+                    // No name filter: where the staircases really stand, whatever they are called.
                     val zones = (GUILD_SW.x..GUILD_NE.x step 8).flatMap { x -> (GUILD_SW.z..GUILD_NE.z step 8).flatMap { z -> (0..2).map { l -> CoordGrid(x, z, l) } } }
-                    val all = zones.flatMap { findLocs(it).toList() }.distinct().filter { locTypes[it].internalName.orEmpty().startsWith("ds2_guild") }
+                    val all = zones.flatMap { findLocs(it).toList() }.distinct()
+                    println("DS2-GUILD-LOCS ${all.size} between $GUILD_SW and $GUILD_NE, levels 0-2")
                     for (loc in all.sortedWith(compareBy({ it.coords.level }, { it.coords.x }, { it.coords.z }))) {
                         val t = locTypes[loc]
                         println("DS2-GUILD-LOC ${t.internalName} id=${t.id} name='${t.name}' ops=${t.op.toList()} at=${loc.coords} size=${t.width}x${t.length} shape=${loc.shape} angle=${loc.angle}")
                     }
                     val missing = STAIRS_ALL.map { it.first }.filter { n -> all.none { locTypes[it].internalName == n } }
-                    check(missing.isEmpty()) { "not in the guild's zones: $missing; found ${all.map { locTypes[it].internalName to it.coords }}" }
+                    check(missing.isEmpty()) { "not in the guild's zones: $missing (${all.size} locs there, printed above)" }
                 } }
-                standAt(INSIDE_GUILD, teleport = true)
                 locOp(STAIRS_UP, "Climb-up", near = STAIRS_UP_AT, radius = STAIRS_SEARCH)
                 walksTo(real, FLOOR_ONE, "the first floor's landing")
                 locOp(MID_STAIRS, "Climb-up", near = MID_STAIRS_AT, radius = STAIRS_SEARCH)
