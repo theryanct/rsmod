@@ -14,9 +14,10 @@ import org.rsmod.map.CoordGrid
  * Perilous Moons' ritual items (23 -> 28), strict (every live script), on the real map: the camps' supply crates, a
  * grubby sapling and the pestle, the stream's fishing spot and the knife, the lizard trap and bush and the knife, each
  * through its real op; then Eyatlalli takes the three in the Transcript's order. A chat closed part-way keeps what was
- * placed and the next talk goes on from there, also after a relog; before a cavern's camp is built its gathering
- * refuses. The stage before 23 is set by hand (its chapters come later); the camps' varbits too (their building is the
- * camps' chapter). Moving between the caverns is a teleport (the entrances are the caverns' chapter).
+ * placed and the next talk goes on from there, also after a relog; at the camps' task (10-11), before a cavern's camp
+ * is built, its gathering refuses. The stage before 23 is set by hand (its chapters come later); the camps' varbits
+ * too (their building is the camps' chapter). Moving between the caverns is a teleport (the entrances are the
+ * caverns' chapter).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -54,7 +55,8 @@ class PerilousMoonsRitualPlaythroughTest {
                 // "I have the items.", "Good. Arrange them...", the sun line, its box, then the tail line (scales placed).
                 talkAndClose(EYATLALLI_VIS, closeAfter = 5, at = EYATLALLI)
                 expectState(PerilousMoons.SCALES_PLACED)
-                expectNotCarrying("pmoon_fish_scales")
+                // Placed at the mark; the scales leave the inventory when a talk with her ends (the next one here).
+                expectCarrying("pmoon_fish_scales")
                 expectCarrying("pmoon_lizard_tail")
                 expectCarrying("moonlight_grub_paste")
                 relogHere()
@@ -83,16 +85,19 @@ class PerilousMoonsRitualPlaythroughTest {
                 talk(EYATLALLI_VIS, at = EYATLALLI)
                 expectState(PerilousMoons.SCALES_PLACED)
                 expectCarrying("moonlight_grub_paste")
+                // The scales placed before the close are gone once this talk ends.
+                expectNotCarrying("pmoon_fish_scales")
             }
         )
     }
 
     @Test
-    fun GameTestState.`perilous moons gathering refuses before the cavern's camp is built`() {
+    fun GameTestState.`perilous moons gathering refuses at the camps' task before the cavern's camp is built`() {
         PlaythroughMode.strict = true
         runPlaythrough(
             playthrough(PERILOUS_MOONS, PerilousMoons::class, TempSpawnsScript::class) {
-                forceState(PerilousMoons.RITUAL_ITEMS)
+                // Only at 10-11 (the camps' task): every later stage has its camps.
+                forceState(PerilousMoons.CAMPS)
                 standAt(STREAM_SAPLING.translate(-1, 0), teleport = true)
                 locOp("pmoon_grub_sapling", "Collect-from", near = STREAM_SAPLING, expectDialogue = true)
                 expectNotCarrying("moonlight_grub")
@@ -100,7 +105,7 @@ class PerilousMoonsRitualPlaythroughTest {
                 give("rope")
                 locOp("pmoon_lizard_rock", "Trap", near = EARTH_ROCK, expectDialogue = true)
                 expectVarbit("pmoon_lizard_trap_set_1", 0)
-                expectState(PerilousMoons.RITUAL_ITEMS)
+                expectState(PerilousMoons.CAMPS)
             }
         )
     }

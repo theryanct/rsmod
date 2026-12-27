@@ -15,7 +15,7 @@ quest_points = 2
 scroll_obj = "pmoon_icosahedron"
 dialogue = "perilous_moons"
 qh = "perilousmoon"
-hooks = ["pm_meets", "moons_subdued"]
+hooks = ["pm_meets", "moons_subdued", "pm_ritual_placed"]
 # Kotlin (PmPassages): 5->6 through Cam Torum's surface passage, 7->8 through the passage into the ruins (Quest Helper).
 # Kotlin (PmBuild): the third camp built, 10->12 (11 is not used here).
 hook_states = { "kotlin:pm_cam_torum" = ["5->6"], "kotlin:pm_ruins" = ["7->8"], "kotlin:pm_camps" = ["10->12"] }
@@ -205,16 +205,19 @@ ritual = ["pmoon_fish_scales", "pmoon_lizard_tail", "moonlight_grub_paste"]
 after_scales = ["pmoon_lizard_tail", "moonlight_grub_paste"]
 
 # Eyatlalli by the monolith (her spawn: npcs.toml; her Talk-to forwarded from the base, PerilousMoonsHooks): the ritual
-# items (23 -> 28, Quest Helper: 24 scales used, 25 tail, 26 paste). Each is placed at the line after its box, so a chat
-# closed part-way keeps what was placed, and the next talk goes on from the next item ("Talking to Eyatlalli after
-# placing the ...", or the items' section from that line while the player still has the rest).
+# items (23 -> 28, Quest Helper: 24 scales used, 25 tail, 26 paste). Each is placed at the line after its box (a mark:
+# the stage moves there), so a chat closed part-way keeps what was placed, and the next talk goes on from the next item
+# ("Talking to Eyatlalli after placing the ...", or the items' section from that line while the player still has the
+# rest). The placed items leave the inventory when the talk ends (hook:pm_ritual_placed), the talk after a closed one
+# included.
 [[talk]]
 npcs = ["pmoon_eyatlalli_vis"]
 
 [[talk.rules]]
 when = ["state=23", "carries_all:ritual"]
 section = "Talking to Eyatlalli with the items"
-marks = { "Place the lizard tail beneath it as the earth." = ["take:pmoon_fish_scales", "set_state:24"], "Now carve the earth in two with the paste, as the stream carves the earth." = ["take:pmoon_lizard_tail", "set_state:25"], "The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour." = ["take:moonlight_grub_paste", "set_state:26"], "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat." = ["set_state:27"] }
+marks = { "Place the lizard tail beneath it as the earth." = ["set_state:24"], "Now carve the earth in two with the paste, as the stream carves the earth." = ["set_state:25"], "The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour." = ["set_state:26"], "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat." = ["set_state:27"] }
+then = ["hook:pm_ritual_placed"]
 after = [{ if = ["state=27"], do = ["set_state:28"] }]
 
 [[talk.rules]]
@@ -225,35 +228,41 @@ section = "Talking to Eyatlalli again"
 when = ["state=24", "carries_all:after_scales"]
 section = "Talking to Eyatlalli with the items"
 from = "Place the lizard tail beneath it as the earth."
-marks = { "Now carve the earth in two with the paste, as the stream carves the earth." = ["take:pmoon_lizard_tail", "set_state:25"], "The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour." = ["take:moonlight_grub_paste", "set_state:26"], "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat." = ["set_state:27"] }
+marks = { "Now carve the earth in two with the paste, as the stream carves the earth." = ["set_state:25"], "The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour." = ["set_state:26"], "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat." = ["set_state:27"] }
+then = ["hook:pm_ritual_placed"]
 after = [{ if = ["state=27"], do = ["set_state:28"] }]
 
 [[talk.rules]]
 when = ["state=24"]
 section = "Talking to Eyatlalli after placing the scales"
+then = ["hook:pm_ritual_placed"]
 
 [[talk.rules]]
 when = ["state=25", "carries:moonlight_grub_paste"]
 section = "Talking to Eyatlalli with the items"
 from = "Now carve the earth in two with the paste, as the stream carves the earth."
-marks = { "The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour." = ["take:moonlight_grub_paste", "set_state:26"], "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat." = ["set_state:27"] }
+marks = { "The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour." = ["set_state:26"], "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat." = ["set_state:27"] }
+then = ["hook:pm_ritual_placed"]
 after = [{ if = ["state=27"], do = ["set_state:28"] }]
 
 [[talk.rules]]
 when = ["state=25"]
 section = "Talking to Eyatlalli after placing the tail"
+then = ["hook:pm_ritual_placed"]
 
 [[talk.rules]]
 when = ["state=26"]
 section = "Talking to Eyatlalli with the items"
 from = "The ritual is in motion, but the wound to the seal will not close with the Moons still raging against it. I must ask you for one more small favour."
 marks = { "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat." = ["set_state:27"] }
+then = ["hook:pm_ritual_placed"]
 after = [{ if = ["state=27"], do = ["set_state:28"] }]
 
 [[talk.rules]]
 when = ["state=27"]
 section = "Talking to Eyatlalli with the items"
 from = "The Moons cannot be killed, but they can be distracted whilst I repair the seal. Enter their chambers here in Neypotzli and engage them in combat."
+then = ["hook:pm_ritual_placed"]
 after = [{ if = ["state=27"], do = ["set_state:28"] }]
 
 [talk.conditions]

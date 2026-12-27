@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.content.quests.framework.QuestTalk
@@ -70,7 +71,25 @@ class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList, 
         QuestSpecHooks().apply {
             predicate("pm_meets") { meetsRequirements(it) }
             predicate("moons_subdued") { moonsSubdued(it) }
+            action("pm_ritual_placed") { ritualPlaced() }
         }
+
+    /**
+     * The ritual items Eyatlalli has placed (each stage past its own) leave the inventory, one of each: the spec's marks
+     * move the stage at her lines, and this runs when her talk ends.
+     */
+    private fun ProtectedAccess.ritualPlaced() {
+        val state = player.questState(PerilousMoons.PERILOUS_MOONS)
+        val placedAt =
+            listOf(
+                PerilousMoons.SCALES_PLACED to PmObjs.scales,
+                PerilousMoons.TAIL_PLACED to PmObjs.tail,
+                PerilousMoons.PASTE_PLACED to PmObjs.paste,
+            )
+        for ((placed, obj) in placedAt) {
+            if (state >= placed && invTotal(inv, obj) > 0) invDel(inv, obj, 1)
+        }
+    }
 
     companion object {
         /** Wiki Quest details, none boostable (the spec's `[requirements]` says the same). */
