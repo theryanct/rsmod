@@ -135,7 +135,7 @@ class Ds2UngaelKeyPlaythroughTest {
      * Another player at the quest's fight (Brundt's word given, Vorkath not yet beaten) over the south chunks from their
      * outside: the crater's claim puts them in and wakes the quest's Vorkath on them.
      */
-    private fun questFighter(scope: GameTestScope): Player =
+    private fun GameTestState.questFighter(scope: GameTestScope): Player =
         with(scope) {
             val other = registerPlayer(coords = VorkathStrictRouteTest.SAFE_LOGOUT)
             for ((name, value) in listOf("ds2" to DragonSlayerII.KEYS, "ds2_frem" to Ds2Ungael.TALKED)) {

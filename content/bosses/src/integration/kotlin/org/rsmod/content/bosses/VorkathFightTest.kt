@@ -657,11 +657,12 @@ class VorkathFightTest {
         }
 
     /**
-     * Two players: one fighting him, another climbing in over the north chunks. As over the south ones
-     * (on_enter_if_empty) the fight goes on: the same Vorkath, his health and fight unchanged, and no second of him.
+     * Two players: one fighting him, another at the north chunks. As at the south ones (one of him out at a time, the
+     * entry's "already out"), the climb is refused and the player stays on the lab side's tile; the first one's fight
+     * goes on, the same Vorkath with his health and fight, and no second of him.
      */
     @Test
-    fun GameTestState.`a second player in from the north finds the first one's fight as from the south`() =
+    fun GameTestState.`a second player at the north chunks while he fights is refused as at the south`() =
         fightTest { deps ->
             val boss = enter(deps)
             poke(boss)
@@ -672,10 +673,16 @@ class VorkathFightTest {
                 val other = registerPlayer(coords = NORTH_OUT)
                 other.setBaseLevel(stats.hitpoints, PLAYER_HP)
                 other.setCurrentLevel(stats.hitpoints, PLAYER_HP)
-                climb(other, chunks, NORTH_LAND)
+                when (locTypes[chunks].op.indexOfFirst { it.equals(CLIMB, ignoreCase = true) } + 1) {
+                    1 -> other.opLoc1(chunks)
+                    2 -> other.opLoc2(chunks)
+                    else -> other.opLoc3(chunks)
+                }
+                advance(ticks = REFUSED_TICKS)
+                topUp()
+                check(other.coords.z > NORTH_AT.z) { "the second player got in while he fought: at ${other.coords}" }
                 check(vorkaths(deps).singleOrNull() === boss) { "the second player's climb changed him: ${vorkaths(deps).map { it.coords }}" }
                 check(script().fightOf(boss) === fight && boss.hitpoints <= hp) { "the first player's fight was reset: ${state(boss)}" }
-                other.placeAt(NORTH_OUT)
             }
         }
 
@@ -786,11 +793,11 @@ class VorkathFightTest {
 
     /** [who] climbs over [chunks] and is moved off the side they stood on: [to] it, as near as the climb lands. */
     private fun GameTestScope.climb(who: Player, chunks: BoundLocInfo, to: CoordGrid) {
-        when (chunks.type.op.indexOfFirst { it.equals(CLIMB, ignoreCase = true) } + 1) {
+        when (locTypes[chunks].op.indexOfFirst { it.equals(CLIMB, ignoreCase = true) } + 1) {
             1 -> who.opLoc1(chunks)
             2 -> who.opLoc2(chunks)
             3 -> who.opLoc3(chunks)
-            else -> error("no $CLIMB on $NORTH_CHUNKS: ${chunks.type.op.toList()}")
+            else -> error("no $CLIMB on $NORTH_CHUNKS: ${locTypes[chunks].op.toList()}")
         }
         advanceUntil({ topUp(); who.coords.chebyshev(to) <= 1 && who.coords.z.compareTo(NORTH_AT.z) == to.z.compareTo(NORTH_AT.z) }, timeoutTicks = WAIT_TICKS) {
             "the climb didn't land by $to: at ${who.coords}"
@@ -938,6 +945,8 @@ class VorkathFightTest {
         /** specs/vorkath.toml [[arena.ways]]: the north ice chunks' Climb-over child, where the map has them, and its two landings. */
         const val NORTH_CHUNKS = "ungael_crater_exit_op"
         const val CLIMB = "Climb-over"
+        /** A refused climb's walk to the chunks and its line, with room. */
+        const val REFUSED_TICKS = 5
         val NORTH_AT = CoordGrid(2272, 4077, 0)
         val NORTH_LAND = CoordGrid(2272, 4076, 0)
         val NORTH_OUT = CoordGrid(2272, 4078, 0)
