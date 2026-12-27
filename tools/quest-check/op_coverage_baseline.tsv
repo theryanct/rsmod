@@ -67,9 +67,6 @@ loc	10836	op1	Remove-coal	10806	Coal Truck
 loc	10836	op2	Investigate	10294	Coal Truck
 loc	10836	op2	Investigate	10806	Coal Truck
 loc	11097	op1	Take-axe	12589	Rock
-loc	11224	op1	Fill	7243	null
-loc	11225	op1	Fill	7243	null
-loc	11226	op1	Fill	7243	null
 loc	11228	op1	Loot	12086	Crate
 loc	11355	op1	Enter	12340	Interdimensional rift
 loc	11398	op1	Read	7248	Our lives
@@ -253,7 +250,6 @@ loc	14001	op1	Read	13109	null
 loc	14001	op1	Read	15948	null
 loc	14010	op1	Read	13366	Wish-list
 loc	1408	op1	Pick	11057	Pineapple Plant
-loc	14170	op1	Use-Logs	10810	null
 loc	14203	op1	Climb-through (normal)	13210	Broken bars
 loc	14203	op2	Climb-through (private)	13210	Broken bars
 loc	14203	op3	Peek (normal)	13210	Broken bars
@@ -439,12 +435,6 @@ loc	19787	op1	Inspect	9270	null
 loc	19788	op1	Inspect	9270	null
 loc	19790	op1	Enter	9270	null
 loc	19790	op2	Inspect	9270	null
-loc	1980	op1	Open	8022	null
-loc	1980	op1	Open	9300	null
-loc	1980	op1	Open	9782	null
-loc	1981	op1	Open	8022	null
-loc	1981	op1	Open	9300	null
-loc	1981	op1	Open	9782	null
 loc	19843	op1	Open	8013	null
 loc	19946	op1	Pull-down	7756	null
 loc	19946	op2	Push-up	7756	null
@@ -483,10 +473,6 @@ loc	20207	op1	Pass	10322	Door
 loc	20208	op1	Pass	10322	Door
 loc	20209	op1	Pass	10322	Door
 loc	20229	op1	Read	10322	Information scroll
-loc	20282	op1	Climb-up	8516	null
-loc	20282	op1	Climb-up	9027	null
-loc	20282	op1	Climb-up	9538	null
-loc	20283	op1	Climb-up	9538	null
 loc	20341	op1	Open	13099	Gate
 loc	20348	op1	Search	13099	Spice stall
 loc	2038	op1	Hit	10036	Dummy
@@ -506,13 +492,10 @@ loc	20885	op1	Buy	12853	Crate
 loc	20885	op1	Buy	13363	Crate
 loc	20885	op1	Buy	15692	Crate
 loc	20885	op1	Buy	6968	Crate
-loc	2109	op1	Open	13623	null
-loc	2110	op1	Open	13623	null
 loc	21142	op1	Jump	10559	Snow jump
 loc	21143	op1	Jump	10559	Snow jump
 loc	21394	op1	Ring-bell	9531	Bell
 loc	2146	op1	Search	12437	null
-loc	21511	op1	Climb-up	9275	null
 loc	21800	op1	Enter	10393	Crack
 loc	21950	op1	Cure	15148	Diseased potatoes
 loc	22102	op1	Peer-through	15148	Peephole
@@ -540,7 +523,6 @@ loc	23042	op1	Take	10834	Tools
 loc	23043	op1	Take	10834	Tools
 loc	23045	op1	Take	10834	Tools
 loc	23055	op1	Search	13108	Broken cart
-loc	23073	op1	Climb	12625	null
 loc	23104	op2	Peek	5139	Iron Winch
 loc	23123	op1	Swing-on	9879	Rope swing
 loc	23277	op1	Read	13874	Sign
@@ -568,8 +550,6 @@ loc	24098	op1	Read	5944	Notice board
 loc	24099	op1	Read	11828	Notice board
 loc	24099	op1	Read	12084	Notice board
 loc	24099	op1	Read	5944	Notice board
-loc	24286	op1	Examine	12084	null
-loc	24286	op2	Warm-by	12084	null
 loc	2444	op1	Open	8022	Trapdoor
 loc	2444	op1	Open	9300	Trapdoor
 loc	2444	op1	Open	9782	Trapdoor
@@ -614,7 +594,6 @@ loc	25020	op5	Push-through	10307	Magical wheat
 loc	25029	op5	Push-through	10307	Magical wheat
 loc	25214	op1	Open	11570	Trapdoor
 loc	25216	op1	Ride	6483	Aged log
-loc	25384	op1	Go-through	12107	null
 loc	25401	op1	View	9777	Orrery
 loc	25442	op1	Inspect	9362	null
 loc	25526	op1	Open	9777	Door
@@ -928,8 +907,6 @@ loc	29526	op5	Un-set	15459	Sails
 loc	29662	op3	Coffer	11310	Furnace
 loc	29681	op1	Enter	6198	Carved redwood
 loc	29682	op1	Enter	6198	Carved redwood
-loc	29683	op1	Enter	6198	null
-loc	29684	op1	Enter	6198	null
 loc	29705	op1	Peek	13972	Crack
 loc	29712	op2	Ponder	8253	Return Orb
 loc	29718	op1	Read	6455	Noticeboard
@@ -1982,13 +1959,6 @@ loc	50878	op1	Check	6291	Cat bed
 loc	50938	op1	Look-inside	5269	Chest
 loc	5094	op1	Read	12853	Combat Scroll
 loc	5094	op1	Read	15692	Combat Scroll
-loc	5115	op1	Search	12596	null
-loc	5115	op1	Search	12597	null
-loc	5115	op1	Search	12853	null
-loc	5115	op1	Search	12854	null
-loc	5115	op1	Search	15436	null
-loc	5115	op1	Search	15692	null
-loc	5115	op1	Search	15693	null
 loc	51346	op1	Claim	6037	Lunar Chest
 loc	51358	op1	Rustle	5527	Bush
 loc	51359	op1	Trap	5527	Rock
@@ -2023,8 +1993,6 @@ loc	51491	op1	Mine	6037	Calcified rocks
 loc	51495	op1	Take-pickaxe	6037	Barrel
 loc	5159	op1	Cross	13879	Bridge
 loc	51746	op1	Take-log	6291	Roots
-loc	5184	op1	Open	14135	null
-loc	5185	op1	Open	14135	null
 loc	51852	op1	Enter	6958	Cave Entrance
 loc	52011	op1	Search	6448	Jewellery case
 loc	52011	op1	Search	6704	Jewellery case
@@ -2875,10 +2843,6 @@ loc	6553	op1	Open	12945	Doorway
 loc	6555	op1	Open	12945	Doorway
 loc	6567	op1	Read	6455	Treasure Trail Statistics
 loc	6579	op1	Inspect	13612	Pillar
-loc	6588	op1	Open	13099	null
-loc	6588	op1	Open	13613	null
-loc	6589	op1	Open	13099	null
-loc	6589	op1	Open	13613	null
 loc	6615	op1	Read	6455	Pinboard
 loc	6630	op1	Search	13612	Well
 loc	6643	op1	Enter	13612	Entry

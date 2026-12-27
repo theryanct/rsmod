@@ -39,6 +39,7 @@ import org.rsmod.content.bosses.toolkit.BossAttackLimits
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.dragonslayer2.Ds2Battle
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
@@ -534,6 +535,11 @@ class GalvekFightTest {
             VarPlayerIntMapSetter.set(quester, quest, QUESTER_STAGE)
             check(!script.inDream(quester) && script.inDream(player)) { "in the dream: quester ${script.inDream(quester)}, dreamer ${script.inDream(player)}" }
             val onQuester = ArrayList<Int>()
+            // After their relog: a login on the deck at 185 starts their own grand ship fight (Ds2Battle.startFight), and
+            // its dragons' hits are theirs, not his: only his count, the others are told by name.
+            var relogged = false
+            var him = npc
+            val othersOnQuester = ArrayList<String>()
             val onHim = ArrayList<Int>()
             val fromDreamer = ArrayList<Int>()
             var takenOn = 0
@@ -552,7 +558,16 @@ class GalvekFightTest {
             val previous = CombatHooks.listener
             CombatHooks.listener =
                 Heard(previous) { target, hit ->
-                    if (target === quester) onQuester += hit.damage
+                    if (target === quester) {
+                        val fromHim = hit.isFromNpc && hit.hitmark.npcSlot == him.slotId
+                        if (!relogged || fromHim) {
+                            onQuester += hit.damage
+                        } else {
+                            val slot = if (hit.isFromNpc) hit.hitmark.npcSlot else -1
+                            val from = Ds2Battle.live?.grandShipDragons()?.firstOrNull { it.slotId == slot }?.type?.internalName
+                            othersOnQuester += "${from ?: if (hit.isFromNpc) "npc slot $slot" else "no npc"} ${hit.damage}"
+                        }
+                    }
                     if (target === npc && hit.isFromPlayer) {
                         val from = hit.resolvePlayerSource(scope.players)
                         if (from === quester) onHim += hit.damage
@@ -656,6 +671,8 @@ class GalvekFightTest {
                 tick(WAVE_TICKS)
                 println("GALVEK-QUESTER the wave's column $column, phase ${f.phase + 1}: hits on them $onQuester, taken on $takenOn")
                 // Their relog on the deck: still on the deck, not by the pool.
+                check(onQuester.isEmpty()) { "hits on the quester before their relog: $onQuester" }
+                relogged = true
                 quester = scope.relog(quester)
                 println("GALVEK-QUESTER relogged at ${quester.coords}")
                 check(quester.coords.level == DECK_LEVEL && quester.coords.x in GalvekScript.DECK_X && quester.coords.z in GalvekScript.DECK_Z) {
@@ -684,10 +701,14 @@ class GalvekFightTest {
                 t = 0
                 while (back.coords.level != DECK_LEVEL && t++ < WAIT_TICKS) scope.advance()
                 val again = galvek(scope)
+                him = again
                 println("GALVEK-QUESTER the dreamer in again at ${back.coords}; his fight ${script.fightOf(again) != null}")
+                println("GALVEK-QUESTER after the relog, hits on the quester not his: $othersOnQuester")
                 check(back.coords.chebyshevDistance(LANDING) <= 1 && script.fightOf(again) != null) { "the pool didn't let the dreamer in again: at ${back.coords}" }
             } finally {
                 CombatHooks.listener = previous
+                // Their own grand ship fight, which their relog started, ends here.
+                Ds2Battle.live?.endFight(quester)
             }
             check(onQuester.isEmpty()) { "hits on the quester: $onQuester" }
             check(onHim.all { it == 0 }) { "the quester's hits on him: $onHim" }

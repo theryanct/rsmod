@@ -48,6 +48,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.npc.NpcType
@@ -55,7 +56,6 @@ import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
-import org.rsmod.game.type.spot.SpotanimTypeList
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.game.type.stat.UnpackedStatType
 import org.rsmod.game.type.varbit.VarBitTypeList
@@ -237,7 +237,8 @@ constructor(
     private val followers: Followers,
     private val tempSpawns: TempSpawns,
     private val hazards: QuestHazards,
-    private val spotanimTypes: SpotanimTypeList,
+    /** Its spotanims (the hazards'): every injector binds the map, not every one the spotanim list alone. */
+    private val types: TypeListMap,
     private val questDrops: QuestDrops,
     private val diaries: AchievementDiaries,
     private val launcher: ProtectedAccessLauncher,
@@ -330,7 +331,7 @@ constructor(
         // `[quest.hazards]` (v5 ext 11): thrown at each player while its `when` holds (QuestHazards).
         for ((name, h) in spec.hazards) {
             fun spot(n: String) =
-                spotanimTypes.values.firstOrNull { it.internalName == n } ?: throw QuestSpecException("$key: hazard $name: no spotanim '$n'")
+                types.spotanims.values.firstOrNull { it.internalName == n } ?: throw QuestSpecException("$key: hazard $name: no spotanim '$n'")
             val tile = spot(h.tileSpotanim)
             val land = h.landSpotanim?.let { spot(it) }
             val applies = { player: Player -> h.whenAll.all { test(bound, player, it) } }
