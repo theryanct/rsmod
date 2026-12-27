@@ -19,6 +19,7 @@ import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.registry.zone.ZoneUpdateTransformer
 import org.rsmod.api.repo.world.WorldRepository
@@ -32,6 +33,7 @@ import org.rsmod.game.entity.NpcList
 import jakarta.inject.Inject
 import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 import org.rsmod.api.route.StepFactory
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.api.testing.scope.GameTestScope
@@ -54,6 +56,7 @@ import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.interact.InteractionPlayer
+import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.map.CoordGrid
 
 /**
@@ -78,6 +81,8 @@ class Ds2GrandShipTest {
         DragonSlayerII.Ds2Release.open = false
         PlaythroughMode.reset()
         StrictProblems.uninstall()
+        // The test's own hold on its finished world (its npc and player lists): nothing keeps it after the case.
+        DeckWorld.live = null
     }
 
     /**
@@ -393,9 +398,9 @@ class Ds2GrandShipTest {
     }
 
     /**
-     * From [DIAGONAL_SPOT] the player shoots the black dragon (the medium ranged set, real Attack clicks) until he dies
-     * of those hits, and the next dragon, the steel one, comes. Health is held each tick: the fight's reach is the point,
-     * not the player's food.
+     * From [DIAGONAL_SPOT] the player shoots the black dragon ([RANGED_KIT], worn from the trip on; real Attack clicks)
+     * until he dies of those hits, and the next dragon, the steel one, comes. Nothing is held: the player lives on their
+     * own health and food.
      */
     @Test
     @Timeout(value = TIMEOUT_SECONDS, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
@@ -406,23 +411,33 @@ class Ds2GrandShipTest {
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 combat = true
-                onDeck(Ds2Battle.WAVE_ONE, byTorfinn = true)
-                with(RANGED_KIT) { pack() }
+                onDeck(Ds2Battle.WAVE_ONE, byTorfinn = true, kit = RANGED_KIT)
                 server("$BLACK shot from ${DIAGONAL_SPOT.x},${DIAGONAL_SPOT.z} until he dies, then $STEEL comes") { player ->
                     val scope = checkNotNull(world)
-                    hold(scope, player)
+                    scope.advance()
                     val dragon = own(player).singleOrNull() ?: error("wanted $BLACK alone: ${names(own(player))}")
                     check(dragon.type.internalName == BLACK) { "wanted $BLACK: ${dragon.type.internalName}" }
                     with(scope) { player.teleport(DIAGONAL_SPOT) }
-                    hold(scope, player)
-                    val fight = RealFight(scope, food = RANGED_KIT.gear.food, tick = { hold(scope, player) })
+                    scope.advance()
+                    // Nothing held: the player's own health, food and the kit's shield against his fire. Galvek's fireballs
+                    // (115 on the tile, 57 a tile off) are stepped off as a player does (Wiki: "move away from the area"):
+                    // a click two tiles along the deck's edge, between this spot and the one west of it.
+                    val spots = listOf(DIAGONAL_SPOT, DIAGONAL_SPOT.translate(-FIREBALL_STEP, 0))
+                    val react: (Npc) -> Boolean = react@{ _ ->
+                        val falling = hazards().fallingAt(player)
+                        if (falling.none { it.chebyshevDistance(player.coords) <= 1 }) return@react false
+                        val to = spots.firstOrNull { s -> falling.all { it.chebyshevDistance(s) > 1 } } ?: return@react false
+                        if (player.coords != to) with(scope) { player.moveGameClick(to) }
+                        true
+                    }
+                    val fight = RealFight(scope, food = RANGED_KIT.gear.food, react = react)
                     // harmless: from this spot he may have nothing that reaches the player (the reach test says).
                     fight.fight(dragon, maxTicks = SHOOT_TICKS, harmless = true)
                     check(!dragon.isSlotAssigned || dragon.hitpoints <= 0) { "$BLACK alive with ${dragon.hitpoints}: ${fight.result}" }
                     println("DS2-REACH ranged kill: $BLACK died of the player's hits from ${DIAGONAL_SPOT.x},${DIAGONAL_SPOT.z}: ${fight.result}")
                     var t = 0
                     fun next() = battle().grandShipDragons().filter { it.isSlotAssigned && it.hitpoints > 0 }
-                    while (next().none { it.type.internalName == STEEL } && t++ < NEXT_TICKS) hold(scope, player)
+                    while (next().none { it.type.internalName == STEEL } && t++ < NEXT_TICKS) scope.advance()
                     check(next().any { it.type.internalName == STEEL }) { "no $STEEL $NEXT_TICKS ticks after $BLACK died: ${names(next())}" }
                 }
             }
@@ -474,7 +489,7 @@ class Ds2GrandShipTest {
                         val engine = engineStep(dragon, player.coords)
                         println("DS2-REACH diagonal: $BLACK stopped at ${dragon.coords.x},${dragon.coords.z}, size ${dragon.size}, spawn $spawn, " +
                             "player ${player.coords.x},${player.coords.z}, moveRestrict ${dragon.moveRestrict}, engine ${engine.text}, " +
-                            "static steps $steps; by tick $ticks")
+                            "static steps $steps; ${rowAhead(dragon, player.coords)}; by tick $ticks")
                         check(engine.step == null) {
                             "$BLACK stopped though the engine gives him a step: ${engine.text}, moveRestrict ${dragon.moveRestrict}, " +
                                 "player ${player.coords.x},${player.coords.z}, static steps $steps, by tick $ticks"
@@ -485,8 +500,11 @@ class Ds2GrandShipTest {
                     server("$name: ${if (name == BLACK) "walks up beside the player" else "keeps off and attacks from range"}") { player ->
                         val scope = checkNotNull(world)
                         hold(scope, player)
+                        // The one before goes and this one comes some ticks after its kill (as the diagonal case waits).
+                        var waited = 0
+                        while (own(player).map { it.type.internalName } != listOf(name) && waited++ < NEXT_TICKS) hold(scope, player)
                         val dragon = own(player).singleOrNull() ?: error("wanted $name alone: ${names(own(player))}")
-                        check(dragon.type.internalName == name) { "wanted $name: ${dragon.type.internalName}" }
+                        check(dragon.type.internalName == name) { "wanted $name $NEXT_TICKS ticks after the kill before: ${dragon.type.internalName}" }
                         with(scope) { player.teleport(RANGE_SPOT) }
                         val start = dragon.coords
                         var nearest = Int.MAX_VALUE
@@ -500,7 +518,10 @@ class Ds2GrandShipTest {
                             }
                         }
                         if (name == BLACK) {
-                            check(nearest == 1) { "$name never came beside the player at ${player.coords}: nearest $nearest, its tiles $track" }
+                            check(nearest == 1) {
+                                "$name never came beside the player at ${player.coords}: nearest $nearest, its tiles $track; " +
+                                    "engine ${engineStep(dragon, player.coords).text}; ${rowAhead(dragon, player.coords)}"
+                            }
                         } else {
                             check(dragon.coords == start) { "$name walked from $start to ${dragon.coords}" }
                             check(nearest >= RANGE_AT) { "$name came to $nearest" }
@@ -639,6 +660,8 @@ class Ds2GrandShipTest {
                     checkApart(scope, player, other)
                     // Their leaving takes nothing of the quester's.
                     val before = names(own(player))
+                    // PlayerRegistry.del's part, which the test world's relog leaves out: their block off the tile.
+                    other.removeBlockWalkCollision(checkNotNull(DeckWorld.live).flags, other.coords)
                     scope.relog(other)
                     hold(scope, player)
                     check(names(own(player)) == before) { "after the other's relog: ${names(own(player))}, was $before" }
@@ -682,6 +705,62 @@ class Ds2GrandShipTest {
                     check(names(own(other)) == listOf(BLACK)) { "the other's: ${names(own(other))}" }
                     checkApart(scope, player, other)
                     checkApart(scope, other, player)
+                    // The second player leaves the world with this test: their block goes with them, as del takes it.
+                    other.removeBlockWalkCollision(checkNotNull(DeckWorld.live).flags, other.coords)
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * A logout on the grand ship's deck during its fight: the checkpoint (Ds2Battle.checkpoint) puts the player on the
+     * deck's landing, and their npc block goes with them, so the tile they logged out on is free for an npc again. The
+     * logout's own removal at the tile it then finds is PlayerRegistry.del's; the test world drops a player without it,
+     * so the test takes the block off the landing as del does.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii a logout on the deck leaves no npc block on the tile`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        check(StrictProblems.install()) { "script errors can't be noticed" }
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                combat = true
+                onDeck(Ds2Battle.WAVE_ONE, byTorfinn = true)
+                server("a logout off the landing: the tile left is free for an npc, the zone left has no ghost") { player ->
+                    val scope = checkNotNull(world)
+                    val deck = checkNotNull(DeckWorld.live)
+                    val flags = deck.flags
+                    with(scope) { player.teleport(OTHER_AT) }
+                    hold(scope, player)
+                    val left = ZoneKey.from(OTHER_AT)
+                    val landing = ZoneKey.from(Ds2Battle.GRAND_SHIP_DECK)
+                    check(left != landing) { "the test wants the tile and the landing in two zones" }
+                    check(npcBlocked(flags, OTHER_AT)) { "no npc block under the player at $OTHER_AT before the logout" }
+                    check(deck.registry.zones[left]?.contains(player) == true) { "the player isn't in their zone before the logout" }
+                    val back = scope.relog(player)
+                    check(back.coords == Ds2Battle.GRAND_SHIP_DECK) { "the checkpoint put them at ${back.coords}" }
+                    check(!npcBlocked(flags, OTHER_AT)) { "the tile logged out on, ${OTHER_AT.x},${OTHER_AT.z}: npc block not ok" }
+                    // As soon as the logout handlers have run: del may come in the same tick and take them out of the
+                    // landing's zone, the zone of the coords it finds.
+                    check(deck.registry.zones[left]?.contains(player) != true) { "the logged-out player is still in the zone they left" }
+                    check(deck.registry.zones[landing]?.contains(player) == true) { "the logged-out player isn't in the landing's zone" }
+                    // From the tile north of it, as the black dragon's south row stepped (its map is free: DS2-REACH):
+                    // one tile, and a size-4 dragon's body over it (the black dragon's own step, 1633,5717 south).
+                    val walk = StepValidator(flags)
+                    check(walk.canTravel(OTHER_AT.level, OTHER_AT.x, OTHER_AT.z + 1, 0, -1, extraFlag = CollisionFlag.BLOCK_NPCS)) {
+                        "an npc can't step onto ${OTHER_AT.x},${OTHER_AT.z}"
+                    }
+                    check(walk.canTravel(OTHER_AT.level, OTHER_AT.x, OTHER_AT.z + 1, 0, -1, size = DRAGON_SIZE, extraFlag = CollisionFlag.BLOCK_NPCS)) {
+                        "a size-$DRAGON_SIZE dragon can't step over ${OTHER_AT.x},${OTHER_AT.z}"
+                    }
+                    // PlayerRegistry.del's part on a real logout, which the test world's relog leaves out: the block and
+                    // the zone entry at the coords it finds, the landing's.
+                    player.removeBlockWalkCollision(flags, back.coords)
+                    deck.registry.zones[landing]?.remove(player)
+                    battle().endFight(back)
                 }
             }
         ) {
@@ -926,6 +1005,55 @@ class Ds2GrandShipTest {
         )
     }
 
+    /**
+     * The row [npc]'s step along z toward [to] would take, tile by tile, on the live map: whether an npc block stands
+     * there ("npc block ok": none), and every npc (shown or hidden) and player whose tiles cover it. Only "ok/not ok"
+     * and names with coordinates: no flag values.
+     */
+    private fun rowAhead(npc: Npc, to: CoordGrid): String {
+        val world = checkNotNull(DeckWorld.live) { "DeckWorld isn't running" }
+        val size = npc.size
+        val dest = RouteFinding.naiveDestination(npc.coords.x, npc.coords.z, size, size, to.x, to.z, 1, 1)
+        val sz = Integer.signum(dest.z - npc.coords.z)
+        if (sz == 0) return "row ahead: no step along z"
+        val z = if (sz < 0) npc.coords.z - 1 else npc.coords.z + size
+        val level = npc.coords.level
+        val tiles =
+            (npc.coords.x until npc.coords.x + size).map { x ->
+                val blocked = (world.flags[x, z, level] and CollisionFlag.BLOCK_NPCS) != 0
+                fun covers(c: CoordGrid, w: Int): Boolean = c.level == level && x in c.x until c.x + w && z in c.z until c.z + w
+                val on =
+                    world.npcs.filter { it !== npc && covers(it.coords, it.size) }
+                        .map { "npc ${it.type.internalName} ${it.coords.x},${it.coords.z}${if (!it.isVisible) " hidden" else ""}" } +
+                        world.players.filter { covers(it.coords, 1) }.map { "player ${it.coords.x},${it.coords.z}" }
+                "$x,$z npc block ${if (blocked) "not ok" else "ok"}${if (on.isEmpty()) ", nobody on it" else " $on"}"
+            }
+        val near =
+            world.npcs.filter { it !== npc && it.coords.level == level && it.coords.chebyshevDistance(npc.coords) <= NEAR_TILES }
+                .map { "${it.type.internalName} ${it.coords.x},${it.coords.z} size ${it.size}${if (!it.isVisible) " hidden" else ""}" }
+        return "row ahead $tiles; npcs near $near"
+    }
+
+    /**
+     * Takes off the npc blocks on the grand ship's deck that nobody stands on. The test world's map is the JVM's one,
+     * and it drops a player without PlayerRegistry.del's removal: an earlier test's player leaves theirs behind (the
+     * second player's at [OTHER_AT] stopped the black dragon, 12-26).
+     */
+    private fun clearDeckLeftovers() {
+        val world = checkNotNull(DeckWorld.live) { "DeckWorld isn't running" }
+        val level = Ds2Battle.GRAND_SHIP_DECK.level
+        fun covered(x: Int, z: Int): Boolean =
+            world.npcs.any { it.isVisible && it.coords.level == level && x in it.coords.x until it.coords.x + it.size && z in it.coords.z until it.coords.z + it.size } ||
+                world.players.any { it.coords.level == level && it.coords.x == x && it.coords.z == z }
+        for (x in Ds2Battle.GRAND_SHIP_X) for (z in Ds2Battle.GRAND_SHIP_Z) {
+            if (!world.flags.isZoneValid(CoordGrid(x, z, level)) || covered(x, z)) continue
+            world.flags.remove(x, z, level, CollisionFlag.BLOCK_NPCS)
+        }
+    }
+
+    /** Whether an npc block stands on [at]. */
+    private fun npcBlocked(flags: CollisionFlagMap, at: CoordGrid): Boolean = (flags[at.x, at.z, at.level] and CollisionFlag.BLOCK_NPCS) != 0
+
     /** Tiles from [npc]'s footprint to [at] (1: beside it). */
     private fun footprintDistance(npc: Npc, at: CoordGrid): Int {
         val size = npc.size
@@ -945,11 +1073,18 @@ class Ds2GrandShipTest {
 
     private fun names(npcs: List<Npc>): List<String> = npcs.map { it.type.internalName.orEmpty() }.sorted()
 
-    /** The quest's start to the wreck, then [stage] on the grand ship's deck: by Torfinn (its fight starts) or by hand. */
-    private fun PlaythroughBuilder.onDeck(stage: Int, byTorfinn: Boolean = false) {
+    /**
+     * The quest's start to the wreck, then [stage] on the grand ship's deck: by Torfinn (its fight starts) or by hand.
+     * [kit]: packed and worn before the trip, as a player comes to the fight.
+     */
+    private fun PlaythroughBuilder.onDeck(stage: Int, byTorfinn: Boolean = false, kit: FightKit? = null) {
         with(DragonSlayerIIPlaythroughTest) { requirements() }
+        if (kit != null) with(kit) { pack() }
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
         setVarbit("ds2", stage)
+        // After the setup steps (a server step ends them, PlaythroughRunner.isSetupStep: before them it made the stage's
+        // own relog a diffed one), before anyone comes on the deck.
+        server("no npc block left over on the grand ship's deck") { clearDeckLeftovers() }
         if (byTorfinn) {
             toTorfinn()
             expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
@@ -982,8 +1117,26 @@ class Ds2GrandShipTest {
         const val MAX_RANGE = 7
         const val RANGE_AT = 5
         const val RANGE_TICKS = 16
+        /** How far the ranged kill steps off a fireball: two tiles, past its 57 a tile off. */
+        const val FIREBALL_STEP = 2
+        /** The black dragon's size (a size-4 npc's body over a tile left behind). */
+        const val DRAGON_SIZE = 4
+        /** How far round a stopped dragon [rowAhead] lists the npcs. */
+        const val NEAR_TILES = 8
         /** The ranged kill's player: the medium ranged set (the Wiki's recommended gear isn't one; ours). */
-        internal val RANGED_KIT = FightKit(CombatGear.MEDIUM_RANGED, "ours: the medium ranged set, health held", food = 4)
+        internal val RANGED_KIT =
+            FightKit(
+                CombatGear(
+                    "the quest's level, ranged, crossbow and anti-dragon shield",
+                    CombatStats.MEDIUM,
+                    weapon = "xbows_crossbow_runite",
+                    ammo = "xbows_crossbow_bolts_runite",
+                    armour = listOf("coif", "black_dragonhide_body", "black_dragonhide_chaps", "black_dragon_vambraces", "leather_boots", "amulet_of_glory", "antidragonbreathshield"),
+                    food = "shark",
+                ),
+                "Wiki, Dragon Slayer II's quick guide: an anti-dragon shield; the quest's levels, ranged (GalvekFightTest's set), sharks an estimate of a trip",
+                food = 18,
+            )
         const val SHOOT_TICKS = 900
         /** Ticks after a death for the next dragon (the wave's own spawn delay is inside it). */
         const val NEXT_TICKS = 60
@@ -1031,6 +1184,7 @@ class DeckWorld @Inject constructor(
     val players: PlayerList,
     val steps: StepFactory,
     val flags: CollisionFlagMap,
+    val registry: PlayerRegistry,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         live = this@DeckWorld

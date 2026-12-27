@@ -5,6 +5,7 @@ import jakarta.inject.Singleton
 import java.util.WeakHashMap
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -19,6 +20,7 @@ import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.framework.spec.QuestLeaveHooks
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.fremenniktrials.fremennikName
 import org.rsmod.game.MapClock
@@ -84,6 +86,7 @@ constructor(
     private val npcs: NpcList,
     private val objTypes: ObjTypeList,
     private val collision: CollisionFlagMap,
+    private val playerRegistry: PlayerRegistry,
     private val clock: MapClock,
 ) {
     /**
@@ -155,7 +158,7 @@ constructor(
             action("voyage_take", QuestSpecHooks.ClickedLoc) { take(it) }
             action("voyage_fix", QuestSpecHooks.ClickedLoc) { fix(it.coords) }
             // [quest.leave_hooks]: a logout, a login after a restart (nothing sails then) or a death at 175.
-            leave("voyage_ashore") { player, _ -> ashore(player) }
+            leave("voyage_ashore") { player, moment -> ashore(player, moment) }
             action("wreck_escape") { escape() }
         }
         live = this
@@ -348,10 +351,11 @@ constructor(
     }
 
     /** A logout, a login after a restart or a death: off the ship (ashore by Torfinn, if still on its deck). */
-    public fun ashore(player: Player) {
+    public fun ashore(player: Player, moment: QuestLeaveHooks.Moment) {
         chosen.remove(player)
         leaveShip(player)
-        if (onDeck(player.coords)) player.coords = Ds2Ungael.RELLEKKA
+        // The player's npc block goes with them (Ds2Battle.moveOnLeave): none is left on the deck's tile.
+        if (onDeck(player.coords)) Ds2Battle.moveOnLeave(player, Ds2Ungael.RELLEKKA, moment, collision, playerRegistry)
     }
 
     public companion object {

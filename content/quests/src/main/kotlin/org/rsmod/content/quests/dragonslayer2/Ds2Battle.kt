@@ -6,6 +6,7 @@ import org.rsmod.api.combat.DragonfireAttack
 import org.rsmod.api.config.Constants
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -24,6 +25,8 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Dragon Slayer II, the battle's Part II (Wiki "The Assault"; Quest Helper getToMainShip, killRedDragon, killIronDragon,
@@ -62,6 +65,8 @@ constructor(
     private val npcs: NpcList,
     private val fire: DragonfireAttack,
     private val ticks: QuestTicks,
+    private val collision: CollisionFlagMap,
+    private val playerRegistry: PlayerRegistry,
 ) {
     private val ProtectedAccess.ds2: Int
         get() = player.questState(DRAGON_SLAYER_II)
@@ -75,10 +80,10 @@ constructor(
             leave("battle_checkpoint") { player, moment ->
                 when (moment) {
                     QuestLeaveHooks.Moment.Login -> {
-                        checkpoint(player)
+                        checkpoint(player, moment, collision, playerRegistry)
                         startFight(player)
                     }
-                    QuestLeaveHooks.Moment.Logout -> checkpoint(player)
+                    QuestLeaveHooks.Moment.Logout -> checkpoint(player, moment, collision, playerRegistry)
                     QuestLeaveHooks.Moment.Death -> endFight(player)
                 }
             }
@@ -307,9 +312,35 @@ constructor(
          * [quest.leave_hooks] battle_checkpoint (180-199), in the battle's squares: back on the wreck at 180-184, the kills
          * kept; on the grand ship's deck from 185 (Torfinn's checkpoint), wherever they were (the stern, an old save).
          */
-        public fun checkpoint(player: Player) {
+        public fun checkpoint(player: Player, moment: QuestLeaveHooks.Moment, collision: CollisionFlagMap, registry: PlayerRegistry) {
             if (!inSquares(player.coords)) return
-            player.coords = if (player.questState(DRAGON_SLAYER_II) >= Ds2Voyage.GRAND_SHIP) GRAND_SHIP_DECK else Ds2VoyageHooks.WRECK
+            val to = if (player.questState(DRAGON_SLAYER_II) >= Ds2Voyage.GRAND_SHIP) GRAND_SHIP_DECK else Ds2VoyageHooks.WRECK
+            moveOnLeave(player, to, moment, collision, registry)
+        }
+
+        /**
+         * Moves [player] to [to] at a leave hook's [moment]. At a logout or a death they still hold the npc block of
+         * their tile (Player.blockWalkCollisionFlag): it goes with them, off the old tile and onto [to], once, so the
+         * logout's own removal (PlayerRegistry.del, at the coords it then finds) or the respawn's teleport takes it off
+         * [to] and none is left behind. At a logout their zone entry goes along at once too: del takes it out of the
+         * zone of the coords it finds, maybe in this same tick, before the next tick's zone update would have moved it
+         * (a ghost in the old zone otherwise); the zone they were last processed in is [to]'s from then on, and no
+         * client sees it again. A login holds no block yet (their first step puts it down), and its zones are the
+         * login's own: only the coords.
+         */
+        internal fun moveOnLeave(player: Player, to: CoordGrid, moment: QuestLeaveHooks.Moment, collision: CollisionFlagMap, registry: PlayerRegistry) {
+            val from = player.coords
+            if (moment != QuestLeaveHooks.Moment.Login && player.isVisible) {
+                player.removeBlockWalkCollision(collision, from)
+                player.addBlockWalkCollision(collision, to)
+            }
+            player.coords = to
+            if (moment != QuestLeaveHooks.Moment.Logout) return
+            val toZone = ZoneKey.from(to)
+            if (player.lastProcessedZone != toZone) {
+                registry.change(player, from = player.lastProcessedZone, to = toZone)
+                player.lastProcessedZone = toZone
+            }
         }
 
         /** A route step on one of the map's own ship ladders (LadderFallback's: their names aren't this script's). */
