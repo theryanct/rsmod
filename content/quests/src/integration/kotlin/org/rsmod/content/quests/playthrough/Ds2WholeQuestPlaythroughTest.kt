@@ -417,6 +417,7 @@ class Ds2WholeQuestPlaythroughTest {
                 expectState(DragonSlayerII.FORGE)
 
                 camelotToSeers()
+                standAt(BARBARIAN_OUTPOST)
                 standAt(WHIRLPOOL_SHORE)
                 locOp("brut_whirlpool", "Dive in", near = WHIRLPOOL, radius = WHIRLPOOL_REACH, expectDialogue = true, options = listOf("Yes, I wish to enter the unknown."))
                 expectNear(CAVERN_ARRIVAL, radius = 1)
@@ -493,7 +494,6 @@ class Ds2WholeQuestPlaythroughTest {
                 expectHeard("Hello, Bob.")
                 expectState(DragonSlayerII.TO_THE_FLEET)
                 relogValues("a world united")
-
                 runReadings(started)
             }
         ) {
@@ -834,13 +834,15 @@ class Ds2WholeQuestPlaythroughTest {
         /** The whirlpool in the lake above Baxtorian Falls (map), the shore tile north of it, its search radius. */
         val WHIRLPOOL = CoordGrid(2512, 3508, 0)
         val WHIRLPOOL_SHORE = CoordGrid(2512, 3511, 0)
+        /** The Barbarian Outpost's gate road: the long walk from Seers' in two. */
+        val BARBARIAN_OUTPOST = CoordGrid(2536, 3572, 0)
         const val WHIRLPOOL_REACH = 3
         /** BarbarianWhirlpool's landing in the Ancient Cavern. */
         val CAVERN_ARRIVAL = CoordGrid(1768, 5366, 1)
         /** The orb room's door (ds2_mithril_door). */
         val ORB_ROOM_DOOR = CoordGrid(1555, 4875, 0)
-        /** The forge's three dragon heads and where each is cast at from (the chapter test's). */
-        val FORGE_HEADS = listOf(Triple("ds2_dragon_head_west", 2, 0), Triple("ds2_dragon_head_north", -2, 0), Triple("ds2_dragon_head_east", -2, 0))
+        /** The forge's three dragon heads and where each is cast at from: open tiles reached from the orb room's door (the chapter test's west and east tiles, which it teleports to, are blocked on the map). */
+        val FORGE_HEADS = listOf(Triple("ds2_dragon_head_west", -1, 0), Triple("ds2_dragon_head_north", -2, 0), Triple("ds2_dragon_head_east", -1, 0))
 
         /** Printed at each chapter's relog: the quest's stage and the four pieces' varbits. */
         val RELOG_VARBITS = listOf("ds2", "ds2_mory", "ds2_zeah", "ds2_karam", "ds2_frem")

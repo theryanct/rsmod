@@ -465,10 +465,12 @@ internal object Ds2Chapters {
      * key. Staged: the player is put by each; not staged, walked there.
      */
     fun PlaythroughBuilder.ungaelLab(staged: Boolean) {
-        standAt(UNGAEL_LAB_DOOR.translate(0, -1), teleport = staged)
+        // The entrance's west side, where the lab lets the player out (its 3x3 covers the tile south of the door).
+        standAt(Ds2Ungael.LAB_OUT, teleport = staged)
         locOp("ungael_lab_entrance", UNGAEL_ENTER, near = UNGAEL_LAB_DOOR)
         expectNear(Ds2Ungael.LAB_IN, radius = 2)
-        standAt(CoordGrid(2254, 10466, 0), teleport = staged)
+        // East of the notes' machine (turned, it runs north-south over the tile north of its corner).
+        standAt(CoordGrid(2255, 10466, 0), teleport = staged)
         locOp("ungael_lab_machine_notes", "Inspect", near = CoordGrid(2254, 10465, 0), radius = 1)
         expectCarrying("ds2_ungael_notes_1")
         standAt(CoordGrid(2260, 10463, 0), teleport = staged)
