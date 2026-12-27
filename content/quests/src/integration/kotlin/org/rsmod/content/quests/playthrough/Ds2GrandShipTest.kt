@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.commons.npc.lastAttackingPlayerUid
+import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
@@ -98,10 +101,14 @@ class Ds2GrandShipTest {
                     val at = waitThrown(scope, player)
                     val marks = ArrayList<Boolean>()
                     val blasts = ArrayList<Boolean>()
+                    // The test's WorldRepository keeps its own ZoneUpdateMap, which no post-tick clears: cleared by hand
+                    // before the four ticks and after each tick's reads, so each tick sees only what it drew.
+                    zones.clear()
                     // A quest tick added now runs after the hazard's own in each cycle: it sees what that one drew.
                     checkNotNull(QuestTicks.live).add {
                         marks += shown(zones, tileSpot, at)
                         blasts += shown(zones, landSpot, at)
+                        zones.clear()
                         marks.size < LAND_TICKS
                     }
                     val hits = ArrayList<List<Int>>()
@@ -485,6 +492,14 @@ class Ds2GrandShipTest {
                     check(onIdle.all { it == 0 }) { "the other's hits on the idle dragon: $onIdle" }
                     check(idle.interaction == null) { "the other's swings woke ${idle.type.internalName}: ${idle.interaction}" }
                     check(idle.lastAttacker == player.uid) { "${idle.type.internalName} isn't the quester's" }
+                    // A swing as the combat code makes one: its retaliation queued, then its hit (as the hit is queued,
+                    // the hit rule gives the dragon back to the quester): the retaliation is gone with it.
+                    idle.queueCombatRetaliate(other)
+                    with(scope) { idle.queueHit(other, 1, HitType.Melee, 1) }
+                    check(idle.lastAttackingPlayerUid == player.uid) { "the hit didn't give ${idle.type.internalName} back" }
+                    check(queues.com_retaliate_player !in idle.queueList) { "the other's retaliation is still queued" }
+                    repeat(SWING_TICKS) { hold(scope, player, other) }
+                    check(idle.interaction == null) { "a queued swing woke ${idle.type.internalName}: ${idle.interaction}" }
                     with(scope) { player.clearPendingAction() }
                 }
                 server("the other at 190 with a wave of their own: apart both ways") { player ->

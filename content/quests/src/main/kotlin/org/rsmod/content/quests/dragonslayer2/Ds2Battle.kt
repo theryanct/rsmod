@@ -97,7 +97,8 @@ constructor(
         watchLeave(player)
     }
 
-    // The players whose fight [watchLeave] is watching (one job each).
+    // transient: the players whose fight [watchLeave] is watching (one job each); a logout ends a watch, a login starts
+    // the fight and its watch again ([startFight]).
     private val watching = HashSet<Player>()
 
     /**
