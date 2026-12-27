@@ -46,8 +46,9 @@ class DragonfireTableTest {
         val count = DragonfireRules.rows.values.groupingBy { it }.eachCount()
         // Vorkath has no row: his spec names his fire and his own anim (the table's npcs breathe with the shared one).
         // Dragon Slayer II's battle adds ds2_red_dragon and ds2_brut_green_dragon (chromatic), ds2_iron_dragon (metallic);
-        // its grand ship ds2_green, ds2_blue, ds2_black and ds2_brut_red (chromatic), ds2_steel (metallic).
-        assertEquals(mapOf("chromatic" to 36, "metallic" to 11, "elvarg" to 4, "kbd" to 1), count)
+        // its grand ship ds2_green, ds2_blue, ds2_black and ds2_brut_red (chromatic), ds2_steel (metallic);
+        // its second wave ds2_mithril, ds2_adamant and ds2_rune (metallic).
+        assertEquals(mapOf("chromatic" to 36, "metallic" to 14, "elvarg" to 4, "kbd" to 1), count)
         assertEquals(false, "vorkath" in DragonfireRules.rows)
         assertEquals(true, DragonfireRules.breathesFamily("vorkath"))
         val elvarg = DragonfireRules.rows.filterValues { it == "elvarg" }.keys.toList()

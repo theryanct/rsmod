@@ -496,9 +496,11 @@ class Ds2GrandShipTest {
                         }
                     }
                 }
-                for (name in listOf(BLACK, STEEL, BRUTAL_RED, MITHRIL, ADAMANT, RUNE)) {
-                    server("$name: ${if (name == BLACK) "walks up beside the player" else "keeps off and attacks from range"}") { player ->
-                        val scope = checkNotNull(world)
+                // One step for the six: a relog between them is a leave, and the wave starts again at its first (Wiki
+                // checkpoints; the runner's relog after a step would make it so).
+                server("each in turn: the black dragon walks up beside the player, the others keep off and attack from range") { player ->
+                    val scope = checkNotNull(world)
+                    for (name in listOf(BLACK, STEEL, BRUTAL_RED, MITHRIL, ADAMANT, RUNE)) {
                         hold(scope, player)
                         // The one before goes and this one comes some ticks after its kill (as the diagonal case waits).
                         var waited = 0
