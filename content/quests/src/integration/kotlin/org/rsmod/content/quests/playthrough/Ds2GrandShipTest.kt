@@ -469,6 +469,8 @@ class Ds2GrandShipTest {
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 combat = true
+                // The six fought, 200: the relog after it lands on the deck's checkpoint (battle_checkpoint, 180-201).
+                expectLoginRelocation(Ds2Battle.SQUARES_X, Ds2Battle.SQUARES_Z, Ds2Battle.GRAND_SHIP_DECK, "from 185 the grand ship's deck is the battle's checkpoint (Ds2Battle)")
                 onDeck(Ds2Battle.WAVE_ONE, byTorfinn = true)
                 server("$BLACK, the player diagonal from him: he comes beside them, or the step ahead is not free") { player ->
                     val scope = checkNotNull(world)

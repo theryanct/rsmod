@@ -2001,7 +2001,7 @@ authored = { mood = "neutral", text = "Show that dragon what for, old bean!" }  
 
 [[talk.rules]]
 when = ["state=200", "at:1626,5711,1636,5732,2", "hook:galvek_busy"]
-authored = { mood = "neutral", text = "Someone else is fighting Galvek right now. Hold fast, old bean." }  # Authored (not Wiki).
+authored = { mood = "neutral", text = "Someone else has the deck just now, old bean. Hold fast until it's clear." }  # Authored (not Wiki).
 
 [[talk.rules]]
 when = ["state=200", "at:1626,5711,1636,5732,2"]
