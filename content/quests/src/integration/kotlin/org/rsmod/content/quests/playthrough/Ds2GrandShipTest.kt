@@ -983,7 +983,7 @@ class Ds2GrandShipTest {
         const val RANGE_AT = 5
         const val RANGE_TICKS = 16
         /** The ranged kill's player: the medium ranged set (the Wiki's recommended gear isn't one; ours). */
-        val RANGED_KIT = FightKit(CombatGear.MEDIUM_RANGED, "ours: the medium ranged set, health held", food = 4)
+        internal val RANGED_KIT = FightKit(CombatGear.MEDIUM_RANGED, "ours: the medium ranged set, health held", food = 4)
         const val SHOOT_TICKS = 900
         /** Ticks after a death for the next dragon (the wave's own spawn delay is inside it). */
         const val NEXT_TICKS = 60
