@@ -259,7 +259,7 @@ class Ds2WholeQuestPlaythroughTest {
                 }
                 server("the pack for Ungael leaves room for the lab's finds") { player ->
                     val free = player.inv.indices.count { player.inv[it] == null }
-                    println("pack count, Ungael: ${player.inv.indices.size - free} slots used, $free free")
+                    println("pack count, Ungael: ${player.inv.size - free} slots used, $free free")
                     check(free >= LAB_FINDS) { "only $free free slots for the lab's $LAB_FINDS finds" }
                 }
                 brundtToUngael(staged = false)
@@ -418,7 +418,7 @@ class Ds2WholeQuestPlaythroughTest {
         fun PlaythroughBuilder.packCount(leg: String) {
             server("pack count, $leg") { player ->
                 val free = player.inv.indices.count { player.inv[it] == null }
-                println("pack count, $leg: ${player.inv.indices.count() - free} slots used, $free free")
+                println("pack count, $leg: ${player.inv.size - free} slots used, $free free")
             }
         }
 
