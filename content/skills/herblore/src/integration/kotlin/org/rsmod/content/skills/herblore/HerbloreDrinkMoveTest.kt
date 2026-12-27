@@ -29,11 +29,11 @@ class HerbloreDrinkMoveTest {
         runInjectedGameTest(Deps::class, null, Herblore::class) { deps ->
             val start = ready()
             drink(deps)
+            assertEquals(1, player.count(dose(3)), "the dose was not drunk")
             // Handled in the next tick's input, as a click sent the tick the dose went down.
             player.moveGameClick(start.translateX(-WALK))
             advance(ticks = WALK + 2)
             assertEquals(start.translateX(-WALK), player.coords, "the walk click after the drink was dropped")
-            assertEquals(1, player.count(dose(3)), "the dose was not drunk")
         }
 
     @Test
@@ -54,7 +54,7 @@ class HerbloreDrinkMoveTest {
             ready()
             drink(deps)
             advance(ticks = 1)
-            drink(deps, from = dose(3))
+            drink(deps, from = dose(3), taken = false)
             advance(ticks = 1)
             assertEquals(1, player.count(dose(3)), "a second dose went down inside the 3 ticks")
             assertEquals(0, player.count(dose(2)), "a second dose went down inside the 3 ticks")
@@ -64,12 +64,23 @@ class HerbloreDrinkMoveTest {
         player.teleport(SQUARE)
         player.clearInv()
         player.inv[0] = InvObj(dose(4))
+        // The player's first tick in the world: before it their map clock is still -1 (PlayerInputProcess sets it each
+        // tick, before any click of theirs is handled), and a drink then reads as one inside the last dose's 3 ticks.
+        advance(ticks = 1)
         return player.coords
     }
 
-    private fun GameTestScope.drink(deps: Deps, from: UnpackedObjType = dose(4)) {
+    /** The Drink click on [from]; [taken]: whether the dose must go down (checked at once: the drink runs in the click). */
+    private fun GameTestScope.drink(deps: Deps, from: UnpackedObjType = dose(4), taken: Boolean = true) {
         val slot = player.inv.indices.first { player.inv[it]?.id == from.id }
+        val before = player.count(from)
         player.withProtectedAccess { deps.held.interact(this, player.inv, slot, HeldOp.Op1) }
+        val after = player.count(from)
+        if (taken) {
+            assertEquals(before - 1, after, "the drink click on ${from.internalName} did nothing")
+        } else {
+            assertEquals(before, after, "a drink click on ${from.internalName} went down inside the 3 ticks")
+        }
     }
 
     private fun GameTestScope.dose(n: Int): UnpackedObjType = firstObjType { it.internalName == "${n}dose1attack" }
