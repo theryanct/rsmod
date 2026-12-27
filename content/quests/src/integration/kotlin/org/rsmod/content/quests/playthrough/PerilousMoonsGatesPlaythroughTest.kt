@@ -19,6 +19,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.capture.CaptureClient
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHILDREN_OF_THE_SUN
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.perilousmoon.PerilousMoons
@@ -455,6 +456,7 @@ class PerilousMoonsGatesPlaythroughTest {
     }
 
     private fun PlaythroughBuilder.meetRequirements() {
+        completeOtherQuest(CHILDREN_OF_THE_SUN)
         completeOtherQuest(TWILIGHTS_PROMISE)
         setLevel("slayer", 48)
         setLevel("hunter", 20)

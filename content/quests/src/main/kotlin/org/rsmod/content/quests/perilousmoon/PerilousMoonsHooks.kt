@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHILDREN_OF_THE_SUN
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.blocks.QuestTicks
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -121,13 +122,14 @@ constructor(private val npcTypes: NpcTypeList, private val players: PlayerList, 
         /** How near the spring a player at stage 2 gets their Nagua (authored: within sight of it). */
         const val NAGUA_NEAR = 15
 
-        /** Wiki Quest details, none boostable (the spec's `[requirements]` says the same). */
+        /** Wiki Quest details, none boostable; Twilight's Promise and Children of the Sun under it (the spec's `[requirements]`). */
         private val REQUIRED_SKILLS: List<Pair<StatType, Int>> by lazy {
             listOf(stats.slayer to 48, stats.hunter to 20, stats.fishing to 20, stats.runecrafting to 20, stats.construction to 10)
         }
 
         fun meetsRequirements(player: Player): Boolean =
-            REQUIRED_SKILLS.all { (stat, level) -> player.statBase(stat) >= level } && player.isQuestComplete(TWILIGHTS_PROMISE)
+            REQUIRED_SKILLS.all { (stat, level) -> player.statBase(stat) >= level } &&
+                player.isQuestComplete(TWILIGHTS_PROMISE) && player.isQuestComplete(CHILDREN_OF_THE_SUN)
 
         /** Each Moon's dead varbit with her kill count's name (her boss spec's `kc_key`). */
         private val MOONS: List<Pair<() -> VarBitType, String>> =

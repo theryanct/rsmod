@@ -24,7 +24,7 @@ rounds = { nagua = ["spawn:pm_nagua"] }
 hook_states = { "kotlin:pm_cam_torum" = ["5->6"], "kotlin:pm_ruins" = ["7->8"], "kotlin:pm_camps" = ["10->12"], "kotlin:pm_enchant" = ["15->16"], "kotlin:pm_infuse" = ["16->17"], "kotlin:pm_search" = ["17->18", "18->19"] }
 
 [requirements]
-quests = ["Twilight's Promise"]  # Wiki Quest details
+quests = ["Twilight's Promise", "Children of the Sun"]  # Wiki Quest details (Children of the Sun under Twilight's Promise)
 skills = [{ stat = "slayer", level = 48, boostable = false }, { stat = "hunter", level = 20, boostable = false }, { stat = "fishing", level = 20, boostable = false }, { stat = "runecrafting", level = 20, boostable = false }, { stat = "construction", level = 10, boostable = false }]  # Wiki Quest details
 # The Wiki's refusal is a branch of the gates talk itself.
 refuse = "Talking to Zuma or Attala"

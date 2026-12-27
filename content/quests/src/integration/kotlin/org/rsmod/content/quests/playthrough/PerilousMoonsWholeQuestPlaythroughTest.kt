@@ -21,6 +21,7 @@ import org.rsmod.content.bosses.moons.MoonsOfPerilScript
 import org.rsmod.content.generic.locs.banks.BankBooth
 import org.rsmod.content.interfaces.bank.scripts.BankInvScript
 import org.rsmod.content.interfaces.bank.scripts.BankOpenScript
+import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHILDREN_OF_THE_SUN
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.perilousmoon.PerilousMoons
 import org.rsmod.content.quests.perilousmoon.PerilousMoons.Companion.PERILOUS_MOONS
@@ -110,6 +111,7 @@ class PerilousMoonsWholeQuestPlaythroughTest {
      * at the gates.
      */
     private fun PlaythroughBuilder.setup(bank: KitBank) {
+        completeOtherQuest(CHILDREN_OF_THE_SUN)
         completeOtherQuest(TWILIGHTS_PROMISE)
         setLevel("slayer", 48)
         setLevel("hunter", 20)
