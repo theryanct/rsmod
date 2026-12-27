@@ -17,8 +17,8 @@ import org.rsmod.map.CoordGrid
  * A dose and a walk click: drinking leaves the player free to walk at once (only the 3 ticks between doses are a
  * potion's), so a move click sent right after a drink is kept, as after a bite of food.
  *
- * Only the first case goes red with the old one-tick delay after a dose. The other two pass either way: they guard the
- * walk under way and the 3 ticks between doses.
+ * Only the first case goes red with the old one-tick delay after a dose. The other three pass either way: they guard the
+ * walk under way and the 3 ticks between doses, to the tick.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class HerbloreDrinkMoveTest {
@@ -58,6 +58,18 @@ class HerbloreDrinkMoveTest {
             advance(ticks = 1)
             assertEquals(1, player.count(dose(3)), "a second dose went down inside the 3 ticks")
             assertEquals(0, player.count(dose(2)), "a second dose went down inside the 3 ticks")
+        }
+
+    @Test
+    fun GameTestState.`a second drink is refused 2 ticks after a dose and taken at 3`() =
+        runInjectedGameTest(Deps::class, null, Herblore::class) { deps ->
+            ready()
+            drink(deps)
+            advance(ticks = 2)
+            drink(deps, from = dose(3), taken = false)
+            advance(ticks = 1)
+            drink(deps, from = dose(3))
+            assertEquals(1, player.count(dose(2)), "the dose 3 ticks on was not drunk")
         }
 
     private fun GameTestScope.ready(): CoordGrid {
