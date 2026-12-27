@@ -18,6 +18,8 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -98,6 +100,7 @@ constructor(
     private val accuracy: AccuracyFormulae,
     private val random: GameRandom,
     private val eventBus: EventBus,
+    private val aiInteractions: AiPlayerInteractions,
 ) {
     private val dialogue: QuestDialogue by lazy { QuestDialogue.load(DreamMentorHooks::class.java, DIALOGUE) }
     private val lunarDialogue: QuestDialogue by lazy { QuestDialogue.load(LunarDiplomacy::class.java, LunarDiplomacy.SPEC) }
@@ -593,10 +596,14 @@ constructor(
             if (player.questState(quest) == MAKING) player.setQuestState(quest, POTION) // an old save: the fight counts at 24
         }
         telejump(ARENA_ENTRY)
-        val cyrisus = startFight()
+        // The first entry's scene (Transcript "Cyrisus' Courage", 20 lines) shows the Inadequacy ("This huge creature")
+        // but marks no fight in it: he attacks once it ends. Attacking through it, he killed a 99 Hitpoints player
+        // before the scene was over (strict run 52148031609 step 104).
+        val cyrisus = startFight(attack = seen)
         if (!seen) {
             set(DreamVarbits.cutscene_seen, 1)
             runQuestSection(cyrisus, dialogue, "Cyrisus' Courage", speakers = mapOf("Cyrisus" to battleForm()))
+            spawns.active(player, FEAR_KEY)?.opPlayer2(player, aiInteractions)
         }
         cyrisus?.say(courageLine(3)) // "Fight to give me courage."
     }
@@ -608,10 +615,10 @@ constructor(
      * Untouchable and The Illusive, each spawned as the last dies (personal spawns, so the arena is
      * per player like the Wiki's instance). Cyrisus fights at your side in his chosen style.
      */
-    private fun ProtectedAccess.startFight(resume: Boolean = false): Npc? {
+    private fun ProtectedAccess.startFight(resume: Boolean = false, attack: Boolean = true): Npc? {
         val from = if (resume) currentFear[player.ownerKey] ?: 0 else 0
         endFight(player)
-        spawnFear(player, from)
+        spawnFear(player, from, attack)
         return spawns.spawn(player, ALLY_KEY, battleForm(), ALLY_POST, SPAWN_LIFETIME)
     }
 
@@ -634,9 +641,9 @@ constructor(
     // transient: the fight is in-memory; a server restart sends you back to the first fear.
     private val currentFear = java.util.concurrent.ConcurrentHashMap<Long, Int>()
 
-    private fun spawnFear(player: Player, i: Int) {
+    private fun spawnFear(player: Player, i: Int, attack: Boolean = true) {
         currentFear[player.ownerKey] = i
-        val fear = spawns.spawn(player, FEAR_KEY, DreamNpcs.fears[i], FEAR_POST, SPAWN_LIFETIME, attack = true, onKilled = { p -> fearKilled(p, i) })
+        val fear = spawns.spawn(player, FEAR_KEY, DreamNpcs.fears[i], FEAR_POST, SPAWN_LIFETIME, attack = attack, onKilled = { p -> fearKilled(p, i) })
         if (i == 0) fear.say("Graaaaarrr!") // the transcript's overhead line for The Inadequacy
     }
 

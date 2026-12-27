@@ -6,6 +6,8 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.setSkillXpOverride
+import org.rsmod.api.player.stat.baseHitpointsLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.locs.water.WaterSources
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
@@ -144,6 +146,11 @@ class DreamMentorPlaythroughTest {
         expectVarbit("lunar_brazier_lit", 1)
         talk("dream_cyrisus_outsidebraziermulti", at = DreamMentorHooks.BY_BRAZIER, scripted = true, options = listOf("Yes, let's go!"))
         expectNear(DreamMentorHooks.ARENA_ENTRY, 2)
+        // The Inadequacy waits out the 20-line scene ("Cyrisus' Courage"): nobody is hurt in it (strict run 52148031609
+        // step 104: he attacked through it and killed a 99 Hitpoints player).
+        server("unhurt by the scene") { player ->
+            check(player.hitpoints == player.baseHitpointsLvl) { "hurt in the scene: ${player.hitpoints}/${player.baseHitpointsLvl}" }
+        }
         expectVarbit("dream_cutscene_seen", 1)
         expectNotCarrying("dream_vial_full")
         // The Illusive's death opens "Defeating the Illusive" (killSpawned drives it), then back to
