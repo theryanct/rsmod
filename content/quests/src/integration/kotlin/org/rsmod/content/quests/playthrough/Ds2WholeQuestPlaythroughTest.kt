@@ -547,14 +547,13 @@ class Ds2WholeQuestPlaythroughTest {
                 // and the dragon), and a logout at sea is a leave (ashore by Torfinn, the ship free: that test's "a logout on the
                 // voyage starts it over"). The runner's mid-relog would undo the move ashore and redo the talk from the empty deck.
                 timedRun("the voyage: a logout at sea puts the player ashore") {
-                    talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf(ifOffered("Speak about Dragon Slayer II"), "Yes please."))
-                    expectState(Ds2Voyage.VOYAGE)
-                    expectNear(Ds2VoyageHooks.BOARD_AT, radius = 0, walkable = true)
-                    for (crate in VOYAGE_CRATES) {
-                        locNearPlayer(crate.first, op = "Take")
-                        expectCarrying(crate.second)
+                    // The voyage chapter's own steps (Ds2VoyagePlaythroughTest): Torfinn shows no quest chooser here (runs
+                    // 52169412912 and 52171107084 logged "not offered" at him).
+                    with(Ds2VoyagePlaythroughTest) {
+                        board()
+                        takeCrates()
+                        fourRounds(closeCrash = false)
                     }
-                    voyageRounds()
                     expectHeard("I'll cover the rear.")
                     expectState(Ds2Voyage.WRECKED)
                     expectNear(Ds2VoyageHooks.WRECK, radius = 0, walkable = true)
@@ -565,7 +564,7 @@ class Ds2WholeQuestPlaythroughTest {
                     if (gate in Ds2Battle.SHIPS.indices) {
                         val ship = Ds2Battle.SHIPS[gate]
                         worldNpc(Ds2WreckPlaythroughTest.DRAGONS[gate], ship.dragonAt)
-                        wreckCrossing(step)
+                        with(Ds2WreckPlaythroughTest) { crossing(step) }
                         expectMessage(Ds2WreckPlaythroughTest.GATE_REFUSALS[gate])
                         fightToDeath(Ds2WreckPlaythroughTest.DRAGONS[gate], CombatStats.END_GAME, at = ship.dragonAt, spawned = true, food = MAZE_FOOD)
                         expectState(ship.kill)
@@ -573,8 +572,9 @@ class Ds2WholeQuestPlaythroughTest {
                     }
                     // Past the third ship, at the grand ship's rope (Quest Helper getToMainShip): 184 before climbing it.
                     if (step.index == Ds2Battle.GATE_STEPS.last()) expectState(Ds2Battle.AT_GRAND_SHIP)
-                    wreckCrossing(step)
-                    expectNear(step.land, radius = 0, walkable = true)
+                    // The wreck chapter's own crossing: each op from where the last one landed (a jump to a stone
+                    // three tiles over water is clicked from there, not walked to).
+                    with(Ds2WreckPlaythroughTest) { cross(step) }
                 }
                 expectState(Ds2Voyage.GRAND_SHIP)
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0, walkable = true)
@@ -845,52 +845,10 @@ class Ds2WholeQuestPlaythroughTest {
             expectNear(LITHKREN_DUNGEON, radius = 3)
         }
 
-        /**
-         * Brundt's ship's four rounds, each part put right with the Wiki's item (Ds2VoyagePlaythroughTest's), the crates'
-         * paste and potions again before the rounds that use them; the last warrior healed ends the voyage at the wreck.
-         */
-        fun PlaythroughBuilder.voyageRounds() {
-            locNearPlayer("ds2_viking_ship_leak", op = "Fill")
-            locNearPlayer("ds2_viking_ship_fire", op = "Douse")
-            idle(Ds2VoyagePlaythroughTest.ROUND_TICKS)
-            locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
-            locNearPlayer("ds2_viking_ship_soldier_hurt", op = "Heal")
-            idle(Ds2VoyagePlaythroughTest.ROUND_TICKS)
-            for (round in 0 until 2) {
-                for (crate in VOYAGE_CRATES.filter { it.second in VOYAGE_RESTOCK }) {
-                    locNearPlayer(crate.first, op = "Take")
-                    expectCarrying(crate.second)
-                }
-                if (round == 0) {
-                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
-                    locNearPlayer("ds2_viking_ship_fire", op = "Douse")
-                    locNearPlayer("ds2_viking_ship_soldier_hurt_m", op = "Heal")
-                    idle(Ds2VoyagePlaythroughTest.ROUND_TICKS)
-                }
-            }
-            locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
-            locNearPlayer("ds2_viking_ship_fire", op = "Douse")
-            locNearPlayer("ds2_viking_ship_leak", op = "Fill")
-            locOp("ds2_viking_ship_soldier_hurt", "Heal", near = Ds2VoyageHooks.ROUND_TILES.last().last(), radius = 0)
-        }
-
-        /** The wreck route's [step] by its op (the map's own ladders where the step is one), walked to by the engine. */
-        fun PlaythroughBuilder.wreckCrossing(step: Ds2Battle.Step) {
-            val loc =
-                when {
-                    step.kind != Ds2Battle.Kind.Ladder -> step.loc
-                    step.op == "Climb-up" -> Ds2WreckPlaythroughTest.MAP_LADDER_UP
-                    else -> Ds2WreckPlaythroughTest.MAP_LADDER_DOWN
-                }
-            locOp(loc, step.op, near = step.at, radius = 0)
-        }
-
         /** A walk to Torfinn at Rellekka's docks and his boat to the grand ship's deck (the battle's own way back). */
         fun PlaythroughBuilder.toTheDeck() {
             standAt(RELLEKKA_ROAD)
-            standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1))
-            talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf(ifOffered("Speak about Dragon Slayer II"), "Yes please."))
-            expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
+            with(Ds2GrandShipPlaythroughTest) { byTorfinn(teleport = false) }
         }
 
         /** The run's time and the heap so far, for the time limit and the 4096 MB heap. */
@@ -1203,17 +1161,6 @@ class Ds2WholeQuestPlaythroughTest {
         val END_STOCK: List<Pair<String, Int>> =
             Ds2GrandShipPlaythroughTest.BANK_STOCK + listOf(Ds2GrandShipPlaythroughTest.WAVE_GEAR.food to WAVE_ONE_PACK.last().second) +
                 (GALVEK_KIT + GALVEK_PACK).map { (name, n) -> name to n + 1 }
-
-        /** Brundt's ship's crates and what each gives (Ds2VoyagePlaythroughTest's). */
-        val VOYAGE_CRATES =
-            listOf(
-                "ds2_viking_ship_hammers" to "hammer",
-                "ds2_viking_ship_water" to "ds2_water_container",
-                "ds2_viking_ship_paste" to "ds2_swamppaste",
-                "ds2_viking_ship_potions" to "ds2_potion",
-            )
-        /** The crates taken again before the third and fourth rounds (the paste and potions are used up). */
-        val VOYAGE_RESTOCK = setOf("ds2_swamppaste", "ds2_potion")
 
         /** The whirlpool in the lake above Baxtorian Falls (map), the shore tile north of it, its search radius. */
         val WHIRLPOOL = CoordGrid(2512, 3508, 0)

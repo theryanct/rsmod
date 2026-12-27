@@ -363,18 +363,6 @@ class Ds2WreckPlaythroughTest {
         )
     }
 
-    /** [step]'s op from [from] (where the last crossing landed), the engine walking the player to it. */
-    private fun PlaythroughBuilder.crossing(step: Ds2Battle.Step, from: CoordGrid = step.from) {
-        val loc = if (step.kind != Ds2Battle.Kind.Ladder) step.loc else if (step.op == "Climb-up") MAP_LADDER_UP else MAP_LADDER_DOWN
-        locOp(loc, step.op, near = step.at, radius = 0, from = from)
-    }
-
-    /** [step] crossed: the player on its landing, walkable on the real map. */
-    private fun PlaythroughBuilder.cross(step: Ds2Battle.Step) {
-        crossing(step)
-        expectNear(step.land, radius = 0, walkable = true)
-    }
-
     /**
      * The kit's one collection-log item (the infernal cape, untradeable) before the first server step: the strict warm-up
      * relog logs it there (CollectionLogScript's login sync of owned untradeables), so a later relog finds the counts up
@@ -447,6 +435,18 @@ class Ds2WreckPlaythroughTest {
     }
 
     companion object {
+        /** [step]'s op from [from] (where the last crossing landed), the engine walking the player to it. */
+        internal fun PlaythroughBuilder.crossing(step: Ds2Battle.Step, from: CoordGrid = step.from) {
+            val loc = if (step.kind != Ds2Battle.Kind.Ladder) step.loc else if (step.op == "Climb-up") MAP_LADDER_UP else MAP_LADDER_DOWN
+            locOp(loc, step.op, near = step.at, radius = 0, from = from)
+        }
+
+        /** [step] crossed: the player on its landing, walkable on the real map. */
+        internal fun PlaythroughBuilder.cross(step: Ds2Battle.Step) {
+            crossing(step)
+            expectNear(step.land, radius = 0, walkable = true)
+        }
+
         const val BRUNDT = "ds2_fleet_brundt"
         /** Part II runs on the quest's spec (Ds2Battle is its hooks): the voyage's scripts. */
         val BATTLE_SCRIPTS = Ds2VoyagePlaythroughTest.VOYAGE_SCRIPTS

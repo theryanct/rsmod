@@ -607,9 +607,9 @@ class Ds2GrandShipPlaythroughTest {
             }
         }
 
-        /** Torfinn at Rellekka's docks: the grand ship's deck. */
-        internal fun PlaythroughBuilder.byTorfinn() {
-            standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = true)
+        /** Torfinn at Rellekka's docks: the grand ship's deck; [teleport] false for a player who walked to the docks. */
+        internal fun PlaythroughBuilder.byTorfinn(teleport: Boolean = true) {
+            standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = teleport)
             talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
             expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
         }

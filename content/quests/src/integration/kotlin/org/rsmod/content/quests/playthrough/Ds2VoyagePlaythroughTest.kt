@@ -452,56 +452,6 @@ class Ds2VoyagePlaythroughTest {
         standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1), teleport = true)
     }
 
-    private fun PlaythroughBuilder.board() {
-        talk(TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
-        expectState(Ds2Voyage.VOYAGE)
-        expectNear(Ds2VoyageHooks.BOARD_AT, radius = 0, walkable = true)
-    }
-
-    private fun PlaythroughBuilder.takeCrates() {
-        locNearPlayer("ds2_viking_ship_hammers", op = "Take")
-        expectCarrying("hammer")
-        locNearPlayer("ds2_viking_ship_water", op = "Take")
-        expectCarrying("ds2_water_container")
-        locNearPlayer("ds2_viking_ship_paste", op = "Take")
-        expectCarrying("ds2_swamppaste")
-        locNearPlayer("ds2_viking_ship_potions", op = "Take")
-        expectCarrying("ds2_potion")
-    }
-
-    /** The four rounds, each part put right with the Wiki's item; [closeCrash]: the crash's chat closed at once. */
-    private fun PlaythroughBuilder.fourRounds(closeCrash: Boolean) {
-        locNearPlayer("ds2_viking_ship_leak", op = "Fill")
-        locNearPlayer("ds2_viking_ship_fire", op = "Douse")
-        idle(ROUND_TICKS)
-        locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
-        locNearPlayer("ds2_viking_ship_soldier_hurt", op = "Heal")
-        idle(ROUND_TICKS)
-        restock()
-        locNearPlayer("ds2_viking_ship_leak", op = "Fill")
-        locNearPlayer("ds2_viking_ship_fire", op = "Douse")
-        locNearPlayer("ds2_viking_ship_soldier_hurt_m", op = "Heal")
-        idle(ROUND_TICKS)
-        restock()
-        locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
-        locNearPlayer("ds2_viking_ship_fire", op = "Douse")
-        locNearPlayer("ds2_viking_ship_leak", op = "Fill")
-        val last = Ds2VoyageHooks.ROUND_TILES.last().last()
-        if (closeCrash) {
-            locOp("ds2_viking_ship_soldier_hurt", "Heal", near = last, radius = 0, expectDialogue = true, closeAt = CloseAt.AfterPages(0))
-        } else {
-            locOp("ds2_viking_ship_soldier_hurt", "Heal", near = last, radius = 0)
-        }
-    }
-
-    /** The paste and potions again, before a round that uses them (the crate gives one if they don't stack). */
-    private fun PlaythroughBuilder.restock() {
-        locNearPlayer("ds2_viking_ship_paste", op = "Take")
-        expectCarrying("ds2_swamppaste")
-        locNearPlayer("ds2_viking_ship_potions", op = "Take")
-        expectCarrying("ds2_potion")
-    }
-
     /** Nothing of a trip is left: no crew or dragon, and no damage on the deck. */
     private fun PlaythroughBuilder.expectNoLeftovers() {
         for (npc in VOYAGE_NPCS) expectNpc(npc, near = Ds2VoyageHooks.BOARD_AT, radius = SHIP_RADIUS, present = false)
@@ -519,6 +469,56 @@ class Ds2VoyagePlaythroughTest {
     }
 
     companion object {
+        internal fun PlaythroughBuilder.board() {
+            talk(TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
+            expectState(Ds2Voyage.VOYAGE)
+            expectNear(Ds2VoyageHooks.BOARD_AT, radius = 0, walkable = true)
+        }
+
+        internal fun PlaythroughBuilder.takeCrates() {
+            locNearPlayer("ds2_viking_ship_hammers", op = "Take")
+            expectCarrying("hammer")
+            locNearPlayer("ds2_viking_ship_water", op = "Take")
+            expectCarrying("ds2_water_container")
+            locNearPlayer("ds2_viking_ship_paste", op = "Take")
+            expectCarrying("ds2_swamppaste")
+            locNearPlayer("ds2_viking_ship_potions", op = "Take")
+            expectCarrying("ds2_potion")
+        }
+
+        /** The four rounds, each part put right with the Wiki's item; [closeCrash]: the crash's chat closed at once. */
+        internal fun PlaythroughBuilder.fourRounds(closeCrash: Boolean) {
+            locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+            locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+            idle(ROUND_TICKS)
+            locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
+            locNearPlayer("ds2_viking_ship_soldier_hurt", op = "Heal")
+            idle(ROUND_TICKS)
+            restock()
+            locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+            locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+            locNearPlayer("ds2_viking_ship_soldier_hurt_m", op = "Heal")
+            idle(ROUND_TICKS)
+            restock()
+            locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
+            locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+            locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+            val last = Ds2VoyageHooks.ROUND_TILES.last().last()
+            if (closeCrash) {
+                locOp("ds2_viking_ship_soldier_hurt", "Heal", near = last, radius = 0, expectDialogue = true, closeAt = CloseAt.AfterPages(0))
+            } else {
+                locOp("ds2_viking_ship_soldier_hurt", "Heal", near = last, radius = 0)
+            }
+        }
+
+        /** The paste and potions again, before a round that uses them (the crate gives one if they don't stack). */
+        internal fun PlaythroughBuilder.restock() {
+            locNearPlayer("ds2_viking_ship_paste", op = "Take")
+            expectCarrying("ds2_swamppaste")
+            locNearPlayer("ds2_viking_ship_potions", op = "Take")
+            expectCarrying("ds2_potion")
+        }
+
         val VOYAGE_SCRIPTS = DragonSlayerIIPlaythroughTest.UNGAEL_SCRIPTS + arrayOf(QuestLeaveHooksScript::class)
         /** The spec's leave hook for the voyage. */
         const val ASHORE = "voyage_ashore"
