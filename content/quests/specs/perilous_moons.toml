@@ -16,7 +16,8 @@ scroll_obj = "pmoon_icosahedron"
 dialogue = "perilous_moons"
 qh = "perilousmoon"
 hooks = ["pm_meets", "moons_subdued"]
-hook_states = {}
+# Kotlin (PmPassages): 5->6 through Cam Torum's surface passage, 7->8 through the passage into the ruins (Quest Helper).
+hook_states = { "kotlin:pm_cam_torum" = ["5->6"], "kotlin:pm_ruins" = ["7->8"] }
 
 [requirements]
 quests = ["Twilight's Promise"]  # Wiki Quest details
@@ -31,13 +32,17 @@ refuse = "Talking to Zuma or Attala"
 "Eyatlalli" = "pmoon_eyatlalli_vis"
 "Builder 1" = "pmoon_builder1_chathead_spoof"
 "Builder 2" = "pmoon_builder2_chathead_spoof"
+"Jessamine" = "pmoon_jessica_vis"
 
 # Attala and Zuma at the gates of Cam Torum (Wiki and Quest Helper 1435,3124; their gate forms show 0-4, spawned in
 # the quests' npcs.toml, Talk-to forwarded from the bases in PerilousMoonsHooks): the start ("Yes." -> 2), the reminder
 # at 2 and 4's return. The return is 5 at the builder's line on Jess, the scene's last part: a chat closed before it
 # stays at 4 and plays again in full (nothing is given in it), one closed after it is past the gates.
+# Chapter 4 (5 -> 10): in Cam Torum (their camtorum forms, 5-7) each has a talk of their own; in the Neypotzli
+# antechamber (their dungeon forms, 8 on) the murals go Attala, then Zuma (pmoon_murals_inspected 1, 2; Quest Helper),
+# then Jessamine. Each mural line is set at the talk's last line, so a chat closed before it plays again.
 [[talk]]
-npcs = ["pmoon_attala_vis", "pmoon_zuma_vis"]
+npcs = ["pmoon_attala_vis"]
 
 [[talk.rules]]
 start = true
@@ -53,12 +58,108 @@ when = ["state=4"]
 section = "Returning to Attala"
 marks = { "Thanks for that, mate. You should speak to Jess inside. She'll be in the north of the city. She could use a problem solver like yourself." = ["set_state:5"] }
 
+[[talk.rules]]
+when = ["state in 5..7"]
+section = "Talking to Attala"
+
+[[talk.rules]]
+when = ["state=8", "var:pmoon_murals_inspected=0"]
+section = "Talking to Attala (2)"
+marks = { "Now where is that fool priest?" = ["set_var:pmoon_murals_inspected=1"] }
+
+[[talk.rules]]
+when = ["state=8"]
+section = "Talking to Attala (2)"
+
+[[talk.rules]]
+when = ["state in 10..11"]
+section = "Talking to either Attala or Zuma again"
+
 [talk.options]
 "Yes." = ["set_state:2"]
 
 [talk.conditions]
 "If the player does not meet the quest requirements:" = "!hook:pm_meets"
 "If the player meets the quest requirements:" = "hook:pm_meets"
+
+[[talk]]
+npcs = ["pmoon_zuma_vis"]
+
+[[talk.rules]]
+start = true
+when = ["state=0"]
+section = "Talking to Zuma or Attala"
+
+[[talk.rules]]
+when = ["state=2"]
+section = "Talking to either again"
+
+[[talk.rules]]
+when = ["state=4"]
+section = "Returning to Attala"
+marks = { "Thanks for that, mate. You should speak to Jess inside. She'll be in the north of the city. She could use a problem solver like yourself." = ["set_state:5"] }
+
+[[talk.rules]]
+when = ["state in 5..7"]
+section = "Talking to Zuma"
+
+[[talk.rules]]
+when = ["state=8", "var:pmoon_murals_inspected=0"]
+section = "Talking to Zuma before talking to Attala"
+
+[[talk.rules]]
+when = ["state=8", "var:pmoon_murals_inspected=1"]
+section = "Talking to Zuma (2)"
+marks = { "Alright, calm down, both of you. Let's go see what the actual archaeologist has to say." = ["set_var:pmoon_murals_inspected=2"] }
+
+[[talk.rules]]
+when = ["state=8"]
+section = "Talking to Zuma (2)"
+
+[[talk.rules]]
+when = ["state in 10..11"]
+section = "Talking to either Attala or Zuma again"
+
+[talk.options]
+"Yes." = ["set_state:2"]
+
+[talk.conditions]
+"If the player does not meet the quest requirements:" = "!hook:pm_meets"
+"If the player meets the quest requirements:" = "hook:pm_meets"
+
+# Jessamine (camtorum form 0-7 at the ruins, Quest Helper 1441,9596,1; dungeon form 8-36, 1440,9639,1): the dig's
+# offer is 7 at its option (Quest Helper's dialog step), the camps' task 10 at its line once Attala and Zuma have both
+# seen the murals.
+[[talk]]
+npcs = ["pmoon_jessica_vis"]
+
+[[talk.rules]]
+when = ["state in 5..6"]
+section = "Talking to Jessamine"
+
+[[talk.rules]]
+when = ["state=7"]
+section = "Talking to Jessamine again before entering the ruins"
+
+[[talk.rules]]
+when = ["state=8", "var:pmoon_murals_inspected=2"]
+section = "Talking to Jessamine (2)"
+marks = { "The surrounding caverns are quite large. If you could take some building supplies and set up some camps in each of them, it would make further exploration a lot easier." = ["set_state:10"] }
+
+[[talk.rules]]
+when = ["state=8"]
+section = "Talking to Jessamine before talking to Attala and Zuma"
+
+[[talk.rules]]
+when = ["state in 10..11"]
+section = "Talking to Jessamine again"
+
+[talk.options]
+"Can I be of any help with the dig?" = ["set_state:7"]
+
+[talk.conditions]
+"If the player has not completed The Garden of Death:" = "!quest:The Garden of Death"
+"If the player has completed The Garden of Death:" = "quest:The Garden of Death"
 
 # The builders on the bridge (Wiki 1436,3122; their plank form shows 0-5): their chat at the gates, then a pointer to
 # Jess once the player may go in. "Talking to the Builders after Zuma departs" (the return's end again) is not used:
@@ -73,6 +174,14 @@ section = "Talking to the builders"
 [[talk.rules]]
 when = ["state=5"]
 section = "Talking to the builders again"
+
+# The builders in the antechamber (Wiki 1433,9637,1; their no-plank form shows 8-36).
+[[talk]]
+npcs = ["pmoon_digsite_workers_noplank_vis"]
+
+[[talk.rules]]
+when = ["state>=8"]
+section = "Talking to the builders (2)"
 
 # The quest's Sulphur Nagua by the outflow spring (Quest Helper 1453,3129; it shows only at 2): every player who
 # damaged it and is at 2 (Wiki: "as long as both accounts do damage to the nagua ... on the same quest stage").

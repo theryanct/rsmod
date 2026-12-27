@@ -34,6 +34,7 @@ constructor(
     override fun ScriptContext.startup() {
         with(camp) { bindCamp() }
         with(pm) { bindNpcs() }
+        PmPassages.register()
         with(spec) { bind(PERILOUS_MOONS, SPEC, PerilousMoons::class.java, pm.hooks()) }
     }
 
@@ -98,6 +99,15 @@ internal object PmNpcs : NpcReferences() {
     val builders_plank = find("pmoon_digsite_workers_plank")
     val builders_plank_vis = find("pmoon_digsite_workers_plank_vis")
     val quest_nagua = find("pmoon_quest_nagua")
+    val jessamine_camtorum = find("pmoon_jessica_camtorum")
+    val jessamine_dungeon = find("pmoon_jessica_dungeon")
+    val jessamine_vis = find("pmoon_jessica_vis")
+    val attala_camtorum = find("pmoon_attala_camtorum")
+    val attala_dungeon = find("pmoon_attala_dungeon")
+    val zuma_camtorum = find("pmoon_zuma_camtorum")
+    val zuma_dungeon = find("pmoon_zuma_dungeon")
+    val builders_noplank = find("pmoon_digsite_workers_noplank")
+    val builders_noplank_vis = find("pmoon_digsite_workers_noplank_vis")
 }
 
 internal object PmVarBits : VarBitReferences() {

@@ -42,9 +42,9 @@ class NeypotzliPassagesTest {
     }
 
     /** A passage [loc] at [at], clicked from [stand], lands on [land]. */
-    private data class Passage(val loc: String, val at: CoordGrid, val stand: CoordGrid, val land: CoordGrid)
+    internal data class Passage(val loc: String, val at: CoordGrid, val stand: CoordGrid, val land: CoordGrid)
 
-    private companion object {
+    internal companion object {
         const val OP = "Pass-through"
         const val BOX = "pmoon_telebox"
         const val DIAGONAL = "pmoon_telebox_diagonal"

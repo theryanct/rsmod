@@ -31,8 +31,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 @Singleton
 class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList, private val players: PlayerList) {
     /**
-     * The spawned bases forward their Talk-to to the child the cache shows (multinpc on pmoon_quest): the gate forms of
-     * Attala and Zuma and the builders' plank form have no ops of their own; Eyatlalli's base has its own Talk-to.
+     * The spawned bases forward their Talk-to to the child the cache shows (multinpc on pmoon_quest): Attala's and
+     * Zuma's gate, camtorum and dungeon forms and the builders' forms have no ops of their own; Eyatlalli's and
+     * Jessamine's bases have their own Talk-to.
      */
     fun ScriptContext.bindNpcs() {
         with(QuestTalk) {
@@ -40,6 +41,13 @@ class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList, 
             forwardBase(npcTypes, PmNpcs.attala_gates, PmNpcs.attala_vis)
             forwardBase(npcTypes, PmNpcs.zuma_gates, PmNpcs.zuma_vis)
             forwardBase(npcTypes, PmNpcs.builders_plank, PmNpcs.builders_plank_vis)
+            forwardBase(npcTypes, PmNpcs.attala_camtorum, PmNpcs.attala_vis)
+            forwardBase(npcTypes, PmNpcs.attala_dungeon, PmNpcs.attala_vis)
+            forwardBase(npcTypes, PmNpcs.zuma_camtorum, PmNpcs.zuma_vis)
+            forwardBase(npcTypes, PmNpcs.zuma_dungeon, PmNpcs.zuma_vis)
+            forwardBase(npcTypes, PmNpcs.jessamine_camtorum, PmNpcs.jessamine_vis)
+            forwardBase(npcTypes, PmNpcs.jessamine_dungeon, PmNpcs.jessamine_vis)
+            forwardBase(npcTypes, PmNpcs.builders_noplank, PmNpcs.builders_noplank_vis)
         }
         onModifyNpcHit(PmNpcs.quest_nagua) { naguaHit(npc, hit) }
     }

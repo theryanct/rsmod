@@ -281,4 +281,5 @@ internal object PmLocs : LocReferences() {
     val fishing_spot = find("river_fishing_spot")
     val lizard_rock = find("pmoon_lizard_rock")
     val lizard_bush = find("pmoon_lizard_bush")
+    val telebox = find("pmoon_telebox")
 }

@@ -4132,3 +4132,28 @@ coords = '0_22_48_28_50'
 [[spawn]]
 npc = 'pmoon_quest_nagua'
 coords = '0_22_48_45_57'
+# Perilous Moons in Cam Torum and the Neypotzli antechamber (multinpcs on pmoon_quest). Jessamine's camtorum form
+# 0-7 (Quest Helper 1441,9596,1) and dungeon form 8-36 (Quest Helper and Wiki 1440,9639,1); Attala's and Zuma's
+# camtorum forms 5-7 beside her (authored tiles: the Wiki maps neither) and dungeon forms (Quest Helper 1433,9632,1 and
+# 1447,9632,1); the builders' no-plank form 8-36 (Wiki 1433,9637,1).
+[[spawn]]
+npc = 'pmoon_jessica_camtorum'
+coords = '1_22_149_33_60'
+[[spawn]]
+npc = 'pmoon_attala_camtorum'
+coords = '1_22_149_30_60'
+[[spawn]]
+npc = 'pmoon_zuma_camtorum'
+coords = '1_22_149_33_57'
+[[spawn]]
+npc = 'pmoon_jessica_dungeon'
+coords = '1_22_150_32_39'
+[[spawn]]
+npc = 'pmoon_attala_dungeon'
+coords = '1_22_150_25_32'
+[[spawn]]
+npc = 'pmoon_zuma_dungeon'
+coords = '1_22_150_39_32'
+[[spawn]]
+npc = 'pmoon_digsite_workers_noplank'
+coords = '1_22_150_25_37'

@@ -120,6 +120,14 @@ internal constructor(
                 logger.info { "TRANSPORT refused ${type.internalName ?: type.id} '$label' ${loc.coords}: gates unmet" }
                 return
             }
+            // A content hook on this one row (TransportPassages): it may refuse with a line, never change the row.
+            val shownId = locInteractions.multiLoc(loc, type, player.vars)?.let { locTypes[it].id } ?: type.id
+            val hook = TransportPassages.hookFor(listOf(shownId, type.id).distinct(), row.origin)
+            val refusal = hook?.before?.refusal(player)
+            if (refusal != null) {
+                mes(refusal)
+                return
+            }
             with(rules) {
                 val short = skillRefusal(row)
                 if (short != null) {
@@ -132,6 +140,10 @@ internal constructor(
             GameplayLog.transport(player) { "data loc=${type.id} '$label' at=${loc.coords} ${player.coords} -> ${row.dest}" }
             delay(1)
             telejump(row.dest)
+            // Only a player who stands on the target (an unusable target leaves them where they were).
+            if (hook?.arrived != null && player.coords == row.dest) {
+                hook.arrived.arrived(player)
+            }
             // Varrock Easy: "Enter the second level of the Stronghold of Security." (the Vault of
             // Famine, map square 31_81: the War ladder's sos_war_ladd_down lands at 2042,5245).
             val d = row.dest
@@ -223,6 +235,10 @@ internal object LocTransports {
         file == OPEN_FILE || !label.equals("Open", ignoreCase = true) && !label.equals("Close", ignoreCase = true)
 
     fun has(id: Int, label: String?): Boolean = label != null && rows.containsKey(key(id, label))
+
+    /** Whether loc [id] has a row, under any op, whose origin is exactly [origin]. */
+    fun hasOrigin(id: Int, origin: CoordGrid): Boolean =
+        rows.any { (k, list) -> k.startsWith("$id:") && list.any { it.origin == origin } }
 
     /** Some row for this loc op whose origin is near the loc at [at], or null. */
     fun near(id: Int, label: String?, at: CoordGrid): LocTransport? {
