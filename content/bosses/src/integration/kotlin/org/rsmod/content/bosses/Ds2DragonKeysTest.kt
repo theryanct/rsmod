@@ -69,7 +69,8 @@ class Ds2DragonKeysTest {
             val boss = field(ADAMANT)
             val spec = BossSpecLoader.load(ADAMANT)
             VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
-            check(forfeit(deps, boss, spec, playerHp = 60, bossHp = 295) == (12 to 266)) { "60 and 295: ${forfeit(deps, boss, spec, 60, 295)}" }
+            val first = forfeit(deps, boss, spec, playerHp = 60, bossHp = 295)
+            check(first == (12 to 266)) { "60 and 295: $first; $watched" }
             check(forfeit(deps, boss, spec, playerHp = 99, bossHp = 1) == (19 to 1)) { "his last hitpoint taken" }
             check(forfeit(deps, boss, spec, playerHp = 4, bossHp = 9) == (0 to 9)) { "a fifth of 4 and a tenth of 9 round down" }
             // Without the keys: a hit of its max (always_max), through prayer, and he gives up nothing.
@@ -104,7 +105,8 @@ class Ds2DragonKeysTest {
             // A 0: through no prayer, Protect from Missiles takes all of it.
             VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
             val prayed = BossSpecLoader.parseText(RUNE, maxed.replace(", through_prayer = true", ""))
-            check(leech(deps, boss, prayed, playerHp = 99) == (0 to 0)) { "a hit prayer stopped healed him" }
+            val stopped = leech(deps, boss, prayed, playerHp = 99)
+            check(stopped == (0 to 0)) { "a hit prayer stopped healed him: $stopped; $watched" }
             VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 0)
             // Without heal_by_damage: dealt, and no heal.
             val without = BossSpecLoader.parseText(RUNE, maxed.replace(HEAL_EFFECT, ""))
@@ -206,8 +208,7 @@ class Ds2DragonKeysTest {
         player.setCurrentLevel(stats.hitpoints, playerHp)
         boss.hitpoints = bossHp
         val attack = spec.attacks.single { it.special == "blood_forfeit" }
-        deps.attacks.runHits(boss, player, attack, spec.specials.single { it.name == "blood_forfeit" })
-        advance(ticks = HIT_TICKS)
+        watch(boss) { deps.attacks.runHits(boss, player, attack, spec.specials.single { it.name == "blood_forfeit" }) }
         return playerHp - player.hitpoints to boss.hitpoints
     }
 
@@ -216,9 +217,33 @@ class Ds2DragonKeysTest {
         player.setCurrentLevel(stats.hitpoints, playerHp)
         boss.hitpoints = LEECH_HP
         val attack = spec.attacks.single { it.special == "life_leech" }
-        deps.attacks.runHits(boss, player, attack, spec.specials.single { it.name == "life_leech" })
-        advance(ticks = HIT_TICKS)
+        watch(boss) { deps.attacks.runHits(boss, player, attack, spec.specials.single { it.name == "life_leech" }) }
         return playerHp - player.hitpoints to boss.hitpoints - LEECH_HP
+    }
+
+    /** What the last [watch] saw, tick by tick: for a failure's message. */
+    private var watched = ""
+
+    /**
+     * [throwIt], then [HIT_TICKS] ticks: each one's player and boss hitpoints and every hit queued at the player (the
+     * throw's own too) kept in [watched].
+     */
+    private fun GameTestScope.watch(boss: Npc, throwIt: () -> Unit) {
+        val seen = ArrayList<String>()
+        seen += "start player ${player.hitpoints} boss ${boss.hitpoints}"
+        val previous = CombatHooks.listener
+        val heard = Heard(player)
+        CombatHooks.listener = heard
+        try {
+            throwIt()
+            repeat(HIT_TICKS) { t ->
+                advance(ticks = 1)
+                seen += "tick ${t + 1} player ${player.hitpoints} boss ${boss.hitpoints}"
+            }
+        } finally {
+            CombatHooks.listener = previous
+        }
+        watched = "$seen; hits queued ${heard.queued}"
     }
 
     /**
@@ -266,18 +291,20 @@ class Ds2DragonKeysTest {
             BossSpecEngine.aoeThrows.clear()
             try {
                 var tick = 0
-                var east = true
+                var turn = 0
                 while (BossSpecEngine.aoeThrows.size < throws && tick++ < throws * TICKS_PER_BOMB) {
                     if (tick % REENGAGE == 1) boss.opPlayer2(player, deps.ai)
                     if (immune) player.setPoisonValue(-IMMUNE_PERIODS)
                     val thrown = BossSpecEngine.aoeThrows.size
                     advance(ticks = 1)
                     player.setCurrentLevel(stats.hitpoints, 99)
-                    // A first throw (on the player's tile; a split comes from its own): three squares off, east or west.
-                    val first = BossSpecEngine.aoeThrows.size > thrown && player.coords in BossSpecEngine.aoeThrows.last()
+                    // A first throw (on the player's tile; a split comes from its own), whichever of this tick's throws
+                    // it is: three squares off. Round a square (east, north, west, south), so no step comes back within
+                    // two of a bomb or its splits still to land, as stepping back and forth did.
+                    val first = BossSpecEngine.aoeThrows.drop(thrown).any { player.coords in it }
                     if (moveAway && first) {
-                        player.placeAt(player.coords.translate(if (east) 3 else -3, 0))
-                        east = !east
+                        val (dx, dz) = SQUARE[turn++ % SQUARE.size]
+                        player.placeAt(player.coords.translate(dx, dz))
                     }
                 }
                 repeat(LAND_TICKS) {
@@ -290,6 +317,8 @@ class Ds2DragonKeysTest {
                 BossSpecEngine.forceSpecial = null
             }
             check(BossSpecEngine.aoeThrows.size >= throws) { "only ${BossSpecEngine.aoeThrows.size} bombs thrown" }
+            val thrown = BossSpecEngine.aoeThrows.map { tiles -> tiles.map { "${it.x},${it.z}" } }
+            println("DS2-BOMBS moveAway $moveAway immune $immune: throws $thrown; hits ${bombHits.where}")
             seen += bombHits.all
         }
         return seen
@@ -308,12 +337,37 @@ class Ds2DragonKeysTest {
 
     private fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("ds2", text)).joinToString("; ")
 
+    /** Every hit queued at [player]: its source, type, damage and delay. */
+    private class Heard(private val player: Player) : CombatListener {
+        val queued = ArrayList<String>()
+
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+            if (target !== player) return
+            val from = if (hit.isFromNpc) "npc" else if (hit.isFromPlayer) "player" else "none"
+            queued += "${hit.type} ${hit.damage} in $delay from $from"
+        }
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
+
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) = Unit
+
+        override fun attackDelay(player: Player, cycles: Int) = Unit
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) = Unit
+    }
+
     /** The bomb's hits at [player]: typeless and queued to land at once. */
     private class Bombs(private val player: Player) : CombatListener {
         val all = ArrayList<Int>()
 
+        /** Each hit with the tile the player stood on as it was queued. */
+        val where = ArrayList<String>()
+
         override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
-            if (target === player && hit.isFromNpc && hit.type == HitType.Typeless && delay == 0) all += hit.damage
+            if (target === player && hit.isFromNpc && hit.type == HitType.Typeless && delay == 0) {
+                all += hit.damage
+                where += "${hit.damage} at ${player.coords.x},${player.coords.z}"
+            }
         }
 
         override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
@@ -350,6 +404,8 @@ class Ds2DragonKeysTest {
         const val TICKS_PER_BOMB = 20
         const val LAND_TICKS = 8
         const val REENGAGE = 20
+        /** The bomb test's steps off each first bomb: three squares round a square (east, north, west, south). */
+        val SQUARE = listOf(3 to 0, 0 to 3, -3 to 0, 0 to -3)
         const val IMMUNE_PERIODS = 20
         const val SELF_COST = "self_cost_percent = 10, "
         const val CURRENT_HP = "current_hp_percent = 20"
