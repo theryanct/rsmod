@@ -46,6 +46,7 @@ class DreamMentorSceneHitTest {
         val during = ArrayList<String>()
         val after = ArrayList<String>()
         val firstHp = intArrayOf(-1)
+        val specials = ArrayList<String>()
         runPlaythrough(
             playthrough(DREAM_MENTOR, DreamMentor::class, TempSpawnsScript::class, NpcHitScript::class, PlayerHitScript::class, NpcDeathScript::class) {
                 // The npc combat scripts: his attack is the engine's npc combat (as in the live server).
@@ -73,11 +74,14 @@ class DreamMentorSceneHitTest {
                             override fun hitQueued(target: PathingEntity, hit: org.rsmod.game.hit.Hit, delay: Int) {
                                 previous?.hitQueued(target, hit, delay)
                                 if (target !== player) return
-                                val line = "damage ${hit.damage} delay $delay hp ${player.hitpoints}"
+                                val waiting = player.activeCoroutine?.isAwaiting(ResumePauseButtonInput::class) == true
+                                val line =
+                                    "damage ${hit.damage} delay $delay hp ${player.hitpoints} type ${hit.type} from npc ${hit.isFromNpc} " +
+                                        "tick ${player.currentMapClock} line waiting $waiting specials ${specials.toList()}"
                                 // A line is open while the player's script waits for its continue click. Not "a modal
                                 // is registered": the chatbox stays registered after the last click, while the script
                                 // goes on in that same tick (focused 52162735310 counted the first hit that way).
-                                if (player.activeCoroutine?.isAwaiting(ResumePauseButtonInput::class) == true) {
+                                if (waiting) {
                                     during += line
                                 } else {
                                     if (after.isEmpty()) firstHp[0] = player.hitpoints
@@ -99,6 +103,9 @@ class DreamMentorSceneHitTest {
 
                             override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
                                 previous?.special(source, name, trigger)
+                                // Who ran which special, when: the spec's "shot" hook (his ranged attack) shows here.
+                                val by = (source as? org.rsmod.game.entity.Npc)?.type?.internalName ?: source.toString()
+                                specials += "$name by $by at tick ${player.currentMapClock}"
                             }
                         }
                     installed = listener

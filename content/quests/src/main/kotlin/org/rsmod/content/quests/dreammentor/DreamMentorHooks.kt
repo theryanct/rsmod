@@ -602,7 +602,17 @@ constructor(
         val cyrisus = startFight(attack = seen)
         if (!seen) {
             set(DreamVarbits.cutscene_seen, 1)
-            runQuestSection(cyrisus, dialogue, "Cyrisus' Courage", speakers = mapOf("Cyrisus" to battleForm()))
+            // Not attacking at spawn wasn't enough: his own hunt (aggressive_npcs.tsv) found the player during the scene,
+            // and the spec's far attack, "shot", hit through it (DreamMentorSceneHitTest, focused 52164699798: 3, delay
+            // 2). No hunt while a line is open; his own range back, and his attack, once it ends.
+            val fear = spawns.active(player, FEAR_KEY)
+            val huntRange = fear?.huntRange
+            fear?.setHunt(0)
+            try {
+                runQuestSection(cyrisus, dialogue, "Cyrisus' Courage", speakers = mapOf("Cyrisus" to battleForm()))
+            } finally {
+                if (fear != null && huntRange != null) fear.setHunt(huntRange)
+            }
             spawns.active(player, FEAR_KEY)?.opPlayer2(player, aiInteractions)
         }
         cyrisus?.say(courageLine(3)) // "Fight to give me courage."

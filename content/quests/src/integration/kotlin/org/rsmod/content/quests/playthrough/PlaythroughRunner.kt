@@ -2549,9 +2549,18 @@ class PlaythroughRunner(
         var eats = 0
         for (t in 1..step.maxTicks) {
             watch.refill()
+            // His health on the last tick he was still in the world: a kill reads 0 there or after it (the killing hit,
+            // then the death sequence); a spawn running out (Nezikchened's 500 ticks) reads above 0 in both.
+            val hpBefore = if (npc.isSlotAssigned) npc.hitpoints else 0
             tick()
             fightTrace?.ticked()
             val held = step.until(player, npc)
+            if (held && step.untilDesc == UNTIL_IT_DIES && !npc.isSlotAssigned && hpBefore > 0 && npc.hitpoints > 0) {
+                fail(
+                    "'${step.desc}': ${step.npc} left after $t tick(s) at ${npc.hitpoints} of ${npc.type.hitpoints} health, " +
+                        "not killed (a spawn that ran out is no win); $watch; recent messages: ${recentMessages.toList()}"
+                )
+            }
             if (player.hitpoints <= 0) {
                 // A lost fight, also when the player was chasing him: never an error of the setup.
                 fail(

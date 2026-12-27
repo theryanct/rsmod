@@ -17,6 +17,7 @@ import org.rsmod.content.quests.legends.LegendsQuest
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.plaguecity.PlagueCity
 import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
 import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
@@ -48,6 +49,9 @@ class LegendsQuestPlaythroughTest {
                 for (quest in REQUIREMENT_CHAIN) {
                     completeOtherQuest(quest)
                 }
+                // A finished Plague City has read its scroll (Ardougne Teleport): the login moves a finished save without
+                // it there (PlagueCity.migrateScrollRead; strict 52164704542 step 15 RELOG_LOSS elenaquest 29 -> 30).
+                setOtherQuestState(PLAGUE_CITY, PlagueCity.SCROLL_READ)
                 setQuestPoints(107)
                 setLevel("crafting", 50)
                 // The guard checks the scroll and opens the gate.
@@ -245,6 +249,12 @@ class LegendsQuestPlaythroughTest {
                 pickUp("book_of_binding", near = LegendsQuest.GEM_ROOM_MIDDLE, radius = 4)
                 expectCarrying("book_of_binding")
                 expectState(LegendsQuest.PURE_WATER)
+                // The pack is full later (focused 52164699798 step 189, the snake weed): the tools whose work is done go,
+                // dropped as a player drops them. Counted from here, the most carried is 27 of 28 (D2, after the warriors).
+                for (spent in SPENT_TOOLS) {
+                    heldOp(spent, "Drop")
+                    expectNotCarrying(spent)
+                }
                 // Part C: the pure water parts the flames; the binding book draws out Nezikchened.
                 // He is fought for real, three times. The Wiki's kit ("Weapon, armour, food and several prayer
                 // potions"): rune armour and a dragon longsword at 60 Attack, Strength and Defence, 70 Hitpoints, 43
@@ -303,13 +313,15 @@ class LegendsQuestPlaythroughTest {
                 )
                 expectState(LegendsQuest.BRAVERY)
                 // Part D2: the bravery potion, the third gate, the winch and the rocky path.
-                for (herb in listOf("vial_water", "ardrigal", "snake_weed", "rope", "stafforb")) give(herb)
-                give("waterrune", 30)
-                give("cosmicrune", 3)
-                setLevel("magic", 56)
+                // The potion first (three slots become one), then what the gate and the winch take.
+                for (herb in listOf("vial_water", "ardrigal", "snake_weed")) give(herb)
                 useOnHeld("vial_water", "ardrigal")
                 useOnHeld("ardrigal_sol", "snake_weed", expectDialogue = true)
                 heldOp("bravery_pot", "Drink", expectDialogue = true, options = listOf("Yes, I'll bravely drink the Bravery Potion."))
+                for (item in listOf("rope", "stafforb")) give(item)
+                give("waterrune", 30)
+                give("cosmicrune", 3)
+                setLevel("magic", 56)
                 standAt(LegendsQuest.MAGIC_GATE_SOUTH, teleport = true)
                 castOnLoc("magic_spellbook:charge_water_orb", "lgmagictrialgateclosed", near = MAGIC_GATE, radius = 1, expectDialogue = true)
                 expectNear(LegendsQuest.MAGIC_GATE_NORTH, 3)
@@ -465,10 +477,12 @@ class LegendsQuestPlaythroughTest {
     }
 
     private companion object {
+        /** Part B's tools, not used again: the bowl's hammer, the gate's lockpick, the boulders' pickaxe, the map's charcoal. */
+        val SPENT_TOOLS = listOf("hammer", "lockpick", "rune_pickaxe", "charcoal")
         val REQUIREMENT_CHAIN =
             listOf(
                 SHIELD_OF_ARRAV, LOST_CITY, MERLINS_CRYSTAL, DRAGON_SLAYER, HEROES_QUEST, FAMILY_CREST, DRUIDIC_RITUAL,
-                JUNGLE_POTION, SHILO_VILLAGE, PLAGUE_CITY, BIOHAZARD, UNDERGROUND_PASS, WATERFALL_QUEST,
+                JUNGLE_POTION, SHILO_VILLAGE, BIOHAZARD, UNDERGROUND_PASS, WATERFALL_QUEST,
             )
         /** The fights' levels (manager 12-27): set once, before the first, and only checked by each fight. */
         val KIT_STATS = CombatStats(attack = 60, strength = 60, defence = 60, hitpoints = 70, ranged = 1, magic = 56, prayer = 43)

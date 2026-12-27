@@ -5,6 +5,9 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
+/** [PlaythroughBuilder.fightToDeath]'s goal: the runner holds it to a real death, not a spawn that ran out. */
+internal const val UNTIL_IT_DIES = "it dies"
+
 /**
  * A quest played from scratch: the plugin scripts to load and the steps (from the OSRS Wiki Quick
  * guide) a headless test player goes through. Run it with [runPlaythrough].
@@ -1356,7 +1359,7 @@ class PlaythroughBuilder {
     ) {
         steps +=
             PlaythroughStep.Fight(
-                npc, stats, at, "it dies", maxTicks, { _, n -> n.hitpoints <= 0 || !n.isSlotAssigned }, spawned, then, food, eatBelow,
+                npc, stats, at, UNTIL_IT_DIES, maxTicks, { _, n -> n.hitpoints <= 0 || !n.isSlotAssigned }, spawned, then, food, eatBelow,
                 asTheyAre, drink, drinkBelow, keepPraying,
             )
     }

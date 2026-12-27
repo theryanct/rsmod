@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -12,6 +13,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.inv.HeldOpScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.bigchompy.BigChompy
@@ -20,8 +22,11 @@ import org.rsmod.content.quests.impcatcher.ImpCatcher
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * The combat bot never loses a fight by itself ([FightWatch]): its ammo, runes and charges don't run out, a setup it can't
@@ -287,6 +292,53 @@ class FightWatchTest {
         assertTrue(TestSetupError.LABEL in said && "no ammo for yew_shortbow" in said, said)
     }
 
+    /**
+     * A spawn that runs out is no kill (Legends' Nezikchened leaves after 500 ticks): the fight step names it instead of
+     * reading his empty slot as his death.
+     */
+    @Test
+    fun GameTestState.`the fight step fails when he leaves alive, not killed`() {
+        val said =
+            assertThrows(PlaythroughFailure::class.java) {
+                    runPlaythrough(
+                        playthrough(IMP_CATCHER, ImpCatcher::class, ShortLivedSpawnScript::class) {
+                            combat = true
+                            setCombatStats(CombatStats.END_GAME)
+                            give("rune_scimitar")
+                            wear("rune_scimitar")
+                            standAt(IMP_SPAWN, teleport = true)
+                            server("a greater demon with $SHORT_LIFE ticks to live and too much health to kill in them") { player ->
+                                ShortLivedSpawnScript.spawn(player.coords.translateX(1))
+                            }
+                            fightToDeath(SHORT_LIVED, CombatStats.END_GAME, at = IMP_SPAWN, maxTicks = 200, spawned = true)
+                        }
+                    )
+                }
+                .message
+                .orEmpty()
+        assertTrue("$SHORT_LIVED left after" in said && "not killed" in said, said)
+    }
+
+    /** Spawns [SHORT_LIVED] with [SHORT_LIFE] ticks to live and [SHORT_LIVED_HP] health. */
+    class ShortLivedSpawnScript
+    @Inject
+    constructor(private val npcTypes: NpcTypeList, private val npcRepo: NpcRepository) : PluginScript() {
+        override fun ScriptContext.startup() {
+            spawner = { at ->
+                val npc = Npc(npcTypes.values.first { it.internalName == SHORT_LIVED }, at)
+                npcRepo.add(npc, SHORT_LIFE)
+                npc.baseHitpointsLvl = SHORT_LIVED_HP
+                npc.hitpoints = SHORT_LIVED_HP
+            }
+        }
+
+        companion object {
+            @Volatile private var spawner: ((CoordGrid) -> Unit)? = null
+
+            fun spawn(at: CoordGrid) = (spawner ?: error("ShortLivedSpawnScript not loaded"))(at)
+        }
+    }
+
     /** The fight can't start: the [reason] is named before anybody has hit. */
     private fun GameTestScope.refused(demon: Npc, reason: String, pray: String? = null) {
         val said = assertFights { RealFight(this).fight(demon, pray) }.orEmpty()
@@ -341,6 +393,10 @@ class FightWatchTest {
         /** Behind the slots that the tests fill themselves. */
         const val FOOD_FROM = 12
         val WEAK = CombatStats(attack = 1, strength = 1, defence = 1, hitpoints = 10, ranged = 1, magic = 1, prayer = 1)
+
+        const val SHORT_LIVED = "greater_demon"
+        const val SHORT_LIFE = 20
+        const val SHORT_LIVED_HP = 5000
 
         /** As PlaythroughCombatTest's. */
         val IMP_SPAWN = CoordGrid(3073, 3250, 0)
