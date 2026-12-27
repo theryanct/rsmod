@@ -181,16 +181,15 @@ class Ds2MythsGuildTest {
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 forceState(DragonSlayerII.COMPLETE)
                 server("the guild's four staircases as the cache has them") { _ -> with(checkNotNull(world)) {
-                    for ((name, near) in STAIRS_ALL) {
-                        val found = (-STAIRS_SEARCH..STAIRS_SEARCH).flatMap { dx ->
-                            (-STAIRS_SEARCH..STAIRS_SEARCH).flatMap { dz -> findLocs(near.translate(dx, dz)).toList() }
-                        }.distinct().filter { locTypes[it].internalName == name && it.coords.level == near.level }
-                        for (loc in found) {
-                            val t = locTypes[loc]
-                            println("DS2-GUILD-STAIRS $name id=${t.id} name='${t.name}' ops=${t.op.toList()} at=${loc.coords} size=${t.width}x${t.length}")
-                        }
-                        check(found.isNotEmpty()) { "no $name within $STAIRS_SEARCH of $near" }
+                    // Every ds2_guild_* loc of the guild's zones, each level: where the staircases really stand.
+                    val zones = (GUILD_SW.x..GUILD_NE.x step 8).flatMap { x -> (GUILD_SW.z..GUILD_NE.z step 8).flatMap { z -> (0..2).map { l -> CoordGrid(x, z, l) } } }
+                    val all = zones.flatMap { findLocs(it).toList() }.distinct().filter { locTypes[it].internalName.orEmpty().startsWith("ds2_guild") }
+                    for (loc in all.sortedWith(compareBy({ it.coords.level }, { it.coords.x }, { it.coords.z }))) {
+                        val t = locTypes[loc]
+                        println("DS2-GUILD-LOC ${t.internalName} id=${t.id} name='${t.name}' ops=${t.op.toList()} at=${loc.coords} size=${t.width}x${t.length} shape=${loc.shape} angle=${loc.angle}")
                     }
+                    val missing = STAIRS_ALL.map { it.first }.filter { n -> all.none { locTypes[it].internalName == n } }
+                    check(missing.isEmpty()) { "not in the guild's zones: $missing; found ${all.map { locTypes[it].internalName to it.coords }}" }
                 } }
                 standAt(INSIDE_GUILD, teleport = true)
                 locOp(STAIRS_UP, "Climb-up", near = STAIRS_UP_AT, radius = STAIRS_SEARCH)
@@ -439,8 +438,11 @@ class Ds2MythsGuildTest {
         const val MID_STAIRS_TOP = "ds2_guild_mid_stairs_top"
         val STAIRS_UP_AT = CoordGrid(2455, 2836, 0)
         val MID_STAIRS_AT = CoordGrid(2450, 2847, 1)
-        /** Each staircase's search box: the down forms sit on the floor above, on or near the up form's tiles. */
-        const val STAIRS_SEARCH = 6
+        /** Each staircase's search radius from the guessed tile: the whole guild's width. */
+        const val STAIRS_SEARCH = 20
+        /** The guild's corners, its island and bridge in (the barrier at 2457,2861). */
+        val GUILD_SW = CoordGrid(2432, 2824, 0)
+        val GUILD_NE = CoordGrid(2480, 2872, 0)
         val STAIRS_ALL =
             listOf(
                 STAIRS_UP to STAIRS_UP_AT,

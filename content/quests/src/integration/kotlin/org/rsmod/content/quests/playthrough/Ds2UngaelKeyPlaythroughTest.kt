@@ -108,7 +108,8 @@ class Ds2UngaelKeyPlaythroughTest {
                         fighter = questFighter(scope)
                     }
                     locOp(NORTH_CHUNKS, "Climb-over", near = NORTH_CHUNKS_AT, radius = 0)
-                    expectHeard(Ds2Ungael.CRATER_TAKEN)
+                    // A game message (Ds2Ungael.enterCrater's mes), not a chat page.
+                    expectMessage(Ds2Ungael.CRATER_TAKEN)
                     expectNear(NORTH_OUT, radius = 1, walkable = true)
                     server("the other player out of the crater, the quest's Vorkath gone") { _ ->
                         val scope = checkNotNull(world)

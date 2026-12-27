@@ -88,7 +88,7 @@ class Ds2GrandShipTest {
     }
 
     /**
-     * At 190 on the deck with no fight (put there by hand, so no dragon comes): each fireball falls on the tile the
+     * At 191 on the deck (put there by hand): each fireball falls on the tile the
      * player stood on as it was thrown and lands [LAND_TICKS] later: 115 on it (prayer on), 57 a tile off, nothing two
      * tiles off; one falling as the player is held lands on nothing, and none is thrown while held; past the stage, or
      * off the deck, none falls and one falling lands on nothing; a relog starts clean.
@@ -104,7 +104,8 @@ class Ds2GrandShipTest {
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 combat = true
-                onDeck(Ds2Battle.WAVE_ONE)
+                // 191, the wave under way: at 190 the login on the deck (the strict relog) starts it and writes 191.
+                onDeck(Ds2Battle.WAVE_ONE_FIGHTING)
                 server("115 on its tile, prayer on") { player ->
                     val scope = checkNotNull(world)
                     VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
@@ -185,7 +186,7 @@ class Ds2GrandShipTest {
                     val before = hazards.thrown
                     repeat(EVERY_TICKS * 2) { hold(scope, player) }
                     check(hazards.thrown == before && hazards.fallingAt(player).isEmpty()) { "still thrown past the stage" }
-                    player.setQuestState(DRAGON_SLAYER_II, Ds2Battle.WAVE_ONE)
+                    player.setQuestState(DRAGON_SLAYER_II, Ds2Battle.WAVE_ONE_FIGHTING)
                 }
                 server("off the deck none falls") { player ->
                     val scope = checkNotNull(world)
