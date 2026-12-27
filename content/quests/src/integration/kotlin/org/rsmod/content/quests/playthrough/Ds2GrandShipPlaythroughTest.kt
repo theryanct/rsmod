@@ -169,6 +169,10 @@ class Ds2GrandShipPlaythroughTest {
                 dragon = deckDragons(scope).firstOrNull { it.type.internalName == name }
             }
             val found = checkNotNull(dragon) { "no $name on the deck in $KILL_TICKS ticks; ${fireballs.story()}" }
+            // The fight opens with an Attack click: a fireball still being waited out is waited out first.
+            var w = 0
+            while (fireballs.react() && w++ < KILL_TICKS) scope.advance()
+            check(w <= KILL_TICKS) { "a fireball's wait still going after $KILL_TICKS ticks before $name; ${fireballs.story()}" }
             println("DS2-CHAPTER wave: $name at ${found.coords}")
             fight.fight(found, maxTicks = DRAGON_TICKS)
         }
@@ -195,6 +199,7 @@ class Ds2GrandShipPlaythroughTest {
         private var onTile = 0
         private var beside = 0
         private var stuck = 0
+        private var reclicks = 0
         private var stepTo: CoordGrid? = null
         /** The fireballs falling as the player stepped off: no Attack until they are all down. */
         private var waitFor: List<CoordGrid> = emptyList()
@@ -203,7 +208,7 @@ class Ds2GrandShipPlaythroughTest {
 
         fun story(): String =
             "fireballs thrown ${QuestHazards.live?.thrown}, stepped off $steps, landed clear $dodged, " +
-                "115 on the tile $onTile, 57 beside $beside, no tile $stuck"
+                "115 on the tile $onTile, 57 beside $beside, no tile $stuck, clicked again $reclicks"
 
         /** True while a step or its wait is under way: it holds up the Attack click this tick. */
         fun react(): Boolean {
@@ -221,9 +226,14 @@ class Ds2GrandShipPlaythroughTest {
             lastTile = p.coords
             waitFor = waitFor.filter { it in now }
             if (waitFor.isEmpty()) stepTo = null
-            if (now.none { it.chebyshevDistance(p.coords) <= 1 }) return stepTo != null
-            // On the way already, to a tile still clear of every falling one: no new click.
             val going = stepTo
+            // Off the way (an Attack click or a hit turned the player, or the walk stopped short): the same tile again.
+            if (going != null && p.coords != going && (p.interaction != null || p.routeDestination.isEmpty())) {
+                with(scope) { p.moveGameClick(going) }
+                reclicks++
+            }
+            if (now.none { it.chebyshevDistance(p.coords) <= 1 }) return going != null
+            // On the way already, to a tile still clear of every falling one: no new click.
             if (going != null && now.all { it.chebyshevDistance(going) >= 2 }) {
                 waitFor = now
                 return true
@@ -333,6 +343,8 @@ class Ds2GrandShipPlaythroughTest {
             }
             return
         }
+        // Auto retaliate off, as for Galvek: a dragon's hit from afar would walk the player off a fireball's clear tile.
+        setVarp("option_nodef", 1)
         give(Ds2WreckPlaythroughTest.KIT_CLOG_ITEM)
         putOn(Ds2WreckPlaythroughTest.GEAR)
         give(Ds2WreckPlaythroughTest.FOOD, Ds2WreckPlaythroughTest.FOOD_COUNT - CombatGear.FOOD)
