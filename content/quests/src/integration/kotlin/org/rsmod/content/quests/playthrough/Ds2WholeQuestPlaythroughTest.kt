@@ -131,6 +131,10 @@ class Ds2WholeQuestPlaythroughTest {
                 dallasAtMusa()
                 locOp(HIDDEN_WALL, "Open", near = WALL, radius = 1, from = WALL_SOUTH)
                 expectNear(WALL, radius = 0)
+                // Elvarg's lair: its stalagmite wall is crossed only by its own "Climb-over" (Dragon Slayer's handler; no
+                // transport row), from the west, as DragonSlayerCrandorPlaythroughTest does.
+                standAt(LAIR_WALL_AT.translateX(-1))
+                locOp(LAIR_WALL, "Climb-over", near = LAIR_WALL_AT, radius = 1, from = LAIR_WALL_AT.translateX(-1))
                 standAt(DALLAS_LAIR.translate(0, -1))
                 lairToLab(staged = false)
                 spawnAndMural(staged = false)
@@ -207,7 +211,7 @@ class Ds2WholeQuestPlaythroughTest {
                         SEERS_BANK,
                         "the potion's makings, the Seal of Passage and the teleport runes, the kit kept on",
                         radius = SEERS_BOOTH_RADIUS,
-                        take = TO_LUNAR_ISLE + listOf(SEAL to 1) + RUNES,
+                        take = TO_LUNAR_ISLE + listOf(SEAL to 1) + CAMELOT_RUNES,
                         keepWorn = true,
                     )
                 }
@@ -340,7 +344,12 @@ class Ds2WholeQuestPlaythroughTest {
          * runes while infinite runes are on (MagicRuneManager.attemptCast, the default), so these stay carried.
          */
         val RUNES = listOf("lawrune" to 2, "airrune" to 3 + CAMELOT_AIR, "waterrune" to 1)
+        /** The runes taken for Lunar Isle: Falador's water rune stays in the bank (a slot the dream vial needs). */
+        val CAMELOT_RUNES = RUNES.filter { it.first != "waterrune" }
         val FALADOR_LANDING = CoordGrid(2964, 3378, 0)
+        /** Elvarg's lair wall (DragonSlayerCrandorPlaythroughTest.WALL) and its loc. */
+        val LAIR_WALL_AT = CoordGrid(2846, 9636, 0)
+        const val LAIR_WALL = "dragon_slayer_qip_stalagtite_jump"
 
         const val PENDANT_AFTER_TWO = "necklace_of_digsite_3"
         const val SEAL = "lunar_seal_of_passage"
@@ -355,10 +364,14 @@ class Ds2WholeQuestPlaythroughTest {
 
         /** Robert's kit, worn from the bank ([DragonSlayerIIPlaythroughTest.ROBERT_KIT]). */
         val ROBERT_WORN = ROBERT_KIT.armour + ROBERT_KIT.weapon
-        /** Taken with the kit on: Robert's food, the potion's goutweed and astral rune and tools, the brazier's tinderbox. */
+        /**
+         * Taken with the kit on: Robert's food, the potion's goutweed and astral rune and tools, the brazier's tinderbox.
+         * With the seal and [CAMELOT_RUNES] that is 27: the Oneiromancer's dream vial needs the 28th slot
+         * (Ds2Dream.talkLunarIsle gives none to a full pack), so one fish fewer than the chapter test's.
+         */
         val TO_LUNAR_ISLE =
             listOf(
-                ROBERT_KIT.food to ROBERT_FOOD,
+                ROBERT_KIT.food to ROBERT_FOOD - 1,
                 "eadgar_goutweed_herb" to 1,
                 "astralrune" to 1,
                 "hammer" to 1,
@@ -372,7 +385,6 @@ class Ds2WholeQuestPlaythroughTest {
          */
         val CARRIED_AFTER_LUNAR =
             listOf(
-                "waterrune" to 1,
                 "airrune" to RUNES.first { it.first == "airrune" }.second,
                 "lawrune" to RUNES.first { it.first == "lawrune" }.second,
                 SEAL to 1,
