@@ -41,14 +41,18 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class Ds2LostKeyItemsTest {
+    /** The release flag as this test found it: put back afterwards, whether the flag ships on or off. */
+    private var found = false
+
     @BeforeEach
     fun openRelease() {
+        found = DragonSlayerII.Ds2Release.open
         DragonSlayerII.Ds2Release.open = true
     }
 
     @AfterEach
     fun reset() {
-        DragonSlayerII.Ds2Release.open = false
+        DragonSlayerII.Ds2Release.open = found
         PlaythroughMode.reset()
     }
 

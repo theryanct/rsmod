@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.playthrough
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -28,9 +30,17 @@ import org.rsmod.game.entity.Player
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
 class Ds2VorkathBossGateTest {
+    /** The release flag as this test found it: put back afterwards, whether the flag ships on or off. */
+    private var found = false
+
+    @BeforeEach
+    fun note() {
+        found = DragonSlayerII.Ds2Release.open
+    }
+
     @AfterEach
     fun reset() {
-        DragonSlayerII.Ds2Release.open = false
+        DragonSlayerII.Ds2Release.open = found
         PlaythroughMode.reset()
     }
 
@@ -54,14 +64,14 @@ class Ds2VorkathBossGateTest {
                             setVar(scope, player, QUEST, state)
                             setVar(scope, player, FREM, frem)
                             with(scope) { player.opNpc1(npc) }
-                            idleIn(scope, POKE_TICKS)
+                            val said = idleIn(scope, POKE_TICKS)
                             stillAsleep(npc, "a poke at $state")
+                            check(said.any { Ds2Ungael.POKE_REFUSED in it }) { "a poke at $state: no refusal line; messages: $said" }
                             with(scope) { player.opNpc2(npc) }
                             idleIn(scope, POKE_TICKS)
                             stillAsleep(npc, "an Attack at $state")
                         }
                     }
-                    expectMessage(Ds2Ungael.POKE_REFUSED)
                     setVarbit(QUEST, DS2_COMPLETE)
                     server("completed, the poke wakes him") { player -> wakes(checkNotNull(world), player) }
                 }
@@ -107,8 +117,14 @@ class Ds2VorkathBossGateTest {
         check(npc.transmog?.internalName == VorkathScript.SLEEPING) { "$what: he shows ${npc.transmog?.internalName}" }
     }
 
-    private fun idleIn(scope: GameTestScope, ticks: Int) {
-        repeat(ticks) { scope.advance() }
+    /** Advances [ticks] and returns the game messages sent meanwhile (a server step ticks itself, outside the runner's capture). */
+    private fun idleIn(scope: GameTestScope, ticks: Int): List<String> {
+        val said = mutableListOf<String>()
+        repeat(ticks) {
+            scope.advance()
+            said += scope.client.filterIsInstance<MessageGame>().map { it.message }
+        }
+        return said
     }
 
     private fun GameTestState.setVar(scope: GameTestScope, player: Player, name: String, value: Int) {
