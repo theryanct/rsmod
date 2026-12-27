@@ -47,9 +47,12 @@ class Ds2ArrivalSceneTest {
         DragonSlayerII.Ds2Release.open = true
     }
 
+    /** The release flag as this test found it (read before @BeforeEach): put back afterwards, on or off. */
+    private val releaseFound = DragonSlayerII.Ds2Release.open
+
     @AfterEach
     fun reset() {
-        DragonSlayerII.Ds2Release.open = true
+        DragonSlayerII.Ds2Release.open = releaseFound
         PlaythroughMode.reset()
         StrictProblems.uninstall()
     }

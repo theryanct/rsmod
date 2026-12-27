@@ -133,10 +133,13 @@ class Ds2WholeQuestPlaythroughTest {
         DragonSlayerII.Ds2Release.open = true
     }
 
+    /** The release flag as this test found it (read before @BeforeEach): put back afterwards, on or off. */
+    private val releaseFound = DragonSlayerII.Ds2Release.open
+
     @AfterEach
     fun resetMap() {
         Ds2FossilMap.testLayout = null
-        DragonSlayerII.Ds2Release.open = true
+        DragonSlayerII.Ds2Release.open = releaseFound
         PlaythroughMode.reset()
     }
 

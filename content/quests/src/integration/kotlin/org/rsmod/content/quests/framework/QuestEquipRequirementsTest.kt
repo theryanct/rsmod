@@ -59,6 +59,7 @@ class QuestEquipRequirementsTest {
     @Test
     fun GameTestState.`mythical cape stays locked while dragon slayer ii's release is closed`() = runBasicGameTest {
         QuestEquipRequirements.install()
+        val found = Ds2Release.open
         Ds2Release.open = false
         try {
             withPlayerInit {
@@ -77,7 +78,7 @@ class QuestEquipRequirementsTest {
                 }
             }
         } finally {
-            Ds2Release.open = true
+            Ds2Release.open = found
         }
     }
 
@@ -85,6 +86,7 @@ class QuestEquipRequirementsTest {
     @Test
     fun GameTestState.`with the release open the mythical cape is worn only after dragon slayer ii`() = runBasicGameTest {
         QuestEquipRequirements.install()
+        val found = Ds2Release.open
         Ds2Release.open = true
         try {
             withPlayerInit {
@@ -105,7 +107,7 @@ class QuestEquipRequirementsTest {
                 assertInstanceOf<HeldEquipResult.Success>(op.equip(this, invSlot = 4, inventory = inv))
             }
         } finally {
-            Ds2Release.open = true
+            Ds2Release.open = found
         }
     }
 

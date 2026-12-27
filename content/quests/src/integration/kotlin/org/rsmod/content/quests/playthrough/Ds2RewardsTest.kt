@@ -22,9 +22,12 @@ import org.rsmod.game.type.stat.StatType
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class Ds2RewardsTest {
+    /** The release flag as this test found it (read before @BeforeEach): put back afterwards, on or off. */
+    private val releaseFound = DragonSlayerII.Ds2Release.open
+
     @AfterEach
     fun reset() {
-        DragonSlayerII.Ds2Release.open = true
+        DragonSlayerII.Ds2Release.open = releaseFound
         PlaythroughMode.reset()
     }
 
@@ -38,6 +41,8 @@ class Ds2RewardsTest {
 
     @Test
     fun GameTestState.`the ending pays the xp once, with a full inventory, and no orb`() {
+        // The released game's ending (only the start reads the flag, but the test doesn't depend on the default).
+        DragonSlayerII.Ds2Release.open = true
         val before = HashMap<String, Int>()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.SCRIPTS) {
