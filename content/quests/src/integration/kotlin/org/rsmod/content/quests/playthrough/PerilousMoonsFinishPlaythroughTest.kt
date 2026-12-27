@@ -14,7 +14,7 @@ import org.rsmod.map.CoordGrid
  * Perilous Moons chapter 8, the end (28 -> 36), strict, on the real map: while the Moons are out Jessamine, Attala and
  * the builders say their piece and nothing moves; once all three are subdued Jessamine's "Did you do it?" is 30, Zuma's
  * (or the builders') "Finishing up" talk is 31 and Eyatlalli's thanks complete the quest. A chat closed part-way and a
- * relog keep the stage reached; after the quest each of them has their post-quest lines.
+ * relog keep the stage reached; after the quest Jessamine and the builders have their post-quest lines.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -50,12 +50,10 @@ class PerilousMoonsFinishPlaythroughTest {
                 standAt(EYATLALLI.translate(0, -2), teleport = true)
                 talk(EYATLALLI_VIS, at = EYATLALLI)
                 expectComplete()
-                // After the quest.
-                talk(EYATLALLI_VIS, at = EYATLALLI, options = listOf("Goodbye."))
-                standAt(JESS.translate(0, -2), teleport = true)
+                // After the quest the antechamber shows Jessamine and the builders only: the cache's Attala, Zuma
+                // and Eyatlalli forms there end at 31 and 35 (they move to Cam Torum, the Teomat and the shrine).
+                standAt(JESS.translate(0, -2))
                 talk(JESS_VIS, at = JESS)
-                talk(ATTALA_VIS, at = ATTALA, options = listOf("I'd better get going."))
-                talk(ZUMA_VIS, at = ZUMA)
                 talk(BUILDERS_VIS, at = BUILDERS)
                 expectComplete()
             }

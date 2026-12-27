@@ -126,8 +126,12 @@ class PerilousMoonsTalismansPlaythroughTest {
         runPlaythrough(
             playthrough(PERILOUS_MOONS, PerilousMoons::class, TempSpawnsScript::class) {
                 campsBuilt()
-                // Closed before the talismans are shown: nothing changes.
-                talkAndClose(JESS_VIS, closeAfter = 3, at = JESS)
+                // Closed on her "Thanks." line, before the menu: nothing changes.
+                talkAndClose(JESS_VIS, closeAfter = 2, at = JESS)
+                expectState(PerilousMoons.CAMPS_BUILT)
+                expectNotCarrying("earth_talisman")
+                // Every mural, then Goodbye: the menu comes back after each, and leaving it changes nothing.
+                talk(JESS_VIS, at = JESS, options = MURALS)
                 expectState(PerilousMoons.CAMPS_BUILT)
                 expectNotCarrying("earth_talisman")
                 talk(JESS_VIS, at = JESS, options = INSCRIPTION)
@@ -303,6 +307,15 @@ class PerilousMoonsTalismansPlaythroughTest {
         const val RETURN_VAR = "pmoon_talisman_return_dialogue"
 
         val INSCRIPTION = listOf("What does the inscription say?", "What do we do now?")
+        /** The camps-built menu's other options in order (the eastern one has its own menu), then Goodbye. */
+        val MURALS =
+            listOf(
+                "What does the western mural depict?",
+                "What does the eastern mural depict?",
+                "Maybe we should focus on something else.",
+                "What does the northern mural depict?",
+                "Goodbye.",
+            )
         val NAHTA_OPTIONS = listOf("Actually, I've been sent by Attala.", "Okay, thanks for the help.")
         val SMITH_OPTIONS = listOf("I need your help with these talismans.", "Can you help?")
         /** "Talking to Nahta" up to its last menu, and "Talking to the blacksmith" up to "Now, get out!". */

@@ -991,7 +991,7 @@ class BossToolkitKeysTest {
 
         /** One melee_slash attack (6) whose special throws two slash hits with accuracy, 6 and 5 (the quest's Sulphur Nagua). */
         val SPLIT: String =
-            "index = 97\nkc_key = \"split\"\nwiki_page = \"Split\"\nhooks = [\"spec_attacks\"]\n" +
+            "key = \"split\"\ndisplay = \"Split\"\nindex = 97\nkc_key = \"split\"\nwiki_page = \"Split\"\nhooks = [\"spec_attacks\"]\n" +
                 "[npc]\nmain = \"$MAIN\"\n[stats.normal]\nhitpoints = 100\n" +
                 "[[attacks]]\nname = \"slash\"\nstyle = \"melee_slash\"\nmax_hit = 6\nrange = 1\nspeed = 4\nspecial = \"split\"\n" +
                 "[[specials]]\nname = \"split\"\ntrigger = { passive = true }\nimmediate = true\neffect = \"hits\"\n" +

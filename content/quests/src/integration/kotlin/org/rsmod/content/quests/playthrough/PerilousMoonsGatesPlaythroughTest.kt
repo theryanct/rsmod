@@ -1,18 +1,22 @@
 package org.rsmod.content.quests.playthrough
 
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.npc.mapMultiway
 import org.rsmod.api.npc.queueDeath
 import org.rsmod.api.player.queueDeath as queuePlayerDeath
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.capture.CaptureClient
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.questState
@@ -67,7 +71,7 @@ class PerilousMoonsGatesPlaythroughTest {
                 expectState(PerilousMoons.STARTED)
                 // No world spawn: their own Sulphur Nagua is there as they come near the spring.
                 standAt(NAGUA_SPAWN.translate(-1, -1), teleport = true)
-                fightToDeath(NAGUA, CombatStats.END_GAME, at = NAGUA_SPAWN)
+                fightToDeath(NAGUA, CombatStats.END_GAME, at = NAGUA_SPAWN, spawned = true)
                 expectState(PerilousMoons.NAGUA_DEAD)
                 relogHere()
                 expectState(PerilousMoons.NAGUA_DEAD)
@@ -146,9 +150,10 @@ class PerilousMoonsGatesPlaythroughTest {
     }
 
     /**
-     * A player at 0 casts on the owner's nagua: refused before the cast ("Someone else is fighting that."), so no Magic
-     * xp and nothing lands; after their swings and the cast, the owner's own real Attack still lands (they are not kept
-     * off it).
+     * Another player's swings and spell on the owner's nagua: at 0 (the client shows them
+     * no nagua; the server's base has Attack) and at 2 (they see every nagua): nothing lands, no Magic xp, no rune used.
+     * Single combat tells them "Someone else is fighting that." Afterwards the owner's own real Attack still lands (they
+     * are not kept off it).
      */
     @Test
     fun GameTestState.`perilous moons a spell from a player at 0 gives no xp and the owner still fights their nagua`() {
@@ -158,30 +163,40 @@ class PerilousMoonsGatesPlaythroughTest {
             playthrough(PERILOUS_MOONS, PerilousMoons::class, NaguaProbe::class) {
                 combat = true
                 toStageTwo()
-                server("a spell and swings from a player at 0, then the owner's Attack") { player ->
+                server("swings and a spell from a player at 0, then one at 2, then the owner's Attack") { player ->
                     val scope = checkNotNull(world)
                     val nagua = waitOwn(scope, player)
-                    val other = stageZero(scope)
                     val full = nagua.hitpoints
                     val windStrike = cacheTypes.components.values.first { it.internalName == WIND_STRIKE }
-                    other.inv[0] = InvObj(scope.objTypes.values.first { it.internalName == "airrune" }, RUNES)
-                    other.inv[1] = InvObj(scope.objTypes.values.first { it.internalName == "mindrune" }, RUNES)
-                    with(scope) {
-                        other.setBaseLevel(stats.magic, 99)
-                        other.setCurrentLevel(stats.magic, 99)
+                    val air = scope.objTypes.values.first { it.internalName == "airrune" }
+                    val mind = scope.objTypes.values.first { it.internalName == "mindrune" }
+                    val multi = NaguaProbe.multiway(nagua)
+                    for ((stage, uuid) in listOf(0 to OTHER_UUID, PerilousMoons.STARTED to SECOND_UUID)) {
+                        val other = besideAt(scope, stage, uuid)
+                        other.inv[0] = InvObj(air, RUNES)
+                        other.inv[1] = InvObj(mind, RUNES)
+                        with(scope) {
+                            other.setBaseLevel(stats.magic, 99)
+                            other.setCurrentLevel(stats.magic, 99)
+                        }
+                        var t = 0
+                        while (t++ < SWING_TICKS) {
+                            if (other.interaction == null) with(scope) { other.opNpc2(nagua) }
+                            scope.advance(ticks = 1)
+                        }
+                        val swingMessages = messagesOf(other)
+                        val magicXp = other.statMap.getFineXP(stats.magic)
+                        with(scope) { other.castOnNpc(nagua, windStrike) }
+                        scope.advance(ticks = SWING_TICKS)
+                        val runes = with(scope) { other.inv.count(air) to other.inv.count(mind) }
+                        val messages = messagesOf(other)
+                        println("PM-NAGUA another player at $stage: multiway $multi, swings told $swingMessages, after the spell $messages, runes $runes, magic xp $magicXp -> ${other.statMap.getFineXP(stats.magic)}, nagua ${nagua.hitpoints}/$full")
+                        check(other.statMap.getFineXP(stats.magic) == magicXp) { "a spell from a player at $stage gave Magic xp: $magicXp -> ${other.statMap.getFineXP(stats.magic)}" }
+                        check(runes == RUNES to RUNES) { "a spell from a player at $stage used runes: $runes" }
+                        check(nagua.hitpoints == full) { "a player at $stage landed on it: ${nagua.hitpoints}/$full" }
+                        if (!multi) check(SOMEONE_ELSE in messages) { "a player at $stage wasn't told \"$SOMEONE_ELSE\": $messages" }
+                        scope.unregisterPlayer(other)
                     }
-                    var t = 0
-                    while (t++ < SWING_TICKS) {
-                        if (other.interaction == null) with(scope) { other.opNpc2(nagua) }
-                        scope.advance(ticks = 1)
-                    }
-                    val magicXp = other.statMap.getFineXP(stats.magic)
-                    with(scope) { other.castOnNpc(nagua, windStrike) }
-                    scope.advance(ticks = SWING_TICKS)
-                    check(other.statMap.getFineXP(stats.magic) == magicXp) { "a spell from a player at 0 gave Magic xp: $magicXp -> ${other.statMap.getFineXP(stats.magic)}" }
-                    check(nagua.hitpoints == full) { "a spell from a player at 0 landed: ${nagua.hitpoints}/$full" }
-                    scope.assertMessagesSent(SOMEONE_ELSE, player = other)
-                    scope.unregisterPlayer(other)
                     with(scope) {
                         for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.hitpoints)) {
                             player.setBaseLevel(stat, 99)
@@ -374,6 +389,9 @@ class PerilousMoonsGatesPlaythroughTest {
         return nagua
     }
 
+    /** Every game message [player] was sent so far. */
+    private fun messagesOf(player: Player): List<String> = (player.client as CaptureClient).mapOf(MessageGame::message)
+
     /** A second player next to the nagua at stage 0, with the stats to hit it. */
     private fun GameTestState.stageZero(scope: GameTestScope): Player = besideAt(scope, 0, OTHER_UUID)
 
@@ -449,7 +467,12 @@ class PerilousMoonsGatesPlaythroughTest {
 /** The live quest naguas (each player's own: the spec's spawn pm_nagua) and the hit modifier, for the nagua's cases. */
 internal class NaguaProbe
 @Inject
-constructor(private val npcs: NpcList, private val hitModifier: NpcHitModifier, private val spawns: TempSpawns) : PluginScript() {
+constructor(
+    private val npcs: NpcList,
+    private val hitModifier: NpcHitModifier,
+    private val spawns: TempSpawns,
+    private val areas: AreaChecker,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         current = this@NaguaProbe
     }
@@ -467,5 +490,8 @@ constructor(private val npcs: NpcList, private val hitModifier: NpcHitModifier, 
         fun own(player: Player): Npc? = current.spawns.active(player, "pm_nagua")
 
         fun modifier(): NpcHitModifier = current.hitModifier
+
+        /** [npc]'s tile is in multi combat (no single-combat refusal there). */
+        fun multiway(npc: Npc): Boolean = npc.mapMultiway(current.areas)
     }
 }

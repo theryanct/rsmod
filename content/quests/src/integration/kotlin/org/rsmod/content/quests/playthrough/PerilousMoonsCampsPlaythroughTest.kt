@@ -175,8 +175,8 @@ class PerilousMoonsCampsPlaythroughTest {
 
         val PRISON = Camp("pmoon_camp_1", CoordGrid(1349, 9580, 0), CoordGrid(1349, 9582, 0))
         val EARTH = Camp("pmoon_camp_2", CoordGrid(1374, 9710, 0), CoordGrid(1375, 9709, 0))
-        // The ritual test's stand by the Streambound camp's crate.
-        val STREAM = Camp("pmoon_camp_3", CoordGrid(1510, 9693, 0), CoordGrid(1510, 9696, 0))
+        // The Streambound camp's landing (MoonsOfPerilScript.STREAMBOUND_CAMP, where a Moon's kill puts a player).
+        val STREAM = Camp("pmoon_camp_3", CoordGrid(1510, 9693, 0), CoordGrid(1512, 9692, 0))
         val CAMPS = listOf(PRISON, EARTH, STREAM)
 
         /** Three orders, each camp first once and last once. */

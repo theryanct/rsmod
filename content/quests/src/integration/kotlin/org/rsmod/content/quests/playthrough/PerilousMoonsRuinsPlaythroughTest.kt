@@ -41,11 +41,16 @@ class PerilousMoonsRuinsPlaythroughTest {
                 standAt(JESS_CAMTORUM.translate(0, -1))
                 talkAndClose(JESS_VIS, closeAfter = 3, at = JESS_CAMTORUM)
                 expectState(PerilousMoons.CAM_TORUM_2)
-                talk(JESS_VIS, at = JESS_CAMTORUM, options = listOf("Can I be of any help with the dig?"))
+                // The menu comes back after her offer: every option read, then Goodbye.
+                talk(
+                    JESS_VIS,
+                    at = JESS_CAMTORUM,
+                    options = listOf("Can I be of any help with the dig?", "How come the dwarves let you in?", "Goodbye."),
+                )
                 expectState(PerilousMoons.TO_NEYPOTZLI)
                 relogHere()
                 expectState(PerilousMoons.TO_NEYPOTZLI)
-                talk(JESS_VIS, at = JESS_CAMTORUM, options = listOf("Goodbye."))
+                talk(JESS_VIS, at = JESS_CAMTORUM, options = listOf("How come the dwarves let you in?", "Goodbye."))
                 talk(ATTALA_VIS, at = ATTALA_CAMTORUM, options = listOf("Goodbye."))
                 talk(ZUMA_VIS, at = ZUMA_CAMTORUM, options = listOf("Goodbye."))
                 expectState(PerilousMoons.TO_NEYPOTZLI)

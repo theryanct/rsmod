@@ -46,7 +46,7 @@ class PerilousMoonsPassagesPlaythroughTest {
                         standAt(p.stand, teleport = true)
                         val shut = refused(state, p.at)
                         locOp(p.loc, NeypotzliPassagesTest.OP, near = p.at, radius = 0, expectDialogue = shut)
-                        expectNear(if (shut) p.stand else p.land, radius = 0, walkable = true)
+                        expectNear(if (shut) p.stand else p.land, radius = if (shut) REFUSED_RADIUS else 0, walkable = true)
                         expectState(if (shut) state else expected(state, p.at))
                     }
                 }
@@ -109,12 +109,12 @@ class PerilousMoonsPassagesPlaythroughTest {
                 forceState(PerilousMoons.CAMPS_BUILT)
                 standAt(BLOOD_STAND, teleport = true)
                 locOp(BOX, NeypotzliPassagesTest.OP, near = BLOOD, radius = 0, expectDialogue = true, closeAt = CloseAt.AfterPages(0))
-                expectNear(BLOOD_STAND, radius = 0, walkable = true)
+                expectNear(BLOOD_STAND, radius = REFUSED_RADIUS, walkable = true)
                 // At 10 a corner passage refuses without building supplies and lets a player with one through.
                 forceState(PerilousMoons.CAMPS)
                 standAt(CORNER_STAND, teleport = true)
                 locOp(DIAGONAL, NeypotzliPassagesTest.OP, near = CORNER, radius = 0, expectDialogue = true)
-                expectNear(CORNER_STAND, radius = 0, walkable = true)
+                expectNear(CORNER_STAND, radius = REFUSED_RADIUS, walkable = true)
                 standAt(CRATE.translate(0, -1), teleport = true)
                 locOp(CRATE_LOC, "Take-from", near = CRATE, radius = 0, expectDialogue = true)
                 standAt(CORNER_STAND, teleport = true)
@@ -152,6 +152,12 @@ class PerilousMoonsPassagesPlaythroughTest {
         const val BIG = "pmoon_telebox_3x3"
         /** pmoon_telebox's id, as loc_transports_hand.tsv's rows give it. */
         const val TELEBOX_ID = 51375
+        /**
+         * A refused passage moves no one: the player stays on the tile the click walked them to, one step from a
+         * stand two tiles off the loc (the diagonal corners, the blood door at 1388,9589); every landing is a
+         * teleport far from its stand, so within 1 of the stand is the near side.
+         */
+        const val REFUSED_RADIUS = 1
 
         val SURFACE = CoordGrid(1435, 3129, 0)
         val SURFACE_STAND = CoordGrid(1435, 3128, 0)

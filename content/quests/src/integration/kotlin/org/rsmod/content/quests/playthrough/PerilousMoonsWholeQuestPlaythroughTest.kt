@@ -147,8 +147,8 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         expectState(PerilousMoons.STARTED)
         talk(ZUMA_VIS, at = ZUMA_GATES)
         // No world spawn: their own Sulphur Nagua (the spec's pm_nagua) is there as they come near the spring.
-        standAt(NAGUA_SPAWN.translate(-1, -1), teleport = true)
-        fightToDeath(NAGUA, CombatStats.END_GAME, at = NAGUA_SPAWN)
+        standAt(NAGUA_SPAWN.translate(-1, -1))
+        fightToDeath(NAGUA, CombatStats.END_GAME, at = NAGUA_SPAWN, spawned = true)
         expectState(PerilousMoons.NAGUA_DEAD)
         relogHere()
         expectState(PerilousMoons.NAGUA_DEAD)
@@ -170,7 +170,12 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         expectState(PerilousMoons.CAM_TORUM_2)
         talkAndClose(JESS_VIS, closeAfter = 3, at = JESS_CAMTORUM)
         expectState(PerilousMoons.CAM_TORUM_2)
-        talk(JESS_VIS, at = JESS_CAMTORUM, options = listOf("Can I be of any help with the dig?"))
+        // The menu comes back after her offer: every option read, then Goodbye.
+        talk(
+            JESS_VIS,
+            at = JESS_CAMTORUM,
+            options = listOf("Can I be of any help with the dig?", "How come the dwarves let you in?", "Goodbye."),
+        )
         expectState(PerilousMoons.TO_NEYPOTZLI)
         relogHere()
         expectState(PerilousMoons.TO_NEYPOTZLI)
@@ -215,8 +220,10 @@ class PerilousMoonsWholeQuestPlaythroughTest {
 
     /** 12 -> 17: Jessamine's talismans, Nahta's enchanting, the blacksmith's infusing, Attala told. */
     private fun PlaythroughBuilder.talismans() {
-        // Closed before the talismans are shown: nothing changes.
-        talkAndClose(JESS_VIS, closeAfter = 3, at = JESS)
+        // Closed on her "Thanks." line, before the menu: nothing changes; then every mural and Goodbye, still 12.
+        talkAndClose(JESS_VIS, closeAfter = 2, at = JESS)
+        expectState(PerilousMoons.CAMPS_BUILT)
+        talk(JESS_VIS, at = JESS, options = MURALS)
         expectState(PerilousMoons.CAMPS_BUILT)
         talk(JESS_VIS, at = JESS, options = INSCRIPTION)
         expectState(PerilousMoons.NAHTA)
@@ -451,6 +458,15 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         const val EARTH = "infused_earth_talisman"
         const val WATER = "infused_water_talisman"
         val INSCRIPTION = listOf("What does the inscription say?", "What do we do now?")
+        /** The camps-built menu's other options in order (the eastern one has its own menu), then Goodbye. */
+        val MURALS =
+            listOf(
+                "What does the western mural depict?",
+                "What does the eastern mural depict?",
+                "Maybe we should focus on something else.",
+                "What does the northern mural depict?",
+                "Goodbye.",
+            )
         val RITUAL = listOf("pmoon_fish_scales", "pmoon_lizard_tail", "moonlight_grub_paste")
 
         /** "Talking to Jessamine after meeting Eyatlalli" up to "Zuma did something..." (its 11th line). */
@@ -506,7 +522,7 @@ class PerilousMoonsWholeQuestPlaythroughTest {
             listOf(
                 Camp("pmoon_camp_1", CoordGrid(1349, 9580, 0), CoordGrid(1349, 9582, 0)),
                 Camp("pmoon_camp_2", CoordGrid(1374, 9710, 0), CoordGrid(1375, 9709, 0)),
-                Camp("pmoon_camp_3", CoordGrid(1510, 9693, 0), CoordGrid(1510, 9696, 0)),
+                Camp("pmoon_camp_3", CoordGrid(1510, 9693, 0), CoordGrid(1512, 9692, 0)),
             )
 
         /** Quest Helper's spot (the middle of its 3x3). */

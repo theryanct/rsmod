@@ -120,7 +120,8 @@ class PerilousMoonsRitualPlaythroughTest {
 
     /** The three items through their real ops: the Streambound camp (paste, scales), then the Earthbound (tail). */
     private fun PlaythroughBuilder.gatherRitualItems() {
-        standAt(STREAM_CRATE.translate(-1, 1), teleport = true)
+        // The Streambound camp's landing (where a Moon's kill puts a player); the crate's op walks from there.
+        standAt(STREAM_CAMP, teleport = true)
         locOp("pmoon_supply_crate", "Take-from", near = STREAM_CRATE, options = listOf("Take herblore supplies."), expectDialogue = true)
         expectCarrying("pestle_and_mortar")
         locOp("pmoon_supply_crate", "Take-from", near = STREAM_CRATE, options = listOf("Take fishing supplies."), expectDialogue = true)
@@ -155,6 +156,7 @@ class PerilousMoonsRitualPlaythroughTest {
 
         /** The map's locs (Quest Helper's steps for the crate, sapling and spot; the rock, bush and trap are the cache map's). */
         val STREAM_CRATE = CoordGrid(1511, 9695, 0)
+        val STREAM_CAMP = CoordGrid(1512, 9692, 0)
         val STREAM_SAPLING = CoordGrid(1517, 9690, 0)
         val STREAM_FISHING = CoordGrid(1521, 9689, 0)
         val EARTH_ROCK = CoordGrid(1377, 9682, 0)
