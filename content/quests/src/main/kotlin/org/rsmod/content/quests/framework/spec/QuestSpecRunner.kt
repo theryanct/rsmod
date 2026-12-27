@@ -372,8 +372,9 @@ constructor(
                 if (npc.type.id != type.id) return@onEvent
                 // The kill that runs counts itself for `killed:` (v5 ext 11), whichever handler of the event comes first.
                 tempSpawns.noteKilled(npc)
-                // A personal spawn's kill is its owner's only; else the player who got it (share: all who damaged it, near).
-                val owner = tempSpawns.ownerOfKilled(npc)
+                // An owner_only spawn's kill is its owner's only; else the player who got it (share: all who damaged it,
+                // near), a personal spawn too (a helper who is its hero gets it, as before owner_only).
+                val owner = tempSpawns.ownerOnlyOwnerOfKilled(npc)
                 val credited = if (owner != null) players.filter { it.ownerKey == owner } else if (k.share) sharers(npc) else listOf(hero)
                 for (player in credited) {
                     if (!k.whenAll.all { test(bound, player, it) }) continue

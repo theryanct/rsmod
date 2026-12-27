@@ -600,8 +600,9 @@ class QuestSpecsTest {
 
     /**
      * v5 extension 11: `[quest] hazards` is off unless set; it loads its numbers and its `when`, and is refused at load
-     * for a wrong shape (every/land_ticks below 1, an empty or long damage list, no tile_spotanim, no or an empty when,
-     * a predicate the loader doesn't know, an unknown key).
+     * for a wrong shape (land_ticks below 1, every below land_ticks + 1, an empty or long damage list, a damage outside
+     * 1..255, no tile_spotanim, no or an empty when, a predicate the loader doesn't know, an unknown key). The least
+     * every (land_ticks + 1) and the damage's ends load.
      */
     @Test
     fun `hazards are off by default and refused when wrong`() {
@@ -610,14 +611,20 @@ class QuestSpecsTest {
         val ok = "every = 10, land_ticks = 4, tile_spotanim = \"galvek_area_travel\", damage = [115, 57], when = [\"state=1\"]"
         val good = QuestSpecs.parseText("x", ext11Spec(hazard(ok))).hazards.getValue("fireball")
         assertEquals(QuestSpec.Hazard(10, 4, "galvek_area_travel", null, listOf(115, 57), listOf("state=1")), good)
+        val ends = ok.replace("every = 10", "every = 5").replace("damage = [115, 57]", "damage = [255, 1]")
+        val least = QuestSpecs.parseText("x", ext11Spec(hazard(ends))).hazards.getValue("fireball")
+        assertEquals(QuestSpec.Hazard(5, 4, "galvek_area_travel", null, listOf(255, 1), listOf("state=1")), least)
         for ((quest, says) in listOf(
             "hazards = {}" to "hazards is empty",
             "hazards = [\"fireball\"]" to "must be a table",
-            hazard(ok.replace("every = 10", "every = 0")) to "every must be a whole number of ticks from 1",
+            hazard(ok.replace("every = 10", "every = 0")) to "every must be a whole number of ticks from land_ticks + 1 (5)",
+            hazard(ok.replace("every = 10", "every = 4")) to "every must be a whole number of ticks from land_ticks + 1 (5)",
             hazard(ok.replace("land_ticks = 4", "land_ticks = 0")) to "land_ticks must be a whole number of ticks from 1",
             hazard(ok.replace("damage = [115, 57]", "damage = []")) to "damage must be",
             hazard(ok.replace("damage = [115, 57]", "damage = [115, 57, 1]")) to "damage must be",
             hazard(ok.replace("damage = [115, 57]", "damage = [-1]")) to "damage must be",
+            hazard(ok.replace("damage = [115, 57]", "damage = [0]")) to "whole numbers from 1 to 255",
+            hazard(ok.replace("damage = [115, 57]", "damage = [256, 57]")) to "whole numbers from 1 to 255",
             hazard(ok.replace("tile_spotanim = \"galvek_area_travel\", ", "")) to "tile_spotanim is needed",
             hazard(ok.replace(", when = [\"state=1\"]", "")) to "when is needed",
             hazard(ok.replace("when = [\"state=1\"]", "when = []")) to "when is needed",

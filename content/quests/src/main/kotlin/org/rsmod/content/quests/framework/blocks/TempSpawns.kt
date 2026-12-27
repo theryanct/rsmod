@@ -5,6 +5,7 @@ import jakarta.inject.Singleton
 import java.util.concurrent.ConcurrentHashMap
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.varns
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.npc.vars.intVarn
@@ -47,8 +48,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - `aggro` (v5 extension 11, off by default): the spawn goes for its owner, only them, once they are that many tiles
  *   from it on its level with line of sight and not in a chat, a jump or a scene (a modal or a delay);
  * - `ownerOnly` (v5 extension 11, off by default): nobody but its owner fights it. Each tick it is held as in combat
- *   with them (single combat then refuses anyone else: "Someone else is fighting that."), and [refuseHit], its type's
- *   hit rule, lands nothing from anyone else (an area spell, a thrall, a cannon) and gives it back to its owner.
+ *   with them, idle or not (single combat then refuses anyone else: "Someone else is fighting that."), a retaliation
+ *   queued at anyone else is dropped, and [refuseHit], its type's hit rule, lands nothing from anyone else (an area
+ *   spell, a thrall, a cannon) and gives it back to its owner.
  */
 @Singleton
 public class TempSpawns
@@ -127,11 +129,16 @@ constructor(
         killedKeys.getOrPut(entry.owner) { ConcurrentHashMap.newKeySet() } += entry.key
     }
 
-    // transient: the owner of each spawn that just died, for the other handlers of its NpcKilledEvent ([ownerOfKilled]).
+    // transient: the owner of each `ownerOnly` spawn that just died, for the other handlers of its NpcKilledEvent
+    // ([ownerOnlyOwnerOfKilled]).
     private val killedOwners = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Npc, Long>())
 
-    /** The [ownerKey] of a live or just-killed spawn of ours, or null (a world npc). */
-    internal fun ownerOfKilled(npc: Npc): Long? = live.values.firstOrNull { it.npc === npc }?.owner ?: killedOwners[npc]
+    /**
+     * The [ownerKey] of a live or just-killed `ownerOnly` spawn of ours, or null: any other spawn (a helper may be its
+     * hero) and a world npc.
+     */
+    internal fun ownerOnlyOwnerOfKilled(npc: Npc): Long? =
+        live.values.firstOrNull { it.npc === npc && it.ownerOnly }?.owner ?: killedOwners[npc]
 
     /**
      * Each tick while [entry] is its owner's: it goes for [owner] once they come within [range] ([aggro], when set);
@@ -161,11 +168,18 @@ constructor(
         }
     }
 
-    /** Holds [npc] as in combat with [owner] (as the finale's bosses are): fighting them, the lock is fresh too. */
+    /**
+     * Holds [npc] as in combat with [owner] whatever it is doing, idle too (as the finale's bosses are), so single combat
+     * refuses anyone else's attack ("Someone else is fighting that."). A swing that got through anyway (multi combat)
+     * queued its retaliation at whoever swung: that is dropped here, the next cycle, before it runs, so it neither wakes
+     * the npc nor turns it on its owner.
+     */
     private fun claim(npc: Npc, owner: Player) {
         if (!owner.isSlotAssigned) return
+        val swung = npc.aggressivePlayer
+        if (swung != null && swung != owner.uid) npc.clearQueue(queues.com_retaliate_player)
         npc.aggressivePlayer = owner.uid
-        if ((npc.interaction as? InteractionPlayer)?.target === owner) npc.lastCombat = maxOf(npc.lastCombat, owner.currentMapClock)
+        npc.lastCombat = maxOf(npc.lastCombat, owner.currentMapClock)
     }
 
     /**
@@ -215,7 +229,7 @@ constructor(
     internal fun killed(event: NpcKilledEvent) {
         val entry = live.values.firstOrNull { it.npc === event.npc } ?: return
         noteKilled(event.npc)
-        killedOwners[event.npc] = entry.owner
+        if (entry.ownerOnly) killedOwners[event.npc] = entry.owner
         live.remove(entry.owner to entry.key)
         // Credit the owner only: someone else killing a personal spawn gets nothing.
         if (event.hero.ownerKey == entry.owner) entry.onKilled(event.hero)

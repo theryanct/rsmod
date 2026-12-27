@@ -600,13 +600,17 @@ public object QuestSpecs {
         return spec
     }
 
+    /** A hazard's most damage: one hitsplat. */
+    private const val MAX_HAZARD_DAMAGE = 255.0
+
     /** The keys a `[quest.hazards]` entry may have (v5 extension 11). */
     public val HAZARD_KEYS: Set<String> = setOf("every", "land_ticks", "tile_spotanim", "land_spotanim", "damage", "when")
 
     /**
      * `[quest.hazards]` (v5 extension 11), with its refusals: not a table, an empty one, an entry with an unknown key,
-     * `every` or `land_ticks` below 1, a damage list that is empty, longer than two or not whole numbers from 0, no
-     * `tile_spotanim`, a missing or empty `when` (its predicates are checked with every other's).
+     * `land_ticks` below 1, `every` below `land_ticks + 1` (one falls at a time), a damage list that is empty, longer than
+     * two or not whole numbers from 1 to 255 (a hitsplat), no `tile_spotanim`, a missing or empty `when` (its predicates
+     * are checked with every other's).
      */
     private fun hazards(quest: Map<String, Any?>, errors: MutableList<String>): Map<String, QuestSpec.Hazard> {
         if ("hazards" !in quest) return emptyMap()
@@ -628,15 +632,19 @@ public object QuestSpecs {
             fun whole(k: String): Int? = (h[k] as? Number)?.toDouble()?.takeIf { it == Math.floor(it) }?.toInt()
             val every = whole("every")
             val land = whole("land_ticks")
-            if (every == null || every < 1) errors += "$where: every must be a whole number of ticks from 1 (got ${h["every"]})"
             if (land == null || land < 1) errors += "$where: land_ticks must be a whole number of ticks from 1 (got ${h["land_ticks"]})"
+            val least = (land ?: 0).coerceAtLeast(1) + 1
+            if (every == null || every < least) {
+                errors += "$where: every must be a whole number of ticks from land_ticks + 1 ($least): one falls at a time (got ${h["every"]})"
+            }
             val tile = h["tile_spotanim"] as? String
             if (tile.isNullOrBlank()) errors += "$where: tile_spotanim is needed: the warning on the tile it falls on"
             val landSpot = h["land_spotanim"]
             if (landSpot != null && landSpot !is String) errors += "$where: land_spotanim must be a spotanim name"
-            val damage = (h["damage"] as? List<*>)?.map { (it as? Number)?.toDouble()?.takeIf { d -> d >= 0 && d == Math.floor(d) }?.toInt() }
+            val damage =
+                (h["damage"] as? List<*>)?.map { (it as? Number)?.toDouble()?.takeIf { d -> d in 1.0..MAX_HAZARD_DAMAGE && d == Math.floor(d) }?.toInt() }
             if (damage == null || damage.isEmpty() || damage.size > 2 || damage.any { it == null }) {
-                errors += "$where: damage must be [on the tile] or [on the tile, within one tile], whole numbers from 0 (got ${h["damage"]})"
+                errors += "$where: damage must be [on the tile] or [on the tile, within one tile], whole numbers from 1 to 255 (got ${h["damage"]})"
             }
             val whenAll = (h["when"] as? List<*>)?.map { it.toString() }
             if (whenAll.isNullOrEmpty()) errors += "$where: when is needed: the stages and the place it falls in"

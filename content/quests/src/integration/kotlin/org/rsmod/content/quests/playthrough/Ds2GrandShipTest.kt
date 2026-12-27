@@ -212,8 +212,9 @@ class Ds2GrandShipTest {
     /**
      * The fights: Torfinn at 185 brings Part III's four, the player's own, each once; killed in any order and two in one
      * tick, the last moves the stage to 190 and sends the black dragon; a despawn is no kill. Each of the first wave
-     * comes when the one before dies, one at a time, the last moving the stage to 195. A relog halfway, and a death
-     * then Torfinn, start the fight under way again.
+     * comes when the one before dies, one at a time, the last moving the stage to 195. A relog halfway, a death and a
+     * teleport off the deck each end the fight under way (no progress, no kill kept, no job left); back on the deck
+     * (Torfinn, a login) the part starts again with fresh dragons.
      */
     @Test
     fun GameTestState.`dragon slayer ii the grand ship's fights and their checkpoints`() {
@@ -295,6 +296,27 @@ class Ds2GrandShipTest {
                     check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)} after the relog" }
                     check(names(own(player)) == listOf(BLACK)) { "after the relog: ${names(own(player))}" }
                 }
+                server("a teleport off the deck mid-wave ends the fight: its dragons gone, no tick job left") { player ->
+                    val scope = checkNotNull(world)
+                    val ticks = checkNotNull(QuestTicks.live)
+                    check(battle().watched(player)) { "the fight isn't watched" }
+                    val before = ticks.size
+                    with(scope) { player.teleport(OFF_DECK) }
+                    hold(scope, player)
+                    hold(scope, player)
+                    check(own(player).isEmpty()) { "left on the deck after a teleport: ${names(own(player))}" }
+                    check(!battle().watched(player)) { "still watched off the deck" }
+                    check(ticks.size == before - FIGHT_JOBS) { "quest ticks after the teleport: ${ticks.size}, before: $before" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)} after the teleport" }
+                }
+                toTorfinn()
+                expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
+                server("Torfinn back after the teleport: the wave from its start, fresh") { player ->
+                    val scope = checkNotNull(world)
+                    hold(scope, player)
+                    check(names(own(player)) == listOf(BLACK)) { "after the teleport and Torfinn: ${names(own(player))}" }
+                    check(own(player).all { it.hitpoints == it.baseHitpointsLvl }) { "not fresh: ${own(player).map { it.hitpoints }}" }
+                }
                 server("one at a time to 195; a fireball in flight at the last kill lands on nothing, and none after") { player ->
                     val scope = checkNotNull(world)
                     for (next in listOf(BLACK, STEEL)) {
@@ -343,7 +365,7 @@ class Ds2GrandShipTest {
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 combat = true
                 onDeck(Ds2Voyage.GRAND_SHIP, byTorfinn = true)
-                server("four dragons and the fireballs at once: every tick ends, each job once a cycle") { player ->
+                server("Part III's four dragons ticking: every tick ends, each job once a cycle, no fireball yet") { player ->
                     val scope = checkNotNull(world)
                     val ticks = checkNotNull(QuestTicks.live) { "no quest ticks" }
                     hold(scope, player)
@@ -361,9 +383,21 @@ class Ds2GrandShipTest {
                     check(outer == COUNTED) { "the counting job ran $outer times in $COUNTED cycles" }
                     check(inner == COUNTED - 1) { "the job added from inside one ran $inner times, not ${COUNTED - 1}" }
                     check(ticks.size == before) { "quest ticks after: ${ticks.size}, before: $before" }
-                    // The failing one took nothing else with it: the fireballs still come, the dragons still stand.
-                    waitThrown(scope, player)
+                    // The failing one took nothing else with it: the dragons still stand. Galvek boards after the four
+                    // (Wiki): none falls at 185.
                     check(own(player).size == FOUR.size) { "after a failing tick: ${names(own(player))}" }
+                    noneFor(scope, player, "at 185, before Galvek boards")
+                }
+                server("Part III's kills: the four's jobs end, the black dragon's starts, and the fireballs with it") { player ->
+                    val scope = checkNotNull(world)
+                    val ticks = checkNotNull(QuestTicks.live)
+                    val before = ticks.size
+                    kill(scope, player, own(player))
+                    hold(scope, player)
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
+                    check(names(own(player)) == listOf(BLACK)) { "the first wave: ${names(own(player))}" }
+                    check(ticks.size == before - FOUR.size + 1) { "quest ticks with the black dragon: ${ticks.size}, before: $before" }
+                    waitThrown(scope, player)
                 }
                 server("a hazard failing for the player ends their state only: the loop lives on, the fireballs come back") { player ->
                     val scope = checkNotNull(world)
@@ -384,20 +418,18 @@ class Ds2GrandShipTest {
                     waitThrown(scope, player)
                     check(ticks.size == before) { "quest ticks after the failure: ${ticks.size}, before: $before" }
                 }
-                server("the kills leave no job behind") { player ->
+                server("the wave's kills leave no job behind") { player ->
                     val scope = checkNotNull(world)
                     val ticks = checkNotNull(QuestTicks.live)
                     val before = ticks.size
-                    kill(scope, player, own(player))
-                    hold(scope, player)
-                    check(names(own(player)) == listOf(BLACK)) { "the first wave: ${names(own(player))}" }
-                    check(ticks.size == before - FOUR.size + 1) { "quest ticks with the black dragon: ${ticks.size}, before: $before" }
                     repeat(WAVE_ONE_SIZE) {
                         kill(scope, player, own(player))
                         hold(scope, player)
                     }
                     check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_TWO) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
-                    check(ticks.size == before - FOUR.size) { "quest ticks after the wave: ${ticks.size}, before: $before" }
+                    // The last dragon's tend and the fight's leave watch.
+                    check(ticks.size == before - FIGHT_JOBS) { "quest ticks after the wave: ${ticks.size}, before: $before" }
+                    check(!battle().watched(player)) { "the fight still watched after the wave" }
                 }
             }
         ) {
@@ -406,8 +438,8 @@ class Ds2GrandShipTest {
     }
 
     /**
-     * Two players on one deck, both ways: the quester at 185 with their fight, and one who is past the quest (a dream
-     * fighter: Galvek's dream is on this deck) or at the same stage with a fight of their own. Neither can hurt the
+     * Two players on one deck, both ways: the quester at 190 with their wave (the fireballs' stages), and one who is
+     * past the quest (a dream fighter: Galvek's dream is on this deck) or at the same stage with a fight of their own. Neither can hurt the
      * other's dragons, gets their fireball (no hit, nothing falling at them, standing on its tile) or a combat lock from
      * them; the other leaving (a logout) takes nothing of the quester's away.
      */
@@ -419,7 +451,7 @@ class Ds2GrandShipTest {
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 combat = true
-                onDeck(Ds2Voyage.GRAND_SHIP, byTorfinn = true)
+                onDeck(Ds2Battle.WAVE_ONE, byTorfinn = true)
                 server("a dream fighter on the deck: none of the quester's dragons or fireballs") { player ->
                     val scope = checkNotNull(world)
                     val other = scope.registerPlayer(OTHER_AT, uuid = OTHER_UUID)
@@ -434,14 +466,35 @@ class Ds2GrandShipTest {
                     hold(scope, player)
                     check(names(own(player)) == before) { "after the other's relog: ${names(own(player))}, was $before" }
                 }
-                server("the other at 185 with a fight of their own: apart both ways") { player ->
+                server("the other's swings at an idle dragon of the quester's: refused, it doesn't wake or turn on the quester") { player ->
                     val scope = checkNotNull(world)
                     val other = scope.players.first { it.uuid == OTHER_UUID }
-                    other.setQuestState(DRAGON_SLAYER_II, Ds2Voyage.GRAND_SHIP)
+                    with(scope) { other.teleport(OTHER_AT) }
+                    // The quester in a chat (unseen: no aggro), the black dragon killed: the steel one comes idle.
+                    with(scope) { player.withProtectedAccess { mesbox("A chat on the deck.") } }
+                    kill(scope, player, own(player))
+                    val idle = own(player).single()
+                    check(idle.interaction == null) { "${idle.type.internalName} not idle: ${idle.interaction}" }
+                    val onIdle = ArrayList<Int>()
+                    listen({ target, hit -> if (target === idle && hit.isFromPlayer) onIdle += hit.damage }) {
+                        repeat(HIT_TRIES) {
+                            with(scope) { other.opNpc2(idle) }
+                            repeat(SWING_TICKS) { hold(scope, player, other) }
+                        }
+                    }
+                    check(onIdle.all { it == 0 }) { "the other's hits on the idle dragon: $onIdle" }
+                    check(idle.interaction == null) { "the other's swings woke ${idle.type.internalName}: ${idle.interaction}" }
+                    check(idle.lastAttacker == player.uid) { "${idle.type.internalName} isn't the quester's" }
+                    with(scope) { player.clearPendingAction() }
+                }
+                server("the other at 190 with a wave of their own: apart both ways") { player ->
+                    val scope = checkNotNull(world)
+                    val other = scope.players.first { it.uuid == OTHER_UUID }
+                    other.setQuestState(DRAGON_SLAYER_II, Ds2Battle.WAVE_ONE)
                     with(scope) { other.teleport(OTHER_AT) }
                     battle().startFight(other)
                     hold(scope, player, other)
-                    check(names(own(other)) == FOUR) { "the other's: ${names(own(other))}" }
+                    check(names(own(other)) == listOf(BLACK)) { "the other's: ${names(own(other))}" }
                     checkApart(scope, player, other)
                     checkApart(scope, other, player)
                 }
@@ -567,6 +620,45 @@ class Ds2GrandShipTest {
 
     private fun battle(): Ds2Battle = checkNotNull(Ds2Battle.live) { "the battle's script isn't running" }
 
+    /**
+     * The Spawn is a personal spawn but not owner_only: a helper who kills it is its hero and gets the kill (at their
+     * own stage), its owner nothing; owner credit is for owner_only spawns (the grand ship's) alone.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii the spawn killed by a helper is the helper's kill, not its owner's`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        check(StrictProblems.install()) { "script errors can't be noticed" }
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                combat = true
+                with(DragonSlayerIIPlaythroughTest) { requirements() }
+                setVarbit("ds2", DragonSlayerII.LAB_FOUND)
+                standAt(DragonSlayerIIPlaythroughTest.DALLAS_LAB, teleport = true)
+                locOp("crandor_lab_birthing_pool_mural", "Investigate", near = DragonSlayerIIPlaythroughTest.MURAL)
+                expectState(DragonSlayerII.SPAWN)
+                server("a helper at the Spawn's stage kills the owner's Spawn") { player ->
+                    val scope = checkNotNull(world)
+                    val helper = scope.registerPlayer(player.coords, uuid = HELPER_UUID)
+                    helper.setQuestState(DRAGON_SLAYER_II, DragonSlayerII.SPAWN)
+                    with(scope) { helper.setBaseLevel(stats.hitpoints, OTHER_BASE_HP) }
+                    val spawn =
+                        checkNotNull(scope.npcRepo.findAll(ZoneKey.from(DragonSlayerII.SPAWN_AT), zoneRadius = 1).firstOrNull { it.type.internalName == SPAWN_NPC }) {
+                            "no Spawn near ${DragonSlayerII.SPAWN_AT}"
+                        }
+                    spawn.heroPoints(helper, KILL_DAMAGE)
+                    spawn.queueDeath()
+                    repeat(KILL_TICKS) { hold(scope, player, helper) }
+                    check(!spawn.isSlotAssigned || spawn.hitpoints <= 0) { "the Spawn still alive" }
+                    check(helper.questState(DRAGON_SLAYER_II) == DragonSlayerII.SPAWN_KILLED) { "the helper at ${helper.questState(DRAGON_SLAYER_II)}" }
+                    check(player.questState(DRAGON_SLAYER_II) == DragonSlayerII.SPAWN) { "the owner at ${player.questState(DRAGON_SLAYER_II)}" }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
     private fun hazards(): QuestHazards = checkNotNull(QuestHazards.live) { "no quest hazards bound" }
 
     /** None thrown at [player], nothing falling at them, for two throws' time. */
@@ -636,6 +728,12 @@ class Ds2GrandShipTest {
         const val HIT_TRIES = 3
         const val OTHER_HIT = 10
         const val OTHER_UUID = 790L
+        const val HELPER_UUID = 791L
+        /** A fight's jobs that end with it: its dragon's tend and its leave watch. */
+        const val FIGHT_JOBS = 2
+        /** Ticks for one swing to be tried and its retaliation to have come (a melee hit lands the next tick). */
+        const val SWING_TICKS = 4
+        const val SPAWN_NPC = "strange_spawn"
         /** The landing (Ds2Battle.GRAND_SHIP_DECK), and the deck's middle a few tiles off where the other stands. */
         val LANDING: CoordGrid = Ds2Battle.GRAND_SHIP_DECK
         val OTHER_AT = CoordGrid(1633, 5716, 2)

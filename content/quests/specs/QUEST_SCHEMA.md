@@ -256,8 +256,9 @@ are not built yet. A combination another plugin already binds fails the boot (fa
   AoeTarget rings). None falls while they are in a chat, a jump or a scene; one already falling lands without damage
   if they are in one by then, or if `when` no longer holds. A logout ends a player's; a login starts clean. The warning
   is a map spotanim: bystanders see it, but are never hit. Refused at load: not a table, an empty one, an unknown key,
-  `every` or `land_ticks` below 1, a damage list that is empty, longer than two or not whole numbers from 0, no
-  `tile_spotanim`, a missing or empty `when`, a bad predicate; a spotanim the cache doesn't have fails the bind.
+  `land_ticks` below 1, `every` below `land_ticks + 1` (one falls at a time), a damage list that is empty, longer than
+  two or not whole numbers from 1 to 255 (one hitsplat), no `tile_spotanim`, a missing or empty `when`, a bad
+  predicate; a spotanim the cache doesn't have fails the bind.
 
 ## `[[external]]` (v5)
 
@@ -353,4 +354,4 @@ symbols are on different decks).
 - 5 (2026-12-26, extension 11): additive. `[[kills]] do` may run spawn:/despawn:, `[quest] rounds` (spawn lists the
   anchor starts by name), the `killed:<spawn key>` predicate, `[[spawns]] aggro_range` and `owner_only` (both off by default), with
   `hooks.leave` told which it is (logout, login or death), and `[quest] hazards` (off by default). Loader refusals and QuestSpecsTest; a quest without the
-  keys behaves as before. Dragon Slayer II's grand ship (185-199) uses them.
+  keys behaves as before. Dragon Slayer II's grand ship (185-194) uses them.

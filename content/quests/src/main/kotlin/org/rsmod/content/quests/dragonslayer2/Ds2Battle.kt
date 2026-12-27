@@ -10,6 +10,7 @@ import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
+import org.rsmod.content.quests.framework.blocks.QuestTicks
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.spec.QuestLeaveHooks
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
@@ -46,11 +47,12 @@ import org.rsmod.map.CoordGrid
  *
  * Authored (not Wiki): the landings, the gates' messages, where the dragons and leaders stand and the fire tiles. The
  * wreck is the checkpoint of 180-184 (Wiki), the grand ship's deck from 185: a logout or a login in the battle puts the
- * player back on it, a death or a teleport needs Torfinn, who takes them back to it; the kills they have are kept.
+ * player back on it, a death or a teleport needs Torfinn, who takes them back to it; the stage they have is kept.
  *
  * On the grand ship (Part III, 185, and the first wave, 190) the fights are the spec's `[quest.rounds]`: started as the
- * player comes on its deck at that stage (the rope, Torfinn, a login there: [startFight]) and ended by a death or an
- * escape ([endFight]); a logout takes the player's spawns with it. Leaving loses only the fight under way.
+ * player comes on its deck at that stage (the rope, Torfinn, a login there: [startFight]) and ended as they leave the
+ * deck by any route, a death, an escape or a teleport ([endFight]); a logout takes the player's spawns with it. Leaving
+ * loses the fight under way: back on the deck, the part starts again with fresh dragons (Wiki checkpoints).
  */
 @Singleton
 public class Ds2Battle
@@ -59,6 +61,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val npcs: NpcList,
     private val fire: DragonfireAttack,
+    private val ticks: QuestTicks,
 ) {
     private val ProtectedAccess.ds2: Int
         get() = player.questState(DRAGON_SLAYER_II)
@@ -91,7 +94,30 @@ constructor(
         val round = roundOf(player.questState(DRAGON_SLAYER_II)) ?: return
         if (!onGrandShip(player.coords)) return
         hooks?.startRound(player, round)
+        watchLeave(player)
     }
+
+    // The players whose fight [watchLeave] is watching (one job each).
+    private val watching = HashSet<Player>()
+
+    /**
+     * Each tick while [player]'s fight runs: off the deck by any route (a teleport, a death's respawn, an escape) it
+     * ends ([endFight]: dragons gone, kills forgotten). A logout ends the watch (the spawns go with it); so does the
+     * fight's end (a stage with no round).
+     */
+    private fun watchLeave(player: Player) {
+        if (!watching.add(player)) return
+        ticks.add {
+            val fighting = player.isSlotAssigned && roundOf(player.questState(DRAGON_SLAYER_II)) != null
+            if (fighting && onGrandShip(player.coords)) return@add true
+            watching.remove(player)
+            if (fighting) endFight(player)
+            false
+        }
+    }
+
+    /** Whether [player]'s fight is watched for their leaving (tests). */
+    public fun watched(player: Player): Boolean = player in watching
 
     /** Ends the grand ship's fight for [player] (a death, an escape): its dragons go, its kills are forgotten. */
     public fun endFight(player: Player) {
