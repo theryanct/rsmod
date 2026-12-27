@@ -30,10 +30,22 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_LAIR
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_MUSA
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.JARDRIC_CAMP
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.BY_SINK
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ROBERT_KIT
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TRAPDOOR
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.requirements
 import org.rsmod.content.quests.playthrough.Ds2Chapters.BOAT_KIT
+import org.rsmod.content.quests.playthrough.Ds2Chapters.ROBERT_FOOD
 import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
+import org.rsmod.content.quests.playthrough.Ds2Chapters.boatsToLunarIsle
+import org.rsmod.content.quests.playthrough.Ds2Chapters.bobAtCatherby
+import org.rsmod.content.quests.playthrough.Ds2Chapters.bobsMemories
+import org.rsmod.content.quests.playthrough.Ds2Chapters.brazierToDream
+import org.rsmod.content.quests.playthrough.Ds2Chapters.carpetsToSophanem
+import org.rsmod.content.quests.playthrough.Ds2Chapters.oneiromancer
+import org.rsmod.content.quests.playthrough.Ds2Chapters.potion
+import org.rsmod.content.quests.playthrough.Ds2Chapters.robert
+import org.rsmod.content.quests.playthrough.Ds2Chapters.sphinx
 import org.rsmod.content.quests.playthrough.Ds2Chapters.dallasAtMusa
 import org.rsmod.content.quests.playthrough.Ds2Chapters.houseOnTheHill
 import org.rsmod.content.quests.playthrough.Ds2Chapters.jardricAtCamp
@@ -94,7 +106,7 @@ class Ds2WholeQuestPlaythroughTest {
         val mapLocs = realMapLocs()
         val bank = KitBank(BANK_STOCK, cacheTypes.invs[invs.bank]) { checkNotNull(world) }
         runPlaythrough(
-            playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.SCRIPTS) {
+            playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.CH4_SCRIPTS) {
                 combat = true
                 strictStart = ALEC.translate(0, -1)
                 account()
@@ -124,10 +136,7 @@ class Ds2WholeQuestPlaythroughTest {
 
                 // Chapter 3: the rowboat's materials come from the bank (the map's pieces leave no room for them on the
                 // way): Camelot's teleport, Seers' booth, the pendant back to the island, a walk to Jardric's camp.
-                ifButton("magic_spellbook:camelot_teleport")
-                idle(TELEPORT_TICKS)
-                expectNear(CAMELOT_LANDING, radius = 1)
-                standAt(SEERS_BANK)
+                camelotToSeers()
                 with(bank) {
                     visit(
                         SEERS_BOOTH,
@@ -146,6 +155,61 @@ class Ds2WholeQuestPlaythroughTest {
                 jardricAtCamp()
                 rowboatToLithkren(staged = false)
                 lithkrenDoors()
+
+                // Chapter 4: Camelot's teleport to the bank (the carpets' coins, a Shantay pass, a ring of dueling, the
+                // catspeak amulet), a walk to Bob at Catherby, the ring to Emir's Arena and a walk to the Shantay Pass
+                // carpet, the carpets to Sophanem and the Sphinx.
+                camelotToSeers()
+                with(bank) {
+                    visit(
+                        SEERS_BOOTH,
+                        SEERS_BANK,
+                        "the way to Bob and Sophanem",
+                        radius = SEERS_BOOTH_RADIUS,
+                        carried = CARRIED_AFTER_LITHKREN,
+                        take = TO_SOPHANEM + listOf(CATSPEAK to 1) + RUNES,
+                        leave = LEFT_AFTER_LITHKREN,
+                    )
+                }
+                wear(CATSPEAK)
+                bobAtCatherby()
+                heldOp(DUELING_RING, "Rub", options = listOf("Emir's Arena"))
+                expectNear(EMIRS_ARENA, radius = DUELING_RADIUS)
+                carpetsToSophanem()
+                sphinx()
+
+                // Camelot's teleport to the bank again: Robert's kit worn and the potion's makings (one ordinary
+                // visit, the catspeak amulet off with the rest), then the Seal of Passage with the kit kept on. A walk to
+                // Rellekka, the boats to Lunar Isle, and the chapter's steps there.
+                camelotToSeers()
+                with(bank) {
+                    visit(
+                        SEERS_BOOTH,
+                        SEERS_BANK,
+                        "Robert's kit and the potion's makings",
+                        radius = SEERS_BOOTH_RADIUS,
+                        carried = CARRIED_AFTER_SPHINX,
+                        take = ROBERT_WORN.map { it to 1 },
+                        toWear = ROBERT_WORN,
+                        leave = CARRIED_AFTER_SPHINX.map { it.first },
+                        takeAfter = TO_LUNAR_ISLE,
+                    )
+                    visit(
+                        SEERS_BOOTH,
+                        SEERS_BANK,
+                        "the Seal of Passage, the kit kept on",
+                        radius = SEERS_BOOTH_RADIUS,
+                        take = listOf(SEAL to 1),
+                        keepWorn = true,
+                    )
+                }
+                boatsToLunarIsle()
+                oneiromancer()
+                standAt(BY_SINK)
+                potion(staged = false)
+                brazierToDream(staged = false)
+                robert({ checkNotNull(world) }, collision, staged = false)
+                bobsMemories()
 
                 runReadings(started)
             }
@@ -183,7 +247,8 @@ class Ds2WholeQuestPlaythroughTest {
          * What the player brings to the start, bought or banked beforehand (each "granted" line is in the report): the
          * boat's fare to Karamja, a pickaxe for the lair's blockage, a digsite pendant for Fossil Island (Bone Voyage's
          * destination), the runes for Falador's teleport (towards Port Sarim) and Camelot's (to the bank), a weapon for the
-         * Spawn (worn).
+         * Spawn (worn), and what earlier quests left the player with: Lunar Diplomacy's Seal of Passage and Icthlarin's
+         * Little Helper's catspeak amulet (worn); both go into the bank at the first visit.
          */
         fun PlaythroughBuilder.brought() {
             give("bronze_pickaxe")
@@ -192,6 +257,17 @@ class Ds2WholeQuestPlaythroughTest {
             for ((rune, count) in RUNES) give(rune, count)
             give("dragon_scimitar")
             wear("dragon_scimitar")
+            give(SEAL)
+            give(CATSPEAK)
+            wear(CATSPEAK)
+        }
+
+        /** Camelot's teleport from carried runes, and a walk into Seers' bank. */
+        fun PlaythroughBuilder.camelotToSeers() {
+            ifButton("magic_spellbook:camelot_teleport")
+            idle(TELEPORT_TICKS)
+            expectNear(CAMELOT_LANDING, radius = 1)
+            standAt(SEERS_BANK)
         }
 
         /**
@@ -224,12 +300,42 @@ class Ds2WholeQuestPlaythroughTest {
         val RUNES = listOf("lawrune" to 2, "airrune" to 3 + CAMELOT_AIR, "waterrune" to 1)
         val FALADOR_LANDING = CoordGrid(2964, 3378, 0)
 
-        /** The bank, stocked once: the rowboat's materials, each with one spare that stays. */
-        val BANK_STOCK = BOAT_KIT.map { (obj, count) -> obj to count + 1 }
+        const val PENDANT_AFTER_TWO = "necklace_of_digsite_3"
+        const val SEAL = "lunar_seal_of_passage"
+        const val CATSPEAK = "twocats_amuletofcatspeak"
+
+        /** Chapter 4's way to Sophanem: the two carpets' fares (200 coins a ride), the Shantay pass, a ring of dueling. */
+        const val DUELING_RING = "ring_of_dueling_8"
+        val TO_SOPHANEM = listOf("coins" to 400, "shantay_pass" to 1, DUELING_RING to 1)
+        /** The ring's Emir's Arena landing and its spread (jewellery.tsv). */
+        val EMIRS_ARENA = CoordGrid(3315, 3235, 0)
+        const val DUELING_RADIUS = 2
+
+        /** Robert's kit, worn from the bank ([DragonSlayerIIPlaythroughTest.ROBERT_KIT]). */
+        val ROBERT_WORN = ROBERT_KIT.armour + ROBERT_KIT.weapon
+        /** Taken with the kit on: Robert's food, the potion's goutweed and astral rune and tools, the brazier's tinderbox. */
+        val TO_LUNAR_ISLE =
+            listOf(
+                ROBERT_KIT.food to ROBERT_FOOD,
+                "eadgar_goutweed_herb" to 1,
+                "astralrune" to 1,
+                "hammer" to 1,
+                "pestle_and_mortar" to 1,
+                "tinderbox" to 1,
+            )
+
+        /**
+         * The bank, stocked once with what a player buys or fetches again: each line with one spare that stays. Every
+         * visit's take is added up, since a visit counts on nothing coming back.
+         */
+        val BANK_STOCK: List<Pair<String, Int>> =
+            (BOAT_KIT + TO_SOPHANEM + ROBERT_WORN.map { it to 1 } + TO_LUNAR_ISLE)
+                .groupBy({ it.first }, { it.second })
+                .map { (obj, counts) -> obj to counts.sum() + 1 }
 
         /**
          * What the player carries into Seers' bank after chapter 2, in pack order and then worn: the fare is paid, the
-         * notes took its slot, the pendant has one Rub less.
+         * notes took its slot, the pendant has one Rub less; the seal took the scimitar's slot once it was worn.
          */
         val CARRIED_AT_SEERS =
             listOf(
@@ -237,11 +343,41 @@ class Ds2WholeQuestPlaythroughTest {
                 "ds2_crandor_notes" to 1,
                 PENDANT_AFTER_ONE to 1,
                 *RUNES.toTypedArray(),
+                SEAL to 1,
+                CATSPEAK to 1,
                 "dragon_scimitar" to 1,
             )
 
-        /** Left in the bank: the pickaxe and the scimitar have done their part. */
-        val LEFT_AT_SEERS = listOf("bronze_pickaxe", "dragon_scimitar")
+        /** Left in the bank: the pickaxe and the scimitar have done their part; the seal and amulet wait for chapter 4. */
+        val LEFT_AT_SEERS = listOf("bronze_pickaxe", "dragon_scimitar", SEAL, CATSPEAK)
+
+        /**
+         * Into the bank after chapter 3, in pack order (the hammer and saw are stock): the diary in the first plank's slot,
+         * then what the first visit gave back from its last bank slot down, the pendant with two Rubs less.
+         */
+        val CARRIED_AFTER_LITHKREN =
+            listOf(
+                "lithkren_diary" to 1,
+                "waterrune" to 1,
+                "airrune" to RUNES.first { it.first == "airrune" }.second,
+                "lawrune" to RUNES.first { it.first == "lawrune" }.second,
+                PENDANT_AFTER_TWO to 1,
+                "ds2_crandor_notes" to 1,
+            )
+        val LEFT_AFTER_LITHKREN = listOf("lithkren_diary", PENDANT_AFTER_TWO, "ds2_crandor_notes")
+
+        /**
+         * Into the bank after the Sphinx: the ring with one charge less, the runes as taken (last bank slot first), the
+         * amulet worn; the coins and the pass are spent.
+         */
+        val CARRIED_AFTER_SPHINX =
+            listOf(
+                "ring_of_dueling_7" to 1,
+                "lawrune" to RUNES.first { it.first == "lawrune" }.second,
+                "airrune" to RUNES.first { it.first == "airrune" }.second,
+                "waterrune" to 1,
+                CATSPEAK to 1,
+            )
         const val MB = 1024L * 1024L
 
         /** The digsite pendant's Fossil Island tile (jewellery.tsv) and its landing spread (telejumpNear). */

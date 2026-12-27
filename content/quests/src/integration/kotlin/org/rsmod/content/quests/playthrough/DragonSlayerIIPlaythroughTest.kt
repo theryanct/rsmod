@@ -12,8 +12,6 @@ import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.game.entity.util.CombatHooks
-import org.rsmod.map.zone.ZoneKey
 import org.rsmod.content.bosses.toolkit.BossHitRulesScript
 import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
 import org.rsmod.content.generic.locs.transports.TransportFallback
@@ -57,6 +55,15 @@ import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
 import org.rsmod.content.travel.desert.MagicCarpets
 import org.rsmod.content.travel.desert.ShantayPass
 import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
+import org.rsmod.content.quests.playthrough.Ds2Chapters.bobAtCatherby
+import org.rsmod.content.quests.playthrough.Ds2Chapters.bobsMemories
+import org.rsmod.content.quests.playthrough.Ds2Chapters.boatsToLunarIsle
+import org.rsmod.content.quests.playthrough.Ds2Chapters.brazierToDream
+import org.rsmod.content.quests.playthrough.Ds2Chapters.carpetsToSophanem
+import org.rsmod.content.quests.playthrough.Ds2Chapters.oneiromancer
+import org.rsmod.content.quests.playthrough.Ds2Chapters.potion
+import org.rsmod.content.quests.playthrough.Ds2Chapters.robert
+import org.rsmod.content.quests.playthrough.Ds2Chapters.sphinx
 import org.rsmod.content.quests.playthrough.Ds2Chapters.dallasAtMusa
 import org.rsmod.content.quests.playthrough.Ds2Chapters.houseOnTheHill
 import org.rsmod.content.quests.playthrough.Ds2Chapters.jardricAtCamp
@@ -185,125 +192,25 @@ class DragonSlayerIIPlaythroughTest {
                 // Bob at A Tail of Two Cats' Catherby spot: he talks to a catspeak amulet.
                 give("twocats_amuletofcatspeak")
                 wear("twocats_amuletofcatspeak")
-                talk("death_growncat_black", at = Ds2Dream.BOB_SPOT, scripted = true)
-                expectHeard("Well that all sounds great to me")
-                expectState(DragonSlayerII.SOPHANEM)
-                talk("death_growncat_black", at = Ds2Dream.BOB_SPOT, scripted = true)
-                expectHeard("I'm on my way to Sophanem to see the Sphinx.")
+                bobAtCatherby()
 
-                // Wiki Dragon Slayer II quick guide ("Bob the Cat"): "Travel to Sophanem", with coins for the
-                // magic carpet. AUTHORED routing (no source names the legs; Wiki "Magic carpet" gives the
-                // stops): walk to the Shantay Pass carpet, ride it to Pollnivneach, walk to the south
-                // carpet and ride it to Sophanem, all real in-server actions (200 coins a ride).
-                // The Shantay Pass gate takes one Shantay pass (Wiki "Shantay pass (item)": 5 coins from Shantay).
+                // The carpets' coins and the Shantay pass: accepted shortcuts, as the Wiki names them.
                 give("shantay_pass")
                 give("coins", 400)
-                talk("magic_carpet_seller1", at = SHANTAY_CARPET, options = listOf("Yes please.", "I want to travel to Pollnivneach."))
-                talk("magic_carpet_seller3", at = POLLNIVNEACH_CARPET, options = listOf("Yes please.", "I want to travel to Sophanem."))
+                carpetsToSophanem()
+                sphinx()
 
-                // The Sphinx: cats talk to the player from here on, amulet or not.
-                talk("ics_little_sphinx", at = SPHINX, options = listOf("Ask the Sphinx for help with Bob's memories."))
-                expectHeard("You feel a strange tingling as the Sphinx casts her enchantment upon you.")
-                expectState(DragonSlayerII.ONEIROMANCER)
-
-                // Wiki quick guide: "Head to Lunar Isle ... bring your Seal of Passage". In-server route
-                // (Lunar Diplomacy's own): Lokar Searunner at Rellekka sails to Pirates' Cove, and Captain
-                // Bentley sails on to Lunar Isle (Transcript:Lokar Searunner, Transcript:Captain Bentley);
-                // the landing tiles are that quest's authored ones (lunar_diplomacy.toml).
-                // AUTHORED routing: no source names these legs for Dragon Slayer II. The gives (Shantay
-                // pass 5 coins, coins, the Seal of Passage) are accepted shortcuts, as the Wiki names them.
-                // Lunar Diplomacy is complete through Dream Mentor, not a Dragon Slayer II requirement itself.
+                // The Seal of Passage: an accepted shortcut. Lunar Diplomacy is complete through Dream Mentor, not a
+                // Dragon Slayer II requirement itself.
                 give("lunar_seal_of_passage")
-                talk("lunar_fremennik_pirate_1op", at = LOKAR, options = listOf("Go now."))
-                talk("lunar_pirate_captain_1op", at = BENTLEY)
+                boatsToLunarIsle()
+                oneiromancer()
 
-                // The Oneiromancer (Bob beside her): the shared dream, and a dream vial.
-                // Lunar Diplomacy is loaded here too, so the Oneiromancer opens the quest chooser in every mode (not speakAbout: plain runs).
-                talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Speak about Dragon Slayer II", "No thanks."))
-                expectHeard("Here's a vial for your potion. Good luck.")
-                expectCarrying("dream_vial_empty")
-                expectState(DragonSlayerII.POTION)
-
-                // The Potion of Shared Dreaming (Dream Mentor's recipe, taken at ds2 105).
                 standAt(BY_SINK, teleport = true)
-                useOnLoc("dream_vial_empty", "lunar_moonclan_sink_small", near = SINK, radius = 2)
-                idle(3)
-                expectCarrying("dream_vial_water")
-                give("eadgar_goutweed_herb")
-                useOnHeld("eadgar_goutweed_herb", "dream_vial_water")
-                expectCarrying("dream_vial_weed")
-                give("astralrune")
-                give("hammer")
-                useOnHeld("hammer", "astralrune")
-                expectCarrying("dream_astral_shards")
-                give("pestle_and_mortar")
-                useOnHeld("pestle_and_mortar", "dream_astral_shards")
-                expectCarrying("dream_groundastral")
-                useOnHeld("dream_groundastral", "dream_vial_weed")
-                expectCarrying("dream_vial_full")
-
-                // The Ceremonial Brazier: lit, Bob there, the potion into the flames.
-                give("tinderbox")
-                standAt(BY_BRAZIER_TILE, teleport = true)
-                useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
-                expectVarbit("lunar_brazier_lit", 1)
-                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
-                expectHeard("Good stuff. Add the potion to the brazier and we can begin.")
-                useOnLoc("dream_vial_full", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2, options = listOf("Yes."))
-                expectNear(Ds2Dream.DREAM_ENTRY, 2)
-                expectNotCarrying("dream_vial_full")
-                expectState(DragonSlayerII.IN_DREAM)
-
-                // Bob's dream: Bob and Not Bob, then through the barrier to the guardian.
-                talk("death_growncat_black_dream", at = DREAM_BOB)
-                expectHeard("Looks like it's up to me then. Wish me luck.")
-                expectState(DragonSlayerII.ROBERT)
-                talk("not_bob", at = DREAM_NOT_BOB)
-                expectHeard("Pass through the barrier and defeat the guardian.")
-                // Kitted before the barrier (beyond it he is on the player at once, and a Wear click waits for his fight).
-                // The real fight: Protect from Missiles (his ranged max hit is 34, Wiki), sharks below half, and behind a
-                // pillar from his Strong Arrow (RobertPillarHide).
-                setCombatStats(CombatStats.END_GAME)
-                // Wiki "Robert the Strong": "Crush attacks work the best, as his crush defence is the lowest" (60, slash
-                // 180: a bare whip hit 19% and lost). The end game melee armour with an inquisitor's mace, none of it behind
-                // a quest. Piety is left out: it wants King's Ransom, which Dragon Slayer II doesn't.
-                for (obj in ROBERT_KIT.armour + ROBERT_KIT.weapon) {
-                    give(obj)
-                    wear(obj)
-                }
-                give(ROBERT_KIT.food, 20)
-                locOp("ds2_dream_barrier", "Pass-through", near = BARRIER, radius = 10)
-                pray("protect_from_missiles")
-                server("Robert the Strong is beaten, hiding from his Strong Arrow") { _ ->
-                    val scope = checkNotNull(world)
-                    val robert =
-                        scope.npcRepo.findAll(ZoneKey.from(Ds2Dream.ROBERT_AT), 2).filter { it.type.internalName == "dream_robert_combat" && it.hitpoints > 0 }.toList()
-                    check(robert.size == 1) { "want one Robert near ${Ds2Dream.ROBERT_AT}, found ${robert.map { it.coords }}" }
-                    val hide = RobertPillarHide(scope, robert[0], collision)
-                    val fight = RealFight(scope, food = ROBERT_KIT.food, react = hide::react)
-                    val previous = CombatHooks.listener
-                    CombatHooks.listener = hide
-                    try {
-                        fight.fight(robert[0], "protect_from_missiles", maxTicks = 1500)
-                    } finally {
-                        CombatHooks.listener = previous
-                        println("ROBERT-FIGHT ${fight.result}; ${hide.strongArrows} strong arrows, ${hide.hides} hides, highest hit ${hide.highest}")
-                    }
-                    check(hide.hides == hide.strongArrows) { "${hide.strongArrows} strong arrows, ${hide.hides} hides" }
-                    check(hide.highest < STRONG_ARROW_MIN) { "a hit of ${hide.highest} got through: a strong arrow reached the hidden player" }
-                }
-                // No dialogue on his death (the kill hook wakes you by the brazier): let the death sequence end.
-                idle(10)
-                expectState(DragonSlayerII.ROBERT_KILLED)
-                expectNear(Ds2Dream.BY_BRAZIER, 2)
-
-                // Bob's memories, then the key pieces.
-                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
-                expectHeard("Don't worry, I'll be careful.")
-                expectState(DragonSlayerII.MEMORIES)
-                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
-                expectHeard("Could you remind me where those key pieces are?")
-                expectState(DragonSlayerII.KEYS)
+                potion(staged = true)
+                brazierToDream(staged = true)
+                robert({ checkNotNull(world) }, collision, staged = true)
+                bobsMemories()
             }
         ) {
             world = this
