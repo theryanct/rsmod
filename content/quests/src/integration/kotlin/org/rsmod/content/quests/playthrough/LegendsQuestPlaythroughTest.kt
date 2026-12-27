@@ -3,16 +3,27 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.locs.doors.DoorScript
+import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
+import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.legends.LegendsQuest
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.plaguecity.PlagueCity
+import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
+import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.map.CoordGrid
 
 /**
@@ -28,10 +39,19 @@ class LegendsQuestPlaythroughTest {
     @Test
     fun GameTestState.`legends quest - start to finish`() =
         runPlaythrough(
-            playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class, DoorScript::class) {
-                for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
+            // Herblore: the prayer potions' Drink (focused 52162735310 without it: every drink took nothing).
+            playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class, DoorScript::class, Herblore::class) {
+                // Nezikchened's three fights are fought for real (fightToDeath), with the prayer tab.
+                combat = true
+                // The whole requirement chain (Wiki): Heroes' Quest's own (Shield of Arrav, Lost City, Merlin's Crystal,
+                // Dragon Slayer I: the platebody and the dragon longsword need the last two), Shilo Village's (Jungle
+                // Potion, Druidic Ritual) and Underground Pass's (Biohazard, Plague City).
+                for (quest in REQUIREMENT_CHAIN) {
                     completeOtherQuest(quest)
                 }
+                // A finished Plague City has read its scroll (Ardougne Teleport): the login moves a finished save without
+                // it there (PlagueCity.migrateScrollRead; strict 52164704542 step 15 RELOG_LOSS elenaquest 29 -> 30).
+                setOtherQuestState(PLAGUE_CITY, PlagueCity.SCROLL_READ)
                 setQuestPoints(107)
                 setLevel("crafting", 50)
                 // The guard checks the scroll and opens the gate.
@@ -139,6 +159,11 @@ class LegendsQuestPlaythroughTest {
                 useOnLoc("gold_bar", "anvil", near = ANVIL, radius = 2, expectDialogue = true, options = listOf("Yes."))
                 idle(4)
                 expectCarrying("goldbowl_empty")
+                // The sketch only shows how to make the bowl (Gujuo's state-8 talk): made, a player drops it. Strict carries
+                // one thing more than focused here (soa_lamp, Shield of Arrav's reward); strict 52166850849 step 222 was a
+                // slot short at the third crystal.
+                heldOp("goldbowlpic", "Drop")
+                expectNotCarrying("goldbowlpic")
                 // Gujuo blesses it (42 Prayer; the failure roll pinned).
                 setLevel("prayer", 42)
                 standAt(MAP_MIDDLE, teleport = true)
@@ -229,19 +254,38 @@ class LegendsQuestPlaythroughTest {
                 pickUp("book_of_binding", near = LegendsQuest.GEM_ROOM_MIDDLE, radius = 4)
                 expectCarrying("book_of_binding")
                 expectState(LegendsQuest.PURE_WATER)
+                // The pack is full later (focused 52164699798 step 189, the snake weed): the tools whose work is done go,
+                // dropped as a player drops them. Counted from here, the most carried is 27 of 28 (D2, after the warriors).
+                for (spent in SPENT_TOOLS) {
+                    heldOp(spent, "Drop")
+                    expectNotCarrying(spent)
+                }
                 // Part C: the pure water parts the flames; the binding book draws out Nezikchened.
-                // In strict he hits back. An ordinary level for this quest, and Auto Retaliate off: the runner waits for
-                // an idle player, who would otherwise box him to the death first (runs 50479829329, 50480515229).
-                setLevel("hitpoints", 70)
+                // He is fought for real, three times. The Wiki's kit ("Weapon, armour, food and several prayer
+                // potions"): rune armour and a dragon longsword at 60 Attack, Strength and Defence, 70 Hitpoints, 43
+                // Prayer; sharks and prayer potions, all brought before the first fight. Auto Retaliate off: the runner
+                // waits for an idle player, who would otherwise box him first (runs 50479829329, 50480515229).
+                for ((stat, level) in KIT_LEVELS) setLevel(stat, level)
                 setVarp("option_nodef", 1)
+                for (piece in KIT_WORN) {
+                    give(piece)
+                    wear(piece)
+                    // Worn, not refused (focused 52162735310: "You need to complete Lost City to wield this.").
+                    expectNotCarrying(piece)
+                }
+                roomFor(KIT_FOOD + KIT_POTIONS, "the fights' food and potions")
+                give("shark", KIT_FOOD)
+                give(PRAYER_DOSES.first(), KIT_POTIONS)
                 standAt(OUTSIDE_FLAMES, teleport = true)
                 // The wall is on the tile's south edge: its own tile is the outside reach tile (useOnLoc's
                 // from= is where the use fires, not an approach start).
                 useOnLoc("goldbowlbless_pure", "lqfirewall_straight", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true, from = FLAME_WALL_NORTH)
                 expectNear(LegendsQuest.OCTAGRAM_INSIDE, 2)
                 expectCarrying("goldbowlbless_empty")
+                // Protect from Melee first (the quick guide's advice); his drain takes the prayer to a tenth.
+                pray("protect_from_melee")
                 useOnNpc("book_of_binding", "ungadulu_good")
-                killSpawned("nezikchened", near = LegendsQuest.NEZIKCHENED_SPOT)
+                fightNezikchened(LegendsQuest.NEZIKCHENED_SPOT)
                 expectState(LegendsQuest.FREED)
                 // Part D1: Ungadulu's Yommi tree seeds.
                 talk("ungadulu_good", options = listOf("I need to collect some Yommi tree seeds for Gujuo.", "Okay, thanks..."))
@@ -274,13 +318,18 @@ class LegendsQuestPlaythroughTest {
                 )
                 expectState(LegendsQuest.BRAVERY)
                 // Part D2: the bravery potion, the third gate, the winch and the rocky path.
-                for (herb in listOf("vial_water", "ardrigal", "snake_weed", "rope", "stafforb")) give(herb)
-                give("waterrune", 30)
-                give("cosmicrune", 3)
-                setLevel("magic", 56)
+                // The potion first (three slots become one), then what the gate and the winch take.
+                for (herb in listOf("vial_water", "ardrigal", "snake_weed")) give(herb)
                 useOnHeld("vial_water", "ardrigal")
                 useOnHeld("ardrigal_sol", "snake_weed", expectDialogue = true)
                 heldOp("bravery_pot", "Drink", expectDialogue = true, options = listOf("Yes, I'll bravely drink the Bravery Potion."))
+                // Drunk, it leaves its vial (LegendsQuest.drinkBravery); nothing later fills it, so it is dropped (the op fails
+                // without one). No "none left" check: a prayer potion drunk dry leaves a vial of the same kind.
+                heldOp("vial_empty", "Drop")
+                for (item in listOf("rope", "stafforb")) give(item)
+                give("waterrune", 30)
+                give("cosmicrune", 3)
+                setLevel("magic", 56)
                 standAt(LegendsQuest.MAGIC_GATE_SOUTH, teleport = true)
                 castOnLoc("magic_spellbook:charge_water_orb", "lgmagictrialgateclosed", near = MAGIC_GATE, radius = 1, expectDialogue = true)
                 expectNear(LegendsQuest.MAGIC_GATE_NORTH, 3)
@@ -325,8 +374,11 @@ class LegendsQuestPlaythroughTest {
                 useOnNpc("deathdagger", "ungadulu_good")
                 expectCarrying("holyforce")
                 standAt(SOURCE_STAND, teleport = true)
+                eatIfBelow("shark", EAT_BELOW)
+                pray("protect_from_melee")
+                // The spell halves what is left of the prayer (the quest's page).
                 heldOp("holyforce", "Cast Spell", expectDialogue = true)
-                killSpawned("nezikchened", near = SOURCE_STAND, radius = 10)
+                fightNezikchened(SOURCE_STAND)
                 expectState(LegendsQuest.SOURCE_FREED)
                 npcOp("boulder_legends", "Push", at = SOURCE_BOULDER)
                 useOnLoc("goldbowlbless_empty", "lgwaterpool", near = SOURCE_BOULDER, radius = 3, expectDialogue = true)
@@ -346,8 +398,11 @@ class LegendsQuestPlaythroughTest {
                 locOp("yommitree_totem", "Lift", near = SOIL, radius = 2, expectDialogue = true)
                 expectCarrying("thtotempole")
                 standAt(OLD_TOTEM_STAND, teleport = true)
+                eatIfBelow("shark", EAT_BELOW)
+                // Wiki: "turn on Protect from Melee before replacing the totem": his four hits while he speaks.
+                pray("protect_from_melee")
                 useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
-                killSpawned("nezikchened", near = OLD_TOTEM, radius = 10)
+                fightNezikchened(OLD_TOTEM)
                 expectState(LegendsQuest.DEMON_SLAIN)
                 useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
                 expectCarrying("thtotempolegift")
@@ -396,7 +451,61 @@ class LegendsQuestPlaythroughTest {
             }
         )
 
+    /**
+     * Nezikchened fought to his death as the player is (the drain kept, nothing restored by the test): sharks below
+     * [EAT_BELOW]% health, a prayer potion as soon as the prayer is under [DRINK_BELOW] (his drain, then Protect from
+     * Melee's own drain), and the prayer back on if it went off.
+     */
+    private fun PlaythroughBuilder.fightNezikchened(at: CoordGrid) {
+        fightToDeath(
+            "nezikchened",
+            KIT_STATS,
+            at = at,
+            maxTicks = FIGHT_TICKS,
+            spawned = true,
+            food = "shark",
+            eatBelow = EAT_BELOW,
+            asTheyAre = true,
+            drink = PRAYER_DOSES,
+            drinkBelow = DRINK_BELOW,
+            keepPraying = "protect_from_melee",
+        )
+        server("after the fight: what the player has left") { player ->
+            val held = player.inv.indices.mapNotNull { player.inv[it] }
+            println("LEGENDS-KIT after the fight at $at: hp ${player.hitpoints}, ${held.size} slots: ${held.map { "${it.id} x${it.count}" }}")
+        }
+    }
+
+    /** Fails, with what is carried, unless [slots] are free: a give into a full pack would lose its items. */
+    private fun PlaythroughBuilder.roomFor(slots: Int, why: String) {
+        server("room for $why") { player ->
+            val free = player.inv.indices.count { player.inv[it] == null }
+            check(free >= slots) { "$why: $free free slots, $slots needed; carried ${player.inv.indices.mapNotNull { player.inv[it]?.id }}" }
+        }
+    }
+
     private companion object {
+        /** Part B's tools, not used again: the bowl's hammer, the gate's lockpick, the boulders' pickaxe, the map's charcoal. */
+        val SPENT_TOOLS = listOf("hammer", "lockpick", "rune_pickaxe", "charcoal")
+        val REQUIREMENT_CHAIN =
+            listOf(
+                SHIELD_OF_ARRAV, LOST_CITY, MERLINS_CRYSTAL, DRAGON_SLAYER, HEROES_QUEST, FAMILY_CREST, DRUIDIC_RITUAL,
+                JUNGLE_POTION, SHILO_VILLAGE, BIOHAZARD, UNDERGROUND_PASS, WATERFALL_QUEST,
+            )
+        /** The fights' levels (manager 12-27): set once, before the first, and only checked by each fight. */
+        val KIT_STATS = CombatStats(attack = 60, strength = 60, defence = 60, hitpoints = 70, ranged = 1, magic = 56, prayer = 43)
+        val KIT_LEVELS =
+            listOf("attack" to 60, "strength" to 60, "defence" to 60, "hitpoints" to 70, "ranged" to 1, "magic" to 56, "prayer" to 43)
+        val KIT_WORN = listOf("rune_full_helm", "rune_platebody", "rune_platelegs", "rune_kiteshield", "dragon_longsword")
+        const val KIT_FOOD = 10
+        const val KIT_POTIONS = 4
+        /** Prayer potion doses, full first. */
+        val PRAYER_DOSES = listOf("4doseprayerrestore", "3doseprayerrestore", "2doseprayerrestore", "1doseprayerrestore")
+        /** Hitpoints % below which a shark is eaten: two of his 18s still leave the player standing. */
+        const val EAT_BELOW = 60
+        /** Prayer points below which a potion is drunk (a dose gives 17 at 43 Prayer: none wasted). */
+        const val DRINK_BELOW = 10
+        const val FIGHT_TICKS = 1000
         val GATE = CoordGrid(2728, 3349, 0)
         val HUT_DOOR = CoordGrid(2726, 3368, 0)
         val HUT_EAST = CoordGrid(2727, 3368, 0)

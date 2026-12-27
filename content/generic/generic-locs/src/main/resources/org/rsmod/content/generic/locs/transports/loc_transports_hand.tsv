@@ -372,3 +372,19 @@
 53003	Escape	1406	9631	0	1441	9637	1		1	Stairs
 53003	Escape	1406	9632	0	1441	9637	1		1	Stairs
 53003	Escape	1406	9633	0	1441	9637	1		1	Stairs
+#
+# Legends' Quest: the six crossings down from the Viyeldi caves' rope (Wiki "Viyeldi caves": "Climb-over several
+# rocky ledges"; Agility 50). LegendsQuest.crossPath binds them; each row is one of LegendsQuest.PATH_SIDES's two
+# sides to the other (cache map square 37,73), so the walker plans the path. A slip lands on the cavern floor instead.
+2959	Climb-over	2378	4717	0	2376	4717	0	50 Agility	2	rocky_ledge
+2959	Climb-over	2376	4717	0	2378	4717	0	50 Agility	2	rocky_ledge
+2960	Climb-over	2377	4727	0	2378	4728	0	50 Agility	2	rocky_ledge1
+2960	Climb-over	2378	4728	0	2377	4727	0	50 Agility	2	rocky_ledge1
+2961	Climb-over	2382	4730	0	2382	4728	0	50 Agility	2	rocky_ledge2
+2961	Climb-over	2382	4728	0	2382	4730	0	50 Agility	2	rocky_ledge2
+2962	Climb-over	2387	4727	0	2388	4728	0	50 Agility	2	viycaves_climbrock1
+2962	Climb-over	2388	4728	0	2387	4727	0	50 Agility	2	viycaves_climbrock1
+2963	Climb-over	2390	4725	0	2390	4723	0	50 Agility	2	viycaves_climbrock2
+2963	Climb-over	2390	4723	0	2390	4725	0	50 Agility	2	viycaves_climbrock2
+2964	Climb-over	2390	4719	0	2390	4717	0	50 Agility	2	viycaves_climbrock3
+2964	Climb-over	2390	4717	0	2390	4719	0	50 Agility	2	viycaves_climbrock3

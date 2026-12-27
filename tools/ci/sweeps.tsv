@@ -62,9 +62,12 @@ api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_(hybrid|at
 -	-	StrictWalkColdWarDoorsTest	Cold War's doors in the world with every script; what it names leads to it
 -	-	StrictWalkHazeelCultTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkLegendsCaveExitTest	one cave exit in the world with every script; what it names leads to it
+-	-	StrictWalkLegendsViyeldiTest	Legends' Quest's six crossings down the Viyeldi caves walked in the world with every script, and each crossed both ways; what it names leads to it
+-	-	StrictWalkDesertCarpetsTest	The Shantay Pass and the desert carpets (to Sophanem and home) walked in the world with every script; what it names leads to it
 -	-	WildernessDitchWarningTest	one screen in the world with every script; what it names leads to it
 -	-	StrictWalkHauntedMineTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkLostTribeHamTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkTempleOfIkovTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkDs2MazeTest	the Karamjan Temple walked in the world with every script; what it names leads to it
+-	-	StrictWalkGhostsAhoyRocksTest	Ghosts Ahoy's stepping rocks walked in the world with every script; what it names leads to it
 -	-	ZulrahStrictRouteTest	the boat from Zul-Andra to Zulrah, a real kill with each of her forms fought, her loot and the way back, in the world with every script; what it names leads to it
