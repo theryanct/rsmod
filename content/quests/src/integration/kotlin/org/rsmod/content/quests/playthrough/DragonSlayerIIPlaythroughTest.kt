@@ -58,10 +58,10 @@ import org.rsmod.content.travel.desert.MagicCarpets
 import org.rsmod.content.travel.desert.ShantayPass
 import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
 import org.rsmod.content.quests.playthrough.Ds2Chapters.dallasAtMusa
+import org.rsmod.content.quests.playthrough.Ds2Chapters.houseOnTheHill
 import org.rsmod.content.quests.playthrough.Ds2Chapters.lairToLab
 import org.rsmod.content.quests.playthrough.Ds2Chapters.spawnAndMural
 import org.rsmod.content.quests.playthrough.Ds2Picks.cryptRiddle
-import org.rsmod.content.quests.playthrough.Ds2Picks.fossilMap
 import org.rsmod.content.quests.playthrough.Ds2Picks.tristanDig
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -147,61 +147,7 @@ class DragonSlayerIIPlaythroughTest {
 
                 // The basement (where the trapdoor lands).
                 standAt(BASEMENT, teleport = true)
-                talk("dallas_jones_fossil_island", at = DALLAS_HOUSE)
-                expectHeard("Good luck. Once you have all of the pieces, bring them here and we'll see about putting this map together.")
-                expectState(DragonSlayerII.PIECES)
-
-                // The basement's chest: five pieces, handed to Dallas.
-                locOp("ds2_map_chest_1", "Search", near = CHEST_1)
-                expectMessage("You find 5 map pieces.")
-                expectCarrying("fossil_map_piece_a1")
-                talk("dallas_jones_fossil_island", at = DALLAS_HOUSE, options = listOf("Let's talk about the investigation."))
-                expectHeard("Not yet. We have 19 pieces left to find. I suspect they'll either be in this building or very close by.")
-                expectNotCarrying("fossil_map_piece_a1")
-                expectVarbit("fossil_map_piece_a1", 1)
-                locOp("ds2_map_chest_1", "Search", near = CHEST_1)
-                expectMessage("You find nothing else of interest.")
-
-                // Upstairs, then outside.
-                locOp("fossil_dkl_trapdoor_ladder", "Climb-up", near = LADDER)
-                expectLevel(1)
-                locOp("ds2_map_chest_2", "Search", near = CHEST_2)
-                expectMessage("You find 3 map pieces.")
-                locOp("fossil_dkl_staircase_top", "Descend", near = STAIRS_TOP)
-                expectLevel(0)
-                locOp("ds2_map_fungi", "Search", near = FUNGI)
-                expectMessage("You find 4 map pieces.")
-                locOp("ds2_map_bush", "Search", near = BRIAR)
-                expectMessage("You find 7 map pieces.")
-                locOp("ds2_map_tree", "Search", near = MUSHTREE)
-                expectMessage("You find 5 map pieces.")
-                expectCarrying("fossil_map_piece_f6")
-
-                // Back down to Dallas with the rest.
-                locOp("fossil_dkl_staircase", "Climb", near = STAIRS)
-                expectLevel(1)
-                locOp("fossil_dkl_trapdoor_open", "Climb-down", near = TRAPDOOR)
-                expectLevel(0)
-                talk(
-                    "dallas_jones_fossil_island",
-                    at = DALLAS_HOUSE,
-                    options = listOf("Let's talk about the investigation.", "Not right now."),
-                )
-                expectHeard("Now then, shall we see about finishing this map?")
-                expectNotCarrying("fossil_map_piece_f6")
-                expectVarbit("fossil_map_piece_f6", 1)
-                expectState(DragonSlayerII.PUZZLE)
-
-                // The puzzle as the game shuffled it (a random pick), from the grid.
-                locOp("fossil_dragonkin_map", "Complete", near = MAP)
-                fossilMap({ checkNotNull(world) }, mapLocs)
-                expectState(DragonSlayerII.MAP_SOLVED)
-
-                talk("dallas_jones_fossil_island", at = DALLAS_HOUSE)
-                expectHeard("I do believe you've got it! Yes, we should be able to find Lithkren now.")
-                expectState(DragonSlayerII.JARDRIC)
-                talk("dallas_jones_fossil_island", at = DALLAS_HOUSE)
-                expectHeard("We'll need a boat to get to Lithkren. Jardric should be able to help us. See if you can find him. He should be somewhere on the island.")
+                houseOnTheHill({ checkNotNull(world) }, mapLocs)
             }
         ) {
             world = this

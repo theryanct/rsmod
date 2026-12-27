@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
@@ -27,9 +28,11 @@ import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ALEC
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_LAIR
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_MUSA
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TRAPDOOR
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.requirements
 import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
 import org.rsmod.content.quests.playthrough.Ds2Chapters.dallasAtMusa
+import org.rsmod.content.quests.playthrough.Ds2Chapters.houseOnTheHill
 import org.rsmod.content.quests.playthrough.Ds2Chapters.lairToLab
 import org.rsmod.content.quests.playthrough.Ds2Chapters.spawnAndMural
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
@@ -73,6 +76,8 @@ class Ds2WholeQuestPlaythroughTest {
     fun GameTestState.`dragon slayer ii from the start`() {
         PlaythroughMode.strict = true
         val started = System.nanoTime()
+        var world: GameTestScope? = null
+        val mapLocs = realMapLocs()
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.SCRIPTS) {
                 combat = true
@@ -91,9 +96,18 @@ class Ds2WholeQuestPlaythroughTest {
                 lairToLab(staged = false)
                 spawnAndMural(staged = false)
 
+                // Chapter 2: the digsite pendant to Fossil Island (the House on the Hill's upper floor), down its trapdoor
+                // to Dallas in the basement.
+                toFossilIsland(DIGSITE_PENDANT)
+                locOp("fossil_dkl_trapdoor_open", "Climb-down", near = TRAPDOOR)
+                expectLevel(0)
+                houseOnTheHill({ checkNotNull(world) }, mapLocs)
+
                 runReadings(started)
             }
-        )
+        ) {
+            world = this
+        }
     }
 
     internal companion object {
@@ -134,6 +148,15 @@ class Ds2WholeQuestPlaythroughTest {
             wear("dragon_scimitar")
         }
 
+        /**
+         * Fossil Island by the digsite pendant's Rub ([pendant]: its charges now): it lands on the House on the Hill's
+         * upper floor (jewellery.tsv), Bone Voyage done.
+         */
+        fun PlaythroughBuilder.toFossilIsland(pendant: String) {
+            heldOp(pendant, "Rub", options = listOf("Fossil Island"))
+            expectNear(FOSSIL_PENDANT, radius = PENDANT_RADIUS)
+        }
+
         /** The run's time and the heap so far, for the time limit and the 4096 MB heap. */
         fun PlaythroughBuilder.runReadings(started: Long) {
             server("the run's time and heap") { _ ->
@@ -147,6 +170,10 @@ class Ds2WholeQuestPlaythroughTest {
         const val SARIM_FARE = 30
         const val DIGSITE_PENDANT = "necklace_of_digsite_5"
         const val MB = 1024L * 1024L
+
+        /** The digsite pendant's Fossil Island tile (jewellery.tsv) and its landing spread (telejumpNear). */
+        val FOSSIL_PENDANT = CoordGrid(3763, 3869, 1)
+        const val PENDANT_RADIUS = 2
 
         /** DS1's wall between the Karamja volcano dungeon and Crandor's: on the south edge of its tile, Karamja south. */
         const val HIDDEN_WALL = "dragonsecretdoor"
