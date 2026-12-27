@@ -97,6 +97,11 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LITHKREN_STAIRS_DOWN
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LITHKREN_DUNGEON
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ROWBOAT
+import org.rsmod.content.quests.dragonslayer2.Ds2Leaders
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ROALD
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.AMIK
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.LATHAS
+import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.BRUNDT
 
 /**
  * Dragon Slayer II played from its start, one chapter after another, in strict mode: every step walked to with the
@@ -455,6 +460,40 @@ class Ds2WholeQuestPlaythroughTest {
                 expectState(DragonSlayerII.SEE_ROALD)
                 relogValues("the vault")
 
+                // A world united: Varrock's teleport (the fire runes are Fire Wave's, still carried) to King Roald, a walk
+                // to Sir Amik in Falador, Camelot's teleport and a walk to King Lathas in Ardougne, again to Brundt in
+                // Rellekka; Varrock again, Roald, Bob, the dining room's meeting and Bob after it.
+                packCount("a world united")
+                varrockTeleport()
+                talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
+                expectHeard("I'm here to talk about dragons.")
+                expectState(DragonSlayerII.RECRUIT)
+                talk("sir_amik_varze", at = AMIK, options = listOf("Talk about the dragon threat."))
+                expectHeard("Very well, I shall head to Varrock. Thank you for passing on this message.")
+                expectVarbit("ds2_amik", 1)
+                camelotToLanding()
+                talk("kinglathas_vis", at = LATHAS, options = listOf("Talk about the dragon threat."))
+                expectHeard("An alliance with King Roald? Interesting. We have no quarrel with Misthalin. I accept.")
+                expectVarbit("ds2_lathas", 1)
+                camelotToLanding()
+                talk("viking_brundt_child", at = BRUNDT, options = listOf("Ask about the dragon threat."))
+                expectHeard("Pah! Outerlanders and their meetings. I will attend, but this better not take long. We have dragons to kill!")
+                expectState(DragonSlayerII.LEADERS_GATHERED)
+                varrockTeleport()
+                talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
+                expectHeard("Good work gathering the other leaders. The meeting will begin shortly. Head into the dining room when you are ready.")
+                talk("death_growncat_black_child", at = Ds2Leaders.BOB_AT, scripted = true)
+                expectHeard("It's not the dragons I'm worried about")
+                locOp("ds2_varrock_door", "Open", near = Ds2Leaders.DINING_DOOR, radius = 1, expectDialogue = true, options = listOf("It's a good plan."))
+                expectHeard("Good luck to us all.")
+                expectNear(Ds2Leaders.OUTSIDE_DINING, radius = 1)
+                expectState(DragonSlayerII.MEETING_DONE)
+                talk("death_growncat_black_child", at = Ds2Leaders.BOB_AT, scripted = true)
+                expectHeard("So Galvek must die?")
+                expectHeard("Hello, Bob.")
+                expectState(DragonSlayerII.TO_THE_FLEET)
+                relogValues("a world united")
+
                 runReadings(started)
             }
         ) {
@@ -539,6 +578,13 @@ class Ds2WholeQuestPlaythroughTest {
         fun PlaythroughBuilder.toFossilIsland(pendant: String) {
             heldOp(pendant, "Rub", options = listOf("Fossil Island"))
             expectNear(FOSSIL_PENDANT, radius = PENDANT_RADIUS)
+        }
+
+        /** Camelot's teleport, the player left where it lands (the walk on is the next step's). */
+        fun PlaythroughBuilder.camelotToLanding() {
+            ifButton("magic_spellbook:camelot_teleport")
+            idle(TELEPORT_TICKS)
+            expectNear(CAMELOT_LANDING, radius = 1)
         }
 
         /** Varrock's teleport from carried runes (1 law, 3 air, 1 fire), and its landing. */
@@ -772,10 +818,12 @@ class Ds2WholeQuestPlaythroughTest {
                 )
 
         /**
-         * The forge's stock: the hammer for the anvil, Fire Wave's fire and blood runes (its air runes are carried),
-         * an antifire for the cavern's mithril dragons (the ward is worn), 10 sharks. With the quest items, 22 slots.
+         * The forge's stock: the hammer for the anvil, Fire Wave's fire and blood runes (1 blood, 5 fire, 5 air; its air
+         * runes are carried), an antifire for the cavern's mithril dragons (the ward is worn), 10 sharks. One cast's runes:
+         * no cast takes runes while infinite runes are on (MagicRuneManager.attemptCast, the default), as for the grand
+         * ship's Earth Wave; the fire runes serve Varrock's teleport after. With the quest items, 22 slots.
          */
-        val TO_FORGE = listOf("hammer" to 1, "firerune" to 7, "bloodrune" to 1, VorkathStrictRouteTest.ANTIFIRE to 1, MAZE_FOOD to 10)
+        val TO_FORGE = listOf("hammer" to 1, "firerune" to 5, "bloodrune" to 1, VorkathStrictRouteTest.ANTIFIRE to 1, MAZE_FOOD to 10)
 
         /**
          * Into the bank after the vault, in pack order: the four pieces became the key (gone into the doors), the ancient
