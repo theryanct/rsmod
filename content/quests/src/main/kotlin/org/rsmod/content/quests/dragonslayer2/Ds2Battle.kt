@@ -10,6 +10,7 @@ import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.content.bosses.toolkit.BossQuestPoolsEnd
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.framework.blocks.QuestTicks
 import org.rsmod.content.quests.framework.questState
@@ -24,6 +25,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.seq.SeqType
+import org.rsmod.events.EventBus
 import org.rsmod.map.CoordGrid
 
 /**
@@ -64,6 +66,7 @@ constructor(
     private val fire: DragonfireAttack,
     private val ticks: QuestTicks,
     private val playerRegistry: PlayerRegistry,
+    private val eventBus: EventBus,
 ) {
     private val ProtectedAccess.ds2: Int
         get() = player.questState(DRAGON_SLAYER_II)
@@ -110,7 +113,16 @@ constructor(
      */
     private fun watchLeave(player: Player) {
         if (!watching.add(player)) return
+        var stage = player.questState(DRAGON_SLAYER_II)
         ticks.add {
+            // The stage moved on (a kill, a wave, anything that sets it): the rune dragon's bolts at them end with it.
+            if (player.isSlotAssigned) {
+                val now = player.questState(DRAGON_SLAYER_II)
+                if (now != stage) {
+                    stage = now
+                    eventBus.publish(BossQuestPoolsEnd(player))
+                }
+            }
             val fighting = player.isSlotAssigned && roundOf(player.questState(DRAGON_SLAYER_II)) != null
             if (fighting && onGrandShip(player.coords)) return@add true
             watching.remove(player)

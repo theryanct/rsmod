@@ -24,6 +24,8 @@ import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.registry.zone.ZoneUpdateTransformer
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossMovesScript
 import org.rsmod.content.bosses.toolkit.SelfStartingBosses
 import org.rsmod.routefinder.StepValidator
 import org.rsmod.plugin.scripts.ScriptContext
@@ -551,6 +553,64 @@ class Ds2GrandShipTest {
         ) {
             world = this
         }
+    }
+
+    /**
+     * The rune dragon's electric bolts (his lasting_pool, hurting only the player he threw them at) end as the stage
+     * moves on, he still alive: those formed are gone the next tick, and one cast just before never forms. Before,
+     * they lasted their 5 ticks.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii the rune dragon's bolts end when the stage moves on`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        check(StrictProblems.install()) { "script errors can't be noticed" }
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS, BossMovesScript::class) {
+                combat = true
+                onDeck(Ds2Battle.WAVE_TWO, byTorfinn = true)
+                // No auto-retaliate: the player stays on the tile the bolts are thrown round.
+                setVarp("option_nodef", 1)
+                // One step: a relog between the kills is a leave, and the wave starts again at its first.
+                server("the rune dragon's bolts on the player, then the stage moved on: they are gone") { player ->
+                    val scope = checkNotNull(world)
+                    val moves = checkNotNull(DeckWorld.live).moves
+                    for (name in listOf(MITHRIL, ADAMANT)) kill(scope, player, listOf(next(scope, player, name)))
+                    val rune = next(scope, player, RUNE)
+                    val spec = BossSpecLoader.loadQuestBosses().single { it.key == RUNE }
+                    val bolts = spec.specials.flatMap { it.effects }.single { it.effect == "lasting_pool" }
+                    moves.startMove(spec, rune, player, bolts)
+                    var t = 0
+                    while (player.coords !in moves.poolTiles(rune) && t++ < BOLT_TICKS) hold(scope, player)
+                    check(player.coords in moves.poolTiles(rune)) { "no bolts under the player at ${player.coords}: ${moves.poolTiles(rune)}" }
+                    // A second cast, not yet formed (its 2 ticks), as the stage moves on: it never forms.
+                    moves.startMove(spec, rune, player, bolts)
+                    player.setQuestState(DRAGON_SLAYER_II, Ds2Battle.ARRIVAL_SCENE)
+                    // Two ticks: the formed ones gone, the pending one not formed. A cast of his own after the change (he
+                    // still fights) is a new one and forms no sooner than the third.
+                    repeat(BOLT_FORM_TICKS) {
+                        hold(scope, player)
+                        check(moves.poolTiles(rune).isEmpty()) { "bolts ${it + 1} ticks after the stage moved on: ${moves.poolTiles(rune)}" }
+                    }
+                    check(rune.isSlotAssigned && rune.hitpoints > 0) { "the test wants $RUNE alive: he died" }
+                    // The test's own: the wave's stage back, and its fight ended (its dragon goes).
+                    player.setQuestState(DRAGON_SLAYER_II, Ds2Battle.WAVE_TWO)
+                    battle().endFight(player)
+                    hold(scope, player)
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /** [player]'s next dragon, [name], alone (it comes some ticks after the kill before). */
+    private fun next(scope: GameTestScope, player: Player, name: String): Npc {
+        var waited = 0
+        while (own(player).map { it.type.internalName } != listOf(name) && waited++ < NEXT_TICKS) hold(scope, player)
+        val dragon = own(player).singleOrNull() ?: error("wanted $name alone: ${names(own(player))}")
+        check(dragon.type.internalName == name) { "wanted $name $NEXT_TICKS ticks after the kill before: ${dragon.type.internalName}" }
+        return dragon
     }
 
     /**
@@ -1152,6 +1212,10 @@ class Ds2GrandShipTest {
             )
         const val SHOOT_TICKS = 900
         const val SHOOTER_BASE_HP = 99
+        /** The rune dragon's bolts: 2 ticks to form, their 5, and a tick over (specs/ds2_rune_dragon.toml). */
+        const val BOLT_TICKS = 8
+        /** Their delay_ticks: a cast forms this many ticks on. */
+        const val BOLT_FORM_TICKS = 2
         /** Ticks after a death for the next dragon (the wave's own spawn delay is inside it). */
         const val NEXT_TICKS = 60
         const val TILE_SPOTANIM = "galvek_area_travel"
@@ -1199,6 +1263,7 @@ class DeckWorld @Inject constructor(
     val steps: StepFactory,
     val flags: CollisionFlagMap,
     val registry: PlayerRegistry,
+    val moves: BossMovesScript,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         live = this@DeckWorld
