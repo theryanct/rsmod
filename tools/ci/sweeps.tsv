@@ -49,6 +49,7 @@ api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_(hybrid|at
 -	-	Ds2WreckPlaythroughTest	Dragon Slayer II past the wreck: Brundt's Escape back to Rellekka and Torfinn back to the wreck, the battle's squares static and used by nothing else, in the world with every script; what it names leads to it
 -	-	Ds2GrandShipTest	Dragon Slayer II on Varrock's grand ship: Galvek's fireballs, the fights of 185 and both waves with their checkpoints, each wave dragon's reach, a logout's tile and zone, and two players on one deck, in the world with every script; what it names leads to it
 -	-	Ds2FinaleTest	Dragon Slayer II's Galvek on the grand ship: Sir Tiffy's start, every way out of the fight, his kill by Bob's grave with a death in the same tick, the ending's replay, and the dream both ways round, in the world with every script; what it names leads to it
+-	-	Ds2GrandShipPlaythroughTest	Dragon Slayer II's last two chapters played for real: the grand ship's three fights, then Galvek, the ending and Alec, in the world with every script; what it names leads to it
 -	-	VorkathQuestRouteTest	the ice chunks leading a quest player to the quest's Vorkath, the boat back and Ungael's boat reached on foot, in the world with every script; what it names leads to it
 -	-	WeissBoatTest	Larry's boat to Weiss in the world with every script; what it names leads to it
 -	-	MelzarMazeDoorsTest	the maze's colour doors in the world with every script; what it names leads to it
