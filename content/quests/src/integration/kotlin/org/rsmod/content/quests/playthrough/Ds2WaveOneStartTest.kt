@@ -234,8 +234,12 @@ class Ds2WaveOneStartTest {
     private companion object {
         val ROPE: Ds2Battle.Step = Ds2Battle.ROUTE.first { it.index == Ds2Battle.GATE_STEPS.last() }
         val TORFINN_FRONT: CoordGrid = DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1)
-        /** Torfinn's dock side of the battle: off the deck (Ds2GrandShipTest's OFF_DECK). */
-        val OFF_DECK: CoordGrid = Ds2VoyageHooks.WRECK
+        /**
+         * Off the deck and out of the battle's squares (Rellekka, by Torfinn): a teleport's landing. The wreck won't do:
+         * it is in the squares, where a login at 185+ puts the player back on the deck (Ds2Battle's checkpoint), so the
+         * strict relog found them on it (probe 52149855221).
+         */
+        val OFF_DECK: CoordGrid = TORFINN_FRONT
         const val DEBRIS_MULTI = "ds2_battle_entry"
         const val DEBRIS = "ds2_battle_entry_escape"
         const val CLIMB_FORM = "ds2_battle_entry_climb"

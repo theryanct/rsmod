@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
@@ -13,6 +14,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -39,6 +41,7 @@ class Ds2CryptLaddersTest {
     @Test
     fun GameTestState.`dragon slayer ii the crypt's ladders each land where the next one is walked to`() {
         val real = checkNotNull(realCollision()) { "no real map loaded" }
+        map = checkNotNull(realMapLocs()) { "no real map locs loaded" }
         var world: GameTestScope? = null
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *DragonSlayerIIPlaythroughTest.CRYPT_SCRIPTS) {
@@ -65,10 +68,21 @@ class Ds2CryptLaddersTest {
 
     private class Leg(val ladder: String, val op: String, val near: CoordGrid, val next: String, val nextNear: CoordGrid, val nextWhat: String)
 
+    /**
+     * The booted server's map locs ([realMapLocs]). A test scope's own registry starts empty: the runner reads a
+     * locOp's target from the scope, else from this one, and copies it in (PlaythroughRunner's loc lookup). A lookup
+     * in the scope alone sees no map loc (probe 52149855221 found none).
+     */
+    private var map: LocRegistry? = null
+
+    /** The locs of [zone]'s zone as the runner sees them: the scope's (copied or spawned) and the real map's. */
+    private fun locsIn(scope: GameTestScope, zone: CoordGrid): List<LocInfo> =
+        (scope.findLocs(zone).toList() + checkNotNull(map).findAll(ZoneKey.from(zone)).toList()).distinctBy { Triple(it.coords, it.id, it.layer) }
+
     /** The [name] loc nearest [near] on its level, within [SEARCH]. */
     private fun find(scope: GameTestScope, name: String, near: CoordGrid): LocInfo =
         with(scope) {
-            val found = zonesAround(near, SEARCH).flatMap { findLocs(it).toList() }.distinct()
+            val found = zonesAround(near, SEARCH).flatMap { locsIn(scope, it) }.distinctBy { Triple(it.coords, it.id, it.layer) }
                 .filter { locTypes[it].internalName == name && it.coords.level == near.level }
             checkNotNull(found.minByOrNull { it.coords.chebyshevDistance(near) }) { "no $name within $SEARCH of $near" }
         }
@@ -123,7 +137,7 @@ class Ds2CryptLaddersTest {
     private fun dump(scope: GameTestScope) {
         with(scope) {
             val zones = (CRYPT_SW.x..CRYPT_NE.x step 8).flatMap { x -> (CRYPT_SW.z..CRYPT_NE.z step 8).flatMap { z -> (0..3).map { l -> CoordGrid(x, z, l) } } }
-            val all = zones.flatMap { findLocs(it).toList() }.distinct()
+            val all = zones.flatMap { locsIn(scope, it) }.distinctBy { Triple(it.coords, it.id, it.layer) }
                 .filter { locTypes[it].internalName.orEmpty().let { n -> n.startsWith("ds2_tomb") } }
             for (loc in all.sortedWith(compareBy({ it.coords.level }, { it.coords.x }, { it.coords.z }))) {
                 val t = locTypes[loc]

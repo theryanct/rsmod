@@ -24,6 +24,7 @@ import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -176,6 +177,9 @@ class Ds2MythsGuildTest {
     fun GameTestState.`the guild's staircases take a player up to jack and back down`() {
         DragonSlayerII.Ds2Release.open = true
         val real = realMap()
+        // The booted map's locs: the scope's own registry starts empty (the runner copies a locOp's target from this
+        // one), so a scope-only lookup saw no loc at all (probe 52149855221).
+        val mapLocs = checkNotNull(realMapLocs()) { "no real map locs loaded" }
         var world: GameTestScope? = null
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
@@ -185,7 +189,8 @@ class Ds2MythsGuildTest {
                 server("every loc of the guild's zones as the cache has them") { _ -> with(checkNotNull(world)) {
                     // No name filter: where the staircases really stand, whatever they are called.
                     val zones = (GUILD_SW.x..GUILD_NE.x step 8).flatMap { x -> (GUILD_SW.z..GUILD_NE.z step 8).flatMap { z -> (0..2).map { l -> CoordGrid(x, z, l) } } }
-                    val all = zones.flatMap { findLocs(it).toList() }.distinct()
+                    val all = zones.flatMap { findLocs(it).toList() + mapLocs.findAll(ZoneKey.from(it)).toList() }
+                        .distinctBy { Triple(it.coords, it.id, it.layer) }
                     println("DS2-GUILD-LOCS ${all.size} between $GUILD_SW and $GUILD_NE, levels 0-2")
                     for (loc in all.sortedWith(compareBy({ it.coords.level }, { it.coords.x }, { it.coords.z }))) {
                         val t = locTypes[loc]
