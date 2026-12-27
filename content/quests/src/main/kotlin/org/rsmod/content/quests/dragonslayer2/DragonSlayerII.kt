@@ -12,17 +12,25 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
+import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
+import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
+import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecRunner
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
+import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
+import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
@@ -186,8 +194,16 @@ constructor(
             )
         }
 
+        /**
+         * The start's quests (hook:ds2_meets): the direct ones, then the ones they need, as the Wiki's Quest details list
+         * them all and dragon_slayer_ii.toml [requirements].quests does (keep the two the same). With the direct ones only,
+         * Alec offered the quest to a player without Biohazard (focused 52160389978).
+         */
         internal val REQUIRED_QUESTS: List<QuestDef> by lazy {
-            listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC)
+            listOf(
+                LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC,
+                FAMILY_CREST, HEROES_QUEST, SHIELD_OF_ARRAV, LOST_CITY, MERLINS_CRYSTAL, DRAGON_SLAYER, UNDERGROUND_PASS, BIOHAZARD,
+            )
         }
 
         /** Walkthrough + Quest Helper: where each of the 24 map pieces is found. */
