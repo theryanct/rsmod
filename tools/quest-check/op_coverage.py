@@ -5,7 +5,9 @@ v8 C1 / v7 section 4. Source of truth (default, CI): the live server's ::unbound
 headless by tools/ci/boot-test.sh (UNBOUNDOPS=1) in Batch boot: `--runtime .data/logs` reads
 unbound-ops-c1.tsv (unbound loc/npc ops per map square, after binds of every kind, content groups,
 multi children and OpInterceptors) and unbound-ops-squares.tsv (built area: A = a placed loc/npc
-with a type-level script, B = content-group-only scripting too). C1 uses area A.
+with a type-level script, B = content-group-only scripting too). C1 uses area A. A loc row whose
+shown type has op19 0 in the enriched cache is not judged (the client shows it no menu); runtime mode
+needs that cache (--cache / $RSMOD_CACHE / .data/cache/enriched), and fails (exit 2) without it.
   Row key: (kind, spawned base id, opN, label, map square); multi children without a handler of
   their own collapse into their base's key, and a type placed in a square new to the built area is
   a new key.
@@ -235,6 +237,7 @@ def children(types, t):
 def shown_ops(t):
     """(slot 1-5, label, conditional?) the client can show for one type."""
     out = []
+    # Static mode also hides a nameless type; runtime() hides only op19 == 0 (it can't prove the nameless case, 12-26).
     if not named(t) or not t["active"] or t["i19"] == 0:
         return out
     for i, label in enumerate(t["ops"]):
@@ -891,6 +894,19 @@ def read_keyed(path, ncols):
     return out
 
 
+def cache_dir_of(args):
+    d = args.get("--cache") or os.environ.get("RSMOD_CACHE") or os.path.join(ROOT, ".data", "cache", "enriched")
+    return os.path.expanduser(d)
+
+
+def runtime_locs(args):
+    """The enriched cache's loc types for runtime mode ({id: decoded type}), or None when there is no cache."""
+    d = cache_dir_of(args)
+    if not os.path.exists(os.path.join(d, "main_file_cache.dat2")):
+        return None
+    return load_types(opwalk.Cache(d))[0]["loc"]
+
+
 def runtime(args, flags):
     d = args["--runtime"]
     rows_p, sq_p = os.path.join(d, "unbound-ops-c1.tsv"), os.path.join(d, "unbound-ops-squares.tsv")
@@ -905,7 +921,17 @@ def runtime(args, flags):
             area[int(c[0])] = c[1]
     use = args["--area"] or "A"
     built = {sq for sq, a in area.items() if a == "A" or use == "B"}
-    gaps, all_rows = {}, 0
+    # The dump lists every non-blank label, also on a loc type whose op19 is 0: the client builds no menu for it (release
+    # run 52019246715: loc 32235 "Jump to"). Only that counts here, per shown variant (the row's id, never its base: an
+    # unnamed multiloc base can have shown children, ESC-75). A multiloc's placed base may be what the client asks, so a
+    # base with op19 1 keeps its op19-0 child judged, and so does a base the cache doesn't have. shown_ops (static) also
+    # hides a nameless type; runtime does not, as nothing shows the client hides a nameless loc whose op19 is 1 or unset.
+    locs = runtime_locs(args)
+    if locs is None:
+        print(f"op_coverage: FAIL no enriched cache at {cache_dir_of(args)} (--cache or RSMOD_CACHE): runtime mode reads"
+              " each loc's op19 from it")
+        return 2
+    gaps, all_rows, hidden = {}, 0, 0
     for line in open(rows_p, encoding="utf-8"):
         c = line.rstrip("\n").split("\t")
         if len(c) < 8 or c[0] not in ("loc", "npc") or not c[5].isdigit():
@@ -914,6 +940,11 @@ def runtime(args, flags):
         base = c[9] if len(c) > 9 and c[9] else c[1]
         key = (c[0], base, c[3], c[4], c[5])
         if key in BOOT_FIXTURE or int(c[5]) not in built:
+            continue
+        shown = locs.get(int(c[1])) if c[0] == "loc" and c[1].isdigit() else None
+        placed = shown if base == c[1] else (locs.get(int(base)) if base.isdigit() else None)
+        if shown is not None and shown["i19"] == 0 and placed is not None and placed["i19"] != 1:
+            hidden += 1
             continue
         g = gaps.setdefault(key, {"name": c[2], "count": 0, "shown": set(), "sample": c[7],
                                   "note": c[8] if len(c) > 8 else ""})
@@ -968,6 +999,7 @@ def runtime(args, flags):
           f" instances {sum(g['count'] for g in gaps.values())}); allow {allow_rows}, baseline"
           f" {sum(1 for k in gaps if k in baseline)}, NEW {len(new)}; stale baseline rows {len(stale_base)},"
           f" stale allow rows {len(stale_allow)}")
+    print(f"C1 hidden loc rows {hidden}: shown type's op19 is 0 and its base's isn't 1, the client shows no menu (not judged)")
     if allow_rows > 0.2 * max(1, len(gaps)):
         print(f"op_coverage: FAIL allow-listed rows {allow_rows} are over 20% of {len(gaps)} gaps")
         new.append("allow cap")
