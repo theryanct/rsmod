@@ -20,8 +20,8 @@ wiki_page = "Adamant_dragon"
 [npc]
 main = "ds2_adamant_dragon"
 size = 5
-respawn_ticks = 100
-aggressive = false
+respawn_ticks = 22
+aggressive = true
 
 [stats.normal]
 hitpoints = 295

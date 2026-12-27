@@ -390,7 +390,7 @@ class Ds2GrandShipTest {
      */
     @Test
     @Timeout(value = TIMEOUT_SECONDS, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-    fun GameTestState.`dragon slayer ii only the black dragon walks up; the others attack from range`() {
+    fun GameTestState.`dragon slayer ii only the black dragon walks up, the others attack from range`() {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
         check(StrictProblems.install()) { "script errors can't be noticed" }

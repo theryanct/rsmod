@@ -15,8 +15,8 @@ wiki_page = "Steel_dragon"
 [npc]
 main = "ds2_steel_dragon"
 size = 4
-respawn_ticks = 100
-aggressive = false
+respawn_ticks = 30
+aggressive = true
 
 [stats.normal]
 hitpoints = 210

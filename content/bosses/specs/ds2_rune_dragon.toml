@@ -20,8 +20,8 @@ wiki_page = "Rune_dragon"
 [npc]
 main = "ds2_rune_dragon"
 size = 5
-respawn_ticks = 100
-aggressive = false
+respawn_ticks = 30
+aggressive = true
 
 [stats.normal]
 hitpoints = 330
@@ -82,7 +82,7 @@ special = "fire"
 [[attacks]]
 name = "life_leech"
 style = "ranged"
-max_hit = 40
+max_hit = 31   # The Wiki's ranged max; the leech's own 40 ("range special") is its hit's.
 range = 10
 speed = 4
 weight = 1
@@ -101,4 +101,4 @@ name = "life_leech"
 trigger = { passive = true }
 immediate = true
 effect = "hits"
-params = { hits = [{ delay = 2, through_prayer = true }] }
+params = { hits = [{ max_hit = 40, delay = 2, through_prayer = true }] }

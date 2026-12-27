@@ -18,8 +18,8 @@ wiki_page = "Mithril_dragon"
 [npc]
 main = "ds2_mithril_dragon"
 size = 4
-respawn_ticks = 100
-aggressive = false
+respawn_ticks = 30
+aggressive = true
 
 [stats.normal]
 hitpoints = 254
