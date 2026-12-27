@@ -32,9 +32,10 @@ class PerilousMoonsSearchPlaythroughTest {
     @Test
     fun GameTestState.`perilous moons the talismans lead to the spot, eyatlalli, and jessamine sends for the ritual`() {
         PlaythroughMode.strict = true
+        val state = this
         runPlaythrough(
             playthrough(PERILOUS_MOONS, PerilousMoons::class, TempSpawnsScript::class) {
-                searching()
+                searching(state)
                 // In the antechamber the spot is east and south.
                 heldOp(EARTH, "Locate")
                 expectMessage("The talisman pulls you to the east.")
@@ -52,7 +53,7 @@ class PerilousMoonsSearchPlaythroughTest {
                 expectMessage("The talisman pulls you to the south.")
                 expectState(PerilousMoons.SEARCH)
                 // The spot: Eyatlalli's scene, 18 when she appears, 19 when she leaves.
-                walkTo(SPOT)
+                standAt(SPOT)
                 heldOp(WATER, "Locate", expectDialogue = true)
                 expectState(PerilousMoons.SHAKING)
                 heldOp(EARTH, "Locate")
@@ -68,9 +69,10 @@ class PerilousMoonsSearchPlaythroughTest {
     @Test
     fun GameTestState.`perilous moons the search scene and jessamine's talk closed part-way keep their stage`() {
         PlaythroughMode.strict = true
+        val state = this
         runPlaythrough(
             playthrough(PERILOUS_MOONS, PerilousMoons::class, TempSpawnsScript::class) {
-                searching()
+                searching(state)
                 standAt(SPOT, teleport = true)
                 // Closed on the first page: 18, and Locate plays it again.
                 heldOp(EARTH, "Locate", expectDialogue = true, closeAt = CloseAt.AfterPages(1))
@@ -104,9 +106,10 @@ class PerilousMoonsSearchPlaythroughTest {
     @Test
     fun GameTestState.`perilous moons eyatlalli joins jessamine's scene after she appears`() {
         PlaythroughMode.strict = true
+        val state = this
         runPlaythrough(
             playthrough(PERILOUS_MOONS, PerilousMoons::class, TempSpawnsScript::class) {
-                searching()
+                searching(state)
                 forceState(PerilousMoons.SHAKING)
                 standAt(EYATLALLI.translate(0, -2), teleport = true)
                 talk(EYATLALLI_VIS, at = EYATLALLI)
@@ -119,13 +122,13 @@ class PerilousMoonsSearchPlaythroughTest {
     }
 
     /** 17 with the infused talismans, Attala told (the return var), standing by Jessamine. */
-    private fun PlaythroughBuilder.searching() {
+    private fun PlaythroughBuilder.searching(state: GameTestState) {
         forceState(PerilousMoons.SEARCH)
         for (camp in listOf("pmoon_camp_1", "pmoon_camp_2", "pmoon_camp_3")) setVarbit(camp, 1)
         setVarbit(RETURN_VAR, 1)
         worldNpc("pmoon_jessica_dungeon", JESS)
         worldNpc("pmoon_attala_dungeon", ATTALA)
-        server("the infused talismans") { for (obj in INFUSED) give(it, obj) }
+        server("the infused talismans") { player -> with(state) { for (obj in INFUSED) give(player, obj) } }
         standAt(JESS.translate(0, -2), teleport = true)
     }
 

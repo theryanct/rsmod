@@ -37,6 +37,16 @@ api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_(hybrid|at
 -	-	BlueMoonRouteTest	the way from the Neypotzli antechamber into the Blue Moon's chamber and out, a real kill on the glyph and the Lunar Chest's claim, in the world with every script; what it names leads to it
 -	-	EclipseMoonRouteTest	the way from the Neypotzli antechamber into the Eclipse Moon's chamber and out, a real kill through both her specials and the Lunar Chest's claim, in the world with every script; what it names leads to it
 -	-	BloodMoonRouteTest	the way from the Neypotzli antechamber into the Blood Moon's chamber and out, a real kill through both her specials and the Lunar Chest, shut and then open, in the world with every script; what it names leads to it
+-	-	PerilousMoonsGatesPlaythroughTest	Perilous Moons at Cam Torum's gates: the start, each player's own Sulphur Nagua by the spring and its kill, and the return to Attala, in the world with every script; what it names leads to it
+-	-	PerilousMoonsRuinsPlaythroughTest	Perilous Moons' chapter 4: the passages into Cam Torum and the ruins, the murals and Jessamine's task, in the world with every script; what it names leads to it
+-	-	PerilousMoonsCampsPlaythroughTest	Perilous Moons' camps: the supplies crate and each camp built, in the world with every script; what it names leads to it
+-	-	PerilousMoonsTalismansPlaythroughTest	Perilous Moons' talismans: Jessamine's inscription, Nahta's enchanting and the blacksmith's infusing, in the world with every script; what it names leads to it
+-	-	PerilousMoonsSearchPlaythroughTest	Perilous Moons' talisman search: Locate to each spot, Eyatlalli and the monolith, in the world with every script; what it names leads to it
+-	-	PerilousMoonsRitualPlaythroughTest	Perilous Moons' ritual items from the camps, handed to Eyatlalli, in the world with every script; what it names leads to it
+-	-	PerilousMoonsFinishPlaythroughTest	Perilous Moons' end: the three Moons subdued, the last talks and the completion, in the world with every script; what it names leads to it
+-	-	PerilousMoonsPassagesPlaythroughTest	Perilous Moons' stage moves and refusals on the Neypotzli passages, in the world with every script; what it names leads to it
+-	-	PerilousMoonsWholeQuestPlaythroughTest	Perilous Moons from 0 to complete in one playthrough, walked, in the world with every script; what it names leads to it
+-	-	TransportPassagesRefuseTest	the passages' refusal with a dialogue on one real row, in the world with every script; what it names leads to it
 -	-	AlchemicalHydraVisitRouteTest	the way down from Mount Karuulm to the Alchemical Hydra, a fight with the arena's own Hydra and back up, in the world with every script; what it names leads to it
 -	-	HydraRouteTest	the way from the Karuulm elevator to the Alchemical Hydra's door, into his chamber and back, in the world with every script; what it names leads to it
 -	-	KaruulmHeatTest	the Karuulm dungeon's heat on a few tiles, with and without the boots, in the world with every script; what it names leads to it

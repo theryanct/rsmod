@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
 import jakarta.inject.Inject
-import java.util.UUID
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -164,7 +163,7 @@ class PerilousMoonsGatesPlaythroughTest {
                     val nagua = waitOwn(scope, player)
                     val other = stageZero(scope)
                     val full = nagua.hitpoints
-                    val windStrike = scope.cacheTypes.components.values.first { it.internalName == WIND_STRIKE }
+                    val windStrike = cacheTypes.components.values.first { it.internalName == WIND_STRIKE }
                     other.inv[0] = InvObj(scope.objTypes.values.first { it.internalName == "airrune" }, RUNES)
                     other.inv[1] = InvObj(scope.objTypes.values.first { it.internalName == "mindrune" }, RUNES)
                     with(scope) {
@@ -376,11 +375,11 @@ class PerilousMoonsGatesPlaythroughTest {
     }
 
     /** A second player next to the nagua at stage 0, with the stats to hit it. */
-    private fun stageZero(scope: GameTestScope): Player = besideAt(scope, 0, OTHER_UUID)
+    private fun GameTestState.stageZero(scope: GameTestScope): Player = besideAt(scope, 0, OTHER_UUID)
 
     /** A second player next to the spring at [stage], with the stats to hit a nagua. */
-    private fun besideAt(scope: GameTestScope, stage: Int, uuid: UUID): Player {
-        val quest = scope.cacheTypes.varbits.values.first { it.internalName == "pmoon_quest" }
+    private fun GameTestState.besideAt(scope: GameTestScope, stage: Int, uuid: Long): Player {
+        val quest = cacheTypes.varbits.values.first { it.internalName == "pmoon_quest" }
         val other = scope.registerPlayer(NAGUA_SPAWN.translate(1, -1), uuid = uuid)
         VarPlayerIntMapSetter.set(other, quest, stage)
         with(scope) {
@@ -428,8 +427,8 @@ class PerilousMoonsGatesPlaythroughTest {
         const val HIT = 10
         const val SWING_TICKS = 12
         const val OTHER_HP = 99
-        val OTHER_UUID: UUID = UUID.fromString("5a1f0e2c-7d3b-4c19-9e64-2b8a0c6d4f31")
-        val SECOND_UUID: UUID = UUID.fromString("0c3e9b7a-21d4-4f6e-8a5b-6d2f1e9c7a40")
+        const val OTHER_UUID = 7_301_000_001L
+        const val SECOND_UUID = 7_301_000_002L
 
         /** Attala's tile south: past PerilousMoonsHooks.NAGUA_NEAR from the spring. */
         val FAR = CoordGrid(1435, 3123, 0)
