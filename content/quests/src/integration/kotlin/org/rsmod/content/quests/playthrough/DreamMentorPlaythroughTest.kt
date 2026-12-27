@@ -66,6 +66,7 @@ class DreamMentorPlaythroughTest {
     /** Quick guide: crawl into the cave, talk to the fallen man, feed and talk him back to health. */
     private fun PlaythroughBuilder.restoreCyrisus() {
         standAt(MINE_TILE, teleport = true)
+        expectNear(MINE_TILE, radius = 0, walkable = true)
         locOp("dream_cave_wall_entrance", "Crawl-through", near = DreamMentorHooks.MINE_ENTRANCE, radius = 2)
         expectNear(DreamMentorHooks.CAVE_SIDE, 2)
         talk("dream_cyrisus_unconscious", at = DreamMentorHooks.CYRISUS_AT, scripted = true, options = listOf("Yes."))
@@ -198,7 +199,11 @@ class DreamMentorPlaythroughTest {
     }
 
     private companion object {
-        val MINE_TILE = CoordGrid(2335, 10347, 2)
+        /**
+         * The mine's side of the crack, where the crawl out lands (DreamMentorHooks.MINE_SIDE). It was 2335,10347: north
+         * of the crack (2335,10346, the mine's north wall), inside the wall, a tile with no way out (strict run 52079445491).
+         */
+        val MINE_TILE = DreamMentorHooks.MINE_SIDE
         val JACK = CoordGrid(2099, 3921, 0) // Quest Helper; the cache npc spawn
         val BY_JACK = CoordGrid(2099, 3919, 0)
         val FOODS = listOf("cabbage", "potato", "onion")

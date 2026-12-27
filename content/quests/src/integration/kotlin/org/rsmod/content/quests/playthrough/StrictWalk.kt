@@ -91,6 +91,15 @@ internal fun twinOpenOutcome(reopened: Boolean, said: List<String>, gateWords: L
         else -> TwinOpen.BROKEN
     }
 
+/**
+ * Where a transport row's loc is looked for first, of several the same near its origin: the one nearest [origin],
+ * except for a jump on one level ("Jump-To", "Jump-across", ...) when one of them stands on [origin] itself ([onOrigin]).
+ * That loc is the rock under the player: stepping rocks share one id, and a jump to the rock stood on goes nowhere
+ * (Ghosts Ahoy's rocks jump to the clicked rock: strict run 52079445491, step 51). There the one nearest [dest].
+ */
+internal fun edgeLocAnchor(origin: CoordGrid, dest: CoordGrid, op: String, onOrigin: Boolean): CoordGrid =
+    if (onOrigin && origin.level == dest.level && op.trim().lowercase().startsWith("jump")) dest else origin
+
 /** The type [loc] shows [player]: its multiloc form for the player's vars, else its own type. */
 internal fun shownLocType(locTypes: LocTypeList, locInteractions: LocInteractions, player: Player, loc: BoundLocInfo): UnpackedLocType {
     val base = locTypes[loc]
@@ -436,16 +445,21 @@ internal class StrictWalker(
         return Outcome.Moved
     }
 
-    /** The edge's loc in the test world near its origin, with the op slot matching its label. */
+    /**
+     * The edge's loc in the test world near its origin, with the op slot matching its label: of several, the one
+     * nearest [edgeLocAnchor] (a jump row's is the loc jumped to when one stands under the player).
+     */
     private fun edgeLoc(edge: TransportEdge.Loc): Pair<BoundLocInfo, Int>? {
         loadAround(edge.origin, EDGE_RADIUS)
         val want = normalOp(edge.op)
-        val found =
+        val near =
             zonesNear(edge.origin, EDGE_RADIUS)
                 .flatMap { scope.findLocs(it) }
                 .filter { it.coords.level == edge.origin.level && it.coords.chebyshevDistance(edge.origin) <= EDGE_RADIUS }
                 .filter { matchesLoc(it.id, edge.locId) }
-                .sortedBy { it.coords.chebyshevDistance(edge.origin) }
+                .toList()
+        val anchor = edgeLocAnchor(edge.origin, edge.dest, edge.op, onOrigin = near.any { it.coords == edge.origin })
+        val found = near.sortedBy { it.coords.chebyshevDistance(anchor) }
         for (loc in found) {
             val bound = BoundLocInfo(loc, scope.locTypes[loc])
             val slot = shownEdgeSlot(scope.locTypes, deps.locInteractions, player, bound, edge.locId) { normalOp(it) == want }
