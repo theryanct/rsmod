@@ -2,13 +2,19 @@ package org.rsmod.content.quests.perilousmoon
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.TWILIGHTS_PROMISE
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.game.type.varbit.VarBitType
@@ -19,10 +25,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * say it:
  * - `hook:pm_meets`: the quest's requirements (the spec's `[requirements]`), for the gates talk's two branches;
  * - `hook:moons_subdued`: all three Moons subdued, each by its dead varbit (set by the Moons' script at her kill,
- *   cleared at the Lunar Chest) or by a kill count of hers, so kills from before the quest count too.
+ *   cleared at the Lunar Chest) or by a kill count of hers, so kills from before the quest count too;
+ * - the quest's Sulphur Nagua is only for players at stage 2 ([naguaHit]).
  */
 @Singleton
-class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList) {
+class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList, private val players: PlayerList) {
     /**
      * The spawned bases forward their Talk-to to the child the cache shows (multinpc on pmoon_quest): the gate forms of
      * Attala and Zuma and the builders' plank form have no ops of their own; Eyatlalli's base has its own Talk-to.
@@ -34,6 +41,21 @@ class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList) 
             forwardBase(npcTypes, PmNpcs.zuma_gates, PmNpcs.zuma_vis)
             forwardBase(npcTypes, PmNpcs.builders_plank, PmNpcs.builders_plank_vis)
         }
+        onModifyNpcHit(PmNpcs.quest_nagua) { naguaHit(npc, hit) }
+    }
+
+    /**
+     * The quest's Sulphur Nagua shows (multinpc on pmoon_quest) only at stage 2; the base the server falls back to for
+     * everyone else has Attack. Its hit rule makes it theirs alone: a hit from a player not at stage 2 lands 0, whatever
+     * dealt it (melee, ranged, a spell or autocast, a cannon, a multi-target attack), and the retaliation that swing
+     * queued is dropped (it is not aggressive). Npcs' hits are left alone.
+     */
+    private fun naguaHit(npc: Npc, hit: HitBuilder) {
+        if (!hit.isFromPlayer) return
+        val striker = hit.sourceSlot?.let { players[it] } ?: return
+        if (striker.questState(PerilousMoons.PERILOUS_MOONS) == PerilousMoons.STARTED) return
+        hit.damage = 0
+        npc.clearQueue(queues.com_retaliate_player)
     }
 
     fun hooks(): QuestSpecHooks =

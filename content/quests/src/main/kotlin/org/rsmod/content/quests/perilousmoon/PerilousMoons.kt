@@ -97,6 +97,7 @@ internal object PmNpcs : NpcReferences() {
     val zuma_vis = find("pmoon_zuma_vis")
     val builders_plank = find("pmoon_digsite_workers_plank")
     val builders_plank_vis = find("pmoon_digsite_workers_plank_vis")
+    val quest_nagua = find("pmoon_quest_nagua")
 }
 
 internal object PmVarBits : VarBitReferences() {
