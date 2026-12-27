@@ -48,18 +48,22 @@ class Ds2CryptLaddersTest {
                 give("torch_lit")
                 standAt(Ds2Crypt.CRYPT_TOP, teleport = true)
                 server("every loc of the crypt, each level") { _ -> dump(checkNotNull(world)) }
+                // Every leg runs: a bad landing is noted and the next leg starts beside its ladder, so one round
+                // prints every landing (down and back up) and not one per round.
+                val bad = mutableListOf<String>()
                 for (leg in LEGS) {
                     server("before ${leg.ladder}: stand where it is walked to") { player -> toBeside(checkNotNull(world), real, player, leg.ladder, leg.near) }
-                    locOp(leg.ladder, "Climb-down", near = leg.near, radius = SEARCH)
-                    server("${leg.ladder}'s landing walks on to ${leg.nextWhat}") { player -> walksOn(checkNotNull(world), real, player, leg) }
+                    locOp(leg.ladder, leg.op, near = leg.near, radius = SEARCH)
+                    server("${leg.ladder}'s ${leg.op} landing walks on to ${leg.nextWhat}") { player -> walksOn(checkNotNull(world), real, player, leg)?.let { bad += it } }
                 }
+                server("every crypt ladder lands where a player walks on") { _ -> check(bad.isEmpty()) { bad.joinToString("\n") } }
             }
         ) {
             world = this
         }
     }
 
-    private class Leg(val ladder: String, val near: CoordGrid, val next: String, val nextNear: CoordGrid, val nextWhat: String)
+    private class Leg(val ladder: String, val op: String, val near: CoordGrid, val next: String, val nextNear: CoordGrid, val nextWhat: String)
 
     /** The [name] loc nearest [near] on its level, within [SEARCH]. */
     private fun find(scope: GameTestScope, name: String, near: CoordGrid): LocInfo =
@@ -103,7 +107,8 @@ class Ds2CryptLaddersTest {
         scope.advance()
     }
 
-    private fun walksOn(scope: GameTestScope, real: CollisionFlagMap, player: Player, leg: Leg) {
+    /** Null when [leg]'s landing walks on, else what failed. */
+    private fun walksOn(scope: GameTestScope, real: CollisionFlagMap, player: Player, leg: Leg): String? {
         val landing = player.coords
         val next = find(scope, leg.next, leg.nextNear)
         val targets = around(scope, next)
@@ -112,7 +117,7 @@ class Ds2CryptLaddersTest {
         val good = (-4..4).flatMap { dx -> (-4..4).map { dz -> landing.translate(dx, dz) } }
             .filter { t -> targets.any { routes(real, t, it) } }
         println("DS2-CRYPT ${leg.ladder} landed $landing; ${leg.next} at ${next.coords}; reaches=$reaches; tiles within 4 that walk on: $good")
-        check(reaches.isNotEmpty()) { "${leg.ladder} landed on $landing: no way on foot to ${leg.nextWhat} (${next.coords}); tiles that would: $good" }
+        return if (reaches.isNotEmpty()) null else "${leg.ladder} ${leg.op} landed on $landing: no way on foot to ${leg.nextWhat} (${next.coords}); tiles that would: $good"
     }
 
     private fun dump(scope: GameTestScope) {
@@ -130,11 +135,17 @@ class Ds2CryptLaddersTest {
 
     private companion object {
         const val SEARCH = 30
-        /** Ds2Chapters.cryptDown's tiles: the ladder down from the top floor (3), the next (2), Camorra's doors (1). */
+        /**
+         * Ds2Chapters.cryptDown's tiles: the ladder down from the top floor (3), the next (2), Camorra's doors (1); then
+         * back up as a player leaves, by each ladder's paired loc (ds2_tomb_ladder under _top, _right under _top_right)
+         * to the crypt's exit ladder. The up legs' nears are the down ladders' tiles a level lower (the pair stands there).
+         */
         val LEGS =
             listOf(
-                Leg("ds2_tomb_ladder_top_right", CoordGrid(1524, 9967, 3), "ds2_tomb_ladder_top", CoordGrid(1528, 9950, 2), "the next ladder down"),
-                Leg("ds2_tomb_ladder_top", CoordGrid(1528, 9950, 2), "ds2_tomb_door_camorra_l", CoordGrid(1504, 9944, 1), "Camorra's doors"),
+                Leg("ds2_tomb_ladder_top_right", "Climb-down", CoordGrid(1524, 9967, 3), "ds2_tomb_ladder_top", CoordGrid(1528, 9950, 2), "the next ladder down"),
+                Leg("ds2_tomb_ladder_top", "Climb-down", CoordGrid(1528, 9950, 2), "ds2_tomb_door_camorra_l", CoordGrid(1504, 9944, 1), "Camorra's doors"),
+                Leg("ds2_tomb_ladder", "Climb-up", CoordGrid(1528, 9950, 1), "ds2_tomb_ladder_right", CoordGrid(1524, 9967, 2), "the next ladder up"),
+                Leg("ds2_tomb_ladder_right", "Climb-up", CoordGrid(1524, 9967, 2), "ds2_tomb_exit", DragonSlayerIIPlaythroughTest.CRYPT_EXIT, "the crypt's exit ladder"),
             )
         val CRYPT_SW = CoordGrid(1464, 9920, 0)
         val CRYPT_NE = CoordGrid(1544, 9984, 0)
