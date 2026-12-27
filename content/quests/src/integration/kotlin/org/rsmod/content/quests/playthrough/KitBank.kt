@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import org.rsmod.api.config.refs.interfaces
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -73,8 +74,12 @@ internal class KitBank(
             check(bank.indices.all { bank[it] == null }) { "the bank isn't a new account's: it holds something already" }
             for ((slot, entry) in stock.withIndex()) {
                 val (name, count) = entry
-                bank[slot] = InvObj(world().objTypes.types.getValue(PlaythroughNames.obj(name)), count)
+                val type = world().objTypes.types.getValue(PlaythroughNames.obj(name))
+                bank[slot] = InvObj(type, count)
                 println("granted (bank slot $slot): $count x $name")
+                // An account that owns an untradeable from the collection log has it logged (the login's own sync,
+                // CollectionLogScript.syncOwned, logs it otherwise, and a later relog would read that as a change).
+                if (!type.stockmarket) world().eventBus.publish(CollectionLogObtained(player, type.id, count))
             }
         }
     }
