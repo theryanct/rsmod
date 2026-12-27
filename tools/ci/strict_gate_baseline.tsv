@@ -76,7 +76,7 @@ InSearchOfTheMyreque	in search of the myreque playthrough	PASS	98	98	-	-
 JunglePotion	jungle potion playthrough	PASS	40	40	-	-
 KnightsSword	knights sword playthrough	PASS	29	29	-	-
 LearningTheRopes	learning the ropes playthrough	PASS	7	7	-	-
-LegendsQuest	legends quest - start to finish	FAIL	118	223	NO_ROUTE	use opal on lg_gemplacerock
+LegendsQuest	legends quest - start to finish	PASS	276	276	-	-
 LostCity	lost city playthrough	PASS	39	39	-	-
 LostLover	lost lover playthrough	PASS	8	8	-	-
 LostTribe	lost tribe playthrough	FAIL	23	41	NO_ROUTE	Talk-to lost_tribe_mistag

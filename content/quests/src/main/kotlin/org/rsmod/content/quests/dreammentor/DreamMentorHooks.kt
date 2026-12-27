@@ -613,21 +613,20 @@ constructor(
         val cyrisus = startFight(attack = seen)
         if (!seen) {
             set(DreamVarbits.cutscene_seen, 1)
-            // His own hunt (aggressive_npcs.tsv) could find the player while the scene's lines wait for their clicks, and
-            // his far attack ("shot") reaches the entry. It is held at 0 for the scene; his own range comes back, then his
-            // attack, once it ends (a cut scene too: the finally). The hit the scene test saw came after the scene, under the
-            // player's "Yes, let's go!" that the option used to show last (now entered by the rule's then).
+            // No hold on his hunt for the scene: it can't reach the player. His hunt (aggressive_npcs.tsv, constant_melee)
+            // has his type's range, 5 (the server-only opcode isn't in the cache: the engine default), counted from his SW
+            // tile. He wanders at most 5 from FEAR_POST (z 5150), so never north of z 5155, and the player stands at the
+            // entry (z 5163) through the scene: 8 tiles at the least. A step away is a click, which ends the scene (the
+            // finally). The exact scene test, with his live hunt, goes red if that ever changes. The hit it once saw came
+            // after the scene, under the player's "Yes, let's go!" that the option used to show last (now the rule's then).
             val fear = spawns.active(player, FEAR_KEY)
-            val huntRange = fear?.huntRange
-            fear?.setHunt(0)
             try {
                 runQuestSection(cyrisus, dialogue, "Cyrisus' Courage", speakers = mapOf("Cyrisus" to battleForm()))
             } finally {
                 // A scene cut short (a walk click, a close) ends the script here too: his hunt alone doesn't start him
-                // (probe 52167564551: his range back, no attack in 12 ticks), so his attack starts here either way. Gone
-                // at a logout (TempSpawns), he is not found and nothing starts. Only the same live spawn, at a player still
-                // in the world, in the arena and alive: a logout, a death or the lectern's Leave starts nothing.
-                if (fear != null && huntRange != null) fear.setHunt(huntRange)
+                // (probe 52167564551: no attack in 12 ticks), so his attack starts here either way. Gone at a logout
+                // (TempSpawns), he is not found and nothing starts. Only the same live spawn, at a player still in the
+                // world, in the arena and alive: a logout, a death or the lectern's Leave starts nothing.
                 val still = spawns.active(player, FEAR_KEY)
                 if (still != null && still === fear && still.isSlotAssigned && player.isSlotAssigned && inArena(player.coords) && player.hitpoints > 0) {
                     still.opPlayer2(player, aiInteractions)

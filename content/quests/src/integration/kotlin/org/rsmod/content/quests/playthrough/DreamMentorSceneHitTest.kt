@@ -147,11 +147,12 @@ class DreamMentorSceneHitTest {
     /**
      * The scene cut short: the dialogue is closed mid-scene (the client's close, the same cancel a walk click makes:
      * MoveGameClickHandler -> clearPendingAction -> ifClose -> cancelActiveCoroutine). The script ends with a
-     * CancellationException; enterDream's `finally` must still give his own hunt range back and start his attack
-     * (probe 52167564551: before the attack moved into the finally, a cut scene left him standing).
+     * CancellationException; enterDream's `finally` must still start his attack (probe 52167564551: before the attack
+     * moved into the finally, a cut scene left him standing; his hunt doesn't reach the entry). His live hunt stays his
+     * own throughout: nothing holds it for the scene.
      */
     @Test
-    fun GameTestState.`a scene cut short gives the inadequacy his hunt back and he attacks`() {
+    fun GameTestState.`a scene cut short still has the inadequacy attack`() {
         val during = ArrayList<String>()
         val after = ArrayList<String>()
         runPlaythrough(
@@ -190,7 +191,7 @@ class DreamMentorSceneHitTest {
                 // below; too late: the runner fails the step (the dialogue ended before the close).
                 talkAndClose("dream_cyrisus_outsidebraziermulti", closeAfter = CUT_AT, at = DreamMentorHooks.BY_BRAZIER, scripted = true, options = listOf("Yes, let's go!"))
                 expectVarbit("dream_cutscene_seen", 1)
-                server("the scene was cut short in the dream, and his own hunt range is back") { player ->
+                server("the scene was cut short in the dream, and his own hunt range is live") { player ->
                     check(player.coords.level == DreamMentorHooks.ARENA_ENTRY.level && player.coords.chebyshevDistance(DreamMentorHooks.ARENA_ENTRY) <= 2) {
                         "not in the dream: ${player.coords}"
                     }
@@ -199,13 +200,84 @@ class DreamMentorSceneHitTest {
                     val fear = FearFinderScript.find(DreamMentorHooks.FEAR_POST)
                     val own = NpcHuntRules.huntRange(fear.type.id, fear.type.huntRange)
                     check(own > 0) { "dream_inadequacy has no hunt range of his own ($own): this test proves nothing" }
-                    check(fear.huntRange == own) { "his hunt range is ${fear.huntRange}, not his own $own: the scene's hold was never given back" }
+                    check(fear.huntRange == own) { "his hunt range is ${fear.huntRange}, not his own $own: something holds his hunt" }
                 }
                 idle(AFTER_TICKS)
                 server("he attacks after the cut") { _ ->
                     check(during.isEmpty()) { "hits queued during the scene: $during" }
                     check(after.isNotEmpty()) { "no hit queued on the player in $AFTER_TICKS ticks after the cut: a cut scene leaves him standing" }
                 }
+            }
+        )
+    }
+
+    /**
+     * Re-entry, what every player does who leaves (or dies in) the dream: in once (the scene plays), out by the lectern's
+     * Leave ("You'll have to fight from the beginning."), back in through Cyrisus by the lit brazier ("Re-entering the
+     * dream after leaving": no potion used again, the rule's then enters after the player's "Yes, let's go!"). No scene
+     * the second time; he attacks at once, with no line open, and the player kills him.
+     */
+    @Test
+    fun GameTestState.`after leaving by the lectern the player gets back in and fights the inadequacy`() {
+        val during = ArrayList<String>()
+        val after = ArrayList<String>()
+        runPlaythrough(
+            playthrough(
+                DREAM_MENTOR,
+                DreamMentor::class,
+                TempSpawnsScript::class,
+                NpcHitScript::class,
+                PlayerHitScript::class,
+                NpcDeathScript::class,
+                FearFinderScript::class,
+            ) {
+                combat = true
+                completeOtherQuest(LUNAR_DIPLOMACY)
+                give("lunar_seal_of_passage")
+                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
+                give("abyssal_whip")
+                wear("abyssal_whip")
+                setVarp("option_nodef", 1)
+                forceState(DreamMentorHooks.POTION)
+                give("dream_vial_full")
+                give("tinderbox")
+                standAt(BY_BRAZIER_TILE, teleport = true)
+                relog()
+                // As in the tests above: the runner's mid-sequence relog puts the brazier out after the first light.
+                useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
+                useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
+                expectVarbit("lunar_brazier_lit", 1)
+                talk("dream_cyrisus_outsidebraziermulti", at = DreamMentorHooks.BY_BRAZIER, scripted = true, options = listOf("Yes, let's go!"))
+                expectNear(DreamMentorHooks.ARENA_ENTRY, 2)
+                expectVarbit("dream_cutscene_seen", 1)
+                expectNotCarrying("dream_vial_full")
+                // Out by the lectern, just north of the entry.
+                locOp("dream_plinth", "Leave", near = LECTERN, radius = 2, expectDialogue = true, options = listOf("Leave"))
+                expectNear(DreamMentorHooks.BY_BRAZIER, 2)
+                server("his spawn is gone after leaving") { _ ->
+                    check(FearFinderScript.findOrNull(DreamMentorHooks.FEAR_POST) == null) { "the Inadequacy stayed in the dream after Leave" }
+                }
+                expectState(DreamMentorHooks.POTION)
+                // The re-entry rule needs it lit. The runner's mid-relog comes right after Leave and puts it out
+                // (probe 52170682376), so light it again, as the quest asks of a player who finds it out.
+                useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
+                expectVarbit("lunar_brazier_lit", 1)
+                server("record every hit queued on the player, and whether a line is open") { player ->
+                    previous = CombatHooks.listener
+                    val listener =
+                        hitsOn(player, previous) { line, waiting -> if (waiting) during += line else after += line }
+                    installed = listener
+                    CombatHooks.listener = listener
+                }
+                talk("dream_cyrisus_outsidebraziermulti", at = DreamMentorHooks.BY_BRAZIER, scripted = true, options = listOf("Yes, let's go!"))
+                expectNear(DreamMentorHooks.ARENA_ENTRY, 2)
+                idle(AFTER_TICKS)
+                server("he attacks at once on re-entry, with no line open") { _ ->
+                    check(during.isEmpty()) { "hits queued while a line was open: $during" }
+                    check(after.isNotEmpty()) { "no hit queued on the player in $AFTER_TICKS ticks after re-entering" }
+                }
+                killSpawned(FEAR, near = DreamMentorHooks.FEAR_POST, radius = FEAR_RADIUS)
+                expectState(DreamMentorHooks.POTION)
             }
         )
     }
@@ -228,8 +300,9 @@ class DreamMentorSceneHitTest {
             @Volatile private var finder: ((CoordGrid) -> Npc?)? = null
             @Volatile var liveHunt: Int? = null
 
-            fun find(near: CoordGrid): Npc =
-                (finder ?: error("FearFinderScript not loaded"))(near) ?: error("no $FEAR within $FEAR_RADIUS of $near")
+            fun find(near: CoordGrid): Npc = findOrNull(near) ?: error("no $FEAR within $FEAR_RADIUS of $near")
+
+            fun findOrNull(near: CoordGrid): Npc? = (finder ?: error("FearFinderScript not loaded"))(near)
         }
     }
 
@@ -268,6 +341,9 @@ class DreamMentorSceneHitTest {
 
         val BRAZIER = CoordGrid(2072, 3911, 0)
         val BY_BRAZIER_TILE = CoordGrid(2072, 3909, 0)
+
+        /** The dream's lectern (DreamMentorHooks.ARENA_ENTRY: "just south of the lectern (1824,5166)"). */
+        val LECTERN = CoordGrid(1824, 5166, 2)
 
         /** Ticks after the scene to see his first attack (his attack speed is 4 ticks, Wiki). */
         const val AFTER_TICKS = 12
