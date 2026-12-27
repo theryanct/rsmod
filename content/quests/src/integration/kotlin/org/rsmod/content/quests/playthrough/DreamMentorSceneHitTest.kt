@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import jakarta.inject.Inject
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -12,16 +13,23 @@ import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.dreammentor.DreamMentorHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy.Companion.LUNAR_DIPLOMACY
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * The first entry's scene ("Cyrisus' Courage", 20 lines) is safe, exactly: with the real hit scripts loaded, no hit is
@@ -39,6 +47,8 @@ class DreamMentorSceneHitTest {
     fun restore() {
         if (installed != null && CombatHooks.listener === installed) CombatHooks.listener = previous
         installed = null
+        FearFinderScript.liveHunt?.let { NpcHuntRules.clearHunt(it) }
+        FearFinderScript.liveHunt = null
     }
 
     @Test
@@ -48,7 +58,7 @@ class DreamMentorSceneHitTest {
         val firstHp = intArrayOf(-1)
         val specials = ArrayList<String>()
         runPlaythrough(
-            playthrough(DREAM_MENTOR, DreamMentor::class, TempSpawnsScript::class, NpcHitScript::class, PlayerHitScript::class, NpcDeathScript::class) {
+            playthrough(DREAM_MENTOR, DreamMentor::class, TempSpawnsScript::class, NpcHitScript::class, PlayerHitScript::class, NpcDeathScript::class, FearFinderScript::class) {
                 // The npc combat scripts: his attack is the engine's npc combat (as in the live server).
                 combat = true
                 completeOtherQuest(LUNAR_DIPLOMACY)
@@ -134,7 +144,128 @@ class DreamMentorSceneHitTest {
         )
     }
 
+    /**
+     * The scene cut short: the dialogue is closed mid-scene (the client's close, the same cancel a walk click makes:
+     * MoveGameClickHandler -> clearPendingAction -> ifClose -> cancelActiveCoroutine). The script ends with a
+     * CancellationException; enterDream's `finally` must still give his own hunt range back and start his attack
+     * (probe 52167564551: before the attack moved into the finally, a cut scene left him standing).
+     */
+    @Test
+    fun GameTestState.`a scene cut short gives the inadequacy his hunt back and he attacks`() {
+        val during = ArrayList<String>()
+        val after = ArrayList<String>()
+        runPlaythrough(
+            playthrough(
+                DREAM_MENTOR,
+                DreamMentor::class,
+                TempSpawnsScript::class,
+                NpcHitScript::class,
+                PlayerHitScript::class,
+                NpcDeathScript::class,
+                FearFinderScript::class,
+            ) {
+                combat = true
+                completeOtherQuest(LUNAR_DIPLOMACY)
+                give("lunar_seal_of_passage")
+                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
+                setVarp("option_nodef", 1)
+                forceState(DreamMentorHooks.POTION)
+                give("dream_vial_full")
+                give("tinderbox")
+                standAt(BY_BRAZIER_TILE, teleport = true)
+                relog()
+                // As in the test above: the runner's mid-sequence relog puts the brazier out after the first light.
+                useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
+                useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
+                expectVarbit("lunar_brazier_lit", 1)
+                server("record every hit queued on the player, and whether a line of the scene is open") { player ->
+                    previous = CombatHooks.listener
+                    val listener =
+                        hitsOn(player, previous) { line, waiting -> if (waiting) during += line else after += line }
+                    installed = listener
+                    CombatHooks.listener = listener
+                }
+                // About 5 pages come before the scene (two lines, the warning box, the choice and its line) and the scene
+                // has 20, so the close at page CUT_AT falls inside it with room either side. Too early: "not in the dream"
+                // below; too late: the runner fails the step (the dialogue ended before the close).
+                talkAndClose("dream_cyrisus_outsidebraziermulti", closeAfter = CUT_AT, at = DreamMentorHooks.BY_BRAZIER, scripted = true, options = listOf("Yes, let's go!"))
+                expectVarbit("dream_cutscene_seen", 1)
+                server("the scene was cut short in the dream, and his own hunt range is back") { player ->
+                    check(player.coords.level == DreamMentorHooks.ARENA_ENTRY.level && player.coords.chebyshevDistance(DreamMentorHooks.ARENA_ENTRY) <= 2) {
+                        "not in the dream: ${player.coords}"
+                    }
+                    check(player.activeCoroutine?.isAwaiting(ResumePauseButtonInput::class) != true) { "a line of the scene is still open" }
+                    check(during.isEmpty()) { "hits queued during the scene: $during" }
+                    val fear = FearFinderScript.find(DreamMentorHooks.FEAR_POST)
+                    val own = NpcHuntRules.huntRange(fear.type.id, fear.type.huntRange)
+                    check(own > 0) { "dream_inadequacy has no hunt range of his own ($own): this test proves nothing" }
+                    check(fear.huntRange == own) { "his hunt range is ${fear.huntRange}, not his own $own: the scene's hold was never given back" }
+                }
+                idle(AFTER_TICKS)
+                server("he attacks after the cut") { _ ->
+                    check(during.isEmpty()) { "hits queued during the scene: $during" }
+                    check(after.isNotEmpty()) { "no hit queued on the player in $AFTER_TICKS ticks after the cut: a cut scene leaves him standing" }
+                }
+            }
+        )
+    }
+
+    /**
+     * Test-only. Gives him his live hunt: WikiAggression (world-spawns, loaded on live and in strict, not in focused)
+     * applies his aggressive_npcs.tsv row, here through its own code for his type only; [restore] clears it, as
+     * NpcHuntRules is one table for the JVM. And finds the player's Inadequacy (a TempSpawns npc) in the npc list.
+     */
+    class FearFinderScript @Inject constructor(private val npcList: NpcList, private val npcTypes: NpcTypeList) : PluginScript() {
+        override fun ScriptContext.startup() {
+            val type = npcTypes.values.first { it.internalName == FEAR }
+            val (applied, _) = WikiAggression.apply(listOf(type))
+            check(applied == 1) { "$FEAR got no live hunt from WikiAggression" }
+            liveHunt = type.id
+            finder = { near -> npcList.firstOrNull { it.type.internalName == FEAR && it.coords.chebyshevDistance(near) <= FEAR_RADIUS } }
+        }
+
+        companion object {
+            @Volatile private var finder: ((CoordGrid) -> Npc?)? = null
+            @Volatile var liveHunt: Int? = null
+
+            fun find(near: CoordGrid): Npc =
+                (finder ?: error("FearFinderScript not loaded"))(near) ?: error("no $FEAR within $FEAR_RADIUS of $near")
+        }
+    }
+
+    private fun hitsOn(player: Player, previous: CombatListener?, record: (String, Boolean) -> Unit): CombatListener =
+        object : CombatListener {
+            override fun hitQueued(target: PathingEntity, hit: org.rsmod.game.hit.Hit, delay: Int) {
+                previous?.hitQueued(target, hit, delay)
+                if (target !== player) return
+                val waiting = player.activeCoroutine?.isAwaiting(ResumePauseButtonInput::class) == true
+                record("damage ${hit.damage} delay $delay type ${hit.type} tick ${player.currentMapClock} line waiting $waiting", waiting)
+            }
+
+            override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {
+                previous?.accuracy(source, target, style, success)
+            }
+
+            override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
+                previous?.maxHit(source, target, style, max)
+            }
+
+            override fun attackDelay(player: Player, cycles: Int) {
+                previous?.attackDelay(player, cycles)
+            }
+
+            override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
+                previous?.special(source, name, trigger)
+            }
+        }
+
     private companion object {
+        const val FEAR = "dream_inadequacy"
+        const val FEAR_RADIUS = 16
+
+        /** The page the cut-short test closes the dialogue at: inside the 20-line scene (see the test). */
+        const val CUT_AT = 12
+
         val BRAZIER = CoordGrid(2072, 3911, 0)
         val BY_BRAZIER_TILE = CoordGrid(2072, 3909, 0)
 

@@ -10,10 +10,12 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.inv.HeldOpScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.bigchompy.BigChompy
@@ -307,7 +309,7 @@ class FightWatchTest {
                             give("rune_scimitar")
                             wear("rune_scimitar")
                             standAt(IMP_SPAWN, teleport = true)
-                            server("a greater demon with $SHORT_LIFE ticks to live and too much health to kill in them") { player ->
+                            server("a greater demon taken away after $SHORT_LIFE ticks, with too much health to kill in them") { player ->
                                 ShortLivedSpawnScript.spawn(player.coords.translateX(1))
                             }
                             fightToDeath(SHORT_LIVED, CombatStats.END_GAME, at = IMP_SPAWN, maxTicks = 200, spawned = true)
@@ -319,21 +321,35 @@ class FightWatchTest {
         assertTrue("$SHORT_LIVED left after" in said && "not killed" in said, said)
     }
 
-    /** Spawns [SHORT_LIVED] with [SHORT_LIFE] ticks to live and [SHORT_LIVED_HP] health. */
+    /**
+     * Spawns [SHORT_LIVED] with [SHORT_LIVED_HP] health and takes him away [SHORT_LIFE] ticks later, mid-fight, as a quest
+     * script despawns its temp npc (TempSpawns on a re-talk). Not by a lifetime: NpcRepository keeps an npc that is hurt
+     * and fighting past it (isMidFight; focused 52166845935: still fought after 200 ticks).
+     */
     class ShortLivedSpawnScript
     @Inject
     constructor(private val npcTypes: NpcTypeList, private val npcRepo: NpcRepository) : PluginScript() {
         override fun ScriptContext.startup() {
             spawner = { at ->
                 val npc = Npc(npcTypes.values.first { it.internalName == SHORT_LIVED }, at)
-                npcRepo.add(npc, SHORT_LIFE)
+                npcRepo.add(npc, Int.MAX_VALUE)
                 npc.baseHitpointsLvl = SHORT_LIVED_HP
                 npc.hitpoints = SHORT_LIVED_HP
+                spawned = npc
+                ticksLeft = SHORT_LIFE
+            }
+            onEvent<GameLifecycle.LateCycle> {
+                val npc = spawned ?: return@onEvent
+                if (--ticksLeft > 0) return@onEvent
+                spawned = null
+                if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
             }
         }
 
         companion object {
             @Volatile private var spawner: ((CoordGrid) -> Unit)? = null
+            @Volatile private var spawned: Npc? = null
+            @Volatile private var ticksLeft = 0
 
             fun spawn(at: CoordGrid) = (spawner ?: error("ShortLivedSpawnScript not loaded"))(at)
         }

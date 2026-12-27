@@ -14,7 +14,7 @@ quest_points = 2
 scroll_obj = "dream_lantern"
 dialogue = "dream_mentor"
 qh = "dreammentor"
-hooks = ["dream_inspect", "dream_spirit", "dream_gear", "dream_jack_bank", "dream_jack_cyrisus", "dream_jack_after", "dream_vial", "dream_enter", "dream_combat85", "dream_ds2_potion"]
+hooks = ["dream_inspect", "dream_spirit", "dream_gear", "dream_jack_bank", "dream_jack_cyrisus", "dream_jack_after", "dream_vial", "dream_enter_chosen", "dream_enter_declined", "dream_enter", "dream_combat85", "dream_ds2_potion"]
 
 # Kotlin-side state changes, for the grader's progression walk (devops' format: "A->B" edges).
 # Feeding / talking advance 4 -> 10 -> 12 -> 14 -> 16 -> 18 at the health/spirit marks
@@ -127,6 +127,8 @@ section = "Talking to Cyrisus next to the Oneiromancer first"
 [[talk.rules]]
 when = ["state=24", "flag:dream_cutscene_seen", "flag:lunar_brazier_lit"]
 section = "Re-entering the dream after leaving"
+# The choice only marks; the dream starts once the chat is over, after the player's "Yes, let's go!" (its "above").
+then = ["hook:dream_enter"]
 
 [[talk.rules]]
 when = ["state=24", "flag:dream_cutscene_seen"]
@@ -135,6 +137,9 @@ section = "Trying to re-enter with the brazier unlit"
 [[talk.rules]]
 when = ["state>=22", "state<=24"]
 section = "Talking to Cyrisus next to the brazier"
+# As above: entered after the player's line, not under it (DreamMentorSceneHitTest: the line opened in the dream after
+# the whole scene, and he shot while it waited; focused 52166845935).
+then = ["hook:dream_enter"]
 
 [[talk.rules]]
 when = ["state=26"]
@@ -148,7 +153,9 @@ section = "Talking to Cyrisus after conquering his fears"
 
 [talk.options]
 "Yes." = ["set_state:2"]
-"Yes, let's go!" = ["hook:dream_enter"]
+# Marked here, entered by the rule's then (Dragon Slayer II's map_chosen / map_if_chosen).
+"Yes, let's go!" = ["hook:dream_enter_chosen"]
+"Not yet." = ["hook:dream_enter_declined"]
 
 # 'Bird's-Eye' Jack in the Lunar Isle bank (Quest Helper 2099,3921): his menu, then hook:dream_jack_after
 # hands over the chest and opens Cyrisus' bank (cache interface dream_armour), or opens the player's bank.
