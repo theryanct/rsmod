@@ -166,7 +166,7 @@ class KitBankTest {
     private companion object {
         /** Untradeable and in the collection log (TzKal-Zuk's page). */
         const val LOGGED_ITEM = "infernal_cape"
-        val LOGGED_STOCK: List<Pair<String, Int>> = listOf(LOGGED_ITEM to 1, "coins" to COINS)
+        val LOGGED_STOCK: List<Pair<String, Int>> = listOf(LOGGED_ITEM to 2, "coins" to COINS)
         /** Seers' Village bank (Quest Helper's zone 2721-2730 x 3490-3495), inside it. */
         val SEERS_BANK = CoordGrid(2725, 3492, 0)
         /** Its booths. */
