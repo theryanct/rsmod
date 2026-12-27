@@ -172,7 +172,10 @@ internal class RealFight(
                     neverAttacked = watch.hits.isEmpty()
                 }
             }
-        check(harmless || !neverAttacked) { "${npc.type.internalName} never attacked: $result\n${story()}" }
+        check(harmless || !neverAttacked) {
+            "${npc.type.internalName} never attacked: $result; he ended at ${npc.coords} (spawned at ${npc.spawnCoords}), the player at " +
+                "${player.coords}\n${story()}"
+        }
         return hurt
     }
 

@@ -68,7 +68,8 @@ internal object Ds2Picks {
      * must be open.
      */
     fun PlaythroughBuilder.fossilMap(world: () -> GameTestScope, mapLocs: LocRegistry?) {
-        server("the fossil map: random pick, clicks inside this step") { _ ->
+        // keepModal: the puzzle is the open modal, and a server step closes an idle one first.
+        server("the fossil map: random pick, clicks inside this step", keepModal = true) { _ ->
             val pick = PickClicks(world(), "the fossil map", mapLocs, PlaythroughTypes.deps)
             fun piece(slot: Int) = pick.varbit("ds2_map_piece_${Ds2FossilMap.slotName(slot)}")
             fun angle(slot: Int) = pick.varbit("ds2_map_angle_${Ds2FossilMap.slotName(slot)}")

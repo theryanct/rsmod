@@ -25,6 +25,7 @@ import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.plaguecity.PlagueCity
 import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.ALEC
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.DALLAS_LAIR
@@ -36,6 +37,7 @@ import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Compan
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.requirements
 import org.rsmod.content.quests.playthrough.Ds2Chapters.BOAT_KIT
 import org.rsmod.content.quests.playthrough.Ds2Chapters.ROBERT_FOOD
+import org.rsmod.content.quests.playthrough.Ds2Chapters.SPAWN_WEAPON
 import org.rsmod.content.quests.playthrough.Ds2Chapters.alecStarts
 import org.rsmod.content.quests.playthrough.Ds2Chapters.boatsToLunarIsle
 import org.rsmod.content.quests.playthrough.Ds2Chapters.bobAtCatherby
@@ -239,6 +241,12 @@ class Ds2WholeQuestPlaythroughTest {
         /** The account at the start: the whole requirement tree complete, the requirement skills, end-game combat. */
         fun PlaythroughBuilder.account() {
             for (quest in PREREQUISITES) completeOtherQuest(quest)
+            // Plague City's end state as a player who read its reward scroll holds it: Ardougne Teleport learned (30).
+            // At 29 with no scroll held or banked, the login takes it as read (PlagueCity.migrateScrollRead).
+            setOtherQuestState(PLAGUE_CITY, PlagueCity.SCROLL_READ)
+            // X Marks the Spot's ending moves Veos out of Lumbridge (XMarksTheSpot.showVeos, at the end and at every login):
+            // the value a player who finished it has, which completeOtherQuest's completion vars (raise-only) can't lower.
+            setVarbit("veos_lumbridge_vis", 0)
             requirements()
             setCombatStats(CombatStats.END_GAME)
         }
@@ -255,8 +263,8 @@ class Ds2WholeQuestPlaythroughTest {
             give("coins", SARIM_FARE)
             give(DIGSITE_PENDANT)
             for ((rune, count) in RUNES) give(rune, count)
-            give("dragon_scimitar")
-            wear("dragon_scimitar")
+            give(SPAWN_WEAPON)
+            wear(SPAWN_WEAPON)
             give(SEAL)
             give(CATSPEAK)
             wear(CATSPEAK)
@@ -345,11 +353,11 @@ class Ds2WholeQuestPlaythroughTest {
                 *RUNES.toTypedArray(),
                 SEAL to 1,
                 CATSPEAK to 1,
-                "dragon_scimitar" to 1,
+                SPAWN_WEAPON to 1,
             )
 
-        /** Left in the bank: the pickaxe and the scimitar have done their part; the seal and amulet wait for chapter 4. */
-        val LEFT_AT_SEERS = listOf("bronze_pickaxe", "dragon_scimitar", SEAL, CATSPEAK)
+        /** Left in the bank: the pickaxe and the whip have done their part; the seal and amulet wait for chapter 4. */
+        val LEFT_AT_SEERS = listOf("bronze_pickaxe", SPAWN_WEAPON, SEAL, CATSPEAK)
 
         /**
          * Into the bank after chapter 3, in pack order (the hammer and saw are stock): the diary in the first plank's slot,

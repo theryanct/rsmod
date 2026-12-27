@@ -44,10 +44,11 @@ internal class PickClicks(
 
     /** One tick, with the movement check. */
     fun tick() {
+        // What the click itself sent (a held op's script runs at once): advance() clears the client before its cycle.
+        collect()
         scope.advance()
         ticks++
-        for (message in scope.client.filterIsInstance<MessageGame>()) heard += message.message
-        scope.client.clearOutgoing()
+        collect()
         val now = player.coords
         val jumped = now.level != last.level || now.chebyshevDistance(last) > STEP
         if (jumped) {
@@ -58,8 +59,14 @@ internal class PickClicks(
         last = now
     }
 
+    private fun collect() {
+        for (message in scope.client.filterIsInstance<MessageGame>()) heard += message.message
+        scope.client.clearOutgoing()
+    }
+
     /** Ticks until [until] holds, at most [max]; false if it never did. */
     private fun waitFor(max: Int, until: () -> Boolean): Boolean {
+        collect()
         repeat(max) {
             if (until()) return true
             tick()

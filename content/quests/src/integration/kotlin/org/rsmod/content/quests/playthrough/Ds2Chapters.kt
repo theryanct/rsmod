@@ -108,8 +108,8 @@ internal object Ds2Chapters {
         // The mural lets the Spawn out of the strange egg, and it strikes first; killed, the mural again.
         if (staged) {
             setCombatStats(CombatStats.END_GAME)
-            give("dragon_scimitar")
-            wear("dragon_scimitar")
+            give(SPAWN_WEAPON)
+            wear(SPAWN_WEAPON)
         }
         locOp("crandor_lab_birthing_pool_mural", "Investigate", near = MURAL)
         expectState(DragonSlayerII.SPAWN)
@@ -397,6 +397,9 @@ internal object Ds2Chapters {
         expectHeard("Could you remind me where those key pieces are?")
         expectState(DragonSlayerII.KEYS)
     }
+
+    /** The Spawn's weapon: a whip, behind no quest (a dragon scimitar wants Monkey Madness I). */
+    const val SPAWN_WEAPON = "abyssal_whip"
 
     /** Robert's food: the chapter's 20. */
     const val ROBERT_FOOD = 20
