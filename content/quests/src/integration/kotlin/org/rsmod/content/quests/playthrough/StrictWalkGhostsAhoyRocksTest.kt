@@ -18,7 +18,7 @@ import org.rsmod.plugin.scripts.PluginScript
  * Ghosts Ahoy's stepping rocks out to the island's chest (strict run 52079445491: step 51 failed TRANSPORT_BROKEN, the
  * walker at 3604,3550 clicked "Jump-To" on the rock under itself, the one nearest the row's origin, and the quest jumps to
  * the clicked rock: nowhere). The walker now clicks the rock jumped to when one stands under it ([edgeLocAnchor]); the
- * quest answers a click on the rock stood on with a line ([GhostsAhoyBook.ON_THIS_ROCK]), not silence.
+ * quest answers a click on the rock stood on with a line ([ON_THIS_ROCK]), not silence.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -58,7 +58,7 @@ class StrictWalkGhostsAhoyRocksTest {
             playthrough(GHOSTS_AHOY, *SCRIPTS) {
                 standAt(FROM, teleport = true)
                 locOp(ROCK, "Jump-To", near = FROM, radius = 0)
-                expectMessage(GhostsAhoyBook.ON_THIS_ROCK)
+                expectMessage(ON_THIS_ROCK)
                 expectNear(FROM, radius = 0)
             }
         )
@@ -67,6 +67,8 @@ class StrictWalkGhostsAhoyRocksTest {
     private companion object {
         val SCRIPTS = arrayOf<KClass<out PluginScript>>(GhostsAhoy::class, GhostsAhoyBook::class)
         const val ROCK = "ahoy_rock_invisible"
+        /** GhostsAhoyBook.ON_THIS_ROCK (its companion is internal to the main source set). */
+        const val ON_THIS_ROCK = "You are already standing on that rock."
         val FROM = CoordGrid(3604, 3550, 0)
         val TO = CoordGrid(3602, 3550, 0)
         /** GhostsAhoyBook.ROCKS_SIDE and GhostsAhoyPlaythroughTest's ISLAND_CHEST_SIDE. */
