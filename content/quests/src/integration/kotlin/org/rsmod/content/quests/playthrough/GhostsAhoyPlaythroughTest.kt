@@ -274,6 +274,10 @@ class GhostsAhoyPlaythroughTest {
         npcOp("ahoy_ghost_villager", "Talk-to", at = VILLAGER, expectDialogue = false)
         // TODO: the villagers' answers are random rolls: set the ten signatures.
         setVarbit("ahoy_signaturecounter", 10)
+        // Necrovarus's temple is outside the town, past the north barrier, and the barriers refuse the bedsheet
+        // (PortPhasmatys "You can't pass the barriers of Port Phasmatys while wearing the bedsheet."; strict run
+        // 52151354035 step 94). The signatures are got, so it comes off.
+        unequip("ahoy_bedsheetgreen")
         talk("ahoy_necrovarus")
         expectCarrying("ahoy_bone_key")
         expectNotCarrying("ahoy_petition")
@@ -283,9 +287,6 @@ class GhostsAhoyPlaythroughTest {
         locOp("ahoy_coffin", "Open", near = TOMB_DOOR, radius = 6)
         locOp("ahoy_coffin_open", "Search", near = TOMB_DOOR, radius = 6)
         expectCarrying("ahoy_robes_of_necrovarus")
-        // The crone lives outside the town, and the barriers refuse the bedsheet (PortPhasmatys "You can't pass the
-        // barriers of Port Phasmatys while wearing the bedsheet.").
-        unequip("ahoy_bedsheetgreen")
     }
 
     /** Using the spell 2-4: Necrovarus commanded, then Velorina's Ectophial. */

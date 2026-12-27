@@ -1142,10 +1142,7 @@ constructor(
         talk(null, section, hooks)
         if (!go) return
         when (outcome) {
-            -1 -> {
-                val dest = CoordGrid(2 * obstacle.coords.x - player.coords.x, 2 * obstacle.coords.z - player.coords.z, 0)
-                telejump(collision.nearestWalkable(dest, 1))
-            }
+            -1 -> telejump(farSide(obstacle.coords, player.coords))
             0 -> {
                 statSub(stats.agility, constant = PATH_AGILITY_DRAIN, percent = 0)
                 hurt(PATH_GRIP_DAMAGE)
@@ -1162,6 +1159,17 @@ constructor(
                 )
             }
         }
+    }
+
+    /**
+     * The crossing's other side: the loc's [PATH_SIDES] tile the player isn't on. It was the player mirrored across the
+     * loc (then the nearest walkable tile), so where the player stood set the landing: rocky_ledge1 and climbrock1 sit
+     * at a corner, where a mirror lands in rock. A loc not in the table keeps the mirror.
+     */
+    private fun ProtectedAccess.farSide(loc: CoordGrid, from: CoordGrid): CoordGrid {
+        val (a, b) =
+            PATH_SIDES[loc] ?: return collision.nearestWalkable(CoordGrid(2 * loc.x - from.x, 2 * loc.z - from.z, loc.level), 1)
+        return if (from.chebyshevDistance(a) <= from.chebyshevDistance(b)) b else a
     }
 
     /* The source cavern (part D3): three warriors, the heart crystal, the shimmering field */
@@ -2105,6 +2113,21 @@ constructor(
         val VIYELDI_LANDING = CoordGrid(2378, 4712, 0)
         /** The cavern floor below the path, among San Tojalon's spawns (Wiki 2393,4713). */
         val VIYELDI_FLOOR = CoordGrid(2392, 4711, 0)
+
+        /**
+         * The six crossings down from the rope (Wiki "Viyeldi caves": "Climb-over several rocky ledges"), each a map loc
+         * (cache map square 37,73) between two walled areas, and the walkable tile beside it on each side: the landing,
+         * the pockets between them, then the cavern floor past viycaves_climbrock3.
+         */
+        val PATH_SIDES: Map<CoordGrid, Pair<CoordGrid, CoordGrid>> =
+            mapOf(
+                CoordGrid(2377, 4717, 0) to (CoordGrid(2378, 4717, 0) to CoordGrid(2376, 4717, 0)), // rocky_ledge
+                CoordGrid(2377, 4728, 0) to (CoordGrid(2377, 4727, 0) to CoordGrid(2378, 4728, 0)), // rocky_ledge1
+                CoordGrid(2382, 4729, 0) to (CoordGrid(2382, 4730, 0) to CoordGrid(2382, 4728, 0)), // rocky_ledge2
+                CoordGrid(2387, 4728, 0) to (CoordGrid(2387, 4727, 0) to CoordGrid(2388, 4728, 0)), // viycaves_climbrock1
+                CoordGrid(2390, 4724, 0) to (CoordGrid(2390, 4725, 0) to CoordGrid(2390, 4723, 0)), // viycaves_climbrock2
+                CoordGrid(2390, 4718, 0) to (CoordGrid(2390, 4719, 0) to CoordGrid(2390, 4717, 0)), // viycaves_climbrock3
+            )
 
         /** Wiki skilling chance: 30/256 at level 1 to 253/256 at 99. */
         fun pathChance(level: Int): Int = 30 + (253 - 30) * (level.coerceIn(1, 99) - 1) / 98

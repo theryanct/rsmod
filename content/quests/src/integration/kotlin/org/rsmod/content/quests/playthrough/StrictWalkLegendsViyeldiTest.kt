@@ -14,8 +14,10 @@ import org.rsmod.map.CoordGrid
 
 /**
  * Legends' Quest strict step 172 (run 52148031609): from the Viyeldi caves' rope landing the walker found no route to San
- * Tojalon. It crossed a rocky ledge (Climb-over, LegendsQuest.crossPath) into a pocket at 2376,4717 and had no way on.
- * This walks it in strict mode from where the rope puts the player. PROBE output: every loc near the landing (VIYELDI-LOCS).
+ * Tojalon. The way down is six crossings (Wiki "Viyeldi caves": "Climb-over several rocky ledges"): rocky_ledge, 1 and 2,
+ * then viycaves_climbrock1 to 3, each between two walled areas (the cache map, square 37,73). The walker knew none of
+ * them, and crossed the first by guess into the pocket before rocky_ledge1. Each crossing now lands on its other side
+ * ([LegendsQuest.PATH_SIDES]), the way the walker plans it (loc_transports_hand.tsv). Every roll 0: no slip.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -26,61 +28,57 @@ class StrictWalkLegendsViyeldiTest {
     }
 
     @Test
-    fun GameTestState.`strict - from the viyeldi rope landing to san tojalon`() {
-        var world: org.rsmod.api.testing.scope.GameTestScope? = null
+    fun GameTestState.`strict - from the viyeldi rope landing down to san tojalon and back`() {
         PlaythroughMode.strict = true
         runPlaythrough(
-            playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class, DoorScript::class) {
-                setLevel("agility", 50)
-                setLevel("hitpoints", 99)
+            playthrough(LEGENDS_QUEST, *SCRIPTS) {
+                setLevel("agility", AGILITY)
+                setLevel("hitpoints", HITPOINTS)
                 forceState(LegendsQuest.IN_VIYELDI)
                 standAt(LegendsQuest.VIYELDI_LANDING, teleport = true)
-                server("the locs near the landing") { player ->
-                    val scope = checkNotNull(world)
-                    val seen = HashSet<String>()
-                    for (dx in -24..24 step 8) for (dz in -24..24 step 8) {
-                        for (loc in scope.findLocs(LegendsQuest.VIYELDI_LANDING.translate(dx, dz))) {
-                            val key = "${loc.id}@${loc.coords}"
-                            if (!seen.add(key)) continue
-                            val type = scope.locTypes[loc]
-                            val ops = type.op.filterNotNull().filter { it.isNotBlank() }
-                            if (ops.isEmpty()) continue
-                            println("VIYELDI-LOCS ${loc.id} ${type.internalName} at ${loc.coords.x},${loc.coords.z} size ${type.width}x${type.length} shape ${loc.shape} angle ${loc.angle} ops $ops")
-                        }
-                    }
-                    println("VIYELDI-LOCS player at ${player.coords.x},${player.coords.z}")
-                }
-                preloadZone(GRID_CENTRE, radius = 24)
-                server("the walkable grid") { player ->
-                    val flags = collision
-                    val blocked = org.rsmod.routefinder.flag.CollisionFlag.LOC or org.rsmod.routefinder.flag.CollisionFlag.BLOCK_WALK
-                    for (z in GRID_CENTRE.z + 20 downTo GRID_CENTRE.z - 16) {
-                        val row = StringBuilder()
-                        for (x in GRID_CENTRE.x - 22..GRID_CENTRE.x + 22) {
-                            row.append(
-                                when {
-                                    x == player.coords.x && z == player.coords.z -> 'P'
-                                    !flags.isZoneAllocated(x, z, 0) -> ' '
-                                    (flags[x, z, 0] and blocked) != 0 -> '#'
-                                    else -> '.'
-                                }
-                            )
-                        }
-                        println("VIYELDI-GRID $z $row")
-                    }
-                    println("VIYELDI-GRID x from ${GRID_CENTRE.x - 22}")
-                }
+                fillRandom(0)
                 standAt(SAN_TOJALON_SIDE)
-                expectNear(SAN_TOJALON_SIDE, radius = 2)
+                expectNear(SAN_TOJALON_SIDE, radius = 0)
+                standAt(LegendsQuest.VIYELDI_LANDING)
+                expectNear(LegendsQuest.VIYELDI_LANDING, radius = 0)
             }
-        ) {
-            world = this
-        }
+        )
     }
 
+    /** Each crossing both ways: from either side the climb lands on the other. */
+    @Test
+    fun GameTestState.`each viyeldi crossing lands on its other side both ways`() =
+        runPlaythrough(
+            playthrough(LEGENDS_QUEST, *SCRIPTS) {
+                setLevel("agility", AGILITY)
+                setLevel("hitpoints", HITPOINTS)
+                forceState(LegendsQuest.IN_VIYELDI)
+                fillRandom(0)
+                for ((loc, entry) in CROSSINGS.zip(LegendsQuest.PATH_SIDES.entries)) {
+                    val at = entry.key
+                    val (a, b) = entry.value
+                    val option = if ("ledge" in loc) LEDGE_YES else ROCKS_YES
+                    for ((from, to) in listOf(a to b, b to a)) {
+                        standAt(from, teleport = true)
+                        locOp(loc, "Climb-over", near = at, radius = 0, from = from, expectDialogue = true, options = listOf(option))
+                        expectNear(to, radius = 0)
+                    }
+                }
+            }
+        )
+
     private companion object {
+        val SCRIPTS = arrayOf(LegendsQuest::class, TempSpawnsScript::class, DoorScript::class)
+        /** LegendsQuest.PATH_SIDES's order. */
+        val CROSSINGS =
+            listOf("rocky_ledge", "rocky_ledge1", "rocky_ledge2", "viycaves_climbrock1", "viycaves_climbrock2", "viycaves_climbrock3")
+        /** legends_quest.dialogue's "Crossing the rocky ledges" and "Crossing the rocks" options. */
+        const val LEDGE_YES = "Yes, I can think of nothing more exciting!"
+        const val ROCKS_YES = "Yes, I want to climb over the rocks."
+        /** The crossings' level (LegendsQuest.PATH_AGILITY). */
+        const val AGILITY = 50
+        const val HITPOINTS = 99
         /** LegendsQuestPlaythroughTest WARRIORS: San Tojalon's spawn 2393,4713, the floor's tile beside him. */
         val SAN_TOJALON_SIDE = CoordGrid(2392, 4712, 0)
-        val GRID_CENTRE = CoordGrid(2386, 4714, 0)
     }
 }
