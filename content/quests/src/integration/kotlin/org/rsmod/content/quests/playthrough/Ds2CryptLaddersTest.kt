@@ -40,6 +40,9 @@ class Ds2CryptLaddersTest {
 
     @Test
     fun GameTestState.`dragon slayer ii the crypt's ladders each land where the next one is walked to`() {
+        // Strict: the live server's loc scripts (PlaythroughRunner's STRICT_LOC_SCRIPTS: LadderFallback among them).
+        // Without it no handler took the climbs ("Nothing interesting happens.", probe 52151261342).
+        PlaythroughMode.strict = true
         val real = checkNotNull(realCollision()) { "no real map loaded" }
         map = checkNotNull(realMapLocs()) { "no real map locs loaded" }
         var world: GameTestScope? = null

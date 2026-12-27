@@ -176,6 +176,9 @@ class Ds2MythsGuildTest {
     @Test
     fun GameTestState.`the guild's staircases take a player up to jack and back down`() {
         DragonSlayerII.Ds2Release.open = true
+        // Strict: the live server's loc scripts (PlaythroughRunner's STRICT_LOC_SCRIPTS: LadderFallback among them).
+        // Without it no handler takes the stairs' Climb-up ("Nothing interesting happens.", probe 52151261342).
+        PlaythroughMode.strict = true
         val real = realMap()
         // The booted map's locs: the scope's own registry starts empty (the runner copies a locOp's target from this
         // one), so a scope-only lookup saw no loc at all (probe 52149855221).
