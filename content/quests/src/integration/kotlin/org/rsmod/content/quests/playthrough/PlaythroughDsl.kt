@@ -74,7 +74,10 @@ fun speakAbout(title: String): List<String> =
  * shared npc's quest chooser (`Speak about <title>`) that shows only while another quest wants the npc, as a
  * player picks it when it is there.
  */
-fun ifOffered(label: String): String = PlaythroughRunner.IF_OFFERED + label
+fun ifOffered(label: String): String = IF_OFFERED + label
+
+/** The mark of an option listed with [ifOffered]; PlaythroughRunner's option matcher reads it (its companion is private). */
+const val IF_OFFERED: String = "if offered: "
 
 fun playthrough(
     quest: QuestDef,

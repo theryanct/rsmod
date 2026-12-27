@@ -4866,9 +4866,6 @@ class PlaythroughRunner(
         const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6
 
-        /** The mark of an option listed with ifOffered (picked only if the menu offers it). */
-        const val IF_OFFERED = "if offered: "
-
         /** A box page's pause line. */
         const val PAUSE_TEXT = org.rsmod.api.config.Constants.cm_pausebutton
         const val MOVED_SHOWN = 14
