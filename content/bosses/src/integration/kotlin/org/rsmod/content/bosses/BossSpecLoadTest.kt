@@ -35,6 +35,13 @@ class BossSpecLoadTest {
         check(users == setOf("gemstone_crab")) { "bosses using undying or top_damage_reward: $users" }
     }
 
+    /** `[arena] refuse` `part_of` (BossArenaPartOfTest): Galvek's key, no other boss's, listed or a quest's. */
+    @Test
+    fun `only galvek sets refuse part_of`() {
+        val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { "part_of" in it.arena.refuse }.map { it.key }
+        check(users == listOf("galvek")) { "specs with refuse.part_of: $users" }
+    }
+
     /**
      * Only the spec_attacks hook (BossSpecAttacks.registerAttacks) reads an attack's `special`, `cooldown_attacks`,
      * `distance`, `when_prayer`, `unless_prayer` and `melee_reach`, and runs a special's chained hits: a listed boss

@@ -2372,7 +2372,10 @@ class PlaythroughRunner(
         val slot = player.inv.indices.firstOrNull { player.inv[it]?.id == type.id } ?: return false
         val op = type.iop.indexOfFirst { it.equals("Eat", true) || it.equals("Drink", true) } + 1
         if (op !in 1..5) fail("$food has no Eat/Drink op (iops=${type.iop.toList()})")
-        return scope.eventBus.publish(IfOverlayButton(player, components.inv_items, slot, type, HELD_BUTTON_OPS[op - 1]))
+        val before = player.inv.count(type)
+        val handled = scope.eventBus.publish(IfOverlayButton(player, components.inv_items, slot, type, HELD_BUTTON_OPS[op - 1]))
+        fightTrace?.attempted(food, handled, before) { player.inv.count(type) }
+        return handled
     }
 
     /** [PlaythroughStep.Pray]: clicks the prayer's own button on the prayer tab (PrayerTabScript), then checks it is on. */
@@ -2451,11 +2454,23 @@ class PlaythroughRunner(
         val first = fightTarget(step)
         try {
             // Without the runes: no spell is cast here, and a quest may count those the player carries.
-            FightWatch.over(scope, first, runes = false) { watch -> fight(step, first, watch) }
+            FightWatch.over(scope, first, runes = false) { watch ->
+                val trace = DeathTrace(player).also { it.install() }
+                fightTrace = trace
+                try {
+                    fight(step, first, watch)
+                } finally {
+                    trace.uninstall()
+                    fightTrace = null
+                }
+            }
         } catch (e: TestSetupError) {
             fail("'${step.desc}': ${e.message}")
         }
     }
+
+    // The running fight step's hits and eat clicks, shown only if the player dies ([DeathTrace]).
+    private var fightTrace: DeathTrace? = null
 
     private fun fight(step: PlaythroughStep.Fight, first: Npc, watch: FightWatch) {
         var npc = first
@@ -2466,12 +2481,13 @@ class PlaythroughRunner(
         for (t in 1..step.maxTicks) {
             watch.refill()
             tick()
+            fightTrace?.ticked()
             val held = step.until(player, npc)
             if (player.hitpoints <= 0) {
                 // A lost fight, also when the player was chasing him: never an error of the setup.
                 fail(
                     "the player died after $t tick(s) of fighting ${step.npc} (${npc.hitpoints} of ${npc.type.hitpoints} health left), " +
-                        "with ${step.stats} and $eats eat(s); $watch; he attacked ${watch.hits.size} times; recent messages: ${recentMessages.toList()}"
+                        "with ${step.stats} and $eats eat(s); $watch; he attacked ${watch.hits.size} times; recent messages: ${recentMessages.toList()}; $fightTrace"
                 )
             }
             if (held) {

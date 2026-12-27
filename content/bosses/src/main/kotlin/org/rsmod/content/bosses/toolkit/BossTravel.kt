@@ -21,7 +21,10 @@ import org.rsmod.map.CoordGrid
  *   npc). The rows are claims on OpInterceptors: nothing is bound to the npc or loc itself.
  * - The refusal is one varbit range and a line: entering while it holds gives the line and nothing else. It only
  *   reads (no value is written). Opt-in `outside = true`: a player it holds for is no part of the arena even standing
- *   in it (another fight shares its tiles: Dragon Slayer II's battle on Galvek's deck), [BossArenas.passesOver].
+ *   in it (another fight shares its tiles: Dragon Slayer II's battle on Galvek's deck), [BossArenas.passesOver]. With it,
+ *   opt-in `part_of = { from, until }` (same varbit, inside the refused range): of those players, the ones in this
+ *   range are part of the arena after all (Dragon Slayer II's own fight with Galvek, 201), put in by their content
+ *   ([BossArenas.enter]) and moved by it alone on login and logout ([BossArenas.partOf]).
  * A varbit range is `{ varbit, from, until }`: `from` included, `until` not, either may be left out (no bound that
  * side), not both. Its names, ops and varbits are looked up at boot ([resolve]): an unknown one fails the boot.
  */
@@ -101,6 +104,26 @@ public object BossTravel {
             if (spec.arena.entry.isEmpty()) problems += "arena.refuse needs an [arena] entry: it is the entry's refusal"
             val outside = refuse["outside"]
             if (outside != null && outside != true) problems += "arena.refuse.outside is true or left out"
+            refuse["part_of"]?.let { problems += partOfProblems(refuse, it) }
+        }
+        return problems
+    }
+
+    /** `refuse.part_of`'s problems: `{ from, until }`, both numbers, not empty, inside the refused range, with `outside`. */
+    private fun partOfProblems(refuse: Map<String, Any?>, partOf: Any?): List<String> {
+        val m = partOf as? Map<*, *> ?: return listOf("arena.refuse.part_of is { from, until }")
+        val problems = ArrayList<String>()
+        if (refuse["outside"] != true) problems += "arena.refuse.part_of needs outside = true: it names who of the players it passes over are part of the arena"
+        val unknown = m.keys.filter { it != "from" && it != "until" }
+        if (unknown.isNotEmpty()) problems += "arena.refuse.part_of: unknown key $unknown (its varbit is the refusal's)"
+        val from = (m["from"] as? Number)?.toInt()
+        val until = (m["until"] as? Number)?.toInt()
+        if (from == null || until == null) return problems + "arena.refuse.part_of needs from and until, both numbers"
+        if (from >= until) problems += "arena.refuse.part_of is empty: from $from is not below until $until"
+        val refusedFrom = (refuse["from"] as? Number)?.toInt()
+        val refusedUntil = (refuse["until"] as? Number)?.toInt()
+        if ((refusedFrom != null && from < refusedFrom) || (refusedUntil != null && until > refusedUntil)) {
+            problems += "arena.refuse.part_of must lie inside the refused range"
         }
         return problems
     }
@@ -184,6 +207,15 @@ public object BossTravel {
         return resolveRange(refuse, types, "boss spec ${spec.key}: arena.refuse") to (refuse["message"] as String)
     }
 
+    /** [spec]'s `refuse.part_of`, looked up with the refusal's varbit; null without one. */
+    public fun resolvePartOf(spec: BossSpec, types: Types): ResolvedRange? {
+        val refuse = spec.arena.refuse.ifEmpty { return null }
+        val partOf = refuse["part_of"] as? Map<*, *> ?: return null
+        refuseProblems(spec)
+        val range = mapOf("varbit" to refuse["varbit"], "from" to partOf["from"], "until" to partOf["until"])
+        return resolveRange(range, types, "boss spec ${spec.key}: arena.refuse.part_of")
+    }
+
     /** The lookups read what [problems] checked: a spec with problems fails here too, whichever script starts first. */
     private fun refuseProblems(spec: BossSpec) {
         val problems = problems(spec)
@@ -206,8 +238,8 @@ public object BossTravel {
     }
 
     private val RANGE_KEYS = setOf("varbit", "from", "until")
-    /** `refuse`'s own keys beside its range: its line, and `outside` (BossArenas.passesOver). */
-    private val REFUSE_KEYS = setOf("message", "outside")
+    /** `refuse`'s own keys beside its range: its line, `outside` (BossArenas.passesOver) and `part_of` (BossArenas.partOf). */
+    private val REFUSE_KEYS = setOf("message", "outside", "part_of")
 
     /** [spec]'s npc rows as one claim. */
     public class NpcClaim(private val key: String, private val routes: List<Route>) : OpInterceptors.NpcOp {
