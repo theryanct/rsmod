@@ -102,7 +102,7 @@ class Ds2ArrivalSceneTest {
         }
     }
 
-    /** Closed after its first two pages (as Esc): 200 kept, and Sir Tiffy starts the fight. */
+    /** Closed after its first two pages (a walk click): 200 kept, and Sir Tiffy starts the fight. */
     @Test
     fun GameTestState.`dragon slayer ii the arrival scene closed early keeps the step and the fight`() {
         PlaythroughMode.strict = true
@@ -118,11 +118,11 @@ class Ds2ArrivalSceneTest {
                         wave(scope, player)
                         waitOpen(scope, player)
                     }
-                    pauseButton(NPC_PAGE, -1)
-                    pauseButton(PLAYER_PAGE, -1)
+                    page(NPC_PAGE)
+                    page(PLAYER_PAGE)
                 }
-                // Closed as a player closes a chat: a walk click (on their own tile: no step taken). A server step's
-                // Esc leaves a chat that waits for its click open (the player's script is suspended in it).
+                // Closed as a player closes a chat: a walk click (on their own tile: no step taken). The runner's
+                // server step can't close a chat that waits for its click (the player's script is suspended in it).
                 server("closed early: a walk click, then 200, nothing open, free", keepModal = true) { player ->
                     val scope = checkNotNull(world)
                     check(player.ui.modals.isNotEmpty()) { "the scene's third page isn't open to close" }
@@ -154,7 +154,7 @@ class Ds2ArrivalSceneTest {
                         wave(scope, player)
                         waitOpen(scope, player)
                     }
-                    pauseButton(NPC_PAGE, -1)
+                    page(NPC_PAGE)
                     relogHere(restart = false)
                     server("after the login: 200, nothing open, free", keepModal = true) { player ->
                         freeAtReady(checkNotNull(world), player, "the relog")
@@ -324,8 +324,9 @@ class Ds2ArrivalSceneTest {
                         check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.READY) { "after the kill: ${player.questState(DRAGON_SLAYER_II)}" }
                         check(player.ui.modals.values.toList() == box) { "the level-up's box was taken over: $box, now ${player.ui.modals.values}" }
                     }
-                    // The level-up's box clicked away, as a player does (Esc leaves a box that waits for its click).
-                    pauseButton(LEVELUP_PAGE, -1)
+                    // The level-up's box clicked away, as a player does (the runner's server step can't close a box
+                    // that waits for its click).
+                    page(LEVELUP_PAGE)
                     server("the box clicked away: the scene opens", keepModal = true) { player ->
                         waitOpen(checkNotNull(world), player)
                         check(LEVELUP_ID !in player.ui.modals.values) { "the level-up's box still open: ${player.ui.modals.values}" }
@@ -361,13 +362,22 @@ class Ds2ArrivalSceneTest {
         talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
     }
 
+    /** Clicks [component]'s continue, once a page of its kind is really open (a scene with fewer pages goes red). */
+    private fun PlaythroughBuilder.page(component: String) {
+        server("a $component page open", keepModal = true) { player ->
+            val id = PAGE_IDS.getValue(component)
+            check(id in player.ui.modals.values) { "no $component page open to click: ${player.ui.modals.values}" }
+        }
+        pauseButton(component, -1)
+    }
+
     /**
      * The scene's pages (dragon_slayer_ii.dialogue): "Arrival of Zorgoth and Galvek", 14 (Zorgoth's and Bob's on the left,
      * the player's on the right), then "The Heroes Arrive", 3.
      */
     private fun PlaythroughBuilder.scene(afterPage: ((Int) -> Unit)? = null) {
-        for ((i, page) in (ARRIVAL_PAGES + HEROES_PAGES).withIndex()) {
-            pauseButton(page, -1)
+        for ((i, p) in (ARRIVAL_PAGES + HEROES_PAGES).withIndex()) {
+            page(p)
             if (afterPage != null) server("Galvek not out after page ${i + 1}", keepModal = true) { _ -> afterPage(i + 1) }
         }
     }
@@ -488,6 +498,9 @@ class Ds2ArrivalSceneTest {
         const val LEVELUP_PAGE = "levelup_display:continue"
         /** levelup_display's interface id, as the modals hold it. */
         const val LEVELUP_ID = 233
+
+        /** Each page's interface id, as the modals hold it (chat_left 231, chat_right 217, levelup_display). */
+        val PAGE_IDS = mapOf(NPC_PAGE to 231, PLAYER_PAGE to 217, LEVELUP_PAGE to LEVELUP_ID)
         /** Zorgoth, the player, Zorgoth x3, Bob, Zorgoth, Bob, the player, Zorgoth, the player, Zorgoth, the player, Zorgoth. */
         val ARRIVAL_PAGES =
             listOf(
