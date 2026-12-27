@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.skillXpRate
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.VarrockMuseumScript
+import org.rsmod.content.other.levelup.LevelUpScript
 import org.rsmod.content.other.xplamps.XpLampScript
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.syncQuestPoints
@@ -35,7 +36,7 @@ class TailOfTwoCatsPlaythroughTest {
     @Test
     fun GameTestState.`a tail of two cats playthrough`() =
         runPlaythrough(
-            playthrough(TOTC, TailOfTwoCats::class, XpLampScript::class, VarrockMuseumScript::class) {
+            playthrough(TOTC, TailOfTwoCats::class, XpLampScript::class, VarrockMuseumScript::class, LevelUpScript::class) {
                 var qpBefore = 0
                 var xpBefore = 0
                 toChores()
@@ -79,6 +80,9 @@ class TailOfTwoCatsPlaythroughTest {
                 server("fishing xp before") { xpBefore = it.statMap.getXP(stats.fishing) }
                 heldOp("twocats_rewardlamp", "Rub", settle = false)
                 pauseButton("xpreward:universe", FISHING_SUB)
+                // The lamp levels Fishing up: the chatbox level-up box waits for its continue (LevelUpScript, every live
+                // script in strict mode), as a player clicks it (strict run 52156513786 step 87: still open at the historian).
+                pauseButton("levelup_display:continue", -1)
                 expectCarrying("twocats_rewardlamp", 1)
                 server("a lamp gives 2,500 fishing xp") {
                     val expected = (2_500 * it.skillXpRate(stats.fishing) * it.globalXpRate).toInt()
