@@ -92,6 +92,7 @@ class Ds2GrandShipPlaythroughTest {
     fun GameTestState.`dragon slayer ii the grand ship's chats closed early`() {
         PlaythroughMode.strict = true
         check(StrictProblems.install()) { "script errors can't be noticed" }
+        var world: GameTestScope? = null
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
                 combat = true
@@ -109,11 +110,13 @@ class Ds2GrandShipPlaythroughTest {
                 talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER, closeAt = CloseAt.AfterPages(0))
                 expectState(Ds2Voyage.GRAND_SHIP)
                 timedRun("Part III's four after the closed chats") {
-                    for (dragon in Ds2GrandShipTest.FOUR) fight(dragon)
+                    server("Part III's four, the one on the player first each time") { _ -> fightFour(checkNotNull(world)) }
                 }
                 expectState(Ds2Battle.WAVE_ONE)
             }
-        )
+        ) {
+            world = this
+        }
     }
 
     /**
