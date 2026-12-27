@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -998,6 +999,62 @@ def split_cases():
     yield "split: a part without its list is red", "parts.py \"$shard\" \"$SHARDS\") || {" in sh and sh.count("exit 2") == 4 and "SHARDS=6\n" in sh
     log = "[0.1s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 24M->5M(256M) 3.2ms\n[9s][info][gc] GC(1) Pause Full (System.gc()) 2G->831M(4G) 90ms\n"
     yield "memory: the most in use after a collection, per test process", parts.memory({"_content_quests-7": log, "_api_x-8": ""}) == [(831, 4096, "_content_quests-7")]
+
+
+FORK_PARTS = (  # parts.py's three lines per part: quest classes, other modules, the classes other parts name
+    "x.ATest,x.BTest\n:api:m:integration\n-\n",
+    "*\n-\nx.ATest,x.BTest\n",
+    "-\n:api:n:integration\n-\n",
+)
+
+
+def fork_every_cases():
+    """integ_shard.sh sets INTEG_FORK_EVERY per part (2026-12-26): 200 for the '*' part (Gradle counts its excluded classes
+    toward forkEvery), 20 for named classes, none for the other modules; the quests build reads it, else 30. The script
+    runs for real against a stub ./gradlew and parts.py."""
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "tools", "ci"))
+        os.makedirs(os.path.join(d, "bin"))
+        with open(os.path.join(HERE, "integ_shard.sh"), encoding="utf-8") as f, \
+                open(os.path.join(d, "tools", "ci", "integ_shard.sh"), "w", encoding="utf-8", newline="\n") as o:
+            o.write(f.read())
+        with open(os.path.join(d, "tools", "ci", "parts.py"), "w", encoding="utf-8", newline="\n") as o:
+            o.write(f"import sys\nP = {FORK_PARTS!r}\nif sys.argv[1].isdigit():\n"  # show / memory print nothing
+                    "    sys.stdout.buffer.write(P[int(sys.argv[1]) - 1].encode())\n")
+        with open(os.path.join(d, "gradlew"), "w", encoding="utf-8", newline="\n") as o:
+            o.write('#!/usr/bin/env bash\nprintf "%s|%s|%s\\n" "${INTEG_FORK_EVERY-unset}" "${INTEG_EXCLUDE-unset}" '
+                    '"$(printf "%s " "$@" | sed "s/-I [^ ]*init.gradle //")" >> calls.txt\n')
+        py = sys.executable.replace("\\", "/")
+        with open(os.path.join(d, "bin", "python3"), "w", encoding="utf-8", newline="\n") as o:
+            o.write(f'#!/usr/bin/env bash\nexec "{py}" "$@"\n')
+        for p in ("gradlew", os.path.join("bin", "python3")):
+            os.chmod(os.path.join(d, p), 0o755)
+        env = {k: v for k, v in os.environ.items() if k not in ("INTEG_FORK_EVERY", "INTEG_EXCLUDE")}
+        env["PATH"] = os.path.join(d, "bin") + os.pathsep + env.get("PATH", "")
+        calls, bash = {}, "bash"
+        if os.name == "nt":  # Windows' own bash.exe is WSL's; Git for Windows keeps its bash in <Git>/bin, above git.exe
+            up = os.path.dirname(shutil.which("git") or "")
+            while up != os.path.dirname(up) and not os.path.isfile(os.path.join(up, "bin", "bash.exe")):
+                up = os.path.dirname(up)
+            bash = os.path.join(up, "bin", "bash.exe")
+        for shard in (1, 2, 3):
+            open(os.path.join(d, "calls.txt"), "w").close()
+            r = subprocess.run([bash, "tools/ci/integ_shard.sh", str(shard)], cwd=d, env=env, capture_output=True,
+                               text=True, timeout=120)
+            with open(os.path.join(d, "calls.txt"), encoding="utf-8") as f:
+                calls[shard] = (r.returncode, [tuple(l.split("|")) for l in f.read().splitlines()])
+    g = "--continue --console=plain "
+    yield "fork every: a named part runs its classes with 20, then its modules with none", calls[1] == (0, [
+        ("20", "unset", g + ":content:quests:integration --tests x.ATest --tests x.BTest "),
+        ("unset", "unset", g + ":api:m:integration ")])
+    yield "fork every: the '*' part runs with 200 and its excludes", calls[2] == (0, [
+        ("200", "x.ATest,x.BTest", g + ":content:quests:integration ")])
+    yield "fork every: a modules-only part sets none", calls[3] == (0, [("unset", "unset", g + ":api:n:integration ")])
+    with open(os.path.join(HERE, "..", "..", "content", "quests", "build.gradle.kts"), encoding="utf-8") as f:
+        kts = f.read()
+    yield "fork every: the quests build reads INTEG_FORK_EVERY (1-9999), else 30, never on a '*' pattern", (
+        'System.getenv("INTEG_FORK_EVERY")' in kts and 'Regex("[1-9][0-9]{0,3}").matches(forkEnv)' in kts
+        and "else 30" in kts and "if (!wildcardTests) forkEvery = fork.toLong()" in kts)
 
 
 def compiled_cases():
@@ -2430,7 +2487,7 @@ def main():
         cases += list(short_cases(d))
     real_src = uses.Sources(os.path.join(HERE, "..", ".."))
     cases += list(real_lists(real_src)) + list(standard_real(real_src))
-    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases()) + list(legs_cases()) + list(daily_proof_cases())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(fork_every_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases()) + list(legs_cases()) + list(daily_proof_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)
