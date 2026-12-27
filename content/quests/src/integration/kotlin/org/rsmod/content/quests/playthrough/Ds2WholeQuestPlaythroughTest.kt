@@ -180,9 +180,9 @@ class Ds2WholeQuestPlaythroughTest {
                 carpetsToSophanem()
                 sphinx()
 
-                // Camelot's teleport to the bank again: Robert's kit worn and the potion's makings (one ordinary
-                // visit, the catspeak amulet off with the rest), then the Seal of Passage with the kit kept on. A walk to
-                // Rellekka, the boats to Lunar Isle, and the chapter's steps there.
+                // Camelot's teleport to the bank again: Robert's kit worn (one ordinary visit, the catspeak amulet off
+                // with the rest), then with the kit kept on the potion's makings, the Seal of Passage and the teleport runes
+                // for the way back. The boats to Lunar Isle, and the chapter's steps there.
                 camelotToSeers()
                 with(bank) {
                     visit(
@@ -194,14 +194,14 @@ class Ds2WholeQuestPlaythroughTest {
                         take = ROBERT_WORN.map { it to 1 },
                         toWear = ROBERT_WORN,
                         leave = CARRIED_AFTER_SPHINX.map { it.first },
-                        takeAfter = TO_LUNAR_ISLE,
                     )
+                    // Its "Deposit inventory" would put back whatever the visit before had taken: the makings come here.
                     visit(
                         SEERS_BOOTH,
                         SEERS_BANK,
-                        "the Seal of Passage, the kit kept on",
+                        "the potion's makings, the Seal of Passage and the teleport runes, the kit kept on",
                         radius = SEERS_BOOTH_RADIUS,
-                        take = listOf(SEAL to 1),
+                        take = TO_LUNAR_ISLE + listOf(SEAL to 1) + RUNES,
                         keepWorn = true,
                     )
                 }
