@@ -25,6 +25,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -137,6 +138,64 @@ class PerilousMoonsGatesPlaythroughTest {
                     nagua.queueHit(player, 1, HitType.Melee, HIT, NaguaProbe.modifier())
                     scope.advance(ticks = 2)
                     check(nagua.hitpoints == full - HIT) { "the stage 2 player's hit: ${nagua.hitpoints}/$full" }
+                }
+                expectState(PerilousMoons.STARTED)
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * A player at 0 casts on the owner's nagua: refused before the cast ("Someone else is fighting that."), so no Magic
+     * xp and nothing lands; after their swings and the cast, the owner's own real Attack still lands (they are not kept
+     * off it).
+     */
+    @Test
+    fun GameTestState.`perilous moons a spell from a player at 0 gives no xp and the owner still fights their nagua`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(PERILOUS_MOONS, PerilousMoons::class, NaguaProbe::class) {
+                combat = true
+                toStageTwo()
+                server("a spell and swings from a player at 0, then the owner's Attack") { player ->
+                    val scope = checkNotNull(world)
+                    val nagua = waitOwn(scope, player)
+                    val other = stageZero(scope)
+                    val full = nagua.hitpoints
+                    val windStrike = scope.cacheTypes.components.values.first { it.internalName == WIND_STRIKE }
+                    other.inv[0] = InvObj(scope.objTypes.values.first { it.internalName == "airrune" }, RUNES)
+                    other.inv[1] = InvObj(scope.objTypes.values.first { it.internalName == "mindrune" }, RUNES)
+                    with(scope) {
+                        other.setBaseLevel(stats.magic, 99)
+                        other.setCurrentLevel(stats.magic, 99)
+                    }
+                    var t = 0
+                    while (t++ < SWING_TICKS) {
+                        if (other.interaction == null) with(scope) { other.opNpc2(nagua) }
+                        scope.advance(ticks = 1)
+                    }
+                    val magicXp = other.statMap.getFineXP(stats.magic)
+                    with(scope) { other.castOnNpc(nagua, windStrike) }
+                    scope.advance(ticks = SWING_TICKS)
+                    check(other.statMap.getFineXP(stats.magic) == magicXp) { "a spell from a player at 0 gave Magic xp: $magicXp -> ${other.statMap.getFineXP(stats.magic)}" }
+                    check(nagua.hitpoints == full) { "a spell from a player at 0 landed: ${nagua.hitpoints}/$full" }
+                    scope.assertMessagesSent(SOMEONE_ELSE, player = other)
+                    scope.unregisterPlayer(other)
+                    with(scope) {
+                        for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.hitpoints)) {
+                            player.setBaseLevel(stat, 99)
+                            player.setCurrentLevel(stat, 99)
+                        }
+                    }
+                    t = 0
+                    while (nagua.hitpoints == full && t++ < OWNER_TICKS) {
+                        if (player.interaction == null) with(scope) { player.opNpc2(nagua) }
+                        scope.advance(ticks = 1)
+                    }
+                    check(nagua.hitpoints < full) { "the owner's Attack landed nothing in $OWNER_TICKS ticks after the player at 0 left" }
+                    check(runCatching { scope.assertMessagesSent(SOMEONE_ELSE, player = player) }.isFailure) { "the owner was told \"$SOMEONE_ELSE\"" }
                 }
                 expectState(PerilousMoons.STARTED)
             }
@@ -381,6 +440,10 @@ class PerilousMoonsGatesPlaythroughTest {
         const val KILL_TICKS = 10
         /** More than its 100 hitpoints: the kill is the player's. */
         const val KILL_DAMAGE = 150
+        const val WIND_STRIKE = "magic_spellbook:wind_strike"
+        const val SOMEONE_ELSE = "Someone else is fighting that."
+        const val RUNES = 100
+        const val OWNER_TICKS = 30
     }
 }
 
