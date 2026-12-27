@@ -171,8 +171,9 @@ constructor(
     /**
      * Holds [npc] as in combat with [owner] whatever it is doing, idle too (as the finale's bosses are), so single combat
      * refuses anyone else's attack ("Someone else is fighting that."). A swing that got through anyway (multi combat)
-     * queued its retaliation at whoever swung: that is dropped here, the next cycle, before it runs, so it neither wakes
-     * the npc nor turns it on its owner.
+     * queued its retaliation at whoever swung, just before its hit: [refuseHit], run as that hit is queued, drops it; one
+     * queued without a hit is dropped here, the next cycle, before it runs. Either way it neither wakes the npc nor turns
+     * it on its owner.
      */
     private fun claim(npc: Npc, owner: Player) {
         if (!owner.isSlotAssigned) return
@@ -184,13 +185,16 @@ constructor(
 
     /**
      * An `ownerOnly` spawn's hit rule (its type's `onModifyNpcHit`, bound by the quest spec runner): a hit from anyone
-     * but its owner lands 0 and it is its owner's again. Other npcs' hits, and any npc not ours, are left alone.
+     * but its owner lands 0 and it is its owner's again. It runs as the hit is queued, just after the swing queued its
+     * retaliation at the striker: that is dropped too, else it would run at the owner, whom [claim] would then see back.
+     * Other npcs' hits, and any npc not ours, are left alone.
      */
     public fun refuseHit(npc: Npc, hit: HitBuilder) {
         if (!hit.isFromPlayer) return
         val entry = live.values.firstOrNull { it.npc === npc && it.ownerOnly } ?: return
         if (hit.sourceSlot?.let { players[it] }?.ownerKey == entry.owner) return
         hit.damage = 0
+        npc.clearQueue(queues.com_retaliate_player)
         players.firstOrNull { it.ownerKey == entry.owner }?.let { npc.aggressivePlayer = it.uid }
     }
 

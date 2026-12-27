@@ -243,7 +243,8 @@ are not built yet. A combination another plugin already binds fails the boot (fa
 - `kills` (2026-12-26): `{ npc, when = [...], do = [...] }`: the npc's death credits its hero while `when` holds (`share = true`, extension 10: everyone who damaged it and is still near).
   `do` takes var actions only (set_state, which moves the stage forward only; set_flag, clear_flag, set_var,
   add_var), at once, then lines (section, mes); anything else fails the load. Extension 11: also `spawn:`/`despawn:`
-  (the next of a wave; nothing for a player gone in the same tick). A personal spawn's kill credits its owner only.
+  (the next of a wave; nothing for a player gone in the same tick). An `owner_only` spawn's kill credits its owner only;
+  any other npc's, a personal spawn's too, its hero as above (who killed it, not who it came for).
 - `[quest] rounds` (extension 11): `round name = [spawn:/despawn: actions]`. The anchor starts one by name only
   (`hooks.startRound(player, "name")`, `hooks.endRound`): no other action can run, so the fight stays the spec's.
   Starting it clears what the player killed of it (`killed:`) and spawns each npc not already alive (twice = once);

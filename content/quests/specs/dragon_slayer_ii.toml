@@ -29,7 +29,8 @@ hook_states = { mine_blockage = [17], hand_in_pieces = [45], open_map = [50], ma
 # grand ship's deck (Ds2Battle).
 leave_hooks = { voyage_ashore = ["state=175"], battle_checkpoint = ["state in 180..199"] }
 # The grand ship's fights (v5 ext 11), each started by the battle's Kotlin (Ds2Battle) as the player comes on its deck at
-# that stage (the rope, Torfinn, a login there) and ended by a death or an escape: Part III's four dragons at 185, the
+# that stage (the rope, Torfinn, a login there) and ended by leaving the deck any way (a death, an escape, a teleport):
+# Part III's four dragons at 185, the
 # first wave one at a time from 190 (its kills spawn the next). Leaving loses only the fight under way (Wiki checkpoints).
 # Galvek's fireballs over the grand ship (v5 ext 11 hazards) during the waves: Galvek boards only after Part III's four
 # (Wiki), so from 190. Wiki "up to 115 damage on direct hit and 57 if the player is within one tile", typeless (prayer
