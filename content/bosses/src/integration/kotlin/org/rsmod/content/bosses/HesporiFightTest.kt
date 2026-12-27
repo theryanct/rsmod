@@ -366,7 +366,11 @@ class HesporiFightTest {
             assertTrue(dead(player) == 0) { "still owed ${dead(player)}" }
         }
 
-    /** Red with the count written at NpcKilledEvent (after his death animation): the cave's reset ended it with him. */
+    /**
+     * The kill is owed from the start of his death animation (checked right after [dieNow], before the player
+     * leaves); the arena's reset waits for the death to be over, so the later checks alone would pass either way
+     * (rsmod-backlog#1550).
+     */
     @Test
     fun GameTestState.`leaving or logging out during his death animation keeps the kill owed`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, CollectionLogScript::class) { deps ->
@@ -374,6 +378,7 @@ class HesporiFightTest {
             var boss = enter(deps)
             for (flower in open(deps)) killFlower(flower)
             dieNow(boss)
+            assertTrue(dead(player) == 1) { "owed ${dead(player)} at the start of his death" }
             player.teleport(OUTSIDE)
             // The reset waits for his death to be over (BossArena DEATH_WAIT_TICKS 30, after the 4-tick inside check).
             advanceUntil({ !boss.isSlotAssigned }, timeoutTicks = DEATH_RESET_TICKS) { "he stayed" }
