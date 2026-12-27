@@ -7,6 +7,8 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
@@ -296,7 +298,7 @@ class BossToolkitKeysTest {
      */
     @Test
     fun GameTestState.`a melee hit with accuracy rolls on slash defence and meets protect from melee, without it lands`() =
-        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, PrayerTabScript::class) { deps ->
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, PrayerTabScript::class, WeaponAttackStylesScript::class, WeaponAttackTypesScript::class) { deps ->
             val boss = spawnBoss(OPEN_BOSS)
             player.placeAt(OPEN)
             setUpPlayer()

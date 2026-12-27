@@ -37,7 +37,7 @@ class PerilousMoonsRitualPlaythroughTest {
                 atTheRitual()
                 gatherRitualItems()
                 standAt(EYATLALLI.translate(0, -2), teleport = true)
-                talk(EYATLALLI_VIS, at = EYATLALLI, options = listOf("Goodbye."))
+                talk(EYATLALLI_VIS, at = EYATLALLI, options = RITUAL_MENU)
                 expectState(PerilousMoons.TO_MOONS)
                 for (obj in RITUAL) expectNotCarrying(obj)
             }
@@ -61,7 +61,7 @@ class PerilousMoonsRitualPlaythroughTest {
                 expectCarrying("moonlight_grub_paste")
                 relogHere()
                 expectState(PerilousMoons.SCALES_PLACED)
-                talk(EYATLALLI_VIS, at = EYATLALLI, options = listOf("Goodbye."))
+                talk(EYATLALLI_VIS, at = EYATLALLI, options = RITUAL_MENU)
                 expectState(PerilousMoons.TO_MOONS)
                 for (obj in RITUAL) expectNotCarrying(obj)
             }
@@ -149,6 +149,21 @@ class PerilousMoonsRitualPlaythroughTest {
 
     private companion object {
         const val EYATLALLI_VIS = "pmoon_eyatlalli_vis"
+        /**
+         * Her menu at the ritual's end, every option read: six options, so the client shows four and "More...", and it
+         * comes back at its first page after each answer; then Goodbye.
+         */
+        val RITUAL_MENU =
+            listOf(
+                "Could you remind me what your glyphs look like?",
+                "What should I expect from the Blood Moon?",
+                "What should I expect from the Blue Moon?",
+                "What should I expect from the Eclipse Moon?",
+                "More...",
+                "Anything else I should know?",
+                "More...",
+                "Goodbye.",
+            )
         val RITUAL = listOf("pmoon_fish_scales", "pmoon_lizard_tail", "moonlight_grub_paste")
 
         /** Quest Helper: Eyatlalli by the monolith; the quests' npcs.toml spawn. */

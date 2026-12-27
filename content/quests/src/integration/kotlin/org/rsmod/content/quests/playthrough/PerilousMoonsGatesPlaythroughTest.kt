@@ -12,6 +12,7 @@ import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.mapMultiway
 import org.rsmod.api.npc.queueDeath
+import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.queueDeath as queuePlayerDeath
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -153,20 +154,20 @@ class PerilousMoonsGatesPlaythroughTest {
     }
 
     /**
-     * Another player's swings and spell on the owner's nagua: at 0 (the client shows them
-     * no nagua; the server's base has Attack) and at 2 (they see every nagua): nothing lands, no Magic xp, no rune used.
+     * Another player and the owner's nagua: at 0 the cache shows it as nothing (no click to make); a second player at 2,
+     * who sees every nagua, swings and casts on it: nothing lands, no Magic xp, no rune used.
      * Single combat tells them "Someone else is fighting that." Afterwards the owner's own real Attack still lands (they
      * are not kept off it).
      */
     @Test
-    fun GameTestState.`perilous moons a spell from a player at 0 gives no xp and the owner still fights their nagua`() {
+    fun GameTestState.`perilous moons another player's swings and spell on the owner's nagua are refused, the owner still fights it`() {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
         runPlaythrough(
             playthrough(PERILOUS_MOONS, PerilousMoons::class, NaguaProbe::class) {
                 combat = true
                 toStageTwo()
-                server("swings and a spell from a player at 0, then one at 2, then the owner's Attack") { player ->
+                server("a player at 0 shown nothing, swings and a spell from one at 2, then the owner's Attack") { player ->
                     val scope = checkNotNull(world)
                     val nagua = waitOwn(scope, player)
                     val full = nagua.hitpoints
@@ -174,7 +175,13 @@ class PerilousMoonsGatesPlaythroughTest {
                     val air = scope.objTypes.values.first { it.internalName == "airrune" }
                     val mind = scope.objTypes.values.first { it.internalName == "mindrune" }
                     val multi = NaguaProbe.multiway(nagua)
-                    for ((stage, uuid) in listOf(0 to OTHER_UUID, PerilousMoons.STARTED to SECOND_UUID)) {
+                    val failures = mutableListOf<String>()
+                    // At 0 the cache shows the nagua as nothing: a player there has nothing to click.
+                    val zero = besideAt(scope, 0, OTHER_UUID)
+                    NaguaProbe.shownTo(zero, nagua)?.let { failures += "a player at 0 is shown $it" }
+                    scope.unregisterPlayer(zero)
+                    // A second player at 2 sees every nagua: theirs and the owner's.
+                    for ((stage, uuid) in listOf(PerilousMoons.STARTED to SECOND_UUID)) {
                         val other = besideAt(scope, stage, uuid)
                         other.inv[0] = InvObj(air, RUNES)
                         other.inv[1] = InvObj(mind, RUNES)
@@ -194,10 +201,10 @@ class PerilousMoonsGatesPlaythroughTest {
                         val runes = with(scope) { other.inv.count(air) to other.inv.count(mind) }
                         val messages = messagesOf(other)
                         println("PM-NAGUA another player at $stage: multiway $multi, swings told $swingMessages, after the spell $messages, runes $runes, magic xp $magicXp -> ${other.statMap.getFineXP(stats.magic)}, nagua ${nagua.hitpoints}/$full")
-                        check(other.statMap.getFineXP(stats.magic) == magicXp) { "a spell from a player at $stage gave Magic xp: $magicXp -> ${other.statMap.getFineXP(stats.magic)}" }
-                        check(runes == RUNES to RUNES) { "a spell from a player at $stage used runes: $runes" }
-                        check(nagua.hitpoints == full) { "a player at $stage landed on it: ${nagua.hitpoints}/$full" }
-                        if (!multi) check(SOMEONE_ELSE in messages) { "a player at $stage wasn't told \"$SOMEONE_ELSE\": $messages" }
+                        if (other.statMap.getFineXP(stats.magic) != magicXp) failures += "a spell from a player at $stage gave Magic xp: $magicXp -> ${other.statMap.getFineXP(stats.magic)}"
+                        if (runes != RUNES to RUNES) failures += "a spell from a player at $stage used runes: $runes"
+                        if (nagua.hitpoints != full) failures += "a player at $stage landed on it: ${nagua.hitpoints}/$full"
+                        if (!multi && SOMEONE_ELSE !in messages) failures += "a player at $stage wasn't told \"$SOMEONE_ELSE\" after the spell: $messages"
                         scope.unregisterPlayer(other)
                     }
                     with(scope) {
@@ -211,8 +218,9 @@ class PerilousMoonsGatesPlaythroughTest {
                         if (player.interaction == null) with(scope) { player.opNpc2(nagua) }
                         scope.advance(ticks = 1)
                     }
-                    check(nagua.hitpoints < full) { "the owner's Attack landed nothing in $OWNER_TICKS ticks after the player at 0 left" }
+                    check(nagua.hitpoints < full) { "the owner's Attack landed nothing in $OWNER_TICKS ticks after the other player left" }
                     check(runCatching { scope.assertMessagesSent(SOMEONE_ELSE, player = player) }.isFailure) { "the owner was told \"$SOMEONE_ELSE\"" }
+                    check(failures.isEmpty()) { failures.joinToString("; ") }
                 }
                 expectState(PerilousMoons.STARTED)
             }
@@ -475,6 +483,7 @@ constructor(
     private val hitModifier: NpcHitModifier,
     private val spawns: TempSpawns,
     private val areas: AreaChecker,
+    private val interactions: NpcInteractions,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         current = this@NaguaProbe
@@ -496,5 +505,9 @@ constructor(
 
         /** [npc]'s tile is in multi combat (no single-combat refusal there). */
         fun multiway(npc: Npc): Boolean = npc.mapMultiway(current.areas)
+
+        /** The form of [npc] [player]'s client shows (null: none, nothing to click). */
+        fun shownTo(player: Player, npc: Npc): String? =
+            current.interactions.multiNpc(npc.visType, player.vars)?.internalName
     }
 }

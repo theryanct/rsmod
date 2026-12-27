@@ -295,7 +295,7 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         expectState(PerilousMoons.SCALES_PLACED)
         relogHere()
         expectState(PerilousMoons.SCALES_PLACED)
-        talk(EYATLALLI_VIS, at = EYATLALLI, options = listOf("Goodbye."))
+        talk(EYATLALLI_VIS, at = EYATLALLI, options = RITUAL_MENU)
         expectState(PerilousMoons.TO_MOONS)
         for (obj in RITUAL) expectNotCarrying(obj)
         relogHere()
@@ -448,6 +448,21 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         const val ZUMA_VIS = "pmoon_zuma_vis"
         const val JESS_VIS = "pmoon_jessica_vis"
         const val EYATLALLI_VIS = "pmoon_eyatlalli_vis"
+        /**
+         * Her menu at the ritual's end, every option read: six options, so the client shows four and "More...", and it
+         * comes back at its first page after each answer; then Goodbye.
+         */
+        val RITUAL_MENU =
+            listOf(
+                "Could you remind me what your glyphs look like?",
+                "What should I expect from the Blood Moon?",
+                "What should I expect from the Blue Moon?",
+                "What should I expect from the Eclipse Moon?",
+                "More...",
+                "Anything else I should know?",
+                "More...",
+                "Goodbye.",
+            )
         const val BUILDERS_GATES_VIS = "pmoon_digsite_workers_plank_vis"
         const val BUILDERS_VIS = "pmoon_digsite_workers_noplank_vis"
         const val NAHTA_NPC = "cam_torum_shop_magic"
