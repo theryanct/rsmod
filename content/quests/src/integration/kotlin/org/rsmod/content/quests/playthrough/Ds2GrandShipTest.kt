@@ -953,7 +953,7 @@ class Ds2GrandShipTest {
 /** The world's npc and player lists, for [Ds2GrandShipTest]'s look at what stands in a dragon's way. */
 class DeckWorld @Inject constructor(val npcs: NpcList, val players: PlayerList) : PluginScript() {
     override fun ScriptContext.startup() {
-        live = this
+        live = this@DeckWorld
     }
 
     companion object {
