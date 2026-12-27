@@ -617,6 +617,8 @@ class Ds2WholeQuestPlaythroughTest {
                     }
                 }
                 expectState(Ds2Finale.READY)
+                // The arrival scene the second wave's last kill opens (Ds2ArrivalSceneTest): its pages, clicked through.
+                for (page in Ds2ArrivalSceneTest.ARRIVAL_PAGES + Ds2ArrivalSceneTest.HEROES_PAGES) pauseButton(page, -1)
                 relogValues("the grand ship's waves")
 
                 // Galvek: Camelot out (the smoke battlestaff gives the air runes), Galvek's kit on at the bank (the Wiki's
