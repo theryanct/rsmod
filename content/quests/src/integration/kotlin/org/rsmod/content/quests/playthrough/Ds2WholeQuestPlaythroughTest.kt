@@ -480,14 +480,17 @@ class Ds2WholeQuestPlaythroughTest {
                 talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
                 expectHeard("I'm here to talk about dragons.")
                 expectState(DragonSlayerII.RECRUIT)
+                for (step in FALADOR_ROAD) standAt(step)
                 talk("sir_amik_varze", at = AMIK, options = listOf("Talk about the dragon threat."))
                 expectHeard("Very well, I shall head to Varrock. Thank you for passing on this message.")
                 expectVarbit("ds2_amik", 1)
                 camelotToLanding()
+                standAt(ARDOUGNE_ROAD)
                 talk("kinglathas_vis", at = LATHAS, options = listOf("Talk about the dragon threat."))
                 expectHeard("An alliance with King Roald? Interesting. We have no quarrel with Misthalin. I accept.")
                 expectVarbit("ds2_lathas", 1)
                 camelotToLanding()
+                standAt(RELLEKKA_ROAD)
                 talk("viking_brundt_child", at = BRUNDT, options = listOf("Ask about the dragon threat."))
                 expectHeard("Pah! Outerlanders and their meetings. I will attend, but this better not take long. We have dragons to kill!")
                 expectState(DragonSlayerII.LEADERS_GATHERED)
@@ -530,6 +533,7 @@ class Ds2WholeQuestPlaythroughTest {
                 expectLoginRelocation(Ds2VoyageHooks.SHIP_X, Ds2VoyageHooks.SHIP_Z, Ds2Ungael.RELLEKKA, "a logout on Brundt's ship", level = Ds2VoyageHooks.SHIP_LEVEL)
                 expectLoginRelocation(Ds2Battle.SQUARES_X, Ds2Battle.SQUARES_Z, Ds2VoyageHooks.WRECK, "the wreck is the battle's checkpoint (Ds2Battle)")
                 expectLoginRelocation(Ds2Battle.SQUARES_X, Ds2Battle.SQUARES_Z, Ds2Battle.GRAND_SHIP_DECK, "from 185 the grand ship's deck is (Ds2Battle)")
+                standAt(RELLEKKA_ROAD)
                 standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1))
                 talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
                 expectState(Ds2Voyage.VOYAGE)
@@ -617,14 +621,14 @@ class Ds2WholeQuestPlaythroughTest {
 
                 // Galvek: Camelot out (the smoke battlestaff gives the air runes), Galvek's kit on at the bank (the Wiki's
                 // Part V: ranged, the rune crossbow, the anti-dragon shield, extended antifire, a ranging potion, brews and
-                // super restores) with the runes and a ring of dueling; Torfinn to the deck, Sir Tiffy, the fight through
-                // his four phases, "End of the Battle" by Bob's grave; the ring to Castle Wars and a walk to Alec.
+                // super restores) with the runes and the charter's fare; Torfinn to the deck, Sir Tiffy, the fight through
+                // his four phases, "End of the Battle" by Bob's grave; Camelot, the charter and a walk to Alec.
                 camelotToLanding()
                 standAt(SEERS_BANK)
                 with(bank) {
                     visit(SEERS_BOOTH, SEERS_BANK, "Galvek's kit on", radius = SEERS_BOOTH_RADIUS, carried = LAW_ONLY,
                         take = GALVEK_KIT, toWear = GALVEK_KIT.map { it.first }, leave = LAW_ONLY.map { it.first })
-                    visit(SEERS_BOOTH, SEERS_BANK, "Galvek's potions, the runes and the ring", radius = SEERS_BOOTH_RADIUS,
+                    visit(SEERS_BOOTH, SEERS_BANK, "Galvek's potions, the runes and the fare", radius = SEERS_BOOTH_RADIUS,
                         take = VORKATH_RUNES, takeAfter = GALVEK_PACK, keepWorn = true)
                 }
                 packCount("Galvek")
@@ -652,9 +656,9 @@ class Ds2WholeQuestPlaythroughTest {
                 expectState(Ds2Finale.FINISHING)
                 relogValues("Galvek")
 
-                // The reward: the ring of dueling to Castle Wars, a walk to the Myths' Guild, Alec told it all.
-                heldOp(DUELING_RING, "Rub", options = listOf("Castle Wars"))
-                expectNear(CASTLE_WARS, radius = 3)
+                // The reward: Camelot's teleport, a walk to Catherby's charter ship and the sea to Corsair Cove, west to the
+                // Myths' Guild, Alec told it all.
+                camelotToLanding()
                 talk("alec_kincade", at = ALEC, options = listOf("Let's talk about my quest."))
                 expectHeard("You tell Alec about your quest and all that you discovered.")
                 expectComplete()
@@ -837,6 +841,7 @@ class Ds2WholeQuestPlaythroughTest {
 
         /** A walk to Torfinn at Rellekka's docks and his boat to the grand ship's deck (the battle's own way back). */
         fun PlaythroughBuilder.toTheDeck() {
+            standAt(RELLEKKA_ROAD)
             standAt(DragonSlayerIIPlaythroughTest.TORFINN.translate(0, -1))
             talk(Ds2VoyagePlaythroughTest.TORFINN_NPC, at = DragonSlayerIIPlaythroughTest.TORFINN, options = listOf("Yes please."))
             expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
@@ -1083,17 +1088,27 @@ class Ds2WholeQuestPlaythroughTest {
         val GALVEK_KIT: List<Pair<String, Int>> =
             (GalvekFightTest.GEAR.armour + GalvekFightTest.GEAR.weapon).map { it to 1 } +
                 listOf(checkNotNull(GalvekFightTest.GEAR.ammo) to CombatGear.AMMO)
-        /** The ring of dueling for the way to Alec after the fight (Castle Wars, the Myths' Guild south of it). */
-        const val DUELING_RING = "ring_of_dueling_8"
-        val CASTLE_WARS = CoordGrid(2440, 3090, 0)
-        /** Part V's pack (GalvekFightTest.packPartV): the extended antifire, a ranging potion, brews, restores; the ring. */
+        /**
+         * The fare to Alec after the fight: Catherby's charter to Corsair Cove (charter.tsv, 1000), the Wiki's way to the
+         * Myths' Guild ("Charter ship - to Corsair Cove and run west"); Castle Wars has no way on foot to it.
+         */
+        const val CORSAIR_FARE = 1000
+
+        /**
+         * Waypoints on the long walks to the leaders and to Rellekka (the strict walker's reach is about 96 tiles): tiles
+         * of the way on foot on the live map (doors opened, no multiloc rows), about a third to half way along.
+         */
+        val FALADOR_ROAD = listOf(CoordGrid(3097, 3421, 0), CoordGrid(2966, 3380, 0))
+        val ARDOUGNE_ROAD = CoordGrid(2641, 3415, 0)
+        val RELLEKKA_ROAD = CoordGrid(2659, 3559, 0)
+        /** Part V's pack (GalvekFightTest.packPartV): the extended antifire, a ranging potion, brews, restores; the fare. */
         val GALVEK_PACK: List<Pair<String, Int>> =
             listOf(
                 GalvekFightTest.EXTENDED_ANTIFIRE to 1,
                 GalvekFightTest.RANGING_POTION to 1,
                 "4dose${Brews().brew}" to GalvekFightTest.BREWS,
                 "4dose${Brews().restore}" to GalvekFightTest.SUPER_RESTORES,
-                DUELING_RING to 1,
+                "coins" to CORSAIR_FARE,
             )
         /**
          * The grand ship's and Galvek's bank stock: the waves test's own (gear, bolts, runes, each potion at every dose, food)
