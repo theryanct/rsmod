@@ -19,6 +19,8 @@ hooks = ["pm_meets", "moons_subdued", "pm_ritual_placed", "pm_enchant", "pm_infu
 # Kotlin (PmPassages): 5->6 through Cam Torum's surface passage, 7->8 through the passage into the ruins (Quest Helper).
 # Kotlin (PmBuild): the third camp built, 10->12 (11 is not used here).
 # Kotlin (PmTalismans): Nahta enchants the talismans, 15->16; the blacksmith infuses them, 16->17.
+# The quest's Sulphur Nagua (v5 ext 11): one per player at 2, started by the Kotlin ([[spawns]] pm_nagua below).
+rounds = { nagua = ["spawn:pm_nagua"] }
 hook_states = { "kotlin:pm_cam_torum" = ["5->6"], "kotlin:pm_ruins" = ["7->8"], "kotlin:pm_camps" = ["10->12"], "kotlin:pm_enchant" = ["15->16"], "kotlin:pm_infuse" = ["16->17"], "kotlin:pm_search" = ["17->18", "18->19"] }
 
 [requirements]
@@ -434,14 +436,22 @@ section = "Talking to the builders (4)"
 when = ["state in 12..27"]
 section = "Talking to the builders after setting up all three camps"
 
-# The quest's Sulphur Nagua by the outflow spring (Quest Helper 1453,3129; it shows only at 2): every player who
-# damaged it and is at 2 (Wiki: "as long as both accounts do damage to the nagua ... on the same quest stage").
-# Simplified: each of them hears the killer's line; the Transcript's two shared-kill lines need a damage share the
-# kill event doesn't carry.
+# The quest's Sulphur Nagua by the outflow spring (Quest Helper 1453,3129; the multinpc shows it only at 2), a boss spec
+# (content/bosses pm_quest_nagua): each player at 2 has their own (owner_only), round nagua, started by the quest's
+# Kotlin for a player at 2 near the spring (PerilousMoonsHooks: a login, a death, a walk away or a restart all find it
+# there again; never two). Its kill is its owner's only, once.
+# Simplified: the Wiki's shared kill ("as long as both accounts do damage to the nagua ... on the same quest stage")
+# isn't kept: each player kills their own; the Transcript's two shared-kill lines don't play.
+[[spawns]]
+key = "pm_nagua"
+npc = "pmoon_quest_nagua"
+at = [1453, 3129, 0]
+lifetime = 100000
+owner_only = true
+
 [[kills]]
 npc = "pmoon_quest_nagua"
-when = ["state=2"]
-share = true
+when = ["state=2", "killed:pm_nagua"]
 do = ["set_state:4", "section:Killing the Sulphur Nagua"]
 conditions = { "If the player is the primary person to kill the Nagua:" = "state=4" }
 

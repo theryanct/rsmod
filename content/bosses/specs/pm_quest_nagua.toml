@@ -1,0 +1,53 @@
+# Perilous Moons' Sulphur Nagua, by the outflow spring of Ralos' Rise. Format: SCHEMA.md ("Quest bosses").
+# [wiki]/[cache] keys are importer-owned. The quest's part is in content/quests: the spec's [[spawns]] pm_nagua
+# (owner_only: one for each player at stage 2), its kill (perilous_moons.toml); it starts itself (starts_itself).
+# Wiki "Sulphur Nagua (Perilous Moons)" (its Infobox lists 12879, the quest's): slash, every 4 ticks, max hit
+# "6-5,(11 total)"; "It attacks with melee which can be fully blocked using Protect from Melee". Wiki "Sulphur Nagua":
+# it hits twice an attack, so two slash hits here, 6 and 5, each rolled on the player's slash defence.
+# Simplified (the quest spec's PREP): the Wiki rolls one damage and splits it in two hitsplats, here each hit rolls on
+# its own; its -4 flat armour and the prayer drain after five attacks aren't kept.
+key = "pm_quest_nagua"
+quest_boss = true
+starts_itself = true
+display = "Sulphur Nagua"
+wiki_page = "Sulphur_Nagua_(Perilous_Moons)"
+
+[npc]
+main = "pmoon_quest_nagua"
+size = 2
+aggressive = false
+
+[stats.normal]
+hitpoints = 100
+attack = 90
+strength = 105
+defence = 40
+magic = 50
+ranged = 1
+attack_bonus = 90
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 50
+def_slash = 50
+def_crush = 10
+def_magic = 200
+def_light = 200
+def_standard = 200
+def_heavy = 200
+
+[[attacks]]
+name = "slash"
+style = "melee_slash"
+max_hit = 6
+range = 1
+speed = 4
+special = "two_hits"
+
+# Wiki: hit twice an attack; "6-5,(11 total)". Both count as his attack (the player defends, poison and the like follow).
+[[specials]]
+name = "two_hits"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hits"
+params = { hits = [{ delay = 1, accuracy = true }, { delay = 1, max_hit = 5, accuracy = true }], as_attack = true }

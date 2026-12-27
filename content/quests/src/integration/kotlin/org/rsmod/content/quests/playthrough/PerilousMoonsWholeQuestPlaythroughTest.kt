@@ -146,6 +146,8 @@ class PerilousMoonsWholeQuestPlaythroughTest {
         relogHere()
         expectState(PerilousMoons.STARTED)
         talk(ZUMA_VIS, at = ZUMA_GATES)
+        // No world spawn: their own Sulphur Nagua (the spec's pm_nagua) is there as they come near the spring.
+        standAt(NAGUA_SPAWN.translate(-1, -1), teleport = true)
         fightToDeath(NAGUA, CombatStats.END_GAME, at = NAGUA_SPAWN)
         expectState(PerilousMoons.NAGUA_DEAD)
         relogHere()
@@ -485,7 +487,6 @@ class PerilousMoonsWholeQuestPlaythroughTest {
                 "pmoon_attala_gates" to ATTALA_GATES,
                 "pmoon_zuma_gates" to ZUMA_GATES,
                 "pmoon_digsite_workers_plank" to BUILDERS_GATES,
-                NAGUA to NAGUA_SPAWN,
                 "pmoon_jessica_camtorum" to JESS_CAMTORUM,
                 "pmoon_attala_camtorum" to ATTALA_CAMTORUM,
                 "pmoon_zuma_camtorum" to ZUMA_CAMTORUM,

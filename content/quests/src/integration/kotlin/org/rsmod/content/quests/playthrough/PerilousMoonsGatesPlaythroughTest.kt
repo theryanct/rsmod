@@ -9,12 +9,17 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.npc.queueDeath
+import org.rsmod.api.player.queueDeath as queuePlayerDeath
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.perilousmoon.PerilousMoons
 import org.rsmod.content.quests.perilousmoon.PerilousMoons.Companion.PERILOUS_MOONS
+import org.rsmod.content.quests.perilousmoon.PerilousMoonsHooks
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.TWILIGHTS_PROMISE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
@@ -60,7 +65,7 @@ class PerilousMoonsGatesPlaythroughTest {
                 expectState(PerilousMoons.STARTED)
                 talk(ZUMA_VIS, at = ZUMA)
                 expectState(PerilousMoons.STARTED)
-                worldNpc(NAGUA, NAGUA_SPAWN)
+                // No world spawn: their own Sulphur Nagua is there as they come near the spring.
                 standAt(NAGUA_SPAWN.translate(-1, -1), teleport = true)
                 fightToDeath(NAGUA, CombatStats.END_GAME, at = NAGUA_SPAWN)
                 expectState(PerilousMoons.NAGUA_DEAD)
@@ -97,7 +102,7 @@ class PerilousMoonsGatesPlaythroughTest {
      * A second player, at stage 0, is shown no nagua (its multinpc child is none for them) but the server falls back
      * to the base, which has Attack: nothing of theirs lands, whatever kind of hit (melee, ranged, magic, typeless: a
      * cannon's or a multi-target attack's splash is one of these, from the player), a real swing of theirs neither,
-     * and it doesn't go after them. The first player's hits, at stage 2, land.
+     * and it doesn't go after them (the spec's owner_only spawn). The first player's hits, at stage 2, land.
      */
     @Test
     fun GameTestState.`perilous moons the quest nagua is only for players at stage 2`() {
@@ -110,11 +115,10 @@ class PerilousMoonsGatesPlaythroughTest {
                 meetRequirements()
                 talk(ATTALA_VIS, at = ATTALA, options = listOf("Yes."))
                 expectState(PerilousMoons.STARTED)
-                worldNpc(NAGUA, NAGUA_SPAWN)
                 standAt(NAGUA_SPAWN.translate(-1, -1), teleport = true)
                 server("a second player at stage 0 can't hurt the nagua; the first player at 2 can") { player ->
                     val scope = checkNotNull(world)
-                    val nagua = NaguaProbe.nagua()
+                    val nagua = waitOwn(scope, player)
                     val other = stageZero(scope)
                     val full = nagua.hitpoints
                     for (type in HitType.entries) {
@@ -141,11 +145,185 @@ class PerilousMoonsGatesPlaythroughTest {
         }
     }
 
+    /**
+     * A player at 2 finds their own nagua on the spring's tile by coming near, nothing else; a second player at 2 finds
+     * theirs on the same tile, and neither lands anything on the other's (owner_only).
+     */
+    @Test
+    fun GameTestState.`perilous moons each player at stage 2 finds their own nagua by the spring`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(PERILOUS_MOONS, PerilousMoons::class, NaguaProbe::class) {
+                combat = true
+                toStageTwo()
+                server("their own nagua, and a second player's on the same tile") { player ->
+                    val scope = checkNotNull(world)
+                    val mine = waitOwn(scope, player)
+                    val second = besideAt(scope, PerilousMoons.STARTED, SECOND_UUID)
+                    val theirs = waitOwn(scope, second)
+                    check(theirs !== mine) { "the second player was given the first one's nagua" }
+                    check(NaguaProbe.all().size == 2) { "naguas: ${NaguaProbe.all().size}, not one each" }
+                    for ((striker, target) in listOf(second to mine, player to theirs)) {
+                        val full = target.hitpoints
+                        target.queueHit(striker, 1, HitType.Melee, HIT, NaguaProbe.modifier())
+                        scope.advance(ticks = 2)
+                        check(target.hitpoints == full) { "a hit on another player's nagua landed: ${target.hitpoints}/$full" }
+                    }
+                    scope.unregisterPlayer(second)
+                }
+                expectState(PerilousMoons.STARTED)
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * Their nagua is there whatever happens at 2: a walk away and back (the same one), a death and the walk back, a relog
+     * and a restart (the world without it, then the login): each time one, never two.
+     */
+    @Test
+    fun GameTestState.`perilous moons the nagua comes back after a walk away a death a relog and a restart never two`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(PERILOUS_MOONS, PerilousMoons::class, NaguaProbe::class) {
+                combat = true
+                toStageTwo()
+                server("a walk away and back: the same one") { player ->
+                    val scope = checkNotNull(world)
+                    val first = waitOwn(scope, player)
+                    with(scope) { player.teleport(FAR) }
+                    scope.advance(ticks = AWAY_TICKS)
+                    with(scope) { player.teleport(NAGUA_SPAWN.translate(-1, -1)) }
+                    scope.advance(ticks = SPAWN_TICKS)
+                    check(NaguaProbe.own(player) === first) { "after a walk away: not the same nagua" }
+                    check(NaguaProbe.all().size == 1) { "after a walk away: ${NaguaProbe.all().size} naguas" }
+                }
+                server("a death and the walk back: one") { player ->
+                    val scope = checkNotNull(world)
+                    with(scope) { player.setCurrentLevel(stats.hitpoints, 0) }
+                    player.queuePlayerDeath()
+                    var t = 0
+                    while ((player.coords.chebyshevDistance(NAGUA_SPAWN) <= NEAR || player.isAccessProtected) && t++ < DEATH_TICKS) scope.advance()
+                    check(player.coords.chebyshevDistance(NAGUA_SPAWN) > NEAR) { "no respawn away from the spring: ${player.coords}" }
+                    with(scope) { player.teleport(NAGUA_SPAWN.translate(-1, -1)) }
+                    waitOwn(scope, player)
+                    check(NaguaProbe.all().size == 1) { "after a death: ${NaguaProbe.all().size} naguas" }
+                }
+                relogHere()
+                expectState(PerilousMoons.STARTED)
+                server("after the relog: one") { player ->
+                    waitOwn(checkNotNull(world), player)
+                    check(NaguaProbe.all().size == 1) { "after a relog: ${NaguaProbe.all().size} naguas" }
+                }
+                server("a restart (the world without it, then the login): one") { player ->
+                    val scope = checkNotNull(world)
+                    val back = scope.relog(player) { check(NaguaProbe.all().isEmpty()) { "a nagua left after the logout" } }
+                    waitOwn(scope, back)
+                    check(NaguaProbe.all().size == 1) { "after a restart: ${NaguaProbe.all().size} naguas" }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /** The kill gives 4 once, also with the player's death queued in the same tick; no nagua comes back at 4. */
+    @Test
+    fun GameTestState.`perilous moons the nagua's kill gives stage 4 once also with a death in the same tick`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(PERILOUS_MOONS, PerilousMoons::class, NaguaProbe::class) {
+                combat = true
+                toStageTwo()
+                server("the kill and the player's death in the same tick: 4, and no nagua again") { player ->
+                    val scope = checkNotNull(world)
+                    val nagua = waitOwn(scope, player)
+                    nagua.heroPoints(player, KILL_DAMAGE)
+                    nagua.queueDeath()
+                    with(scope) { player.setCurrentLevel(stats.hitpoints, 0) }
+                    player.queuePlayerDeath()
+                    var t = 0
+                    while ((player.questState(PERILOUS_MOONS) != PerilousMoons.NAGUA_DEAD || player.isAccessProtected) && t++ < DEATH_TICKS) scope.advance()
+                    check(player.questState(PERILOUS_MOONS) == PerilousMoons.NAGUA_DEAD) { "after the kill: ${player.questState(PERILOUS_MOONS)}" }
+                    with(scope) { player.teleport(NAGUA_SPAWN.translate(-1, -1)) }
+                    scope.advance(ticks = AWAY_TICKS)
+                    check(NaguaProbe.all().isEmpty()) { "a nagua at 4: ${NaguaProbe.all().size}" }
+                }
+                expectState(PerilousMoons.NAGUA_DEAD)
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
+     * A logout in the kill's tick: either the kill counted (4, no nagua again) or the logout took the nagua first
+     * (still 2, and one fresh one there at the login, whose kill then gives 4). Never 4 with a nagua, never two.
+     */
+    @Test
+    fun GameTestState.`perilous moons a logout in the nagua's kill tick gives stage 4 once`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(PERILOUS_MOONS, PerilousMoons::class, NaguaProbe::class) {
+                combat = true
+                toStageTwo()
+                server("the kill and a logout in the same tick") { player ->
+                    val scope = checkNotNull(world)
+                    val nagua = waitOwn(scope, player)
+                    nagua.heroPoints(player, KILL_DAMAGE)
+                    nagua.queueDeath()
+                    val back = scope.relog(player)
+                    scope.advance(ticks = AWAY_TICKS)
+                    val stage = back.questState(PERILOUS_MOONS)
+                    println("PM-NAGUA logout in the kill's tick: stage $stage, naguas ${NaguaProbe.all().size}")
+                    if (stage == PerilousMoons.STARTED) {
+                        val again = waitOwn(scope, back)
+                        check(NaguaProbe.all().size == 1) { "after the login: ${NaguaProbe.all().size} naguas" }
+                        again.heroPoints(back, KILL_DAMAGE)
+                        again.queueDeath()
+                        scope.advance(ticks = KILL_TICKS)
+                    }
+                    check(back.questState(PERILOUS_MOONS) == PerilousMoons.NAGUA_DEAD) { "after the kill: ${back.questState(PERILOUS_MOONS)}" }
+                    scope.advance(ticks = AWAY_TICKS)
+                    check(NaguaProbe.all().isEmpty()) { "a nagua at 4: ${NaguaProbe.all().size}" }
+                }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /** The start (0 -> 2) with the requirements, then near the spring. */
+    private fun PlaythroughBuilder.toStageTwo() {
+        atTheGates()
+        meetRequirements()
+        talk(ATTALA_VIS, at = ATTALA, options = listOf("Yes."))
+        expectState(PerilousMoons.STARTED)
+        standAt(NAGUA_SPAWN.translate(-1, -1), teleport = true)
+    }
+
+    /** [player]'s own nagua, there within [SPAWN_TICKS] (nothing done but standing near the spring). */
+    private fun waitOwn(scope: GameTestScope, player: Player): Npc {
+        var t = 0
+        while (NaguaProbe.own(player) == null && t++ < SPAWN_TICKS) scope.advance()
+        val nagua = checkNotNull(NaguaProbe.own(player)) { "no nagua of their own $SPAWN_TICKS ticks by the spring (at ${player.coords})" }
+        check(nagua.coords == NAGUA_SPAWN) { "their nagua at ${nagua.coords}, not $NAGUA_SPAWN" }
+        return nagua
+    }
+
     /** A second player next to the nagua at stage 0, with the stats to hit it. */
-    private fun stageZero(scope: GameTestScope): Player {
+    private fun stageZero(scope: GameTestScope): Player = besideAt(scope, 0, OTHER_UUID)
+
+    /** A second player next to the spring at [stage], with the stats to hit a nagua. */
+    private fun besideAt(scope: GameTestScope, stage: Int, uuid: UUID): Player {
         val quest = scope.cacheTypes.varbits.values.first { it.internalName == "pmoon_quest" }
-        val other = scope.registerPlayer(NAGUA_SPAWN.translate(1, -1), uuid = OTHER_UUID)
-        VarPlayerIntMapSetter.set(other, quest, 0)
+        val other = scope.registerPlayer(NAGUA_SPAWN.translate(1, -1), uuid = uuid)
+        VarPlayerIntMapSetter.set(other, quest, stage)
         with(scope) {
             for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.slayer)) {
                 other.setBaseLevel(stat, 99)
@@ -192,12 +370,24 @@ class PerilousMoonsGatesPlaythroughTest {
         const val SWING_TICKS = 12
         const val OTHER_HP = 99
         val OTHER_UUID: UUID = UUID.fromString("5a1f0e2c-7d3b-4c19-9e64-2b8a0c6d4f31")
+        val SECOND_UUID: UUID = UUID.fromString("0c3e9b7a-21d4-4f6e-8a5b-6d2f1e9c7a40")
+
+        /** Attala's tile south: past PerilousMoonsHooks.NAGUA_NEAR from the spring. */
+        val FAR = CoordGrid(1435, 3123, 0)
+        val NEAR = PerilousMoonsHooks.NAGUA_NEAR
+        const val SPAWN_TICKS = 5
+        const val AWAY_TICKS = 20
+        const val DEATH_TICKS = 30
+        const val KILL_TICKS = 10
+        /** More than its 100 hitpoints: the kill is the player's. */
+        const val KILL_DAMAGE = 150
     }
 }
 
-/** The live quest nagua and the hit modifier, for the second-player case. */
-internal class NaguaProbe @Inject constructor(private val npcs: NpcList, private val hitModifier: NpcHitModifier) :
-    PluginScript() {
+/** The live quest naguas (each player's own: the spec's spawn pm_nagua) and the hit modifier, for the nagua's cases. */
+internal class NaguaProbe
+@Inject
+constructor(private val npcs: NpcList, private val hitModifier: NpcHitModifier, private val spawns: TempSpawns) : PluginScript() {
     override fun ScriptContext.startup() {
         current = this@NaguaProbe
     }
@@ -205,7 +395,14 @@ internal class NaguaProbe @Inject constructor(private val npcs: NpcList, private
     companion object {
         private lateinit var current: NaguaProbe
 
-        fun nagua(): Npc = checkNotNull(current.npcs.firstOrNull { it.type.internalName == "pmoon_quest_nagua" }) { "no quest nagua" }
+        /** Every live quest nagua, whoever's. */
+        fun all(): List<Npc> = current.npcs.filter { it.isSlotAssigned && it.type.internalName == "pmoon_quest_nagua" && it.hitpoints > 0 }
+
+        /** The one live quest nagua (one player in the world). */
+        fun nagua(): Npc = all().singleOrNull() ?: error("wanted one quest nagua: ${all().map { it.coords }}")
+
+        /** [player]'s own nagua, or null. */
+        fun own(player: Player): Npc? = current.spawns.active(player, "pm_nagua")
 
         fun modifier(): NpcHitModifier = current.hitModifier
     }

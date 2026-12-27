@@ -3,24 +3,22 @@ package org.rsmod.content.quests.perilousmoon
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.config.constants
-import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
-import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.blocks.QuestTicks
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.twilightspromise.TwilightsPromise.Companion.TWILIGHTS_PROMISE
-import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
-import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
@@ -29,10 +27,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - `hook:pm_meets`: the quest's requirements (the spec's `[requirements]`), for the gates talk's two branches;
  * - `hook:moons_subdued`: all three Moons subdued, each by its dead varbit (set by the Moons' script at her kill,
  *   cleared at the Lunar Chest) or by a kill count of hers, so kills from before the quest count too;
- * - the quest's Sulphur Nagua is only for players at stage 2 ([naguaHit]).
+ * - the quest's Sulphur Nagua: each player at stage 2 near the outflow spring has their own ([watchNagua]); the spec's
+ *   owner_only spawn makes it theirs alone, its boss spec (content/bosses pm_quest_nagua) fights.
  */
 @Singleton
-class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList, private val players: PlayerList) {
+class PerilousMoonsHooks
+@Inject
+constructor(private val npcTypes: NpcTypeList, private val players: PlayerList, private val ticks: QuestTicks) {
     /**
      * The spawned bases forward their Talk-to to the child the cache shows (multinpc on pmoon_quest): Attala's and
      * Zuma's gate, camtorum and dungeon forms and the builders' forms have no ops of their own; Eyatlalli's and
@@ -57,21 +58,28 @@ class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList, 
                 default(npcTypes, shopkeeper) { mes(constants.dm_default, ChatType.Engine) }
             }
         }
-        onModifyNpcHit(PmNpcs.quest_nagua) { naguaHit(npc, hit) }
+        watchNagua()
     }
 
+    // transient: the spec's hooks once bound, for the Nagua's round (rebuilt with the script at each start).
+    private var specHooks: QuestSpecHooks? = null
+
     /**
-     * The quest's Sulphur Nagua shows (multinpc on pmoon_quest) only at stage 2; the base the server falls back to for
-     * everyone else has Attack. Its hit rule makes it theirs alone: a hit from a player not at stage 2 lands 0, whatever
-     * dealt it (melee, ranged, a spell or autocast, a cannon, a multi-target attack), and the retaliation that swing
-     * queued is dropped (it is not aggressive). Npcs' hits are left alone.
+     * The quest's Sulphur Nagua (the spec's round `nagua`, its owner_only spawn pm_nagua): each tick, every player at
+     * stage 2 within [NAGUA_NEAR] tiles of the outflow spring has theirs there. The round's spawn is one per player and
+     * comes back where it stood if it despawns unkilled, so a login (after a logout or a restart), a death's walk back
+     * or a walk away and back all find it again, never two. Its kill moves them to 4, and the round isn't started again.
      */
-    private fun naguaHit(npc: Npc, hit: HitBuilder) {
-        if (!hit.isFromPlayer) return
-        val striker = hit.sourceSlot?.let { players[it] } ?: return
-        if (striker.questState(PerilousMoons.PERILOUS_MOONS) == PerilousMoons.STARTED) return
-        hit.damage = 0
-        npc.clearQueue(queues.com_retaliate_player)
+    private fun watchNagua() {
+        ticks.add {
+            val hooks = specHooks ?: return@add true
+            for (player in players) {
+                if (player.questState(PerilousMoons.PERILOUS_MOONS) != PerilousMoons.STARTED) continue
+                if (player.coords.level != NAGUA_AT.level || player.coords.chebyshevDistance(NAGUA_AT) > NAGUA_NEAR) continue
+                hooks.startRound(player, NAGUA_ROUND)
+            }
+            true
+        }
     }
 
     fun hooks(): QuestSpecHooks =
@@ -79,7 +87,7 @@ class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList, 
             predicate("pm_meets") { meetsRequirements(it) }
             predicate("moons_subdued") { moonsSubdued(it) }
             action("pm_ritual_placed") { ritualPlaced() }
-        }
+        }.also { specHooks = it }
 
     /**
      * The ritual items Eyatlalli has placed (each stage past its own) leave the inventory and the bank: the spec's marks
@@ -102,6 +110,13 @@ class PerilousMoonsHooks @Inject constructor(private val npcTypes: NpcTypeList, 
     }
 
     companion object {
+        /** The spec's round for the quest's Sulphur Nagua, and its spawn's tile (Quest Helper 1453,3129, the outflow spring). */
+        const val NAGUA_ROUND = "nagua"
+        val NAGUA_AT = CoordGrid(1453, 3129, 0)
+
+        /** How near the spring a player at stage 2 gets their Nagua (authored: within sight of it). */
+        const val NAGUA_NEAR = 15
+
         /** Wiki Quest details, none boostable (the spec's `[requirements]` says the same). */
         private val REQUIRED_SKILLS: List<Pair<StatType, Int>> by lazy {
             listOf(stats.slayer to 48, stats.hunter to 20, stats.fishing to 20, stats.runecrafting to 20, stats.construction to 10)
