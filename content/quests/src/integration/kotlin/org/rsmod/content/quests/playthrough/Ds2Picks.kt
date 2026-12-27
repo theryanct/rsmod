@@ -5,6 +5,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
 import org.rsmod.content.quests.dragonslayer2.Ds2FossilMap
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
+import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyrequeHooks
 import org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest.Companion.TOMB
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
@@ -20,19 +21,28 @@ internal object Ds2Picks {
     /**
      * Mort Myre: the spot the locator orb points to (varbit `ds2_mory_coord`, set when Ava hands the orb over), walked to
      * by move clicks along the way on foot from wherever the player stands in the swamp ([PickClicks.walkFar], on the
-     * live map [flags]); the orb says "right here" there, the spade digs.
+     * live map [flags]); the orb says "right here" there, the spade digs. The orb is felt first and the spot read after
+     * it (a saved bridge spot the player can't cross is drawn again at a Feel). The bridge spot ([Ds2Keys.BRIDGE_SPOT])
+     * is reached as a player does: on foot to the Hollows rope bridge's south tree, its "Cross-bridge", on foot again.
      */
     fun PlaythroughBuilder.tristanDig(world: () -> GameTestScope, mapLocs: LocRegistry?, flags: CollisionFlagMap) {
         server("Tristan's dig spot: random pick, clicks inside this step") { player ->
             val pick = PickClicks(world(), "Tristan's dig spot", mapLocs, PlaythroughTypes.deps)
+            val here = player.coords
+            pick.heldOp("ds2_orb", "Feel") { pick.heard(ORB_PULLS) || pick.heard(BURIED_HERE) }
             val index = pick.varbit("ds2_mory_coord")
             check(index in 1..Ds2Keys.DIG_SPOTS.size) { "Tristan's dig spot: ds2_mory_coord is $index, no spot picked" }
             val spot = Ds2Keys.DIG_SPOTS[index - 1]
-            // Felt first where the player stands: the orb's pull must point at the spot read.
-            val here = player.coords
+            // The orb's pull must point at the spot read.
             if (here.level != spot.level || here.chebyshevDistance(spot) > Ds2Keys.DIG_RANGE) {
-                val pull = "The orb pulls you to the ${Ds2Keys.direction(here, spot)}."
-                pick.heldOp("ds2_orb", "Feel") { pick.heard(pull) }
+                val pull = "$ORB_PULLS ${Ds2Keys.direction(here, spot)}."
+                check(pick.heard(pull)) { "Tristan's dig spot: spot $index $spot, the orb didn't say \"$pull\"" }
+            }
+            if (index == Ds2Keys.BRIDGE_SPOT) {
+                pick.walkFar(InSearchOfTheMyrequeHooks.BRIDGE_SOUTH, flags)
+                pick.locOp(BRIDGE_TREE, BRIDGE_SOUTH_TREE, "Cross-bridge", radius = 0, transport = true) {
+                    player.coords == InSearchOfTheMyrequeHooks.BRIDGE_NORTH
+                }
             }
             // Within the orb's range: the spot itself may be a tree or a pool.
             pick.walkFar(spot, flags, near = Ds2Keys.DIG_RANGE)
@@ -122,10 +132,14 @@ internal object Ds2Picks {
 
     /**
      * Just inside the Gate of Nature (MorytaniaDiaryEasyTest's MORT_MYRE_SOUTH): the swamp's open ground, on foot to
-     * every dig spot but the first (a closed pocket north of the swamp). Where a staged test puts the player.
+     * every dig spot but the first (past the Hollows rope bridge). Where a staged test puts the player.
      */
     val SWAMP_INSIDE = CoordGrid(3444, 3457, 0)
 
+    private const val ORB_PULLS = "The orb pulls you to the"
+    /** The Hollows rope bridge's south tree (In Search of the Myreque): "Cross-bridge" once the bridge is mended. */
+    private const val BRIDGE_TREE = "spooky_tree_base_forbridge"
+    private val BRIDGE_SOUTH_TREE = CoordGrid(3502, 3426, 0)
     private const val BURIED_HERE = "The key piece must be buried right here."
     private const val DIG_TICKS = 8
     private const val TOMB_RADIUS = 6

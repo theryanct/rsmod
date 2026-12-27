@@ -109,36 +109,6 @@ internal class PickClicks(
         }
     }
 
-    /**
-     * The tiles a player walks from [from] to the nearest tile within [near] of [to] (breadth first, 8 ways, by
-     * [StepValidator] on [flags]), [from] left out; null if there is none within [SEARCH] tiles of [from].
-     */
-    private fun wayOnFoot(flags: CollisionFlagMap, from: CoordGrid, to: CoordGrid, near: Int): List<CoordGrid>? {
-        val steps = StepValidator(flags)
-        val came = HashMap<CoordGrid, CoordGrid>()
-        val queue = ArrayDeque(listOf(from))
-        came[from] = from
-        while (queue.isNotEmpty()) {
-            val at = queue.removeFirst()
-            if (at.chebyshevDistance(to) <= near) {
-                val way = ArrayList<CoordGrid>()
-                var tile = at
-                while (tile != from) {
-                    way += tile
-                    tile = came.getValue(tile)
-                }
-                return way.asReversed()
-            }
-            for ((dx, dz) in WAYS) {
-                val next = at.translate(dx, dz)
-                if (next in came || next.chebyshevDistance(from) > SEARCH) continue
-                if (!steps.canTravel(at.level, at.x, at.z, dx, dz)) continue
-                came[next] = at
-                queue += next
-            }
-        }
-        return null
-    }
 
     /**
      * The loc [name] nearest [near] (within [radius]), its op labelled [label] clicked (on the form the player sees);
@@ -241,6 +211,37 @@ internal class PickClicks(
     }
 
     companion object {
+        /**
+         * The tiles a player walks from [from] to the nearest tile within [near] of [to] (breadth first, 8 ways, by
+         * [StepValidator] on [flags]), [from] left out; null if there is none within [SEARCH] tiles of [from].
+         */
+        fun wayOnFoot(flags: CollisionFlagMap, from: CoordGrid, to: CoordGrid, near: Int): List<CoordGrid>? {
+            val steps = StepValidator(flags)
+            val came = HashMap<CoordGrid, CoordGrid>()
+            val queue = ArrayDeque(listOf(from))
+            came[from] = from
+            while (queue.isNotEmpty()) {
+                val at = queue.removeFirst()
+                if (at.chebyshevDistance(to) <= near) {
+                    val way = ArrayList<CoordGrid>()
+                    var tile = at
+                    while (tile != from) {
+                        way += tile
+                        tile = came.getValue(tile)
+                    }
+                    return way.asReversed()
+                }
+                for ((dx, dz) in WAYS) {
+                    val next = at.translate(dx, dz)
+                    if (next in came || next.chebyshevDistance(from) > SEARCH) continue
+                    if (!steps.canTravel(at.level, at.x, at.z, dx, dz)) continue
+                    came[next] = at
+                    queue += next
+                }
+            }
+            return null
+        }
+
         /** A run's step is 2 tiles a tick. */
         const val STEP = 2
         const val HOP = 20

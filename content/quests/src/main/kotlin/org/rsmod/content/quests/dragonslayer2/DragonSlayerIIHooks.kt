@@ -211,8 +211,8 @@ constructor(
                 invDel(inv, Ds2KeyObjs.inert_orb, count = 1)
                 setMory(Ds2Keys.ORB_GIVEN)
                 invAddOrDrop(objRepo, Ds2KeyObjs.orb)
-                // The piece's resting place: one of the Wiki's 24 spots in Mort Myre.
-                VarPlayerIntMapSetter.set(player, Ds2KeyVarBits.mory_coord, random.of(1, Ds2Keys.DIG_SPOTS.size))
+                // The piece's resting place: one of the Wiki's 24 spots in Mort Myre (the bridge's only if crossable).
+                VarPlayerIntMapSetter.set(player, Ds2KeyVarBits.mory_coord, Ds2Keys.drawSpot(player, random))
                 setMory(Ds2Keys.ORB)
             }
             mory >= Ds2Keys.ORB_GIVEN && !ownsOrb() -> avaSpare[player] = Unit

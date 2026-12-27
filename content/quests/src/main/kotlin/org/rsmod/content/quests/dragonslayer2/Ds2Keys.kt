@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
@@ -16,6 +17,8 @@ import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyrequeHooks
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
@@ -36,6 +39,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * The talk, the bookcase and the orb's making are the spec's (dragon_slayer_ii.toml, hooks in DragonSlayerIIHooks).
  * Here: the orb's Feel (a held op) and the dig (the shared dig spots). The dig spot is one of the Wiki's 24
  * (`ds2_mory_coord` = its index + 1). The orb's Feel costs 10 hitpoints, down to 1, and points the way.
+ *
+ * Simplified: the first spot lies past the Hollows rope bridge (In Search of the Myreque), the only way there, and
+ * Dragon Slayer II doesn't need that quest. It is drawn only for a player who can cross the bridge then ([drawSpot]),
+ * and a saved first spot without the bridge is drawn again at the next Feel, so nobody is left with a piece out of reach.
  *
  * TODO: Robert's Karamjan, Robert's Ungael (Vorkath: Ryan's call #4, and the voyage: call #1) and
  * Camorra's (Kourend crypt) pieces, then reforging the key.
@@ -63,6 +70,10 @@ constructor(
         val hp = stat(stats.hitpoints)
         if (hp > 1) statSub(stats.hitpoints, constant = (hp - 1).coerceAtMost(ORB_DAMAGE), percent = 0)
         mes("The locator orb is unstable and hurts you as you use it.") // Authored (not Wiki).
+        // A saved spot past the bridge the player can't cross: drawn again (see the class notes).
+        if (mory == ORB && player.vars[Ds2KeyVarBits.mory_coord] == BRIDGE_SPOT && !InSearchOfTheMyrequeHooks.bridgeMended(player)) {
+            VarPlayerIntMapSetter.set(player, Ds2KeyVarBits.mory_coord, drawSpot(bridge = false, random))
+        }
         val spot = digSpot()
         if (spot == null || ds2 < KEYS || mory != ORB) {
             mes("The orb doesn't seem to be pulling you anywhere.") // Authored (not Wiki).
@@ -118,6 +129,16 @@ constructor(
         private const val ORB_DAMAGE = 10
         /** Tiles from the spot a dig still finds it (the spots are read off the Wiki's map). */
         const val DIG_RANGE = 2
+
+        /** `ds2_mory_coord` of the spot past the Hollows rope bridge (the Wiki's "lone purple spot" across a bridge). */
+        const val BRIDGE_SPOT = 1
+
+        /** A spot's `ds2_mory_coord`: any of [DIG_SPOTS], but [BRIDGE_SPOT] only when [bridge] (the player can cross it). */
+        fun drawSpot(bridge: Boolean, random: GameRandom): Int =
+            random.of(if (bridge) BRIDGE_SPOT else BRIDGE_SPOT + 1, DIG_SPOTS.size)
+
+        /** [drawSpot] for [player], by the bridge's own condition. */
+        fun drawSpot(player: Player, random: GameRandom): Int = drawSpot(InSearchOfTheMyrequeHooks.bridgeMended(player), random)
 
         /**
          * The Wiki's 24 possible spots (File:Dragon Slayer II - Morytania key piece dig strategy.png),
