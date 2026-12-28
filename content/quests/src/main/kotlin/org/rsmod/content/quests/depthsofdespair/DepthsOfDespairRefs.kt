@@ -46,6 +46,8 @@ internal object TdodLocs : LocReferences() {
 internal object TdodVarBits : VarBitReferences() {
     /** Quest progress (varp `hosidiusquest_main` bits 0-5; cache db end state 11). */
     val progress = find("hosidiusquest")
+    /** Set once the page is in Kharedst's memoirs (clientofkourend KharedstsMemoirs). */
+    val memoir_page = find("hosidius_page")
     /** Bit 8: Artur is back home (shows `hosidiusquest_son`). */
     val artur_vis = find("hosidiusquest_artur_vis")
 }

@@ -1,0 +1,49 @@
+# Generated from the OSRS Wiki page "Transcript:Lady Shauna Piscarilius" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Lady Shauna Piscarilius	What do you want?
+1	option	Tell me about yourself.
+2	action	above
+1	option	Tell me about the Saviours of Kourend.
+2	line	Player	Tell me about the Saviours of Kourend.
+2	line	Lady Shauna Piscarilius	For many years I used my position to fight against the crime and corruption in this city. No matter what I did it was never enough though. I realised that to defeat my enemies I needed to act as they do.
+2	line	Lady Shauna Piscarilius	That's why I formed the Saviours of Kourend. We take the laws into our own hands and fight against all who would damage this city, no matter who they are.
+2	line	Lady Shauna Piscarilius	What else do you want?
+2	action	other
+1	option	Tell me about Port Piscarilius.
+2	line	Player	Tell me about Port Piscarilius.
+2	line	Lady Shauna Piscarilius	You've been here how long? You should know what we do by now.
+2	line	Lady Shauna Piscarilius	Port Piscarilius is home to Kourend's fishermen and traders. We are the first port of call for any visitors to Kourend which means Port Piscarilius is home to a wide variety of individuals.
+2	line	Lady Shauna Piscarilius	All people and goods coming to or from Kourend go through Port Piscarilius. This unfortunatly means that we are a centre point for the majority of crime within the city.
+2	line	Lady Shauna Piscarilius	For many years I appealed to the Kourend Council for help in fighting this crime, but they cared little for us. Instead, I decided to beat them at their own game and fight fire with fire.
+2	line	Lady Shauna Piscarilius	What else do you want?
+2	action	other
+1	option	Tell me about your plans.
+2	line	Player	Tell me about your plans.
+2	line	Lady Shauna Piscarilius	No.
+2	line	Lady Shauna Piscarilius	What else do you want?
+2	action	other
+1	option	Nothing.
+2	line	Player	Nothing.
+2	line	Lady Shauna Piscarilius	How about you go away then?
+2	action	end
+0	section	After completing A Kingdom Divided
+1	line	Lady Shauna Piscarilius	What do you want?
+1	option	Tell me about yourself.
+2	action	above
+1	option	Tell me about the Saviours of Kourend.
+2	action	above
+1	option	Tell me about Port Piscarilius.
+2	line	Player	Tell me about Port Piscarilius.
+2	line	Lady Shauna Piscarilius	You've been here how long? You should know what we do by now.
+2	line	Lady Shauna Piscarilius	Port Piscarilius is home to Kourend's fishermen and traders. We are the first port of call for any visitors to Kourend which means Port Piscarilius is home to a wide variety of individuals.
+2	line	Lady Shauna Piscarilius	All people and goods coming to or from Kourend go through Port Piscarilius. This unfortunatly means that we are a centre point for the majority of crime within the city.
+2	line	Lady Shauna Piscarilius	For many years I appealed to the Kourend Council for help in fighting this crime, but they cared little for us. Instead, I decided to beat them at their own game and fight fire with fire.
+2	line	Lady Shauna Piscarilius	What else do you want?
+2	action	other
+1	option	Tell me about your plans.
+2	action	above
+1	option	Nothing.
+2	action	above
+0	section	If the player lost the memoir page before using it on the memoir
+1	line	Lady Shauna Piscarilius	Looking for your reward, idiot? Take it and get lost.
+1	action	end
