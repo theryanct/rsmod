@@ -6,6 +6,7 @@ import jakarta.inject.Inject
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -21,7 +22,10 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.npc.freeze.isStunned
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
@@ -36,7 +40,10 @@ import org.rsmod.plugin.scripts.PluginScript
  * - ruby: a fifth of the npc's hitpoints up to 100, the cost a tenth of the player's taken at once; nothing below 10
  *   hitpoints; the Kandarin Hard diary's claim takes the chance from 60 to 66 in 1000; the Corporeal Beast halves it
  *   before the cap;
- * - onyx: the heal is a quarter of the damage the landed hit dealt (BoltEffectsScript), not of the roll.
+ * - onyx: the heal is a quarter of the damage the landed hit dealt (BoltEffectsScript), not of the roll;
+ * - opal and pearl: the bonus on top of the hit, pearl's larger against a fiery npc; jade stuns no npc; sapphire restores
+ *   an eightieth of the npc's ranged level in prayer as the hit lands (the pages "Opal bolts (e)", "Pearl bolts (e)",
+ *   "Sapphire bolts (e)", "Stun (status)").
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BoltEffectsTest {
@@ -121,6 +128,69 @@ class BoltEffectsTest {
             assertEquals(51, player.hitpoints, "a quarter of the 4 dealt (the roll's quarter would be ${rolled / 4})")
         }
 
+    @Test
+    fun GameTestState.`an opal proc adds a tenth of the ranged level on top of the hit`() =
+        runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps ->
+            val npc = setUp(playerHp = 99)
+            npc.hitpoints = 500
+            val max = maxHit(deps, npc, OPAL)
+            random.next = 0 // under 50 in 1000: the effect
+            assertEquals(max + 9, shoot(deps, npc, OPAL), "99 / 10 = 9 on the max hit $max")
+        }
+
+    @Test
+    fun GameTestState.`a pearl proc adds a fifteenth of the ranged level against a fiery npc and a twentieth otherwise`() =
+        runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps ->
+            val cow = setUp(playerHp = 99)
+            cow.hitpoints = 500
+            val cowMax = maxHit(deps, cow, PEARL)
+            random.next = 0 // under 60 in 1000
+            assertEquals(cowMax + 4, shoot(deps, cow, PEARL), "99 / 20 = 4")
+            val giant = spawnNpc(SPOT.translate(0, 3), npcTypes.values.first { it.internalName == "firegiant" })
+            giant.hitpoints = 500
+            val giantMax = maxHit(deps, giant, PEARL)
+            random.next = 0
+            assertEquals(giantMax + 6, shoot(deps, giant, PEARL), "fiery: 99 / 15 = 6")
+        }
+
+    @Test
+    fun GameTestState.`a jade bolt never stuns an npc`() =
+        runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps ->
+            val npc = setUp(playerHp = 99)
+            npc.hitpoints = 500
+            repeat(3) {
+                random.next = 0 // the lowest roll: any effect would proc
+                shoot(deps, npc, JADE)
+                advance(ticks = 1)
+                assertFalse(npc.isStunned(), "stunned by a jade bolt")
+            }
+        }
+
+    @Test
+    fun GameTestState.`a sapphire proc restores an eightieth of the npc's ranged level in prayer as the hit lands`() =
+        runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps ->
+            val npc = setUp(playerHp = 99)
+            player.setBaseLevel(stats.prayer, 99)
+            player.setCurrentLevel(stats.prayer, 10)
+            npc.hitpoints = 500
+            npc.rangedLvl = 160
+            PlayerAccuracyOverrides.registerSureHit(OWNER) { _, _ -> true }
+            random.next = 0 // under 250 in 1000: the effect
+            val rolled = shoot(deps, npc, SAPPHIRE)
+            assertEquals(10, player.prayerLvl, "nothing before the hit lands")
+            deps.attacks.queueRangedHit(player, npc, obj(SAPPHIRE), rolled, clientDelay = 0, hitDelay = 1)
+            advance(ticks = 3)
+            assertEquals(12, player.prayerLvl, "160 / 10 / 8 = 2")
+        }
+
+    /** The max hit with [bolt], its effect not rolled: a sure hit at the max ([PlayerAccuracyOverrides]). */
+    private fun GameTestScope.maxHit(deps: Deps, npc: Npc, bolt: String): Int {
+        PlayerAccuracyOverrides.registerSureHit(OWNER) { _, _ -> true }
+        PlayerAccuracyOverrides.registerMaxHit(OWNER) { _, _, _, _ -> true }
+        random.next = 999 // over every chance: no effect
+        return shoot(deps, npc, bolt)
+    }
+
     private fun GameTestScope.setUp(playerHp: Int, npcName: String = "cow"): Npc {
         allocZoneCollision(SPOT)
         player.placeAt(SPOT.translate(-4, 0))
@@ -150,10 +220,20 @@ class BoltEffectsTest {
 
     private companion object {
         val SCRIPTS: Array<KClass<out PluginScript>> =
-            arrayOf(WeaponAttackStylesScript::class, WeaponAttackTypesScript::class, BoltEffectsScript::class)
+            arrayOf(
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+                // Lands the queued hits (onyx, sapphire): without it no hit reaches the npc.
+                NpcHitScript::class,
+                BoltEffectsScript::class,
+            )
         val SPOT = CoordGrid(0, 50, 50, 20, 20)
         const val OWNER = "BoltEffectsTest"
         const val RUBY = "xbows_crossbow_bolts_adamantite_tipped_ruby_enchanted"
         const val ONYX = "xbows_crossbow_bolts_runite_tipped_onyx_enchanted"
+        const val OPAL = "xbows_crossbow_bolts_bronze_tipped_opal_enchanted"
+        const val PEARL = "xbows_crossbow_bolts_iron_tipped_pearl_enchanted"
+        const val JADE = "xbows_crossbow_bolts_blurite_tipped_jade_enchanted"
+        const val SAPPHIRE = "xbows_crossbow_bolts_mithril_tipped_sapphire_enchanted"
     }
 }

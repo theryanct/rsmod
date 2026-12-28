@@ -13,22 +13,26 @@ import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.npc.events.NpcPoisonEvents
+import org.rsmod.api.player.poison.applyPoison
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.rangedLvl
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.spot.SpotanimType
 
 /**
- * Enchanted bolt effects on a crossbow's normal shot (rsmod-backlog#1453, part 1: ruby, diamond, onyx and dragonstone),
- * against npcs and players. The Wiki pages "Ruby bolts (e)", "Diamond bolts (e)", "Onyx bolts (e)" and "Dragonstone
- * bolts (e)" (wiki-cache, 2026-12-28):
+ * Enchanted bolt effects on a crossbow's normal shot (rsmod-backlog#1453), against npcs and players. The Wiki pages
+ * "<Gem> bolts (e)" (wiki-cache, 2026-12-28):
  * - Ruby (Blood Forfeit): rolls whether or not the shot would hit; the hit is 20% of the target's current Hitpoints,
  *   capped at 100, and costs the player 10% of their own current Hitpoints, rounded down. "The effect does not activate
  *   if the player cannot spare at least 1 hitpoint"; Wiki "Gemstone Crab/Strategies": it "can't kill the player". The
@@ -40,9 +44,27 @@ import org.rsmod.game.type.spot.SpotanimType
  *   hitpoints left. Never on the undead.
  * - Dragonstone (Dragon's Breath): only on a successful hit; adds 20% of the visible Ranged level, rounded down. Not
  *   against a target immune to dragonfire, nor a player using Protect from Magic.
- * The Kandarin Hard diary adds 10% to each chance ([BoltEffectRules.chance]).
+ * - Opal (Lucky Lightning): 5%, rolled whether or not the shot would hit; adds the visible Ranged level / 10 to the hit.
+ *   The Opal page doesn't say whether the bonus lands on a miss; it is added as the Pearl page says for Sea Curse (even
+ *   on a miss): a reading, not the Opal page.
+ * - Pearl (Sea Curse): 6%, rolled whether or not the shot would hit, "bonus damage is applied regardless of whether the
+ *   accuracy roll succeeds"; adds the Ranged level (boosts count) / 15 against fiery targets, / 20 against others. A
+ *   player is fiery wearing a fire staff or a fire cape; one wielding a water staff is "completely unaffected".
+ * - Topaz (Down to Earth): 4%, players only ("can only be triggered while fighting other players"), rolled whether or
+ *   not the shot would hit: the target's Magic is lowered by 1 as the bolt lands.
+ * - Sapphire (Clear Mind): only on a successful hit; npcs 25%, players 5%. Npcs: the attacker restores 1/8 of 1/10 of
+ *   the npc's current Ranged level in Prayer points. Players: the target loses the attacker's current Ranged level / 20
+ *   in Prayer points, at most the Hitpoints the target has left once the hit has landed; the attacker gains half.
+ * - Emerald (Magical Poison): only on a successful hit; 55% (players 54%); poisons at 5. On npcs the poison is
+ *   [NpcPoisonEvents.Inflict], applied by the weapon poison script (generic-poison) through its immunity; on players
+ *   [applyPoison], which an antipoison's immunity blocks.
+ * - Jade (Earth's Fury) has no effect: the Wiki "Stun (status)" calls it "a passive effect in PvP combat", and the
+ *   player knockdown waits for its Agility roll (backlog).
+ * The Kandarin Hard diary adds 10% to each chance ([BoltEffectRules.chance]); the Emerald page's "55% to 61.5%" is
+ * taken as 60.5% (10% more).
  *
- * Unsourced: the effect's graphic plays when the bolt lands; the ruby's cost is taken as the bolt is fired.
+ * Unsourced: the effect's graphic plays when the bolt lands; the ruby's cost is taken as the bolt is fired; Sapphire's
+ * gain is half the drain worked out, even when the target has fewer Prayer points to lose.
  */
 @Singleton
 public class BoltEffects
@@ -52,16 +74,17 @@ constructor(
     private val maxHits: PvNRangedMaxHit,
     private val diaries: AchievementDiaries,
     private val random: GameRandom,
+    private val eventBus: EventBus,
 ) {
-    /** Onyx procs whose hit hasn't landed yet. */
-    private val leeches = ArrayList<Leech>()
+    /** Effects that act as their hit lands (onyx, sapphire, emerald, topaz), whose hit hasn't landed yet. */
+    private val pending = ArrayList<Pending>()
 
-    private class Leech(val player: Player, val target: PathingEntity, val landsAt: Int)
+    private class Pending(val effect: BoltEffect, val player: Player, val target: PathingEntity, val landsAt: Int)
 
     /**
      * The damage of [player]'s shot at [target] with [bolt] in the quiver, its bolt effect rolled in. Any other ammo
      * rolls as [PlayerAttackManager.rollRangedDamage] does. [clientDelay]: when the bolt lands, in client cycles (the
-     * effect's graphic); [serverDelay]: in ticks (the onyx's heal).
+     * effect's graphic); [serverDelay]: in ticks (the effects that act as the hit lands).
      */
     public fun rollDamage(
         player: Player,
@@ -73,51 +96,122 @@ constructor(
     ): Int {
         val effect = BoltEffectRules.effectOf(bolt?.internalName) ?: return manager.rollRangedDamage(player, target, attack)
         val chance = BoltEffectRules.chance(effect, pvp = target is Player, kandarinHard = kandarinHard(player))
+        if (chance <= 0) return manager.rollRangedDamage(player, target, attack)
         fun procs(): Boolean = random.of(BoltEffectRules.PER_THOUSAND) < chance
         fun maxHit(multiplier: Double, bonus: Int): Int =
             manager.rollRangedMaxHit(player, target, attack.type, attack.style, multiplier, bonus)
+        fun hits(): Boolean = manager.rollRangedAccuracy(player, target, attack.type, attack.style, attack.type, 1.0)
+        fun later() {
+            pending += Pending(effect, player, target, landsAt = player.currentMapClock + serverDelay)
+        }
+        fun spot(type: SpotanimType) = target.spotanim(type, delay = clientDelay)
 
-        if (effect == BoltEffect.Ruby && procs()) {
-            val cost = BoltEffectRules.rubyCost(player.hitpoints)
-            if (cost >= 1) {
-                target.spotanim(BoltEffectSpots.ruby, delay = clientDelay)
-                // Taken at once, not as a hit: never the player's last hitpoint (cost < hitpoints).
-                player.statSub(stats.hitpoints, constant = cost, percent = 0)
-                return rubyDamage(player, target, attack)
-            }
+        // Rolled whether or not the shot would hit.
+        when (effect) {
+            BoltEffect.Ruby ->
+                if (procs()) {
+                    val cost = BoltEffectRules.rubyCost(player.hitpoints)
+                    if (cost >= 1) {
+                        spot(BoltEffectSpots.ruby)
+                        // Taken at once, not as a hit: never the player's last hitpoint (cost < hitpoints).
+                        player.statSub(stats.hitpoints, constant = cost, percent = 0)
+                        return rubyDamage(player, target, attack)
+                    }
+                }
+            BoltEffect.Diamond ->
+                if (procs()) {
+                    spot(BoltEffectSpots.diamond)
+                    return maxHit(BoltEffectRules.DIAMOND_MAX_HIT, 0)
+                }
+            BoltEffect.Opal ->
+                if (procs()) {
+                    spot(BoltEffectSpots.opal)
+                    val bonus = cut(player, target, attack, BoltEffectRules.opalBonus(player.rangedLvl))
+                    return (if (hits()) maxHit(1.0, 0) else 0) + bonus
+                }
+            BoltEffect.Pearl ->
+                if (!waterStaff(target) && procs()) {
+                    spot(BoltEffectSpots.pearl)
+                    val bonus = cut(player, target, attack, BoltEffectRules.pearlBonus(player.rangedLvl, fiery(target)))
+                    return (if (hits()) maxHit(1.0, 0) else 0) + bonus
+                }
+            BoltEffect.Topaz ->
+                if (procs()) {
+                    spot(BoltEffectSpots.topaz)
+                    later()
+                }
+            else -> Unit
         }
-        if (effect == BoltEffect.Diamond && procs()) {
-            target.spotanim(BoltEffectSpots.diamond, delay = clientDelay)
-            return maxHit(BoltEffectRules.DIAMOND_MAX_HIT, 0)
-        }
-        if (!manager.rollRangedAccuracy(player, target, attack.type, attack.style, attack.type, 1.0)) {
-            return 0
-        }
-        if (effect == BoltEffect.Onyx && !undead(target) && procs()) {
-            target.spotanim(BoltEffectSpots.onyx, delay = clientDelay)
-            leeches += Leech(player, target, landsAt = player.currentMapClock + serverDelay)
-            return maxHit(BoltEffectRules.ONYX_MAX_HIT, 0)
-        }
-        if (effect == BoltEffect.Dragonstone && !dragonfireBlocked(target) && procs()) {
-            target.spotanim(BoltEffectSpots.dragonstone, delay = clientDelay)
-            return maxHit(1.0, BoltEffectRules.dragonstoneBonus(player.rangedLvl))
+        if (!hits()) return 0
+        // Only on a successful hit.
+        when (effect) {
+            BoltEffect.Onyx ->
+                if (!undead(target) && procs()) {
+                    spot(BoltEffectSpots.onyx)
+                    later()
+                    return maxHit(BoltEffectRules.ONYX_MAX_HIT, 0)
+                }
+            BoltEffect.Dragonstone ->
+                if (!dragonfireBlocked(target) && procs()) {
+                    spot(BoltEffectSpots.dragonstone)
+                    return maxHit(1.0, BoltEffectRules.dragonstoneBonus(player.rangedLvl))
+                }
+            BoltEffect.Sapphire ->
+                if (procs()) {
+                    spot(BoltEffectSpots.sapphire)
+                    later()
+                }
+            BoltEffect.Emerald ->
+                if (procs()) {
+                    spot(BoltEffectSpots.emerald)
+                    later()
+                }
+            else -> Unit
         }
         return maxHit(1.0, 0)
     }
 
     /**
-     * A hit from [source] has landed on [target], taking [dealt] hitpoints: an onyx proc due by now heals
-     * [BoltEffectRules.onyxHeal] of it. A hit of the same shooter landing earlier (an older bolt) leaves the proc for its
-     * own hit.
+     * A hit from [source] has landed on [target], taking [dealt] hitpoints: an effect due by now acts (onyx heals
+     * [BoltEffectRules.onyxHeal] of it). A hit of the same shooter landing earlier (an older bolt) leaves the effect for
+     * its own hit.
      */
     public fun landed(source: Player, target: PathingEntity, dealt: Int) {
-        if (leeches.isEmpty()) return
+        if (pending.isEmpty()) return
         val now = source.currentMapClock
-        leeches.removeAll { now - it.landsAt > STALE_TICKS }
-        val leech = leeches.firstOrNull { it.player === source && it.target === target && it.landsAt <= now } ?: return
-        leeches.remove(leech)
-        val heal = BoltEffectRules.onyxHeal(dealt)
-        if (heal > 0) source.statHeal(stats.hitpoints, heal, 0)
+        pending.removeAll { now - it.landsAt > STALE_TICKS }
+        val due = pending.firstOrNull { it.player === source && it.target === target && it.landsAt <= now } ?: return
+        pending.remove(due)
+        when (due.effect) {
+            BoltEffect.Onyx -> {
+                val heal = BoltEffectRules.onyxHeal(dealt)
+                if (heal > 0) source.statHeal(stats.hitpoints, heal, 0)
+            }
+            BoltEffect.Sapphire -> clearMind(source, target)
+            BoltEffect.Topaz -> if (target is Player) target.statSub(stats.magic, constant = BoltEffectRules.TOPAZ_DRAIN, percent = 0)
+            BoltEffect.Emerald ->
+                when (target) {
+                    is Npc -> eventBus.publish(NpcPoisonEvents.Inflict(target, BoltEffectRules.EMERALD_POISON, source.uid.packed))
+                    is Player -> target.applyPoison(BoltEffectRules.EMERALD_POISON)
+                }
+            else -> Unit
+        }
+    }
+
+    /** Clear Mind as the hit lands: [target]'s hitpoints are what it has left. */
+    private fun clearMind(source: Player, target: PathingEntity) {
+        when (target) {
+            is Npc -> {
+                val gain = BoltEffectRules.sapphireNpcRestore(target.rangedLvl)
+                if (gain > 0) source.statHeal(stats.prayer, gain, 0)
+            }
+            is Player -> {
+                val drain = BoltEffectRules.sapphireDrain(source.rangedLvl, target.hitpoints)
+                if (drain > 0) target.statSub(stats.prayer, constant = drain, percent = 0)
+                val gain = BoltEffectRules.sapphireGain(drain)
+                if (gain > 0) source.statHeal(stats.prayer, gain, 0)
+            }
+        }
     }
 
     /** Blood Forfeit's hit: 20% of the target's hitpoints, an npc's cut by weapon, then the cap. */
@@ -128,6 +222,13 @@ constructor(
             is Player -> BoltEffectRules.rubyDamage(target.hitpoints)
         }
 
+    /** A flat bonus through an npc's cut by weapon (the Corporeal Beast's half). */
+    private fun cut(player: Player, target: PathingEntity, attack: CombatAttack.Ranged, damage: Int): Int =
+        when (target) {
+            is Npc -> maxHits.cutByWeapon(player, target, attack.type, attack.style, damage)
+            is Player -> damage
+        }
+
     /** The Kandarin Hard diary's +10%: its reward, claimed from the Wedge. */
     private fun kandarinHard(player: Player): Boolean = diaries.claimed(player, DiaryRegion.Kandarin, DiaryTier.Hard)
 
@@ -135,6 +236,20 @@ constructor(
         if (target !is Npc) return false
         val type = target.visType
         return BoltEffectRules.undead(type.internalName, type.param(params.undead) != 0)
+    }
+
+    /** Fiery for Sea Curse: an npc of the fiery attribute, or a player wearing a fire staff or a fire cape. */
+    private fun fiery(target: PathingEntity): Boolean =
+        when (target) {
+            is Npc -> NpcAttributeTable.has(target.visType.internalName, NpcAttributeTable.FIERY)
+            is Player -> wearsAny(target, BoltEffectObjs.fiery)
+        }
+
+    private fun waterStaff(target: PathingEntity): Boolean = target is Player && wearsAny(target, BoltEffectObjs.waterStaves)
+
+    private fun wearsAny(player: Player, objs: List<ObjType>): Boolean {
+        val ids = objs.map { it.id }.toSet()
+        return player.worn.objs.any { it != null && it.id in ids }
     }
 
     /** Dragonfire immunity (npcs), or a player's protection from it: what blocks Dragon's Breath. */
@@ -156,17 +271,23 @@ constructor(
     }
 
     private companion object {
-        /** An onyx proc whose hit never landed (the target died or left) is dropped this long after. */
+        /** An effect whose hit never landed (the target died or left) is dropped this long after. */
         const val STALE_TICKS = 20
     }
 }
 
-/** The four effects, with their chances per thousand: npcs ([pvm]) and players ([pvp]), from the Wiki pages. */
+/** The effects, with their chances per thousand: npcs ([pvm]) and players ([pvp]), from the Wiki pages. */
 public enum class BoltEffect(public val pvm: Int, public val pvp: Int) {
     Ruby(pvm = 60, pvp = 110),
     Diamond(pvm = 100, pvp = 50),
     Onyx(pvm = 110, pvp = 100),
     Dragonstone(pvm = 60, pvp = 60),
+    Opal(pvm = 50, pvp = 50),
+    Pearl(pvm = 60, pvp = 60),
+    /** "Can only be triggered while fighting other players". */
+    Topaz(pvm = 0, pvp = 40),
+    Sapphire(pvm = 250, pvp = 50),
+    Emerald(pvm = 550, pvp = 540),
 }
 
 /** The effects' numbers, without the game (BoltEffectRulesTest). */
@@ -176,7 +297,16 @@ public object BoltEffectRules {
     public const val DIAMOND_MAX_HIT: Double = 1.15
     public const val ONYX_MAX_HIT: Double = 1.2
 
-    /** The cache's enchanted bolts (rev243 obj symbols); 23649 is the cache's other "Diamond bolts (e)". */
+    /** Magical Poison's damage: "5 poison damage", 75 in all. */
+    public const val EMERALD_POISON: Int = 5
+
+    /** Down to Earth: "lower the target's Magic by 1 level". */
+    public const val TOPAZ_DRAIN: Int = 1
+
+    /**
+     * The cache's enchanted bolts (rev243 obj symbols); 23649 is the cache's other "Diamond bolts (e)", and
+     * br_dragon_bolts_enchanted_opal its other "Opal dragon bolts (e)". Jade bolts (e) have no effect (see [BoltEffects]).
+     */
     private val byBolt: Map<String, BoltEffect> =
         mapOf(
             "xbows_crossbow_bolts_adamantite_tipped_ruby_enchanted" to BoltEffect.Ruby,
@@ -188,6 +318,17 @@ public object BoltEffectRules {
             "dragon_bolts_enchanted_onyx" to BoltEffect.Onyx,
             "xbows_crossbow_bolts_runite_tipped_dragonstone_enchanted" to BoltEffect.Dragonstone,
             "dragon_bolts_enchanted_dragonstone" to BoltEffect.Dragonstone,
+            "xbows_crossbow_bolts_bronze_tipped_opal_enchanted" to BoltEffect.Opal,
+            "dragon_bolts_enchanted_opal" to BoltEffect.Opal,
+            "br_dragon_bolts_enchanted_opal" to BoltEffect.Opal,
+            "xbows_crossbow_bolts_iron_tipped_pearl_enchanted" to BoltEffect.Pearl,
+            "dragon_bolts_enchanted_pearl" to BoltEffect.Pearl,
+            "xbows_crossbow_bolts_steel_tipped_redtopaz_enchanted" to BoltEffect.Topaz,
+            "dragon_bolts_enchanted_topaz" to BoltEffect.Topaz,
+            "xbows_crossbow_bolts_mithril_tipped_sapphire_enchanted" to BoltEffect.Sapphire,
+            "dragon_bolts_enchanted_sapphire" to BoltEffect.Sapphire,
+            "xbows_crossbow_bolts_mithril_tipped_emerald_enchanted" to BoltEffect.Emerald,
+            "dragon_bolts_enchanted_emerald" to BoltEffect.Emerald,
         )
 
     public val bolts: Set<String>
@@ -213,6 +354,22 @@ public object BoltEffectRules {
     /** 20% of the visible Ranged level, rounded down. */
     public fun dragonstoneBonus(visibleRanged: Int): Int = visibleRanged / 5
 
+    /** The visible Ranged level / 10 ("At 112 ranged level extra damage is 11"). */
+    public fun opalBonus(visibleRanged: Int): Int = visibleRanged / 10
+
+    /** The Ranged level / 15 against fiery targets, / 20 against others ("60 ... 4 ... 3"). */
+    public fun pearlBonus(ranged: Int, fiery: Boolean): Int = if (fiery) ranged / 15 else ranged / 20
+
+    /** Npcs: 1/8 of 1/10 of the npc's current Ranged level, each rounded down. */
+    public fun sapphireNpcRestore(npcRanged: Int): Int = npcRanged / 10 / 8
+
+    /** Players: the attacker's current Ranged level / 20, at most the target's [targetHitpoints] left. */
+    public fun sapphireDrain(attackerRanged: Int, targetHitpoints: Int): Int =
+        min(attackerRanged / 20, targetHitpoints.coerceAtLeast(0))
+
+    /** Players: half the drain, rounded down ("99 ... loses 4 ... gains 2"). */
+    public fun sapphireGain(drain: Int): Int = drain / 2
+
     public fun undead(npc: String?, undeadParam: Boolean): Boolean =
         undeadParam || NpcAttributeTable.has(npc, NpcAttributeTable.UNDEAD)
 
@@ -228,4 +385,19 @@ internal object BoltEffectSpots : SpotanimReferences() {
     val diamond: SpotanimType = find("xbows_diamond_tips_spotanim")
     val onyx: SpotanimType = find("xbows_life_leach_spot_anim")
     val dragonstone: SpotanimType = find("xbows_dragons_breath_spot_anim")
+    val opal: SpotanimType = find("xbows_lucky_lightening_strike_spot_anim")
+    val pearl: SpotanimType = find("xbows_sea_curse_waterfall_spot_anim")
+    val topaz: SpotanimType = find("xbows_down_to_earth_spot_anim")
+    val sapphire: SpotanimType = find("xbows_clear_mind_glowing_spot_anim")
+    val emerald: SpotanimType = find("xbows_magical_poison_spot_anim")
+}
+
+/**
+ * Sea Curse's wear checks (Wiki "Pearl bolts (e)": "a fire staff or fire cape", "a water staff"): the staves of fire
+ * and water in their plain, battlestaff and mystic forms (a reading of "fire staff" / "water staff"), and the fire cape.
+ */
+internal object BoltEffectObjs : ObjReferences() {
+    val fiery: List<ObjType> =
+        listOf(find("staff_of_fire"), find("fire_battlestaff"), find("mystic_fire_staff"), find("tzhaar_cape_fire"))
+    val waterStaves: List<ObjType> = listOf(find("staff_of_water"), find("water_battlestaff"), find("mystic_water_staff"))
 }

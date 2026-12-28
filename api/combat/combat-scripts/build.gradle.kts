@@ -40,4 +40,6 @@ dependencies {
     integrationImplementation(projects.api.combat.combatManager)
     integrationImplementation(projects.api.combat.combatWeapon)
     integrationImplementation(projects.api.diaries)
+    integrationImplementation(projects.api.npc)
+    integrationImplementation(projects.api.hitPlugin)
 }
