@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.events.EventBus
 import org.rsmod.game.type.obj.ObjType
@@ -142,6 +143,11 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         }
         if (charges <= 0) {
             mes("Kharedst's memoirs have no charges left.") // Authored (not Wiki).
+            return
+        }
+        // Wiki "Kharedst's memoirs": "Players cannot teleport past level 20 Wilderness."
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
             return
         }
         VarPlayerIntMapSetter.set(player, MemoirVarBits.charges, charges - 1)

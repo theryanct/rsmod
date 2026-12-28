@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.interact.HeldSubOps
 import org.rsmod.api.player.interact.WornSubOps
 import org.rsmod.api.player.output.mes
@@ -39,6 +40,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questDisplayStatus
 import org.rsmod.content.quests.framework.questPoints
@@ -544,6 +546,11 @@ constructor(
 
     private suspend fun ProtectedAccess.castHouseTeleport(outside: Boolean) {
         val spell = spells.getObjSpell(objs.spell_poh_teleport) ?: return
+        if (AreaBlocks.teleportBlocked(player)) return
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         if (runes.attemptCast(player, spell) is MagicRuneManager.CastResult.Failure) return
         statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
         anim(ConstructionSeqs.cast_teleport)
@@ -582,6 +589,11 @@ constructor(
             mes("You can't teleport there.") // Authored (not Wiki).
             return
         }
+        if (AreaBlocks.teleportBlocked(player)) return
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         anim(ConstructionSeqs.cast_teleport)
         spotanim(ConstructionSpots.teleport, height = TELEPORT_SPOT_HEIGHT)
         delay(TELEPORT_DELAY)
@@ -597,6 +609,11 @@ constructor(
     private suspend fun ProtectedAccess.breakTab(outside: Boolean) {
         val slot =
             inv.indices.firstOrNull { inv[it]?.id == ConstructionObjs.house_tab.id } ?: return
+        if (AreaBlocks.teleportBlocked(player)) return
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         invDel(inv, ConstructionObjs.house_tab, count = 1, slot = slot)
         anim(ConstructionSeqs.break_tablet)
         delay(TELEPORT_DELAY)

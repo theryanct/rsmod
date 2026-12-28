@@ -13,6 +13,7 @@ import org.rsmod.api.player.vars.resyncVar
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.skills.magic.teleports.configs.home_tele_components
 import org.rsmod.content.skills.magic.teleports.configs.home_tele_queues
 import org.rsmod.content.skills.magic.teleports.configs.home_tele_seqs
@@ -55,6 +56,10 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
 
     private fun Player.selectHomeTeleport() {
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(this)) return
+        if (WildernessLevel.of(coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         if (isInCombat()) {
             mes("You can't use this teleport while you are in combat.")
             return
