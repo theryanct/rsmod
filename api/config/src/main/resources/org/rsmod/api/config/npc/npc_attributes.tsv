@@ -494,6 +494,8 @@ godwars_armadyl_male_armor03_red	flying	Wiki:Aviansie
 godwars_bloodveld	demon	Wiki:Bloodveld
 godwars_icefiend_1	demon	Wiki:Icefiend
 godwars_pyrefiend_1	demon,fiery	Wiki:Pyrefiend
+# The Armadylean spirituals have no `flying`: melee hits them since 25 June 2025 (Wiki changes, Summer Sweep Up: Combat:
+# "Armadylean spiritual warriors can now be hit with all melee attacks", the same for rangers and mages).
 godwars_spiritual_armadyl_mage	spectral	Wiki:Spiritual mage
 godwars_spiritual_armadyl_ranger	spectral	Wiki:Spiritual ranger
 godwars_spiritual_armadyl_warrior	spectral	Wiki:Spiritual warrior

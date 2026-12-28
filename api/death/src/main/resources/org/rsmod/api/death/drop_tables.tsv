@@ -3825,7 +3825,6 @@ main	995	1300	1400	0	62	127	# coins
 main	207	1	1	1	8	127	# unidentified_ranarr
 main	231	5	5	1	7	127	# snape_grass
 main	237	6	6	1	8	127	# unicorn_horn
-tertiary	26364	1	1	0	1	20	# nex_frozen_key_saradomin
 
 table	3010,3011,3254,3269,3270,3272,3273,3274,5418,11911,11912,11913,11914,11915,11916,11917,11922,11923,11924,11937,11938,11939,11942,11943,11944,11945,11947	# Guard
 always	526	1	1	0	# bones
@@ -7933,7 +7932,6 @@ main	995	1300	1400	0	62	127	# coins
 main	207	1	1	1	8	127	# unidentified_ranarr
 main	231	5	5	1	7	127	# snape_grass
 main	237	6	6	1	8	127	# unicorn_horn
-tertiary	26364	1	1	0	1	20	# nex_frozen_key_saradomin
 
 table	274,275	# Steel dragon / Standard
 always	536	1	1	0	# dragon_bones
@@ -11134,6 +11132,8 @@ tertiary	12936	1	1	0	1	3000	# jar_of_swamp
 # from the Wiki page "God Wars Dungeon-variant rare drop table" (each 128/128). The drop tool doesn't read {{GWDRDT}}
 # yet (rsmod-backlog#1627). Each general reaches gwdrdt at 8/127 and gwdgem at 2/127 (Mod Ash, cited on the page: "2/127
 # to go to gems OR 8/127 to go to RDT, from where 20/128 goes to gems"); a ring of wealth doesn't change them.
+# Frozen key pieces are left out of every general and guard: the pages drop them "only during The Frozen Door
+# miniquest", which isn't built here.
 shared	gwdrdt
 main	987	1	1	0	21	128	# keyhalf2 (Loop half of key)
 main	985	1	1	0	20	128	# keyhalf1 (Tooth half of key)
@@ -11178,7 +11178,6 @@ main	1249	1	1	0	3	128	# dragon_spear
 
 table	2215	# General Graardor
 always	532	1	1	0	# big_bones
-always	26360	1	1	0	# nex_frozen_key_bandos
 main	11832	1	1	0	1	381	# bandos_chestplate
 main	11834	1	1	0	1	381	# bandos_skirt
 main	11836	1	1	0	1	381	# bandos_boots
@@ -11225,7 +11224,6 @@ main	225	5	5	1	8	127	# limpwurt_root
 main	9741	1	1	0	2	127	# 3dosecombat
 main	157	1	1	0	2	127	# 3dose2strength
 tertiary	1971	1	1	0	1	6	# kebab
-tertiary	26360	1	1	0	1	20	# nex_frozen_key_bandos
 tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
 
 table	2217	# Sergeant Steelwill
@@ -11249,7 +11247,6 @@ main	225	5	5	1	8	127	# limpwurt_root
 main	9741	1	1	0	2	127	# 3dosecombat
 main	157	1	1	0	2	127	# 3dose2strength
 tertiary	1917	1	1	0	1	6	# beer
-tertiary	26360	1	1	0	1	20	# nex_frozen_key_bandos
 tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
 
 table	2218	# Sergeant Grimspike
@@ -11273,7 +11270,6 @@ main	225	5	5	1	8	127	# limpwurt_root
 main	9741	1	1	0	2	127	# 3dosecombat
 main	157	1	1	0	2	127	# 3dose2strength
 tertiary	1025	1	1	0	1	6	# eye_patch
-tertiary	26360	1	1	0	1	20	# nex_frozen_key_bandos
 tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
 
 # Bosses (God Wars, K'ril Tsutsaroth and his bodyguards): the same tool on their four cached Wiki pages (2026-12-06/08);
@@ -11281,7 +11277,6 @@ tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
 
 table	3129	# K'ril Tsutsaroth
 always	25778	1	1	0	# infernal_ashes
-always	26362	1	1	0	# nex_frozen_key_zamorak
 main	11787	1	1	0	1	127	# steam_battlestaff
 main	11824	1	1	0	1	127	# zamorak_spear
 main	11791	1	1	0	1	508	# sotd
@@ -11324,7 +11319,6 @@ main	7060	2	2	0	8	127	# potato_tuna+sweetcorn
 main	245	5	10	1	8	127	# wine_of_zamorak
 main	145	1	1	0	2	127	# 3dose2attack
 main	157	1	1	0	2	127	# 3dose2strength
-tertiary	26362	1	1	0	1	20	# nex_frozen_key_zamorak
 
 table	3131	# Zakl'n Gritch
 always	25772	1	1	0	# malicious_ashes
@@ -11344,7 +11338,6 @@ main	7060	2	2	0	8	127	# potato_tuna+sweetcorn
 main	245	5	10	1	8	127	# wine_of_zamorak
 main	145	1	1	0	2	127	# 3dose2attack
 main	157	1	1	0	2	127	# 3dose2strength
-tertiary	26362	1	1	0	1	20	# nex_frozen_key_zamorak
 tertiary	6805	1	1	0	1	5000	# champions_challenge_lesserdemon
 
 table	3132	# Balfrug Kreeyath
@@ -11365,7 +11358,6 @@ main	7060	2	2	0	8	127	# potato_tuna+sweetcorn
 main	245	5	10	1	8	127	# wine_of_zamorak
 main	145	1	1	0	2	127	# 3dose2attack
 main	157	1	1	0	2	127	# 3dose2strength
-tertiary	26362	1	1	0	1	20	# nex_frozen_key_zamorak
 
 # Bosses (God Wars, Commander Zilyana and Bree): the same tool on their cached Wiki pages (2026-12-08); Starlight
 # and Growler's tables above are already what it gives. pages.json and the command in
@@ -11373,7 +11365,6 @@ tertiary	26362	1	1	0	1	20	# nex_frozen_key_zamorak
 
 table	2205	# Commander Zilyana
 always	526	1	1	0	# bones
-always	26364	1	1	0	# nex_frozen_key_saradomin
 main	11838	1	1	0	1	127	# saradomin_sword
 main	13256	1	1	0	1	254	# saradomin_light
 main	11785	1	1	0	1	508	# acb
@@ -11416,7 +11407,6 @@ main	995	1300	1400	0	62	127	# coins
 main	207	1	1	1	8	127	# unidentified_ranarr
 main	231	5	5	1	7	127	# snape_grass
 main	237	6	6	1	8	127	# unicorn_horn
-tertiary	26364	1	1	0	1	20	# nex_frozen_key_saradomin
 
 # Bosses (God Wars, Kree'arra and his bodyguards): the same tool on their four cached Wiki pages (2026-12-06/08);
 # pages.json and the command in game-work/drops-gwd-kree-20261228/RECIPE.md.
@@ -11424,7 +11414,6 @@ tertiary	26364	1	1	0	1	20	# nex_frozen_key_saradomin
 table	3162	# Kree'arra
 always	532	1	1	0	# big_bones
 always	314	1	16	0	# feather
-always	26358	1	1	0	# nex_frozen_key_armadyl
 main	11826	1	1	0	1	381	# armadyl_helmet
 main	11828	1	1	0	1	381	# armadyl_chestplate
 main	11830	1	1	0	1	381	# armadyl_skirt
@@ -11470,7 +11459,6 @@ main	7058	3	3	0	8	127	# potato_mushroom+onion
 main	995	1000	1100	0	70	127	# coins
 main	6693	2	2	1	8	127	# crushed_bird_nest
 main	213	1	1	1	8	127	# unidentified_kwuarm
-tertiary	26358	1	1	0	1	20	# nex_frozen_key_armadyl
 
 table	3164	# Flockleader Geerin
 always	526	1	1	0	# bones
@@ -11491,7 +11479,6 @@ main	7058	3	3	0	8	127	# potato_mushroom+onion
 main	995	1000	1100	0	70	127	# coins
 main	6693	2	2	1	8	127	# crushed_bird_nest
 main	213	1	1	1	8	127	# unidentified_kwuarm
-tertiary	26358	1	1	0	1	20	# nex_frozen_key_armadyl
 
 table	3165	# Flight Kilisa
 always	526	1	1	0	# bones
@@ -11512,4 +11499,3 @@ main	7058	3	3	0	8	127	# potato_mushroom+onion
 main	995	1000	1100	0	70	127	# coins
 main	6693	2	2	1	8	127	# crushed_bird_nest
 main	213	1	1	1	8	127	# unidentified_kwuarm
-tertiary	26358	1	1	0	1	20	# nex_frozen_key_armadyl

@@ -9,7 +9,7 @@
 # shared flying rule (api/combat FlyingMelee, the Wiki's `flying` attribute in npc_attributes.tsv), not a key here.
 # The chamber is shared (no instance) and its door has no kill count (Ryan's rule: no per-entry cost); the door is
 # GodWarsDungeon's (content/quests godwars), so the arena has no entry or exit of its own.
-# Authored (not sourced): the ranged/magic split (equal weights), a knockback with every room-wide hit (the Strategies'
+# Ours (not sourced): the ranged/magic split, 3 to 1 (the page: "He attacks primarily with Ranged", no numbers), a knockback with every room-wide hit (the Strategies'
 # "can knock the player back" gives no chance; the walls stop it in a corner), no stun with it, and the hits' delay of 2.
 # Not modelled: the infobox's "Magical melee" accuracy (his swipe rolls as a plain crush melee, the importer's style;
 # the Wiki names no melee type), his flight when untargeted is a walk.
@@ -51,7 +51,8 @@ damage_percent = 50
 [stats.hard]
 damage_percent = 125
 
-# While a player targets him: ranged or magic, each at every player in the room. Equal weights (authored). Cache seq
+# While a player targets him: ranged or magic, each at every player in the room. Ranged 3 to magic 1 (ours, from the
+# page's "primarily with Ranged"). Cache seq
 # 6980; spotanims 1199 (the grey ranged tornado) and 1200 (the blue magic one), shown on each player hit.
 [[attacks]]
 name = "ranged"
@@ -59,7 +60,7 @@ style = "ranged"
 max_hit = 69
 range = 10
 speed = 3
-weight = 1
+weight = 3
 when_targeted = true
 anim = "godwars_armadyl_avatar_wind_attack"
 impact_spotanim = "godwars_armadyl_avatar_wind_attack_spotanim"
