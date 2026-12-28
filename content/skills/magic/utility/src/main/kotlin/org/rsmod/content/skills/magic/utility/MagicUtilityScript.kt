@@ -36,6 +36,7 @@ import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onIfOverlayButtonT
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.skills.magic.utility.AlchemyHooks.alchemyAnswer
 import org.rsmod.content.skills.magic.utility.BonesHooks.castDone
 import org.rsmod.content.skills.magic.utility.EnchantHooks.enchantAnswer
@@ -302,6 +303,11 @@ constructor(
         book: Spellbook? = Spellbook.Standard,
     ) {
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
+        // Wiki "Wilderness": no teleport spell above level 20; refused before the runes are taken.
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         // Quest-unlocked teleports (Trollheim, Ardougne, Watchtower, Ape Atoll, Kourend Castle, Civitas,
         // Arceuus West Ardougne): refused, no runes taken.
         if (teleportQuestLocked(spellObj)) return

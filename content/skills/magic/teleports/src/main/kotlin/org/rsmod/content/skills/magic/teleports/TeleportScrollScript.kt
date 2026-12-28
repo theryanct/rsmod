@@ -13,6 +13,7 @@ import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
@@ -28,8 +29,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * scrolls refuse with the Wiki's message and keep the scroll, behind [Feature.QuestGates].
  *
  * The animation is the cache's scroll teleport (seq teleport_scroll_open, spotanim
- * telescroll_teleport); its timing is the tablets' (3 ticks), authored. Like the tablets, no
- * Wilderness level check beyond [AreaBlocks]. Not here: Revenant cave (three destinations and a
+ * telescroll_teleport); its timing is the tablets' (3 ticks), authored. Above level 20 Wilderness
+ * refused, as every teleport ([WildernessLevel]). Not here: Revenant cave (three destinations and a
  * Config op), Colossal wyrm (needs a Varlamore visit flag nothing keeps yet), Ardeaglais, and the
  * master scroll book.
  */
@@ -46,6 +47,11 @@ class TeleportScrollScript @Inject constructor(private val objTypes: ObjTypeList
 
     private suspend fun ProtectedAccess.read(scroll: Scroll) {
         if (AreaBlocks.teleportBlocked(player)) return
+        // Wiki "Wilderness": no scroll above level 20; refused before the scroll is used up.
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         val gate = scroll.gate
         if (gate != null && player.isFeatureOn(Feature.QuestGates) && !gate.done(player)) {
             mes(gate.message)
