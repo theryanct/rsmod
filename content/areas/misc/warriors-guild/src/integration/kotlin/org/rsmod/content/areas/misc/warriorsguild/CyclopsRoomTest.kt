@@ -20,7 +20,11 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.inv.InvTypeList
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.npc.NpcType
@@ -226,6 +230,72 @@ class CyclopsRoomTest {
             assertEquals(emptyList<Int>(), kill(cyclops, roll = 2))
         }
 
+    // --- nobody is locked in: the real doors, no tokens ---
+
+    @Test
+    fun GameTestState.`the top floor door lets a player out with no tokens, and refuses one going in`() =
+        roomTest { _ ->
+            val door = realDoor(TOP_DOOR, WarriorsGuildLocs.door_l)
+            // Inside on the door's own tile, nothing carried.
+            player.placeAt(TOP_DOOR)
+            player.opLoc1(door)
+            advanceUntil({ player.coords == Room.Top.exit }, timeoutTicks = 10) { "locked in at ${player.coords}" }
+            // Outside with none: refused, still outside (not let in, not stuck).
+            player.ifClose()
+            player.opLoc1(door)
+            advance(ticks = 6)
+            player.ifClose()
+            assertEquals(Room.Top.exit, player.coords, "let in with no tokens")
+        }
+
+    @Test
+    fun GameTestState.`the top floor door lets a player out with no tokens after a logout inside`() =
+        roomTest { _ ->
+            enterTop(tokens = 100)
+            relog()
+            advance(ticks = 2)
+            player.ifClose()
+            assertTrue(Room.Top.contains(player.coords)) { "put out with tokens to pay" }
+            player.inv[0] = null
+            player.opLoc1(realDoor(TOP_DOOR, WarriorsGuildLocs.door_l))
+            advanceUntil({ player.coords == Room.Top.exit }, timeoutTicks = 10) { "locked in at ${player.coords}" }
+        }
+
+    @Test
+    fun GameTestState.`Lorelai's door lets a player out with no tokens, and refuses one going in`() =
+        roomTest { _ ->
+            VarPlayerIntMapSetter.set(player, WarriorsGuildVarBits.basementAccess, 1)
+            val door = realDoor(BASEMENT_DOOR, WarriorsGuildLocs.basement_door)
+            // Inside, east of her door's wall, nothing carried.
+            player.placeAt(BASEMENT_DOOR.translateX(1))
+            player.opLoc1(door)
+            advanceUntil({ player.coords == Room.Basement.exit }, timeoutTicks = 10) { "locked in at ${player.coords}" }
+            player.ifClose()
+            player.opLoc1(door)
+            advance(ticks = 6)
+            player.ifClose()
+            assertEquals(Room.Basement.exit, player.coords, "let in with no tokens")
+        }
+
+    @Test
+    fun GameTestState.`Lorelai's door lets a player out with no tokens after a logout inside`() =
+        roomTest { _ ->
+            VarPlayerIntMapSetter.set(player, WarriorsGuildVarBits.basementAccess, 1)
+            val door = realDoor(BASEMENT_DOOR, WarriorsGuildLocs.basement_door)
+            player.inv[0] = InvObj(WarriorsGuildObjs.tokens, 100)
+            player.placeAt(BASEMENT_DOOR)
+            player.opLoc1(door)
+            advanceUntil({ Room.Basement.contains(player.coords) }, timeoutTicks = 10) { "not let in" }
+            player.ifClose()
+            relog()
+            advance(ticks = 2)
+            player.ifClose()
+            assertTrue(Room.Basement.contains(player.coords)) { "put out with tokens to pay" }
+            player.inv[0] = null
+            player.opLoc1(realDoor(BASEMENT_DOOR, WarriorsGuildLocs.basement_door))
+            advanceUntil({ player.coords == Room.Basement.exit }, timeoutTicks = 10) { "locked in at ${player.coords}" }
+        }
+
     // --- melee only ---
 
     @Test
@@ -237,8 +307,11 @@ class CyclopsRoomTest {
             cyclops.queueHit(player, 1, HitType.Magic, 10)
             advance(ticks = 3)
             assertEquals(hp, cyclops.hitpoints, "a ranged or magic hit landed")
+            val afterOthers = cyclops.hitpoints
             cyclops.queueHit(player, 1, HitType.Melee, 10)
             advance(ticks = 3)
+            println("Cyclops hits: start $hp, after ranged+magic $afterOthers, after melee ${cyclops.hitpoints}, " +
+                "assigned ${cyclops.isSlotAssigned}, at ${cyclops.coords}")
             assertEquals(hp - 10, cyclops.hitpoints, "the melee hit didn't land (the check proves nothing)")
         }
 
@@ -273,13 +346,20 @@ class CyclopsRoomTest {
         advanceUntil({ player.coords == Room.Top.exit }, timeoutTicks = 10) { "not let out" }
     }
 
+    /**
+     * The door as the cache map places it. A test world has the map's collision but none of its locs
+     * (GameTestScope's own LocRegistry), so the door is placed on its tile with the cache's shape and angle
+     * (24306 at 2847,3540,2, angle 0 West; 10043 at 2911,9968,0, angle 2 East), once per world.
+     */
     private fun GameTestScope.realDoor(coords: CoordGrid, type: LocType): BoundLocInfo {
-        val loc = checkNotNull(findLoc(coords, type)) { "no ${type.internalName} at $coords on the map" }
-        return BoundLocInfo(loc, locTypes[type])
+        findLoc(coords, type)?.let { return BoundLocInfo(it, locTypes[type]) }
+        val angle = if (coords == BASEMENT_DOOR) LocAngle.East else LocAngle.West
+        return placeMapLoc(coords, type, LocShape.WallStraight, angle)
     }
 
+    /** Observed, so the world processes it (its hits land), as AnimationRoomTest's armour. */
     private fun GameTestScope.cyclops(type: NpcType, at: CoordGrid): Npc =
-        spawnNpc(at, npcTypes[type]) { mode = NpcMode.None }
+        spawnNpc(at, npcTypes[type]) { mode = NpcMode.None }.also { it.infoProtocol = ObservedNpcInfo }
 
     /** Publishes [npc]'s death by [player] with the drop roll pinned to [roll]; the defenders that fell. */
     private fun GameTestScope.kill(npc: Npc, roll: Int): List<Int> {
@@ -300,6 +380,10 @@ class CyclopsRoomTest {
             advance(ticks = 2)
             body(deps)
         }
+
+    private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+    }
 
     private companion object {
         const val BRONZE = 1

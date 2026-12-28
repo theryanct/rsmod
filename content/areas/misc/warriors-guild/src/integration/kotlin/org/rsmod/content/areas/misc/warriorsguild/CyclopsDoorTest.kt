@@ -22,7 +22,7 @@ import org.rsmod.map.CoordGrid
 class CyclopsDoorTest {
     @Test
     fun GameTestState.`the ground floor door passes both ways with no tokens`() =
-        doorTest(CoordGrid(6400, 6400, 0), LocAngle.South) { door ->
+        doorTest(CoordGrid(6400, 7040, 0), LocAngle.South) { door ->
             // South wall: the door's tile is north of the wall line.
             val north = door.coords
             val south = door.coords.translateZ(-1)
@@ -35,7 +35,7 @@ class CyclopsDoorTest {
 
     @Test
     fun GameTestState.`the top floor door refuses fewer than 100 tokens`() =
-        doorTest(CoordGrid(6464, 6400, CyclopsRoom.Room.Top.level), LocAngle.West) { door ->
+        doorTest(CoordGrid(6464, 7040, CyclopsRoom.Room.Top.level), LocAngle.West) { door ->
             val outside = door.coords.translateX(-1)
             player.placeAt(outside)
             player.inv[0] = InvObj(WarriorsGuildObjs.tokens, 99)
@@ -47,7 +47,7 @@ class CyclopsDoorTest {
 
     @Test
     fun GameTestState.`going out of the top floor room works with no tokens`() =
-        doorTest(CoordGrid(6528, 6400, CyclopsRoom.Room.Top.level), LocAngle.West) { door ->
+        doorTest(CoordGrid(6528, 7040, CyclopsRoom.Room.Top.level), LocAngle.West) { door ->
             player.placeAt(door.coords)
             player.opLoc1(door)
             advanceUntil({ player.coords == door.coords.translateX(-1) }, timeoutTicks = 10) {
@@ -57,7 +57,7 @@ class CyclopsDoorTest {
 
     @Test
     fun GameTestState.`Lorelai's door stays shut to a player she has not seen a rune defender from`() =
-        doorTest(CoordGrid(6592, 6400, 0), LocAngle.East, WarriorsGuildLocs.basement_door) { door ->
+        doorTest(CoordGrid(6592, 7040, 0), LocAngle.East, WarriorsGuildLocs.basement_door) { door ->
             // East wall: the door's own tile is the antechamber's side.
             player.placeAt(door.coords)
             player.inv[0] = InvObj(WarriorsGuildObjs.tokens, 200)
@@ -70,12 +70,16 @@ class CyclopsDoorTest {
 
     @Test
     fun GameTestState.`going out of the basement room works with no tokens`() =
-        doorTest(CoordGrid(6656, 6400, 0), LocAngle.East, WarriorsGuildLocs.basement_door) { door ->
+        doorTest(CoordGrid(6656, 7040, 0), LocAngle.East, WarriorsGuildLocs.basement_door) { door ->
             player.placeAt(door.coords.translateX(1))
             player.opLoc1(door)
             advanceUntil({ player.coords == door.coords }, timeoutTicks = 10) { "locked in with no tokens" }
         }
 
+    /**
+     * Each door on its own off-map spot, at z 7040: placed locs' collision stays in the shared map across
+     * test worlds, and AnimationRoomTest's animators stand at z 6400.
+     */
     private fun GameTestState.doorTest(
         spot: CoordGrid,
         angle: LocAngle,
