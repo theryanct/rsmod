@@ -5,6 +5,7 @@ import org.rsmod.api.player.hit.modifier.PlayerHitModifier
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.SpecAttack
 import org.rsmod.content.bosses.spec.SpecForm
+import org.rsmod.content.bosses.spec.SpecHitByItem
 import org.rsmod.content.bosses.spec.SpecNpc
 import org.rsmod.content.bosses.spec.SpecSpecial
 import org.rsmod.game.hit.HitType
@@ -233,8 +234,13 @@ public object BossAttackRules {
         val switch = spec.npc.prayerSwitch ?: return emptyList()
         val problems = ArrayList<String>()
         if (!spec.questBoss) problems += "prayer_switch needs a quest_boss: the boss engine doesn't read it"
-        if (switch.inARow < 2) problems += "prayer_switch in_a_row is a number from 2"
+        if (switch.inARow < 1) problems += "prayer_switch in_a_row is a number from 1"
         if (switch.say.any { it.isBlank() }) problems += "prayer_switch say has an empty line"
+        if (switch.say.isNotEmpty() && switch.sayByStyle.isNotEmpty()) problems += "prayer_switch has say or say_by_style, not both"
+        for ((style, line) in switch.sayByStyle) {
+            if (style !in BossStreakPrayer.STYLES) problems += "prayer_switch say_by_style.$style is not one of ${BossStreakPrayer.STYLES.keys.joinToString()}"
+            if (line.isBlank()) problems += "prayer_switch say_by_style.$style is an empty line"
+        }
         val npc = spec.npc
         val other =
             listOfNotNull(
@@ -248,6 +254,53 @@ public object BossAttackRules {
                 BossHitSpecials.HIT_FROM_AFAR.takeIf { spec.specials.any { onHitLanded(it) } },
             )
         if (other.isNotEmpty()) problems += "prayer_switch can't go with ${other.joinToString()}: one rule for hits on him"
+        return problems
+    }
+
+    /**
+     * `[[npc.hit_by_items]]`: what a player's hit on him does, [row] being the first row its item matched (null: none
+     * did). [damage] is the hit as the player made it, after every bonus of theirs; this share of it, rounded down, is
+     * what he takes. Nothing after it caps it at a max hit; the game takes at most the hitpoints he has left.
+     */
+    public fun itemDamage(npc: SpecNpc, row: SpecHitByItem?, damage: Int): Int {
+        val percent = row?.percent ?: npc.hitOtherwisePercent ?: return damage
+        if (damage <= 0) return damage
+        return damage * percent / 100
+    }
+
+    /** `[[npc.hit_by_items]]` and `hit_otherwise_percent`: a quest boss's, and his npc's one rule for hits on him. */
+    private fun hitByItemsProblems(spec: BossSpec): List<String> {
+        val npc = spec.npc
+        val otherwise = npc.hitOtherwisePercent
+        if (npc.hitByItems.isEmpty()) {
+            return if (otherwise != null) listOf("hit_otherwise_percent is for [[npc.hit_by_items]]: name the items") else emptyList()
+        }
+        val problems = ArrayList<String>()
+        if (!spec.questBoss) problems += "hit_by_items needs a quest_boss: the boss engine doesn't read it"
+        if (otherwise == null) {
+            problems += "hit_by_items needs hit_otherwise_percent: what any other hit does (0: nothing else hurts him), written down"
+        } else if (otherwise !in 0..MAX_OTHERWISE_PERCENT) {
+            problems += "hit_otherwise_percent is from 0 to $MAX_OTHERWISE_PERCENT"
+        }
+        for ((i, row) in npc.hitByItems.withIndex()) {
+            if (row.objs.isEmpty() || row.objs.any { it.isBlank() }) problems += "hit_by_items[$i] names no obj"
+            if (row.slot !in ITEM_SLOTS) problems += "hit_by_items[$i] slot is one of $ITEM_SLOTS: ${row.slot}"
+            if (row.percent !in 1..MAX_ITEM_PERCENT) problems += "hit_by_items[$i] percent is from 1 to $MAX_ITEM_PERCENT"
+            if (row.percent == otherwise) problems += "hit_by_items[$i] percent is hit_otherwise_percent's: the row changes nothing"
+        }
+        val other =
+            listOfNotNull(
+                "hurt_by".takeIf { npc.hurtBy.isNotEmpty() },
+                "[[forms]]".takeIf { spec.forms.isNotEmpty() },
+                "prayer_switch".takeIf { npc.prayerSwitch != null },
+                "last_blow_back_to".takeIf { npc.lastBlowBackTo != null },
+                "gives_up_at".takeIf { npc.givesUpAt != null },
+                "hit_hook".takeIf { npc.hitHook != null },
+                "flat_armour".takeIf { npc.flatArmour != null },
+                "shielded_by".takeIf { npc.shieldedBy.isNotEmpty() },
+                BossHitSpecials.HIT_FROM_AFAR.takeIf { spec.specials.any { onHitLanded(it) } },
+            )
+        if (other.isNotEmpty()) problems += "hit_by_items can't go with ${other.joinToString()}: one rule for hits on him"
         return problems
     }
 
@@ -384,6 +437,13 @@ public object BossAttackRules {
             if (attack.missSpotanim != null && special?.effects?.any { it.effect == "hits" } != true) {
                 problems += "attack ${attack.name}: miss_spotanim is for a special's hits"
             }
+            // `impact_height`: only a special's `hits` read it, only without a projectile (with one it is always 124).
+            attack.impactHeight?.let { height ->
+                if (height < 0) problems += "attack ${attack.name}: impact_height is a number from 0"
+                if (attack.projectile != null) problems += "attack ${attack.name}: impact_height is for an attack without a projectile"
+                if (attack.impactSpotanim == null && attack.missSpotanim == null) problems += "attack ${attack.name}: impact_height needs an impact_spotanim or miss_spotanim"
+                if (special?.effects?.any { it.effect == "hits" } != true) problems += "attack ${attack.name}: impact_height is for a special's hits"
+            }
             // `cooldown_first` opens the fight inside this attack's own window: without one it would do nothing.
             if (attack.cooldownFirst && (attack.cooldownAttacks <= 0 || attack.special == null)) {
                 problems += "attack ${attack.name}: cooldown_first needs a special and cooldown_attacks"
@@ -406,6 +466,7 @@ public object BossAttackRules {
         problems += shieldProblems(spec)
         problems += flatArmourProblems(spec)
         problems += prayerSwitchProblems(spec)
+        problems += hitByItemsProblems(spec)
         problems += BossTravel.problems(spec)
         if (spec.startsItself && !spec.questBoss) problems += "starts_itself needs a quest_boss: the boss engine starts the others"
         spec.npc.sight?.let { tiles ->
@@ -512,17 +573,34 @@ public object BossAttackRules {
         val ticks = spec.npc.formTicks
         val damage = spec.npc.formDamage
         val ring = spec.forms.map { it.npc }
+        val chosen = spec.npc.formsChosenBy != null
         if (ring.isEmpty()) {
             if (ticks != null || damage != null) problems += "form_ticks and form_damage need [[forms]]"
+            if (chosen) problems += "forms_chosen_by needs [[forms]]"
             return problems
         }
         if (!spec.questBoss) problems += "[[forms]] need a quest_boss: the boss engine doesn't read them"
         if (ring.distinct().size < 2) problems += "[[forms]] need at least two"
         if (ring.distinct() != ring) problems += "[[forms]] name an npc twice"
         if (ring.first() != spec.npc.main) problems += "the first of the [[forms]] has to be main"
-        if (ticks == null && damage == null) problems += "[[forms]] never change without form_ticks or form_damage"
+        if (chosen) {
+            if (ticks != null || damage != null) problems += "forms_chosen_by can't go with form_ticks or form_damage: the quest says which form"
+            // Each form is its own npc, which the quest spawns: the engine's attacks and hooks need them all.
+            if (spec.npc.spawnsAs.toSet() != ring.drop(1).toSet()) problems += "forms_chosen_by: spawns_as names the [[forms]] after main, and only them"
+        } else if (ticks == null && damage == null) {
+            problems += "[[forms]] never change without form_ticks or form_damage"
+        }
         if (listOfNotNull(ticks, damage).any { it < 1 }) problems += "form_ticks and form_damage are numbers from 1"
-        for (form in spec.forms.filter { it.hurtBy.isEmpty() }) problems += "form ${form.npc}: nothing hurts it (hurt_by)"
+        for (form in spec.forms) {
+            if (form.hitHealsFull) {
+                if (!chosen) problems += "form ${form.npc}: hit_heals_full needs forms_chosen_by"
+                if (form.hurtBy.isNotEmpty()) problems += "form ${form.npc}: hit_heals_full can't go with hurt_by: nothing hurts it"
+            } else if (form.hurtBy.isEmpty()) {
+                problems += "form ${form.npc}: nothing hurts it (hurt_by)"
+            }
+            if (form.say.isNotEmpty() && !form.hitHealsFull) problems += "form ${form.npc}: say needs hit_heals_full"
+            if (form.say.any { it.isBlank() }) problems += "form ${form.npc}: say has an empty line"
+        }
         if (spec.npc.variants.isNotEmpty()) problems += "variants can't go with [[forms]], which name them all"
         // Its orders come with the npc's timer, under the npc he is spawned as.
         if (spec.npc.fromAfar != null) problems += "from_afar can't go with [[forms]]"
@@ -1105,6 +1183,14 @@ public object BossAttackRules {
         )
 
     private val PROTECTION_STYLES = setOf("melee", "ranged", "magic")
+    /** `[[npc.hit_by_items]]` slots (schema.toml has the same). */
+    internal const val SLOT_WEAPON: String = "weapon"
+    internal const val SLOT_AMMO_OR_SPELL: String = "ammo_or_spell"
+    internal const val SLOT_WORN: String = "worn"
+    private val ITEM_SLOTS = listOf(SLOT_WEAPON, SLOT_AMMO_OR_SPELL, SLOT_WORN)
+    /** A Soul's Bane's rage creatures take ten times a hit from their weapon (Wiki): room up to that. */
+    private const val MAX_ITEM_PERCENT = 1000
+    private const val MAX_OTHERWISE_PERCENT = 100
     private val DELAYED_EFFECTS = setOf("charge", "aoe_tiles", "aoe_target")
     private val DELAYED_TRIGGERS = setOf("after_attacks", "first_after", "cycle")
     // after_style isn't here: a quest_boss's plain attacks reach the effects without their style (QuestBossFight), so it

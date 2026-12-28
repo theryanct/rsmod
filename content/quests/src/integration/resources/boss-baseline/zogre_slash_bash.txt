@@ -1,0 +1,239 @@
+# zogre_slash_bash: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1799 ticks, 16.68 per 100 ticks
+  Melee: 300 (100.00%), damage in 89.33%, average 6.43, highest 13
+  melee accuracy rolls: 290 landed, 10 missed
+  melee max hit: 13
+  ticks between attacks: 6 (299)
+  anim: ogre_attack: 300
+  boss healed: 18
+near, rune armour, levels 75: 150 attacks in 899 ticks, 16.69 per 100 ticks
+  Melee: 150 (100.00%), damage in 12.00%, average 0.90, highest 13
+  melee accuracy rolls: 21 landed, 129 missed
+  melee max hit: 13
+  ticks between attacks: 6 (149)
+  anim: ogre_attack: 150
+  boss healed: 9
+near, protection prayers: 50 attacks in 299 ticks, 16.72 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 47 landed, 3 missed
+  melee max hit: 13
+  ticks between attacks: 6 (49)
+  anim: ogre_attack: 50
+  boss healed: 3
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1799 ticks, 16.68 per 100 ticks, 886 events
+  from event 0: 0e70540ad502a916
+  from event 200: ce3964c92cfea8b4
+  from event 400: 02c44bb5baed2ba8
+  from event 600: 06c2daaeaf1a2a99
+  from event 800: 0e678253d00ca11e
+checksums of near, rune armour, levels 75: 150 attacks in 899 ticks, 16.69 per 100 ticks, 327 events
+  from event 0: 4725049649c2c4a2
+  from event 200: 060130bd6a5dc1c0
+checksums of near, protection prayers: 50 attacks in 299 ticks, 16.72 per 100 ticks, 103 events
+  from event 0: cfb08bedb0c1caf4
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: 04df7220fd2fd63d
+first events
+  1 boss hitpoints: 70 -> 71
+  4 anim ogre_attack delay 0
+  4 hit Melee 10 delay 1
+  5 hitpoints: 99 -> 89
+  10 anim ogre_attack delay 0
+  10 hit Melee 10 delay 1
+  11 hitpoints: 99 -> 89
+  16 anim ogre_attack delay 0
+  16 hit Melee 1 delay 1
+  17 hitpoints: 99 -> 98
+  22 anim ogre_attack delay 0
+  22 hit Melee 3 delay 1
+  23 hitpoints: 99 -> 96
+  28 anim ogre_attack delay 0
+  28 hit Melee 4 delay 1
+  29 hitpoints: 99 -> 95
+  34 anim ogre_attack delay 0
+  34 hit Melee 0 delay 1
+  40 anim ogre_attack delay 0
+  40 hit Melee 11 delay 1
+  41 hitpoints: 99 -> 88
+  46 anim ogre_attack delay 0
+  46 hit Melee 11 delay 1
+  47 hitpoints: 99 -> 88
+  52 anim ogre_attack delay 0
+  52 hit Melee 12 delay 1
+  53 hitpoints: 99 -> 87
+  58 anim ogre_attack delay 0
+  58 hit Melee 10 delay 1
+  59 hitpoints: 99 -> 89
+  64 anim ogre_attack delay 0
+  64 hit Melee 4 delay 1
+  65 hitpoints: 99 -> 95
+  70 anim ogre_attack delay 0
+  70 hit Melee 12 delay 1
+  71 hitpoints: 99 -> 87
+  76 anim ogre_attack delay 0
+  76 hit Melee 6 delay 1
+  77 hitpoints: 99 -> 93
+  82 anim ogre_attack delay 0
+  82 hit Melee 3 delay 1
+  83 hitpoints: 99 -> 96
+  88 anim ogre_attack delay 0
+  88 hit Melee 9 delay 1
+  89 hitpoints: 99 -> 90
+  94 anim ogre_attack delay 0
+  94 hit Melee 5 delay 1
+  95 hitpoints: 99 -> 94
+  100 anim ogre_attack delay 0
+  100 hit Melee 0 delay 1
+  102 boss hitpoints: 70 -> 71
+  106 anim ogre_attack delay 0
+  106 hit Melee 9 delay 1
+  107 hitpoints: 99 -> 90
+  112 anim ogre_attack delay 0
+  112 hit Melee 4 delay 1
+  113 hitpoints: 99 -> 95
+  118 anim ogre_attack delay 0
+  118 hit Melee 4 delay 1
+  119 hitpoints: 99 -> 95
+  124 anim ogre_attack delay 0
+  124 hit Melee 10 delay 1
+  125 hitpoints: 99 -> 89
+  130 anim ogre_attack delay 0
+  130 hit Melee 2 delay 1
+  131 hitpoints: 99 -> 97
+  136 anim ogre_attack delay 0
+  136 hit Melee 5 delay 1
+  137 hitpoints: 99 -> 94
+  142 anim ogre_attack delay 0
+  142 hit Melee 0 delay 1
+  148 anim ogre_attack delay 0
+  148 hit Melee 5 delay 1
+  149 hitpoints: 99 -> 94
+  154 anim ogre_attack delay 0
+  154 hit Melee 12 delay 1
+  155 hitpoints: 99 -> 87
+  160 anim ogre_attack delay 0
+  160 hit Melee 4 delay 1
+  161 hitpoints: 99 -> 95
+  166 anim ogre_attack delay 0
+  166 hit Melee 10 delay 1
+  167 hitpoints: 99 -> 89
+  172 anim ogre_attack delay 0
+  172 hit Melee 7 delay 1
+  173 hitpoints: 99 -> 92
+  178 anim ogre_attack delay 0
+  178 hit Melee 7 delay 1
+  179 hitpoints: 99 -> 92
+  184 anim ogre_attack delay 0
+  184 hit Melee 0 delay 1
+  190 anim ogre_attack delay 0
+  190 hit Melee 8 delay 1
+  191 hitpoints: 99 -> 91
+  196 anim ogre_attack delay 0
+  196 hit Melee 13 delay 1
+  197 hitpoints: 99 -> 86
+  202 anim ogre_attack delay 0
+  202 hit Melee 6 delay 1
+  203 boss hitpoints: 70 -> 71
+  203 hitpoints: 99 -> 93
+  208 anim ogre_attack delay 0
+  208 hit Melee 3 delay 1
+  209 hitpoints: 99 -> 96
+  214 anim ogre_attack delay 0
+  214 hit Melee 10 delay 1
+  215 hitpoints: 99 -> 89
+  220 anim ogre_attack delay 0
+  220 hit Melee 5 delay 1
+  221 hitpoints: 99 -> 94
+  226 anim ogre_attack delay 0
+  226 hit Melee 5 delay 1
+  227 hitpoints: 99 -> 94
+  232 anim ogre_attack delay 0
+  232 hit Melee 8 delay 1
+  233 hitpoints: 99 -> 91
+  238 anim ogre_attack delay 0
+  238 hit Melee 2 delay 1
+  239 hitpoints: 99 -> 97
+  244 anim ogre_attack delay 0
+  244 hit Melee 0 delay 1
+  250 anim ogre_attack delay 0
+  250 hit Melee 0 delay 1
+  256 anim ogre_attack delay 0
+  256 hit Melee 8 delay 1
+  257 hitpoints: 99 -> 91
+  262 anim ogre_attack delay 0
+  262 hit Melee 3 delay 1
+  263 hitpoints: 99 -> 96
+  268 anim ogre_attack delay 0
+  268 hit Melee 12 delay 1
+  269 hitpoints: 99 -> 87
+  274 anim ogre_attack delay 0
+  274 hit Melee 7 delay 1
+  275 hitpoints: 99 -> 92
+  280 anim ogre_attack delay 0
+  280 hit Melee 8 delay 1
+  281 hitpoints: 99 -> 91
+  286 anim ogre_attack delay 0
+  286 hit Melee 2 delay 1
+  287 hitpoints: 99 -> 97
+  292 anim ogre_attack delay 0
+  292 hit Melee 10 delay 1
+  293 hitpoints: 99 -> 89
+  298 anim ogre_attack delay 0
+  298 hit Melee 8 delay 1
+  299 hitpoints: 99 -> 91
+  304 boss hitpoints: 70 -> 71
+  304 anim ogre_attack delay 0
+  304 hit Melee 10 delay 1
+  305 hitpoints: 99 -> 89
+  310 anim ogre_attack delay 0
+  310 hit Melee 0 delay 1
+  316 anim ogre_attack delay 0
+  316 hit Melee 8 delay 1
+  317 hitpoints: 99 -> 91
+  322 anim ogre_attack delay 0
+  322 hit Melee 13 delay 1
+  323 hitpoints: 99 -> 86
+  328 anim ogre_attack delay 0
+  328 hit Melee 0 delay 1
+  334 anim ogre_attack delay 0
+  334 hit Melee 13 delay 1
+  335 hitpoints: 99 -> 86
+  340 anim ogre_attack delay 0
+  340 hit Melee 2 delay 1
+  341 hitpoints: 99 -> 97
+  346 anim ogre_attack delay 0
+  346 hit Melee 8 delay 1
+  347 hitpoints: 99 -> 91
+  352 anim ogre_attack delay 0
+  352 hit Melee 0 delay 1
+  358 anim ogre_attack delay 0
+  358 hit Melee 6 delay 1
+  359 hitpoints: 99 -> 93
+  364 anim ogre_attack delay 0
+  364 hit Melee 8 delay 1
+  365 hitpoints: 99 -> 91
+  370 anim ogre_attack delay 0
+  370 hit Melee 4 delay 1
+  371 hitpoints: 99 -> 95
+  376 anim ogre_attack delay 0
+  376 hit Melee 8 delay 1
+  377 hitpoints: 99 -> 91
+  382 anim ogre_attack delay 0
+  382 hit Melee 10 delay 1
+  383 hitpoints: 99 -> 89
+  388 anim ogre_attack delay 0
+  388 hit Melee 10 delay 1
+  389 hitpoints: 99 -> 89
+  394 anim ogre_attack delay 0
+  394 hit Melee 0 delay 1
+  400 anim ogre_attack delay 0
+  400 hit Melee 13 delay 1
+  401 hitpoints: 99 -> 86
+  405 boss hitpoints: 70 -> 71
+  406 anim ogre_attack delay 0
+  406 hit Melee 6 delay 1
+  407 hitpoints: 99 -> 93
+  412 anim ogre_attack delay 0

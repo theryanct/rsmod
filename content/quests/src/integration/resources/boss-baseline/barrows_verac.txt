@@ -1,7 +1,7 @@
 # barrows_verac: recorded by BossBaselineTest. Any difference is a change the player can notice.
 near, no defence: 400 attacks in 2000 ticks, 20.00 per 100 ticks
-  Melee: 400 (100.00%), damage in 84.75%, average 10.39, highest 23
-  melee accuracy rolls: 338 landed, 62 missed
+  Melee: 400 (100.00%), damage in 84.25%, average 10.29, highest 23
+  melee accuracy rolls: 335 landed, 65 missed
   melee max hit: 23
   ticks between attacks: 5 (399)
   anim: human_unarmedpunch: 400
@@ -17,19 +17,19 @@ near, levels 75, protection prayers: 200 attacks in 1000 ticks, 20.00 per 100 ti
   anim: human_unarmedpunch: 200
   boss healed: 10
 near, full inventory: 100 attacks in 500 ticks, 20.00 per 100 ticks
-  Melee: 100 (100.00%), damage in 90.00%, average 11.81, highest 22
-  melee accuracy rolls: 88 landed, 12 missed
+  Melee: 100 (100.00%), damage in 90.00%, average 11.77, highest 22
+  melee accuracy rolls: 87 landed, 13 missed
   melee max hit: 23
   ticks between attacks: 5 (99)
   anim: human_unarmedpunch: 100
   boss healed: 5
-checksums of near, no defence: 400 attacks in 2000 ticks, 20.00 per 100 ticks, 1159 events
-  from event 0: aaf8da023c3fbc14
+checksums of near, no defence: 400 attacks in 2000 ticks, 20.00 per 100 ticks, 1157 events
+  from event 0: ac6a5a6e4607ec19
   from event 200: 4d0ab12e7722fa78
   from event 400: 9ec52c41cd0df950
   from event 600: 62479da5d5f11add
-  from event 800: f54e91192e69caec
-  from event 1000: 9b83800875412ae4
+  from event 800: f60aed781d99543a
+  from event 1000: d5f77999a481efe1
 checksums of away, no defence: 0 attacks in 2400 ticks, 0.00 per 100 ticks, 24 events
   from event 0: aa48e915c2b611b6
 checksums of near, levels 75, protection prayers: 200 attacks in 1000 ticks, 20.00 per 100 ticks, 462 events
@@ -37,7 +37,7 @@ checksums of near, levels 75, protection prayers: 200 attacks in 1000 ticks, 20.
   from event 200: ab08299ac1feffdf
   from event 400: 753b8e189d0512ab
 checksums of near, full inventory: 100 attacks in 500 ticks, 20.00 per 100 ticks, 295 events
-  from event 0: aaf8da023c3fbc14
+  from event 0: ac6a5a6e4607ec19
   from event 200: 6c64f6f88b5d5c5f
 first events
   1 boss hitpoints: 70 -> 71
@@ -117,8 +117,8 @@ first events
   124 hit Melee 20 delay 1
   125 hitpoints: 99 -> 79
   129 anim human_unarmedpunch delay 0
-  129 hit Melee 9 delay 1
-  130 hitpoints: 99 -> 90
+  129 hit Melee 5 delay 1
+  130 hitpoints: 99 -> 94
   134 anim human_unarmedpunch delay 0
   134 hit Melee 20 delay 1
   135 hitpoints: 99 -> 79

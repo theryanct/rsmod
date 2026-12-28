@@ -30,6 +30,7 @@ sight = { type = "int", source = "person" }
 stands_until_moved = { type = "bool", source = "person" }
 form_ticks = { type = "int", source = "person" }
 form_damage = { type = "int", source = "person" }
+forms_chosen_by = { type = "enum", source = "person", values = ["quest"] }
 last_blow_back_to = { type = "int", source = "person" }
 gives_up_at = { type = "int", source = "person" }
 hurt_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
@@ -42,7 +43,9 @@ undying = { type = "bool", source = "person" }
 flat_armour = { type = "int", source = "person" }
 hit_hook = { type = "string", source = "person" }
 hit_hook_raises = { type = "bool", source = "person" }
-prayer_switch = { type = "table", source = "wiki", keys = ["in_a_row", "say"] }
+prayer_switch = { type = "table", source = "wiki", keys = ["in_a_row", "say", "say_by_style"] }
+hit_by_items = { type = "tables", source = "person", section = "hit_by_items[]" }
+hit_otherwise_percent = { type = "int", source = "person" }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
@@ -96,6 +99,7 @@ cooldown_attacks = { type = "int", source = "wiki" }
 cooldown_first = { type = "bool", source = "person" }
 distance = { type = "enum", source = "person", values = ["near", "far"] }
 miss_spotanim = { type = "spotanim", source = "person" }
+impact_height = { type = "int", source = "person" }
 when_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
 unless_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
 melee_reach = { type = "int", source = "person" }
@@ -104,6 +108,8 @@ prayer_blocks = { type = "int", source = "wiki" }
 ["forms[]"]
 npc = { type = "npc", source = "person" }
 hurt_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
+hit_heals_full = { type = "bool", source = "wiki" }
+say = { type = "list", source = "wiki" }
 
 ["phases[]"]
 below_hp_percent = { type = "int", source = "person" }
@@ -147,6 +153,12 @@ spawn_mode = { type = "enum", source = "person", values = ["world", "on_entry"] 
 travel = { type = "tables", source = "person", section = "travel[]" }
 refuse = { type = "table", source = "person", keys = ["varbit", "from", "until", "message", "outside", "part_of"] }
 ways = { type = "tables", source = "person", section = "ways[]" }
+
+# [[npc.hit_by_items]]: what a player's hit on him does by the item it is made with (see SCHEMA.md).
+["hit_by_items[]"]
+objs = { type = "list", source = "person" }
+slot = { type = "enum", source = "person", values = ["weapon", "ammo_or_spell", "worn"] }
+percent = { type = "int", source = "person" }
 
 # [[arena.ways]]: another two-way loc into a via_entry arena, with its own landings (see SCHEMA.md).
 ["ways[]"]

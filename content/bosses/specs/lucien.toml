@@ -1,0 +1,48 @@
+# Lucien, at his house (Temple of Ikov, the guardians' side). Format: SCHEMA.md ("Quest bosses"). The quest's part is in
+# content/quests, templeofikov/TempleOfIkov.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Temple of Ikov": the Armadyl pendant "must be worn to defeat him"; "Lucien will use a mind trick on players who aren't
+# wearing the pendant of Armadyl." Wiki "Lucien": "he says "You do not want to attack me. I am your friend."" and "You decide
+# not to attack Lucien. He is your friend." So a hit without it does nothing and the quest ends the attack (refused).
+key = "lucien"
+quest_boss = true
+display = "Lucien"
+wiki_page = "Lucien"
+
+[npc]
+main = "ikov_lucien2"
+variants = ["ikov_lucien2_vis"]
+size = 1
+aggressive = false
+hit_otherwise_percent = 0
+
+[[npc.hit_by_items]]
+objs = ["ikov_pendantofarmardyl"]
+slot = "worn"
+percent = 100
+
+[stats.normal]
+hitpoints = 17
+attack = 12
+strength = 11
+defence = 10
+magic = 1
+ranged = 1
+attack_bonus = 5
+strength_bonus = 4
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 6
+def_slash = 8
+def_crush = 7
+def_magic = -1
+def_light = 4
+def_standard = 4
+def_heavy = 4
+
+[[attacks]]
+name = "melee"
+style = "melee_stab"
+max_hit = 2
+range = 1
+speed = 4
+anim = "human_unarmedpunch"

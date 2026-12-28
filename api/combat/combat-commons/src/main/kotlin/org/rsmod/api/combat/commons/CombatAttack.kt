@@ -33,7 +33,8 @@ public sealed class CombatAttack {
 
     public sealed class NpcAttack : CombatAttack()
 
-    public data class NpcMelee(val type: MeleeAttackType?) : NpcAttack()
+    /** [speed]: the ticks to the npc's next attack; null: his npc's attack rate. */
+    public data class NpcMelee(val type: MeleeAttackType?, val speed: Int? = null) : NpcAttack()
 
     public data class NpcRanged(val type: RangedAttackType) : NpcAttack()
 

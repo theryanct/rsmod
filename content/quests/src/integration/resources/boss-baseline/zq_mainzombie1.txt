@@ -7,8 +7,8 @@ near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
   anim: zombie_update_attack_normal: 300
   boss healed: 12
 near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
-  Melee: 150 (100.00%), damage in 10.67%, average 0.51, highest 9
-  melee accuracy rolls: 19 landed, 131 missed
+  Melee: 150 (100.00%), damage in 10.00%, average 0.48, highest 9
+  melee accuracy rolls: 18 landed, 132 missed
   melee max hit: 9
   ticks between attacks: 4 (149)
   anim: zombie_update_attack_normal: 150
@@ -29,9 +29,9 @@ checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 8
   from event 400: 9f008cb1a76b0de3
   from event 600: c5e2ce97c9584c1e
   from event 800: c8ff707a39bb3e36
-checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 322 events
-  from event 0: bf218ba2b39c13ad
-  from event 200: 39a07b3ff7e7c8e4
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 321 events
+  from event 0: e3f4eb334b143b15
+  from event 200: 062966e10dcb4085
 checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 102 events
   from event 0: c12fbb8f78bd9d9e
 checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events

@@ -1,0 +1,54 @@
+# Sigmund, in the water mill cellar of Death to the Dorgeshuun. Format: SCHEMA.md ("Quest bosses"). The quest's part is
+# in content/quests, dttd/DeathToTheDorgeshuun.kt. [wiki]/[cache] keys are importer-owned.
+# His numbers are his Wiki monster page's, "Sigmund" (version "Death to the Dorgeshuun", snapshot in
+# tools/bosses/wiki_snapshot): level 50, a crush punch of max 5 every 4 ticks (the cache's attack rate, 4).
+# His prayer, from his page: "If the player targets Sigmund with a magic attack before Zanik, he switches prayers to
+# protect magic" (in_a_row 1: the hit that makes him pray still lands), and once Zanik joins he "will use Protect from
+# Missiles rather than the protection prayer against whatever combat style you use"; Quest Helper: "You need to use magic
+# or melee to hurt him". The quest locks him on ranged as Zanik attacks; in our code that is the third guard's death
+# (the Wiki: "Once the henchmen are dead, Zanik will attack Sigmund with her crossbow"), and at once on a return to the
+# cellar with the guards already dead.
+# Known differences: the quest page says "Sigmund's protection prayers do not work", against his own page, Quest Helper
+# and the Quick guide ("Make sure Zanik hits Sigmund before you do. This way, you will be able to damage him"); and both
+# pages say a hit of the style he prays against "will sometimes take damage anyways" (the quest page: "Sigmund's
+# protection prayer does not completely protect him, so you may choose to attack him anyway"), with no number: here it
+# never does.
+# His lines are the Transcript's ("Attacking Sigmund with melee/ranged/magic"); the lock's ("When Zanik attacks Sigmund")
+# is the quest's.
+key = "sigmund"
+quest_boss = true
+display = "Sigmund"
+wiki_page = "Sigmund"
+
+[npc]
+main = "dttd_sigmund_melee"
+size = 1
+aggressive = true
+prayer_switch = { in_a_row = 1, say_by_style = { melee = "Saradomin protect me from melee!", ranged = "Saradomin protect me from ranged!", magic = "Saradomin protect me from magic!" } }
+
+[stats.normal]
+hitpoints = 60
+attack = 45
+strength = 45
+defence = 24
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 8
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "punch"
+style = "melee_crush"
+max_hit = 5
+range = 1
+speed = 4
+anim = "human_unarmedpunch"

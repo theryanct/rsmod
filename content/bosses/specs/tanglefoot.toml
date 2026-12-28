@@ -1,6 +1,7 @@
 # Tanglefoot. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, fairytale1/FairytaleI.kt.
 # [wiki]/[cache] keys are importer-owned.
 # Left out: the Wiki says a higher Farming level gives the player a higher max hit, next to Strength.
+# Wiki "Tanglefoot": only magic secateurs hurt it; the quest tells any other hit "I can't deal any damage..." (refused).
 key = "tanglefoot"
 quest_boss = true
 display = "Tanglefoot"
@@ -10,6 +11,12 @@ wiki_page = "Tanglefoot"
 main = "fairy_tanglefoot"
 size = 1
 aggressive = false
+hit_otherwise_percent = 0
+
+[[npc.hit_by_items]]
+objs = ["fairy_enchanted_secateurs"]
+slot = "weapon"
+percent = 100
 
 [stats.normal]
 hitpoints = 102
