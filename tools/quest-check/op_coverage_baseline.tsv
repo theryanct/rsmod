@@ -1065,7 +1065,6 @@ loc	31714	op1	Inspect	5942	Old Memorial
 loc	31724	op1	Check	10028	Burning driftwood
 loc	31766	op1	Enter	9773	Cave
 loc	31806	op1	Enter	7821	Cave
-loc	31825	op1	Reminisce	9772	Pool of Dreams
 loc	31826	op1	Read	9772	Dream List
 loc	31826	op2	Reset-time	9772	Dream List
 loc	31843	op1	Talk-to	15008	<col=ffff00>Annette</col>
@@ -4805,20 +4804,12 @@ npc	7913	op1	Talk-to	7070	Shop keeper
 npc	7914	op1	Talk-to	7070	Thief
 npc	7915	op1	Talk-to	7070	Thief
 npc	7916	op1	Talk-to	7070	Thief
-npc	7952	op1	Talk-to	9772	Erdan
-npc	7954	op1	Talk-to	9772	Mysterious Adventurer
 npc	7960	op1	Talk-to	10284	Captain Tock
 npc	7980	op3	Travel	10284	Cabin Boy Colin
 npc	7985	op1	Talk-to	9772	Haris
-npc	7986	op1	Talk-to	9772	Altarkiz
-npc	7987	op1	Talk-to	9772	Lord Marshal Brogan
 npc	7994	op1	Talk-to	10284	Yusuf
 npc	7995	op1	Talk-to	11835	Elder Chaos druid
-npc	8036	op1	Talk-to	9772	Diana
-npc	8037	op1	Talk-to	9772	Jack
 npc	8038	op1	Talk-to	9772	Ellen
-npc	8039	op1	Talk-to	9772	Freja
-npc	8040	op1	Talk-to	9772	Lutwidge
 npc	809	op1	Talk-to	10553	Ospak
 npc	810	op1	Talk-to	10553	Styrmir
 npc	811	op1	Talk-to	10553	Torbrund

@@ -1,0 +1,10 @@
+# Generated from the OSRS Wiki page "Transcript:Jack" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Jack	Hi there. Would you like to buy a cape?
+1	option	Yes please.
+2	line	Player	Yes please.
+2	action	
+1	option	No thanks.
+2	line	Player	No thanks.
+2	line	Jack	Suit yourself.
+2	action	end
