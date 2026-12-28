@@ -1,0 +1,90 @@
+# TzTok-Jad, the last wave of the TzHaar Fight Cave. Format: SCHEMA.md ("Quest bosses"). The minigame's part is in
+# content/bosses, fightcaves/FightCaves.kt: the cave keeps the waves, his spawn and lifetime, the healers, the death,
+# logout and leaving, and the rewards. [wiki]/[cache] keys are importer-owned (snapshot in tools/bosses/wiki_snapshot).
+# His numbers are his Wiki monster page's, "TzTok-Jad": max hits 97 (Melee), 97 (Ranged), 95 (Magic); attack speed 8,
+# melee "every 4 ticks" (the page's Strategy); ranged and magic "from up to 15 tiles away".
+# Attacks (Wiki): "TzTok-Jad will attack with Melee only when the player is adjacent to him. When the player is in
+# melee range, TzTok-Jad will use Magic and Ranged attacks as well. If the player attacks from a distance [...] TzTok-Jad
+# will randomly alternate between Magic and Ranged attacks" (TzHaar Fight Cave/Strategies). The split itself is not
+# given: weights 1/1/1, 1 in 3 each next to him and 1 in 2 each from afar, as before (unsourced, rsmod-backlog#1200).
+# Prayer: the Strategies page has the player switch "once the respective warning animation is identified", so his ranged
+# and magic are judged as they land (prayer_at_landing). The landing tick, 4 after his anim, is unsourced: the page gives
+# no number. It is the window that lets a switch 1 or 2 ticks after the anim count, and one 3 ticks after come too late.
+# His anims and effects are the cache's: lordmagmus_smash (ranged), lordmagmus_fire (magic), lordmagmus_attack (the
+# bite, the npc's attack_anim), tzhaar_rock_smash on the player, tzhaar_fire_spit_travel.
+key = "tztok_jad"
+quest_boss = true
+display = "TzTok-Jad"
+wiki_page = "TzTok-Jad"
+
+[npc]
+main = "tzhaar_fightcave_swarm_boss"
+size = 5
+aggressive = true
+
+[stats.normal]
+hitpoints = 250
+attack = 640
+strength = 960
+defence = 480
+magic = 480
+ranged = 960
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 60
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+# The boulder: no projectile, it falls on the player (tzhaar_rock_smash).
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 97
+range = 15
+speed = 8
+anim = "lordmagmus_smash"
+impact_spotanim = "tzhaar_rock_smash"
+weight = 1
+special = "boulder"
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 95
+range = 15
+speed = 8
+anim = "lordmagmus_fire"
+projectile = "tzhaar_fire_spit_travel"
+weight = 1
+special = "fireball"
+
+# The bite: next to the player only, every 4 ticks.
+[[attacks]]
+name = "melee"
+style = "melee_stab"
+max_hit = 97
+range = 1
+speed = 4
+distance = "near"
+weight = 1
+
+# Told as an attack as they land, with what the prayer left of them (as the Phantom Muspah's magic orb).
+[[specials]]
+name = "boulder"
+immediate = true
+trigger = { passive = true }
+effect = "hits"
+params = { hits = [{ accuracy = true, delay = 4, prayer_at_landing = true }], as_attack = true }
+
+[[specials]]
+name = "fireball"
+immediate = true
+trigger = { passive = true }
+effect = "hits"
+params = { hits = [{ accuracy = true, delay = 4, prayer_at_landing = true }], as_attack = true }

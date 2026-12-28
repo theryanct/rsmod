@@ -43,10 +43,10 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
-import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocType
@@ -73,8 +73,10 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   C, S; a run starts at a random place in the cycle (15 rotations). The highest-level monster
  *   takes the next point, the rest the following ones in level order.
  * - Attacks (Wiki): Tz-Kih drains a prayer point per attack; Tok-Xil and Ket-Zek melee next to
- *   the player and shoot (ranged / magic) from further off; Jad stomps (ranged), breathes fire
- *   (magic), or melees when next to the player, with the attack shown by his animation.
+ *   the player and shoot (ranged / magic) from further off. Jad's are his spec's
+ *   (specs/tztok_jad.toml, run by [QuestBossFight]): he stomps (ranged), breathes fire (magic),
+ *   or bites when next to the player, the ranged and magic shown by his animation and judged
+ *   as they land.
  * - Yt-MejKot heal themselves and monsters beside them when below half health. Four Yt-HurKot
  *   come when Jad drops below half health and heal him until the player attacks them.
  * - Rewards: Tokkul for each wave cleared, c(c+1) for c cleared waves (63 x 64 = 4,032 for the
@@ -100,6 +102,7 @@ constructor(
     private val collision: CollisionFlagMap,
     private val playerDeath: PlayerDeath,
     private val diaries: AchievementDiaries,
+    private val jadFight: QuestBossFight,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -133,6 +136,8 @@ constructor(
         onPlayerLogout { logout(player) }
         onPlayerLogin { login(player) }
         registerAttacks()
+        // The cave keeps his spawn and his lifetime (LIFE_TICKS): his attacks don't stretch it (leaves).
+        jadFight.start(this, "tztok_jad", leaves = true)
         // Wiki "Tz-Kih": each attack drains a prayer point. Drained on the attack itself
         // (NpcAttackHitEvent): the chooser runs every tick, and draining there took a point every
         // tick in reach, about 4 per attack (rsmod-backlog#17 audit).
@@ -368,30 +373,6 @@ constructor(
                     )
             }
         }
-        // Unsourced, tagged: Jad's attack split (melee 1 in 3 when in reach, else ranged/magic
-        // 1 in 2) is not verified against the Wiki or the cache; tracked in
-        // theryanct/rsmod-backlog#1200.
-        NpcAttackChoosers.register(JAD) { npc, target ->
-            val melee = NpcAttackChoosers.meleeReach(npc, target)
-            when {
-                melee && random.of(3) == 0 -> NpcAttackChoice.Melee()
-                random.of(2) == 0 ->
-                    NpcAttackChoice.Ranged(
-                        JAD_MAX,
-                        JAD_SPEED,
-                        anim = FightCaveSeqs.jad_ranged,
-                        impact = FightCaveSpots.rock_smash,
-                        projectile = false,
-                    )
-                else ->
-                    NpcAttackChoice.Magic(
-                        JAD_MAX,
-                        JAD_SPEED,
-                        anim = FightCaveSeqs.jad_magic,
-                        travel = FightCaveSpots.fire_spit,
-                    )
-            }
-        }
     }
 
     /* State */
@@ -463,15 +444,13 @@ constructor(
         const val HEALERS = 4
 
         /**
-         * Max hits / speeds: Jad 97 (api combat-maxhit NpcRangedMaxHitTest); Tok-Xil 14 and Ket-Zek
-         * 49 from the Wiki infoboxes, not re-read this build (verify on the next Wiki pass).
+         * Max hits / speeds: Tok-Xil 14 and Ket-Zek 49 from the Wiki infoboxes, not re-read this
+         * build (verify on the next Wiki pass). Jad's are his spec's.
          */
         const val XIL_RANGED_MAX = 14
         const val XIL_SPEED = 4
         const val ZEK_MAGIC_MAX = 49
         const val ZEK_SPEED = 4
-        const val JAD_MAX = 97
-        const val JAD_SPEED = 8
 
         /** Authored (not on the Wiki pages read). */
         const val MEJKOT_HEAL = 10
@@ -551,18 +530,10 @@ internal object FightCaveObjs : ObjReferences() {
     val fire_cape = find("tzhaar_cape_fire")
 }
 
-internal object FightCaveSeqs : SeqReferences() {
-    /** TzTok-Jad's stomp (ranged) and fire (magic) tells. */
-    val jad_ranged = find("lordmagmus_smash")
-    val jad_magic = find("lordmagmus_fire")
-}
-
 internal object FightCaveSpots : SpotanimReferences() {
     val spine = find("tzhaar_spine_attack")
     val fire_travel = find("tzhaar_fire_launch_travel")
     val fire_impact = find("tzhaar_fire_launch_impact")
-    val fire_spit = find("tzhaar_fire_spit_travel")
-    val rock_smash = find("tzhaar_rock_smash")
 }
 
 internal object FightCaveQueues : QueueReferences() {

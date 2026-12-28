@@ -24,7 +24,7 @@ an unknown section, key or enum value, so a typo breaks CI instead of silently d
 | `kc_key` | string | wiki | The collection-log kill-count key (the npc name, in lower case). |
 | `wiki_page` | string | person | Wiki page the importer reads. |
 | `hooks` | [string] | person | Named Kotlin hooks (`BossHooks.register(name)`). The same hook is never written twice. |
-| `quest_boss` | bool | person | `true`: a quest runs this boss itself, through `QuestBossFight` (see "Quest bosses"). |
+| `quest_boss` | bool | person | `true`: a quest or minigame script runs this boss itself, through `QuestBossFight` (see "Quest bosses"); TzTok-Jad's is the Fight Cave's. |
 | `starts_itself` | bool? | person | Only for a `quest_boss` that needs nothing of the quest in the fight (no `hook`, no `last_blow_back_to`): the toolkit starts it at boot (`SelfStartingBosses`), and a quest that starts it too fails boot. |
 
 ## Quest bosses (`quest_boss = true`)
@@ -129,7 +129,7 @@ solo-kill test needs: hitpoints, then healing, then max hits (Corporeal Beast: 3
 | `anim` | seq | cache | The attack animation. |
 | `projectile` | string? | cache | Projectile spotanim, if ranged or magic. |
 | `impact_spotanim` | string? | cache | |
-| `impact_delay` | int | cache/person | Ticks from the anim to the hit landing. The auto-prayer switch and its forgiving window come from this. |
+| `impact_delay` | int | cache/person | Ticks from the anim to the hit landing, as a note: no code reads it. A plain attack lands with its projectile (2 ticks without one); a special's `hits` land after their own `delay`. |
 | `protect` | enum? | derived | The prayer that blocks it. Derived from `style`; `none` for typeless. |
 | `when` | string? | person | A condition such as `"distance > 1"` or `"phase == 2"`. |
 | `special` | string? | person | (spec_attacks) Runs this `[[specials]]` entry as the attack instead of a plain hit; `weight` sets how often. |

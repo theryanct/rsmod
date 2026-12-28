@@ -63,6 +63,13 @@ internal class FightSeries(
     val strikeDamage: Int = 0,
     /** Ticks from the attack to the moment it lands. */
     val strikeDelay: Int = 1,
+    /**
+     * Above 0: every protection prayer changes this many ticks after each attack anim of the boss, and changes
+     * back at his next anim ([prayAfterAnim] true: off at the anim, on after; false: on at the anim, off after).
+     * Not with [protected].
+     */
+    val afterAnim: Int = 0,
+    val prayAfterAnim: Boolean = true,
     /** Kinds of events, by how they begin, that aren't recorded: what is known to have changed. */
     val leftOut: List<String> = emptyList(),
 )
@@ -103,6 +110,7 @@ internal class BossFightLog(
     private val hits = ArrayList<Hit>()
     private var state = emptyMap<String, String>()
     private var frozenUntil = 0
+    private var animAt = -1
 
     /**
      * The list projectiles are sent to. In a test world it isn't shared, so it can't be injected: a second
@@ -170,6 +178,7 @@ internal class BossFightLog(
         if (series.strikes.isNotEmpty()) strike(series.strikes[tick % series.strikes.size])
         scope.advance()
         tick++
+        if (series.afterAnim > 0 && animAt >= 0 && tick - animAt == series.afterAnim) pray(series.prayAfterAnim)
         projectiles()
         for (message in scope.client.filterIsInstance<MessageGame>()) {
             line("message ${message.message}")
@@ -226,7 +235,20 @@ internal class BossFightLog(
         if (entity !== boss) return@noted
         line("anim ${seq.internalName} delay ${entity.pendingSequence.delay}")
         table.add("anim: ${seq.internalName}")
+        if (series.afterAnim > 0) {
+            animAt = tick + 1
+            pray(!series.prayAfterAnim)
+        }
     }
+
+    /** Every protection prayer on or off, as the player clicks them. */
+    private fun pray(on: Boolean) =
+        with(scope) {
+            for (prayer in listOf(varbits.protect_from_melee, varbits.protect_from_missiles, varbits.protect_from_magic)) {
+                player.setVarBit(prayer, if (on) 1 else 0)
+            }
+            line("protection prayers ${if (on) "on" else "off"}")
+        }
 
     override fun spotanim(entity: PathingEntity, spot: Int) = noted {
         if (entity !== boss && entity !== player) return@noted

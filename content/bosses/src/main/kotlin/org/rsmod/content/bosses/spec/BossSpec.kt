@@ -340,6 +340,8 @@ public object BossSpecFiles {
     public val quest: List<String> =
         listOf(
             "flambeed",
+            // The Fight Cave's last wave: the minigame's script runs him (FightCavesScript).
+            "tztok_jad",
             "karamel",
             "culinaromancer",
             "agrith_na_na",

@@ -14601,7 +14601,7 @@ examine = 'Good doggy-lizard-thing...'
 [[config]]
 npc = 'tzhaar_fightcave_swarm_boss'
 examine = 'This is going to hurt...'
-attack_anim = 2652
+attack_anim = 2655
 defend_anim = 2653
 death_anim = 2654
 
