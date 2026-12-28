@@ -10,6 +10,7 @@ import org.rsmod.api.config.aliases.ParamInt
 import org.rsmod.api.config.refs.categories
 import org.rsmod.api.config.npc.NpcAttributeTable
 import org.rsmod.api.config.refs.params
+import org.rsmod.content.generic.poison.PoisonImmunity
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
@@ -154,8 +155,9 @@ constructor(
         private fun other(type: UnpackedNpcType): String {
             val lines = mutableListOf<String>()
             if (type.bonus(params.slayer_experience) > 0) lines += "Can be killed for a Slayer task."
-            if (type.bonus(params.poison_immunity) > 0) lines += "Immune to poison."
-            if (type.bonus(params.venom_immunity) > 0) lines += "Immune to venom."
+            // The param, or generic-poison's Wiki table that WeaponPoison reads too (rsmod-backlog#1370).
+            if (type.bonus(params.poison_immunity) > 0 || PoisonImmunity.isImmune(type.internalName)) lines += "Immune to poison."
+            if (type.bonus(params.venom_immunity) > 0 || PoisonImmunity.isVenomImmune(type.internalName)) lines += "Immune to venom."
             if (type.bonus(params.cannon_immunity) > 0) lines += "Can't be attacked with a cannon."
             if (type.bonus(params.thrall_immunity) > 0) lines += "Immune to thralls."
             if (type.bonus(params.demon) > 0 || NpcAttributeTable.has(type.internalName, NpcAttributeTable.DEMON)) lines += "Demonic."
