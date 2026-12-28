@@ -22,15 +22,16 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Teleport scrolls (OSRS Wiki "Teleport scrolls" and each scroll's page): the eleven Treasure Trails
- * scrolls and the Zul-andra scroll (Zulrah's drop). "Teleport" uses one scroll up and lands within
- * 2 tiles of the Wiki's map square ({{Map|x,y|mtype=square|r=2}}). The quest scrolls refuse with the
- * Wiki's message and keep the scroll, behind [Feature.QuestGates].
+ * scrolls and the drops with one destination (Zul-andra, Key master, Watson, Spider cave, Guthixian
+ * temple, Chasm). "Teleport" uses one scroll up and lands on the page's {{Map}}: within its square's
+ * r (2), within 1 of a polygon's middle (Spider cave, Guthixian temple), on a pin (Chasm). The quest
+ * scrolls refuse with the Wiki's message and keep the scroll, behind [Feature.QuestGates].
  *
  * The animation is the cache's scroll teleport (seq teleport_scroll_open, spotanim
  * telescroll_teleport); its timing is the tablets' (3 ticks), authored. Like the tablets, no
- * Wilderness level check beyond [AreaBlocks]. Not here: the other
- * scrolls (Key master, Revenant cave, Watson, Guthixian temple, Spider cave, Colossal wyrm, Chasm,
- * Ardeaglais) and the master scroll book.
+ * Wilderness level check beyond [AreaBlocks]. Not here: Revenant cave (three destinations and a
+ * Config op), Colossal wyrm (needs a Varlamore visit flag nothing keeps yet), Ardeaglais, and the
+ * master scroll book.
  */
 class TeleportScrollScript @Inject constructor(private val objTypes: ObjTypeList) : PluginScript() {
     private val logger = InlineLogger()
@@ -57,23 +58,22 @@ class TeleportScrollScript @Inject constructor(private val objTypes: ObjTypeList
         delay(TELEPORT_DELAY)
         resetAnim()
         spotanim(null)
-        telejumpNear(scroll.dest, radius = SPREAD)
+        telejumpNear(scroll.dest, radius = scroll.radius)
     }
 
     private companion object {
         const val TELEPORT = "Teleport"
         const val TELEPORT_DELAY = 3
-        const val SPREAD = 2
     }
 }
 
 internal class ScrollGate(val message: String, val done: (Player) -> Boolean)
 
-internal class Scroll(val obj: ObjType, val dest: CoordGrid, val gate: ScrollGate? = null)
+internal class Scroll(val obj: ObjType, val dest: CoordGrid, val gate: ScrollGate? = null, val radius: Int = 2)
 
 internal object ScrollData {
     // The quests' completion (tools/quest-check/quest_end_states.tsv): Lunar Diplomacy 190, Priest in
-    // Peril 60, Tai Bwo Wannai Trio 6, Regicide 15, Cabin Fever 140.
+    // Peril 60, Tai Bwo Wannai Trio 6, Regicide 15, Cabin Fever 140, While Guthix Sleeps 900.
     private val lunar = ScrollGate("You need to complete the Lunar Diplomacy quest before you can reach the island.") {
         it.vars[ScrollVarBits.lunar_diplomacy] >= 190
     }
@@ -93,8 +93,16 @@ internal object ScrollData {
     private val zulandra = ScrollGate("You need to complete the Regicide quest before you can teleport to Zul-Andra.") {
         it.vars[ScrollVarps.regicide] >= 15
     }
+    private val spider_cave =
+        ScrollGate("You must speak to Drezel after completing the Priest in Peril quest before you can teleport to the Spider Cave.") {
+            it.vars[ScrollVarps.priest_in_peril] >= 60
+        }
+    private val guthixian_temple =
+        ScrollGate("You need to complete the While Guthix Sleeps quest before you can teleport to Ancient Guthixian Temple.") {
+            it.vars[ScrollVarBits.while_guthix_sleeps] >= 900
+        }
 
-    /** Each scroll's Wiki page {{Map}} square. */
+    /** Each scroll's Wiki page {{Map}}. */
     val all: List<Scroll> by lazy {
         val o = ScrollObjs
         listOf(
@@ -110,6 +118,12 @@ internal object ScrollData {
             Scroll(o.mos_le_harmless, CoordGrid(3701, 2996, 0), mosles),
             Scroll(o.lumberyard, CoordGrid(3302, 3487, 0)),
             Scroll(o.zul_andra, CoordGrid(2196, 3056, 0), zulandra),
+            Scroll(o.key_master, CoordGrid(1310, 1250, 0)),
+            Scroll(o.watson, CoordGrid(1645, 3580, 0)),
+            // Polygons 3657..3660 x 3402..3405 and 4062..4065 x 4556..4559: their middle, radius 1.
+            Scroll(o.spider_cave, CoordGrid(3658, 3403, 0), spider_cave, radius = 1),
+            Scroll(o.guthixian_temple, CoordGrid(4063, 4557, 0), guthixian_temple, radius = 1),
+            Scroll(o.chasm, CoordGrid(1439, 10076, 0), radius = 0),
         )
     }
 }
@@ -127,6 +141,11 @@ internal object ScrollObjs : ObjReferences() {
     val mos_le_harmless = find("teleportscroll_mosles")
     val lumberyard = find("teleportscroll_lumberyard")
     val zul_andra = find("teleportscroll_zulandra")
+    val key_master = find("teleportscroll_cerberus")
+    val watson = find("teleportscroll_watson")
+    val spider_cave = find("teleportscroll_spidercave")
+    val guthixian_temple = find("teleportscroll_guthixian_temple")
+    val chasm = find("teleportscroll_chasmoffire")
 }
 
 internal object ScrollSeqs : SeqReferences() {
@@ -146,4 +165,5 @@ internal object ScrollVarps : VarpReferences() {
 
 internal object ScrollVarBits : VarBitReferences() {
     val lunar_diplomacy = find("lunar_quest_main")
+    val while_guthix_sleeps = find("wgs")
 }
