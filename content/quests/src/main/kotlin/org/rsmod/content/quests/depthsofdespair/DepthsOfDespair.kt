@@ -56,8 +56,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   Twill (again whenever it isn't carried); 10 Artur went home (`hosidiusquest_artur_vis` shows
  *   him in the house);
  * - 11 complete, the Accord handed to Lord Kandur: 1 QP, 1,500 Agility XP, 4,000 coins and the
- *   memoir page 'Lunch by the Lancalliums' (re-given while you have none). The Hosidius graceful
- *   recolour (Osten) and the Nightmare Zone snake are unlocked by completion but not built yet.
+ *   memoir page 'Lunch by the Lancalliums' (re-given while you have none). Completion unlocks
+ *   the Hosidius graceful recolour (Osten, other/achievement-diaries osten/OstenScript); the
+ *   Nightmare Zone snake is not built yet.
  *
  * The caves' stepping stones and rocks are agility.tsv shortcut rows (Agility). Side content: the
  * Arceuus Library bookcases' Search (ArceuusLibraryShelves, shared with Bear Your Soul).

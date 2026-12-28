@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.magic.utility
 
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.type.refs.varbit.VarBitReferences
@@ -35,6 +36,24 @@ public object TeleportQuestGate {
             // (content/quests twilightspromise) sets vmq2 to 50 when it completes.
             MagicUtilitySpells.civitas_teleport.id to
                 Gate("Twilight's Promise", { it.vars[TeleportQuestVarBits.twilights_promise] }, TWILIGHTS_PROMISE_COMPLETE),
+            // Arceuus West Ardougne Teleport, Wiki: "Completion of Biohazard is also required to
+            // cast the spell." (rsmod-backlog#1035). The quest's complete state is the cache end
+            // state 16 (content/quests Biohazard.COMPLETE).
+            objs.spell_westardougne_teleport.id to
+                Gate("Biohazard", { it.vars[TeleportQuestVarps.biohazard] }, BIOHAZARD_COMPLETE),
+            // Arceuus Salve Graveyard, Fenkenstrain's Castle and Barrows Teleports, Wiki: "Completion
+            // of the quest Priest in Peril and receiving Drezel's warning is required". Drezel's
+            // warning isn't a separate state here, so the quest's completion (60) is what's checked.
+            objs.spell_salvegrave_teleport.id to
+                Gate("Priest in Peril", { it.vars[TeleportQuestVarps.priest_in_peril] }, PRIEST_IN_PERIL_COMPLETE),
+            objs.spell_fenkenstrainscastle_teleport.id to
+                Gate("Priest in Peril", { it.vars[TeleportQuestVarps.priest_in_peril] }, PRIEST_IN_PERIL_COMPLETE),
+            objs.spell_barrows_teleport.id to
+                Gate("Priest in Peril", { it.vars[TeleportQuestVarps.priest_in_peril] }, PRIEST_IN_PERIL_COMPLETE),
+            // Arceuus Ape Atoll Teleport, Wiki: "Completion of the Monkey Madness I quest is required
+            // to cast this spell." (not Recipe for Disaster, unlike the standard-book one).
+            objs.spell_arceuusapeatoll_teleport.id to
+                Gate("Monkey Madness I", { it.vars[TeleportQuestVarps.monkey_madness] }, MONKEY_MADNESS_COMPLETE),
         )
     }
 
@@ -44,6 +63,15 @@ public object TeleportQuestGate {
      * spell can only be cast after completion of Twilight's Promise."). The quest's completion sets it.
      */
     public const val TWILIGHTS_PROMISE_COMPLETE: Int = 50
+
+    /** Biohazard's complete state: cache varp `biohazard` end state 16 (content/quests Biohazard). */
+    public const val BIOHAZARD_COMPLETE: Int = 16
+
+    /** Priest in Peril's complete state on varp `priestperil` (content/quests PriestInPeril.COMPLETE). */
+    public const val PRIEST_IN_PERIL_COMPLETE: Int = 60
+
+    /** Monkey Madness I's complete state on varp `mm_main` (content/quests MonkeyMadnessI.COMPLETE). */
+    public const val MONKEY_MADNESS_COMPLETE: Int = 9
 
     /** "Saved Awowogei" (cache proc telenexus_passed_reqs; content/quests MONKEY_FREED). */
     public const val RFD_AWOWOGEI_COMPLETE: Int = 50
@@ -71,4 +99,6 @@ public object TeleportQuestVarps : VarpReferences() {
     public val plague_city = find("elenaquest")
     public val watchtower = find("itwatchtower")
     public val monkey_madness = find("mm_main")
+    public val biohazard = find("biohazard")
+    public val priest_in_peril = find("priestperil")
 }

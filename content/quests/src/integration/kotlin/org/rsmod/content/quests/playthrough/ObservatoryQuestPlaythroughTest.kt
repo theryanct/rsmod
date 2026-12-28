@@ -11,7 +11,7 @@ import org.rsmod.map.CoordGrid
 
 /**
  * Observatory Quest, one step per OSRS Wiki Quick guide step: the professor's planks, bronze bar
- * and molten glass, the goblin kitchen key from the keep chests, the sleeping guard, the lens mould
+ * and molten glass, the goblin kitchen key from the marked chests, the sleeping guard, the lens mould
  * in the stove, the lens and the telescope. No skill/quest requirements (10 Crafting for the lens
  * is a step, not a start requirement).
  *
@@ -21,8 +21,8 @@ import org.rsmod.map.CoordGrid
  * fails with the multinpc diagnosis and the quest needs `QuestTalk.forwardBase` (unverified without
  * the cache).
  *
- * Random rolls fixed with varbits: the key chest (`observatory_chestchoice`, 1 = the keep chest at
- * 2310,9374) and the star sign (`observatory_starsign`, 1 = Aquarius), as `give` does for items.
+ * Random rolls fixed with varbits: the key chest (`observatory_chestchoice`, 1 = the marked chest at
+ * 2364,9355) and the star sign (`observatory_starsign`, 1 = Aquarius), as `give` does for items.
  *
  * The telescope trip is driven: back down the north stairs, up the dungeon's south stairs into the
  * Observatory, up to the telescope room (the professor's multinpc upstairs), View on the telescope
@@ -103,8 +103,8 @@ class ObservatoryQuestPlaythroughTest {
         )
 
     /**
-     * Ryan's path from his live save's state 4 (MOULD, observatory_chestchoice 2 = the keep chest at
-     * 2312,9400), with the journal's current line checked at every sub-step (it showed the lens
+     * Ryan's path from his live save's state 4 (MOULD, observatory_chestchoice 2 = the marked chest at
+     * 2351,9361), with the journal's current line checked at every sub-step (it showed the lens
      * step through the whole stage, live 2026-11-29): the stairs, the key chest, the guard, the
      * stove, back to the professor, the lens, the hand-in and the telescope.
      */
@@ -119,10 +119,10 @@ class ObservatoryQuestPlaythroughTest {
                 expectNear(DUNGEON_NORTH)
                 expectJournal("search all the chests")
                 setVarbit("observatory_chestchoice", 2)
-                // A chest that isn't his: empty.
-                locOp("qip_obs_keep_chest_closed", "Open", near = KEY_CHEST, radius = 1)
+                // A marked chest that isn't his: empty.
+                locOp("qip_obs_dungeon_chest_closed", "Open", near = KEY_CHEST, radius = 1)
                 expectNotCarrying("keep_key")
-                locOp("qip_obs_keep_chest_closed", "Open", near = KEY_CHEST_2, radius = 1, expectDialogue = true)
+                locOp("qip_obs_dungeon_chest_closed3", "Open", near = KEY_CHEST_2, radius = 1, expectDialogue = true)
                 expectCarrying("keep_key")
                 expectJournal("prod the sleeping guard")
                 npcOp("qip_obs_goblin_guard", "Prod", at = SLEEPING_GUARD)
@@ -197,10 +197,10 @@ class ObservatoryQuestPlaythroughTest {
         // The key chest is a per-player roll (see the class doc).
         setVarbit("observatory_chestchoice", 1)
         locOp(
-            "qip_obs_keep_chest_closed",
+            "qip_obs_dungeon_chest_closed",
             "Open",
             near = KEY_CHEST,
-            radius = 2,
+            radius = 1,
             expectDialogue = true,
         )
         expectCarrying("keep_key")
@@ -294,10 +294,10 @@ class ObservatoryQuestPlaythroughTest {
         val DOME_FLOOR = CoordGrid(2444, 3161, 0)
         /** The telescope multiloc (qip_obs_tele_gear_upper_multi). */
         val TELESCOPE = CoordGrid(2440, 3159, 1)
-        /** The first keep chest (observatory_chestchoice 1). */
-        val KEY_CHEST = CoordGrid(2310, 9374, 0)
-        /** The second keep chest (observatory_chestchoice 2, Ryan's). */
-        val KEY_CHEST_2 = CoordGrid(2312, 9400, 0)
+        /** The first marked chest, qip_obs_dungeon_chest_closed (observatory_chestchoice 1). */
+        val KEY_CHEST = CoordGrid(2364, 9355, 0)
+        /** The second, qip_obs_dungeon_chest_closed3 (observatory_chestchoice 2, Ryan's). */
+        val KEY_CHEST_2 = CoordGrid(2351, 9361, 0)
         /** The dungeon's north stairs up (2355,9395) to the grounds. */
         val DUNGEON_NORTH_STAIRS = CoordGrid(2355, 9395, 0)
         /** The kitchen gate, by the sleeping guard (2326-2327,9393). */

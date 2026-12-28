@@ -211,8 +211,23 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
                 }
             val tile = loc.coords
             val outside = tile.translate(dx, dz)
-            // On the loc tile -> go out; anywhere else (outside the edge or beside it) -> come in.
-            return if (player.x == tile.x && player.z == tile.z) tile to outside else outside to tile
+            // Straight walls (shape 0): the side is read from the wall line, not the exact tile. Its reach also
+            // takes the two tiles beside the loc tile along the wall, which are on the tile's side, so a player
+            // there (2662,3499 by loc 51 at 2662,3500) goes out as from the tile (rsmod-backlog#1077). Corners
+            // (1-3) keep the tile rule: a tile beside them may be across their second edge.
+            val onTile = player.x == tile.x && player.z == tile.z
+            val tileSide =
+                if (shape != 0) {
+                    onTile
+                } else {
+                    when (loc.angleId) {
+                        0 -> player.x >= tile.x
+                        1 -> player.z <= tile.z
+                        2 -> player.x <= tile.x
+                        else -> player.z >= tile.z
+                    }
+                }
+            return if (tileSide) tile to outside else outside to tile
         }
         val minX = loc.coords.x
         val minZ = loc.coords.z
