@@ -232,7 +232,10 @@ constructor(
 
     private fun ProtectedAccess.ownsOrb(): Boolean = invTotal(inv, Ds2KeyObjs.orb) > 0 || invTotal(bank, Ds2KeyObjs.orb) > 0
 
-    /** The spec's hook:ava_wants: the orb's own stretch (125-129, ds2_mory 35 to the dig), or orb and piece both lost later. */
+    /**
+     * The spec's hook:ava_wants: the orb's own stretch (125-129, ds2_mory 35 to the dig), orb and piece both lost later,
+     * or after the quest with no orb owned (her other options then go to her own talk, hook:talk_elsewhere).
+     */
     private fun avaWants(player: Player): Boolean {
         val mory = player.vars[Ds2KeyVarBits.mory]
         val making = player.questState(DRAGON_SLAYER_II) in KEYS until FORGE && mory in Ds2Keys.SARAH until Ds2Keys.PIECE

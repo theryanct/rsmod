@@ -110,8 +110,8 @@ class MoreMeleeSpecialAttacks @Inject constructor(private val objTypes: ObjTypeL
             target.spotanim(MoreMeleeSpots.saradomin_lightning)
             val magic = random.of(1, SARADOMIN_LIGHTNING_MAX)
             val lightning = manager.queueMagicHit(this, target, magic, clientDelay = 0, hitDelay = 1)
-            // Combat xp's own rules (as the cannon's): no more than the target's hitpoints, times an npc's combat xp
-            // multiplier (rsmod-backlog#1131).
+            // 2 Magic xp per point, capped at the target's hitpoints as they are now (before either hit lands), times the
+            // npc's combat xp multiplier, as the cannon's xp (Multicannon.kt); a player target counts 1.0 (rsmod-backlog#1131).
             val hp = when (target) {
                 is Npc -> target.hitpoints
                 is Player -> target.stat(stats.hitpoints)

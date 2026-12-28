@@ -157,7 +157,9 @@ constructor(
             if (type.bonus(params.slayer_experience) > 0) lines += "Can be killed for a Slayer task."
             // The param, or generic-poison's Wiki table that WeaponPoison reads too (rsmod-backlog#1370).
             if (type.bonus(params.poison_immunity) > 0 || PoisonImmunity.isImmune(type.internalName)) lines += "Immune to poison."
-            if (type.bonus(params.venom_immunity) > 0 || PoisonImmunity.isVenomImmune(type.internalName)) lines += "Immune to venom."
+            // Venom: also the npcs the Wiki lists as immune to venom only (venom_immune_npcs.tsv).
+            val name = type.internalName
+            if (type.bonus(params.venom_immunity) > 0 || PoisonImmunity.isVenomImmune(name) || VenomImmunity.isImmune(name)) lines += "Immune to venom."
             if (type.bonus(params.cannon_immunity) > 0) lines += "Can't be attacked with a cannon."
             if (type.bonus(params.thrall_immunity) > 0) lines += "Immune to thralls."
             if (type.bonus(params.demon) > 0 || NpcAttributeTable.has(type.internalName, NpcAttributeTable.DEMON)) lines += "Demonic."
