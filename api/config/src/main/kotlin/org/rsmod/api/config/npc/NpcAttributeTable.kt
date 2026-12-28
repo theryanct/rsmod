@@ -15,6 +15,8 @@ public object NpcAttributeTable {
     public const val XERICIAN: String = "xerician"
     public const val DRAGON: String = "dragon"
     public const val KALPHITE: String = "kalphite"
+    /** Melee can't hit it, except halberds and salamanders (api/combat FlyingMelee). */
+    public const val FLYING: String = "flying"
 
     private val byName: Map<String, Set<String>> by lazy {
         val text =
