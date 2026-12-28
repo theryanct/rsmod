@@ -4283,7 +4283,7 @@ Ysbeid		spawned	prif_spectator8 0_50_94_47_35
 Ystwyth		spawned	prif_agility 0_50_95_48_28
 Yulf Squecks		spawned	farming_gardener_spirit_tree_2 0_40_60_54_18
 Yusuf		spawned	corscurs_banker_multi 0_40_44_10_49
-Zaff		spawned	surok_zaff 0_50_54_10_38
+Zaff		excluded	surok_zaff is What Lies Below's library form (runtime_spawned_npcs.txt); shop Zaff is in generic-shops npcs.toml
 Zahra		spawned	elid_villager6 0_53_45_57_17
 Zahur		spawned	elid_herbalist 0_53_45_33_28
 Zahwa		spawned	duel_injured1 0_52_51_45_12
