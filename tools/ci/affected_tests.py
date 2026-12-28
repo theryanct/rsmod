@@ -814,6 +814,22 @@ def standard_picks(src):
     return ({}, bad) if bad else (picks, [])
 
 
+# 12-28 (manager, r60's release run 52301713479: StrictWalkLegendsCaveExitTest red, picked here but never in the round): a
+# change to a walking route or shortcut (agility rows and obstacles, loc transports and their gates, charters, the quests'
+# transport gates) can shut a tile a strict walk starts or passes on, so every StrictWalk class belongs in the focused
+# round. The one list: round_start.with_strict_walk reads it from here. The ticket does not demand it yet.
+WALK_ROUTE_RX = re.compile(
+    r"^(content/skills/agility/src/main/"
+    r"|content/generic/generic-locs/src/main/(kotlin|resources)/org/rsmod/content/generic/locs/transports/"
+    r"|content/travel/charter/src/main/"
+    r"|content/quests/src/main/kotlin/org/rsmod/content/quests/framework/TransportQuestGates\.kt$)")
+
+
+def walk_routes(files):
+    """The changed files that can move or shut a tile a strict walk uses."""
+    return [f for f in files if WALK_ROUTE_RX.match(f)]
+
+
 def main(argv):
     base = argv[0] if argv else "origin/main"
     changed = [x for x in git("diff", "--name-only", "--no-renames", f"{base}...HEAD").splitlines() if x]
@@ -824,6 +840,10 @@ def main(argv):
         print(first)
         if any(c.startswith("content/quests/src/main/") for c in changed):  # a hint only: the ticket on the laptop is what asks
             print("  REQUIRED in a focused run on this commit before its release run: *InterruptionTest* (quest code changed)")
+        walks = walk_routes(changed)
+        if walks:  # 12-28 (r60's red run 52301713479): round_start.with_strict_walk's rule, said here for rounds by hand
+            print("  REQUIRED in a focused run on this commit before its release run: *StrictWalk*Test (a walking route or"
+                  f" shortcut changed: {walks[0]})")
         for x in lines:
             print("  " + x)
         with open(OUT, "w", encoding="utf-8", newline="\n") as f:

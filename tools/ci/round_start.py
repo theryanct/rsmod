@@ -67,6 +67,29 @@ INTERRUPTION_TASK, INTERRUPTION_PAT = ":content:quests:integration", "*Interrupt
 INTERRUPTION_SAY = "ROUND-START: quest or boss code changed: *InterruptionTest added to the focused run (the ticket's interruption row)"
 
 
+# 12-28 (manager, r60's release run 52301713479: StrictWalkLegendsCaveExitTest red, picked by the selector but never in the
+# round): a change to a walking route or shortcut (agility rows and obstacles, loc transports and their gates, charters,
+# the quests' transport gates) can shut a tile a strict walk starts or passes on. The round then names every StrictWalk
+# class, as it names *InterruptionTest for quest code. The list of route files is affected_tests.WALK_ROUTE_RX (one
+# list, read from there). The ticket does not demand it yet: until a tools release brings that, the manager checks it
+# by hand (RELEASE-RUNBOOK).
+STRICT_WALK_TASK, STRICT_WALK_PAT = ":content:quests:integration", "*StrictWalk*Test"
+STRICT_WALK_SAY = "ROUND-START: a walking route or shortcut changed: every StrictWalk class added to the focused run"
+
+
+def walk_routes(files):
+    """affected_tests.walk_routes: the changed files that can move or shut a tile a strict walk uses."""
+    import affected_tests  # noqa: PLC0415  (as every_spec_tests: the one list, imported, never copied)
+    return affected_tests.walk_routes(files)
+
+
+def with_strict_walk(changed, tasks, pats):
+    """(tasks, pats, added): *StrictWalk*Test and its module added when walk_routes(changed) is non-empty."""
+    if not walk_routes(changed) or STRICT_WALK_PAT in pats and STRICT_WALK_TASK in tasks:
+        return list(tasks), list(pats), False
+    return list(dict.fromkeys([*tasks, STRICT_WALK_TASK])), list(dict.fromkeys([*pats, STRICT_WALK_PAT])), True
+
+
 def quest_code(files):
     """The hook's quest_code: content/quests/** and content/bosses/**, but not their src/test, nor bosses' src/integration."""
     return [f for f in files if f.startswith(("content/quests/", "content/bosses/"))
@@ -273,6 +296,9 @@ def decide(ctx):
     tasks, pats, added = with_interruption(changed, tasks, ["*" + c for c in classes])
     if added:
         out["why"].append(INTERRUPTION_SAY)
+    tasks, pats, added = with_strict_walk(changed, tasks, pats)
+    if added:
+        out["why"].append(STRICT_WALK_SAY)
     tasks, pats, added = with_every_spec(changed, tasks, pats)
     if added:
         out["say"] = [EVERY_SPEC_SAY]
@@ -342,6 +368,9 @@ def _full_by_hand(ctx, out, changed):
     tasks, pats, added = with_interruption(changed, tasks, pats)
     if added:
         out["why"].append(INTERRUPTION_SAY)
+    tasks, pats, added = with_strict_walk(changed, tasks, pats)
+    if added:
+        out["why"].append(STRICT_WALK_SAY)
     tasks, pats, added = with_every_spec(changed, tasks, pats)
     if added:
         out["say"].append(EVERY_SPEC_SAY)

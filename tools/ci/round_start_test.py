@@ -469,7 +469,8 @@ DUKE_TASKS = ":content:bosses:integration :content:generic:generic-locs:integrat
 DUKE_PATS = ["*BossStandInsMapTest", "*BossToolkitKeysTest", "*DropTableWeightsTest", "*DukeSucellusDropsTest",
              "*DukeSucellusFightTest", "*DukeSucellusGatesTest", "*DukeSucellusKillTest", "*GhorrockGatesTest",
              "*QuestStandInsMapTest", "*SpiderCaveWebTunnelsTest", "*MinigamePetsTest", "*DukeSucellusRouteTest",
-             "*MulticannonFiresTest", "*SpiderCaveTunnelsLiveTest", "*WeissBoatTest", "*InterruptionTest"]
+             "*MulticannonFiresTest", "*SpiderCaveTunnelsLiveTest", "*WeissBoatTest", "*InterruptionTest",
+             "*StrictWalk*Test"]  # 12-28: his R changes loc_transports*.tsv, a walking route
 # Duke's R changes his spec (duke_sucellus.toml): the tests over every boss spec come after his own, those he changed
 # himself (BossStandInsMapTest, BossToolkitKeysTest) once.
 DUKE_EVERY = [p for p in ("*" + c for c in r.every_spec_tests()) if p not in DUKE_PATS]
@@ -527,7 +528,8 @@ want("Corp's real R: his 6 changed classes first, then every EVERY_SPEC_TESTS cl
      corp_tests[:6] == ["*BossElementalWeaknessTest", "*BossSpecLoadTest", "*CorporealBeastFightTest", "*CorpRouteTest",
                         "*BossPetRatesTest", "*CorporealBeastRouteTest"]
      and corp_tests[6] == "*InterruptionTest"
-     and sorted(corp_tests[7:]) == sorted("*" + c for c in r.every_spec_tests() if c != "BossSpecLoadTest")
+     and corp_tests[7] == "*StrictWalk*Test"  # 12-28: his R changes loc_transports_hand.tsv, a walking route
+     and sorted(corp_tests[8:]) == sorted("*" + c for c in r.every_spec_tests() if c != "BossSpecLoadTest")
      and len(corp_tests) == len(set(corp_tests)) and r.EVERY_SPEC_TASK in x["focused"]["module"].split()
      and r.EVERY_SPEC_SAY in x["say"])
 x = d(**dict(CORP_CTX, changed=[c for c in CORP if not c.startswith("content/bosses/specs/")]))
@@ -554,6 +556,7 @@ want("changed_tests: only *Test.kt under src/integration or src/test, task per m
 no_tests = [p for p in DUKE_PRESENT if "Test.kt" not in p]
 x = d(**dict(DUKE_CTX, present=no_tests))
 mods, pats = r.tools_only.standard_set()
+mods, pats = r.with_strict_walk(DUKE, mods, pats)[:2]  # 12-28: Duke's loc_transports change brings *StrictWalk*Test
 want("must fail: mode=full by hand with no changed test class: the standard set, never an empty dispatch",
      x["action"] == "dispatch"
      and x["focused"] == {"module": " ".join(r.with_every_spec(DUKE, mods, pats)[0]),
@@ -825,6 +828,36 @@ x = d(**dict(DUKE_CTX, changed=[BOSS_MAIN, "content/bosses/src/integration/kotli
 want("interruption: mode=full by hand, boss code + its own test -> that test plus *InterruptionTest in :content:quests:integration",
      x["focused"] == {"module": ":content:bosses:integration :content:quests:integration", "tests": "*XFightTest,*InterruptionTest"}
      and r.INTERRUPTION_SAY in x["why"])
+
+
+# ---- 12-28: every StrictWalk class when a walking route or shortcut changed (r60's red run 52301713479) ----------------
+AGILITY_TSV = "content/skills/agility/src/main/resources/org/rsmod/content/skills/agility/agility.tsv"
+x = d(changed=[AGILITY_TSV], lines=[":content:skills:agility:integration --tests ShortcutBindingsTest"])
+want("strict walk: agility.tsv changed (r60's real red) -> *StrictWalk*Test and the quests module added, and said",
+     x["focused"] == {"module": ":content:skills:agility:integration :content:quests:integration",
+                      "tests": "*ShortcutBindingsTest,*StrictWalk*Test"}
+     and r.STRICT_WALK_SAY in x["why"])
+for path in ("content/skills/agility/src/main/kotlin/org/rsmod/content/skills/agility/GenericObstacles.kt",
+             "content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/loc_transports_gated.tsv",
+             "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/transports/TransportGates.kt",
+             "content/travel/charter/src/main/resources/org/rsmod/content/travel/charter/charter.tsv",
+             "content/quests/src/main/kotlin/org/rsmod/content/quests/framework/TransportQuestGates.kt"):
+    x = d(changed=[path], lines=[":content:skills:agility:integration --tests ShortcutBindingsTest"])
+    want(f"strict walk: {path.rsplit('/', 1)[-1]} changed -> added", x["focused"] and "*StrictWalk*Test" in x["focused"]["tests"])
+for path, what in (("content/skills/agility/src/integration/kotlin/org/rsmod/content/skills/agility/ShortcutBindingsTest.kt",
+                    "an agility test"),
+                   ("content/skills/firemaking/src/main/kotlin/X.kt", "other skill code"),
+                   ("content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/doors/Doors.kt", "other loc code")):
+    x = d(changed=[path], lines=[":content:skills:agility:integration --tests ShortcutBindingsTest"])
+    want(f"strict walk (must not add): only {what} changed", x["focused"] and "StrictWalk" not in x["focused"]["tests"])
+x = d(changed=[AGILITY_TSV, "content/quests/src/main/kotlin/org/rsmod/content/quests/q3/Q3.kt"],
+      lines=[":content:skills:agility:integration --tests ShortcutBindingsTest"])
+want("strict walk: next to *InterruptionTest, each once, the quests module once",
+     x["focused"]["tests"].split(",") == ["*ShortcutBindingsTest", "*InterruptionTest", "*StrictWalk*Test"]
+     and x["focused"]["module"].split().count(":content:quests:integration") == 1)
+x = d(**dict(DUKE_CTX, changed=[AGILITY_TSV], present=[AGILITY_TSV]))
+want("strict walk: mode=full by hand with no changed test -> the standard set plus *StrictWalk*Test",
+     x["focused"] and "*StrictWalk*Test" in x["focused"]["tests"].split(",") and r.STRICT_WALK_SAY in x["why"])
 
 
 print(f"ROUND-START-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")

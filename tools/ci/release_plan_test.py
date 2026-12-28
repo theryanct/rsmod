@@ -122,6 +122,10 @@ def choices(g):
     hint = "REQUIRED in a focused run on this commit before its release run: *InterruptionTest*"
     yield "choice: changed quest code names the test its focused run needs, other changes don't", [hint in g.choose(p)[2] for p in (
         [Q + "golem/Golem.kt"], [PICK + "main/kotlin/Pick.kt"], [PT + "WalkTest.kt"])] == [True, False, False]
+    whint = "REQUIRED in a focused run on this commit before its release run: *StrictWalk*Test"
+    agility = "content/skills/agility/src/main/resources/org/rsmod/content/skills/agility/agility.tsv"
+    yield "choice: a changed walking route (agility.tsv, r60's red 52301713479) names the StrictWalk classes, quest code doesn't", [
+        whint in g.choose(p)[2] for p in ({agility: "row\n"}, [Q + "golem/Golem.kt"], [PICK + "main/kotlin/Pick.kt"])] == [True, False, False]
     yield "choice: a quest's spec runs that quest", got(["content/quests/specs/golem_quest.toml"], "affected", ["GolemPlaythroughTest"])
     yield "choice: a changed row runs its module and the quest that names it", got({toml: REPO[toml].replace('"iron_pick"\ntile = 1', '"iron_pick"\ntile = 2')}, "affected", ["PickTest", "TrollPlaythroughTest"])
     yield "choice: another row of that file leaves the quest alone", got({toml: REPO[toml].replace('"gold_pick"\ntile = 1', '"gold_pick"\ntile = 2')}, "affected", ["PickTest"])
