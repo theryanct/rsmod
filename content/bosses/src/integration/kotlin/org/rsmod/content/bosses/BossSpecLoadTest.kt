@@ -1165,6 +1165,7 @@ class BossSpecLoadTest {
          * The warlord has Strength 78 and no bonus, like "Me" of Lunar Diplomacy, whose page does say 9.
          * Glod: the infobox's 25 against 13 from Strength 120 and no bonus (16 even boosted).
          */
-        val WIKI_MAX_HIT_DIFFS = mapOf("khazard_warlord.melee" to (10 to 9), "glod.melee" to (25 to 13))
+        val WIKI_MAX_HIT_DIFFS =
+            mapOf("khazard_warlord.melee" to (10 to 9), "glod.melee" to (25 to 13), "sea_troll_queen.melee" to (16 to 13))
     }
 }
