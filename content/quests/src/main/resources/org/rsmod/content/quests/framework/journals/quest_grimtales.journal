@@ -221,7 +221,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<col=000080>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</col>
+line	<col=000080>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</col>
 step	15	10	Quick guide step 15
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
@@ -249,7 +249,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<col=000080>Climb up the nails to the north-east.</col>
 step	16	10	Quick guide step 16
@@ -279,7 +279,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -311,7 +311,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -345,7 +345,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -381,7 +381,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -419,7 +419,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -459,7 +459,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -501,7 +501,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -545,7 +545,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -591,7 +591,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -639,7 +639,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -689,7 +689,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -741,7 +741,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -795,7 +795,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -851,7 +851,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -909,7 +909,7 @@ line	<str>Search the piano.</str>
 line	
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
-line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+line	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<str>Climb up the nails to the north-east.</str>
 line	
@@ -968,7 +968,7 @@ done	<str>Search the piano.</str>
 done	
 done	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 done	
-done	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
+done	<str>Go through the south door on ground floor and drink a shrinking potion by the mouse hole.</str>
 done	
 done	<str>Climb up the nails to the north-east.</str>
 done	

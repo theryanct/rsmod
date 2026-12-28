@@ -1908,7 +1908,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<col=000080>From the uk=1 of the main entrance hall, go through either of the north doors.</col>
+line	<col=000080>From the 1st floor of the main entrance hall, go through either of the north doors.</col>
 step	44	-	Quick guide step 44
 line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern Burgh de Rott, Meiyerditch, or Slepe. Players can also use the Drakan's medallion teleport to Ver Sinhaza, exit into Meiyerditch, then run to the boat in the south-western corner of the area.</str>
 line	
@@ -1994,7 +1994,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<col=000080>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</col>
 step	45	-	Quick guide step 45
@@ -2082,7 +2082,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -2172,7 +2172,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -2264,7 +2264,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -2358,7 +2358,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -2454,7 +2454,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -2552,7 +2552,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -2652,7 +2652,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -2754,7 +2754,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -2858,7 +2858,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -2964,7 +2964,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -3072,7 +3072,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -3182,7 +3182,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -3294,7 +3294,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -3408,7 +3408,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -3524,7 +3524,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -3642,7 +3642,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -3762,7 +3762,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -3884,7 +3884,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -4008,7 +4008,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -4134,7 +4134,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -4262,7 +4262,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -4392,7 +4392,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -4524,7 +4524,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -4658,7 +4658,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -4794,7 +4794,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -4932,7 +4932,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -5072,7 +5072,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -5214,7 +5214,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -5358,7 +5358,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -5504,7 +5504,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -5566,7 +5566,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<col=000080>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</col>
+line	<col=000080>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</col>
 step	75	-	Quick guide step 75
 line	<str>Head to the Icyene Graveyard, accessed via the boat in either southern Burgh de Rott, Meiyerditch, or Slepe. Players can also use the Drakan's medallion teleport to Ver Sinhaza, exit into Meiyerditch, then run to the boat in the south-western corner of the area.</str>
 line	
@@ -5652,7 +5652,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -5714,7 +5714,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<col=000080>Enter the south-east door (the gibbous moon door).</col>
 step	76	-	Quick guide step 76
@@ -5802,7 +5802,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -5864,7 +5864,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -5954,7 +5954,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -6016,7 +6016,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -6108,7 +6108,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -6170,7 +6170,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -6264,7 +6264,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -6326,7 +6326,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -6422,7 +6422,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -6484,7 +6484,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -6582,7 +6582,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -6644,7 +6644,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -6744,7 +6744,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -6806,7 +6806,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -6908,7 +6908,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -6970,7 +6970,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -7074,7 +7074,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -7136,7 +7136,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -7242,7 +7242,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -7304,7 +7304,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -7412,7 +7412,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -7474,7 +7474,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -7584,7 +7584,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -7646,7 +7646,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -7758,7 +7758,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -7820,7 +7820,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -7934,7 +7934,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -7996,7 +7996,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -8112,7 +8112,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -8174,7 +8174,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -8292,7 +8292,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -8354,7 +8354,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -8474,7 +8474,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -8536,7 +8536,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -8658,7 +8658,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -8720,7 +8720,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -8844,7 +8844,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -8906,7 +8906,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -9032,7 +9032,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -9094,7 +9094,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -9222,7 +9222,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -9284,7 +9284,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -9414,7 +9414,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -9476,7 +9476,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -9608,7 +9608,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -9670,7 +9670,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -9804,7 +9804,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -9866,7 +9866,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -10002,7 +10002,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -10064,7 +10064,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -10202,7 +10202,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -10264,7 +10264,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -10404,7 +10404,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -10466,7 +10466,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -10608,7 +10608,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -10670,7 +10670,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -10814,7 +10814,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -10876,7 +10876,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -11022,7 +11022,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -11084,7 +11084,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -11232,7 +11232,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -11294,7 +11294,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -11444,7 +11444,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -11506,7 +11506,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -11658,7 +11658,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -11720,7 +11720,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -11874,7 +11874,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -11936,7 +11936,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -12092,7 +12092,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -12154,7 +12154,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -12312,7 +12312,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -12374,7 +12374,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -12534,7 +12534,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -12596,7 +12596,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -12758,7 +12758,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -12820,7 +12820,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -12984,7 +12984,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -13046,7 +13046,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -13212,7 +13212,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -13274,7 +13274,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -13442,7 +13442,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -13504,7 +13504,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -13674,7 +13674,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -13736,7 +13736,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -13908,7 +13908,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -13970,7 +13970,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -14144,7 +14144,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -14206,7 +14206,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -14382,7 +14382,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -14444,7 +14444,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -14622,7 +14622,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -14684,7 +14684,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -14864,7 +14864,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -14926,7 +14926,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -15108,7 +15108,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -15170,7 +15170,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -15354,7 +15354,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -15416,7 +15416,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -15602,7 +15602,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -15664,7 +15664,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -15852,7 +15852,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -15914,7 +15914,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -16104,7 +16104,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -16166,7 +16166,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -16358,7 +16358,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -16420,7 +16420,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -16614,7 +16614,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -16676,7 +16676,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -16872,7 +16872,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -16934,7 +16934,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -17132,7 +17132,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -17194,7 +17194,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -17394,7 +17394,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -17456,7 +17456,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -17658,7 +17658,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -17720,7 +17720,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -17924,7 +17924,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -17986,7 +17986,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -18192,7 +18192,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -18254,7 +18254,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -18462,7 +18462,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -18524,7 +18524,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -18734,7 +18734,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -18796,7 +18796,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -19008,7 +19008,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -19070,7 +19070,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -19284,7 +19284,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -19346,7 +19346,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -19562,7 +19562,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -19624,7 +19624,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -19842,7 +19842,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -19904,7 +19904,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -20124,7 +20124,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -20186,7 +20186,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -20408,7 +20408,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -20470,7 +20470,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -20694,7 +20694,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -20756,7 +20756,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -20982,7 +20982,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -21044,7 +21044,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -21272,7 +21272,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -21334,7 +21334,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -21564,7 +21564,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -21626,7 +21626,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -21858,7 +21858,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -21920,7 +21920,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -22154,7 +22154,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -22216,7 +22216,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -22452,7 +22452,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -22514,7 +22514,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -22752,7 +22752,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -22814,7 +22814,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -23054,7 +23054,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -23116,7 +23116,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -23358,7 +23358,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -23420,7 +23420,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -23664,7 +23664,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -23726,7 +23726,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -23972,7 +23972,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -24034,7 +24034,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -24282,7 +24282,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -24344,7 +24344,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -24594,7 +24594,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -24656,7 +24656,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -24908,7 +24908,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -24970,7 +24970,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -25224,7 +25224,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -25286,7 +25286,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -25542,7 +25542,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -25604,7 +25604,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -25862,7 +25862,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -25924,7 +25924,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -26184,7 +26184,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -26246,7 +26246,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -26508,7 +26508,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -26570,7 +26570,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -26834,7 +26834,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -26896,7 +26896,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -27162,7 +27162,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -27224,7 +27224,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -27492,7 +27492,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -27554,7 +27554,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -27824,7 +27824,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -27886,7 +27886,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -28158,7 +28158,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -28220,7 +28220,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -28494,7 +28494,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -28556,7 +28556,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -28832,7 +28832,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -28894,7 +28894,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -29172,7 +29172,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -29234,7 +29234,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -29514,7 +29514,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -29576,7 +29576,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -29858,7 +29858,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -29920,7 +29920,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -30204,7 +30204,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -30266,7 +30266,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -30552,7 +30552,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -30614,7 +30614,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -30902,7 +30902,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -30964,7 +30964,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -31254,7 +31254,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -31316,7 +31316,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -31608,7 +31608,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -31670,7 +31670,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -31964,7 +31964,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -32026,7 +32026,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -32322,7 +32322,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -32384,7 +32384,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -32682,7 +32682,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -32744,7 +32744,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -33044,7 +33044,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -33106,7 +33106,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -33408,7 +33408,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -33470,7 +33470,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -33774,7 +33774,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -33836,7 +33836,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -34142,7 +34142,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -34204,7 +34204,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -34512,7 +34512,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -34574,7 +34574,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -34884,7 +34884,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -34946,7 +34946,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -35258,7 +35258,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -35320,7 +35320,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -35634,7 +35634,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -35696,7 +35696,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -36012,7 +36012,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -36074,7 +36074,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -36392,7 +36392,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -36454,7 +36454,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -36774,7 +36774,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -36836,7 +36836,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -37158,7 +37158,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -37220,7 +37220,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -37544,7 +37544,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -37606,7 +37606,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -37932,7 +37932,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -37994,7 +37994,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -38322,7 +38322,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -38384,7 +38384,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -38714,7 +38714,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -38776,7 +38776,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -39108,7 +39108,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -39170,7 +39170,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -39504,7 +39504,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -39566,7 +39566,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -39902,7 +39902,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -39964,7 +39964,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -40302,7 +40302,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -40364,7 +40364,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -40704,7 +40704,7 @@ line	<str>Take the explosive barrel (F), then enter the south door. Search the c
 line	
 line	<str>Go through the east door, then through the north door.</str>
 line	
-line	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+line	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 line	
 line	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 line	
@@ -40766,7 +40766,7 @@ line	<str>Climb down the stairs to the basement, then enter the either of the do
 line	
 line	<str>Pick up the gibbous moon key.</str>
 line	
-line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+line	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 line	
 line	<str>Enter the south-east door (the gibbous moon door).</str>
 line	
@@ -41107,7 +41107,7 @@ done	<str>Take the explosive barrel (F), then enter the south door. Search the c
 done	
 done	<str>Go through the east door, then through the north door.</str>
 done	
-done	<str>From the uk=1 of the main entrance hall, go through either of the north doors.</str>
+done	<str>From the 1st floor of the main entrance hall, go through either of the north doors.</str>
 done	
 done	<str>Go through the north unmarked door (not the crescent moon door), then head to the south door (next to empty receptacle) while avoiding traps.</str>
 done	
@@ -41169,7 +41169,7 @@ done	<str>Climb down the stairs to the basement, then enter the either of the do
 done	
 done	<str>Pick up the gibbous moon key.</str>
 done	
-done	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the uk=1.</str>
+done	<str>Leave the jail room through either south door, climb up the stairs to the main hall, then climb up the stairs again to the 1st floor.</str>
 done	
 done	<str>Enter the south-east door (the gibbous moon door).</str>
 done	

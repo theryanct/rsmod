@@ -11,55 +11,55 @@ req	Level 13 Agility
 req	Level 13 Thieving
 req	Level 17 Mining
 step	1	1	Quick guide step 1
-line	<col=000080>Talk to <col=800000>Sigmund</col> on the uk=1 of the Lumbridge Castle.</col>
+line	<col=000080>Talk to <col=800000>Sigmund</col> on the 1st floor of the Lumbridge Castle.</col>
 step	2	1	Quick guide step 2
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<col=000080>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</col>
 step	3	2	Quick guide step 3
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<col=000080>Talk to <col=800000>Duke Horacio</col> again. ( if started Dragon Slayer)</col>
 step	4	3	Quick guide step 4
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<col=000080>Climb-down the trapdoor in the kitchen on the uk=0.</col>
+line	<col=000080>Climb-down the trapdoor in the kitchen on the ground floor.</col>
 step	5	3	Quick guide step 5
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<col=000080>Use your <col=800000>pickaxe</col> on the rubble in the basement and climb through the hole.</col>
 step	6	4	Quick guide step 6
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
 line	<col=000080>Light your <col=800000>light source</col> and grab the <col=800000>brooch</col> which sits on the floor about 10 steps into cave.</col>
 step	7	4	Quick guide step 7
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -67,13 +67,13 @@ line	<str>Light your light source and grab the brooch which sits on the floor ab
 line	
 line	<col=000080>Show the brooch to the duke. or or</col>
 step	8	5	Quick guide step 8
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -83,13 +83,13 @@ line	<str>Show the brooch to the duke. or or</str>
 line	
 line	<col=000080>Go to the <col=800000>Varrock Palace</col> library in <col=800000>Varrock</col>.</col>
 step	9	5	Quick guide step 9
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -101,13 +101,13 @@ line	<str>Go to the Varrock Palace library in Varrock.</str>
 line	
 line	<col=000080>Talk to <col=800000>Reldo</col>. or if not started shield of Arrav</col>
 step	10	5	Quick guide step 10
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -121,13 +121,13 @@ line	<str>Talk to Reldo. or if not started shield of Arrav</str>
 line	
 line	<col=000080>Search the northern <col=800000>bookcase</col> on the west wall for goblin symbol book.</col>
 step	11	6	Quick guide step 11
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -143,13 +143,13 @@ line	<str>Search the northern bookcase on the west wall for goblin symbol book.<
 line	
 line	<col=000080>Read through the book.</col>
 step	12	6	Quick guide step 12
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -167,13 +167,13 @@ line	<str>Read through the book.</str>
 line	
 line	<col=000080>Go to <col=800000>Goblin Village</col> and talk to the generals, and mediate for them until you learn goblin emotes.</col>
 step	13	7	Quick guide step 13
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -193,13 +193,13 @@ line	<str>Go to Goblin Village and talk to the generals, and mediate for them un
 line	
 line	<col=000080>Go back to the Lumbridge Castle cellar and follow the map in the image on this page through the caves. Don't stray from it! (Clicking on the minimap also auto-paths the correct path)</col>
 step	14	7	Quick guide step 14
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -221,13 +221,13 @@ line	<str>Go back to the Lumbridge Castle cellar and follow the map in the image
 line	
 line	<col=000080>At the end of the cave talk to <col=800000>Mistag</col>, and do your <col=800000>Goblin Bow</col> in front of him.</col>
 step	15	8	Quick guide step 15
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -251,13 +251,13 @@ line	<str>At the end of the cave talk to Mistag, and do your Goblin Bow in front
 line	
 line	<col=000080>Talk to Mistag then let him take you back to Lumbridge.</col>
 step	16	8	Quick guide step 16
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -283,13 +283,13 @@ line	<str>Talk to Mistag then let him take you back to Lumbridge.</str>
 line	
 line	<col=000080>Talk to the duke. He won't believe you. or</col>
 step	17	8	Quick guide step 17
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -317,13 +317,13 @@ line	<str>Talk to the duke. He won't believe you. or</str>
 line	
 line	<col=000080>Pickpocket Sigmund and unlock his chest in the other room to find some <col=800000>HAM robes</col>. Keep them for <col=800000>Death to the Dorgeshuun</col>.</col>
 step	18	9	Quick guide step 18
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -353,13 +353,13 @@ line	<str>Pickpocket Sigmund and unlock his chest in the other room to find some
 line	
 line	<col=000080>Go to the <col=800000>HAM lair</col> west of Lumbridge Castle.</col>
 step	19	10	Quick guide step 19
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -391,13 +391,13 @@ line	<str>Go to the HAM lair west of Lumbridge Castle.</str>
 line	
 line	<col=000080>Pick the lock on the trapdoor and enter the lair.</col>
 step	20	10	Quick guide step 20
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -431,13 +431,13 @@ line	<str>Pick the lock on the trapdoor and enter the lair.</str>
 line	
 line	<col=000080>Search the crate south of the ladder to find the stolen <col=800000>silverware</col>.</col>
 step	21	10	Quick guide step 21
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -473,13 +473,13 @@ line	<str>Search the crate south of the ladder to find the stolen silverware.</s
 line	
 line	<col=000080>Bring the silverware to the Duke. He will fire Sigmund and give you a signed peace treaty.</col>
 step	22	10	Quick guide step 22
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -517,13 +517,13 @@ line	<str>Bring the silverware to the Duke. He will fire Sigmund and give you a 
 line	
 line	<col=000080>Go into the basement again. Follow <col=800000>Kazgar</col> to travel to Mistag.</col>
 step	23	10	Quick guide step 23
-line	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+line	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 line	
 line	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 line	
 line	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 line	
-line	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+line	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 line	
 line	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 line	
@@ -562,13 +562,13 @@ line
 line	<str>Go into the basement again. Follow Kazgar to travel to Mistag.</str>
 line	
 line	<col=000080>Talk to Mistag, with the peace treaty in your inventory, and a cutscene will play.</col>
-done	<str>Talk to Sigmund on the uk=1 of the Lumbridge Castle.</str>
+done	<str>Talk to Sigmund on the 1st floor of the Lumbridge Castle.</str>
 done	
 done	<str>Ask the following people about what happened in the cellar. You can stop when one mentions a goblin in the basement.</str>
 done	
 done	<str>Talk to Duke Horacio again. ( if started Dragon Slayer)</str>
 done	
-done	<str>Climb-down the trapdoor in the kitchen on the uk=0.</str>
+done	<str>Climb-down the trapdoor in the kitchen on the ground floor.</str>
 done	
 done	<str>Use your pickaxe on the rubble in the basement and climb through the hole.</str>
 done	

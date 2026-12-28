@@ -13,17 +13,17 @@ line	<col=000080>Speak with <col=800000>Sir Tiffy Cashien</col> in <col=800000>F
 step	2	3	Quick guide step 2
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<col=000080>Go talk to <col=800000>Sir Amik Varze</col> in the <col=800000>White Knights' Castle</col> on the west side of the uk=2.</col>
+line	<col=000080>Go talk to <col=800000>Sir Amik Varze</col> in the <col=800000>White Knights' Castle</col> on the west side of the 2nd floor.</col>
 step	3	4	Quick guide step 3
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<col=000080>Report back to Sir Tiffy.</col>
 step	4	5	Quick guide step 4
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -31,7 +31,7 @@ line	<col=000080>Head back to Sir Amik and talk to him again.</col>
 step	5	6	Quick guide step 5
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -41,7 +41,7 @@ line	<col=000080>Report once more to Tiffy.</col>
 step	6	8	Quick guide step 6
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -53,7 +53,7 @@ line	<col=000080>Use the "contact" option on the Commorb.</col>
 step	7	8	Quick guide step 7
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -67,7 +67,7 @@ line	<col=000080>Head over to <col=800000>Taverley Dungeon</col>.</col>
 step	8	9	Quick guide step 8
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -83,7 +83,7 @@ line	<col=000080>Follow the dungeon north, then east and then south, down to the
 step	9	9	Quick guide step 9
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -101,7 +101,7 @@ line	<col=000080>Talk to <col=800000>Lord Daquarius</col> in the south-western m
 step	10	9	Quick guide step 10
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -121,7 +121,7 @@ line	<col=000080>Kill a level 33 <col=800000>Black Knight</col>; Daquarius will 
 step	11	9	Quick guide step 11
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -143,7 +143,7 @@ line	<col=000080>Talk to Lord Daquarius again.</col>
 step	12	9	Quick guide step 12
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -167,7 +167,7 @@ line	<col=000080>Talk to the <col=800000>Mage of Zamorak</col> (or if <col=80000
 step	13	9	Quick guide step 13
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -193,7 +193,7 @@ line	<col=000080>Speak to him again to give him the 20 rune or pure essence.</co
 step	14	9	Quick guide step 14
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -221,7 +221,7 @@ line	<col=000080>Head to <col=800000>Canifis</col> and <col=800000>Savant</col> 
 step	15	9	Quick guide step 15
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -251,7 +251,7 @@ line	<col=000080>Use the "scan" option of the <col=800000>Commorb</col> near the
 step	16	10	Quick guide step 16
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -283,7 +283,7 @@ line	<col=000080>Have a look at the item list in the table below to find Solus D
 step	17	10	Quick guide step 17
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -317,7 +317,7 @@ line	<col=000080>Head to the <col=800000>rune essence mine</col> by talking to o
 step	18	10	Quick guide step 18
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -353,7 +353,7 @@ line	<col=000080>Kill <col=800000>Solus</col>.</col>
 step	19	10	Quick guide step 19
 line	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 line	
-line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+line	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 line	
 line	<str>Report back to Sir Tiffy.</str>
 line	
@@ -390,7 +390,7 @@ line
 line	<col=000080>Head back to <col=800000>Falador</col> and talk to <col=800000>Sir Amik Varze</col> in the <col=800000>White Knights' Castle</col>.</col>
 done	<str>Speak with Sir Tiffy Cashien in Falador Park.</str>
 done	
-done	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the uk=2.</str>
+done	<str>Go talk to Sir Amik Varze in the White Knights' Castle on the west side of the 2nd floor.</str>
 done	
 done	<str>Report back to Sir Tiffy.</str>
 done	

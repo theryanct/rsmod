@@ -37,7 +37,7 @@ line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<str>Enter the sheep pen to the east, connected to his house and shear sheep for 20 wool.</str>
 line	
-line	<col=000080>Go to the uk=1 of <col=800000>Lumbridge Castle</col>.</col>
+line	<col=000080>Go to the 1st floor of <col=800000>Lumbridge Castle</col>.</col>
 step	6	1	Quick guide step 6
 line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
@@ -47,7 +47,7 @@ line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<str>Enter the sheep pen to the east, connected to his house and shear sheep for 20 wool.</str>
 line	
-line	<str>Go to the uk=1 of Lumbridge Castle.</str>
+line	<str>Go to the 1st floor of Lumbridge Castle.</str>
 line	
 line	<col=000080>Click on the <col=800000>spinning wheel</col> in the southern room to spin the wool.</col>
 step	7	1	Quick guide step 7
@@ -59,7 +59,7 @@ line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<str>Enter the sheep pen to the east, connected to his house and shear sheep for 20 wool.</str>
 line	
-line	<str>Go to the uk=1 of Lumbridge Castle.</str>
+line	<str>Go to the 1st floor of Lumbridge Castle.</str>
 line	
 line	<str>Click on the spinning wheel in the southern room to spin the wool.</str>
 line	
@@ -73,7 +73,7 @@ line	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 line	
 line	<str>Enter the sheep pen to the east, connected to his house and shear sheep for 20 wool.</str>
 line	
-line	<str>Go to the uk=1 of Lumbridge Castle.</str>
+line	<str>Go to the 1st floor of Lumbridge Castle.</str>
 line	
 line	<str>Click on the spinning wheel in the southern room to spin the wool.</str>
 line	
@@ -88,7 +88,7 @@ done	<str>Talk to Fred the Farmer north of Lumbridge.</str>
 done	
 done	<str>Enter the sheep pen to the east, connected to his house and shear sheep for 20 wool.</str>
 done	
-done	<str>Go to the uk=1 of Lumbridge Castle.</str>
+done	<str>Go to the 1st floor of Lumbridge Castle.</str>
 done	
 done	<str>Click on the spinning wheel in the southern room to spin the wool.</str>
 done	

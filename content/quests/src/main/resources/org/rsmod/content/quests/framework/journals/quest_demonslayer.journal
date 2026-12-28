@@ -13,53 +13,53 @@ line	<col=000080>Speak with <col=800000>Aris</col> in her tent in <col=800000>Va
 step	2	1	Quick guide step 2
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<col=000080>Speak to <col=800000>Sir Prysin</col> on the uk=0 at the south-west corner of <col=800000>Varrock palace</col></col>
+line	<col=000080>Speak to <col=800000>Sir Prysin</col> on the ground floor at the south-west corner of <col=800000>Varrock palace</col></col>
 step	3	1	Quick guide step 3
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<col=000080>Go to north-west corner of the palace and go up two flights of stairs.</col>
 step	4	1	Quick guide step 4
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<col=000080>Speak to <col=800000>Captain Rovin</col> in the north-west tower on the uk=2 about the demon.</col>
+line	<col=000080>Speak to <col=800000>Captain Rovin</col> in the north-west tower on the 2nd floor about the demon.</col>
 step	5	1	Quick guide step 5
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+line	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 line	
-line	<col=000080>Go to the kitchen to the north-east, on the uk=0.</col>
+line	<col=000080>Go to the kitchen to the north-east, on the ground floor.</col>
 step	6	1	Quick guide step 6
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+line	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 line	
-line	<str>Go to the kitchen to the north-east, on the uk=0.</str>
+line	<str>Go to the kitchen to the north-east, on the ground floor.</str>
 line	
 line	<col=000080>Use a bucket of water on the <col=800000>drain</col> outside of the eastern kitchen wall.</col>
 step	7	1	Quick guide step 7
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+line	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 line	
-line	<str>Go to the kitchen to the north-east, on the uk=0.</str>
+line	<str>Go to the kitchen to the north-east, on the ground floor.</str>
 line	
 line	<str>Use a bucket of water on the drain outside of the eastern kitchen wall.</str>
 line	
@@ -67,13 +67,13 @@ line	<col=000080>Climb down the <col=800000>manhole</col> east of the palace, ju
 step	8	1	Quick guide step 8
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+line	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 line	
-line	<str>Go to the kitchen to the north-east, on the uk=0.</str>
+line	<str>Go to the kitchen to the north-east, on the ground floor.</str>
 line	
 line	<str>Use a bucket of water on the drain outside of the eastern kitchen wall.</str>
 line	
@@ -83,13 +83,13 @@ line	<col=000080>Take the north-west path down to the end and take the rusty Sil
 step	9	1	Quick guide step 9
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+line	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 line	
-line	<str>Go to the kitchen to the north-east, on the uk=0.</str>
+line	<str>Go to the kitchen to the north-east, on the ground floor.</str>
 line	
 line	<str>Use a bucket of water on the drain outside of the eastern kitchen wall.</str>
 line	
@@ -101,13 +101,13 @@ line	<col=000080>Take 25 un-noted bones from your bank.</col>
 step	10	1	Quick guide step 10
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+line	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 line	
-line	<str>Go to the kitchen to the north-east, on the uk=0.</str>
+line	<str>Go to the kitchen to the north-east, on the ground floor.</str>
 line	
 line	<str>Use a bucket of water on the drain outside of the eastern kitchen wall.</str>
 line	
@@ -121,13 +121,13 @@ line	<col=000080>Go to <col=800000>Wizards' Tower</col> (south of <col=800000>Dr
 step	11	1	Quick guide step 11
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+line	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 line	
-line	<str>Go to the kitchen to the north-east, on the uk=0.</str>
+line	<str>Go to the kitchen to the north-east, on the ground floor.</str>
 line	
 line	<str>Use a bucket of water on the drain outside of the eastern kitchen wall.</str>
 line	
@@ -143,13 +143,13 @@ line	<col=000080>Climb up the stairs and talk to <col=800000>Wizard Traiborn</co
 step	12	1	Quick guide step 12
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+line	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 line	
-line	<str>Go to the kitchen to the north-east, on the uk=0.</str>
+line	<str>Go to the kitchen to the north-east, on the ground floor.</str>
 line	
 line	<str>Use a bucket of water on the drain outside of the eastern kitchen wall.</str>
 line	
@@ -167,13 +167,13 @@ line	<col=000080>He will ask for 25 <col=800000>bones</col> (noted will not work
 step	13	1	Quick guide step 13
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+line	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 line	
-line	<str>Go to the kitchen to the north-east, on the uk=0.</str>
+line	<str>Go to the kitchen to the north-east, on the ground floor.</str>
 line	
 line	<str>Use a bucket of water on the drain outside of the eastern kitchen wall.</str>
 line	
@@ -193,13 +193,13 @@ line	<col=000080>Return to Sir Prysin (south-west room of Varrock Castle) and gi
 step	14	2	Quick guide step 14
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+line	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 line	
-line	<str>Go to the kitchen to the north-east, on the uk=0.</str>
+line	<str>Go to the kitchen to the north-east, on the ground floor.</str>
 line	
 line	<str>Use a bucket of water on the drain outside of the eastern kitchen wall.</str>
 line	
@@ -221,13 +221,13 @@ line	<col=000080>Wield Silverlight and go to the <col=800000>Dark wizard</col>s 
 step	15	2	Quick guide step 15
 line	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 line	
-line	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+line	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 line	
 line	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 line	
-line	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+line	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 line	
-line	<str>Go to the kitchen to the north-east, on the uk=0.</str>
+line	<str>Go to the kitchen to the north-east, on the ground floor.</str>
 line	
 line	<str>Use a bucket of water on the drain outside of the eastern kitchen wall.</str>
 line	
@@ -250,13 +250,13 @@ line
 line	<col=000080>Defeat <col=800000>Delrith</col>; right-click Delrith and banish him with the incantation seen earlier. The incantation varies from player to player; Aris will remind players of the incantation if forgotten.</col>
 done	<str>Speak with Aris in her tent in Varrock Square and give her 1 gp. , or if you've started Recipe for Disaster</str>
 done	
-done	<str>Speak to Sir Prysin on the uk=0 at the south-west corner of Varrock palace</str>
+done	<str>Speak to Sir Prysin on the ground floor at the south-west corner of Varrock palace</str>
 done	
 done	<str>Go to north-west corner of the palace and go up two flights of stairs.</str>
 done	
-done	<str>Speak to Captain Rovin in the north-west tower on the uk=2 about the demon.</str>
+done	<str>Speak to Captain Rovin in the north-west tower on the 2nd floor about the demon.</str>
 done	
-done	<str>Go to the kitchen to the north-east, on the uk=0.</str>
+done	<str>Go to the kitchen to the north-east, on the ground floor.</str>
 done	
 done	<str>Use a bucket of water on the drain outside of the eastern kitchen wall.</str>
 done	
