@@ -111,8 +111,9 @@ HOOK_ROLLED_SECTIONS = {("Skotizo", "ancient shards")}
 # copies their blocks (each `table` line whose comment starts "<page> / ", with the comment lines just
 # above it) from the existing output file as they are. Cyclops: the Warriors' Guild cyclopes
 # (rsmod-backlog#1455; the page's ==== sections, rsmod-backlog#1628). Arrg: spawned by Troll Romance, not a
-# spawn file, so the spawned-ids filter left him out (rsmod-backlog#1350).
-HAND_BUILT = {"Arrg", "Cyclops"}
+# spawn file, so the spawned-ids filter left him out (rsmod-backlog#1350). Drake: its ===Herbs=== section's
+# rates are {{#expr}} sums this parser does not read (rsmod-backlog#1631).
+HAND_BUILT = {"Arrg", "Cyclops", "Drake"}
 log, stats = [], Counter()
 
 

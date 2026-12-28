@@ -326,6 +326,7 @@ attack	snakeboss_minion_magic	magic	13	3
 attack	sote_arianwyn_combat	ranged	38	5
 attack	soulbane_final_tolna2	ranged	5	5
 attack	superior_abberant_spectre	magic	31	4
+attack	superior_drake	ranged	35	4
 attack	superior_infernal_mage	magic	20	4
 attack	superior_kourend_spectre	magic	39	4
 attack	superior_nechryael_magic_spawn	magic	7	3

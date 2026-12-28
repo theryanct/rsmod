@@ -9127,6 +9127,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 68
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon2'
@@ -9134,6 +9136,8 @@ examine = 'Big, purple, and incredibly evil.'
 death_anim = 68
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon3'
@@ -9141,6 +9145,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 68
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon4'
@@ -9148,6 +9154,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 68
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon5'
@@ -9155,6 +9163,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon_strongholdcave_1'
@@ -9162,6 +9172,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon_strongholdcave_2'
@@ -9169,6 +9181,8 @@ examine = 'Big, purple, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon_strongholdcave_3'
@@ -9176,6 +9190,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'snakeboss_priest_2ops'
@@ -9420,6 +9436,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_big2'
@@ -9427,6 +9445,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_big3'
@@ -9434,6 +9454,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant'
@@ -9441,6 +9463,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant2'
@@ -9448,6 +9472,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant3'
@@ -9455,6 +9481,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_strongholdcave_1'
@@ -9462,6 +9490,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_strongholdcave_2'
@@ -9469,6 +9499,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_strongholdcave_3'
@@ -9476,6 +9508,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_strongholdcave_4'
@@ -9483,6 +9517,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'icegiant'
@@ -40626,6 +40662,11 @@ slayer_req = 62
 npc = 'superior_drake'
 examine = "It's really winging the whole dragon thing, isn't it?"
 slayer_req = 84
+# Inferred (rsmod-backlog#1631): Guardian Drake has the drake's rig (drake_walk, drake_ready), so the drake's
+# death, attack and defend anims.
+death_anim = 8277
+attack_anim = 8275
+defend_anim = 8274
 
 [[config]]
 npc = 'superior_drake_death'
