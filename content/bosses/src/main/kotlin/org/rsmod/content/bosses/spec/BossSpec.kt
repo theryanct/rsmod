@@ -276,6 +276,8 @@ public data class SpecArena(
     val refuse: Map<String, Any?> = emptyMap(),
     /** `[[arena.ways]]`: more two-way loc ops in and out besides a `via_entry` entry (see SCHEMA.md). */
     val ways: List<SpecWay> = emptyList(),
+    /** `guards`: npc names that stand in the arena with him and reset with him (see SCHEMA.md). */
+    val guards: List<String> = emptyList(),
 )
 
 /** One `[[arena.ways]]` row: [op] on [target] lands inside on [land], and from inside out on [out]. */
@@ -621,6 +623,7 @@ public object BossSpecLoader {
                     travel = arena.tables("travel"),
                     refuse = arena.table("refuse"),
                     ways = ways(arena),
+                    guards = arena.strList("guards"),
                 ),
             dropTable = data.table("drops")["table"] as? String,
             tips = data.table("tips").strList("lines"),
@@ -702,6 +705,19 @@ public object BossSpecLoader {
         if (arenaHeal.isNotEmpty()) {
             for (k in listOf("target", "op", "message", "too_soon", "in_combat")) if (k !in arenaHeal) errors += "arena.heal needs $k"
             if (((arenaHeal["cooldown_ticks"] as? Number)?.toInt() ?: 0) <= 0) errors += "arena.heal needs cooldown_ticks above 0"
+        }
+        // `guards`: npc names, each once and none of his own; a world boss's, in a box (BossArena resets them with him).
+        val guards = data.table("arena")["guards"]
+        if (guards != null) {
+            val names = (guards as? List<*>)?.map { it as? String }
+            val own = setOf(data.table("npc")["main"]) + (data.table("npc")["variants"] as? List<*>).orEmpty()
+            when {
+                names == null || names.isEmpty() || null in names -> errors += "arena.guards is a list of npc names"
+                names.toSet().size != names.size -> errors += "arena.guards names an npc twice"
+                names.any { it in own } -> errors += "arena.guards names the boss himself"
+            }
+            if ("area" !in data.table("arena")) errors += "arena.guards needs the arena's area"
+            if (data.table("arena")["spawn_mode"] == "on_entry") errors += "arena.guards: an on_entry boss's arena spawns only him"
         }
         // `entry.peek` looks in through the entry's own locs; its npc form needs both keys.
         val entry = data.table("arena").table("entry")

@@ -385,6 +385,7 @@ public object BossAttackRules {
     /** What [spec] asks for that would silently do nothing. */
     public fun problems(spec: BossSpec): List<String> {
         val problems = ArrayList<String>()
+        problems += everyoneProblems(spec)
         problems += phaseProblems(spec)
         // prayer_blocks: a share from 0 to 99, the same for every attack of a style that gives one (BossHitRulesScript
         // keys it by style). A plain attack of that style must give it; an attack that runs a special may leave it out,
@@ -923,6 +924,7 @@ public object BossAttackRules {
             if (hits.any { (it.delay ?: 0) > ticks }) problems += "a hit lands after the scene"
             if (hits.any { (it.delay ?: 0) < 1 }) problems += "a scene's hit needs a delay from 1"
             if ("lands_one_in" in effect.params || "as_attack" in effect.params || hits.any { it.accuracy }) problems += "a scene's hits just land"
+            if (EVERYONE_IN_ARENA in effect.params) problems += "a scene's hits are the player's own: no $EVERYONE_IN_ARENA"
         }
         return problems
     }
@@ -1015,12 +1017,26 @@ public object BossAttackRules {
         return if (judged) listOf("an immediate heal_by_damage can't go with a hit judged as it lands (unless_hidden, lands_if, prayer_at_landing)") else emptyList()
     }
 
+    /**
+     * `everyone_in_arena` on a special's `hits`: only an arena boss (a box to hold the players: not a quest's boss, whose
+     * fight is the quest's), and not with `heal_by_damage` (he would heal by every player's hit).
+     */
+    private fun everyoneProblems(spec: BossSpec): List<String> {
+        val with = spec.specials.filter { s -> s.effects.any { it.effect == "hits" && EVERYONE_IN_ARENA in it.params } }
+        if (with.isEmpty()) return emptyList()
+        val problems = ArrayList<String>()
+        if (spec.questBoss || spec.arena.southWest == null) problems += "$EVERYONE_IN_ARENA needs an [arena] area (not a quest_boss)"
+        for (s in with) if (s.effects.any { it.effect == HEAL_BY_DAMAGE }) problems += "special ${s.name}: $EVERYONE_IN_ARENA can't go with heal_by_damage"
+        return problems
+    }
+
     private fun hitProblems(attack: SpecAttack, params: Map<String, Any?>): List<String> {
         val hits = (params["hits"] as? List<*>).orEmpty().map { it as? Map<*, *> ?: return listOf("hits needs a list of { .. }") }
         val problems = ArrayList<String>()
         if (hits.isEmpty()) problems += "no hits"
         if ("lands_one_in" in params && (number(params, "lands_one_in") ?: 0) < 1) problems += "lands_one_in is a number from 1"
         if ("as_attack" in params && params["as_attack"] !is Boolean) problems += "as_attack is true or false"
+        if (EVERYONE_IN_ARENA in params && params[EVERYONE_IN_ARENA] != true) problems += "$EVERYONE_IN_ARENA is true, or left out"
         // `self_cost_percent`: as he throws them he gives up this share of his own hitpoints, never his last one
         // (the adamant dragon's Blood Forfeit: 10%).
         if ("self_cost_percent" in params && ((params["self_cost_percent"] as? Number)?.toInt() ?: 0) !in 1..99) {
@@ -1122,6 +1138,9 @@ public object BossAttackRules {
     internal const val PRIORITY: String = "priority"
     internal const val SKIP_PERCENT: String = "skip_percent"
     private const val SPEC_ATTACKS: String = "spec_attacks"
+    /** A special's `hits` param: the same hits for each player in his arena. */
+    internal const val EVERYONE_IN_ARENA: String = "everyone_in_arena"
+
     /** Keys that only go with [EVERY_ATTACKS]. */
     internal val EVERY_ATTACKS_ONLY: Set<String> = setOf(AT, HP_BELOW, PRIORITY, SKIP_PERCENT)
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
@@ -1134,7 +1153,7 @@ public object BossAttackRules {
     /** A typo in one of these would silently do something else. */
     private val PARAMS =
         mapOf(
-            "hits" to setOf("hits", "lands_one_in", "as_attack", "chain", "self_cost_percent"),
+            "hits" to setOf("hits", "lands_one_in", "as_attack", "chain", "self_cost_percent", EVERYONE_IN_ARENA),
             "hook" to setOf("name"),
             "dragonfire" to setOf("family"),
             "charge" to setOf("anim", "tiles", "damage", "damage_percent", "repeats"),

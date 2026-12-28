@@ -43,6 +43,7 @@ import org.rsmod.content.bosses.spec.SpecSpecial
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitType
@@ -95,6 +96,7 @@ constructor(
     private val lines: RayCastValidator,
     private val queues: WorldQueueList,
     private val aiInteractions: AiPlayerInteractions,
+    private val players: PlayerList,
 ) {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
@@ -600,10 +602,18 @@ constructor(
             when {
                 heals && effect.effect == "heal_by_damage" -> Unit
                 heals && effect.effect == "hits" -> healingHits(npc, target, attack, effect.params)
+                // `everyone_in_arena`: the same hits for each player in his arena, each rolled and defended on its own
+                // (General Graardor's slam, Kree'arra's tornadoes: "hitting all players in the room").
+                effect.effect == "hits" && effect.params[BossAttackRules.EVERYONE_IN_ARENA] == true ->
+                    for (player in inArena(spec, target)) apply(effect, npc, player, damage = 0, attack)
                 else -> apply(effect, npc, target, damage = 0, attack)
             }
         }
     }
+
+    /** [target] first, then every other player [spec]'s arena holds (the arena's own rule: [BossSpec.holds]). */
+    private fun inArena(spec: BossSpec, target: Player): List<Player> =
+        listOf(target) + players.filter { it !== target && spec.holds(it) }
 
     /** `heal_by_damage` in an immediate special: he heals by what its hits dealt, each as it lands. */
     private fun healsByHits(special: SpecSpecial): Boolean = special.effects.any { it.effect == "heal_by_damage" }
@@ -818,6 +828,15 @@ constructor(
         for (effect in special.effects) {
             if (effect.effect != "hits") continue
             if (heals) healingHits(npc, target, attack, effect.params) else hits(npc, target, attack, effect.params)
+        }
+    }
+
+    /** [runHits] for [spec]'s boss, whose arena `everyone_in_arena` reads, as [runNow] does. Tests only. */
+    public fun runHits(spec: BossSpec, npc: Npc, target: Player, attack: SpecAttack, special: SpecSpecial) {
+        for (effect in special.effects) {
+            if (effect.effect != "hits") continue
+            val players = if (effect.params[BossAttackRules.EVERYONE_IN_ARENA] == true) inArena(spec, target) else listOf(target)
+            for (player in players) hits(npc, player, attack, effect.params)
         }
     }
 
