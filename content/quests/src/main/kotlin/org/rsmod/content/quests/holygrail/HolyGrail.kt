@@ -104,8 +104,9 @@ constructor(
 
     /** The Fisher King's two talks heard on this visit, by account: [ASKED_GRAIL] and [ASKED_HEALTH] bits. */
     // transient: the Wiki quick guide ("talk to him about both options or you will have to kill the Black Knight
-    // Titan again if you leave") ties them to the visit; cleared with [titanBeatenThisVisit]. A relog keeps the
-    // saved Titan state but forgets these, so the two talks are heard again (no fight).
+    // Titan again if you leave") ties them to the visit; cleared with [titanBeatenThisVisit]. Kept by account, so
+    // a relog keeps them; a server restart forgets them (the saved Titan state stays), so the two talks are heard
+    // again, with no fight.
     private val kingTalks = HashMap<Long, Int>()
 
     override fun ScriptContext.startup() {
