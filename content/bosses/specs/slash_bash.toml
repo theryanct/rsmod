@@ -4,7 +4,7 @@
 # brutal arrows and Crumble Undead, which deal 100% and 50% damage respectively." Mod Ash (Wiki "Zogre"): "Damage divided
 # by 4. I didn't see any sign of a floor." The same as before the template.
 # Left out: the Wiki gives him a ranged attack beside his melee one, and a prayer drain on both; ours is the melee one he
-# had before (rsmod-backlog).
+# had before (rsmod-backlog #1583).
 key = "slash_bash"
 quest_boss = true
 display = "Slash Bash"
