@@ -102,6 +102,7 @@ recipe	chisel	xbows_bolt_tips_ruby	12	63	6.3	5	human_rubycutting	ruby	1
 recipe	chisel	xbows_bolt_tips_diamond	12	65	7	5	human_diamondcutting	diamond	1
 recipe	chisel	xbows_bolt_tips_dragonstone	12	71	8.2	5	human_dragonstonecutting	dragonstone	1
 recipe	chisel	xbows_bolt_tips_onyx	24	73	9.4	5	human_onyxcutting	onyx	1
+recipe	chisel	toxic_blowpipe	1	78	120	1	snakeboss_fletching	blowpipe_fang	1
 recipe	combine	opal_bolt	10	11	16	2	human_fletching_add_bolt_tips_bronze	bolt	10	opal_bolttips	10
 recipe	combine	xbows_crossbow_bolts_blurite_tipped_jade	10	26	24	2	human_fletching_add_bolt_tips_blurite	xbows_crossbow_bolts_blurite	10	xbows_bolt_tips_jade	10
 recipe	combine	pearl_bolt	10	41	32	2	human_fletching_add_bolt_tips_iron	xbows_crossbow_bolts_iron	10	pearl_bolttips	10

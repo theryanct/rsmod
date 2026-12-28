@@ -160,6 +160,10 @@ MANUAL += [
     ("bronze", "nails_bronze", 7, 8.4), ("iron", "nails_iron", 18, 15.6), ("steel", "nails", 33, 30.6),
     ("black", "nails_black", 38, 39), ("mithril", "nails_mithril", 49, 45), ("adamant", "nails_adamant", 62, 61.2),
     ("rune", "nails_rune", 77, 75)]]
+# Toxic blowpipe (rsmod-backlog#1454; Wiki "Toxic blowpipe", Creation: a chisel on a tanzanite fang, 78 Fletching,
+# 120 xp, "ticks = 0", kept at the 1 tick the other non-knife rows floor to). The anim is the cache's
+# snakeboss_fletching (no Wiki source names one).
+MANUAL += [("chisel", "toxic_blowpipe", 1, 78, 120, 1, "snakeboss_fletching", [("blowpipe_fang", 1)])]
 # Comp ogre bow (Wiki "Unstrung comp bow" / "Comp ogre bow"; Zogre Flesh Eaters).
 MANUAL += [
     ("knife", "unstrung_zogre_bow", 1, 30, 45, 3, "human_fletching", [("achey_tree_logs", 1), ("wolf_bones", 1)]),
