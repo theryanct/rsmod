@@ -921,6 +921,9 @@ SPAWN_FIGHT_DIR = "content/quests/src/integration/kotlin"
 SPAWN_FIGHT_MARK_RX = re.compile(r"spawned\s*=\s*true|QuestBossFight|questBoss")
 SPAWN_CLOCK_MARK_RX = re.compile(r"\bkillSpawned\(")
 SPAWN_FIGHT_CLASS_RX = re.compile(r"^(?:internal\s+|private\s+)?class\s+(\w+Test)\b", re.M)
+# Classes that fight a script-spawned npc without any mark, picked by name (12-28): ShutInLandingsTest, r62's red,
+# fights Ivan's two juvinates by clicks since r62d (AmbushWatch, no `spawned = true` any more).
+SPAWN_FIGHT_NAMED = {"ShutInLandingsTest"}
 
 
 def spawn_fight_routes(files):
@@ -946,8 +949,9 @@ def spawn_fight_classes(root=None, clock=False):
                     t = open(os.path.join(dp, f), encoding="utf-8", errors="replace").read()
                 except OSError:
                     continue
-                if SPAWN_FIGHT_MARK_RX.search(t) or clock and SPAWN_CLOCK_MARK_RX.search(t):
-                    out.update(SPAWN_FIGHT_CLASS_RX.findall(t))
+                classes = SPAWN_FIGHT_CLASS_RX.findall(t)
+                if SPAWN_FIGHT_MARK_RX.search(t) or clock and SPAWN_CLOCK_MARK_RX.search(t) or SPAWN_FIGHT_NAMED & set(classes):
+                    out.update(classes)
     return sorted(out)
 
 

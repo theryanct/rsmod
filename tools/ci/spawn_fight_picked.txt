@@ -33,6 +33,7 @@ PersonalQuestBossTest	fight
 PlainQuestBossBaselineTest	fight
 PlaythroughCombatTest	fight
 QuestBossFiguresTest	fight
+QuestBossItemHitTest	fight
 RfdFinaleAgrithTest	fight
 RfdFinaleArenaTest	fight
 RfdFinaleCulinaromancerTest	fight
@@ -63,6 +64,7 @@ DiaryGapsArdFalTest	clock
 DreamMentorPlaythroughTest	clock
 DreamMentorSceneHitTest	clock
 DreamVialTest	clock
+DttdSigmundPrayerTest	clock
 F2pPart2PlaythroughTest	clock
 FightArenaPlaythroughTest	clock
 FremennikIslesPlaythroughTest	clock

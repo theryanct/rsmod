@@ -928,6 +928,14 @@ want("spawn fight: a class that only imports a quest package with a scripted spa
      "*InAidOfTheMyrequePlaythroughTest" not in FIGHT and "*RequirementsTest" not in FIGHT)
 AT = __import__("affected_tests")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # this repo's checkout
+with tempfile.TemporaryDirectory() as td:  # 12-28: a named class needs no mark; another unmarked class stays out
+    qd = os.path.join(td, AT.SPAWN_FIGHT_DIR, "x")
+    os.makedirs(qd)
+    for cls in ("ShutInLandingsTest", "PlainWalkTest"):
+        with open(os.path.join(qd, cls + ".kt"), "w", encoding="utf-8") as f:
+            f.write(f"class {cls} {{\n    fun fight() = player.opNpc2(target)\n}}\n")
+    want("spawn fight: ShutInLandingsTest is picked by name without a mark; an unmarked class beside it is not",
+         AT.spawn_fight_classes(td) == ["ShutInLandingsTest"])
 CLOCK = ["*" + n for n in AT.spawn_fight_classes(clock=True)]  # the spawn clock itself changed: the killSpawned ones too
 REG = "api/registry/src/main/kotlin/org/rsmod/api/registry/npc/NpcRegistry.kt"
 TOOLKIT = "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/QuestBossFight.kt"
