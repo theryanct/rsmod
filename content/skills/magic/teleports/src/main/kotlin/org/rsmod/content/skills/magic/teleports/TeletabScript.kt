@@ -25,8 +25,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * cache destination (its obj's spell_telecoord), using up one tablet with the tablet-smash
  * animation. Matched by name, so new cache tablets work too; the house tablet is Construction's.
  * Bones to bananas / peaches tablets turn the inventory's bones (and big bones, for peaches) into
- * the fruit. Not yet: the enchant / Telekinetic grab tablets (they need a target) and the house
- * portal teletabs (Rimmington, Taverley, ...).
+ * the fruit. Not yet: the enchant / Telekinetic grab tablets (they need a target). The house
+ * portal teletabs (Rimmington, Taverley, ...) are Construction's (PohRedirect); teleport scrolls
+ * are [TeleportScrollScript].
  */
 class TeletabScript @Inject constructor(private val objTypes: ObjTypeList) : PluginScript() {
     private val logger = InlineLogger()
