@@ -11227,3 +11227,92 @@ main	157	1	1	0	2	127	# 3dose2strength
 tertiary	1025	1	1	0	1	6	# eye_patch
 tertiary	26360	1	1	0	1	20	# nex_frozen_key_bandos
 tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
+
+# Bosses (God Wars, K'ril Tsutsaroth and his bodyguards): the same tool on their four cached Wiki pages (2026-12-06/08);
+# pages.json and the command in game-work/drops-gwd-kril-20261228/RECIPE.md.
+
+table	3129	# K'ril Tsutsaroth
+always	25778	1	1	0	# infernal_ashes
+always	26362	1	1	0	# nex_frozen_key_zamorak
+main	11787	1	1	0	10	1367	# steam_battlestaff
+main	11824	1	1	0	10	1367	# zamorak_spear
+main	11791	1	1	0	5	2734	# sotd
+main	11816	1	1	0	5	2734	# godwars_godsword_hilt_zamorak
+main	11818	1	1	0	5	4101	# godwars_godsword_blade1
+main	11820	1	1	0	5	4101	# godwars_godsword_blade2
+main	11822	1	1	0	5	4101	# godwars_godsword_blade3
+main	5626	295	300	0	80	1367	# adamant_arrow_p++
+main	1333	1	1	0	80	1367	# rune_scimitar
+main	1123	1	1	0	80	1367	# adamant_platebody
+main	1079	1	1	0	70	1367	# rune_platelegs
+main	5698	1	1	0	20	1367	# dragon_dagger_p++
+main	145	3	3	0	80	1367	# 3dose2attack
+main	157	3	3	0	80	1367	# 3dose2strength
+main	3026	3	3	0	80	1367	# 3dose2restore
+main	189	3	3	0	80	1367	# 3dosepotionofzamorak
+main	995	19500	20000	0	367	1367	# coins
+main	2485	10	10	1	80	1367	# unidentified_lantadyme
+main	5302	3	3	0	80	1367	# lantadyme_seed
+main	560	120	125	0	80	1367	# deathrune
+main	565	80	85	0	80	1367	# bloodrune
+
+table	3130	# Tstanon Karlak
+always	25772	1	1	0	# malicious_ashes
+main	11824	1	1	0	3	16129	# zamorak_spear
+main	995	1300	1400	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1300	1400	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	560	5	10	0	8	127	# deathrune
+main	565	5	10	0	8	127	# bloodrune
+main	995	1300	1400	0	66	127	# coins
+main	385	3	3	0	8	127	# shark
+main	7060	2	2	0	8	127	# potato_tuna+sweetcorn
+main	245	5	10	1	8	127	# wine_of_zamorak
+main	145	1	1	0	2	127	# 3dose2attack
+main	157	1	1	0	2	127	# 3dose2strength
+tertiary	26362	1	1	0	1	20	# nex_frozen_key_zamorak
+
+table	3131	# Zakl'n Gritch
+always	25772	1	1	0	# malicious_ashes
+main	11824	1	1	0	3	16129	# zamorak_spear
+main	995	1300	1400	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1300	1400	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	560	5	10	0	8	127	# deathrune
+main	565	5	10	0	8	127	# bloodrune
+main	995	1300	1400	0	66	127	# coins
+main	385	3	3	0	8	127	# shark
+main	7060	2	2	0	8	127	# potato_tuna+sweetcorn
+main	245	5	10	1	8	127	# wine_of_zamorak
+main	145	1	1	0	2	127	# 3dose2attack
+main	157	1	1	0	2	127	# 3dose2strength
+tertiary	26362	1	1	0	1	20	# nex_frozen_key_zamorak
+tertiary	6805	1	1	0	1	5000	# champions_challenge_lesserdemon
+
+table	3132	# Balfrug Kreeyath
+always	25772	1	1	0	# malicious_ashes
+main	11824	1	1	0	3	16129	# zamorak_spear
+main	995	1300	1400	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1300	1400	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	560	5	10	0	8	127	# deathrune
+main	565	5	10	0	8	127	# bloodrune
+main	995	1300	1400	0	66	127	# coins
+main	385	3	3	0	8	127	# shark
+main	7060	2	2	0	8	127	# potato_tuna+sweetcorn
+main	245	5	10	1	8	127	# wine_of_zamorak
+main	145	1	1	0	2	127	# 3dose2attack
+main	157	1	1	0	2	127	# 3dose2strength
+tertiary	26362	1	1	0	1	20	# nex_frozen_key_zamorak

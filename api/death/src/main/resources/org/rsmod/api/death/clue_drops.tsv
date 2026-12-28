@@ -382,3 +382,9 @@ clue	hard	2216	1	128	# Sergeant Strongstack
 clue	hard	2217	1	128	# Sergeant Steelwill
 clue	hard	2218	1	128	# Sergeant Grimspike
 clue	elite	2215	1	250	# General Graardor
+# K'ril Tsutsaroth and his bodyguards: the clue tool's rows for them, on drop_tables.tsv with their tables and the cached
+# DropsLineClue buckets (game-work/drops-gwd-kril-20261228/RECIPE.md).
+clue	hard	3132	1	128	# Balfrug Kreeyath
+clue	hard	3131	1	128	# Zakl'n Gritch
+clue	hard	3130	1	128	# Tstanon Karlak
+clue	elite	3129	1	250	# K'ril Tsutsaroth

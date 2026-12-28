@@ -19,6 +19,5 @@ Current effect vocabulary: burrow, teleport, charge, aoe_tiles, heal, summon, st
 | Dagannoth Kings (Rex/Prime/Supreme) | A **multi-boss arena**: three mains with their own respawns in one lair. Per-boss style immunity: Rex takes only magic, Prime only ranged, Supreme only melee (`style_immunity`). Waterbirth entry is world content (a transport). |
 | Commander Zilyana | `aoe_room` magic and bodyguards. She moves fast but always reaches the target, so movement needs nothing new. |
 | Kree'arra | `aoe_room` ranged + magic, a knockback effect (`knockback`: generalise Obor's hook), and a flying rule (melee only with halberds/reach). Bodyguards. |
-| K'ril Tsutsaroth | Prayer-piercing smash: `pierce`, plus prayer drained by half via `stat_drain` (prayer). Poison 16 (a `poison` effect param). `aoe_room` magic and bodyguards. |
 
 **Shared new pieces:** `aoe_room`, bodyguards (multi-npc arenas), `transform` phases, `venom`, `style_immunity`, `knockback`, `prayer_disable`. No instancing: per Ryan, no private instances, so these use static arenas that reset, like Brutus. No per-entry costs (keys, kill-count doors, anything consumed or re-earned each visit); one-time unlocks stay as `[arena] requires` quest/skill gates (Vorkath: Dragon Slayer II; Brutus: Ides of Milk).

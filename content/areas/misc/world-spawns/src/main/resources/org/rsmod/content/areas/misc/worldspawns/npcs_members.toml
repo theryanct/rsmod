@@ -54644,3 +54644,18 @@ coords = '2_44_83_56_40'
 [[spawn]]
 npc = 'godwars_sergeant_goblin3'
 coords = '2_44_83_52_50'
+
+# K'ril Tsutsaroth and his bodyguards in his God Wars chamber (each one's Wiki LocLine pin, level 2;
+# specs/kril_tsutsaroth.toml). By hand: wiki_npcs_to_toml.py keeps their titles out (EXCLUDE_TITLES).
+[[spawn]]
+npc = 'godwars_zamorak_avatar'
+coords = '2_45_83_45_10'
+[[spawn]]
+npc = 'godwars_ancient_greater_demon'
+coords = '2_45_83_52_16'
+[[spawn]]
+npc = 'godwars_ancient_lesser_demon'
+coords = '2_45_83_39_15'
+[[spawn]]
+npc = 'godwars_ancient_black_demon'
+coords = '2_45_83_41_7'
