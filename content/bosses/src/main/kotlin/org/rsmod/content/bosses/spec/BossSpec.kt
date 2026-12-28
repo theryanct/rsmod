@@ -422,6 +422,10 @@ public object BossSpecFiles {
             "arzinian_avatar_ranging",
             "arzinian_avatar_magic",
             "melzar_the_mad",
+            "koschei_1",
+            "koschei_2",
+            "koschei_3",
+            "koschei_4",
         )
 }
 
