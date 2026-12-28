@@ -2641,7 +2641,10 @@ main	373	5	5	1	1	64	# swordfish
 sharedref	gem	1	64
 tertiary	11941	1	1	0	1	4	# looting_bag
 
-table	8612,8613	# Drake
+# Hand-built (wiki_drops_to_tsv.py HAND_BUILT): the generated Drake table plus the Wiki's ===Herbs=== section
+# (rsmod-backlog#1631), "a 6/93 chance to get herbs", each herb 6/93 x its weight of 32 (avantoe, kwuarm 5;
+# ranarr, snapdragon, cadantine, dwarf weed 4; lantadyme, torstol 3) = weight/496, 1-3, unnoted.
+table	8612,8613	# Drake / Standard
 always	22783	1	1	0	# drake_bones
 main	22960	1	1	0	1	2560	# drake_tooth
 main	22957	1	1	0	1	2560	# drake_claw
@@ -2658,6 +2661,14 @@ main	563	25	50	0	10	93	# lawrune
 main	560	20	40	0	10	93	# deathrune
 main	892	35	65	0	10	93	# rune_arrow
 sharedref	herb	10	93
+main	211	1	3	0	5	496	# unidentified_avantoe
+main	213	1	3	0	5	496	# unidentified_kwuarm
+main	207	1	3	0	4	496	# unidentified_ranarr
+main	3051	1	3	0	4	496	# unidentified_snapdragon
+main	215	1	3	0	4	496	# unidentified_cadantine
+main	217	1	3	0	4	496	# unidentified_dwarf_weed
+main	2485	1	3	0	3	496	# unidentified_lantadyme
+main	219	1	3	0	3	496	# unidentified_torstol
 sharedref	rareseed	1	93
 main	383	4	6	1	1	62	# raw_shark
 main	30900	8	12	0	1	62	# shark_lure
