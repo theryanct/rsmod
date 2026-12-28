@@ -42,4 +42,8 @@ dependencies {
     integrationImplementation(projects.api.diaries)
     integrationImplementation(projects.api.npc)
     integrationImplementation(projects.api.hitPlugin)
+    // NpcOwnersCombatTest: the npc registry and the game messages it reads.
+    integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.api.spells)
+    integrationImplementation(libs.rsprot.api)
 }

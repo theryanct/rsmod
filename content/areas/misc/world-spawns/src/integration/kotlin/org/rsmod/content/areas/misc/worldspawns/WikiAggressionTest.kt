@@ -16,6 +16,7 @@ import org.rsmod.api.config.refs.huntmodes
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.hit.plugin.hit_queues
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.stat.hitpoints
@@ -104,6 +105,28 @@ class WikiAggressionTest {
             assertEquals(null, npc.interaction, "targeted a player with monster aggression off")
             player.setFeature(Feature.MonsterAggression, true)
             restoreWander()
+        }
+
+    @Test
+    fun GameTestState.`a wolf someone else owns leaves the player alone, its owner it hunts`() =
+        runInjectedGameTest(NoDeps::class, CombatTestModule, *COMBAT_SCRIPTS) { _ ->
+            val wolf = aggressiveType("wolf")
+            // On the tile the level case uses (2478, 3274), not 2465, 3272 (manager, 12-28, on r65).
+            val npc = huntSetup(wolf, CoordGrid(2478, 3274), distance = 5, playerLevel = 40)
+            // NpcOwners (the Warriors' Guild armour): owned by a player out of its hunt range.
+            val owner = registerPlayer(CoordGrid(2478, 3274).translate(0, 40))
+            NpcOwners.claim(npc, owner, "Not yours.")
+            try {
+                advance(ticks = HUNT_TICKS)
+                assertTrue(hits.isEmpty(), "hit a player who doesn't own it: $hits")
+                assertEquals(null, npc.interaction, "targeted a player who doesn't own it")
+                // Owned by the player in reach: hunted as any wolf.
+                NpcOwners.claim(npc, player, "Not yours.")
+                assertHitLands(npc)
+            } finally {
+                NpcOwners.release(npc)
+                restoreWander()
+            }
         }
 
     @Test

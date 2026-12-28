@@ -371,6 +371,26 @@ constructor(
     }
 
     /**
+     * A server crash and the next login: [player]'s state as last saved (taken now, mid-whatever)
+     * is loaded as a fresh login, and NO logout event runs (`onPlayerLogout` handlers are skipped,
+     * as a crash skips them). [beforeLogin] runs between the save and the load: the world the
+     * crash took down (despawn the npcs and floor objs it held). Same slot and uuid; when [player]
+     * is the main [player], later calls to [player] / [client] return the loaded one.
+     */
+    public fun crashLogin(player: Player = this.player, beforeLogin: () -> Unit = {}): Player {
+        val slot = player.slotId
+        val uuid = player.uuid
+        characterDatabase.save(player)
+        unregisterPlayer(player)
+        beforeLogin()
+        val loaded = characterDatabase.load()
+        invMapInit.init(loaded)
+        registerPlayer(loaded.coords, loaded, slot, CaptureClient(), uuid)
+        if (mainPlayer === player) mainPlayer = loaded
+        return loaded
+    }
+
+    /**
      * Replaces the main [player] with [loginName] loaded from [copy] (a copied game.db, see
      * [TestCharacterDatabase.loadMirror]), registered as a login does (the tail of [relog]).
      */

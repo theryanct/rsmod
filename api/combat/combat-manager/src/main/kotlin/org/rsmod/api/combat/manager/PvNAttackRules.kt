@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.varns
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.isValidTarget
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.npc.vars.intVarn
 import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -64,9 +65,19 @@ public object PvNAttackRules {
         return true
     }
 
-    /** [npc] can be attacked at all by this player: a valid target, an Attack op, and its Slayer level. */
+    /**
+     * [npc] can be attacked at all by this player: a valid target, not another player's (NpcOwners), an Attack op,
+     * and its Slayer level.
+     */
     public fun ProtectedAccess.npcAllows(npc: Npc): Boolean {
         if (!npc.isValidTarget()) {
+            return false
+        }
+
+        // A player-made foe only its maker may fight (opt-in: NpcOwners, e.g. the Warriors' Guild armour).
+        val refusal = NpcOwners.refusalFor(npc, player)
+        if (refusal != null) {
+            mes(refusal)
             return false
         }
 
