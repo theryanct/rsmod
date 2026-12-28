@@ -1,7 +1,10 @@
 package org.rsmod.content.quests.fremenniktrials
 
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.queueDeath
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
@@ -134,8 +137,10 @@ internal class FtManni(private val ft: FtContext) {
         invDel(inv, FtObjs.lit_strange_object)
         mes("The strange object you lit earlier explodes in your inventory!")
         mes("Ow!")
-        // Wiki: the player loses 4% of their hitpoints, minimum 2.
+        // Wiki: the player loses 4% of their hitpoints, minimum 2. Wiki "Lit strange object": "This can kill
+        // the player." A stat drain is no hit, so the death is queued here, not a regen minute later.
         statSub(stats.hitpoints, constant = 2, percent = 4)
+        if (player.hitpoints <= 0 && queues.death !in player.queueList) player.queueDeath()
     }
 
     private suspend fun ProtectedAccess.putInPipe() {
