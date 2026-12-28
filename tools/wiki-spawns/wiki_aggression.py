@@ -66,7 +66,12 @@ def fields(body):
 
 
 def style_of(text):
-    s = text.lower()
+    # A typed melee ("Ranged melee") listed beside its plain style ("Ranged") is that attacker's up-close hit of the
+    # same type, so it is left out (Drake: rsmod-backlog#1631, as tools/combat/npc_attacks_to_tsv.py).
+    styles = [re.sub(r"[\[\]]", "", p).strip().lower() for p in text.split(",")]
+    plain = set(styles)
+    kept = [p for p in styles if not ((m := re.match(r"^(ranged|magic)(al)? melee$", p)) and m.group(1) in plain)]
+    s = " ".join(kept)
     melee = re.search(r"melee|stab|slash|crush", s)
     return "melee" if melee or not re.search(r"ranged|magic|range", s) else "ranged"
 

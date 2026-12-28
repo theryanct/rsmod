@@ -36085,6 +36085,8 @@ npc = 'drake'
 examine = 'A dragon-like creature with no wings.'
 death_anim = 8277
 slayer_req = 84
+# Wiki Drake infobox: respawn = 20 (rsmod-backlog#1631).
+respawn_rate = 20
 attack_anim = 8275
 defend_anim = 8274
 
@@ -36098,6 +36100,8 @@ npc = 'sulphur_lizard'
 examine = 'A cold-blooded creature, partial to warmth.'
 death_anim = 8284
 slayer_req = 44
+# Wiki Sulphur Lizard infobox: respawn = 25 (rsmod-backlog#1631).
+respawn_rate = 25
 attack_anim = 8283
 defend_anim = 8282
 

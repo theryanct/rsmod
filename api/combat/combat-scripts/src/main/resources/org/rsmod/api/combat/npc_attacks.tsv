@@ -88,6 +88,8 @@ attack	dov_armoured_zombie_varrock_ranged_4	ranged	8	4
 attack	dov_armoured_zombie_varrock_ranged_4_huntplayer	ranged	8	4
 attack	dov_armoured_zombie_varrock_ranged_5	ranged	8	4
 attack	dov_armoured_zombie_varrock_ranged_5_huntplayer	ranged	8	4
+attack	drake	ranged	15	4
+attack	drake_death	ranged	15	4
 attack	dream_robert_combat	ranged	34	4
 attack	ds2_golem_magic	magic	16	5
 attack	ds2_golem_ranged	ranged	16	5
