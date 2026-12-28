@@ -6,10 +6,7 @@ import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
-import org.junit.jupiter.api.MethodOrderer
-import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.TestMethodOrder
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
@@ -69,9 +66,6 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   attacks him he throws only ranged and magic; with nobody attacking he swipes.
  */
 @Execution(ExecutionMode.SAME_THREAD)
-// The swipe test first, as it ran before the whip and kill tests came (focused 52386206269 green); after them it saw
-// no attack at all (52392387943), so something of an earlier test world outlives it: rsmod-backlog, not this item.
-@TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class KreearraFightTest {
     class Deps
     @Inject
@@ -194,7 +188,6 @@ class KreearraFightTest {
      * target is whoever he holds (his own aggression may have picked another of the three), so it isn't named.
      */
     @Test
-    @Order(1)
     fun GameTestState.`he swipes only while nobody attacks him`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = chamber(deps, world = true)
@@ -204,35 +197,35 @@ class KreearraFightTest {
             val everyone = listOf(player) + others
             player.worn[Wearpos.RightHand.slot] = InvObj(objTypes.values.first { it.internalName == "dragon_halberd" })
             for (p in everyone) p.setVarp(varps.option_nodef, 1)
-            val heard = Heard()
-            listening(heard) {
-                // Targeted: she attacks him the whole time, from one click: his throws push her but never end it.
-                player.opNpc2(boss)
-                fight(boss, everyone, PHASE_TICKS) { tick ->
-                    check(attacking(boss)) { "tick $tick: she no longer attacks him (${player.interaction}), at ${player.coords}" }
-                }
-                val targeted = heard.all()
-                check(targeted.isNotEmpty()) { "he threw nothing while she attacked him" }
-                check(HitType.Melee !in targeted) { "he swiped while she attacked him: $targeted" }
-                for (p in everyone) check(heard.of(p).isNotEmpty()) { "${p.coords} was never hit while she attacked" }
-                // Untargeted: she stops. Tornadoes already thrown still land in the next [LANDING] ticks.
-                player.clearInteraction()
-                fight(boss, everyone, LANDING) {}
-                heard.clear()
-                fight(boss, everyone, PHASE_TICKS) {}
-                val untargeted = heard.all()
-                check(HitType.Melee in untargeted) { "no swipe with nobody attacking: $untargeted; he is at ${boss.coords}" }
-                check(untargeted.all { it == HitType.Melee }) { "a tornado with nobody attacking: $untargeted" }
-                // Targeted again.
-                player.opNpc2(boss)
-                fight(boss, everyone, LANDING) {}
-                heard.clear()
-                fight(boss, everyone, PHASE_TICKS) { tick ->
-                    check(attacking(boss)) { "tick $tick: she no longer attacks him (${player.interaction}), at ${player.coords}" }
-                }
-                val again = heard.all()
-                check(again.isNotEmpty() && HitType.Melee !in again) { "attacked again: $again" }
+            swipesOnlyUntargeted(boss, everyone)
+        }
+
+
+    /**
+     * The same as [he swipes only while nobody attacks him], after a kill: three players with halberds kill him, he
+     * respawns on his pin (infobox 150), and then the same three phases run on the respawned boss in the same world.
+     * After the whip and kill cases, the swipe case once saw no attack at all (focused 52392387943), and in r5 it was
+     * green when it ran first (52386206269). This case tells a live respawn fault (a player meets it after every kill)
+     * from something an earlier test world leaves behind.
+     */
+    @Test
+    fun GameTestState.`after a kill and his respawn he still swipes while nobody attacks him`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = chamber(deps, world = true)
+            val others = listOf(EAST_OPEN, NORTH_OPEN).map { at -> registerPlayer(at).also { ready(it, at) } }
+            val everyone = listOf(player) + others
+            for (p in everyone) p.worn[Wearpos.RightHand.slot] = InvObj(objTypes.values.first { it.internalName == "dragon_halberd" })
+            advance(ticks = CLOCK_WARMUP)
+            println("KREEARRA-respawn " + with(GodWarsKills) { killOnce(deps.objRepo, boss, everyone, 1, SPAWN, ROOM_X, ROOM_Z, "big_bones", RESPAWN) })
+            // As the swipe case: back on their tiles, only she has a halberd, nobody fights back.
+            for ((p, at) in everyone.zip(listOf(SOUTH_OPEN, EAST_OPEN, NORTH_OPEN))) {
+                p.clearInteraction()
+                ready(p, at)
+                if (p !== player) p.worn[Wearpos.RightHand.slot] = null
             }
+            for (p in everyone) p.setVarp(varps.option_nodef, 1)
+            advance(ticks = 1)
+            swipesOnlyUntargeted(boss, everyone)
         }
 
     /**
@@ -276,6 +269,39 @@ class KreearraFightTest {
         checkNotNull(BossSpecLoader::class.java.getResourceAsStream("/org/rsmod/content/bosses/specs/$KEY.toml")) { "no $KEY.toml" }
             .use { it.reader().readText() }
             .replace("\r\n", "\n")
+
+    /** Her attack (tornadoes only), her stop (only his swipe), her attack again (tornadoes only), as the swipe case. */
+    private fun GameTestScope.swipesOnlyUntargeted(boss: Npc, everyone: List<Player>) {
+        val heard = Heard()
+        listening(heard) {
+            // Targeted: she attacks him the whole time, from one click: his throws push her but never end it.
+            player.opNpc2(boss)
+            fight(boss, everyone, PHASE_TICKS) { tick ->
+                check(attacking(boss)) { "tick $tick: she no longer attacks him (${player.interaction}), at ${player.coords}" }
+            }
+            val targeted = heard.all()
+            check(targeted.isNotEmpty()) { "he threw nothing while she attacked him" }
+            check(HitType.Melee !in targeted) { "he swiped while she attacked him: $targeted" }
+            for (p in everyone) check(heard.of(p).isNotEmpty()) { "${p.coords} was never hit while she attacked" }
+            // Untargeted: she stops. Tornadoes already thrown still land in the next [LANDING] ticks.
+            player.clearInteraction()
+            fight(boss, everyone, LANDING) {}
+            heard.clear()
+            fight(boss, everyone, PHASE_TICKS) {}
+            val untargeted = heard.all()
+            check(HitType.Melee in untargeted) { "no swipe with nobody attacking: $untargeted; he is at ${boss.coords}" }
+            check(untargeted.all { it == HitType.Melee }) { "a tornado with nobody attacking: $untargeted" }
+            // Targeted again.
+            player.opNpc2(boss)
+            fight(boss, everyone, LANDING) {}
+            heard.clear()
+            fight(boss, everyone, PHASE_TICKS) { tick ->
+                check(attacking(boss)) { "tick $tick: she no longer attacks him (${player.interaction}), at ${player.coords}" }
+            }
+            val again = heard.all()
+            check(again.isNotEmpty() && HitType.Melee !in again) { "attacked again: $again" }
+        }
+    }
 
     /** The player's interaction is still her attack on [boss] (nothing clicked it again). */
     private fun GameTestScope.attacking(boss: Npc): Boolean = (player.interaction as? InteractionNpc)?.target === boss
