@@ -24,9 +24,7 @@ ALLOW = {
 }
 # One world spawn each that is a known bug: (npc, coords) -> its issue. Only that one copy is let through, and a row
 # that no longer excuses anything is an error, so it goes when the bug does.
-KNOWN = {
-    ("garden_trolley", "0_46_52_21_54"): "rsmod-backlog #1266",
-}
+KNOWN = {}
 
 
 def world_spawned():
