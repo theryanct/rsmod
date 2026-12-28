@@ -66,9 +66,22 @@ constructor(
         val count = minOf(countDialog(), graniteMakeable())
         // Checked again after the prompt: the stacks can change while it is open.
         if (count <= 0 || graniteMakeable() < count) return
+        // The granite stack needs a slot unless it's already there or a used-up stack frees one;
+        // checked before anything is taken, so nothing is lost on a full inventory.
+        val freesSlot =
+            count == invTotal(inv, CannonballObjs.cannonball) || count == invTotal(inv, CannonballObjs.granite_dust)
+        if (invTotal(inv, CannonballObjs.granite_cannonball) == 0 && !freesSlot && inv.freeSpace() == 0) {
+            mes("You don't have enough inventory space.") // Authored (not Wiki).
+            return
+        }
         invDel(inv, CannonballObjs.cannonball, count)
         invDel(inv, CannonballObjs.granite_dust, count)
-        invAdd(inv, CannonballObjs.granite_cannonball, count)
+        if (invAdd(inv, CannonballObjs.granite_cannonball, count).failure) {
+            // Not expected after the check above; put both back rather than lose them.
+            invAdd(inv, CannonballObjs.cannonball, count)
+            invAdd(inv, CannonballObjs.granite_dust, count)
+            return
+        }
         // Wiki "Granite cannonball" (the "Granite dust" page words it "to your cannonballs.").
         mes("You apply a thick coating of granite dust to your steel cannonballs.")
     }
