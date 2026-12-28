@@ -236,8 +236,9 @@ class KreearraFightTest {
         for (tick in 0 until ticks) {
             for (p in everyone) p.setCurrentLevel(stats.hitpoints, PLAYER_HP)
             boss.hitpoints = boss.baseHitpointsLvl
-            each(tick)
             advance(ticks = 1)
+            // After the tick: a click made before the first one is only taken in by it (focused 52382779477, tick 0).
+            each(tick)
         }
     }
 

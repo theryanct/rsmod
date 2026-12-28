@@ -39,10 +39,12 @@ class GodWarsChamberLogoutTest {
             val leaving = player
             deps.injector.getInstance(PlayerLogoutProcessor::class.java).process(leaving)
             check(leaving.coords == SAFE_LOGOUT) { "the logout saved them at ${leaving.coords}, not outside the door" }
-            advance()
-            deps.registry.del(leaving)
+            // The reset runs in the logout itself (BossArena's onPlayerLogout): read before the next tick, in which he
+            // roams his room again (Wiki: he "roams around a rectangular room"; focused 52382779477 saw him one step on).
             check(general.hitpoints == general.baseHitpointsLvl) { "not reset after the last player's logout: hp=${general.hitpoints}" }
             check(general.coords == SPAWN) { "not back on his spawn: ${general.coords}" }
+            advance()
+            deps.registry.del(leaving)
         }
 
     private companion object {

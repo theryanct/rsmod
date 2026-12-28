@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -24,7 +25,9 @@ import org.rsmod.map.CoordGrid
 class GodWarsChamberResetTest {
     @Test
     fun GameTestState.`graardor's chamber resets when the last player is out, not before`() =
-        runGameTest(GodWarsDungeon::class, BossArenaScript::class, PlayerDeathScript::class) {
+        // PlayerHitScript: the queued 200 below lands only through it (hit_queues.standard); without it the other
+        // never died and stayed inside (focused 52382779477).
+        runGameTest(GodWarsDungeon::class, BossArenaScript::class, PlayerDeathScript::class, PlayerHitScript::class) {
             val door = setUp()
             val general = npc("godwars_bandos_avatar", SPAWN.translate(2, 0))
             val sergeants = SERGEANTS.map { (name, at) -> npc(name, at) }

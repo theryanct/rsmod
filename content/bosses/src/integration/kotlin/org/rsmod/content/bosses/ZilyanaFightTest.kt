@@ -143,6 +143,7 @@ class ZilyanaFightTest {
         }
         check(boss.hitpoints <= 0) { "kill $kill: the fight ended with her alive (${boss.hitpoints})" }
         advanceUntil({ !boss.isVisible }, timeoutTicks = DEATH_TICKS) { "kill $kill: her death didn't end" }
+        if (bones(deps) <= before) println(with(GodWarsDropProbe) { report(deps.objRepo, boss, SPAWN) })
         check(bones(deps) > before) { "kill $kill: no new bones in her chamber (${bones(deps)}, $before before)" }
         var gone = 0
         while (!boss.isVisible) {
@@ -267,6 +268,7 @@ class ZilyanaFightTest {
                 BossToolkitScript::class,
                 BossSpecEngineScript::class,
                 BossArenaScript::class,
+                GodWarsDropProbe::class,
             )
     }
 }

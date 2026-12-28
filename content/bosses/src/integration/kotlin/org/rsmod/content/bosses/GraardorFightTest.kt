@@ -98,6 +98,7 @@ class GraardorFightTest {
         check(boss.hitpoints <= 0) { "kill $kill: the fight ended with him alive (${boss.hitpoints})" }
         // A world npc's death hides him until his respawn (NpcRepository.despawn); he keeps his slot.
         advanceUntil({ !boss.isVisible }, timeoutTicks = DEATH_TICKS) { "kill $kill: his death didn't end" }
+        if (bones(deps) <= before) println(with(GodWarsDropProbe) { report(deps.objRepo, boss, SPAWN) })
         check(bones(deps) > before) { "kill $kill: no new big bones in his room (${bones(deps)}, $before before)" }
         var gone = 0
         while (!boss.isVisible) {
@@ -209,6 +210,7 @@ class GraardorFightTest {
                 BossToolkitScript::class,
                 BossSpecEngineScript::class,
                 BossArenaScript::class,
+                GodWarsDropProbe::class,
             )
     }
 }
