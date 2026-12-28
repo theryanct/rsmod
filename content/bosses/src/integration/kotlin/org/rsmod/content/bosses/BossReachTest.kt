@@ -43,8 +43,6 @@ class BossReachTest {
         /** Live bosses' attacks that have no reach today, by spec key and attack name: their own item, rsmod-backlog#1626. */
         val OPEN: Map<String, List<String>> =
             mapOf(
-                "skotizo" to listOf("magic"),
-                "tormented_demon" to listOf("fireball", "ribs", "bomb"),
                 "phantom_muspah" to
                     listOf("ranged", "magic", "shielded_ranged", "shielded_magic", "final_ranged", "final_magic"),
             )
