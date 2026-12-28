@@ -223,7 +223,7 @@ constructor(
             }
 
         val hitAmmoObj = if (usingThrown) null else quiverType
-        val hit = manager.queueRangedHit(player, npc, hitAmmoObj, damage, clientDelay, serverDelay)
+        val hit = bolts.queueShot(player, npc, hitAmmoObj, damage, clientDelay, serverDelay)
         manager.giveCombatXp(player, npc, attack, hit.damage)
 
         if (usingThrown && player.righthand == null) {

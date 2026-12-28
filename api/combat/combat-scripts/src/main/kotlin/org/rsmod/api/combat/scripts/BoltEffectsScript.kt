@@ -27,6 +27,6 @@ constructor(private val bolts: BoltEffects, private val players: PlayerList) : P
     private fun landed(target: PathingEntity, hit: Hit, dealt: Int) {
         if (!hit.isFromPlayer) return
         val source = hit.resolvePlayerSource(players) ?: return
-        bolts.landed(source, target, dealt)
+        bolts.landed(source, target, hit, dealt)
     }
 }

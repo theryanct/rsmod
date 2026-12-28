@@ -26,6 +26,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.spot.SpotanimType
@@ -55,13 +56,16 @@ import org.rsmod.game.type.spot.SpotanimType
  * - Sapphire (Clear Mind): only on a successful hit; npcs 25%, players 5%. Npcs: the attacker restores 1/8 of 1/10 of
  *   the npc's current Ranged level in Prayer points. Players: the target loses the attacker's current Ranged level / 20
  *   in Prayer points, at most the Hitpoints the target has left once the hit has landed; the attacker gains half.
- * - Emerald (Magical Poison): only on a successful hit; 55% (players 54%); poisons at 5. On npcs the poison is
+ * - Emerald (Magical Poison): only on a successful hit that deals damage; 55% (players 54%); poisons at 5. On npcs the poison is
  *   [NpcPoisonEvents.Inflict], applied by the weapon poison script (generic-poison) through its immunity; on players
  *   [applyPoison], which an antipoison's immunity blocks.
  * - Jade (Earth's Fury) has no effect: the Wiki "Stun (status)" calls it "a passive effect in PvP combat", and the
  *   player knockdown waits for its Agility roll (backlog).
  * The Kandarin Hard diary adds 10% to each chance ([BoltEffectRules.chance]); the Emerald page's "55% to 61.5%" is
  * taken as 60.5% (10% more).
+ *
+ * The effects that act as the hit lands are tied to the shot's own [Hit] ([queueShot]), not to a tick: a player target
+ * processed after the shooter in the same tick takes the hit a tick before the shot's delay (rsmod-backlog#1453 review).
  *
  * Unsourced: the effect's graphic plays when the bolt lands; the ruby's cost is taken as the bolt is fired; Sapphire's
  * gain is half the drain worked out, even when the target has fewer Prayer points to lose.
@@ -76,10 +80,35 @@ constructor(
     private val random: GameRandom,
     private val eventBus: EventBus,
 ) {
-    /** Effects that act as their hit lands (onyx, sapphire, emerald, topaz), whose hit hasn't landed yet. */
+    /**
+     * Effects that act as their hit lands (onyx, sapphire, emerald, topaz), whose hit hasn't landed yet; [Pending.hit] is
+     * the shot's own hit once [queueShot] has queued it.
+     */
     private val pending = ArrayList<Pending>()
 
-    private class Pending(val effect: BoltEffect, val player: Player, val target: PathingEntity, val landsAt: Int)
+    private class Pending(val effect: BoltEffect, val player: Player, val target: PathingEntity, val landsAt: Int) {
+        var hit: Hit? = null
+    }
+
+    /**
+     * Queues the shot's hit ([PlayerAttackManager.queueRangedHit]) and ties the effect [rollDamage] left for it to this
+     * hit, so it acts when this hit lands, whatever tick that is.
+     */
+    public fun queueShot(
+        player: Player,
+        target: PathingEntity,
+        ammo: ObjType?,
+        damage: Int,
+        clientDelay: Int,
+        serverDelay: Int,
+    ): Hit {
+        val hit = manager.queueRangedHit(player, target, ammo, damage, clientDelay, serverDelay)
+        val landsAt = player.currentMapClock + serverDelay
+        pending
+            .lastOrNull { it.player === player && it.target === target && it.hit == null && it.landsAt == landsAt }
+            ?.hit = hit
+        return hit
+    }
 
     /**
      * The damage of [player]'s shot at [target] with [bolt] in the quiver, its bolt effect rolled in. Any other ammo
@@ -172,15 +201,19 @@ constructor(
     }
 
     /**
-     * A hit from [source] has landed on [target], taking [dealt] hitpoints: an effect due by now acts (onyx heals
-     * [BoltEffectRules.onyxHeal] of it). A hit of the same shooter landing earlier (an older bolt) leaves the effect for
-     * its own hit.
+     * [hit] from [source] has landed on [target], taking [dealt] hitpoints: the effect tied to this hit acts (onyx heals
+     * [BoltEffectRules.onyxHeal] of it). An npc's processor copies a hit it cuts to the npc's last hitpoints (only the
+     * damage changes): for an npc the oldest waiting shot whose hit is that copy is taken.
      */
-    public fun landed(source: Player, target: PathingEntity, dealt: Int) {
+    public fun landed(source: Player, target: PathingEntity, hit: Hit, dealt: Int) {
         if (pending.isEmpty()) return
         val now = source.currentMapClock
         pending.removeAll { now - it.landsAt > STALE_TICKS }
-        val due = pending.firstOrNull { it.player === source && it.target === target && it.landsAt <= now } ?: return
+        val mine = pending.filter { it.player === source && it.target === target }
+        val due =
+            mine.firstOrNull { it.hit === hit }
+                ?: mine.takeIf { target is Npc }?.firstOrNull { it.hit?.let { own -> cutCopy(own, hit) } == true }
+                ?: return
         pending.remove(due)
         when (due.effect) {
             BoltEffect.Onyx -> {
@@ -189,14 +222,19 @@ constructor(
             }
             BoltEffect.Sapphire -> clearMind(source, target)
             BoltEffect.Topaz -> if (target is Player) target.statSub(stats.magic, constant = BoltEffectRules.TOPAZ_DRAIN, percent = 0)
+            // "Count as being poisoned": a poisoned hit poisons only when it deals damage (WeaponPoison.canPoison).
             BoltEffect.Emerald ->
-                when (target) {
+                if (dealt > 0) when (target) {
                     is Npc -> eventBus.publish(NpcPoisonEvents.Inflict(target, BoltEffectRules.EMERALD_POISON, source.uid.packed))
                     is Player -> target.applyPoison(BoltEffectRules.EMERALD_POISON)
                 }
             else -> Unit
         }
     }
+
+    /** [landed] is [own] with only its damage changed (the npc processor's cut to the npc's last hitpoints). */
+    private fun cutCopy(own: Hit, landed: Hit): Boolean =
+        landed.damage < own.damage && landed == own.copy(hitmark = own.hitmark.copy(damage = landed.damage))
 
     /** Clear Mind as the hit lands: [target]'s hitpoints are what it has left. */
     private fun clearMind(source: Player, target: PathingEntity) {

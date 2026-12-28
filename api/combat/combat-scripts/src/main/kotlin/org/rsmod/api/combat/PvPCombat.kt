@@ -245,7 +245,7 @@ constructor(
         val hitAmmoObj = if (usingThrown) null else quiverType
         // Xp follows the queued hit, after protection prayers (see the melee note).
         val hit =
-            manager.queueRangedHit(player, target, hitAmmoObj, damage, clientDelay, serverDelay)
+            bolts.queueShot(player, target, hitAmmoObj, damage, clientDelay, serverDelay)
         manager.giveCombatXp(player, target, attack, hit.damage)
 
         if (usingThrown && player.righthand == null) {

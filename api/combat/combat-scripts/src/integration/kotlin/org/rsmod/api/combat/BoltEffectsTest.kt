@@ -23,12 +23,15 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.freeze.isStunned
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
@@ -43,7 +46,9 @@ import org.rsmod.plugin.scripts.PluginScript
  * - onyx: the heal is a quarter of the damage the landed hit dealt (BoltEffectsScript), not of the roll;
  * - opal and pearl: the bonus on top of the hit, pearl's larger against a fiery npc; jade stuns no npc; sapphire restores
  *   an eightieth of the npc's ranged level in prayer as the hit lands (the pages "Opal bolts (e)", "Pearl bolts (e)",
- *   "Sapphire bolts (e)", "Stun (status)").
+ *   "Sapphire bolts (e)", "Stun (status)");
+ * - against a player, topaz's drain acts on its own hit whichever of the two players the tick processes first (the
+ *   review of 7938eac1c: a target processed after the shooter takes the hit a tick early).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BoltEffectsTest {
@@ -122,7 +127,7 @@ class BoltEffectsTest {
             val rolled = shoot(deps, npc, ONYX)
             check(rolled >= 8) { "rolled $rolled: too low to tell the roll's quarter from the dealt one's" }
             assertEquals(50, player.hitpoints, "no heal before the hit lands")
-            deps.attacks.queueRangedHit(player, npc, obj(ONYX), rolled, clientDelay = 0, hitDelay = 1)
+            deps.bolts.queueShot(player, npc, obj(ONYX), rolled, clientDelay = 0, serverDelay = 1)
             advance(ticks = 3)
             assertEquals(0, npc.hitpoints, "the hit dealt the npc's last 4")
             assertEquals(51, player.hitpoints, "a quarter of the 4 dealt (the roll's quarter would be ${rolled / 4})")
@@ -178,10 +183,66 @@ class BoltEffectsTest {
             random.next = 0 // under 250 in 1000: the effect
             val rolled = shoot(deps, npc, SAPPHIRE)
             assertEquals(10, player.prayerLvl, "nothing before the hit lands")
-            deps.attacks.queueRangedHit(player, npc, obj(SAPPHIRE), rolled, clientDelay = 0, hitDelay = 1)
+            deps.bolts.queueShot(player, npc, obj(SAPPHIRE), rolled, clientDelay = 0, serverDelay = 1)
             advance(ticks = 3)
             assertEquals(12, player.prayerLvl, "160 / 10 / 8 = 2")
         }
+
+    @Test
+    fun GameTestState.`a topaz proc drains the target player's magic with its own hit when the target is processed after the shooter`() =
+        runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps ->
+            // A hit queued between ticks is counted down in the next tick: as when the target is processed after the
+            // shooter, it lands a tick before the shot's delay.
+            topazOnPlayer(deps, targetFirst = false)
+        }
+
+    @Test
+    fun GameTestState.`a topaz proc drains the target player's magic with its own hit when the target is processed first`() =
+        runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps -> topazOnPlayer(deps, targetFirst = true) }
+
+    /**
+     * A topaz proc on a second player: Magic 99 -> 98 when this shot's hit lands, not before, and not again on the next
+     * (plain) shot's hit. [targetFirst]: the target's queues already counted this tick, as when the tick processes the
+     * target before the shooter (the new hit's first count is the next tick).
+     */
+    private fun GameTestScope.topazOnPlayer(deps: Deps, targetFirst: Boolean) {
+        setUp(playerHp = 99)
+        val target = registerPlayer(SPOT.translate(0, 2))
+        target.setBaseLevel(stats.hitpoints, 99)
+        target.setCurrentLevel(stats.hitpoints, 99)
+        target.setBaseLevel(stats.magic, 99)
+        target.setCurrentLevel(stats.magic, 99)
+        advance(ticks = 1)
+        random.next = 0 // under 40 in 1000: the effect (rolled whether or not the shot hits)
+        val shot = shootAt(deps, target, TOPAZ, serverDelay = 2)
+        if (targetFirst) {
+            val queues = checkNotNull(target.queueList.iterator()) { "the hit wasn't queued" }
+            while (queues.hasNext()) queues.next().processedCycle = target.currentMapClock
+            queues.cleanUp()
+        }
+        var landedAt = -1
+        eventBus.subscribeUnbound(org.rsmod.api.player.events.PlayerHitEvents.AnyImpact::class.java) {
+            if (hit === shot) landedAt = player.currentMapClock
+        }
+        val shotAt = player.currentMapClock
+        repeat(4) {
+            if (landedAt == -1) assertEquals(99, target.magicLvl, "drained before the hit landed (tick ${it + 1})")
+            advance(ticks = 1)
+        }
+        check(landedAt != -1) { "the hit never landed" }
+        val early = if (targetFirst) 0 else 1
+        assertEquals(shotAt + 2 - early, landedAt, "the landing tick this order gives")
+        assertEquals(98, target.magicLvl, "drained by 1 with its own hit")
+        random.next = 999 // no effect
+        shootAt(deps, target, TOPAZ, serverDelay = 2)
+        advance(ticks = 4)
+        assertEquals(98, target.magicLvl, "not drained again by the next shot")
+    }
+
+    private fun GameTestScope.shootAt(deps: Deps, target: PathingEntity, bolt: String, serverDelay: Int): org.rsmod.game.hit.Hit {
+        val damage = shootAny(deps, target, bolt, serverDelay)
+        return deps.bolts.queueShot(player, target, obj(bolt), damage, clientDelay = 0, serverDelay = serverDelay)
+    }
 
     /** The max hit with [bolt], its effect not rolled: a sure hit at the max ([PlayerAccuracyOverrides]). */
     private fun GameTestScope.maxHit(deps: Deps, npc: Npc, bolt: String): Int {
@@ -202,10 +263,12 @@ class BoltEffectsTest {
         return spawnNpc(SPOT, npcTypes.values.first { it.internalName == npcName })
     }
 
-    private fun GameTestScope.shoot(deps: Deps, npc: Npc, bolt: String): Int {
+    private fun GameTestScope.shoot(deps: Deps, npc: Npc, bolt: String): Int = shootAny(deps, npc, bolt, serverDelay = 1)
+
+    private fun GameTestScope.shootAny(deps: Deps, target: PathingEntity, bolt: String, serverDelay: Int): Int {
         val crossbow = obj("xbows_crossbow_runite")
         val attack = CombatAttack.Ranged(InvObj(crossbow), type = null, style = null)
-        return deps.bolts.rollDamage(player, npc, attack, obj(bolt), clientDelay = 0, serverDelay = 1)
+        return deps.bolts.rollDamage(player, target, attack, obj(bolt), clientDelay = 0, serverDelay = serverDelay)
     }
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = objTypes.values.first { it.internalName == name }
@@ -223,8 +286,9 @@ class BoltEffectsTest {
             arrayOf(
                 WeaponAttackStylesScript::class,
                 WeaponAttackTypesScript::class,
-                // Lands the queued hits (onyx, sapphire): without it no hit reaches the npc.
+                // Land the queued hits (onyx, sapphire, topaz): without them no hit reaches its target.
                 NpcHitScript::class,
+                PlayerHitScript::class,
                 BoltEffectsScript::class,
             )
         val SPOT = CoordGrid(0, 50, 50, 20, 20)
@@ -235,5 +299,6 @@ class BoltEffectsTest {
         const val PEARL = "xbows_crossbow_bolts_iron_tipped_pearl_enchanted"
         const val JADE = "xbows_crossbow_bolts_blurite_tipped_jade_enchanted"
         const val SAPPHIRE = "xbows_crossbow_bolts_mithril_tipped_sapphire_enchanted"
+        const val TOPAZ = "xbows_crossbow_bolts_steel_tipped_redtopaz_enchanted"
     }
 }

@@ -14,32 +14,38 @@ import org.rsmod.api.combat.BoltEffectRules
 import org.rsmod.api.combat.BoltEffects
 import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.manager.PlayerAccuracyOverrides
-import org.rsmod.api.combat.manager.PlayerAttackManager
 import org.rsmod.api.combat.scripts.BoltEffectsScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.poison.POISON_HIT_INTERVAL
+import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * rsmod-backlog#1453: an enchanted emerald bolt's Magical Poison on npcs (Wiki "Emerald bolts (e)": "5 poison damage",
- * "75 health points over 7.5 minutes"). BoltEffects publishes the poison when the hit lands and this module's weapon
- * poison script applies it: if nobody listens, the first case fails. A poison-immune npc (the Corporeal Beast,
+ * "75 health points over 7.5 minutes"); only on a hit that deals damage. BoltEffects publishes the poison when the hit lands and this module's weapon
+ * poison script applies it: if nobody listens, the first case fails. The real fight shows it with the game's own
+ * processing: the player's attacks, the npc's queues and the hit's landing, nothing called by hand. A poison-immune npc (the Corporeal Beast,
  * poison_immune_npcs.tsv) gets nothing.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class EmeraldBoltPoisonTest {
-    class Deps @Inject constructor(val bolts: BoltEffects, val attacks: PlayerAttackManager)
+    class Deps @Inject constructor(val bolts: BoltEffects)
 
     @AfterEach
     fun clearOverrides() {
@@ -56,12 +62,46 @@ class EmeraldBoltPoisonTest {
         }
 
     @Test
+    fun GameTestState.`a real fight with emerald bolts poisons the npc at 5`() =
+        runInjectedGameTest(Deps::class, FightModule, *FIGHT_SCRIPTS) { _ ->
+            allocZoneCollision(SPOT)
+            player.placeAt(SPOT.translate(-4, 0))
+            for (stat in listOf(stats.hitpoints, stats.ranged, stats.defence)) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
+            player.worn[Wearpos.RightHand.slot] = InvObj(obj("xbows_crossbow_runite"))
+            player.worn[Wearpos.Quiver.slot] = InvObj(obj(EMERALD), count = 500)
+            advance(ticks = 1)
+            val npc = spawnNpc(SPOT, npcTypes.values.first { it.internalName == "man" })
+            npc.infoProtocol = ObservedNpcInfo
+            npc.baseHitpointsLvl = 1000
+            npc.hitpoints = 1000
+            // Every shot hits; each hit has the 55% roll (no pinned random).
+            PlayerAccuracyOverrides.registerSureHit(OWNER) { _, _ -> true }
+            player.opNpc2(npc)
+            advanceUntil({ WeaponPoison.severityOf(npc) != null }, timeoutTicks = 100) { "never poisoned in 100 ticks" }
+            // Weapon poison can't start at 25 on a ranged hit (its ranged starts are 16 at most): this is the emerald's.
+            assertEquals(BoltEffectRules.EMERALD_POISON * 5, WeaponPoison.severityOf(npc))
+        }
+
+    @Test
     fun GameTestState.`no proc, no poison`() =
         runInjectedGameTest(Deps::class, EmeraldModule, *SCRIPTS) { deps ->
             val npc = setUp("man")
             random.next = 999 // over 550 in 1000
             land(deps, npc, shoot(deps, npc))
             assertNull(WeaponPoison.severityOf(npc))
+        }
+
+    @Test
+    fun GameTestState.`an emerald proc on a hit that deals nothing doesn't poison`() =
+        runInjectedGameTest(Deps::class, EmeraldModule, *SCRIPTS) { deps ->
+            val npc = setUp("man")
+            random.next = 0
+            shoot(deps, npc)
+            land(deps, npc, damage = 0) // as a shield or an immunity cut the hit to 0
+            assertNull(WeaponPoison.severityOf(npc), "poisoned by a hit that dealt 0")
         }
 
     @Test
@@ -102,7 +142,7 @@ class EmeraldBoltPoisonTest {
     }
 
     private fun GameTestScope.land(deps: Deps, npc: Npc, damage: Int) {
-        deps.attacks.queueRangedHit(player, npc, obj(EMERALD), damage, clientDelay = 0, hitDelay = 1)
+        deps.bolts.queueShot(player, npc, obj(EMERALD), damage, clientDelay = 0, serverDelay = 1)
         advance(ticks = 3)
     }
 
@@ -115,7 +155,36 @@ class EmeraldBoltPoisonTest {
         }
     }
 
+    private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+    }
+
+    private object FightModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            install(MagicSpellModule())
+        }
+    }
+
     private companion object {
+        @Suppress("UNCHECKED_CAST")
+        fun script(name: String): KClass<out PluginScript> = Class.forName(name).kotlin as KClass<out PluginScript>
+
+        /** WeaponPoisonTest's real fight, with the bolt effects. */
+        val FIGHT_SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(
+                script("org.rsmod.api.combat.scripts.PvNCombatScript"),
+                script("org.rsmod.api.combat.scripts.NvPCombatScript"),
+                script("org.rsmod.api.combat.scripts.NpcRetaliateScript"),
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+                NpcHitScript::class,
+                PlayerHitScript::class,
+                NpcDeathScript::class,
+                BoltEffectsScript::class,
+                WeaponPoison::class,
+            )
         val SPOT = CoordGrid(0, 50, 50, 20, 20)
         const val OWNER = "EmeraldBoltPoisonTest"
         const val EMERALD = "xbows_crossbow_bolts_mithril_tipped_emerald_enchanted"
