@@ -14,6 +14,7 @@ import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.categories
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.npc.isValidTarget
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.quiver
@@ -310,6 +311,13 @@ constructor(
 
     private fun ProtectedAccess.canAttack(npc: Npc): Boolean {
         if (!npc.isValidTarget()) {
+            return false
+        }
+
+        // A player-made foe only its maker may fight (opt-in: NpcOwners, e.g. the Warriors' Guild armour).
+        val refusal = NpcOwners.refusalFor(npc, player)
+        if (refusal != null) {
+            mes(refusal)
             return false
         }
 
