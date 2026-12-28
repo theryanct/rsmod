@@ -36,10 +36,11 @@ echo "part $shard other modules: $modules"
 [ "$quests" != - ] || [ "$modules" != - ] || { echo "::error::part $shard has nothing to run"; exit 2; }
 
 # Every test process logs its garbage collections: how much memory the tests really need (PART-MEMORY). Set as its
-# environment, which is no input of a test task, so it changes nothing else.
+# environment, which is no input of a test task, so it changes nothing else. Each line carries its time (12-27), so a
+# process lines up with the JUnit XML's timestamps; the logs are uploaded per part (nightly-ci.yml, gc-part-N).
 gc="$PWD/.data/gc"; rm -rf "$gc"; mkdir -p "$gc"
 cat > "$gc/init.gradle" <<EOF
-allprojects { p -> p.tasks.withType(Test).configureEach { environment 'JAVA_TOOL_OPTIONS', "-Xlog:gc:file=$gc/gc" + p.path.replace(':', '_') + '-%p.log' } }
+allprojects { p -> p.tasks.withType(Test).configureEach { environment 'JAVA_TOOL_OPTIONS', "-Xlog:gc:file=$gc/gc" + p.path.replace(':', '_') + '-%p.log:time,uptime,level,tags' } }
 EOF
 G="$G -I $gc/init.gradle"
 rc=0

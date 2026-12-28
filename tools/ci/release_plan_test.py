@@ -999,6 +999,34 @@ def split_cases():
     yield "split: a part without its list is red", "parts.py \"$shard\" \"$SHARDS\") || {" in sh and sh.count("exit 2") == 4 and "SHARDS=6\n" in sh
     log = "[0.1s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 24M->5M(256M) 3.2ms\n[9s][info][gc] GC(1) Pause Full (System.gc()) 2G->831M(4G) 90ms\n"
     yield "memory: the most in use after a collection, per test process", parts.memory({"_content_quests-7": log, "_api_x-8": ""}) == [(831, 4096, "_content_quests-7")]
+    # (12-27) Whether the heap was really short: full collections, evacuation failures, what a remark left, with times.
+    timed = ("[2026-12-28T01:19:36.500+0000][1.2s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 3900M->3800M(4096M) 9ms\n"
+             "[2026-12-28T01:19:50.000+0000][14.0s][info][gc] GC(1) Pause Remark 3850M->3700M(4096M) 20ms\n"
+             "[2026-12-28T01:19:51.000+0000][15.0s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure: Allocation) 4090M->4000M(4096M) 30ms\n"
+             "[2026-12-28T01:20:34.000+0000][58.0s][info][gc] GC(3) Pause Full (G1 Compaction Pause) 4095M->2900M(4096M) 900ms\n")
+    calm = "[2026-12-28T01:21:06.000+0000][0.9s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 3000M->900M(4096M) 5ms\n"
+    rows = parts.pressure({"_content_quests-9": calm, "_content_quests-7": timed, "_api_x-8": ""})
+    yield "memory pressure: the pressed process first, one that never collected left out", [r["name"] for r in rows] == ["_content_quests-7", "_content_quests-9"]
+    yield "memory pressure: full collections, evacuation failures and what full and remark left", \
+        (rows[0]["full"], rows[0]["evac"], rows[0]["after_full"], rows[0]["after_remark"], rows[0]["heap"]) == (1, 1, 2900, 3700, 4096)
+    yield "memory pressure: the first and last time stamp, to line up with the XML", (rows[0]["first"], rows[0]["last"]) == ("2026-12-28T01:19:36", "2026-12-28T01:20:34")
+    yield "memory pressure: a calm process has no full, no failure, no remark", \
+        (rows[1]["full"], rows[1]["evac"], rows[1]["after_full"], rows[1]["after_remark"]) == (0, 0, None, None)
+    yield "memory pressure: JDK 17's to-space line counts as an evacuation failure", \
+        parts.pressure({"p": "[x][gc] GC(4) To-space exhausted\n[x][gc] GC(4) Pause Young (Normal) (G1 Evacuation Pause) 4G->4G(4G) 9ms\n"})[0]["evac"] == 1
+    yield "memory pressure: the old number stays beside it, the same for the timed log", parts.memory({"_content_quests-7": timed}) == [(4000, 4096, "_content_quests-7")]
+    lines = parts.pressure_lines("1", rows)
+    yield "memory pressure: a summary line, then one line per process", \
+        lines[0] == ("PART-MEMORY-PRESSURE part=1 processes=2 full_collections=1 evacuation_failures=1, left after a remark at most: "
+                     "3700 MB of 4096 MB (_content_quests-7), - of 4096 MB (_content_quests-9)") and len(lines) == 3 \
+        and lines[1] == ("PART-MEMORY-PROCESS part=1 _content_quests-7 2026-12-28T01:19:36..2026-12-28T01:20:34 full=1 evac=1"
+                         " after_full=2900 MB after_remark=3700 MB heap=4096 MB")
+    yield "memory pressure: nothing logged says so", parts.pressure_lines("2", []) == [
+        "PART-MEMORY-PRESSURE part=2 processes=0 full_collections=0 evacuation_failures=0, left after a remark at most: nothing logged"]
+    with open(os.path.join(HERE, "..", "..", ".github", "workflows", "nightly-ci.yml"), encoding="utf-8") as f:
+        nightly = f.read()
+    yield "memory: the collector log carries its time, and every part uploads its logs", \
+        ":time,uptime,level,tags'" in sh and "gc-part-${{ matrix.shard }}-" in nightly
 
 
 FORK_PARTS = (  # parts.py's three lines per part: quest classes, other modules, the classes other parts name

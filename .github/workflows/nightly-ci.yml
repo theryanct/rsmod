@@ -153,6 +153,18 @@ jobs:
           retention-days: 3
           if-no-files-found: warn
 
+      # The test processes' collector logs (integ_shard.sh, PART-MEMORY): a report, read by hand (12-27). Text only.
+      - name: Upload collector logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gc-part-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_id }}
+          path: .data/gc/gc*.log
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+
   # Quest unlock-gate coverage (REPORT-ONLY, M5 item 2): every gate site in src/main and whether a test hears it refuse
   # (locked) and passes it with the quest done (open). Static, no XML needed: so it runs beside the shards, not after
   # them (12-24, long-run legs), and the report job only takes its table. Never red: the step goes on on error.
