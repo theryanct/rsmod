@@ -721,7 +721,12 @@ constructor(
             }
         val lands = BossAttackRules.lands((p["lands_one_in"] as? Number)?.toInt()) { random.of(it) }
         (if (lands) attack.impactSpotanim else attack.missSpotanim)?.let {
-            if (flight != null) target.spotanim(spot(it), delay = flight.clientDelay, height = IMPACT_HEIGHT) else target.spotanim(spot(it))
+            // Without a projectile: at once, at the attack's opt-in `impact_height` (else on the ground, as before).
+            if (flight != null) {
+                target.spotanim(spot(it), delay = flight.clientDelay, height = IMPACT_HEIGHT)
+            } else {
+                target.spotanim(spot(it), height = attack.impactHeight ?: 0)
+            }
         }
         // `chain`: once a hit misses, every hit after it does.
         val chain = p["chain"] == true

@@ -37,6 +37,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.spot.EntitySpotanim
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -222,6 +223,54 @@ class BossToolkitKeysTest {
                 "min_hit can't go with always_max" to MIN_HIT.replace("min_hit = $MIN_GAZE, ", "min_hit = $MIN_GAZE, always_max = true, "),
             )
         for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+    }
+
+    /**
+     * impact_height (TzTok-Jad's boulder): a special's hits without a projectile draw the attack's impact at that height;
+     * without the key on the ground (0), as Kolodion's god spells keep.
+     */
+    @Test
+    fun GameTestState.`an impact_height hit draws its impact at that height, without the key on the ground`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(SPAWN)
+            player.placeAt(VISIBLE)
+            setUpPlayer()
+            fun drawnAt(text: String): Int {
+                val spec = BossSpecLoader.parseText("impact", text)
+                check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+                val before = player.pendingSpotanims.size
+                deps.attacks.runHits(boss, player, spec.attacks.single { it.special == "rock" }, spec.specials.single { it.name == "rock" })
+                check(player.pendingSpotanims.size == before + 1) { "no impact drawn: ${player.pendingSpotanims.size - before}" }
+                return EntitySpotanim(player.pendingSpotanims.getLong(player.pendingSpotanims.size - 1)).height
+            }
+            check(drawnAt(IMPACT) == IMPACT_AT) { "with impact_height $IMPACT_AT: ${drawnAt(IMPACT)}" }
+            val plain = IMPACT.replace("impact_height = $IMPACT_AT\n", "")
+            check(drawnAt(plain) == 0) { "without impact_height: ${drawnAt(plain)}" }
+        }
+
+    @Test
+    fun `only tztok-jad uses impact_height, at 124`() {
+        val users =
+            (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses())
+                .flatMap { s -> s.attacks.filter { it.impactHeight != null }.map { "${s.key} ${it.name} ${it.impactHeight}" } }
+        check(users == listOf("tztok_jad ranged $IMPACT_AT")) { "attacks with impact_height: $users" }
+    }
+
+    @Test
+    fun `impact_height that could never work is refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("impact", text)).joinToString("; ")
+        check(problems(IMPACT).isEmpty()) { "the good spec: ${problems(IMPACT)}" }
+        val bad =
+            listOf(
+                "impact_height is a number from 0" to IMPACT.replace("impact_height = $IMPACT_AT", "impact_height = -1"),
+                "impact_height is for an attack without a projectile" to
+                    IMPACT.replace("impact_height = $IMPACT_AT\n", "impact_height = $IMPACT_AT\nprojectile = \"tzhaar_fire_spit_travel\"\n"),
+                "impact_height needs an impact_spotanim or miss_spotanim" to IMPACT.replace("impact_spotanim = \"$ROCK\"\n", ""),
+                "impact_height is for a special's hits" to IMPACT.replace("special = \"rock\"\n", ""),
+            )
+        for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+        val word = runCatching { BossSpecLoader.parseText("impact", IMPACT.replace("impact_height = $IMPACT_AT", "impact_height = \"high\"")) }
+        check(word.exceptionOrNull()?.message?.contains("impact_height is a number") == true) { "impact_height \"high\": $word" }
     }
 
     /**
@@ -1025,6 +1074,16 @@ class BossToolkitKeysTest {
         /** [HIDDEN]'s gaze with prayers_off: it turns the player's prayers off as it lands. */
         val PRAYERS_OFF: String =
             HIDDEN.replace("unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\" }", "unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\", prayers_off = true }")
+
+        /** impact_height's rock: a ranged hits special without a projectile, its impact drawn at [IMPACT_AT]. */
+        const val IMPACT_AT = 124
+        const val ROCK = "tzhaar_rock_smash"
+        val IMPACT: String =
+            "key = \"impact\"\ndisplay = \"Impact\"\n" + HEAD +
+                "[[attacks]]\nname = \"rock_attack\"\nstyle = \"ranged\"\nmax_hit = 10\nrange = 10\nspeed = 8\n" +
+                "impact_spotanim = \"$ROCK\"\nimpact_height = $IMPACT_AT\nspecial = \"rock\"\n" +
+                "[[specials]]\nname = \"rock\"\ntrigger = { passive = true }\nimmediate = true\n" +
+                "[[specials.effects]]\neffect = \"hits\"\nparams = { hits = [{ delay = 2 }] }\n"
 
         /** [HIDDEN]'s gaze rolled, not always its max: from [MIN_GAZE] up to [GAZE_HIT]. */
         val MIN_HIT: String = HIDDEN.replace("max_hit = $GAZE_HIT, always_max = true, ", "max_hit = $GAZE_HIT, min_hit = $MIN_GAZE, ")

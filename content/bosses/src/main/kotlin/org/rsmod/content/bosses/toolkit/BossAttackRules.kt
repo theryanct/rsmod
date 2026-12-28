@@ -437,6 +437,13 @@ public object BossAttackRules {
             if (attack.missSpotanim != null && special?.effects?.any { it.effect == "hits" } != true) {
                 problems += "attack ${attack.name}: miss_spotanim is for a special's hits"
             }
+            // `impact_height`: only a special's `hits` read it, only without a projectile (with one it is always 124).
+            attack.impactHeight?.let { height ->
+                if (height < 0) problems += "attack ${attack.name}: impact_height is a number from 0"
+                if (attack.projectile != null) problems += "attack ${attack.name}: impact_height is for an attack without a projectile"
+                if (attack.impactSpotanim == null && attack.missSpotanim == null) problems += "attack ${attack.name}: impact_height needs an impact_spotanim or miss_spotanim"
+                if (special?.effects?.any { it.effect == "hits" } != true) problems += "attack ${attack.name}: impact_height is for a special's hits"
+            }
             // `cooldown_first` opens the fight inside this attack's own window: without one it would do nothing.
             if (attack.cooldownFirst && (attack.cooldownAttacks <= 0 || attack.special == null)) {
                 problems += "attack ${attack.name}: cooldown_first needs a special and cooldown_attacks"

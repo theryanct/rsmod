@@ -208,6 +208,8 @@ public data class SpecAttack(
     val distance: String? = null,
     /** Shown on the player when the attack misses (a special's `hits`). */
     val missSpotanim: String? = null,
+    /** `impact_height`: the height its impact (or miss) effect is drawn at without a projectile (a special's `hits`); null = 0. */
+    val impactHeight: Int? = null,
     /** `melee`, `ranged` or `magic`: only used against a player who prays against that; null = whatever they pray. */
     val whenPrayer: String? = null,
     /** The same names: never used against a player who prays against that. */
@@ -560,6 +562,8 @@ public object BossSpecLoader {
                                 ?: false,
                         distance = it["distance"] as? String,
                         missSpotanim = it["miss_spotanim"] as? String,
+                        impactHeight =
+                            it["impact_height"]?.let { v -> (v as? Number)?.toInt() ?: throw BossSpecException("attack ${it["name"]}: impact_height is a number: $v") },
                         whenPrayer = it["when_prayer"] as? String,
                         unlessPrayer = it["unless_prayer"] as? String,
                         meleeReach = (it["melee_reach"] as? Number)?.toInt(),

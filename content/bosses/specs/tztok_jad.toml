@@ -51,6 +51,8 @@ range = 15
 speed = 8
 anim = "lordmagmus_smash"
 impact_spotanim = "tzhaar_rock_smash"
+# The height his old plain ranged drew the rock at (the engine's impact height); on the spec's hits without it, 0.
+impact_height = 124
 weight = 1
 special = "boulder"
 
@@ -65,7 +67,8 @@ projectile = "tzhaar_fire_spit_travel"
 weight = 1
 special = "fireball"
 
-# The bite: next to the player only, every 4 ticks.
+# The bite: next to the player only, every 4 ticks. Stab (the Wiki's attack style): a plain melee takes its type from the
+# npc's npc_attack_type (npcs.toml attack_type), not from this style.
 [[attacks]]
 name = "melee"
 style = "melee_stab"
