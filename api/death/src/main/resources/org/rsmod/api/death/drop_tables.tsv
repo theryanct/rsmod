@@ -9833,7 +9833,7 @@ tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
 table	239	# King Black Dragon
 always	536	1	1	0	# dragon_bones
 always	1747	2	2	0	# dragonhide_black
-main	11920	1	1	0	1	1000	# dragon_pickaxe
+tertiary	11920	1	1	0	1	1000	# dragon_pickaxe
 main	1303	1	1	0	5	64	# rune_longsword
 main	1123	1	1	0	9	128	# adamant_platebody
 main	1199	1	1	0	3	128	# adamant_kiteshield
