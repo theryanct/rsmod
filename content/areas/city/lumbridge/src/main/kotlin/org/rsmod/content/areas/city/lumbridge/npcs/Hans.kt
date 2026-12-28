@@ -5,7 +5,9 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.content.areas.city.lumbridge.configs.LumbridgeVarBits
 import org.rsmod.content.areas.city.lumbridge.configs.lumbridge_npcs
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.Npc
@@ -20,7 +22,8 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
     override fun ScriptContext.startup() {
         // Talk-to is shared with quests (The Lost Tribe): this is the default conversation.
         with(QuestTalk) { default(npcTypes, lumbridge_npcs.hans) { hansDialogue(it) } }
-        onOpNpc3(lumbridge_npcs.hans) { hansAgeDialogue(it.npc) }
+        // The client shows "Age" only once hans_age_checked is set (Wiki: after first asking him in dialogue).
+        onOpNpc3(lumbridge_npcs.hans) { if (vars[LumbridgeVarBits.hans_age_checked] != 0) hansAgeDialogue(it.npc) }
     }
 
     private suspend fun ProtectedAccess.hansDialogue(npc: Npc) =
@@ -63,6 +66,8 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
             }
             4 -> {
                 chatPlayer(quiz, "Can you tell me how long I've been here?")
+                // rsmod-backlog#981: from now on his right-click "Age" shows (Wiki, Hans: update history).
+                VarPlayerIntMapSetter.set(player, LumbridgeVarBits.hans_age_checked, 1)
                 chatNpc(
                     laugh,
                     "Ahh, I see all the newcomers arriving in Lumbridge, " +
