@@ -37,8 +37,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * map clock until the next tick's npcPreTick (-1). If it stepped on that tick, its step's lastMovement was -1, so it
  * didn't count as moved: npcPostTick skipped its zone change and the step sent to clients (who then drew it a tile off).
  * If it attacked on that tick, NvPCombat set its next attack from -1, so it attacked again the very next tick.
- * NpcRegistry.add now gives it this tick's clock. Both cases add the npc from another npc's queue, which runs in npcMain;
- * the added npc takes a later slot, so its own turn comes later in the same npcMain.
+ * An npc added in a player's input (phase 4, also before npcMain) had the same -1: Agrith-Na-Na, whom the RFD finale adds
+ * on a dialogue's continue. NpcRegistry.add now gives it this tick's clock. Both cases add the npc from another npc's
+ * queue, which runs in npcMain; the added npc takes a later slot, so its own turn comes later in the same npcMain.
  *
  * Off the map (no terrain): each case allocates its own zones' collision.
  */

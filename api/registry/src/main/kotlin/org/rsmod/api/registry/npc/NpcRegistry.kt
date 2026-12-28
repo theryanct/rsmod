@@ -29,9 +29,10 @@ constructor(
         npc.slotId = slot
         npc.assignUid()
         // This tick's clock (rsmod-backlog#1606): npcPreTick set every other npc's before this one existed. With -1, an npc
-        // added in npcMain that steps on its spawn tick doesn't count as moved (hasMovedThisCycle), so post-tick skips
-        // its zone change and the step sent to clients; and an attack on that tick sets its action delay from -1, so it
-        // attacks again the next tick instead of a full attack rate later.
+        // added after npcPreTick (a player's input, such as a dialogue's continue, or npcMain) that steps on its spawn
+        // tick doesn't count as moved (hasMovedThisCycle), so post-tick skips its zone change and the step sent to
+        // clients; and an attack on that tick sets its action delay from -1, so it attacks again the next tick instead
+        // of a full attack rate later.
         npc.currentMapClock = mapClock.cycle
         npc.addBlockWalkCollision(collision, npc.coords)
         eventBus.publish(NpcStateEvents.Create(npc))
