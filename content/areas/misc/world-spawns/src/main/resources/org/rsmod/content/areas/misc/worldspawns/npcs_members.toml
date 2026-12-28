@@ -54629,3 +54629,18 @@ coords = '0_43_145_40_47'
 [[spawn]]
 npc = 'corp_beast'
 coords = '2_46_66_49_30'
+
+# General Graardor and his sergeants in his God Wars chamber (each one's Wiki LocLine pin, level 2;
+# specs/general_graardor.toml). By hand: wiki_npcs_to_toml.py keeps their titles out (EXCLUDE_TITLES).
+[[spawn]]
+npc = 'godwars_bandos_avatar'
+coords = '2_44_83_56_46'
+[[spawn]]
+npc = 'godwars_sergeant_goblin1'
+coords = '2_44_83_50_46'
+[[spawn]]
+npc = 'godwars_sergeant_goblin2'
+coords = '2_44_83_56_40'
+[[spawn]]
+npc = 'godwars_sergeant_goblin3'
+coords = '2_44_83_52_50'

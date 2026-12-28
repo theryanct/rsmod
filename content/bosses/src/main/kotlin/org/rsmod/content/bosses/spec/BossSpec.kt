@@ -338,6 +338,7 @@ public object BossSpecFiles {
             "vorkath",
             "zulrah",
             "galvek",
+            "general_graardor",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */

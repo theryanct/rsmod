@@ -40,7 +40,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 /**
  * The two keys the God Wars generals share, each opt-in: a special's hits at `everyone_in_arena` (General Graardor's slam,
  * Kree'arra's tornadoes, Wiki: "hitting all players in the room") and `[arena] guards`, the bodyguards that reset with
- * him. Each on General Graardor's own draft spec, in an empty field: what it does, what happens without it, and what is
+ * him. Each on General Graardor's own spec, moved to an empty field: what it does, what happens without it, and what is
  * refused. That no other boss changes is the EVERY_SPEC_TESTS classes'.
  *
  * Wiki "General Graardor": melee crush up to 60 and a ranged slam up to 35, "a third of the time", at all players in the
@@ -253,26 +253,25 @@ class GodWarsSharedKeysTest {
         const val AREA = "area = [[6385, 6385], [6415, 6415], 0]\n"
 
         /**
-         * His draft spec (not loaded) with the Wiki's weights and speed, the slam (`min_hit` 15, the hit's own accuracy,
-         * so it can miss as a plain ranged attack does) and his room; [everyone] and [guards] add the two keys.
+         * His spec (the Wiki's weights and speed, the slam: `min_hit` 15, the hit's own accuracy, so it can miss as a plain
+         * ranged attack does) in a room on the test field; [everyone] and [guards] keep the two keys, or leave them out.
          */
         fun graardorText(everyone: Boolean, guards: Boolean = false): String {
-            val draft =
+            val spec =
                 checkNotNull(BossSpecLoader::class.java.getResourceAsStream("/org/rsmod/content/bosses/specs/$GRAARDOR.toml")) { "no $GRAARDOR.toml" }
                     .use { it.reader().readText() }
                     .replace("\r\n", "\n")
-            val melee = "max_hit = 60\nrange = 1\nspeed = 6\n"
-            val ranged = "max_hit = 35\nrange = 10\nspeed = 0\n"
-            check(melee in draft && ranged in draft) { "the draft's attacks changed: read the test again" }
-            val everyoneKey = if (everyone) "everyone_in_arena = true, " else ""
-            val slam =
-                "\n[[specials]]\nname = \"$SLAM\"\ntrigger = { passive = true }\nimmediate = true\n\n[[specials.effects]]\neffect = \"hits\"\n" +
-                    "params = { ${everyoneKey}hits = [{ style = \"ranged\", min_hit = 15, max_hit = 35, delay = 2, accuracy = true }] }\n"
+            val everyoneKey = "everyone_in_arena = true, "
+            val slam = "hits = [{ style = \"ranged\", min_hit = 15, max_hit = 35, delay = 2, accuracy = true }]"
+            val start = spec.indexOf("\n[arena]\n")
+            val end = spec.indexOf("\n[tips]\n")
+            check("params = { $everyoneKey$slam }" in spec && start in 0 until end) {
+                "his spec's slam or arena changed: read the test again"
+            }
             val guardLine = if (guards) "guards = ${SERGEANTS.joinToString(", ", "[", "]") { "\"$it\"" }}\n" else ""
             val arena = "\n[arena]\n${AREA}spawn = [${BOSS_SPOT.x}, ${BOSS_SPOT.z}, 0]\nspawn_mode = \"world\"\n$guardLine"
-            return draft
-                .replace(melee, "${melee}weight = 2\n")
-                .replace(ranged, "max_hit = 35\nrange = 10\nspeed = 6\nweight = 1\nspecial = \"$SLAM\"\n") + slam + arena
+            val body = spec.substring(0, start) + arena + spec.substring(end)
+            return if (everyone) body else body.replace(everyoneKey, "")
         }
 
         fun graardor(everyone: Boolean, guards: Boolean = false): BossSpec = BossSpecLoader.parseText(GRAARDOR, graardorText(everyone, guards))

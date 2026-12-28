@@ -11126,3 +11126,104 @@ main	30900	70	70	0	2295	127488	# shark_lure
 main	391	35	35	1	765	63744	# mantaray
 sharedref	rdt	2550	63744
 tertiary	12936	1	1	0	1	3000	# jar_of_swamp
+
+# Bosses (God Wars, General Graardor and his sergeants): the same tool on their four cached Wiki pages (2026-12-06/08);
+# pages.json and the command in game-work/drops-gwd-graardor-20261228/RECIPE.md.
+
+table	2215	# General Graardor
+always	532	1	1	0	# big_bones
+always	26360	1	1	0	# nex_frozen_key_bandos
+main	11832	1	1	0	1	381	# bandos_chestplate
+main	11834	1	1	0	1	381	# bandos_skirt
+main	11836	1	1	0	1	381	# bandos_boots
+main	11812	1	1	0	1	508	# godwars_godsword_hilt_bandos
+main	11818	1	1	0	1	762	# godwars_godsword_blade1
+main	11820	1	1	0	1	762	# godwars_godsword_blade2
+main	11822	1	1	0	1	762	# godwars_godsword_blade3
+main	1303	1	1	0	8	127	# rune_longsword
+main	1319	1	1	0	8	127	# rune_2h_sword
+main	1127	1	1	0	8	127	# rune_platebody
+main	1275	1	1	0	6	127	# rune_pickaxe
+main	995	19500	20000	0	317	1270	# coins
+main	3051	3	3	1	8	127	# unidentified_snapdragon
+main	5300	1	1	0	8	127	# snapdragon_seed
+main	3024	3	3	0	8	127	# 4dose2restore
+main	449	15	20	1	8	127	# adamantite_ore
+main	453	115	120	1	8	127	# coal
+main	1513	15	20	1	8	127	# magic_logs
+main	561	65	70	0	8	127	# naturerune
+main	995	20100	20600	0	5	508	# coins
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	2216	# Sergeant Strongstack
+always	526	1	1	0	# bones
+main	11832	1	1	0	1	16256	# bandos_chestplate
+main	11834	1	1	0	1	16256	# bandos_skirt
+main	11836	1	1	0	1	16256	# bandos_boots
+main	995	1400	1500	0	125	16256	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1400	1500	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	561	15	20	0	8	127	# naturerune
+main	564	25	30	0	8	127	# cosmicrune
+main	385	2	2	0	8	127	# shark
+main	7054	3	3	0	8	127	# potato_chilli+carne
+main	995	1400	1500	0	66	127	# coins
+main	225	5	5	1	8	127	# limpwurt_root
+main	9741	1	1	0	2	127	# 3dosecombat
+main	157	1	1	0	2	127	# 3dose2strength
+tertiary	1971	1	1	0	1	6	# kebab
+tertiary	26360	1	1	0	1	20	# nex_frozen_key_bandos
+tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
+
+table	2217	# Sergeant Steelwill
+always	526	1	1	0	# bones
+main	11832	1	1	0	1	16256	# bandos_chestplate
+main	11834	1	1	0	1	16256	# bandos_skirt
+main	11836	1	1	0	1	16256	# bandos_boots
+main	995	1400	1500	0	125	16256	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1400	1500	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	561	15	20	0	8	127	# naturerune
+main	564	25	30	0	8	127	# cosmicrune
+main	385	2	2	0	8	127	# shark
+main	7054	3	3	0	8	127	# potato_chilli+carne
+main	995	1400	1500	0	66	127	# coins
+main	225	5	5	1	8	127	# limpwurt_root
+main	9741	1	1	0	2	127	# 3dosecombat
+main	157	1	1	0	2	127	# 3dose2strength
+tertiary	1917	1	1	0	1	6	# beer
+tertiary	26360	1	1	0	1	20	# nex_frozen_key_bandos
+tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
+
+table	2218	# Sergeant Grimspike
+always	526	1	1	0	# bones
+main	11832	1	1	0	1	16256	# bandos_chestplate
+main	11834	1	1	0	1	16256	# bandos_skirt
+main	11836	1	1	0	1	16256	# bandos_boots
+main	995	1400	1500	0	125	16256	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1400	1500	0	3	508	# coins
+main	886	95	100	0	7	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	561	15	20	0	8	127	# naturerune
+main	564	25	30	0	8	127	# cosmicrune
+main	385	2	2	0	8	127	# shark
+main	7054	3	3	0	8	127	# potato_chilli+carne
+main	995	1400	1500	0	66	127	# coins
+main	225	5	5	1	8	127	# limpwurt_root
+main	9741	1	1	0	2	127	# 3dosecombat
+main	157	1	1	0	2	127	# 3dose2strength
+tertiary	1025	1	1	0	1	6	# eye_patch
+tertiary	26360	1	1	0	1	20	# nex_frozen_key_bandos
+tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
