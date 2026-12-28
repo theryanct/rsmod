@@ -986,7 +986,8 @@ constructor(
                         a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)
                         a.style == "magic" -> NpcAttackChoice.Magic(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)
                         a.meleeReach != null -> NpcAttackChoice.LongMelee
-                        a.style.startsWith("melee") -> NpcAttackChoice.Melee
+                        // A plain melee at the spec's `speed` (rsmod-backlog#1585: it was the npc's attack rate).
+                        a.style.startsWith("melee") -> NpcAttackChoice.Melee(a.speed)
                         else -> throw BossSpecException("boss spec ${spec.key}: attack style '${a.style}' has no spec_attacks mapping")
                     }
                 a to choice
@@ -1058,7 +1059,7 @@ constructor(
                     NpcApRanges[npc] = 1
                     npc.interaction?.apRange = 1
                 }
-                return@register NpcAttackChoice.Melee
+                return@register NpcAttackChoice.Melee()
             }
             // Something reaches: his own reach again.
             if (spec.byDistance && !spec.questBoss) NpcApRanges.clear(npc)
@@ -1070,7 +1071,7 @@ constructor(
                 speed == null -> choice
                 choice is NpcAttackChoice.Ranged -> choice.copy(speed = speed)
                 choice is NpcAttackChoice.Magic -> choice.copy(speed = speed)
-                choice === NpcAttackChoice.Melee || choice === NpcAttackChoice.LongMelee -> {
+                choice is NpcAttackChoice.Melee || choice === NpcAttackChoice.LongMelee -> {
                     meleeSpeed[npc] = speed
                     choice
                 }

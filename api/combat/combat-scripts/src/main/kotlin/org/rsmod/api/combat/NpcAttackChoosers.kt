@@ -10,8 +10,11 @@ import org.rsmod.game.type.spot.SpotanimType
 
 /** One npc attack, picked per attack by a [NpcAttackChoosers] chooser. */
 public sealed interface NpcAttackChoice {
-    /** The npc's normal melee attack. */
-    public data object Melee : NpcAttackChoice
+    /**
+     * The npc's normal melee attack. [speed]: the ticks to his next attack; null (as before): his npc's attack rate
+     * (the cache's `attackrate`).
+     */
+    public data class Melee(val speed: Int? = null) : NpcAttackChoice
 
     /** The same attack from further away than [NpcAttackChoosers.meleeReach]: the chooser has checked how far. */
     public data object LongMelee : NpcAttackChoice

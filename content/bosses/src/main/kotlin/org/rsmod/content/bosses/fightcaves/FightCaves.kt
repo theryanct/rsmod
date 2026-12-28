@@ -352,13 +352,13 @@ constructor(
     private fun registerAttacks() {
         for (xil in listOf("${NPC_PREFIX}3a", "${NPC_PREFIX}3b")) {
             NpcAttackChoosers.register(xil) { npc, target ->
-                if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee
+                if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee()
                 else NpcAttackChoice.Ranged(XIL_RANGED_MAX, XIL_SPEED, travel = FightCaveSpots.spine)
             }
         }
         for (zek in listOf("${NPC_PREFIX}5a", "${NPC_PREFIX}5b")) {
             NpcAttackChoosers.register(zek) { npc, target ->
-                if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee
+                if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee()
                 else
                     NpcAttackChoice.Magic(
                         ZEK_MAGIC_MAX,
@@ -374,7 +374,7 @@ constructor(
         NpcAttackChoosers.register(JAD) { npc, target ->
             val melee = NpcAttackChoosers.meleeReach(npc, target)
             when {
-                melee && random.of(3) == 0 -> NpcAttackChoice.Melee
+                melee && random.of(3) == 0 -> NpcAttackChoice.Melee()
                 random.of(2) == 0 ->
                     NpcAttackChoice.Ranged(
                         JAD_MAX,

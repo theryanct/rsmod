@@ -12,6 +12,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.content.quests.ascentofarceuus.ArcTracking
+import org.rsmod.content.quests.betweenarock.RockMine
 import org.rsmod.content.quests.corsaircurse.CorsairCurse
 import org.rsmod.content.quests.demonslayer.DemonSlayer
 import org.rsmod.content.quests.depthsofdespair.DepthsOfDespair
@@ -19,6 +20,7 @@ import org.rsmod.content.quests.deserttreasure.DesertTreasureIce
 import org.rsmod.content.quests.deserttreasure.DesertTreasureShadow
 import org.rsmod.content.quests.deserttreasure.DesertTreasureSmoke
 import org.rsmod.content.quests.dreammentor.DreamMentor
+import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun
 import org.rsmod.content.quests.fairytale1.FairytaleI
 import org.rsmod.content.quests.familycrest.FamilyCrest
 import org.rsmod.content.quests.fightarena.FightArena
@@ -138,6 +140,20 @@ class PlainQuestBossBaselineTest {
     @Test fun GameTestState.angry_giant_rat() = recorded("soulbane_anger_rat", SoulsBane::class)
 
     @Test fun GameTestState.angry_goblin() = recorded("soulbane_anger_goblin", SoulsBane::class)
+
+    @Test fun GameTestState.sigmund() = recorded("dttd_sigmund_melee", DeathToTheDorgeshuun::class)
+
+    @Test fun GameTestState.arzinian_avatar_strength_125() = recorded("dwarf_rock_avatar_warrior_green", RockMine::class)
+
+    @Test fun GameTestState.arzinian_avatar_strength_75() = recorded("dwarf_rock_avatar_warrior_yellow", RockMine::class)
+
+    @Test fun GameTestState.arzinian_avatar_ranging_125() = recorded("dwarf_rock_avatar_archer_green", RockMine::class)
+
+    @Test fun GameTestState.arzinian_avatar_ranging_75() = recorded("dwarf_rock_avatar_archer_yellow", RockMine::class)
+
+    @Test fun GameTestState.arzinian_avatar_magic_125() = recorded("dwarf_rock_avatar_mage_green", RockMine::class)
+
+    @Test fun GameTestState.arzinian_avatar_magic_75() = recorded("dwarf_rock_avatar_mage_yellow", RockMine::class)
 
     class Deps @Inject constructor()
 

@@ -53,10 +53,10 @@ constructor(
         // Hybrid attackers (melee + ranged/magic) pick their style per attack.
         when (val choice = NpcAttackChoosers.choose(npc, target)) {
             null -> Unit
-            NpcAttackChoice.Melee -> {
+            is NpcAttackChoice.Melee -> {
                 // Out of reach: wait (the chooser walks the npc in through its apRange).
                 if (!NpcAttackChoosers.meleeReach(npc, target)) return
-                combat.attack(this, target, CombatAttack.NpcMelee(npc.resolveMeleeAttackType()))
+                combat.attack(this, target, CombatAttack.NpcMelee(npc.resolveMeleeAttackType(), choice.speed))
                 return
             }
             NpcAttackChoice.LongMelee -> {

@@ -1,0 +1,249 @@
+# dwarf_rock_avatar_archer_green: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
+  Ranged: 300 (100.00%), damage in 92.33%, average 7.51, highest 14
+  ranged accuracy rolls: 287 landed, 13 missed
+  ranged max hit: 14
+  ticks between attacks: 4 (299)
+  anim: rock_avatar_archer_attack: 300
+  boss healed: 12
+  projectile: 10: 300
+near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
+  Ranged: 150 (100.00%), damage in 16.00%, average 1.19, highest 14
+  ranged accuracy rolls: 25 landed, 125 missed
+  ranged max hit: 14
+  ticks between attacks: 4 (149)
+  anim: rock_avatar_archer_attack: 150
+  boss healed: 6
+  projectile: 10: 150
+near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
+  Ranged: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  ranged accuracy rolls: 49 landed, 1 missed
+  ranged max hit: 14
+  ticks between attacks: 4 (49)
+  anim: rock_avatar_archer_attack: 50
+  boss healed: 2
+  projectile: 10: 50
+away, no defence: 25 attacks in 111 ticks, 22.52 per 100 ticks
+  Ranged: 25 (100.00%), damage in 92.00%, average 5.52, highest 13
+  ranged accuracy rolls: 23 landed, 2 missed
+  ranged max hit: 14
+  ticks between attacks: 4 (24)
+  anim: rock_avatar_archer_attack: 25
+  boss healed: 2
+  projectile: 10: 25
+checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 1188 events
+  from event 0: 97ff7cda0a4e24b3
+  from event 200: 741da8db45db74a7
+  from event 400: d8d91988a969ddec
+  from event 600: 94f8c3f4c1049a3d
+  from event 800: 7558480dffbd3e75
+  from event 1000: b1c45f9703923fd2
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 479 events
+  from event 0: 321aeaa6615839ba
+  from event 200: fca592856866cf9c
+  from event 400: 85634b5ada838936
+checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 152 events
+  from event 0: 81bdef88b247daf7
+checksums of away, no defence: 25 attacks in 111 ticks, 22.52 per 100 ticks, 105 events
+  from event 0: f2325713aadd8799
+first events
+  1 boss hitpoints: 70 -> 71
+  4 anim rock_avatar_archer_attack delay 0
+  4 hit Ranged 12 delay 2
+  5 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  6 hitpoints: 99 -> 87
+  8 anim rock_avatar_archer_attack delay 0
+  8 hit Ranged 0 delay 2
+  9 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  12 anim rock_avatar_archer_attack delay 0
+  12 hit Ranged 9 delay 2
+  13 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  14 hitpoints: 99 -> 90
+  16 anim rock_avatar_archer_attack delay 0
+  16 hit Ranged 3 delay 2
+  17 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  18 hitpoints: 99 -> 96
+  20 anim rock_avatar_archer_attack delay 0
+  20 hit Ranged 3 delay 2
+  21 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  22 hitpoints: 99 -> 96
+  24 anim rock_avatar_archer_attack delay 0
+  24 hit Ranged 5 delay 2
+  25 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  26 hitpoints: 99 -> 94
+  28 anim rock_avatar_archer_attack delay 0
+  28 hit Ranged 0 delay 2
+  29 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  32 anim rock_avatar_archer_attack delay 0
+  32 hit Ranged 7 delay 2
+  33 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  34 hitpoints: 99 -> 92
+  36 anim rock_avatar_archer_attack delay 0
+  36 hit Ranged 6 delay 2
+  37 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  38 hitpoints: 99 -> 93
+  40 anim rock_avatar_archer_attack delay 0
+  40 hit Ranged 10 delay 2
+  41 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  42 hitpoints: 99 -> 89
+  44 anim rock_avatar_archer_attack delay 0
+  44 hit Ranged 11 delay 2
+  45 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  46 hitpoints: 99 -> 88
+  48 anim rock_avatar_archer_attack delay 0
+  48 hit Ranged 10 delay 2
+  49 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  50 hitpoints: 99 -> 89
+  52 anim rock_avatar_archer_attack delay 0
+  52 hit Ranged 6 delay 2
+  53 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  54 hitpoints: 99 -> 93
+  56 anim rock_avatar_archer_attack delay 0
+  56 hit Ranged 0 delay 2
+  57 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  60 anim rock_avatar_archer_attack delay 0
+  60 hit Ranged 7 delay 2
+  61 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  62 hitpoints: 99 -> 92
+  64 anim rock_avatar_archer_attack delay 0
+  64 hit Ranged 10 delay 2
+  65 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  66 hitpoints: 99 -> 89
+  68 anim rock_avatar_archer_attack delay 0
+  68 hit Ranged 4 delay 2
+  69 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  70 hitpoints: 99 -> 95
+  72 anim rock_avatar_archer_attack delay 0
+  72 hit Ranged 11 delay 2
+  73 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  74 hitpoints: 99 -> 88
+  76 anim rock_avatar_archer_attack delay 0
+  76 hit Ranged 12 delay 2
+  77 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  78 hitpoints: 99 -> 87
+  80 anim rock_avatar_archer_attack delay 0
+  80 hit Ranged 12 delay 2
+  81 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  82 hitpoints: 99 -> 87
+  84 anim rock_avatar_archer_attack delay 0
+  84 hit Ranged 10 delay 2
+  85 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  86 hitpoints: 99 -> 89
+  88 anim rock_avatar_archer_attack delay 0
+  88 hit Ranged 14 delay 2
+  89 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  90 hitpoints: 99 -> 85
+  92 anim rock_avatar_archer_attack delay 0
+  92 hit Ranged 9 delay 2
+  93 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  94 hitpoints: 99 -> 90
+  96 anim rock_avatar_archer_attack delay 0
+  96 hit Ranged 11 delay 2
+  97 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  98 hitpoints: 99 -> 88
+  100 anim rock_avatar_archer_attack delay 0
+  100 hit Ranged 10 delay 2
+  101 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  102 boss hitpoints: 70 -> 71
+  102 hitpoints: 99 -> 89
+  104 anim rock_avatar_archer_attack delay 0
+  104 hit Ranged 10 delay 2
+  105 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  106 hitpoints: 99 -> 89
+  108 anim rock_avatar_archer_attack delay 0
+  108 hit Ranged 9 delay 2
+  109 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  110 hitpoints: 99 -> 90
+  112 anim rock_avatar_archer_attack delay 0
+  112 hit Ranged 2 delay 2
+  113 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  114 hitpoints: 99 -> 97
+  116 anim rock_avatar_archer_attack delay 0
+  116 hit Ranged 3 delay 2
+  117 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  118 hitpoints: 99 -> 96
+  120 anim rock_avatar_archer_attack delay 0
+  120 hit Ranged 9 delay 2
+  121 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  122 hitpoints: 99 -> 90
+  124 anim rock_avatar_archer_attack delay 0
+  124 hit Ranged 0 delay 2
+  125 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  128 anim rock_avatar_archer_attack delay 0
+  128 hit Ranged 14 delay 2
+  129 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  130 hitpoints: 99 -> 85
+  132 anim rock_avatar_archer_attack delay 0
+  132 hit Ranged 2 delay 2
+  133 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  134 hitpoints: 99 -> 97
+  136 anim rock_avatar_archer_attack delay 0
+  136 hit Ranged 11 delay 2
+  137 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  138 hitpoints: 99 -> 88
+  140 anim rock_avatar_archer_attack delay 0
+  140 hit Ranged 1 delay 2
+  141 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  142 hitpoints: 99 -> 98
+  144 anim rock_avatar_archer_attack delay 0
+  144 hit Ranged 13 delay 2
+  145 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  146 hitpoints: 99 -> 86
+  148 anim rock_avatar_archer_attack delay 0
+  148 hit Ranged 1 delay 2
+  149 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  150 hitpoints: 99 -> 98
+  152 anim rock_avatar_archer_attack delay 0
+  152 hit Ranged 11 delay 2
+  153 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  154 hitpoints: 99 -> 88
+  156 anim rock_avatar_archer_attack delay 0
+  156 hit Ranged 5 delay 2
+  157 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  158 hitpoints: 99 -> 94
+  160 anim rock_avatar_archer_attack delay 0
+  160 hit Ranged 4 delay 2
+  161 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  162 hitpoints: 99 -> 95
+  164 anim rock_avatar_archer_attack delay 0
+  164 hit Ranged 14 delay 2
+  165 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  166 hitpoints: 99 -> 85
+  168 anim rock_avatar_archer_attack delay 0
+  168 hit Ranged 14 delay 2
+  169 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  170 hitpoints: 99 -> 85
+  172 anim rock_avatar_archer_attack delay 0
+  172 hit Ranged 11 delay 2
+  173 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  174 hitpoints: 99 -> 88
+  176 anim rock_avatar_archer_attack delay 0
+  176 hit Ranged 14 delay 2
+  177 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  178 hitpoints: 99 -> 85
+  180 anim rock_avatar_archer_attack delay 0
+  180 hit Ranged 14 delay 2
+  181 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  182 hitpoints: 99 -> 85
+  184 anim rock_avatar_archer_attack delay 0
+  184 hit Ranged 13 delay 2
+  185 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  186 hitpoints: 99 -> 86
+  188 anim rock_avatar_archer_attack delay 0
+  188 hit Ranged 6 delay 2
+  189 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  190 hitpoints: 99 -> 93
+  192 anim rock_avatar_archer_attack delay 0
+  192 hit Ranged 7 delay 2
+  193 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  194 hitpoints: 99 -> 92
+  196 anim rock_avatar_archer_attack delay 0
+  196 hit Ranged 4 delay 2
+  197 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  198 hitpoints: 99 -> 95
+  200 anim rock_avatar_archer_attack delay 0
+  200 hit Ranged 14 delay 2
+  201 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  202 hitpoints: 99 -> 85
+  203 boss hitpoints: 70 -> 71
+  204 anim rock_avatar_archer_attack delay 0

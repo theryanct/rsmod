@@ -131,6 +131,31 @@ class BossSpecLoadTest {
     }
 
     /**
+     * A plain melee (a melee style, no `melee_reach`, no `special`) runs at its spec `speed` (rsmod-backlog#1585; before,
+     * at the npc's attack rate). Every npc it is fought as is compared: its `when` form, else main, variants, spawns_as
+     * and `[[forms]]`, each with its own cache `attackrate`. A difference is named in [MELEE_SPEED_DIFFS], else red.
+     */
+    @Test
+    fun GameTestState.`a plain melee's speed is its npc's attack rate, or a named difference`() = runGameTest {
+        val wrong = ArrayList<String>()
+        val unused = MELEE_SPEED_DIFFS.keys.toMutableSet()
+        for (spec in (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).distinctBy { it.key }) {
+            val forms = (spec.npc.fought + spec.npc.variants + spec.forms.map { it.npc }).distinct()
+            for (a in spec.attacks.filter { it.style.startsWith("melee") && it.meleeReach == null && it.special == null }) {
+                for (form in a.whenForm?.let { listOf(it) } ?: forms) {
+                    val rate = cacheTypes.npcs.values.first { it.internalName == form }.param(params.attackrate)
+                    val key = "${spec.key}.${a.name}@$form"
+                    val known = MELEE_SPEED_DIFFS[key]
+                    if (known == a.speed to rate) unused -= key
+                    else if (known != null || a.speed != rate) wrong += "$key: spec ${a.speed}, cache $rate"
+                }
+            }
+        }
+        check(wrong.isEmpty()) { "plain melee speed vs the npc's attack rate: $wrong" }
+        check(unused.isEmpty()) { "MELEE_SPEED_DIFFS that no spec has: $unused" }
+    }
+
+    /**
      * A melee `max_hit` only tells: the game takes it from the npc's strength and its bonus (NpcMeleeMaxHit, whose
      * sum this is). For the quest bosses; the Wiki check can't compare a max hit without a style beside it.
      */
@@ -1065,6 +1090,18 @@ class BossSpecLoadTest {
          * The warlord has Strength 78 and no bonus, like "Me" of Lunar Diplomacy, whose page does say 9.
          * Glod: the infobox's 25 against 13 from Strength 120 and no bonus (16 even boosted).
          */
+        /**
+         * A plain melee's spec speed (the Wiki's) and its npc's cache attack rate, where they differ: the game runs the
+         * spec's. Delrith: infobox "attack speed = 6". Artio: infobox "attack speed = 5" (WildBears runs it, as his
+         * ranged). Vorkath asleep: he never attacks as `vorkath_sleeping` (he fights only awake, Vorkath.kt retaliates).
+         */
+        val MELEE_SPEED_DIFFS =
+            mapOf(
+                "delrith.melee@delrith" to (6 to 4),
+                "artio.melee@callisto_singles" to (5 to 4),
+                "vorkath.melee@vorkath_sleeping" to (5 to 4),
+            )
+
         val WIKI_MAX_HIT_DIFFS = mapOf("khazard_warlord.melee" to (10 to 9), "glod.melee" to (25 to 13))
     }
 }

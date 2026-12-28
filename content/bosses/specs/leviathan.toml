@@ -74,7 +74,9 @@ name = "bite"
 style = "melee_crush"
 max_hit = 50
 range = 1
-speed = 4
+# No source for the bite's speed (Wiki infobox "attack speed = Varies"): today's, the cache's 6, which it ran at
+# before rsmod-backlog#1585 (was 4 here, never used).
+speed = 6
 anim = "npc_leviathan_01_melee_01"
 distance = "near"
 

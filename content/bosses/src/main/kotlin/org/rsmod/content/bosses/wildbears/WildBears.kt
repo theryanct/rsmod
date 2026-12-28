@@ -127,7 +127,7 @@ constructor(
             setReach(npc, 1)
             state.walkingTo = target
             tickEvery(npc, state)
-            return NpcAttackChoice.Melee
+            return NpcAttackChoice.Melee(bear.speed)
         }
         // Next to the player or blocked: his ranged reach, so he is asked again when the player steps away.
         setReach(npc, RANGED_REACH)
@@ -135,7 +135,8 @@ constructor(
         if (WildBears.forceOrb ?: (random.of(estimates(bear).knockbackOneIn) == 0)) {
             return NpcAttackChoice.Special(bear.speed) { boss, player -> sendOrb(boss, player) }
         }
-        if (NpcAttackChoosers.meleeReach(npc, target)) return NpcAttackChoice.Melee
+        // Every attack of his at the infobox's speed, his melee too (Artio 5; the cache's attack rate is 4).
+        if (NpcAttackChoosers.meleeReach(npc, target)) return NpcAttackChoice.Melee(bear.speed)
         return NpcAttackChoice.Ranged(
             maxHit = bear.rangedMax,
             speed = bear.speed,
