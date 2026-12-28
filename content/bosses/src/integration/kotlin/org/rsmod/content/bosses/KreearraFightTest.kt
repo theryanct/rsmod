@@ -78,6 +78,24 @@ class KreearraFightTest {
     )
 
     /**
+     * Wiki "Kree'arra": "he and his bodyguards cannot be attacked with Melee, except when using Halberds or Salamanders"
+     * (FlyingMelee, his `flying` row in npc_attributes.tsv): a player with a whip attacking him for [WHIP_TICKS] ticks
+     * never takes a hitpoint off him.
+     */
+    @Test
+    fun GameTestState.`a whip never hurts him, only a halberd reaches him in melee`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = chamber(deps, world = true)
+            player.worn[Wearpos.RightHand.slot] = InvObj(objTypes.values.first { it.internalName == "abyssal_whip" })
+            for (tick in 0 until WHIP_TICKS) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                if (tick % 4 == 0) player.opNpc2(boss)
+                advance(ticks = 1)
+                check(boss.hitpoints == boss.baseHitpointsLvl) { "tick $tick: a whip took him to ${boss.hitpoints}" }
+            }
+        }
+
+    /**
      * Three players with halberds (the only melee that reaches him, Wiki) kill him three times: his always-drop each time
      * (Wiki "Kree'arra" drops: Big bones, "Always"), and he is back on his pin after his respawn (infobox 150).
      */
@@ -352,6 +370,8 @@ class KreearraFightTest {
         /** Ticks per phase: many of his 3-tick attacks, and his walk up to her (well within). */
         const val PHASE_TICKS = 40
         const val KILLS = 3
+        /** Many of a whip's 4-tick attacks. */
+        const val WHIP_TICKS = 40
         /** Wiki infobox "respawn = 150", from his death's end (spec respawn_ticks). */
         const val RESPAWN = 150
         /** His tornadoes land 2 ticks after the throw (spec delay, authored): past them before the next phase counts. */
