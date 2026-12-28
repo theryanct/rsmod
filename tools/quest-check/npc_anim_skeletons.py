@@ -78,11 +78,16 @@ def is_attackable(ops, parent_spawned):
     """Gets the human combat defaults: an npc with an Attack op, or a multinpc child of a spawned npc that shows no
     ops of its own (combat reads attack/defend from the shown type). A child whose own ops have no Attack (Perilous
     Moons' digsite builders, pmoon_digsite_workers_plank_vis / _noplank_vis: Talk-to only) can't be attacked while
-    it shows, so its parent being spawned doesn't make it attackable."""
-    named = [o for o in ops if o]
-    if any(o.lower() == "attack" for o in named):
+    it shows, so its parent being spawned doesn't make it attackable.
+    `hidden` is no op (NpcType.hasOp), so a child showing only `hidden` counts as one with no ops. Any real op in slot 2
+    (ops[1]) can be attacked through (PvNCombat.canAttack takes any op 2, combat spells too): such a child keeps the
+    parent rule (enakh_boneguard, Talk-to in slot 2)."""
+    real = [o if o and o.strip().lower() != "hidden" else None for o in ops]
+    if any(o and o.lower() == "attack" for o in real):
         return True
-    return parent_spawned and not named
+    if not parent_spawned:
+        return False
+    return not any(real) or (len(real) > 1 and real[1] is not None)
 
 
 def seq_delays(d):

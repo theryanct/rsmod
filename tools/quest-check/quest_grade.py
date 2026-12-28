@@ -786,7 +786,20 @@ def grade(path, repo, wiki, notes):
         if got is None or int(got) != want:
             bad += 1
             f("error", "wrong_reward", "[rewards].xp", f"Wiki {want} {skill} xp, spec {got}")
-    reward_objs = {n for i in reward_entries(rw) for n in obj_names(i.get("obj", ""))}
+    # A `keep` obj is never granted by the ending (QuestRewards.keepItems), so it counts as a delivered Wiki reward only
+    # when the spec itself gives it (a give: action or a [[drops]] row). One given by Kotlin isn't seen here: warned.
+    spec_gives = set(re.findall(r'"give:([\w+]+)', json.dumps({k: v for k, v in data.items()
+                                                                if k not in ("item_sources", "test", "rewards")})))
+    spec_gives |= {d.get("obj") for d in data.get("drops", []) or [] if isinstance(d, dict)}
+    given_entries = []
+    for i in reward_entries(rw):
+        o = i.get("obj", "")
+        if i in (rw.get("keep", []) or []) and o not in spec_gives:
+            f("warn", "keep_not_given", "[rewards].keep",
+              f"'{o}' is kept but no give: or [[drops]] row in the spec gives it: not counted as a Wiki reward")
+            continue
+        given_entries.append(i)
+    reward_objs = {n for i in given_entries for n in obj_names(i.get("obj", ""))}
     bullets = [b.strip() for b in re.findall(r"^\*(.*)$", qr, re.M)]
     for b in bullets:
         if "SCP" in b or UNLOCK.search(b):

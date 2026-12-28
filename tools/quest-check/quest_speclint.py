@@ -1468,9 +1468,11 @@ def lint_spec(path, repo, wiki, ctx):
         named = speaker_names(data, repo)
         for t, npcs, all_authored in talk_npcs:
             for n in npcs:
-                # [speakers] maps a transcript name to this npc (or one of its multinpc family): that name counts.
-                cands = npc_display_names(n, fam) | named.get(n, set())
-                if speakers and cands & speakers:
+                # [speakers] maps a transcript name to this npc (or one of its multinpc family): that name counts as
+                # the npc's, but only where the quest's transcript names it as a speaker. The "own Transcript page"
+                # check below stays on the npc's real names, so a mapped name that speaks nowhere isn't let through.
+                cands = npc_display_names(n, fam)
+                if speakers and (cands | named.get(n, set())) & speakers:
                     continue
                 if any(transcript_speakers(wiki, c.title().replace(" ", "_")) is not None for c in cands):
                     continue
