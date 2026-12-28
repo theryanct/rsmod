@@ -3,10 +3,13 @@ package org.rsmod.content.bosses
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
@@ -31,6 +34,7 @@ import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
@@ -62,7 +66,7 @@ class GodWarsSharedKeysTest {
      */
     @Test
     fun GameTestState.`the slam rolls each player in his room on their own, 15 to 35, and can miss`() =
-        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+        runInjectedGameTest(Deps::class, Module, *ROLLS) { deps ->
             val boss = field()
             val spec = graardor(everyone = true)
             val second = inRoom(SPOT.translate(2, 0))
@@ -85,7 +89,7 @@ class GodWarsSharedKeysTest {
 
     @Test
     fun GameTestState.`without everyone_in_arena only his target is hit`() =
-        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+        runInjectedGameTest(Deps::class, Module, *ROLLS) { deps ->
             val boss = field()
             val second = inRoom(SPOT.translate(2, 0))
             val heard = slams(deps, boss, graardor(everyone = false), listOf(player, second), throws = 10)
@@ -230,6 +234,10 @@ class GodWarsSharedKeysTest {
     }
 
     private companion object {
+        /** The slam's hits roll accuracy against the player's defence, which reads the weapon styles these two fill. */
+        val ROLLS: Array<KClass<out PluginScript>> =
+            arrayOf(PlayerHitScript::class, WeaponAttackStylesScript::class, WeaponAttackTypesScript::class)
+
         const val GRAARDOR = "general_graardor"
         const val SLAM = "slam"
         const val THROWS = 200
