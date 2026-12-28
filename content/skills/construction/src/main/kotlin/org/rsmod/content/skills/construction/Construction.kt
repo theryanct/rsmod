@@ -275,16 +275,17 @@ constructor(
         onIfModalButton(ConstructionComponents.options_default_build_off) {
             player.setDefaultBuildMode(false)
         }
+        // In the house, not only holding one: after a teleport out, Leave House took a player to their portal
+        // from anywhere, and Call Servant brought the servant out (rsmod-backlog#1609).
         onIfModalButton(ConstructionComponents.options_leave_house) {
-            if (houses.containsKey(player.uid.packed)) leaveHouse() else mes(NOT_IN_HOUSE)
+            if (inOwnHouse(player)) leaveHouse() else mes(NOT_IN_HOUSE)
         }
         // Guests can't enter houses here (no house visiting), so there is nobody to expel.
         onIfModalButton(ConstructionComponents.options_expel_guests) {
             mes("There are no guests in your house.")
         } // Authored (not Wiki).
         onIfModalButton(ConstructionComponents.options_call_servant) {
-            if (houses.containsKey(player.uid.packed)) PohHouseApi.callServant(this)
-            else mes(NOT_IN_HOUSE)
+            if (inOwnHouse(player)) PohHouseApi.callServant(this) else mes(NOT_IN_HOUSE)
         }
         // Not built yet: the house viewer and door rendering (doors render as "no doors" today).
         onIfModalButton(ConstructionComponents.options_viewer) {
@@ -517,7 +518,7 @@ constructor(
 
     private fun ProtectedAccess.setBuildMode(on: Boolean) {
         val house = houses[player.uid.packed]
-        if (house == null) {
+        if (house == null || !inOwnHouse(player)) {
             mes(NOT_IN_HOUSE)
             return
         }
