@@ -60,4 +60,5 @@ name = "melee"
 style = "melee_crush"
 max_hit = 25
 range = 1
-speed = 0
+# Wiki infobox "attack speed = 3", the cache's 3 (was 0, a placeholder; his fight is the npc's own combat).
+speed = 3

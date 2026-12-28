@@ -11,7 +11,6 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onArea
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogout
@@ -24,6 +23,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -45,6 +45,8 @@ import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHAD
 import org.rsmod.game.area.polygon.VertexCoord
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.loc.LocTypeList
@@ -67,7 +69,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * The fight: entering the stone circle south of Varrock (custom map area `delrith_circle`) with
  * Silverlight plays the summoning cutscene (dark wizards, Delrith appears; `delrith_seen_summoning
- * _cutscene`) and sets Delrith on you. Only Silverlight wielded hurts him (NpcHitEvents.Modify);
+ * _cutscene`) and sets Delrith on you. He fights from the boss template (specs/delrith.toml): any attack
+ * hurts him, and with Silverlight wielded each hit does double (Wiki);
  * at 0 hitpoints he becomes Weakened Delrith, whose Banish op takes the incantation - the right
  * five words banish him, a wrong word lets him recover.
  * Not done: the dark wizards fighting alongside, Aris's antique lamp, the wardrobe animation.
@@ -82,6 +85,8 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val cutscenes: CutsceneRunner,
     private val rewardUpdates: QuestRewardUpdates,
+    private val fight: QuestBossFight,
+    private val players: PlayerList,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DemonSlayer::class.java, "demon_slayer") }
 
@@ -128,7 +133,7 @@ constructor(
         }
         onLocOpLabel(locTypes, DsLocs.sewer_key, "Take") { takeSewerKey() }
         onArea(DsAreas.delrith_circle) { enterCircle() }
-        onModifyNpcHit(DsNpcs.delrith) { silverlightOnly(hit) }
+        fight.start(this, "delrith", onHit = { npc, hit -> onlyHisSummoner(npc, hit) })
         onEvent<NpcKilledEvent> { delrithDown(this) }
         onNpcOpLabel(npcTypes, DsNpcs.weakened, "Banish") { banish(it) }
     }
@@ -503,16 +508,24 @@ constructor(
         delrith.opPlayer2(player, aiInteractions)
     }
 
-    /** Only Silverlight wielded hurts Delrith. */
-    private fun silverlightOnly(hit: HitBuilder) {
-        if (hit.isFromPlayer && !hit.isRighthandObj(DsObjs.silverlight)) {
-            hit.damage = 0
-        }
+    /**
+     * Wiki (Demon Slayer): "The final part takes place in an instance of the Varrock stone circle", so nobody else
+     * reaches a player's Delrith. Ours share the circle: another player's hit on him does nothing.
+     */
+    private fun onlyHisSummoner(npc: Npc, hit: HitBuilder) {
+        if (!hit.isFromPlayer) return
+        val owner = summonerOf(npc) ?: return
+        if (hit.sourceUid != owner) hit.damage = 0
     }
 
+    /** The player whose Delrith [npc] is (a key of [demons]), or null for one nobody summoned. */
+    private fun summonerOf(npc: Npc): Int? = demons.entries.firstOrNull { it.value === npc }?.key
+
+    /** Weakened for the player who summoned him (whoever's blow it was); one nobody summoned: for the killer. */
     private fun delrithDown(event: NpcKilledEvent) {
         if (event.npc.type.id != DsNpcs.delrith.id) return
-        val player = event.hero
+        val owner = summonerOf(event.npc)
+        val player = if (owner != null) PlayerUid(owner).resolve(players) ?: return else event.hero
         if (player.questState(DEMON_SLAYER) != SWORD) return
         val weakened = Npc(npcTypes[DsNpcs.weakened], event.npc.coords)
         npcRepo.add(weakened, WEAKENED_TICKS)

@@ -126,6 +126,8 @@ constructor(
         /** A scene: what comes after it, and when he swings ([scene]). */
         var then: () -> Unit = {}
         var swings: Map<Int, List<BossAttackRules.Hit>> = emptyMap()
+        /** Map clock of the last tick he swung on: [scene] swings at once, and its first step can come the same tick. */
+        var swungAt = -1
 
         /** A quest's boss: the direction he warned in. Null: he aims when he moves. */
         var aim: Pair<Int, Int>? = null
@@ -180,6 +182,10 @@ constructor(
 
     private fun swing(npc: Npc, run: PendingSpecial, now: Int) {
         val hits = run.swings[now] ?: return
+        // A scene started from a player's input (a dialogue's continue) gets its first step in that tick's npcMain, since a
+        // new npc has this tick's clock (#1606): that step must not swing his first hits a second time.
+        if (run.swungAt == now) return
+        run.swungAt = now
         val target = run.target ?: return
         if (npc.hitpoints <= 0 || !isNear(npc, target)) return
         animNamed(npc, run.special.telegraphAnim)

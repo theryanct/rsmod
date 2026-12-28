@@ -39,16 +39,18 @@ import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
-import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -56,7 +58,9 @@ import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.collision.CollisionStrategy
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
@@ -73,10 +77,14 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   C, S; a run starts at a random place in the cycle (15 rotations). The highest-level monster
  *   takes the next point, the rest the following ones in level order.
  * - Attacks (Wiki): Tz-Kih drains a prayer point per attack; Tok-Xil and Ket-Zek melee next to
- *   the player and shoot (ranged / magic) from further off; Jad stomps (ranged), breathes fire
- *   (magic), or melees when next to the player, with the attack shown by his animation.
+ *   the player and shoot (ranged / magic) from further off. Jad's are his spec's
+ *   (specs/tztok_jad.toml, run by [QuestBossFight]): he stomps (ranged), breathes fire (magic),
+ *   or bites when next to the player, the ranged and magic shown by his animation and judged
+ *   as they land.
  * - Yt-MejKot heal themselves and monsters beside them when below half health. Four Yt-HurKot
- *   come when Jad drops below half health and heal him until the player attacks them.
+ *   come when Jad drops below 150 hitpoints, at the cave's four fixed points, walk to him and heal
+ *   him from within 5 tiles, also once the player has hit them; after a heal to full, the dead
+ *   ones come back when he drops below 150 again (see [callHealers]).
  * - Rewards: Tokkul for each wave cleared, c(c+1) for c cleared waves (63 x 64 = 4,032 for the
  *   full run) and 4,000 more for Jad (8,032, Wiki), doubled with the Karamja Elite diary; the
  *   fire cape for Jad; the TzRek-Jad pet at 1/200 (the pets module awards it).
@@ -100,20 +108,28 @@ constructor(
     private val collision: CollisionFlagMap,
     private val playerDeath: PlayerDeath,
     private val diaries: AchievementDiaries,
+    private val jadFight: QuestBossFight,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
     /** A player's run: the monsters of the current wave, and Jad's healers. */
     private class Run(val player: Player) {
         val alive: MutableSet<Npc> = Collections.newSetFromMap(IdentityHashMap())
-        val healers: MutableList<Npc> = ArrayList()
+        /** Jad's live healers, each with the point it came from. */
+        val healers: MutableMap<Npc, Spawn> = IdentityHashMap()
         val distracted: MutableSet<Npc> = Collections.newSetFromMap(IdentityHashMap())
+        /** Where each healer stood at its last heal tick: one still there, out of reach, is stuck and routes again. */
+        val lastAt: MutableMap<Npc, CoordGrid> = IdentityHashMap()
         var jad: Npc? = null
         var healersCalled = false
+        /** The healers healed Jad to full since they last came: the dead ones come back at his next drop. */
+        var healedFull = false
     }
 
     /** Runs by player uid; the cave holds one at a time. */
     private val runs = HashMap<Int, Run>()
+
+    private val routes = RouteFinding(collision)
 
     private val typesByName: Map<String, UnpackedNpcType> by lazy {
         npcTypes.values.filter { it.internalName?.startsWith(NPC_PREFIX) == true }.associateBy { it.internalName!! }
@@ -133,6 +149,8 @@ constructor(
         onPlayerLogout { logout(player) }
         onPlayerLogin { login(player) }
         registerAttacks()
+        // The cave keeps his spawn and his lifetime (LIFE_TICKS): his attacks don't stretch it (leaves).
+        jadFight.start(this, "tztok_jad", leaves = true)
         // Wiki "Tz-Kih": each attack drains a prayer point. Drained on the attack itself
         // (NpcAttackHitEvent): the chooser runs every tick, and draining there took a point every
         // tick in reach, about 4 per attack (rsmod-backlog#17 audit).
@@ -279,6 +297,7 @@ constructor(
         val run = runs.values.firstOrNull { npc in it.alive || npc in it.healers } ?: return
         run.alive.remove(npc)
         run.healers.remove(npc)
+        run.lastAt.remove(npc)
         val name = npc.type.internalName.orEmpty()
         if (name.startsWith(KEK) && name != KEK_SPLIT) {
             // Wiki "Tz-Kek": it splits into two smaller Tz-Kek on death.
@@ -298,28 +317,67 @@ constructor(
     }
 
     private fun despawn(run: Run) {
-        for (npc in run.alive + run.healers) if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
+        for (npc in run.alive + run.healers.keys) if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
         run.alive.clear()
         run.healers.clear()
         run.distracted.clear()
+        run.lastAt.clear()
         run.jad = null
         run.healersCalled = false
+        run.healedFull = false
     }
 
     /* Healing */
 
-    /** Jad below half health calls four Yt-HurKot beside him (Wiki), once per fight. */
+    /**
+     * Jad below 150 hitpoints calls four Yt-HurKot (Wiki "TzTok-Jad": "Once TzTok-Jad is reduced to below 150 health,
+     * he will summon four Yt-HurKots"; "Yt-HurKot": "always spawn in the same four spawn points": SE, S, NW and SW, the
+     * page's FightCaveWave). Once they have healed him to full, the dead ones come back, each at its own point, when he
+     * drops below 150 again ("the healers that have died will respawn once he is reduced to below 150 health again");
+     * without a full heal none do ("If they are distracted before healing him to full health, they will not respawn
+     * when killed"). Each full heal counts again. Living ones stay as they are.
+     */
     private fun callHealers(jad: Npc) {
         val run = runs.values.firstOrNull { it.jad === jad } ?: return
-        if (run.healersCalled || jad.hitpoints <= 0 || jad.hitpoints * 2 >= jad.baseHitpointsLvl) return
+        if (jad.hitpoints <= 0 || jad.hitpoints >= HEALERS_BELOW) return
+        if (run.healersCalled && !run.healedFull) return
         run.healersCalled = true
+        run.healedFull = false
         val type = typesByName.getValue(HEALER)
-        for (spot in spotsAround(jad).take(HEALERS)) {
-            val healer = Npc(type, spot)
+        // Only a living healer holds its point. A killed one stays in [Run.healers] until its death sequence ends
+        // (NpcKilledEvent comes after it, [killed]), and one that dies without a hero never leaves it: counted, Jad
+        // dropping below 150 again during their deaths would spend the full heal's return and bring none back.
+        val held = run.healers.filterKeys { alive(it) }.values.toSet()
+        for (point in HEALER_POINTS) {
+            if (point in held) continue
+            val healer = Npc(type, walkable(point.anchor))
+            // Its first step is on this tick: NpcRegistry.add gave it this tick's map clock (rsmod-backlog#1606).
             npcRepo.add(healer, LIFE_TICKS)
-            run.healers += healer
+            run.healers[healer] = point
+            approach(healer, jad)
             healer.queue(FightCaveQueues.heal, HEAL_TICKS, jad)
         }
+    }
+
+    /**
+     * "will move to heal them": to the free tile beside Jad nearest the healer, along a route round the cave's rock. The
+     * route is our own choice (no source says how they get there): a straight walk stopped for good on the west wall's
+     * rock between the north-west and south-west points (Jad on one, the healer from the other). Only here, at their
+     * spawn and when they go back to him; a healer that fights the player follows them as any npc does.
+     */
+    private fun approach(healer: Npc, jad: Npc) {
+        val dest = spotsAround(jad).minByOrNull { it.chebyshevDistance(healer.coords) } ?: return
+        val from = healer.coords
+        // Round other npcs too (Jad, the other healers, a wave's monster): an npc's step refuses their tiles
+        // (BLOCK_NPCS), and the route finder's default (a player's) doesn't count them.
+        val route = routes.findRoute(from.level, from.x, from.z, dest.x, dest.z, collision = AroundNpcs)
+        val steps = if (route.success) route.waypoints.map { CoordGrid(it.x, it.z, from.level) } else emptyList()
+        if (steps.isEmpty()) {
+            healer.walk(dest)
+            return
+        }
+        healer.walk(steps.first())
+        for (step in steps.drop(1)) healer.routeDestination.add(step)
     }
 
     /** A healer the player hits stops healing Jad and fights the player (Wiki). */
@@ -337,8 +395,27 @@ constructor(
                 for (npc in run.alive) if (alive(npc) && chebyshev(npc, healer) <= 1) heal(npc, MEJKOT_HEAL)
             }
         } else {
-            if (healer in run.distracted || !alive(target)) return
-            if (chebyshev(healer, target) <= HEAL_RANGE) heal(target, HURKOT_HEAL)
+            if (!alive(target)) return
+            // Wiki "Yt-HurKot": "If the player is too far from the Yt-HurKot after attacking them, they will quickly
+            // lose aggression and re-target Jad". Its fight over (the game drops the player and sets its default mode,
+            // None), it goes back to him. How far is too far the page doesn't say: the game's own drop decides.
+            if (healer in run.distracted && healer.mode != NpcMode.OpPlayer2) {
+                run.distracted.remove(healer)
+                approach(healer, target)
+            }
+            // Wiki "Yt-HurKot": "unable to restore Jad's health if they are more than 5 tiles away"; "They can still
+            // heal if within the trigger range and in combat with the player". The 5 is to his nearest edge (he is
+            // 5x5), not to his south-west tile.
+            if (chebyshev(healer, target) <= HEAL_RANGE) {
+                heal(target, HURKOT_HEAL)
+                if (target.hitpoints >= target.baseHitpointsLvl) run.healedFull = true
+            } else if (healer !in run.distracted) {
+                // No longer on its way: its route ended short (Jad moved, or the tile beside him was taken), or it
+                // hasn't moved since its last heal tick (an npc or player in its way). A new route, at most once a
+                // heal tick: one blocked again tries again at the next.
+                if (healer.routeDestination.isEmpty() || run.lastAt[healer] == healer.coords) approach(healer, target)
+            }
+            run.lastAt[healer] = healer.coords
         }
         healer.queue(FightCaveQueues.heal, HEAL_TICKS, target)
     }
@@ -352,43 +429,19 @@ constructor(
     private fun registerAttacks() {
         for (xil in listOf("${NPC_PREFIX}3a", "${NPC_PREFIX}3b")) {
             NpcAttackChoosers.register(xil) { npc, target ->
-                if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee
+                if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee()
                 else NpcAttackChoice.Ranged(XIL_RANGED_MAX, XIL_SPEED, travel = FightCaveSpots.spine)
             }
         }
         for (zek in listOf("${NPC_PREFIX}5a", "${NPC_PREFIX}5b")) {
             NpcAttackChoosers.register(zek) { npc, target ->
-                if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee
+                if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee()
                 else
                     NpcAttackChoice.Magic(
                         ZEK_MAGIC_MAX,
                         ZEK_SPEED,
                         impact = FightCaveSpots.fire_impact,
                         travel = FightCaveSpots.fire_travel,
-                    )
-            }
-        }
-        // Unsourced, tagged: Jad's attack split (melee 1 in 3 when in reach, else ranged/magic
-        // 1 in 2) is not verified against the Wiki or the cache; tracked in
-        // theryanct/rsmod-backlog#1200.
-        NpcAttackChoosers.register(JAD) { npc, target ->
-            val melee = NpcAttackChoosers.meleeReach(npc, target)
-            when {
-                melee && random.of(3) == 0 -> NpcAttackChoice.Melee
-                random.of(2) == 0 ->
-                    NpcAttackChoice.Ranged(
-                        JAD_MAX,
-                        JAD_SPEED,
-                        anim = FightCaveSeqs.jad_ranged,
-                        impact = FightCaveSpots.rock_smash,
-                        projectile = false,
-                    )
-                else ->
-                    NpcAttackChoice.Magic(
-                        JAD_MAX,
-                        JAD_SPEED,
-                        anim = FightCaveSeqs.jad_magic,
-                        travel = FightCaveSpots.fire_spit,
                     )
             }
         }
@@ -460,24 +513,27 @@ constructor(
         const val JAD_TOKKUL = 4_000
         const val PET_ODDS = 200
         const val PET_KEY = "tzrek_jad"
-        const val HEALERS = 4
+        /** Wiki "TzTok-Jad" and "Yt-HurKot": they come below 150 hitpoints, 150 itself not. */
+        const val HEALERS_BELOW = 150
 
         /**
-         * Max hits / speeds: Jad 97 (api combat-maxhit NpcRangedMaxHitTest); Tok-Xil 14 and Ket-Zek
-         * 49 from the Wiki infoboxes, not re-read this build (verify on the next Wiki pass).
+         * Max hits / speeds: Tok-Xil 14 and Ket-Zek 49 from the Wiki infoboxes, not re-read this
+         * build (verify on the next Wiki pass). Jad's are his spec's.
          */
         const val XIL_RANGED_MAX = 14
         const val XIL_SPEED = 4
         const val ZEK_MAGIC_MAX = 49
         const val ZEK_SPEED = 4
-        const val JAD_MAX = 97
-        const val JAD_SPEED = 8
 
         /** Authored (not on the Wiki pages read). */
         const val MEJKOT_HEAL = 10
+
+        /** Yt-HurKot: "a flat +5 (per NPC), running every 4 ticks" (Mod Ash, cited on Wiki "Yt-HurKot"). */
         const val HURKOT_HEAL = 5
         const val HEAL_TICKS = 4
-        const val HEAL_RANGE = 2
+
+        /** Yt-HurKot: no heal "if they are more than 5 tiles away" (Wiki), from his nearest edge. */
+        const val HEAL_RANGE = 5
 
         const val FIRST_WAVE_DELAY = 8
         const val NEXT_WAVE_DELAY = 6
@@ -508,6 +564,9 @@ constructor(
             )
 
         private val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
+
+        /** The healers' four fixed points (Wiki "Yt-HurKot", FightCaveWave se, s, nw, sw). */
+        private val HEALER_POINTS = listOf(Spawn.SE, Spawn.S, Spawn.NW, Spawn.SW)
 
         fun inCave(c: CoordGrid): Boolean = c.level == 0 && c.x in 2368..2431 && c.z in 5056..5119
 
@@ -541,9 +600,32 @@ internal object FightCaveLocs : LocReferences() {
     val exit = find("tzhaar_fightcave_wall_exit")
 }
 
+/** A healer's route to Jad: the map's blocks and every npc's tile (an npc can't step onto another's). */
+private object AroundNpcs : CollisionStrategy {
+    override fun canMove(tileFlag: Int, blockFlag: Int): Boolean = (tileFlag and (blockFlag or CollisionFlag.BLOCK_NPCS)) == 0
+}
+
 internal object FightCaveNpcs : NpcReferences() {
     val jad = find("tzhaar_fightcave_swarm_boss")
     val healer = find("tzhaar_fightcave_swarm_boss_cleric")
+}
+
+/**
+ * Yt-HurKot. An npc gives up on a target more than maxRange (7) + its reach from its spawn tile, and the healers spawn
+ * about 20 tiles from Jad: one the player hits beside him dropped them at once and walked home. [CAVE_RANGE] covers the
+ * whole cave (64 x 64 tiles), so the game's drop no longer comes from where it spawned (Araxxor's araxytes, the same).
+ * Its own mode is None, not Wander (Corp's dark core sets the same): a wandering healer turned back towards its point
+ * every few ticks; with None it stands still between its routes to Jad, and after a fight it waits for its heal tick.
+ */
+internal object FightCaveNpcEditor : NpcEditor() {
+    const val CAVE_RANGE: Int = 64
+
+    init {
+        edit(FightCaveNpcs.healer) {
+            maxRange = CAVE_RANGE
+            defaultMode = NpcMode.None
+        }
+    }
 }
 
 internal object FightCaveObjs : ObjReferences() {
@@ -551,18 +633,10 @@ internal object FightCaveObjs : ObjReferences() {
     val fire_cape = find("tzhaar_cape_fire")
 }
 
-internal object FightCaveSeqs : SeqReferences() {
-    /** TzTok-Jad's stomp (ranged) and fire (magic) tells. */
-    val jad_ranged = find("lordmagmus_smash")
-    val jad_magic = find("lordmagmus_fire")
-}
-
 internal object FightCaveSpots : SpotanimReferences() {
     val spine = find("tzhaar_spine_attack")
     val fire_travel = find("tzhaar_fire_launch_travel")
     val fire_impact = find("tzhaar_fire_launch_impact")
-    val fire_spit = find("tzhaar_fire_spit_travel")
-    val rock_smash = find("tzhaar_rock_smash")
 }
 
 internal object FightCaveQueues : QueueReferences() {

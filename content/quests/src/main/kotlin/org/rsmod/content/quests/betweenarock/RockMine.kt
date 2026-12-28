@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.betweenarock
 
 import jakarta.inject.Inject
+import jakarta.inject.Provider
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
@@ -11,9 +12,9 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerTimer
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.betweenarock.BetweenARock.Companion.ASSEMBLED
 import org.rsmod.content.quests.betweenarock.BetweenARock.Companion.BETWEEN_A_ROCK
 import org.rsmod.content.quests.betweenarock.BetweenARock.Companion.COMPLETE
@@ -29,7 +30,6 @@ import org.rsmod.content.skills.mining.scripts.MiningOreOverrides
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -69,6 +69,7 @@ constructor(
     private val random: GameRandom,
     private val collision: CollisionFlagMap,
     private val aiInteractions: AiPlayerInteractions,
+    private val avatarFights: Provider<QuestBossFight>,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(BetweenARock::class.java, "between_a_rock") }
 
@@ -105,7 +106,8 @@ constructor(
         }
         if (!isLocOpBound(RockLocs.cannon, 1)) onLocOpLabel(locTypes, RockLocs.cannon, "Fire") { fireCannon() }
 
-        for (type in RockNpcs.avatars) onModifyNpcHit(type) { avatarHit(npc, this.hit) }
+        // Each avatar's forms are its spec's (forms_chosen_by = "quest"): the carried gold says which he should have.
+        for (key in AVATAR_SPECS) avatarFights.get().start(this, key, formFor = ::formFor, toForm = ::toForm)
         onEvent<NpcKilledEvent> { avatarKilled(this) }
         MiningOreOverrides.register { player, rock -> beingTaunt(player, rock) }
     }
@@ -266,27 +268,24 @@ constructor(
             else -> 2
         }
 
-    private fun avatarHit(npc: Npc, hit: HitBuilder) {
+    /**
+     * The form (the index in the avatar's spec: invincible, level 125, level 75) the carried gold allows, as a hit finds
+     * him. An avatar with no fight of ours (a test spawn) keeps the form he has.
+     */
+    private fun formFor(npc: Npc): Int {
+        val fight = fights.values.firstOrNull { it.npc === npc }
+            ?: return RockNpcs.avatarForms.first { forms -> forms.any { it.id == npc.type.id } }.indexOfFirst { it.id == npc.type.id }
+        return tier(fight.player.inv.count(objTypes[RockObjs.gold_ore]))
+    }
+
+    /** The avatar takes the shape the carried gold allows: that form's npc, at full hitpoints, on the same player. */
+    private fun toForm(npc: Npc, index: Int) {
         val fight = fights.values.firstOrNull { it.npc === npc } ?: return
-        val gold = fight.player.inv.count(objTypes[RockObjs.gold_ore])
-        val want = fight.form[tier(gold)]
-        if (npc.type.id != want.id) {
-            // The avatar takes the shape the carried gold allows.
-            hit.damage = 0
-            val swapped = Npc(npcTypes[want], npc.coords)
-            if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
-            npcRepo.add(swapped, AVATAR_TICKS)
-            fight.npc = swapped
-            swapped.opPlayer2(fight.player, aiInteractions)
-            return
-        }
-        if (gold >= GOLD_ARMED) return
-        hit.damage = 0
-        npc.hitpoints = npc.type.hitpoints
-        val taunts = dialogue.section("Attacking the avatar while having no gold in your inventory")
-            .flatMap { it.children }
-            .filterIsInstance<Node.Line>()
-        if (taunts.isNotEmpty()) npc.say(taunts[random.of(0, taunts.size - 1)].text)
+        val swapped = Npc(npcTypes[fight.form[index]], npc.coords)
+        if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
+        npcRepo.add(swapped, AVATAR_TICKS)
+        fight.npc = swapped
+        swapped.opPlayer2(fight.player, aiInteractions)
     }
 
     private fun avatarKilled(event: NpcKilledEvent) {
@@ -320,6 +319,9 @@ constructor(
         private const val GOLD_ARMED = 6
         private const val GOLD_WEAK = 15
         private const val AVATAR_TICKS = 1000
+
+        /** The avatars' boss specs (content/bosses/specs), each with the forms of one of [RockNpcs.avatarForms]. */
+        private val AVATAR_SPECS = listOf("arzinian_avatar_strength", "arzinian_avatar_ranging", "arzinian_avatar_magic")
         private const val RANDOM_FORM_ONE_IN = 10
         private const val TAUNT_ONE_IN = 60
         private const val WALL_STRAIGHT = 0

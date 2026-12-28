@@ -12,12 +12,15 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.content.quests.ascentofarceuus.ArcTracking
+import org.rsmod.content.quests.betweenarock.RockMine
 import org.rsmod.content.quests.corsaircurse.CorsairCurse
+import org.rsmod.content.quests.demonslayer.DemonSlayer
 import org.rsmod.content.quests.depthsofdespair.DepthsOfDespair
 import org.rsmod.content.quests.deserttreasure.DesertTreasureIce
 import org.rsmod.content.quests.deserttreasure.DesertTreasureShadow
 import org.rsmod.content.quests.deserttreasure.DesertTreasureSmoke
 import org.rsmod.content.quests.dreammentor.DreamMentor
+import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun
 import org.rsmod.content.quests.fairytale1.FairytaleI
 import org.rsmod.content.quests.familycrest.FamilyCrest
 import org.rsmod.content.quests.fightarena.FightArena
@@ -33,11 +36,14 @@ import org.rsmod.content.quests.onesmallfavour.OsfWorld
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
 import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
+import org.rsmod.content.quests.soulsbane.SoulsBane
 import org.rsmod.content.quests.taleoftherighteous.TotrCave
+import org.rsmod.content.quests.templeofikov.TempleOfIkov
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
 import org.rsmod.content.quests.witchshouse.WitchsHouse
+import org.rsmod.content.quests.zogre.ZogreFleshEaters
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.type.obj.Wearpos
@@ -120,6 +126,34 @@ class PlainQuestBossBaselineTest {
     @Test fun GameTestState.ithoi() = recorded("corscurs_navigator_combat", CorsairCurse::class)
 
     @Test fun GameTestState.count_draynor() = recorded("count_draynor", VampyreSlayer::class)
+
+    @Test fun GameTestState.delrith() = recorded("delrith", DemonSlayer::class)
+
+    @Test fun GameTestState.lucien() = recorded("ikov_lucien2", TempleOfIkov::class)
+
+    @Test fun GameTestState.slash_bash() = recorded("zogre_slash_bash", ZogreFleshEaters::class)
+
+    @Test fun GameTestState.angry_unicorn() = recorded("soulbane_anger_unicorn", SoulsBane::class)
+
+    @Test fun GameTestState.angry_bear() = recorded("soulbane_anger_bear", SoulsBane::class)
+
+    @Test fun GameTestState.angry_giant_rat() = recorded("soulbane_anger_rat", SoulsBane::class)
+
+    @Test fun GameTestState.angry_goblin() = recorded("soulbane_anger_goblin", SoulsBane::class)
+
+    @Test fun GameTestState.sigmund() = recorded("dttd_sigmund_melee", DeathToTheDorgeshuun::class)
+
+    @Test fun GameTestState.arzinian_avatar_strength_125() = recorded("dwarf_rock_avatar_warrior_green", RockMine::class)
+
+    @Test fun GameTestState.arzinian_avatar_strength_75() = recorded("dwarf_rock_avatar_warrior_yellow", RockMine::class)
+
+    @Test fun GameTestState.arzinian_avatar_ranging_125() = recorded("dwarf_rock_avatar_archer_green", RockMine::class)
+
+    @Test fun GameTestState.arzinian_avatar_ranging_75() = recorded("dwarf_rock_avatar_archer_yellow", RockMine::class)
+
+    @Test fun GameTestState.arzinian_avatar_magic_125() = recorded("dwarf_rock_avatar_mage_green", RockMine::class)
+
+    @Test fun GameTestState.arzinian_avatar_magic_75() = recorded("dwarf_rock_avatar_mage_yellow", RockMine::class)
 
     class Deps @Inject constructor()
 

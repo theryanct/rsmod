@@ -89,7 +89,7 @@ constructor(
             return NpcAttackChoice.Special(ATTACK_SPEED) { boss, player -> web(boss, player) }
         }
         if (ready) state.attacks++
-        return if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee else ranged
+        return if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee() else ranged
     }
 
     private fun onHit(npc: Npc, target: Player, type: HitType, damage: Int) {

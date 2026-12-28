@@ -1,0 +1,272 @@
+# callisto: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 400 attacks in 2013 ticks, 19.87 per 100 ticks
+  Melee: 400 (100.00%), damage in 99.75%, average 33.68, highest 35
+  melee accuracy rolls: 379 landed, 21 missed
+  melee max hit: 31
+  ticks between attacks: 4 (323), 8 (58), 12 (12), 16 (5), 20 (1)
+  anim: npc_callisto_attack_magic01: 103
+  anim: npc_callisto_attack_melee01: 400
+  boss healed: 20
+  effect on player: 2353: 103
+  frozen: 83
+  message: You're knocked back and stunned!: 103
+  ticks frozen in all: 166
+away, no defence: 0 attacks in 2400 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 24
+near, levels 75, protection prayers: 200 attacks in 1061 ticks, 18.85 per 100 ticks
+  Melee: 200 (100.00%), damage in 56.50%, average 9.61, highest 17
+  melee accuracy rolls: 114 landed, 86 missed
+  melee max hit: 31
+  ticks between attacks: 4 (154), 8 (31), 12 (10), 16 (4)
+  anim: npc_callisto_attack_magic01: 65
+  anim: npc_callisto_attack_melee01: 200
+  boss healed: 11
+  effect on player: 2353: 65
+near, full inventory: 100 attacks in 505 ticks, 19.80 per 100 ticks
+  Melee: 100 (100.00%), damage in 100.00%, average 33.97, highest 35
+  melee accuracy rolls: 95 landed, 5 missed
+  melee max hit: 31
+  ticks between attacks: 4 (79), 8 (17), 12 (2), 16 (1)
+  anim: npc_callisto_attack_magic01: 26
+  anim: npc_callisto_attack_melee01: 100
+  boss healed: 5
+  effect on player: 2353: 26
+  frozen: 22
+  message: You're knocked back and stunned!: 26
+  ticks frozen in all: 44
+checksums of near, no defence: 400 attacks in 2013 ticks, 19.87 per 100 ticks, 1900 events
+  from event 0: 5e0483751225b9b9
+  from event 200: a85fb7f5f5e61184
+  from event 400: b239fb587c1a6213
+  from event 600: 4ca55271a3f64ccd
+  from event 800: fe28358a15fcafde
+  from event 1000: 67cb3890fd4360f6
+  from event 1200: b9709e785afe6689
+  from event 1400: f4a53d476fdac620
+  from event 1600: 882ab5eca4b32b7f
+  from event 1800: d8662621535d9c64
+checksums of away, no defence: 0 attacks in 2400 ticks, 0.00 per 100 ticks, 2410 events
+  from event 0: d89f61e032f7fc13
+  from event 200: 2c8ad7481d65ccc3
+  from event 400: 83cf2e35cea0c398
+  from event 600: 207cd319f504a63e
+  from event 800: 8588c032851b9e31
+  from event 1000: a4c63e419fc605f7
+  from event 1200: af2dc86debf81571
+  from event 1400: 736a044adb86a85b
+  from event 1600: 3d96ba4c1ddc13f1
+  from event 1800: 5ea7ccf862e82f73
+  from event 2000: 23a84dc41317b79d
+  from event 2200: b131910634cbb9eb
+  from event 2400: a13388b3204fa4f0
+checksums of near, levels 75, protection prayers: 200 attacks in 1061 ticks, 18.85 per 100 ticks, 654 events
+  from event 0: ec993f89b634882a
+  from event 200: f537b6342638ea3a
+  from event 400: edf1636342a6b417
+  from event 600: a352eb7b6798eb91
+checksums of near, full inventory: 100 attacks in 505 ticks, 19.80 per 100 ticks, 479 events
+  from event 0: 5e0483751225b9b9
+  from event 200: a85fb7f5f5e61184
+  from event 400: 8e9637fccedfdaca
+first events
+  1 boss hitpoints: 970 -> 971
+  4 anim npc_callisto_attack_magic01 delay 0
+  7 effect 2353 on player delay 0 height 0 slot 0
+  8 message You're knocked back and stunned!
+  8 player at: 6401,6400,0 -> 6398,6400,0
+  8 hitpoints: 99 -> 94
+  8 frozen for: 0 -> 2
+  8 can't be frozen for: 0 -> 7
+  8 anim npc_callisto_attack_magic01 delay 0
+  11 effect 2353 on player delay 0 height 0 slot 0
+  12 message You're knocked back and stunned!
+  12 player at: 6401,6400,0 -> 6398,6400,0
+  12 hitpoints: 99 -> 94
+  12 anim npc_callisto_attack_melee01 delay 0
+  12 hit Melee 6 delay 1
+  13 hitpoints: 99 -> 93
+  16 anim npc_callisto_attack_magic01 delay 0
+  19 effect 2353 on player delay 0 height 0 slot 0
+  20 message You're knocked back and stunned!
+  20 player at: 6401,6400,0 -> 6398,6400,0
+  20 hitpoints: 99 -> 94
+  20 frozen for: 0 -> 2
+  20 can't be frozen for: 0 -> 7
+  20 anim npc_callisto_attack_melee01 delay 0
+  20 hit Melee 35 delay 1
+  21 hitpoints: 99 -> 64
+  24 anim npc_callisto_attack_magic01 delay 0
+  27 effect 2353 on player delay 0 height 0 slot 0
+  28 message You're knocked back and stunned!
+  28 player at: 6401,6400,0 -> 6398,6400,0
+  28 hitpoints: 99 -> 94
+  28 frozen for: 0 -> 2
+  28 can't be frozen for: 0 -> 7
+  28 anim npc_callisto_attack_melee01 delay 0
+  28 hit Melee 35 delay 1
+  29 hitpoints: 99 -> 64
+  32 anim npc_callisto_attack_melee01 delay 0
+  32 hit Melee 35 delay 1
+  33 hitpoints: 99 -> 64
+  36 anim npc_callisto_attack_melee01 delay 0
+  36 hit Melee 35 delay 1
+  37 hitpoints: 99 -> 64
+  40 anim npc_callisto_attack_melee01 delay 0
+  40 hit Melee 35 delay 1
+  41 hitpoints: 99 -> 64
+  44 anim npc_callisto_attack_magic01 delay 0
+  47 effect 2353 on player delay 0 height 0 slot 0
+  48 message You're knocked back and stunned!
+  48 player at: 6401,6400,0 -> 6398,6400,0
+  48 hitpoints: 99 -> 94
+  48 frozen for: 0 -> 2
+  48 can't be frozen for: 0 -> 7
+  48 anim npc_callisto_attack_melee01 delay 0
+  48 hit Melee 35 delay 1
+  49 hitpoints: 99 -> 64
+  52 anim npc_callisto_attack_melee01 delay 0
+  52 hit Melee 35 delay 1
+  53 hitpoints: 99 -> 64
+  56 anim npc_callisto_attack_melee01 delay 0
+  56 hit Melee 35 delay 1
+  57 hitpoints: 99 -> 64
+  60 anim npc_callisto_attack_melee01 delay 0
+  60 hit Melee 12 delay 1
+  61 hitpoints: 99 -> 87
+  64 anim npc_callisto_attack_melee01 delay 0
+  64 hit Melee 35 delay 1
+  65 hitpoints: 99 -> 64
+  68 anim npc_callisto_attack_melee01 delay 0
+  68 hit Melee 35 delay 1
+  69 hitpoints: 99 -> 64
+  72 anim npc_callisto_attack_melee01 delay 0
+  72 hit Melee 35 delay 1
+  73 hitpoints: 99 -> 64
+  76 anim npc_callisto_attack_magic01 delay 0
+  79 effect 2353 on player delay 0 height 0 slot 0
+  80 message You're knocked back and stunned!
+  80 player at: 6401,6400,0 -> 6398,6400,0
+  80 hitpoints: 99 -> 94
+  80 frozen for: 0 -> 2
+  80 can't be frozen for: 0 -> 7
+  80 anim npc_callisto_attack_melee01 delay 0
+  80 hit Melee 35 delay 1
+  81 hitpoints: 99 -> 64
+  84 anim npc_callisto_attack_melee01 delay 0
+  84 hit Melee 25 delay 1
+  85 hitpoints: 99 -> 74
+  88 anim npc_callisto_attack_melee01 delay 0
+  88 hit Melee 35 delay 1
+  89 hitpoints: 99 -> 64
+  92 anim npc_callisto_attack_melee01 delay 0
+  92 hit Melee 35 delay 1
+  93 hitpoints: 99 -> 64
+  96 anim npc_callisto_attack_melee01 delay 0
+  96 hit Melee 35 delay 1
+  97 hitpoints: 99 -> 64
+  100 anim npc_callisto_attack_melee01 delay 0
+  100 hit Melee 35 delay 1
+  101 hitpoints: 99 -> 64
+  102 boss hitpoints: 970 -> 971
+  104 anim npc_callisto_attack_melee01 delay 0
+  104 hit Melee 35 delay 1
+  105 hitpoints: 99 -> 64
+  108 anim npc_callisto_attack_melee01 delay 0
+  108 hit Melee 35 delay 1
+  109 hitpoints: 99 -> 64
+  112 anim npc_callisto_attack_melee01 delay 0
+  112 hit Melee 35 delay 1
+  113 hitpoints: 99 -> 64
+  116 anim npc_callisto_attack_melee01 delay 0
+  116 hit Melee 35 delay 1
+  117 hitpoints: 99 -> 64
+  120 anim npc_callisto_attack_melee01 delay 0
+  120 hit Melee 35 delay 1
+  121 hitpoints: 99 -> 64
+  124 anim npc_callisto_attack_melee01 delay 0
+  124 hit Melee 35 delay 1
+  125 hitpoints: 99 -> 64
+  128 anim npc_callisto_attack_magic01 delay 0
+  131 effect 2353 on player delay 0 height 0 slot 0
+  132 message You're knocked back and stunned!
+  132 player at: 6401,6400,0 -> 6398,6400,0
+  132 hitpoints: 99 -> 94
+  132 frozen for: 0 -> 2
+  132 can't be frozen for: 0 -> 7
+  132 anim npc_callisto_attack_melee01 delay 0
+  132 hit Melee 35 delay 1
+  133 hitpoints: 99 -> 64
+  136 anim npc_callisto_attack_magic01 delay 0
+  139 effect 2353 on player delay 0 height 0 slot 0
+  140 message You're knocked back and stunned!
+  140 player at: 6401,6400,0 -> 6398,6400,0
+  140 hitpoints: 99 -> 94
+  140 frozen for: 0 -> 2
+  140 can't be frozen for: 0 -> 7
+  140 anim npc_callisto_attack_melee01 delay 0
+  140 hit Melee 35 delay 1
+  141 hitpoints: 99 -> 64
+  144 anim npc_callisto_attack_melee01 delay 0
+  144 hit Melee 35 delay 1
+  145 hitpoints: 99 -> 64
+  148 anim npc_callisto_attack_melee01 delay 0
+  148 hit Melee 35 delay 1
+  149 hitpoints: 99 -> 64
+  152 anim npc_callisto_attack_melee01 delay 0
+  152 hit Melee 35 delay 1
+  153 hitpoints: 99 -> 64
+  156 anim npc_callisto_attack_magic01 delay 0
+  159 effect 2353 on player delay 0 height 0 slot 0
+  160 message You're knocked back and stunned!
+  160 player at: 6401,6400,0 -> 6398,6400,0
+  160 hitpoints: 99 -> 94
+  160 frozen for: 0 -> 2
+  160 can't be frozen for: 0 -> 7
+  160 anim npc_callisto_attack_melee01 delay 0
+  160 hit Melee 35 delay 1
+  161 hitpoints: 99 -> 64
+  164 anim npc_callisto_attack_magic01 delay 0
+  167 effect 2353 on player delay 0 height 0 slot 0
+  168 message You're knocked back and stunned!
+  168 player at: 6401,6400,0 -> 6398,6400,0
+  168 hitpoints: 99 -> 94
+  168 frozen for: 0 -> 2
+  168 can't be frozen for: 0 -> 7
+  168 anim npc_callisto_attack_melee01 delay 0
+  168 hit Melee 35 delay 1
+  169 hitpoints: 99 -> 64
+  172 anim npc_callisto_attack_melee01 delay 0
+  172 hit Melee 35 delay 1
+  173 hitpoints: 99 -> 64
+  176 anim npc_callisto_attack_melee01 delay 0
+  176 hit Melee 35 delay 1
+  177 hitpoints: 99 -> 64
+  180 anim npc_callisto_attack_melee01 delay 0
+  180 hit Melee 35 delay 1
+  181 hitpoints: 99 -> 64
+  184 anim npc_callisto_attack_magic01 delay 0
+  187 effect 2353 on player delay 0 height 0 slot 0
+  188 message You're knocked back and stunned!
+  188 player at: 6401,6400,0 -> 6398,6400,0
+  188 hitpoints: 99 -> 94
+  188 frozen for: 0 -> 2
+  188 can't be frozen for: 0 -> 7
+  188 anim npc_callisto_attack_melee01 delay 0
+  188 hit Melee 35 delay 1
+  189 hitpoints: 99 -> 64
+  192 anim npc_callisto_attack_magic01 delay 0
+  195 effect 2353 on player delay 0 height 0 slot 0
+  196 message You're knocked back and stunned!
+  196 player at: 6401,6400,0 -> 6398,6400,0
+  196 hitpoints: 99 -> 94
+  196 frozen for: 0 -> 2
+  196 can't be frozen for: 0 -> 7
+  196 anim npc_callisto_attack_melee01 delay 0
+  196 hit Melee 35 delay 1
+  197 hitpoints: 99 -> 64
+  200 anim npc_callisto_attack_melee01 delay 0
+  200 hit Melee 35 delay 1
+  201 hitpoints: 99 -> 64
+  203 boss hitpoints: 970 -> 971
+  204 anim npc_callisto_attack_magic01 delay 0

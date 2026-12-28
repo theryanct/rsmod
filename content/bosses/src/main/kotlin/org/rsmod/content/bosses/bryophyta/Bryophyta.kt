@@ -94,7 +94,7 @@ constructor(
         // She never walks: an ap range across the whole lair.
         npc.interaction?.apRange = STATIONARY_REACH
         val melee = NpcAttackChoosers.meleeReach(npc, target) && random.of(100) < inReachMeleePercent
-        return if (melee) NpcAttackChoice.Melee else MAGIC
+        return if (melee) NpcAttackChoice.Melee() else MAGIC
     }
 
     /* Growthlings */

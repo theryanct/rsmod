@@ -1,0 +1,324 @@
+# tzhaar_fightcave_swarm_boss: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 400 attacks in 2692 ticks, 14.86 per 100 ticks
+  Magic: 142 (35.50%), damage in 100.00%, average 47.83, highest 94
+  Melee: 127 (31.75%), damage in 96.06%, average 46.92, highest 95
+  Ranged: 131 (32.75%), damage in 97.71%, average 47.79, highest 97
+  melee accuracy rolls: 123 landed, 4 missed
+  melee max hit: 97
+  ticks between attacks: 4 (48), 5 (78), 7 (79), 8 (194)
+  anim: lordmagmus_attack: 127
+  anim: lordmagmus_fire: 142
+  anim: lordmagmus_smash: 131
+  boss healed: 27
+  effect on player: 451: 131
+  projectile: 448: 142
+away, no defence: 200 attacks in 1609 ticks, 12.43 per 100 ticks
+  Magic: 108 (54.00%), damage in 99.07%, average 45.48, highest 95
+  Ranged: 92 (46.00%), damage in 100.00%, average 48.78, highest 96
+  ticks between attacks: 8 (199)
+  anim: lordmagmus_fire: 108
+  anim: lordmagmus_smash: 92
+  boss healed: 16
+  effect on player: 451: 92
+  projectile: 448: 108
+near, levels 75, protection prayers: 200 attacks in 1268 ticks, 15.77 per 100 ticks
+  Magic: 63 (31.50%), damage in 0.00%, average 0.00, highest 0
+  Melee: 83 (41.50%), damage in 0.00%, average 0.00, highest 0
+  Ranged: 54 (27.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 56 landed, 27 missed
+  melee max hit: 97
+  ticks between attacks: 4 (35), 5 (47), 7 (48), 8 (69)
+  anim: lordmagmus_attack: 83
+  anim: lordmagmus_fire: 63
+  anim: lordmagmus_smash: 54
+  boss healed: 13
+  effect on player: 451: 54
+  projectile: 448: 63
+near, full inventory: 100 attacks in 669 ticks, 14.95 per 100 ticks
+  Magic: 33 (33.00%), damage in 100.00%, average 39.85, highest 91
+  Melee: 33 (33.00%), damage in 96.97%, average 52.64, highest 95
+  Ranged: 34 (34.00%), damage in 91.18%, average 46.53, highest 97
+  melee accuracy rolls: 32 landed, 1 missed
+  melee max hit: 97
+  ticks between attacks: 4 (14), 5 (18), 7 (18), 8 (49)
+  anim: lordmagmus_attack: 33
+  anim: lordmagmus_fire: 33
+  anim: lordmagmus_smash: 34
+  boss healed: 7
+  effect on player: 451: 34
+  projectile: 448: 33
+away, every prayer on 1 tick after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks
+  Magic: 55 (55.00%), damage in 0.00%, average 0.00, highest 0
+  Ranged: 45 (45.00%), damage in 0.00%, average 0.00, highest 0
+  ticks between attacks: 8 (99)
+  anim: lordmagmus_fire: 55
+  anim: lordmagmus_smash: 45
+  boss healed: 9
+  effect on player: 451: 45
+  projectile: 448: 55
+away, every prayer on 2 ticks after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks
+  Magic: 55 (55.00%), damage in 0.00%, average 0.00, highest 0
+  Ranged: 45 (45.00%), damage in 0.00%, average 0.00, highest 0
+  ticks between attacks: 8 (99)
+  anim: lordmagmus_fire: 55
+  anim: lordmagmus_smash: 45
+  boss healed: 9
+  effect on player: 451: 45
+  projectile: 448: 55
+away, every prayer on 3 ticks after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks
+  Magic: 53 (53.00%), damage in 98.11%, average 46.94, highest 94
+  Ranged: 47 (47.00%), damage in 76.60%, average 35.98, highest 97
+  ticks between attacks: 8 (99)
+  anim: lordmagmus_fire: 53
+  anim: lordmagmus_smash: 47
+  boss healed: 9
+  effect on player: 451: 47
+  projectile: 448: 53
+away, every prayer off 2 ticks after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks
+  Magic: 53 (53.00%), damage in 98.11%, average 46.94, highest 94
+  Ranged: 47 (47.00%), damage in 76.60%, average 35.98, highest 97
+  ticks between attacks: 8 (99)
+  anim: lordmagmus_fire: 53
+  anim: lordmagmus_smash: 47
+  boss healed: 9
+  effect on player: 451: 47
+  projectile: 448: 53
+checksums of near, no defence: 400 attacks in 2692 ticks, 14.86 per 100 ticks, 1492 events
+  from event 0: c6627a4142e4ff60
+  from event 200: 28b3644cb77fe61e
+  from event 400: f27eed20e2aba137
+  from event 600: f1d48c716b7661d4
+  from event 800: 66b6e1d9fd012543
+  from event 1000: b6545bfc6a74833d
+  from event 1200: 810288369ee89998
+  from event 1400: 546990eb24eb6fb6
+checksums of away, no defence: 200 attacks in 1609 ticks, 12.43 per 100 ticks, 815 events
+  from event 0: fa902b1290abb0d7
+  from event 200: 1cec3e860e5353b4
+  from event 400: 155210dcb50a32c7
+  from event 600: c740970cac5d5974
+  from event 800: 1cfaeaca1ba193e5
+checksums of near, levels 75, protection prayers: 200 attacks in 1268 ticks, 15.77 per 100 ticks, 530 events
+  from event 0: 6225523f6beaf147
+  from event 200: b5b108f2e26a5b52
+  from event 400: 1088371e4ed96939
+checksums of near, full inventory: 100 attacks in 669 ticks, 14.95 per 100 ticks, 370 events
+  from event 0: c6627a4142e4ff60
+  from event 200: 604d854a1bb549cb
+checksums of away, every prayer on 1 tick after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks, 509 events
+  from event 0: d928f4ff0d845179
+  from event 200: 1e4e9744c7441e37
+  from event 400: 2626ee954dfa3765
+checksums of away, every prayer on 2 ticks after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks, 509 events
+  from event 0: 6bb1e66e0aaad27f
+  from event 200: d5d8615c51295637
+  from event 400: 382c074622b992a3
+checksums of away, every prayer on 3 ticks after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks, 597 events
+  from event 0: 18d6e6adb6daf701
+  from event 200: 0067405e80600cdb
+  from event 400: 474cab57de6cb757
+checksums of away, every prayer off 2 ticks after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks, 597 events
+  from event 0: 98799e3a22391d1d
+  from event 200: 078385a217793281
+  from event 400: b6da3e18d0d2ef59
+first events
+  1 boss hitpoints: 220 -> 221
+  4 anim lordmagmus_attack delay 0
+  4 hit Melee 57 delay 1
+  5 hitpoints: 99 -> 42
+  8 anim lordmagmus_fire delay 0
+  9 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  11 hit Magic 9 delay 1
+  12 hitpoints: 99 -> 90
+  16 anim lordmagmus_smash delay 0
+  16 effect 451 on player delay 0 height 124 slot 0
+  19 hit Ranged 49 delay 1
+  20 hitpoints: 99 -> 50
+  24 anim lordmagmus_attack delay 0
+  24 hit Melee 38 delay 1
+  25 hitpoints: 99 -> 61
+  28 anim lordmagmus_attack delay 0
+  28 hit Melee 66 delay 1
+  29 hitpoints: 99 -> 33
+  32 anim lordmagmus_fire delay 0
+  33 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  35 hit Magic 67 delay 1
+  36 hitpoints: 99 -> 32
+  40 anim lordmagmus_smash delay 0
+  40 effect 451 on player delay 0 height 124 slot 0
+  43 hit Ranged 60 delay 1
+  44 hitpoints: 99 -> 39
+  48 anim lordmagmus_smash delay 0
+  48 effect 451 on player delay 0 height 124 slot 0
+  51 hit Ranged 27 delay 1
+  52 hitpoints: 99 -> 72
+  56 anim lordmagmus_smash delay 0
+  56 effect 451 on player delay 0 height 124 slot 0
+  59 hit Ranged 1 delay 1
+  60 hitpoints: 99 -> 98
+  64 anim lordmagmus_smash delay 0
+  64 effect 451 on player delay 0 height 124 slot 0
+  67 hit Ranged 64 delay 1
+  68 hitpoints: 99 -> 35
+  72 anim lordmagmus_fire delay 0
+  73 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  75 hit Magic 63 delay 1
+  76 hitpoints: 99 -> 36
+  80 anim lordmagmus_smash delay 0
+  80 effect 451 on player delay 0 height 124 slot 0
+  83 hit Ranged 0 delay 1
+  88 anim lordmagmus_smash delay 0
+  88 effect 451 on player delay 0 height 124 slot 0
+  91 hit Ranged 41 delay 1
+  92 hitpoints: 99 -> 58
+  96 anim lordmagmus_attack delay 0
+  96 hit Melee 64 delay 1
+  97 hitpoints: 99 -> 35
+  100 anim lordmagmus_smash delay 0
+  100 effect 451 on player delay 0 height 124 slot 0
+  102 boss hitpoints: 220 -> 221
+  103 hit Ranged 8 delay 1
+  104 hitpoints: 99 -> 91
+  108 anim lordmagmus_attack delay 0
+  108 hit Melee 92 delay 1
+  109 hitpoints: 99 -> 7
+  112 anim lordmagmus_smash delay 0
+  112 effect 451 on player delay 0 height 124 slot 0
+  115 hit Ranged 97 delay 1
+  116 hitpoints: 99 -> 2
+  120 anim lordmagmus_smash delay 0
+  120 effect 451 on player delay 0 height 124 slot 0
+  123 hit Ranged 82 delay 1
+  124 hitpoints: 99 -> 17
+  128 anim lordmagmus_fire delay 0
+  129 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  131 hit Magic 26 delay 1
+  132 hitpoints: 99 -> 73
+  136 anim lordmagmus_fire delay 0
+  137 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  139 hit Magic 38 delay 1
+  140 hitpoints: 99 -> 61
+  144 anim lordmagmus_smash delay 0
+  144 effect 451 on player delay 0 height 124 slot 0
+  147 hit Ranged 88 delay 1
+  148 hitpoints: 99 -> 11
+  152 anim lordmagmus_fire delay 0
+  153 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  155 hit Magic 50 delay 1
+  156 hitpoints: 99 -> 49
+  160 anim lordmagmus_attack delay 0
+  160 hit Melee 50 delay 1
+  161 hitpoints: 99 -> 49
+  164 anim lordmagmus_attack delay 0
+  164 hit Melee 61 delay 1
+  165 hitpoints: 99 -> 38
+  168 anim lordmagmus_attack delay 0
+  168 hit Melee 37 delay 1
+  169 hitpoints: 99 -> 62
+  172 anim lordmagmus_attack delay 0
+  172 hit Melee 72 delay 1
+  173 hitpoints: 99 -> 27
+  176 anim lordmagmus_smash delay 0
+  176 effect 451 on player delay 0 height 124 slot 0
+  179 hit Ranged 72 delay 1
+  180 hitpoints: 99 -> 27
+  184 anim lordmagmus_fire delay 0
+  185 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  187 hit Magic 31 delay 1
+  188 hitpoints: 99 -> 68
+  192 anim lordmagmus_smash delay 0
+  192 effect 451 on player delay 0 height 124 slot 0
+  195 hit Ranged 63 delay 1
+  196 hitpoints: 99 -> 36
+  200 anim lordmagmus_attack delay 0
+  200 hit Melee 81 delay 1
+  201 hitpoints: 99 -> 18
+  203 boss hitpoints: 220 -> 221
+  204 anim lordmagmus_smash delay 0
+  204 effect 451 on player delay 0 height 124 slot 0
+  207 hit Ranged 7 delay 1
+  208 hitpoints: 99 -> 92
+  212 anim lordmagmus_fire delay 0
+  213 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  215 hit Magic 27 delay 1
+  216 hitpoints: 99 -> 72
+  220 anim lordmagmus_fire delay 0
+  221 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  223 hit Magic 4 delay 1
+  224 hitpoints: 99 -> 95
+  228 anim lordmagmus_attack delay 0
+  228 hit Melee 70 delay 1
+  229 hitpoints: 99 -> 29
+  232 anim lordmagmus_fire delay 0
+  233 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  235 hit Magic 38 delay 1
+  236 hitpoints: 99 -> 61
+  240 anim lordmagmus_fire delay 0
+  241 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  243 hit Magic 32 delay 1
+  244 hitpoints: 99 -> 67
+  248 anim lordmagmus_attack delay 0
+  248 hit Melee 38 delay 1
+  249 hitpoints: 99 -> 61
+  252 anim lordmagmus_fire delay 0
+  253 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  255 hit Magic 44 delay 1
+  256 hitpoints: 99 -> 55
+  260 anim lordmagmus_smash delay 0
+  260 effect 451 on player delay 0 height 124 slot 0
+  263 hit Ranged 25 delay 1
+  264 hitpoints: 99 -> 74
+  268 anim lordmagmus_fire delay 0
+  269 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  271 hit Magic 62 delay 1
+  272 hitpoints: 99 -> 37
+  276 anim lordmagmus_smash delay 0
+  276 effect 451 on player delay 0 height 124 slot 0
+  279 hit Ranged 87 delay 1
+  280 hitpoints: 99 -> 12
+  284 anim lordmagmus_fire delay 0
+  285 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  287 hit Magic 46 delay 1
+  288 hitpoints: 99 -> 53
+  292 anim lordmagmus_fire delay 0
+  293 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  295 hit Magic 51 delay 1
+  296 hitpoints: 99 -> 48
+  300 anim lordmagmus_smash delay 0
+  300 effect 451 on player delay 0 height 124 slot 0
+  303 hit Ranged 59 delay 1
+  304 boss hitpoints: 220 -> 221
+  304 hitpoints: 99 -> 40
+  308 anim lordmagmus_fire delay 0
+  309 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  311 hit Magic 67 delay 1
+  312 hitpoints: 99 -> 32
+  316 anim lordmagmus_fire delay 0
+  317 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  319 hit Magic 59 delay 1
+  320 hitpoints: 99 -> 40
+  324 anim lordmagmus_smash delay 0
+  324 effect 451 on player delay 0 height 124 slot 0
+  327 hit Ranged 42 delay 1
+  328 hitpoints: 99 -> 57
+  332 anim lordmagmus_smash delay 0
+  332 effect 451 on player delay 0 height 124 slot 0
+  335 hit Ranged 12 delay 1
+  336 hitpoints: 99 -> 87
+  340 anim lordmagmus_attack delay 0
+  340 hit Melee 21 delay 1
+  341 hitpoints: 99 -> 78
+  344 anim lordmagmus_attack delay 0
+  344 hit Melee 32 delay 1
+  345 hitpoints: 99 -> 67
+  348 anim lordmagmus_smash delay 0
+  348 effect 451 on player delay 0 height 124 slot 0
+  351 hit Ranged 92 delay 1
+  352 hitpoints: 99 -> 7
+  356 anim lordmagmus_fire delay 0
+  357 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  359 hit Magic 38 delay 1
+  360 hitpoints: 99 -> 61
+  364 anim lordmagmus_fire delay 0
+  365 projectile MapProjAnimV2(id=448, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  367 hit Magic 7 delay 1
