@@ -112,8 +112,9 @@ HOOK_ROLLED_SECTIONS = {("Skotizo", "ancient shards")}
 # above it) from the existing output file as they are. Cyclops: the Warriors' Guild cyclopes
 # (rsmod-backlog#1455; the page's ==== sections, rsmod-backlog#1628). Arrg: spawned by Troll Romance, not a
 # spawn file, so the spawned-ids filter left him out (rsmod-backlog#1350). Drake: its ===Herbs=== section's
-# rates are {{#expr}} sums this parser does not read (rsmod-backlog#1631).
-HAND_BUILT = {"Arrg", "Cyclops", "Drake"}
+# rates are {{#expr}} sums this parser does not read (rsmod-backlog#1631). The animated armours: their pieces
+# are the set the player put in, not a generic drop (rsmod-backlog#1455).
+HAND_BUILT = {"Arrg", "Cyclops", "Drake"} | {f"Animated {m} Armour" for m in ("Bronze", "Iron", "Steel", "Black", "Mithril", "Adamant", "Rune")}
 log, stats = [], Counter()
 
 
