@@ -1,12 +1,24 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): Kree'arra. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Area ranged/magic + knockback; three bodyguards; flying (melee needs halberds).
+# Kree'arra, Armadyl's general in the God Wars Dungeon (his chamber past the door, map level 2). Format: SCHEMA.md.
+# Wiki "Kree'arra" infobox: max hit "69 (Ranged), 21 (Magic), 25 (Melee)", attack speed 3, respawn 150, size 5; "If all
+# players leave, his health and stats will be reset." Wiki "Kree'arra/Strategies": "By default, he attacks with ranged and
+# magic, at an attack speed of 3 ticks"; "Kree's magic attack rolls its MAGIC accuracy against your RANGED defence"
+# (Mod Ash, cited); "Both of these attacks hit all players in the room, and can knock the player back a tile unless they
+# are standing in the corners of the chamber"; "Should Kree'arra not be targeted, he will go up to his target and swipe
+# his talons at them, dealing up to 26 damage" (the infobox says 25, taken here; the Strategies' 26 noted).
+# Wiki "Kree'arra": "he and his bodyguards cannot be attacked with Melee, except when using Halberds or Salamanders": the
+# shared flying rule (api/combat FlyingMelee, the Wiki's `flying` attribute in npc_attributes.tsv), not a key here.
+# The chamber is shared (no instance) and its door has no kill count (Ryan's rule: no per-entry cost); the door is
+# GodWarsDungeon's (content/quests godwars), so the arena has no entry or exit of its own.
+# Authored (not sourced): the ranged/magic split (equal weights), a knockback with every room-wide hit (the Strategies'
+# "can knock the player back" gives no chance; the walls stop it in a corner), no stun with it, and the hits' delay of 2.
+# Not modelled: the infobox's "Magical melee" accuracy (his swipe rolls as a plain crush melee, the importer's style;
+# the Wiki names no melee type), his flight when untargeted is a walk.
 key = "kreearra"
 index = 20
 display = "Kree'arra"
 kc_key = "kree'arra"
 wiki_page = "Kree'arra"
-hooks = []
+hooks = ["spec_attacks"]
 
 [npc]
 main = "godwars_armadyl_avatar"
@@ -39,26 +51,92 @@ damage_percent = 50
 [stats.hard]
 damage_percent = 125
 
+# While a player targets him: ranged or magic, each at every player in the room. Equal weights (authored). Cache seq
+# 6980; spotanims 1199 (the grey ranged tornado) and 1200 (the blue magic one), shown on each player hit.
 [[attacks]]
-name = "primary"
+name = "ranged"
 style = "ranged"
 max_hit = 69
 range = 10
 speed = 3
+weight = 1
+when_targeted = true
+anim = "godwars_armadyl_avatar_wind_attack"
+impact_spotanim = "godwars_armadyl_avatar_wind_attack_spotanim"
+special = "tornado"
 
-# Wiki infobox max hit (multi-style text): person until built.
 [[attacks]]
 name = "magic"
 style = "magic"
 max_hit = 21
 range = 10
-speed = 0
+speed = 3
+weight = 1
+when_targeted = true
+anim = "godwars_armadyl_avatar_wind_attack"
+impact_spotanim = "godwars_armadyl_avatar_magic_attack_spotanim"
+special = "magic_tornado"
 
-# Wiki infobox max hit (multi-style text): person until built.
+# While nobody targets him: he goes up to his target and swipes. Infobox 25 (Strategies 26). Cache seq 6981.
 [[attacks]]
-name = "melee"
+name = "swipe"
 style = "melee_crush"
 max_hit = 25
 range = 1
-# Wiki infobox "attack speed = 3", the cache's 3 (was 0, a placeholder; his fight is the npc's own combat).
 speed = 3
+weight = 1
+distance = "near"
+when_targeted = false
+anim = "godwars_armadyl_avatar_claw_attack"
+
+[[specials]]
+name = "tornado"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "hits"
+params = { everyone_in_arena = true, hits = [{ style = "ranged", max_hit = 69, delay = 2, accuracy = true }] }
+
+[[specials.effects]]
+effect = "knockback"
+params = { everyone_in_arena = true, tiles = 1 }
+
+[[specials]]
+name = "magic_tornado"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+# Ranged magic: his magic accuracy against the player's ranged defence (Mod Ash).
+[[specials.effects]]
+effect = "hits"
+params = { everyone_in_arena = true, hits = [{ style = "magic", max_hit = 21, delay = 2, accuracy = true, against_ranged_defence = true }] }
+
+[[specials.effects]]
+effect = "knockback"
+params = { everyone_in_arena = true, tiles = 1 }
+
+[arena]
+# His chamber: the tiles joined to his Wiki pin 2832,5302 on level 2 (MapTileProbeTest, cache-questions-20261228: 247
+# tiles, x 2824-2842, z 5296-5308, the whole box). The door's inside tile 2839,5296 is in it, its outside 2839,5294 not
+# (GodWarsDungeon.Chamber.Armadyl).
+area = [[2824, 5296], [2842, 5308], 2]
+spawn = [2832, 5302, 2]
+spawn_mode = "world"
+# His three bodyguards (npc 3163-3165), world spawns at their Wiki pins, back on their tiles and healed with him.
+guards = ["godwars_armadyl_bodyguard_kilisa", "godwars_armadyl_bodyguard_skree", "godwars_armadyl_bodyguard_geerin"]
+safe_logout = [2839, 5294, 2]   # Outside the door.
+reset = ["on_leave"]
+cannon = true
+
+[drops]
+table = "3162"
+
+[tips]
+lines = [
+  "While someone attacks him he throws ranged (up to 69) or magic (up to 21) at everyone in the chamber, and can knock you back a tile.",
+  "His magic rolls against your ranged defence. Nobody attacking him? He flies up to his target and swipes, up to 25.",
+  "Melee can't reach him or his bodyguards in the air, except a halberd or a salamander.",
+  "His three bodyguards fight beside him: Flight Kilisa with melee, Wingman Skree with magic, Flockleader Geerin with ranged.",
+  "If everyone leaves his chamber, he heals fully.",
+]

@@ -98,6 +98,9 @@ hybrid	godwars_zamorak_avatar	10
 # Commander Zilyana: her crush beside the player, and her magic, which she too only uses beside her target (Wiki);
 # 10 is the spec's magic range (spec commander_zilyana).
 hybrid	godwars_saradomin_avatar	10
+# Kree'arra: his swipe beside the player, and his ranged and magic from anywhere in his chamber (Wiki); 10 is the
+# spec's range (spec kreearra).
+hybrid	godwars_armadyl_avatar	10
 # Araxxor: melee beside the player (diagonals too), magic or ranged out of melee range (Wiki); 10 is his spec's range (spec araxxor).
 hybrid	araxxor	10
 # The Blue Moon: she never moves; her three hits reach a player anywhere in her chamber (Wiki); 20 is her spec's range (spec blue_moon).

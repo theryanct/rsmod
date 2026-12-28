@@ -54637,6 +54637,21 @@ coords = '2_44_83_56_40'
 npc = 'godwars_sergeant_goblin3'
 coords = '2_44_83_52_50'
 
+# Kree'arra and his bodyguards in his God Wars chamber (each one's Wiki LocLine pin, mapID 7 plane 0: level 2;
+# specs/kreearra.toml). By hand: wiki_npcs_to_toml.py keeps their titles out (EXCLUDE_TITLES).
+[[spawn]]
+npc = 'godwars_armadyl_avatar'
+coords = '2_44_82_16_54'
+[[spawn]]
+npc = 'godwars_armadyl_bodyguard_kilisa'
+coords = '2_44_82_17_49'
+[[spawn]]
+npc = 'godwars_armadyl_bodyguard_skree'
+coords = '2_44_82_24_55'
+[[spawn]]
+npc = 'godwars_armadyl_bodyguard_geerin'
+coords = '2_44_82_12_51'
+
 # K'ril Tsutsaroth and his bodyguards in his God Wars chamber (each one's Wiki LocLine pin, level 2;
 # specs/kril_tsutsaroth.toml). By hand: wiki_npcs_to_toml.py keeps their titles out (EXCLUDE_TITLES).
 [[spawn]]

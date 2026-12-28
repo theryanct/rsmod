@@ -392,3 +392,9 @@ clue	elite	3129	1	250	# K'ril Tsutsaroth
 # DropsLineClue buckets (game-work/drops-gwd-zilyana-20261228/RECIPE.md).
 clue	hard	2208	1	128	# Bree
 clue	elite	2205	1	250	# Commander Zilyana
+# Kree'arra and his bodyguards: the clue tool's rows for them, on drop_tables.tsv with their tables and the cached
+# DropsLineClue buckets (game-work/drops-gwd-kree-20261228/RECIPE.md).
+clue	hard	3165	1	128	# Flight Kilisa
+clue	hard	3163	1	128	# Wingman Skree
+clue	hard	3164	1	128	# Flockleader Geerin
+clue	elite	3162	1	250	# Kree'arra
