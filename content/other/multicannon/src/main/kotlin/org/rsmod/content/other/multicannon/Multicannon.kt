@@ -530,6 +530,10 @@ public object CannonNoGoAreas {
             Area("Hespori's cave", "hespori", CoordGrid(1236, 10074, 0), CoordGrid(1260, 10100, 0), "It's far too damp down here to set up a cannon."),
             // Galvek's dream ship (the spec's arena area): a quest fight, so no cannon. The message is our own (authored, not
             // Wiki: the Wiki names no message for it).
+            // Wiki Dwarf multicannon, Prohibited areas: "Warriors' Guild - You can't set up a cannon here." Its two cyclops
+            // rooms (rsmod-backlog#1455): the top floor (level 2, the guild's walls) and the basement room.
+            Area("the Warriors' Guild cyclops room", null, CoordGrid(2838, 3534, 2), CoordGrid(2876, 3556, 2), "You can't set up a cannon here."),
+            Area("the Warriors' Guild basement", null, CoordGrid(2905, 9957, 0), CoordGrid(2940, 9973, 0), "You can't set up a cannon here."),
             Area("Galvek's dream ship", "galvek", CoordGrid(1619, 5703, 2), CoordGrid(1643, 5741, 2), "You can't set up a cannon in a dream."),
         )
 
