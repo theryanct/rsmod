@@ -79,13 +79,14 @@ class NpcOwnersCombatTest {
             val owner = registerPlayer(player.coords.translate(4, 4))
             NpcOwners.claim(npc, owner, REFUSAL)
             assertEquals(listOf(npc), NpcOwners.ownedBy(owner))
-            val slot = npc.slotId
             // The owner logs out: content removes the npc (the Warriors' Guild armour does).
             deps.npcs.del(npc)
             assertTrue(NpcOwners.ownedBy(owner).isEmpty()) { "a deleted npc is still owned" }
             val next = spawnNpc(npc.coords, npc.type)
-            assertEquals(slot, next.slotId, "the test needs the index reused")
-            assertNull(NpcOwners.claimOf(next), "the reused index carries the old claim")
+            // Claims are keyed by the Npc object, not its index (the list need not hand the old index out
+            // again at once): a new npc, on whatever index, starts unclaimed.
+            assertTrue(next !== npc)
+            assertNull(NpcOwners.claimOf(next), "the new npc carries the old claim")
             assertTrue(NpcOwners.mayAttack(next, player))
             next.infoProtocol = ObservedNpcInfo
             next.baseHitpointsLvl = 200
