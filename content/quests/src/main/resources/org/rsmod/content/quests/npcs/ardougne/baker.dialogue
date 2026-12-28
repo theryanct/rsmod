@@ -1,0 +1,23 @@
+# Generated from the OSRS Wiki page "Transcript:Baker" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Baker	Good day to you. Would you like some nice freshly baked bread? Or perhaps a nice piece of cake?
+1	option	Let's see what you have.
+2	cond	If the player is talking to one of the Bakers in Ardougne:
+3	action	
+2	cond	If the player is talking to the baker in Great Kourend:
+3	action	
+1	option	No thank you.
+2	line	Player	No thank you.
+2	action	end
+0	section	Overhead dialogue
+0	section	Catching the player trying to steal from a bakery stall
+1	line	Baker	Hey! Get your hands off there!
+0	section	Interacting with him after stealing from a bakery stall recently
+1	line	Baker	You're the one who stole something from me!
+1	line	Baker	Guards guards!
+0	section	Historical dialogue
+1	line	Baker	Good day, Monsieur. Would you like ze nice freshly-baked bread? Or perhaps a nice piece of cake?
+1	option	Let's see what you have.
+2	action	above
+1	option	No thank you.
+2	action	above
