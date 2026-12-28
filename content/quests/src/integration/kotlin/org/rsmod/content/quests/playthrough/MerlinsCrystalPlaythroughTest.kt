@@ -95,6 +95,11 @@ internal fun PlaythroughBuilder.merlinsCrystalSteps(check: Boolean) {
     expectNpc("morgan_le_faye", near = coords("2_43_53_18_12"), present = false)
     kill("sir_mordred", at = coords("2_43_53_18_10"), scripted = true) // 2770,3402,2
     expectNpc("morgan_le_faye", near = coords("2_43_53_18_12"))
+    // Refused first (rsmod-backlog#71): nothing told, still state 3; asked again, she bargains.
+    if (check) {
+        talk("morgan_le_faye", at = coords("2_43_53_18_12"), options = listOf("Ok then."), scripted = true)
+        state(MerlinsCrystal.KEEP)
+    }
     talk(
         "morgan_le_faye",
         at = coords("2_43_53_18_12"), // 2770,3404,2
