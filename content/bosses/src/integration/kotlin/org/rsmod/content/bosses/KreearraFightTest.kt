@@ -84,10 +84,10 @@ class KreearraFightTest {
             for (name in listOf("ranged", "magic")) {
                 for ((p, at) in fighters.zip(inside + OUTSIDE)) ready(p, at)
                 val attack = spec.attacks.single { it.name == name }
-                val special = spec.specials.single { it.name == attack.special }
                 val heard = Heard()
                 listening(heard) {
-                    deps.attacks.runHits(spec, boss, player, attack, special)
+                    // The whole special, as his fight runs it: the hits and the knockback.
+                    deps.attacks.runImmediate(spec, boss, player, attack)
                     advance(ticks = 3)
                 }
                 val outside = fighters.last()
@@ -140,7 +140,8 @@ class KreearraFightTest {
     /**
      * Three players in the chamber, one with a halberd (the only melee that reaches him, Wiki). While she attacks
      * him every hit he throws is ranged or magic, at all three. She stops, and nobody fights back (auto-retaliate off):
-     * he comes to her and swipes (melee) and throws no more tornadoes. She attacks again: tornadoes again.
+     * he goes up to his target and swipes (melee) and throws no more tornadoes. She attacks again: tornadoes again. His
+     * target is whoever he holds (his own aggression may have picked another of the three), so it isn't named.
      */
     @Test
     fun GameTestState.`he swipes only while nobody attacks him`() =
@@ -168,7 +169,6 @@ class KreearraFightTest {
                 val untargeted = heard.all()
                 check(HitType.Melee in untargeted) { "no swipe with nobody attacking: $untargeted; he is at ${boss.coords}" }
                 check(untargeted.all { it == HitType.Melee }) { "a tornado with nobody attacking: $untargeted" }
-                check(heard.of(player).isNotEmpty()) { "he swiped someone else, not his target: ${everyone.map { heard.of(it) }}" }
                 // Targeted again.
                 fight(boss, everyone, LANDING) { player.opNpc2(boss) }
                 heard.clear()

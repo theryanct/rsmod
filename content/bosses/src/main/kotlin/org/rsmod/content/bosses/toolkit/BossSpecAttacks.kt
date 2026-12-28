@@ -845,6 +845,16 @@ constructor(
         }
     }
 
+    /**
+     * The whole `immediate` special of [attack] (its hits and the rest, a room-wide knockback included), as [npc]'s fight
+     * runs it when [attack] is his attack ([runNow]). Tests only: [runHits] runs only the hits.
+     */
+    public fun runImmediate(spec: BossSpec, npc: Npc, target: Player, attack: SpecAttack) {
+        val special = spec.specials.single { it.name == attack.special }
+        require(special.immediate) { "boss spec ${spec.key}: special ${special.name} is not immediate" }
+        runNow(spec, attack, special, npc, target)
+    }
+
     /** [npc] can't see [target]: no line of sight from the player's tile to his footprint (another level: hidden). */
     internal fun hidden(npc: Npc, target: Player): Boolean = bossHiddenFrom(lines, npc.coords, npc.visType.size, target.coords)
 
