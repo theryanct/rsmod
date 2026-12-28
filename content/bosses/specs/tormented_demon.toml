@@ -64,6 +64,9 @@ name = "melee"
 style = "melee_slash"   # Wiki infobox attack style (importer).
 max_hit = 31
 range = 1
+# Only beside the player: in melee he walks up to them (Strategies: "If it approaches the player, it will use melee"),
+# rather than wait at his npc reach (npc_hybrid 10, for his magic and ranged).
+distance = "near"
 speed = 6
 anim = "luc2_undead_demon_melee"
 

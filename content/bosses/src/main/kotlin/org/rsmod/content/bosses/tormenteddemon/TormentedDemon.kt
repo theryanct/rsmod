@@ -30,6 +30,7 @@ import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
@@ -229,9 +230,12 @@ constructor(
         outOfReach(npc, fight)
     }
 
-    /** In melee and standing still out of reach of his target: he switches to magic or ranged (Wiki). */
+    /**
+     * In melee and standing still out of reach of his target: he switches to magic or ranged (Wiki). His target: the
+     * player who last hit him, else the one he is after (a player who never hit him, behind a fence, counts too).
+     */
     private fun outOfReach(npc: Npc, fight: Fight) {
-        val target = fight.target
+        val target = fight.target ?: (npc.interaction as? InteractionPlayer)?.target
         val still = npc.coords == fight.lastCoords
         fight.lastCoords = npc.coords
         if (fight.style != HitType.Melee || target == null || NpcAttackChoosers.meleeReach(npc, target)) {
