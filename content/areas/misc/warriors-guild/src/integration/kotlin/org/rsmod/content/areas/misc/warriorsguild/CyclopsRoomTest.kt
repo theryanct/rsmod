@@ -85,6 +85,32 @@ class CyclopsRoomTest {
             assertEquals(listOf(Defenders.obj(BRONZE).id), kill(cyclops, roll = 1))
         }
 
+    @Test
+    fun GameTestState.`a defender got inside does not raise the tier through a relog`() =
+        roomTest { _ ->
+            player.inv[1] = InvObj(Defenders.obj(BRONZE))
+            enterTop(tokens = 100)
+            player.inv[2] = InvObj(Defenders.obj(IRON))
+            relog()
+            advance(ticks = 2)
+            player.ifClose()
+            assertTrue(Room.Top.contains(player.coords)) { "put out with tokens to pay" }
+            val cyclops = cyclops(WarriorsGuildNpcs.cyclopes[0], TOP_SPOT)
+            assertEquals(listOf(Defenders.obj(IRON).id), kill(cyclops, roll = 1), "the relog raised the tier")
+        }
+
+    @Test
+    fun GameTestState.`a locked or ornamented defender counts as its metal`() =
+        roomTest { _ ->
+            player.inv[1] = InvObj(objTypes.values.first { it.internalName == "mithril_parryingdagger_trouver" })
+            enterTop(tokens = 100)
+            val cyclops = cyclops(WarriorsGuildNpcs.cyclopes[0], TOP_SPOT)
+            assertEquals(listOf(Defenders.obj(ADAMANT).id), kill(cyclops, roll = 1))
+            assertEquals(Defenders.RUNE, Defenders.tierOf(objTypes.values.first { it.internalName == "rune_parryingdagger_t" }.id))
+            assertEquals(Defenders.DRAGON, Defenders.tierOf(objTypes.values.first { it.internalName == "infernal_defender" }.id))
+            assertEquals(Defenders.NONE, Defenders.tierOf(objTypes.values.first { it.internalName == "rune_parryingdagger_broken" }.id))
+        }
+
     // --- tokens ---
 
     @Test
@@ -134,6 +160,32 @@ class CyclopsRoomTest {
             advanceUntil({ player.coords == Room.Top.exit }, timeoutTicks = constants.combat_activecombat_delay + 4) {
                 "not moved out once out of combat"
             }
+        }
+
+    @Test
+    fun GameTestState.`the cape back on before the fight ends keeps the player in`() =
+        roomTest { _ ->
+            val cape = WarriorsGuildObjs.freeCapes[0]
+            player.worn[Wearpos.Back.slot] = InvObj(cape)
+            enterTop(tokens = 0)
+            VarPlayerIntMapSetter.set(player, varps.lastcombat, mapClock.cycle)
+            player.worn[Wearpos.Back.slot] = null
+            eventBus.publish(HeldEquipEvents.WearposChange(player, Wearpos.Back, objTypes[cape]))
+            advance(ticks = 2)
+            player.worn[Wearpos.Back.slot] = InvObj(cape)
+            eventBus.publish(HeldEquipEvents.WearposChange(player, Wearpos.Back, objTypes[cape]))
+            advance(ticks = constants.combat_activecombat_delay + 4)
+            assertTrue(Room.Top.contains(player.coords)) { "moved out with the cape back on" }
+        }
+
+    @Test
+    fun GameTestState.`a login in the basement without Lorelai's unlock puts the player out, no charge`() =
+        roomTest { _ ->
+            player.inv[0] = InvObj(WarriorsGuildObjs.tokens, 100)
+            player.placeAt(BASEMENT_SPOT)
+            relog()
+            advanceUntil({ player.coords == Room.Basement.exit }, timeoutTicks = 4) { "stayed in without the unlock" }
+            assertEquals(100, tokens())
         }
 
     @Test

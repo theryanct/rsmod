@@ -22,7 +22,12 @@ object Defenders {
 
     fun obj(tier: Int): ObjType = WarriorsGuildObjs.defenders[tier - 1]
 
-    fun tierOf(obj: Int): Int = WarriorsGuildObjs.defenders.indexOfFirst { it.id == obj } + 1
+    /** The tier [obj] counts as: a plain defender, or another form ([WarriorsGuildObjs.defenderForms]). */
+    fun tierOf(obj: Int): Int {
+        val plain = WarriorsGuildObjs.defenders.indexOfFirst { it.id == obj } + 1
+        if (plain != NONE) return plain
+        return WarriorsGuildObjs.defenderForms.firstOrNull { it.first.id == obj }?.second ?: NONE
+    }
 
     /** The best defender carried, worn or banked. */
     fun bestOwned(player: Player): Int =
