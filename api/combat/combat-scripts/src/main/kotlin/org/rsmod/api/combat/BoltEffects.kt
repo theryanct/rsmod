@@ -1,8 +1,10 @@
 package org.rsmod.api.combat
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlin.math.min
 import org.rsmod.api.combat.commons.CombatAttack
+import org.rsmod.api.combat.formulas.maxhit.ranged.PvNRangedMaxHit
 import org.rsmod.api.combat.manager.PlayerAttackManager
 import org.rsmod.api.config.npc.NpcAttributeTable
 import org.rsmod.api.config.refs.params
@@ -11,16 +13,15 @@ import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTier
-import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.rangedLvl
 import org.rsmod.api.player.stat.statHeal
+import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
-import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.spot.SpotanimType
 
@@ -30,35 +31,45 @@ import org.rsmod.game.type.spot.SpotanimType
  * bolts (e)" (wiki-cache, 2026-12-28):
  * - Ruby (Blood Forfeit): rolls whether or not the shot would hit; the hit is 20% of the target's current Hitpoints,
  *   capped at 100, and costs the player 10% of their own current Hitpoints, rounded down. "The effect does not activate
- *   if the player cannot spare at least 1 hitpoint."
+ *   if the player cannot spare at least 1 hitpoint"; Wiki "Gemstone Crab/Strategies": it "can't kill the player". The
+ *   Corporeal Beast's cut by weapon comes before the cap (Wiki "Corporeal Beast/Strategies").
  * - Diamond (Armour Piercing): rolls whether or not the shot would hit; a sure hit with the max hit 15% higher (Mod Ash:
  *   "between 0 and 115% of your usual max hit").
- * - Onyx (Life Leech): "can only activate on a successful hit"; 20% extra damage, and heals 25% of the damage; never on
- *   the undead.
+ * - Onyx (Life Leech): "can only activate on a successful hit"; 20% extra damage, and heals "25% of the total damage
+ *   dealt": the hit's damage as it lands ([landed], from BoltEffectsScript), after the target's own cuts and its
+ *   hitpoints left. Never on the undead.
  * - Dragonstone (Dragon's Breath): only on a successful hit; adds 20% of the visible Ranged level, rounded down. Not
  *   against a target immune to dragonfire, nor a player using Protect from Magic.
  * The Kandarin Hard diary adds 10% to each chance ([BoltEffectRules.chance]).
  *
- * Unsourced: the effect's graphic plays when the bolt lands, and the ruby's cost is taken a tick after the shot; the
- * onyx's heal comes as the shot is rolled.
+ * Unsourced: the effect's graphic plays when the bolt lands; the ruby's cost is taken as the bolt is fired.
  */
-internal class BoltEffects
+@Singleton
+public class BoltEffects
 @Inject
 constructor(
     private val manager: PlayerAttackManager,
+    private val maxHits: PvNRangedMaxHit,
     private val diaries: AchievementDiaries,
     private val random: GameRandom,
 ) {
+    /** Onyx procs whose hit hasn't landed yet. */
+    private val leeches = ArrayList<Leech>()
+
+    private class Leech(val player: Player, val target: PathingEntity, val landsAt: Int)
+
     /**
      * The damage of [player]'s shot at [target] with [bolt] in the quiver, its bolt effect rolled in. Any other ammo
-     * rolls as [PlayerAttackManager.rollRangedDamage] does. [clientDelay]: when the bolt lands (the effect's graphic).
+     * rolls as [PlayerAttackManager.rollRangedDamage] does. [clientDelay]: when the bolt lands, in client cycles (the
+     * effect's graphic); [serverDelay]: in ticks (the onyx's heal).
      */
-    fun rollDamage(
+    public fun rollDamage(
         player: Player,
         target: PathingEntity,
         attack: CombatAttack.Ranged,
         bolt: UnpackedObjType?,
         clientDelay: Int,
+        serverDelay: Int,
     ): Int {
         val effect = BoltEffectRules.effectOf(bolt?.internalName) ?: return manager.rollRangedDamage(player, target, attack)
         val chance = BoltEffectRules.chance(effect, pvp = target is Player, kandarinHard = kandarinHard(player))
@@ -70,8 +81,9 @@ constructor(
             val cost = BoltEffectRules.rubyCost(player.hitpoints)
             if (cost >= 1) {
                 target.spotanim(BoltEffectSpots.ruby, delay = clientDelay)
-                player.queueHit(delay = 1, type = HitType.Typeless, damage = cost)
-                return BoltEffectRules.rubyDamage(targetHitpoints(target))
+                // Taken at once, not as a hit: never the player's last hitpoint (cost < hitpoints).
+                player.statSub(stats.hitpoints, constant = cost, percent = 0)
+                return rubyDamage(player, target, attack)
             }
         }
         if (effect == BoltEffect.Diamond && procs()) {
@@ -83,9 +95,8 @@ constructor(
         }
         if (effect == BoltEffect.Onyx && !undead(target) && procs()) {
             target.spotanim(BoltEffectSpots.onyx, delay = clientDelay)
-            val damage = maxHit(BoltEffectRules.ONYX_MAX_HIT, 0)
-            player.statHeal(stats.hitpoints, BoltEffectRules.onyxHeal(damage), 0)
-            return damage
+            leeches += Leech(player, target, landsAt = player.currentMapClock + serverDelay)
+            return maxHit(BoltEffectRules.ONYX_MAX_HIT, 0)
         }
         if (effect == BoltEffect.Dragonstone && !dragonfireBlocked(target) && procs()) {
             target.spotanim(BoltEffectSpots.dragonstone, delay = clientDelay)
@@ -94,14 +105,31 @@ constructor(
         return maxHit(1.0, 0)
     }
 
+    /**
+     * A hit from [source] has landed on [target], taking [dealt] hitpoints: an onyx proc due by now heals
+     * [BoltEffectRules.onyxHeal] of it. A hit of the same shooter landing earlier (an older bolt) leaves the proc for its
+     * own hit.
+     */
+    public fun landed(source: Player, target: PathingEntity, dealt: Int) {
+        if (leeches.isEmpty()) return
+        val now = source.currentMapClock
+        leeches.removeAll { now - it.landsAt > STALE_TICKS }
+        val leech = leeches.firstOrNull { it.player === source && it.target === target && it.landsAt <= now } ?: return
+        leeches.remove(leech)
+        val heal = BoltEffectRules.onyxHeal(dealt)
+        if (heal > 0) source.statHeal(stats.hitpoints, heal, 0)
+    }
+
+    /** Blood Forfeit's hit: 20% of the target's hitpoints, an npc's cut by weapon, then the cap. */
+    private fun rubyDamage(player: Player, target: PathingEntity, attack: CombatAttack.Ranged): Int =
+        when (target) {
+            is Npc ->
+                BoltEffectRules.rubyDamage(target.hitpoints) { maxHits.cutByWeapon(player, target, attack.type, attack.style, it) }
+            is Player -> BoltEffectRules.rubyDamage(target.hitpoints)
+        }
+
     /** The Kandarin Hard diary's +10%: its reward, claimed from the Wedge. */
     private fun kandarinHard(player: Player): Boolean = diaries.claimed(player, DiaryRegion.Kandarin, DiaryTier.Hard)
-
-    private fun targetHitpoints(target: PathingEntity): Int =
-        when (target) {
-            is Npc -> target.hitpoints
-            is Player -> target.hitpoints
-        }
 
     private fun undead(target: PathingEntity): Boolean {
         if (target !is Npc) return false
@@ -126,10 +154,15 @@ constructor(
         val prayer = target.vars[varbits.protect_from_magic] == 1
         return shield || prayer || antifire(target) != Dragonfire.Antifire.None
     }
+
+    private companion object {
+        /** An onyx proc whose hit never landed (the target died or left) is dropped this long after. */
+        const val STALE_TICKS = 20
+    }
 }
 
 /** The four effects, with their chances per thousand: npcs ([pvm]) and players ([pvp]), from the Wiki pages. */
-internal enum class BoltEffect(val pvm: Int, val pvp: Int) {
+public enum class BoltEffect(public val pvm: Int, public val pvp: Int) {
     Ruby(pvm = 60, pvp = 110),
     Diamond(pvm = 100, pvp = 50),
     Onyx(pvm = 110, pvp = 100),
@@ -137,11 +170,11 @@ internal enum class BoltEffect(val pvm: Int, val pvp: Int) {
 }
 
 /** The effects' numbers, without the game (BoltEffectRulesTest). */
-internal object BoltEffectRules {
-    const val PER_THOUSAND: Int = 1000
-    const val RUBY_CAP: Int = 100
-    const val DIAMOND_MAX_HIT: Double = 1.15
-    const val ONYX_MAX_HIT: Double = 1.2
+public object BoltEffectRules {
+    public const val PER_THOUSAND: Int = 1000
+    public const val RUBY_CAP: Int = 100
+    public const val DIAMOND_MAX_HIT: Double = 1.15
+    public const val ONYX_MAX_HIT: Double = 1.2
 
     /** The cache's enchanted bolts (rev243 obj symbols); 23649 is the cache's other "Diamond bolts (e)". */
     private val byBolt: Map<String, BoltEffect> =
@@ -157,34 +190,34 @@ internal object BoltEffectRules {
             "dragon_bolts_enchanted_dragonstone" to BoltEffect.Dragonstone,
         )
 
-    val bolts: Set<String>
+    public val bolts: Set<String>
         get() = byBolt.keys
 
-    fun effectOf(bolt: String?): BoltEffect? = bolt?.let(byBolt::get)
+    public fun effectOf(bolt: String?): BoltEffect? = bolt?.let(byBolt::get)
 
     /** Per thousand; the Kandarin Hard diary's 10% more (ruby 6% -> 6.6%, 11% -> 12.1%). */
-    fun chance(effect: BoltEffect, pvp: Boolean, kandarinHard: Boolean): Int {
+    public fun chance(effect: BoltEffect, pvp: Boolean, kandarinHard: Boolean): Int {
         val base = if (pvp) effect.pvp else effect.pvm
         return if (kandarinHard) base * 11 / 10 else base
     }
 
-    /** 20% of the target's current Hitpoints, capped at [RUBY_CAP]. */
-    fun rubyDamage(targetHitpoints: Int): Int = min(RUBY_CAP, targetHitpoints / 5)
+    /** 20% of the target's current Hitpoints, through the target's [cut] (Corporeal Beast), capped at [RUBY_CAP]. */
+    public fun rubyDamage(targetHitpoints: Int, cut: (Int) -> Int = { it }): Int = min(RUBY_CAP, cut(targetHitpoints / 5))
 
     /** 10% of the player's current Hitpoints, rounded down; below 1 the effect doesn't activate. */
-    fun rubyCost(playerHitpoints: Int): Int = playerHitpoints / 10
+    public fun rubyCost(playerHitpoints: Int): Int = playerHitpoints / 10
 
     /** 25% of the damage dealt. */
-    fun onyxHeal(damage: Int): Int = damage / 4
+    public fun onyxHeal(damage: Int): Int = damage / 4
 
     /** 20% of the visible Ranged level, rounded down. */
-    fun dragonstoneBonus(visibleRanged: Int): Int = visibleRanged / 5
+    public fun dragonstoneBonus(visibleRanged: Int): Int = visibleRanged / 5
 
-    fun undead(npc: String?, undeadParam: Boolean): Boolean =
+    public fun undead(npc: String?, undeadParam: Boolean): Boolean =
         undeadParam || NpcAttributeTable.has(npc, NpcAttributeTable.UNDEAD)
 
     /** The Wiki "Dragonfire": monsters both fiery and draconic are immune to it. */
-    fun dragonfireImmune(npc: String?, draconicParam: Boolean): Boolean =
+    public fun dragonfireImmune(npc: String?, draconicParam: Boolean): Boolean =
         (draconicParam || NpcAttributeTable.has(npc, NpcAttributeTable.DRAGON)) &&
             NpcAttributeTable.has(npc, NpcAttributeTable.FIERY)
 }

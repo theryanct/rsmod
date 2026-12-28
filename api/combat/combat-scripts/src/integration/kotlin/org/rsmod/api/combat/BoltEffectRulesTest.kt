@@ -37,6 +37,9 @@ class BoltEffectRulesTest {
         assertEquals(19, BoltEffectRules.rubyDamage(99))
         assertEquals(100, BoltEffectRules.rubyDamage(500))
         assertEquals(100, BoltEffectRules.rubyDamage(3000))
+        // Corporeal Beast/Strategies: his cut "before the cap of 100 damage".
+        assertEquals(50, BoltEffectRules.rubyDamage(500) { it / 2 })
+        assertEquals(100, BoltEffectRules.rubyDamage(1000) { it / 2 })
         assertEquals(9, BoltEffectRules.rubyCost(99))
         assertEquals(1, BoltEffectRules.rubyCost(10))
         assertEquals(0, BoltEffectRules.rubyCost(9), "below 10 hitpoints nothing can be spared")

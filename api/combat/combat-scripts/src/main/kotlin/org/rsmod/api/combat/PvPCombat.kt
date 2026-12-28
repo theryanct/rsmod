@@ -239,7 +239,7 @@ constructor(
             if (usingThrown) {
                 manager.rollRangedDamage(player, target, attack)
             } else {
-                bolts.rollDamage(player, target, attack, quiverType, clientDelay)
+                bolts.rollDamage(player, target, attack, quiverType, clientDelay, serverDelay)
             }
 
         val hitAmmoObj = if (usingThrown) null else quiverType

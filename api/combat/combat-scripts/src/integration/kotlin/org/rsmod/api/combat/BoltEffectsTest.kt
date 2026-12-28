@@ -1,11 +1,15 @@
 package org.rsmod.api.combat
 
 import jakarta.inject.Inject
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.commons.CombatAttack
+import org.rsmod.api.combat.manager.PlayerAccuracyOverrides
+import org.rsmod.api.combat.manager.PlayerAttackManager
+import org.rsmod.api.combat.scripts.BoltEffectsScript
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
@@ -19,39 +23,50 @@ import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
 
 /**
- * rsmod-backlog#1453: a ruby bolt's Blood Forfeit, rolled by [BoltEffects] with the chance roll pinned (Wiki "Ruby
- * bolts (e)"): the hit is 20% of the npc's hitpoints up to 100, the player pays 10% of theirs, a player who can't spare
- * a hitpoint fires a normal bolt, and the Kandarin Hard diary's claim takes the chance from 6% to 6.6%.
+ * rsmod-backlog#1453: enchanted bolts rolled by [BoltEffects] with the chance roll pinned (the Wiki pages "Ruby bolts
+ * (e)", "Onyx bolts (e)", "Corporeal Beast/Strategies", "Gemstone Crab/Strategies"):
+ * - ruby: a fifth of the npc's hitpoints up to 100, the cost a tenth of the player's taken at once; nothing below 10
+ *   hitpoints; the Kandarin Hard diary's claim takes the chance from 60 to 66 in 1000; the Corporeal Beast halves it
+ *   before the cap;
+ * - onyx: the heal is a quarter of the damage the landed hit dealt (BoltEffectsScript), not of the roll.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BoltEffectsTest {
-    class Deps @Inject constructor(val bolts: BoltEffects, val diaries: AchievementDiaries)
+    class Deps
+    @Inject
+    constructor(val bolts: BoltEffects, val diaries: AchievementDiaries, val attacks: PlayerAttackManager)
+
+    @AfterEach
+    fun clearOverrides() {
+        PlayerAccuracyOverrides.clear()
+    }
 
     @Test
-    fun GameTestState.`a ruby proc hits a fifth of the npc's hitpoints up to 100 and costs a tenth of the player's`() =
+    fun GameTestState.`a ruby proc hits a fifth of the npc's hitpoints up to 100 and takes a tenth of the player's at once`() =
         runInjectedGameTest(Deps::class) { deps ->
             val npc = setUp(playerHp = 95)
             npc.hitpoints = 600
             random.next = 0 // under 60 in 1000: the effect
-            assertEquals(100, shoot(deps, npc), "capped at 100")
-            advance(ticks = 2)
-            assertEquals(86, player.hitpoints, "95 - 9")
+            assertEquals(100, shoot(deps, npc, RUBY), "capped at 100")
+            assertEquals(86, player.hitpoints, "95 - 9, taken as the bolt is fired")
             npc.hitpoints = 200
             random.next = 0
-            assertEquals(40, shoot(deps, npc))
-            advance(ticks = 2)
+            assertEquals(40, shoot(deps, npc, RUBY))
             assertEquals(78, player.hitpoints, "86 - 8")
         }
 
     @Test
-    fun GameTestState.`a player who can't spare a hitpoint fires a normal ruby bolt`() =
+    fun GameTestState.`a player with 1 to 9 hitpoints can't spare one and fires a normal ruby bolt`() =
         runInjectedGameTest(Deps::class) { deps ->
             val npc = setUp(playerHp = 9)
-            npc.hitpoints = 600
-            random.next = 0
-            shoot(deps, npc)
-            advance(ticks = 2)
-            assertEquals(9, player.hitpoints, "no cost taken")
+            for (hp in 1..9) {
+                player.setCurrentLevel(stats.hitpoints, hp)
+                npc.hitpoints = 600
+                random.next = 0
+                shoot(deps, npc, RUBY)
+                advance(ticks = 2)
+                assertEquals(hp, player.hitpoints, "no cost at $hp hitpoints")
+            }
         }
 
     @Test
@@ -60,17 +75,45 @@ class BoltEffectsTest {
             val npc = setUp(playerHp = 90)
             npc.hitpoints = 600
             random.next = 65 // not under 60
-            shoot(deps, npc)
-            advance(ticks = 2)
+            shoot(deps, npc, RUBY)
             assertEquals(90, player.hitpoints, "no effect without the diary")
             deps.diaries.setClaimed(player, DiaryRegion.Kandarin, DiaryTier.Hard)
             random.next = 65 // under 66
-            assertEquals(100, shoot(deps, npc))
-            advance(ticks = 2)
+            assertEquals(100, shoot(deps, npc, RUBY))
             assertEquals(81, player.hitpoints, "90 - 9")
         }
 
-    private fun GameTestScope.setUp(playerHp: Int): Npc {
+    @Test
+    fun GameTestState.`the Corporeal Beast halves a ruby proc before the cap of 100`() =
+        runInjectedGameTest(Deps::class) { deps ->
+            val corp = setUp(playerHp = 99, npcName = "corp_beast")
+            corp.hitpoints = 500
+            random.next = 0
+            assertEquals(50, shoot(deps, corp, RUBY), "500 / 5 = 100, halved: 50 (the cap alone would give 100)")
+            corp.hitpoints = 2000
+            random.next = 0
+            assertEquals(100, shoot(deps, corp, RUBY), "2000 / 5 = 400, halved: 200, capped: 100")
+        }
+
+    @Test
+    fun GameTestState.`an onyx proc heals a quarter of the damage the hit dealt, not of the roll`() =
+        runInjectedGameTest(Deps::class, null, BoltEffectsScript::class) { deps ->
+            val npc = setUp(playerHp = 50)
+            // A sure hit at the player's max: the rolled damage is known and well over the npc's 4 hitpoints.
+            PlayerAccuracyOverrides.registerSureHit(OWNER) { _, _ -> true }
+            PlayerAccuracyOverrides.registerMaxHit(OWNER) { _, _, _, _ -> true }
+            npc.hitpoints = 4
+            random.next = 0 // under 110 in 1000: the effect
+            val rolled = shoot(deps, npc, ONYX)
+            check(rolled >= 8) { "rolled $rolled: too low to tell the roll's quarter from the dealt one's" }
+            assertEquals(50, player.hitpoints, "no heal before the hit lands")
+            deps.attacks.queueRangedHit(player, npc, obj(ONYX), rolled, clientDelay = 0, hitDelay = 1)
+            advance(ticks = 3)
+            assertEquals(0, npc.hitpoints, "the hit dealt the npc's last 4")
+            assertEquals(51, player.hitpoints, "a quarter of the 4 dealt (the roll's quarter would be ${rolled / 4})")
+        }
+
+    private fun GameTestScope.setUp(playerHp: Int, npcName: String = "cow"): Npc {
         allocZoneCollision(SPOT)
         player.placeAt(SPOT.translate(-4, 0))
         player.setBaseLevel(stats.hitpoints, 99)
@@ -78,19 +121,21 @@ class BoltEffectsTest {
         player.setBaseLevel(stats.ranged, 99)
         player.setCurrentLevel(stats.ranged, 99)
         advance(ticks = 1)
-        return spawnNpc(SPOT, npcTypes.values.first { it.internalName == "cow" })
+        return spawnNpc(SPOT, npcTypes.values.first { it.internalName == npcName })
     }
 
-    private fun GameTestScope.shoot(deps: Deps, npc: Npc): Int {
+    private fun GameTestScope.shoot(deps: Deps, npc: Npc, bolt: String): Int {
         val crossbow = obj("xbows_crossbow_runite")
         val attack = CombatAttack.Ranged(InvObj(crossbow), type = null, style = null)
-        return deps.bolts.rollDamage(player, npc, attack, obj(RUBY), clientDelay = 0)
+        return deps.bolts.rollDamage(player, npc, attack, obj(bolt), clientDelay = 0, serverDelay = 1)
     }
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = objTypes.values.first { it.internalName == name }
 
     private companion object {
         val SPOT = CoordGrid(0, 50, 50, 20, 20)
+        const val OWNER = "BoltEffectsTest"
         const val RUBY = "xbows_crossbow_bolts_adamantite_tipped_ruby_enchanted"
+        const val ONYX = "xbows_crossbow_bolts_runite_tipped_onyx_enchanted"
     }
 }
