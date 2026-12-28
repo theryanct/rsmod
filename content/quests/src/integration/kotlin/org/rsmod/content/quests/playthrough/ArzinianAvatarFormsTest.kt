@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.account.TestCharacterDatabase
 import org.rsmod.content.quests.betweenarock.BetweenARock
 import org.rsmod.content.quests.betweenarock.BetweenARock.Companion.BETWEEN_A_ROCK
 import org.rsmod.content.quests.betweenarock.RockMine
@@ -61,6 +62,10 @@ class ArzinianAvatarFormsTest {
             }
         val scripts = ((playthrough.scripts + INV_U_BRIDGES) + strictLocScripts()).toSet().toTypedArray()
         runInjectedGameTest(PlaythroughDeps::class, strictChildModule(), *scripts) { deps ->
+            // A login sets the name (CharacterAccountApplier); a test player has none, and the runner's relog loads
+            // DEFAULT_LOGIN. RockMine.loginOutside drops the old login's fight by name: with "" against "playthrough" the
+            // fight and its avatar stayed on the old Player (CI 52233472187, 6 gold: no form change).
+            player.username = TestCharacterDatabase.DEFAULT_LOGIN
             player.setQuestState(DWARF_CANNON, DWARF_CANNON.complete)
             player.setQuestState(FISHING_CONTEST, FISHING_CONTEST.complete)
             PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
