@@ -238,7 +238,11 @@ constructor(
         val making = player.questState(DRAGON_SLAYER_II) in KEYS until FORGE && mory in Ds2Keys.SARAH until Ds2Keys.PIECE
         val lostBoth = mory >= Ds2Keys.ORB_GIVEN && player.ds2PiecesOpen() &&
             !player.ds2Owns(Ds2KeyObjs.orb) && !player.ds2Owns(Ds2KeyObjs.piece)
-        return making || lostBoth
+        // Wiki "Ava": "During and after Dragon Slayer II, players can talk to Ava to receive locator orbs" (free); after
+        // it, one with none owned (rsmod-backlog#1572). The Wiki's post-quest option wording isn't in our transcript.
+        val afterQuest = player.questState(DRAGON_SLAYER_II) == DragonSlayerII.COMPLETE &&
+            mory >= Ds2Keys.ORB_GIVEN && !player.ds2Owns(Ds2KeyObjs.orb)
+        return making || lostBoth || afterQuest
     }
 
     /** The start's requirements, with the Wiki's "Started the Barbarian Training pyre-ship portion" (Otto's lesson). */
