@@ -12,6 +12,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.hit.modifier.StandardNpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.isValidTarget
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.interact.NpcInteractions
@@ -357,6 +358,7 @@ constructor(
                     npc.coords.level == centre.level &&
                     sector(centre, npc.coords) == cannon.dir &&
                     npc.isValidTarget() &&
+                    NpcOwners.mayAttack(npc, owner) &&
                     !CannonImmuneNpcs.immune(npc) &&
                     npcInteractions.hasOp(npc, owner.vars, InteractionOp.Op2) &&
                     rayCast.hasLineOfSight(centre, npc.coords, extraFlag = BLOCK_PLAYERS)

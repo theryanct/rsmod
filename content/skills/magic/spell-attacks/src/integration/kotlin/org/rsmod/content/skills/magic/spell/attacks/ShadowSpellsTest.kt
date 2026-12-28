@@ -24,6 +24,7 @@ import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.net.rsprot.handlers.OpNpcTHandler
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -119,6 +120,27 @@ class ShadowSpellsTest {
             val hit = hits(objs.spell_shadow_barrage)
             castUntil(deps, spellButton("magic_spellbook:shadow_barrage"), target) { target in hit && beside in hit }
             assertTrue(beside in hit) { "the npc beside the target wasn't hit in multi-combat: $hit" }
+        }
+
+    /** NpcOwners: an npc another player owns (the Warriors' Guild armour) is not one of the area's extra targets. */
+    @Test
+    fun GameTestState.`shadow barrage skips the npc beside its target that someone else owns`() =
+        runSpellTest { deps ->
+            deps.index.registerAll(ZoneKey.from(MULTI), listOf(areas.multiway.id.toShort()).iterator())
+            prepare(MULTI)
+            val target = sturdy(spawnNpc(MULTI.translateX(3), npcType("cow")))
+            val owned = sturdy(spawnNpc(MULTI.translate(3, 1), npcType("cow")))
+            val free = sturdy(spawnNpc(MULTI.translate(3, -1), npcType("cow")))
+            val other = registerPlayer(MULTI.translate(6, 6))
+            NpcOwners.claim(owned, other, "Not yours.")
+            try {
+                val hit = hits(objs.spell_shadow_barrage)
+                castUntil(deps, spellButton("magic_spellbook:shadow_barrage"), target) { target in hit && free in hit }
+                advance(ticks = CAST_WINDOW)
+                assertTrue(owned !in hit) { "someone else's npc beside the target was hit: $hit" }
+            } finally {
+                NpcOwners.release(owned)
+            }
         }
 
     /**
