@@ -124,6 +124,9 @@ class BoltEffectsTest {
             // A sure hit at the player's max: the rolled damage is known and well over the npc's 4 hitpoints.
             PlayerAccuracyOverrides.registerSureHit(OWNER) { _, _ -> true }
             PlayerAccuracyOverrides.registerMaxHit(OWNER) { _, _, _, _ -> true }
+            // Base = hitpoints: a fresh npc's regen clock is 0, so its next tick would heal 1 toward a higher
+            // base (NpcRegenProcessor) and the npc would have 5 when the hit lands.
+            npc.baseHitpointsLvl = 4
             npc.hitpoints = 4
             random.next = 0 // under 110 in 1000: the effect
             val rolled = shoot(deps, npc, ONYX)
