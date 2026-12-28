@@ -64,8 +64,9 @@ class TarnsLairPlaythroughTest {
                 // Auto Retaliate off through the door (a player's own setting, kept over the runner's mid-quest relog
                 // like any saved varp): a step ends when the player has been idle for 2 ticks, and Tarn's first cast
                 // can land inside those 2 ticks. Retaliating then holds the step as an unarmed fight with Tarn and
-                // both dogs for up to 300 ticks (strict 52364679688: died in the relog's redo of this door). The fight
-                // itself is the kill step's, with Auto Retaliate on again.
+                // both dogs for up to 300 ticks (strict 52364679688: died in the relog's redo of this door). On again
+                // before the kill step, which is no fight: killSpawned queues one killing hit. A real fight with him is
+                // TarnFightTest's.
                 setVarp("option_nodef", 1)
                 locOp("lotr_ruins_door_30", "Enter", near = DOOR_30, radius = 1, expectDialogue = true)
                 expectState(TarnsLair.ENTERED)
