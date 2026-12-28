@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses
 
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
