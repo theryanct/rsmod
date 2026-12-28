@@ -222,6 +222,12 @@ public data class QuestSpec(
          * spell is refused, and a hit from them that gets past that lands 0 ([TempSpawns]).
          */
         val ownerOnly: Boolean = false,
+        /**
+         * `keep = true` (off by default): one whose lifetime runs out unkilled comes back where it stood while its owner
+         * is online, wherever it was spawned from (TempSpawns' keep); its despawn, its kill or the owner's logout ends it.
+         * For a quest's companion who must stand there until a step moves on (DS2's Bob and Jardric).
+         */
+        val keep: Boolean = false,
     )
 
     public data class Follower(val key: String, val npc: String, val whenAll: List<String>)
@@ -235,6 +241,10 @@ public data class QuestSpec(
      *
      * [share] (v5 extension 10, off by default): every player who damaged it instead, who meets [whenAll] and is still
      * within [SHARE_RANGE] tiles of it, each once.
+     *
+     * [wait] (v5 extension 12, opt-in, off by default): a player too busy for the lines at the kill (a level-up's box,
+     * an interface) gets them as soon as they are free, while all of its `when` still hold, for at most its `ticks`;
+     * past that, or once one fails, they are dropped as without it. The var actions ran at the kill either way.
      */
     public data class Kill(
         val npc: String,
@@ -242,7 +252,11 @@ public data class QuestSpec(
         val actions: List<String>,
         val conditions: Map<String, String>,
         val share: Boolean = false,
+        val wait: KillWait? = null,
     )
+
+    /** `[[kills]] wait = { when = [...], ticks = N }`: see [Kill.wait]. */
+    public data class KillWait(val whenAll: List<String>, val ticks: Int)
 
     public data class TalkRule(
         val whenAll: List<String>,
@@ -277,12 +291,25 @@ public data class QuestSpec(
 
     public data class Authored(val mood: String, val text: String)
 
-    /** [choice]: v5, documentation of an in-dialogue pick (a `hook:` grants one); never granted here. */
-    public data class Rewards(val lines: List<String>, val xp: List<Xp>, val items: List<Item>, val choice: List<Item> = emptyList())
+    /**
+     * [choice]: v5, documentation of an in-dialogue pick (a `hook:` grants one); never granted here. [keep]: items the
+     * quest hands out mid-quest that the player keeps (QuestRewards.keepItems): the real ending doesn't grant them,
+     * `::questcomplete` grants each one the player doesn't already own.
+     */
+    public data class Rewards(
+        val lines: List<String>,
+        val xp: List<Xp>,
+        val items: List<Item>,
+        val choice: List<Item> = emptyList(),
+        val keep: List<Kept> = emptyList(),
+    )
 
     public data class Xp(val stat: String, val amount: Double)
 
     public data class Item(val obj: String, val count: Int)
+
+    /** A [Rewards.keep] item: topped up to [count], or [always] granted in full (currency). */
+    public data class Kept(val obj: String, val count: Int, val always: Boolean)
 
     /**
      * v5: items handed in one at a time, each remembered by its [HandInItem.mark] (a varbit/varp
@@ -344,6 +371,9 @@ public object QuestSpecs {
 
     /** The actions a rule's `before` may run: where the chat happens, nothing a closed chat could lose. */
     public val BEFORE_ACTIONS: Set<String> = setOf("tele", "spawn", "despawn", "mes")
+
+    /** The longest a kill's `wait` may hold its lines for a busy player: 5 minutes. */
+    public const val MAX_KILL_WAIT_TICKS: Int = 500
 
     /**
      * The actions a `[[kills]]` rule may run: var writes (at once) and lines (then, in a dialogue). Opt-in `tele:x,z,level`
@@ -419,6 +449,28 @@ public object QuestSpecs {
         return raw == true
     }
 
+    /** `[[spawns]] keep`: true or false only; absent = off. */
+    private fun keep(it: Map<String, Any?>, errors: MutableList<String>): Boolean {
+        val raw = it["keep"] ?: return false
+        if (raw !is Boolean) errors += "[[spawns]] ${it["key"]}: keep must be true or false (got $raw)"
+        return raw == true
+    }
+
+    /** `[[kills]] wait`: a table of `when` (a list) and `ticks` (an int) only; absent = off. */
+    private fun killWait(it: Map<String, Any?>, errors: MutableList<String>): QuestSpec.KillWait? {
+        val raw = it["wait"] ?: return null
+        val where = "[[kills]] ${it["npc"]}: wait"
+        if (raw !is Map<*, *>) {
+            errors += "$where must be a table { when = [...], ticks = N } (got $raw)"
+            return null
+        }
+        val extra = raw.keys.map { k -> k.toString() } - setOf("when", "ticks")
+        if (extra.isNotEmpty()) errors += "$where: unknown keys $extra (only when, ticks)"
+        val whenAll = (raw["when"] as? List<*>)?.map { w -> w.toString() } ?: emptyList()
+        val ticks = (raw["ticks"] as? Number)?.toInt() ?: 0
+        return QuestSpec.KillWait(whenAll, ticks)
+    }
+
     /** `[[kills]] share`: true or false only. */
     private fun shareFlag(it: Map<String, Any?>, errors: MutableList<String>): Boolean {
         val raw = it["share"] ?: return false
@@ -431,11 +483,11 @@ public object QuestSpecs {
         mapOf(
             "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks", "hook_states", "def_name", "leave_hooks", "rounds", "hazards"),
             "requirements" to setOf("quests", "skills", "qp", "refuse", "combat"),
-            "spawns" to setOf("key", "npc", "at", "lifetime", "attack", "aggro_range", "owner_only"),
+            "spawns" to setOf("key", "npc", "at", "lifetime", "attack", "aggro_range", "owner_only", "keep"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
-            "kills" to setOf("npc", "when", "do", "conditions", "share"),
-            "rewards" to setOf("lines", "xp", "items", "choice"),
+            "kills" to setOf("npc", "when", "do", "conditions", "share", "wait"),
+            "rewards" to setOf("lines", "xp", "items", "choice", "keep"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
             "specplayer" to setOf("pins"),
@@ -511,6 +563,7 @@ public object QuestSpecs {
                     attack = it["attack"] as? Boolean ?: false,
                     aggroRange = aggroRange(it, errors),
                     ownerOnly = ownerOnly(it, errors),
+                    keep = keep(it, errors),
                 )
             }
         val followers = data.tables("followers").map { QuestSpec.Follower(it.str("key"), it.str("npc"), it.strings("when")) }
@@ -526,6 +579,7 @@ public object QuestSpecs {
                     actions = it.strings("do"),
                     conditions = it.table("conditions").mapValues { (_, v) -> v.toString() },
                     share = shareFlag(it, errors),
+                    wait = killWait(it, errors),
                 )
             }
         val rewards = data.table("rewards")
@@ -573,6 +627,10 @@ public object QuestSpecs {
                         xp = rewards.tables("xp").map { QuestSpec.Xp(it.str("stat"), it.num("amount")) },
                         items = rewards.tables("items").map { QuestSpec.Item(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1) },
                         choice = rewards.tables("choice").map { QuestSpec.Item(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1) },
+                        keep =
+                            rewards.tables("keep").map {
+                                QuestSpec.Kept(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1, it["always"] == true)
+                            },
                     ),
                 handIns = handIns,
                 external = external,
@@ -886,6 +944,13 @@ public object QuestSpecs {
             val dupObjs = h.items.groupBy { it.obj }.filter { it.value.size > 1 }.keys
             if (dupObjs.isNotEmpty()) errors += "$where: duplicate items $dupObjs"
         }
+        // A kept item is got mid-quest, so the ending must not grant it as well (a second one); each once, from 1.
+        val kept = spec.rewards.keep.map { it.obj }
+        val keptAndGiven = kept.toSet() intersect spec.rewards.items.map { it.obj }.toSet()
+        if (keptAndGiven.isNotEmpty()) errors += "rewards: $keptAndGiven in both items and keep (kept items are got mid-quest)"
+        val dupKept = kept.groupBy { it }.filter { it.value.size > 1 }.keys
+        if (dupKept.isNotEmpty()) errors += "rewards: duplicate keep items $dupKept"
+        spec.rewards.keep.filter { it.count < 1 }.forEach { errors += "rewards: keep '${it.obj}' count must be >= 1 (got ${it.count})" }
         val dupHandIns = spec.handIns.groupBy { it.key }.filter { it.value.size > 1 }.keys
         if (dupHandIns.isNotEmpty()) errors += "duplicate [[hand_ins]] keys $dupHandIns"
         for ((i, e) in spec.external.withIndex()) {
@@ -916,6 +981,14 @@ public object QuestSpecs {
             val firstLine = k.actions.indexOfFirst { it.startsWith("section:") || it.startsWith("mes:") }
             if (firstLine >= 0 && k.actions.drop(firstLine).any { !it.startsWith("section:") && !it.startsWith("mes:") }) {
                 errors += "$where: section and mes go after the var actions"
+            }
+            val wait = k.wait
+            if (wait != null) {
+                if (firstLine < 0) errors += "$where: wait needs a section or mes to wait with"
+                if (wait.whenAll.isEmpty()) errors += "$where: wait needs a when (where and while the lines still fit)"
+                if (wait.ticks !in 1..MAX_KILL_WAIT_TICKS) errors += "$where: wait ticks must be 1..$MAX_KILL_WAIT_TICKS (got ${wait.ticks})"
+                if (k.share) errors += "$where: wait can't go with share (one player's lines)"
+                wait.whenAll.forEach { predicate(it, "$where.wait") }
             }
         }
         for ((i, sp) in spec.spawns.withIndex()) if (sp.at.size != 3) errors += "spawns[$i]: at needs [x, z, level]"

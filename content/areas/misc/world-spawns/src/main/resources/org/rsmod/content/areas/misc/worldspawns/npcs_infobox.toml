@@ -73,7 +73,7 @@ coords = '0_29_51_11_42'
 # Ponts the Bridgemaster
 [[spawn]]
 npc = 'myths_guild_dungeon_guard'
-coords = '0_30_140_49_28'
+coords = '1_30_140_50_28'
 
 # Port master
 [[spawn]]

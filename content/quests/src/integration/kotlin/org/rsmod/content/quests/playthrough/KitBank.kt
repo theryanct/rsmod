@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import org.rsmod.api.config.refs.interfaces
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -27,6 +28,10 @@ import org.rsmod.map.CoordGrid
  *   BankInvScript.clickBanksideExtraOp). A visit that wears gear takes only that gear, one slot each (a stack of ammo
  *   is one), into the inventory it has just emptied, so the n-th piece taken is in slot n; wearing one empties only
  *   its own slot.
+ * - Opt-in, a visit with `keepWorn` leaves the worn set on: only "Deposit inventory" is clicked, and `carried` is the
+ *   inventory alone. Quest items may be taken in it. It may wear one stock piece from the bank (a weapon swap), taken
+ *   first so it is in slot 0; the piece it replaces lands in that slot. The check at the end holds the rest of the set
+ *   to what it was, slot by slot.
  * - The bank inventory exists once the bank is first used (BankOpenScript's getOrPut); the stocking makes it the same
  *   way.
  *
@@ -69,8 +74,12 @@ internal class KitBank(
             check(bank.indices.all { bank[it] == null }) { "the bank isn't a new account's: it holds something already" }
             for ((slot, entry) in stock.withIndex()) {
                 val (name, count) = entry
-                bank[slot] = InvObj(world().objTypes.types.getValue(PlaythroughNames.obj(name)), count)
+                val type = world().objTypes.types.getValue(PlaythroughNames.obj(name))
+                bank[slot] = InvObj(type, count)
                 println("granted (bank slot $slot): $count x $name")
+                // An account that owns an untradeable from the collection log has it logged (the login's own sync,
+                // CollectionLogScript.syncOwned, logs it otherwise, and a later relog would read that as a change).
+                if (!type.stockmarket) world().eventBus.publish(CollectionLogObtained(player, type.id, count))
             }
         }
     }
@@ -80,6 +89,7 @@ internal class KitBank(
      * [toWear] put on. [carried] is what the player brings that isn't stock, in inventory order and then worn order, each
      * with its count. After the visit, [carried] is either taken back or listed in [leave], so nothing goes missing.
      * [takeAfter]: more stock, withdrawn once [toWear] is on (a kit that fills the inventory only once its gear is worn).
+     * [keepWorn]: the worn set stays on (see the class comment); [carried] is then the inventory alone.
      */
     fun PlaythroughBuilder.visit(
         booth: String,
@@ -91,6 +101,7 @@ internal class KitBank(
         toWear: List<String> = emptyList(),
         leave: List<String> = emptyList(),
         takeAfter: List<Pair<String, Int>> = emptyList(),
+        keepWorn: Boolean = false,
     ) {
         val stockNames = stock.map { it.first }.toSet()
         val carriedNames = carried.map { it.first }
@@ -112,16 +123,32 @@ internal class KitBank(
             takeable[name] = checkNotNull(takeable[name]) - count
         }
         // Worn from the bank inventory by slot: then [take] is the gear alone, in [toWear]'s order, so piece n is slot n.
-        if (toWear.isNotEmpty()) {
+        if (keepWorn) {
+            // One piece at most, a stock one taken first: it is then in the inventory's slot 0 (stock is withdrawn before
+            // quest items).
+            check(toWear.size <= 1) { "$why: a visit that keeps the set on swaps one piece at most: $toWear" }
+            check(toWear.all { it in stockNames && takeStock.firstOrNull() == (it to 1) }) {
+                "$why: the piece to wear is stock, taken first and alone: $take, $toWear"
+            }
+        } else if (toWear.isNotEmpty()) {
             check(take.map { it.first } == toWear) { "$why: a visit that wears gear takes only it, in its order: $take, $toWear" }
             check(takenQuest.isEmpty()) { "$why: quest items with gear to wear: $takenQuest" }
         }
 
-        println("bank: visit '$why' at $booth by $near; stock order ${stock.map { it.first }}")
+        println("bank: visit '$why' at $booth by $near; stock order ${stock.map { it.first }}${if (keepWorn) "; the worn set kept on" else ""}")
+        // keepWorn: the worn set as it was, slot by slot, for the exact check at the end.
+        var wornBefore: List<InvObj?> = emptyList()
         server("bank, $why: the player carries only stock and $carriedNames, in that order") { player ->
-            val stockIds = stockNames.map { PlaythroughNames.obj(it) }.toSet()
+            // A stock item's note is stock too: noted gathering (Feature.NotedGathering) hands the border's logs over
+            // noted (run 52157635621), and the deposit puts a note onto its item's own slot.
+            val types = world().objTypes
+            val stockIds = stockNames.flatMap { name ->
+                val type = types.types.getValue(PlaythroughNames.obj(name))
+                listOf(type.id, types.cert(type).id)
+            }.toSet()
             val inv = player.inv.indices.mapNotNull { player.inv[it] }
-            val worn = player.worn.indices.mapNotNull { player.worn[it] }
+            wornBefore = player.worn.indices.map { player.worn[it] }
+            val worn = if (keepWorn) emptyList() else player.worn.indices.mapNotNull { player.worn[it] }
             val other = (inv + worn).filter { it.id !in stockIds }
             val wanted = carried.map { PlaythroughNames.obj(it.first) to it.second }
             val seen = merged(other.map { it.id to it.count })
@@ -136,7 +163,7 @@ internal class KitBank(
             }
         }
         click("bankmain:depositinv", why)
-        click("bankmain:depositworn", why)
+        if (!keepWorn) click("bankmain:depositworn", why)
         // What went in: stock onto its own slots, quest items after the last slot, in deposit order.
         for ((name, count) in carried) {
             if (name !in held) slots += name
@@ -164,6 +191,27 @@ internal class KitBank(
             for (name in worn) {
                 val id = PlaythroughNames.obj(name)
                 check(player.worn.indices.any { player.worn[it]?.id == id }) { "bank, $why: $name isn't worn" }
+            }
+            if (keepWorn) {
+                // The set as it was, slot by slot, but for the one swapped: its old piece in the slot the new one left.
+                val swapped = worn.map { PlaythroughNames.obj(it) }.toSet()
+                val now = player.worn.indices.map { player.worn[it] }
+                for (slot in now.indices) {
+                    val was = wornBefore.getOrNull(slot)
+                    val isNow = now[slot]
+                    if (isNow != null && isNow.id in swapped) {
+                        if (was != null) {
+                            val back = player.inv[0]
+                            check(back != null && back.id == was.id && back.count == was.count) {
+                                "bank, $why: the swapped-out ${was.id} x ${was.count} isn't in inventory slot 0 ($back)"
+                            }
+                        }
+                        continue
+                    }
+                    check(isNow?.id == was?.id && isNow?.count == was?.count) {
+                        "bank, $why: worn slot $slot was $was, is $isNow; the set should have stayed on"
+                    }
+                }
             }
             val bank = bankOf(player)
             for (name in leave) {

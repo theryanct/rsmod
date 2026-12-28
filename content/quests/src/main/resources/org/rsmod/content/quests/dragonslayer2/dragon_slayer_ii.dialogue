@@ -1,4 +1,5 @@
 # Generated from the OSRS Wiki page "Transcript:Dragon Slayer II" by tools/quests/transcript_to_dialogue.py
+# With Ponts the Bridgemaster's standard dialogue from "Transcript:Ponts the Bridgemaster" (same converter), appended by hand as its last section (its Wiki section is "Standard dialogue").
 0	section	Starting out
 0	section	Talking to Alec Kincade
 1	line	Alec Kincade	Greetings adventurer. Welcome to the Myths' Guild.
@@ -1349,3 +1350,157 @@
 3	line	Strisath	Yes! The dragonkin will rise once more!
 3	action	end
 1	option	Goodbye.
+0	section	Ponts the Bridgemaster standard dialogue
+1	line	Ponts the Bridgemaster	Stop! Who ever passes this bridge must answer me these questions three.
+1	line	Player	Ask me the questions, bridgemaster. I am not afraid.
+1	line	Ponts the Bridgemaster	What... is your name?
+1	option	My name is '{player} of Lumbridge'.
+2	line	Player	My name is '{player} of Lumbridge'.
+2	line	Ponts the Bridgemaster	What... is your quest?
+2	line	Player	To cross this bridge!
+2	line	Ponts the Bridgemaster	What... is your favorite colour?
+2	option	Blue!
+3	line	Player	Blue!
+3	line	Ponts the Bridgemaster	Right. Off you go.
+3	line	Player	So can I go by?
+3	line	Ponts the Bridgemaster	No.
+3	line	Player	Huh?
+3	cond	If the player has not finished Dragon Slayer II, or is on a Free-to-play world:
+4	line	Ponts the Bridgemaster	Well, perhaps. You should speak to Alec the Guildmaster, he sorts out that kind of thing. You'll find him up on a small island north of the guild.
+4	line	Player	Oh okay! I'll go do that. Bye.
+4	line	Ponts the Bridgemaster	Fare thee well.
+4	action	end
+3	cond	If the player has finished Dragon Slayer II:
+4	line	Ponts the Bridgemaster	Oh go on then. I suppose you have proven yourself worthy.
+4	action	end
+2	option	Blue. No, yel-- ARGHHH!
+3	line	Player	Blue. No yel—ARGHHH!
+3	line	Ponts the Bridgemaster	Why are you screaming?
+3	line	Player	Oh, ummm... I thought I was going to die.
+3	line	Ponts the Bridgemaster	Why?
+3	line	Player	I don't know. So can I go by?
+3	line	Ponts the Bridgemaster	No.
+3	line	Player	Huh?
+3	cond	If the player has not finished Dragon Slayer II, or is on a Free-to-play world:
+4	line	Ponts the Bridgemaster	Well, perhaps. You should speak to Alec the Guildmaster, he sorts out that kind of thing. You'll find him up on a small island north of the guild.
+4	line	Player	Oh okay! I'll go do that. Bye.
+4	line	Ponts the Bridgemaster	Fare thee well.
+4	action	end
+3	cond	If the player has finished Dragon Slayer II:
+4	line	Ponts the Bridgemaster	Oh go on then. I suppose you have proven yourself worthy.
+4	action	end
+2	option	I don't have one.
+3	line	Player	I don't have one.
+3	line	Ponts the Bridgemaster	There's always someone who wants to be difficult, off with you!
+3	line	Player	So can I go by?
+3	line	Ponts the Bridgemaster	No.
+3	line	Player	Huh?
+3	cond	If the player has not finished Dragon Slayer II, or is on a Free-to-play world:
+4	line	Ponts the Bridgemaster	Well, perhaps. You should speak to Alec the Guildmaster, he sorts out that kind of thing. You'll find him up on a small island north of the guild.
+4	line	Player	Oh okay! I'll go do that. Bye.
+4	line	Ponts the Bridgemaster	Fare thee well.
+4	action	end
+3	cond	If the player has finished Dragon Slayer II:
+4	line	Ponts the Bridgemaster	Oh go on then. I suppose you have proven yourself worthy.
+4	action	end
+1	option	My name is '{player} of Varrock'.
+2	line	Player	My name is '{player} of Varrock'.
+2	line	Ponts the Bridgemaster	What... is your quest?
+2	line	Player	To cross this bridge!
+2	line	Ponts the Bridgemaster	What... is the capital of Kandarin?
+2	option	I don't know that! ARGHHH!
+3	line	Player	I don't know that! ARGHHH!
+3	line	Ponts the Bridgemaster	...
+3	line	Player	...So can I go by?
+3	line	Ponts the Bridgemaster	No.
+3	line	Player	Huh?
+3	cond	If the player has not finished Dragon Slayer II, or is on a Free-to-play world:
+4	line	Ponts the Bridgemaster	Well, perhaps. You should speak to Alec the Guildmaster, he sorts out that kind of thing. You'll find him up on a small island north of the guild.
+4	line	Player	Oh okay! I'll go do that. Bye.
+4	line	Ponts the Bridgemaster	Fare thee well.
+4	action	end
+3	cond	If the player has finished Dragon Slayer II:
+4	line	Ponts the Bridgemaster	Oh go on then. I suppose you have proven yourself worthy.
+4	action	end
+2	option	Umm, Ardougne?
+3	line	Player	Umm, Ardougne?
+3	line	Ponts the Bridgemaster	Perhaps!
+3	line	Player	So... Can I go by?
+3	line	Ponts the Bridgemaster	No.
+3	line	Player	Huh?
+3	cond	If the player has not finished Dragon Slayer II, or is on a Free-to-play world:
+4	line	Ponts the Bridgemaster	Well, perhaps. You should speak to Alec the Guildmaster, he sorts out that kind of thing. You'll find him up on a small island north of the guild.
+4	line	Player	Oh okay! I'll go do that. Bye.
+4	line	Ponts the Bridgemaster	Fare thee well.
+4	action	end
+3	cond	If the player has finished Dragon Slayer II:
+4	line	Ponts the Bridgemaster	Oh go on then. I suppose you have proven yourself worthy.
+4	action	end
+2	option	"How can a single kingdom have multiple kings?"
+3	line	Player	How can a single kingdom have multiple kings?
+3	line	Ponts the Bridgemaster	That's...
+3	line	Ponts the Bridgemaster	A fair point.
+3	line	Player	May I pass?
+3	line	Ponts the Bridgemaster	No.
+3	line	Player	Huh?
+3	cond	If the player has not finished Dragon Slayer II, or is on a Free-to-play world:
+4	line	Ponts the Bridgemaster	Well, perhaps. You should speak to Alec the Guildmaster, he sorts out that kind of thing. You'll find him up on a small island north of the guild.
+4	line	Player	Oh okay! I'll go do that. Bye.
+4	line	Ponts the Bridgemaster	Fare thee well.
+4	action	end
+3	cond	If the player has finished Dragon Slayer II:
+4	line	Ponts the Bridgemaster	Oh go on then. I suppose you have proven yourself worthy.
+4	action	end
+1	option	My name is '{player} of Falador'.
+2	line	Player	My name is '{player} of Falador'.
+2	line	Ponts the Bridgemaster	What... is your quest?
+2	line	Player	To cross this bridge!
+2	line	Ponts the Bridgemaster	What... is the air-speed velocity of an unladen chompy?
+2	option	What do you mean? A Feldip chompy or one from Karamja?
+3	line	Player	What do you mean? A Feldip chompy or one from Karamja?
+3	line	Ponts the Bridgemaster	Huh? I-- I don't know that. ARGHHH!
+3	line	Player	Why are you screaming?
+3	line	Ponts the Bridgemaster	Internal self-doubt and the crippling feeling of everyone hating me.
+3	line	Player	Ooookay then, perhaps I should go past.
+3	line	Ponts the Bridgemaster	No.
+3	line	Player	Huh?
+3	cond	If the player has not finished Dragon Slayer II, or is on a Free-to-play world:
+4	line	Ponts the Bridgemaster	Well, perhaps. You should speak to Alec the Guildmaster, he sorts out that kind of thing. You'll find him up on a small island north of the guild.
+4	line	Player	Oh okay! I'll go do that. Bye.
+4	line	Ponts the Bridgemaster	Fare thee well.
+4	action	end
+3	cond	If the player has finished Dragon Slayer II:
+4	line	Ponts the Bridgemaster	Oh go on then. I suppose you have proven yourself worthy.
+4	action	end
+3	action	end
+2	option	Can chompies even fly?
+3	line	Player	Can chompies even fly?
+3	line	Ponts the Bridgemaster	I'm sure I've seen them fly before, but it could've been falling gracefully.
+3	line	Player	So... Can I go by?
+3	line	Ponts the Bridgemaster	No.
+3	line	Player	Huh?
+3	cond	If the player has not finished Dragon Slayer II, or is on a Free-to-play world:
+4	line	Ponts the Bridgemaster	Well, perhaps. You should speak to Alec the Guildmaster, he sorts out that kind of thing. You'll find him up on a small island north of the guild.
+4	line	Player	Oh okay! I'll go do that. Bye.
+4	line	Ponts the Bridgemaster	Fare thee well.
+4	action	end
+3	cond	If the player has finished Dragon Slayer II:
+4	line	Ponts the Bridgemaster	Oh go on then. I suppose you have proven yourself worthy.
+4	action	end
+3	action	end
+2	option	Chompy or Jubbly?
+3	line	Player	Chompy or Jubbly?
+3	line	Ponts the Bridgemaster	Chompy.
+3	line	Player	11 meters per second, or 24 miles an hour.
+3	line	Ponts the Bridgemaster	Great!
+3	line	Player	May I pass?
+3	line	Ponts the Bridgemaster	No.
+3	line	Player	Huh?
+3	cond	If the player has not finished Dragon Slayer II, or is on a Free-to-play world:
+4	line	Ponts the Bridgemaster	Well, perhaps. You should speak to Alec the Guildmaster, he sorts out that kind of thing. You'll find him up on a small island north of the guild.
+4	line	Player	Oh okay! I'll go do that. Bye.
+4	line	Ponts the Bridgemaster	Fare thee well.
+4	action	end
+3	cond	If the player has finished Dragon Slayer II:
+4	line	Ponts the Bridgemaster	Oh go on then. I suppose you have proven yourself worthy.
+4	action	end

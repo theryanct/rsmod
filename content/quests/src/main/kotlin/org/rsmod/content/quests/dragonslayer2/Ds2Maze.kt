@@ -205,8 +205,8 @@ public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository
             mes("You can't take that.") // Authored (not Wiki).
             return
         }
-        // None after the forge uses the pieces up (KEY_FORGED).
-        if (ds2 >= KEY_FORGED) {
+        // None once the pieces are closed (ds2PiecesOpen: after the forge, unless at 135 the dragon key is gone).
+        if (!player.ds2PiecesOpen()) {
             mes("The plinth is empty.") // Authored (not Wiki).
             return
         }
@@ -238,8 +238,9 @@ public class Ds2MazeHooks @Inject constructor(private val locRepo: LocRepository
         // Wiki (destroy): "You'll have to recover it from the Karamjan Temple." Once taken, the centre plinth shows
         // only its teleport (the cache's multiloc on ds2_karam), so a lost piece comes back from it there: the entrance
         // plinth leads to the centre, the centre plinth hands the piece back (authored: the Wiki names no tile or op).
-        // Only until the forge uses the pieces up (KEY_FORGED): after it a piece is no longer lost.
-        if (!toCentre && ds2 in KEYS until KEY_FORGED && karam >= Ds2Maze.PIECE && !owns(Ds2MazeObjs.piece)) {
+        // Only while the pieces are open (ds2PiecesOpen): after the forge a piece is no longer lost, unless at 135 the
+        // dragon key is gone and the pieces are needed again.
+        if (!toCentre && player.ds2PiecesOpen() && karam >= Ds2Maze.PIECE && !owns(Ds2MazeObjs.piece)) {
             if (inv.isFull()) {
                 mes(NO_ROOM)
                 return

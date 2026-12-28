@@ -372,3 +372,97 @@
 53003	Escape	1406	9631	0	1441	9637	1		1	Stairs
 53003	Escape	1406	9632	0	1441	9637	1		1	Stairs
 53003	Escape	1406	9633	0	1441	9637	1		1	Stairs
+#
+# Legends' Quest: the six crossings down from the Viyeldi caves' rope (Wiki "Viyeldi caves": "Climb-over several
+# rocky ledges"; Agility 50). LegendsQuest.crossPath binds them; each row is one of LegendsQuest.PATH_SIDES's two
+# sides to the other (cache map square 37,73), so the walker plans the path. A slip lands on the cavern floor instead.
+2959	Climb-over	2378	4717	0	2376	4717	0	50 Agility	2	rocky_ledge
+2959	Climb-over	2376	4717	0	2378	4717	0	50 Agility	2	rocky_ledge
+2960	Climb-over	2377	4727	0	2378	4728	0	50 Agility	2	rocky_ledge1
+2960	Climb-over	2378	4728	0	2377	4727	0	50 Agility	2	rocky_ledge1
+2961	Climb-over	2382	4730	0	2382	4728	0	50 Agility	2	rocky_ledge2
+2961	Climb-over	2382	4728	0	2382	4730	0	50 Agility	2	rocky_ledge2
+2962	Climb-over	2387	4727	0	2388	4728	0	50 Agility	2	viycaves_climbrock1
+2962	Climb-over	2388	4728	0	2387	4727	0	50 Agility	2	viycaves_climbrock1
+2963	Climb-over	2390	4725	0	2390	4723	0	50 Agility	2	viycaves_climbrock2
+2963	Climb-over	2390	4723	0	2390	4725	0	50 Agility	2	viycaves_climbrock2
+2964	Climb-over	2390	4719	0	2390	4717	0	50 Agility	2	viycaves_climbrock3
+2964	Climb-over	2390	4717	0	2390	4719	0	50 Agility	2	viycaves_climbrock3
+#
+# The Myths' Guild basement's ladder back up, for everyone (the way down is the Mythic Statue, Dragon Slayer II's spec):
+# out beside the statue (2456-2458,2846-2848) on its north side: the Shortest Path plugin's row (1936,9009,0 ->
+# 2457,2849,0, which it gates on the quest). The origin is the loc's own level here (1), as the cache places it, on
+# the plugin's stand tile west of the ladder (1936,9009): the strict planner keys a row on its origin and never
+# stands on the loc (1937,9009).
+32205	Climb-up	1936	9009	1	2457	2849	0		1	ds2_guild_dungeon_ladder
+#
+# Port Phasmatys after Ghosts Ahoy (Wiki "Port Phasmatys": no toll once the quest is done; Quest Helper ghostsahoy
+# enterPhasFinal "You don't need ecto-tokens for this any more."): at ahoy_questvar 8 the barrier multiloc shows
+# ahoy_town_barrier_post_quest, 'Pass' only (PortPhasmatys.kt passes through the wall). The Shortest Path plugin records
+# only the tolled form (loc_transports.tsv's 16105 'Pay-toll(2-Ecto)'): the same tiles, both ways, for the three gates.
+57723	Pass	3659	3509	0	3659	3507	0		2	Energy Barrier
+57723	Pass	3660	3509	0	3660	3507	0		2	Energy Barrier
+57723	Pass	3659	3507	0	3659	3509	0		2	Energy Barrier
+57723	Pass	3660	3507	0	3660	3509	0		2	Energy Barrier
+57723	Pass	3651	3486	0	3653	3486	0		2	Energy Barrier
+57723	Pass	3651	3485	0	3653	3485	0		2	Energy Barrier
+57723	Pass	3653	3486	0	3651	3486	0		2	Energy Barrier
+57723	Pass	3653	3485	0	3651	3485	0		2	Energy Barrier
+57723	Pass	3669	3452	0	3669	3454	0		2	Energy Barrier
+57723	Pass	3670	3452	0	3670	3454	0		2	Energy Barrier
+57723	Pass	3669	3454	0	3669	3452	0		2	Energy Barrier
+57723	Pass	3670	3454	0	3670	3452	0		2	Energy Barrier
+
+#
+# The Shayzien Crypts' ladders down to Camorra's tomb (Dragon Slayer II; Wiki: the north-east ladder, then far east),
+# both ways. No plugin row; LadderFallback landed the first one on 1524,9966,2, walled in (whole quest step 1199).
+# Each ladder's pair stands on its own x,z a level down (vanilla cache rev 243, archive 5). The landings are the
+# tiles beside the pair that walk on, from the cache's terrain + loc collision (scratch crypt_walk.py; it reproduces
+# the trace's two facts: on level 3 only 1524,9966 reaches top_right, and 1524,9966,2 is a one-tile pocket): down
+# to 1523,9967,2 (the only one) and 1527,9950,1; up to 1527,9950,2 and 1524,9966,3 (the only one).
+# Every origin below (and the guild staircase's) is the open tile beside the loc a player climbs from, as the plugin's
+# rows have it: the strict planner keys a row on its origin tile and never stands on the loc, so a row on the loc's
+# own tile was one it could not plan with (52154686811 took the west ladder by its nearest-climb guess instead).
+32397	Climb-down	1524	9966	3	1523	9967	2		1	ds2_tomb_ladder_top_right
+32395	Climb-down	1527	9950	2	1527	9950	1		1	ds2_tomb_ladder_top
+32396	Climb-up	1527	9950	1	1527	9950	2		1	ds2_tomb_ladder
+32398	Climb-up	1523	9967	2	1524	9966	3		1	ds2_tomb_ladder_right
+# The crypts' other climbs, both ways, so no walk there rests on LadderFallback's guess (the strict whole quest climbed
+# the west ladder on its way out and was walled in on its landing, step 1209). Each lands on a tile beside the pair
+# that joins its level's main area (the region the quest's walk uses), by the same collision read; LadderFallback's
+# pick was a pocket for the west ladder up and for four of the six stair climbs. The west ladder's top really is a
+# three-tile ledge on level 3 (the cache, and the runner's own search there): it lands there, so the planner sees a
+# dead end, and its way down lands in the main area.
+32400	Climb-up	1484	9933	2	1483	9934	3		1	ds2_tomb_ladder_left
+32399	Climb-down	1483	9934	3	1484	9933	2		1	ds2_tomb_ladder_top_left
+32393	Climb-up	1493	9978	1	1498	9978	2		1	ds2_tomb_stairs
+32394	Climb-down	1497	9977	2	1493	9978	1		1	ds2_tomb_stairs_top
+32393	Climb-up	1514	9978	1	1509	9978	2		1	ds2_tomb_stairs
+32394	Climb-down	1509	9978	2	1514	9978	1		1	ds2_tomb_stairs_top
+32393	Climb-up	1502	9926	2	1503	9929	3		1	ds2_tomb_stairs
+32394	Climb-down	1503	9929	3	1502	9926	2		1	ds2_tomb_stairs_top
+# The west pair at 1479,9950 (levels 1-2): LadderFallback's pick both ways is the one-tile pocket west of it.
+32396	Climb-up	1479	9949	1	1480	9950	2		1	ds2_tomb_ladder
+32395	Climb-down	1479	9949	2	1480	9950	1		1	ds2_tomb_ladder_top
+#
+# The Myths' Guild's main staircase (Dragon Slayer II's guild), both ways. No plugin row; LadderFallback lands on
+# the reachable tile nearest the pair's own x,z, and for this 5x3 staircase (x 2455-2459, z 2836-2838, both levels)
+# those are its west/south sides: open void on level 1 that walks nowhere, the room on its north side three tiles
+# off. Both land on the middle of the north row (2457,2839), which walks on to the first floor and the middle stairs
+# (level 1) and the guild's ground floor (level 0): vanilla cache rev 243 terrain + loc collision (scratch
+# crypt_walk.py guild). Origins: the same tile, the open one a player climbs from.
+31627	Climb-up	2457	2839	0	2457	2839	1		1	ds2_guild_stairs_up
+32206	Climb-down	2457	2839	1	2457	2839	0		1	ds2_guild_stairs_down
+# The middle stairs (3x1 at 2450,2847, level 1 to 2), both ways, so the strict planner can plan the floor-two leg
+# instead of guessing a climb: from and to the open tile west of them on each floor (2449,2847), which walks on to
+# the first floor's room and to Jack on floor two (the same collision read). LadderFallback lands there too.
+31609	Climb-up	2449	2847	1	2449	2847	2		1	ds2_guild_mid_stairs
+31610	Climb-down	2449	2847	2	2449	2847	1		1	ds2_guild_mid_stairs_top
+# The Myths' Guild basement's south cave and the Wrath altar island (Wiki "Corsair Cove Dungeon": "The southern exit
+# leads to a small island south of the Guild, and contains the Wrath Altar"; Wiki "Wrath Altar"). Shortest Path
+# does not record it. Cache map: ds2_ogre_corsair_dungeon_exit_to_altar 31807 "Enter" (3x2 at 1938,8966,1) and
+# ds2_guild_cave_entrance 31606 "Enter" (3x2 at 2444,2819,0, beside the ruins at 2445,2824). Each lands on the
+# other's open mouth tile (the walk data, CI probe 52193643521): 1939,8968,1 north of the basement cave's middle,
+# 2445,2818,0 south of the island cave's middle. No quest gate: the basement itself is Dragon Slayer II's.
+31807	Enter	1939	8968	1	2445	2818	0		1	ds2_ogre_corsair_dungeon_exit_to_altar
+31606	Enter	2445	2818	0	1939	8968	1		1	ds2_guild_cave_entrance

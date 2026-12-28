@@ -96,10 +96,16 @@ constructor(
 
     private var hooks: QuestSpecHooks? = null
 
-    /** The grand ship's fight for [player]'s stage, if they are on its deck at one: its round starts (none twice). */
+    /**
+     * The grand ship's fight for [player]'s stage, if they are on its deck at one: its round starts (none twice). The
+     * first wave's start is the one sender of its first dragon: at the checkpoint after Part III's four (190) it moves the
+     * stage to [WAVE_ONE_FIGHTING] (191, the cache's: the deck debris shows Escape and Icthlarin's cat goes from 191), then
+     * the round spawns the black dragon. Off the deck nothing is written or sent.
+     */
     public fun startFight(player: Player) {
         val round = roundOf(player.questState(DRAGON_SLAYER_II)) ?: return
         if (!onGrandShip(player.coords)) return
+        if (player.questState(DRAGON_SLAYER_II) == WAVE_ONE) player.setQuestState(DRAGON_SLAYER_II, WAVE_ONE_FIGHTING)
         hooks?.startRound(player, round)
         watchLeave(player)
     }
@@ -123,6 +129,12 @@ constructor(
                 if (now != stage) {
                     stage = now
                     eventBus.publish(BossQuestPoolsEnd(player))
+                    // Part III's four killed (their last kill sets 190 and sends nothing): the first wave starts here, on
+                    // the deck only (startFight checks), so a player who left in between gets it back on the deck.
+                    if (now == WAVE_ONE) {
+                        startFight(player)
+                        stage = player.questState(DRAGON_SLAYER_II)
+                    }
                 }
             }
             val fighting = player.isSlotAssigned && roundOf(player.questState(DRAGON_SLAYER_II)) != null
@@ -317,7 +329,10 @@ constructor(
                 "ds2_mithril_dragon", "ds2_adamant_dragon", "ds2_rune_dragon",
             )
 
+        /** The checkpoint after Part III's four (Wiki); the first wave starts from it ([startFight]). */
         public const val WAVE_ONE: Int = 190
+        /** The first wave under way (Quest Helper killBlackSteelBrutalRedDragon, the cache's ds2_battle_entry_escape from 191). */
+        public const val WAVE_ONE_FIGHTING: Int = 191
         public const val WAVE_TWO: Int = 195
 
         /**

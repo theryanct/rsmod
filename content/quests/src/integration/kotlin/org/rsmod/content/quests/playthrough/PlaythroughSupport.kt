@@ -148,6 +148,9 @@ internal fun GameTestState.realCollision(): CollisionFlagMap? {
 internal object PlaythroughTypes {
     lateinit var varBits: VarBitTypeList
     lateinit var varps: VarpTypeList
+
+    /** The running playthrough's handlers, for a random pick's clicks inside a server step ([PickClicks]). */
+    lateinit var deps: PlaythroughDeps
 }
 
 /**

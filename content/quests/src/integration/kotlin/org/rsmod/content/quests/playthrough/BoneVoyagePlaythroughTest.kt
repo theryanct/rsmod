@@ -140,6 +140,10 @@ class BoneVoyagePlaythroughTest {
                     idle(HELM_TICKS)
                 }
                 expectComplete()
+                // The arrival opens the Junior Navigator's "Finishing up" (three lines, BoneVoyage.arrive): read to its
+                // end here. Left open, the next steps' clicks met it stale (strict run 52144704428 step 81: a continue
+                // with no dialogue waiting, UNHANDLED_RESUME at the rowboat).
+                repeat(FINISHING_UP_LINES) { pauseButton("chat_left:continue", -1) }
                 server("rewards: 1 quest point; wind back") {
                     BoneVoyageTesting.calmWind = false
                     assertEquals(1, it.questPoints - qpBefore)
@@ -213,5 +217,7 @@ class BoneVoyagePlaythroughTest {
         val OLD_MAN = coords("0_52_54_32_48")
         /** Cache map: fossil_rowboat_camp. */
         val ROWBOAT = CoordGrid(3723, 3805, 0)
+        /** bone_voyage.dialogue "Finishing up": the Junior Navigator's three lines. */
+        const val FINISHING_UP_LINES = 3
     }
 }

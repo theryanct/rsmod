@@ -15,9 +15,12 @@ import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -98,6 +101,7 @@ constructor(
     private val accuracy: AccuracyFormulae,
     private val random: GameRandom,
     private val eventBus: EventBus,
+    private val aiInteractions: AiPlayerInteractions,
 ) {
     private val dialogue: QuestDialogue by lazy { QuestDialogue.load(DreamMentorHooks::class.java, DIALOGUE) }
     private val lunarDialogue: QuestDialogue by lazy { QuestDialogue.load(LunarDiplomacy::class.java, LunarDiplomacy.SPEC) }
@@ -108,6 +112,9 @@ constructor(
     // transient: the Wiki says a relog clears it ("logging out after using each piece").
     private val recentFood = WeakHashMap<Player, ArrayDeque<Int>>()
 
+    // transient: "Yes, let's go!" picked in this chat, for the rule's then; a logout before it ends drops the choice.
+    private val enterChosen = WeakHashMap<Player, Any>()
+
     fun hooks(): QuestSpecHooks =
         QuestSpecHooks().apply {
             action(INSPECT) { inspect() }
@@ -117,7 +124,14 @@ constructor(
             action(JACK_CYRISUS) { jackChoice[player] = JackChoice.Cyrisus }
             action(JACK_AFTER) { jackAfter() }
             action(VIAL) { npc -> giveVial(npc) }
-            action(ENTER) { npc -> if (npc != null) enterDream(npc) }
+            // "Yes, let's go!" only marks the choice; the rule's then enters once the chat (and that line) is over.
+            // Marked with this chat's own script: a choice from a chat closed on its line never enters from a later one.
+            action(ENTER_CHOSEN) { _ -> player.activeCoroutine?.let { chat -> enterChosen[player] = chat } }
+            action(ENTER_DECLINED) { enterChosen.remove(player) }
+            action(ENTER) { npc ->
+                val chosen = enterChosen.remove(player)
+                if (chosen != null && chosen === player.activeCoroutine && npc != null) enterDream(npc)
+            }
             // Wiki Quest details: "Level 85 Combat".
             predicate(COMBAT_85) { PlayerSkillXP.calculateCombatLevel(it) >= 85 }
             // Dragon Slayer II makes the same potion (ds2 105, the Potion of Shared Dreaming).
@@ -593,10 +607,31 @@ constructor(
             if (player.questState(quest) == MAKING) player.setQuestState(quest, POTION) // an old save: the fight counts at 24
         }
         telejump(ARENA_ENTRY)
-        val cyrisus = startFight()
+        // The first entry's scene (Transcript "Cyrisus' Courage", 20 lines) shows the Inadequacy ("This huge creature")
+        // but marks no fight in it: he attacks once it ends. Attacking through it, he killed a 99 Hitpoints player
+        // before the scene was over (strict run 52148031609 step 104).
+        val cyrisus = startFight(attack = seen)
         if (!seen) {
             set(DreamVarbits.cutscene_seen, 1)
-            runQuestSection(cyrisus, dialogue, "Cyrisus' Courage", speakers = mapOf("Cyrisus" to battleForm()))
+            // No hold on his hunt for the scene: it can't reach the player. His hunt (aggressive_npcs.tsv, constant_melee)
+            // has his type's range, 5 (the server-only opcode isn't in the cache: the engine default), counted from his SW
+            // tile. He wanders at most 5 from FEAR_POST (z 5150), so never north of z 5155, and the player stands at the
+            // entry (z 5163) through the scene: 8 tiles at the least. A step away is a click, which ends the scene (the
+            // finally). The exact scene test, with his live hunt, goes red if that ever changes. The hit it once saw came
+            // after the scene, under the player's "Yes, let's go!" that the option used to show last (now the rule's then).
+            val fear = spawns.active(player, FEAR_KEY)
+            try {
+                runQuestSection(cyrisus, dialogue, "Cyrisus' Courage", speakers = mapOf("Cyrisus" to battleForm()))
+            } finally {
+                // A scene cut short (a walk click, a close) ends the script here too: his hunt alone doesn't start him
+                // (probe 52167564551: no attack in 12 ticks), so his attack starts here either way. Gone at a logout
+                // (TempSpawns), he is not found and nothing starts. Only the same live spawn, at a player still in the
+                // world, in the arena and alive: a logout, a death or the lectern's Leave starts nothing.
+                val still = spawns.active(player, FEAR_KEY)
+                if (still != null && still === fear && still.isSlotAssigned && player.isSlotAssigned && inArena(player.coords) && player.hitpoints > 0) {
+                    still.opPlayer2(player, aiInteractions)
+                }
+            }
         }
         cyrisus?.say(courageLine(3)) // "Fight to give me courage."
     }
@@ -608,10 +643,10 @@ constructor(
      * Untouchable and The Illusive, each spawned as the last dies (personal spawns, so the arena is
      * per player like the Wiki's instance). Cyrisus fights at your side in his chosen style.
      */
-    private fun ProtectedAccess.startFight(resume: Boolean = false): Npc? {
+    private fun ProtectedAccess.startFight(resume: Boolean = false, attack: Boolean = true): Npc? {
         val from = if (resume) currentFear[player.ownerKey] ?: 0 else 0
         endFight(player)
-        spawnFear(player, from)
+        spawnFear(player, from, attack)
         return spawns.spawn(player, ALLY_KEY, battleForm(), ALLY_POST, SPAWN_LIFETIME)
     }
 
@@ -634,9 +669,9 @@ constructor(
     // transient: the fight is in-memory; a server restart sends you back to the first fear.
     private val currentFear = java.util.concurrent.ConcurrentHashMap<Long, Int>()
 
-    private fun spawnFear(player: Player, i: Int) {
+    private fun spawnFear(player: Player, i: Int, attack: Boolean = true) {
         currentFear[player.ownerKey] = i
-        val fear = spawns.spawn(player, FEAR_KEY, DreamNpcs.fears[i], FEAR_POST, SPAWN_LIFETIME, attack = true, onKilled = { p -> fearKilled(p, i) })
+        val fear = spawns.spawn(player, FEAR_KEY, DreamNpcs.fears[i], FEAR_POST, SPAWN_LIFETIME, attack = attack, onKilled = { p -> fearKilled(p, i) })
         if (i == 0) fear.say("Graaaaarrr!") // the transcript's overhead line for The Inadequacy
     }
 
@@ -749,6 +784,8 @@ constructor(
         const val JACK_AFTER = "dream_jack_after"
         const val VIAL = "dream_vial"
         const val ENTER = "dream_enter"
+        const val ENTER_CHOSEN = "dream_enter_chosen"
+        const val ENTER_DECLINED = "dream_enter_declined"
         const val COMBAT_85 = "dream_combat85"
         const val DS2_POTION = "dream_ds2_potion"
         const val CYRISUS_KEY = "cyrisus"

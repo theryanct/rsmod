@@ -609,6 +609,17 @@ class QuestSpecsTest {
         }
     }
 
+    /** `[[spawns]] keep` is off unless set, and true or false only. */
+    @Test
+    fun `spawns keep is off by default and a boolean`() {
+        val spawns = QuestSpecs.parseText("x", ext11Spec("", spawn = "keep = true")).spawns
+        assertEquals(listOf(true, false), spawns.map { it.keep })
+        for (raw in listOf("1", "\"true\"")) {
+            val error = assertThrows<QuestSpecException>(raw) { QuestSpecs.parseText("x", ext11Spec("", spawn = "keep = $raw")) }
+            assertTrue("keep must be true or false" in error.message.orEmpty()) { "$raw: ${error.message}" }
+        }
+    }
+
     /**
      * v5 extension 11: `[quest] hazards` is off unless set; it loads its numbers and its `when`, and is refused at load
      * for a wrong shape (land_ticks below 1, every below land_ticks + 1, an empty or long damage list, a damage outside

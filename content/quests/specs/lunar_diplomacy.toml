@@ -97,10 +97,11 @@ section = "Holding the seal of passage"
 [[talk.rules]]
 when = ["complete"]
 section = "Talking to Brundt the Chieftain after the quest"
+after = [{ if = ["!owns:lunar_seal_of_passage", "inv_space"], do = ["give:lunar_seal_of_passage"] }]  # Wiki: "Ok, here you go." (none in pack, worn or bank)
 
 [talk.conditions]
 "If the player has no inventory space:" = "!inv_space"
-# TODO no predicate: "If the player has no seal of passage:" = ?  (post-quest only)
+"If the player has no seal of passage:" = "!owns:lunar_seal_of_passage"  # post-quest only: Brundt's replacement
 
 [talk.visible]
 # The transcript's other two Brundt options have no lines here (his general chat): hidden, so the seal

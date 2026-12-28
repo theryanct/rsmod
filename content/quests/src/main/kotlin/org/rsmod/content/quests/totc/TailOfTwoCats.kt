@@ -610,8 +610,9 @@ constructor(
     }
 
     private fun bobSpot(player: Player): CoordGrid? {
+        val state = player.questState(TOTC)
         // Another quest's search (BobSearches) when this one has none (DS2 finds him again).
-        val search = bobSearch(player.questState(TOTC)) ?: return BobSearches.spot(player)
+        val search = bobSearch(state) ?: bobStays(state) ?: return BobSearches.spot(player)
         return BOB_SPOTS[search]
     }
 
@@ -715,6 +716,18 @@ constructor(
                 AMULET_ENCHANTED -> 0
                 30 -> 1
                 CURED -> 2
+                else -> null
+            }
+
+        /**
+         * Between searches, where he was last found: Wiki quick guide, "Bob may be in the same location you previously
+         * found him", and "you may need to logout and login again to get him to reappear". A login puts him back there
+         * (strict run 52144704428: a relog in his first chat left nobody to talk to again).
+         */
+        fun bobStays(state: Int): Int? =
+            when (state) {
+                BOB_FOUND, GERTRUDE_ASKED, RELDO_READ -> 0
+                LINEAGE_TOLD, CHORES, CHORES_DONE, MEDICAL, CURE_KNOWN -> 1
                 else -> null
             }
 

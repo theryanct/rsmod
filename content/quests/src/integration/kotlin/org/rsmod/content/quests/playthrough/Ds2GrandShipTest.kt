@@ -78,9 +78,12 @@ class Ds2GrandShipTest {
         DragonSlayerII.Ds2Release.open = true
     }
 
+    /** The release flag as this test found it (read before @BeforeEach): put back afterwards, on or off. */
+    private val releaseFound = DragonSlayerII.Ds2Release.open
+
     @AfterEach
     fun reset() {
-        DragonSlayerII.Ds2Release.open = false
+        DragonSlayerII.Ds2Release.open = releaseFound
         PlaythroughMode.reset()
         StrictProblems.uninstall()
         // The test's own hold on its finished world (its npc and player lists): nothing keeps it after the case.
@@ -88,7 +91,7 @@ class Ds2GrandShipTest {
     }
 
     /**
-     * At 190 on the deck with no fight (put there by hand, so no dragon comes): each fireball falls on the tile the
+     * At 191 on the deck (put there by hand): each fireball falls on the tile the
      * player stood on as it was thrown and lands [LAND_TICKS] later: 115 on it (prayer on), 57 a tile off, nothing two
      * tiles off; one falling as the player is held lands on nothing, and none is thrown while held; past the stage, or
      * off the deck, none falls and one falling lands on nothing; a relog starts clean.
@@ -104,7 +107,8 @@ class Ds2GrandShipTest {
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 combat = true
-                onDeck(Ds2Battle.WAVE_ONE)
+                // 191, the wave under way: at 190 the login on the deck (the strict relog) starts it and writes 191.
+                onDeck(Ds2Battle.WAVE_ONE_FIGHTING)
                 server("115 on its tile, prayer on") { player ->
                     val scope = checkNotNull(world)
                     VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
@@ -185,7 +189,7 @@ class Ds2GrandShipTest {
                     val before = hazards.thrown
                     repeat(EVERY_TICKS * 2) { hold(scope, player) }
                     check(hazards.thrown == before && hazards.fallingAt(player).isEmpty()) { "still thrown past the stage" }
-                    player.setQuestState(DRAGON_SLAYER_II, Ds2Battle.WAVE_ONE)
+                    player.setQuestState(DRAGON_SLAYER_II, Ds2Battle.WAVE_ONE_FIGHTING)
                 }
                 server("off the deck none falls") { player ->
                     val scope = checkNotNull(world)
@@ -281,19 +285,19 @@ class Ds2GrandShipTest {
                     check(names(own(player)) == FOUR) { "after the relog: ${names(own(player))}" }
                     check(player.questState(DRAGON_SLAYER_II) == Ds2Voyage.GRAND_SHIP) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
                 }
-                server("all four (green first this time, the last two in one tick): 190 once, the black dragon alone") { player ->
+                server("all four (green first this time, the last two in one tick): 190, then 191 once, the black dragon alone") { player ->
                     val scope = checkNotNull(world)
                     val four = own(player).sortedBy { if (it.type.internalName == GREEN) 0 else 1 }
                     kill(scope, player, four.take(2))
                     check(player.questState(DRAGON_SLAYER_II) == Ds2Voyage.GRAND_SHIP) { "stage after two" }
                     kill(scope, player, four.drop(2))
                     hold(scope, player)
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)} after four" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)} after four" }
                     check(names(own(player)) == listOf(BLACK)) { "the first wave: ${names(own(player))}" }
                     kill(scope, player, own(player))
                     hold(scope, player)
                     check(names(own(player)) == listOf(STEEL)) { "after the black: ${names(own(player))}" }
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
                 }
                 server("a death halfway through the wave: its dragons gone") { player ->
                     val scope = checkNotNull(world)
@@ -307,7 +311,7 @@ class Ds2GrandShipTest {
                 server("Torfinn back: the wave from its start; the black dragon killed") { player ->
                     val scope = checkNotNull(world)
                     hold(scope, player)
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
                     check(names(own(player)) == listOf(BLACK)) { "the wave's start: ${names(own(player))}" }
                     kill(scope, player, own(player))
                     hold(scope, player)
@@ -317,7 +321,7 @@ class Ds2GrandShipTest {
                 server("a relog mid-wave: no progress, the black dragon's kill forgotten, the wave from its start") { player ->
                     val scope = checkNotNull(world)
                     hold(scope, player)
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)} after the relog" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)} after the relog" }
                     check(names(own(player)) == listOf(BLACK)) { "after the relog: ${names(own(player))}" }
                 }
                 server("a teleport off the deck mid-wave ends the fight: its dragons gone, no tick job left") { player ->
@@ -331,7 +335,7 @@ class Ds2GrandShipTest {
                     check(own(player).isEmpty()) { "left on the deck after a teleport: ${names(own(player))}" }
                     check(!battle().watched(player)) { "still watched off the deck" }
                     check(ticks.size == before - FIGHT_JOBS) { "quest ticks after the teleport: ${ticks.size}, before: $before" }
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)} after the teleport" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)} after the teleport" }
                 }
                 toTorfinn()
                 expectNear(Ds2Battle.GRAND_SHIP_DECK, radius = 0)
@@ -660,7 +664,7 @@ class Ds2GrandShipTest {
                     val before = ticks.size
                     kill(scope, player, own(player))
                     hold(scope, player)
-                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
+                    check(player.questState(DRAGON_SLAYER_II) == Ds2Battle.WAVE_ONE_FIGHTING) { "stage ${player.questState(DRAGON_SLAYER_II)}" }
                     check(names(own(player)) == listOf(BLACK)) { "the first wave: ${names(own(player))}" }
                     check(ticks.size == before - FOUR.size + 1) { "quest ticks with the black dragon: ${ticks.size}, before: $before" }
                     waitThrown(scope, player)
@@ -1116,14 +1120,7 @@ class Ds2GrandShipTest {
      */
     private fun clearDeckLeftovers() {
         val world = checkNotNull(DeckWorld.live) { "DeckWorld isn't running" }
-        val level = Ds2Battle.GRAND_SHIP_DECK.level
-        fun covered(x: Int, z: Int): Boolean =
-            world.npcs.any { it.isVisible && it.coords.level == level && x in it.coords.x until it.coords.x + it.size && z in it.coords.z until it.coords.z + it.size } ||
-                world.players.any { it.coords.level == level && it.coords.x == x && it.coords.z == z }
-        for (x in Ds2Battle.GRAND_SHIP_X) for (z in Ds2Battle.GRAND_SHIP_Z) {
-            if (!world.flags.isZoneValid(CoordGrid(x, z, level)) || covered(x, z)) continue
-            world.flags.remove(x, z, level, CollisionFlag.BLOCK_NPCS)
-        }
+        clearDeckLeftovers(world.flags, world.npcs.toList(), world.players.map { it.coords })
     }
 
     /** Whether an npc block stands on [at]. */
@@ -1166,7 +1163,8 @@ class Ds2GrandShipTest {
         } else {
             standAt(LANDING, teleport = true)
         }
-        expectState(stage)
+        // Torfinn starts the fight at the checkpoint after the four (190): the first wave under way, 191 (Ds2Battle.startFight).
+        expectState(if (byTorfinn && stage == Ds2Battle.WAVE_ONE) Ds2Battle.WAVE_ONE_FIGHTING else stage)
     }
 
     private fun PlaythroughBuilder.toTorfinn() {
@@ -1274,4 +1272,24 @@ class DeckWorld @Inject constructor(
     companion object {
         @Volatile var live: DeckWorld? = null
     }
+}
+
+/**
+ * Takes off the npc blocks on the grand ship's deck that no visible npc in [npcs] and no player on [players] stands on,
+ * and returns their tiles (coordinates only). The test world drops a player without PlayerRegistry.del's removal: an
+ * earlier test's player in the same JVM leaves an npc block behind on the deck (Ds2GrandShipTest.clearDeckLeftovers).
+ */
+internal fun clearDeckLeftovers(flags: CollisionFlagMap, npcs: List<Npc>, players: List<CoordGrid>): List<String> {
+    val level = Ds2Battle.GRAND_SHIP_DECK.level
+    fun covered(x: Int, z: Int): Boolean =
+        npcs.any { it.isVisible && it.coords.level == level && x in it.coords.x until it.coords.x + it.size && z in it.coords.z until it.coords.z + it.size } ||
+            players.any { it.level == level && it.x == x && it.z == z }
+    val cleared = ArrayList<String>()
+    for (x in Ds2Battle.GRAND_SHIP_X) for (z in Ds2Battle.GRAND_SHIP_Z) {
+        if (!flags.isZoneValid(CoordGrid(x, z, level)) || covered(x, z)) continue
+        if (flags[x, z, level] and CollisionFlag.BLOCK_NPCS == 0) continue
+        flags.remove(x, z, level, CollisionFlag.BLOCK_NPCS)
+        cleared += "$x,$z"
+    }
+    return cleared
 }

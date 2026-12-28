@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.skillXpRate
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.VarrockMuseumScript
+import org.rsmod.content.other.levelup.LevelUpScript
 import org.rsmod.content.other.xplamps.XpLampScript
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.syncQuestPoints
@@ -35,7 +36,7 @@ class TailOfTwoCatsPlaythroughTest {
     @Test
     fun GameTestState.`a tail of two cats playthrough`() =
         runPlaythrough(
-            playthrough(TOTC, TailOfTwoCats::class, XpLampScript::class, VarrockMuseumScript::class) {
+            playthrough(TOTC, TailOfTwoCats::class, XpLampScript::class, VarrockMuseumScript::class, LevelUpScript::class) {
                 var qpBefore = 0
                 var xpBefore = 0
                 toChores()
@@ -79,6 +80,9 @@ class TailOfTwoCatsPlaythroughTest {
                 server("fishing xp before") { xpBefore = it.statMap.getXP(stats.fishing) }
                 heldOp("twocats_rewardlamp", "Rub", settle = false)
                 pauseButton("xpreward:universe", FISHING_SUB)
+                // The lamp levels Fishing up: the chatbox level-up box waits for its continue (LevelUpScript, every live
+                // script in strict mode), as a player clicks it (strict run 52156513786 step 87: still open at the historian).
+                pauseButton("levelup_display:continue", -1)
                 expectCarrying("twocats_rewardlamp", 1)
                 server("a lamp gives 2,500 fishing xp") {
                     val expected = (2_500 * it.skillXpRate(stats.fishing) * it.globalXpRate).toInt()
@@ -105,6 +109,29 @@ class TailOfTwoCatsPlaythroughTest {
                 completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
                 talk("twocats_unferth", options = listOf("Yes."))
                 expectState(TailOfTwoCats.STARTED)
+            }
+        )
+
+    /**
+     * Found, then a relog: Bob is back where he was found (Wiki quick guide: "Bob may be in the same location you
+     * previously found him"; "you may need to logout and login again to get him to reappear"), and talks again.
+     * Strict run 52144704428: a relog in his first chat left nobody there.
+     */
+    @Test
+    fun GameTestState.`a tail of two cats bob is where he was found after a relog`() =
+        runPlaythrough(
+            playthrough(TOTC, TailOfTwoCats::class) {
+                start()
+                give("deathrune", 5)
+                talk("death_woman_indoors1", at = HILD)
+                expectState(TailOfTwoCats.AMULET_ENCHANTED)
+                talk("death_growncat_black", at = TailOfTwoCats.BOB_SPOTS[0], scripted = true)
+                expectState(TailOfTwoCats.BOB_FOUND)
+                relog()
+                // The game's own spawn, not one the runner stages (a scripted talk stages him when he's missing).
+                expectNpc("death_growncat_black", TailOfTwoCats.BOB_SPOTS[0], radius = 2)
+                talk("death_growncat_black", at = TailOfTwoCats.BOB_SPOTS[0], scripted = true)
+                expectState(TailOfTwoCats.BOB_FOUND)
             }
         )
 
@@ -150,13 +177,16 @@ class TailOfTwoCatsPlaythroughTest {
         expectState(TailOfTwoCats.BOB_FOUND)
         talk("gertrude_post", at = GERTRUDE, options = listOf("Ask about Bob's parents."))
         expectState(TailOfTwoCats.GERTRUDE_ASKED)
-        talk("reldo_normal", at = RELDO, options = listOf("I have a cat related question."))
+        talk("reldo_normal", at = RELDO, options = speakAbout("A Tail of Two Cats") + "I have a cat related question.")
         expectState(TailOfTwoCats.RELDO_READ)
-        talk("reldo_normal", at = RELDO, options = listOf("So, about Robert the Strong..."))
+        talk("reldo_normal", at = RELDO, options = speakAbout("A Tail of Two Cats") + "So, about Robert the Strong...")
         expectState(TailOfTwoCats.RELDO_DONE)
         // Bob, search two: Draynor Manor's north fence.
         talk("death_growncat_black", at = TailOfTwoCats.BOB_SPOTS[1], scripted = true)
         expectState(TailOfTwoCats.LINEAGE_TOLD)
+        // The Sphinx is in Sophanem: through the Shantay Pass (a pass, 5 coins from Shantay) and the carpets (strict
+        // 52149197672 step 22: NO_ROUTE, the walker plans the gate south only with a pass held, as the game lets a player).
+        give("shantay_pass")
         talk("ics_little_sphinx", at = SPHINX, options = listOf("Ask the Sphinx for help for Bob.", "Skip cutscene and view summary."))
         expectState(TailOfTwoCats.CHORES)
         expectCarrying("twocats_chores")

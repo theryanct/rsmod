@@ -36,6 +36,7 @@ import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.hitpoints
@@ -62,11 +63,17 @@ import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
+import org.rsmod.game.map.collision.toggleLoc
 import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -84,6 +91,9 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - The acid: a pool on the player's tile, his hits taken halved, no attack of his own but the rapid fire.
  * - A player's typeless hit does nothing to him (infobox: thralls and recoil).
  * - Killed, his kill ends the fight and he is back asleep.
+ * Every player here has completed Dragon Slayer II ([completed], ds2 215), as a real Vorkath fighter has: once its release
+ * is open the quest (content/quests Ds2Ungael, booted in every module's tests) refuses the chunks and the poke to anyone
+ * else (that refusal: Ds2UngaelGateTest, Ds2VorkathBossGateTest, Ds2QuestVorkathTest).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class VorkathFightTest {
@@ -600,6 +610,87 @@ class VorkathFightTest {
             check(script().fightOf(boss) == null) { "his fight stayed" }
         }
 
+    /**
+     * The north ice chunks (specs/vorkath.toml [[arena.ways]], the way to the lab once he is beaten for the quest) are
+     * the crater's as the south ones are: over them in, he spawns asleep and the player is on the floor's north edge;
+     * over them out mid-fight, the fight ends and he is asleep again at full health; a logout of a player who came in
+     * from the north lands outside the south chunks (safe_logout), as for one who came in from the south.
+     */
+    @Test
+    fun GameTestState.`over the north chunks in and out, a fight left there ends and a relog lands outside`() =
+        fightTest { deps ->
+            prepare(deps)
+            withNorthChunks(deps) { chunks ->
+                player.placeAt(NORTH_OUT)
+                climb(player, chunks, NORTH_LAND)
+                var boss = checkNotNull(vorkaths(deps).singleOrNull()) { "in from the north, not one of him: ${vorkaths(deps).map { it.coords }}" }
+                boss.infoProtocol = ObservedNpcInfo
+                check(boss.transmog?.internalName == VorkathScript.SLEEPING) { "in from the north, he isn't asleep" }
+                player.placeAt(STAND)
+                poke(boss)
+                player.placeAt(NORTH_LAND)
+                climb(player, chunks, NORTH_OUT)
+                advanceUntil({ vorkaths(deps).isEmpty() }, timeoutTicks = WAIT_TICKS) { "he stayed after the player climbed out north mid-fight" }
+                check(script().fightOf(boss) == null) { "a fight of his after the climb out" }
+                climb(player, chunks, NORTH_LAND)
+                boss = checkNotNull(vorkaths(deps).singleOrNull()) { "back in from the north, not one of him" }
+                check(boss.transmog?.internalName == VorkathScript.SLEEPING && boss.hitpoints == boss.baseHitpointsLvl) { "back in from the north: ${state(boss)}" }
+                val back = relog()
+                check(back.coords == SAFE_LOGOUT) { "a relog of a player in from the north landed at ${back.coords}, not outside at $SAFE_LOGOUT" }
+                advanceUntil({ vorkaths(deps).isEmpty() }, timeoutTicks = WAIT_TICKS) { "he stayed after the logout" }
+            }
+        }
+
+    /** A death in the crater of a player who came in from the north: the crater empties, he goes, no fight is left. */
+    @Test
+    fun GameTestState.`a death after coming in from the north leaves no fight`() =
+        fightTest { deps ->
+            prepare(deps)
+            withNorthChunks(deps) { chunks ->
+                player.placeAt(NORTH_OUT)
+                climb(player, chunks, NORTH_LAND)
+                val boss = checkNotNull(vorkaths(deps).singleOrNull()) { "in from the north, not one of him" }
+                boss.infoProtocol = ObservedNpcInfo
+                player.placeAt(STAND)
+                poke(boss)
+                player.queueHit(delay = 1, type = HitType.Typeless, damage = KILL_HIT)
+                advanceUntil({ !BossArenas.inside(VorkathScript.KEY, player.coords) }, timeoutTicks = DEATH_TICKS) { "still in the crater after the death: ${player.coords}" }
+                advanceUntil({ vorkaths(deps).isEmpty() }, timeoutTicks = WAIT_TICKS) { "he stayed after the death" }
+                check(script().fightOf(boss) == null) { "a fight of his after the death" }
+            }
+        }
+
+    /**
+     * Two players: one fighting him, another at the north chunks. As at the south ones (one of him out at a time, the
+     * entry's "already out"), the climb is refused and the player stays on the lab side's tile; the first one's fight
+     * goes on, the same Vorkath with his health and fight, and no second of him.
+     */
+    @Test
+    fun GameTestState.`a second player at the north chunks while he fights is refused as at the south`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            poke(boss)
+            boss.hitpoints -= SMALL_HIT
+            val hp = boss.hitpoints
+            val fight = fight(boss)
+            withNorthChunks(deps) { chunks ->
+                val other = registerPlayer(coords = NORTH_OUT)
+                completed(other)
+                other.setBaseLevel(stats.hitpoints, PLAYER_HP)
+                other.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                when (locTypes[chunks].op.indexOfFirst { it.equals(CLIMB, ignoreCase = true) } + 1) {
+                    1 -> other.opLoc1(chunks)
+                    2 -> other.opLoc2(chunks)
+                    else -> other.opLoc3(chunks)
+                }
+                advance(ticks = REFUSED_TICKS)
+                topUp()
+                check(other.coords.z > NORTH_AT.z) { "the second player got in while he fought: at ${other.coords}" }
+                check(vorkaths(deps).singleOrNull() === boss) { "the second player's climb changed him: ${vorkaths(deps).map { it.coords }}" }
+                check(script().fightOf(boss) === fight && boss.hitpoints <= hp) { "the first player's fight was reset: ${state(boss)}" }
+            }
+        }
+
     /* Helpers */
 
     /** The crater as [enter] makes it, without the boss: the quest's Vorkath on his spawn, woken for the player. */
@@ -625,6 +716,7 @@ class VorkathFightTest {
 
     private fun GameTestState.fightTest(vararg extra: KClass<out PluginScript>, body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, *extra) { deps ->
+            ds2 = cacheTypes.varbits.values.first { it.internalName == DS2 }
             HisAttacks.seen.clear()
             HisAttacks.order.clear()
             QuestAttacks.order.clear()
@@ -659,19 +751,7 @@ class VorkathFightTest {
 
     /** Over the ice chunks: the arena spawns him asleep (on_entry); the player lands inside. */
     private fun GameTestScope.enter(deps: Deps): Npc {
-        for (x in ZONES_X) for (z in ZONES_Z) allocZoneCollision(CoordGrid(x, z, 0))
-        // The live map marks the crater multi from multiway.json at boot; the test map has no areas.
-        if (marked !== deps.index) {
-            for (zone in CraterMultiway.zones()) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
-            marked = deps.index
-        }
-        player.setBossDifficulty(BossDifficulty.Normal)
-        player.setBossAutoPrayer(false)
-        for (stat in listOf(stats.hitpoints, stats.ranged, stats.defence)) {
-            player.setBaseLevel(stat, PLAYER_HP)
-            player.setCurrentLevel(stat, PLAYER_HP)
-        }
-        advance(ticks = CLOCK_WARMUP)
+        prepare(deps)
         // BossArenas.enter is called once the player is moved in (it never moves them): the chunks' own landing is
         // VorkathStrictRouteTest's.
         player.placeAt(ENTRY_LAND)
@@ -682,6 +762,64 @@ class VorkathFightTest {
         player.placeAt(STAND)
         return boss
     }
+
+    /** The crater's map and the player's levels, nobody in it yet. */
+    private fun GameTestScope.prepare(deps: Deps) {
+        for (x in ZONES_X) for (z in ZONES_Z) allocZoneCollision(CoordGrid(x, z, 0))
+        // The live map marks the crater multi from multiway.json at boot; the test map has no areas.
+        if (marked !== deps.index) {
+            for (zone in CraterMultiway.zones()) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
+            marked = deps.index
+        }
+        completed(player)
+        player.setBossDifficulty(BossDifficulty.Normal)
+        player.setBossAutoPrayer(false)
+        for (stat in listOf(stats.hitpoints, stats.ranged, stats.defence)) {
+            player.setBaseLevel(stat, PLAYER_HP)
+            player.setCurrentLevel(stat, PLAYER_HP)
+        }
+        advance(ticks = CLOCK_WARMUP)
+    }
+
+    /**
+     * The north ice chunks' Climb-over child (the form the cache shows from ds2_frem 30) where the map has them, run in
+     * [body]; its collision is taken off again after (the map is the whole JVM's).
+     */
+    private fun GameTestScope.withNorthChunks(deps: Deps, body: (BoundLocInfo) -> Unit) {
+        val type = findLocTypes { it.internalName == NORTH_CHUNKS }.first()
+        val loc = placeMapLoc(NORTH_AT, type)
+        try {
+            body(loc)
+        } finally {
+            deps.collision.toggleLoc(
+                NORTH_AT, type.width, type.length, LocShape.CentrepieceStraight.id, LocAngle.West.id,
+                type.blockWalk, type.blockRange, type.breakRouteFinding, add = false,
+            )
+        }
+    }
+
+    /** [who] climbs over [chunks] and is moved off the side they stood on: [to] it, as near as the climb lands. */
+    private fun GameTestScope.climb(who: Player, chunks: BoundLocInfo, to: CoordGrid) {
+        when (locTypes[chunks].op.indexOfFirst { it.equals(CLIMB, ignoreCase = true) } + 1) {
+            1 -> who.opLoc1(chunks)
+            2 -> who.opLoc2(chunks)
+            3 -> who.opLoc3(chunks)
+            else -> error("no $CLIMB on $NORTH_CHUNKS: ${locTypes[chunks].op.toList()}")
+        }
+        advanceUntil({ topUp(); who.coords.chebyshev(to) <= 1 && who.coords.z.compareTo(NORTH_AT.z) == to.z.compareTo(NORTH_AT.z) }, timeoutTicks = WAIT_TICKS) {
+            "the climb didn't land by $to: at ${who.coords}"
+        }
+    }
+
+    /** Dragon Slayer II completed: its quest varbit at its last state (DragonSlayerII.COMPLETE, content/quests). */
+    private fun completed(who: Player) {
+        VarPlayerIntMapSetter.set(who, checkNotNull(ds2) { "fightTest didn't look up $DS2" }, DS2_COMPLETE)
+    }
+
+    /** The quest's varbit, looked up by [fightTest]. */
+    private var ds2: VarBitType? = null
+
+    private fun CoordGrid.chebyshev(other: CoordGrid): Int = maxOf(kotlin.math.abs(x - other.x), kotlin.math.abs(z - other.z))
 
     private fun GameTestScope.poke(boss: Npc) {
         player.opNpc1(boss)
@@ -792,6 +930,9 @@ class VorkathFightTest {
         const val WYVERN_SUPER_MAX = 5
         const val WYVERN_SHIELD = "wyvern_shield"
         const val SUPER_ANTIFIRE = "super_antifire_potion"
+        /** Dragon Slayer II's quest varbit and its completed state (DragonSlayerII.COMPLETE). */
+        const val DS2 = "ds2"
+        const val DS2_COMPLETE = 215
         /** The super antifire's ticks left (any above 0). */
         const val ANTIFIRE_LEFT = 50
         const val BREATHS = 30
@@ -819,6 +960,14 @@ class VorkathFightTest {
         val SAFE_LOGOUT = CoordGrid(2272, 4052, 0)
         /** specs/vorkath.toml: the entry's landing, inside the chunks. */
         val ENTRY_LAND = CoordGrid(2272, 4054, 0)
+        /** specs/vorkath.toml [[arena.ways]]: the north ice chunks' Climb-over child, where the map has them, and its two landings. */
+        const val NORTH_CHUNKS = "ungael_crater_exit_op"
+        const val CLIMB = "Climb-over"
+        /** A refused climb's walk to the chunks and its line, with room. */
+        const val REFUSED_TICKS = 5
+        val NORTH_AT = CoordGrid(2272, 4077, 0)
+        val NORTH_LAND = CoordGrid(2272, 4076, 0)
+        val NORTH_OUT = CoordGrid(2272, 4078, 0)
         /** specs/vorkath.toml: his spawn (the quest's Vorkath's too). */
         val SPAWN = CoordGrid(2269, 4062, 0)
         /** South of his 7x7, two tiles off it: in his ranged and magic reach, out of his melee. */

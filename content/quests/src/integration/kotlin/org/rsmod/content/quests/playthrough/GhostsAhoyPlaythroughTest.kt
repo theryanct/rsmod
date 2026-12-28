@@ -103,10 +103,15 @@ class GhostsAhoyPlaythroughTest {
         amuletFromUrhney()
         // Brought (Quick guide "Items required": 31 ecto-tokens): the captain's 25 are given at
         // his step; the other 6 pay the town barrier's 2-token toll on the way in (Quick guide
-        // "Pay 2 ecto-tokens").
-        give("ectotoken", 6)
+        // "Pay 2 ecto-tokens"). Two more for the last way in, from Necrovarus's temple back to Velorina: the Quick
+        // guide's 31 run out one toll short on this route (strict run 52155014341 step 112, "You need 2 ecto-tokens to
+        // pass through the barrier.").
+        give("ectotoken", 8)
         setLevel("agility", 25)
         setLevel("cooking", 20)
+        // The test player is a bare Player(), every stat 1: one fall on the stepping rocks (1-3, GhostsAhoyBook) killed
+        // it (strict run 52148031609 step 51). A player of this quest fights the level 32 giant lobster.
+        setLevel("hitpoints", HITPOINTS)
         wear("amulet_of_ghostspeak")
         // Beginning 2-4: Velorina, Necrovarus at the Ectofuntus, Velorina again.
         talk("ahoy_velorina", at = VELORINA, options = VELORINA_START)
@@ -181,7 +186,10 @@ class GhostsAhoyPlaythroughTest {
         expectNotCarrying("ahoy_map_scrap_3")
         // The ghost captain on the docks rows you to Dragontooth Island for 25 ecto-tokens.
         // Tolls left over from the barrier stay carried (the runner only walks through it in
-        // strict mode), so the captain's fare is checked as exactly 25 taken.
+        // strict mode), so the captain's fare is checked as exactly 25 taken. The walk into town
+        // comes first: its 2-token toll at the barrier is not the captain's (strict run 52149197672
+        // step 61 counted 27).
+        standAt(INSIDE_WEST_GATE)
         give("ectotoken", 25)
         var tokens = 0
         server("ecto-tokens before the fare") { tokens = ectoTokens(it) }
@@ -200,6 +208,15 @@ class GhostsAhoyPlaythroughTest {
         standAt(BOOK_SPOT)
         heldOp("spade", "Dig", expectDialogue = true)
         expectCarrying("ahoy_book_of_haricanto")
+        // Back to the docks: the 25 paid "for the return trip" (Wiki "Dragontooth Island": "there and back for 25
+        // ecto-tokens"), so the island's captain charges nothing.
+        var tokensBack = 0
+        server("ecto-tokens before the way back") { tokensBack = ectoTokens(it) }
+        talk("ahoy_ghost_captain_2", at = ISLAND_CAPTAIN, options = listOf("Can you take me back to Phasmatys, now?"))
+        expectNear(DOCK_LANDING, radius = 2)
+        server("the way back was free") {
+            check(ectoTokens(it) == tokensBack) { "paid ${tokensBack - ectoTokens(it)} ecto-tokens for the way back" }
+        }
     }
 
     /** The translation manual: Ak-Haranu's oak longbow, signed by Robin. */
@@ -259,6 +276,10 @@ class GhostsAhoyPlaythroughTest {
         npcOp("ahoy_ghost_villager", "Talk-to", at = VILLAGER, expectDialogue = false)
         // TODO: the villagers' answers are random rolls: set the ten signatures.
         setVarbit("ahoy_signaturecounter", 10)
+        // Necrovarus's temple is outside the town, past the north barrier, and the barriers refuse the bedsheet
+        // (PortPhasmatys "You can't pass the barriers of Port Phasmatys while wearing the bedsheet."; strict run
+        // 52151354035 step 94). The signatures are got, so it comes off.
+        unequip("ahoy_bedsheetgreen")
         talk("ahoy_necrovarus")
         expectCarrying("ahoy_bone_key")
         expectNotCarrying("ahoy_petition")
@@ -323,7 +344,9 @@ class GhostsAhoyPlaythroughTest {
         expectNotCarrying("ahoy_robes_of_necrovarus")
     }
 
-    private companion object {
+    internal companion object {
+        /** Our estimate for a player who can kill the level 32 giant lobster (not a Wiki number). */
+        const val HITPOINTS = 30
         /** Robin's spawn (quests npcs.toml `ahoy_robin` 0_57_54_28_38). */
         val ROBIN = CoordGrid(3676, 3494, 0)
         val SCRIPTS =
@@ -347,6 +370,8 @@ class GhostsAhoyPlaythroughTest {
         val INNKEEPER = coords("0_57_54_32_42")
         val AKHARANU = coords("0_57_54_42_41")
         val CAPTAIN = coords("0_57_54_56_31")
+        /** The town side of the west gate's energy barrier (loc_transports.tsv ahoy_town_barrier 3651,3486 -> 3653,3486). */
+        val INSIDE_WEST_GATE = CoordGrid(3653, 3486, 0)
         /** The old man's spawn on the shipwreck (quests npcs.toml `ahoy_oldman` 1_56_55_35_23). */
         val OLD_MAN = coords("1_56_55_35_23")
         /** Father Urhney's world spawn in Lumbridge Swamp (as F2pPlaythroughTest's Restless Ghost). */
@@ -362,6 +387,10 @@ class GhostsAhoyPlaythroughTest {
         val GANGPLANK = CoordGrid(3605, 3547, 1)
         val ROCKS_SIDE = CoordGrid(3605, 3548, 0)
         val ISLAND_LANDING = CoordGrid(3791, 3558, 0)
+        /** The island captain's spawn (quests npcs.toml `ahoy_ghost_captain_2` 0_59_55_15_39). */
+        val ISLAND_CAPTAIN = coords("0_59_55_15_39")
+        /** GhostsAhoyBook.DOCK_LANDING, where the way back puts you. */
+        val DOCK_LANDING = CoordGrid(3703, 3487, 0)
         val BOOK_SPOT = CoordGrid(3803, 3529, 0)
         /** GhostsAhoyRobes.TOMB_DOOR, the temple's upstairs door. */
         val TOMB_DOOR = CoordGrid(3656, 3514, 1)

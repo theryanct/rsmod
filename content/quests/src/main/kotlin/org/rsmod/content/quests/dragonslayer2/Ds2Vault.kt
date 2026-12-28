@@ -3,11 +3,6 @@ package org.rsmod.content.quests.dragonslayer2
 import jakarta.inject.Inject
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.npc.NpcReferences
-import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.BOB_ESCAPED
-import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
-import org.rsmod.content.quests.framework.blocks.TempSpawns
-import org.rsmod.content.quests.framework.questState
-import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -23,20 +18,17 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * The doors, the talks (the scene split by `until` / `from`) and Bob's and Jardric's spawns are the spec's
  * (dragon_slayer_ii.toml: its tele and spawn tiles are the ones below, which the playthrough checks). This script
- * puts Bob and Jardric back after a relog (the spec's spawns have no login rule).
+ * puts Bob and Jardric back after a relog (the spec's spawns have no login rule); the spec spawns them through
+ * Ds2Company.escaped (hook company_escaped), which keeps them while the player is online.
  *
  * The vault and outside landing tiles aren't on the Wiki: authored, flagged for the checker.
  */
-class Ds2Vault @Inject constructor(private val spawns: TempSpawns) : PluginScript() {
+class Ds2Vault @Inject constructor(private val company: Ds2Company) : PluginScript() {
     override fun ScriptContext.startup() {
         // Bob and Jardric are personal temp npcs and a logout despawns them: put them back by the
         // doors for a player who is still at ds2 150, or they would be stranded.
-        onPlayerLogin { if (player.questState(DRAGON_SLAYER_II) == BOB_ESCAPED) spawnEscaped(player) }
-    }
-
-    private fun spawnEscaped(player: Player) {
-        spawns.spawn(player, BOB_KEY, Ds2VaultNpcs.bob, BOB_OUTSIDE, BOB_LIFETIME)
-        spawns.spawn(player, JARDRIC_KEY, Ds2VaultNpcs.jardric, JARDRIC_OUTSIDE, BOB_LIFETIME)
+        // Online, a lifetime that runs out puts them back too (Ds2Company.escaped keeps them).
+        onPlayerLogin { company.escaped(player) }
     }
 
     companion object {

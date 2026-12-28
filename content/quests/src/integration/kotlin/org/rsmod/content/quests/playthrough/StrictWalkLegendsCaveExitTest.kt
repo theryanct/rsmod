@@ -35,6 +35,34 @@ class StrictWalkLegendsCaveExitTest {
     @Test
     fun GameTestState.`strict - out of the shaman's cave to the reeds from outside the flames`() = outToReeds(OUTSIDE_FLAMES)
 
+    /**
+     * The walker's own way out (strict run 52144704428 step 142: NO_ROUTE to the reeds). Nothing clicks the exit for
+     * it: the reeds' step plans through the cave's "Walk through" row (loc_transports.tsv 2903/2904).
+     */
+    @Test
+    fun GameTestState.`strict - the walker plans out of the shaman's cave to the reeds`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class, DoorScript::class) {
+                forceState(LegendsQuest.FREED)
+                give("machette")
+                standAt(OUTSIDE_FLAMES, teleport = true)
+                locOp("tall_reeds", "Take", near = REEDS, radius = 2)
+                expectCarrying("reed_hollow")
+            }
+        )
+    }
+
+    /** The generator's split "Walk" + "through Cave entrance" reads as the loc's op again; other rows are kept. */
+    @Test
+    fun `sp option gives the split word back to the op`() {
+        check(spOption("Walk", "through Cave entrance") == ("Walk through" to "Cave entrance"))
+        check(spOption("Jump", "off End of bridge") == ("Jump off" to "End of bridge"))
+        check(spOption("Climb-up", "Ladder") == ("Climb-up" to "Ladder"))
+        check(spOption("Pass", "Door") == ("Pass" to "Door"))
+        check(spOption("Enter", "on") == ("Enter" to "on"))
+    }
+
     private fun GameTestState.outToReeds(from: CoordGrid) {
         PlaythroughMode.strict = true
         runPlaythrough(

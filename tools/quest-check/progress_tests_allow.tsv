@@ -71,17 +71,5 @@ dragonslayer2	142	we never set it: 140 goes to 150 in one step (Quest Helper tal
 dragonslayer2	143	we never set it: 140 goes to 150 in one step (Quest Helper talkToDallasAfterDoors sub-state)
 dragonslayer2	144	we never set it: 140 goes to 150 in one step (Quest Helper talkToDallasAfterDoors sub-state)
 dragonslayer2	145	we never set it: 140 goes to 150 in one step (Quest Helper talkToDallasAfterDoors sub-state)
-dragonslayer2	175	the last part's (not built yet): keepShipAfloat; goes away when that part lands and pins it
-dragonslayer2	180	the last part's (not built yet): getToMainShip; goes away when that part lands and pins it
-dragonslayer2	181	the last part's (not built yet): getToMainShip; goes away when that part lands and pins it
-dragonslayer2	182	the last part's (not built yet): getToMainShip; goes away when that part lands and pins it
-dragonslayer2	183	the last part's (not built yet): getToMainShip; goes away when that part lands and pins it
-dragonslayer2	184	the last part's (not built yet): getToMainShip; goes away when that part lands and pins it
-dragonslayer2	185	the last part's (not built yet): kill2Blue2Green; goes away when that part lands and pins it
-dragonslayer2	186	the last part's (not built yet): kill2Blue2Green; goes away when that part lands and pins it
-dragonslayer2	190	the last part's (not built yet): killBlackSteelBrutalRedDragon; goes away when that part lands and pins it
-dragonslayer2	191	the last part's (not built yet): killBlackSteelBrutalRedDragon; goes away when that part lands and pins it
-dragonslayer2	195	the last part's (not built yet): killMithAddyAndRuneDragons; goes away when that part lands and pins it
-dragonslayer2	196	the last part's (not built yet): killMithAddyAndRuneDragons; goes away when that part lands and pins it
-dragonslayer2	200	the last part's (not built yet): killGalvek; goes away when that part lands and pins it
-dragonslayer2	201	the last part's (not built yet): killGalvek; goes away when that part lands and pins it
+dragonslayer2	186	we never set it: 185 goes to 190 in one round (kill2Blue2Green sub-state)
+dragonslayer2	196	we never set it: 195 goes to 200 in one round (killMithAddyAndRuneDragons sub-state)

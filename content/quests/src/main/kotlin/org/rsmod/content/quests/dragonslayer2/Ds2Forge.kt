@@ -3,11 +3,13 @@ package org.rsmod.content.quests.dragonslayer2
 import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.isLocOpBound
+import org.rsmod.api.script.onApNpcT
 import org.rsmod.api.script.onOpNpcT
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -18,8 +20,11 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FORGE
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEY_FORGED
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -72,12 +77,27 @@ constructor(
         transport(Ds2ForgeLocs.stairs_large_top, "Climb-down", GREEN_FLOOR)
         transport(Ds2ForgeLocs.stairs_ledge_low, "Climb-up", LEDGE)
         transport(Ds2ForgeLocs.stairs_ledge_top, "Climb-down", LEDGE_FOOT)
-        // Fire Wave or Fire Surge on a dragon head (a spell on an npc: the spec has no such interact).
-        for ((npc, varbit) in heads) {
-            for (spell in listOf(Ds2ForgeComponents.fire_wave to Ds2ForgeObjs.spell_fire_wave, Ds2ForgeComponents.fire_surge to Ds2ForgeObjs.spell_fire_surge)) {
-                onOpNpcT(npc, spell.first) { lightHead(varbit, spell.second) }
+        // Fire Wave or Fire Surge on a dragon head (a spell on an npc: the spec has no such interact), from range as any
+        // spell is. Each head is a multinpc base whose visible form is the shared unlit or lit child, and a spell's
+        // trigger is looked up on that child first, the default one included (NpcTInteractions.apTrigger): with only
+        // the bases bound, a cast from range found combat's default spell handler on the child, which refuses it ("You
+        // can't attack this npc.", whole quest 52160384446 and 52162814500, the north head cast at from two tiles); a
+        // cast from beside it found no default Op and fell back to the base's. So the children carry it, Ap and Op,
+        // and the head is the npc's own base type. The bases keep their Op binding.
+        for (spell in headSpells) {
+            for (child in listOf(Ds2ForgeNpcs.head_unlit, Ds2ForgeNpcs.head_lit)) {
+                onApNpcT(child, spell.first) { lightHead(headOf(it.npc) ?: return@onApNpcT, spell.second) }
+                onOpNpcT(child, spell.first) { lightHead(headOf(it.npc) ?: return@onOpNpcT, spell.second) }
             }
+            for ((npc, varbit) in heads) onOpNpcT(npc, spell.first) { lightHead(varbit, spell.second) }
         }
+    }
+
+    /** The head [npc] is (its base type's varbit), or null for a lit or unlit form spawned on its own. */
+    private fun headOf(npc: Npc): VarBitType? = heads.firstOrNull { (type, _) -> type.id == npc.type.id }?.second
+
+    private val headSpells by lazy {
+        listOf(Ds2ForgeComponents.fire_wave to Ds2ForgeObjs.spell_fire_wave, Ds2ForgeComponents.fire_surge to Ds2ForgeObjs.spell_fire_surge)
     }
 
     /** A plain stair: skipped when another script already binds it. */
@@ -123,6 +143,26 @@ constructor(
     }
 }
 
+/** The player holds, wears or banks [obj] (as the spec's `owns:`): the key pieces and the key are untradeable. */
+internal fun Player.ds2Owns(obj: ObjType): Boolean =
+    obj in inv || obj in worn || invMap[invs.bank]?.contains(obj) == true
+
+/**
+ * The four key pieces can be found again, each at its own place: from the keys (125) until the forge remakes the key (135),
+ * and at 135 once more while the player owns no dragon key. A destroyed key's own text (cache-enricher objs.toml:27659):
+ * "You'll have to recover the individual key pieces and remake it." Never after 135: the Ancient Doors took the key.
+ */
+internal fun Player.ds2PiecesOpen(): Boolean {
+    val state = questState(DRAGON_SLAYER_II)
+    return state in KEYS until KEY_FORGED || (state == KEY_FORGED && !ds2Owns(Ds2ForgeObjs.dragon_key))
+}
+
+/** The anvil remakes the key: at the forge (130), and at 135 again while no dragon key is owned (see [ds2PiecesOpen]). */
+internal fun Player.ds2ForgeOpen(): Boolean {
+    val state = questState(DRAGON_SLAYER_II)
+    return state == FORGE || (state == KEY_FORGED && !ds2Owns(Ds2ForgeObjs.dragon_key))
+}
+
 internal object Ds2ForgeLocs : LocReferences() {
     val stairs_large_top = find("brut_stair_lrg_top")
     val stairs_ledge_low = find("brut_cave_stairs_low")
@@ -133,6 +173,9 @@ internal object Ds2ForgeNpcs : NpcReferences() {
     val head_west = find("ds2_dragon_head_west")
     val head_north = find("ds2_dragon_head_north")
     val head_east = find("ds2_dragon_head_east")
+    /** The heads' visible forms (each head's multinpc child, by its varbit). */
+    val head_unlit = find("ds2_dragon_head_unlit")
+    val head_lit = find("ds2_dragon_head_lit")
 }
 
 internal object Ds2ForgeVarBits : VarBitReferences() {

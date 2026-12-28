@@ -112,7 +112,7 @@ class StrictWalkDs2MazeTest {
         }
     }
 
-    private companion object {
+    internal companion object {
         const val FOOD = 20
         const val EAT_BELOW = 50
 

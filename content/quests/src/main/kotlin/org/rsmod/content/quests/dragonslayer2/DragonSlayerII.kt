@@ -12,17 +12,25 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
+import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
+import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
+import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecRunner
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
+import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
+import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
@@ -73,13 +81,15 @@ constructor(
     internal class MapFind(val loc: org.rsmod.game.type.loc.LocType, val pieces: List<MapPiece>)
 
     /**
-     * The release gate (manager 2026-12-13): the start is refused while this is off, until the
-     * Ungael key piece, the voyage and Galvek (PRs 4-6) make the quest completable. Tests flip it.
+     * The release gate (manager 2026-12-13): the start is refused while this is off. Open since the release
+     * (12-27): the Ungael key piece, the voyage and Galvek make the quest completable, and the whole quest
+     * (Ds2WholeQuestPlaythroughTest) plays it from its start. Tests that check the closed game turn it off and
+     * back on.
      *
      * Checklist before the flag flips: strict DS2 must pass with no strict_gate_baseline row.
      */
     public object Ds2Release {
-        @Volatile public var open: Boolean = false
+        @Volatile public var open: Boolean = true
     }
 
     public companion object {
@@ -186,8 +196,18 @@ constructor(
             )
         }
 
-        internal val REQUIRED_QUESTS: List<QuestDef> by lazy {
-            listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC)
+        /**
+         * The start's quests (hook:ds2_meets), as dragon_slayer_ii.toml [requirements].quests has them
+         * (DragonSlayerIIPlaythroughTest checks the two are the same): the Wiki's seven direct ones, then eight of the
+         * quests they need. It is not the Wiki's whole Quest details list, which has more (Plague City, Waterfall Quest,
+         * Lunar Diplomacy, The Fremennik Trials and others) that are not checked here. With the direct ones only, Alec
+         * offered the quest to a player without Biohazard (focused 52160389978).
+         */
+        val REQUIRED_QUESTS: List<QuestDef> by lazy {
+            listOf(
+                LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC,
+                FAMILY_CREST, HEROES_QUEST, SHIELD_OF_ARRAV, LOST_CITY, MERLINS_CRYSTAL, DRAGON_SLAYER, UNDERGROUND_PASS, BIOHAZARD,
+            )
         }
 
         /** Walkthrough + Quest Helper: where each of the 24 map pieces is found. */
@@ -219,7 +239,7 @@ constructor(
             )
 
         /** Off the rowboat on Lithkren's south-east shore, and back on Fossil Island's west coast. */
-        public val LITHKREN_LANDING: CoordGrid = CoordGrid(3580, 3972, 0) // Authored, unsourced: no Quest Helper or Wiki tile for it (flagged for the checker).
+        public val LITHKREN_LANDING: CoordGrid = CoordGrid(3583, 3973, 0) // The map's transport icon beside lithkren_rowboat (cache map); no Quest Helper or Wiki tile for it (flagged for the checker). The tile before, outside the fortress's low walls, had no way on foot to the courtyard.
         public val FOSSIL_LANDING: CoordGrid = CoordGrid(3660, 3849, 0) // Beside Quest Helper DragonSlayerII.java:759 (3659,3849,0); the exact tile is authored, off by 1 tiles (Manhattan).
 
         /** Inside the laboratory, north of its cave exit. */
