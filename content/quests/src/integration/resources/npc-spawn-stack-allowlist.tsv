@@ -17,4 +17,4 @@
 0_50_54_10_39	reldo,surok_surok	state variant: every npc here is a multinpc whose form follows quest state (cache, 2026-12-13)
 0_52_46_27_9	feud_charmers_snake,feud_snakecharmer_multi	state variant: only feud_charmers_snake is always visible; the others are multinpcs (cache, 2026-12-13)
 0_53_45_54_23	bim_burntof_pub,bim_checkal_barb,bim_marley_edge,bim_willow_outside	state variant: every npc here is a multinpc whose form follows quest state (cache, 2026-12-13)
-0_55_55_29_43	fenk_gardener_multi,fenk_gardener_multi_2	state variant: every npc here is a multinpc whose form follows quest state (cache, 2026-12-13)
+0_55_55_28_42	fenk_gardener_multi,fenk_gardener_multi_2	state variant: every npc here is a multinpc whose form follows quest state (cache, 2026-12-13)

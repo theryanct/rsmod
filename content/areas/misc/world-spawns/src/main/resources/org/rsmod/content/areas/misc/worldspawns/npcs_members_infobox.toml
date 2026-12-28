@@ -10696,10 +10696,10 @@ coords = '0_55_54_46_1'
 npc = 'spider_that_spawns_vampyres'
 coords = '0_55_54_47_47'
 
-# Gardener Ghost
 [[spawn]]
+# Gardener Ghost (moved from the Wiki pin 3549,3563, inside the locked shed walls, to Quest Helper's 3548,3562 in the garden; rsmod-backlog#1561)
 npc = 'fenk_gardener_multi'
-coords = '0_55_55_29_43'
+coords = '0_55_55_28_42'
 
 # Lord Rologarth
 [[spawn]]
