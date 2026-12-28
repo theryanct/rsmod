@@ -84,7 +84,11 @@ BURNT_FISH = {"Anchovies": 323, "Sardine": 369, "Herring": 357, "Mackerel": 357,
 RANGE_ONLY = re.compile(r"pie|pizza|cake|bread|potato", re.I)
 # Alternative heat outputs we don't model (poison karambwan needs the quest's "thin" cook).
 NOT_COOKED = {"Poison karambwan"}
-KEEPS_CONTAINER = {"Unfermented wine", "Incomplete stew#Meat", "Incomplete stew#Potato"}
+# Nettle-water keeps its bowl (Wiki "Nettle-water": nettles + bowl of water, no bowl back).
+KEEPS_CONTAINER = {"Unfermented wine", "Incomplete stew#Meat", "Incomplete stew#Potato", "Nettle-water"}
+# Burnt items the bucket doesn't name: nettle tea burns to an empty bowl (Wiki "Nettle tea"; main's
+# cooking.tsv and Cooking.kt agree).
+BURNT_AS = {"Nettle tea": "Bowl"}
 # Heat recipes that hand a container back (baked or burnt).
 HEAT_RETURNS = {"Cake": "Cake tin"}
 # 3+ ingredient recipes: product -> base item the others are used on.
@@ -185,7 +189,9 @@ for raw, rs in sorted(by_raw.items()):
     hos = next((v for k, v in ch.items() if "hosidius" in k and "5%" in k), None)
     raw_o, cooked_o = obj_name(raw), obj_name(names[0])
     burnt_o = None
-    if names[0] in BURNT_FISH:
+    if names[0] in BURNT_AS:
+        burnt_o = obj_name(BURNT_AS[names[0]])
+    elif names[0] in BURNT_FISH:
         burnt_o = obj_sym.get(BURNT_FISH[names[0]])
     elif burnt:
         burnt_o = obj_name(burnt[0]["output"]["name"])

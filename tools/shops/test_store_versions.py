@@ -63,6 +63,14 @@ else:
           f"0_{x >> 6}_{z >> 6}_{x & 63}_{z & 63}")
     check("no title: first map", coords("Baker"), f"0_{x >> 6}_{z >> 6}_{x & 63}_{z & 63}")
 
+# The store loop must use them (review of 77bcf8fac: undoing the call kept the helper test green).
+calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+loop_calls = {(c.func.id, tuple(a.id for a in c.args if isinstance(a, ast.Name))) for c in calls}
+if ("store_owner_ids", ("page", "title")) not in loop_calls:
+    problems.append("the store loop doesn't call store_owner_ids(page, title)")
+if ("owner_coords", ("page", "title")) not in loop_calls:
+    problems.append("the store loop doesn't call owner_coords(page, title)")
+
 print(f"store versions: {'ok' if not problems else 'FAIL'}")
 for p in problems:
     print("  " + p)

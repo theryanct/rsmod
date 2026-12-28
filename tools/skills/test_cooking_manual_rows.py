@@ -59,6 +59,20 @@ for row in manual:
         problems.append(f"repeated row {row}")
     seen.add(key)
 
+# The two hand-corrected rows the generator makes itself (review of 77bcf8fac): nettle-water keeps
+# its bowl (no free bowl back), and nettle tea burns to an empty bowl (Cooking.kt reads it).
+consts = {}
+for node in ast.parse(src).body:
+    if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+        if node.targets[0].id in ("KEEPS_CONTAINER", "BURNT_AS"):
+            consts[node.targets[0].id] = ast.literal_eval(node.value)
+if "Nettle-water" not in consts.get("KEEPS_CONTAINER", set()):
+    problems.append("KEEPS_CONTAINER lacks Nettle-water (a free bowl back)")
+if consts.get("BURNT_AS", {}).get("Nettle tea") != "Bowl":
+    problems.append("BURNT_AS must burn Nettle tea to Bowl")
+if "if names[0] in BURNT_AS:" not in src:
+    problems.append("the heat loop doesn't read BURNT_AS")
+
 print(f"cooking manual rows: {'ok' if not problems else 'FAIL'} rows={len(manual)}")
 for p in problems:
     print("  " + p)
