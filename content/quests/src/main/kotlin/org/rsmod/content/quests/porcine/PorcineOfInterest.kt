@@ -159,7 +159,7 @@ constructor(
     private suspend fun ProtectedAccess.talkSarah(npc: Npc) {
         when {
             state == BOARD -> {
-                runQuestSection(npc, dialogue, "Initial conversation")
+                runQuestSection(npc, dialogue, "Initial conversation", rosieHooks())
                 setState(SARAH)
             }
             state == KILLED -> {
@@ -182,9 +182,17 @@ constructor(
             state == BOUNTY_PAID ->
                 runQuestSection(npc, dialogue, "Talking to Sarah before telling Spria about the bounty completion")
             state >= HOLE -> runQuestSection(npc, dialogue, "Talking to Sarah after finding the cave")
-            else -> runQuestSection(npc, dialogue, "Subsequent conversation")
+            else -> runQuestSection(npc, dialogue, "Subsequent conversation", rosieHooks())
         }
     }
+
+    /**
+     * Sarah's "You mentioned Rosie. Who's that?" ("You can pet her if you like.") names the sheepdog:
+     * porcine_rosie 1 makes porcine_sheepdog_multi show Rosie with her Pet op (Wiki "Sheepdog";
+     * other/pets PettableNpcs). rsmod-backlog#1234.
+     */
+    private fun ProtectedAccess.rosieHooks(): SimpleQuestHooks =
+        SimpleQuestHooks(options = mapOf(ROSIE_OPTION to { VarPlayerIntMapSetter.set(player, PoiVarBits.rosie, 1) }))
 
     private suspend fun ProtectedAccess.talkSpria(npc: Npc) {
         when (state) {
@@ -366,6 +374,7 @@ constructor(
         )
 
     companion object {
+        private const val ROSIE_OPTION = "You mentioned Rosie. Who's that?"
         const val BOARD = 5
         const val SARAH = 10
         const val HOLE = 15
@@ -441,4 +450,5 @@ internal object PoiObjs : ObjReferences() {
 internal object PoiVarBits : VarBitReferences() {
     val quest = find("porcine")
     val footcut = find("porcine_footcut")
+    val rosie = find("porcine_rosie")
 }
