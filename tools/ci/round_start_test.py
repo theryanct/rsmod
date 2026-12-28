@@ -461,6 +461,7 @@ tools/quest-check/npc_anim_skeletons_allow.tsv
 tools/quest-check/op_coverage_baseline.tsv
 tools/quest-check/stage_invisible_baseline.tsv""".split()
 DUKE_PRESENT = [p for p in DUKE if not p.endswith("DukeSucellusShutTest.kt")]  # --diff-filter=d: the deleted one is gone
+WALK = r.strict_walk_pats()[0]  # every StrictWalk class of this repo, written out ('*Name' each)
 DUKE_CTX = dict(by_hand=True, trusted=None, branches=["item/duke-sucellus"], changed=DUKE, present=DUKE_PRESENT,
                 mode="full", lines=[])
 x = d(**DUKE_CTX)
@@ -470,7 +471,7 @@ DUKE_PATS = ["*BossStandInsMapTest", "*BossToolkitKeysTest", "*DropTableWeightsT
              "*DukeSucellusFightTest", "*DukeSucellusGatesTest", "*DukeSucellusKillTest", "*GhorrockGatesTest",
              "*QuestStandInsMapTest", "*SpiderCaveWebTunnelsTest", "*MinigamePetsTest", "*DukeSucellusRouteTest",
              "*MulticannonFiresTest", "*SpiderCaveTunnelsLiveTest", "*WeissBoatTest", "*InterruptionTest",
-             "*StrictWalk*Test"]  # 12-28: his R changes loc_transports*.tsv, a walking route
+             *WALK]  # 12-28: his R changes loc_transports*.tsv, a walking route: every StrictWalk class, written out
 # Duke's R changes his spec (duke_sucellus.toml): the tests over every boss spec come after his own, those he changed
 # himself (BossStandInsMapTest, BossToolkitKeysTest) once.
 DUKE_EVERY = [p for p in ("*" + c for c in r.every_spec_tests()) if p not in DUKE_PATS]
@@ -528,8 +529,8 @@ want("Corp's real R: his 6 changed classes first, then every EVERY_SPEC_TESTS cl
      corp_tests[:6] == ["*BossElementalWeaknessTest", "*BossSpecLoadTest", "*CorporealBeastFightTest", "*CorpRouteTest",
                         "*BossPetRatesTest", "*CorporealBeastRouteTest"]
      and corp_tests[6] == "*InterruptionTest"
-     and corp_tests[7] == "*StrictWalk*Test"  # 12-28: his R changes loc_transports_hand.tsv, a walking route
-     and sorted(corp_tests[8:]) == sorted("*" + c for c in r.every_spec_tests() if c != "BossSpecLoadTest")
+     and corp_tests[7:7 + len(WALK)] == WALK  # 12-28: his R changes loc_transports_hand.tsv, a walking route
+     and sorted(corp_tests[7 + len(WALK):]) == sorted("*" + c for c in r.every_spec_tests() if c != "BossSpecLoadTest")
      and len(corp_tests) == len(set(corp_tests)) and r.EVERY_SPEC_TASK in x["focused"]["module"].split()
      and r.EVERY_SPEC_SAY in x["say"])
 x = d(**dict(CORP_CTX, changed=[c for c in CORP if not c.startswith("content/bosses/specs/")]))
@@ -831,33 +832,74 @@ want("interruption: mode=full by hand, boss code + its own test -> that test plu
 
 
 # ---- 12-28: every StrictWalk class when a walking route or shortcut changed (r60's red run 52301713479) ----------------
+# Second commit (review of e473a8ae7): the wider list, and the classes written out (WALK, read from this repo).
+want("strict walk: the classes are read from the repo and written out, one *Name each (no star in the middle)",
+     len(WALK) >= 15 and "*StrictWalkLegendsCaveExitTest" in WALK and all(p.count("*") == 1 for p in WALK)
+     and r.strict_walk_pats()[1] is True)
 AGILITY_TSV = "content/skills/agility/src/main/resources/org/rsmod/content/skills/agility/agility.tsv"
 x = d(changed=[AGILITY_TSV], lines=[":content:skills:agility:integration --tests ShortcutBindingsTest"])
-want("strict walk: agility.tsv changed (r60's real red) -> *StrictWalk*Test and the quests module added, and said",
+want("strict walk: agility.tsv changed (r60's real red) -> every StrictWalk class and the quests module added, and said",
      x["focused"] == {"module": ":content:skills:agility:integration :content:quests:integration",
-                      "tests": "*ShortcutBindingsTest,*StrictWalk*Test"}
+                      "tests": ",".join(["*ShortcutBindingsTest", *WALK])}
      and r.STRICT_WALK_SAY in x["why"])
+Q = "content/quests/src/main/kotlin/org/rsmod/content/quests/"
 for path in ("content/skills/agility/src/main/kotlin/org/rsmod/content/skills/agility/GenericObstacles.kt",
              "content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/loc_transports_gated.tsv",
              "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/transports/TransportGates.kt",
              "content/travel/charter/src/main/resources/org/rsmod/content/travel/charter/charter.tsv",
-             "content/quests/src/main/kotlin/org/rsmod/content/quests/framework/TransportQuestGates.kt"):
+             Q + "framework/TransportQuestGates.kt",
+             # the review's gaps:
+             "content/travel/desert/src/main/kotlin/org/rsmod/content/travel/desert/MagicCarpets.kt",
+             "content/travel/fairy-rings/src/main/kotlin/X.kt",
+             "content/other/teleport-jewellery/src/main/kotlin/org/rsmod/content/other/teleportjewellery/JewelleryGates.kt",
+             "content/skills/magic/utility/src/main/kotlin/org/rsmod/content/skills/magic/utility/TeleportQuestGate.kt",
+             "content/skills/magic/teleports/src/main/kotlin/org/rsmod/content/skills/magic/teleports/TeletabScript.kt",
+             "api/spells/src/main/kotlin/org/rsmod/api/spells/SpellQuestGates.kt",
+             "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/doors/DoorScript.kt",
+             "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/gate/PicketGate.kt",
+             "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/ladders/LadderScript.kt",
+             "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/staircase/StaircaseConfig.kt",
+             "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/manholes/TrapdoorPartners.kt",
+             Q + "piratestreasure/PiratesTreasure.kt", Q + "lostcity/LostCity.kt", Q + "princeali/TollGate.kt",
+             Q + "travel/BarnabyShips.kt", Q + "legends/LegendsQuest.kt", Q + "coldwar/ColdWar.kt",
+             "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/StrictWalk.kt",
+             "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/StrictTransports.kt",
+             "content/other/achievement-diaries/src/main/kotlin/org/rsmod/content/other/diaries/MagicGuildDoor.kt",
+             "content/skills/farming/src/main/kotlin/org/rsmod/content/skills/farming/SpiritTrees.kt",
+             "content/areas/misc/brimhaven-dungeon/src/main/kotlin/org/rsmod/content/areas/misc/brimhavendungeon/BrimhavenDungeon.kt",
+             "content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members.toml",
+             "engine/routefinder/src/main/kotlin/org/rsmod/routefinder/RouteFinding.kt",
+             "engine/game/src/main/kotlin/org/rsmod/game/map/collision/CollisionFlagMapExtensions.kt",
+             "api/cache-enricher/src/main/kotlin/org/rsmod/api/cache/enricher/loc/LocCacheEnricher.kt"):
     x = d(changed=[path], lines=[":content:skills:agility:integration --tests ShortcutBindingsTest"])
-    want(f"strict walk: {path.rsplit('/', 1)[-1]} changed -> added", x["focused"] and "*StrictWalk*Test" in x["focused"]["tests"])
+    want(f"strict walk: {path.rsplit('/', 1)[-1]} changed -> added",
+         x["focused"] and all(p in x["focused"]["tests"].split(",") for p in WALK))
 for path, what in (("content/skills/agility/src/integration/kotlin/org/rsmod/content/skills/agility/ShortcutBindingsTest.kt",
                     "an agility test"),
                    ("content/skills/firemaking/src/main/kotlin/X.kt", "other skill code"),
-                   ("content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/doors/Doors.kt", "other loc code")):
+                   ("content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/signpost/SignReadScript.kt",
+                    "loc code that moves no one (signposts)"),
+                   (Q + "cooksassistant/CooksAssistant.kt", "quest code no walk class plays"),
+                   ("content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/objs.toml",
+                    "the ground item spawns")):
     x = d(changed=[path], lines=[":content:skills:agility:integration --tests ShortcutBindingsTest"])
     want(f"strict walk (must not add): only {what} changed", x["focused"] and "StrictWalk" not in x["focused"]["tests"])
-x = d(changed=[AGILITY_TSV, "content/quests/src/main/kotlin/org/rsmod/content/quests/q3/Q3.kt"],
-      lines=[":content:skills:agility:integration --tests ShortcutBindingsTest"])
-want("strict walk: next to *InterruptionTest, each once, the quests module once",
-     x["focused"]["tests"].split(",") == ["*ShortcutBindingsTest", "*InterruptionTest", "*StrictWalk*Test"]
+x = d(changed=[AGILITY_TSV, Q + "q3/Q3.kt"], lines=[":content:skills:agility:integration --tests ShortcutBindingsTest"])
+want("strict walk: after *InterruptionTest, each class once, the quests module once",
+     x["focused"]["tests"].split(",") == ["*ShortcutBindingsTest", "*InterruptionTest", *WALK]
      and x["focused"]["module"].split().count(":content:quests:integration") == 1)
+x = d(changed=[AGILITY_TSV], lines=[":content:quests:integration --tests StrictWalkTwinsTest"])
+want("strict walk: a class the selection already named is not named twice",
+     x["focused"]["tests"].split(",").count("*StrictWalkTwinsTest") == 1
+     and set(WALK) <= set(x["focused"]["tests"].split(",")))
 x = d(**dict(DUKE_CTX, changed=[AGILITY_TSV], present=[AGILITY_TSV]))
-want("strict walk: mode=full by hand with no changed test -> the standard set plus *StrictWalk*Test",
-     x["focused"] and "*StrictWalk*Test" in x["focused"]["tests"].split(",") and r.STRICT_WALK_SAY in x["why"])
+want("strict walk: mode=full by hand with no changed test -> the standard set plus every StrictWalk class",
+     x["focused"] and set(WALK) <= set(x["focused"]["tests"].split(",")) and r.STRICT_WALK_SAY in x["why"])
+want("strict walk: no class could be read -> the starred pattern, and the other say line",
+     r.with_strict_walk([AGILITY_TSV], [":a"], ["*A"], walk_pats=[r.STRICT_WALK_PAT])
+     == ([":a", r.STRICT_WALK_TASK], ["*A", r.STRICT_WALK_PAT], [r.STRICT_WALK_PAT]))
+want("strict walk: nothing on the list changed -> nothing added",
+     r.with_strict_walk(["content/skills/firemaking/src/main/kotlin/X.kt"], [":a"], ["*A"]) == ([":a"], ["*A"], []))
 
 
 print(f"ROUND-START-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")

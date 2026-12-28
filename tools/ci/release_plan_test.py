@@ -122,7 +122,7 @@ def choices(g):
     hint = "REQUIRED in a focused run on this commit before its release run: *InterruptionTest*"
     yield "choice: changed quest code names the test its focused run needs, other changes don't", [hint in g.choose(p)[2] for p in (
         [Q + "golem/Golem.kt"], [PICK + "main/kotlin/Pick.kt"], [PT + "WalkTest.kt"])] == [True, False, False]
-    whint = "REQUIRED in a focused run on this commit before its release run: *StrictWalk*Test"
+    whint = "REQUIRED in a focused run on this commit before its release run: the StrictWalk classes"
     agility = "content/skills/agility/src/main/resources/org/rsmod/content/skills/agility/agility.tsv"
     yield "choice: a changed walking route (agility.tsv, r60's red 52301713479) names the StrictWalk classes, quest code doesn't", [
         whint in g.choose(p)[2] for p in ({agility: "row\n"}, [Q + "golem/Golem.kt"], [PICK + "main/kotlin/Pick.kt"])] == [True, False, False]

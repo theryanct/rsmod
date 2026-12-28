@@ -818,16 +818,53 @@ def standard_picks(src):
 # change to a walking route or shortcut (agility rows and obstacles, loc transports and their gates, charters, the quests'
 # transport gates) can shut a tile a strict walk starts or passes on, so every StrictWalk class belongs in the focused
 # round. The one list: round_start.with_strict_walk reads it from here. The ticket does not demand it yet.
+# 12-28, second commit (review of e473a8ae7, follow-ups 1-2): what the walker itself reads, its own code in test sources,
+# the gates and boats in quest packages and the quest code the walk classes play, every travel module, diary doors, the
+# npc spawn tables boats and carpets start from, and the engine's routefinder, collision and map/loc enrichers.
+_Q = "content/quests/src/main/kotlin/org/rsmod/content/quests/"
+_PT = "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/"
 WALK_ROUTE_RX = re.compile(
     r"^(content/skills/agility/src/main/"
-    r"|content/generic/generic-locs/src/main/(kotlin|resources)/org/rsmod/content/generic/locs/transports/"
-    r"|content/travel/charter/src/main/"
-    r"|content/quests/src/main/kotlin/org/rsmod/content/quests/framework/TransportQuestGates\.kt$)")
+    r"|content/generic/generic-locs/src/main/(kotlin|resources)/org/rsmod/content/generic/locs/"
+    r"(transports|doors|gate|ladders|staircase|manholes)/"
+    r"|content/travel/[\w-]+/src/main/"
+    r"|content/other/teleport-jewellery/src/main/"
+    r"|content/skills/magic/(utility|teleports)/src/main/"
+    r"|api/spells/src/main/kotlin/org/rsmod/api/spells/SpellQuestGates\.kt$"
+    r"|" + _PT + r"(StrictWalk|StrictTransports)\.kt$"
+    r"|" + _Q + r"framework/TransportQuestGates\.kt$"
+    r"|" + _Q + r"(travel|coldwar|hazeelcult|legends|hauntedmine|dragonslayer2)/"
+    r"|" + _Q + r"(piratestreasure/PiratesTreasure|lostcity/LostCity|princeali/TollGate|bearyoursoul/ArceuusStairs"
+    r"|clientofkourend/VeosBoat|templeofikov/IkovDungeon|magearena/WildernessAccess|enlightenedjourney/Balloons"
+    r"|betweenarock/KeldagrimTravel|swansong/SwanBoat)\.kt$"
+    r"|content/other/achievement-diaries/src/main/kotlin/org/rsmod/content/other/diaries/"
+    r"(MagicGuildDoor|WarriorsGuildDoor|YanilleBasementDoor)\.kt$"
+    r"|content/skills/farming/src/main/kotlin/org/rsmod/content/skills/farming/SpiritTrees\.kt$"
+    r"|content/other/windmill/src/main/kotlin/org/rsmod/content/other/windmill/WindmillLadderScript\.kt$"
+    r"|content/areas/misc/(brimhaven-dungeon|waterbirth)/src/main/"
+    r"|content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs[\w]*\.toml$"
+    r"|engine/routefinder/src/main/"
+    r"|engine/game/src/main/kotlin/org/rsmod/game/map/collision/"
+    r"|api/cache-enricher/src/main/kotlin/org/rsmod/api/cache/enricher/(map|loc)/)")
+# The StrictWalk classes, written out (focused-integ's split can't read a star in the middle of a pattern, and a round
+# it can't split runs on one machine): the *Test.kt files beside the walker, read from the checkout this tool runs in.
+STRICT_WALK_DIR = _PT
+STRICT_WALK_RX = re.compile(r"StrictWalk\w+Test\.kt$")
 
 
 def walk_routes(files):
     """The changed files that can move or shut a tile a strict walk uses."""
     return [f for f in files if WALK_ROUTE_RX.match(f)]
+
+
+def strict_walk_classes(root=None):
+    """The StrictWalk test classes in the checkout at root (default: the repo this file is in), sorted; [] if none."""
+    root = root or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        names = os.listdir(os.path.join(root, STRICT_WALK_DIR))
+    except OSError:
+        return []
+    return sorted(n[:-3] for n in names if STRICT_WALK_RX.fullmatch(n))
 
 
 def main(argv):
@@ -842,8 +879,9 @@ def main(argv):
             print("  REQUIRED in a focused run on this commit before its release run: *InterruptionTest* (quest code changed)")
         walks = walk_routes(changed)
         if walks:  # 12-28 (r60's red run 52301713479): round_start.with_strict_walk's rule, said here for rounds by hand
-            print("  REQUIRED in a focused run on this commit before its release run: *StrictWalk*Test (a walking route or"
-                  f" shortcut changed: {walks[0]})")
+            names = strict_walk_classes(".") or ["*StrictWalk*Test"]
+            print("  REQUIRED in a focused run on this commit before its release run: the StrictWalk classes (a walking"
+                  f" route or shortcut changed: {walks[0]}): {','.join(names)}")
         for x in lines:
             print("  " + x)
         with open(OUT, "w", encoding="utf-8", newline="\n") as f:

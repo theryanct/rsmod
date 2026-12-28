@@ -73,8 +73,12 @@ INTERRUPTION_SAY = "ROUND-START: quest or boss code changed: *InterruptionTest a
 # class, as it names *InterruptionTest for quest code. The list of route files is affected_tests.WALK_ROUTE_RX (one
 # list, read from there). The ticket does not demand it yet: until a tools release brings that, the manager checks it
 # by hand (RELEASE-RUNBOOK).
+# Second commit (review of e473a8ae7): the classes are written out, one *Name pattern each, so focused-integ's split can
+# still read the round (a star in the middle of a pattern kept a round on one machine). The names are read from this
+# file's repo; when none can be read, the starred pattern is the fallback, and that is said.
 STRICT_WALK_TASK, STRICT_WALK_PAT = ":content:quests:integration", "*StrictWalk*Test"
 STRICT_WALK_SAY = "ROUND-START: a walking route or shortcut changed: every StrictWalk class added to the focused run"
+STRICT_WALK_STAR_SAY = "ROUND-START: no StrictWalk class could be read: *StrictWalk*Test instead (the round stays on one machine)"
 
 
 def walk_routes(files):
@@ -83,11 +87,24 @@ def walk_routes(files):
     return affected_tests.walk_routes(files)
 
 
-def with_strict_walk(changed, tasks, pats):
-    """(tasks, pats, added): *StrictWalk*Test and its module added when walk_routes(changed) is non-empty."""
-    if not walk_routes(changed) or STRICT_WALK_PAT in pats and STRICT_WALK_TASK in tasks:
-        return list(tasks), list(pats), False
-    return list(dict.fromkeys([*tasks, STRICT_WALK_TASK])), list(dict.fromkeys([*pats, STRICT_WALK_PAT])), True
+def strict_walk_pats():
+    """-> (patterns, written_out): '*Name' for each StrictWalk class of the repo, or ([STRICT_WALK_PAT], False)."""
+    import affected_tests  # noqa: PLC0415
+    names = affected_tests.strict_walk_classes()
+    return (["*" + n for n in names], True) if names else ([STRICT_WALK_PAT], False)
+
+
+def with_strict_walk(changed, tasks, pats, walk_pats=None):
+    """(tasks, pats, added): every StrictWalk class (walk_pats, default strict_walk_pats()) and its module added when
+    walk_routes(changed) is non-empty; a class already named is not named twice. added: [] nothing added, else the
+    patterns added."""
+    if not walk_routes(changed):
+        return list(tasks), list(pats), []
+    walk = walk_pats if walk_pats is not None else strict_walk_pats()[0]
+    new = [p for p in walk if p not in pats and p.lstrip("*") not in {q.lstrip("*") for q in pats}]
+    if not new and STRICT_WALK_TASK in tasks:
+        return list(tasks), list(pats), []
+    return list(dict.fromkeys([*tasks, STRICT_WALK_TASK])), list(dict.fromkeys([*pats, *new])), new
 
 
 def quest_code(files):
@@ -298,7 +315,7 @@ def decide(ctx):
         out["why"].append(INTERRUPTION_SAY)
     tasks, pats, added = with_strict_walk(changed, tasks, pats)
     if added:
-        out["why"].append(STRICT_WALK_SAY)
+        out["why"].append(STRICT_WALK_SAY if added != [STRICT_WALK_PAT] else STRICT_WALK_STAR_SAY)
     tasks, pats, added = with_every_spec(changed, tasks, pats)
     if added:
         out["say"] = [EVERY_SPEC_SAY]
@@ -370,7 +387,7 @@ def _full_by_hand(ctx, out, changed):
         out["why"].append(INTERRUPTION_SAY)
     tasks, pats, added = with_strict_walk(changed, tasks, pats)
     if added:
-        out["why"].append(STRICT_WALK_SAY)
+        out["why"].append(STRICT_WALK_SAY if added != [STRICT_WALK_PAT] else STRICT_WALK_STAR_SAY)
     tasks, pats, added = with_every_spec(changed, tasks, pats)
     if added:
         out["say"].append(EVERY_SPEC_SAY)
