@@ -16,7 +16,8 @@ import org.rsmod.map.CoordGrid
 /**
  * The cyclops room's door (rsmod-backlog#1455 part B). The same two loc types are the animation
  * room's door on the ground floor: there they stay a plain door both ways. On the top floor going in
- * needs 100 tokens, and going out always works, also with none (nobody inside is locked in).
+ * needs 100 tokens, and going out always works, also with none (nobody inside is locked in). The ways out with
+ * no tokens are CyclopsRoomTest's, on the real doors and tiles (also after a logout inside).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class CyclopsDoorTest {
@@ -46,16 +47,6 @@ class CyclopsDoorTest {
         }
 
     @Test
-    fun GameTestState.`going out of the top floor room works with no tokens`() =
-        doorTest(CoordGrid(6528, 7040, CyclopsRoom.Room.Top.level), LocAngle.West) { door ->
-            player.placeAt(door.coords)
-            player.opLoc1(door)
-            advanceUntil({ player.coords == door.coords.translateX(-1) }, timeoutTicks = 10) {
-                "locked in with no tokens"
-            }
-        }
-
-    @Test
     fun GameTestState.`Lorelai's door stays shut to a player she has not seen a rune defender from`() =
         doorTest(CoordGrid(6592, 7040, 0), LocAngle.East, WarriorsGuildLocs.basement_door) { door ->
             // East wall: the door's own tile is the antechamber's side.
@@ -66,14 +57,6 @@ class CyclopsDoorTest {
             assertEquals(door.coords, player.coords)
             assertEquals(0, player.vars[WarriorsGuildVarBits.basementAccess])
             assertEquals(200, player.inv.count(objTypes[WarriorsGuildObjs.tokens]))
-        }
-
-    @Test
-    fun GameTestState.`going out of the basement room works with no tokens`() =
-        doorTest(CoordGrid(6656, 7040, 0), LocAngle.East, WarriorsGuildLocs.basement_door) { door ->
-            player.placeAt(door.coords.translateX(1))
-            player.opLoc1(door)
-            advanceUntil({ player.coords == door.coords }, timeoutTicks = 10) { "locked in with no tokens" }
         }
 
     /**
