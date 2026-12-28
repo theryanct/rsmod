@@ -4,6 +4,8 @@ import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -153,10 +155,14 @@ class AnimationRoomTest {
     /** The set into the animator: the armour comes alive and attacks. */
     private fun GameTestScope.handIn(set: AnimatorSets.Set): Npc {
         givePieces(set)
+        client.clearOutgoing()
         player.opLoc1(animator)
         advanceUntil({ NpcOwners.ownedBy(player).isNotEmpty() }, timeoutTicks = 10) {
             "no armour came alive: player at ${player.coords}, held=${AnimatorSets.held(player)}, " +
-                "animator at ${animator.coords}, pieces=${set.pieces.map { held(player, it) }}"
+                "animator at ${animator.coords} (found: ${findLoc(animator.coords, WarriorsGuildLocs.animator) != null}), " +
+                "pieces=${set.pieces.map { held(player, it) }}, interaction=${player.interaction}, " +
+                "delayed=${player.isDelayed}, shown=${client.mapOf<IfSetText, String> { it.text }}, " +
+                "messages=${client.mapOf(MessageGame::message)}"
         }
         return NpcOwners.ownedBy(player).single()
     }
@@ -187,7 +193,8 @@ class AnimationRoomTest {
 
     private fun GameTestState.roomTest(spot: CoordGrid, body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(Deps::class, CombatModule, *SCRIPTS) { deps ->
-            for (dx in -8..8 step 8) for (dz in -8..48 step 8) allocZoneCollision(spot.translate(dx, dz))
+            // The real animator on the real map: the test world has the map's collision but not its locs, so the
+            // animator is placed on its own tile with the cache's shape (10) and angle (West), GameTestScope's defaults.
             animator = placeMapLoc(spot, WarriorsGuildLocs.animator)
             player.placeAt(spot.translateZ(1))
             player.clearInv()
@@ -196,7 +203,13 @@ class AnimationRoomTest {
                 player.setCurrentLevel(stat, 99)
             }
             advance(ticks = 10)
-            body(deps)
+            try {
+                body(deps)
+            } finally {
+                // The collision map is shared by every test world: an armour left standing would block the next
+                // case's animator tile.
+                for (npc in NpcOwners.ownedBy(player)) deps.npcs.del(npc)
+            }
         }
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
@@ -214,8 +227,13 @@ class AnimationRoomTest {
     private companion object {
         const val BRONZE = 1
 
-        /** Off the real map (empty, walkable zones), one per test; CyclopsDoorTest's doors are at z 7040. */
-        val SPOTS: List<CoordGrid> = (0 until 8).map { CoordGrid(6400 + it * 64, 6400) }
+        /**
+         * The guild's two magical animators as the cache map places them (warguild_animator_cent 23955, shape 10,
+         * angle 0), taken in turn. Off-map spots at x 6464 and up never reached the hand-in (r3 52391045996: six
+         * of seven red, only x 6400 green), so the cases stand where a player does.
+         */
+        val ANIMATORS: List<CoordGrid> = listOf(CoordGrid(2851, 3536, 0), CoordGrid(2857, 3536, 0))
+        val SPOTS: List<CoordGrid> = (0 until 8).map { ANIMATORS[it % ANIMATORS.size] }
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> = Class.forName(name).kotlin as KClass<out PluginScript>
