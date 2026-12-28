@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.templeofikov
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.commons.npc.lastAttackingPlayerUid
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.invtx.invAddOrDrop
@@ -35,6 +37,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionNpc
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcType
@@ -229,6 +232,11 @@ constructor(
      * ending it inside the hit would not stick. Once per player per tick, however many hits; only while the
      * player's attack is still on this Lucien (a recoil or thrall hit made while fighting something else ends
      * nothing); a manual spell has already ended the attack, so only the chat opens.
+     * No attack happened ("You decide not to attack Lucien"), so he doesn't fight back: the retaliation the hit
+     * queued is called off while this player is still his last attacker (the hit set it, before itself: a pendant
+     * wearer who hit since keeps theirs), and if he is after this player he goes back to his default (his fight
+     * with someone wearing the pendant goes on). Otherwise his blow closes the chat, Auto Retaliate attacks him,
+     * and round again.
      */
     private fun mindTrick(npc: Npc, player: Player) {
         val key = player.uid.packed
@@ -239,6 +247,8 @@ constructor(
             val on = player.interaction
             if (on != null && (on as? InteractionNpc)?.target !== npc) return@add
             player.clearInteraction()
+            if (npc.lastAttackingPlayerUid == player.uid) npc.clearQueue(queues.com_retaliate_player)
+            if ((npc.interaction as? InteractionPlayer)?.target === player) npc.defaultMode()
             launcher.launch(player) {
                 runQuestSection(npc, dialogue, "Attacking Lucien without wearing the Armadyl pendant", IkHooks(this), ikSpeakers)
             }

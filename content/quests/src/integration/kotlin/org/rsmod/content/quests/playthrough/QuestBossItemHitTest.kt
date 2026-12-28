@@ -7,7 +7,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -50,8 +52,12 @@ class QuestBossItemHitTest {
         boss.hitpoints = 2
         boss.heroPoints(player, 7)
         boss.queueHit(player, 1, HitType.Melee, 5, FightWorld.modifier)
-        val heard = ticks(3)
-        assertTrue(!boss.isSlotAssigned || boss.hitpoints == 0, "he lives: ${boss.hitpoints}")
+        val heard = ArrayList<String>()
+        for (tick in 1..DEATH_TICKS) {
+            heard += ticks(1)
+            if (!boss.isSlotAssigned) break
+        }
+        assertTrue(!boss.isSlotAssigned, "he lives: ${boss.hitpoints} hitpoints")
         assertTrue(heard.any { WEAKENED in it }, "messages: $heard")
         assertEquals(DemonSlayer.SWORD, player.questState(DemonSlayer.DEMON_SLAYER), "the quest moved on without the incantation")
         assertTrue(!player.isQuestComplete(DemonSlayer.DEMON_SLAYER), "the quest is complete without the incantation")
@@ -92,18 +98,52 @@ class QuestBossItemHitTest {
         assertEquals(full, boss.hitpoints, "he was hurt without the pendant")
         player.worn[Wearpos.Front.slot] = InvObj(obj(PENDANT), 1)
         assertEquals(5, hit(boss, HitType.Melee, 5), "with the pendant")
+        ticks(2)
+        val struck = boss.hitpoints
+        assertTrue(struck < full, "the hit with the pendant did not land")
         val before = xp()
         player.opNpc2(boss)
         var hurt = false
         for (tick in 1..30) {
             ticks(1)
-            if (boss.hitpoints < full) {
+            if (boss.hitpoints < struck) {
                 hurt = true
                 break
             }
         }
         assertTrue(hurt, "the attack with the pendant never hurt him: interaction ${player.interaction}")
         assertTrue(xp() > before, "a real hit on Lucien gives combat xp (this test can see xp)")
+    }
+
+    /**
+     * With Auto Retaliate on (the default; the test field turns it off) a refused attack starts no round of blows:
+     * he doesn't fight back, so nothing closes the chat and the player's Auto Retaliate has nothing to answer.
+     */
+    @Test
+    fun GameTestState.`Lucien doesn't fight back at a refused attack, with Auto Retaliate on`() = onBossField(LUCIEN, TempleOfIkov::class) { boss ->
+        VarPlayerIntMapSetter.set(player, cacheTypes.varbits.values.first { it.internalName == LUCIEN_VIS }, LUCIEN_ATTACKABLE)
+        player.setVarp(varps.option_nodef, AUTO_RETALIATE_ON)
+        strong()
+        val full = boss.hitpoints
+        player.opNpc2(boss)
+        var refused = false
+        for (tick in 1..20) {
+            advance()
+            if (player.interaction == null) {
+                refused = true
+                break
+            }
+        }
+        assertTrue(refused, "the attack goes on without the pendant")
+        val hp = player.hitpoints
+        repeat(WATCH_TICKS) {
+            advance()
+            assertEquals(hp, player.hitpoints, "his blow at tick $it")
+            assertTrue(player.interaction == null, "attacking again at tick $it (Auto Retaliate)")
+        }
+        assertTrue(boss.interaction == null, "he still fights the player: ${boss.interaction}")
+        assertEquals(full, boss.hitpoints, "he was hurt")
+        assertTrue(player.activeCoroutine?.isSuspended == true, "the mind trick's chat closed")
     }
 
     /** Wiki "Slash Bash": "only hit up to 25% ... with the exception of brutal arrows and Crumble Undead, which deal 100% and 50%". */
@@ -178,7 +218,8 @@ class QuestBossItemHitTest {
         ticks(1)
         wield(SCIMITAR)
         assertEquals(listOf(0, 0), listOf(hit(boss, HitType.Melee, 7), hit(boss, HitType.Magic, 7)), "anything else")
-        val heard = ticks(1)
+        // Told as each hit is made, before the next tick (which clears what the client caught).
+        val heard = client.filterIsInstance<MessageGame>().map { it.message }
         assertEquals(2, heard.count { it == NO_DAMAGE }, "messages: $heard")
     }
 
@@ -226,6 +267,12 @@ class QuestBossItemHitTest {
         /** Which Lucien the player sees at his house: 2 the one to attack (TempleOfIkov). */
         const val LUCIEN_VIS = "ikov_lucien_vis"
         const val LUCIEN_ATTACKABLE = 2
+        /** `option_nodef` 0: Auto Retaliate on. */
+        const val AUTO_RETALIATE_ON = 0
+        /** More than his death anim: the kill event comes when he is gone. */
+        const val DEATH_TICKS = 15
+        /** Longer than his retaliation and two of his attacks (speed 4). */
+        const val WATCH_TICKS = 12
         const val WEAKENED = "Delrith is weakened. Now is your chance to banish him!"
         const val NO_DAMAGE = "I can't deal any damage..."
         val ANGRY =
