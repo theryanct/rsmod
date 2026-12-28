@@ -2,11 +2,14 @@ package org.rsmod.content.quests.npcs.lumbridge
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.objs
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogueHooks
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.runQuestSection
@@ -36,7 +39,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     }
 
     private suspend fun ProtectedAccess.talk(npc: Npc) {
-        val hooks =
+        val base =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
@@ -45,7 +48,23 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                     ),
                 lines = mapOf("Here you go then." to { sell() }),
             )
-        runQuestSection(npc, dialogue, "Standard dialogue", hooks)
+        runQuestSection(npc, dialogue, "Standard dialogue", BuyHooks(base))
+    }
+
+    /**
+     * "All right, you win, I'll buy a candle." (both menus) is a player line plus `above`: the Wiki's
+     * "same as Yes please.". The runner would show the menu again (rsmod-backlog#986 review), so the
+     * hook runs the "Yes please." branch here, without its own "Yes please." line, and ends the chat
+     * after it. The only `above` in "Standard dialogue" is that one.
+     */
+    private inner class BuyHooks(private val base: SimpleQuestHooks) : QuestDialogueHooks by base {
+        override suspend fun Dialogue.onAction(tag: String) {
+            if (!tag.equals(ABOVE, ignoreCase = true)) return
+            val yes = dialogue.branch("Standard dialogue", YES).drop(1) // "Player: Yes please."
+            QuestDialogueRunner(base).run(this, yes)
+        }
+
+        override fun takesOver(tag: String): Boolean = tag.equals(ABOVE, ignoreCase = true)
     }
 
     private fun ProtectedAccess.sell() {
@@ -55,6 +74,8 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
 
     private companion object {
         const val PRICE = 1000
+        const val ABOVE = "above"
+        const val YES = "Yes please."
     }
 }
 
