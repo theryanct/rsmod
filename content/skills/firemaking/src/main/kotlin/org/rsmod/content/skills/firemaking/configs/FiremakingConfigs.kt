@@ -46,8 +46,26 @@ internal object FiremakingLocs : LocReferences() {
 internal object FiremakingSeqs : SeqReferences() {
     val human_createfire = find("human_createfire")
 
-    /** Forestry campfire "Tend": the player feeding logs onto a fire (Ryan: not the tinderbox anim). */
-    val tend_fire = find("forestry_campfire")
+    /**
+     * Feeding a fire: the Forestry campfire's player animation for that log (rsmod-backlog#1563). Each
+     * puts the log in the hand and hides the weapon and shield, lasts 4 ticks (one feed) and walking
+     * cancels it. Not `forestry_campfire` (10082): that is the campfire loc's own flame loop.
+     */
+    val feed_logs = find("forestry_campfire_burning_logs_noloop")
+    val feed_achey_tree_logs = find("forestry_campfire_burning_achey_tree_logs_noloop")
+    val feed_oak_logs = find("forestry_campfire_burning_oak_logs_noloop")
+    val feed_willow_logs = find("forestry_campfire_burning_willow_logs_noloop")
+    val feed_teak_logs = find("forestry_campfire_burning_teak_logs_noloop")
+    val feed_arctic_pine_logs = find("forestry_campfire_burning_arctic_pine_log_noloop")
+    val feed_maple_logs = find("forestry_campfire_burning_maple_logs_noloop")
+    val feed_mahogany_logs = find("forestry_campfire_burning_mahogany_logs_noloop")
+    val feed_yew_logs = find("forestry_campfire_burning_yew_logs_noloop")
+    val feed_magic_logs = find("forestry_campfire_burning_magic_logs_noloop")
+    val feed_redwood_logs = find("forestry_campfire_burning_redwood_logs_noloop")
+    val feed_jatoba_logs = find("forestry_campfire_burning_jatoba_logs_noloop")
+    val feed_camphor_logs = find("forestry_campfire_burning_camphor_logs_noloop")
+    val feed_ironwood_logs = find("forestry_campfire_burning_ironwood_logs_noloop")
+    val feed_rosewood_logs = find("forestry_campfire_burning_rosewood_logs_noloop")
 }
 
 /** Standard bows and their barbarian fire-lighting animation (longbows share the shortbow's). */

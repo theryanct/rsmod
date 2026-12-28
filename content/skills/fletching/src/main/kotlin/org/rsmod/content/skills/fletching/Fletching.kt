@@ -240,6 +240,9 @@ constructor(
         when {
             recipe.product.startsWith(BRUTAL_PREFIX) -> player.vars[FletchingVarBits.brutal] != 0
             recipe.product == COMP_BOW -> player.vars[FletchingVarBits.comp_bow] != 0
+            // Wiki "Broad arrowheads", "Broad bolts": "broader fletching" must be unlocked (300 Slayer
+            // reward points), for amethyst broad bolts too.
+            recipe.product in BROAD_AMMO -> ((player.vars[FletchingVarps.slayer_unlocks] ushr BROADER_FLETCHING_BIT) and 1) == 1
             else -> true
         }
 
@@ -364,6 +367,9 @@ constructor(
         const val CHISEL = "chisel"
         const val BRUTAL_PREFIX = "zogre_brutal_"
         const val COMP_BOW = "unstrung_zogre_bow"
+        val BROAD_AMMO = setOf("slayer_broad_arrows", "slayer_broad_bolt", "slayer_broad_bolt_amethyst")
+        /** slayer_unlocks.tsv "Broader Fletching". */
+        const val BROADER_FLETCHING_BIT = 7
         const val OAK_SHORTBOW = "oak_shortbow"
 
         /** The Birds and the Wasps: Bea asks for darts at this `baw` stage (BirdsAndWasps.kt). */

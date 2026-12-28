@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.interact.HeldSubOps
 import org.rsmod.api.player.interact.WornSubOps
 import org.rsmod.api.player.output.mes
@@ -39,6 +40,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questDisplayStatus
 import org.rsmod.content.quests.framework.questPoints
@@ -49,6 +51,7 @@ import org.rsmod.content.skills.construction.ConstructionData.EDGE_SOUTH
 import org.rsmod.content.skills.construction.ConstructionData.EDGE_WEST
 import org.rsmod.content.skills.construction.ConstructionData.Option
 import org.rsmod.content.skills.construction.ConstructionData.Room
+import org.rsmod.content.travel.minigames.MinigameTeleportScript
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
@@ -272,16 +275,17 @@ constructor(
         onIfModalButton(ConstructionComponents.options_default_build_off) {
             player.setDefaultBuildMode(false)
         }
+        // In the house, not only holding one: after a teleport out, Leave House took a player to their portal
+        // from anywhere, and Call Servant brought the servant out (rsmod-backlog#1609).
         onIfModalButton(ConstructionComponents.options_leave_house) {
-            if (houses.containsKey(player.uid.packed)) leaveHouse() else mes(NOT_IN_HOUSE)
+            if (inOwnHouse(player)) leaveHouse() else mes(NOT_IN_HOUSE)
         }
         // Guests can't enter houses here (no house visiting), so there is nobody to expel.
         onIfModalButton(ConstructionComponents.options_expel_guests) {
             mes("There are no guests in your house.")
         } // Authored (not Wiki).
         onIfModalButton(ConstructionComponents.options_call_servant) {
-            if (houses.containsKey(player.uid.packed)) PohHouseApi.callServant(this)
-            else mes(NOT_IN_HOUSE)
+            if (inOwnHouse(player)) PohHouseApi.callServant(this) else mes(NOT_IN_HOUSE)
         }
         // Not built yet: the house viewer and door rendering (doors render as "no doors" today).
         onIfModalButton(ConstructionComponents.options_viewer) {
@@ -324,7 +328,11 @@ constructor(
                 it.room.key == "bedroom" && tier(player, it.slot, "bedroom", BED_GROUP) > 0
             }
         }
-        PohHouseApi.inHouse = { player -> houses.containsKey(player.uid.packed) }
+        // In the house's region, not only holding one: [houses] is cleared by the portal, Leave, login and
+        // logout, so a teleport cast inside left the entry behind.
+        PohHouseApi.inHouse = { player -> inOwnHouse(player) }
+        // Wiki "Minigame Teleport": not from player-owned houses.
+        MinigameTeleportScript.inHouse = { player -> inOwnHouse(player) }
         PohHouseApi.inBuildMode = { player -> houses[player.uid.packed]?.buildMode == true }
         PohHouseApi.furnitureLocs = { player ->
             val house = houses[player.uid.packed]
@@ -510,7 +518,7 @@ constructor(
 
     private fun ProtectedAccess.setBuildMode(on: Boolean) {
         val house = houses[player.uid.packed]
-        if (house == null) {
+        if (house == null || !inOwnHouse(player)) {
             mes(NOT_IN_HOUSE)
             return
         }
@@ -544,6 +552,11 @@ constructor(
 
     private suspend fun ProtectedAccess.castHouseTeleport(outside: Boolean) {
         val spell = spells.getObjSpell(objs.spell_poh_teleport) ?: return
+        if (AreaBlocks.teleportBlocked(player)) return
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         if (runes.attemptCast(player, spell) is MagicRuneManager.CastResult.Failure) return
         statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
         anim(ConstructionSeqs.cast_teleport)
@@ -582,6 +595,11 @@ constructor(
             mes("You can't teleport there.") // Authored (not Wiki).
             return
         }
+        if (AreaBlocks.teleportBlocked(player)) return
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         anim(ConstructionSeqs.cast_teleport)
         spotanim(ConstructionSpots.teleport, height = TELEPORT_SPOT_HEIGHT)
         delay(TELEPORT_DELAY)
@@ -597,6 +615,11 @@ constructor(
     private suspend fun ProtectedAccess.breakTab(outside: Boolean) {
         val slot =
             inv.indices.firstOrNull { inv[it]?.id == ConstructionObjs.house_tab.id } ?: return
+        if (AreaBlocks.teleportBlocked(player)) return
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         invDel(inv, ConstructionObjs.house_tab, count = 1, slot = slot)
         anim(ConstructionSeqs.break_tablet)
         delay(TELEPORT_DELAY)
@@ -811,6 +834,14 @@ constructor(
         telejump(back)
         // Every rebuild is a new region: pets and the servant (clear-then-spawn hooks) follow it.
         for (hook in PohHouseApi.onEnter) hook(player, back)
+    }
+
+    /** The player has a live house and stands in its region. */
+    private fun inOwnHouse(player: Player): Boolean {
+        val region = houses[player.uid.packed]?.region ?: return false
+        val c = player.coords
+        return c.x >= region.southWest.x && c.x < region.northEast.x && c.z >= region.southWest.z &&
+            c.z < region.northEast.z
     }
 
     /** The room whose zone holds [coords] in [house]. */
@@ -1547,6 +1578,18 @@ constructor(
             "superior" to mapOf(0 to setOf(1, 2, 3), 1 to emptySet(), 3 to emptySet()),
         )
 
+    /**
+     * By room and group (rsmod-backlog#1179): trees and plants are planted (the garden's saplings, the formal
+     * garden's bagged hedges and plants: Wiki "Bagged sunflower": "to plant it", the superior garden's spirit
+     * tree and spirit tree & fairy ring); the fairy ring alone, topiary and the themes are built.
+     */
+    private fun wateringCanVerb(furniture: Option): String =
+        when (furniture.room) {
+            "garden", "formal" -> "plant"
+            "superior" -> if (furniture.group == 0 && furniture.tier != 2) "plant" else "build"
+            else -> "build"
+        }
+
     private fun ProtectedAccess.hasWateringCan(): Boolean =
         ConstructionObjs.watering_cans.any { invTotal(inv, it) > 0 }
 
@@ -1567,7 +1610,7 @@ constructor(
         }
         if (flatpack) return true
         if (needsWateringCan(furniture) && !hasWateringCan()) {
-            mes("You need a filled watering can to plant that.") // Authored (not Wiki).
+            mes("You need a filled watering can to ${wateringCanVerb(furniture)} that.") // Authored (not Wiki).
             return false
         }
         if (

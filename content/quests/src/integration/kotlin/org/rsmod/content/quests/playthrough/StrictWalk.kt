@@ -13,6 +13,7 @@ import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.manholes.TrapdoorPartners
+import org.rsmod.content.travel.charter.CharterQuestGates
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
@@ -527,6 +528,10 @@ internal class StrictWalker(
             val (name, value) = edge.quest
             val varp = deps.varpTypes[PlaythroughNames.varp(name)] ?: return false
             if (player.vars[varp] < value) return false
+        }
+        // A charter port the player's quests don't open yet (the game's own CharterQuestGates check).
+        if (edge is TransportEdge.Npc && edge.charterTo != null && CharterQuestGates.missingQuest(player, edge.charterTo) != null) {
+            return false
         }
         if (edge is TransportEdge.Loc) {
             if (edge.requires != null && !edge.usableWith(heldItems())) return false

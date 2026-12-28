@@ -24,7 +24,10 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 /**
  * Charter ships (OSRS Wiki "Charter ship"): Trader Stan and his crewmembers' "Charter" op lists the
  * destinations with their Wiki base fares from the port the crewmember stands at, then sails there
- * with the shared [sailTo] fade. Quest/visit unlocks are skipped (local server rule); the Cabin
+ * with the shared [sailTo] fade. The ports a quest unlocks are refused until it is done
+ * ([CharterQuestGates], Ryan 12-08: no early access). The ports the Wiki opens by a visit (Port
+ * Piscarilius, Land's End, The Pandemonium, The Summer Shore, Red Rock, Deepfin Point, Port Roberts)
+ * stay open until a visited state exists (backlog). The Cabin
  * Fever / ring of charos discounts are not applied yet. Ports with no direct fare on the Wiki
  * (e.g. Port Sarim -> the Pandemonium) need a layover, as in OSRS.
  */
@@ -80,6 +83,12 @@ constructor(
             return
         }
         val route = pickRoute(routes) ?: return
+        // Refused before any coin is taken; leaving a port is never blocked.
+        val quest = CharterQuestGates.missingQuest(player, route.to)
+        if (quest != null) {
+            mes("You need to complete $quest to sail there.") // Authored (not Wiki).
+            return
+        }
         val dest = destinations.getValue(route.to)
         val arrival = collision.nearestWalkable(CoordGrid(dest.x, dest.z, 0))
         val sailed =

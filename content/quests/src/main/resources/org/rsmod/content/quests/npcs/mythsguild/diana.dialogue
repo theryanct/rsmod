@@ -1,0 +1,11 @@
+# Generated from the OSRS Wiki page "Transcript:Diana" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello there.
+1	line	Diana	Now then. Looking to buy some weaponry?
+1	option	Let's trade.
+2	line	Player	Let's trade.
+2	action	
+1	option	No thanks
+2	line	Player	No thanks.
+2	line	Diana	I'll be here if you change your mind.
+2	action	end
