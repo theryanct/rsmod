@@ -9,6 +9,7 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
@@ -27,6 +28,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.game.entity.Npc
@@ -165,8 +167,9 @@ constructor(
             mes("You have used up all of your Kourend Woodland teleports for today.") // Authored (not Wiki).
             return
         }
-        if (wildernessLevel(player.coords) > MAX_WILDERNESS) {
-            mes("You can't use this teleport after level $MAX_WILDERNESS Wilderness.") // Authored (not Wiki).
+        if (AreaBlocks.teleportBlocked(player)) return
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
             return
         }
         vars[DailyVarBits.woodland_teleports_used] = vars[DailyVarBits.woodland_teleports_used] + 1
@@ -177,15 +180,6 @@ constructor(
         telejumpNear(WOODLAND, radius = 2)
         resetAnim()
         spotanim(null)
-    }
-
-    private fun wildernessLevel(c: CoordGrid): Int {
-        if (c.x !in 2944..3391) return 0
-        return when (c.z) {
-            in 3520..3967 -> (c.z - 3520) / 8 + 1
-            in 9920..10367 -> (c.z - 9920) / 8 + 1
-            else -> 0
-        }
     }
 
     private companion object {
@@ -201,7 +195,6 @@ constructor(
         const val WOODLAND_PER_DAY = 3
         /** Wiki "Rada's blessing 2": 5 daily teleports. */
         const val WOODLAND_PER_DAY_MEDIUM = 5
-        const val MAX_WILDERNESS = 20
         const val TELEPORT_DELAY = 3
         const val SPOT_HEIGHT = 92
         /** The middle of the Wiki's landing area (1549-1560 x 3450-3461). */

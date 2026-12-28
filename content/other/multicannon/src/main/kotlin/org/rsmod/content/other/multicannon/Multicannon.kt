@@ -331,7 +331,8 @@ constructor(
             return
         }
         if (CannonNpcs.destroyers.any { target.type.id == it.id }) {
-            // The Giant Roc, the Kalphite Queen, the King Black Dragon: see CannonNpcs.destroyers (rsmod-backlog#1387, #1407).
+            // The Giant Roc, the Kalphite Queen, the King Black Dragon, the Thermonuclear smoke devil: see
+            // CannonNpcs.destroyers (rsmod-backlog#1387, #1407, #1448).
             owner.mes("Your cannon has been destroyed! Speak to Nulodion to obtain a new one.") // Authored.
             remove(cannon, lost = true)
             return
@@ -460,7 +461,9 @@ internal object CannonNpcs : NpcReferences() {
      * Wiki (Giant Roc): "The Giant Roc will destroy a dwarf multicannon if a player uses one."
      * Wiki (Kalphite Lair): "The cannon will be destroyed by the queen if used in her vicinity" (both
      * her forms). Wiki (Dwarf multicannon): "The Kalphite Queen, King Black Dragon, [...] may also
-     * destroy a cannon if a player attempts to use it" (rsmod-backlog#1407).
+     * destroy a cannon if a player attempts to use it" (rsmod-backlog#1407). Wiki (Thermonuclear
+     * smoke devil): "A dwarf multicannon cannot be used inside the boss room. If it is set up, the
+     * cannon will be destroyed." (rsmod-backlog#1448).
      */
     val destroyers: List<NpcType> =
         listOf(
@@ -468,6 +471,7 @@ internal object CannonNpcs : NpcReferences() {
             find("kalphite_queen"),
             find("kalphite_flyingqueen"),
             find("king_dragon"),
+            find("smoke_devil_boss"),
         )
 }
 
@@ -480,7 +484,7 @@ internal object CannonNpcs : NpcReferences() {
  * Archaeologist, Obor, Sarachnis, Scorpia, Calvar'ion (Skeletal Tomb), Spindel (Web Chasm);
  * Skotizo (the Wiki gives two different Catacombs messages); Brutus (the Wiki's arena is his
  * instance; ours is the open Lumbridge cow field); the Thermonuclear smoke devil (the Wiki: he destroys
- * a cannon set up in his room, no message).
+ * a cannon set up in his room, no message; he is in [CannonNpcs.destroyers]).
  */
 public object CannonNoGoAreas {
     public class Area(

@@ -338,8 +338,12 @@ constructor(
     private fun ProtectedAccess.wantsMorgan(): Boolean = state == KEEP && hasFlag(MORDRED_DOWN)
 
     private suspend fun ProtectedAccess.talkMorgan(npc: Npc) {
-        runQuestSection(npc, dialogue, "Defeating Sir Mordred")
-        setState(RITUAL)
+        // Only the bargain tells the ritual (rsmod-backlog#71): "No. He deserves to die." and "Ok then." hear nothing,
+        // so the quest stays at KEEP and Morgan can be asked again.
+        var told = false
+        val hooks = SimpleQuestHooks(options = mapOf("Tell me how to untrap Merlin and I might." to { told = true }))
+        runQuestSection(npc, dialogue, "Defeating Sir Mordred", hooks)
+        if (told) setState(RITUAL)
     }
 
     /* The black candle, the wax and Excalibur */

@@ -56,15 +56,16 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   Twill (again whenever it isn't carried); 10 Artur went home (`hosidiusquest_artur_vis` shows
  *   him in the house);
  * - 11 complete, the Accord handed to Lord Kandur: 1 QP, 1,500 Agility XP, 4,000 coins and the
- *   memoir page 'Lunch by the Lancalliums' (re-given while you have none). The Hosidius graceful
- *   recolour (Osten) and the Nightmare Zone snake are unlocked by completion but not built yet.
+ *   memoir page 'Lunch by the Lancalliums' (re-given while you have none and it isn't in the memoirs). Completion unlocks
+ *   the Hosidius graceful recolour (Osten, other/achievement-diaries osten/OstenScript); the
+ *   Nightmare Zone snake is not built yet.
  *
  * The caves' stepping stones and rocks are agility.tsv shortcut rows (Agility). Side content: the
  * Arceuus Library bookcases' Search (ArceuusLibraryShelves, shared with Bear Your Soul).
  *
  * Simplified: the caves are the static map template (the Wiki's instance is not copied); the
  * stepping stones and rocks never fail (no swim-back / Ouch); the book's bay doesn't move on
- * logout; Kharedst's memoirs don't take the page yet (Client of Kourend builds no memoir ops).
+ * logout.
  */
 class DepthsOfDespair
 @Inject
@@ -240,7 +241,9 @@ constructor(
         runQuestSection(npc, lordTalk, "Standard dialogue")
     }
 
-    private fun ProtectedAccess.hasPage(): Boolean = carries(TdodObjs.page) || invTotal(bank, TdodObjs.page) > 0
+    /** Carried, banked, or already in the memoirs (Wiki: a replacement only if lost before it went in). */
+    private fun ProtectedAccess.hasPage(): Boolean =
+        carries(TdodObjs.page) || invTotal(bank, TdodObjs.page) > 0 || player.vars[TdodVarBits.memoir_page] != 0
 
     /**
      * The quest transcript's closing menu lists Lord Kandur's standard options with no answers:

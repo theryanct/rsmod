@@ -490,6 +490,68 @@ must_fail_all("unknown form: a plan that isn't known", (lambda e: e["boot"]["lin
     5, FULL_LINE.replace("mode=full", "mode=everything")),), "mode 'everything' is not a known plan")
 must_fail_all("unknown form: no RAIL-GATE line", (lambda e: e["boot"]["lines"].pop(5),), "mode None is not a known plan")
 
+# ---- 12-28 (small-game, release-count 52255051422): an affected release run's own classes count with the focused run's ----
+
+AFFECTED_LINE = "RAIL-GATE scope=success code=true boot=success mode=affected base=success full=skipped ref=refs/heads/integ/x"
+
+
+def affected_mode(e):
+    """The release run picked C and D (and A, which focused ran too); focused ran A and B: together all four."""
+    e["short"] = False
+    e["selection"] = ["ATest", "BTest", "CTest", "DTest", "StrictQuestReportTest"]
+    e["boot"]["lines"] = [x for x in e["boot"]["lines"] if not x.startswith(("SHORT-RELEASE", "RAIL-GATE"))] + [AFFECTED_LINE]
+    e["affected"] = {"run": 3, "conclusion": "success", "tree": TREE,
+                     "suites": [suite("ATest", ts="a1"), suite("CTest", ts="a2"), suite("DTest", tests=2, ts="a3")]}
+
+
+ok, line, probs, said = run_all(affected_mode)
+want("affected: green when focused + the release run's own junit-affected hold every selected class",
+     ok and not probs and "classes=4/5" in line and "affected=3/3" in line and "tests=14" in line)
+want("affected: a class in focused AND in the release run is two runs, not twice", ok and not any("twice" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["affected"]["suites"].pop())
+want("affected must fail: a selected class in neither run", not ok and any("never ran: ['DTest']" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["affected"]["suites"].__setitem__(0, suite("ATest", failures=1, ts="a1")))
+want("affected must fail: a class red in the release run, though green in focused",
+     not ok and any("class(es) red: ['ATest']" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["affected"]["suites"].__setitem__(1, suite("CTest", tests=2, skipped=2, ts="a2")))
+want("affected must fail: a class that ran no test in the release run", not ok and any("ran no test: ['CTest']" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["affected"].__setitem__("tree", "c" * 40))
+want("affected must fail: another tree, and none of its classes count",
+     not ok and any("affected 3: tree ccccccccc is not the release's" in x for x in probs)
+     and any("never ran: ['CTest', 'DTest']" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["affected"].__setitem__("run", 9))
+want("affected must fail: another run than the counted release run, and none of its classes count",
+     not ok and any("affected 9: not the counted release run 3" in x for x in probs) and any("never ran" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e.pop("affected"))
+want("affected must fail: mode=affected and no junit-affected (artifact missing)",
+     not ok and any("no junit-affected of the release run" in x for x in probs) and any("never ran" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["affected"].__setitem__("conclusion", "failure"))
+want("affected must fail: the release run is not green", not ok and any("affected 3: conclusion failure" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["affected"].__setitem__("conclusion", None))
+want("affected must fail: the release run is still going", not ok and any("affected 3: conclusion None" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["affected"].__setitem__("suites", []))
+want("affected must fail: an empty junit-affected", not ok and any("holds no suite" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["affected"]["suites"].append(suite("CTest", ts="a9")))
+want("affected must fail: a class twice inside the release run", not ok and any("affected: 1 class(es) ran twice in one run: ['CTest']" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["boot"].__setitem__("annotations", None))
+want("affected must fail: the release run's annotations not read", not ok and any("boot 3: its annotations were not read" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["boot"]["annotations"].append({"job": "ingame", "level": "failure", "message": "x"}))
+want("affected must fail: an error annotation on the release run", not ok and any("boot 3: 1 error annotation" in x for x in probs))
+ok, line, probs, said = run_all(affected_mode, lambda e: e["affected"].__setitem__("suites", [suite("CTest", ts="a2"), suite("DTest", ts="a3")]),
+                                lambda e: e["focused"][0]["suites"].pop())
+want("affected must fail: the release run does not stand in for a class it never ran (BTest in neither run)",
+     not ok and any("never ran: ['BTest']" in x for x in probs))
+# Every other plan: not one line of output changes, with or without an `affected` block in the evidence.
+EXTRA = {"run": 3, "conclusion": "success", "tree": TREE, "suites": [suite("CTest", ts="a2")]}
+for name, changes in (("short", ()), ("full", (full_mode,)), ("tooling", (tooling,)), ("mixed", (mixed,)), ("main", (main_run,)),
+                      ("short, red", (lambda e: e["focused"][0]["suites"].pop(),))):
+    plain = run_all(*changes)
+    extra = run_all(*changes, lambda e: e.__setitem__("affected", copy.deepcopy(EXTRA)),
+                    lambda e: e["selection"].append("CTest"))
+    base = run_all(*changes, lambda e: e["selection"].append("CTest"))
+    want(f"affected: mode {name} reads no junit-affected; its output is the same as without one",
+         extra == base and "affected=" not in plain[1] and "affected=" not in extra[1] and not any("affected" in x for x in extra[2]))
+
 with tempfile.TemporaryDirectory() as d:
     f = os.path.join(d, "ev.json")
     json.dump(GOOD, open(f, "w", encoding="utf-8"))

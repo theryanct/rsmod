@@ -43,8 +43,9 @@ Modes:
   --drop Q=REASON  with --raise: let quest Q's PASS row become FAIL (REASON: false-pass or
                    runner-fix); the commit needs the matching Strict-Pass-Drop trailer
   --shards N       the run had N shards: a shard with no report is one failure, not N missing quests
-  --filter A,B     the run had STRICT_FILTER=A,B: only baseline quests whose name contains one of
-                   them (case ignored) are expected in the report
+  --filter A,B     the run had STRICT_FILTER=A,B: only baseline quests whose class name (quest +
+                   "PlaythroughTest", as the runner matches it) contains one of them (case ignored)
+                   are expected in the report
 
 Prints STRICT-GATE rows=N pass=P baseline=B regressed=R missing=M new_fail=F raised=U held=H filter=F.
 Report-only lines: a floor held by steps left (::warning::), a class swap at the same or a later
@@ -147,6 +148,17 @@ def strip_step(s):
 
 
 MISSING_SHOWN = 10
+CLASS_SUFFIX = "PlaythroughTest"
+
+
+def picked(key, quest):
+    """The runner's match (StrictQuestReportTest: cls.simpleName contains the key, case ignored), on the class name.
+
+    A row's name is always its class's simpleName.removeSuffix("PlaythroughTest"), and the runner only takes
+    *PlaythroughTest classes, so quest + "PlaythroughTest" is the class name. Matching on the bare row name dropped
+    rows the runner did run (key "UiPlaythrough" for row "Ui", r59 strict 52285633916): this sees those rows too,
+    and every row the bare name matched (a key in the name is in the name + suffix)."""
+    return key.lower() in (quest + CLASS_SUFFIX).lower()
 
 
 def gate(root, path, raise_mode, only=None, shards=None, drops=None):
@@ -155,7 +167,7 @@ def gate(root, path, raise_mode, only=None, shards=None, drops=None):
         print("::error::strict_gate: no strict report rows (the strict run produced nothing)")
         return 1
     full = parse_baseline(open(path, encoding="utf-8").read()) if os.path.exists(path) else {}
-    base = {q: b for q, b in full.items() if not only or any(f.lower() in q.lower() for f in only)}
+    base = {q: b for q, b in full.items() if not only or any(picked(f, q) for f in only)}
     regressed, missing, new_fail, new_pass, raised, held, swaps = [], [], [], [], [], [], []
     for q, b in sorted(base.items()):
         r = rows.get(q)

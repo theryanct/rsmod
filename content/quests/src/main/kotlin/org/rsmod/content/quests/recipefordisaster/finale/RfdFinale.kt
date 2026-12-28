@@ -210,6 +210,9 @@ constructor(
         val index = FinaleBosses.ALL.indexOf(boss)
         if (questState(RFD_FINALE) != PORTAL_OPEN || beaten != index) return
         if (index < FinaleBosses.ALL.lastIndex) {
+            // As for the last one (win()): what the boss had already thrown doesn't follow the player out after his
+            // death, e.g. through a teleport started at once (rsmod-backlog#1271).
+            combatClearQueue()
             VarPlayerIntMapSetter.set(this, FinaleVarBits.beaten, index + 1)
             if (inArena(coords)) lastWords[uid.packed] = boss
             return

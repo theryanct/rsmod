@@ -1,0 +1,6 @@
+# Generated from the OSRS Wiki page "Transcript:Altarkiz" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello!
+1	box	He seems to be in deep concentration.
+1	line	Player	...I'll leave you to it.
+1	action	end

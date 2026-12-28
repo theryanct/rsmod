@@ -1,0 +1,41 @@
+# Generated from the OSRS Wiki page "Transcript:Erdan" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello.
+1	line	Erdan	Good day. What can I help you with?
+1	option	I would like to buy some equipment.
+2	line	Player	I would like to buy some equipment.
+2	action	
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Erdan	Well, you must be a new arrival. I am Erdan, a descendant of Uhld.
+2	line	Player	Uhld? I've seen that inscribed on that big old statue down below. What's that about?
+2	line	Erdan	It's also on the fountain in the dungeon below, it displays their emblem.
+2	line	Player	Whose emblem?
+2	line	Erdan	The Sect of Uhld, the founders of this here guild. I may not have gained entrance to this guild in the usual fashion, but I'd expect that they'd at least inform new members of this guild's history.
+2	line	Player	Perhaps they expected you, a descendant of Uhld, to fill me in on the matter.
+2	line	Erdan	Aye, that may well be the case.
+2	line	Player	...
+2	line	Erdan	Look, I'm awfully busy, what with the recent influx of members, so I'll give you the short version for now.
+2	line	Player	Fair enough.
+2	line	Erdan	The story my father told me was of a war on magic. Of god fearing men who believed nothing good would come of wielding a power that was never meant for them.
+2	line	Erdan	And so the rune temples that man had created were under threat. Before long, all were destroyed and thus forgotten.
+2	line	Erdan	But the wrath that these Gunnites embraced rippled through the pocket dimensions. Supposedly, a new altar of power was discovered.
+2	line	Player	The wrath altar?
+2	line	Erdan	Indeed. The temple was destroyed just as construction had finished, and a nearby nomadic group called the Sect of Uhld were not pleased with the brutality they witnessed.
+2	line	Erdan	They quickly established this guild with information preservation as their core goal, for men are recorders of history and magic is key for this to last.
+2	line	Player	Did the... er, Gunnites, return?
+2	line	Erdan	Of course they did, but the Sect of Uhld had used the information gained from the wrath altar, and with a spell of their own making, they destroyed the southern runecrafting crusade with much ease.
+2	line	Player	Huh, that's fascinating.
+2	line	Erdan	Indeed it is, but I best get back to work, so unless you wish to trade, that is all.
+2	line	Player	Thanks for the history lesson, Erdan.
+2	line	Erdan	No problem!
+2	select	Select an option
+2	option	I would like to buy some equipment.
+3	action	above
+2	option	I'll be off.
+3	line	Player	I'll be off.
+3	action	end
+1	option	Just passing by.
+2	line	Player	Just passing by.
+2	line	Erdan	As you wish.
+2	action	end

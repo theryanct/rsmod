@@ -231,16 +231,19 @@ class WantedPlaythroughTest {
         // 6: the Slayer Tower (random spot 7): Solus summons a Black Knight.
         contactAndTeleport()
         expectNear(SLAYER_TOWER, radius = 1)
-        scan()
-        expectNpc("wanted_summoned_black_knight", near = SLAYER_TOWER)
-        // Mid-fight relog (skilling sweep): the TempSpawn goes, the spot is still open, a new scan
-        // brings a new knight that the kill credits.
-        relog()
-        expectVarbit("wanted_mission7complete", 0)
-        scan()
-        killSpawned("wanted_summoned_black_knight", near = SLAYER_TOWER)
+        // Wiki: "It is not necessary to kill the Black Knight; you can simply run away." The essence
+        // mine opens as the knight appears, so the hunt has moved on: a new scan here rightly finds
+        // nothing. The automatic mid-relog check would redo the scan and demand the knight back, so it
+        // is off for this one step; the relog below is of the same kind (new slot, the TempSpawn gone
+        // with the logout) and the Contact after it proves the player goes on: the essence clue is owed
+        // in the saved wanted_essence_due.
+        timedRun("the hunt moves on as the Black Knight appears; a new scan here finds nothing") {
+            scan()
+            expectNpc("wanted_summoned_black_knight", near = SLAYER_TOWER)
+        }
         expectVarbit("wanted_mission7complete", 1)
         expectVarbit("wanted_mission4", 1)
+        relogHere(restart = false)
         // Savant calls with the essence clue.
         heldOp("wanted_crystal_ball", "Contact", expectDialogue = true)
         expectCarrying("cert_blankrune_high", 20)

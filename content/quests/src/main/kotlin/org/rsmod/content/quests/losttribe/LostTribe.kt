@@ -10,6 +10,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onOpObj3
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -36,6 +37,7 @@ import org.rsmod.content.quests.goblindiplomacy.GoblinDiplomacy.Companion.GOBLIN
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -120,6 +122,7 @@ constructor(
         for (pickaxe in LtObjs.pickaxes) onOpLocU(LtLocs.rubble, pickaxe) { clearRubble() }
         onLocOpLabel(locTypes, LtLocs.cellar_hole, "Squeeze-through") { squeezeCellar() }
         onLocOpLabel(locTypes, LtLocs.bookcase, "Search") { searchBookcase() }
+        onOpObj3(LtObjs.brooch) { takeBrooch(it.obj) }
         onNpcOpLabel(npcTypes, LtNpcs.sigmund, "Pickpocket") { pickpocketSigmund() }
         onOpNpc3(LtNpcs.sigmund_base) { pickpocketSigmund() }
         onLocOpLabel(locTypes, LtLocs.chest, "Open") { openChest() }
@@ -357,10 +360,35 @@ constructor(
             return
         }
         runQuestSection(null, dialogue, "Opening the tunnel")
-        // Authored line (not Wiki): the brooch is found in the cleared rubble.
-        mes("You clear the rubble, revealing a tunnel. Something glints among the stones: a brooch.")
-        give(LtObjs.brooch)
+        // Authored line (not Wiki): the rubble cleared. The brooch lies on the tunnel floor (objs.toml).
+        mes("You clear the rubble, revealing a tunnel.")
         setState(TUNNEL)
+    }
+
+    /**
+     * The brooch on the tunnel floor (Wiki: "Grab the nearby brooch"; Quest Helper grabBrooch 3230,9610). Taken any
+     * time from the tunnel's opening to the end of the quest while none is carried or banked, so a lost one is found
+     * again where it lay (rsmod-backlog#1318). The ground spawn stays for the next player; a brooch dropped anywhere
+     * else is taken as usual.
+     */
+    private suspend fun ProtectedAccess.takeBrooch(obj: Obj) {
+        if (obj.coords != BROOCH_SPOT) {
+            if (!inv.isFull() && objRepo.del(obj)) invAdd(inv, LtObjs.brooch)
+            return
+        }
+        if (state !in TUNNEL until COMPLETE) {
+            mes("Nothing interesting happens.") // not needed: the default reply
+            return
+        }
+        if (invTotal(inv, LtObjs.brooch) + invTotal(bank, LtObjs.brooch) > 0) {
+            mes("You already have the brooch.") // Authored (not Wiki).
+            return
+        }
+        if (inv.isFull()) {
+            mes("You don't have enough inventory space.") // Authored (not Wiki).
+            return
+        }
+        invAdd(inv, LtObjs.brooch)
     }
 
     /**
@@ -486,6 +514,9 @@ constructor(
         /** Either side of the cellar's hole (3220,9618). */
         private val CELLAR_SIDE = CoordGrid(3218, 9618, 0)
         private val TUNNEL_SIDE = CoordGrid(3222, 9618, 0)
+
+        /** The brooch's ground spawn (quests objs.toml; Quest Helper grabBrooch). */
+        private val BROOCH_SPOT = CoordGrid(3230, 9610, 0)
 
         private val ASK_SECTIONS =
             mapOf(

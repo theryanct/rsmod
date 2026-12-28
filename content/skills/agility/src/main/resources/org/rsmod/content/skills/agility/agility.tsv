@@ -300,6 +300,12 @@ shortcut	hosidiusquest_rock	18	0	human_reachforladder	2	1689,9801,0	1687,9801,0
 shortcut	hosidiusquest_rock_snake	18	0	human_reachforladder	2	1686,9755,0	1688,9755,0
 # Dwarven Mine narrow crevice (Wiki "Shortcuts": 42 Agility, 0 xp; cracks at 3029,9806 / 3034,9806 join the mine's two arms).
 shortcut	dwarf_mines_sc_wall_crack	42	0	human_doublepipesqueeze	4	3028,9806,0	3035,9806,0
+# Ourania Cave wall crack by the altar: rc_zmi_dungeon_wall_crack_entrance (29626, 3053,5587) and _exit (29627, 3055,5586),
+# both diagonal (shape 9). Neither the Wiki (no page for the crack) nor Shortest Path (no row) gives its ends or a
+# requirement, so the ends are the cache map's walkable tiles on each side (original game data; CI probe 52326338630:
+# the generic squeeze left the player on a tile with no step out). Level 1, 0 xp, the generic squeeze's anim; 3 ticks
+# for the 4 tiles (no source). rsmod-backlog#1614.
+shortcut	rc_zmi_dungeon_wall_crack_entrance,rc_zmi_dungeon_wall_crack_entrance_exit	1	0	railing_squeeze	3	3052,5587,0	3056,5586,0
 # Zanaris jutting walls (Wiki "Jutting wall (Zanaris)": Squeeze-past, medium 46 at 2400,4403 / advanced 66 at
 # 2409,4401, 9.9 xp, Lost City). Lumbridge & Draynor Hard. Sides from the cache map's open path tiles (confirm in-game).
 shortcut	fairy_sc_juttingwall	46	9.9	railing_squeeze	3	2400,4402,0	2400,4404,0	varp:zanaris>=6:Lost City
@@ -441,8 +447,9 @@ shortcut	pollnivneach_scramble_up,pollnivneach_scramble_down	83	4	human_reachfor
 # Tunnel (Wiki "Tunnel (Nemus Retreat)": 33 Agility, 7.5 xp, quest No, id 56989). Tiles and ticks: Shortest Path
 # agility_shortcuts.tsv 1368,3327 <-> 1368,3323, duration 5 (the cache map has av_tunnel_1 at 1368,3324 / 1368,3326).
 shortcut	av_tunnel_1	33	7.5	agilty_shortcut_tunnel_walk	5	1368,3327,0	1368,3323,0
-# Log balances (Wiki "Log balance (Auburn Valley)": 45 Agility, 19.5 xp, quest No, ids 56991 and 56990 for the
-# second shortcut south-east of Nemus Retreat). Tiles and ticks: Shortest Path agility_shortcuts.tsv 56990 1401,3291
+# Log balances (Wiki "Log balance (Auburn Valley)": 45 Agility, 19.5 xp, quest No, id 56991). The second shortcut,
+# id 56990 south-east of Nemus Retreat, is not on that page: its id and ends come from Shortest Path and the cache
+# map, and it takes the same level and xp. Tiles and ticks: Shortest Path agility_shortcuts.tsv 56990 1401,3291
 # <-> 1401,3283, duration 9; 56991 1453,3336 <-> 1453,3329, duration 8 (the cache map has the ends at
 # 1401,3284 / 1401,3290 and 1453,3330 / 1453,3335).
 shortcut	av_balance_1	45	19.5	human_walk_logbalance	9	1401,3291,0	1401,3283,0
@@ -517,3 +524,22 @@ shortcut	xbows_fai_falador_castle_arches_hillskew	11	0	xbows_human_fire_and_clim
 # 2556,3075,0 -> 2556,3074,1 (onto the wall top; down by the Jump rows above).
 shortcut	xbows_yanille_castlewall	39	0	xbows_human_fire_and_climb_grapple_fast	3	2556,3072,0	2556,3073,1	-	-	-	-	worn:category:crossbow+worn:xbows_grapple_tip_bolt_mithril_rope	strength=38+ranged=21
 shortcut	xbows_yanille_castlewall	39	0	xbows_human_fire_and_climb_grapple_fast	3	2556,3075,0	2556,3074,1	-	-	-	-	worn:category:crossbow+worn:xbows_grapple_tip_bolt_mithril_rope	strength=38+ranged=21
+# Shortcuts GenericObstacles bound with no level or quest check (rsmod-backlog#1584); a row here takes the loc
+# out of it. Level, xp and requirement: Wiki "Shortcuts" table. Tiles: Shortest Path agility_shortcuts.tsv (each
+# row's two ends; its tick count where it gives one, else the nearest row of the same kind above).
+# Open: both pipes can hurt you; ours don't, because the fail columns need a chance AND a damage range, and each
+# page gives only one. Edgeville south ("Obstacle pipe (Edgeville Dungeon south)"): 1 to 6 damage, none at 6 HP
+# or less, "The chance to make it through unscathed increases with Agility level" (no numbers). Taverley
+# ("Obstacle pipe (Taverley Dungeon)"): success chart low 0 / high 254 from level 60, no damage amount.
+shortcut	draynor_manor_fence_broken	49	1.5	railing_squeeze	3	3085,3352,0	3086,3352,0
+shortcut	varrock_dungeon_pipe_2_sc	60	10	human_doublepipesqueeze	4	3122,9880,0	3122,9883,0
+shortcut	slayer_dungeon_2_sc_wall_crack	61	0	human_doublepipesqueeze	4	2730,10008,0	2735,10008,0
+shortcut	deepdungeonlooserailing	63	0	railing_squeeze	3	2935,9810,0	2936,9810,0
+shortcut	taverly_dungeon_pipe_sc	70	10	human_doublepipesqueeze	7	2886,9799,0	2892,9799,0
+shortcut	wilderness_slayer_cave_crevice	77	10	human_doublepipesqueeze	4	3334,10119,0	3334,10121,0
+shortcut	wilderness_slayer_cave_crevice	77	10	human_doublepipesqueeze	6	3342,10149,0	3342,10153,0
+shortcut	wilderness_slayer_cave_crevice	77	10	human_doublepipesqueeze	4	3434,10091,0	3434,10093,0
+shortcut	wilderness_slayer_cave_crevice	77	10	human_doublepipesqueeze	6	3435,10112,0	3435,10115,0
+shortcut	deepfin_cave_shortcut	84	0	human_doublepipesqueeze	4	2076,9203,0	2082,9203,0
+shortcut	kalphite_wall_shortcut	86	0	human_doublepipesqueeze	4	3500,9510,2	3506,9505,2	varbit:desert_diary_elite_complete>=1:the elite Desert Diary
+shortcut	legends_quest_cave_shortcut	96	7.5	human_doublepipesqueeze	4	2764,9339,0	2770,9340,0	varp:legendsquest>=75:Legends' Quest

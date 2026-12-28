@@ -49,7 +49,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Observatory Quest (OSRS Wiki). Cache quest varp `itgronigen`, end state 7:
  * - 1 the Observatory professor (north of Castle Wars) needs three planks; 2 a bronze bar;
  *   3 molten glass; 4 the lens mould, in the goblins' kitchen stove in the dungeon below (the
- *   kitchen key is in one of the keep's chests, chosen per player in cache varbit
+ *   kitchen key is in one of the three marked dungeon chests (south-east), chosen per player in cache varbit
  *   observatory_chestchoice; the sleeping guard at the kitchen gate must be woken and beaten);
  *   5 molten glass on the mould makes the lens (10 Crafting); 6 the professor fits it and you
  *   look through the telescope (a random star sign, cache varbit observatory_starsign); 7 naming
@@ -99,8 +99,10 @@ constructor(
         onNpcOpLabel(npcTypes, ObNpcs.sleeping_guard, "Prod") { prodGuard(it) }
         onLocOpLabel(locTypes, ObLocs.kitchen_gate, "Open") { kitchenGate(it) }
         onLocOpLabel(locTypes, ObLocs.stove, "Inspect") { inspectStove() }
-        for (chest in ObLocs.keep_chests) onLocOpLabel(locTypes, chest, "Open") { searchKeepChest(it) }
-        onLocOpLabel(locTypes, ObLocs.keep_chest_open, "Search") { searchKeepChest(it) }
+        for (chest in ObLocs.keep_chests) onLocOpLabel(locTypes, chest, "Open") { searchKeepChest() }
+        onLocOpLabel(locTypes, ObLocs.keep_chest_open, "Search") { searchKeepChest() }
+        for (chest in ObLocs.key_chests) onLocOpLabel(locTypes, chest, "Open") { searchKeyChest(it) }
+        for (chest in ObLocs.key_chests_open) onLocOpLabel(locTypes, chest, "Search") { searchKeyChest(it) }
         onLocOpLabel(locTypes, ObLocs.stairs_down_north, "Climb-down") { telejump(DUNGEON_NORTH) }
         onLocOpLabel(locTypes, ObLocs.stairs_down_south, "Climb-down") { telejump(DUNGEON_SOUTH) }
         onLocOpLabel(locTypes, ObLocs.stairs_up_dungeon, "Climb up") { climbOut(it) }
@@ -328,14 +330,19 @@ constructor(
 
     /* The dungeon */
 
-    private suspend fun ProtectedAccess.searchKeepChest(chest: BoundLocInfo) {
+    /** The unmarked keep chests never hold the key (Quest Helper: only the marked chests do). */
+    private suspend fun ProtectedAccess.searchKeepChest() {
+        runQuestSection(null, dialogue, "Searching an empty chest")
+    }
+
+    private suspend fun ProtectedAccess.searchKeyChest(chest: BoundLocInfo) {
         if (state != MOULD) {
             runQuestSection(null, dialogue, "Searching an empty chest")
             return
         }
         if (player.vars[ObVarBits.chest_choice] == 0) setBit(ObVarBits.chest_choice, random.of(1, KEY_CHEST_CHOICES))
-        val index = KEEP_CHESTS.indexOfFirst { it.chebyshevDistance(chest.coords) <= 1 }
-        val keyChest = (player.vars[ObVarBits.chest_choice] - 1) % KEEP_CHESTS.size
+        val index = KEY_CHESTS.indexOfFirst { it.chebyshevDistance(chest.coords) <= 1 }
+        val keyChest = (player.vars[ObVarBits.chest_choice] - 1) % KEY_CHESTS.size
         when {
             index != keyChest -> runQuestSection(null, dialogue, "Searching an empty chest")
             carries(ObObjs.key) -> runQuestSection(null, dialogue, "Searching the key chest with one in the inventory")
@@ -423,16 +430,19 @@ constructor(
                 "Leo", "Cancer", "Gemini", "Taurus", "Aries", "Pisces",
             )
 
-        /** The keep chests (qip_obs_keep_chest_closed). */
-        private val KEEP_CHESTS =
+        /**
+         * The three marked chests that can hold the key, by observatory_chestchoice 1..3. Quest
+         * Helper searches only qip_obs_dungeon_chest_closed/2/3 ("Unmarked chests contain monsters")
+         * and the Wiki Quick guide puts the key in the south-east; the cache has one of each, all
+         * south-east. Value 2 = 2351,9361 is Quest Helper's logged roll ("OBSERVATORY_CHESTCHOICE
+         * 0 -> 2 ... I had to open the 2351,9361,0 chest"); 1 and 3 on the other two are unproven,
+         * but the roll is random, so a player sees no difference.
+         */
+        private val KEY_CHESTS =
             listOf(
-                CoordGrid(2310, 9374, 0),
-                CoordGrid(2312, 9400, 0),
-                CoordGrid(2326, 9360, 0),
-                CoordGrid(2333, 9405, 0),
-                CoordGrid(2335, 9374, 0),
-                CoordGrid(2348, 9383, 0),
-                CoordGrid(2356, 9380, 0),
+                CoordGrid(2364, 9355, 0),
+                CoordGrid(2351, 9361, 0),
+                CoordGrid(2360, 9366, 0),
             )
 
         /** The grounds' two stairs down (2458,3186 and 2438,3164) and their dungeon ends. */
@@ -473,6 +483,18 @@ internal object ObLocs : LocReferences() {
     val stove = find("qip_obs_dungeon_stove")
     val keep_chests = listOf(find("qip_obs_keep_chest_closed"))
     val keep_chest_open = find("qip_obs_keep_chest_open")
+    val key_chests =
+        listOf(
+            find("qip_obs_dungeon_chest_closed"),
+            find("qip_obs_dungeon_chest_closed2"),
+            find("qip_obs_dungeon_chest_closed3"),
+        )
+    val key_chests_open =
+        listOf(
+            find("qip_obs_dungeon_chest_open"),
+            find("qip_obs_dungeon_chest_open2"),
+            find("qip_obs_dungeon_chest_open3"),
+        )
     val stairs_down_north = find("qip_obs_vstairs2")
     val stairs_down_south = find("qip_obs_stairs_to_dungeon2")
     val stairs_up_dungeon = find("qip_obs_stairs1_dungeon")

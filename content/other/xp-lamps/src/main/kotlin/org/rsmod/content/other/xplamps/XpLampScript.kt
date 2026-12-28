@@ -4,7 +4,6 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
@@ -14,7 +13,6 @@ import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.comp.ComponentType
-import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.stat.StatType
@@ -62,29 +60,16 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
     /**
      * The skill buttons are client-side only (cs2 highlights the pick); Confirm sends
      * resume_pausebutton on `xpreward:universe` with sub = the skill's enum 681 key - 1 (live log:
-     * Fishing, key 15, came as sub 14). So enable the pause button and wait for it.
+     * Fishing, key 15, came as sub 14). [XpRewardPicker] opens it and checks the pick (no skill, a
+     * skill outside the mask), then the lamp's own checks follow, in the same order as before.
      */
     private suspend fun ProtectedAccess.open(lamp: Lamp) {
-        VarPlayerIntMapSetter.set(player, LampVarps.if1, lamp.minLevel)
-        VarPlayerIntMapSetter.set(player, LampVarps.if2, lamp.mask)
-        ifOpenMainModal(LampInterfaces.xpreward)
-        ifSetEvents(LampComponents.universe, 0..SUB_MAX, IfEvent.PauseButton)
-        val input = pauseButton()
-        if (!LampComponents.universe.isType(input.component)) return
-        grant(lamp, input.subcomponent + 1)
+        val skill = with(XpRewardPicker) { pickSkill(lamp.minLevel, lamp.mask) } ?: return
+        grant(lamp, skill)
     }
 
-    private fun ProtectedAccess.grant(lamp: Lamp, key: Int) {
-        val skill = LampComponents.skills.firstOrNull { it.key == key }
-        if (skill == null) {
-            mes("You need to choose which skill you wish to be advanced.")
-            return
-        }
+    private fun ProtectedAccess.grant(lamp: Lamp, skill: PickedSkill) {
         val stat = skill.stat
-        if (lamp.mask and (1 shl skill.key) == 0) { // enum 81 bit == enum 681 key
-            mes("This skill is not available.")
-            return
-        }
         if (invTotal(inv, lamp.obj) == 0) return
         val level = statBase(stat)
         if (level < lamp.minLevel) {
@@ -112,14 +97,10 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
     )
 
     private companion object {
-        /** Bits 1..24 (enum 81): every skill. */
-        const val ALL_SKILLS = 0x1FFFFFE
-        /** Attack, Strength, Ranged, Magic, Defence, Hitpoints (enum 81 bits 1-6). */
-        const val COMBAT_SKILLS = 0x7E
+        const val ALL_SKILLS = XpRewardPicker.ALL_SKILLS
+        const val COMBAT_SKILLS = XpRewardPicker.COMBAT_SKILLS
         /** Combat skills plus Prayer (enum 81 bits 1-7). */
         const val COMBAT_PRAYER = 0xFE
-        /** Highest pause-button sub the picker sends (24 skills, keys 1..24). */
-        const val SUB_MAX = 24
 
         val LAMPS =
             listOf(

@@ -3,11 +3,13 @@ package org.rsmod.content.skills.construction
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -61,6 +63,11 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
 
     private suspend fun ProtectedAccess.breakTab(tab: Tablet) {
         val slot = inv.indices.firstOrNull { inv[it]?.id == tab.obj().id } ?: return
+        if (AreaBlocks.teleportBlocked(player)) return
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         if (!invDel(inv, tab.obj(), count = 1, slot = slot).success) return
         anim(ConstructionSeqs.break_tablet)
         delay(TELEPORT_DELAY)

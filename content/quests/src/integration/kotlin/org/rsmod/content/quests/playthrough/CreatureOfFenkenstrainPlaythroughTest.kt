@@ -218,7 +218,7 @@ class CreatureOfFenkenstrainPlaythroughTest {
 
         /** World spawns (the castle's multinpc bases). */
         val FENK = coords("0_55_55_31_27")
-        val GARDENER = coords("0_55_55_29_43")
+        val GARDENER = coords("0_55_55_28_42") // 3548,3562, in the garden outside the shed (#1561)
         val CREATURE = coords("2_55_55_31_37")
         /** The pickled brain's ground spawn in the Hair of the Dog. */
         val BRAIN = coords("0_54_54_36_18")
@@ -243,7 +243,7 @@ class CreatureOfFenkenstrainPlaythroughTest {
         val TOWER_DOOR = CoordGrid(3548, 3551, 1)
 
         /** CreatureOfFenkenstrain's arrival tiles (the cave, the mausoleum island). */
-        val CAVE_ARRIVE = CoordGrid(3577, 9928, 0)
+        val CAVE_ARRIVE = CoordGrid(3577, 9927, 0)
         val ISLAND_ARRIVE = CoordGrid(3504, 3573, 0)
     }
 }

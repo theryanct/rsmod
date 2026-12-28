@@ -376,7 +376,15 @@
 2	line	Anna Jones	Likewise!
 2	select	Select an option
 2	option	What tunnel were you talking about?
-3	action	above
+3	line	Player	What tunnel?
+3	line	Anna Jones	Why, the Chaos Tunnel of course! I imagine Surok will have told you of it.
+3	line	Player	Oh, I see. Well, what can you tell me about it?
+3	line	Anna Jones	Well, story and rumour has it that the Dagon'hai built a tunnel here under the statue of Saradomin that would allow them to visit the Chaos Altar without having to go through the Wilderness.
+3	line	Player	That's extremely handy!
+3	line	Anna Jones	Yes, it is. Or, at least, it would be. Unfortunately, I haven't been able to get in there so far.
+3	line	Player	Why not?
+3	line	Anna Jones	The tunnel entrance needs to be cleared before anyone can get in there. However, my Mining skill isn't high enough at all to do it myself. Perhaps you could have a go?
+3	action	previous
 2	option	Who does this statue represent?
 3	line	Player	Who does this statue represent?
 3	line	Anna Jones	That, my dear, is the statue of the great god Saradomin himself. Stand and admire in awe for you are in the presence of greatness!
@@ -633,7 +641,11 @@
 2	option	Do you have anything to trade yet?
 3	action	above
 2	option	Hey, your cart has no donkey!
-3	action	above
+3	line	Player	You know, your cart IS kind of small!
+3	line	Rat Burgiss	What are you implying?
+3	line	Player	Oh, nothing! It's very...er...cute!
+3	line	Rat Burgiss	Why exactly are you still here?
+3	action	previous
 2	option	Okay, I better go!
 3	action	above
 1	option	Do you think we can stop Surok?
@@ -641,7 +653,11 @@
 1	option	Do you have anything to trade yet?
 2	action	above
 1	option	Hey, your cart has no donkey!
-2	action	above
+2	line	Player	You know, your cart IS kind of small!
+2	line	Rat Burgiss	What are you implying?
+2	line	Player	Oh, nothing! It's very...er...cute!
+2	line	Rat Burgiss	Why exactly are you still here?
+2	action	previous
 0	section	Confronting Surok Magis
 1	line	Player	I've been told of your foul plans, Surok! You lied to me about the gold, so I've come to stop you!
 1	line	Surok Magis	Oh really? And what makes you think you have even the slightest chance of doing that?
@@ -811,6 +827,9 @@
 2	option	Can you tell me of the Dagon'hai?
 3	action	above
 2	option	At ease, soldier!
+3	line	Player	At ease, soldier!
+3	line	Rat Burgiss	You shouldn't mock your commanding officer, private! Don't forget, I can still have you arrested for conspiracy with Surok!
+3	line	Player	Uh, yes, sorry! I forgot about that!
 3	action	above
 2	option	What benefits do I get in the VPSG?
 3	action	above

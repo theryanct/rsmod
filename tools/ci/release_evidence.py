@@ -71,6 +71,15 @@ def newest(runs, kind, problems, required=True):
     return r
 
 
+MODE_RX = re.compile(r"RAIL-GATE scope=\S+ .*\bmode=(\S+)")  # release_count.MODE_RX: the same plan line, read the same way
+
+
+def affected_mode(own_lines):
+    """Is the release run's own plan mode=affected? The first RAIL-GATE line decides, as in release_count.count_all."""
+    m = MODE_RX.search("\n".join(own_lines or []))
+    return bool(m) and m.group(1) == "affected"
+
+
 def signal_lines(log_text):
     """The log's signal lines, message only, and only where the message STARTS with a signal (a fixture's 'ok ...' line
     that mentions one is not a signal)."""
@@ -465,6 +474,23 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
                 dest = os.path.join(work, f"integ-{b['id']}", n)
                 if safe(f"boot {b['id']}: download {n}", gh.download, b["id"], n, dest):
                     ev["integ"]["suites"] += suites_from_xml(t for _, t in read_tree(dest, "TEST-*.xml"))
+        # 12-28 (small-game, release-count 52255051422): an affected release run's own picked classes, from the artifact
+        # verify reads (base.yml: junit-affected-<sha>-<run id>), of THIS counted run only: never a reused or other run's.
+        # Only for mode=affected, so the evidence of every other plan is exactly as before.
+        if affected_mode(own_lines):
+            want = f"junit-affected-{sha}-{b['id']}"
+            ev["affected"] = {"run": b["id"], "conclusion": b["conclusion"], "tree": b["tree"], "suites": []}
+            names = [n for n in (safe(f"boot {b['id']}: artifacts", gh.artifacts, b["id"]) or []) if n == want]
+            if not names:
+                problems.append(f"boot {b['id']}: mode=affected, but there is no {want} artifact")
+            for n in names:
+                dest = os.path.join(work, f"affected-{b['id']}", n)
+                if not safe(f"boot {b['id']}: download {n}", gh.download, b["id"], n, dest):
+                    continue
+                got = suites_from_xml(t for _, t in read_tree(dest, "TEST-*.xml"))
+                if not got:
+                    problems.append(f"boot {b['id']}: artifact {n} holds no JUnit suite")
+                ev["affected"]["suites"] += got
     if short == "boot":  # the plan the release run's own rail-gate decided, never a guess
         own = ev["boot"].get("own_lines", [])
         modes = [m.group(1) for m in (re.search(r"RAIL-GATE scope=\S+ .*\bmode=(\S+)", x) for x in own) if m]
