@@ -56,7 +56,18 @@ class DairyCow @Inject constructor(private val xpMods: XpModifiers) : PluginScri
         spam("You milk the cow.")
         anim(seqs.milkit)
         soundSynth(synths.milk_cow)
-        weakQueue(cow_queues.milk, 8)
+        weakQueue(cow_queues.milk, milkTicks())
+    }
+
+    /**
+     * Wiki "Cowbell amulet": "Whilst worn, players can milk dairy cows in 6 ticks (3.6s) instead of
+     * 7 ticks (4.2s)." Either amulet form counts (the Wiki names no charge need). The loop was 8
+     * (unsourced, rsmod-backlog#1228).
+     */
+    private fun ProtectedAccess.milkTicks(): Int {
+        val amulet =
+            invTotal(worn, DairyCowObjs.cowbell_amulet) + invTotal(worn, DairyCowObjs.cowbell_amulet_empty)
+        return if (amulet > 0) MILK_TICKS_AMULET else MILK_TICKS
     }
 
     private suspend fun Dialogue.noBucket() {
@@ -131,6 +142,8 @@ private const val COWBELL_LOW = 128
 private const val COWBELL_HIGH = 200
 private const val COWBELL_XP = 16.0
 private const val COWBELL_STUN_TICKS = 4
+private const val MILK_TICKS = 7
+private const val MILK_TICKS_AMULET = 6
 
 internal object DairyCowVarBits : VarBitReferences() {
     /** Cold War's quest varbit (any value above 0: started). */
@@ -139,6 +152,10 @@ internal object DairyCowVarBits : VarBitReferences() {
 
 internal object DairyCowObjs : ObjReferences() {
     val cowbell = find("peng_cowbell")
+
+    /** The Ides of Milk reward, charged (33104) and empty (33103). */
+    val cowbell_amulet = find("cowbell_amulet")
+    val cowbell_amulet_empty = find("cowbell_amulet_empty")
 }
 
 internal object DairyCowSeqs : SeqReferences() {
