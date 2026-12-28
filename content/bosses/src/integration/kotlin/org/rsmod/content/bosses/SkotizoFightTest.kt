@@ -29,6 +29,7 @@ import org.rsmod.content.bosses.skotizo.SkotizoFight
 import org.rsmod.content.bosses.skotizo.SkotizoScript
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
@@ -198,6 +199,8 @@ class SkotizoFightTest {
                 NpcDeathScript::class,
                 PrayerTabScript::class,
                 BossToolkitScript::class,
+                // His attacks (spec_attacks), as on the live server.
+                BossSpecEngineScript::class,
                 SkotizoScript::class,
             )
     }
