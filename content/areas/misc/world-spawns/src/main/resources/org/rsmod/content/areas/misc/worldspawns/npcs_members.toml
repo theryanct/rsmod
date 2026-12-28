@@ -31910,95 +31910,95 @@ coords = '0_44_155_8_14'
 
 [[spawn]]
 npc = 'warguild_cyclops2_high'
-coords = '0_44_156_26_11'
+coords = '0_45_155_26_43'
 
 [[spawn]]
 npc = 'warguild_cyclops1_high'
-coords = '0_44_156_26_8'
+coords = '0_45_155_26_40'
 
 [[spawn]]
 npc = 'warguild_cyclops3_high'
-coords = '0_44_156_31_7'
+coords = '0_45_155_31_39'
 
 [[spawn]]
 npc = 'warguild_cyclops4_high'
-coords = '0_44_156_33_11'
+coords = '0_45_155_33_43'
 
 [[spawn]]
 npc = 'warguild_cyclops5_high'
-coords = '0_44_156_33_19'
+coords = '0_45_155_33_51'
 
 [[spawn]]
 npc = 'warguild_cyclops6_high'
-coords = '0_44_156_36_6'
+coords = '0_45_155_36_38'
 
 [[spawn]]
 npc = 'warguild_cyclops1_high'
-coords = '0_44_156_38_19'
+coords = '0_45_155_38_51'
 
 [[spawn]]
 npc = 'warguild_cyclops3_high'
-coords = '0_44_156_39_12'
+coords = '0_45_155_39_44'
 
 [[spawn]]
 npc = 'warguild_cyclops4_high'
-coords = '0_44_156_39_16'
+coords = '0_45_155_39_48'
 
 [[spawn]]
 npc = 'warguild_cyclops2_high'
-coords = '0_44_156_39_9'
+coords = '0_45_155_39_41'
 
 [[spawn]]
 npc = 'warguild_cyclops6_high'
-coords = '0_44_156_44_19'
+coords = '0_45_155_44_51'
 
 [[spawn]]
 npc = 'warguild_cyclops5_high'
-coords = '0_44_156_44_6'
+coords = '0_45_155_44_38'
 
 [[spawn]]
 npc = 'warguild_cyclops1_high'
-coords = '0_44_156_47_12'
+coords = '0_45_155_47_44'
 
 [[spawn]]
 npc = 'warguild_cyclops2_high'
-coords = '0_44_156_47_15'
+coords = '0_45_155_47_47'
 
 [[spawn]]
 npc = 'warguild_cyclops3_high'
-coords = '0_44_156_48_20'
+coords = '0_45_155_48_52'
 
 [[spawn]]
 npc = 'warguild_cyclops4_high'
-coords = '0_44_156_49_7'
+coords = '0_45_155_49_39'
 
 [[spawn]]
 npc = 'warguild_cyclops5_high'
-coords = '0_44_156_52_14'
+coords = '0_45_155_52_46'
 
 [[spawn]]
 npc = 'warguild_cyclops6_high'
-coords = '0_44_156_52_18'
+coords = '0_45_155_52_50'
 
 [[spawn]]
 npc = 'warguild_cyclops2_high'
-coords = '0_44_156_53_11'
+coords = '0_45_155_53_43'
 
 [[spawn]]
 npc = 'warguild_cyclops1_high'
-coords = '0_44_156_53_7'
+coords = '0_45_155_53_39'
 
 [[spawn]]
 npc = 'warguild_cyclops3_high'
-coords = '0_44_156_57_11'
+coords = '0_45_155_57_43'
 
 [[spawn]]
 npc = 'warguild_cyclops4_high'
-coords = '0_44_156_57_19'
+coords = '0_45_155_57_51'
 
 [[spawn]]
 npc = 'warguild_cyclops5_high'
-coords = '0_44_156_58_6'
+coords = '0_45_155_58_38'
 
 [[spawn]]
 npc = 'death_troll_melee1'
@@ -53112,48 +53112,54 @@ coords = '2_43_43_35_41'
 npc = 'warguild_cyclops1'
 coords = '2_44_55_26_30'
 
+# Inferred (rsmod-backlog#1455): the Wiki's LocLine gives the top floor both levels, 56 and 76, but not which pin; every second one is level 76.
 [[spawn]]
-npc = 'warguild_cyclops3'
+npc = 'warguild_cyclops4'
 coords = '2_44_55_32_31'
 
 [[spawn]]
 npc = 'warguild_cyclops5'
 coords = '2_44_55_35_15'
 
+# Inferred (rsmod-backlog#1455): the Wiki's LocLine gives the top floor both levels, 56 and 76, but not which pin; every second one is level 76.
 [[spawn]]
-npc = 'warguild_cyclops1'
+npc = 'warguild_cyclops2'
 coords = '2_44_55_35_20'
 
 [[spawn]]
 npc = 'warguild_cyclops3'
 coords = '2_44_55_38_22'
 
+# Inferred (rsmod-backlog#1455): the Wiki's LocLine gives the top floor both levels, 56 and 76, but not which pin; every second one is level 76.
 [[spawn]]
-npc = 'warguild_cyclops5'
+npc = 'warguild_cyclops6'
 coords = '2_44_55_39_15'
 
 [[spawn]]
 npc = 'warguild_cyclops1'
 coords = '2_44_55_42_30'
 
+# Inferred (rsmod-backlog#1455): the Wiki's LocLine gives the top floor both levels, 56 and 76, but not which pin; every second one is level 76.
 [[spawn]]
-npc = 'warguild_cyclops3'
+npc = 'warguild_cyclops4'
 coords = '2_44_55_46_30'
 
 [[spawn]]
 npc = 'warguild_cyclops5'
 coords = '2_44_55_50_24'
 
+# Inferred (rsmod-backlog#1455): the Wiki's LocLine gives the top floor both levels, 56 and 76, but not which pin; every second one is level 76.
 [[spawn]]
-npc = 'warguild_cyclops1'
+npc = 'warguild_cyclops2'
 coords = '2_44_55_52_32'
 
 [[spawn]]
 npc = 'warguild_cyclops3'
 coords = '2_44_55_54_21'
 
+# Inferred (rsmod-backlog#1455): the Wiki's LocLine gives the top floor both levels, 56 and 76, but not which pin; every second one is level 76.
 [[spawn]]
-npc = 'warguild_cyclops5'
+npc = 'warguild_cyclops6'
 coords = '2_44_55_56_32'
 
 [[spawn]]

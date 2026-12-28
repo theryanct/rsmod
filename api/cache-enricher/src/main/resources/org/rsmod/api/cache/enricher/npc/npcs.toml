@@ -11233,9 +11233,14 @@ death_anim = 4653
 attack_anim = 4652
 defend_anim = 4651
 
+# Inferred (rsmod-backlog#1455): the level 76 cyclopes share the level 56 ones' walk and ready anims
+# (giant_update_basic_*), so they get the same attack, defend and death anims.
 [[config]]
 npc = 'warguild_cyclops2'
 examine = 'A one-eyed woman eater.'
+death_anim = 4653
+attack_anim = 4652
+defend_anim = 4651
 
 [[config]]
 npc = 'warguild_cyclops3'
@@ -11247,6 +11252,9 @@ defend_anim = 4651
 [[config]]
 npc = 'warguild_cyclops4'
 examine = 'A one-eyed woman eater.'
+death_anim = 4653
+attack_anim = 4652
+defend_anim = 4651
 
 [[config]]
 npc = 'warguild_cyclops5'
@@ -11258,6 +11266,9 @@ defend_anim = 4651
 [[config]]
 npc = 'warguild_cyclops6'
 examine = 'A one-eyed woman eater.'
+death_anim = 4653
+attack_anim = 4652
+defend_anim = 4651
 
 [[config]]
 npc = 'warguild_food_shopkeeper'

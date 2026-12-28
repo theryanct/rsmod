@@ -19,6 +19,9 @@ object WarriorsGuildLocs : LocReferences() {
      */
     val door_l = find("warguild_door_armour_l")
     val door_r = find("warguild_door_armour_r")
+
+    /** The basement's door into the cyclops room (Lorelai's). */
+    val basement_door = find("warguild_basement_door")
 }
 
 object WarriorsGuildNpcs : NpcReferences() {
@@ -27,6 +30,12 @@ object WarriorsGuildNpcs : NpcReferences() {
 
     /** The top floor's cyclopes: level 56 (odd) and level 76 (even). */
     val cyclopes: List<NpcType> = (1..6).map { find("warguild_cyclops$it") }
+
+    val lorelai = find("warguild_lorelai")
+    val rory = find("warguild_cyclops_pet")
+
+    /** The basement's cyclopes. */
+    val basementCyclopes: List<NpcType> = (1..6).map { find("warguild_cyclops${it}_high") }
     val armours: Map<String, NpcType> =
         AnimatorSets.METALS.associateWith { find("warguild_${it}_armour") }
 }
@@ -69,6 +78,9 @@ object WarriorsGuildVarBits : VarBitReferences() {
      * (four bits). Only for Kamfreena's "I remember you...." when they are all lost.
      */
     val defenderEarned = find("warguild_dagger")
+
+    /** Lorelai has seen a rune defender: her door is unlocked (bit 12 of warguild_games). */
+    val basementAccess = find("warguild_basement_access")
 }
 
 object WarriorsGuildTimers : TimerReferences() {
