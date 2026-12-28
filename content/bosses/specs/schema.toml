@@ -28,6 +28,7 @@ aggressive = { type = "bool", source = "wiki" }
 from_afar = { type = "enum", source = "person", values = ["every_attack", "once"] }
 sight = { type = "int", source = "person" }
 stands_until_moved = { type = "bool", source = "person" }
+melee_diagonal = { type = "bool", source = "person" }
 form_ticks = { type = "int", source = "person" }
 form_damage = { type = "int", source = "person" }
 forms_chosen_by = { type = "enum", source = "person", values = ["quest"] }
