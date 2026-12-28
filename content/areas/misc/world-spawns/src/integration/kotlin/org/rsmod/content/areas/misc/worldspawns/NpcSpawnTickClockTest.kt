@@ -50,6 +50,9 @@ class NpcSpawnTickClockTest {
     fun GameTestState.`an npc added in npcMain that steps on its spawn tick is sent and changes zone`() =
         runInjectedGameTest(State::class, SpawnModule, *SCRIPTS) { state ->
             for (dx in -8..16 step 8) allocZoneCollision(WALK_FROM.translate(dx, 0))
+            // A player in their map square (off the path): with none near, region sleep (NpcMainProcess) skips the
+            // host's queues, and the npc is never added.
+            player.placeAt(WALK_FROM.translate(0, 3))
             val type = type("man")
             state.plan = Plan.Walk(type, WALK_FROM, WALK_TO)
             val host = spawnNpc(WALK_FROM.translate(-4, 0), type)
