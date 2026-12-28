@@ -4,6 +4,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.seq.SeqType
 
@@ -26,6 +27,14 @@ object FletchingSeqs : SeqReferences() {
 
 object FletchingQueues : QueueReferences() {
     val fletching = find("fletching")
+}
+
+/**
+ * Slayer reward unlocks, as the slayer module's SlayerUnlockVarps: bit n of slayer_rewards_unlocks (n < 32)
+ * (rev 243 slayer_unlock dbrows, slayer_unlocks.tsv).
+ */
+object FletchingVarps : VarpReferences() {
+    val slayer_unlocks = find("slayer_rewards_unlocks")
 }
 
 /**

@@ -250,15 +250,8 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
                 params.wear_op8,
             )
 
-        /** Surface wilderness (x 2944-3391, z 3520-3967) and its dungeons (z 9920+). */
-        fun wildernessLevel(coords: CoordGrid): Int {
-            if (coords.x !in 2944..3391) return 0
-            return when (coords.z) {
-                in 3520..3967 -> (coords.z - 3520) / 8 + 1
-                in 9920..10367 -> (coords.z - 9920) / 8 + 1
-                else -> 0
-            }
-        }
+        /** [WildernessLevel.of], the one check every teleport shares. */
+        fun wildernessLevel(coords: CoordGrid): Int = WildernessLevel.of(coords)
     }
 }
 

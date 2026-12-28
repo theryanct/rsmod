@@ -13,6 +13,8 @@ dependencies {
     implementation(projects.api.spells)
     implementation(projects.api.spellsRunes)
     implementation(projects.content.generic.genericPoison)
+    // WildernessLevel: the one Wilderness check every teleport shares.
+    implementation(projects.content.other.teleportJewellery)
     // TelegrabTargetTest drives Telekinetic Grab through the real OpObjTHandler.
     integrationImplementation(libs.rsprot.api)
     integrationImplementation(libs.guice)

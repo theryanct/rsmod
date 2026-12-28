@@ -16,6 +16,9 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.isValidTarget
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.NpcTDefaultEvents
 import org.rsmod.api.player.events.interact.OpObjTEvent
 import org.rsmod.api.player.features.Feature
@@ -36,12 +39,14 @@ import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onIfOverlayButtonT
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.skills.magic.utility.AlchemyHooks.alchemyAnswer
 import org.rsmod.content.skills.magic.utility.BonesHooks.castDone
 import org.rsmod.content.skills.magic.utility.EnchantHooks.enchantAnswer
 import org.rsmod.content.skills.magic.utility.TelegrabHooks.afterTaken
 import org.rsmod.content.skills.magic.utility.TelegrabHooks.vetoed
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.comp.ComponentType
@@ -79,6 +84,8 @@ constructor(
     private val objRepo: ObjRepository,
     private val worldRepo: WorldRepository,
     private val diaries: AchievementDiaries,
+    private val npcList: NpcList,
+    private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         teleport(MagicUtilityComponents.varrock_teleport, MagicUtilitySpells.varrock_teleport, CoordGrid(3213, 3424))
@@ -203,9 +210,22 @@ constructor(
             val c = obj.coords
             if (obj.type == MagicUtilityObjs.wine_of_zamorak.id && c.x in 2925..2940 && c.z in 3510..3522) {
                 diaries.complete(player, DiaryTask.FaladorTelegrabWine)
+                // Wiki "Wine of Zamorak": "On the ground floor the monks will become aggressive to the caster."
+                if (c.level == 0) monksTurnOn(player)
             }
         } else {
             objRepo.add(objTypes[obj], obj.coords, OBJ_DURATION, player, obj.count)
+        }
+    }
+
+    /** The living Monks of Zamorak on the Asgarnian Chaos Temple's ground floor (the diary's bounds) attack [player]. */
+    private fun monksTurnOn(player: Player) {
+        val monks = setOf(MagicUtilityNpcs.chaosmonk1.id, MagicUtilityNpcs.chaosmonk2.id, MagicUtilityNpcs.chaosmonk3.id)
+        for (npc in npcList) {
+            if (npc.type.id !in monks || !npc.isValidTarget()) continue
+            val at = npc.coords
+            if (at.level != 0 || at.x !in 2925..2940 || at.z !in 3510..3522) continue
+            npc.opPlayer2(player, aiInteractions)
         }
     }
 
@@ -302,6 +322,11 @@ constructor(
         book: Spellbook? = Spellbook.Standard,
     ) {
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
+        // Wiki "Wilderness": no teleport spell above level 20; refused before the runes are taken.
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         // Quest-unlocked teleports (Trollheim, Ardougne, Watchtower, Ape Atoll, Kourend Castle, Civitas,
         // Arceuus West Ardougne): refused, no runes taken.
         if (teleportQuestLocked(spellObj)) return

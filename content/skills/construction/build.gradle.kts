@@ -23,6 +23,10 @@ dependencies {
     integrationImplementation(projects.content.skills.crafting)
     implementation(projects.api.registry)
     implementation(projects.api.spells)
+    // WildernessLevel: the one Wilderness check every teleport shares.
+    implementation(projects.content.other.teleportJewellery)
+    // MinigameTeleportScript.inHouse: Minigame Teleport refuses inside the house.
+    implementation(projects.content.travel.minigameTeleports)
     implementation(projects.content.other.pets)
     implementation(projects.content.other.skillcapes)
     implementation(projects.content.quests)

@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.magic.utility
 
 import org.rsmod.api.type.refs.comp.ComponentReferences
+import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
@@ -64,6 +65,13 @@ internal object MagicUtilitySpells : ObjReferences() {
     val enchant_6 = find("87_enchant_amulet_lvl6")
     val enchant_7 = find("93_enchant_amulet_lvl7")
     val telegrab = find("33_tele_grab")
+}
+
+/** The Monks of Zamorak of the Chaos Temple (Asgarnia), who turn on a player who telegrabs its wine. */
+internal object MagicUtilityNpcs : NpcReferences() {
+    val chaosmonk1 = find("chaosmonk1")
+    val chaosmonk2 = find("chaosmonk2")
+    val chaosmonk3 = find("chaosmonk3")
 }
 
 internal object MagicUtilityObjs : ObjReferences() {

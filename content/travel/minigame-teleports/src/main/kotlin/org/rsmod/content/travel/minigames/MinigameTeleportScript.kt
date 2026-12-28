@@ -3,6 +3,7 @@ package org.rsmod.content.travel.minigames
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -18,6 +19,7 @@ import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.interf.IfEvent
@@ -98,6 +100,18 @@ constructor(
     }
 
     private fun Player.chooseTeleport() {
+        if (AreaBlocks.teleportBlocked(this)) return
+        // Wiki "Minigame Teleport": "Minigame teleports cannot be cast from ... the Wilderness, player-owned
+        // houses". Ferox Enclave is the Wilderness's safe zone (Wiki "Ferox Enclave": "(safezone)"), where its
+        // own Clan Wars and Last Man Standing teleports land: it works there.
+        if (WildernessLevel.of(coords) > 0 && !inFeroxEnclave(coords)) {
+            mes("You can't use this teleport in the Wilderness.") // Authored (not Wiki).
+            return
+        }
+        if (inHouse?.invoke(this) == true) {
+            mes("You can't use this teleport from a player-owned house.") // Authored (not Wiki).
+            return
+        }
         if (isInCombat()) {
             mes("You can't use this teleport while you are in combat.")
             return
@@ -148,12 +162,47 @@ constructor(
 
     private fun currentMinute(): Int = (System.currentTimeMillis() / 60_000L).toInt()
 
-    private companion object {
-        const val COOLDOWN_MINUTES = 20
-        const val CAST_TICKS = 8
-        const val TELEPORT_TICKS = 4
-        const val PEST_CONTROL = "Pest Control"
-        const val PEST_CONTROL_COMBAT = 40
+    /**
+     * Inside "The Enclave"'s surface polygon, copied from music_regions.tsv (Wiki Module:Music_map), with the
+     * same even-odd test on tile centres as MusicRegionScript.
+     */
+    private fun inFeroxEnclave(c: CoordGrid): Boolean {
+        if (c.level != 0) return false
+        var inside = false
+        var j = FEROX_XS.size - 1
+        val px = c.x + 0.5
+        val pz = c.z + 0.5
+        for (i in FEROX_XS.indices) {
+            if ((FEROX_ZS[i] > pz) != (FEROX_ZS[j] > pz)) {
+                val cross = (FEROX_XS[j] - FEROX_XS[i]) * (pz - FEROX_ZS[i]) / (FEROX_ZS[j] - FEROX_ZS[i]) + FEROX_XS[i]
+                if (px < cross) inside = !inside
+            }
+            j = i
+        }
+        return inside
+    }
+
+    public companion object {
+        /** Set by Construction at startup: the player is in their own house. Null (no Construction): never. */
+        @Volatile public var inHouse: ((Player) -> Boolean)? = null
+
+        private const val COOLDOWN_MINUTES = 20
+        private const val CAST_TICKS = 8
+        private const val TELEPORT_TICKS = 4
+        private const val PEST_CONTROL = "Pest Control"
+        private const val PEST_CONTROL_COMBAT = 40
+        private val FEROX_XS =
+            intArrayOf(
+                3131, 3130, 3126, 3126, 3124, 3123, 3123, 3124, 3125, 3125, 3138, 3138, 3139, 3145, 3146, 3148, 3148,
+                3156, 3156, 3158, 3158, 3155, 3155, 3158, 3158, 3154, 3153, 3153, 3152, 3152, 3151, 3151, 3144, 3144,
+                3140, 3139, 3131
+            )
+        private val FEROX_ZS =
+            intArrayOf(
+                3617, 3618, 3618, 3622, 3622, 3623, 3632, 3633, 3633, 3640, 3640, 3645, 3646, 3646, 3645, 3645, 3647,
+                3647, 3641, 3641, 3636, 3636, 3634, 3634, 3628, 3628, 3627, 3626, 3625, 3624, 3623, 3620, 3620, 3618,
+                3618, 3617, 3617
+            )
     }
 }
 

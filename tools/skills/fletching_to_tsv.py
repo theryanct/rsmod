@@ -6,7 +6,7 @@ Args: recipes.json item_ids.json sym_dir out.tsv log.tsv
 
 Covers: knife on logs (arrow shafts, unstrung bows, stocks...), bow string on unstrung bows, and
 "sets" combining two items (arrow shafts + feathers, headless arrows + arrowtips, dart tips +
-feathers, unfinished bolts + feathers - plain feathers only).
+feathers, unfinished bolts + feathers - plain feathers only; broad arrowheads and unfinished broad bolts).
 
 Output (tab separated):
   recipe <kind knife|string|combine> <product> <product qty> <level> <xp> <ticks> <anim|->
@@ -66,6 +66,8 @@ def kind_of(r):
         if pair == {"Arrow shaft", "Feather"}: return "combine"
         if "Headless arrow" in pair and any(m.endswith("arrowtips") for m in mats): return "combine"
         if "Feather" in pair and any(m.endswith("dart tip") or m.endswith("bolts (unf)") for m in mats): return "combine"
+        # Broad arrows and bolts (rsmod-backlog#494; Fletching.kt gates them on Broader Fletching).
+        if pair == {"Headless arrow", "Broad arrowheads"} or pair == {"Unfinished broad bolts", "Feather"}: return "combine"
     return None
 
 

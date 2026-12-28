@@ -734,8 +734,12 @@ constructor(
                 (3608 to 3491) to HEAD_GRAVE,
             )
 
-        /** Arrival tiles: the cave and mausoleum from cache transports (loc_transports.tsv). */
-        private val CAVE_ARRIVE = CoordGrid(3577, 9928, 0)
+        /**
+         * Arrival tiles from Shortest Path transports: the cave from the gated row 5167 "Push" 3578,3526 -> 3577,9927
+         * (loc_transports_gated.tsv, rsmod-backlog#774), the island memorial's way down from row 5167 3504,3571 ->
+         * 3504,9969 (loc_transports.tsv). The way up from the mausoleum entrance has no row.
+         */
+        private val CAVE_ARRIVE = CoordGrid(3577, 9927, 0)
         private val ISLAND_ARRIVE = CoordGrid(3504, 3573, 0)
         private val MAUSOLEUM_DOOR_INSIDE = CoordGrid(3504, 9969, 0)
 
