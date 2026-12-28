@@ -137,7 +137,10 @@ constructor(
         if (!diaries.tierComplete(player, DiaryRegion.Wilderness, DiaryTier.Medium)) return emptyList()
         check(loot.size % 2 == 0) { "Rogues' chest: expected the medium and hard tables, ${loot.size} rows" }
         val half = loot.size / 2
-        val hard = diaries.tierComplete(player, DiaryRegion.Wilderness, DiaryTier.Hard)
+        // "This table is also rolled by players who have completed the elite wilderness diary."
+        val hard =
+            diaries.tierComplete(player, DiaryRegion.Wilderness, DiaryTier.Hard) ||
+                diaries.tierComplete(player, DiaryRegion.Wilderness, DiaryTier.Elite)
         return if (hard) loot.subList(half, loot.size) else loot.subList(0, half)
     }
 
