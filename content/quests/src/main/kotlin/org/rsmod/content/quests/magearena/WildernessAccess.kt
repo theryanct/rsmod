@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.magearena
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
@@ -19,6 +20,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -27,11 +29,11 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * The way to the Mage Arena (OSRS Wiki), for Mage Arena I:
  * - the Edgeville and Ardougne levers to the Deserted Keep, and the Keep's lever back;
- * - the slashable webs (a knife or a wielded weapon; they grow back);
+ * - the slashable webs (a knife, or a wielded weapon with a slash bonus; they grow back);
  * - the ruins' lever down to the Mage Arena bank and back up, and the arena's levers.
  *
  * Simplified (Authored, not Wiki): the Keep's lever asks where to go (OSRS sends you back the way
- * you came); a web slash works half the time with any wielded weapon; the arrival tiles are best
+ * you came); a web slash works half the time below +100 slash (the Wiki's 20% band isn't modelled); the arrival tiles are best
  * guesses (Ryan-test).
  */
 class WildernessAccess
@@ -42,6 +44,7 @@ constructor(
     private val locRepo: LocRepository,
     private val random: GameRandom,
     private val diaries: AchievementDiaries,
+    private val objTypes: ObjTypeList,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MageArena::class.java, "mage_arena_1") }
 
@@ -95,15 +98,17 @@ constructor(
     }
 
     private fun ProtectedAccess.slashWeb(web: BoundLocInfo, slashed: LocType) {
-        val weapon = worn.any { it != null } || carries(WaObjs.knife)
-        if (!weapon) {
+        // Wiki "Web": a blade, "a knife or a bladed weapon"; a non-weapon with a slash bonus no longer cuts (2020), so only
+        // the wielded weapon counts, and only with a slash bonus (rsmod-backlog#789). Not modelled: weapons in the pack.
+        val wielded = worn[Wearpos.RightHand.slot]
+        val slash = if (wielded != null) objTypes[wielded].param(params.attack_slash) else 0
+        if (slash <= 0 && !carries(WaObjs.knife)) {
             mes("Only a sharp blade can cut through this sticky web.")
             return
         }
-        // Wilderness sword (Wiki: "Always slashes webs successfully"), wielded.
-        val wielded = worn[Wearpos.RightHand.slot]
-        val sword = wielded != null && WaObjs.wilderness_swords.any { it.id == wielded.id }
-        if (!sword && !random.randomBoolean(SLASH_CHANCE)) {
+        // Wilderness sword (Wiki: "Always slashes webs successfully"), or slash bonus +100 or more (Wiki "Web"), wielded.
+        val sure = slash >= SURE_SLASH || (wielded != null && WaObjs.wilderness_swords.any { it.id == wielded.id })
+        if (!sure && !random.randomBoolean(SLASH_CHANCE)) {
             mes("You fail to cut through it.")
             return
         }
@@ -114,6 +119,7 @@ constructor(
     private companion object {
         const val LEVER_DELAY = 2
         const val SLASH_CHANCE = 2
+        const val SURE_SLASH = 100
         const val WEB_TICKS = 100
         const val LEVER_EARLY = "Pulling the Mage Arena lever before starting Mage Arena I"
 
