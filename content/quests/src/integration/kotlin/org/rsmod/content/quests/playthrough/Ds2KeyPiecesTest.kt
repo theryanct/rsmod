@@ -36,11 +36,13 @@ class Ds2KeyPiecesTest {
         atThePlinth {
             for (higher in 127..129) takePiece(emptyList(), before = higher, after = higher)
             takePiece(OTHERS, before = 130, after = 130)
-            // After the forge (135 on) the plinth gives no piece.
+            // After the forge (135 on, the remade key owned) the plinth gives no piece. A destroyed key at 135 opens the
+            // pieces again: Ds2LostKeyItemsTest.
             for (later in listOf(135, 170)) {
                 setVarbit("ds2_karam", 0)
                 setVarbit("ds2", later)
                 emptyInventory()
+                give(DRAGON_KEY)
                 locOp("ds2_maze_plinth_middle", "Take-from", near = Ds2Maze.CENTRE_PLINTH)
                 expectMessage("The plinth is empty.")
                 expectNotCarrying("dragonkin_key_karam")
@@ -100,8 +102,9 @@ class Ds2KeyPiecesTest {
             locOp("ds2_maze_plinth_middle", "Activate", near = Ds2Maze.CENTRE_PLINTH)
             expectMessage("You recover the dragon key piece from the plinth.")
             onePiece("dragonkin_key_karam")
-            // After the forge (135) the plinth is only the way out.
+            // After the forge (135, the remade key owned) the plinth is only the way out.
             emptyInventory()
+            give(DRAGON_KEY)
             setVarbit("ds2", 135)
             standAt(Ds2Maze.BY_CENTRE, teleport = true)
             locOp("ds2_maze_plinth_middle", "Activate", near = Ds2Maze.CENTRE_PLINTH)
@@ -140,8 +143,9 @@ class Ds2KeyPiecesTest {
                 expectVarbit("ds2_zeah", 35)
                 expectState(126)
                 onePiece("dragonkin_key_zeah")
-                // After the forge: nothing.
+                // After the forge (the remade key owned): nothing.
                 emptyInventory()
+                give(DRAGON_KEY)
                 setVarbit("ds2", 135)
                 locOp("ds2_tombstone_camorra", "Search", near = DragonSlayerIIPlaythroughTest.TOMB)
                 expectMessage("You find nothing else in the tomb.")
@@ -178,8 +182,9 @@ class Ds2KeyPiecesTest {
                 expectVarbit("ds2_mory", Ds2Keys.PIECE)
                 expectState(126)
                 onePiece("dragonkin_key_mory")
-                // After the forge: nothing.
+                // After the forge (the remade key owned): nothing.
                 server("the piece is gone") { player -> drop(player, "dragonkin_key_mory") }
+                give(DRAGON_KEY)
                 setVarbit("ds2", 135)
                 heldOp("spade", "Dig")
                 expectNotCarrying("dragonkin_key_mory")
@@ -232,6 +237,9 @@ class Ds2KeyPiecesTest {
         val MIXES = (0..7).map { mix -> OTHERS.filterIndexed { i, _ -> mix shr i and 1 == 1 } }
 
         const val NO_ROOM = "You don't have enough inventory space to take the key piece."
+
+        /** The remade dragon key: owned from 135, the pieces stay shut. */
+        const val DRAGON_KEY = "dragonkin_key"
 
         /** Inside Camorra's doors, where the crypt's way down ends (as the playthrough's stage test). */
         val IN_CAMORRAS_DOORS = CoordGrid(1504, 9943, 1)

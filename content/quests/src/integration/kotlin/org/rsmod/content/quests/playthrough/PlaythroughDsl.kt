@@ -5,6 +5,9 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
+/** [PlaythroughBuilder.fightToDeath]'s goal: the runner holds it to a real death, not a spawn that ran out. */
+internal const val UNTIL_IT_DIES = "it dies"
+
 /**
  * A quest played from scratch: the plugin scripts to load and the steps (from the OSRS Wiki Quick
  * guide) a headless test player goes through. Run it with [runPlaythrough].
@@ -67,6 +70,17 @@ class LoginRelocation(val x: IntRange, val z: IntRange, val level: Int?, val to:
  */
 fun speakAbout(title: String): List<String> =
     if (PlaythroughMode.strict) listOf("Speak about $title") else emptyList()
+
+/**
+ * An option of a `talk` picked only if a menu offers it: at the menu it would be picked from, an absent one is
+ * dropped and the next listed option is matched instead, and it is never reported as "never offered". For a
+ * shared npc's quest chooser (`Speak about <title>`) that shows only while another quest wants the npc, as a
+ * player picks it when it is there.
+ */
+fun ifOffered(label: String): String = IF_OFFERED + label
+
+/** The mark of an option listed with [ifOffered]; PlaythroughRunner's option matcher reads it (its companion is private). */
+const val IF_OFFERED: String = "if offered: "
 
 fun playthrough(
     quest: QuestDef,
@@ -556,6 +570,16 @@ sealed class PlaythroughStep {
         /** Food eaten (its Eat op, the real inventory click) whenever hitpoints drop below [eatBelow]% of base. */
         val food: String? = null,
         val eatBelow: Int = 50,
+        /**
+         * The levels are the player's as the quest left them (a drained prayer, a hurt player): [stats] is only checked
+         * against the base levels, nothing is set or restored.
+         */
+        val asTheyAre: Boolean = false,
+        /** Prayer potions, by dose (any of them, the fewest doses first): one is drunk when prayer drops below [drinkBelow]. */
+        val drink: List<String> = emptyList(),
+        val drinkBelow: Int = 0,
+        /** A prayer (as [Pray] names it) clicked on again whenever it is off and there are prayer points for it. */
+        val keepPraying: String? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "fight $npc until $untilDesc"
@@ -883,8 +907,15 @@ sealed class PlaythroughStep {
             get() = "expect within $radius of $coords" + if (walkable) " (walkable)" else ""
     }
 
-    /** Asserts the last dialogue step's chat pages did ([heard]) or did not show [text]. */
-    class ExpectHeard(val text: String, val heard: Boolean) : PlaythroughStep() {
+    /**
+     * Asserts the last dialogue step's chat pages did ([heard]) or did not show [text]; with [textOf], the text is
+     * worked out when the step runs (a random pick's text) and [text] only names it.
+     */
+    class ExpectHeard(
+        val text: String,
+        val heard: Boolean,
+        val textOf: ((org.rsmod.game.entity.Player) -> String)? = null,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = if (heard) "expect heard \"$text\"" else "expect not heard \"$text\""
     }
@@ -1339,10 +1370,15 @@ class PlaythroughBuilder {
         then: List<String>? = null,
         food: String? = null,
         eatBelow: Int = 50,
+        asTheyAre: Boolean = false,
+        drink: List<String> = emptyList(),
+        drinkBelow: Int = 0,
+        keepPraying: String? = null,
     ) {
         steps +=
             PlaythroughStep.Fight(
-                npc, stats, at, "it dies", maxTicks, { _, n -> n.hitpoints <= 0 || !n.isSlotAssigned }, spawned, then, food, eatBelow,
+                npc, stats, at, UNTIL_IT_DIES, maxTicks, { _, n -> n.hitpoints <= 0 || !n.isSlotAssigned }, spawned, then, food, eatBelow,
+                asTheyAre, drink, drinkBelow, keepPraying,
             )
     }
 
@@ -1588,6 +1624,14 @@ class PlaythroughBuilder {
      */
     fun expectHeard(text: String) {
         steps += PlaythroughStep.ExpectHeard(text, heard = true)
+    }
+
+    /**
+     * [expectHeard] of a text known only when the step runs ([text] of the player, e.g. from a random pick's varp);
+     * [what] names it in the step list.
+     */
+    fun expectHeardOf(what: String, text: (org.rsmod.game.entity.Player) -> String) {
+        steps += PlaythroughStep.ExpectHeard(what, heard = true, textOf = text)
     }
 
     /**

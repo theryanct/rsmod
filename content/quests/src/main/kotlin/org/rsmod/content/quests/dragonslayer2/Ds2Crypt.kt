@@ -275,9 +275,9 @@ public class Ds2CryptHooks @Inject constructor(private val objRepo: ObjRepositor
     }
 
     private suspend fun ProtectedAccess.searchTomb() {
-        // One piece per player (held, worn or banked), and none after the forge uses the pieces up (KEY_FORGED). A save
-        // that owns it below 35 still counts it, so it is never stuck.
-        if (owns(Ds2CryptObjs.piece) || ds2 >= KEY_FORGED) {
+        // One piece per player (held, worn or banked), and none once the pieces are closed (ds2PiecesOpen: after the
+        // forge, unless at 135 the dragon key is gone). A save that owns it below 35 still counts it, so it is never stuck.
+        if (owns(Ds2CryptObjs.piece) || (ds2 >= KEY_FORGED && !player.ds2PiecesOpen())) {
             mes("You find nothing else in the tomb.") // Authored (not Wiki).
             if (owns(Ds2CryptObjs.piece) && zeah < Ds2Crypt.PIECE) setZeah(Ds2Crypt.PIECE)
             DragonSlayerII.countPieces(player)

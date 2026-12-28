@@ -28,6 +28,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2VoyageHooks
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -51,9 +52,12 @@ class Ds2FinaleTest {
         check(StrictProblems.install()) { "script errors can't be noticed" }
     }
 
+    /** The release flag as this test found it (read before @BeforeEach): put back afterwards, on or off. */
+    private val releaseFound = DragonSlayerII.Ds2Release.open
+
     @AfterEach
     fun reset() {
-        DragonSlayerII.Ds2Release.open = false
+        DragonSlayerII.Ds2Release.open = releaseFound
         PlaythroughMode.reset()
         StrictProblems.uninstall()
     }
@@ -299,6 +303,46 @@ class Ds2FinaleTest {
     }
 
     /**
+     * Sir Tiffy's "The Final Fight Begins" closed on its first page: still 200, no Galvek, the deck free; talked to again
+     * and heard to its end, the fight starts (201), and his kill ends it as ever.
+     */
+    @Test
+    fun GameTestState.`dragon slayer ii sir tiffy's chat closed early starts no fight and the next one does`() {
+        PlaythroughMode.strict = true
+        var world: GameTestScope? = null
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
+                combat = true
+                ready()
+                worldNpc(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, Ds2Battle.GRAND_SHIP_LEADER)
+                talk(Ds2WreckPlaythroughTest.GRAND_SHIP_LEADER_NPC, at = Ds2Battle.GRAND_SHIP_LEADER, closeAt = CloseAt.AfterPages(0))
+                expectState(Ds2Finale.READY)
+                server("the chat closed early: no Galvek, the deck free") { player ->
+                    val scope = checkNotNull(world)
+                    repeat(SPAWN_TICKS) { hold(scope, player, 1) }
+                    check(!script().isOut() && Ds2Finale.live?.busy(player) == false) { "a closed chat started his fight: out ${script().isOut()}" }
+                }
+                timedRun("the chat again, to his kill") {
+                    startFight()
+                    server("his kill: 205 and by the grave") { player ->
+                        val scope = checkNotNull(world)
+                        win(scope, player, galvek(scope))
+                        hold(scope, player, MOVE_TICKS)
+                        check(player.questState(DRAGON_SLAYER_II) == Ds2Finale.FINISHING && byGrave(player)) {
+                            "after his kill: ${player.questState(DRAGON_SLAYER_II)} at ${player.coords}"
+                        }
+                    }
+                    server("the ending open by the grave", keepModal = true) { player -> waitOpen(checkNotNull(world), player) }
+                    ending()
+                }
+                server("the ending played to its end", keepModal = true) { player -> endingOver(player) }
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /**
      * A logout at 201 with another player's battle (190) on the deck: the login lands at Torfinn's dock, back at 200 a
      * tick on; the battle gone, Torfinn takes them to the deck and Sir Tiffy starts the fight again.
      */
@@ -513,6 +557,9 @@ class Ds2FinaleTest {
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *Ds2GrandShipTest.SCRIPTS) {
                 with(DragonSlayerIIPlaythroughTest) { requirements() }
+                // Regicide done, as for a player who did it: else its King's Messenger walks up 100 ticks after each login
+                // (RegicideScenes: Underground Pass done, Regicide at 0) and his chat lands in a case's checks.
+                completeOtherQuest(REGICIDE)
                 setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
                 setVarbit("ds2", Ds2Finale.FINISHING)
                 standAt(Ds2Battle.GRAND_SHIP_DECK, teleport = true)
@@ -778,6 +825,9 @@ class Ds2FinaleTest {
     /** The quest at 200 on the grand ship's deck, the second wave done (requirements, the door open). */
     private fun PlaythroughBuilder.ready() {
         with(DragonSlayerIIPlaythroughTest) { requirements() }
+        // Regicide done, as for a player who did it: else its King's Messenger walks up 100 ticks after each login
+        // (RegicideScenes: Underground Pass done, Regicide at 0) and his chat lands in a case's checks.
+        completeOtherQuest(REGICIDE)
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
         setVarbit("ds2", Ds2Finale.READY)
         // No auto-retaliate: the player stays where they stand.

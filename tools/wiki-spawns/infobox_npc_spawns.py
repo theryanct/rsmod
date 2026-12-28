@@ -92,6 +92,10 @@ OVERRIDES = {
     # 1st floor is a 4-wide ring with no tiles in the middle, so he floated and Talk-to couldn't
     # reach him. Nearest ring tile on the same row (the east side, by the 31-Prayer ladder).
     "Brother Jered": (None, "1_47_54_49_35"),
+    # The Myths' Guild basement (Corsair Cove Dungeon) is the map's level 1 (its barrier 31617 and bridge are placed
+    # there; level 0 under Ponts is unallocated). The pin's tile 1969,8988 is a rock (loc 12219): the open tile beside
+    # it, by the barrier's east side.
+    "Ponts the Bridgemaster": (None, "1_30_140_50_28"),
 }
 # Extra spawns for pages whose further {{Map}} pins are distinct npc ids (the generator places a
 # page's first pin only): title -> [(npc sym, coords)], members spawns.

@@ -173,6 +173,12 @@ private const val DEATH_WAIT_TICKS = 15
 /** Ticks a prayer click may take to turn the prayer on (a queued toggle runs next tick). */
 private const val PRAY_TICKS = 3
 
+/** A potion's own delay (3 ticks, as the 3-tick food delay): the fight's next prayer drink waits it out. */
+private const val DRINK_WAIT_TICKS = 3
+
+/** Prayer-potion clicks in a row that change nothing before the fight step fails. */
+private const val IDLE_DRINKS_MAX = 3
+
 /** Varps that regenerate on a timer: a relog may see them rise (never fall). */
 private val REGEN_VARPS = setOf("sa_energy")
 
@@ -227,6 +233,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
             PlaythroughMode.strictScopeBuilt = true
             PlaythroughTypes.varBits = deps.varBitTypes
             PlaythroughTypes.varps = deps.varpTypes
+            PlaythroughTypes.deps = deps
             setup()
             try {
                 PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
@@ -2035,15 +2042,18 @@ class PlaythroughRunner(
 
     private fun expectHeard(step: PlaythroughStep.ExpectHeard) {
         fun norm(text: String) = text.replace(Regex("<br\\s*/?>"), " ").replace(Regex("\\s+"), " ").trim()
-        val shown = norm(heard.joinToString(" "))
-        val found = norm(step.text) in shown
+        // A text worked out at run time is whole (a box over several pages): the pages' "continue" lines left out.
+        val pages = if (step.textOf == null) heard else heard.filterNot { norm(it) == PAUSE_TEXT }
+        val shown = norm(pages.joinToString(" "))
+        val text = step.textOf?.invoke(player) ?: step.text
+        val found = norm(text) in shown
         if (step.heard && !found && PlaythroughMode.interrupt && stepClosed) {
-            log("step $stepIndex heard", "\"${step.text}\" not shown: the step's dialogue was closed")
+            log("step $stepIndex heard", "\"$text\" not shown: the step's dialogue was closed")
             return
         }
         if (found != step.heard) {
             val what = if (step.heard) "never showed" else "showed"
-            fail("the last dialogue $what \"${step.text}\"; pages: ${heard.takeLast(LINES_SHOWN * 2)}")
+            fail("the last dialogue $what \"$text\"; pages: ${heard.takeLast(LINES_SHOWN * 2)}")
         }
     }
 
@@ -2368,6 +2378,11 @@ class PlaythroughRunner(
         if (food == null) return false
         val hp = player.hitpoints
         if (hp <= 0 || hp * 100 >= player.baseHitpointsLvl * eatBelow) return false
+        return clickEat(food)
+    }
+
+    /** The real inventory click on [food]'s Eat or Drink op; true when it was handled. */
+    private fun clickEat(food: String): Boolean {
         val type = objType(food)
         val slot = player.inv.indices.firstOrNull { player.inv[it]?.id == type.id } ?: return false
         val op = type.iop.indexOfFirst { it.equals("Eat", true) || it.equals("Drink", true) } + 1
@@ -2376,6 +2391,56 @@ class PlaythroughRunner(
         val handled = scope.eventBus.publish(IfOverlayButton(player, components.inv_items, slot, type, HELD_BUTTON_OPS[op - 1]))
         fightTrace?.attempted(food, handled, before) { player.inv.count(type) }
         return handled
+    }
+
+    /**
+     * [PlaythroughStep.Fight.drink]: a prayer potion's Drink (the real inventory click) when prayer is below
+     * drinkBelow, the fewest doses first; true when it clicked. A drink the potion's own delay refuses is tried again.
+     */
+    private fun drinkPrayer(step: PlaythroughStep.Fight): Boolean {
+        if (step.drink.isEmpty() || player.hitpoints <= 0) return false
+        if (player.stat(org.rsmod.api.config.refs.stats.prayer) >= step.drinkBelow) return false
+        // One click, then the potion's delay waited out, as a player sees the points come back before clicking again.
+        if (sinceDrink in 0 until DRINK_WAIT_TICKS) {
+            sinceDrink++
+            return false
+        }
+        val potion = step.drink.reversed().firstOrNull { name -> player.inv.count(objType(name)) > 0 } ?: return false
+        sinceDrink = 0
+        val before = player.inv.count(objType(potion))
+        val points = player.stat(org.rsmod.api.config.refs.stats.prayer)
+        val clicked = clickEat(potion)
+        // A drink that takes no dose and gives no points is no drink (focused 52162735310: 80 clicks, "4 -> 4 held",
+        // no potion script loaded). Waited out twice for a refused click (a delay), the third stops the fight.
+        if (player.inv.count(objType(potion)) == before && player.stat(org.rsmod.api.config.refs.stats.prayer) <= points) {
+            if (++idleDrinks >= IDLE_DRINKS_MAX) {
+                fail("'${step.desc}': drinking $potion changed nothing $IDLE_DRINKS_MAX times running (still $before held, prayer $points): is its drink script loaded?")
+            }
+        } else {
+            idleDrinks = 0
+        }
+        return clicked
+    }
+
+    /** [drinkPrayer]'s clicks in a row that took no dose. */
+    private var idleDrinks = 0
+
+    /** Ticks since [drinkPrayer]'s last click (-1: none waiting). */
+    private var sinceDrink = -1
+
+    /** [PlaythroughStep.Fight.keepPraying]: its button clicked again when it is off and there are points for it. */
+    private fun keepPraying(step: PlaythroughStep.Fight) {
+        val name = step.keepPraying ?: return
+        if (player.hitpoints <= 0 || player.stat(org.rsmod.api.config.refs.stats.prayer) <= 0) return
+        val repo = ChildInjectorProbe.prayers ?: return
+        val (component, prayer) =
+            repo.prayerComponents.entries.firstOrNull {
+                val enabled = it.value.enabled.internalName
+                enabled == name || enabled == "prayer_" + name.replace("_", "")
+            }?.toPair() ?: fail("no prayer with enabled varbit '$name'")
+        if (player.vars[prayer.enabled] != 0) return
+        log("step $stepIndex fight", "$name is off (prayer ${player.stat(org.rsmod.api.config.refs.stats.prayer)}): on again")
+        clickPrayer(component, prayer)
     }
 
     /** [PlaythroughStep.Pray]: clicks the prayer's own button on the prayer tab (PrayerTabScript), then checks it is on. */
@@ -2444,10 +2509,18 @@ class PlaythroughRunner(
         val held = player.worn[Wearpos.RightHand.slot]?.id
         val mage = CombatGear.ALL.firstOrNull { it.spell != null && PlaythroughNames.obj(it.weapon) == held }
         if (mage != null) fail("${mage.weapon} of '$mage' is in hand: the fight step can't cast yet; use the cast step")
-        for ((stat, level) in step.stats.levels) {
-            with(scope) {
-                player.setBaseLevel(stat, level)
-                player.setCurrentLevel(stat, level)
+        if (step.asTheyAre) {
+            // The quest's own levels: a drain or a hurt stays as it is, and the base levels are the test's setup.
+            val off = step.stats.levels.filter { (stat, level) -> player.statBase(stat) != level }
+            if (off.isNotEmpty()) {
+                fail("'${step.desc}': base levels ${off.map { (stat, level) -> "${stat.internalName} ${player.statBase(stat)}, not $level" }}")
+            }
+        } else {
+            for ((stat, level) in step.stats.levels) {
+                with(scope) {
+                    player.setBaseLevel(stat, level)
+                    player.setCurrentLevel(stat, level)
+                }
             }
         }
         log("step $stepIndex fight", "${step.npc} with ${step.stats}")
@@ -2480,9 +2553,18 @@ class PlaythroughRunner(
         var eats = 0
         for (t in 1..step.maxTicks) {
             watch.refill()
+            // His health on the last tick he was still in the world: a kill reads 0 there or after it (the killing hit,
+            // then the death sequence); a spawn running out (Nezikchened's 500 ticks) reads above 0 in both.
+            val hpBefore = if (npc.isSlotAssigned) npc.hitpoints else 0
             tick()
             fightTrace?.ticked()
             val held = step.until(player, npc)
+            if (held && step.untilDesc == UNTIL_IT_DIES && !npc.isSlotAssigned && hpBefore > 0 && npc.hitpoints > 0) {
+                fail(
+                    "'${step.desc}': ${step.npc} left after $t tick(s) at ${npc.hitpoints} of ${npc.type.hitpoints} health, " +
+                        "not killed (a spawn that ran out is no win); $watch; recent messages: ${recentMessages.toList()}"
+                )
+            }
             if (player.hitpoints <= 0) {
                 // A lost fight, also when the player was chasing him: never an error of the setup.
                 fail(
@@ -2503,8 +2585,9 @@ class PlaythroughRunner(
                 drive(then, expectDialogue = true) { "the dialogue after '${step.untilDesc}' (fighting ${step.npc})" }
                 return
             }
-            val ate = eat(step)
+            val ate = eat(step) || drinkPrayer(step)
             if (ate) eats++
+            keepPraying(step)
             watch.ticked(busy = ate)
             watch.checkStyle()
             // Stunned (Dad's giant swing, Wiki "Stun (status)": no walking, no attacking): a player waits it out. A click
@@ -3528,6 +3611,11 @@ class PlaythroughRunner(
                     continue
                 }
             }
+            // An option listed with ifOffered and absent from this menu: dropped, the next one is matched.
+            while (pending.firstOrNull()?.startsWith(IF_OFFERED) == true && labelIndex(shown, pending.first()) < 0) {
+                log("step $stepIndex menu", "not offered: \"${pending.first().removePrefix(IF_OFFERED)}\" in $shown")
+                pending.removeFirst()
+            }
             val want =
                 pending.firstOrNull()
                     ?: if (botMode) throw BotMenuPending(shown)
@@ -3566,7 +3654,7 @@ class PlaythroughRunner(
                     "lines seen: ${seen.takeLast(LINES_SHOWN)}"
             )
         }
-        if (pending.isNotEmpty() && !closed) {
+        if (pending.any { !it.startsWith(IF_OFFERED) } && !closed) {
             fail("options never offered: $pending; lines seen: ${seen.takeLast(LINES_SHOWN)}")
         }
         // A sweep close (softClosed) already closed it: the step's own close point was passed.
@@ -3578,7 +3666,8 @@ class PlaythroughRunner(
         }
     }
 
-    private fun labelIndex(shown: List<String>, label: String): Int {
+    private fun labelIndex(shown: List<String>, listed: String): Int {
+        val label = listed.removePrefix(IF_OFFERED)
         val exact = shown.indexOf(label)
         return if (exact >= 0) exact else shown.indexOfFirst { it.equals(label, ignoreCase = true) }
     }
@@ -4855,6 +4944,9 @@ class PlaythroughRunner(
         /** Tiles around a quest-spawned npc whose collision zones [npcOpFrom] allocates. */
         const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6
+
+        /** A box page's pause line. */
+        const val PAUSE_TEXT = org.rsmod.api.config.Constants.cm_pausebutton
         const val MOVED_SHOWN = 14
         const val RECENT_MESSAGES = 20
         const val MAX_INTERRUPT_PAGES = 400

@@ -288,6 +288,11 @@ shortcut	gutanoth_wall_shortcut,gutanoth_rock_shortcut	71	0	human_reachforladder
 shortcut	kharid_poshwall_topless,kharid_bigwindow	70	0	human_jump_hurdle	2	3295,3157,0	3295,3159,0	varp:princequest>=110:Prince Ali Rescue
 # Corsair Cove Resource Area rocks (Wiki 30, 2 xp, Dragon Slayer I): bottom 2488,2898, top 2486,2898.
 shortcut	ds2_corsair_shortcut_bottom,ds2_corsair_shortcut_top	30	2	human_reachforladder	3	2489,2898,0	2485,2898,0	varp:dragonquest>=10:Dragon Slayer I
+# Corsair Cove Dungeon pillar 31809 (Wiki "Pillar (Corsair Cove Dungeon)": 15 Agility, 1.5 xp, Dragon Slayer I; at
+# 1981,8996,1 between the chasm's sides): the open tiles south (1981,8994) and north (1981,8999) of it, from the walk
+# data (CI probe 52193643521). DEVIATION: the Wiki also needs a talk with Haris after Dragon Slayer I; Haris isn't
+# built here (rsmod-backlog #1577), so the gate is the quest only. Anim and ticks authored (the stepping-stone jump).
+shortcut	ds2_ogre_corsair_dungeon_shortcut	15	1.5	human_steppingstonejump	3	1981,8994,1	1981,8999,1	varp:dragonquest>=10:Dragon Slayer I
 # Crabclaw Caves (The Depths of Despair; Wiki 18, 0 xp): the stepping stones (1704 and 1706,9800, over water
 # 1703-1707) and the two rock climbs (1688,9801 to the tunnel entrance; 1687,9755 into the chest cave).
 shortcut	hosidiusquest_stone	18	0	human_steppingstonejump	3	1708,9800,0	1702,9800,0

@@ -67,6 +67,77 @@ class KitBankTest {
         }
     }
 
+    @Test
+    fun GameTestState.`a visit that keeps the set on swaps one weapon and fetches a quest item, an ordinary one takes it all off`() {
+        var world: GameTestScope? = null
+        val bank = KitBank(KEEP_STOCK, cacheTypes.invs[invs.bank]) { checkNotNull(world) }
+        val kit = Ds2WreckPlaythroughTest.GEAR
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, BankBooth::class, BankOpenScript::class, BankInvScript::class) {
+                combat = true
+                setCombatStats(kit.stats)
+                with(bank) { stockBank() }
+                standAt(SEERS_BANK, teleport = true)
+                give("coins", COINS)
+                with(bank) {
+                    visit(
+                        BOOTH,
+                        SEERS_BANK,
+                        "the kit on, the coins left",
+                        radius = BOOTH_RADIUS,
+                        carried = listOf("coins" to COINS),
+                        take = (kit.armour + kit.weapon).map { it to 1 },
+                        toWear = kit.armour + kit.weapon,
+                        leave = listOf("coins"),
+                        takeAfter = listOf(kit.food to FOOD),
+                    )
+                }
+                give(GalvekFightTest.RANGING_POTION)
+                with(bank) {
+                    visit(
+                        BOOTH,
+                        SEERS_BANK,
+                        "the set kept on, the weapon swapped, the coins back",
+                        radius = BOOTH_RADIUS,
+                        carried = listOf(GalvekFightTest.RANGING_POTION to 1),
+                        take = listOf(SWAP_WEAPON to 1, "coins" to COINS),
+                        toWear = listOf(SWAP_WEAPON),
+                        leave = listOf(GalvekFightTest.RANGING_POTION),
+                        takeAfter = listOf(kit.food to FOOD),
+                        keepWorn = true,
+                    )
+                }
+                server("the set is on, the swapped weapon in, the old one carried") { player ->
+                    val worn = player.worn.indices.mapNotNull { player.worn[it]?.id }.toSet()
+                    val want = (kit.armour + SWAP_WEAPON).map { PlaythroughNames.obj(it) }.toSet()
+                    check(worn == want) { "worn $worn, want $want" }
+                }
+                expectCarrying(kit.weapon)
+                expectCarrying("coins", COINS)
+                expectCarrying(kit.food, FOOD)
+                expectNotCarrying(GalvekFightTest.RANGING_POTION)
+                with(bank) {
+                    visit(
+                        BOOTH,
+                        SEERS_BANK,
+                        "an ordinary visit: everything off",
+                        radius = BOOTH_RADIUS,
+                        carried = listOf("coins" to COINS),
+                        take = listOf(kit.food to 1),
+                        leave = listOf("coins"),
+                    )
+                }
+                server("an ordinary visit deposits the worn set") { player ->
+                    val worn = player.worn.indices.mapNotNull { player.worn[it] }
+                    check(worn.isEmpty()) { "still worn: $worn" }
+                }
+                expectCarrying(kit.food)
+            }
+        ) {
+            world = this
+        }
+    }
+
     private companion object {
         /** Seers' Village bank (Quest Helper's zone 2721-2730 x 3490-3495), inside it. */
         val SEERS_BANK = CoordGrid(2725, 3492, 0)
@@ -77,5 +148,8 @@ class KitBankTest {
         const val FOOD = 12
         val STOCK: List<Pair<String, Int>> =
             Ds2WreckPlaythroughTest.GEAR.let { kit -> (kit.armour + kit.weapon).map { it to 2 } + listOf(kit.food to 30) }
+        /** A one-handed weapon in place of the kit's (the defender stays on), behind no quest: a dragon scimitar wants Monkey Madness I. */
+        const val SWAP_WEAPON = "rune_scimitar"
+        val KEEP_STOCK: List<Pair<String, Int>> = STOCK + listOf(SWAP_WEAPON to 2)
     }
 }

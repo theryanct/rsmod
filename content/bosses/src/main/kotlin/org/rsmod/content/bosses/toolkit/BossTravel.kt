@@ -29,6 +29,22 @@ import org.rsmod.map.CoordGrid
  * side), not both. Its names, ops and varbits are looked up at boot ([resolve]): an unknown one fails the boot.
  */
 public object BossTravel {
+    /**
+     * Opt-in, from content code: a refusal for a boss's travel rows, by boss spec key. Given the player and the row's
+     * destination it returns the line the option gives instead of the trip (an npc row's npc says it, a loc row's is a
+     * game message), or null to let the row go on as before. A row that yields (`unless`) never asks. One per boss,
+     * replaced on each boot. Dragon Slayer II: Torfinn takes nobody to Ungael before the quest is complete, once its
+     * release is open (a flag the spec can't read).
+     */
+    private val refusals = java.util.concurrent.ConcurrentHashMap<String, (Player, CoordGrid) -> String?>()
+
+    public fun setRefusal(key: String, refusal: (Player, CoordGrid) -> String?) {
+        refusals[key] = refusal
+    }
+
+    /** The line [key]'s refusal gives [player] for a trip to [to], or null (none set, or it lets them go). */
+    public fun refusal(key: String, player: Player, to: CoordGrid): String? = refusals[key]?.invoke(player, to)
+
     /** A range read from a spec: holds for a value in [from, until). */
     public data class Range(val varbit: String, val from: Int?, val until: Int?) {
         public fun holds(value: Int): Boolean = (from == null || value >= from) && (until == null || value < until)
@@ -252,6 +268,10 @@ public object BossTravel {
 
         override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) {
             val route = route(player, npc, op) ?: return
+            refusal(key, player, route.to)?.let { line ->
+                startDialogue(npc) { chatNpc(neutral, line) }
+                return
+            }
             val offer = route.offer
             if (offer == null) {
                 telejump(route.to)
@@ -283,6 +303,10 @@ public object BossTravel {
 
         override suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp) {
             val route = route(player, loc, op) ?: return
+            refusal(key, player, route.to)?.let { line ->
+                mes(line)
+                return
+            }
             telejump(route.to)
         }
 
