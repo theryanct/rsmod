@@ -102,6 +102,9 @@ class TzTokJadFightTest {
     /**
      * In the cave, from wave 63 on (FightCavesScript spawns him and his spec runs him): held where he stands, he attacks a
      * player 11 to 15 tiles off his edge, beyond the old range of 10, and his hits get through (no prayer, defence 1).
+     * The cave's own map is loaded, rock included, so the run's rotation is set to put him on the middle point (C) and
+     * the player stands east of him on his south row, open floor with a clear line to x 2424 (read from the cache's
+     * collision). From the north-west point that line ends in rock at x 2392 (probe run 52245782039).
      */
     @Test
     fun GameTestState.`in the cave he attacks from 11 to 15 tiles away and hits`() =
@@ -111,22 +114,22 @@ class TzTokJadFightTest {
             player.setBaseLevel(stats.magic, 1)
             refill()
             enterCave()
-            player.setVarp(FightCaveVarps.state, (player.vars[FightCaveVarps.state] and 0x7f.inv()) or JAD_WAVE)
+            // Wave 63 and rotation 0: his wave's point is CYCLE[(0 + 62) % 15], the middle (FightCavesScript.startWave).
+            val kept = player.vars[FightCaveVarps.state] and (WAVE_BITS or ROTATION_BITS).inv()
+            player.setVarp(FightCaveVarps.state, kept or JAD_WAVE)
             var jad: Npc? = null
             advanceUntil({ caveJad()?.also { jad = it } != null }, timeoutTicks = 20) { "no Jad in wave $JAD_WAVE" }
             val boss = checkNotNull(jad)
+            check(boss.coords == MIDDLE) { "Jad spawned at ${boss.coords}, not the middle point $MIDDLE" }
             boss.frozenUntil = Int.MAX_VALUE
             val size = boss.visType.size
             val at = boss.coords
-            // East of him if the cave has room for 15 tiles, else west.
-            val east = boss.coords.x + size - 1 + FAR.last <= CAVE_EAST
             val hits = Hits(player)
             val previous = CombatHooks.listener
             CombatHooks.listener = hits
             try {
                 for (d in FAR) {
-                    val dx = if (east) size - 1 + d else -d
-                    player.placeAt(boss.coords.translate(dx, size / 2))
+                    player.placeAt(boss.coords.translate(size - 1 + d, 0))
                     val from = hits.all.size
                     var tick = 0
                     while (tick < FAR_ATTACKS * SPEED + LANDING_TICKS) {
@@ -292,7 +295,11 @@ class TzTokJadFightTest {
         val FAR = 11..15
         /** Attacks at each distance: 6 all missing is about 1 in 4,000 (ranged hits defence 1 about 3 in 4). */
         const val FAR_ATTACKS = 6
-        const val CAVE_EAST = 2431
+        /** The cave's middle point (FightCavesScript's Spawn.C). */
+        val MIDDLE = CoordGrid(2400, 5088, 0)
+        /** FightCaveVarps.state: the wave (bits 0-6) and the rotation (bits 7-10), FightCavesScript's masks. */
+        const val WAVE_BITS = 0x7f
+        const val ROTATION_BITS = 0xf shl 7
         val ENTRANCE = CoordGrid(2437, 5166, 0)
         /** The spec's `delay = 4`: lands 3 ticks after the anim; this waits with room. */
         const val LANDING_TICKS = 6
