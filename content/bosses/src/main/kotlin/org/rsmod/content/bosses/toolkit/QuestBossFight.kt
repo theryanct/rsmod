@@ -54,7 +54,9 @@ public class QuestBossFight @Inject constructor(
      * `last_blow_back_to`: whether this blow, which takes his last hitpoints, kills him. [givesUp]: for a boss with
      * `gives_up_at`: told of the blow that brings him that low, before he is healed; false = it counts as an ordinary one.
      * [refused]: for a boss with `[[npc.hit_by_items]]` and `hit_otherwise_percent = 0`: told of a player's hit that
-     * matched no row, every such hit (Lucien's mind trick, Tanglefoot's message).
+     * matched no row, every such hit (Lucien's mind trick, Tanglefoot's message). [formFor] and [toForm]: for a boss with
+     * `forms_chosen_by = "quest"`, and only for one: which of his `[[forms]]` (by index) he should have as a hit finds
+     * him, and the quest's way of bringing another (BossForms.startChosen).
      */
     public fun start(
         script: ScriptContext,
@@ -66,6 +68,8 @@ public class QuestBossFight @Inject constructor(
         lastBlow: ((Npc, Hit) -> Boolean)? = null,
         givesUp: ((Npc, Hit) -> Boolean)? = null,
         refused: ((Npc, Player) -> Unit)? = null,
+        formFor: ((Npc) -> Int)? = null,
+        toForm: ((Npc, Int) -> Unit)? = null,
     ) {
         check(!started) { "a second boss needs a QuestBossFight of its own: $key" }
         started = true
@@ -102,7 +106,14 @@ public class QuestBossFight @Inject constructor(
         if (refused != null && spec.npc.hitByItems.isEmpty()) {
             throw BossSpecException("boss spec $key has no [[npc.hit_by_items]] to refuse a hit (refused)")
         }
-        if (spec.forms.isNotEmpty()) {
+        val chosen = spec.npc.formsChosenBy != null
+        if (chosen != (formFor != null) || chosen != (toForm != null)) {
+            throw BossSpecException("boss spec $key: forms_chosen_by and the quest's formFor and toForm need each other")
+        }
+        if (spec.forms.isNotEmpty() && formFor != null && toForm != null) {
+            if (onForm != null) throw BossSpecException("boss spec $key: the quest brings each form itself (toForm), so no onForm")
+            forms.startChosen(script, spec, formFor, toForm, onHit = onHit ?: { _, _ -> })
+        } else if (spec.forms.isNotEmpty()) {
             forms.start(script, spec, onForm = onForm ?: {}, onHit = onHit ?: { _, _ -> })
         } else {
             if (onForm != null) throw BossSpecException("boss spec $key has no [[forms]] to tell the quest about (onForm)")

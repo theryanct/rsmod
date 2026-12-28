@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.toolkit
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import org.rsmod.api.combat.commons.magic.MagicSpellChecks
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcHit
@@ -18,9 +19,10 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * A spec's `[[forms]]`: the boss goes round them, by time (`form_ticks`, on his npc timer), by damage
  * (`form_damage`) or both, and each is hurt only by the attacks it names. What counts is the form he has when the
- * attack is made, not when it lands. He keeps his hitpoints and stats.
+ * attack is made, not when it lands. He keeps his hitpoints and stats. With `forms_chosen_by` the quest picks the form
+ * instead ([startChosen]).
  */
-public class BossForms @Inject constructor(private val types: TypeListMap) {
+public class BossForms @Inject constructor(private val types: TypeListMap, private val random: GameRandom) {
     // transient: the damage dealt in the form he has; a boss lives for one fight.
     private val dealt = WeakHashMap<Npc, Int>()
 
@@ -78,6 +80,42 @@ public class BossForms @Inject constructor(private val types: TypeListMap) {
         for (name in spec.npc.names) {
             script.onModifyNpcHit(npcType(spec, name)) {
                 hit.damage = BossAttackRules.damage(spec.npc, hit.type, element(hit), hit.damage)
+                onHit(npc, hit)
+            }
+        }
+    }
+
+    /**
+     * `forms_chosen_by = "quest"`: each form is its own npc. On every hit on one, [formFor] says which form (its index in
+     * the spec) he should have now. Another one: the hit does 0 and [toForm] brings it (the quest spawns that npc).
+     * The same one: a `hit_heals_full` form takes 0, heals him full and says one of its lines; any other is hurt by its
+     * `hurt_by` only. [onHit]: the quest's own rule after it.
+     */
+    public fun startChosen(
+        script: ScriptContext,
+        spec: BossSpec,
+        formFor: (Npc) -> Int,
+        toForm: (Npc, Int) -> Unit,
+        onHit: (Npc, HitBuilder) -> Unit,
+    ) {
+        for ((index, form) in spec.forms.withIndex()) {
+            script.onModifyNpcHit(npcType(spec, form.npc)) {
+                val want = formFor(npc)
+                if (want !in spec.forms.indices) {
+                    throw BossSpecException("boss spec ${spec.key}: the quest chose form $want, but he has ${spec.forms.size}")
+                }
+                if (want != index) {
+                    hit.damage = 0
+                    toForm(npc, want)
+                    return@onModifyNpcHit
+                }
+                if (form.hitHealsFull) {
+                    hit.damage = 0
+                    npc.hitpoints = npc.type.hitpoints
+                    if (form.say.isNotEmpty()) npc.say(form.say[random.of(0, form.say.size - 1)])
+                } else if (!BossAttackRules.hurts(form, hit.type, element(hit))) {
+                    hit.damage = 0
+                }
                 onHit(npc, hit)
             }
         }

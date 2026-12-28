@@ -75,11 +75,18 @@ public data class SoloScale(val hpPercent: Int, val healPercent: Int, val damage
  */
 public data class TopDamageReward(val count: Int, val remains: String, val ticks: Int)
 
-/** `prayer_switch`: [inARow] hits of one style in a row and he protects it, saying one of [say] (none: he says nothing). */
-public data class SpecPrayerSwitch(val inARow: Int, val say: List<String>)
+/**
+ * `prayer_switch`: [inARow] hits of one style in a row and he protects it, saying the next of [say] in turn, or
+ * [sayByStyle]'s line for that style (`melee`, `ranged`, `magic`); neither: he says nothing.
+ */
+public data class SpecPrayerSwitch(val inARow: Int, val say: List<String>, val sayByStyle: Map<String, String> = emptyMap())
 
-/** [hurtBy]: the kinds of attack that hurt the boss while he shows [npc] (schema.toml has the names). */
-public data class SpecForm(val npc: String, val hurtBy: List<String>)
+/**
+ * [hurtBy]: the kinds of attack that hurt the boss while he shows [npc] (schema.toml has the names). [hitHealsFull]
+ * (`hit_heals_full`, only with `forms_chosen_by`): in this form every hit does 0 and heals him full, and he says one of
+ * [say] (none: nothing).
+ */
+public data class SpecForm(val npc: String, val hurtBy: List<String>, val hitHealsFull: Boolean = false, val say: List<String> = emptyList())
 
 /**
  * One row of `[[npc.hit_by_items]]`: a player's hit on him made with one of [objs] in [slot] does [percent] of its
@@ -108,6 +115,11 @@ public data class SpecNpc(
     val formTicks: Int? = null,
     /** Damage dealt in one of the [BossSpec.forms] that brings the next; null = not by damage. */
     val formDamage: Int? = null,
+    /**
+     * `forms_chosen_by = "quest"`: the [BossSpec.forms] don't go round; on each hit the quest says which he should have
+     * (QuestBossFight `formFor`) and brings it itself (`toForm`, each form its own npc). Null = they go round.
+     */
+    val formsChosenBy: String? = null,
     /** Hitpoints he gets back when the wrong kind of blow would kill him (BossLastBlow); null = any blow kills. */
     val lastBlowBackTo: Int? = null,
     /** He gives up when a blow leaves him with this many hitpoints or fewer (BossGivesUp); null = he fights to the death. */
@@ -401,6 +413,10 @@ public object BossSpecFiles {
             "angry_bear",
             "angry_giant_rat",
             "angry_goblin",
+            "sigmund",
+            "arzinian_avatar_strength",
+            "arzinian_avatar_ranging",
+            "arzinian_avatar_magic",
         )
 }
 
@@ -467,6 +483,7 @@ public object BossSpecLoader {
                     standsUntilMoved = npc["stands_until_moved"] == true,
                     formTicks = (npc["form_ticks"] as? Number)?.toInt(),
                     formDamage = (npc["form_damage"] as? Number)?.toInt(),
+                    formsChosenBy = npc["forms_chosen_by"] as? String,
                     lastBlowBackTo = (npc["last_blow_back_to"] as? Number)?.toInt(),
                     givesUpAt = (npc["gives_up_at"] as? Number)?.toInt(),
                     hurtBy = npc.strList("hurt_by"),
@@ -490,6 +507,13 @@ public object BossSpecLoader {
                             SpecPrayerSwitch(
                                 inARow = (t["in_a_row"] as? Number)?.toInt() ?: throw BossSpecException("[npc] prayer_switch needs in_a_row, a number"),
                                 say = (t["say"] as? List<*>).orEmpty().map { it as? String ?: throw BossSpecException("[npc] prayer_switch.say is text: $it") },
+                                sayByStyle =
+                                    t["say_by_style"]?.let { by ->
+                                        val m = by as? Map<*, *> ?: throw BossSpecException("[npc] prayer_switch.say_by_style is a table: $by")
+                                        m.entries.associate { (style, line) ->
+                                            style.toString() to (line as? String ?: throw BossSpecException("[npc] prayer_switch.say_by_style.$style is text: $line"))
+                                        }
+                                    }.orEmpty(),
                             )
                         },
                     hitByItems =
@@ -587,7 +611,15 @@ public object BossSpecLoader {
             estimates = data.table("estimates").filterValues { it != null }.mapValues { it.value!! },
             questBoss = quest,
             startsItself = data["starts_itself"] == true,
-            forms = data.tables("forms").map { SpecForm(npc = it.str("npc"), hurtBy = it.strList("hurt_by")) },
+            forms =
+                data.tables("forms").map {
+                    SpecForm(
+                        npc = it.str("npc"),
+                        hurtBy = it.strList("hurt_by"),
+                        hitHealsFull = it["hit_heals_full"] as? Boolean ?: false,
+                        say = it.strList("say"),
+                    )
+                },
             topDamageReward =
                 data.table("top_damage_reward").takeIf { it.isNotEmpty() }?.let {
                     TopDamageReward(count = it.int("count"), remains = it.str("remains"), ticks = it.int("ticks"))

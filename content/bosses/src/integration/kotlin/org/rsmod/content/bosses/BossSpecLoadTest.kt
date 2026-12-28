@@ -469,10 +469,17 @@ class BossSpecLoadTest {
         val read = BossSpecLoader.parseText("quest", good).npc.prayerSwitch
         check(read == SpecPrayerSwitch(4, listOf("Shield me!"))) { "prayer_switch isn't read: $read" }
         check(BossSpecLoader.parseText("quest", VOLLEY_BOSS).npc.prayerSwitch == null) { "without the key he prays against nothing" }
+        val byStyle = good.replace("in_a_row = 4, say = [\"Shield me!\"]", "in_a_row = 1, say_by_style = { melee = \"Not melee!\", magic = \"Not magic!\" }")
+        check(problems(byStyle) == "") { problems(byStyle) }
+        val readByStyle = BossSpecLoader.parseText("quest", byStyle).npc.prayerSwitch
+        check(readByStyle == SpecPrayerSwitch(1, emptyList(), mapOf("melee" to "Not melee!", "magic" to "Not magic!"))) { "say_by_style isn't read: $readByStyle" }
         val form = "[[forms]]\nnpc = \"x\"\nhurt_by = [\"melee\"]\n"
         val bad =
             mapOf(
-                good.replace("in_a_row = 4", "in_a_row = 1") to "in_a_row is a number from 2",
+                good.replace("in_a_row = 4", "in_a_row = 0") to "in_a_row is a number from 1",
+                good.replace("say = [\"Shield me!\"]", "say = [\"Shield me!\"], say_by_style = { melee = \"No!\" }") to "say or say_by_style, not both",
+                good.replace("say = [\"Shield me!\"]", "say_by_style = { stab = \"No!\" }") to "say_by_style.stab is not one of melee, ranged, magic",
+                good.replace("say = [\"Shield me!\"]", "say_by_style = { magic = \" \" }") to "say_by_style.magic is an empty line",
                 good.replace("\"Shield me!\"", "\" \"") to "say has an empty line",
                 good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "prayer_switch needs a quest_boss",
                 good.replace(key, key + "hurt_by = [\"melee\"]\n") to "can't go with hurt_by",

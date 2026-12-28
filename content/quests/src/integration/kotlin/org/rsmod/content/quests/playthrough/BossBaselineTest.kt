@@ -17,6 +17,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.bosses.wildbears.WildBearsScript
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.banked
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
@@ -82,6 +83,10 @@ class BossBaselineTest {
     @Test fun GameTestState.torag_fights_as_recorded() = recorded("barrows_torag")
 
     @Test fun GameTestState.verac_fights_as_recorded() = recorded("barrows_verac")
+
+    @Test fun GameTestState.callisto_fights_as_recorded() = recorded("callisto")
+
+    @Test fun GameTestState.artio_fights_as_recorded() = recorded("callisto_singles")
 
     /** The recorder itself: a few attacks of every boss, twice the same, and nothing it should see missing. */
     @Test
@@ -172,7 +177,9 @@ class BossBaselineTest {
 
     private fun GameTestState.fight(npc: String, form: String?, series: FightSeries): BossFightLog {
         var log: BossFightLog? = null
-        val scripts = CombatScripts.scripts + listOf(BossToolkitScript::class, BossSpecEngineScript::class, FightWorld::class)
+        val scripts =
+            CombatScripts.scripts + listOf(BossToolkitScript::class, BossSpecEngineScript::class, FightWorld::class) +
+                OWN_SCRIPTS[npc].orEmpty()
         val modules = StrictScripts.childModule(all = false, extra = CombatScripts.MODULES)
         runInjectedGameTest(Deps::class, modules, *scripts.toTypedArray()) {
             for (dx in -32..32 step 8) for (dz in -32..32 step 8) allocZoneCollision(FIELD.translate(dx, dz))
@@ -214,7 +221,12 @@ class BossBaselineTest {
             listOf(
                 "chaoselemental", "chaos_fanatic", "crazy_archaeologist", "cowboss", "vetion", "vetion_single",
                 "barrows_ahrim", "barrows_guthan", "barrows_karil", "barrows_torag", "barrows_verac",
+                "callisto", "callisto_singles",
             )
+
+        /** A boss whose attacks are his own script's, not the boss engine's: Callisto and Artio choose in WildBears. */
+        val OWN_SCRIPTS: Map<String, List<KClass<out PluginScript>>> =
+            mapOf("callisto" to listOf(WildBearsScript::class), "callisto_singles" to listOf(WildBearsScript::class))
 
         /** Bosses known to throw or shoot something the player sees. */
         val THROWERS = setOf("flambeed", "karamel", "culinaromancer", "agrith_na_na", "dessourt", "gelatinnoth_mother")

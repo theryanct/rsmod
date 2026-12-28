@@ -30,6 +30,7 @@ sight = { type = "int", source = "person" }
 stands_until_moved = { type = "bool", source = "person" }
 form_ticks = { type = "int", source = "person" }
 form_damage = { type = "int", source = "person" }
+forms_chosen_by = { type = "enum", source = "person", values = ["quest"] }
 last_blow_back_to = { type = "int", source = "person" }
 gives_up_at = { type = "int", source = "person" }
 hurt_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
@@ -42,7 +43,7 @@ undying = { type = "bool", source = "person" }
 flat_armour = { type = "int", source = "person" }
 hit_hook = { type = "string", source = "person" }
 hit_hook_raises = { type = "bool", source = "person" }
-prayer_switch = { type = "table", source = "wiki", keys = ["in_a_row", "say"] }
+prayer_switch = { type = "table", source = "wiki", keys = ["in_a_row", "say", "say_by_style"] }
 hit_by_items = { type = "tables", source = "person", section = "hit_by_items[]" }
 hit_otherwise_percent = { type = "int", source = "person" }
 
@@ -106,6 +107,8 @@ prayer_blocks = { type = "int", source = "wiki" }
 ["forms[]"]
 npc = { type = "npc", source = "person" }
 hurt_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
+hit_heals_full = { type = "bool", source = "wiki" }
+say = { type = "list", source = "wiki" }
 
 ["phases[]"]
 below_hp_percent = { type = "int", source = "person" }

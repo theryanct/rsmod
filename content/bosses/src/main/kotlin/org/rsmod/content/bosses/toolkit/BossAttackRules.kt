@@ -234,8 +234,13 @@ public object BossAttackRules {
         val switch = spec.npc.prayerSwitch ?: return emptyList()
         val problems = ArrayList<String>()
         if (!spec.questBoss) problems += "prayer_switch needs a quest_boss: the boss engine doesn't read it"
-        if (switch.inARow < 2) problems += "prayer_switch in_a_row is a number from 2"
+        if (switch.inARow < 1) problems += "prayer_switch in_a_row is a number from 1"
         if (switch.say.any { it.isBlank() }) problems += "prayer_switch say has an empty line"
+        if (switch.say.isNotEmpty() && switch.sayByStyle.isNotEmpty()) problems += "prayer_switch has say or say_by_style, not both"
+        for ((style, line) in switch.sayByStyle) {
+            if (style !in BossStreakPrayer.STYLES) problems += "prayer_switch say_by_style.$style is not one of ${BossStreakPrayer.STYLES.keys.joinToString()}"
+            if (line.isBlank()) problems += "prayer_switch say_by_style.$style is an empty line"
+        }
         val npc = spec.npc
         val other =
             listOfNotNull(
@@ -561,17 +566,34 @@ public object BossAttackRules {
         val ticks = spec.npc.formTicks
         val damage = spec.npc.formDamage
         val ring = spec.forms.map { it.npc }
+        val chosen = spec.npc.formsChosenBy != null
         if (ring.isEmpty()) {
             if (ticks != null || damage != null) problems += "form_ticks and form_damage need [[forms]]"
+            if (chosen) problems += "forms_chosen_by needs [[forms]]"
             return problems
         }
         if (!spec.questBoss) problems += "[[forms]] need a quest_boss: the boss engine doesn't read them"
         if (ring.distinct().size < 2) problems += "[[forms]] need at least two"
         if (ring.distinct() != ring) problems += "[[forms]] name an npc twice"
         if (ring.first() != spec.npc.main) problems += "the first of the [[forms]] has to be main"
-        if (ticks == null && damage == null) problems += "[[forms]] never change without form_ticks or form_damage"
+        if (chosen) {
+            if (ticks != null || damage != null) problems += "forms_chosen_by can't go with form_ticks or form_damage: the quest says which form"
+            // Each form is its own npc, which the quest spawns: the engine's attacks and hooks need them all.
+            if (spec.npc.spawnsAs.toSet() != ring.drop(1).toSet()) problems += "forms_chosen_by: spawns_as names the [[forms]] after main, and only them"
+        } else if (ticks == null && damage == null) {
+            problems += "[[forms]] never change without form_ticks or form_damage"
+        }
         if (listOfNotNull(ticks, damage).any { it < 1 }) problems += "form_ticks and form_damage are numbers from 1"
-        for (form in spec.forms.filter { it.hurtBy.isEmpty() }) problems += "form ${form.npc}: nothing hurts it (hurt_by)"
+        for (form in spec.forms) {
+            if (form.hitHealsFull) {
+                if (!chosen) problems += "form ${form.npc}: hit_heals_full needs forms_chosen_by"
+                if (form.hurtBy.isNotEmpty()) problems += "form ${form.npc}: hit_heals_full can't go with hurt_by: nothing hurts it"
+            } else if (form.hurtBy.isEmpty()) {
+                problems += "form ${form.npc}: nothing hurts it (hurt_by)"
+            }
+            if (form.say.isNotEmpty() && !form.hitHealsFull) problems += "form ${form.npc}: say needs hit_heals_full"
+            if (form.say.any { it.isBlank() }) problems += "form ${form.npc}: say has an empty line"
+        }
         if (spec.npc.variants.isNotEmpty()) problems += "variants can't go with [[forms]], which name them all"
         // Its orders come with the npc's timer, under the npc he is spawned as.
         if (spec.npc.fromAfar != null) problems += "from_afar can't go with [[forms]]"

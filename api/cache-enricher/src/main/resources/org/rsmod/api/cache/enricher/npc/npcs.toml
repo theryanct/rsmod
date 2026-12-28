@@ -5913,6 +5913,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing str
 attack_anim = 1840
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 5.0 # Wiki infobox xpbonus1 5.0 (Arzinian Avatar of Strength, Invincible)
 
 [[config]]
 npc = 'dwarf_rock_avatar_warrior_green'
@@ -5920,6 +5921,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing str
 attack_anim = 1840
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 2.5 # Wiki infobox xpbonus2 2.5 (Arzinian Avatar of Strength, Level 125)
 
 [[config]]
 npc = 'dwarf_rock_avatar_warrior_yellow'
@@ -5927,6 +5929,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing str
 attack_anim = 1840
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 0.0 # Wiki infobox xpbonus3 0.0 (Arzinian Avatar of Strength, Level 75)
 
 [[config]]
 npc = 'dwarf_rock_avatar_archer'
@@ -5934,6 +5937,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing ran
 attack_anim = 1843
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 5.0 # Wiki infobox xpbonus1 5.0 (Arzinian Avatar of Ranging, Invincible)
 
 [[config]]
 npc = 'dwarf_rock_avatar_archer_green'
@@ -5941,6 +5945,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing ran
 attack_anim = 1843
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 2.5 # Wiki infobox xpbonus2 2.5 (Arzinian Avatar of Ranging, Level 125)
 
 [[config]]
 npc = 'dwarf_rock_avatar_archer_yellow'
@@ -5948,6 +5953,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing ran
 attack_anim = 1843
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 0.0 # Wiki infobox xpbonus3 0.0 (Arzinian Avatar of Ranging, Level 75)
 
 [[config]]
 npc = 'dwarf_rock_avatar_mage'
@@ -5955,6 +5961,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing mag
 attack_anim = 1844
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 5.0 # Wiki infobox xpbonus1 5.0 (Arzinian Avatar of Magic, Invincible)
 
 [[config]]
 npc = 'dwarf_rock_avatar_mage_green'
@@ -5962,6 +5969,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing mag
 attack_anim = 1844
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 2.5 # Wiki infobox xpbonus2 2.5 (Arzinian Avatar of Magic, Level 125)
 
 [[config]]
 npc = 'dwarf_rock_avatar_mage_yellow'
@@ -5969,6 +5977,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing mag
 attack_anim = 1844
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 0.0 # Wiki infobox xpbonus3 0.0 (Arzinian Avatar of Magic, Level 75)
 
 [[config]]
 npc = 'dwarf_rock_actual_demon'
@@ -46353,6 +46362,9 @@ examine = 'A dedicated Guthixian. She stares back at you.'
 [[config]]
 npc = 'callisto_singles'
 examine = 'She looks mad that her forest has died.'
+# Callisto's (rsmod-backlog#1587): the cache gives her his stand and walk seqs (10011 npc_callisto_idle01, 10009 npc_callisto_walk01).
+attack_anim = 10012
+defend_anim = 10011
 
 [[config]]
 npc = 'vetion_single'
