@@ -367,7 +367,8 @@ constructor(
         }
 
         // Logs may have been picked up by someone else (or despawned) while we were lighting.
-        if (!objRepo.del(job.groundLogs, duration = Int.MAX_VALUE)) {
+        // The default respawn: a player's logs never come back, a map spawn returns at its own time.
+        if (!objRepo.del(job.groundLogs)) {
             resetAnim()
             return
         }
