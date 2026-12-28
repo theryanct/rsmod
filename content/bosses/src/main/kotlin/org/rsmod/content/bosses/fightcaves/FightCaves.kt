@@ -39,6 +39,7 @@ import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -49,6 +50,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -56,6 +58,7 @@ import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
@@ -122,6 +125,8 @@ constructor(
 
     /** Runs by player uid; the cave holds one at a time. */
     private val runs = HashMap<Int, Run>()
+
+    private val routes = RouteFinding(collision)
 
     private val typesByName: Map<String, UnpackedNpcType> by lazy {
         npcTypes.values.filter { it.internalName?.startsWith(NPC_PREFIX) == true }.associateBy { it.internalName!! }
@@ -334,7 +339,10 @@ constructor(
         run.healersCalled = true
         run.healedFull = false
         val type = typesByName.getValue(HEALER)
-        val held = run.healers.values.toSet()
+        // Only a living healer holds its point. A killed one stays in [Run.healers] until its death sequence ends
+        // (NpcKilledEvent comes after it, [killed]), and one that dies without a hero never leaves it: counted, Jad
+        // dropping below 150 again during their deaths would spend the full heal's return and bring none back.
+        val held = run.healers.filterKeys { alive(it) }.values.toSet()
         for (point in HEALER_POINTS) {
             if (point in held) continue
             val healer = Npc(type, walkable(point.anchor))
@@ -345,9 +353,23 @@ constructor(
         }
     }
 
-    /** "will move to heal them": to the free tile beside Jad nearest the healer. */
+    /**
+     * "will move to heal them": to the free tile beside Jad nearest the healer, along a route round the cave's rock. The
+     * route is our own choice (no source says how they get there): a straight walk stopped for good on the west wall's
+     * rock between the north-west and south-west points (Jad on one, the healer from the other). Only here, at their
+     * spawn and when they go back to him; a healer that fights the player follows them as any npc does.
+     */
     private fun approach(healer: Npc, jad: Npc) {
-        spotsAround(jad).minByOrNull { it.chebyshevDistance(healer.coords) }?.let(healer::walk)
+        val dest = spotsAround(jad).minByOrNull { it.chebyshevDistance(healer.coords) } ?: return
+        val from = healer.coords
+        val route = routes.findRoute(from.level, from.x, from.z, dest.x, dest.z)
+        val steps = if (route.success) route.waypoints.map { CoordGrid(it.x, it.z, from.level) } else emptyList()
+        if (steps.isEmpty()) {
+            healer.walk(dest)
+            return
+        }
+        healer.walk(steps.first())
+        for (step in steps.drop(1)) healer.routeDestination.add(step)
     }
 
     /** A healer the player hits stops healing Jad and fights the player (Wiki). */
@@ -366,13 +388,21 @@ constructor(
             }
         } else {
             if (!alive(target)) return
+            // Wiki "Yt-HurKot": "If the player is too far from the Yt-HurKot after attacking them, they will quickly
+            // lose aggression and re-target Jad". Its fight over (the game drops the player and sets its default mode,
+            // None), it goes back to him. How far is too far the page doesn't say: the game's own drop decides.
+            if (healer in run.distracted && healer.mode != NpcMode.OpPlayer2) {
+                run.distracted.remove(healer)
+                approach(healer, target)
+            }
             // Wiki "Yt-HurKot": "unable to restore Jad's health if they are more than 5 tiles away"; "They can still
             // heal if within the trigger range and in combat with the player". The 5 is to his nearest edge (he is
             // 5x5), not to his south-west tile.
             if (chebyshev(healer, target) <= HEAL_RANGE) {
                 heal(target, HURKOT_HEAL)
                 if (target.hitpoints >= target.baseHitpointsLvl) run.healedFull = true
-            } else if (healer !in run.distracted) {
+            } else if (healer !in run.distracted && healer.routeDestination.isEmpty()) {
+                // No longer on its way (arrived beside a Jad who moved, or its route ended short): a new route.
                 approach(healer, target)
             }
         }
@@ -562,6 +592,24 @@ internal object FightCaveLocs : LocReferences() {
 internal object FightCaveNpcs : NpcReferences() {
     val jad = find("tzhaar_fightcave_swarm_boss")
     val healer = find("tzhaar_fightcave_swarm_boss_cleric")
+}
+
+/**
+ * Yt-HurKot. An npc gives up on a target more than maxRange (7) + its reach from its spawn tile, and the healers spawn
+ * about 20 tiles from Jad: one the player hits beside him dropped them at once and walked home. [CAVE_RANGE] covers the
+ * whole cave (64 x 64 tiles), so the game's drop no longer comes from where it spawned (Araxxor's araxytes, the same).
+ * Its own mode is None, not Wander (Corp's dark core sets the same): a wandering healer turned back towards its point
+ * every few ticks; with None it stands still between its routes to Jad, and after a fight it waits for its heal tick.
+ */
+internal object FightCaveNpcEditor : NpcEditor() {
+    const val CAVE_RANGE: Int = 64
+
+    init {
+        edit(FightCaveNpcs.healer) {
+            maxRange = CAVE_RANGE
+            defaultMode = NpcMode.None
+        }
+    }
 }
 
 internal object FightCaveObjs : ObjReferences() {

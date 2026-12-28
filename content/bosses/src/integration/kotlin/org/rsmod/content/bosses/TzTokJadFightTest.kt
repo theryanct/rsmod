@@ -212,7 +212,10 @@ class TzTokJadFightTest {
         return jad
     }
 
-    /** Through the cave's entrance, as a player goes in (FightCavesTest's way); the cave's tiles are open floor. */
+    /**
+     * Through the cave's entrance, as a player goes in (FightCavesTest's way). The cave's own map is loaded, rock
+     * included: a test that places the player picks open floor with a clear line (probe run 52245782039).
+     */
     private fun GameTestScope.enterCave() {
         for (x in 2360..2440 step 8) for (z in 5048..5128 step 8) allocZoneCollision(CoordGrid(x, z, 0))
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(ENTRANCE.translate(dx, dz))
