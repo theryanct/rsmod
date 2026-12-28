@@ -219,6 +219,45 @@ class NezikchenedFightTest {
             }
         }
 
+    /** A logout while he speaks takes him away: nothing of his lands after it, and the totem brings him again. */
+    @Test
+    fun GameTestState.`who logs out while he speaks gets no more hits, and meets him again at the totem`() =
+        scene { hits ->
+            totem(progress = 0)
+            server("held") { assertTrue(it.isFrozen(), "he has already finished speaking") }
+            relogHere(restart = false)
+            var seen = 0
+            server("he is gone") {
+                assertEquals(0, FinaleSight.count(DEMON), "of him after the logout")
+                seen = hits.demon.size
+            }
+            prayer(40)
+            idle(14)
+            server("untouched") {
+                assertEquals(seen, hits.demon.size, "his hits after the logout: ${hits.demon}")
+                assertEquals(listOf(40, 99), listOf(it.stat(stats.prayer), it.hitpoints), "prayer and hitpoints, after the logout")
+            }
+            totem(progress = 0)
+            server("he speaks again") {
+                assertTrue(it.isFrozen(), "the player can walk away")
+                assertEquals(1, FinaleSight.count(DEMON), "of him")
+            }
+        }
+
+    /** Killed while he speaks before his own fight: that is his last defeat, and his drain never comes. */
+    @Test
+    fun GameTestState.`killed while he speaks before the last fight, he is slain and drains nothing`() =
+        scene { _ ->
+            totem(progress = 0)
+            server("he dies") { FinaleSight.hit(DEMON, it, checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }.hitpoints) }
+            idle(16)
+            expectState(LegendsQuest.DEMON_SLAIN)
+            server("gone, the prayer kept") {
+                assertEquals(0, FinaleSight.count(DEMON), "of him")
+                assertEquals(40, it.stat(stats.prayer), "prayer, his drain would take it to 6")
+            }
+        }
+
     /** Quest page: the last Fire Blast goes through Protect from Magic. His own page: "upwards of 20"; ours was at most 15. It leaves 1 (our choice). */
     @Test
     fun GameTestState.`his last bolt does up to 20, through Protect from Magic`() =

@@ -77,6 +77,13 @@ public class QuestBossFight @Inject constructor(
         this.spec = spec
         if (!spec.questBoss) throw BossSpecException("boss spec $key is not a quest_boss: the boss engine runs it")
         if (spec.startsItself != byItself) throw BossSpecException("boss spec $key: starts_itself, so no quest starts it")
+        // An after_attacks special holds him without a target; one who leaves gets no time after an attack (stays), so he
+        // could go in the middle of it, hurt or not (rsmod-backlog#1353). A scene (scene_ticks) is not refused: the quest
+        // starts it itself, as it spawns him with his whole time ahead (Nezikchened: 8 ticks of his 500).
+        val holds = spec.specials.filter { "after_attacks" in it.trigger }
+        if (leaves && holds.isNotEmpty()) {
+            throw BossSpecException("boss spec $key: leaves = true can't go with a special that holds him (${holds.joinToString { it.name }})")
+        }
         for ((name, action) in hooks) attacks.hook(name, action)
         attacks.check(spec)
         attacks.registerEffects(spec)

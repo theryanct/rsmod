@@ -1,0 +1,47 @@
+# Koschei the deathless, form 4 of 4. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests,
+# fremenniktrials/FtThorvald.kt: it spawns each form beside the player, the next on each death, for 1000 ticks.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki "Koschei the deathless": "His max hits are 3 in his first form, 5 in his second, and 7 in his third"; the fourth
+# "always hits for 1 Hitpoint, but at a rate of 1 hit every 0.6 seconds" (Trivia: "attack speed of 1"); the first three
+# attack every 4 ticks. "If you take too long fighting Koschei (10 minutes in the same phase), he will simply disappear":
+# FtThorvald starts every form with `leaves`, so he goes when his 1000 ticks are up, also while he attacks.
+# Ours: crush: the infobox says only "Melee", so his type stays crush as today; his punch (the anim his npc has today).
+# Not built: "always hits". His hit is rolled like any melee, as today (attack 255, so a miss is rare).
+# Left out (no number on the page): how long he may stand idle before he goes ("do not stay in a safespot for too
+# long"). The fourth form's scripted end and the reset after a recoil-only kill stay with the quest.
+key = "koschei_4"
+quest_boss = true
+display = "Koschei the deathless"
+wiki_page = "Koschei the deathless"
+
+[npc]
+main = "viking_enemy4"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 255
+attack = 255
+strength = 5
+defence = 255
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 1
+range = 1
+speed = 1
+anim = "human_unarmedpunch"

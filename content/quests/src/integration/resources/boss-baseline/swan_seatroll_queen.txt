@@ -1,0 +1,266 @@
+# swan_seatroll_queen: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
+  Magic: 206 (68.67%), damage in 96.12%, average 19.02, highest 37
+  Melee: 94 (31.33%), damage in 85.11%, average 6.48, highest 13
+  magic accuracy rolls: 204 landed, 2 missed
+  melee accuracy rolls: 87 landed, 7 missed
+  magic max hit: 37
+  melee max hit: 13
+  ticks between attacks: 4 (299)
+  anim: swan_queen_attack: 94
+  anim: swan_queen_spellcast: 206
+  boss healed: 12
+  effect on player: 163: 204
+  projectile: 162: 206
+near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
+  Magic: 88 (58.67%), damage in 81.82%, average 15.57, highest 37
+  Melee: 62 (41.33%), damage in 12.90%, average 0.95, highest 13
+  magic accuracy rolls: 76 landed, 12 missed
+  melee accuracy rolls: 8 landed, 54 missed
+  magic max hit: 37
+  melee max hit: 13
+  ticks between attacks: 4 (149)
+  anim: swan_queen_attack: 62
+  anim: swan_queen_spellcast: 88
+  boss healed: 6
+  effect on player: 163: 76
+  projectile: 162: 88
+near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
+  Magic: 37 (74.00%), damage in 0.00%, average 0.00, highest 0
+  Melee: 13 (26.00%), damage in 0.00%, average 0.00, highest 0
+  magic accuracy rolls: 36 landed, 1 missed
+  melee accuracy rolls: 13 landed, 0 missed
+  magic max hit: 37
+  melee max hit: 13
+  ticks between attacks: 4 (49)
+  anim: swan_queen_attack: 13
+  anim: swan_queen_spellcast: 37
+  boss healed: 2
+  effect on player: 163: 36
+  projectile: 162: 37
+away, no defence: 25 attacks in 110 ticks, 22.73 per 100 ticks
+  Magic: 25 (100.00%), damage in 92.00%, average 20.64, highest 36
+  magic accuracy rolls: 24 landed, 1 missed
+  magic max hit: 37
+  ticks between attacks: 4 (24)
+  anim: swan_queen_spellcast: 25
+  boss healed: 2
+  effect on player: 163: 24
+  projectile: 162: 25
+checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 1299 events
+  from event 0: 2e8cc1c35734e255
+  from event 200: dd42525c51d37086
+  from event 400: d2601fc29b829046
+  from event 600: 40c6e5843e773f17
+  from event 800: 9dc4e2d87c84dd24
+  from event 1000: 94eb76e0adadb09a
+  from event 1200: 1168b7d40ab00762
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 550 events
+  from event 0: 685cbef28c127df7
+  from event 200: 56f634b5e65c4932
+  from event 400: 7d8e3d2506226925
+checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 175 events
+  from event 0: a8c6667f93b9c2a2
+checksums of away, no defence: 25 attacks in 110 ticks, 22.73 per 100 ticks, 123 events
+  from event 0: 590f8dd5c9a997f0
+first events
+  1 boss hitpoints: 170 -> 171
+  4 anim swan_queen_spellcast delay 0
+  4 effect 163 on player delay 56 height 124 slot 0
+  4 hit Magic 37 delay 2
+  5 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  6 hitpoints: 99 -> 62
+  8 anim swan_queen_spellcast delay 0
+  8 effect 163 on player delay 56 height 124 slot 0
+  8 hit Magic 27 delay 2
+  9 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  10 hitpoints: 99 -> 72
+  12 anim swan_queen_spellcast delay 0
+  12 effect 163 on player delay 56 height 124 slot 0
+  12 hit Magic 30 delay 2
+  13 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  14 hitpoints: 99 -> 69
+  16 anim swan_queen_spellcast delay 0
+  16 effect 163 on player delay 56 height 124 slot 0
+  16 hit Magic 28 delay 2
+  17 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  18 hitpoints: 99 -> 71
+  20 anim swan_queen_attack delay 0
+  20 hit Melee 4 delay 1
+  21 hitpoints: 99 -> 95
+  24 anim swan_queen_attack delay 0
+  24 hit Melee 6 delay 1
+  25 hitpoints: 99 -> 93
+  28 anim swan_queen_attack delay 0
+  28 hit Melee 8 delay 1
+  29 hitpoints: 99 -> 91
+  32 anim swan_queen_spellcast delay 0
+  32 effect 163 on player delay 56 height 124 slot 0
+  32 hit Magic 14 delay 2
+  33 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  34 hitpoints: 99 -> 85
+  36 anim swan_queen_spellcast delay 0
+  36 effect 163 on player delay 56 height 124 slot 0
+  36 hit Magic 4 delay 2
+  37 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  38 hitpoints: 99 -> 95
+  40 anim swan_queen_spellcast delay 0
+  40 effect 163 on player delay 56 height 124 slot 0
+  40 hit Magic 1 delay 2
+  41 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  42 hitpoints: 99 -> 98
+  44 anim swan_queen_spellcast delay 0
+  44 effect 163 on player delay 56 height 124 slot 0
+  44 hit Magic 25 delay 2
+  45 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  46 hitpoints: 99 -> 74
+  48 anim swan_queen_spellcast delay 0
+  48 effect 163 on player delay 56 height 124 slot 0
+  48 hit Magic 36 delay 2
+  49 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  50 hitpoints: 99 -> 63
+  52 anim swan_queen_attack delay 0
+  52 hit Melee 9 delay 1
+  53 hitpoints: 99 -> 90
+  56 anim swan_queen_spellcast delay 0
+  56 effect 163 on player delay 56 height 124 slot 0
+  56 hit Magic 10 delay 2
+  57 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  58 hitpoints: 99 -> 89
+  60 anim swan_queen_spellcast delay 0
+  60 effect 163 on player delay 56 height 124 slot 0
+  60 hit Magic 33 delay 2
+  61 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  62 hitpoints: 99 -> 66
+  64 anim swan_queen_spellcast delay 0
+  64 effect 163 on player delay 56 height 124 slot 0
+  64 hit Magic 5 delay 2
+  65 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  66 hitpoints: 99 -> 94
+  68 anim swan_queen_spellcast delay 0
+  68 effect 163 on player delay 56 height 124 slot 0
+  68 hit Magic 17 delay 2
+  69 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  70 hitpoints: 99 -> 82
+  72 anim swan_queen_spellcast delay 0
+  72 effect 163 on player delay 56 height 124 slot 0
+  72 hit Magic 10 delay 2
+  73 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  74 hitpoints: 99 -> 89
+  76 anim swan_queen_spellcast delay 0
+  76 effect 163 on player delay 56 height 124 slot 0
+  76 hit Magic 9 delay 2
+  77 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  78 hitpoints: 99 -> 90
+  80 anim swan_queen_spellcast delay 0
+  80 effect 163 on player delay 56 height 124 slot 0
+  80 hit Magic 34 delay 2
+  81 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  82 hitpoints: 99 -> 65
+  84 anim swan_queen_spellcast delay 0
+  84 effect 163 on player delay 56 height 124 slot 0
+  84 hit Magic 25 delay 2
+  85 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  86 hitpoints: 99 -> 74
+  88 anim swan_queen_spellcast delay 0
+  88 effect 163 on player delay 56 height 124 slot 0
+  88 hit Magic 14 delay 2
+  89 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  90 hitpoints: 99 -> 85
+  92 anim swan_queen_attack delay 0
+  92 hit Melee 13 delay 1
+  93 hitpoints: 99 -> 86
+  96 anim swan_queen_spellcast delay 0
+  96 effect 163 on player delay 56 height 124 slot 0
+  96 hit Magic 23 delay 2
+  97 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  98 hitpoints: 99 -> 76
+  100 anim swan_queen_spellcast delay 0
+  100 effect 163 on player delay 56 height 124 slot 0
+  100 hit Magic 28 delay 2
+  101 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  102 boss hitpoints: 170 -> 171
+  102 hitpoints: 99 -> 71
+  104 anim swan_queen_spellcast delay 0
+  104 effect 163 on player delay 56 height 124 slot 0
+  104 hit Magic 29 delay 2
+  105 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  106 hitpoints: 99 -> 70
+  108 anim swan_queen_spellcast delay 0
+  108 effect 163 on player delay 56 height 124 slot 0
+  108 hit Magic 0 delay 2
+  109 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  112 anim swan_queen_attack delay 0
+  112 hit Melee 6 delay 1
+  113 hitpoints: 99 -> 93
+  116 anim swan_queen_spellcast delay 0
+  116 effect 163 on player delay 56 height 124 slot 0
+  116 hit Magic 22 delay 2
+  117 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  118 hitpoints: 99 -> 77
+  120 anim swan_queen_attack delay 0
+  120 hit Melee 3 delay 1
+  121 hitpoints: 99 -> 96
+  124 anim swan_queen_spellcast delay 0
+  124 effect 163 on player delay 56 height 124 slot 0
+  124 hit Magic 8 delay 2
+  125 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  126 hitpoints: 99 -> 91
+  128 anim swan_queen_attack delay 0
+  128 hit Melee 10 delay 1
+  129 hitpoints: 99 -> 89
+  132 anim swan_queen_spellcast delay 0
+  132 effect 163 on player delay 56 height 124 slot 0
+  132 hit Magic 6 delay 2
+  133 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  134 hitpoints: 99 -> 93
+  136 anim swan_queen_spellcast delay 0
+  136 effect 163 on player delay 56 height 124 slot 0
+  136 hit Magic 29 delay 2
+  137 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  138 hitpoints: 99 -> 70
+  140 anim swan_queen_attack delay 0
+  140 hit Melee 0 delay 1
+  144 anim swan_queen_spellcast delay 0
+  144 effect 163 on player delay 56 height 124 slot 0
+  144 hit Magic 32 delay 2
+  145 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  146 hitpoints: 99 -> 67
+  148 anim swan_queen_spellcast delay 0
+  148 effect 163 on player delay 56 height 124 slot 0
+  148 hit Magic 9 delay 2
+  149 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  150 hitpoints: 99 -> 90
+  152 anim swan_queen_attack delay 0
+  152 hit Melee 8 delay 1
+  153 hitpoints: 99 -> 91
+  156 anim swan_queen_spellcast delay 0
+  156 effect 163 on player delay 56 height 124 slot 0
+  156 hit Magic 10 delay 2
+  157 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  158 hitpoints: 99 -> 89
+  160 anim swan_queen_spellcast delay 0
+  160 effect 163 on player delay 56 height 124 slot 0
+  160 hit Magic 17 delay 2
+  161 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  162 hitpoints: 99 -> 82
+  164 anim swan_queen_spellcast delay 0
+  164 effect 163 on player delay 56 height 124 slot 0
+  164 hit Magic 30 delay 2
+  165 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  166 hitpoints: 99 -> 69
+  168 anim swan_queen_spellcast delay 0
+  168 effect 163 on player delay 56 height 124 slot 0
+  168 hit Magic 36 delay 2
+  169 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  170 hitpoints: 99 -> 63
+  172 anim swan_queen_attack delay 0
+  172 hit Melee 13 delay 1
+  173 hitpoints: 99 -> 86
+  176 anim swan_queen_spellcast delay 0
+  176 effect 163 on player delay 56 height 124 slot 0
+  176 hit Magic 1 delay 2
+  177 projectile MapProjAnimV2(id=162, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  178 hitpoints: 99 -> 98
+  180 anim swan_queen_spellcast delay 0
+  180 effect 163 on player delay 56 height 124 slot 0
