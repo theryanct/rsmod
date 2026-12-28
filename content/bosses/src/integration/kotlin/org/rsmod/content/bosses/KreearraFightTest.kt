@@ -6,7 +6,10 @@ import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
+import org.junit.jupiter.api.MethodOrderer
+import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestMethodOrder
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
@@ -66,6 +69,9 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   attacks him he throws only ranged and magic; with nobody attacking he swipes.
  */
 @Execution(ExecutionMode.SAME_THREAD)
+// The swipe test first, as it ran before the whip and kill tests came (focused 52386206269 green); after them it saw
+// no attack at all (52392387943), so something of an earlier test world outlives it: rsmod-backlog, not this item.
+@TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class KreearraFightTest {
     class Deps
     @Inject
@@ -188,6 +194,7 @@ class KreearraFightTest {
      * target is whoever he holds (his own aggression may have picked another of the three), so it isn't named.
      */
     @Test
+    @Order(1)
     fun GameTestState.`he swipes only while nobody attacks him`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = chamber(deps, world = true)

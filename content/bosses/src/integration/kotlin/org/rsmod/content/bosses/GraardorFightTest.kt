@@ -114,7 +114,8 @@ class GraardorFightTest {
         // Test players have "Noted combat drops" on (PlayerFeatures.NotedDrops, default on), so NpcDeath places the
         // noted form (focused 52386206269: cert_big_bones on his tile).
         ROOM_X.sumOf { x ->
-            ROOM_Z.count { z -> deps.objRepo.findAll(CoordGrid(x, z, SPAWN.level)).any { objTypes[it].internalName in BIG_BONES } }
+        // Noted drops stack: a second kill's noted bones join the first pile (focused 52392387943: kill 2 saw 1 pile, as before).
+            ROOM_Z.sumOf { z -> deps.objRepo.findAll(CoordGrid(x, z, SPAWN.level)).filter { objTypes[it].internalName in BIG_BONES }.sumOf { it.count } }
         }
 
     private fun boss(deps: Deps): Npc? = deps.npcs.firstOrNull { it.type.internalName == GRAARDOR && it.isVisible }

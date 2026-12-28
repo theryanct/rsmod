@@ -28,7 +28,9 @@ internal object GodWarsKills {
     ): String {
         check(boss.isVisible && boss.hitpoints == boss.baseHitpointsLvl) { "kill $kill: he starts with ${boss.hitpoints}/${boss.baseHitpointsLvl}" }
         val names = setOf(always, "cert_$always")
-        fun count(): Int = roomX.sumOf { x -> roomZ.count { z -> objRepo.findAll(CoordGrid(x, z, spawn.level)).any { objTypes[it].internalName in names } } }
+        // How many there are, not how many piles: noted drops stack, so a second kill's noted drop joins the first pile
+        // (focused 52392387943: kill 2 saw 1 pile, 1 before, for all four generals).
+        fun count(): Int = roomX.sumOf { x -> roomZ.sumOf { z -> objRepo.findAll(CoordGrid(x, z, spawn.level)).filter { objTypes[it].internalName in names }.sumOf { it.count } } }
         val before = count()
         var ticks = 0
         while (boss.isVisible && boss.hitpoints > 0) {
