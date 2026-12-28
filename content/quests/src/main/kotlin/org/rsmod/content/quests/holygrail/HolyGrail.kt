@@ -7,6 +7,7 @@ import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
@@ -25,7 +26,6 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
-import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -57,10 +57,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - A magic whistle blown between the Brimhaven pillars takes you to the withered Fisher Realm
  *   (back again from inside). The Black Knight Titan (spawned for you) only dies to a last blow with
  *   Excalibur (any other heals him); the Grail bell, rung by the castle's broken bricks, lets you in; 8 the Fisher King
- *   (both talks: the Grail, then his health) asks for his son. The Titan writes no state: Quest
- *   Helper keys 4 and 7 to one step and tells them apart by zone (past the bridge), no npc or loc
- *   in the cache changes on the `grail` varp, and the Wiki has you fight him again if you leave
- *   before the Fisher King's talks. So the kill is transient ([titansBeaten], one visit).
+ *   (both talks: the Grail, then his health) asks for his son. The cache has no state for the kill
+ *   (Quest Helper keys 4 and 7 to one step and tells them apart by zone), and the Wiki has you fight
+ *   him again if you leave before the Fisher King's talks. So the kill is kept for one visit in the
+ *   server varp hg_progress (saved: a relog inside keeps it), cleared on leaving the realm and on each
+ *   whistle in (rsmod-backlog#1081, Ryan 12-18).
  * - King Arthur's magic gold feather points to the sacks in Goblin Village; 9 Sir Percival takes
  *   a whistle home, and the realm is restored (whistles now go to its restored twin, 128 tiles
  *   west); the Holy grail (a ground item in the eastern tower) goes back to King Arthur: 10
@@ -93,10 +94,12 @@ constructor(
         )
     }
 
-    /** Players who beat the Titan on this visit to the Fisher Realm, by account (a relog is still the same visit). */
-    // transient: OSRS keeps no state for the kill (Wiki: leave before the Fisher King's talks and
-    // you fight him again); each whistle into the realm at PRIEST clears it.
-    private val titansBeaten = HashSet<Long>()
+    /** Beaten the Titan on this visit to the Fisher Realm (hg_progress, saved; a relog is still the same visit). */
+    private val Player.titanBeatenThisVisit: Boolean
+        get() = vars[HgVarps.progress] == TITAN_BEATEN
+
+    private fun Player.setTitanBeaten(beaten: Boolean) =
+        VarPlayerIntMapSetter.set(this, HgVarps.progress, if (beaten) TITAN_BEATEN else 0)
 
     override fun ScriptContext.startup() {
         JournalStages.register(HOLY_GRAIL) { journalStep(it) }
@@ -170,7 +173,7 @@ constructor(
                 when {
                     HgObjs.whistle !in player.inv && HgObjs.napkin !in player.inv -> 5
                     HgObjs.whistle !in player.inv -> 7
-                    inRealm && player.ownerKey in titansBeaten -> 13
+                    inRealm && player.titanBeatenThisVisit -> 13
                     inRealm -> 12
                     c.chebyshevDistance(PILLARS) <= PILLAR_RANGE -> 10
                     else -> 8
@@ -272,14 +275,18 @@ constructor(
 
     private suspend fun ProtectedAccess.blowWhistle() {
         when {
-            inRealm() -> telejump(BRIMHAVEN)
+            inRealm() -> {
+                // Leaving before the Fisher King's talks: the Titan guards the bridge again next time (Wiki).
+                if (state == PRIEST) player.setTitanBeaten(false)
+                telejump(BRIMHAVEN)
+            }
             player.coords.chebyshevDistance(PILLARS) <= PILLAR_RANGE && state >= PRIEST -> {
                 if (state >= PERCIVAL) {
                     telejumpNear(RESTORED_ARRIVAL)
                 } else {
                     telejump(DEAD_ARRIVAL)
                     // A new visit: the Titan guards the bridge again until the Fisher King's talks.
-                    if (state == PRIEST) titansBeaten.remove(player.ownerKey)
+                    if (state == PRIEST) player.setTitanBeaten(false)
                     summonTitan(player)
                 }
             }
@@ -300,16 +307,16 @@ constructor(
     }
 
     private fun summonTitan(player: Player) {
-        if (player.questState(HOLY_GRAIL) > PRIEST || player.ownerKey in titansBeaten) return
+        if (player.questState(HOLY_GRAIL) > PRIEST || player.titanBeatenThisVisit) return
         spawns.spawn(player, TITAN, HgNpcs.titan, TITAN_SPOT, TITAN_TICKS, onKilled = ::titanDown)
     }
 
     /** Past the Titan: beaten on this visit, or the Fisher King already talked to (8+). */
     private fun ProtectedAccess.titanBeaten(): Boolean =
-        state > PRIEST || player.ownerKey in titansBeaten
+        state > PRIEST || player.titanBeatenThisVisit
 
     private fun ProtectedAccess.fisherKingReady(): Boolean =
-        state in KING until COMPLETE || (state == PRIEST && player.ownerKey in titansBeaten)
+        state in KING until COMPLETE || (state == PRIEST && player.titanBeatenThisVisit)
 
     private suspend fun ProtectedAccess.talkTitan(npc: Npc) {
         if (titanBeaten()) {
@@ -339,7 +346,7 @@ constructor(
 
     private fun titanDown(player: Player) {
         player.mes("Well done! You have defeated the Black Knight Titan!")
-        if (player.questState(HOLY_GRAIL) == PRIEST) titansBeaten += player.ownerKey
+        if (player.questState(HOLY_GRAIL) == PRIEST) player.setTitanBeaten(true)
     }
 
     private suspend fun ProtectedAccess.ringBell() {
@@ -367,7 +374,7 @@ constructor(
                         "I seek the Holy Grail." to { grail = true },
                         "You don't look too well." to {
                             if (grail && state == PRIEST) {
-                                titansBeaten.remove(player.ownerKey)
+                                player.setTitanBeaten(false)
                                 setState(KING)
                             }
                         },
@@ -435,6 +442,8 @@ constructor(
         /** The Titan's spec, and his key among the player's spawns. */
         private const val TITAN = "black_knight_titan"
         private const val TITAN_TICKS = 1000
+        /** hg_progress while the Titan is beaten on this visit. */
+        private const val TITAN_BEATEN = 1
         private const val CANNOT_DEFEAT = "Puny mortal... You cannot defeat me..."
         private const val PILLAR_RANGE = 4
         private const val BELL_RANGE = 4
@@ -526,7 +535,7 @@ internal object HgObjs : ObjReferences() {
 internal object HgVarps : VarpReferences() {
     val quest = find("grail")
 
-    /** Server varp (65791): unused since the Titan's kill went transient (kept: the id stays). */
+    /** Server varp (65791): 1 while the Titan is beaten on this visit to the Fisher Realm (saved). */
     val progress = find("hg_progress")
 }
 
