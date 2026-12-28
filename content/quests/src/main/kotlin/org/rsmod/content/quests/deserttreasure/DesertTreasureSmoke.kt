@@ -170,13 +170,16 @@ constructor(
 
     private suspend fun ProtectedAccess.returnDiamond() {
         if (player.vars[DtSmokeVarBits.killed_fareed] == 0 || state >= COMPLETE) return
-        if (player.vars[DtSmokeVarBits.column_fire] == 1 || owns(DtSmokeObjs.diamond)) return
-        // A diamond dropped at the player's feet isn't counted by owns(), so a full inventory gets none: it comes
-        // back on the next entry with a free slot (rsmod-backlog#1280).
-        if (inv.freeSpace() == 0) return
-        invAdd(inv, DtSmokeObjs.diamond)
+        if (player.vars[DtSmokeVarBits.column_fire] == 1 || owns(DtSmokeObjs.diamond) || diamondOnFloor()) return
+        // Wiki Desert Treasure I: "If lost, it will reappear in the chamber on the ground when the player walks
+        // through the gate" (rsmod-backlog#1575), so a full inventory makes no difference.
+        objRepo.add(DtSmokeObjs.diamond, DIAMOND_FLOOR, DIAMOND_TICKS, receiver = player)
         startDialogue { mesbox("The Diamond of Smoke seems to have mystically found its way back here.") }
     }
+
+    /** A diamond already lying where [returnDiamond] puts it, for this player: no second one. */
+    private fun ProtectedAccess.diamondOnFloor(): Boolean =
+        objRepo.findAll(DIAMOND_FLOOR).any { it.type == DtSmokeObjs.diamond.id && it.isVisibleTo(player) }
 
     /* Fareed */
 
@@ -208,6 +211,8 @@ constructor(
         const val BURN_TICKS = 200
         private const val BURN_CHECK_TICKS = 5
         private const val DIAMOND_TICKS = 300
+        /** Authored (the Wiki says only "in the chamber on the ground"): the gate's south landing tile. */
+        private val DIAMOND_FLOOR = CoordGrid(GATE_X + 1, 9375, 0)
         /** Fareed's gate column (fd_fw_metalgateclosed_l/_r at 3305,9375-9376). */
         const val GATE_X = 3305
     }
