@@ -64,6 +64,15 @@ class FishingContestPlaythroughTest {
                 expectState(FishingContest.TROPHY)
                 expectCarrying("hemenster_fishing_trophy")
                 expectJournal("After winning the contest, make your way back to the dwarf")
+                // The trophy lost on the way (rsmod-backlog#1322): Bonzo has a spare.
+                server("the trophy is lost") { player ->
+                    val id = PlaythroughNames.obj("hemenster_fishing_trophy")
+                    for (slot in player.inv.indices) if (player.inv[slot]?.id == id) player.inv[slot] = null
+                }
+                expectNotCarrying("hemenster_fishing_trophy")
+                talk("bonzo", at = BONZO)
+                expectHeard("Is that all chump? Don't worry, I have a spare!")
+                expectCarrying("hemenster_fishing_trophy")
                 // 9: the trophy back to Vestri.
                 talk("tunnel_dwarf1", at = VESTRI)
                 expectComplete()

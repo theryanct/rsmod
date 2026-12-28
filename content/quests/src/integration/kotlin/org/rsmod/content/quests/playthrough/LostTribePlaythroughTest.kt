@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.playthrough
 
+import java.io.File
 import kotlin.reflect.KClass
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -50,6 +52,15 @@ class LostTribePlaythroughTest {
                 expectNotCarrying("lost_tribe_treaty")
             }
         )
+
+    /** The brooch's ground spawn is the Quest Helper tile, read from the quests objs.toml (rsmod-backlog#1318). */
+    @Test
+    fun `the lost tribe brooch spawns on the tunnel floor`() {
+        val file = File(WorldNpcSpawns.repoRoot, "content/quests/src/main/resources/org/rsmod/content/quests/objs.toml")
+        val spawn = Regex("obj = 'lost_tribe_brooch'\\s+coords = '([^']+)'")
+        val tiles = spawn.findAll(file.readText()).map { checkNotNull(WorldNpcSpawns.parse(it.groupValues[1])) }.toList()
+        assertEquals(listOf(BROOCH), tiles)
+    }
 
     /** Interruption: closing the Duke's silverware hand-in early keeps it; talking again signs. */
     @Test
@@ -140,7 +151,8 @@ class LostTribePlaythroughTest {
     /** Quick guide 3 to "Search the crate south of the ladder": the silverware in hand. */
     private fun PlaythroughBuilder.toSilverware() {
         toConvinced()
-        // The cellar: a pickaxe on the rubble reopens the tunnel and turns up the brooch.
+        // The cellar: a pickaxe on the rubble reopens the tunnel; the brooch lies on its floor (Quest Helper grabBrooch
+        // 3230,9610, rsmod-backlog#1318; quests objs.toml).
         give("bronze_pickaxe")
         useOnLoc(
             "bronze_pickaxe",
@@ -149,6 +161,19 @@ class LostTribePlaythroughTest {
             radius = 4,
         )
         expectState(LostTribe.TUNNEL)
+        expectNotCarrying("lost_tribe_brooch")
+        locOp("lost_tribe_cavewall_hole_walldecor", "Squeeze-through", near = HOLE_CELLAR_SIDE, radius = 0)
+        expectNear(TUNNEL_SIDE, radius = 1)
+        // Test worlds don't load map obj spawns (PlaythroughDsl pickUp), so this first pickUp PLACES the brooch on its
+        // spawn tile; `the lost tribe brooch spawns on the tunnel floor` checks the objs.toml row itself.
+        pickUp("lost_tribe_brooch", near = BROOCH, radius = 0)
+        expectCarrying("lost_tribe_brooch")
+        // Lost before the Duke saw it: the floor still has it (taking it leaves the spawn), nothing placed this time.
+        server("the brooch is lost") { player ->
+            val id = PlaythroughNames.obj("lost_tribe_brooch")
+            for (slot in player.inv.indices) if (player.inv[slot]?.id == id) player.inv[slot] = null
+        }
+        pickUp("lost_tribe_brooch", near = BROOCH, radius = 0, placeIfMissing = false)
         expectCarrying("lost_tribe_brooch")
         // Show the brooch to the Duke.
         talk("duke_of_lumbridge", options = listOf("I dug through the rubble..."))
@@ -233,6 +258,10 @@ class LostTribePlaythroughTest {
         val HOLE_CELLAR_SIDE = CoordGrid(3219, 9618, 0)
         /** LostTribe TUNNEL_SIDE: where the squeeze through the hole leaves the player. */
         val TUNNEL_SIDE = CoordGrid(3222, 9618, 0)
+
+        /** The brooch's floor spawn (Quest Helper grabBrooch). */
+
+        val BROOCH = CoordGrid(3230, 9610, 0)
         /** Wiki maps: Reldo's bookcase, Sigmund's chest (1st floor), the H.A.M. hideout crate. */
         val BOOKCASE = CoordGrid(3207, 3496, 0)
         val CHEST = CoordGrid(3209, 3217, 1)

@@ -362,16 +362,25 @@ class WritingsOnTheWallPlaythroughTest {
         expectCarrying("amulet_of_sight")
         relog()
         expectComplete()
+        // After the quest Hudson, in Shayzien Administration, sells another amulet of sight for 1,500
+        // coins (Wiki "Amulet of sight", Transcript:Sergeant Hudson; rsmod-backlog#797).
+        give("coins", AMULET_PRICE)
+        talk("wotw_hudson_postquest", at = HUDSON_POST_QUEST, options = listOf("Could I have another amulet?", "Yes"))
+        expectCarrying("amulet_of_sight", 2)
+        expectNotCarrying("coins")
     }
 
     private companion object {
         const val AGILITY = 22
         const val THIEVING = 20
+        const val AMULET_PRICE = 1500
         const val ODD = "Have you seen anything odd around here lately?"
 
         /** World / quest spawns (multinpc bases). */
         val BETTY_LANDS_END = coords("0_23_53_46_45")
         val HUDSON_LANDS_END = coords("0_23_53_44_44")
+        /** Wiki Post Quest map point 1521,3567 (Shayzien Administration). */
+        val HUDSON_POST_QUEST = coords("0_23_55_49_47")
         val LAN = coords("0_23_53_27_31")
         val HUGOR = coords("0_23_53_39_28")
         val BETTY_HOSIDIUS = coords("0_27_54_57_62")

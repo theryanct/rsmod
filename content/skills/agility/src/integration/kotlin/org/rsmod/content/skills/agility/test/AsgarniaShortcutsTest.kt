@@ -50,6 +50,27 @@ class AsgarniaShortcutsTest {
             assertEquals(BOTTOM.level, player.coords.level, "jumped up without the level")
         }
 
+    /**
+     * Backlog #1130: the Heroes' Guild crevice (agility.tsv gate varbit falador_diary_hard_complete)
+     * refuses without the hard Falador Diary, even at 99 Agility, and the player stays put. The loc
+     * is placed beside the row's side tile 2898,9902 so no walk is needed.
+     */
+    @Test
+    fun GameTestState.`heroes' guild crevice refuses without the hard falador diary`() =
+        runGameTest(Agility::class) {
+            player.stats[stats.agility] = 99
+            player.placeAt(CREVICE_SIDE)
+            val crevice =
+                placeMapLoc(
+                    CREVICE_SIDE.translateX(1),
+                    locTypes[AgilityLocs.byName.getValue("heroes_guild_shortcut_to_fountain")],
+                )
+            player.opLoc1(crevice)
+            advanceUntil({ DIARY_REFUSAL in messages() }, timeoutTicks = 6)
+            advance(4)
+            assertEquals(CREVICE_SIDE, player.coords, "squeezed through without the diary")
+        }
+
     private fun GameTestScope.messages(): List<String> =
         client.filterIsInstance<MessageGame>().map { it.message }
 
@@ -68,5 +89,9 @@ class AsgarniaShortcutsTest {
         val TOP = CoordGrid(2888, 9823, 1)
         val ROCKS = CoordGrid(2887, 9823, 0)
         const val REFUSAL = "You need an Agility level of 70 to use this shortcut."
+
+        /** agility.tsv heroes_guild_shortcut_to_fountain: side 2898,9902,0. */
+        val CREVICE_SIDE = CoordGrid(2898, 9902, 0)
+        const val DIARY_REFUSAL = "You need to complete the hard Falador Diary to use this shortcut."
     }
 }

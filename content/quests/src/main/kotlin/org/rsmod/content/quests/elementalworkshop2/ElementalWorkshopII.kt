@@ -168,9 +168,20 @@ constructor(
 
     private suspend fun ProtectedAccess.searchBookcase() {
         if (stage >= STARTED) {
-            if (!carries(Ew2Objs.beaten_book) && !player.isQuestComplete(ELEMENTAL_WORKSHOP_II)) {
-                invAddOrDrop(objRepo, Ew2Objs.beaten_book)
-                mes("You find an old-looking book.")
+            // An unread scroll lost: found again where it was (rsmod-backlog#1321; Wiki: unread, the machinery never
+            // offers its search). Inferred, the Wiki names no way back. Once read (hide_key) it isn't needed.
+            val scrollLost =
+                flag(Ew2VarBits.hide_key) == 0 && invTotal(inv, Ew2Objs.scroll) + invTotal(bank, Ew2Objs.scroll) == 0
+            val bookLost = !carries(Ew2Objs.beaten_book) && !player.isQuestComplete(ELEMENTAL_WORKSHOP_II)
+            if (bookLost || scrollLost) {
+                if (bookLost) {
+                    invAddOrDrop(objRepo, Ew2Objs.beaten_book)
+                    mes("You find an old-looking book.")
+                }
+                if (scrollLost) {
+                    invAddOrDrop(objRepo, Ew2Objs.scroll)
+                    mes("You find a slip of paper.") // Authored (not Wiki).
+                }
             } else {
                 // Authored line (not Wiki).
                 mes("You search the bookcase but find nothing else of interest.")

@@ -65,6 +65,31 @@ class RfdEvilDavePlaythroughTest {
             }
         )
 
+    /** rsmod-backlog#1274: a lost stew's doses (red at the limit of 3) don't refuse the next stew's first dose. */
+    @Test
+    fun GameTestState.`evil dave a new stew after a lost one takes its spice`() =
+        runPlaythrough(
+            playthrough(RFD_DAVE, RfdDave::class, RecipeForDisaster::class) {
+                setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                forceState(RfdDave.SPICES)
+                give("stew")
+                give("hundred_dave_spice_red_3")
+                useOnHeld("hundred_dave_spice_red_3", "stew")
+                useOnHeld("hundred_dave_spice_red_2", "hundred_dave_stew")
+                useOnHeld("hundred_dave_spice_red_1", "hundred_dave_stew")
+                expectVarbit("hundred_dave_red", 3)
+                server("the stew is lost") { player ->
+                    val id = PlaythroughNames.obj("hundred_dave_stew")
+                    for (slot in player.inv.indices) if (player.inv[slot]?.id == id) player.inv[slot] = null
+                }
+                give("stew")
+                give("hundred_dave_spice_red_1")
+                useOnHeld("hundred_dave_spice_red_1", "stew")
+                expectCarrying("hundred_dave_stew")
+                expectVarbit("hundred_dave_red", 1)
+            }
+        )
+
     internal companion object {
         /** The whole part, with its prerequisites done; also played by RfdFullPlaythroughTest. */
         fun PlaythroughBuilder.daveSteps(world: () -> GameTestScope) {

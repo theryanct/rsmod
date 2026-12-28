@@ -190,11 +190,16 @@ class TempleOfTheEyePlaythroughTest {
         expectState(TempleOfTheEye.AMULET)
         expectCarrying("tote_amulet")
         // The amulet on the Mage of Zamorak in Varrock's Chaos Temple.
+        // rsmod-backlog#1556: looking around tells nothing (stays 10); the chat closed a few pages after his
+        // request for the tea still saves 15, so the Tea Seller has the strong tea.
+        useOnNpc("tote_amulet", MAGE, at = VARROCK_MAGE, options = listOf("Nothing. I'm just looking around."))
+        expectState(TempleOfTheEye.AMULET)
         useOnNpc(
             "tote_amulet",
             MAGE,
             at = VARROCK_MAGE,
-            options = listOf("I need your help with an amulet.", "I'll be back soon."),
+            options = listOf("I need your help with an amulet."),
+            closeAt = CloseAt.AfterPages(20),
         )
         expectState(TempleOfTheEye.SHOWN)
         talk("tea_seller", at = TEA_SELLER, options = listOf(STRONG_TEA))

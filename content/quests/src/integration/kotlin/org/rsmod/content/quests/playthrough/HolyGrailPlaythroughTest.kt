@@ -83,11 +83,14 @@ class HolyGrailPlaythroughTest {
                 // The realm's unhappy peasant (Wiki transcript "Peasant").
                 talk("unhappy_peasant", at = coords("0_43_73_13_50"))
                 expectHeard("Woe is me! Our crops are all failing")
-                // 6: the Fisher King, inside the castle; both talks (Grail, health): 4 -> 8.
+                // 6: the Fisher King, inside the castle; both talks (Grail, health), in either order and across talks on
+                // one visit (rsmod-backlog#1084): his health first, then the Grail in a second talk: 4 -> 8.
+                talk("fisher_king", at = coords("1_43_73_11_15"), options = listOf("You don't look too well.")) // 2763,4687,1
+                expectState(HolyGrail.PRIEST)
                 talk(
                     "fisher_king",
-                    at = coords("1_43_73_11_15"), // 2763,4687,1
-                    options = listOf("I seek the Holy Grail.", "You don't look too well."),
+                    at = coords("1_43_73_11_15"),
+                    options = listOf("I seek the Holy Grail.", "Do you mind if I have a look around?"),
                 )
                 expectState(HolyGrail.KING)
                 // 7: King Arthur's magic golden feather.

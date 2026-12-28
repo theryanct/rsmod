@@ -126,8 +126,10 @@ class EnlightenedJourneyPlaythroughTest {
                         "Sandbags.",
                         "Silk.",
                         "Bowl.",
-                        "Fine thanks.",
                     ),
+                // Closed right after the last hand-in's "That's the last of it!" (rsmod-backlog#1559): the stage
+                // still moves to 80, so the basket frame takes the branches.
+                closeAt = CloseAt.AfterPages(3),
             )
             expectVarbit("zep_rdye", 1)
             expectVarbit("zep_ydye", 1)

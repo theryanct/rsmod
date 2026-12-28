@@ -68,6 +68,13 @@ internal object PackObjs : ObjReferences() {
                 "pack_jug_empty" to "jug_empty",
                 "pack_bucket" to "bucket_empty",
                 "pack_essencerune" to "blankrune_high",
+                // Wiki "Dusuri's Star Shop": the stardust packs hold the same 100.
+                "star_pack_softclay" to "softclay",
+                "star_pack_essence" to "blankrune_high",
+                // Cache desc: "A pack containing 100 sets of sandworms."
+                "piscarilius_pack_sandworms" to "piscarilius_sandworms",
+                // Cache: iop1=Open, desc "A pack containing 100 shark lures." (sold in currency_shops.tsv).
+                "shark_lure_pack" to "shark_lure",
             )
             .map { (pack, item) -> find(pack) to find(item) }
 }

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.shops.GenericShopsScript
+import org.rsmod.content.generic.shops.HarnessPacks
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive
@@ -66,11 +67,35 @@ class TempleKnightArmouryTest {
         )
     }
 
+    /** The harness packs Tiffy sells Unpack into their armour (cache iop1=Unpack; Wiki pack pages' components). */
+    @Test
+    fun GameTestState.`the harness packs unpack into their armour`() {
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, HarnessPacks::class) {
+                for ((pack, pieces) in HARNESSES) {
+                    give(pack)
+                    heldOp(pack, "Unpack", expectDialogue = false)
+                    expectNotCarrying(pack)
+                    for (piece in pieces) expectCarrying(piece)
+                }
+            }
+        )
+    }
+
     private fun GameTestState.objId(name: String): Int =
         cacheTypes.objs.values.first { it.internalName == name }.id
 
     private companion object {
         const val BUY = "Can I buy some armour?"
         val TIFFY = coords("0_46_52_53_45")
+
+        /** Initiate harness m, Proselyte harness m, Proselyte harness f (Wiki components). */
+        val HARNESSES =
+            listOf(
+                "basic_tk_pack_yellow" to listOf("basic_tk_helm", "basic_tk_body", "basic_tk_legs"),
+                "basic_tk_pack_orange" to listOf("basic_tk_rank2_helm", "basic_tk_rank2_body", "basic_tk_rank2_legs"),
+                "basic_tk_pack_female" to
+                    listOf("basic_tk_rank2_helm", "basic_tk_rank2_body", "basic_tk_rank2_plateskirt"),
+            )
     }
 }

@@ -70,6 +70,36 @@ class MoreStatBoostSpecialTest {
         }
     }
 
+    /**
+     * Backlog #1126: boosts from an already-boosted stat. Rampage's Strength boost doesn't stack on
+     * one already at base + 19 (it stays 118); Sanctuary takes Defence 105 to 107, not 113.
+     */
+    @Test
+    fun GameTestState.`boost specials don't stack on an already boosted stat`() {
+        boostFrom("dragon_battleaxe", stats.strength, current = 118, want = 118)
+        boostFrom("excalibur", stats.defence, current = 105, want = 107)
+    }
+
+    /** [weapon]'s special with every stat at base 99 and [stat] at [current]: [stat] ends at [want]. */
+    private fun GameTestState.boostFrom(weapon: String, stat: StatType, current: Int, want: Int) {
+        val state = this
+        runInjectedGameTest(Deps::class, Module, *SCRIPTS) { deps ->
+            for (s in listOf(stats.attack, stats.strength, stats.defence, stats.ranged, stats.magic)) {
+                player.setBaseLevel(s, 99)
+                player.setCurrentLevel(s, 99)
+            }
+            player.setCurrentLevel(stat, current)
+            val obj = state.cacheTypes.objs.values.first { it.internalName == weapon }
+            player.worn[Wearpos.RightHand.slot] = InvObj(obj)
+            val special = deps.specials[InvObj(obj)] as SpecialAttack.Instant
+            var activated = false
+            player.withProtectedAccess { activated = with(special.special) { activate() } }
+            advance(ticks = 1)
+            assertTrue(activated, "$weapon: activated")
+            assertEquals(want, player.stat(stat), "$weapon: ${stat.internalName} from $current")
+        }
+    }
+
     private object Module : AbstractModule() {
         override fun configure() {
             install(org.rsmod.api.specials.SpecialAttackModule())

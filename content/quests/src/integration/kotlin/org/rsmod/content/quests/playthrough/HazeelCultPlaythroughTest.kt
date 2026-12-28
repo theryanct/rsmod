@@ -50,6 +50,20 @@ class HazeelCultPlaythroughTest {
                 expectState(4)
                 expectVarbit("hazeelcult_found_armour", 1)
                 expectCarrying("carnillean_armour")
+                // Held, the chest is empty; lost, it has another set (rsmod-backlog#1323, Quest Helper).
+                locOp("hazeel_chest_closed", "Search", near = HIDEOUT, radius = 20, expectDialogue = false)
+                expectCarrying("carnillean_armour")
+                server("one set, not a second") { player ->
+                    val id = PlaythroughNames.obj("carnillean_armour")
+                    check(player.inv.count { it?.id == id } == 1) { "sets: " + player.inv.count { it?.id == id } }
+                }
+                server("the armour is lost") { player ->
+                    val id = PlaythroughNames.obj("carnillean_armour")
+                    for (slot in player.inv.indices) if (player.inv[slot]?.id == id) player.inv[slot] = null
+                }
+                expectNotCarrying("carnillean_armour")
+                locOp("hazeel_chest_closed", "Search", near = HIDEOUT, radius = 20)
+                expectCarrying("carnillean_armour")
                 // 6: the armour back to Ceril (5 coins; nobody believes Jones is a cultist).
                 talk("sir_ceril_carnillean", at = CERIL)
                 expectState(7)

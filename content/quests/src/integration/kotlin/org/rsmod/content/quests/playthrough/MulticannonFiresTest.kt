@@ -120,6 +120,13 @@ class MulticannonFiresTest {
     fun GameTestState.`the king black dragon destroys a cannon that fires at it`() = assertDestroys("king_dragon")
 
     /**
+     * rsmod-backlog#1448. Wiki (Thermonuclear smoke devil): "A dwarf multicannon cannot be used inside
+     * the boss room. If it is set up, the cannon will be destroyed."
+     */
+    @Test
+    fun GameTestState.`the thermonuclear smoke devil destroys a cannon that fires at him`() = assertDestroys("smoke_devil_boss")
+
+    /**
      * rsmod-backlog#1407 part 2. Wiki (Dwarf multicannon, Prohibited areas), each boss arena that has
      * its own message there: no cannon is set up at the boss's spawn, and the Wiki's message is sent.
      */

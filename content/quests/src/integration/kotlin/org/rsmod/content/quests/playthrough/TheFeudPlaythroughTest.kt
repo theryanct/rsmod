@@ -76,6 +76,24 @@ class TheFeudPlaythroughTest {
             }
         )
 
+    /**
+     * rsmod-backlog#1217: at state POISON without the poison, Ali the Hag gives another (Transcript:The_Feud,
+     * "Talking to Ali the Hag": "I lost the first batch." ... "I'll give you another batch this once.").
+     */
+    @Test
+    fun GameTestState.`the feud hag gives another poison when it is lost`() =
+        runPlaythrough(
+            playthrough(THE_FEUD, TheFeud::class) {
+                start()
+                forceState(POISON)
+                expectNotCarrying("poison_from_hag")
+                talk("feud_hag_multi", at = HAG)
+                expectHeard("I'll give you another batch this once.")
+                expectCarrying("poison_from_hag")
+                expectState(POISON)
+            }
+        )
+
     /** Requirement: Ali Morrisane won't hand out the quest below 30 Thieving; at 30 he does. */
     @Test
     fun GameTestState.`the feud requirements`() =

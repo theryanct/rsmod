@@ -938,11 +938,6 @@ coords = '0_50_53_5_24'
 npc = 'swordshop2'
 coords = '0_50_53_5_7'
 
-# Zaff
-[[spawn]]
-npc = 'surok_zaff'
-coords = '0_50_54_10_38'
-
 # Surok Magis
 [[spawn]]
 npc = 'surok_surok'

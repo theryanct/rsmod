@@ -142,6 +142,25 @@ class GolemPlaythroughTest {
         expectNotCarrying("golem_statuettekey")
         expectVarbit("golem_retrieved_statuette", 1)
         expectState(STATUETTE)
+        // Lost before the alcove (rsmod-backlog#1316, Wiki The Golem: the key on the empty cabinet
+        // gives a new one): the curator's key again, and the case gives another statuette.
+        server("the statuette is lost") { player ->
+            val slot = player.inv.indices.first { player.inv[it]?.id == PlaythroughNames.obj("golem_statuette") }
+            player.inv[slot] = null
+        }
+        expectNotCarrying("golem_statuette")
+        pinRandom(0)
+        npcOp("curator", "Pickpocket", at = CURATOR)
+        expectCarrying("golem_statuettekey")
+        useOnLoc(
+            "golem_statuettekey",
+            "vm_timeline_terracotta_statue",
+            near = MUSEUM_UPSTAIRS,
+            radius = 24,
+            expectDialogue = true,
+        )
+        expectCarrying("golem_statuette")
+        expectNotCarrying("golem_statuettekey")
         // Quick guide "The portal": back under Uzer, the statuette into the empty alcove.
         locOp("golem_insidestairs_top", "Climb-down", near = GOLEM, radius = 24)
         useOnLoc("golem_statuette", "golem_statuetted", near = ALCOVES, radius = 24)

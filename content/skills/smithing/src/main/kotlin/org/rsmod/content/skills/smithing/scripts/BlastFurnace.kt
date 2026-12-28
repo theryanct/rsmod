@@ -56,6 +56,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Contents and coffer are saved in custom varps (the cache's blast_furnace_* varps are not saved)
  * and mirrored to the cache varbits, which drive the HUD and the dispenser/coffer multilocs.
  * Not yet: manual pedal/pump/stoke without coffer, breakdowns, coal bag, perfect gold, lead/nickel.
+ *
+ * Logout (rsmod-backlog#821): the Wiki says only coal still on the conveyor belt is lost when the
+ * player logs out ("Logging out or disconnecting while only coal is upon the conveyor belt results in
+ * permanent loss of that coal"). Here nothing rides the belt: Put-ore-on puts the coal straight into
+ * the pot, where it stays across a logout, as coal that has reached the pot does in OSRS.
  */
 class BlastFurnace
 @Inject

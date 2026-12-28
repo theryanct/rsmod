@@ -28,6 +28,10 @@ internal object FiremakingObjs : ObjReferences() {
     val yew_logs = find("yew_logs")
     val magic_logs = find("magic_logs")
     val redwood_logs = find("redwood_logs")
+    val jatoba_logs = find("jatoba_logs")
+    val camphor_logs = find("camphor_logs")
+    val ironwood_logs = find("ironwood_logs")
+    val rosewood_logs = find("rosewood_logs")
 }
 
 /** Feeding and lighting retries: weak, so any walk or click stops them. */
