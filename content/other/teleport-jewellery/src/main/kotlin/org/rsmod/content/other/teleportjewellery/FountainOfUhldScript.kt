@@ -16,7 +16,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * noted; however, amulets of glory cannot be charged while noted"; the ring of wealth can't. Wiki "Amulet of glory",
  * Recharging: using one on the fountain "will charge all the amulets in the player's inventory to 4 charges"; Wiki
  * "Skills necklace" and "Combat bracelet": the Fountain of Uhld gives "four charges". Items already at 4 or more (the
- * Fountain of Rune's 5 and 6) and eternal glory are left as they are. The guild's basement is reached only after Dragon
+ * Fountain of Rune's 5 and 6) and eternal glory are left as they are. Our choice: one use charges every kind at once.
+ * The Wiki says "all" here only for amulets; for the Fountain of Rune it says "Charging a piece of jewellery will
+ * charge all applicable jewellery in the player's inventory, as well as those they have equipped, at once" (worn ones
+ * are not charged here). The guild's basement is reached only after Dragon
  * Slayer II (the fountain's Wiki requirement), so there is no quest check here. The message is authored: the Wiki gives
  * none.
  */
