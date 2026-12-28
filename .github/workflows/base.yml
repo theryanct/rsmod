@@ -212,7 +212,7 @@ jobs:
           EOF
           rc=0
           # shellcheck disable=SC2046
-          bash tools/ci/gradle_tests.sh -I "$gc/init.gradle" --continue --console=plain $(cat .data/ci/affected-tests.txt) 2>&1 | tee ingame.log || rc=$?
+          bash tools/ci/gradle_tests.sh --continue --console=plain $(cat .data/ci/affected-tests.txt) -I "$gc/init.gradle" 2>&1 | tee ingame.log || rc=$?
           python3 -I tools/ci/parts.py memory "$gc" affected || true
           exit $rc
       - name: In-game tests (the quests without the untouched slow sweeps, and each changed module's own)
