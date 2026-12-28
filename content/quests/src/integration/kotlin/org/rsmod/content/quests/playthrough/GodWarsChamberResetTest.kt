@@ -17,7 +17,7 @@ import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 
 /**
- * A general's chamber resets once its last player is out (specs/general_graardor.toml: `reset = ["on_leave"]`; Wiki
+ * A general's chamber resets once its last player is out (specs/general_graardor.toml: `reset = ["on_leave", "on_logout"]`; Wiki
  * "K'ril Tsutsaroth": "If all players leave, his health and stats will be reset."), entered by the big door
  * (GodWarsDungeon.generalDoor -> BossArenas.enter). Graardor's door, from the chamber's tiles in GodWarsDungeon.Chamber.
  */

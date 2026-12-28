@@ -129,7 +129,7 @@ spawn_mode = "world"
 # His three bodyguards (npc 3130-3132), world spawns in the chamber, back on their tiles and healed with him.
 guards = ["godwars_ancient_greater_demon", "godwars_ancient_lesser_demon", "godwars_ancient_black_demon"]
 safe_logout = [2925, 5333, 2]   # Outside the door.
-reset = ["on_leave"]
+reset = ["on_leave", "on_logout"]
 cannon = true
 
 [drops]

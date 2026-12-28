@@ -86,7 +86,7 @@ spawn_mode = "world"
 # His three sergeants (npc 2216-2218), world spawns in the chamber, back on their tiles and healed with him.
 guards = ["godwars_sergeant_goblin1", "godwars_sergeant_goblin2", "godwars_sergeant_goblin3"]
 safe_logout = [2862, 5354, 2]   # Outside the big door.
-reset = ["on_leave"]
+reset = ["on_leave", "on_logout"]
 cannon = true
 
 [drops]

@@ -127,7 +127,7 @@ spawn_mode = "world"
 # His three bodyguards (npc 3163-3165), world spawns at their Wiki pins, back on their tiles and healed with him.
 guards = ["godwars_armadyl_bodyguard_kilisa", "godwars_armadyl_bodyguard_skree", "godwars_armadyl_bodyguard_geerin"]
 safe_logout = [2839, 5294, 2]   # Outside the door.
-reset = ["on_leave"]
+reset = ["on_leave", "on_logout"]
 cannon = true
 
 [drops]

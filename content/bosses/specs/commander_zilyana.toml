@@ -87,7 +87,7 @@ spawn_mode = "world"
 # Her three bodyguards (npc 2206-2208), world spawns in the chamber, back on their tiles and healed with her.
 guards = ["godwars_saradomin_unicorn", "godwars_saradomin_lion", "godwars_saradomin_centaur"]
 safe_logout = [2909, 5265, 0]   # Outside the door.
-reset = ["on_leave"]
+reset = ["on_leave", "on_logout"]
 cannon = true
 
 [drops]
