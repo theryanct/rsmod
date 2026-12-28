@@ -7,8 +7,8 @@ near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
   anim: ghost_update_normal_attack: 300
   boss healed: 12
 near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
-  Melee: 150 (100.00%), damage in 10.67%, average 0.51, highest 9
-  melee accuracy rolls: 19 landed, 131 missed
+  Melee: 150 (100.00%), damage in 10.00%, average 0.48, highest 9
+  melee accuracy rolls: 18 landed, 132 missed
   melee max hit: 9
   ticks between attacks: 4 (149)
   anim: ghost_update_normal_attack: 150
@@ -29,9 +29,9 @@ checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 8
   from event 400: 0a96230d3ded59b7
   from event 600: cf3f6bcf0ece9eed
   from event 800: 6b952e468cdc16fd
-checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 322 events
-  from event 0: 08bfa64d955d5369
-  from event 200: 2b1d203a02c043c3
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 321 events
+  from event 0: 200eebd61c1a8588
+  from event 200: 6ad9345ec6710967
 checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 102 events
   from event 0: b0fb6646cd6c6b60
 checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
