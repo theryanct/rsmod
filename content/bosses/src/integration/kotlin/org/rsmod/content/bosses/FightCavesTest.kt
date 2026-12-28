@@ -99,6 +99,103 @@ class FightCavesTest {
             check(caveNpcs().isEmpty()) { "left behind: ${names(caveNpcs())}" }
         }
 
+    /*
+     * Jad's healers (Wiki "TzTok-Jad", "Yt-HurKot"; FightCavesScript.callHealers). Here no npc attacks: the tests deal
+     * every hit, and a frozen healer stays where it is put.
+     */
+
+    @Test
+    fun GameTestState.`below 150 hitpoints jad calls four healers at the four fixed points, at 150 none`() =
+        runGameTest(*SCRIPTS) {
+            val jad = jadWave()
+            hitJad(jad, jad.hitpoints - 150)
+            advance(3)
+            check(jad.hitpoints == 150 && healers().isEmpty()) { "at ${jad.hitpoints}: ${healers().map { it.coords }}" }
+            hitJad(jad, 1)
+            advanceUntil({ healers().size == 4 }, timeoutTicks = 3) { "at ${jad.hitpoints}: ${healers().size} healers" }
+            val found = healers()
+            check(found.size == 4) { "at ${jad.hitpoints}: ${found.size} healers" }
+            // Each beside its own point (the point's nearest walkable tile, then a few steps towards him).
+            val points = found.map { h -> HEALER_POINTS.minBy { it.chebyshevDistance(h.coords) } }
+            check(points.toSet() == HEALER_POINTS.toSet()) { "healers at ${found.map { it.coords }}" }
+            check(found.all { h -> HEALER_POINTS.minOf { it.chebyshevDistance(h.coords) } <= POINT_SLACK }) { "${found.map { it.coords }}" }
+        }
+
+    /** "a flat +5 (per NPC), running every 4 ticks", and none "if they are more than 5 tiles away": from his edge. */
+    @Test
+    fun GameTestState.`a healer heals jad 5 every 4 ticks from 5 tiles off his edge, and not from 6, on either side`() =
+        runGameTest(*SCRIPTS) {
+            val jad = jadWave()
+            hitJad(jad, jad.hitpoints - 149)
+            advance(3)
+            val (a, b) = keepTwo()
+            for ((five, six) in listOf(a to b, b to a)) {
+                hold(five, west(jad, 5))
+                hold(six, north(jad, 6))
+                check(healedIn8(jad) == 10) { "west 5 and north 6: one healer, +10 in 8 ticks" }
+                hold(five, north(jad, 5))
+                hold(six, west(jad, 6))
+                check(healedIn8(jad) == 10) { "north 5 and west 6: one healer, +10 in 8 ticks" }
+            }
+        }
+
+    /** "They can still heal if within the trigger range and in combat with the player." */
+    @Test
+    fun GameTestState.`a healer the player has hit still heals jad from within 5 tiles`() =
+        runGameTest(*SCRIPTS) {
+            val jad = jadWave()
+            hitJad(jad, jad.hitpoints - 149)
+            advance(3)
+            val (hit, other) = keepTwo()
+            npcRepo.del(other, Int.MAX_VALUE)
+            hit.queueHit(player, 1, HitType.Melee, 1)
+            advance(2)
+            hold(hit, west(jad, 3))
+            check(healedIn8(jad) == 10) { "a healer that was hit healed ${jad.hitpoints - 100} in 8 ticks" }
+        }
+
+    /**
+     * "the healers that have died will respawn once he is reduced to below 150 health again" after a heal to full: all
+     * four killed after it, four new ones; and each heal to full counts again.
+     */
+    @Test
+    fun GameTestState.`after a heal to full the dead healers come back when jad drops below 150 again, each time`() =
+        runGameTest(*SCRIPTS) {
+            val jad = jadWave()
+            hitJad(jad, jad.hitpoints - 149)
+            advance(3)
+            var before = healers().toSet()
+            repeat(2) { round ->
+                check(before.size == 4) { "round $round: ${before.size} healers" }
+                healToFull(jad, before.first())
+                killHealers(before)
+                hitJad(jad, jad.hitpoints - 148)
+                advance(3)
+                val now = healers().toSet()
+                check(now.size == 4 && now.none { it in before }) { "round $round: ${now.size} healers, ${now.count { it in before }} old" }
+                before = now
+            }
+        }
+
+    /** "If they are distracted before healing him to full health, they will not respawn when killed." */
+    @Test
+    fun GameTestState.`without a heal to full killed healers don't come back and lured ones stay as they are`() =
+        runGameTest(*SCRIPTS) {
+            val jad = jadWave()
+            hitJad(jad, jad.hitpoints - 149)
+            advance(3)
+            val all = healers()
+            val lured = all.take(2)
+            for (h in lured) h.queueHit(player, 1, HitType.Melee, 1)
+            killHealers(all.drop(2))
+            // Up again, though not to full, and down below 150 once more.
+            jad.hitpoints = 200
+            hitJad(jad, 60)
+            advance(3)
+            val now = healers().toSet()
+            check(now == lured.toSet()) { "${now.size} healers; the lured ones: ${lured.count { it in now }}" }
+        }
+
     @Test
     fun GameTestState.`dying is safe and pays the tokkul for the waves cleared`() =
         runGameTest(*SCRIPTS) {
@@ -193,6 +290,62 @@ class FightCavesTest {
             check(wave() == 5) { "wave ${wave()}" }
             check(player.count(obj("tzhaar_token")) == 0) { "paid out on a spared death" }
         }
+
+    /* Healers */
+
+    private fun GameTestScope.jadWave(): Npc {
+        enter()
+        setWave(63)
+        return awaitWave(63).single()
+    }
+
+    private fun GameTestScope.hitJad(jad: Npc, damage: Int) {
+        jad.queueHit(player, 1, HitType.Melee, damage)
+        advance(1)
+    }
+
+    private fun GameTestScope.healers(): List<Npc> =
+        caveNpcs().filter { it.type.internalName == HEALER && it.hitpoints > 0 }
+
+    /** Two healers kept; the other two taken away (not killed: no kill, nothing comes back for them). */
+    private fun GameTestScope.keepTwo(): Pair<Npc, Npc> {
+        val all = healers()
+        check(all.size == 4) { "${all.size} healers" }
+        for (h in all.drop(2)) npcRepo.del(h, Int.MAX_VALUE)
+        return all[0] to all[1]
+    }
+
+    /** [healer] put on [at] and held there. */
+    private fun hold(healer: Npc, at: CoordGrid) {
+        healer.abortRoute()
+        healer.coords = at
+        healer.frozenUntil = Int.MAX_VALUE
+    }
+
+    /** [d] tiles west of his west edge, by his middle row. */
+    private fun west(jad: Npc, d: Int): CoordGrid = jad.coords.translate(-d, jad.visType.size / 2)
+
+    /** [d] tiles north of his north edge, by his middle column. */
+    private fun north(jad: Npc, d: Int): CoordGrid = jad.coords.translate(jad.visType.size / 2, jad.visType.size - 1 + d)
+
+    /** What Jad gets back in 8 ticks from 100 hitpoints: two heals of each healer that heals him. */
+    private fun GameTestScope.healedIn8(jad: Npc): Int {
+        jad.hitpoints = 100
+        advance(8)
+        return jad.hitpoints - 100
+    }
+
+    /** [healer] held beside him heals him from 3 short of full to full. */
+    private fun GameTestScope.healToFull(jad: Npc, healer: Npc) {
+        hold(healer, west(jad, 1))
+        jad.hitpoints = jad.baseHitpointsLvl - 3
+        advanceUntil({ jad.hitpoints == jad.baseHitpointsLvl }, timeoutTicks = 10) { "not healed to full: ${jad.hitpoints}" }
+    }
+
+    private fun GameTestScope.killHealers(healers: Collection<Npc>) {
+        killAll(healers.toList())
+        advanceUntil({ healers().none { it in healers } }, timeoutTicks = 20) { "healers still alive" }
+    }
 
     private fun GameTestScope.kill() {
         player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
@@ -295,6 +448,14 @@ class FightCavesTest {
         val LUMBRIDGE = CoordGrid(50 * 64 + 21, 50 * 64 + 18, 0)
         /** Somewhere outside the cave (Varrock square). */
         val OUTSIDE_TEST = CoordGrid(3212, 3428, 0)
+
+        const val HEALER = "tzhaar_fightcave_swarm_boss_cleric"
+
+        /** The healers' points: SE, S, NW, SW (FightCavesScript's wave anchors). */
+        val HEALER_POINTS = listOf(CoordGrid(2419, 5071, 0), CoordGrid(2400, 5067, 0), CoordGrid(2379, 5106, 0), CoordGrid(2379, 5071, 0))
+
+        /** The point's walkable tile (up to 8 off) and at most 2 ticks of walking towards him. */
+        const val POINT_SLACK = 10
 
         /** No npc combat: the monsters stand still, the tests deal every hit. */
         val SCRIPTS: Array<KClass<out PluginScript>> =
