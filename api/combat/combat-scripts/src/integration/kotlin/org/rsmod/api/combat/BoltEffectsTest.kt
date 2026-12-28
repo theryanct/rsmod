@@ -24,6 +24,7 @@ import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.npc.freeze.isStunned
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.magicLvl
@@ -48,7 +49,8 @@ import org.rsmod.plugin.scripts.PluginScript
  *   an eightieth of the npc's ranged level in prayer as the hit lands (the pages "Opal bolts (e)", "Pearl bolts (e)",
  *   "Sapphire bolts (e)", "Stun (status)");
  * - against a player, topaz's drain acts on its own hit whichever of the two players the tick processes first (the
- *   review of 7938eac1c: a target processed after the shooter takes the hit a tick early).
+ *   review of 7938eac1c: a target processed after the shooter counts the new hit down in the shooter's tick, so it
+ *   lands a tick before the shot's delay; PlayerQueueProcessor).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BoltEffectsTest {
@@ -127,9 +129,8 @@ class BoltEffectsTest {
             val rolled = shoot(deps, npc, ONYX)
             check(rolled >= 8) { "rolled $rolled: too low to tell the roll's quarter from the dealt one's" }
             assertEquals(50, player.hitpoints, "no heal before the hit lands")
-            deps.bolts.queueShot(player, npc, obj(ONYX), rolled, clientDelay = 0, serverDelay = 1)
-            advance(ticks = 3)
-            assertEquals(0, npc.hitpoints, "the hit dealt the npc's last 4")
+            assertEquals(4, land(deps, npc, ONYX, rolled), "the hit dealt the npc's last 4")
+            assertEquals(0, npc.hitpoints)
             assertEquals(51, player.hitpoints, "a quarter of the 4 dealt (the roll's quarter would be ${rolled / 4})")
         }
 
@@ -152,6 +153,7 @@ class BoltEffectsTest {
             random.next = 0 // under 60 in 1000
             assertEquals(cowMax + 4, shoot(deps, cow, PEARL), "99 / 20 = 4")
             val giant = spawnNpc(SPOT.translate(0, 3), npcTypes.values.first { it.internalName == "firegiant" })
+            giant.baseHitpointsLvl = 2000
             giant.hitpoints = 500
             val giantMax = maxHit(deps, giant, PEARL)
             random.next = 0
@@ -165,8 +167,7 @@ class BoltEffectsTest {
             npc.hitpoints = 500
             repeat(3) {
                 random.next = 0 // the lowest roll: any effect would proc
-                shoot(deps, npc, JADE)
-                advance(ticks = 1)
+                land(deps, npc, JADE, shoot(deps, npc, JADE))
                 assertFalse(npc.isStunned(), "stunned by a jade bolt")
             }
         }
@@ -178,21 +179,19 @@ class BoltEffectsTest {
             player.setBaseLevel(stats.prayer, 99)
             player.setCurrentLevel(stats.prayer, 10)
             npc.hitpoints = 500
+            npc.baseRangedLvl = 160
             npc.rangedLvl = 160
             PlayerAccuracyOverrides.registerSureHit(OWNER) { _, _ -> true }
             random.next = 0 // under 250 in 1000: the effect
             val rolled = shoot(deps, npc, SAPPHIRE)
             assertEquals(10, player.prayerLvl, "nothing before the hit lands")
-            deps.bolts.queueShot(player, npc, obj(SAPPHIRE), rolled, clientDelay = 0, serverDelay = 1)
-            advance(ticks = 3)
+            assertEquals(rolled, land(deps, npc, SAPPHIRE, rolled), "the hit landed whole")
             assertEquals(12, player.prayerLvl, "160 / 10 / 8 = 2")
         }
 
     @Test
     fun GameTestState.`a topaz proc drains the target player's magic with its own hit when the target is processed after the shooter`() =
         runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps ->
-            // A hit queued between ticks is counted down in the next tick: as when the target is processed after the
-            // shooter, it lands a tick before the shot's delay.
             topazOnPlayer(deps, targetFirst = false)
         }
 
@@ -202,8 +201,11 @@ class BoltEffectsTest {
 
     /**
      * A topaz proc on a second player: Magic 99 -> 98 when this shot's hit lands, not before, and not again on the next
-     * (plain) shot's hit. [targetFirst]: the target's queues already counted this tick, as when the tick processes the
-     * target before the shooter (the new hit's first count is the next tick).
+     * (plain) shot's hit. The shot is made between ticks at map clock C, so the target's queues first count at C + 1:
+     * that is the order where the tick processed the target before the shooter, and the hit lands at C + delay. With
+     * [targetFirst] false the test does what PlayerQueueProcessor does to a target processed after the shooter in the
+     * shooter's own tick: each entry not yet counted at C counts down once (processedCycle = C), so the hit lands at
+     * C + delay - 1.
      */
     private fun GameTestScope.topazOnPlayer(deps: Deps, targetFirst: Boolean) {
         setUp(playerHp = 99)
@@ -215,9 +217,15 @@ class BoltEffectsTest {
         advance(ticks = 1)
         random.next = 0 // under 40 in 1000: the effect (rolled whether or not the shot hits)
         val shot = shootAt(deps, target, TOPAZ, serverDelay = 2)
-        if (targetFirst) {
+        if (!targetFirst) {
             val queues = checkNotNull(target.queueList.iterator()) { "the hit wasn't queued" }
-            while (queues.hasNext()) queues.next().processedCycle = target.currentMapClock
+            while (queues.hasNext()) {
+                val queue = queues.next()
+                if (queue.processedCycle != target.currentMapClock) {
+                    queue.processedCycle = target.currentMapClock
+                    queue.remainingCycles--
+                }
+            }
             queues.cleanUp()
         }
         var landedAt = -1
@@ -260,7 +268,24 @@ class BoltEffectsTest {
         player.setBaseLevel(stats.ranged, 99)
         player.setCurrentLevel(stats.ranged, 99)
         advance(ticks = 1)
-        return spawnNpc(SPOT, npcTypes.values.first { it.internalName == npcName })
+        val npc = spawnNpc(SPOT, npcTypes.values.first { it.internalName == npcName })
+        // Every case's hitpoints stay at or under this base: the headbar is drawn from hitpoints over the base, and a
+        // fill over 255 throws before the hit's events go out.
+        npc.baseHitpointsLvl = 2000
+        return npc
+    }
+
+    /** Queues [damage] as the shot's hit and lets it land: the damage its landing dealt (it fails if it never landed). */
+    private fun GameTestScope.land(deps: Deps, npc: Npc, bolt: String, damage: Int): Int {
+        val shot = deps.bolts.queueShot(player, npc, obj(bolt), damage, clientDelay = 0, serverDelay = 1)
+        var dealt = -1
+        // Its own Hit, or the processor's copy cut to the npc's last hitpoints (only the damage changed).
+        eventBus.subscribeUnbound(NpcHitEvents.AnyImpact::class.java) {
+            if (hit === shot || hit == shot.copy(hitmark = shot.hitmark.copy(damage = hit.damage))) dealt = hit.damage
+        }
+        advance(ticks = 3)
+        check(dealt >= 0) { "the shot's hit never landed" }
+        return dealt
     }
 
     private fun GameTestScope.shoot(deps: Deps, npc: Npc, bolt: String): Int = shootAny(deps, npc, bolt, serverDelay = 1)

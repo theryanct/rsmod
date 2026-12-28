@@ -7,6 +7,7 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -23,6 +24,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.player.poison.POISON_HIT_INTERVAL
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
@@ -57,7 +59,7 @@ class EmeraldBoltPoisonTest {
         runInjectedGameTest(Deps::class, EmeraldModule, *SCRIPTS) { deps ->
             val npc = setUp("man")
             random.next = 0 // under 550 in 1000: the effect
-            land(deps, npc, shoot(deps, npc))
+            assertTrue(land(deps, npc, shoot(deps, npc)) > 0, "the hit landed and dealt damage")
             assertEquals(BoltEffectRules.EMERALD_POISON * 5, WeaponPoison.severityOf(npc), "poisoned at 5 (severity 25)")
         }
 
@@ -72,15 +74,21 @@ class EmeraldBoltPoisonTest {
             }
             player.worn[Wearpos.RightHand.slot] = InvObj(obj("xbows_crossbow_runite"))
             player.worn[Wearpos.Quiver.slot] = InvObj(obj(EMERALD), count = 500)
-            advance(ticks = 1)
+            // As WeaponPoisonTest: an attack at clock 1 is refused (isInPvpCombat, 0 + 8 >= clock).
+            advance(ticks = 10)
             val npc = spawnNpc(SPOT, npcTypes.values.first { it.internalName == "man" })
             npc.infoProtocol = ObservedNpcInfo
             npc.baseHitpointsLvl = 1000
             npc.hitpoints = 1000
             // Every shot hits; each hit has the 55% roll (no pinned random).
             PlayerAccuracyOverrides.registerSureHit(OWNER) { _, _ -> true }
+            var damaging = 0
+            eventBus.subscribeUnbound(NpcHitEvents.AnyImpact::class.java) { if (hit.damage > 0) damaging++ }
             player.opNpc2(npc)
-            advanceUntil({ WeaponPoison.severityOf(npc) != null }, timeoutTicks = 100) { "never poisoned in 100 ticks" }
+            advanceUntil({ WeaponPoison.severityOf(npc) != null }, timeoutTicks = 100) {
+                "never poisoned in 100 ticks ($damaging damaging hits landed)"
+            }
+            check(damaging > 0) { "poisoned with no hit landed" }
             // Weapon poison can't start at 25 on a ranged hit (its ranged starts are 16 at most): this is the emerald's.
             assertEquals(BoltEffectRules.EMERALD_POISON * 5, WeaponPoison.severityOf(npc))
         }
@@ -90,7 +98,7 @@ class EmeraldBoltPoisonTest {
         runInjectedGameTest(Deps::class, EmeraldModule, *SCRIPTS) { deps ->
             val npc = setUp("man")
             random.next = 999 // over 550 in 1000
-            land(deps, npc, shoot(deps, npc))
+            assertTrue(land(deps, npc, shoot(deps, npc)) > 0, "the hit landed and dealt damage")
             assertNull(WeaponPoison.severityOf(npc))
         }
 
@@ -100,7 +108,7 @@ class EmeraldBoltPoisonTest {
             val npc = setUp("man")
             random.next = 0
             shoot(deps, npc)
-            land(deps, npc, damage = 0) // as a shield or an immunity cut the hit to 0
+            assertEquals(0, land(deps, npc, damage = 0), "the hit landed, dealing 0") // as a shield or an immunity cut it
             assertNull(WeaponPoison.severityOf(npc), "poisoned by a hit that dealt 0")
         }
 
@@ -108,8 +116,10 @@ class EmeraldBoltPoisonTest {
     fun GameTestState.`a poison-immune npc isn't poisoned by an emerald proc`() =
         runInjectedGameTest(Deps::class, EmeraldModule, *SCRIPTS) { deps ->
             val corp = setUp("corp_beast")
+            // The max hit: the Corporeal Beast's cut can't take a low roll to 0, so the hit surely deals damage.
+            PlayerAccuracyOverrides.registerMaxHit(OWNER) { _, _, _, _ -> true }
             random.next = 0
-            land(deps, corp, shoot(deps, corp))
+            assertTrue(land(deps, corp, shoot(deps, corp)) > 0, "the hit landed and dealt damage")
             assertNull(WeaponPoison.severityOf(corp))
         }
 
@@ -130,6 +140,9 @@ class EmeraldBoltPoisonTest {
         }
         advance(ticks = 1)
         val npc = spawnNpc(SPOT, npcTypes.values.first { it.internalName == npcName })
+        // The base too: the headbar is drawn from hitpoints over the base, and a fill over 255 throws before the
+        // hit's events go out.
+        npc.baseHitpointsLvl = 1000
         npc.hitpoints = 1000
         // A sure hit: the emerald rolls only on a successful one.
         PlayerAccuracyOverrides.registerSureHit(OWNER) { _, _ -> true }
@@ -141,9 +154,14 @@ class EmeraldBoltPoisonTest {
         return deps.bolts.rollDamage(player, npc, attack, obj(EMERALD), clientDelay = 0, serverDelay = 1)
     }
 
-    private fun GameTestScope.land(deps: Deps, npc: Npc, damage: Int) {
-        deps.bolts.queueShot(player, npc, obj(EMERALD), damage, clientDelay = 0, serverDelay = 1)
+    /** Queues the shot and lets it land: the damage its landing dealt (it fails if no hit landed). */
+    private fun GameTestScope.land(deps: Deps, npc: Npc, damage: Int): Int {
+        val shot = deps.bolts.queueShot(player, npc, obj(EMERALD), damage, clientDelay = 0, serverDelay = 1)
+        var dealt = -1
+        eventBus.subscribeUnbound(NpcHitEvents.AnyImpact::class.java) { if (hit === shot) dealt = hit.damage }
         advance(ticks = 3)
+        check(dealt >= 0) { "the shot's hit never landed" }
+        return dealt
     }
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = objTypes.values.first { it.internalName == name }
