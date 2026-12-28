@@ -24,6 +24,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.mapMultiway
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.specials.SpecialAttackMap
@@ -90,6 +91,26 @@ class SweepingMeleeSpecialTest {
             assertEquals(1, counted[npc] ?: 0, "target")
             assertEquals(1, counted[beside] ?: 0, "npc within 1 square")
             assertEquals(0, counted[far] ?: 0, "npc 3 squares away")
+        }
+    }
+
+    /** NpcOwners: an adjacent npc another player owns (the Warriors' Guild armour) is not an extra target. */
+    @Test
+    fun GameTestState.`powerstab skips an adjacent npc someone else owns`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            deps.index.registerAll(ZoneKey.from(MULTI), listOf(areas.multiway.id.toShort()).iterator())
+            val npc = setUp(state, "dragon_2h_sword", MULTI, npcType(state, "man"))
+            val owned = spawnBystander(state, player.coords.translate(1, 0))
+            val other = registerPlayer(player.coords.translate(4, 4))
+            NpcOwners.claim(owned, other, "Not yours.")
+            try {
+                val counted = countHits { fireSpecial(state, npc, "dragon_2h_sword", 600) }
+                assertEquals(1, counted[npc] ?: 0, "target")
+                assertEquals(0, counted[owned] ?: 0, "someone else's npc within 1 square")
+            } finally {
+                NpcOwners.release(owned)
+            }
         }
     }
 

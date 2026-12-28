@@ -19,6 +19,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.specials.SpecialAttack
 import org.rsmod.api.specials.SpecialAttackMap
@@ -102,6 +103,36 @@ class GraniteMaulSpecialTest {
             var activated = true
             player.withProtectedAccess { activated = with(special.special) { activate() } }
             assertFalse(activated, "no target: not activated")
+        }
+    }
+
+    /**
+     * NpcOwners: the attack op is set before the attack's canAttack refuses, so the instant spec
+     * must check the claim itself. Someone else's npc is no target (the owner's is).
+     */
+    @Test
+    fun GameTestState.`quick smash does not hit an npc someone else owns`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val npc = setUp(state, "granite_maul")
+            val other = registerPlayer(SPOT.translate(4, 4))
+            // The player's own claim first: the fight starts and the attack op stays.
+            NpcOwners.claim(npc, player, "Not yours.")
+            try {
+                val maul = state.cacheTypes.objs.values.first { it.internalName == "granite_maul" }
+                val special = deps.specials[InvObj(maul)] as SpecialAttack.Instant
+                player.opNpc2(npc)
+                advanceUntil({ player.actionDelay > player.currentMapClock }, timeoutTicks = 12) { "no attack" }
+                assertTrue(GraniteMaulSpecialAttack.attackTarget(player) === npc, "the owner's own npc is no target")
+                // The same attack op, the npc now someone else's.
+                NpcOwners.claim(npc, other, "Not yours.")
+                assertTrue(GraniteMaulSpecialAttack.attackTarget(player) == null, "someone else's npc is a target")
+                var activated = true
+                player.withProtectedAccess { activated = with(special.special) { activate() } }
+                assertFalse(activated, "someone else's npc: not activated")
+            } finally {
+                NpcOwners.release(npc)
+            }
         }
     }
 

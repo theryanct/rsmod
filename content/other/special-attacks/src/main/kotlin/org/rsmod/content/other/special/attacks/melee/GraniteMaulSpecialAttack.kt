@@ -10,6 +10,7 @@ import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.isValidTarget
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
@@ -76,7 +77,13 @@ constructor(
         fun attackTarget(player: Player): PathingEntity? =
             when (val interaction = player.interaction) {
                 is InteractionNpcOp ->
-                    interaction.target.takeIf { interaction.op == InteractionOp.Op2 && it.isValidTarget() }
+                    interaction.target.takeIf {
+                        // The op is set before the attack's canAttack: someone else's claimed npc
+                        // (NpcOwners) is not a target for the instant spec.
+                        interaction.op == InteractionOp.Op2 &&
+                            it.isValidTarget() &&
+                            NpcOwners.mayAttack(it, player)
+                    }
                 is InteractionPlayerOp ->
                     interaction.target.takeIf { interaction.op == InteractionOp.Op2 && it.isValidTarget() }
                 else -> null

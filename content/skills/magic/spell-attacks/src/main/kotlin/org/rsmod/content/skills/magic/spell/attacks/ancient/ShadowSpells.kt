@@ -10,6 +10,7 @@ import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.synths
 import org.rsmod.api.npc.isValidTarget
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.slayerLvl
 import org.rsmod.api.player.stat.stat
@@ -184,6 +185,8 @@ class ShadowSpells @Inject constructor(private val eventBus: EventBus, private v
         /** As a normal attack: a valid target with an Attack op that the caster's Slayer level can wound. */
         private fun ProtectedAccess.attackable(npc: Npc): Boolean {
             if (!npc.isValidTarget()) return false
+            // Someone else's player-made foe (NpcOwners): not hit as an extra target either.
+            if (!NpcOwners.mayAttack(npc, player)) return false
             val seen = npcVisType(npc)
             if (!seen.hasOp(InteractionOp.Op2)) return false
             val slayer = maxOf(npc.visType.param(params.slayer_levelrequire), seen.param(params.slayer_levelrequire))
