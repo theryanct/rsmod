@@ -4,7 +4,9 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -40,7 +42,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - "Search for traps" / "Pick-lock" (Thieving level) loots the chest: the Wiki loot (always
  *   lines plus one weighted roll) and xp; the chest is then empty for its Wiki respawn time.
  * - "Open" on a trapped chest springs the trap instead (damage scales with Hitpoints).
- * Not included: Rogues' Castle diary loot versions, the Ardougne Castle trap teleport to
+ * - The Rogues' Castle chest's loot follows the Wilderness Diary ([rogueLoot], rsmod-backlog#580).
+ * Not included: the Ardougne Castle trap teleport to
  * Witchaven, lockpick requirements.
  */
 class ThievingChests
@@ -92,7 +95,8 @@ constructor(
             mes("The chest is empty.")
             return
         }
-        if (inv.freeSpace() < slotsNeeded(chest.loot)) {
+        val table = lootFor(chest)
+        if (table.isNotEmpty() && inv.freeSpace() < slotsNeeded(table)) {
             mes("You don't have enough inventory space.")
             return
         }
@@ -101,7 +105,7 @@ constructor(
         delay(2)
         mes("You find a trap on the chest and disable it.")
         cooldowns[loc.coords] = mapClock + chest.respawnTicks
-        giveLoot(chest.loot)
+        giveLoot(table)
         statAdvance(stats.thieving, chest.xp * xpMods.get(player, stats.thieving))
         mes("You steal from the chest.")
         // Ardougne Hard: "Steal from a chest in Ardougne Castle." (trapchest5, the castle's first floor).
@@ -115,9 +119,27 @@ constructor(
             diaries.complete(player, DiaryTask.KandarinHemensterChest)
         }
         // Wilderness Elite: "Steal from the Rogues' chest."
-        if ("wilderness_rogue_chest" in chest.locs) diaries.complete(player, DiaryTask.WildernessRoguesChest)
+        if (ROGUE_CHEST in chest.locs) diaries.complete(player, DiaryTask.WildernessRoguesChest)
     }
 
+
+    private fun ProtectedAccess.lootFor(chest: ChestData.Chest): List<Loot> =
+        if (ROGUE_CHEST in chest.locs) rogueLoot(chest.loot) else chest.loot
+
+    /**
+     * Wiki "Chest (Rogues' Castle)": "The medium Wilderness Diary set is now required in order to obtain loot from
+     * the chests; it will not be provided otherwise", and the Hard Wilderness Diary's table ("increases most
+     * resource drops by an additional 15-25%. This table is also rolled by players who have completed the elite").
+     * The generated rows hold both tables in page order, the medium one first, in two equal halves; before this,
+     * one roll ran over both.
+     */
+    private fun ProtectedAccess.rogueLoot(loot: List<Loot>): List<Loot> {
+        if (!diaries.tierComplete(player, DiaryRegion.Wilderness, DiaryTier.Medium)) return emptyList()
+        check(loot.size % 2 == 0) { "Rogues' chest: expected the medium and hard tables, ${loot.size} rows" }
+        val half = loot.size / 2
+        val hard = diaries.tierComplete(player, DiaryRegion.Wilderness, DiaryTier.Hard)
+        return if (hard) loot.subList(half, loot.size) else loot.subList(0, half)
+    }
 
     private fun ProtectedAccess.springTrap() {
         mes("You have activated a trap on the chest.")
@@ -160,6 +182,7 @@ constructor(
     private companion object {
         const val PPM = 1_000_000
         const val ARDOUGNE_CASTLE_CHEST = "trapchest5"
+        const val ROGUE_CHEST = "wilderness_rogue_chest"
     }
 }
 
