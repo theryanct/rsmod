@@ -430,6 +430,7 @@ public object BossSpecFiles {
             "tarn_ghost",
             "sea_troll_queen",
             "slug_prince",
+            "treus_dayth",
         )
 }
 
