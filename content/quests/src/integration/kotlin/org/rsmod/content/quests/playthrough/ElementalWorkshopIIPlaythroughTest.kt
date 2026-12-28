@@ -91,6 +91,18 @@ class ElementalWorkshopIIPlaythroughTest {
         expectCarrying("elemental_workshop_helm_book")
         expectCarrying("elemental_workshop_2_note")
         heldOp("elemental_workshop_helm_book", READ, expectDialogue = true)
+        // The unread scroll lost (rsmod-backlog#1321): the bookcase gives it again, the book kept.
+        server("the scroll is lost") { player ->
+            val id = PlaythroughNames.obj("elemental_workshop_2_note")
+            for (slot in player.inv.indices) if (player.inv[slot]?.id == id) player.inv[slot] = null
+        }
+        expectNotCarrying("elemental_workshop_2_note")
+        locOp("elemental_workshop_2_bookcase", "Search", near = BOOKCASE, radius = 3, expectDialogue = false)
+        expectCarrying("elemental_workshop_2_note")
+        server("one beaten book, not a second") { player ->
+            val id = PlaythroughNames.obj("elemental_workshop_helm_book")
+            check(player.inv.count { it?.id == id } == 1) { "beaten books: " + player.inv.count { it?.id == id } }
+        }
         heldOp("elemental_workshop_2_note", READ, expectDialogue = true)
         expectVarbit("elemental_quest_2_hide_key", 1)
         expectState(ElementalWorkshopII.SCROLL_READ) // Quest Helper 3: get the key
