@@ -520,6 +520,8 @@ shortcut	xbows_yanille_castlewall	39	0	xbows_human_fire_and_climb_grapple_fast	3
 # Shortcuts GenericObstacles bound with no level or quest check (rsmod-backlog#1584); a row here takes the loc
 # out of it. Level, xp and requirement: Wiki "Shortcuts" table. Tiles: Shortest Path agility_shortcuts.tsv (each
 # row's two ends; its tick count where it gives one, else the nearest row of the same kind above).
+# Open: the Wiki table says the Taverley pipe can hurt you ("There's a chance of taking a few points of damage"); ours
+# doesn't (no fail rate or damage given). The table says it for the Edgeville north pipe, not the south one.
 shortcut	draynor_manor_fence_broken	49	1.5	railing_squeeze	3	3085,3352,0	3086,3352,0
 shortcut	varrock_dungeon_pipe_2_sc	60	10	human_doublepipesqueeze	4	3122,9880,0	3122,9883,0
 shortcut	slayer_dungeon_2_sc_wall_crack	61	0	human_doublepipesqueeze	4	2730,10008,0	2735,10008,0

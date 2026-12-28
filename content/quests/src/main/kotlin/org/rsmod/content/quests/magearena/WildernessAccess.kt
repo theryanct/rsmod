@@ -29,7 +29,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * The way to the Mage Arena (OSRS Wiki), for Mage Arena I:
  * - the Edgeville and Ardougne levers to the Deserted Keep, and the Keep's lever back;
- * - the slashable webs (a knife, or a wielded weapon with a slash bonus; they grow back);
+ * - the slashable webs (a knife, or a weapon with a slash bonus, wielded or in the pack; they grow back);
  * - the ruins' lever down to the Mage Arena bank and back up, and the arena's levers.
  *
  * Simplified (Authored, not Wiki): the Keep's lever asks where to go (OSRS sends you back the way
@@ -98,16 +98,23 @@ constructor(
     }
 
     private fun ProtectedAccess.slashWeb(web: BoundLocInfo, slashed: LocType) {
-        // Wiki "Web": a blade, "a knife or a bladed weapon"; a non-weapon with a slash bonus no longer cuts (2020), so only
-        // the wielded weapon counts, and only with a slash bonus (rsmod-backlog#789). Not modelled: weapons in the pack.
+        // Wiki "Web": "players must have a blade (such as a knife or a bladed weapon like a longsword), either equipped or
+        // in the inventory"; a non-weapon with a slash bonus no longer cuts (2020), so a blade is a knife (also the
+        // fletching and narwhal horn ones) or a weapon with a slash bonus, wielded or in the pack (rsmod-backlog#789).
+        // Open: the Wiki's lower chance for weak blades, and salamanders (left out in the pack only).
         val wielded = worn[Wearpos.RightHand.slot]
-        val slash = if (wielded != null) objTypes[wielded].param(params.attack_slash) else 0
-        if (slash <= 0 && !carries(WaObjs.knife)) {
+        val packed = inv.objs.filterNotNull().filter {
+            val type = objTypes[it]
+            type.wearpos1 == Wearpos.RightHand.slot && type.internalName?.contains("salamander") != true
+        }
+        val blades = listOfNotNull(wielded) + packed
+        val slash = blades.maxOfOrNull { objTypes[it].param(params.attack_slash) } ?: 0
+        if (slash <= 0 && WaObjs.knives.none { carries(it) }) {
             mes("Only a sharp blade can cut through this sticky web.")
             return
         }
-        // Wilderness sword (Wiki: "Always slashes webs successfully"), or slash bonus +100 or more (Wiki "Web"), wielded.
-        val sure = slash >= SURE_SLASH || (wielded != null && WaObjs.wilderness_swords.any { it.id == wielded.id })
+        // Wilderness sword (Wiki: "Always slashes webs successfully"), or slash bonus +100 or more (Wiki "Web").
+        val sure = slash >= SURE_SLASH || blades.any { b -> WaObjs.wilderness_swords.any { it.id == b.id } }
         if (!sure && !random.randomBoolean(SLASH_CHANCE)) {
             mes("You fail to cut through it.")
             return
@@ -153,7 +160,8 @@ internal object WaLocs : LocReferences() {
 }
 
 internal object WaObjs : ObjReferences() {
-    val knife = find("knife")
+    /** Knives that cut webs (Wiki "Web": knife, fletching knife, narwhal horn knife). */
+    val knives = listOf(find("knife"), find("fletching_knife"), find("narwhal_horn_knife"))
     /** Wilderness swords 1-4 (the Wilderness Diary rewards). */
     val wilderness_swords =
         listOf(
