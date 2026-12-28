@@ -2,12 +2,17 @@ package org.rsmod.content.quests.npcs.mythsguild
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.shops.ShopDirectory
 import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.other.xplamps.XpRewardPicker
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.ShopGates
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.npc.NpcType
@@ -24,8 +29,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   Guild Weaponry), "Yes please." (Mythical Cape Store).
  * - The Mysterious Adventurer, Freja, Lutwidge, Altarkiz, Lord Marshal Brogan: talk only. Freja's and Lutwidge's
  *   use-a-book sections need the guild's books (the bookshelves, still open on #1578), so they aren't bound.
- * Not here: Ellen (her "Yes please." is Dragon Slayer II's combat training, four claims kept on the player) and Haris
- * (the resource area's entry, #1577).
+ * - Ellen: Transcript:Ellen, verbatim, and Dragon Slayer II's combat training (Wiki "Ellen": "After completion of
+ *   Dragon Slayer II, she will grant 25,000 experience four times in the player's choice of Attack, Strength,
+ *   Defence, Ranged, Magic, or Hitpoints"). The claims are the cache's own varbit ds2_combat_training (6143, bits 6-8
+ *   of varp 1687 dragonslayer2_tertiary), 0 for a player who never claimed; see [ellen].
+ * Not here: Haris (the resource area's entry, #1577).
  */
 class MythsGuildNpcTalk @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     private val dialogues = HashMap<String, QuestDialogue>()
@@ -42,7 +50,64 @@ class MythsGuildNpcTalk @Inject constructor(private val npcTypes: NpcTypeList) :
         talk(MythsGuildNpcs.lutwidge, "lutwidge")
         talk(MythsGuildNpcs.altarkiz, "altarkiz")
         talk(MythsGuildNpcs.lord_marshal_brogan, "lord_marshal_brogan")
+        with(QuestTalk) { default(npcTypes, MythsGuildNpcs.ellen) { ellen(it) } }
     }
+
+    /**
+     * Ellen's talk. The picker is the xp lamps' (combat skills only, the mask checked on the server). Each claim adds
+     * one to the varbit and grants the xp in one step with no wait between them, so a logout or a closed screen at
+     * any wait (the picker, the Yes/No) neither loses nor doubles a claim. After Dragon Slayer II only; the transcript
+     * gives no line for before it, so that refusal is Authored. At four, her Wiki line and no more training.
+     */
+    private suspend fun ProtectedAccess.ellen(npc: Npc) {
+        if (claims() >= ELLEN_CLAIMS) {
+            startDialogue(npc) { chatNpc(neutral, "Hello again. I'm afraid I've given you all the training I can.") }
+            return
+        }
+        var train = false
+        startDialogue(npc) {
+            chatNpc(neutral, "Hello. Interested in honing your skills?")
+            if (choice2("Yes please.", true, "No thanks.", false)) {
+                chatPlayer(neutral, "Yes please.")
+                train = true
+            } else {
+                chatPlayer(neutral, "No thanks.")
+                chatNpc(neutral, "I'll be here if you change your mind.")
+            }
+        }
+        if (!train) return
+        if (!player.isQuestComplete(DRAGON_SLAYER_II)) {
+            mes("You need to complete Dragon Slayer II before Ellen can train you.") // Authored (not Wiki).
+            return
+        }
+        while (claims() < ELLEN_CLAIMS) {
+            val skill = with(XpRewardPicker) { pickSkill(1, XpRewardPicker.COMBAT_SKILLS) }
+            if (skill == null) {
+                startDialogue(npc) { chatNpc(neutral, "I'll be here if you change your mind.") }
+                return
+            }
+            var yes = false
+            startDialogue { yes = choice2("Yes.", true, "No.", false, title = "Receive 25,000 XP in ${skill.label}?") }
+            if (!yes) {
+                startDialogue(npc) { chatNpc(neutral, "I'll be here if you change your mind.") }
+                return
+            }
+            // Read again at the claim itself: the count and the xp change together, with nothing between them.
+            val claimed = claims()
+            if (claimed >= ELLEN_CLAIMS || !player.isQuestComplete(DRAGON_SLAYER_II)) return
+            VarPlayerIntMapSetter.set(player, MythsGuildVarBits.ds2_combat_training, claimed + 1)
+            statAdvance(skill.stat, ELLEN_XP)
+            mes("Ellen helps you improve your ${skill.label} skill.")
+            if (claimed + 1 >= ELLEN_CLAIMS) {
+                startDialogue(npc) {
+                    chatNpc(neutral, "That's all the training I can give you. I hope you find it useful.")
+                }
+                return
+            }
+        }
+    }
+
+    private fun ProtectedAccess.claims(): Int = player.vars[MythsGuildVarBits.ds2_combat_training]
 
     private fun ScriptContext.talk(npc: NpcType, file: String, shop: String? = null, shopOption: String? = null) {
         with(QuestTalk) {
@@ -61,6 +126,9 @@ class MythsGuildNpcTalk @Inject constructor(private val npcTypes: NpcTypeList) :
 
     private companion object {
         const val SECTION = "Standard dialogue"
+        /** Wiki "Ellen": 25,000 experience, four times. */
+        const val ELLEN_CLAIMS = 4
+        const val ELLEN_XP = 25_000.0
     }
 }
 
@@ -73,4 +141,10 @@ internal object MythsGuildNpcs : NpcReferences() {
     val lutwidge = find("myths_guild_librarian")
     val altarkiz = find("corscurs_resource_meditate")
     val lord_marshal_brogan = find("corscurs_lord_marshal")
+    val ellen = find("myths_guild_trainer")
+}
+
+internal object MythsGuildVarBits : VarBitReferences() {
+    /** Ellen's combat training claims, 0-4 (the cache's varbit 6143, bits 6-8 of varp 1687). */
+    val ds2_combat_training = find("ds2_combat_training")
 }

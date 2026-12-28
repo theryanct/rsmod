@@ -24,6 +24,8 @@ dependencies {
     implementation(projects.content.generic.genericPoison)
     implementation(projects.content.skills.cooking)
     implementation(projects.content.other.pets)
+    // Ellen's combat training (Myths' Guild): the xp lamps' skill picker (XpRewardPicker).
+    implementation(projects.content.other.xpLamps)
     implementation(projects.content.skills.fletching)
     implementation(projects.content.skills.crafting)
     implementation(projects.content.skills.farming)
