@@ -10,7 +10,9 @@
 # cellar with the guards already dead.
 # Known differences: the quest page says "Sigmund's protection prayers do not work", against his own page, Quest Helper
 # and the Quick guide ("Make sure Zanik hits Sigmund before you do. This way, you will be able to damage him"); and both
-# pages say a hit of the style he prays against "will sometimes take damage anyways", with no number: here it never does.
+# pages say a hit of the style he prays against "will sometimes take damage anyways" (the quest page: "Sigmund's
+# protection prayer does not completely protect him, so you may choose to attack him anyway"), with no number: here it
+# never does.
 # His lines are the Transcript's ("Attacking Sigmund with melee/ranged/magic"); the lock's ("When Zanik attacks Sigmund")
 # is the quest's.
 key = "sigmund"

@@ -26,7 +26,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Avatar of Magic": "can only be harmed if the player has at least six gold ore in their inventory. With six gold ores,
  * its combat level will be 125, and can be lowered as far as level 75 with 15", and with fewer than six it will
  * "instantly regenerate all its hitpoints every time the player attacks it". The gold goes up one ore at a time, from 0
- * to 27 (the assembled schematics take the 28th slot); one hit at each count.
+ * to 27 (the assembled schematics take the 28th slot); one hit at each count. Then down to 5 in the fight: the yellow
+ * form gives way to the invincible one, which heals full.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ArzinianAvatarFormsTest {
@@ -38,6 +39,8 @@ class ArzinianAvatarFormsTest {
         val playthrough =
             playthrough(BETWEEN_A_ROCK, BetweenARock::class, RockMine::class, FightWorld::class, AvatarSight::class) {
                 forceState(BetweenARock.ASSEMBLED)
+                // Assembling sets it (BetweenARock.kt:567); Dondakan's "You may fire when ready!" asks for it (:277).
+                setVarbit("dwarfrock_schematics_solved", 1)
                 give("dwarf_rock_schematic_assembled")
                 give("dwarf_goldrock_helmet")
                 wear("dwarf_goldrock_helmet")
@@ -49,6 +52,11 @@ class ArzinianAvatarFormsTest {
                 for (gold in 0..MAX_GOLD) {
                     if (gold > 0) give("gold_ore")
                     server("$gold gold ore") { player -> oneHit(player, gold) }
+                }
+                server("the gold falls to $FEW_GOLD in the fight") { player ->
+                    dropGold(player, MAX_GOLD - FEW_GOLD)
+                    oneHit(player, FEW_GOLD)
+                    oneHit(player, FEW_GOLD)
                 }
             }
         val scripts = ((playthrough.scripts + INV_U_BRIDGES) + strictLocScripts()).toSet().toTypedArray()
@@ -81,6 +89,19 @@ class ArzinianAvatarFormsTest {
         }
     }
 
+    /** Takes [count] gold ore from the pack: the object it holds most of (the rest is the assembled schematics). */
+    private fun dropGold(player: Player, count: Int) {
+        val gold = player.inv.objs.filterNotNull().groupingBy { it.id }.eachCount().maxBy { it.value }.key
+        var left = count
+        for (slot in 0 until player.inv.size) {
+            if (left > 0 && player.inv[slot]?.id == gold) {
+                player.inv[slot] = null
+                left--
+            }
+        }
+        check(left == 0) { "only ${count - left} gold ore to take" }
+    }
+
     private fun tier(gold: Int): Int =
         when {
             gold < 6 -> 0
@@ -106,6 +127,7 @@ class ArzinianAvatarFormsTest {
 
     private companion object {
         const val MAX_GOLD = 27
+        const val FEW_GOLD = 5
         val MAGE_FORMS = listOf("dwarf_rock_avatar_mage", "dwarf_rock_avatar_mage_green", "dwarf_rock_avatar_mage_yellow")
 
         /** BetweenARockPlaythroughTest's. */

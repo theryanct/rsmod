@@ -134,6 +134,9 @@ class BossSpecLoadTest {
      * A plain melee (a melee style, no `melee_reach`, no `special`) runs at its spec `speed` (rsmod-backlog#1585; before,
      * at the npc's attack rate). Every npc it is fought as is compared: its `when` form, else main, variants, spawns_as
      * and `[[forms]]`, each with its own cache `attackrate`. A difference is named in [MELEE_SPEED_DIFFS], else red.
+     * Left out: an attack with a `special` ran at its spec speed before #1585 too (NpcAttackChoice.Special), so nothing
+     * changed there; one with `melee_reach` is the engine's LongMelee, which runs at the npc's own attack rate and never
+     * reads the spec's (Araxxor, the jungle demon: rsmod-backlog#1591).
      */
     @Test
     fun GameTestState.`a plain melee's speed is its npc's attack rate, or a named difference`() = runGameTest {
@@ -375,6 +378,24 @@ class BossSpecLoadTest {
             "{ delay = 2, accuracy = true, style = \"typeless\", against = \"slash\", lands_if = \"g\" }], chain = true }")
         check(problems(moons) == "") { problems(moons) }
         for ((spec, why) in bad) check(why in problems(spec)) { "expected '$why': '${problems(spec)}' for\n$spec" }
+        // forms_chosen_by = "quest" (the Arzinian avatar): the quest picks the form, and a form may heal full on a hit.
+        val chosenBoss = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\nspawns_as = [\"y\"]\nforms_chosen_by = \"quest\"\n")
+        val healer = "[[forms]]\nnpc = \"x\"\nhit_heals_full = true\nsay = [\"Not a scratch!\"]\n"
+        val chosen = chosenBoss + healer + green
+        check(problems(chosen) == "") { problems(chosen) }
+        val badChosen =
+            mapOf(
+                chosenBoss to "forms_chosen_by needs [[forms]]",
+                chosen.replace("forms_chosen_by = \"quest\"\n", "forms_chosen_by = \"quest\"\nform_ticks = 30\n") to
+                    "forms_chosen_by can't go with form_ticks or form_damage",
+                chosen.replace("spawns_as = [\"y\"]\n", "") to "spawns_as names the [[forms]] after main, and only them",
+                good.replace(white, "[[forms]]\nnpc = \"x\"\nhit_heals_full = true\n") to "form x: hit_heals_full needs forms_chosen_by",
+                chosen.replace("hit_heals_full = true\n", "hit_heals_full = true\nhurt_by = [\"melee\"]\n") to
+                    "form x: hit_heals_full can't go with hurt_by",
+                good.replace(green, green + "say = [\"Hm.\"]\n") to "form y: say needs hit_heals_full",
+                chosen.replace("[\"Not a scratch!\"]", "[\"\"]") to "form x: say has an empty line",
+            )
+        for ((spec, why) in badChosen) check(why in problems(spec)) { "expected '$why': '${problems(spec)}' for\n$spec" }
         val kind = runCatching { BossSpecLoader.parseText("quest", good.replace("air_spell", "ice_spell")) }.exceptionOrNull()
         check(kind is BossSpecException && "ice_spell" in kind.message!!) { "$kind" }
     }
@@ -1093,11 +1114,6 @@ class BossSpecLoadTest {
             )
 
         /**
-         * The Wiki's max hit and the game's, where the page doesn't fit its own Strength level. The spec keeps the Wiki's.
-         * The warlord has Strength 78 and no bonus, like "Me" of Lunar Diplomacy, whose page does say 9.
-         * Glod: the infobox's 25 against 13 from Strength 120 and no bonus (16 even boosted).
-         */
-        /**
          * A plain melee's spec speed (the Wiki's) and its npc's cache attack rate, where they differ: the game runs the
          * spec's. Delrith: infobox "attack speed = 6". Artio: infobox "attack speed = 5" (WildBears runs it, as his
          * ranged). Vorkath asleep: he never attacks as `vorkath_sleeping` (he fights only awake, Vorkath.kt retaliates).
@@ -1109,6 +1125,11 @@ class BossSpecLoadTest {
                 "vorkath.melee@vorkath_sleeping" to (5 to 4),
             )
 
+        /**
+         * The Wiki's max hit and the game's, where the page doesn't fit its own Strength level. The spec keeps the Wiki's.
+         * The warlord has Strength 78 and no bonus, like "Me" of Lunar Diplomacy, whose page does say 9.
+         * Glod: the infobox's 25 against 13 from Strength 120 and no bonus (16 even boosted).
+         */
         val WIKI_MAX_HIT_DIFFS = mapOf("khazard_warlord.melee" to (10 to 9), "glod.melee" to (25 to 13))
     }
 }
