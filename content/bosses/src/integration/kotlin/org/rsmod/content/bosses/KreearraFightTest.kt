@@ -44,6 +44,7 @@ import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionNpc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
@@ -139,7 +140,8 @@ class KreearraFightTest {
 
     /**
      * Three players in the chamber, one with a halberd (the only melee that reaches him, Wiki). While she attacks
-     * him every hit he throws is ranged or magic, at all three. She stops, and nobody fights back (auto-retaliate off):
+     * him (one click: his throws push her a tile but don't end her attack) every hit he throws is ranged or magic, at
+     * all three. She stops, and nobody fights back (auto-retaliate off):
      * he goes up to his target and swipes (melee) and throws no more tornadoes. She attacks again: tornadoes again. His
      * target is whoever he holds (his own aggression may have picked another of the three), so it isn't named.
      */
@@ -155,8 +157,11 @@ class KreearraFightTest {
             for (p in everyone) p.setVarp(varps.option_nodef, 1)
             val heard = Heard()
             listening(heard) {
-                // Targeted: she attacks him the whole time.
-                fight(boss, everyone, PHASE_TICKS) { tick -> if (player.interaction == null || tick % REENGAGE == 0) player.opNpc2(boss) }
+                // Targeted: she attacks him the whole time, from one click: his throws push her but never end it.
+                player.opNpc2(boss)
+                fight(boss, everyone, PHASE_TICKS) { tick ->
+                    check(attacking(boss)) { "tick $tick: she no longer attacks him (${player.interaction}), at ${player.coords}" }
+                }
                 val targeted = heard.all()
                 check(targeted.isNotEmpty()) { "he threw nothing while she attacked him" }
                 check(HitType.Melee !in targeted) { "he swiped while she attacked him: $targeted" }
@@ -170,9 +175,12 @@ class KreearraFightTest {
                 check(HitType.Melee in untargeted) { "no swipe with nobody attacking: $untargeted; he is at ${boss.coords}" }
                 check(untargeted.all { it == HitType.Melee }) { "a tornado with nobody attacking: $untargeted" }
                 // Targeted again.
-                fight(boss, everyone, LANDING) { player.opNpc2(boss) }
+                player.opNpc2(boss)
+                fight(boss, everyone, LANDING) {}
                 heard.clear()
-                fight(boss, everyone, PHASE_TICKS) { tick -> if (player.interaction == null || tick % REENGAGE == 0) player.opNpc2(boss) }
+                fight(boss, everyone, PHASE_TICKS) { tick ->
+                    check(attacking(boss)) { "tick $tick: she no longer attacks him (${player.interaction}), at ${player.coords}" }
+                }
                 val again = heard.all()
                 check(again.isNotEmpty() && HitType.Melee !in again) { "attacked again: $again" }
             }
@@ -219,6 +227,9 @@ class KreearraFightTest {
         checkNotNull(BossSpecLoader::class.java.getResourceAsStream("/org/rsmod/content/bosses/specs/$KEY.toml")) { "no $KEY.toml" }
             .use { it.reader().readText() }
             .replace("\r\n", "\n")
+
+    /** The player's interaction is still her attack on [boss] (nothing clicked it again). */
+    private fun GameTestScope.attacking(boss: Npc): Boolean = (player.interaction as? InteractionNpc)?.target === boss
 
     /** [ticks] ticks of [each], everyone kept at full hitpoints (food), and he too (no kill in the test). */
     private fun GameTestScope.fight(boss: Npc, everyone: List<Player>, ticks: Int, each: (Int) -> Unit) {
@@ -317,7 +328,6 @@ class KreearraFightTest {
         const val PHASE_TICKS = 40
         /** His tornadoes land 2 ticks after the throw (spec delay, authored): past them before the next phase counts. */
         const val LANDING = 4
-        const val REENGAGE = 4
 
         /** His Wiki pin, his south-west tile (spec arena.spawn); he is 5 by 5: x 2832-2836, z 5302-5306. */
         val SPAWN = CoordGrid(2832, 5302, 2)

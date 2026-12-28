@@ -609,8 +609,14 @@ constructor(
                     for (player in inArena(spec, target)) apply(effect, npc, player, damage = 0, attack)
                 // ... and a `knockback` for each of them (Kree'arra: "Both of these attacks hit all players in the room, and
                 // can knock the player back a tile"): never out of his arena, whatever the walls allow.
+                // The throw moves them without ending what they were doing (the page gives no lost attack, and ranging him
+                // from the open is its own play): the move's telejump clears their interaction, so it is put back.
                 effect.effect == "knockback" && effect.params[BossAttackRules.EVERYONE_IN_ARENA] == true ->
-                    for (player in inArena(spec, target)) knockback(npc, player, effect.params) { spec.contains(it) }
+                    for (player in inArena(spec, target)) {
+                        val kept = player.interaction
+                        knockback(npc, player, effect.params) { spec.contains(it) }
+                        if (kept != null && player.interaction == null) player.interaction = kept
+                    }
                 else -> apply(effect, npc, target, damage = 0, attack)
             }
         }
