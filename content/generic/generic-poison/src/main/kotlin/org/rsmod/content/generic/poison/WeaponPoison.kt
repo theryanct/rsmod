@@ -375,7 +375,7 @@ internal object VenomObjs : ObjReferences() {
 /**
  * `poison_immune_npcs.tsv`: the npc forms the Wiki lists as immune to poison (Infobox Monster
  * `poisonresistance` = 100, per version), keyed by internal name. A table rather than the npc types'
- * `poison_immunity` param, so 1,135 types aren't edited. Its venom column is stored, not yet used.
+ * `poison_immunity` param, so 1,135 types aren't edited. Its venom column feeds Monster Examine only.
  */
 object PoisonImmunity {
     private val immune: Set<String> by lazy {
@@ -386,7 +386,19 @@ object PoisonImmunity {
             .toHashSet()
     }
 
+    /** The venom_immune column (`y`): read by Monster Examine's "Immune to venom." (rsmod-backlog#1370). */
+    private val venomImmune: Set<String> by lazy {
+        val text = WeaponPoison::class.java.getResourceAsStream("poison_immune_npcs.tsv")!!.bufferedReader().readText()
+        text.lineSequence()
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+            .map { it.split('\t') }
+            .filter { it.getOrNull(4)?.trim() == "y" }
+            .mapTo(HashSet()) { it[1] }
+    }
+
     fun isImmune(internalName: String?): Boolean = internalName != null && internalName in immune
+
+    fun isVenomImmune(internalName: String?): Boolean = internalName != null && internalName in venomImmune
 
     val size: Int
         get() = immune.size

@@ -215,6 +215,18 @@ constructor(
                 "mind bar into a helmet."
         )
         if (stage == STARTED) advance(BOOK_READ) // QH 1 -> 2
+        // Wiki "Scroll (Elemental Workshop II)": a lost scroll is found again by finding the beaten book at the Exam
+        // Centre and reading it, with no scroll in the inventory or bank (rsmod-backlog#1321). Messages authored.
+        if (stage >= STARTED && !player.isQuestComplete(ELEMENTAL_WORKSHOP_II) &&
+            invTotal(inv, Ew2Objs.scroll) + invTotal(bank, Ew2Objs.scroll) == 0
+        ) {
+            if (inv.freeSpace() == 0) {
+                mes("A slip of paper is tucked in the book, but you have no room to take it.")
+            } else {
+                invAdd(inv, Ew2Objs.scroll)
+                mes("A slip of paper falls out of the book.")
+            }
+        }
     }
 
     private suspend fun ProtectedAccess.readScroll() {

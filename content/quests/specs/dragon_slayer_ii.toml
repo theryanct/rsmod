@@ -636,7 +636,7 @@ section = "Talking to her again"
 npcs = ["anma_assistant"]
 use_items = ["ds2_orb_inert"]
 # ava_wants: 125-129 at ds2_mory 35-54 (the orb's making), or later while the pieces are open and both the locator orb
-# and the Mort Myre piece are lost (DragonSlayerIIHooks.avaWants): the spare orb finds the spot again.
+# and the Mort Myre piece are lost, or after the quest with no orb owned (DragonSlayerIIHooks.avaWants): the spare orb.
 wants = ["hook:ava_wants"]
 
 [[talk.rules]]
@@ -660,6 +660,10 @@ after = [{ if = ["hook:ava_spare"], do = ["give:ds2_orb"] }]
 [talk.options]
 # 35 -> 40; the inert orb handed (-> 46), the locator orb and its spot given (-> 50); after it, a lost one noted.
 "I need your help with a key piece." = ["hook:ava_key_piece"]
+# Her other topics: her own talk (Animal Magnetism's talkAvaAfter: devices, information, her shop), as Istoria's are.
+"Devices, please." = ["hook:talk_elsewhere"]
+"I'd like information, please." = ["hook:talk_elsewhere"]
+"I'd like to see your stuff for sale, please." = ["hook:talk_elsewhere"]
 
 [talk.conditions]
 "If the player has an orb already:" = "owns:ds2_orb"
