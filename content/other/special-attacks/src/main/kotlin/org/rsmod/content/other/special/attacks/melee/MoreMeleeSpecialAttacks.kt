@@ -154,9 +154,12 @@ class MoreMeleeSpecialAttacks @Inject constructor(private val objTypes: ObjTypeL
             val damage = if (hit) roll(target, attack, 1.0) else 0
             land(target, attack, damage)
             if (damage <= 0) return
-            if (target is Player) target.statSub(stats.prayer, damage, 0)
-            // Wiki: restores the wielder's Prayer by the damage, and can go past the maximum.
-            player.statAdd(stats.prayer, damage, 0)
+            // Wiki: restores the wielder's Prayer by the damage, and can go past the maximum. Against a player the Wiki's
+            // special attacks table says "by the amount drained": no more than the Prayer they had (rsmod-backlog#1132).
+            val restore =
+                if (target is Player) minOf(damage, target.stat(stats.prayer)).also { target.statSub(stats.prayer, it, 0) }
+                else damage
+            if (restore > 0) player.statAdd(stats.prayer, restore, 0)
         }
     }
 
