@@ -62,8 +62,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * doors and stairs (`arcquest_tower_door_*`, `arcquest_stairs_*`) are ours; the Karuulm elevator is
  * generic-locs' KaruulmElevator.
  *
- * Not built: the Nightmare Zone Trapped Soul (no Nightmare Zone) and the Arceuus graceful recolour
- * (Grace has no recolours yet); the memoir page's teleport (Kharedst's memoirs has no ops yet).
+ * Not built: the Nightmare Zone Trapped Soul (no Nightmare Zone); the memoir page's teleport
+ * (Kharedst's memoirs has no ops yet). The Arceuus graceful recolour is Osten's (other/
+ * achievement-diaries osten/OstenScript), unlocked by this quest's completion.
  * Pre-2024 favour (and its certificate) is gone, as in OSRS.
  */
 class AscentOfArceuus

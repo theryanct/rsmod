@@ -2,6 +2,7 @@ package org.rsmod.content.other.special.attacks.melee
 
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.CombatAttack
+import org.rsmod.api.combat.commons.npc.resolveCombatXpMultiplier
 import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.params
@@ -41,7 +42,9 @@ import org.rsmod.game.type.spot.SpotanimType
  * - Ancient goblin mace, Favour of the War God (100%): a hit against Crush drains the target's
  *   Prayer by the damage and restores the wielder's by the same, past the maximum. Not modelled:
  *   hitting through Protect from Melee.
- * - Rune claws, Impale (25%): 110% damage; the next attack comes a tick later.
+ * - Rune claws, Impale (25%): 110% damage; the next attack comes a tick later. The tooltip's "10%
+ *   increased Attack and Strength" is not followed for accuracy: the Wiki "Special attacks" table
+ *   gives the attack roll modifier as None.
  * - Barrelchest anchor, Sunder (50%): 200% accuracy, 110% damage; the damage / 10 (rounded down)
  *   comes off the target's Defence, else Attack, Ranged, Magic (the first not already at 1).
  */
@@ -107,7 +110,16 @@ class MoreMeleeSpecialAttacks @Inject constructor(private val objTypes: ObjTypeL
             target.spotanim(MoreMeleeSpots.saradomin_lightning)
             val magic = random.of(1, SARADOMIN_LIGHTNING_MAX)
             val lightning = manager.queueMagicHit(this, target, magic, clientDelay = 0, hitDelay = 1)
-            statAdvance(stats.magic, 2.0 * lightning.damage)
+            // 2 Magic xp per point, capped at the target's hitpoints as they are now (before either hit lands), times the
+            // npc's combat xp multiplier, as the cannon's xp (Multicannon.kt); a player target counts 1.0 (rsmod-backlog#1131).
+            val hp = when (target) {
+                is Npc -> target.hitpoints
+                is Player -> target.stat(stats.hitpoints)
+                else -> lightning.damage
+            }
+            val multiplier = if (target is Npc) target.resolveCombatXpMultiplier() else 1.0
+            val counted = minOf(lightning.damage, hp)
+            if (counted > 0) statAdvance(stats.magic, 2.0 * counted * multiplier)
         }
     }
 
@@ -142,9 +154,12 @@ class MoreMeleeSpecialAttacks @Inject constructor(private val objTypes: ObjTypeL
             val damage = if (hit) roll(target, attack, 1.0) else 0
             land(target, attack, damage)
             if (damage <= 0) return
-            if (target is Player) target.statSub(stats.prayer, damage, 0)
-            // Wiki: restores the wielder's Prayer by the damage, and can go past the maximum.
-            player.statAdd(stats.prayer, damage, 0)
+            // Wiki: restores the wielder's Prayer by the damage, and can go past the maximum. Against a player the Wiki's
+            // special attacks table says "by the amount drained": no more than the Prayer they had (rsmod-backlog#1132).
+            val restore =
+                if (target is Player) minOf(damage, target.stat(stats.prayer)).also { target.statSub(stats.prayer, it, 0) }
+                else damage
+            if (restore > 0) player.statAdd(stats.prayer, restore, 0)
         }
     }
 

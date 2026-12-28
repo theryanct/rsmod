@@ -35,13 +35,14 @@ import org.rsmod.game.type.obj.Wearpos
  *   one tick later (the Wiki gives that spacing against monsters; used against players too,
  *   unsourced). Each rolls accuracy at 125% on its own (the item page; the SA table says none).
  *   Unsourced: the Hitpoints cost lands as a Typeless hit one tick later; only the three undegraded
- *   pieces count as the set (the Wiki says broken pieces keep the Bloodrager effect, not the special).
+ *   pieces count as the set (the Wiki says broken pieces keep the Bloodrager effect and says nothing
+ *   either way about the special; requiring undegraded pieces is our choice).
  *
  * Not modelled: the dual macuahuitl's normal two-hit attack and the blood moon set's Bloodrager
  * effect (neither exists here), so "Bloodrager is guaranteed if either hitsplat hits" isn't either.
  * The macuahuitl's special has no player seq identified in the cache: only its spotanim plays. No
- * message for a missing armour set is sourced: without it the special stops combat with no message,
- * no energy spent and no Hitpoints cost (the bar disarms, as the combat tab does on activation).
+ * message for a missing armour set is sourced: without it the special spends no energy, costs no
+ * Hitpoints, shows no message and stops combat, and the special bar switches back off.
  */
 class BloodMoonMeleeSpecialAttacks : SpecialAttackMap {
     override fun SpecialAttackRepository.register(manager: SpecialAttackManager) {
