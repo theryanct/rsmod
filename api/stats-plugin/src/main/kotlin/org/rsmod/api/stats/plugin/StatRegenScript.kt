@@ -3,9 +3,11 @@ package org.rsmod.api.stats.plugin
 import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.objs
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.timers
 import org.rsmod.api.player.hands
+import org.rsmod.api.player.queueDeath
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
@@ -69,11 +71,29 @@ public class StatRegenScript @Inject constructor(private val statTypes: StatType
     }
 
     private fun Player.healthRegen() {
+        if (hitpoints <= 0) {
+            dyingRegen()
+            return
+        }
         if (hitpoints >= baseHitpointsLvl) {
             return
         }
         val amount = if (hands.isType(objs.regen_bracelet)) 2 else 1
         statHeal(stats.hitpoints, constant = amount, percent = 0)
+    }
+
+    /**
+     * rsmod-backlog#1288: at 0 hitpoints the player is dying, and every "dying" check reads 0 (win scenes,
+     * the Nightmare Zone and Tempoross end timers), so the minute heals nothing. It used to heal a dying
+     * player to 1. Before, it was also the way back from a death that something cut short (#1284): such a
+     * player, at 0 with no death queued or running, now gets the death they were owed, which respawns them
+     * at full health. A death that is running holds the player's protected access, so it is left alone.
+     */
+    private fun Player.dyingRegen() {
+        if (isAccessProtected || queues.death in queueList) {
+            return
+        }
+        queueDeath()
     }
 
     private fun Collection<StatType>.toRegenStats(): List<StatType> {
