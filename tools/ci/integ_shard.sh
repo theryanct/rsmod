@@ -36,10 +36,12 @@ echo "part $shard other modules: $modules"
 [ "$quests" != - ] || [ "$modules" != - ] || { echo "::error::part $shard has nothing to run"; exit 2; }
 
 # Every test process logs its garbage collections: how much memory the tests really need (PART-MEMORY). Set as its
-# environment, which is no input of a test task, so it changes nothing else.
+# environment, which is no input of a test task, so it changes nothing else. Each line carries its time (12-27), so a
+# process lines up with the JUnit XML's timestamps; the logs ride in each part's JUnit artifact (nightly-ci.yml,
+# Collect JUnit XML: ci-xml/.data/gc/part-N).
 gc="$PWD/.data/gc"; rm -rf "$gc"; mkdir -p "$gc"
 cat > "$gc/init.gradle" <<EOF
-allprojects { p -> p.tasks.withType(Test).configureEach { environment 'JAVA_TOOL_OPTIONS', "-Xlog:gc:file=$gc/gc" + p.path.replace(':', '_') + '-%p.log' } }
+allprojects { p -> p.tasks.withType(Test).configureEach { environment 'JAVA_TOOL_OPTIONS', "-Xlog:gc:file=$gc/gc" + p.path.replace(':', '_') + '-%p.log:time,uptime,level,tags' } }
 EOF
 G="$G -I $gc/init.gradle"
 rc=0
@@ -54,7 +56,9 @@ case "$quests" in
     args=()
     IFS=',' read -ra names <<< "$quests"
     for c in "${names[@]}"; do args+=(--tests "$c"); done
-    INTEG_FORK_EVERY=20 $G :content:quests:integration "${args[@]}" || rc=$? ;;
+    # 15 per process (12-27): at 20, part 1 left 3846 of 4096 MB after a collection, and the affected run at 30 ran out
+    # of heap. Part 1's 86 quest classes take 6 processes instead of 5: about 22 s more, in a part that runs beside the others.
+    INTEG_FORK_EVERY=15 $G :content:quests:integration "${args[@]}" || rc=$? ;;
 esac
 # shellcheck disable=SC2086
 if [ "$modules" != - ]; then $G $modules || { r=$?; [ "$rc" -ne 0 ] || rc=$r; }; fi

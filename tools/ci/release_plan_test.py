@@ -999,6 +999,47 @@ def split_cases():
     yield "split: a part without its list is red", "parts.py \"$shard\" \"$SHARDS\") || {" in sh and sh.count("exit 2") == 4 and "SHARDS=6\n" in sh
     log = "[0.1s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 24M->5M(256M) 3.2ms\n[9s][info][gc] GC(1) Pause Full (System.gc()) 2G->831M(4G) 90ms\n"
     yield "memory: the most in use after a collection, per test process", parts.memory({"_content_quests-7": log, "_api_x-8": ""}) == [(831, 4096, "_content_quests-7")]
+    # (12-27) Whether the heap was really short: full collections, evacuation failures, what a remark left, with times.
+    timed = ("[2026-12-28T01:19:36.500+0000][1.2s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 3900M->3800M(4096M) 9ms\n"
+             "[2026-12-28T01:19:50.000+0000][14.0s][info][gc] GC(1) Pause Remark 3850M->3700M(4096M) 20ms\n"
+             "[2026-12-28T01:19:51.000+0000][15.0s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) (Evacuation Failure: Allocation) 4090M->4000M(4096M) 30ms\n"
+             "[2026-12-28T01:20:34.000+0000][58.0s][info][gc] GC(3) Pause Full (G1 Compaction Pause) 4095M->2900M(4096M) 900ms\n")
+    calm = "[2026-12-28T01:21:06.000+0000][0.9s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 3000M->900M(4096M) 5ms\n"
+    rows = parts.pressure({"_content_quests-9": calm, "_content_quests-7": timed, "_api_x-8": ""})
+    yield "memory pressure: the pressed process first, one that never collected left out", [r["name"] for r in rows] == ["_content_quests-7", "_content_quests-9"]
+    yield "memory pressure: full collections, evacuation failures and what full and remark left", \
+        (rows[0]["full"], rows[0]["evac"], rows[0]["after_full"], rows[0]["after_remark"], rows[0]["heap"]) == (1, 1, 2900, 3700, 4096)
+    yield "memory pressure: the first and last time stamp, to line up with the XML", (rows[0]["first"], rows[0]["last"]) == ("2026-12-28T01:19:36", "2026-12-28T01:20:34")
+    yield "memory pressure: a calm process has no full, no failure, no remark", \
+        (rows[1]["full"], rows[1]["evac"], rows[1]["after_full"], rows[1]["after_remark"]) == (0, 0, None, None)
+    yield "memory pressure: JDK 17's to-space line counts as an evacuation failure", \
+        parts.pressure({"p": "[x][gc] GC(4) To-space exhausted\n[x][gc] GC(4) Pause Young (Normal) (G1 Evacuation Pause) 4G->4G(4G) 9ms\n"})[0]["evac"] == 1
+    yield "memory pressure: the old number stays beside it, the same for the timed log", parts.memory({"_content_quests-7": timed}) == [(4000, 4096, "_content_quests-7")]
+    lines = parts.pressure_lines("1", rows)
+    yield "memory pressure: a summary line, then one line per process", \
+        lines[0] == ("PART-MEMORY-PRESSURE part=1 processes=2 full_collections=1 evacuation_failures=1, left after a remark at most: "
+                     "3700 MB of 4096 MB (_content_quests-7), - of 4096 MB (_content_quests-9)") and len(lines) == 3 \
+        and lines[1] == ("PART-MEMORY-PROCESS part=1 _content_quests-7 2026-12-28T01:19:36..2026-12-28T01:20:34 full=1 evac=1"
+                         " after_full=2900 MB after_remark=3700 MB heap=4096 MB")
+    yield "memory pressure: nothing logged says so", parts.pressure_lines("2", []) == [
+        "PART-MEMORY-PRESSURE part=2 processes=0 full_collections=0 evacuation_failures=0, left after a remark at most: nothing logged"]
+    with open(os.path.join(HERE, "..", "..", ".github", "workflows", "nightly-ci.yml"), encoding="utf-8") as f:
+        nightly = f.read()
+    yield "memory: the collector log carries its time", ":time,uptime,level,tags'" in sh
+    # Review of 904d3b5c8: a step of its own could turn a good full run red. The logs ride in the part's JUnit folder,
+    # from the path integ_shard.sh writes them to, and a copy that fails can't fail the step.
+    collect = nightly.split("- name: Collect JUnit XML", 1)[1].split("\n      - name:", 1)[0]
+    gc_dir = re.search(r'gc="\$PWD/(\S+)"', sh)
+    yield "memory: the logs ride in the part's ci-xml, copied from where integ_shard.sh writes them", \
+        bool(gc_dir) and f"cp {gc_dir.group(1)}/gc*.log \"$gcd\"/" in collect \
+        and "gcd=ci-xml/.data/gc/part-${{ matrix.shard }}" in collect and "|| echo \"collector logs: none copied\"" in collect \
+        and "2>/dev/null" in collect
+    yield "memory: no upload step of their own", "gc-part-" not in nightly and "Upload collector logs" not in nightly
+    # The report job's readers walk ci-xml but take TEST-*.xml only, so the logs change no count.
+    for reader in ("script_errors.py", "specplayer_report.py"):
+        with open(os.path.join(HERE, reader), encoding="utf-8") as f:
+            src = f.read()
+        yield f"memory: {reader} reads TEST-*.xml only", 'startswith("TEST-")' in src and 'endswith(".xml")' in src
 
 
 FORK_PARTS = (  # parts.py's three lines per part: quest classes, other modules, the classes other parts name
@@ -1009,9 +1050,9 @@ FORK_PARTS = (  # parts.py's three lines per part: quest classes, other modules,
 
 
 def fork_every_cases():
-    """integ_shard.sh sets INTEG_FORK_EVERY per part (2026-12-26): 100 for the '*' part (Gradle counts its excluded classes
-    toward forkEvery), 20 for named classes, none for the other modules; the quests build reads it, else 30. The script
-    runs for real against a stub ./gradlew and parts.py."""
+    """INTEG_FORK_EVERY (2026-12-26, 12-27): integ_shard.sh sets 100 for the '*' part (Gradle counts its excluded classes
+    toward forkEvery), 15 for named classes, none for the other modules; base.yml sets 10 for the affected run and 30 for
+    its exclude run; the quests build reads it, else 15. integ_shard.sh runs for real against a stub ./gradlew and parts.py."""
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, "tools", "ci"))
         os.makedirs(os.path.join(d, "bin"))
@@ -1044,17 +1085,44 @@ def fork_every_cases():
             with open(os.path.join(d, "calls.txt"), encoding="utf-8") as f:
                 calls[shard] = (r.returncode, [tuple(l.split("|")) for l in f.read().splitlines()])
     g = "--continue --console=plain "
-    yield "fork every: a named part runs its classes with 20, then its modules with none", calls[1] == (0, [
-        ("20", "unset", g + ":content:quests:integration --tests x.ATest --tests x.BTest "),
+    yield "fork every: a named part runs its classes with 15, then its modules with none", calls[1] == (0, [
+        ("15", "unset", g + ":content:quests:integration --tests x.ATest --tests x.BTest "),
         ("unset", "unset", g + ":api:m:integration ")])
     yield "fork every: the '*' part runs with 100 and its excludes", calls[2] == (0, [
         ("100", "x.ATest,x.BTest", g + ":content:quests:integration ")])
     yield "fork every: a modules-only part sets none", calls[3] == (0, [("unset", "unset", g + ":api:n:integration ")])
     with open(os.path.join(HERE, "..", "..", "content", "quests", "build.gradle.kts"), encoding="utf-8") as f:
         kts = f.read()
-    yield "fork every: the quests build reads INTEG_FORK_EVERY (1-9999), else 30, never on a '*' pattern", (
+    yield "fork every: the quests build reads INTEG_FORK_EVERY (1-9999), else 15, never on a '*' pattern", (
         'System.getenv("INTEG_FORK_EVERY")' in kts and 'Regex("[1-9][0-9]{0,3}").matches(forkEnv)' in kts
-        and "else 30" in kts and "if (!wildcardTests) forkEvery = fork.toLong()" in kts)
+        and "forkEnv.toInt() else 15" in kts and "else 30" not in kts and "if (!wildcardTests) forkEvery = fork.toLong()" in kts)
+    # 12-27, release r54 52219351364: the affected run started with no value, the build took 30, and a process ran out of
+    # heap. Every base.yml step that runs in-game tests now sets its own value where the run starts.
+    with open(os.path.join(HERE, "..", "..", ".github", "workflows", "base.yml"), encoding="utf-8") as f:
+        base = f.read()
+    steps = {m.group(1): m.group(2) for m in re.finditer(r"\n      - name: ([^\n]+)\n(.*?)(?=\n      - name: |\Z)", base, re.S)}
+    picked = steps.get("In-game tests (picked)", "")
+    rest = steps.get("In-game tests (the quests without the untouched slow sweeps, and each changed module's own)", "")
+    def line(body, text):  # a whole, live line (a commented-out copy doesn't count)
+        return re.search(rf"^[ \t]*{re.escape(text)}[ \t]*$", body, re.M) is not None
+    yield "fork every: the affected run sets 10 where it starts (all its quest classes in one job)", \
+        line(picked, "INTEG_FORK_EVERY: 10") and "INTEG_FORK_EVERY: 15" not in picked
+    yield "fork every: base's exclude run writes its 30 out (its excludes count toward forkEvery)", line(rest, "INTEG_FORK_EVERY: 30")
+    yield "fork every: every base step that runs gradle_tests.sh sets a value", all(
+        re.search(r"^[ \t]*INTEG_FORK_EVERY: [1-9][0-9]*[ \t]*$", body, re.M) for body in steps.values() if "gradle_tests.sh" in body)
+    yield "fork every: the affected step may run 50 min and its job 60 (24 processes at ~30 s each, 12-27)", \
+        line(picked, "timeout-minutes: 50") and re.search(r"^  ingame:\n(?:    .*\n)*?    timeout-minutes: 60\n", base, re.M) is not None
+    yield "memory: the affected run logs its collections, reads them, and keeps its result", (
+        "-I \"$gc/init.gradle\"" in picked and ":time,uptime,level,tags'" in picked
+        and "| tee ingame.log || rc=$?" in picked
+        and line(picked, "python3 -I tools/ci/parts.py memory \"$gc\" affected || true") and line(picked, "exit $rc"))
+    collect = steps.get("Collect JUnit XML", "")
+    # Review of 39ce3e24d: "Upload JUnit XML" doesn't take hidden files, so the logs must not sit under a dot folder.
+    upload = steps.get("Upload JUnit XML", "")
+    yield "memory: the affected run's logs ride in its ci-xml, outside any hidden folder, and a failed copy can't fail", (
+        line(collect, "gcd=ci-xml/gc/affected") and 'cp .data/gc/gc*.log "$gcd"/' in collect
+        and '|| echo "collector logs: none copied"' in collect and "2>/dev/null" in collect
+        and line(upload, "path: ci-xml") and "include-hidden-files: true" not in upload)
 
 
 def compiled_cases():

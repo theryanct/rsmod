@@ -7,7 +7,9 @@ and others 9). Every part works the split out from the same files, so all get th
                                    line's), the other modules' Gradle tasks (`-` = none), quest classes other parts run
   parts.py show <parts>            the whole split with the time expected for each part
   parts.py memory <folder> <part>  the most heap any test process of this part still used after a collection, from the
-                                   garbage collector's logs (integ_shard.sh asks for them). A report: it decides nothing
+                                   garbage collector's logs (integ_shard.sh asks for them), then whether it was really
+                                   short: full collections, evacuation failures, what a remark left, per process with
+                                   its times (PART-MEMORY-PRESSURE, PART-MEMORY-PROCESS). A report: it decides nothing
 
 Nothing can drop out: one part runs every quest class that no other part names, so also one this file doesn't know, and every
 module with in-game tests goes to a part. A class without a measured time counts as a typical one. ran_once.py checks the
@@ -117,6 +119,50 @@ def memory(texts):
     return sorted(out, reverse=True)
 
 
+# (12-27) memory() reads every pause, young ones too: under G1 that is how full the heap was, not what the tests need
+# (G1 fills the heap before it collects the old generation). These say whether the heap was really short:
+#   a full collection (G1 had no room left to do it concurrently), an evacuation failure ("To-space exhausted", from
+#   JDK 21 "Evacuation Failure"), and what was left after a full collection (the live set, exactly) or after the
+#   remark that ends a marking cycle (the live set plus garbage the next mixed pauses take: an upper bound).
+# With the log's time decorator (integ_shard.sh) each process also says when it ran, so it lines up with the JUnit XML.
+FULL = re.compile(r"Pause Full .*?(\d+)([KMG])->(\d+)([KMG])\((\d+)([KMG])\)")
+REMARK = re.compile(r"Pause Remark .*?(\d+)([KMG])->(\d+)([KMG])\((\d+)([KMG])\)")
+EVAC = re.compile(r"To-space exhausted|Evacuation Failure")
+STAMP = re.compile(r"^\[(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)", re.M)
+
+
+def pressure(texts):
+    """texts as memory(). -> [{name, full, evac, after_full, after_remark, heap, first, last}] for every process that
+    collected, the most pressed first (full collections, then evacuation failures, then what remark left).
+    after_full / after_remark: MB at most, None when there was none; first / last: the log's first and last time stamp
+    (None without the time decorator)."""
+    mb, out = {"K": 1 / 1024, "M": 1, "G": 1024}, []
+    for name, t in texts.items():
+        pauses = list(PAUSE.finditer(t))
+        if not pauses:
+            continue
+        full = [round(float(m[3]) * mb[m[4]]) for m in FULL.finditer(t)]
+        remark = [round(float(m[3]) * mb[m[4]]) for m in REMARK.finditer(t)]
+        stamps = STAMP.findall(t)
+        out.append({"name": name, "full": len(full), "evac": len(EVAC.findall(t)), "after_full": max(full, default=None),
+                    "after_remark": max(remark, default=None), "heap": max(round(float(m[5]) * mb[m[6]]) for m in pauses),
+                    "first": stamps[0] if stamps else None, "last": stamps[-1] if stamps else None})
+    return sorted(out, key=lambda r: (-r["full"], -r["evac"], -(r["after_remark"] or 0), r["name"]))
+
+
+def pressure_lines(part, rows):
+    """The report lines for pressure()'s rows: one summary line, then one line per process."""
+    mb = lambda v: "-" if v is None else f"{v} MB"  # noqa: E731
+    out = [f"PART-MEMORY-PRESSURE part={part} processes={len(rows)} full_collections={sum(r['full'] for r in rows)}"
+           f" evacuation_failures={sum(r['evac'] for r in rows)}, left after a remark at most: "
+           + (", ".join(f"{mb(r['after_remark'])} of {r['heap']} MB ({r['name']})" for r in
+                        sorted(rows, key=lambda r: -(r["after_remark"] or 0))[:3]) or "nothing logged")]
+    out += [f"PART-MEMORY-PROCESS part={part} {r['name']} {r['first'] or '-'}..{r['last'] or '-'} full={r['full']}"
+            f" evac={r['evac']} after_full={mb(r['after_full'])} after_remark={mb(r['after_remark'])} heap={r['heap']} MB"
+            for r in rows]
+    return out
+
+
 def main(argv):
     if argv[:1] == ["memory"] and len(argv) == 3:
         texts = {}
@@ -126,6 +172,7 @@ def main(argv):
         top = memory(texts)
         print(f"PART-MEMORY part={argv[2]} test processes={len(texts)}, most still in use after a collection: "
               + (", ".join(f"{used} MB of {heap} MB ({name})" for used, heap, name in top[:3]) or "nothing logged"))
+        print("\n".join(pressure_lines(argv[2], pressure(texts))))
         return 0
     if len(argv) == 2 and argv[1].isdigit() and (argv[0] == "show" or argv[0].isdigit()):
         n = int(argv[1])
