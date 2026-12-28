@@ -421,6 +421,7 @@ public object BossSpecFiles {
             "arzinian_avatar_strength",
             "arzinian_avatar_ranging",
             "arzinian_avatar_magic",
+            "melzar_the_mad",
         )
 }
 

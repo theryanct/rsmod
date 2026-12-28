@@ -1,0 +1,47 @@
+# Melzar the Mad. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, dragonslayer/DragonSlayer.kt
+# (the magenta key on his death); he stands in his maze (content/quests npcs.toml), so the toolkit starts him itself.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki "Melzar the Mad": "Melzar can kick, punch, cast Fire Strike or a Curse spell, or cast a spell that produces a
+# cabbage in a random spot in the room"; the infobox gives one max hit, 5, and crush and magic.
+# Ours: his punch (the anim his npc has today), crush, up to 5, every 4 ticks.
+# Left out until a source gives them: Fire Strike, the curse and the cabbage spell (their cast anims and projectiles are
+# in the cache read the batch waits for; which curse it is, and each attack's share, no page gives), and his kick (no
+# share given).
+key = "melzar_the_mad"
+quest_boss = true
+starts_itself = true
+display = "Melzar the Mad"
+wiki_page = "Melzar the Mad"
+
+[npc]
+main = "melzar_the_mad"
+size = 1
+respawn_ticks = 30
+aggressive = true
+
+[stats.normal]
+hitpoints = 44
+attack = 37
+strength = 37
+defence = 34
+magic = 40
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "punch"
+style = "melee_crush"
+max_hit = 5
+range = 1
+speed = 4
+anim = "human_unarmedpunch"

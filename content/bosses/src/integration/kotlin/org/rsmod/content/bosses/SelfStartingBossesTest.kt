@@ -78,7 +78,7 @@ class SelfStartingBossesTest {
 
     private companion object {
         const val ELVARG = "elvarg"
-        val STARTS_ITSELF = setOf(ELVARG, "ds2_steel_dragon", "ds2_brutal_red_dragon", "ds2_mithril_dragon", "ds2_adamant_dragon", "ds2_rune_dragon")
+        val STARTS_ITSELF = setOf(ELVARG, "ds2_steel_dragon", "ds2_brutal_red_dragon", "ds2_mithril_dragon", "ds2_adamant_dragon", "ds2_rune_dragon", "melzar_the_mad")
         const val PLAIN = "ithoi"
         var refused: String? = null
     }
