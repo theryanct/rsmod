@@ -1025,8 +1025,21 @@ def split_cases():
         "PART-MEMORY-PRESSURE part=2 processes=0 full_collections=0 evacuation_failures=0, left after a remark at most: nothing logged"]
     with open(os.path.join(HERE, "..", "..", ".github", "workflows", "nightly-ci.yml"), encoding="utf-8") as f:
         nightly = f.read()
-    yield "memory: the collector log carries its time, and every part uploads its logs", \
-        ":time,uptime,level,tags'" in sh and "gc-part-${{ matrix.shard }}-" in nightly
+    yield "memory: the collector log carries its time", ":time,uptime,level,tags'" in sh
+    # Review of 904d3b5c8: a step of its own could turn a good full run red. The logs ride in the part's JUnit folder,
+    # from the path integ_shard.sh writes them to, and a copy that fails can't fail the step.
+    collect = nightly.split("- name: Collect JUnit XML", 1)[1].split("\n      - name:", 1)[0]
+    gc_dir = re.search(r'gc="\$PWD/(\S+)"', sh)
+    yield "memory: the logs ride in the part's ci-xml, copied from where integ_shard.sh writes them", \
+        bool(gc_dir) and f"cp {gc_dir.group(1)}/gc*.log \"$gcd\"/" in collect \
+        and "gcd=ci-xml/.data/gc/part-${{ matrix.shard }}" in collect and "|| echo \"collector logs: none copied\"" in collect \
+        and "2>/dev/null" in collect
+    yield "memory: no upload step of their own", "gc-part-" not in nightly and "Upload collector logs" not in nightly
+    # The report job's readers walk ci-xml but take TEST-*.xml only, so the logs change no count.
+    for reader in ("script_errors.py", "specplayer_report.py"):
+        with open(os.path.join(HERE, reader), encoding="utf-8") as f:
+            src = f.read()
+        yield f"memory: {reader} reads TEST-*.xml only", 'startswith("TEST-")' in src and 'endswith(".xml")' in src
 
 
 FORK_PARTS = (  # parts.py's three lines per part: quest classes, other modules, the classes other parts name
