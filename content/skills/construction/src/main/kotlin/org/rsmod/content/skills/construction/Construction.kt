@@ -51,6 +51,7 @@ import org.rsmod.content.skills.construction.ConstructionData.EDGE_SOUTH
 import org.rsmod.content.skills.construction.ConstructionData.EDGE_WEST
 import org.rsmod.content.skills.construction.ConstructionData.Option
 import org.rsmod.content.skills.construction.ConstructionData.Room
+import org.rsmod.content.travel.minigames.MinigameTeleportScript
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
@@ -327,6 +328,8 @@ constructor(
             }
         }
         PohHouseApi.inHouse = { player -> houses.containsKey(player.uid.packed) }
+        // Wiki "Minigame Teleport": not from player-owned houses.
+        MinigameTeleportScript.inHouse = { player -> houses.containsKey(player.uid.packed) }
         PohHouseApi.inBuildMode = { player -> houses[player.uid.packed]?.buildMode == true }
         PohHouseApi.furnitureLocs = { player ->
             val house = houses[player.uid.packed]

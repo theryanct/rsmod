@@ -102,10 +102,14 @@ constructor(
     private fun Player.chooseTeleport() {
         if (AreaBlocks.teleportBlocked(this)) return
         // Wiki "Minigame Teleport": "Minigame teleports cannot be cast from ... the Wilderness, player-owned
-        // houses" (the house is not checked yet). Ferox Enclave is the Wilderness's safe zone (Wiki "Ferox Enclave": "(safezone)"), where its
+        // houses". Ferox Enclave is the Wilderness's safe zone (Wiki "Ferox Enclave": "(safezone)"), where its
         // own Clan Wars and Last Man Standing teleports land: it works there.
         if (WildernessLevel.of(coords) > 0 && !inFeroxEnclave(coords)) {
             mes("You can't use this teleport in the Wilderness.") // Authored (not Wiki).
+            return
+        }
+        if (inHouse?.invoke(this) == true) {
+            mes("You can't use this teleport from a player-owned house.") // Authored (not Wiki).
             return
         }
         if (isInCombat()) {
@@ -178,7 +182,10 @@ constructor(
         return inside
     }
 
-    private companion object {
+    public companion object {
+        /** Set by Construction at startup: the player is in their own house. Null (no Construction): never. */
+        @Volatile public var inHouse: ((Player) -> Boolean)? = null
+
         private const val COOLDOWN_MINUTES = 20
         private const val CAST_TICKS = 8
         private const val TELEPORT_TICKS = 4
