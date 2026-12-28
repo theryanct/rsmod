@@ -67,8 +67,8 @@ projectile = "tzhaar_fire_spit_travel"
 weight = 1
 special = "fireball"
 
-# The bite: next to the player only, every 4 ticks. Stab (the Wiki's attack style): a plain melee takes its type from the
-# npc's npc_attack_type (npcs.toml attack_type), not from this style.
+# The bite: next to the player only, every 4 ticks. Stab (the Wiki's attack style), written into his npc's
+# npc_attack_type by the toolkit (BossMeleeTypes), which the game's plain melee reads.
 [[attacks]]
 name = "melee"
 style = "melee_stab"

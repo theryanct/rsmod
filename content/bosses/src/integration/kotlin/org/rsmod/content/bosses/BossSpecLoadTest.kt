@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses
 
 import org.junit.jupiter.api.Test
+import org.rsmod.api.config.refs.categories
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.spec.BossSpec
@@ -13,12 +14,14 @@ import org.rsmod.content.bosses.spec.SpecPrayerSwitch
 import org.rsmod.content.bosses.toolkit.BossAttackOrders
 import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossForms
+import org.rsmod.content.bosses.toolkit.BossMeleeTypes
 import org.rsmod.content.bosses.toolkit.PartialPrayerHitModifier
 import org.rsmod.content.bosses.toolkit.SpecialStandardHitModifier
 import org.rsmod.content.bosses.toolkit.SpecialThroughPrayerHitModifier
 import org.rsmod.content.bosses.toolkit.SpellElement
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.type.category.isType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -128,6 +131,38 @@ class BossSpecLoadTest {
         check(unused.isEmpty()) { "WIKI_CACHE_DIFFS that no spec has: $unused" }
         val dupes = specs.filter { !it.questBoss }.groupBy { it.index }.filterValues { it.size > 1 }.keys
         check(dupes.isEmpty()) { "duplicate boss index: $dupes" }
+    }
+
+    /**
+     * #1600: every spec's plain melee type (BossMeleeTypes) is its npc's type in the game (npc_attack_type, the editor's
+     * over the enriched cache), and npcs.toml (the repo file) gives none of those npcs another: TzTok-Jad's bite stab
+     * (Wiki infobox "Stab"). Bosses whose Kotlin rolls its own type are refused another (byNpc). Sarachnis and the
+     * Tormented Demon (no source names a type) keep the game's.
+     */
+    @Test
+    fun GameTestState.`a plain melee style is its npc's melee type in the game, and npcs toml agrees`() = runGameTest {
+        var dir: java.io.File? = java.io.File(System.getProperty("user.dir")).absoluteFile
+        while (dir != null && !java.io.File(dir, BossMeleeTypes.NPCS_TOML_FILE).isFile) dir = dir.parentFile
+        val toml = java.io.File(checkNotNull(dir) { "no ${BossMeleeTypes.NPCS_TOML_FILE} above ${System.getProperty("user.dir")}" }, BossMeleeTypes.NPCS_TOML_FILE)
+        val specs = BossMeleeTypes.specs()
+        val byNpc = BossMeleeTypes.byNpc(specs, BossMeleeTypes.attackTypes(toml.readText()))
+        check(byNpc["tzhaar_fightcave_swarm_boss"] == "stab") { "Jad: ${byNpc["tzhaar_fightcave_swarm_boss"]}" }
+        val wrong = ArrayList<String>()
+        for ((npc, type) in byNpc) {
+            val category = npcTypes.values.first { it.internalName == npc }.paramOrNull(params.npc_attack_type)
+            val got =
+                when {
+                    category == null -> "none"
+                    category.isType(categories.attacktype_stab) -> "stab"
+                    category.isType(categories.attacktype_slash) -> "slash"
+                    category.isType(categories.attacktype_crush) -> "crush"
+                    else -> "other"
+                }
+            if (got != type) wrong += "$npc: spec $type, game $got"
+        }
+        check(wrong.isEmpty()) { "melee types: $wrong" }
+        for (key in BossMeleeTypes.HARD_CODED.keys) check(specs.any { it.key == key }) { "$key: no such spec" }
+        for (key in BossMeleeTypes.UNSOURCED) check(specs.any { it.key == key }) { "$key: no such spec" }
     }
 
     /**

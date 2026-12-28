@@ -27,6 +27,7 @@ import org.rsmod.content.bosses.spec.SpecWay
 import org.rsmod.content.bosses.toolkit.AoeTarget
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAttackRules
+import org.rsmod.content.bosses.toolkit.BossMeleeTypes
 import org.rsmod.content.bosses.toolkit.BossMovesScript
 import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
@@ -729,6 +730,69 @@ class BossToolkitKeysTest {
      * on a made-up spec with Torfinn's npcs, the Ungael boat and Dragon Slayer II's varbits (cache names).
      */
 
+    /*
+     * A plain melee attack's style is its npc's melee type (BossMeleeTypes, rsmod-backlog#1600): NvPCombatScript reads
+     * the type from the npc (npc_attack_type), so the spec's `melee_stab` / `melee_slash` / `melee_crush` is written
+     * there. Without it every boss's melee was crush.
+     */
+
+    /** The plain melee attack's style, for every npc of the spec; a special's style and the other styles don't count. */
+    @Test
+    fun `a plain melee style becomes its npc's melee type, a special's and the other styles' don't`() {
+        val spec = BossSpecLoader.parseText("melee", MELEE)
+        check(BossMeleeTypes.styles(spec) == mapOf(MAIN to setOf("stab"))) { "styles: ${BossMeleeTypes.styles(spec)}" }
+        check(BossMeleeTypes.byNpc(listOf(spec), emptyMap()) == mapOf(MAIN to "stab")) { "types: ${BossMeleeTypes.byNpc(listOf(spec), emptyMap())}" }
+        // No plain melee attack (the special's slash alone, and magic): no type, the npc keeps the game's.
+        val none = BossSpecLoader.parseText("melee", MELEE.replace(BITE, ""))
+        check(BossMeleeTypes.byNpc(listOf(none), emptyMap()).isEmpty()) { "a special's style counted" }
+    }
+
+    /** With `when`, a form's own melee attack is that form's type; one without `when` is every npc's. */
+    @Test
+    fun `a form's own melee attack gives that form its type`() {
+        val spec = BossSpecLoader.parseText("melee", MELEE + FORM_BITE)
+        val types = BossMeleeTypes.byNpc(listOf(spec), emptyMap())
+        check(types == mapOf(MAIN to "stab", FORM to "stab")) { "types: $types" }
+    }
+
+    /** What could never be one type is refused, with the npc and both types in the message. */
+    @Test
+    fun `melee types that could never be one are refused`() {
+        fun refused(specs: List<BossSpec>, toml: Map<String, String> = emptyMap()): String? =
+            runCatching { BossMeleeTypes.byNpc(specs, toml) }.exceptionOrNull()?.message
+        val stab = BossSpecLoader.parseText("melee", MELEE)
+        // Two plain melee types for one npc in one spec.
+        val two = refused(listOf(BossSpecLoader.parseText("melee", MELEE + SLASH_TOO)))
+        check(two != null && "two plain melee types" in two && "slash" in two && "stab" in two) { "two types in one spec: $two" }
+        // A form with its own type and a bite for every npc: two types for the form.
+        val form = refused(listOf(BossSpecLoader.parseText("melee", MELEE + FORM_BITE.replace("melee_stab", "melee_slash"))))
+        check(form != null && FORM in form) { "the form's two types: $form" }
+        // Two specs giving one npc different types.
+        val other = BossSpecLoader.parseText("melee2", MELEE.replace("key = \"melee\"", "key = \"melee2\"").replace("melee_stab", "melee_crush"))
+        val specs = refused(listOf(stab, other))
+        check(specs != null && "melee2" in specs && "melee" in specs && "stab" in specs) { "two specs: $specs" }
+        // npcs.toml's attack_type for the npc, another type: refused; the same type: kept.
+        val toml = refused(listOf(stab), mapOf(MAIN to "slash"))
+        check(toml != null && "npcs.toml" in toml && "slash" in toml) { "npcs.toml: $toml" }
+        // A boss whose Kotlin rolls its own type: its spec's style must be that type.
+        val crab = BossSpecLoader.parseText("gemstone_crab", MELEE.replace("key = \"melee\"", "key = \"gemstone_crab\""))
+        val rolled = refused(listOf(crab))
+        check(rolled != null && "its Kotlin rolls crush" in rolled) { "the hard-coded type: $rolled" }
+        val crush = BossSpecLoader.parseText("gemstone_crab", MELEE.replace("key = \"melee\"", "key = \"gemstone_crab\"").replace("melee_stab", "melee_crush"))
+        check(refused(listOf(crush)) == null) { "the hard-coded boss's own crush refused" }
+        check(refused(listOf(stab), mapOf(MAIN to "stab")) == null) { "npcs.toml's own stab refused" }
+        // A spec no source names a melee type for is not taken at all.
+        val sarachnis = BossSpecLoader.parseText("sarachnis", MELEE.replace("key = \"melee\"", "key = \"sarachnis\""))
+        check(BossMeleeTypes.byNpc(listOf(sarachnis), emptyMap()).isEmpty()) { "an unsourced spec's style was taken" }
+    }
+
+    /** npcs.toml's `attack_type` is read by npc, in lower case; a row without one gives nothing. */
+    @Test
+    fun `npcs toml's attack types are read by npc`() {
+        val toml = "[[config]]\nnpc = 'a'\nattack_type = 'Stab'\n\n[[config]]\nnpc = 'b'\nexamine = 'No type.'\n"
+        check(BossMeleeTypes.attackTypes(toml) == mapOf("a" to "stab")) { "read: ${BossMeleeTypes.attackTypes(toml)}" }
+    }
+
     /** Only Vorkath (travel and refuse) and Galvek (the Pool of Dreams' refusal) use them: every other arena is as before. */
     @Test
     fun `only vorkath and galvek use travel and refuse`() {
@@ -1011,6 +1075,24 @@ class BossToolkitKeysTest {
             "index = 97\nkc_key = \"keys\"\nwiki_page = \"Keys\"\nhooks = [\"spec_attacks\"]\n" +
                 "[npc]\nmain = \"$MAIN\"\n[stats.normal]\nhitpoints = 485\n" +
                 "[[attacks]]\nname = \"magic\"\nstyle = \"magic\"\nmax_hit = 48\nrange = 10\nspeed = 5\n"
+
+        /** A boss with a plain stab bite, a slash swipe that is a special, and [HEAD]'s magic (#1600). */
+        const val BITE = "[[attacks]]\nname = \"bite\"\nstyle = \"melee_stab\"\nmax_hit = 10\nrange = 1\nspeed = 4\n"
+
+        val MELEE: String =
+            "key = \"melee\"\ndisplay = \"Melee\"\n" + HEAD + BITE +
+                "[[attacks]]\nname = \"swipe\"\nstyle = \"melee_slash\"\nmax_hit = 10\nrange = 1\nspeed = 4\nspecial = \"swipe\"\n" +
+                "[[specials]]\nname = \"swipe\"\ntrigger = { passive = true }\nimmediate = true\n" +
+                "[[specials.effects]]\neffect = \"hits\"\nparams = { hits = [{ delay = 1 }] }\n"
+
+        /** A second plain melee attack for every npc, slash: with [BITE], two types. */
+        const val SLASH_TOO = "[[attacks]]\nname = \"claw\"\nstyle = \"melee_slash\"\nmax_hit = 10\nrange = 1\nspeed = 4\n"
+
+        /** A form and its own stab (`when`): with [BITE] for every npc, still one type for it. */
+        const val FORM = "keys_form"
+        const val FORM_BITE =
+            "[[attacks]]\nname = \"form_bite\"\nstyle = \"melee_stab\"\nmax_hit = 10\nrange = 1\nspeed = 4\nwhen = \"$FORM\"\n" +
+                "[[forms]]\nnpc = \"$FORM\"\nhurt_by = [\"melee\"]\n"
 
         /** The travel spec's cache names: Torfinn on the docks (his base and a form), the Ungael boat, DS2's varbits. */
         const val TORFINN = "torfinn_rellekka"

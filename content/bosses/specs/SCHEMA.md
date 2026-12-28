@@ -121,7 +121,7 @@ solo-kill test needs: hitpoints, then healing, then max hits (Corporeal Beast: 3
 | key | type | source | meaning |
 |---|---|---|---|
 | `name` | string | person | e.g. `melee`, `dragonfire`, `charge`. |
-| `style` | enum | wiki | `melee_stab/slash/crush`, `ranged`, `magic`, `dragonfire`, `typeless`. |
+| `style` | enum | wiki | `melee_stab/slash/crush`, `ranged`, `magic`, `dragonfire`, `typeless`. A plain melee attack's type (one without `special`) is written into each npc the spec fights (`main`, `variants`, `spawns_as`, `[[forms]]`; with `when` that form only) as its `npc_attack_type`, which the game's melee and Monster Examine read (toolkit BossMeleeTypes). Refused at boot: two plain melee types for one npc (in one spec or two), and another type on a boss whose Kotlin rolls its own (`BossMeleeTypes.HARD_CODED`). An npcs.toml `attack_type` that is not the same is refused by `BossSpecLoadTest` (npcs.toml is not on the server's classpath). Sarachnis and the Tormented Demon are left out (`BossMeleeTypes.UNSOURCED`): no Wiki source names their melee type, so their npcs keep crush. |
 | `max_hit` | int | wiki | Of a melee attack it only tells: the game takes a melee maximum from the npc's strength and its bonus. For a quest boss `BossSpecLoadTest` checks that the two are the same. |
 | `range` | int | person | Attack range in tiles (melee = 1). The npc's own ranged reach is its `npc_hybrid.tsv` row (api/combat); a boss who changes npc (transmog) needs the same reach on every form, or a form without it fights as a melee npc whose reach from his spawn is 7 + 1 (Hydra: `HydraFormsEditor`, and his test checks every form). |
 | `speed` | int | wiki | Ticks between attacks. |
