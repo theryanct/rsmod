@@ -159,11 +159,24 @@ constructor(
     private fun currentMinute(): Int = (System.currentTimeMillis() / 60_000L).toInt()
 
     /**
-     * Authored bounds, no source gives the enclave's edge: a box around its walls, from the Wiki's pins inside
-     * it (Ferox 3127,3635; the banker 3135,3629; Sigismund 3135,3622; the ring of dueling's landing 3151,3635;
-     * the Wiki map's centre 3137,3623).
+     * Inside "The Enclave"'s surface polygon, copied from music_regions.tsv (Wiki Module:Music_map), with the
+     * same even-odd test on tile centres as MusicRegionScript.
      */
-    private fun inFeroxEnclave(c: CoordGrid): Boolean = c.level == 0 && c.x in FEROX_X && c.z in FEROX_Z
+    private fun inFeroxEnclave(c: CoordGrid): Boolean {
+        if (c.level != 0) return false
+        var inside = false
+        var j = FEROX_XS.size - 1
+        val px = c.x + 0.5
+        val pz = c.z + 0.5
+        for (i in FEROX_XS.indices) {
+            if ((FEROX_ZS[i] > pz) != (FEROX_ZS[j] > pz)) {
+                val cross = (FEROX_XS[j] - FEROX_XS[i]) * (pz - FEROX_ZS[i]) / (FEROX_ZS[j] - FEROX_ZS[i]) + FEROX_XS[i]
+                if (px < cross) inside = !inside
+            }
+            j = i
+        }
+        return inside
+    }
 
     private companion object {
         private const val COOLDOWN_MINUTES = 20
@@ -171,8 +184,18 @@ constructor(
         private const val TELEPORT_TICKS = 4
         private const val PEST_CONTROL = "Pest Control"
         private const val PEST_CONTROL_COMBAT = 40
-        private val FEROX_X = 3123..3156
-        private val FEROX_Z = 3617..3647
+        private val FEROX_XS =
+            intArrayOf(
+                3131, 3130, 3126, 3126, 3124, 3123, 3123, 3124, 3125, 3125, 3138, 3138, 3139, 3145, 3146, 3148, 3148,
+                3156, 3156, 3158, 3158, 3155, 3155, 3158, 3158, 3154, 3153, 3153, 3152, 3152, 3151, 3151, 3144, 3144,
+                3140, 3139, 3131
+            )
+        private val FEROX_ZS =
+            intArrayOf(
+                3617, 3618, 3618, 3622, 3622, 3623, 3632, 3633, 3633, 3640, 3640, 3645, 3646, 3646, 3645, 3645, 3647,
+                3647, 3641, 3641, 3636, 3636, 3634, 3634, 3628, 3628, 3627, 3626, 3625, 3624, 3623, 3620, 3620, 3618,
+                3618, 3617, 3617
+            )
     }
 }
 
