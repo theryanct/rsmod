@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
@@ -37,6 +38,8 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionOp
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -57,7 +60,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   9 sent to Nulodion, 10 ammo mould and notes, 11 complete: 750 Crafting xp, 1 QP, and the right
  *   to buy a cannon from Nulodion (who also replaces lost ones).
  *
- * The fixed cannon at the outpost is a dwarf_multicannon1, whose ops the multicannon module owns.
+ * The fixed cannon at the outpost is the broken cannon's multiloc child dwarf_multicannon1, whose ops the
+ * multicannon module binds. [OutpostCannon] claims its Fire and Pick-up first (rsmod-backlog#77), so
+ * they give the transcript's lines, not "This isn't your cannon!".
  */
 class DwarfCannon
 @Inject
@@ -108,6 +113,7 @@ constructor(
         }
         onLocOpLabel(locTypes, DcLocs.broken_cannon, "Inspect") { inspectCannon() }
         onOpLocU(DcLocs.broken_cannon, DcObjs.toolkit) { useToolkit() }
+        OpInterceptors.register(OutpostCannon())
         onLocOpLabel(locTypes, DcLocs.remains, "Take") { takeRemains() }
         onLocOpLabel(locTypes, DcLocs.crate, "Search") { searchCrate() }
         onLocOpLabel(locTypes, DcLocs.cave, "Enter") { telejumpNear(CAVE_INSIDE) }
@@ -138,6 +144,24 @@ constructor(
             REMAINS_GIVEN -> if (here.level == CAVE_INSIDE.level && here.chebyshevDistance(CAVE_INSIDE) <= 64) 9 else 8
             SENT_TO_NULODION -> 13
             else -> null
+        }
+    }
+
+    /**
+     * Transcript "Fire the fixed dwarf multicannon" / "Pick-up the fixed dwarf multicannon": the outpost's
+     * fixed cannon (the broken cannon's loc, shown fixed from [CANNON_FIXED]). Its other ops are left as they are.
+     */
+    private inner class OutpostCannon : OpInterceptors.LocOp {
+        override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean =
+            loc.id == DcLocs.broken_cannon.id &&
+                (op == InteractionOp.Op1 || op == InteractionOp.Op2) &&
+                player.questState(DWARF_CANNON) >= CANNON_FIXED
+
+        override suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp) {
+            val section =
+                if (op == InteractionOp.Op1) "Fire the fixed dwarf multicannon"
+                else "Pick-up the fixed dwarf multicannon"
+            runQuestSection(null, dialogue, section, SimpleQuestHooks(), speakers)
         }
     }
 
