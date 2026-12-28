@@ -254,7 +254,6 @@ class ShortcutBindingsTest {
                 "morytania_climbingrocks_sc" to "not in the Wiki shortcut list",
                 "area_sanguine_outer_crumble" to "Sanguinesti ruins jump 3604,3163 (restored by the LINK_BELOW map fix): not in the Wiki Shortcuts list, no Shortest Path row",
                 // Quest or area not built.
-                "ds2_ogre_corsair_dungeon_shortcut" to "Corsair Cove Dungeon pillar (15): landing tile",
                 "ds2_" to "Dragon Slayer II (not built)",
                 "ungael_" to "Ungael (Dragon Slayer II, not built)",
                 "myq5_" to "Meiyerditch Laboratories (A Taste of Hope, not built)",

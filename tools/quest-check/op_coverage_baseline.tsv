@@ -1059,7 +1059,6 @@ loc	31578	op2	Preferences	13110	Log storage
 loc	31578	op2	Preferences	15949	Log storage
 loc	31578	op3	Check	13110	Log storage
 loc	31578	op3	Check	15949	Log storage
-loc	31606	op1	Enter	9772	Cave entrance
 loc	31681	op1	Go-through	13623	Roof Entrance
 loc	31681	op2	Unlock	13623	Roof Entrance
 loc	31714	op1	Inspect	5942	Old Memorial
