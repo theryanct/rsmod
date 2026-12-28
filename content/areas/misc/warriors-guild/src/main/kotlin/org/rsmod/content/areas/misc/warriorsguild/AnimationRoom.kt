@@ -325,9 +325,13 @@ constructor(
     }
 }
 
-/** Shanomi's overhead lines come every 15 ticks (Wiki "Transcript:Shanomi"). */
+/**
+ * The overhead lines' timers: Shanomi every 15 ticks (Wiki "Transcript:Shanomi"), Kamfreena every
+ * 50 (Wiki "Transcript:Kamfreena").
+ */
 internal object WarriorsGuildNpcEditor : NpcEditor() {
     init {
         edit(WarriorsGuildNpcs.shanomi) { timer = 15 }
+        edit(WarriorsGuildNpcs.kamfreena) { timer = 50 }
     }
 }

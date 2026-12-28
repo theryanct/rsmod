@@ -4,6 +4,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.obj.ObjType
@@ -11,10 +12,21 @@ import org.rsmod.game.type.obj.ObjType
 object WarriorsGuildLocs : LocReferences() {
     /** The magical animator's centre plate (op1 Animate); both animators are this loc. */
     val animator = find("warguild_animator_cent")
+
+    /**
+     * The double doors of the animation room (level 0) and of the cyclops room (level 2): the same
+     * two loc types on both floors.
+     */
+    val door_l = find("warguild_door_armour_l")
+    val door_r = find("warguild_door_armour_r")
 }
 
 object WarriorsGuildNpcs : NpcReferences() {
     val shanomi = find("warguild_shanomi")
+    val kamfreena = find("warguild_kamfreena")
+
+    /** The top floor's cyclopes: level 56 (odd) and level 76 (even). */
+    val cyclopes: List<NpcType> = (1..6).map { find("warguild_cyclops$it") }
     val armours: Map<String, NpcType> =
         AnimatorSets.METALS.associateWith { find("warguild_${it}_armour") }
 }
@@ -24,6 +36,19 @@ object WarriorsGuildObjs : ObjReferences() {
     val helms: Map<String, ObjType> = AnimatorSets.METALS.associateWith { find("${it}_full_helm") }
     val bodies: Map<String, ObjType> = AnimatorSets.METALS.associateWith { find("${it}_platebody") }
     val legs: Map<String, ObjType> = AnimatorSets.METALS.associateWith { find("${it}_platelegs") }
+
+    /** Bronze to dragon, in the order they are earned (cache: `<metal>_parryingdagger`). */
+    val defenders: List<ObjType> =
+        (AnimatorSets.METALS + "dragon").map { find("${it}_parryingdagger") }
+
+    /** Wiki: "attack skillcape or max cape" (Kamfreena, Lorelai). */
+    val freeCapes: List<ObjType> =
+        listOf(
+            find("skillcape_attack"),
+            find("skillcape_attack_trimmed"),
+            find("skillcape_max"),
+            find("skillcape_max_worn"),
+        )
 }
 
 object WarriorsGuildSeqs : SeqReferences() {
@@ -37,4 +62,16 @@ object WarriorsGuildVarBits : VarBitReferences() {
      * warguild_games. Inferred by its name and range: no client script reads it.
      */
     val armourType = find("warguild_armour_type")
+
+    /**
+     * The best defender ever brought to the cyclops door (1 bronze .. 8 dragon; 0 none), bits 3-6 of
+     * warguild_games. Inferred by its name (defenders are `*_parryingdagger` in the cache) and range
+     * (four bits). Only for Kamfreena's "I remember you...." when they are all lost.
+     */
+    val defenderEarned = find("warguild_dagger")
+}
+
+object WarriorsGuildTimers : TimerReferences() {
+    /** Custom (skilling block, 65900): the cyclops room's minute (tokens) and checks. Not saved. */
+    val cyclops = find("warguild_cyclops_tick")
 }
