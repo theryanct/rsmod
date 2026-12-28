@@ -584,5 +584,52 @@ want("twins (must-fail, contract 1): a REUSED line from job scope keeps its job 
 want("twins: a run with no reuse line and no skipped boot step carries no reuse block (the good release above)",
      "reuse" not in go(good())[0]["boot"])
 
+# ---- 12-28 (small-game): an affected release run's own junit-affected-<sha>-<run id> ----------------------------
+AFF_LOG = BOOT_LOG.replace("SHORT-RELEASE yes", "x").replace("mode=short", "mode=affected")
+AFF_NAME = f"junit-affected-{SHA}-3"
+AFF_SEL = ":content:quests:integration --tests *ATest --tests *BTest --tests *CTest\n"
+
+
+def aff_fake(arts=(AFF_NAME,), afiles=None):
+    f = good(logs={3: AFF_LOG, 1: log("x")})
+    f.arts[3] = list(arts)
+    for n in arts:
+        f.afiles[(3, n)] = {"TEST-a.xml": xml("ATest"), "TEST-c.xml": xml("CTest")} if afiles is None else afiles
+    return f
+
+
+def go_aff(fake):
+    with tempfile.TemporaryDirectory() as d:
+        ev = e.collect(fake, SHA, d, AFF_SEL, limits={"min_units": 1805, "boot_max_s": 120})
+    return ev, rc.count_all(ev)
+
+
+ev, (ok, line, probs, _) = go_aff(aff_fake())
+want("affected: the release run's junit-affected is collected and its classes count with focused's",
+     ok and ev["collect_problems"] == [] and ev["affected"]["run"] == 3 and ev["affected"]["tree"] == TREE
+     and sorted(s["name"] for s in ev["affected"]["suites"]) == ["org.rsmod.ATest", "org.rsmod.CTest"]
+     and "classes=3/3" in line and "affected=2/3" in line)
+ev, (ok, _, probs, _) = go_aff(aff_fake(arts=()))
+want("affected must fail: the artifact is missing (expired or never uploaded)",
+     not ok and any(f"mode=affected, but there is no {AFF_NAME} artifact" in p for p in ev["collect_problems"])
+     and any("never ran: ['CTest']" in p for p in probs))
+for other in (f"junit-affected-{'c' * 40}-3", f"junit-affected-{SHA}-9", f"base-xml-{SHA}-3"):
+    ev, (ok, _, probs, _) = go_aff(aff_fake(arts=(other,)))
+    want(f"affected must fail: {other[:24]}...{other[-2:]} is not this sha's and this run's artifact, never taken",
+         not ok and ev["affected"]["suites"] == [] and any("there is no" in p for p in ev["collect_problems"]))
+ev, (ok, _, probs, _) = go_aff(aff_fake(afiles={}))
+want("affected must fail: an artifact with no suite", not ok and any("holds no JUnit suite" in p for p in ev["collect_problems"]))
+fk = aff_fake()
+fk.fail.add(f"download 3 {AFF_NAME}")
+ev, (ok, _, probs, _) = go_aff(fk)
+want("affected must fail: a failed download", not ok and any(f"download {AFF_NAME}" in p for p in ev["collect_problems"]))
+fk = good()
+with tempfile.TemporaryDirectory() as d:
+    ev = e.collect(fk, SHA, d, SEL, short=True)
+want("affected: a short run reads no junit-affected and carries no affected key (its evidence as before)",
+     "affected" not in ev and "artifacts 3" not in fk.calls)
+ev, _ = go_full(tooling_fake())
+want("affected: a full run carries no affected key", "affected" not in ev)
+
 print(f"RELEASE-EVIDENCE-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)
