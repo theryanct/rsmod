@@ -8,7 +8,11 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -219,6 +223,75 @@ class NezikchenedFightTest {
             }
         }
 
+    /** Dying while he speaks ends up far away: no more hits reach the player, the speech isn't drained into them, and he comes again. */
+    @Test
+    fun GameTestState.`who dies while he speaks gets no more hits, and meets him again at the totem`() =
+        scene { hits ->
+            totem(progress = 0)
+            server("a lethal hit during the speech") { player ->
+                assertTrue(player.isFrozen(), "he has already finished speaking")
+                player.setFeature(Feature.InfiniteHealth, false)
+                player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
+            }
+            idle(15)
+            var seen = 0
+            server("dead, and back in Lumbridge") { player ->
+                assertTrue(player.coords.chebyshevDistance(RESPAWN) <= 2, "at ${player.coords}")
+                player.setFeature(Feature.InfiniteHealth, true)
+                seen = hits.demon.size
+            }
+            prayer(40)
+            idle(14)
+            server("untouched") {
+                assertEquals(seen, hits.demon.size, "his hits after the death: ${hits.demon}")
+                assertEquals(listOf(40, 99), listOf(it.stat(stats.prayer), it.hitpoints), "prayer and hitpoints, in Lumbridge")
+            }
+            totem(progress = 0)
+            server("he speaks again") {
+                assertTrue(it.isFrozen(), "the player can walk away")
+                assertEquals(1, FinaleSight.count(DEMON), "of him")
+            }
+        }
+
+    /** A logout while he speaks takes him away: nothing of his lands after it, and the totem brings him again. */
+    @Test
+    fun GameTestState.`who logs out while he speaks gets no more hits, and meets him again at the totem`() =
+        scene { hits ->
+            totem(progress = 0)
+            server("held") { assertTrue(it.isFrozen(), "he has already finished speaking") }
+            relogHere(restart = false)
+            var seen = 0
+            server("he is gone") {
+                assertEquals(0, FinaleSight.count(DEMON), "of him after the logout")
+                seen = hits.demon.size
+            }
+            prayer(40)
+            idle(14)
+            server("untouched") {
+                assertEquals(seen, hits.demon.size, "his hits after the logout: ${hits.demon}")
+                assertEquals(listOf(40, 99), listOf(it.stat(stats.prayer), it.hitpoints), "prayer and hitpoints, after the logout")
+            }
+            totem(progress = 0)
+            server("he speaks again") {
+                assertTrue(it.isFrozen(), "the player can walk away")
+                assertEquals(1, FinaleSight.count(DEMON), "of him")
+            }
+        }
+
+    /** Killed while he speaks before his own fight: that is his last defeat, and his drain never comes. */
+    @Test
+    fun GameTestState.`killed while he speaks before the last fight, he is slain and drains nothing`() =
+        scene { _ ->
+            totem(progress = 0)
+            server("he dies") { FinaleSight.hit(DEMON, it, checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }.hitpoints) }
+            idle(16)
+            expectState(LegendsQuest.DEMON_SLAIN)
+            server("gone, the prayer kept") {
+                assertEquals(0, FinaleSight.count(DEMON), "of him")
+                assertEquals(40, it.stat(stats.prayer), "prayer, his drain would take it to 6")
+            }
+        }
+
     /** Quest page: the last Fire Blast goes through Protect from Magic. His own page: "upwards of 20"; ours was at most 15. It leaves 1 (our choice). */
     @Test
     fun GameTestState.`his last bolt does up to 20, through Protect from Magic`() =
@@ -312,7 +385,7 @@ class NezikchenedFightTest {
         CombatHooks.listener = hits
         try {
             runPlaythrough(
-                playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class) {
+                playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class, PlayerDeathScript::class, FinaleSight::class, FightWorld::class, CaveMap::class) {
                     combat = true
                     setLevel("hitpoints", 99)
                     setLevel("prayer", 60)
@@ -358,5 +431,7 @@ class NezikchenedFightTest {
         val TOTEM_STAND = CoordGrid(2853, 2916, 0)
         /** Further away than anything of his reaches, but near enough for him to go on: npcs far from every player sleep. */
         val AWAY_FROM_TOTEM = TOTEM_STAND.translate(-30, 0)
+        /** PlayerDeath's default respawn (0_50_50_21_18). */
+        val RESPAWN = CoordGrid(3221, 3218, 0)
     }
 }
