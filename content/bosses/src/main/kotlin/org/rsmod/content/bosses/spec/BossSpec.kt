@@ -340,6 +340,7 @@ public object BossSpecFiles {
             "galvek",
             "general_graardor",
             "kril_tsutsaroth",
+            "commander_zilyana",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */

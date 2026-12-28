@@ -388,3 +388,7 @@ clue	hard	3132	1	128	# Balfrug Kreeyath
 clue	hard	3131	1	128	# Zakl'n Gritch
 clue	hard	3130	1	128	# Tstanon Karlak
 clue	elite	3129	1	250	# K'ril Tsutsaroth
+# Commander Zilyana and Bree: the clue tool's rows for them (Starlight and Growler have theirs above), on drop_tables.tsv with their tables and the cached
+# DropsLineClue buckets (game-work/drops-gwd-zilyana-20261228/RECIPE.md).
+clue	hard	2208	1	128	# Bree
+clue	elite	2205	1	250	# Commander Zilyana

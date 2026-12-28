@@ -35265,14 +35265,6 @@ npc = 'nex_prison_warrior'
 coords = '0_45_81_1_34'
 
 [[spawn]]
-npc = 'godwars_saradomin_lion'
-coords = '0_45_81_24_48'
-
-[[spawn]]
-npc = 'godwars_saradomin_unicorn'
-coords = '0_45_81_31_45'
-
-[[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
 coords = '0_45_81_38_49'
 
@@ -54659,3 +54651,20 @@ coords = '2_45_83_39_15'
 [[spawn]]
 npc = 'godwars_ancient_black_demon'
 coords = '2_45_83_41_7'
+
+# Commander Zilyana and her bodyguards in her God Wars chamber (level 0; specs/commander_zilyana.toml). She and Bree
+# at their Wiki LocLine pins. Starlight's and Growler's pins, on the dungeon's own map (2911,5229 and 2904,5232), are
+# outside her chamber: they stand on chosen tiles in it (not sourced). By hand: wiki_npcs_to_toml.py keeps their
+# titles out (EXCLUDE_TITLES).
+[[spawn]]
+npc = 'godwars_saradomin_avatar'
+coords = '0_45_82_17_21'
+[[spawn]]
+npc = 'godwars_saradomin_unicorn'
+coords = '0_45_82_13_14'
+[[spawn]]
+npc = 'godwars_saradomin_lion'
+coords = '0_45_82_21_13'
+[[spawn]]
+npc = 'godwars_saradomin_centaur'
+coords = '0_45_82_22_26'

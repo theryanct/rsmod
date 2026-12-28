@@ -1,12 +1,20 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): Commander Zilyana. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Melee + area magic; very fast; three bodyguards.
+# Commander Zilyana, Saradomin's general in the God Wars Dungeon (her chamber past the door, map level 0). Format: SCHEMA.md.
+# Wiki "Commander Zilyana": "roams around a rectangular room with her bodyguards until a player enters, attacking them
+# on sight"; "extremely fast and accurate attacks" (infobox speed 2); "She will only use her magic attacks at melee
+# distance, which has a minimum hit of 10 should it successfully hit the player" ("10-20", Mod Ash, cited); "If all
+# players leave, her health and stats will be reset." Wiki "Commander Zilyana/Strategies": "her melee attacks dealing
+# up to 27 damage and her magic dealing 10-20 damage". Neither page says her magic hits more than her target.
+# The chamber is shared (no instance) and its door has no kill count (Ryan's rule: no per-entry cost); the door is
+# GodWarsDungeon's (content/quests godwars), so the arena has no entry or exit of its own.
+# Not sourced: how often she uses magic rather than melee (equal weights here); where her magic's spotanim shows (cache:
+# godwars_saradomin_magic_attack_spotanim 1196, left out); her bodyguards' own respawn time (the Wiki gives only her
+# 150); where Starlight and Growler stand (their Wiki pins, on the dungeon's own map, are outside her chamber).
 key = "commander_zilyana"
 index = 19
 display = "Commander Zilyana"
 kc_key = "commander zilyana"
 wiki_page = "Commander_Zilyana"
-hooks = []
+hooks = ["spec_attacks"]
 
 [npc]
 main = "godwars_saradomin_avatar"
@@ -39,17 +47,55 @@ damage_percent = 50
 [stats.hard]
 damage_percent = 125
 
+# Infobox: crush 27, speed 2. Cache seq 6967.
 [[attacks]]
 name = "primary"
 style = "melee_crush"
 max_hit = 27
 range = 1
 speed = 2
+weight = 1
+anim = "godwars_saradomin_attack"
 
-# Wiki infobox max hit (multi-style text): person until built.
+# 10-20 when it hits, only next to her target. Cache seq 6970. It lands 2 ticks on, as a plain attack without a
+# projectile does (SCHEMA impact_delay); not sourced.
 [[attacks]]
 name = "magic"
 style = "magic"
 max_hit = 20
 range = 10
-speed = 0
+speed = 2
+weight = 1
+distance = "near"
+anim = "godwars_saradomin_magic_attack"
+special = "magic_strike"
+
+[[specials]]
+name = "magic_strike"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hits"
+params = { hits = [{ style = "magic", min_hit = 10, max_hit = 20, delay = 2, accuracy = true }] }
+
+[arena]
+# Her chamber: the tiles joined to her Wiki pin 2897,5269 on level 0 (MapTileProbeTest, CI 52313013256: all of x
+# 2889-2907, z 5258-5275). The door's inside tile 2907,5265 is in it, its outside 2909,5265 not
+# (GodWarsDungeon.Chamber.Saradomin).
+area = [[2889, 5258], [2907, 5275], 0]
+spawn = [2897, 5269, 0]
+spawn_mode = "world"
+# Her three bodyguards (npc 2206-2208), world spawns in the chamber, back on their tiles and healed with her.
+guards = ["godwars_saradomin_unicorn", "godwars_saradomin_lion", "godwars_saradomin_centaur"]
+safe_logout = [2909, 5265, 0]   # Outside the door.
+reset = ["on_leave"]
+cannon = true
+
+[drops]
+table = "2205"
+
+[tips]
+lines = [
+  "She attacks very fast: melee up to 27, and magic 10-20 when it hits, which she uses only next to her target.",
+  "Her three bodyguards fight beside her: Starlight with melee, Growler with magic, Bree with ranged.",
+  "If everyone leaves her chamber, she heals fully.",
+]

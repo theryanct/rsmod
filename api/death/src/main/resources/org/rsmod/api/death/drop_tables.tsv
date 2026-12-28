@@ -11316,3 +11316,52 @@ main	245	5	10	1	8	127	# wine_of_zamorak
 main	145	1	1	0	2	127	# 3dose2attack
 main	157	1	1	0	2	127	# 3dose2strength
 tertiary	26362	1	1	0	1	20	# nex_frozen_key_zamorak
+
+# Bosses (God Wars, Commander Zilyana and Bree): the same tool on their cached Wiki pages (2026-12-08); Starlight
+# and Growler's tables above are already what it gives. pages.json and the command in
+# game-work/drops-gwd-zilyana-20261228/RECIPE.md.
+
+table	2205	# Commander Zilyana
+always	526	1	1	0	# bones
+always	26364	1	1	0	# nex_frozen_key_saradomin
+main	11838	1	1	0	10	1347	# saradomin_sword
+main	13256	1	1	0	5	1347	# saradomin_light
+main	11785	1	1	0	5	2694	# acb
+main	11814	1	1	0	5	2694	# godwars_godsword_hilt_saradomin
+main	11818	1	1	0	5	4041	# godwars_godsword_blade1
+main	11820	1	1	0	5	4041	# godwars_godsword_blade2
+main	11822	1	1	0	5	4041	# godwars_godsword_blade3
+main	1123	1	1	0	80	1347	# adamant_platebody
+main	811	35	40	0	80	1347	# rune_dart
+main	1201	1	1	0	80	1347	# rune_kiteshield
+main	1093	1	1	0	80	1347	# rune_plateskirt
+main	2434	3	3	0	80	1347	# 4doseprayerrestore
+main	6687	3	3	0	20	449	# 3dosepotionofsaradomin
+main	3024	3	3	0	20	449	# 4dose2restore
+main	163	3	3	0	80	1347	# 3dose2defense
+main	3042	3	3	0	80	1347	# 3dose1magic
+main	995	19500	20000	0	104	449	# coins
+main	1601	6	6	1	80	1347	# diamond
+main	563	95	100	0	80	1347	# lawrune
+main	207	5	5	1	80	1347	# unidentified_ranarr
+main	5295	2	2	0	80	1347	# ranarr_seed
+main	5316	1	1	0	10	1347	# magic_tree_seed
+
+table	2208	# Bree
+always	526	1	1	0	# bones
+main	11838	1	1	0	3	16129	# saradomin_sword
+main	995	1400	1500	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1300	1400	0	3	508	# coins
+main	886	95	100	0	8	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	563	5	10	0	8	127	# lawrune
+main	7946	3	3	0	8	127	# monkfish
+main	7218	1	1	0	8	127	# summer_pie
+main	995	1300	1400	0	62	127	# coins
+main	207	1	1	1	8	127	# unidentified_ranarr
+main	231	5	5	1	7	127	# snape_grass
+main	237	6	6	1	8	127	# unicorn_horn
+tertiary	26364	1	1	0	1	20	# nex_frozen_key_saradomin
