@@ -10,6 +10,7 @@ import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -305,6 +306,11 @@ constructor(
     /* The Ectophial */
 
     private suspend fun ProtectedAccess.emptyEctophial() {
+        // Wiki "Ectophial": "the ectophial does not work past level 20 Wilderness."
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         invDel(inv, GaObjs.ectophial)
         invAdd(inv, GaObjs.ectophial_empty)
         mes("You empty the ectoplasm onto the ground around your feet...")

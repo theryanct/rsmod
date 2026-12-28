@@ -3,6 +3,7 @@ package org.rsmod.content.quests.clientofkourend
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.WornObjEvents
 import org.rsmod.api.player.output.mes
@@ -145,6 +146,7 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
             mes("Kharedst's memoirs have no charges left.") // Authored (not Wiki).
             return
         }
+        if (AreaBlocks.teleportBlocked(player)) return
         // Wiki "Kharedst's memoirs": "Players cannot teleport past level 20 Wilderness."
         if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
             mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))

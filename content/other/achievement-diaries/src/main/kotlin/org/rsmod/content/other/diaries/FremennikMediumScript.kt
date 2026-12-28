@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
 import org.rsmod.game.entity.Npc
@@ -99,6 +100,11 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         val used = vars[FremennikMediumVarBits.boots_teleports]
         if (used >= max) {
             mes("Your boots have run out of teleports for today.") // Authored (not Wiki).
+            return
+        }
+        // Wiki "Wilderness": teleports don't work above level 20 (not on the level-30 list).
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
             return
         }
         vars[FremennikMediumVarBits.boots_teleports] = used + 1

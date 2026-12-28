@@ -24,6 +24,7 @@ import org.rsmod.api.script.onOpNpcT
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.quests.enakhraslament.EnakhrasLament.Companion.BONEGUARD_FREED
 import org.rsmod.content.quests.enakhraslament.EnakhrasLament.Companion.COMPLETE
 import org.rsmod.content.quests.enakhraslament.EnakhrasLament.Companion.ENAKHRAS_LAMENT
@@ -556,6 +557,11 @@ constructor(
         val used = elVar(ElVarBits.camulet_charge)
         if (used != UNLIMITED && used >= CAMULET_CHARGES) {
             return mes("Your Camulet has run out of charges.") // Authored (not Wiki).
+        }
+        // Wiki "Wilderness": teleports don't work above level 20 (not on the level-30 list).
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
         }
         anim(ElSeqs.teleport)
         delay(3)

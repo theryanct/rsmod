@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.interf.IfEvent
@@ -98,6 +99,11 @@ constructor(
     }
 
     private fun Player.chooseTeleport() {
+        // Wiki "Minigame Teleport": "Minigame teleports cannot be cast from ... the Wilderness".
+        if (WildernessLevel.of(coords) > 0) {
+            mes("You can't use this teleport in the Wilderness.") // Authored (not Wiki).
+            return
+        }
         if (isInCombat()) {
             mes("You can't use this teleport while you are in combat.")
             return
