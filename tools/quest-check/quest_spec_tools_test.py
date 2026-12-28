@@ -1277,6 +1277,16 @@ class BossSpecTool(unittest.TestCase):
         self.passes(spec % 72, **box)
         self.fails("attacks.max_hit: 61 -> 72", spec % 61, **box)
 
+    def test_a_page_with_an_infobox_per_form_gives_the_one_with_the_npcs_id(self):
+        """Koschei the deathless: four Infobox Monsters, one per form, each with its own `id`. The spec is checked
+        against the box naming its [npc] main, not the page's first one."""
+        more = "|id = 1\n}}\n{{Infobox Monster\n|name = Jelly\n|max hit = 9\n|attack style = [[Magic]]\n|id = 2\n"
+        self.passes(self.attack("magic", 7), more=more, npcs="1\tjelly\n")
+        self.passes(self.attack("magic", 9), more=more, npcs="2\tjelly\n")
+        self.fails("attacks.max_hit: 7 -> 9", self.attack("magic", 7), more=more, npcs="2\tjelly\n")
+        # No box names the npc: the first, as before.
+        self.passes(self.attack("magic", 7), more=more, npcs="3\tjelly\n")
+
     def form_box(self, max_hit2, styles2="[[Stab]]"):
         """The Phantom Muspah's first two versions: 61/72 for Ranged and Magic, then his melee form (Stab)."""
         return dict(styles="[[Ranged]], [[Magic]]", max_hit="61 ([[Ranged]]), 72 ([[Magic]])",
