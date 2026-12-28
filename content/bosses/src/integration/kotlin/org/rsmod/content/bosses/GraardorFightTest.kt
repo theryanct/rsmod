@@ -43,6 +43,7 @@ import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.game.obj.Obj
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -98,7 +99,8 @@ class GraardorFightTest {
         check(boss.hitpoints <= 0) { "kill $kill: the fight ended with him alive (${boss.hitpoints})" }
         // A world npc's death hides him until his respawn (NpcRepository.despawn); he keeps his slot.
         advanceUntil({ !boss.isVisible }, timeoutTicks = DEATH_TICKS) { "kill $kill: his death didn't end" }
-        check(bones(deps) > before) { "kill $kill: no new big bones in his room (${bones(deps)}, $before before)" }
+        val after = bones(deps)
+        check(after.any { (obj, n) -> n > (before[obj] ?: 0) }) { "kill $kill: no new big bones in his room (${after.values}, ${before.values} before)" }
         var gone = 0
         while (!boss.isVisible) {
             check(gone <= RESPAWN + SLACK) { "kill $kill: not back $gone ticks after his death" }
@@ -110,13 +112,14 @@ class GraardorFightTest {
     }
 
     /** Big bones on the floor of his chamber, noted or not. */
-    private fun GameTestScope.bones(deps: Deps): Int =
+    private fun GameTestScope.bones(deps: Deps): Map<Obj, Int> =
         // Test players have "Noted combat drops" on (PlayerFeatures.NotedDrops, default on), so NpcDeath places the
         // noted form (focused 52386206269: cert_big_bones on his tile).
-        ROOM_X.sumOf { x ->
-        // Noted drops stack: a second kill's noted bones join the first pile (focused 52392387943: kill 2 saw 1 pile, as before).
-            ROOM_Z.sumOf { z -> deps.objRepo.findAll(CoordGrid(x, z, SPAWN.level)).filter { objTypes[it].internalName in BIG_BONES }.sumOf { it.count } }
-        }
+        // A pile that wasn't there before the kill, or one with more in it: noted drops stack, and a drop lasts
+        // lootdrop_duration (200 ticks), so kill 1's pile goes while kill 2 is fought (focused 52395257064: 1, 1 before).
+        ROOM_X.flatMap { x ->
+            ROOM_Z.flatMap { z -> deps.objRepo.findAll(CoordGrid(x, z, SPAWN.level)).filter { objTypes[it].internalName in BIG_BONES } }
+        }.associateWith { it.count }
 
     private fun boss(deps: Deps): Npc? = deps.npcs.firstOrNull { it.type.internalName == GRAARDOR && it.isVisible }
 

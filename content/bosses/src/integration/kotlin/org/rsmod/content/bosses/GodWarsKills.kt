@@ -6,6 +6,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.obj.Obj
 import org.rsmod.map.CoordGrid
 
 /**
@@ -28,10 +29,12 @@ internal object GodWarsKills {
     ): String {
         check(boss.isVisible && boss.hitpoints == boss.baseHitpointsLvl) { "kill $kill: he starts with ${boss.hitpoints}/${boss.baseHitpointsLvl}" }
         val names = setOf(always, "cert_$always")
-        // How many there are, not how many piles: noted drops stack, so a second kill's noted drop joins the first pile
-        // (focused 52392387943: kill 2 saw 1 pile, 1 before, for all four generals).
-        fun count(): Int = roomX.sumOf { x -> roomZ.sumOf { z -> objRepo.findAll(CoordGrid(x, z, spawn.level)).filter { objTypes[it].internalName in names }.sumOf { it.count } } }
-        val before = count()
+        // A pile that wasn't there before the kill, or one with more in it: noted drops stack, and a drop lasts
+        // lootdrop_duration (200 ticks), so kill 1's pile goes while kill 2 is fought (focused 52395257064: 1, 1 before).
+        fun piles(): Map<Obj, Int> =
+            roomX.flatMap { x -> roomZ.flatMap { z -> objRepo.findAll(CoordGrid(x, z, spawn.level)).filter { objTypes[it].internalName in names } } }
+                .associateWith { it.count }
+        val before = piles()
         var ticks = 0
         while (boss.isVisible && boss.hitpoints > 0) {
             check(ticks < KILL_TIMEOUT) { "kill $kill: not dead after $ticks ticks, ${boss.hitpoints} left" }
@@ -44,7 +47,8 @@ internal object GodWarsKills {
         }
         check(boss.hitpoints <= 0) { "kill $kill: the fight ended with him alive (${boss.hitpoints})" }
         advanceUntil({ !boss.isVisible }, timeoutTicks = DEATH_TICKS) { "kill $kill: his death didn't end" }
-        check(count() > before) { "kill $kill: no new $always in his chamber (${count()}, $before before)" }
+        val after = piles()
+        check(after.any { (obj, n) -> n > (before[obj] ?: 0) }) { "kill $kill: no new $always in his chamber (${after.values}, ${before.values} before)" }
         var gone = 0
         while (!boss.isVisible) {
             check(gone <= respawn + SLACK) { "kill $kill: not back $gone ticks after his death" }
