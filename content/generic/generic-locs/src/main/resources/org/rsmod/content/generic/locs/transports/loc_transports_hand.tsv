@@ -466,17 +466,3 @@
 # 2445,2818,0 south of the island cave's middle. No quest gate: the basement itself is Dragon Slayer II's.
 31807	Enter	1939	8968	1	2445	2818	0		1	ds2_ogre_corsair_dungeon_exit_to_altar
 31606	Enter	2445	2818	0	1939	8968	1		1	ds2_guild_cave_entrance
-#
-# Goblin Village kitchen (Wiki "Goblin Village": "In the eastern building there is a dungeon entrance leading to the
-# Goblin Village kitchen"; rsmod-backlog#1086). Shortest Path does not record it, and the generic ladder fallback landed
-# on 2959,9905, off the map. Cache map: 100_goblin_ladder_down 12389 (shape 10, 2960,3507,0; its east side is wall) and
-# 100_goblin_ladder_up 12390 (2981,9916,0), the kitchen the Wiki pins Mudknuckles in (Goblin Cook map 2982,9909). Each
-# lands on the same side of the other ladder as the player stood, as the plugin's ladder pairs do; the up ladder's
-# east side lands west, the down ladder's east being wall.
-12389	Climb-down	2959	3507	0	2980	9916	0		2	100_goblin_ladder_down
-12389	Climb-down	2960	3508	0	2981	9917	0		2	100_goblin_ladder_down
-12389	Climb-down	2960	3506	0	2981	9915	0		2	100_goblin_ladder_down
-12390	Climb-up	2980	9916	0	2959	3507	0		2	100_goblin_ladder_up
-12390	Climb-up	2981	9917	0	2960	3508	0		2	100_goblin_ladder_up
-12390	Climb-up	2981	9915	0	2960	3506	0		2	100_goblin_ladder_up
-12390	Climb-up	2982	9916	0	2959	3507	0		2	100_goblin_ladder_up
