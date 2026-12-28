@@ -301,6 +301,9 @@ class CyclopsRoomTest {
     @Test
     fun GameTestState.`ranged and magic hits do nothing to a cyclops, melee does`() =
         roomTest { _ ->
+            // In through the real door and paid, as a player who fights there (r3: from outside the room the melee
+            // hit didn't land either).
+            enterTop(tokens = 100)
             val cyclops = cyclops(WarriorsGuildNpcs.cyclopes[0], TOP_SPOT)
             val hp = cyclops.hitpoints
             cyclops.queueHit(player, 1, HitType.Ranged, 10)
@@ -309,9 +312,11 @@ class CyclopsRoomTest {
             assertEquals(hp, cyclops.hitpoints, "a ranged or magic hit landed")
             val afterOthers = cyclops.hitpoints
             cyclops.queueHit(player, 1, HitType.Melee, 10)
+            val queued = cyclops.queueList.toString()
             advance(ticks = 3)
             println("Cyclops hits: start $hp, after ranged+magic $afterOthers, after melee ${cyclops.hitpoints}, " +
-                "assigned ${cyclops.isSlotAssigned}, at ${cyclops.coords}")
+                "assigned ${cyclops.isSlotAssigned}, at ${cyclops.coords}, player at ${player.coords}, " +
+                "queued after the melee hit $queued, now ${cyclops.queueList}, mode ${cyclops.mode}")
             assertEquals(hp - 10, cyclops.hitpoints, "the melee hit didn't land (the check proves nothing)")
         }
 
