@@ -340,8 +340,8 @@ class BossBaselineTest {
             )
 
         /**
-         * Jad (TzHaar Fight Cave/Strategies): "switch to Protect from Missiles or Protect from Magic once the respective
-         * warning animation is identified". Each prayer is clicked 1, 2 or 3 ticks after his anim; and the other way, on
+         * Jad (Wiki "TzTok-Jad", Strategy): "switch to Protect from Missiles or Protect from Magic once the respective
+         * warning animation is identified"; his spec's hits land 3 ticks after the anim. Each prayer is clicked 1, 2 or 3 ticks after his anim; and the other way, on
          * at the anim and off 2 ticks after, before the hit lands (TzTokJadFightTest's four timings).
          */
         val JAD_PRAYER_SERIES =

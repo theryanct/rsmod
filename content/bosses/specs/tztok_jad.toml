@@ -7,9 +7,10 @@
 # melee range, TzTok-Jad will use Magic and Ranged attacks as well. If the player attacks from a distance [...] TzTok-Jad
 # will randomly alternate between Magic and Ranged attacks" (TzHaar Fight Cave/Strategies). The split itself is not
 # given: weights 1/1/1, 1 in 3 each next to him and 1 in 2 each from afar, as before (unsourced, rsmod-backlog#1200).
-# Prayer: the Strategies page has the player switch "once the respective warning animation is identified", so his ranged
-# and magic are judged as they land (prayer_at_landing). The landing tick, 4 after his anim, is unsourced: the page gives
-# no number. It is the window that lets a switch 1 or 2 ticks after the anim count, and one 3 ticks after come too late.
+# Prayer: his own page's Strategy has the player switch "once the respective warning animation is identified", so his
+# ranged and magic are judged as they land (prayer_at_landing). `delay = 4` lands 3 ticks after the anim's tick, before
+# that tick's clicks; it is unsourced: the page gives no number. It is the window that lets a switch 1 or 2 ticks after
+# the anim count, and one 3 ticks after come too late.
 # His anims and effects are the cache's: lordmagmus_smash (ranged), lordmagmus_fire (magic), lordmagmus_attack (the
 # bite, the npc's attack_anim), tzhaar_rock_smash on the player, tzhaar_fire_spit_travel.
 key = "tztok_jad"

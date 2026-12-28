@@ -23,6 +23,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.fightcaves.FightCaveVarps
 import org.rsmod.content.bosses.fightcaves.FightCavesScript
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossSpecAttacks
@@ -43,10 +44,11 @@ import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * TzTok-Jad on his spec (specs/tztok_jad.toml, run by FightCavesScript through QuestBossFight), in real fights on an empty
- * field, read from the hits he sends. TzHaar Fight Cave/Strategies: the player switches "once the respective warning
- * animation is identified", so his ranged and magic are judged as they land, 4 ticks after his anim (unsourced). A
- * prayer clicked 1 or 2 ticks after the anim stops the hit; one 3 ticks after comes too late, and one turned off 2 ticks
- * after lets it through. His max hits are the Wiki's (97 ranged, 95 magic), here in the hit his spec really sends.
+ * field and in the cave itself, read from the hits he sends. Wiki "TzTok-Jad": the player switches "once the respective
+ * warning animation is identified", so his ranged and magic are judged as they land: `delay = 4`, which lands 3 ticks
+ * after the anim's tick, before that tick's clicks (unsourced). A prayer clicked 1 or 2 ticks after the anim stops the
+ * hit; one 3 ticks after comes too late, and one turned off 2 ticks after lets it through. His max hits are the Wiki's
+ * (97 ranged, 95 magic), here in the hit his spec really sends. His range is 15 (npc_hybrid.tsv).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class TzTokJadFightTest {
@@ -91,6 +93,52 @@ class TzTokJadFightTest {
                     val dealt = hits.of(type)
                     check(dealt.size >= ROLL_TICKS * ROLLS_PER_TICK) { "$attackName: ${dealt.size} hits of ${ROLL_TICKS * ROLLS_PER_TICK}" }
                     check(dealt.max() == max) { "$attackName: the hardest of ${dealt.size} hits was ${dealt.max()}, not $max" }
+                }
+            } finally {
+                CombatHooks.listener = previous
+            }
+        }
+
+    /**
+     * In the cave, from wave 63 on (FightCavesScript spawns him and his spec runs him): held where he stands, he attacks a
+     * player 11 to 15 tiles off his edge, beyond the old range of 10, and his hits get through (no prayer, defence 1).
+     */
+    @Test
+    fun GameTestState.`in the cave he attacks from 11 to 15 tiles away and hits`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            player.setBaseLevel(stats.hitpoints, 99)
+            player.setBaseLevel(stats.defence, 1)
+            player.setBaseLevel(stats.magic, 1)
+            refill()
+            enterCave()
+            player.setVarp(FightCaveVarps.state, (player.vars[FightCaveVarps.state] and 0x7f.inv()) or JAD_WAVE)
+            var jad: Npc? = null
+            advanceUntil({ caveJad()?.also { jad = it } != null }, timeoutTicks = 20) { "no Jad in wave $JAD_WAVE" }
+            val boss = checkNotNull(jad)
+            boss.frozenUntil = Int.MAX_VALUE
+            val size = boss.visType.size
+            val at = boss.coords
+            // East of him if the cave has room for 15 tiles, else west.
+            val east = boss.coords.x + size - 1 + FAR.last <= CAVE_EAST
+            val hits = Hits(player)
+            val previous = CombatHooks.listener
+            CombatHooks.listener = hits
+            try {
+                for (d in FAR) {
+                    val dx = if (east) size - 1 + d else -d
+                    player.placeAt(boss.coords.translate(dx, size / 2))
+                    val from = hits.all.size
+                    var tick = 0
+                    while (tick < FAR_ATTACKS * SPEED + LANDING_TICKS) {
+                        if (tick % REENGAGE == 0) boss.opPlayer2(player, deps.ai)
+                        advance(ticks = 1)
+                        tick++
+                        refill()
+                    }
+                    check(boss.coords == at && boss.isSlotAssigned) { "$d tiles: Jad moved to ${boss.coords} or left" }
+                    val dealt = hits.all.drop(from).filter { it.type == HitType.Ranged || it.type == HitType.Magic }.map { it.damage }
+                    check(dealt.size >= FAR_ATTACKS - 1) { "$d tiles off his edge: ${dealt.size} hits (${hits.all.drop(from).map { it.type }})" }
+                    check(dealt.any { it > 0 }) { "$d tiles off his edge: nothing got through ($dealt)" }
                 }
             } finally {
                 CombatHooks.listener = previous
@@ -161,6 +209,30 @@ class TzTokJadFightTest {
         return jad
     }
 
+    /** Through the cave's entrance, as a player goes in (FightCavesTest's way); the cave's tiles are open floor. */
+    private fun GameTestScope.enterCave() {
+        for (x in 2360..2440 step 8) for (z in 5048..5128 step 8) allocZoneCollision(CoordGrid(x, z, 0))
+        for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(ENTRANCE.translate(dx, dz))
+        val type = findLocTypes { it.internalName == "tzhaar_fightcave_wall_entrance" }.first()
+        val loc = placeMapLoc(ENTRANCE, type)
+        player.placeAt(ENTRANCE.translate(0, -1))
+        when (type.op.indexOfFirst { it.equals("Enter", ignoreCase = true) } + 1) {
+            1 -> player.opLoc1(loc)
+            2 -> player.opLoc2(loc)
+            3 -> player.opLoc3(loc)
+            4 -> player.opLoc4(loc)
+            else -> player.opLoc5(loc)
+        }
+        advanceUntil({ FightCavesScript.inCave(player.coords) }, timeoutTicks = 15) { "did not enter: at ${player.coords}" }
+    }
+
+    private fun GameTestScope.caveJad(): Npc? {
+        for (x in 2368..2431) for (z in 5056..5119) {
+            npcRepo.findAll(CoordGrid(x, z, 0)).firstOrNull { it.type.internalName == JAD }?.let { return it }
+        }
+        return null
+    }
+
     private fun GameTestScope.refill() {
         player.setCurrentLevel(stats.hitpoints, 99)
         player.setCurrentLevel(stats.prayer, 99)
@@ -215,7 +287,14 @@ class TzTokJadFightTest {
         const val ATTACKS = 6
         const val GAP = 6
         const val REENGAGE = 20
-        /** The spec's landing tick (4), with room. */
+        const val JAD_WAVE = 63
+        /** Past the old range of 10, up to his 15. */
+        val FAR = 11..15
+        /** Attacks at each distance: 6 all missing is about 1 in 4,000 (ranged hits defence 1 about 3 in 4). */
+        const val FAR_ATTACKS = 6
+        const val CAVE_EAST = 2431
+        val ENTRANCE = CoordGrid(2437, 5166, 0)
+        /** The spec's `delay = 4`: lands 3 ticks after the anim; this waits with room. */
         const val LANDING_TICKS = 6
         /** 2,000 rolls of each: a max that is never rolled is (max / (max + 1))^2000, about 1 in 10^9. */
         const val ROLL_TICKS = 100
