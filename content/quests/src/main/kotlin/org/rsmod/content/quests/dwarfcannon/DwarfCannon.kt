@@ -149,11 +149,12 @@ constructor(
 
     /**
      * Transcript "Fire the fixed dwarf multicannon" / "Pick-up the fixed dwarf multicannon": the outpost's
-     * fixed cannon (the broken cannon's loc, shown fixed from [CANNON_FIXED]). Its other ops are left as they are.
+     * fixed cannon. An interceptor gets the placed base loc, mcannon_cannon_multiloc (shown fixed from
+     * [CANNON_FIXED]), not the child shown; a player's own cannon is another loc. Its other ops are left as they are.
      */
     private inner class OutpostCannon : OpInterceptors.LocOp {
         override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean =
-            loc.id == DcLocs.broken_cannon.id &&
+            loc.id == DcLocs.cannon_multiloc.id &&
                 (op == InteractionOp.Op1 || op == InteractionOp.Op2) &&
                 player.questState(DWARF_CANNON) >= CANNON_FIXED
 
@@ -667,6 +668,8 @@ internal object DcLocs : LocReferences() {
 
     /** Children of mcannon_cannon_multiloc (fixed child dwarf_multicannon1 from 8). */
     val broken_cannon = find("broken_multicannon")
+    /** The outpost cannon's placed base loc (2562,3461): what an OpInterceptors claim is given. */
+    val cannon_multiloc = find("mcannon_cannon_multiloc")
 
     /** Child of mcannonremains_multiloc, shown at state 3. */
     val remains = find("mcannonremains_location")

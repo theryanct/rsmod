@@ -327,9 +327,11 @@ constructor(
                 it.room.key == "bedroom" && tier(player, it.slot, "bedroom", BED_GROUP) > 0
             }
         }
-        PohHouseApi.inHouse = { player -> houses.containsKey(player.uid.packed) }
+        // In the house's region, not only holding one: [houses] is cleared by the portal, Leave, login and
+        // logout, so a teleport cast inside left the entry behind.
+        PohHouseApi.inHouse = { player -> inOwnHouse(player) }
         // Wiki "Minigame Teleport": not from player-owned houses.
-        MinigameTeleportScript.inHouse = { player -> houses.containsKey(player.uid.packed) }
+        MinigameTeleportScript.inHouse = { player -> inOwnHouse(player) }
         PohHouseApi.inBuildMode = { player -> houses[player.uid.packed]?.buildMode == true }
         PohHouseApi.furnitureLocs = { player ->
             val house = houses[player.uid.packed]
@@ -831,6 +833,14 @@ constructor(
         telejump(back)
         // Every rebuild is a new region: pets and the servant (clear-then-spawn hooks) follow it.
         for (hook in PohHouseApi.onEnter) hook(player, back)
+    }
+
+    /** The player has a live house and stands in its region. */
+    private fun inOwnHouse(player: Player): Boolean {
+        val region = houses[player.uid.packed]?.region ?: return false
+        val c = player.coords
+        return c.x >= region.southWest.x && c.x < region.northEast.x && c.z >= region.southWest.z &&
+            c.z < region.northEast.z
     }
 
     /** The room whose zone holds [coords] in [house]. */
@@ -1567,6 +1577,18 @@ constructor(
             "superior" to mapOf(0 to setOf(1, 2, 3), 1 to emptySet(), 3 to emptySet()),
         )
 
+    /**
+     * By room and group (rsmod-backlog#1179): trees and plants are planted (the garden's saplings, the formal
+     * garden's bagged hedges and plants: Wiki "Bagged sunflower": "to plant it", the superior garden's spirit
+     * tree and spirit tree & fairy ring); the fairy ring alone, topiary and the themes are built.
+     */
+    private fun wateringCanVerb(furniture: Option): String =
+        when (furniture.room) {
+            "garden", "formal" -> "plant"
+            "superior" -> if (furniture.group == 0 && furniture.tier != 2) "plant" else "build"
+            else -> "build"
+        }
+
     private fun ProtectedAccess.hasWateringCan(): Boolean =
         ConstructionObjs.watering_cans.any { invTotal(inv, it) > 0 }
 
@@ -1587,9 +1609,7 @@ constructor(
         }
         if (flatpack) return true
         if (needsWateringCan(furniture) && !hasWateringCan()) {
-            // Saplings are planted; the rest (superior themes, the fairy ring) is built (rsmod-backlog#1179).
-            val verb = if (furniture.materials.any { it.first.startsWith("poh_sapling_") }) "plant" else "build"
-            mes("You need a filled watering can to $verb that.") // Authored (not Wiki).
+            mes("You need a filled watering can to ${wateringCanVerb(furniture)} that.") // Authored (not Wiki).
             return false
         }
         if (
