@@ -428,6 +428,7 @@ public object BossSpecFiles {
             "koschei_4",
             "mutant_tarn",
             "tarn_ghost",
+            "sea_troll_queen",
         )
 }
 

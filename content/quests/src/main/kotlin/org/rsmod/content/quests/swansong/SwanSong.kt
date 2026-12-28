@@ -14,6 +14,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDef
@@ -65,6 +66,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
+    private val queenFight: QuestBossFight,
 ) : PluginScript() {
     /** Each player's ambush trolls / queen (temp spawns; gone after a logout). */
     private val ambushes = HashMap<Int, MutableList<Npc>>()
@@ -72,6 +74,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         NpcWanderRules.holdInPlace(npcTypes[SwanNpcs.queen].id)
+        // She fights from spec sea_troll_queen and still goes when her FIGHT_TICKS are up.
+        queenFight.start(this, "sea_troll_queen", leaves = true)
         with(QuestTalk) {
             // Outside the colony the base shows Herman (to 20) then the Wise Old Man (30-55); in
             // the office Herman is plain and the Wise Old Man is his own base.

@@ -1,0 +1,44 @@
+# The Sea Troll Queen (Swan Song). Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests,
+# swansong/SwanSong.kt: it spawns her on the colony's north shore for the player, held in place, for FIGHT_TICKS;
+# SwanSong starts her with `leaves`, so she still goes when that time is up, as before. [wiki]/[cache] keys are
+# importer-owned.
+# Wiki: she "attacks using Melee (crush) and, more often, a magic projectile resembling Water Wave"; infobox max hits
+# 16 (Melee), 37 (Magic), every 4 ticks. Ours: the crush, with the attack anim her npc has today (today's max is 13).
+# Not built: the magic (its anim, projectile and share wait for the cache read: "more often" is no number), and the
+# prayer drain against a player out of melee range with an overhead prayer ("over 20" points, no exact number).
+key = "sea_troll_queen"
+quest_boss = true
+display = "Sea Troll Queen"
+wiki_page = "Sea Troll Queen"
+
+[npc]
+main = "swan_seatroll_queen"
+size = 5
+aggressive = true
+
+[stats.normal]
+hitpoints = 200
+attack = 100
+strength = 70
+defence = 100
+magic = 150
+ranged = 1
+attack_bonus = 100
+strength_bonus = 40
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 20
+def_slash = 40
+def_crush = 40
+def_magic = 40
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 16
+range = 1
+speed = 4
+anim = "swan_queen_attack"
