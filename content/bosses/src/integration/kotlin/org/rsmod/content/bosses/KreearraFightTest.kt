@@ -6,10 +6,7 @@ import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
-import org.junit.jupiter.api.MethodOrderer
-import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.TestMethodOrder
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
@@ -69,11 +66,6 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   attacks him he throws only ranged and magic; with nobody attacking he swipes.
  */
 @Execution(ExecutionMode.SAME_THREAD)
-// Both swipe cases run first. "he swipes only while nobody attacks him" is red after the whip and kill cases in the same
-// JVM (focused 52392387943, 52397451377: not one hit with nobody attacking) and green when it runs first (52386206269,
-// 52395257064). The cause is not known: something an earlier test world leaves behind, not the game (the respawn case,
-// one kill in the same world, is green). rsmod-backlog#1637 finds it and takes this order away.
-@TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class KreearraFightTest {
     class Deps
     @Inject
@@ -128,32 +120,38 @@ class KreearraFightTest {
     fun GameTestState.`each tornado hits everyone in his chamber and pushes each a tile, never out of it`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = chamber(deps, world = false)
-            deps.collision.add(BLOCKED.x, BLOCKED.z, BLOCKED.level, CollisionFlag.BLOCK_WALK)
-            val inside = PUSHES.keys.toList()
-            val fighters = listOf(player) + (inside.drop(1) + OUTSIDE).map { registerPlayer(it) }
-            val spec = BossSpecLoader.load(KEY)
-            for (name in listOf("ranged", "magic")) {
-                for ((p, at) in fighters.zip(inside + OUTSIDE)) ready(p, at)
-                val attack = spec.attacks.single { it.name == name }
-                val heard = Heard()
-                listening(heard) {
-                    // The whole special, as his fight runs it: the hits and the knockback.
-                    deps.attacks.runImmediate(spec, boss, player, attack)
-                    advance(ticks = 3)
-                }
-                val outside = fighters.last()
-                check(heard.of(outside).isEmpty() && outside.coords == OUTSIDE) {
-                    "$name: outside the door ${heard.of(outside)} at ${outside.coords}"
-                }
-                for ((p, from) in fighters.zip(inside)) {
-                    check(heard.of(p) == listOf(attack.style.toHitType())) { "$name: $from was hit ${heard.of(p)}" }
-                    check(p.coords == PUSHES.getValue(from)) { "$name: $from went to ${p.coords}, not ${PUSHES.getValue(from)}" }
-                    check(p.coords.x in ROOM_X && p.coords.z in ROOM_Z && p.coords.level == SPAWN.level) {
-                        "$name: $from was pushed out of the chamber to ${p.coords}"
+            // His wall on that tile for this case only (the map is shared by every world in the JVM, rsmod-backlog#1637).
+            val added = (deps.collision[BLOCKED.x, BLOCKED.z, BLOCKED.level] and CollisionFlag.BLOCK_WALK) == 0
+            if (added) deps.collision.add(BLOCKED.x, BLOCKED.z, BLOCKED.level, CollisionFlag.BLOCK_WALK)
+            try {
+                val inside = PUSHES.keys.toList()
+                val fighters = listOf(player) + (inside.drop(1) + OUTSIDE).map { registerPlayer(it) }
+                val spec = BossSpecLoader.load(KEY)
+                for (name in listOf("ranged", "magic")) {
+                    for ((p, at) in fighters.zip(inside + OUTSIDE)) ready(p, at)
+                    val attack = spec.attacks.single { it.name == name }
+                    val heard = Heard()
+                    listening(heard) {
+                        // The whole special, as his fight runs it: the hits and the knockback.
+                        deps.attacks.runImmediate(spec, boss, player, attack)
+                        advance(ticks = 3)
                     }
+                    val outside = fighters.last()
+                    check(heard.of(outside).isEmpty() && outside.coords == OUTSIDE) {
+                        "$name: outside the door ${heard.of(outside)} at ${outside.coords}"
+                    }
+                    for ((p, from) in fighters.zip(inside)) {
+                        check(heard.of(p) == listOf(attack.style.toHitType())) { "$name: $from was hit ${heard.of(p)}" }
+                        check(p.coords == PUSHES.getValue(from)) { "$name: $from went to ${p.coords}, not ${PUSHES.getValue(from)}" }
+                        check(p.coords.x in ROOM_X && p.coords.z in ROOM_Z && p.coords.level == SPAWN.level) {
+                            "$name: $from was pushed out of the chamber to ${p.coords}"
+                        }
+                    }
+                    val shared = fighters.count { it.coords == WEST_WALL }
+                    check(shared == 2) { "$name: $shared players on the west wall's tile, not 2" }
                 }
-                val shared = fighters.count { it.coords == WEST_WALL }
-                check(shared == 2) { "$name: $shared players on the west wall's tile, not 2" }
+            } finally {
+                if (added) deps.collision.remove(BLOCKED.x, BLOCKED.z, BLOCKED.level, CollisionFlag.BLOCK_WALK)
             }
         }
 
@@ -196,7 +194,6 @@ class KreearraFightTest {
      * target is whoever he holds (his own aggression may have picked another of the three), so it isn't named.
      */
     @Test
-    @Order(1)
     fun GameTestState.`he swipes only while nobody attacks him`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = chamber(deps, world = true)
@@ -218,7 +215,6 @@ class KreearraFightTest {
      * from something an earlier test world leaves behind.
      */
     @Test
-    @Order(2)
     fun GameTestState.`after a kill and his respawn he still swipes while nobody attacks him`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = chamber(deps, world = true)
@@ -343,6 +339,15 @@ class KreearraFightTest {
      */
     private fun GameTestScope.chamber(deps: Deps, world: Boolean): Npc {
         for (dx in -16..24 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+        // The collision map is one per JVM (GameTestScope binds the state's, with the whole map decoded at boot), and no
+        // case removes its boss or players: an earlier world's 5 by 5 boss and players stayed on his floor, so in the next
+        // world he threw but couldn't walk up to swipe (rsmod-backlog#1637: the swipe case run second was red in every
+        // order). Only the npc and player block bits go; the map's own walls stay.
+        for (x in (SPAWN.x - 16 and 7.inv()) until (SPAWN.x + 32 and 7.inv())) {
+            for (z in (SPAWN.z - 16 and 7.inv()) until (SPAWN.z + 24 and 7.inv())) {
+                deps.collision.remove(x, z, SPAWN.level, CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS)
+            }
+        }
         val zones = HashSet<ZoneKey>()
         for (x in ROOM_X) for (z in ROOM_Z) zones += ZoneKey.from(CoordGrid(x, z, SPAWN.level))
         for (zone in zones) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
