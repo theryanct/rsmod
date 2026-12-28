@@ -6,7 +6,10 @@ import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
+import org.junit.jupiter.api.MethodOrderer
+import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestMethodOrder
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
@@ -66,6 +69,11 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   attacks him he throws only ranged and magic; with nobody attacking he swipes.
  */
 @Execution(ExecutionMode.SAME_THREAD)
+// Both swipe cases run first. "he swipes only while nobody attacks him" is red after the whip and kill cases in the same
+// JVM (focused 52392387943, 52397451377: not one hit with nobody attacking) and green when it runs first (52386206269,
+// 52395257064). The cause is not known: something an earlier test world leaves behind, not the game (the respawn case,
+// one kill in the same world, is green). rsmod-backlog#1637 finds it and takes this order away.
+@TestMethodOrder(MethodOrderer.OrderAnnotation::class)
 class KreearraFightTest {
     class Deps
     @Inject
@@ -188,6 +196,7 @@ class KreearraFightTest {
      * target is whoever he holds (his own aggression may have picked another of the three), so it isn't named.
      */
     @Test
+    @Order(1)
     fun GameTestState.`he swipes only while nobody attacks him`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = chamber(deps, world = true)
@@ -209,6 +218,7 @@ class KreearraFightTest {
      * from something an earlier test world leaves behind.
      */
     @Test
+    @Order(2)
     fun GameTestState.`after a kill and his respawn he still swipes while nobody attacks him`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = chamber(deps, world = true)
