@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.tarnslair.TarnsLair
 import org.rsmod.content.quests.tarnslair.TarnsLair.Companion.TARNS_LAIR
@@ -24,7 +25,12 @@ class TarnFightTest {
         val map = checkNotNull(realCollision()) { "no real map loaded" }
         lateinit var scope: GameTestScope
         runPlaythrough(
-            playthrough(TARNS_LAIR, TarnsLair::class, Herblore::class, FinaleSight::class, FightWorld::class, CaveMap::class) {
+            // TempSpawnsScript: the owner's logout despawns his room (as live). Without it the runner's relog after the
+            // door left a stale Tarn, so the door wasn't done again and the player stayed outside (focused 52374681957).
+            playthrough(
+                TARNS_LAIR, TarnsLair::class, TempSpawnsScript::class, Herblore::class, FinaleSight::class, FightWorld::class,
+                CaveMap::class,
+            ) {
                 combat = true
                 setVarp("option_nodef", 1)
                 completeOtherQuest(HAUNTED_MINE)
