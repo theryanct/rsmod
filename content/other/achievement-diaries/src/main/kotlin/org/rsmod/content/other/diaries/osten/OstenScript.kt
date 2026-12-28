@@ -39,8 +39,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * backlog, with Osten named to move there.
  *
  * One piece at a time, used on Osten, as the transcript's prompts are per piece. The recoloured
- * pieces are their own cache objs, and they carry the plain set's weight and run-restore params
- * (api ObjEdits.editGracefulSets), so the graceful effect is the same worn, banked or reverted.
+ * pieces are their own cache objs with the plain set's weight (cache), and api ObjEdits gives every
+ * set, the Agility Arena one too, the worn form and the run-restore param, so the graceful effect is
+ * the same worn, banked or reverted. Agility Arena pieces are only reverted (useArena).
  * Nothing changes until the last choice: then the piece is swapped in its own slot and the marks
  * taken in one transaction, which commits whole or not at all. A closed chat, a full inventory or a
  * piece moved meanwhile loses nothing.
@@ -58,6 +59,7 @@ class OstenScript @Inject constructor(private val npcTypes: NpcTypeList) : Plugi
             for ((colour, obj) in part.coloured) {
                 onOpNpcU(OstenNpcs.osten, obj) { useColoured(it.npc, it.invSlot, part, colour) }
             }
+            onOpNpcU(OstenNpcs.osten, part.arena) { useArena(it.npc, it.invSlot, part) }
         }
     }
 
@@ -164,6 +166,28 @@ class OstenScript @Inject constructor(private val npcTypes: NpcTypeList) : Plugi
                 }
                 else -> chatPlayer(neutral, "Not right now.")
             }
+        }
+    }
+
+    /**
+     * An Agility Arena (Brimhaven) piece: Osten only reverts it (Wiki "Graceful outfit": "if your
+     * graceful set is the Agility Arena variant, you must first speak to Osten to revert each piece
+     * before applying a different variant"). Free, and the vouchers aren't refunded. Going straight
+     * to Transcript:Osten's revert question (his first line also offers a recolour) is Authored.
+     */
+    private suspend fun ProtectedAccess.useArena(npc: Npc, slot: Int, part: OstenObjs.Part) {
+        startDialogue(npc) {
+            chatNpc(
+                neutral,
+                "Are you sure you want to revert that piece of clothing? You'll have to pay again " +
+                    "if you want it recoloured.",
+            )
+            if (!choice2("Yes, I'm sure.", true, "Not right now.", false)) {
+                chatPlayer(neutral, "Not right now.")
+                return@startDialogue
+            }
+            chatPlayer(neutral, "Yes, I'm sure.")
+            if (!access.swap(slot, part.arena, part.plain, marks = 0)) gone()
         }
     }
 
@@ -276,7 +300,8 @@ internal object OstenNpcs : NpcReferences() {
 }
 
 internal object OstenObjs : ObjReferences() {
-    class Part(val plain: ObjType, val coloured: Map<Colour, ObjType>)
+    /** [arena]: the Brimhaven Agility Arena colour (skills/agility BrimhavenArena sells it). */
+    class Part(val plain: ObjType, val coloured: Map<Colour, ObjType>, val arena: ObjType)
 
     val marks = find("grace")
 
@@ -285,6 +310,7 @@ internal object OstenObjs : ObjReferences() {
             Part(
                 plain = find("graceful_$part"),
                 coloured = Colour.entries.associateWith { find("zeah_graceful_${part}_${it.key}") },
+                arena = find("graceful_${part}_skillcapecolour"),
             )
         }
 }

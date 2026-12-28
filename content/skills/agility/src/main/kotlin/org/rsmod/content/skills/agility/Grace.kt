@@ -21,7 +21,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * (hood 35, top 55, legs 60, gloves 30, boots 40, cape 40) and amylase (10 marks). The shop
  * system only takes coins, so Trade is a dialogue menu here. Deviation: the amylase pack is
  * handed over as 100 amylase crystals (what the pack opens into). Spawned by [GraceNpcSpawns].
- * Not yet: recolours, Agility cape graceful.
+ * Recolours are elsewhere: the Kourend houses' at Osten (other/achievement-diaries
+ * osten/OstenScript), the Agility Arena colour at Brimhaven (agility brimhaven/BrimhavenArena).
  */
 class Grace @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     private class Ware(val name: String, val obj: ObjType, val count: Int, val marks: Int)
