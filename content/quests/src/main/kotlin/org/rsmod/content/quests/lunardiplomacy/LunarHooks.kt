@@ -17,6 +17,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.WeakHashMap
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.script.onOpLoc1
@@ -36,10 +37,12 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -56,7 +59,11 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * `lunar_skill_prog` 1; `lunar_spoken_centre` 1 = a finished trial still to be told.
  *
  * Wiki: logging out in the dream wakes you on Lunar Isle (the kindling is spent; the Oneiromancer
- * hands out more, spec side), so a login in the dream puts you back by the brazier.
+ * hands out more, spec side), so a login in the dream puts you back by the brazier. Wiki quick guide:
+ * "If you log out or lose connection in the Dream World you will have to enter again using more
+ * soaked kindling, but any progress made in the Dream World will be saved." So the brazier and the
+ * kindling work at every dream stage (160 to 175) and the stage and trial varbits stay
+ * (rsmod-backlog#1438 and its re-entry issue). At 180 the dream is over.
  *
  * Authored (not on the Wiki): the brazier lighting message, the arrival / wake tiles.
  */
@@ -66,6 +73,7 @@ class LunarHooks
 @Inject
 constructor(
     private val npcTypes: NpcTypeList,
+    private val objTypes: ObjTypeList,
     private val launcher: ProtectedAccessLauncher,
     private val collision: CollisionFlagMap,
     numbers: LunarNumbersTrial,
@@ -102,6 +110,31 @@ constructor(
     /** The spec's hooks this class runs (the dream entry; [LunarIsleHooks] adds the ore). */
     fun registerHooks(hooks: QuestSpecHooks) {
         hooks.action(ENTER_DREAM_HOOK) { addKindling() }
+        hooks.predicate(LOST_ITEMS_HOOK) { player -> DreamObjs.handBack.any { !owns(player, it) } }
+        hooks.action(GIVE_LOST_HOOK) { giveLost() }
+    }
+
+    /** Inventory, worn or bank (the spec's `owns:`). */
+    private fun owns(player: Player, obj: ObjType): Boolean =
+        listOfNotNull(player.inv, player.worn, player.invMap[invs.bank]).any { inv -> inv.objs.any { it.isType(obj) } }
+
+    /**
+     * The Oneiromancer hands back every one of the 11 things the player no longer owns, while there is room (the
+     * rest wait for the next talk). At 160 her "after losing some items" section voices it. At 165-175 her stage talk
+     * ends "(Continues above from lost item dialogue.)", which the spec can't follow (a resume point starts only at a
+     * line, not at the item conditions), so each item gets an Authored game message instead.
+     */
+    private fun ProtectedAccess.giveLost() {
+        val announce = state() != ENTER_DREAM
+        for (obj in DreamObjs.handBack) {
+            if (owns(player, obj)) continue
+            if (!inv.hasFreeSpace()) {
+                if (announce) mes("You don't have space to carry any more.") // Authored (not Wiki).
+                return
+            }
+            invAdd(inv, obj)
+            if (announce) mes("The Oneiromancer gives you: ${objTypes[obj].name}.") // Authored (not Wiki).
+        }
     }
 
     fun ScriptContext.bindScenes(quest: QuestDef) {
@@ -114,7 +147,7 @@ constructor(
                     DreamLocs.brazier,
                     box,
                     owner = "Lunar Diplomacy",
-                    claims = { player.questState(quest) == ENTER_DREAM },
+                    claims = { player.questState(quest) in DREAM_STAGES },
                 ) {
                     lightBrazier()
                 }
@@ -143,7 +176,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.addKindling() {
-        if (state() != ENTER_DREAM) {
+        if (state() !in DREAM_STAGES) {
             mes("Nothing interesting happens.")
             return
         }
@@ -439,6 +472,12 @@ constructor(
         const val FIGHT_ME = 175
         const val WAKE_TO_REPORT = 180
 
+        /** The stages the dream can be entered at: the first time (160) and again after waking (165-175). */
+        val DREAM_STAGES = ENTER_DREAM..FIGHT_ME
+
+        const val LOST_ITEMS_HOOK = "lunar_lost_items"
+        const val GIVE_LOST_HOOK = "lunar_give_lost"
+
         const val NUM_SEQUENCES = 6
 
         val CENTRE = CoordGrid(1760, 5088, 2)
@@ -470,6 +509,8 @@ internal object DreamLocs : LocReferences() {
 
 internal object DreamObjs : ObjReferences() {
     val kindling_soaked = find("lunar_moonclan_kindling_soaked")
+    val kindling = find("lunar_moonclan_kindling")
+    val vial_full = find("lunar_moonclan_liminal_vial_full")
     val tinderboxes: List<ObjType> = listOf(find("tinderbox"))
     val gear: List<ObjType> =
         listOf(
@@ -483,6 +524,9 @@ internal object DreamObjs : ObjReferences() {
             find("lunar_ring"),
             find("lunar_moonclan_liminal_staff"),
         )
+
+    /** What the Oneiromancer hands back (Wiki: 8 pieces, the staff, the kindling and a waking sleep vial). */
+    val handBack: List<ObjType> by lazy { gear + kindling + vial_full }
 }
 
 internal object DreamVarBits : VarBitReferences() {

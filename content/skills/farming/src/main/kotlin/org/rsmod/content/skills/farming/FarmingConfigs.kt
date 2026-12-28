@@ -24,6 +24,7 @@ internal object FarmingObjs : ObjReferences() {
     val compost = find("bucket_compost")
     val supercompost = find("bucket_supercompost")
     val ultracompost = find("bucket_ultracompost")
+    val volcanic_ash = find("fossil_volcanic_ash")
     /** A plant pot filled with soil (Seedlings' `filled_pot`). */
     val soil_pot = find("plantpot_compost")
     val bucket = find("bucket_empty")

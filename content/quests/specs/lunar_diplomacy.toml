@@ -14,8 +14,8 @@ quest_points = 2
 scroll_obj = "lunar_seal_of_passage"
 dialogue = "lunar_diplomacy"
 qh = "lunardiplomacy"
-hooks = ["lunar_mine_lunar_ore", "lunar_enter_dream", "lunar_arrive_isle"]  # Stage 155 helm ore (Lunar Isle mine stalagmites); the dream entry (LunarHooks)
-hook_states = { lunar_mine_lunar_ore = [], lunar_enter_dream = [165, 170, 175, 180], lunar_arrive_isle = [125, 130] }  # the dream world's Kotlin moves 165 -> 180
+hooks = ["lunar_mine_lunar_ore", "lunar_enter_dream", "lunar_arrive_isle", "lunar_lost_items", "lunar_give_lost"]  # Stage 155 helm ore (Lunar Isle mine stalagmites); the dream entry (LunarHooks)
+hook_states = { lunar_mine_lunar_ore = [], lunar_enter_dream = [165, 170, 175, 180], lunar_arrive_isle = [125, 130], lunar_give_lost = [] }  # the dream world's Kotlin moves 165 -> 180
 # Kotlin-only (no spec call site; not hooks the spec runs): the Lunar Isle town-entry cutscene (125 -> 130, an
 # area trigger; until it exists the Oneiromancer also accepts 125), digging the lunar ring at 2078,3863
 # (QuestDigSpots), and the skill content for the suit: smelting lunar ore, smithing the helm, crafting the
@@ -992,9 +992,14 @@ then = ["hand_in:lunar_suit"]
 when = ["state=155"]
 section = "Talking to the Oneiromancer again before getting the Lunar clothes"
 
+# 160: a lost staff, suit piece, kindling or potion is given again (transcript "Talking to the Oneironmancer after
+# losing some items"; rsmod-backlog#1438). LunarHooks: lunar_lost_items = any of the 11 not owned (inventory, worn,
+# bank); lunar_give_lost gives every one of them while there is space (one `after` entry would give only one: the
+# runner plays the first match). The section's conditions ask about each. Soaked kindling counts as neither.
 [[talk.rules]]
-when = ["state=10", "carries_any:required"]  # Generated guess: check.
+when = ["state=160", "hook:lunar_lost_items"]
 section = "Talking to the Oneironmancer after losing some items"
+then = ["hook:lunar_give_lost"]
 
 [[talk.rules]]
 when = ["state=160"]
@@ -1003,10 +1008,12 @@ section = "Talking to the Oneiromancer after getting the kindling"
 [[talk.rules]]
 when = ["state=165"]
 section = "Talking to the Oneiromancer after entering the Dream World"
+then = ["hook:lunar_give_lost"]  # "(Continues above from lost item dialogue.)": the kindling and potion for re-entry
 
 [[talk.rules]]
 when = ["state=170"]
 section = "Talking to the Oneiromancer after talking to the Ethereal Being"
+then = ["hook:lunar_give_lost"]  # "(Continues above from lost item dialogue.)": the kindling and potion for re-entry
 
 [[talk.rules]]
 when = ["state=180"]
@@ -1016,6 +1023,7 @@ then = ["complete"]
 [[talk.rules]]
 when = ["state=175"]
 section = "Talking to the Oneiromancer after completing the 6 challenges"
+then = ["hook:lunar_give_lost"]  # "(Continues above from lost item dialogue.)": the kindling and potion for re-entry
 
 [[talk.rules]]
 when = ["complete"]  # Generated guess: check.
@@ -1045,18 +1053,18 @@ section = "Oneiromancer random replacement lines"
 "If the player has not yet given all the items:" = "!handed:lunar_suit"
 "If the player has given all the items:" = "handed:lunar_suit"
 "If the player doesn't have enough inventory space:" = "!inv_space:11"  # "There are eleven items in total"
-# TODO no predicate: "If the player lost the lunar staff:" = ?
-# TODO no predicate: "If the player has no inventory space:" = ?
-# TODO no predicate: "If the player lost the lunar helm:" = ?
-# TODO no predicate: "If the player lost the lunar torso:" = ?
-# TODO no predicate: "If the player lost the lunar trousers:" = ?
-# TODO no predicate: "If the player lost the lunar gloves:" = ?
-# TODO no predicate: "If the player lost the lunar boots:" = ?
-# TODO no predicate: "If the player lost the lunar cape:" = ?
-# TODO no predicate: "If the player lost the lunar amulet:" = ?
-# TODO no predicate: "If the player lost the lunar ring:" = ?
-# TODO no predicate: "If the player lost the kindling:" = ?
-# TODO no predicate: "If the player lost the potion:" = ?
+"If the player lost the lunar staff:" = "!owns:lunar_moonclan_liminal_staff"
+"If the player has no inventory space:" = "!inv_space"
+"If the player lost the lunar helm:" = "!owns:lunar_helmet"
+"If the player lost the lunar torso:" = "!owns:lunar_torso"
+"If the player lost the lunar trousers:" = "!owns:lunar_legs"
+"If the player lost the lunar gloves:" = "!owns:lunar_gloves"
+"If the player lost the lunar boots:" = "!owns:lunar_boots"
+"If the player lost the lunar cape:" = "!owns:lunar_cape"
+"If the player lost the lunar amulet:" = "!owns:lunar_amulet"
+"If the player lost the lunar ring:" = "!owns:lunar_ring"
+"If the player lost the kindling:" = "!owns:lunar_moonclan_kindling"
+"If the player lost the potion:" = "!owns:lunar_moonclan_liminal_vial_full"
 
 [talk.visible]
 "The helm" = "not_flag:lunar_pt2_oneiro_given_helm"

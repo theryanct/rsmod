@@ -12,6 +12,7 @@ dependencies {
     implementation(projects.api.combatMaxhit)
     implementation(projects.api.spells)
     implementation(projects.api.spellsRunes)
+    implementation(projects.content.generic.genericPoison)
     // TelegrabTargetTest drives Telekinetic Grab through the real OpObjTHandler.
     integrationImplementation(libs.rsprot.api)
     integrationImplementation(libs.guice)
