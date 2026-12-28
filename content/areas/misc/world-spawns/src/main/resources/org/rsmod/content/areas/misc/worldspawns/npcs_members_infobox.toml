@@ -8485,11 +8485,6 @@ coords = '0_46_49_39_60'
 npc = 'hatius_cosaintus'
 coords = '0_46_52_12_48'
 
-# Trolley (Saradomin)
-[[spawn]]
-npc = 'garden_trolley'
-coords = '0_46_52_21_54'
-
 # Idria
 [[spawn]]
 npc = 'wgs_idria_multinpc'
