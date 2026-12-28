@@ -79,12 +79,13 @@ class GodWarsChamberResetTest {
 
     /** [p] uses the door's Open and lands on [to]. */
     private fun GameTestScope.goThrough(p: Player, door: BoundLocInfo, to: CoordGrid) {
-        val slot = door.type.op.indexOfFirst { it.equals("Open", ignoreCase = true) } + 1
+        val type = locTypes[door]
+        val slot = type.op.indexOfFirst { it.equals("Open", ignoreCase = true) } + 1
         when (slot) {
             1 -> p.opLoc1(door)
             2 -> p.opLoc2(door)
             3 -> p.opLoc3(door)
-            else -> error("the door has no Open op: ${door.type.op.toList()}")
+            else -> error("the door has no Open op: ${type.op.toList()}")
         }
         advanceUntil({ p.coords == to }, timeoutTicks = 10) { "Open didn't take ${p.uuid} to $to: at ${p.coords}" }
     }
