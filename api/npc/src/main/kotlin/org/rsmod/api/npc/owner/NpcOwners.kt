@@ -49,6 +49,13 @@ public object NpcOwners {
         return claim.owner == player.uuid
     }
 
+    /**
+     * Drops every claim. For a test world's start (GameTestScope.Builder): claims are process-wide,
+     * and a former world's still-assigned npc would count as owned by the next world's player, who
+     * has the same uuid.
+     */
+    public fun clear(): Unit = claims.clear()
+
     /** The npcs [player] owns that are still in the world ([Npc.isSlotAssigned]). */
     public fun ownedBy(player: Player): List<Npc> =
         synchronized(claims) {

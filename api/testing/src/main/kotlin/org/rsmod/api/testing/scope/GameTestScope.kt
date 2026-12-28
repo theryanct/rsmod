@@ -45,6 +45,7 @@ import org.rsmod.api.npc.hit.processor.StandardNpcHitProcessor
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.dig.DigSpots
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.player.interact.NpcTInteractions
@@ -973,6 +974,9 @@ constructor(
             OpInterceptors.clear()
             PlayerHitModifiers.clear()
             StartupHooks.clearAll()
+            // NpcOwners' claims too: an earlier world's live npc would count as this world's player's
+            // (every test player has the same uuid), so a guild hand-in would be refused (rsmod-backlog#1455).
+            NpcOwners.clear()
             val context = injector.getInstance(ScriptContext::class.java)
             for (clazz in scripts) {
                 val script = injector.getInstance(clazz.java)
