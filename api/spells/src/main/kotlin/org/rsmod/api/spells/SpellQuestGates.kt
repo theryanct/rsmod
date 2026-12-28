@@ -122,19 +122,19 @@ public object SpellQuestGates {
     public const val LUNAR_DIPLOMACY_COMPLETE: Int = 190
 }
 
-public object SpellQuestVarBits : VarBitReferences() {
-    public val rfd_awowogei = find("hundred_ilm_quest")
-    public val client_of_kourend = find("veos_progress")
-    public val twilights_promise = find("vmq2")
-    public val desert_treasure = find("deserttreasure")
-    public val lunar_diplomacy = find("lunar_quest_main")
+internal object SpellQuestVarBits : VarBitReferences() {
+    val rfd_awowogei = find("hundred_ilm_quest")
+    val client_of_kourend = find("veos_progress")
+    val twilights_promise = find("vmq2")
+    val desert_treasure = find("deserttreasure")
+    val lunar_diplomacy = find("lunar_quest_main")
 }
 
-public object SpellQuestVarps : VarpReferences() {
-    public val eadgars_ruse = find("eadgar_quest")
-    public val plague_city = find("elenaquest")
-    public val watchtower = find("itwatchtower")
-    public val monkey_madness = find("mm_main")
-    public val biohazard = find("biohazard")
-    public val priest_in_peril = find("priestperil")
+internal object SpellQuestVarps : VarpReferences() {
+    val eadgars_ruse = find("eadgar_quest")
+    val plague_city = find("elenaquest")
+    val watchtower = find("itwatchtower")
+    val monkey_madness = find("mm_main")
+    val biohazard = find("biohazard")
+    val priest_in_peril = find("priestperil")
 }
