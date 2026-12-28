@@ -77,6 +77,8 @@ class QuestBossItemHitTest {
         val full = boss.hitpoints
         assertEquals(0, hit(boss, HitType.Melee, 5), "without the pendant")
         assertEquals(0, hit(boss, HitType.Magic, 5), "a spell without the pendant")
+        // Those two hits queue one mind trick for the next tick: let it go before the real attack starts.
+        ticks(2)
         player.opNpc2(boss)
         var refused = false
         for (tick in 1..20) {
@@ -90,6 +92,7 @@ class QuestBossItemHitTest {
         assertEquals(full, boss.hitpoints, "he was hurt without the pendant")
         player.worn[Wearpos.Front.slot] = InvObj(obj(PENDANT), 1)
         assertEquals(5, hit(boss, HitType.Melee, 5), "with the pendant")
+        val before = xp()
         player.opNpc2(boss)
         var hurt = false
         for (tick in 1..30) {
@@ -100,6 +103,7 @@ class QuestBossItemHitTest {
             }
         }
         assertTrue(hurt, "the attack with the pendant never hurt him: interaction ${player.interaction}")
+        assertTrue(xp() > before, "a real hit on Lucien gives combat xp (this test can see xp)")
     }
 
     /** Wiki "Slash Bash": "only hit up to 25% ... with the exception of brutal arrows and Crumble Undead, which deal 100% and 50%". */
@@ -133,6 +137,30 @@ class QuestBossItemHitTest {
         }
     }
 
+    /** Wiki "A Soul's Bane": "no experience will be gained" (infobox xpbonus -100). A real attack, its own weapon. */
+    @Test
+    fun GameTestState.`an angry creature hurt by its own weapon gives no combat xp`() {
+        for ((creature, weapon) in ANGRY) {
+            onBossField(creature, SoulsBane::class) { boss ->
+                wield(weapon)
+                strong()
+                val full = boss.hitpoints
+                val before = xp()
+                player.opNpc2(boss)
+                var hurt = false
+                for (tick in 1..30) {
+                    ticks(1)
+                    if (!boss.isSlotAssigned || boss.hitpoints < full) {
+                        hurt = true
+                        break
+                    }
+                }
+                assertTrue(hurt, "$creature: the attack never hurt it")
+                assertEquals(before, xp(), "$creature: combat xp for a hit")
+            }
+        }
+    }
+
     @Test
     fun GameTestState.`ten times takes no more than the hitpoints a creature has left`() = onBossField("soulbane_anger_unicorn", SoulsBane::class) { boss ->
         wield(ANGRY.getValue("soulbane_anger_unicorn"))
@@ -156,7 +184,12 @@ class QuestBossItemHitTest {
 
     /** The damage [boss] takes of a player's hit of [damage], as queued (after the hit rules). */
     private fun GameTestScope.hit(boss: Npc, type: HitType, damage: Int, secondary: String? = null): Int =
-        boss.queueHit(player, 1, type, damage, FightWorld.modifier, sourceSecondary = secondary?.let(::obj)).damage
+        boss.queueHit(player, 1, type, damage, FightWorld.modifier, sourceSecondary = secondary?.let { obj(it) }).damage
+
+    /** The player's combat xp, every combat stat summed (fine xp). */
+    private fun GameTestScope.xp(): Long =
+        listOf(stats.attack, stats.strength, stats.defence, stats.ranged, stats.magic, stats.hitpoints)
+            .sumOf { player.statMap.getFineXP(it).toLong() }
 
     private fun GameTestScope.strong() {
         for (stat in listOf(stats.attack, stats.strength)) {

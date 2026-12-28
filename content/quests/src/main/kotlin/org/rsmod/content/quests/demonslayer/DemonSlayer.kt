@@ -45,6 +45,9 @@ import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHAD
 import org.rsmod.game.area.polygon.VertexCoord
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.PlayerUid
+import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -83,6 +86,7 @@ constructor(
     private val cutscenes: CutsceneRunner,
     private val rewardUpdates: QuestRewardUpdates,
     private val fight: QuestBossFight,
+    private val players: PlayerList,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DemonSlayer::class.java, "demon_slayer") }
 
@@ -129,7 +133,7 @@ constructor(
         }
         onLocOpLabel(locTypes, DsLocs.sewer_key, "Take") { takeSewerKey() }
         onArea(DsAreas.delrith_circle) { enterCircle() }
-        fight.start(this, "delrith")
+        fight.start(this, "delrith", onHit = { npc, hit -> onlyHisSummoner(npc, hit) })
         onEvent<NpcKilledEvent> { delrithDown(this) }
         onNpcOpLabel(npcTypes, DsNpcs.weakened, "Banish") { banish(it) }
     }
@@ -504,9 +508,24 @@ constructor(
         delrith.opPlayer2(player, aiInteractions)
     }
 
+    /**
+     * Wiki (Demon Slayer): "The final part takes place in an instance of the Varrock stone circle", so nobody else
+     * reaches a player's Delrith. Ours share the circle: another player's hit on him does nothing.
+     */
+    private fun onlyHisSummoner(npc: Npc, hit: HitBuilder) {
+        if (!hit.isFromPlayer) return
+        val owner = summonerOf(npc) ?: return
+        if (hit.sourceUid != owner) hit.damage = 0
+    }
+
+    /** The player whose Delrith [npc] is (a key of [demons]), or null for one nobody summoned. */
+    private fun summonerOf(npc: Npc): Int? = demons.entries.firstOrNull { it.value === npc }?.key
+
+    /** Weakened for the player who summoned him (whoever's blow it was); one nobody summoned: for the killer. */
     private fun delrithDown(event: NpcKilledEvent) {
         if (event.npc.type.id != DsNpcs.delrith.id) return
-        val player = event.hero
+        val owner = summonerOf(event.npc)
+        val player = if (owner != null) PlayerUid(owner).resolve(players) ?: return else event.hero
         if (player.questState(DEMON_SLAYER) != SWORD) return
         val weakened = Npc(npcTypes[DsNpcs.weakened], event.npc.coords)
         npcRepo.add(weakened, WEAKENED_TICKS)

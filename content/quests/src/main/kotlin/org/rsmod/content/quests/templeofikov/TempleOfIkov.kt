@@ -34,7 +34,9 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.InteractionNpc
 import org.rsmod.game.obj.Obj
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -75,11 +77,16 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val xpMods: XpModifiers,
     private val fight: QuestBossFight,
+    private val worldQueues: WorldQueueList,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TempleOfIkov::class.java, "temple_of_ikov") }
 
     /** Players who have heard Winelda's first speech (until logout). */
     private val metWinelda = HashSet<Int>()
+
+    /** Players whose "mind trick" is queued for the next tick (one per tick, [mindTrick]). */
+    // transient: one tick at most; a relog or restart drops only a chat line not yet opened.
+    private val mindTricks = HashSet<Int>()
 
     /** Players who killed a guardian and may take the staff (until logout). */
     private val mayTakeStaff = HashSet<Int>()
@@ -216,11 +223,25 @@ constructor(
         commitOnClose({ if (gave) finish() }) { section(npc, "Talking to Lucien near Varrock", hooks) }
     }
 
-    /** A hit without the Armadyl pendant (it did nothing, specs/lucien.toml): the attack ends, with the "mind trick". */
+    /**
+     * A hit without the Armadyl pendant (it did nothing, specs/lucien.toml): the attack ends, with the "mind trick".
+     * One tick later: the attack script that made the hit renews the attack straight after it (continueCombat), so
+     * ending it inside the hit would not stick. Once per player per tick, however many hits; only while the
+     * player's attack is still on this Lucien (a recoil or thrall hit made while fighting something else ends
+     * nothing); a manual spell has already ended the attack, so only the chat opens.
+     */
     private fun mindTrick(npc: Npc, player: Player) {
-        player.clearInteraction()
-        launcher.launch(player) {
-            runQuestSection(npc, dialogue, "Attacking Lucien without wearing the Armadyl pendant", IkHooks(this), ikSpeakers)
+        val key = player.uid.packed
+        if (!mindTricks.add(key)) return
+        worldQueues.add(1) {
+            mindTricks -= key
+            if (!player.isSlotAssigned) return@add
+            val on = player.interaction
+            if (on != null && (on as? InteractionNpc)?.target !== npc) return@add
+            player.clearInteraction()
+            launcher.launch(player) {
+                runQuestSection(npc, dialogue, "Attacking Lucien without wearing the Armadyl pendant", IkHooks(this), ikSpeakers)
+            }
         }
     }
 

@@ -5238,6 +5238,7 @@ examine = 'A kid.'
 [[config]]
 npc = 'soulbane_anger_bear'
 examine = 'He looks a little on the cross side!'
+bonus_xp = -100.0 # Wiki infobox xpbonus1 -100 (Angry bear, the quest's); A Soul's Bane: "no experience will be gained"
 attack_anim = 4925
 death_anim = 4929
 defend_anim = 4927
@@ -5245,6 +5246,7 @@ defend_anim = 4927
 [[config]]
 npc = 'soulbane_anger_unicorn'
 examine = 'He looks a little on the cross side!'
+bonus_xp = -100.0 # Wiki infobox xpbonus1 -100 (Angry unicorn, the quest's); A Soul's Bane: "no experience will be gained"
 attack_anim = 6376
 death_anim = 6377
 defend_anim = 6375
@@ -5252,6 +5254,7 @@ defend_anim = 6375
 [[config]]
 npc = 'soulbane_anger_rat'
 examine = 'He looks a little on the cross side!'
+bonus_xp = -100.0 # Wiki infobox xpbonus1 -100 (Angry giant rat, the quest's); A Soul's Bane: "no experience will be gained"
 attack_anim = 4933
 death_anim = 4935
 defend_anim = 4934
@@ -5259,6 +5262,7 @@ defend_anim = 4934
 [[config]]
 npc = 'soulbane_anger_goblin'
 examine = 'He looks a little on the cross side!'
+bonus_xp = -100.0 # Wiki infobox xpbonus1 -100 (Angry goblin, the quest's); A Soul's Bane: "no experience will be gained"
 attack_anim = 6184
 death_anim = 6182
 defend_anim = 6183

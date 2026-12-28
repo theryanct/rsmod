@@ -2,17 +2,24 @@
 
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.demonslayer.DemonSlayer
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
 import org.rsmod.content.quests.framework.QuestJournalText
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 
 /**
  * Demon Slayer. Regression (Ryan 2026-11-28): the quest never started (only the last option of a
@@ -29,9 +36,11 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class DemonSlayerPlaythroughTest {
     @Test
-    fun GameTestState.`demon slayer playthrough`() =
+    fun GameTestState.`demon slayer playthrough`() {
+        lateinit var scope: GameTestScope
+        var other: Player? = null // once: a strict sweep may replay the step
         runPlaythrough(
-            playthrough(DEMON_SLAYER, DemonSlayer::class, NpcHitScript::class, NpcDeathScript::class) {
+            playthrough(DEMON_SLAYER, DemonSlayer::class, NpcHitScript::class, NpcDeathScript::class, FightWorld::class) {
                 give("coins", 1)
                 // Quick guide 1: pay Aris in Varrock square, hear the vision, accept.
                 talk(
@@ -64,6 +73,15 @@ class DemonSlayerPlaythroughTest {
                 standAt(IN_CIRCLE)
                 server("walk into the stone circle (area delrith_circle)") { it.engineQueueArea(DELRITH_CIRCLE_AREA) }
                 expectNpc("delrith", near = ALTAR)
+                // Wiki: "The final part takes place in an instance of the Varrock stone circle": nobody else reaches
+                // him. Ours share the circle: another player's hit does nothing, and with that player first in his
+                // hero points the weakened Delrith is still his summoner's.
+                server("another player hits him and is first in his hero points") {
+                    val delrith = delrith(scope)
+                    val them = other ?: scope.registerPlayer(IN_CIRCLE.translate(1, 0), uuid = OTHER_UUID).also { other = it }
+                    assertEquals(0, delrith.queueHit(them, 1, HitType.Melee, delrith.hitpoints, FightWorld.modifier).damage, "another player's hit")
+                    delrith.heroPoints(them, OTHER_HERO_POINTS)
+                }
                 // 15: Delrith down, then Banish with the incantation.
                 killSpawned("delrith", near = ALTAR)
                 expectState(2)
@@ -80,7 +98,13 @@ class DemonSlayerPlaythroughTest {
                 unequip("silverlight")
                 expectCarrying("silverlight")
             }
-        )
+        ) {
+            scope = this
+        }
+    }
+
+    private fun delrith(scope: GameTestScope): Npc =
+        scope.npcRepo.findAll(ZoneKey.from(ALTAR), 1).first { it.type.internalName == "delrith" }
 
     /** Leaving after paying (no last menu) still starts the quest. */
     @Test
@@ -116,5 +140,9 @@ class DemonSlayerPlaythroughTest {
         val IN_CIRCLE = CoordGrid(3227, 3365, 0)
         /** `delrith_circle` in area.sym. */
         const val DELRITH_CIRCLE_AREA: Short = 32763
+        /** Not the default: that is the first player's own number. */
+        const val OTHER_UUID = 777L
+        /** More than the kill step's credit (10_000) and hit: the other player is first in his hero points. */
+        const val OTHER_HERO_POINTS = 100_000
     }
 }
