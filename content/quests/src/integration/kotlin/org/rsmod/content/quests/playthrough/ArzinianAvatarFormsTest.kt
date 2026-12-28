@@ -50,14 +50,19 @@ class ArzinianAvatarFormsTest {
                 // Even stats: the mage avatar (the 1-in-10 random form pinned off), as BetweenARockPlaythroughTest.
                 pinRandom(1, 1, 1, 1)
                 locOp("dwarf_firewall_centre_straight", "Talk-to", near = CENTRE_FLAMES, radius = 16, expectDialogue = true)
-                for (gold in 0..MAX_GOLD) {
-                    if (gold > 0) give("gold_ore")
-                    server("$gold gold ore") { player -> oneHit(player, gold) }
-                }
-                server("the gold falls to $FEW_GOLD in the fight") { player ->
-                    dropGold(player, MAX_GOLD - FEW_GOLD)
-                    oneHit(player, FEW_GOLD)
-                    oneHit(player, FEW_GOLD)
+                // The runner's relog after the summon is above (step 9). Each form after it is a new npc, and a relog
+                // for it redoes the Talk-to, which rolls the 1-in-10 random form again (CI 52236489075: the archer at 6
+                // gold). This test is about the gold, so its hits run without those.
+                timedRun("each form is a new npc; the summon's relog is above") {
+                    for (gold in 0..MAX_GOLD) {
+                        if (gold > 0) give("gold_ore")
+                        server("$gold gold ore") { player -> oneHit(player, gold) }
+                    }
+                    server("the gold falls to $FEW_GOLD in the fight") { player ->
+                        dropGold(player, MAX_GOLD - FEW_GOLD)
+                        oneHit(player, FEW_GOLD)
+                        oneHit(player, FEW_GOLD)
+                    }
                 }
             }
         val scripts = ((playthrough.scripts + INV_U_BRIDGES) + strictLocScripts()).toSet().toTypedArray()
