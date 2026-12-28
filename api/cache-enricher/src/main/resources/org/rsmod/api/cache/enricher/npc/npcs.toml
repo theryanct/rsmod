@@ -5238,6 +5238,7 @@ examine = 'A kid.'
 [[config]]
 npc = 'soulbane_anger_bear'
 examine = 'He looks a little on the cross side!'
+bonus_xp = -100.0 # Wiki infobox xpbonus1 -100 (Angry bear, the quest's); A Soul's Bane: "no experience will be gained"
 attack_anim = 4925
 death_anim = 4929
 defend_anim = 4927
@@ -5245,6 +5246,7 @@ defend_anim = 4927
 [[config]]
 npc = 'soulbane_anger_unicorn'
 examine = 'He looks a little on the cross side!'
+bonus_xp = -100.0 # Wiki infobox xpbonus1 -100 (Angry unicorn, the quest's); A Soul's Bane: "no experience will be gained"
 attack_anim = 6376
 death_anim = 6377
 defend_anim = 6375
@@ -5252,6 +5254,7 @@ defend_anim = 6375
 [[config]]
 npc = 'soulbane_anger_rat'
 examine = 'He looks a little on the cross side!'
+bonus_xp = -100.0 # Wiki infobox xpbonus1 -100 (Angry giant rat, the quest's); A Soul's Bane: "no experience will be gained"
 attack_anim = 4933
 death_anim = 4935
 defend_anim = 4934
@@ -5259,6 +5262,7 @@ defend_anim = 4934
 [[config]]
 npc = 'soulbane_anger_goblin'
 examine = 'He looks a little on the cross side!'
+bonus_xp = -100.0 # Wiki infobox xpbonus1 -100 (Angry goblin, the quest's); A Soul's Bane: "no experience will be gained"
 attack_anim = 6184
 death_anim = 6182
 defend_anim = 6183
@@ -5909,6 +5913,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing str
 attack_anim = 1840
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 5.0 # Wiki infobox xpbonus1 5.0 (Arzinian Avatar of Strength, Invincible)
 
 [[config]]
 npc = 'dwarf_rock_avatar_warrior_green'
@@ -5916,6 +5921,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing str
 attack_anim = 1840
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 2.5 # Wiki infobox xpbonus2 2.5 (Arzinian Avatar of Strength, Level 125)
 
 [[config]]
 npc = 'dwarf_rock_avatar_warrior_yellow'
@@ -5923,6 +5929,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing str
 attack_anim = 1840
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 0.0 # Wiki infobox xpbonus3 0.0 (Arzinian Avatar of Strength, Level 75)
 
 [[config]]
 npc = 'dwarf_rock_avatar_archer'
@@ -5930,6 +5937,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing ran
 attack_anim = 1843
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 5.0 # Wiki infobox xpbonus1 5.0 (Arzinian Avatar of Ranging, Invincible)
 
 [[config]]
 npc = 'dwarf_rock_avatar_archer_green'
@@ -5937,6 +5945,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing ran
 attack_anim = 1843
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 2.5 # Wiki infobox xpbonus2 2.5 (Arzinian Avatar of Ranging, Level 125)
 
 [[config]]
 npc = 'dwarf_rock_avatar_archer_yellow'
@@ -5944,6 +5953,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing ran
 attack_anim = 1843
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 0.0 # Wiki infobox xpbonus3 0.0 (Arzinian Avatar of Ranging, Level 75)
 
 [[config]]
 npc = 'dwarf_rock_avatar_mage'
@@ -5951,6 +5961,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing mag
 attack_anim = 1844
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 5.0 # Wiki infobox xpbonus1 5.0 (Arzinian Avatar of Magic, Invincible)
 
 [[config]]
 npc = 'dwarf_rock_avatar_mage_green'
@@ -5958,6 +5969,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing mag
 attack_anim = 1844
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 2.5 # Wiki infobox xpbonus2 2.5 (Arzinian Avatar of Magic, Level 125)
 
 [[config]]
 npc = 'dwarf_rock_avatar_mage_yellow'
@@ -5965,6 +5977,7 @@ examine = 'It is the avatar of the Arzinian Being of Bordanzan, representing mag
 attack_anim = 1844
 death_anim = 1841
 defend_anim = 1842
+bonus_xp = 0.0 # Wiki infobox xpbonus3 0.0 (Arzinian Avatar of Magic, Level 75)
 
 [[config]]
 npc = 'dwarf_rock_actual_demon'
@@ -14588,7 +14601,7 @@ examine = 'Good doggy-lizard-thing...'
 [[config]]
 npc = 'tzhaar_fightcave_swarm_boss'
 examine = 'This is going to hurt...'
-attack_anim = 2652
+attack_anim = 2655
 defend_anim = 2653
 death_anim = 2654
 
@@ -46349,6 +46362,9 @@ examine = 'A dedicated Guthixian. She stares back at you.'
 [[config]]
 npc = 'callisto_singles'
 examine = 'She looks mad that her forest has died.'
+# Callisto's (rsmod-backlog#1587): the cache gives her his stand and walk seqs (10011 npc_callisto_idle01, 10009 npc_callisto_walk01).
+attack_anim = 10012
+defend_anim = 10011
 
 [[config]]
 npc = 'vetion_single'

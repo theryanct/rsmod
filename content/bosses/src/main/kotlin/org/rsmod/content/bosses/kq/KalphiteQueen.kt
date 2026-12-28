@@ -145,7 +145,7 @@ constructor(
         if (!BossArenas.isBoss(npc)) return null
         val flying = npc.transmog != null
         if (NpcAttackChoosers.meleeReach(npc, target) && random.of(100) < inReachMeleePercent) {
-            return NpcAttackChoice.Melee
+            return NpcAttackChoice.Melee()
         }
         val anim = if (flying) KqSeqs.airborne_ranged else KqSeqs.crawling_ranged
         return if (random.of(2) == 0) {

@@ -42,6 +42,9 @@ internal object RockNpcs : NpcReferences() {
             find("dwarf_rock_avatar_warrior_yellow"),
         )
     val avatars = avatarMage + avatarArcher + avatarWarrior
+
+    /** Each avatar's three tiers, as one boss spec's `[[forms]]`. */
+    val avatarForms = listOf(avatarMage, avatarArcher, avatarWarrior)
 }
 
 internal object RockLocs : LocReferences() {

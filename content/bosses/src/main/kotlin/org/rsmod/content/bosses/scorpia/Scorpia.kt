@@ -58,7 +58,10 @@ constructor(
             val guardian = Npc(type, spot)
             npcRepo.add(guardian, GUARDIAN_MAX_TICKS)
             lastHeal[guardian] = boss.currentMapClock
-            guardian.queue(ScorpiaQueues.guardian_heal, HEAL_TICKS, boss)
+            // The first heal 3 ticks after they appear, as before rsmod-backlog#1606: a player's hit lands in her npcMain
+            // turn, and since NpcRegistry.add gives the guardian this tick's clock, its later turn in the same npcMain
+            // counts this queue down already. Wiki: a heal "every 1.8 seconds"; when the first one comes isn't given.
+            guardian.queue(ScorpiaQueues.guardian_heal, HEAL_TICKS + 1, boss)
             batch += guardian
         }
         guardians[boss] = batch

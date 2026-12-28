@@ -13,7 +13,6 @@ import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerTimer
@@ -25,6 +24,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -55,6 +55,7 @@ import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -102,6 +103,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val xpMods: XpModifiers,
     private val hamGuards: HamStoreroomGuards,
+    private val sigmundFight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "dttd") }
     private val mistagTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "mistag") }
@@ -201,7 +203,8 @@ constructor(
             default(npcTypes, DttdNpcs.delivery_dwarf) { talkDwarf(it) }
             default(npcTypes, DttdNpcs.zanik_showdown) { zanikShowdown(it) }
         }
-        onModifyNpcHit(DttdNpcs.sigmund) { if (hit.isFromPlayer) sigmundPrays(npc, hit.type.name) }
+        // His prayer is the spec's prayer_switch (in_a_row 1, his line per style); [zanikJoins] locks it on ranged.
+        sigmundFight.start(this, "sigmund")
         followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
         onPlayerLogin {
             syncLostTribeAfter(player)
@@ -1324,40 +1327,25 @@ constructor(
             })
         }
         spawns.spawn(player, SIGMUND_KEY, DttdNpcs.sigmund, SIGMUND_POST, GUARD_LIFETIME, attack = true, onKilled = { p -> sigmundBeaten(p) })
+        // Back in the cellar with the guards already dead (a return, a relog): Zanik is at him from the start.
+        if (player.vars[DttdVarbits.mill_guards_dead] >= MILL_GUARDS) zanikJoins(player)
     }
 
     private fun despawnFight(player: Player) {
-        sigmund(player)?.let { sigmundPrayer.remove(it) }
         for (i in 0 until MILL_GUARDS) spawns.despawn(player, "dttd_mill_guard_$i")
         spawns.despawn(player, SIGMUND_KEY)
     }
 
-    /** Wiki: "Once the henchmen are dead, Zanik will attack Sigmund with her crossbow". */
+    /**
+     * Wiki: "Once the henchmen are dead, Zanik will attack Sigmund with her crossbow", and his page: he "will use
+     * Protect from Missiles rather than the protection prayer against whatever combat style you use". Her attack is
+     * the third guard's death (her bolts aren't hits of their own): his prayer is locked on ranged from then on, so
+     * melee and magic always land (sigmund.toml).
+     */
     private fun zanikJoins(player: Player) {
         val sigmund = sigmund(player) ?: return
-        sigmundPrays(sigmund, GOBLIN)
-    }
-
-    /** Each Sigmund's current protection prayer (a HitType name, or [GOBLIN] for Zanik's bolts). */
-    private val sigmundPrayer = HashMap<Npc, String>()
-
-    /**
-     * Wiki: Sigmund prays against the style he's attacked with ("Saradomin protect me from ...!"),
-     * once per switch. His prayers don't actually block anything (Wiki trivia), so the hit stands.
-     */
-    private fun sigmundPrays(sigmund: Npc, style: String) {
-        if (sigmundPrayer[sigmund] == style) return
-        val section =
-            when (style) {
-                GOBLIN -> "When Zanik attacks Sigmund"
-                "Melee" -> "Attacking Sigmund with melee"
-                "Ranged" -> "Attacking Sigmund with ranged"
-                "Magic" -> "Attacking Sigmund with magic"
-                else -> return
-            }
-        sigmundPrayer[sigmund] = style
-        val line = dialogue.section(section).filterIsInstance<QuestDialogue.Node.Line>().firstOrNull() ?: return
-        sigmund.say(line.text)
+        val line = dialogue.section("When Zanik attacks Sigmund").filterIsInstance<QuestDialogue.Node.Line>().firstOrNull()
+        sigmundFight.prayer?.lock(sigmund, HitType.Ranged, line?.text)
     }
 
     /** Sigmund "escapes with a ring of life" (Wiki): his death is the escape. */
@@ -1572,9 +1560,6 @@ constructor(
 
         /** The H.A.M. hideout's ladder foot (One Small Favour's HAM_INSIDE). */
         val HAM_HIDEOUT = CoordGrid(3149, 9652, 0)
-
-        /** [sigmundPrays]' key for Zanik's crossbow. */
-        const val GOBLIN = "Goblin"
 
         /** Dartog (3246,9648) by the water wheel tunnel; his ops' targets (shortest-path transports). */
         val WATERMILL_TUNNEL = CoordGrid(3246, 9646, 0)

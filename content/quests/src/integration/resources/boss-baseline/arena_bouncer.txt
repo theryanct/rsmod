@@ -7,8 +7,8 @@ near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
   anim: dog_update_wolf_attack: 300
   boss healed: 12
 near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
-  Melee: 150 (100.00%), damage in 19.33%, average 1.39, highest 13
-  melee accuracy rolls: 32 landed, 118 missed
+  Melee: 150 (100.00%), damage in 15.33%, average 1.23, highest 13
+  melee accuracy rolls: 26 landed, 124 missed
   melee max hit: 13
   ticks between attacks: 4 (149)
   anim: dog_update_wolf_attack: 150
@@ -29,9 +29,9 @@ checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 8
   from event 400: 543917f74f810787
   from event 600: f42fe1d7713ab5fc
   from event 800: 3e63091a7fbe69d2
-checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 335 events
-  from event 0: 10e1edaa2530df05
-  from event 200: 6eab9f5b49d58e60
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 329 events
+  from event 0: de8a9ca23d1a602b
+  from event 200: a46f713f6530ac51
 checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 102 events
   from event 0: f0e599fb70a55b5d
 checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events

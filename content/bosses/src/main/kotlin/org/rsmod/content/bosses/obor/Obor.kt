@@ -99,7 +99,7 @@ constructor(
                 prayMissiles -> random.of(3) == 0
                 else -> random.of(100) < unprayedRangedPercent
             }
-        return if (throwRocks) ranged else NpcAttackChoice.Melee
+        return if (throwRocks) ranged else NpcAttackChoice.Melee()
     }
 
     /**

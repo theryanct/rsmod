@@ -141,7 +141,7 @@ constructor(
 
     private fun chooseAttack(spider: Spider, npc: Npc, target: Player): NpcAttackChoice? {
         if (!BossArenas.isBoss(npc)) return null
-        if (NpcAttackChoosers.meleeReach(npc, target)) return NpcAttackChoice.Melee
+        if (NpcAttackChoosers.meleeReach(npc, target)) return NpcAttackChoice.Melee()
         val state = states.getOrPut(npc) { State() }
         // NvPCombatScript asks every tick; only an attack that swings now (its actionDelay is up)
         // counts toward the 8+8 cycle, summons or webs.
