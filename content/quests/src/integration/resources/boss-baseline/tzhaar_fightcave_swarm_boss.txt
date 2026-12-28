@@ -84,43 +84,43 @@ away, every prayer off 2 ticks after his anim: 100 attacks in 809 ticks, 12.36 p
   effect on player: 451: 47
   projectile: 448: 53
 checksums of near, no defence: 400 attacks in 2692 ticks, 14.86 per 100 ticks, 1492 events
-  from event 0: 8c081dce08a2ff57
-  from event 200: 749248a9effe33dd
-  from event 400: f771363f85b015c3
-  from event 600: ac1fa0c598ae0ac0
-  from event 800: 0cd03aedf64803e6
-  from event 1000: 4779599d53af3a6d
-  from event 1200: 1d11b450e21b39bf
-  from event 1400: 4f05809a2758cf70
+  from event 0: c6627a4142e4ff60
+  from event 200: 28b3644cb77fe61e
+  from event 400: f27eed20e2aba137
+  from event 600: f1d48c716b7661d4
+  from event 800: 66b6e1d9fd012543
+  from event 1000: b6545bfc6a74833d
+  from event 1200: 810288369ee89998
+  from event 1400: 546990eb24eb6fb6
 checksums of away, no defence: 200 attacks in 1609 ticks, 12.43 per 100 ticks, 815 events
-  from event 0: bbe428fa38bc4e27
-  from event 200: d9604251f4e8ee21
-  from event 400: 12a94ba0d048ba65
-  from event 600: 377a8569db8e6f81
-  from event 800: 8095e41224e28451
+  from event 0: fa902b1290abb0d7
+  from event 200: 1cec3e860e5353b4
+  from event 400: 155210dcb50a32c7
+  from event 600: c740970cac5d5974
+  from event 800: 1cfaeaca1ba193e5
 checksums of near, levels 75, protection prayers: 200 attacks in 1268 ticks, 15.77 per 100 ticks, 530 events
-  from event 0: 2fe4d11c3ac55a8b
-  from event 200: a7420ba3eaeb8d30
-  from event 400: f6e7867154be8d58
+  from event 0: 6225523f6beaf147
+  from event 200: b5b108f2e26a5b52
+  from event 400: 1088371e4ed96939
 checksums of near, full inventory: 100 attacks in 669 ticks, 14.95 per 100 ticks, 370 events
-  from event 0: 8c081dce08a2ff57
-  from event 200: 0b36993919359b34
+  from event 0: c6627a4142e4ff60
+  from event 200: 604d854a1bb549cb
 checksums of away, every prayer on 1 tick after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks, 509 events
-  from event 0: a57852dd92a73297
-  from event 200: 139cb1d1281b7349
-  from event 400: 45bb04576cb3b49a
+  from event 0: d928f4ff0d845179
+  from event 200: 1e4e9744c7441e37
+  from event 400: 2626ee954dfa3765
 checksums of away, every prayer on 2 ticks after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks, 509 events
-  from event 0: c01c8b6df1460cb7
-  from event 200: abb15cb3fd070859
-  from event 400: 3b3c5857bf8e3d7b
+  from event 0: 6bb1e66e0aaad27f
+  from event 200: d5d8615c51295637
+  from event 400: 382c074622b992a3
 checksums of away, every prayer on 3 ticks after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks, 597 events
-  from event 0: 47481ed75951c14d
-  from event 200: e73d13f27709d04f
-  from event 400: 99ca9b65f5cb03a4
+  from event 0: 18d6e6adb6daf701
+  from event 200: 0067405e80600cdb
+  from event 400: 474cab57de6cb757
 checksums of away, every prayer off 2 ticks after his anim: 100 attacks in 809 ticks, 12.36 per 100 ticks, 597 events
-  from event 0: 1dd34e2125775082
-  from event 200: 8566b63f690ff0fc
-  from event 400: bdeb01936c69a89d
+  from event 0: 98799e3a22391d1d
+  from event 200: 078385a217793281
+  from event 400: b6da3e18d0d2ef59
 first events
   1 boss hitpoints: 220 -> 221
   4 anim lordmagmus_attack delay 0
@@ -131,7 +131,7 @@ first events
   11 hit Magic 9 delay 1
   12 hitpoints: 99 -> 90
   16 anim lordmagmus_smash delay 0
-  16 effect 451 on player delay 0 height 0 slot 0
+  16 effect 451 on player delay 0 height 124 slot 0
   19 hit Ranged 49 delay 1
   20 hitpoints: 99 -> 50
   24 anim lordmagmus_attack delay 0
@@ -145,19 +145,19 @@ first events
   35 hit Magic 67 delay 1
   36 hitpoints: 99 -> 32
   40 anim lordmagmus_smash delay 0
-  40 effect 451 on player delay 0 height 0 slot 0
+  40 effect 451 on player delay 0 height 124 slot 0
   43 hit Ranged 60 delay 1
   44 hitpoints: 99 -> 39
   48 anim lordmagmus_smash delay 0
-  48 effect 451 on player delay 0 height 0 slot 0
+  48 effect 451 on player delay 0 height 124 slot 0
   51 hit Ranged 27 delay 1
   52 hitpoints: 99 -> 72
   56 anim lordmagmus_smash delay 0
-  56 effect 451 on player delay 0 height 0 slot 0
+  56 effect 451 on player delay 0 height 124 slot 0
   59 hit Ranged 1 delay 1
   60 hitpoints: 99 -> 98
   64 anim lordmagmus_smash delay 0
-  64 effect 451 on player delay 0 height 0 slot 0
+  64 effect 451 on player delay 0 height 124 slot 0
   67 hit Ranged 64 delay 1
   68 hitpoints: 99 -> 35
   72 anim lordmagmus_fire delay 0
@@ -165,17 +165,17 @@ first events
   75 hit Magic 63 delay 1
   76 hitpoints: 99 -> 36
   80 anim lordmagmus_smash delay 0
-  80 effect 451 on player delay 0 height 0 slot 0
+  80 effect 451 on player delay 0 height 124 slot 0
   83 hit Ranged 0 delay 1
   88 anim lordmagmus_smash delay 0
-  88 effect 451 on player delay 0 height 0 slot 0
+  88 effect 451 on player delay 0 height 124 slot 0
   91 hit Ranged 41 delay 1
   92 hitpoints: 99 -> 58
   96 anim lordmagmus_attack delay 0
   96 hit Melee 64 delay 1
   97 hitpoints: 99 -> 35
   100 anim lordmagmus_smash delay 0
-  100 effect 451 on player delay 0 height 0 slot 0
+  100 effect 451 on player delay 0 height 124 slot 0
   102 boss hitpoints: 220 -> 221
   103 hit Ranged 8 delay 1
   104 hitpoints: 99 -> 91
@@ -183,11 +183,11 @@ first events
   108 hit Melee 92 delay 1
   109 hitpoints: 99 -> 7
   112 anim lordmagmus_smash delay 0
-  112 effect 451 on player delay 0 height 0 slot 0
+  112 effect 451 on player delay 0 height 124 slot 0
   115 hit Ranged 97 delay 1
   116 hitpoints: 99 -> 2
   120 anim lordmagmus_smash delay 0
-  120 effect 451 on player delay 0 height 0 slot 0
+  120 effect 451 on player delay 0 height 124 slot 0
   123 hit Ranged 82 delay 1
   124 hitpoints: 99 -> 17
   128 anim lordmagmus_fire delay 0
@@ -199,7 +199,7 @@ first events
   139 hit Magic 38 delay 1
   140 hitpoints: 99 -> 61
   144 anim lordmagmus_smash delay 0
-  144 effect 451 on player delay 0 height 0 slot 0
+  144 effect 451 on player delay 0 height 124 slot 0
   147 hit Ranged 88 delay 1
   148 hitpoints: 99 -> 11
   152 anim lordmagmus_fire delay 0
@@ -219,7 +219,7 @@ first events
   172 hit Melee 72 delay 1
   173 hitpoints: 99 -> 27
   176 anim lordmagmus_smash delay 0
-  176 effect 451 on player delay 0 height 0 slot 0
+  176 effect 451 on player delay 0 height 124 slot 0
   179 hit Ranged 72 delay 1
   180 hitpoints: 99 -> 27
   184 anim lordmagmus_fire delay 0
@@ -227,7 +227,7 @@ first events
   187 hit Magic 31 delay 1
   188 hitpoints: 99 -> 68
   192 anim lordmagmus_smash delay 0
-  192 effect 451 on player delay 0 height 0 slot 0
+  192 effect 451 on player delay 0 height 124 slot 0
   195 hit Ranged 63 delay 1
   196 hitpoints: 99 -> 36
   200 anim lordmagmus_attack delay 0
@@ -235,7 +235,7 @@ first events
   201 hitpoints: 99 -> 18
   203 boss hitpoints: 220 -> 221
   204 anim lordmagmus_smash delay 0
-  204 effect 451 on player delay 0 height 0 slot 0
+  204 effect 451 on player delay 0 height 124 slot 0
   207 hit Ranged 7 delay 1
   208 hitpoints: 99 -> 92
   212 anim lordmagmus_fire delay 0
@@ -265,7 +265,7 @@ first events
   255 hit Magic 44 delay 1
   256 hitpoints: 99 -> 55
   260 anim lordmagmus_smash delay 0
-  260 effect 451 on player delay 0 height 0 slot 0
+  260 effect 451 on player delay 0 height 124 slot 0
   263 hit Ranged 25 delay 1
   264 hitpoints: 99 -> 74
   268 anim lordmagmus_fire delay 0
@@ -273,7 +273,7 @@ first events
   271 hit Magic 62 delay 1
   272 hitpoints: 99 -> 37
   276 anim lordmagmus_smash delay 0
-  276 effect 451 on player delay 0 height 0 slot 0
+  276 effect 451 on player delay 0 height 124 slot 0
   279 hit Ranged 87 delay 1
   280 hitpoints: 99 -> 12
   284 anim lordmagmus_fire delay 0
@@ -285,7 +285,7 @@ first events
   295 hit Magic 51 delay 1
   296 hitpoints: 99 -> 48
   300 anim lordmagmus_smash delay 0
-  300 effect 451 on player delay 0 height 0 slot 0
+  300 effect 451 on player delay 0 height 124 slot 0
   303 hit Ranged 59 delay 1
   304 boss hitpoints: 220 -> 221
   304 hitpoints: 99 -> 40
@@ -298,11 +298,11 @@ first events
   319 hit Magic 59 delay 1
   320 hitpoints: 99 -> 40
   324 anim lordmagmus_smash delay 0
-  324 effect 451 on player delay 0 height 0 slot 0
+  324 effect 451 on player delay 0 height 124 slot 0
   327 hit Ranged 42 delay 1
   328 hitpoints: 99 -> 57
   332 anim lordmagmus_smash delay 0
-  332 effect 451 on player delay 0 height 0 slot 0
+  332 effect 451 on player delay 0 height 124 slot 0
   335 hit Ranged 12 delay 1
   336 hitpoints: 99 -> 87
   340 anim lordmagmus_attack delay 0
@@ -312,7 +312,7 @@ first events
   344 hit Melee 32 delay 1
   345 hitpoints: 99 -> 67
   348 anim lordmagmus_smash delay 0
-  348 effect 451 on player delay 0 height 0 slot 0
+  348 effect 451 on player delay 0 height 124 slot 0
   351 hit Ranged 92 delay 1
   352 hitpoints: 99 -> 7
   356 anim lordmagmus_fire delay 0
