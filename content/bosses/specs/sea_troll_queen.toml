@@ -6,7 +6,9 @@
 # 16 (Melee), 37 (Magic), every 4 ticks. Ours: the crush, with the attack anim her npc has today (today's max is 13),
 # beside the player only; the magic up to 37, cast with swan_queen_spellcast (the cache's cast seq on her rig) and Water
 # Wave's projectile and impact (the Wiki: "resembling Water Wave"). "More often" is no number: the magic's share of
-# 2 to the crush's 1 is ours (not sourced).
+# 2 to the crush's 1 is ours (not sourced). The magic also reaches a player out of melee range, 10 tiles, her npc's
+# reach in api/combat npc_hybrid.tsv (Wiki: "fighting her at range should only be attempted by players who are
+# prepared to ... withstand powerful magic attacks"); 10 is ours.
 # Not built: the prayer drain against a player out of melee range with an overhead prayer ("over 20" points, no exact
 # number), and its look (the cache names none).
 key = "sea_troll_queen"

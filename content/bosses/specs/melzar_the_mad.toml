@@ -9,6 +9,8 @@
 # Left out: the curse ("a Curse spell" links the three: Confuse, Weaken or Curse, which one is not sourced, so no
 # drain is made up), the cabbage spell (it only puts a cabbage on the floor: the template has no key for that), and
 # his kick (the cache names no kick for him).
+# Fire Strike only beside the player (range 1): his page gives no distance for any attack and no safespot, so no
+# reach is made up.
 key = "melzar_the_mad"
 quest_boss = true
 starts_itself = true
@@ -52,7 +54,7 @@ anim = "human_unarmedpunch"
 name = "fire_strike"
 style = "magic"
 max_hit = 5
-range = 10
+range = 1
 speed = 4
 anim = "human_caststrike"
 projectile = "firestrike_travel"

@@ -4,7 +4,8 @@
 # importer-owned. Wiki infobox: max hit 9, every 4 ticks, crush.
 # His first form: Wiki "can attack with both Magic and Melee, if you are within melee range he will not use magic".
 # Ours: the crush beside the player, the magic only from further off, each up to 9 (the infobox's one max hit for
-# both). The magic's projectile: lotr_tarn_razorlor_mutant_proj_anim, the cache's spotanim named for him.
+# both). The magic reaches 10 tiles, his npc's reach in api/combat npc_hybrid.tsv: 10 is ours (the page gives no
+# distance). The magic's projectile: lotr_tarn_razorlor_mutant_proj_anim, the cache's spotanim named for him.
 # Not sourced, so left out: its cast anim (the only cast-like seq on his rig is a summon, lotr_tarn_mutant_summon_spell,
 # not this attack) and its impact (none is named for him).
 # Left out: "Prayer is rapidly drained while in Tarn's chamber" is the room's (no rate on the page), not this fight's.
