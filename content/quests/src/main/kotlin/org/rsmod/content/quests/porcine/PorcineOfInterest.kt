@@ -226,25 +226,22 @@ constructor(
     private fun ProtectedAccess.somethingElseOptions(onPick: () -> Unit): Map<String, suspend () -> Unit> =
         mapOf(SOMETHING_ELSE to { if (!rosieNamed()) onPick() })
 
-    /** The question and answer are Transcript:Sarah's; the menu around them is Authored. */
+    /**
+     * Every line is Transcript:Sarah's (the quest's Rosie answer). Asking it straight away, without
+     * a menu, is Authored: the Wiki gives no later conversation for it.
+     */
     private suspend fun ProtectedAccess.askAboutRosie(npc: Npc, greet: Boolean) {
-        var asked = false
         startDialogue(npc) {
-            if (greet) chatNpc(neutral, "Hello. How can I help you?") // Transcript:Sarah.
-            asked = choice2(ROSIE_OPTION, true, "I'm okay, thank you.", false)
-            if (asked) {
-                chatPlayer(neutral, "You mentioned that Rosie spooked the monster. Who's that?")
-                chatNpc(
-                    neutral,
-                    "Oh, that'll be our lady over there by the fire. She's such a good dog, always " +
-                        "accompanies me on deliveries.",
-                )
-                chatNpc(neutral, "You can pet her if you like. She's very friendly.")
-            } else {
-                chatPlayer(neutral, "I'm okay, thank you.")
-            }
+            if (greet) chatNpc(neutral, "Hello. How can I help you?")
+            chatPlayer(neutral, "You mentioned that Rosie spooked the monster. Who's that?")
+            chatNpc(
+                neutral,
+                "Oh, that'll be our lady over there by the fire. She's such a good dog, always " +
+                    "accompanies me on deliveries.",
+            )
+            VarPlayerIntMapSetter.set(player, PoiVarBits.rosie, 1)
+            chatNpc(neutral, "You can pet her if you like. She's very friendly.")
         }
-        if (asked) VarPlayerIntMapSetter.set(player, PoiVarBits.rosie, 1)
     }
 
     private suspend fun ProtectedAccess.talkSpria(npc: Npc) {
