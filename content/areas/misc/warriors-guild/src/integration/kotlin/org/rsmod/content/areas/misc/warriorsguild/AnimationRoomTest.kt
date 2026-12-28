@@ -118,8 +118,16 @@ class AnimationRoomTest {
             val set = AnimatorSets.byIndex(BRONZE)!!
             val armour = handIn(set)
             armour.infoProtocol = ObservedNpcInfo
+            // handIn returns once the armour is owned, inside animate() (spawn, delay(1), ifClose): an opNpc while the
+            // player is still delayed is not taken as an attack (OpNpcHandler), so wait for the script to end first.
+            advanceUntil({ !player.isDelayed }, timeoutTicks = 10) { "the hand-in never finished" }
+            advance(ticks = 1)
             player.opNpc2(armour)
-            advanceUntil({ !armour.isSlotAssigned }, timeoutTicks = 200) { "the armour never died" }
+            advanceUntil({ !armour.isSlotAssigned }, timeoutTicks = 200) {
+                "the armour never died: interaction=${player.interaction}, delayed=${player.isDelayed}, " +
+                    "actionDelay=${player.actionDelay}, armour hp=${armour.hitpoints} at ${armour.coords}, " +
+                    "player at ${player.coords}"
+            }
             advance(ticks = 2)
             // The table's certain part: bronze drops 5 tokens (its pieces are 9/10 each).
             val dropped =
