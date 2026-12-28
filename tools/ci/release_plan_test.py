@@ -1015,6 +1015,28 @@ def split_cases():
     yield "memory pressure: JDK 17's to-space line counts as an evacuation failure", \
         parts.pressure({"p": "[x][gc] GC(4) To-space exhausted\n[x][gc] GC(4) Pause Young (Normal) (G1 Evacuation Pause) 4G->4G(4G) 9ms\n"})[0]["evac"] == 1
     yield "memory pressure: the old number stays beside it, the same for the timed log", parts.memory({"_content_quests-7": timed}) == [(4000, 4096, "_content_quests-7")]
+    # (12-27) The alarm r54 lacked: a process that keeps more than 90% of its heap after a collection gets a ::warning.
+    def kept(mb):
+        return f"[0.1s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 990M->{mb}M(1000M) 3ms\n"
+    logs = {"above": kept(901), "at": kept(900), "below": kept(899), "empty": ""}
+    warn, hot = parts.alarm("3", parts.memory(logs), len(logs))
+    yield "memory alarm: above 90% warns with part, process and MB; exactly 90% and below don't; an empty log counts, quietly", (
+        warn == ["::warning title=test process memory::part 3, process above: 901 MB of 1000 MB still in use after a "
+                 "collection (90%, above 90%)"] and hot == "1 of 4 processes above 90%")
+    yield "memory alarm: r53's part 1 (3846 of 4096 MB, 94%) warns", \
+        len(parts.alarm("1", [(3846, 4096, "_content_quests-5")], 1)[0]) == 1
+    yield "memory alarm: nothing logged warns nothing", parts.alarm("2", [], 0) == ([], "0 of 0 processes above 90%")
+    with tempfile.TemporaryDirectory() as d:
+        for n, t in logs.items():
+            with open(os.path.join(d, f"gc{n}.log"), "w", encoding="utf-8") as f:
+                f.write(t)
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "parts.py"), "memory", d, "3"], capture_output=True,
+                           text=True, timeout=60)
+        out = r.stdout.splitlines()
+    yield "memory alarm: parts.py memory prints the count on its summary line and the warning, and stays 0 (a report)", (
+        r.returncode == 0 and out[0].startswith("PART-MEMORY part=3 test processes=4, most still in use after a collection: 901 MB of 1000 MB (above)")
+        and out[0].endswith("; 1 of 4 processes above 90%")
+        and [l for l in out if l.startswith("::warning")] == warn)
     lines = parts.pressure_lines("1", rows)
     yield "memory pressure: a summary line, then one line per process", \
         lines[0] == ("PART-MEMORY-PRESSURE part=1 processes=2 full_collections=1 evacuation_failures=1, left after a remark at most: "

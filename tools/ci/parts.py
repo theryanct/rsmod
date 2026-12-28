@@ -9,7 +9,8 @@ and others 9). Every part works the split out from the same files, so all get th
   parts.py memory <folder> <part>  the most heap any test process of this part still used after a collection, from the
                                    garbage collector's logs (integ_shard.sh asks for them), then whether it was really
                                    short: full collections, evacuation failures, what a remark left, per process with
-                                   its times (PART-MEMORY-PRESSURE, PART-MEMORY-PROCESS). A report: it decides nothing
+                                   its times (PART-MEMORY-PRESSURE, PART-MEMORY-PROCESS), and a ::warning for each process
+                                   that kept more than 90% of its heap after a collection. A report: it decides nothing
 
 Nothing can drop out: one part runs every quest class that no other part names, so also one this file doesn't know, and every
 module with in-game tests goes to a part. A class without a measured time counts as a typical one. ran_once.py checks the
@@ -150,6 +151,20 @@ def pressure(texts):
     return sorted(out, key=lambda r: (-r["full"], -r["evac"], -(r["after_remark"] or 0), r["name"]))
 
 
+# (12-27) The early sign r54 lacked: in r53 part 1 kept 3846 of 4096 MB (94%) after a collection and nobody was told; the
+# next release's affected run then ran out of heap. Above this share a process gets a warning (never red).
+ALARM = 0.9
+
+
+def alarm(part, top, processes):
+    """top: memory()'s rows; processes: how many logs were read. -> (the ::warning lines, one per process whose most
+    still in use after a collection is above ALARM of its heap, and "N of M processes above 90%")."""
+    hot = [(used, heap, name) for used, heap, name in top if used > ALARM * heap]
+    warn = [f"::warning title=test process memory::part {part}, process {name}: {used} MB of {heap} MB still in use after "
+            f"a collection ({100 * used / heap:.0f}%, above {ALARM:.0%})" for used, heap, name in hot]
+    return warn, f"{len(hot)} of {processes} processes above {ALARM:.0%}"
+
+
 def pressure_lines(part, rows):
     """The report lines for pressure()'s rows: one summary line, then one line per process."""
     mb = lambda v: "-" if v is None else f"{v} MB"  # noqa: E731
@@ -170,8 +185,12 @@ def main(argv):
             with open(p, encoding="utf-8", errors="replace") as f:
                 texts[os.path.basename(p)[2:-4]] = f.read()
         top = memory(texts)
+        warn, hot = alarm(argv[2], top, len(texts))
         print(f"PART-MEMORY part={argv[2]} test processes={len(texts)}, most still in use after a collection: "
-              + (", ".join(f"{used} MB of {heap} MB ({name})" for used, heap, name in top[:3]) or "nothing logged"))
+              + (", ".join(f"{used} MB of {heap} MB ({name})" for used, heap, name in top[:3]) or "nothing logged")
+              + f"; {hot}")
+        for w in warn:
+            print(w)
         print("\n".join(pressure_lines(argv[2], pressure(texts))))
         return 0
     if len(argv) == 2 and argv[1].isdigit() and (argv[0] == "show" or argv[0].isdigit()):
