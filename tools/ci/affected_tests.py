@@ -821,6 +821,8 @@ def standard_picks(src):
 # 12-28, second commit (review of e473a8ae7, follow-ups 1-2): what the walker itself reads, its own code in test sources,
 # the gates and boats in quest packages and the quest code the walk classes play, every travel module, diary doors, the
 # npc spawn tables boats and carpets start from, and the engine's routefinder, collision and map/loc enrichers.
+# Third commit (review of 66fe552d8): the loc enricher's locs.toml beside its code; magic utility only through its two
+# teleport files (MagicUtilityScript's landing tiles, TeleportQuestGate), not alchemy or enchanting.
 _Q = "content/quests/src/main/kotlin/org/rsmod/content/quests/"
 _PT = "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/"
 WALK_ROUTE_RX = re.compile(
@@ -829,7 +831,9 @@ WALK_ROUTE_RX = re.compile(
     r"(transports|doors|gate|ladders|staircase|manholes)/"
     r"|content/travel/[\w-]+/src/main/"
     r"|content/other/teleport-jewellery/src/main/"
-    r"|content/skills/magic/(utility|teleports)/src/main/"
+    r"|content/skills/magic/teleports/src/main/"
+    r"|content/skills/magic/utility/src/main/kotlin/org/rsmod/content/skills/magic/utility/"
+    r"(MagicUtilityScript|TeleportQuestGate)\.kt$"
     r"|api/spells/src/main/kotlin/org/rsmod/api/spells/SpellQuestGates\.kt$"
     r"|" + _PT + r"(StrictWalk|StrictTransports)\.kt$"
     r"|" + _Q + r"framework/TransportQuestGates\.kt$"
@@ -845,7 +849,8 @@ WALK_ROUTE_RX = re.compile(
     r"|content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs[\w]*\.toml$"
     r"|engine/routefinder/src/main/"
     r"|engine/game/src/main/kotlin/org/rsmod/game/map/collision/"
-    r"|api/cache-enricher/src/main/kotlin/org/rsmod/api/cache/enricher/(map|loc)/)")
+    r"|api/cache-enricher/src/main/kotlin/org/rsmod/api/cache/enricher/(map|loc)/"
+    r"|api/cache-enricher/src/main/resources/org/rsmod/api/cache/enricher/loc/locs\.toml$)")
 # The StrictWalk classes, written out (focused-integ's split can't read a star in the middle of a pattern, and a round
 # it can't split runs on one machine): the *Test.kt files beside the walker, read from the checkout this tool runs in.
 STRICT_WALK_DIR = _PT
@@ -867,6 +872,47 @@ def strict_walk_classes(root=None):
     return sorted(n[:-3] for n in names if STRICT_WALK_RX.fullmatch(n))
 
 
+# 12-28 (manager, r62's release run 52336894435: ShutInLandingsTest red, In Aid of the Myreque's juvinate ambush ended at
+# 315 before its fight at 310; the class was in no round): a change to how a script-spawned npc starts (the npc registry's
+# spawn clock, the quests' TempSpawns), to the quest-boss toolkit, or to how an npc attacks a player can end or skip a
+# quest fight. The round then names every quest test class that fights such an npc. The one list, as WALK_ROUTE_RX:
+# round_start.with_spawn_fight reads it from here. The ticket does not demand it yet.
+SPAWN_FIGHT_RX = re.compile(
+    r"^(api/registry/src/main/kotlin/org/rsmod/api/registry/npc/NpcRegistry\.kt$"
+    r"|" + _Q + r"framework/blocks/TempSpawns\.kt$"
+    r"|content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/"
+    r"|api/combat/src/main/kotlin/org/rsmod/api/combat/(NvPCombat|NpcAttackChoosers|scripts/NvPCombatScript)\.kt$)")
+# The classes, read from the test text (not from imports: a test that only imports a quest package for a constant
+# never fights there): a fight on a script-spawned npc (the DSL's `spawned = true`) or one through the quest-boss
+# toolkit (it names QuestBossFight or questBoss). Not caught: a test that plays such a quest without fighting the
+# spawned npc itself (e.g. InAidOfTheMyrequePlaythroughTest), and a fight written without either mark.
+SPAWN_FIGHT_DIR = "content/quests/src/integration/kotlin"
+SPAWN_FIGHT_MARK_RX = re.compile(r"spawned\s*=\s*true|QuestBossFight|questBoss")
+SPAWN_FIGHT_CLASS_RX = re.compile(r"^(?:internal\s+|private\s+)?class\s+(\w+Test)\b", re.M)
+
+
+def spawn_fight_routes(files):
+    """The changed files that can change how a quest fight on a script-spawned npc starts or ends."""
+    return [f for f in files if SPAWN_FIGHT_RX.match(f)]
+
+
+def spawn_fight_classes(root=None):
+    """The quest test classes (sorted) in the checkout at root (default: the repo this file is in) that fight a
+    script-spawned npc or go through the quest-boss toolkit; [] if none can be read."""
+    root = root or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    out = set()
+    for dp, _, fns in os.walk(os.path.join(root, SPAWN_FIGHT_DIR)):
+        for f in fns:
+            if f.endswith("Test.kt"):
+                try:
+                    t = open(os.path.join(dp, f), encoding="utf-8", errors="replace").read()
+                except OSError:
+                    continue
+                if SPAWN_FIGHT_MARK_RX.search(t):
+                    out.update(SPAWN_FIGHT_CLASS_RX.findall(t))
+    return sorted(out)
+
+
 def main(argv):
     base = argv[0] if argv else "origin/main"
     changed = [x for x in git("diff", "--name-only", "--no-renames", f"{base}...HEAD").splitlines() if x]
@@ -882,6 +928,11 @@ def main(argv):
             names = strict_walk_classes(".") or ["*StrictWalk*Test"]
             print("  REQUIRED in a focused run on this commit before its release run: the StrictWalk classes (a walking"
                   f" route or shortcut changed: {walks[0]}): {','.join(names)}")
+        fights = spawn_fight_routes(changed)
+        if fights:  # 12-28 (r62's red run 52336894435): round_start.with_spawn_fight's rule, said here for rounds by hand
+            names = spawn_fight_classes(".") or ["(none could be read)"]
+            print("  REQUIRED in a focused run on this commit before its release run: the spawn-fight classes (how a"
+                  f" scripted npc starts or fights changed: {fights[0]}): {','.join(names)}")
         for x in lines:
             print("  " + x)
         with open(OUT, "w", encoding="utf-8", newline="\n") as f:

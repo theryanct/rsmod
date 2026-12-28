@@ -87,24 +87,70 @@ def walk_routes(files):
     return affected_tests.walk_routes(files)
 
 
-def strict_walk_pats():
-    """-> (patterns, written_out): '*Name' for each StrictWalk class of the repo, or ([STRICT_WALK_PAT], False)."""
+def strict_walk_pats(root=None):
+    """-> (patterns, written_out): '*Name' for each StrictWalk class of the checkout at root (default: this file's
+    repo), or ([STRICT_WALK_PAT], False)."""
     import affected_tests  # noqa: PLC0415
-    names = affected_tests.strict_walk_classes()
+    names = affected_tests.strict_walk_classes(root)
     return (["*" + n for n in names], True) if names else ([STRICT_WALK_PAT], False)
 
 
-def with_strict_walk(changed, tasks, pats, walk_pats=None):
-    """(tasks, pats, added): every StrictWalk class (walk_pats, default strict_walk_pats()) and its module added when
-    walk_routes(changed) is non-empty; a class already named is not named twice. added: [] nothing added, else the
+def with_strict_walk(changed, tasks, pats, walk_pats=None, root=None):
+    """(tasks, pats, added): every StrictWalk class (walk_pats, default strict_walk_pats(root)) and its module added
+    when walk_routes(changed) is non-empty; a class already named is not named twice. added: [] nothing added, else the
     patterns added."""
     if not walk_routes(changed):
         return list(tasks), list(pats), []
-    walk = walk_pats if walk_pats is not None else strict_walk_pats()[0]
+    walk = walk_pats if walk_pats is not None else strict_walk_pats(root)[0]
     new = [p for p in walk if p not in pats and p.lstrip("*") not in {q.lstrip("*") for q in pats}]
     if not new and STRICT_WALK_TASK in tasks:
         return list(tasks), list(pats), []
     return list(dict.fromkeys([*tasks, STRICT_WALK_TASK])), list(dict.fromkeys([*pats, *new])), new
+
+
+# 12-28 (manager, r62's release run 52336894435: ShutInLandingsTest red, a quest fight on script-spawned npcs that ended
+# before it began, in no round): a change to the npc registry's spawn clock, the quests' TempSpawns, the quest-boss
+# toolkit or how an npc attacks a player names every quest class that fights a script-spawned npc or goes through the
+# quest-boss toolkit. The list of files is affected_tests.SPAWN_FIGHT_RX, the classes affected_tests.spawn_fight_classes
+# (one list, read from there). Third StrictWalk commit (manager, same day): both rules read their class names from the
+# reviewed commit's checkout (ROUND_CHECKOUT), not from main's tools/ci: a class renamed or deleted on the reviewed
+# commit would otherwise waste a round on a name that is not there.
+SPAWN_FIGHT_TASK = ":content:quests:integration"
+SPAWN_FIGHT_SAY = "ROUND-START: how a scripted npc starts or fights changed: every spawn-fight class added to the focused run"
+SPAWN_FIGHT_NONE_SAY = "ROUND-START: how a scripted npc starts or fights changed, but no spawn-fight class could be read"
+
+
+def spawn_fight_routes(files):
+    """affected_tests.spawn_fight_routes: the changed files that can change how a scripted quest fight starts or ends."""
+    import affected_tests  # noqa: PLC0415
+    return affected_tests.spawn_fight_routes(files)
+
+
+def with_spawn_fight(changed, tasks, pats, fight_pats=None, root=None):
+    """(tasks, pats, added, read): every spawn-fight class (fight_pats, default '*Name' for each of
+    affected_tests.spawn_fight_classes(root)) and its module added when spawn_fight_routes(changed) is non-empty; a
+    class already named is not named twice. read: False when the rule fired but no class could be read."""
+    if not spawn_fight_routes(changed):
+        return list(tasks), list(pats), [], True
+    if fight_pats is None:
+        import affected_tests  # noqa: PLC0415
+        fight_pats = ["*" + n for n in affected_tests.spawn_fight_classes(root)]
+    if not fight_pats:
+        return list(tasks), list(pats), [], False
+    have = {q.lstrip("*") for q in pats}
+    new = [p for p in fight_pats if p not in pats and p.lstrip("*") not in have]
+    if not new and SPAWN_FIGHT_TASK in tasks:
+        return list(tasks), list(pats), [], True
+    return list(dict.fromkeys([*tasks, SPAWN_FIGHT_TASK])), list(dict.fromkeys([*pats, *new])), new, True
+
+
+def _spawn_fight_step(ctx, out, changed, tasks, pats):
+    tasks, pats, added, read = with_spawn_fight(changed, tasks, pats, root=ctx.get("root"))
+    if added:
+        out["why"].append(SPAWN_FIGHT_SAY)
+    elif not read:
+        out["why"].append(SPAWN_FIGHT_NONE_SAY)
+    return tasks, pats
 
 
 def quest_code(files):
@@ -313,9 +359,10 @@ def decide(ctx):
     tasks, pats, added = with_interruption(changed, tasks, ["*" + c for c in classes])
     if added:
         out["why"].append(INTERRUPTION_SAY)
-    tasks, pats, added = with_strict_walk(changed, tasks, pats)
+    tasks, pats, added = with_strict_walk(changed, tasks, pats, root=ctx.get("root"))
     if added:
         out["why"].append(STRICT_WALK_SAY if added != [STRICT_WALK_PAT] else STRICT_WALK_STAR_SAY)
+    tasks, pats = _spawn_fight_step(ctx, out, changed, tasks, pats)
     tasks, pats, added = with_every_spec(changed, tasks, pats)
     if added:
         out["say"] = [EVERY_SPEC_SAY]
@@ -385,9 +432,10 @@ def _full_by_hand(ctx, out, changed):
     tasks, pats, added = with_interruption(changed, tasks, pats)
     if added:
         out["why"].append(INTERRUPTION_SAY)
-    tasks, pats, added = with_strict_walk(changed, tasks, pats)
+    tasks, pats, added = with_strict_walk(changed, tasks, pats, root=ctx.get("root"))
     if added:
         out["why"].append(STRICT_WALK_SAY if added != [STRICT_WALK_PAT] else STRICT_WALK_STAR_SAY)
+    tasks, pats = _spawn_fight_step(ctx, out, changed, tasks, pats)
     tasks, pats, added = with_every_spec(changed, tasks, pats)
     if added:
         out["say"].append(EVERY_SPEC_SAY)
@@ -530,7 +578,8 @@ def checkout_facts(root, run=subprocess.run):
     return changed, mode, lines, quest, [c for c in quest if c.endswith("PlaythroughTest")], present
 
 
-def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print, by_hand=False):
+def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print, by_hand=False, root=None):
+    """root: the reviewed commit's checkout; the StrictWalk and spawn-fight class names are read from there."""
     try:
         trusted = None if by_hand else ship_status.judge(gh.statuses(sha), gh.owner())
         branches = gh.branches(sha)
@@ -551,6 +600,7 @@ def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print, b
     present = facts[5] if len(facts) > 5 else []
     d = decide({"sha": sha, "trusted": trusted, "branches": branches, "changed": changed, "mode": mode, "lines": lines,
                 "quest_classes": quest, "playthroughs": plays, "existing": existing, "by_hand": by_hand is True,
+                "root": root,
                 "present": present})
     for s in d.get("say", []):
         out(s)
@@ -649,7 +699,7 @@ def main(argv):
     if not live:
         print(f"ROUND-START switch off: repo variable ROUND_START is {os.environ.get(SWITCH_ENV)!r}, not 'on': "
               "a dry run, it only prints what it would dispatch")
-    return start(argv[0], FullGh(), facts, dry_run="--dry-run" in argv or not live, by_hand=by_hand)
+    return start(argv[0], FullGh(), facts, dry_run="--dry-run" in argv or not live, by_hand=by_hand, root=root)
 
 
 # The off switch (12-23 release 2 review): nothing is dispatched unless the repo variable ROUND_START is exactly "on"

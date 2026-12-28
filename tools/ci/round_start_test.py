@@ -462,6 +462,7 @@ tools/quest-check/op_coverage_baseline.tsv
 tools/quest-check/stage_invisible_baseline.tsv""".split()
 DUKE_PRESENT = [p for p in DUKE if not p.endswith("DukeSucellusShutTest.kt")]  # --diff-filter=d: the deleted one is gone
 WALK = r.strict_walk_pats()[0]  # every StrictWalk class of this repo, written out ('*Name' each)
+FIGHT = ["*" + n for n in __import__("affected_tests").spawn_fight_classes()]  # every spawn-fight class of this repo
 DUKE_CTX = dict(by_hand=True, trusted=None, branches=["item/duke-sucellus"], changed=DUKE, present=DUKE_PRESENT,
                 mode="full", lines=[])
 x = d(**DUKE_CTX)
@@ -472,6 +473,8 @@ DUKE_PATS = ["*BossStandInsMapTest", "*BossToolkitKeysTest", "*DropTableWeightsT
              "*QuestStandInsMapTest", "*SpiderCaveWebTunnelsTest", "*MinigamePetsTest", "*DukeSucellusRouteTest",
              "*MulticannonFiresTest", "*SpiderCaveTunnelsLiveTest", "*WeissBoatTest", "*InterruptionTest",
              *WALK]  # 12-28: his R changes loc_transports*.tsv, a walking route: every StrictWalk class, written out
+# 12-28 (r62's red run): his R changes bosses/toolkit (BossSpecAttacks, BossToolkit): every spawn-fight class, written out.
+DUKE_PATS = DUKE_PATS + [p for p in FIGHT if p not in DUKE_PATS]
 # Duke's R changes his spec (duke_sucellus.toml): the tests over every boss spec come after his own, those he changed
 # himself (BossStandInsMapTest, BossToolkitKeysTest) once.
 DUKE_EVERY = [p for p in ("*" + c for c in r.every_spec_tests()) if p not in DUKE_PATS]
@@ -482,7 +485,8 @@ want("Duke's real R, mode=full by hand: focused = its 15 changed/new test classe
      and x["focused"] == {"module": DUKE_TASKS, "tests": ",".join(DUKE_PATS)} and x["strict"] == "coldwar"
      and len(DUKE_EVERY) == 11 and x["say"] == [r.FULL_SAY, r.EVERY_SPEC_SAY]
      and r.FULL_SAY == "ROUND-START by hand: mode=full, round = changed tests only; the long run covers the rest")
-want("must fail: Duke's deleted test (DukeSucellusShutTest) is never in its round", "Shut" not in x["focused"]["tests"])
+want("must fail: Duke's deleted test (DukeSucellusShutTest) is never in its round",  # exact: ShutInLandingsTest is in
+     "DukeSucellusShutTest" not in x["focused"]["tests"])
 # Corp's real R 607e1af7e (main 7f68db8d8..R: 32 paths). Its round (51740538080) named only his 6 changed test classes;
 # his long run 51743621206 went red on BossSafeLogoutTileTest (his safe_logout inside his arena), a test over every spec
 # that no changed file names. A new boss spec must bring it, and the rest of EVERY_SPEC_TESTS, into the round.
@@ -530,7 +534,10 @@ want("Corp's real R: his 6 changed classes first, then every EVERY_SPEC_TESTS cl
                         "*BossPetRatesTest", "*CorporealBeastRouteTest"]
      and corp_tests[6] == "*InterruptionTest"
      and corp_tests[7:7 + len(WALK)] == WALK  # 12-28: his R changes loc_transports_hand.tsv, a walking route
-     and sorted(corp_tests[7 + len(WALK):]) == sorted("*" + c for c in r.every_spec_tests() if c != "BossSpecLoadTest")
+     # 12-28 (r62's red run): and bosses/toolkit files: every spawn-fight class next
+     and corp_tests[7 + len(WALK):7 + len(WALK) + len(FIGHT)] == FIGHT
+     and sorted(corp_tests[7 + len(WALK) + len(FIGHT):]) == sorted("*" + c for c in r.every_spec_tests()
+                                                                    if c != "BossSpecLoadTest")
      and len(corp_tests) == len(set(corp_tests)) and r.EVERY_SPEC_TASK in x["focused"]["module"].split()
      and r.EVERY_SPEC_SAY in x["say"])
 x = d(**dict(CORP_CTX, changed=[c for c in CORP if not c.startswith("content/bosses/specs/")]))
@@ -558,6 +565,7 @@ no_tests = [p for p in DUKE_PRESENT if "Test.kt" not in p]
 x = d(**dict(DUKE_CTX, present=no_tests))
 mods, pats = r.tools_only.standard_set()
 mods, pats = r.with_strict_walk(DUKE, mods, pats)[:2]  # 12-28: Duke's loc_transports change brings *StrictWalk*Test
+mods, pats = r.with_spawn_fight(DUKE, mods, pats)[:2]  # 12-28: and his bosses/toolkit change the spawn-fight classes
 want("must fail: mode=full by hand with no changed test class: the standard set, never an empty dispatch",
      x["action"] == "dispatch"
      and x["focused"] == {"module": " ".join(r.with_every_spec(DUKE, mods, pats)[0]),
@@ -900,6 +908,90 @@ want("strict walk: no class could be read -> the starred pattern, and the other 
      == ([":a", r.STRICT_WALK_TASK], ["*A", r.STRICT_WALK_PAT], [r.STRICT_WALK_PAT]))
 want("strict walk: nothing on the list changed -> nothing added",
      r.with_strict_walk(["content/skills/firemaking/src/main/kotlin/X.kt"], [":a"], ["*A"]) == ([":a"], ["*A"], []))
+# Third commit (review of 66fe552d8): the loc enricher's locs.toml is a route file; magic utility only by its teleports.
+want("strict walk: the loc enricher's locs.toml changed -> added",
+     r.walk_routes(["api/cache-enricher/src/main/resources/org/rsmod/api/cache/enricher/loc/locs.toml"]) != [])
+_MU = "content/skills/magic/utility/src/main/kotlin/org/rsmod/content/skills/magic/utility/"
+want("strict walk: MagicUtilityScript.kt (the city teleports' landing tiles) changed -> added",
+     r.walk_routes([_MU + "MagicUtilityScript.kt"]) != [])
+for f in ("AlchemyHooks.kt", "EnchantHooks.kt", "ThrallScript.kt", "MagicUtilityConfigs.kt"):
+    want(f"strict walk (must not add): magic utility's {f} changed", r.walk_routes([_MU + f]) == [])
+
+
+# ---- 12-28: every spawn-fight class when how a scripted npc starts or fights changed (r62's red run 52336894435) -------
+import tempfile  # noqa: E402
+
+FIGHT = ["*" + n for n in __import__("affected_tests").spawn_fight_classes()]
+want("spawn fight: the classes are read from this repo, ShutInLandingsTest (r62's red) and NezikchenedFightTest among them",
+     "*ShutInLandingsTest" in FIGHT and "*NezikchenedFightTest" in FIGHT and len(FIGHT) >= 20)
+want("spawn fight: a class that only imports a quest package with a scripted spawn is not one (no fight on it)",
+     "*InAidOfTheMyrequePlaythroughTest" not in FIGHT and "*RequirementsTest" not in FIGHT)
+REG = "api/registry/src/main/kotlin/org/rsmod/api/registry/npc/NpcRegistry.kt"
+x = d(changed=[REG], lines=[":api:registry:test --tests NpcRegistryTest"])
+want("spawn fight: NpcRegistry.kt changed (r62's real red) -> every spawn-fight class and the quests module added, and said",
+     x["focused"] and x["focused"]["tests"].split(",") == ["*NpcRegistryTest", *FIGHT]
+     and ":content:quests:integration" in x["focused"]["module"].split() and r.SPAWN_FIGHT_SAY in x["why"])
+for path in (REG,
+             Q + "framework/blocks/TempSpawns.kt",
+             "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/QuestBossFight.kt",
+             "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossDelayedSpecials.kt",
+             "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossForms.kt",
+             "api/combat/src/main/kotlin/org/rsmod/api/combat/NvPCombat.kt",
+             "api/combat/src/main/kotlin/org/rsmod/api/combat/NpcAttackChoosers.kt",
+             "api/combat/src/main/kotlin/org/rsmod/api/combat/scripts/NvPCombatScript.kt"):
+    want(f"spawn fight: {path.rsplit('/', 1)[-1]} changed -> the rule fires", r.spawn_fight_routes([path]) == [path])
+for path, what in (("content/bosses/src/main/kotlin/org/rsmod/content/bosses/obor/Obor.kt", "one boss's own code"),
+                   ("api/combat/src/main/kotlin/org/rsmod/api/combat/PvNCombat.kt", "the player-attacks-npc side"),
+                   ("api/registry/src/main/kotlin/org/rsmod/api/registry/loc/LocRegistry.kt", "another registry"),
+                   (Q + "framework/QuestList.kt", "other quest framework code"),
+                   ("content/bosses/src/integration/kotlin/org/rsmod/content/bosses/BossToolkitKeysTest.kt", "a boss test")):
+    want(f"spawn fight (must not fire): only {what} changed", r.spawn_fight_routes([path]) == [])
+x = d(changed=[AGILITY_TSV], lines=[":content:skills:agility:integration --tests ShortcutBindingsTest"])
+want("spawn fight: nothing on its list changed -> no spawn-fight class added",
+     "*NezikchenedFightTest" not in x["focused"]["tests"].split(",") and r.SPAWN_FIGHT_SAY not in x["why"])
+x = d(changed=[REG], lines=[":content:quests:integration --tests ShutInLandingsTest"])
+want("spawn fight: a class the selection already named is not named twice",
+     x["focused"]["tests"].split(",").count("*ShutInLandingsTest") == 1 and set(FIGHT) <= set(x["focused"]["tests"].split(",")))
+x = d(changed=[REG, Q + "q3/Q3.kt", AGILITY_TSV], lines=[":api:registry:test --tests NpcRegistryTest"])
+want("spawn fight: after *InterruptionTest and the StrictWalk classes, the quests module once",
+     x["focused"]["tests"].split(",")[:2 + len(WALK)] == ["*NpcRegistryTest", "*InterruptionTest", *WALK]
+     and x["focused"]["module"].split().count(":content:quests:integration") == 1)
+x = d(**dict(DUKE_CTX, changed=[REG], present=[REG]))
+want("spawn fight: mode=full by hand with no changed test -> the standard set plus every spawn-fight class",
+     x["focused"] and set(FIGHT) <= set(x["focused"]["tests"].split(",")) and r.SPAWN_FIGHT_SAY in x["why"])
+want("spawn fight: the rule fired but no class could be read -> nothing added, read=False (said, never silent)",
+     r.with_spawn_fight([REG], [":a"], ["*A"], fight_pats=[]) == ([":a"], ["*A"], [], False))
+want("spawn fight: nothing on its list changed -> nothing added",
+     r.with_spawn_fight(["content/skills/firemaking/src/main/kotlin/X.kt"], [":a"], ["*A"]) == ([":a"], ["*A"], [], True))
+
+
+# ---- third StrictWalk commit (review of 66fe552d8): both rules read their names from the reviewed checkout -----------
+def _fake_checkout(tmp, walk, fight, plain):
+    pt = os.path.join(tmp, *"content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough".split("/"))
+    os.makedirs(pt)
+    for n in walk:
+        open(os.path.join(pt, n + ".kt"), "w", encoding="utf-8").write(f"package p\n\nclass {n} {{}}\n")
+    for n in fight:
+        open(os.path.join(pt, n + ".kt"), "w", encoding="utf-8").write(
+            f"package p\n\nclass {n} {{\n    fun t() = fightToDeath(\"x\", S, spawned = true)\n}}\n")
+    for n in plain:
+        open(os.path.join(pt, n + ".kt"), "w", encoding="utf-8").write(f"package p\n\nclass {n} {{}}\n")
+    return tmp
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = _fake_checkout(tmp, ["StrictWalkRenamedTest"], ["OnlyHereFightTest"], ["PlainTest"])
+    want("root: the StrictWalk names come from the checkout given, not from this file's repo",
+         r.strict_walk_pats(root) == (["*StrictWalkRenamedTest"], True))
+    want("root: the spawn-fight names come from the checkout given, not from this file's repo",
+         __import__("affected_tests").spawn_fight_classes(root) == ["OnlyHereFightTest"])
+    x = d(changed=[REG, AGILITY_TSV], lines=[":api:registry:test --tests NpcRegistryTest"], root=root)
+    want("root: decide() with ctx root names the reviewed checkout's classes only (a class deleted there is not named)",
+         x["focused"]["tests"].split(",") == ["*NpcRegistryTest", "*StrictWalkRenamedTest", "*OnlyHereFightTest"])
+with tempfile.TemporaryDirectory() as tmp:
+    want("root: a checkout with no test folder -> the starred StrictWalk fallback, no spawn-fight class",
+         r.strict_walk_pats(tmp) == ([r.STRICT_WALK_PAT], False)
+         and __import__("affected_tests").spawn_fight_classes(tmp) == [])
 
 
 print(f"ROUND-START-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
