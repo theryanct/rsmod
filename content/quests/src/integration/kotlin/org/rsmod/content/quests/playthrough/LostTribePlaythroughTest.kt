@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.playthrough
 
+import java.io.File
 import kotlin.reflect.KClass
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -50,6 +52,15 @@ class LostTribePlaythroughTest {
                 expectNotCarrying("lost_tribe_treaty")
             }
         )
+
+    /** The brooch's ground spawn is the Quest Helper tile, read from the quests objs.toml (rsmod-backlog#1318). */
+    @Test
+    fun `the lost tribe brooch spawns on the tunnel floor`() {
+        val file = File(WorldNpcSpawns.repoRoot, "content/quests/src/main/resources/org/rsmod/content/quests/objs.toml")
+        val spawn = Regex("obj = 'lost_tribe_brooch'\\s+coords = '([^']+)'")
+        val tiles = spawn.findAll(file.readText()).map { checkNotNull(WorldNpcSpawns.parse(it.groupValues[1])) }.toList()
+        assertEquals(listOf(BROOCH), tiles)
+    }
 
     /** Interruption: closing the Duke's silverware hand-in early keeps it; talking again signs. */
     @Test
@@ -153,14 +164,16 @@ class LostTribePlaythroughTest {
         expectNotCarrying("lost_tribe_brooch")
         locOp("lost_tribe_cavewall_hole_walldecor", "Squeeze-through", near = HOLE_CELLAR_SIDE, radius = 0)
         expectNear(TUNNEL_SIDE, radius = 1)
+        // Test worlds don't load map obj spawns (PlaythroughDsl pickUp), so this first pickUp PLACES the brooch on its
+        // spawn tile; `the lost tribe brooch spawns on the tunnel floor` checks the objs.toml row itself.
         pickUp("lost_tribe_brooch", near = BROOCH, radius = 0)
         expectCarrying("lost_tribe_brooch")
-        // Lost before the Duke saw it: the floor has it again (the spawn stays).
+        // Lost before the Duke saw it: the floor still has it (taking it leaves the spawn), nothing placed this time.
         server("the brooch is lost") { player ->
             val id = PlaythroughNames.obj("lost_tribe_brooch")
             for (slot in player.inv.indices) if (player.inv[slot]?.id == id) player.inv[slot] = null
         }
-        pickUp("lost_tribe_brooch", near = BROOCH, radius = 0)
+        pickUp("lost_tribe_brooch", near = BROOCH, radius = 0, placeIfMissing = false)
         expectCarrying("lost_tribe_brooch")
         // Show the brooch to the Duke.
         talk("duke_of_lumbridge", options = listOf("I dug through the rubble..."))
