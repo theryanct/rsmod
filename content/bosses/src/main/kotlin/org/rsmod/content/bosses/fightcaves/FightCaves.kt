@@ -60,6 +60,7 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.collision.CollisionStrategy
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
@@ -117,6 +118,8 @@ constructor(
         /** Jad's live healers, each with the point it came from. */
         val healers: MutableMap<Npc, Spawn> = IdentityHashMap()
         val distracted: MutableSet<Npc> = Collections.newSetFromMap(IdentityHashMap())
+        /** Where each healer stood at its last heal tick: one still there, out of reach, is stuck and routes again. */
+        val lastAt: MutableMap<Npc, CoordGrid> = IdentityHashMap()
         var jad: Npc? = null
         var healersCalled = false
         /** The healers healed Jad to full since they last came: the dead ones come back at his next drop. */
@@ -294,6 +297,7 @@ constructor(
         val run = runs.values.firstOrNull { npc in it.alive || npc in it.healers } ?: return
         run.alive.remove(npc)
         run.healers.remove(npc)
+        run.lastAt.remove(npc)
         val name = npc.type.internalName.orEmpty()
         if (name.startsWith(KEK) && name != KEK_SPLIT) {
             // Wiki "Tz-Kek": it splits into two smaller Tz-Kek on death.
@@ -317,6 +321,7 @@ constructor(
         run.alive.clear()
         run.healers.clear()
         run.distracted.clear()
+        run.lastAt.clear()
         run.jad = null
         run.healersCalled = false
         run.healedFull = false
@@ -362,7 +367,9 @@ constructor(
     private fun approach(healer: Npc, jad: Npc) {
         val dest = spotsAround(jad).minByOrNull { it.chebyshevDistance(healer.coords) } ?: return
         val from = healer.coords
-        val route = routes.findRoute(from.level, from.x, from.z, dest.x, dest.z)
+        // Round other npcs too (Jad, the other healers, a wave's monster): an npc's step refuses their tiles
+        // (BLOCK_NPCS), and the route finder's default (a player's) doesn't count them.
+        val route = routes.findRoute(from.level, from.x, from.z, dest.x, dest.z, collision = AroundNpcs)
         val steps = if (route.success) route.waypoints.map { CoordGrid(it.x, it.z, from.level) } else emptyList()
         if (steps.isEmpty()) {
             healer.walk(dest)
@@ -401,10 +408,13 @@ constructor(
             if (chebyshev(healer, target) <= HEAL_RANGE) {
                 heal(target, HURKOT_HEAL)
                 if (target.hitpoints >= target.baseHitpointsLvl) run.healedFull = true
-            } else if (healer !in run.distracted && healer.routeDestination.isEmpty()) {
-                // No longer on its way (arrived beside a Jad who moved, or its route ended short): a new route.
-                approach(healer, target)
+            } else if (healer !in run.distracted) {
+                // No longer on its way: its route ended short (Jad moved, or the tile beside him was taken), or it
+                // hasn't moved since its last heal tick (an npc or player in its way). A new route, at most once a
+                // heal tick: one blocked again tries again at the next.
+                if (healer.routeDestination.isEmpty() || run.lastAt[healer] == healer.coords) approach(healer, target)
             }
+            run.lastAt[healer] = healer.coords
         }
         healer.queue(FightCaveQueues.heal, HEAL_TICKS, target)
     }
@@ -587,6 +597,11 @@ constructor(
 internal object FightCaveLocs : LocReferences() {
     val entrance = find("tzhaar_fightcave_wall_entrance")
     val exit = find("tzhaar_fightcave_wall_exit")
+}
+
+/** A healer's route to Jad: the map's blocks and every npc's tile (an npc can't step onto another's). */
+private object AroundNpcs : CollisionStrategy {
+    override fun canMove(tileFlag: Int, blockFlag: Int): Boolean = (tileFlag and (blockFlag or CollisionFlag.BLOCK_NPCS)) == 0
 }
 
 internal object FightCaveNpcs : NpcReferences() {

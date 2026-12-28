@@ -21,6 +21,7 @@ import org.rsmod.content.bosses.fightcaves.FightCaveVarBits
 import org.rsmod.content.bosses.fightcaves.FightCaveVarps
 import org.rsmod.content.bosses.fightcaves.FightCavesScript
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
@@ -34,7 +35,7 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class FightCavesTest {
-    class Deps @Inject constructor(val players: PlayerRepository)
+    class Deps @Inject constructor(val players: PlayerRepository, val npcs: NpcList)
 
     @Test
     fun `waves follow the wiki table`() {
@@ -52,7 +53,7 @@ class FightCavesTest {
 
     @Test
     fun GameTestState.`entering starts wave 1 and clearing it brings wave 2`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             enter()
             val first = awaitWave(1)
             check(first.map { it.type.internalName } == listOf("tzhaar_fightcave_swarm_1a")) { "wave 1: ${names(first)}" }
@@ -65,7 +66,7 @@ class FightCavesTest {
 
     @Test
     fun GameTestState.`a tz-kek splits in two when it dies`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             enter()
             setWave(3)
             val kek = awaitWave(3)
@@ -79,7 +80,7 @@ class FightCavesTest {
 
     @Test
     fun GameTestState.`a relog restarts the wave in the middle of the cave`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             enter()
             setWave(4)
             awaitWave(4)
@@ -92,7 +93,7 @@ class FightCavesTest {
 
     @Test
     fun GameTestState.`killing jad gives the fire cape and 8032 tokkul outside`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             enter()
             setWave(63)
             val jad = awaitWave(63)
@@ -111,7 +112,7 @@ class FightCavesTest {
 
     @Test
     fun GameTestState.`below 150 hitpoints jad calls four healers at the four fixed points, at 150 none`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             val jad = jadWave()
             hitJad(jad, jad.hitpoints - 150)
             advance(3)
@@ -129,7 +130,7 @@ class FightCavesTest {
     /** "a flat +5 (per NPC), running every 4 ticks", and none "if they are more than 5 tiles away": from his edge. */
     @Test
     fun GameTestState.`a healer heals jad 5 every 4 ticks from 5 tiles off his edge, and not from 6, on either side`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             val jad = jadWave()
             hitJad(jad, jad.hitpoints - 149)
             advance(3)
@@ -147,7 +148,7 @@ class FightCavesTest {
     /** "They can still heal if within the trigger range and in combat with the player." */
     @Test
     fun GameTestState.`a healer the player has hit still heals jad from within 5 tiles`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             val jad = jadWave()
             hitJad(jad, jad.hitpoints - 149)
             advance(3)
@@ -165,7 +166,7 @@ class FightCavesTest {
      */
     @Test
     fun GameTestState.`after a heal to full the dead healers come back when jad drops below 150 again, each time`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             val jad = jadWave()
             hitJad(jad, jad.hitpoints - 149)
             advance(3)
@@ -200,7 +201,7 @@ class FightCavesTest {
      */
     @Test
     fun GameTestState.`after a heal to full only the dead healers come back, at their own points`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             val jad = jadWave()
             hitJad(jad, jad.hitpoints - 149)
             advance(1)
@@ -241,10 +242,32 @@ class FightCavesTest {
     fun GameTestState.`unfrozen healers reach jad on the north-west point, the south-west one round the rock`() =
         reachAndHeal(NW_ROTATION, HEALER_POINTS[2])
 
+    /**
+     * An npc stands in the south healer's way after its route was made (the healer can't step onto it): stuck at its
+     * next heal tick, it routes again round the npc, and reaches Jad.
+     */
+    @Test
+    fun GameTestState.`a healer whose way an npc blocks routes again round it and reaches jad`() =
+        caveTest {
+            val jad = jadWave(MIDDLE_ROTATION)
+            jad.frozenUntil = Int.MAX_VALUE
+            hitJad(jad, jad.hitpoints - 149)
+            advance(1)
+            val healer = healers().minBy { it.coords.chebyshevDistance(HEALER_POINTS[1]) }
+            check(healer.coords.x == jad.coords.x && healer.coords.z < jad.coords.z) { "the south healer at ${healer.coords}, Jad at ${jad.coords}" }
+            val blockAt = healer.coords.translate(0, BLOCK_AHEAD)
+            val blocker = spawnNpc(blockAt, npcTypes.values.first { it.internalName == "tzhaar_fightcave_swarm_1a" })
+            blocker.frozenUntil = Int.MAX_VALUE
+            advanceUntil({ offEdge(healer, jad) <= REACHED }, timeoutTicks = WALK_TICKS) {
+                "not within 5 of him: ${healer.coords}, the npc at ${blocker.coords}, route ${healer.routeDestination}"
+            }
+            check(blocker.coords == blockAt) { "the npc moved: ${blocker.coords}" }
+        }
+
     /** "attacking them will cause them to stop healing and immediately attempt to target the player": it follows them. */
     @Test
     fun GameTestState.`a healer that is hit follows the player far from its point and heals only within 5 tiles`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             val (jad, healer) = oneHealerBeside(MIDDLE_ROTATION)
             val point = HEALER_POINTS.minBy { it.chebyshevDistance(healer.spawnCoords) }
             healer.queueHit(player, 1, HitType.Melee, 1)
@@ -267,7 +290,7 @@ class FightCavesTest {
      */
     @Test
     fun GameTestState.`a lured healer whose fight ends walks back to jad and heals him`() =
-        runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
+        caveTest { deps ->
             val (jad, healer) = oneHealerBeside(MIDDLE_ROTATION)
             healer.queueHit(player, 1, HitType.Melee, 1)
             player.placeAt(east(jad, FAR))
@@ -275,7 +298,7 @@ class FightCavesTest {
             deps.players.hide(player)
             advanceUntil({ healer.mode != NpcMode.OpPlayer2 }, timeoutTicks = 5) { "the game kept its fight: mode ${healer.mode}" }
             deps.players.reveal(player)
-            advanceUntil({ offEdge(healer, jad) <= 1 }, timeoutTicks = 40) { "not back: ${healer.coords}, ${offEdge(healer, jad)} off his edge" }
+            advanceUntil({ offEdge(healer, jad) <= REACHED }, timeoutTicks = 40) { "not back: ${healer.coords}, ${offEdge(healer, jad)} off his edge" }
             check(healer.mode != NpcMode.OpPlayer2) { "fighting again: ${healer.mode}" }
             check(healedIn8(jad) == 10) { "back beside him: +10 in 8 ticks" }
         }
@@ -283,7 +306,7 @@ class FightCavesTest {
     /** "If they are distracted before healing him to full health, they will not respawn when killed." */
     @Test
     fun GameTestState.`without a heal to full killed healers don't come back and lured ones stay as they are`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             val jad = jadWave()
             hitJad(jad, jad.hitpoints - 149)
             advance(3)
@@ -301,7 +324,7 @@ class FightCavesTest {
 
     @Test
     fun GameTestState.`dying is safe and pays the tokkul for the waves cleared`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             enter()
             setWave(11)
             awaitWave(11)
@@ -322,7 +345,7 @@ class FightCavesTest {
 
     @Test
     fun GameTestState.`the elite resurrection spares one death in the cave, the next is a normal safe death`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             player.setVarBit(FightCaveVarBits.eliteClaimed, 1)
             enter()
             setWave(11)
@@ -348,7 +371,7 @@ class FightCavesTest {
 
     @Test
     fun GameTestState.`without the elite claim a cave death is the normal safe death`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             enter()
             setWave(11)
             awaitWave(11)
@@ -363,7 +386,7 @@ class FightCavesTest {
 
     @Test
     fun GameTestState.`the elite resurrection never fires outside the cave`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             player.setVarBit(FightCaveVarBits.eliteClaimed, 1)
             for (dx in -16..16 step 8) for (dz in -16..16 step 8) {
                 allocZoneCollision(OUTSIDE_TEST.translate(dx, dz))
@@ -379,7 +402,7 @@ class FightCavesTest {
 
     @Test
     fun GameTestState.`yesterday's resurrection is available again today`() =
-        runGameTest(*SCRIPTS) {
+        caveTest {
             player.setVarBit(FightCaveVarBits.eliteClaimed, 1)
             player.setVarBit(FightCaveVarBits.resurrection, 1)
             enter()
@@ -413,28 +436,28 @@ class FightCavesTest {
         return jad
     }
 
-    /** Jad on [anchor]'s tile (rotation [rotation]), below 150: all four reach him and stay there, healing. */
+    /** Jad on [anchor]'s tile (rotation [rotation]), below 150: all four reach him (within 5) and stay there, healing. */
     private fun GameTestState.reachAndHeal(rotation: Int, anchor: CoordGrid) {
         val map = collision
-        runGameTest(*SCRIPTS) {
+        caveTest {
             check(map[ROCK.x, ROCK.z, ROCK.level] != 0) { "the cave's rock at $ROCK isn't loaded: every walk would be open" }
             val jad = jadWave(rotation)
             check(jad.coords.chebyshevDistance(anchor) <= POINT_SLACK) { "Jad at ${jad.coords}, not by $anchor" }
             jad.frozenUntil = Int.MAX_VALUE
             hitJad(jad, jad.hitpoints - 149)
-            advanceUntil({ healers().size == 4 && healers().all { offEdge(it, jad) <= 1 } }, timeoutTicks = WALK_TICKS) {
+            advanceUntil({ healers().size == 4 && healers().all { offEdge(it, jad) <= REACHED } }, timeoutTicks = WALK_TICKS) {
                 "not all beside him: ${healers().map { "${it.coords} ${offEdge(it, jad)} off" }}"
             }
             val at = healers().associateWith { it.coords }
             check(healedIn8(jad) == 40) { "four healers beside him: +40 in 8 ticks" }
             advance(STAY_TICKS)
-            check(healers().all { it.coords.chebyshevDistance(at.getValue(it)) <= 1 && offEdge(it, jad) <= 1 }) {
+            check(healers().all { it.coords.chebyshevDistance(at.getValue(it)) <= 1 && offEdge(it, jad) <= REACHED }) {
                 "they moved off: ${healers().map { "${at[it]} -> ${it.coords}" }}"
             }
         }
     }
 
-    /** Jad (rotation [rotation], held) below 150 with one healer, the north-west one, walked up beside him. */
+    /** Jad (rotation [rotation], held) below 150 with one healer, the north-west one, walked up within 5 of him. */
     private fun GameTestScope.oneHealerBeside(rotation: Int): Pair<Npc, Npc> {
         val jad = jadWave(rotation)
         jad.frozenUntil = Int.MAX_VALUE
@@ -444,7 +467,7 @@ class FightCavesTest {
         check(all.size == 4) { "${all.size} healers" }
         val healer = all.minBy { it.coords.chebyshevDistance(HEALER_POINTS[2]) }
         for (h in all) if (h !== healer) npcRepo.del(h, Int.MAX_VALUE)
-        advanceUntil({ offEdge(healer, jad) <= 1 }, timeoutTicks = WALK_TICKS) { "not beside him: ${healer.coords}" }
+        advanceUntil({ offEdge(healer, jad) <= REACHED }, timeoutTicks = WALK_TICKS) { "not within 5 of him: ${healer.coords}" }
         return jad to healer
     }
 
@@ -539,6 +562,21 @@ class FightCavesTest {
 
     /* Helpers */
 
+    /**
+     * A case in the cave. At its end every Fight Cave npc still there is deleted (npcRepo.del takes its walk block off
+     * the map): the test worlds share one collision map, and a healer left standing blocked the next case's healers
+     * for good (probe 52257840961; rsmod-backlog#1494).
+     */
+    private fun GameTestState.caveTest(body: GameTestScope.(Deps) -> Unit) =
+        runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
+            try {
+                body(deps)
+            } finally {
+                val left = deps.npcs.filter { it.isSlotAssigned && it.type.internalName?.startsWith("tzhaar_fightcave_swarm") == true }
+                for (npc in left) npcRepo.del(npc, Int.MAX_VALUE)
+            }
+        }
+
     private fun GameTestScope.enter() {
         for (x in 2360..2440 step 8) for (z in 5048..5128 step 8) allocZoneCollision(CoordGrid(x, z, 0))
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(ENTRANCE.translate(dx, dz))
@@ -625,6 +663,12 @@ class FightCavesTest {
 
         /** A tile of the west wall's rock between the NW and SW points (the cache's collision). */
         val ROCK = CoordGrid(2382, 5088, 0)
+
+        /** Reached: within the heal rule's 5 tiles of his edge (Wiki "Yt-HurKot"). */
+        const val REACHED = 5
+
+        /** The npc put in the south healer's way: this many tiles north of it, on its line to Jad. */
+        const val BLOCK_AHEAD = 4
 
         /** The longest walk (round the rock, about 45 tiles) and some. */
         const val WALK_TICKS = 70
