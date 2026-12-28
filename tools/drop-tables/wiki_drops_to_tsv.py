@@ -107,8 +107,9 @@ HOOK_ROLLED_SECTIONS = {("Skotizo", "ancient shards")}
 # Pages whose tables are hand-built in the output file: the generator writes no table for them and
 # copies their blocks (each `table` line whose comment starts "<page> / ", with the comment lines just
 # above it) from the existing output file as they are. Cyclops: the Warriors' Guild cyclopes
-# (rsmod-backlog#1455; the page's ==== sections, rsmod-backlog#1628).
-HAND_BUILT = {"Cyclops"}
+# (rsmod-backlog#1455; the page's ==== sections, rsmod-backlog#1628). Arrg: spawned by Troll Romance, not a
+# spawn file, so the spawned-ids filter left him out (rsmod-backlog#1350).
+HAND_BUILT = {"Arrg", "Cyclops"}
 log, stats = [], Counter()
 
 
