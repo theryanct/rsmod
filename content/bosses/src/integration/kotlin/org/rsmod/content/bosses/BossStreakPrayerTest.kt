@@ -104,7 +104,7 @@ class BossStreakPrayerTest {
 
     /** in_a_row 1 (Sigmund): the first hit of a style lands, the next of it is blocked; each new style lands once. */
     @Test
-    fun GameTestState.`one in a row: the first hit of each style lands, its line is the style's`() = runGameTest {
+    fun GameTestState.`one in a row, the first hit of each style lands and its line is the style's`() = runGameTest {
         val npc = anyNpc()
         val prayer = BossStreakPrayer(SpecPrayerSwitch(1, emptyList(), mapOf("melee" to "not melee", "magic" to "not magic")))
         val said = ArrayList<String?>()
