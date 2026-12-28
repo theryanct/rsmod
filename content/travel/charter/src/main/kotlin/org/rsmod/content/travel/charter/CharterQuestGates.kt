@@ -14,8 +14,11 @@ import org.rsmod.game.entity.Player
  * Left open: Prifddinas ("Song of the Elves completed"): the quest isn't built and the charter is
  * the only way in to the Gauntlet and the city's skilling (held for Ryan, as Harmony Island). The
  * visit-unlocked ports wait for a visited state (backlog).
+ *
+ * Public for the strict walker (content/quests integration StrictTransports), which plans a
+ * charter leg only when this same check lets the player sail there.
  */
-internal object CharterQuestGates {
+object CharterQuestGates {
     private class Gate(val quest: String, val progress: (Player) -> Int, val needed: Int)
 
     fun missingQuest(player: Player, destination: String): String? {
