@@ -471,7 +471,12 @@ constructor(
                         "If the player does not have yellow dye and has handed in red:" to { bit(EjVarBits.yellow_dye) == 0 },
                         "If the player has not handed in red dye yet:" to { bit(EjVarBits.red_dye) == 0 },
                         "If the player has not handed in yellow dye yet:" to { bit(EjVarBits.yellow_dye) == 0 },
-                        "If all the materials are finally handed in:" to { allHandedIn() },
+                        // The state moves with the last hand-in, not at the chat's end: a chat closed after it
+                        // used to leave 70 with everything taken (rsmod-backlog#1559). Callers run at EXPEDITION
+                        // (expedition()) or already at HANDED_IN (handedIn()), so no from-state guard is needed.
+                        "If all the materials are finally handed in:" to {
+                            allHandedIn().also { if (it) setState(HANDED_IN) }
+                        },
                         "If not all the materials are finally handed in:" to { !allHandedIn() },
                         "If the player has 8 sandbags:" to { sand },
                         "If the player does not have 8 sandbags:" to { !sand },
@@ -539,6 +544,8 @@ constructor(
     /* The basket and the first flight */
 
     private suspend fun ProtectedAccess.weaveBasket() {
+        // A character saved at 70 with everything handed in (a chat closed before #1559's fix) goes on.
+        if (state == EXPEDITION && allHandedIn()) setState(HANDED_IN)
         if (state != HANDED_IN) {
             // Authored (not Wiki): the frame waits for the other materials.
             mes("Auguste still needs the other materials for the balloon.")

@@ -456,6 +456,13 @@ constructor(
                 BurnableLog(firemaking_objs.yew_logs, 60, 202.5, 80),
                 BurnableLog(firemaking_objs.magic_logs, 75, 303.8, 95),
                 BurnableLog(firemaking_objs.redwood_logs, 90, 350.0, 99),
+                // Sailing logs: Wiki "Firemaking" levels and xp. Bow levels from "Firemaking/Level up
+                // table" (jatoba 60, camphor 86, ironwood and rosewood 99); jatoba's is also on the
+                // "Jatoba logs" infobox. The "Barbarian Training" table leaves jatoba out.
+                BurnableLog(firemaking_objs.jatoba_logs, 40, 120.0, 60),
+                BurnableLog(firemaking_objs.camphor_logs, 66, 180.0, 86),
+                BurnableLog(firemaking_objs.ironwood_logs, 80, 220.5, 99),
+                BurnableLog(firemaking_objs.rosewood_logs, 92, 268.0, 99),
             )
     }
 }

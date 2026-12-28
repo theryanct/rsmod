@@ -98,6 +98,11 @@ constructor(
     // you fight him again); each whistle into the realm at PRIEST clears it.
     private val titansBeaten = HashSet<Long>()
 
+    /** The Fisher King's two talks heard on this visit, by account: [ASKED_GRAIL] and [ASKED_HEALTH] bits. */
+    // transient: the Wiki quick guide ("talk to him about both options or you will have to kill the Black Knight
+    // Titan again if you leave") ties them to the visit, like [titansBeaten]; cleared with it.
+    private val kingTalks = HashMap<Long, Int>()
+
     override fun ScriptContext.startup() {
         JournalStages.register(HOLY_GRAIL) { journalStep(it) }
         // ::questcomplete only: a magic whistle reaches the Fisher Realm after the quest.
@@ -279,7 +284,10 @@ constructor(
                 } else {
                     telejump(DEAD_ARRIVAL)
                     // A new visit: the Titan guards the bridge again until the Fisher King's talks.
-                    if (state == PRIEST) titansBeaten.remove(player.ownerKey)
+                    if (state == PRIEST) {
+                        titansBeaten.remove(player.ownerKey)
+                        kingTalks.remove(player.ownerKey)
+                    }
                     summonTitan(player)
                 }
             }
@@ -358,19 +366,23 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkFisherKing(npc: Npc) {
-        // Both talks (Wiki): the Grail, then his health (he asks for his son): 4 -> 8.
-        var grail = false
+        // Both talks (Wiki quick guide: "talk to him about both options"), in either order and across talks on this
+        // visit: the Grail and his health (he asks for his son): 4 -> 8 (rsmod-backlog#1084).
+        fun heard(bit: Int) {
+            if (state != PRIEST) return
+            val talks = kingTalks.merge(player.ownerKey, bit, Int::or) ?: bit
+            if (talks == ASKED_GRAIL or ASKED_HEALTH) {
+                titansBeaten.remove(player.ownerKey)
+                kingTalks.remove(player.ownerKey)
+                setState(KING)
+            }
+        }
         val hooks =
             SimpleQuestHooks(
                 options =
                     mapOf(
-                        "I seek the Holy Grail." to { grail = true },
-                        "You don't look too well." to {
-                            if (grail && state == PRIEST) {
-                                titansBeaten.remove(player.ownerKey)
-                                setState(KING)
-                            }
-                        },
+                        "I seek the Holy Grail." to { heard(ASKED_GRAIL) },
+                        "You don't look too well." to { heard(ASKED_HEALTH) },
                     )
             )
         runQuestSection(npc, dialogue, "Talking to The Fisher King", hooks)
@@ -435,6 +447,11 @@ constructor(
         /** The Titan's spec, and his key among the player's spawns. */
         private const val TITAN = "black_knight_titan"
         private const val TITAN_TICKS = 1000
+
+        /** [kingTalks] bits: the Fisher King asked about the Grail, and told he doesn't look well. */
+        private const val ASKED_GRAIL = 1
+        private const val ASKED_HEALTH = 2
+
         private const val CANNOT_DEFEAT = "Puny mortal... You cannot defeat me..."
         private const val PILLAR_RANGE = 4
         private const val BELL_RANGE = 4

@@ -171,7 +171,10 @@ constructor(
     private suspend fun ProtectedAccess.returnDiamond() {
         if (player.vars[DtSmokeVarBits.killed_fareed] == 0 || state >= COMPLETE) return
         if (player.vars[DtSmokeVarBits.column_fire] == 1 || owns(DtSmokeObjs.diamond)) return
-        invAddOrDrop(objRepo, DtSmokeObjs.diamond)
+        // A diamond dropped at the player's feet isn't counted by owns(), so a full inventory gets none: it comes
+        // back on the next entry with a free slot (rsmod-backlog#1280).
+        if (inv.freeSpace() == 0) return
+        invAdd(inv, DtSmokeObjs.diamond)
         startDialogue { mesbox("The Diamond of Smoke seems to have mystically found its way back here.") }
     }
 
