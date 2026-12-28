@@ -10,6 +10,8 @@ import org.rsmod.content.quests.framework.SpadeDig
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.map.CoordGrid
 
 /**
@@ -75,8 +77,11 @@ class FairytaleIPlaythroughTest {
         )
 
     private fun PlaythroughBuilder.toTanglefootKilled() {
-        // Requirements: Lost City and Nature Spirit.
+        // Requirements: Lost City and Nature Spirit, and Nature Spirit's own (Priest in Peril, The Restless Ghost), as a
+        // real player who can start it has them: without Priest in Peril Morytania's gate stays locked.
         completeOtherQuest(LOST_CITY)
+        completeOtherQuest(PRIEST_IN_PERIL)
+        completeOtherQuest(RESTLESS_GHOST)
         completeOtherQuest(NATURE_SPIRIT)
         // Starting out 1: Martin the Master Gardener in Draynor.
         talk("martin_the_master_farmer", at = MARTIN, options = MARTIN_START)
