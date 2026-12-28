@@ -913,17 +913,19 @@ SPAWN_CLOCK_RX = re.compile("^(" + "|".join(SPAWN_CLOCK_PARTS) + ")")
 # 180-class limit (review of 2f004bdde). Counted on 66fe552d8's tree (540 quest classes): 51 picked, 86 with the clock
 # classes; the worst round (standard set 83 + StrictWalk 15 + clock) reaches 168 of 180.
 # `RealFight(` is left out: it would bring 17 more (68, 103 with the clock) and that worst round to 185 of 180.
-# Not caught: a fight written in a helper file (e.g. Ds2Chapters.kt for DragonSlayerIIPlaythroughTest: only *Test.kt
-# text is read), a RealFight with neither mark (GalvekFightTest, Ds2GrandShipTest, RfdRealFightsTest, ...), a test
-# that plays such a quest without any of the marks, and npcKilled(..., scripted = true).
+# Not caught by the marks: a fight written in a helper file (e.g. Ds2Chapters.kt for DragonSlayerIIPlaythroughTest: only
+# *Test.kt text is read), a RealFight with neither mark, a test that plays such a quest without any of the marks, and
+# npcKilled(..., scripted = true). The ones known by name are in SPAWN_FIGHT_NAMED below (12-28).
 # Against silent drop-outs: round_start_test holds today's names (spawn_fight_picked.txt) and is red when one goes.
 SPAWN_FIGHT_DIR = "content/quests/src/integration/kotlin"
 SPAWN_FIGHT_MARK_RX = re.compile(r"spawned\s*=\s*true|QuestBossFight|questBoss")
 SPAWN_CLOCK_MARK_RX = re.compile(r"\bkillSpawned\(")
 SPAWN_FIGHT_CLASS_RX = re.compile(r"^(?:internal\s+|private\s+)?class\s+(\w+Test)\b", re.M)
 # Classes that fight a script-spawned npc without any mark, picked by name (12-28): ShutInLandingsTest, r62's red,
-# fights Ivan's two juvinates by clicks since r62d (AmbushWatch, no `spawned = true` any more).
-SPAWN_FIGHT_NAMED = {"ShutInLandingsTest"}
+# fights Ivan's two juvinates by clicks since r62d (AmbushWatch, no `spawned = true` any more). The six RealFight /
+# helper-file fights below (840b2eb66's review): the kind that cost r62's full run, none with a mark.
+SPAWN_FIGHT_NAMED = {"ShutInLandingsTest", "GalvekFightTest", "Ds2GrandShipTest", "Ds2GrandShipPlaythroughTest",
+                     "RfdRealFightsTest", "DragonSlayerCrandorPlaythroughTest", "DragonSlayerIIPlaythroughTest"}
 
 
 def spawn_fight_routes(files):

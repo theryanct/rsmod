@@ -11,10 +11,15 @@ DadFightTest	fight
 DagannothMotherFightTest	fight
 DamisFightTest	fight
 DesertTreasureBossFightTest	fight
+DragonSlayerCrandorPlaythroughTest	fight
+DragonSlayerIIPlaythroughTest	fight
+Ds2GrandShipPlaythroughTest	fight
+Ds2GrandShipTest	fight
 Ds2QuestVorkathTest	fight
 Ds2WholeQuestPlaythroughTest	fight
 Ds2WreckPlaythroughTest	fight
 FightWatchTest	fight
+GalvekFightTest	fight
 GiantRocFightTest	fight
 GiantScarabFightTest	fight
 GlodFightTest	fight
@@ -44,6 +49,7 @@ RfdFinaleKaramelTest	fight
 RfdFinalePlaythroughTest	fight
 RfdFinaleStoryTest	fight
 RfdFinaleTwoPlayersTest	fight
+RfdRealFightsTest	fight
 RfdSkrachPlaythroughTest	fight
 RibbitingTalePlaythroughTest	fight
 RobertTheStrongFightTest	fight
