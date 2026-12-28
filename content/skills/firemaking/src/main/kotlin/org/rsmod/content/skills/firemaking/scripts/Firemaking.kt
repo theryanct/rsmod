@@ -213,7 +213,7 @@ constructor(
         }
         invDel(inv, job.log.obj, count = 1)
         faceSquare(tile)
-        anim(firemaking_seqs.tend_fire)
+        anim(job.log.feedSeq)
         extendBurn(tile, current)
         statAdvance(stats.firemaking, job.log.xp * xpMods.get(player, stats.firemaking))
         spam("You add the logs to the fire.") // Authored (QoL feature).
@@ -406,7 +406,7 @@ constructor(
     }
 
     /** [bowLevel]: the Wiki "Barbarian Training" bow-lighting level (same xp as a tinderbox). */
-    private class BurnableLog(val obj: ObjType, val level: Int, val xp: Double, val bowLevel: Int)
+    private class BurnableLog(val obj: ObjType, val level: Int, val xp: Double, val bowLevel: Int, val feedSeq: SeqType)
 
     private class LitFire(val fullTicks: Int, var expiresAt: Int, val ashes: Obj)
 
@@ -445,24 +445,24 @@ constructor(
 
         val burnableLogs =
             listOf(
-                BurnableLog(firemaking_objs.logs, 1, 40.0, 21),
-                BurnableLog(firemaking_objs.achey_tree_logs, 1, 40.0, 21),
-                BurnableLog(firemaking_objs.oak_logs, 15, 60.0, 35),
-                BurnableLog(firemaking_objs.willow_logs, 30, 90.0, 50),
-                BurnableLog(firemaking_objs.teak_logs, 35, 105.0, 55),
-                BurnableLog(firemaking_objs.arctic_pine_logs, 42, 125.0, 62),
-                BurnableLog(firemaking_objs.maple_logs, 45, 135.0, 65),
-                BurnableLog(firemaking_objs.mahogany_logs, 50, 157.5, 70),
-                BurnableLog(firemaking_objs.yew_logs, 60, 202.5, 80),
-                BurnableLog(firemaking_objs.magic_logs, 75, 303.8, 95),
-                BurnableLog(firemaking_objs.redwood_logs, 90, 350.0, 99),
+                BurnableLog(firemaking_objs.logs, 1, 40.0, 21, firemaking_seqs.feed_logs),
+                BurnableLog(firemaking_objs.achey_tree_logs, 1, 40.0, 21, firemaking_seqs.feed_achey_tree_logs),
+                BurnableLog(firemaking_objs.oak_logs, 15, 60.0, 35, firemaking_seqs.feed_oak_logs),
+                BurnableLog(firemaking_objs.willow_logs, 30, 90.0, 50, firemaking_seqs.feed_willow_logs),
+                BurnableLog(firemaking_objs.teak_logs, 35, 105.0, 55, firemaking_seqs.feed_teak_logs),
+                BurnableLog(firemaking_objs.arctic_pine_logs, 42, 125.0, 62, firemaking_seqs.feed_arctic_pine_logs),
+                BurnableLog(firemaking_objs.maple_logs, 45, 135.0, 65, firemaking_seqs.feed_maple_logs),
+                BurnableLog(firemaking_objs.mahogany_logs, 50, 157.5, 70, firemaking_seqs.feed_mahogany_logs),
+                BurnableLog(firemaking_objs.yew_logs, 60, 202.5, 80, firemaking_seqs.feed_yew_logs),
+                BurnableLog(firemaking_objs.magic_logs, 75, 303.8, 95, firemaking_seqs.feed_magic_logs),
+                BurnableLog(firemaking_objs.redwood_logs, 90, 350.0, 99, firemaking_seqs.feed_redwood_logs),
                 // Sailing logs: Wiki "Firemaking" levels and xp. Bow levels from "Firemaking/Level up
                 // table" (jatoba 60, camphor 86, ironwood and rosewood 99); jatoba's is also on the
                 // "Jatoba logs" infobox. The "Barbarian Training" table leaves jatoba out.
-                BurnableLog(firemaking_objs.jatoba_logs, 40, 120.0, 60),
-                BurnableLog(firemaking_objs.camphor_logs, 66, 180.0, 86),
-                BurnableLog(firemaking_objs.ironwood_logs, 80, 220.5, 99),
-                BurnableLog(firemaking_objs.rosewood_logs, 92, 268.0, 99),
+                BurnableLog(firemaking_objs.jatoba_logs, 40, 120.0, 60, firemaking_seqs.feed_jatoba_logs),
+                BurnableLog(firemaking_objs.camphor_logs, 66, 180.0, 86, firemaking_seqs.feed_camphor_logs),
+                BurnableLog(firemaking_objs.ironwood_logs, 80, 220.5, 99, firemaking_seqs.feed_ironwood_logs),
+                BurnableLog(firemaking_objs.rosewood_logs, 92, 268.0, 99, firemaking_seqs.feed_rosewood_logs),
             )
     }
 }
