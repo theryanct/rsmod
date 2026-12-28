@@ -87,8 +87,8 @@ internal object TempleKnightArmoury {
             player = player,
             title = if (proselyte) "Proselyte Temple Knight Armoury" else "Initiate Temple Knight Armoury",
             shopInv = if (proselyte) TkInvs.proselyte else TkInvs.initiate,
-            buyPercentage = 100.0,
-            sellPercentage = 50.0,
+            buyPercentage = 50.0,
+            sellPercentage = 100.0,
             changePercentage = 0.0,
         )
     }
