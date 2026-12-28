@@ -137,9 +137,10 @@ internal class FtManni(private val ft: FtContext) {
         invDel(inv, FtObjs.lit_strange_object)
         mes("The strange object you lit earlier explodes in your inventory!")
         mes("Ow!")
-        // Wiki: the player loses 4% of their hitpoints, minimum 2. Wiki "Lit strange object": "This can kill
-        // the player." A stat drain is no hit, so the death is queued here, not a regen minute later.
-        statSub(stats.hitpoints, constant = 2, percent = 4)
+        // Wiki "Lit strange object": "This will deal 4% of the player's current Hitpoints in damage, rounded down,
+        // with a minimum of 2. This can kill the player." (statSub's percent is of the base level, so it is worked out
+        // here.) A stat drain is no hit, so the death is queued here, not a regen minute later.
+        statSub(stats.hitpoints, constant = maxOf(2, player.hitpoints * 4 / 100), percent = 0)
         if (player.hitpoints <= 0 && queues.death !in player.queueList) player.queueDeath()
     }
 
