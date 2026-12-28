@@ -9,6 +9,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.npc.plugin.AiSpawnScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
@@ -77,8 +78,10 @@ class QuestBossItemHitTest {
      * nothing and the attack ends; with it put on, the player can attack again at once.
      */
     @Test
-    fun GameTestState.`Lucien refuses a hit without the Armadyl pendant, and takes one with it at once`() = onBossField(LUCIEN, TempleOfIkov::class) { boss ->
+    fun GameTestState.`Lucien refuses a hit without the Armadyl pendant, and takes one with it at once`() =
+        onBossField(LUCIEN, listOf(TempleOfIkov::class, AiSpawnScript::class)) { boss ->
         VarPlayerIntMapSetter.set(player, cacheTypes.varbits.values.first { it.internalName == LUCIEN_VIS }, LUCIEN_ATTACKABLE)
+        assertTrue(boss.combatXpMultiplier > 0, "AiSpawnScript set no xp multiplier at his spawn")
         strong()
         val full = boss.hitpoints
         assertEquals(0, hit(boss, HitType.Melee, 5), "without the pendant")
@@ -181,7 +184,9 @@ class QuestBossItemHitTest {
     @Test
     fun GameTestState.`an angry creature hurt by its own weapon gives no combat xp`() {
         for ((creature, weapon) in ANGRY) {
-            onBossField(creature, SoulsBane::class) { boss ->
+            // AiSpawnScript: the game's own step sets the multiplier at spawn, from the enricher's bonus_xp.
+            onBossField(creature, listOf(SoulsBane::class, AiSpawnScript::class)) { boss ->
+                assertEquals(0, boss.combatXpMultiplier, "$creature: npcs.toml's bonus_xp -100 did not make its multiplier 0")
                 wield(weapon)
                 strong()
                 val full = boss.hitpoints

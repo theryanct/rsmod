@@ -47,6 +47,6 @@ max_hit = 3
 range = 1
 # The Wiki's 6 (importer-owned). The game does NOT use it: a plain melee runs at the npc's own attack rate, the
 # cache's 4 (BossSpecAttacks: NpcAttackChoice.Melee), so he attacks every 4 ticks, as before the template.
-# A named difference; rsmod-backlog: a plain melee's spec speed is ignored.
+# A named difference; rsmod-backlog#1585 (a plain melee's spec speed is ignored).
 speed = 6
 anim = "demon_attack"

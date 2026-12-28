@@ -482,7 +482,6 @@ class BossSpecLoadTest {
                 good.replace("= 25", "= 101") to "hit_otherwise_percent is from 0 to 100",
                 good.replace("= 25", "= -1") to "hit_otherwise_percent is from 0 to 100",
                 good.replace("objs = [\"y\"]", "objs = []") to "hit_by_items[0] names no obj",
-                good.replace("\"ammo_or_spell\"", "\"shield\"") to "hit_by_items[0] slot is one of",
                 good.replace("percent = 100", "percent = 0") to "hit_by_items[0] percent is from 1 to 1000",
                 good.replace("percent = 100", "percent = 1001") to "hit_by_items[0] percent is from 1 to 1000",
                 good.replace("percent = 100", "percent = 25") to "the row changes nothing",
@@ -498,6 +497,11 @@ class BossSpecLoadTest {
         // A row without its slot or share is refused as it is read.
         val noSlot = runCatching { BossSpecLoader.parseText("quest", good.replace("slot = \"ammo_or_spell\"\n", "")) }.exceptionOrNull()
         check(noSlot is BossSpecException) { "a row without slot: $noSlot" }
+        // A slot outside the three: schema.toml's enum refuses it as it is read, before BossAttackRules.problems.
+        val shield = runCatching { BossSpecLoader.parseText("quest", good.replace("\"ammo_or_spell\"", "\"shield\"")) }.exceptionOrNull()
+        check(shield is BossSpecException && "hit_by_items[0].slot" in shield.message.orEmpty() && "'shield'" in shield.message.orEmpty()) {
+            "a slot outside the schema: $shield"
+        }
     }
 
     @Test
