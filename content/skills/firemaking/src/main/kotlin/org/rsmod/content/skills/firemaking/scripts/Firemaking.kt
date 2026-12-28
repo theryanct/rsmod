@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.LocUEvents
+import org.rsmod.api.player.events.interact.ObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.firemakingLvl
 import org.rsmod.api.player.tools.hasTool
@@ -15,6 +16,11 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpObj1
+import org.rsmod.api.script.onOpObj2
+import org.rsmod.api.script.onOpObj3
+import org.rsmod.api.script.onOpObj4
+import org.rsmod.api.script.onOpObj5
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -41,8 +47,12 @@ import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-// Out of scope for now: lighting logs already on the ground ("Light" op), coloured
-// logs/firelighters, Wintertodt, pyromancer outfit.
+// Out of scope for now: coloured logs/firelighters, Wintertodt, pyromancer outfit.
+//
+// Logs already on the ground (Wiki "Firemaking": "Drop the log, then right-click the log and
+// select the 'light log' option."): the ground op labelled "Light" lights them where they lie,
+// with a tinderbox carried (or on the tool belt), from the player's tile on top of them; the same
+// attempts, xp and step west as lighting from the inventory.
 //
 // Barbarian firemaking (Wiki "Barbarian Training"): once Otto has taught it (`brut_fire` >= 1), any
 // standard bow lights logs for the tinderbox xp at the barbarian levels ([BurnableLog.bowLevel]);
@@ -77,6 +87,8 @@ constructor(
             onOpHeldU(firemaking_objs.tinderbox, log.obj) { light(log) }
             // "Light" on the logs (tool-belt material op): tinderbox carried or on the belt.
             onOpHeldLabel(objTypes, log.obj, "Light") { lightWithTinderbox(log) }
+            // "Light" on logs lying on the ground.
+            bindGroundLight(log)
             // Barbarian firemaking: bow -> logs and logs -> bow.
             for ((bow, seq) in FiremakingBows.bows) {
                 onOpHeldU(bow, log.obj) { lightWithBow(log, seq) }
@@ -237,6 +249,47 @@ constructor(
         lit.expiresAt = now + burn
         locRepo.change(current, firemaking_locs.fire, burn)
         objRepo.rescheduleDelayed(lit.ashes, burn)
+    }
+
+    /** Binds [log]'s ground op labelled "Light" (cache op list), unless another script has it. */
+    private fun ScriptContext.bindGroundLight(log: BurnableLog) {
+        val op = objTypes[log.obj].op.indexOfFirst { it.equals("Light", ignoreCase = true) } + 1
+        val event =
+            when (op) {
+                1 -> ObjEvents.Op1::class.java
+                2 -> ObjEvents.Op2::class.java
+                3 -> ObjEvents.Op3::class.java
+                4 -> ObjEvents.Op4::class.java
+                5 -> ObjEvents.Op5::class.java
+                else -> return
+            }
+        if (eventBus.contains(event, log.obj.id)) return
+        when (op) {
+            1 -> onOpObj1(log.obj) { lightGround(log, it.obj) }
+            2 -> onOpObj2(log.obj) { lightGround(log, it.obj) }
+            3 -> onOpObj3(log.obj) { lightGround(log, it.obj) }
+            4 -> onOpObj4(log.obj) { lightGround(log, it.obj) }
+            else -> onOpObj5(log.obj) { lightGround(log, it.obj) }
+        }
+    }
+
+    /** "Light" on [logs] lying on the ground: lit where they lie, the player on their tile. */
+    private fun ProtectedAccess.lightGround(log: BurnableLog, logs: Obj) {
+        if (!player.hasTool(firemaking_objs.tinderbox)) {
+            mes("You need a tinderbox to light these logs.")
+            return
+        }
+        if (player.firemakingLvl < log.level) {
+            mes("You need a Firemaking level of ${log.level} to burn these logs.")
+            return
+        }
+        val tile = logs.coords
+        if (coords != tile || !canLightAt(tile)) {
+            mes("You can't light a fire here.")
+            return
+        }
+        mes("You attempt to light the logs.")
+        lightAttempt(FmJob.Light(log, firemaking_seqs.human_createfire, tile, logs, bowLesson = false))
     }
 
     private fun ProtectedAccess.lightWithTinderbox(log: BurnableLog) {
