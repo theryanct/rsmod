@@ -53,7 +53,7 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
         }
         val digsite = JewelleryData.families["digsite_pendant"]?.dests.orEmpty()
         bindMount(JewelleryBoxLocs.xeric, JewelleryBoxLocs.xericVariants, XERIC, XERIC_MENU_TITLE)
-        bindMount(JewelleryBoxLocs.digsite, JewelleryBoxLocs.digsiteVariants, digsite)
+        bindMount(JewelleryBoxLocs.digsite, JewelleryBoxLocs.digsiteVariants, digsite, family = DIGSITE)
         // Quest hall's mounted amulet of glory (Wiki "Amulet of Glory (mounted)"): ops 1-4 are
         // Edgeville, Karamja, Draynor Village, Al Kharid; unlimited.
         val glory = JewelleryData.families["amulet_of_glory"]?.dests.orEmpty()
@@ -72,19 +72,21 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
         variants: List<LocType>,
         dests: List<JewelleryDest>,
         menuTitle: String? = null,
+        /** The jewellery family whose [JewelleryGates] lock its destinations (the digsite pendant's). */
+        family: String? = null,
     ) {
         if (dests.isEmpty()) return
         for (type in listOf(mount) + variants) {
             val ops = locTypes[type.id]?.op ?: continue
             for ((index, label) in ops.withIndex()) {
                 if (label.equals("Teleport menu", ignoreCase = true) || label.equals("Configuration", ignoreCase = true)) {
-                    bind(type, index + 1) { mountMenu(dests, menuTitle) }
+                    bind(type, index + 1) { mountMenu(dests, menuTitle, family) }
                 }
             }
         }
         for ((i, type) in variants.withIndex()) {
             val dest = dests.getOrNull(i) ?: continue
-            bind(type, 1) { go(dest) }
+            bind(type, 1) { go(dest, family) }
         }
     }
 
@@ -92,14 +94,16 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
      * [menuTitle]: the real menu interface (the mounted Xeric's talisman's "Xeric's Talisman
      * teleports" list, which RuneLite's teleport map plugins read); otherwise the chat options.
      */
-    private suspend fun ProtectedAccess.mountMenu(dests: List<JewelleryDest>, menuTitle: String?) {
+    private suspend fun ProtectedAccess.mountMenu(all: List<JewelleryDest>, menuTitle: String?, family: String?) {
+        // As the pendant's Rub menu: a locked destination isn't offered.
+        val dests = if (family == null) all else all.filter { JewelleryGates.blocked(player, family, it.label) == null }
         if (menuTitle != null) {
             val picked = menu(menuTitle, hotkeys = true, choices = dests.map { it.label })
-            go(dests.getOrNull(picked) ?: return)
+            go(dests.getOrNull(picked) ?: return, family)
             return
         }
         val dest = pick(dests.map { it.label to it }, "Where would you like to teleport to?") as? JewelleryDest ?: return
-        go(dest)
+        go(dest, family)
     }
 
     private fun ScriptContext.bind(type: LocType, op: Int, action: suspend ProtectedAccess.() -> Unit) {
@@ -164,7 +168,14 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
         }
     }
 
-    private suspend fun ProtectedAccess.go(dest: JewelleryDest) {
+    private suspend fun ProtectedAccess.go(dest: JewelleryDest, family: String? = null) {
+        // The pendant's own locks (Fossil Island, Lithkren), as its Rub and worn ops.
+        if (family != null) {
+            JewelleryGates.blocked(player, family, dest.label)?.let {
+                mes(it)
+                return
+            }
+        }
         anim(JewellerySeqs.teleport)
         spotanim(JewellerySpots.teleport, height = SPOT_HEIGHT)
         soundSynth(JewellerySynths.teleport)
@@ -177,6 +188,7 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
 
     internal companion object {
         const val MENU = "Teleport Menu"
+        const val DIGSITE = "digsite_pendant"
         /** cs2 poh_jewellery_box_init (1685). */
         const val BOX_INIT_SCRIPT = 1685
         const val BOX_TITLE = "Jewellery Box"

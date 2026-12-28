@@ -33,6 +33,7 @@ import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.sameSideOfWall
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.skills.thieving.ThievingHooks
@@ -60,9 +61,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   state, also on login); closing her speech after that point resumes it ("Interrupting...");
  * - 10 she sent you to Councillor Hughes' house; 11 the letter picked from her chest (Thieving's
  *   success roll via ThievingHooks; picking again re-issues a lost letter, as the Wiki says);
- * - 12 Tomas took the letter; 13 complete (Lady Shauna): 1 QP, 2,000 Thieving XP, 2,000 coins.
+ * - 12 Tomas took the letter; 13 complete (Lady Shauna): 1 QP, 2,000 Thieving XP, 2,000 coins and
+ *   the Kharedst's memoirs page "The Fisher's Flute" (Wiki rewards). A page lost before it went into
+ *   the memoirs comes back from her (Wiki item page; Transcript:Lady Shauna Piscarilius).
  *
- * Not built: the Kharedst's memoirs page (the memoirs' ops aren't built), Tomas in Kourend Castle
+ * Not built: Tomas in Kourend Castle
  * and Sophia Hughes in jail after the quest, and the npcs' post-quest chat. The Port Piscarilius
  * graceful recolour is Osten's (other/achievement-diaries osten/OstenScript).
  */
@@ -76,6 +79,8 @@ constructor(
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(QueenOfThieves::class.java, "queen_of_thieves") }
+    private val shaunaTalk by lazy { QuestDialogue.load(QueenOfThieves::class.java, "lady_shauna_piscarilius") }
+    private val pageTalk by lazy { QuestDialogue.load(QueenOfThieves::class.java, "the_fishers_flute") }
 
     private val speakers by lazy {
         mapOf(
@@ -105,6 +110,10 @@ constructor(
             register(npcTypes, QotNpcs.queen_pre, QUEEN_OF_THIEVES, wants = { state in KILLED until COMPLETE }) {
                 talkQueen(it)
             }
+            register(npcTypes, QotNpcs.queen_pre, QUEEN_OF_THIEVES, wants = { state >= COMPLETE && pageLost() }) {
+                invAddOrDrop(objRepo, QotObjs.page)
+                runQuestSection(it, shaunaTalk, "If the player lost the memoir page before using it on the memoir", speakers = speakers)
+            }
         }
         // Conrad's base multinpc has no ops; its child (shown at state 6) has Murder on op 1.
         onOpNpc1(QotNpcs.conrad) { murder(it.npc) }
@@ -113,6 +122,8 @@ constructor(
         onLocOpLabel(locTypes, QotLocs.tent_door, "Go-through") { tentDoor(it) }
         onLocOpLabel(locTypes, QotLocs.chest, "Picklock") { picklock() }
         onHeldOpLabel(objTypes, QotObjs.letter, "Read") { startDialogue { mesbox(LETTER_TEXT) } }
+        // Transcript:The Fisher's Flute, as Depths of Despair's page.
+        onHeldOpLabel(objTypes, QotObjs.page, "Inspect") { runQuestSection(null, pageTalk, "Inspecting") }
         onPlayerLogin { syncQueen(player) }
     }
 
@@ -358,8 +369,13 @@ constructor(
         if (state != LETTER_GIVEN) return
         statAdvance(stats.thieving, REWARD_XP * xpMods.get(player, stats.thieving))
         invAddOrDrop(objRepo, objs.coins, REWARD_COINS)
+        invAddOrDrop(objRepo, QotObjs.page)
         completeQuest(QUEEN_OF_THIEVES)
     }
+
+    /** Not carried, not banked, and not in the memoirs yet (their `piscarilius_page` bit). */
+    private fun ProtectedAccess.pageLost(): Boolean =
+        !carries(QotObjs.page) && invTotal(bank, QotObjs.page) == 0 && player.vars[QotVarBits.memoir_page] == 0
 
     /* The Warrens tent and Councillor Hughes' chest */
 
@@ -490,6 +506,8 @@ internal object QotNpcs : NpcReferences() {
 internal object QotObjs : ObjReferences() {
     val letter = find("piscquest_documents")
     val stew = find("stew")
+    /** "The Fisher's Flute", the reward's page for Kharedst's memoirs. */
+    val page = find("veos_memoirs_pisc_page")
 }
 
 internal object QotLocs : LocReferences() {
@@ -501,4 +519,6 @@ internal object QotLocs : LocReferences() {
 internal object QotVarBits : VarBitReferences() {
     val progress = find("piscquest")
     val queen_vis = find("piscquest_queen_vis")
+    /** Set once the page is in Kharedst's memoirs (clientofkourend KharedstsMemoirs). */
+    val memoir_page = find("piscarilius_page")
 }

@@ -105,6 +105,9 @@ STALE_OPS = {
     (2086, "cross"): "Ardougne gangplank: SP's tiles are off our ship",
     # Kept by hand in loc_transports_open.tsv, with its quest.
     (6481, "enter"): "Jaldraocht Pyramid's back door: only after Desert Treasure I",
+    # Island_of_Stone.wiki: "After completion of The Fremennik Exiles, Jormungand's Prison can be accessed".
+    # SP's row has no quest clause, and the quest isn't built here (rsmod-backlog#1115).
+    (37433, "enter"): "Island of Stone cave: Jormungand's Prison only after The Fremennik Exiles",
 }
 
 # Directions SP quest-gates that the game leaves free, by (loc id, SP option, origin x, z) -> why.

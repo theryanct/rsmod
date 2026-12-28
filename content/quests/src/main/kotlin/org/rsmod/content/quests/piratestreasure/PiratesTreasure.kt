@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
@@ -60,7 +61,13 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * `pirate_progress`.
  *
  * Also here until a proper travel module exists: the Port Sarim <-> Karamja boats (seamen,
- * customs officer, 30 coins; rum can't pass customs) and banana tree picking. Spade "Dig" is bound
+ * customs officer, 30 coins; rum can't pass customs) and banana tree picking. The Port Sarim
+ * sailors (Wiki "Captain Tobias", "Seaman Lorris", "Seaman Thresnor") also sail to the Pandemonium
+ * for 30 coins: the "The Pandemonium" op of the Sailing-unlocked child, once the player has been
+ * there in Pandemonium (Wiki "The Pandemonium": "All methods of travelling to the Pandemonium
+ * require progressing the Pandemonium quest to the point where you visit the island"), and in
+ * Talk-to after the quest (Transcript:Captain Tobias; the seamen's transcripts lack that part, so
+ * all three use Tobias's lines). Musa Point costs 15 coins in any Karamja gloves (same pages). Spade "Dig" is bound
  * via the shared [QuestDigSpots]. Not done: rum lost
  * on teleport, Ring of Charos(a) options, the boat cutscene.
  */
@@ -122,6 +129,10 @@ constructor(
             onNpcOpLabel(npcTypes, seaman, "Talk-to") { talkSeaman(it) }
             onNpcOpLabel(npcTypes, seaman, "Travel") { sail(TO_KARAMJA, "Karamja") }
             onNpcOpLabel(npcTypes, seaman, "Musa Point") { sail(TO_KARAMJA, "Karamja") }
+        }
+        // Only the Sailing-unlocked children (`_2op`) show "The Pandemonium" (Wiki options2).
+        for (seaman in PirateNpcs.seamen) {
+            onNpcOpLabel(npcTypes, seaman, "The Pandemonium") { sailToPandemonium() }
         }
         for (customs in PirateNpcs.customs) {
             onNpcOpLabel(npcTypes, customs, "Talk-to") { talkCustoms(it) }
@@ -493,6 +504,10 @@ constructor(
     /* Boats: Port Sarim seamen -> Karamja; Karamja customs officer -> Port Sarim */
 
     private suspend fun ProtectedAccess.talkSeaman(npc: Npc) {
+        if (player.vars[PirateVarBits.pandemonium] >= PANDEMONIUM_COMPLETE) {
+            talkSeamanAfterPandemonium(npc)
+            return
+        }
         var go = false
         startDialogue(npc) {
             // wiki: Transcript:Seaman Lorris standard dialogue
@@ -539,9 +554,64 @@ constructor(
         sail(TO_PORT_SARIM, "Port Sarim")
     }
 
-    /** The 30-coin boat (content/travel/ships). */
+    /** Wiki "Transcript:Captain Tobias", "After completing Pandemonium". */
+    private suspend fun ProtectedAccess.talkSeamanAfterPandemonium(npc: Npc) {
+        var pick = STAY
+        startDialogue(npc) {
+            if (wearsKaramjaGloves()) {
+                // wiki: Transcript:Captain Tobias
+                chatNpc(
+                    neutral,
+                    "Hello there. Do you want to travel somewhere? We can take you to Musa Point " +
+                        "on Karamja for $GLOVES_FARE coins, or if you prefer, for $FARE coins we can " +
+                        "drop you off at the Pandemonium on the way.",
+                )
+            } else {
+                // wiki: Transcript:Captain Tobias
+                chatNpc(
+                    neutral,
+                    "Hello there. Do you want to travel somewhere? We can take you to Musa Point " +
+                        "on Karamja, or if you prefer, we can drop you off at the Pandemonium on " +
+                        "the way. It only costs $FARE coins.",
+                )
+            }
+            // wiki: Transcript:Captain Tobias
+            if (!choice2("Yes please.", true, "No thank you.", false)) {
+                // wiki: Transcript:Captain Tobias
+                chatPlayer(neutral, "No thank you.")
+                return@startDialogue
+            }
+            chatPlayer(neutral, "Yes please.")
+            // wiki: Transcript:Captain Tobias
+            chatNpc(neutral, "Where would you like to go?")
+            val options =
+                listOf("I'd like to go to Musa Point.", "I'd like to go to the Pandemonium.", "Actually, I don't want to go anywhere.")
+            pick = choice3(options[0], MUSA, options[1], PANDEMONIUM_ISLAND, options[2], STAY)
+            chatPlayer(neutral, options[pick])
+        }
+        when (pick) {
+            MUSA -> sail(TO_KARAMJA, "Karamja")
+            PANDEMONIUM_ISLAND -> sailToPandemonium()
+        }
+    }
+
+    /** 30 coins to the Pandemonium's dock, once Pandemonium has taken the player there. */
+    private suspend fun ProtectedAccess.sailToPandemonium() {
+        if (player.vars[PirateVarBits.pandemonium] < PANDEMONIUM_WASHED_UP) {
+            // Authored (not Wiki): the op only shows on the Sailing-unlocked child.
+            mes("You need to have been to the Pandemonium before you can sail there.")
+            return
+        }
+        sailTo(TO_PANDEMONIUM, FARE, "You pay $FARE coins and board the ship to the Pandemonium.", collision)
+    }
+
+    private fun ProtectedAccess.wearsKaramjaGloves(): Boolean =
+        PirateObjs.karamja_gloves.any { invTotal(worn, it) > 0 }
+
+    /** The 30-coin boat (content/travel/ships); 15 to Musa Point in Karamja gloves (Wiki). */
     private suspend fun ProtectedAccess.sail(dest: CoordGrid, place: String) {
-        val sailed = sailTo(dest, FARE, "You pay $FARE coins and board the ship to $place.", collision)
+        val fare = if (place == "Karamja" && wearsKaramjaGloves()) GLOVES_FARE else FARE
+        val sailed = sailTo(dest, fare, "You pay $fare coins and board the ship to $place.", collision)
         // Karamja Easy: "Travel to Port Sarim via the dock, east of Musa Point."
         if (sailed && dest == TO_PORT_SARIM) diaries.complete(player, DiaryTask.KaramjaBoatSarim)
     }
@@ -558,6 +628,14 @@ constructor(
         private const val PARK_RADIUS = 8
         private const val CRATE_PAY = 30
         private const val FARE = 30
+        private const val GLOVES_FARE = 15
+        /** Pandemonium's `sailing_intro` stages: washed up on the island, and complete. */
+        private const val PANDEMONIUM_WASHED_UP = 16
+        private const val PANDEMONIUM_COMPLETE = 50
+        /** The sailors' "Where would you like to go?" picks. */
+        private const val MUSA = 0
+        private const val PANDEMONIUM_ISLAND = 1
+        private const val STAY = 2
         private const val BANANA_RESPAWN_TICKS = 100
         private const val CHEST_TICKS = 100
         private const val GARDENER_TICKS = 200
@@ -568,6 +646,8 @@ constructor(
         private val TREASURE = CoordGrid(2999, 3383, 0)
         private val TO_KARAMJA = CoordGrid(2953, 3147, 0)
         private val TO_PORT_SARIM = CoordGrid(3029, 3217, 0)
+        /** The Pandemonium's charter dock (Wiki "Charter ship", content/travel/charter charter.tsv). */
+        private val TO_PANDEMONIUM = CoordGrid(3064, 3000, 0)
 
         val PIRATES_TREASURE =
             QuestDef(
@@ -629,6 +709,12 @@ internal object PirateObjs : ObjReferences() {
     val coins = find("coins")
     val gold_ring = find("gold_ring")
     val emerald = find("emerald")
+    val karamja_gloves =
+        listOf(find("atjun_gloves_easy"), find("atjun_gloves_med"), find("atjun_gloves_hard"), find("atjun_gloves_elite"))
+}
+
+internal object PirateVarBits : VarBitReferences() {
+    val pandemonium = find("sailing_intro")
 }
 
 internal object PirateSeqs : SeqReferences() {
