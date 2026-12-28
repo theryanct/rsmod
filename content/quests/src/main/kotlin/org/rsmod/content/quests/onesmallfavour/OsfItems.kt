@@ -16,6 +16,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.HERBLORE_LEVEL
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.SANFEW
+import org.rsmod.content.skills.cooking.scripts.CookOMatic
 import org.rsmod.events.EventBus
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -83,7 +84,8 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
 
     private fun ScriptContext.bindLocU(loc: LocType, obj: ObjType, action: suspend ProtectedAccess.() -> Unit) {
         if (eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))) return
-        onOpLocU(loc, obj) { action() }
+        // Heat sources only; the Cook-o-matic's Cook's Assistant gate holds here too (#1216).
+        onOpLocU(loc, obj) { if (!CookOMatic.refuses(this, loc.id)) action() }
     }
 
     /* Water */
