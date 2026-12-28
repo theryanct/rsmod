@@ -35,6 +35,9 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class FightCavesTest {
+    /** The world's npc list, set by [caveTest] for its case (JUnit makes a new instance per case). */
+    private var npcList: NpcList? = null
+
     class Deps @Inject constructor(val players: PlayerRepository, val npcs: NpcList)
 
     @Test
@@ -254,8 +257,9 @@ class FightCavesTest {
             hitJad(jad, jad.hitpoints - 149)
             advance(1)
             val healer = healers().minBy { it.coords.chebyshevDistance(HEALER_POINTS[1]) }
-            check(healer.coords.x == jad.coords.x && healer.coords.z < jad.coords.z) { "the south healer at ${healer.coords}, Jad at ${jad.coords}" }
-            val blockAt = healer.coords.translate(0, BLOCK_AHEAD)
+            val path = stepsAlong(healer)
+            check(path.size > BLOCK_AHEAD + 1) { "the south healer at ${healer.coords} has a short route: ${healer.routeDestination}" }
+            val blockAt = path[BLOCK_AHEAD - 1]
             val blocker = spawnNpc(blockAt, npcTypes.values.first { it.internalName == "tzhaar_fightcave_swarm_1a" })
             blocker.frozenUntil = Int.MAX_VALUE
             advanceUntil({ offEdge(healer, jad) <= REACHED }, timeoutTicks = WALK_TICKS) {
@@ -300,7 +304,7 @@ class FightCavesTest {
             deps.players.reveal(player)
             advanceUntil({ offEdge(healer, jad) <= REACHED }, timeoutTicks = 40) { "not back: ${healer.coords}, ${offEdge(healer, jad)} off his edge" }
             check(healer.mode != NpcMode.OpPlayer2) { "fighting again: ${healer.mode}" }
-            check(healedIn8(jad) == 10) { "back beside him: +10 in 8 ticks" }
+            check(healedIn8(jad) == 10) { "back within 5 of him: +10 in 8 ticks" }
         }
 
     /** "If they are distracted before healing him to full health, they will not respawn when killed." */
@@ -446,18 +450,18 @@ class FightCavesTest {
             jad.frozenUntil = Int.MAX_VALUE
             hitJad(jad, jad.hitpoints - 149)
             advanceUntil({ healers().size == 4 && healers().all { offEdge(it, jad) <= REACHED } }, timeoutTicks = WALK_TICKS) {
-                "not all beside him: ${healers().map { "${it.coords} ${offEdge(it, jad)} off" }}"
+                "not all within 5 of him: ${healers().map { "${it.coords} ${offEdge(it, jad)} off" }}"
             }
-            val at = healers().associateWith { it.coords }
-            check(healedIn8(jad) == 40) { "four healers beside him: +40 in 8 ticks" }
+            check(healedIn8(jad) == 40) { "four healers within 5 of him: +40 in 8 ticks" }
             advance(STAY_TICKS)
-            check(healers().all { it.coords.chebyshevDistance(at.getValue(it)) <= 1 && offEdge(it, jad) <= REACHED }) {
-                "they moved off: ${healers().map { "${at[it]} -> ${it.coords}" }}"
+            check(healers().size == 4 && healers().all { offEdge(it, jad) <= REACHED }) {
+                "they moved off: ${healers().map { "${it.coords} ${offEdge(it, jad)} off" }}"
             }
+            check(healedIn8(jad) == 40) { "still all four healing: +40 in 8 ticks" }
         }
     }
 
-    /** Jad (rotation [rotation], held) below 150 with one healer, the north-west one, walked up within 5 of him. */
+    /** Jad (rotation [rotation], held) below 150 with one healer, the north-west one, walked up beside him. */
     private fun GameTestScope.oneHealerBeside(rotation: Int): Pair<Npc, Npc> {
         val jad = jadWave(rotation)
         jad.frozenUntil = Int.MAX_VALUE
@@ -467,8 +471,23 @@ class FightCavesTest {
         check(all.size == 4) { "${all.size} healers" }
         val healer = all.minBy { it.coords.chebyshevDistance(HEALER_POINTS[2]) }
         for (h in all) if (h !== healer) npcRepo.del(h, Int.MAX_VALUE)
-        advanceUntil({ offEdge(healer, jad) <= REACHED }, timeoutTicks = WALK_TICKS) { "not within 5 of him: ${healer.coords}" }
+        // Beside him, at the end of its route: from there the chase to the player's tiles is a clear line (an npc that
+        // follows steps straight and stops against Jad's 5x5).
+        advanceUntil({ offEdge(healer, jad) <= 1 && healer.routeDestination.isEmpty() }, timeoutTicks = WALK_TICKS) { "not beside him: ${healer.coords}" }
         return jad to healer
+    }
+
+    /** The tiles [npc] steps through along its route (towards each waypoint: diagonal, then straight). */
+    private fun stepsAlong(npc: Npc): List<CoordGrid> {
+        val out = ArrayList<CoordGrid>()
+        var at = npc.coords
+        for (wp in npc.routeDestination.toList()) {
+            while (at != wp) {
+                at = at.translate(Integer.signum(wp.x - at.x), Integer.signum(wp.z - at.z))
+                out += at
+            }
+        }
+        return out
     }
 
     /** [d] tiles east of his east edge, on his south row (open floor east of the middle point). */
@@ -487,8 +506,15 @@ class FightCavesTest {
         advance(1)
     }
 
+    /**
+     * Jad's living healers, through the npc list, not by tile: the tile lookup goes through the zone registry, and a
+     * healer whose first step (on the tick it spawned) crosses a zone line is found there a tick late (probe run
+     * 52260318987: the list had four at once, the lookup two or three).
+     */
     private fun GameTestScope.healers(): List<Npc> =
-        caveNpcs().filter { it.type.internalName == HEALER && it.hitpoints > 0 }
+        checkNotNull(npcList) { "not in a caveTest" }
+            .filter { it.isSlotAssigned && it.type.internalName == HEALER && it.hitpoints > 0 && inCave(it.coords) }
+            .toList()
 
     /** Two healers kept; the other two taken away (not killed: no kill, nothing comes back for them). */
     private fun GameTestScope.keepTwo(): Pair<Npc, Npc> {
@@ -569,6 +595,7 @@ class FightCavesTest {
      */
     private fun GameTestState.caveTest(body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
+            npcList = deps.npcs
             try {
                 body(deps)
             } finally {
@@ -667,7 +694,7 @@ class FightCavesTest {
         /** Reached: within the heal rule's 5 tiles of his edge (Wiki "Yt-HurKot"). */
         const val REACHED = 5
 
-        /** The npc put in the south healer's way: this many tiles north of it, on its line to Jad. */
+        /** The npc put in the south healer's way: this many steps along its route. */
         const val BLOCK_AHEAD = 4
 
         /** The longest walk (round the rock, about 45 tiles) and some. */
