@@ -50,6 +50,9 @@ class TarnsLairPlaythroughTest {
                 locOp("lotr_ruins_door_19a", "Enter", near = DOOR_19A, radius = 1)
                 expectNear(CoordGrid(3195, 4575, 1), radius = 2)
 
+                // Tarn's fight at the Wiki's levels ("Lair of Tarn Razorlor": recommended Combat 50, "fairly easy with
+                // high level combat stats (60+)"): his magic reaches a player who isn't beside him.
+                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 60)
                 // Tarn's door: the Wiki's aura below Slayer 40.
                 setLevel("slayer", 39)
                 standAt(TarnsLair.OUTSIDE_TARN, teleport = true)
