@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses
 
+import jakarta.inject.Inject
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.reflect.KClass
@@ -13,6 +14,7 @@ import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.repo.player.PlayerRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.fightcaves.FightCaveVarBits
@@ -32,6 +34,8 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class FightCavesTest {
+    class Deps @Inject constructor(val players: PlayerRepository)
+
     @Test
     fun `waves follow the wiki table`() {
         fun short(wave: Int) = FightCavesScript.composition(wave).map { it.removePrefix("tzhaar_fightcave_swarm_") }
@@ -263,14 +267,14 @@ class FightCavesTest {
      */
     @Test
     fun GameTestState.`a lured healer whose fight ends walks back to jad and heals him`() =
-        runGameTest(*SCRIPTS) {
+        runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
             val (jad, healer) = oneHealerBeside(MIDDLE_ROTATION)
             healer.queueHit(player, 1, HitType.Melee, 1)
             player.placeAt(east(jad, FAR))
             advanceUntil({ healer.coords.chebyshevDistance(player.coords) <= 1 }, timeoutTicks = 40) { "it didn't follow: ${healer.coords}" }
-            player.hidden = true
+            deps.players.hide(player)
             advanceUntil({ healer.mode != NpcMode.OpPlayer2 }, timeoutTicks = 5) { "the game kept its fight: mode ${healer.mode}" }
-            player.hidden = false
+            deps.players.reveal(player)
             advanceUntil({ offEdge(healer, jad) <= 1 }, timeoutTicks = 40) { "not back: ${healer.coords}, ${offEdge(healer, jad)} off his edge" }
             check(healer.mode != NpcMode.OpPlayer2) { "fighting again: ${healer.mode}" }
             check(healedIn8(jad) == 10) { "back beside him: +10 in 8 ticks" }
