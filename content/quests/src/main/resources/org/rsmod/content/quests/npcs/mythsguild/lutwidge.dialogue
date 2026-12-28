@@ -1,0 +1,62 @@
+# Generated from the OSRS Wiki page "Transcript:Lutwidge" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello!
+1	line	Lutwidge	Greetings.
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Lutwidge	Well, friend, I'm Arls Lutwidge of the Moonlight Broadsword! Renowned all over Gielinor!
+2	line	Player	Can't say I've heard of you before.
+2	line	Lutwidge	You haven't... heard of... That's madness!
+2	line	Lutwidge	Surely you've heard of my feats, but perhaps not the name?
+2	line	Player	Perhaps.
+2	line	Lutwidge	And yourself?
+2	line	Player	An adventurer mostly, but I've slain some dragons and I've conquered some nightmares.
+2	line	Lutwidge	Very good, young one! Very good indeed!
+2	line	Player	So... where's this famous sword of yours?
+2	line	Lutwidge	Gone. I gave it to a fledgling when I retired and the damned fool went and died fighting some great monster in a far off land.
+2	line	Lutwidge	Say... if you find it, could you bring it to me? I won't pay you, as holding such a magnificent weapon should be payment enough.
+2	line	Player	I think you need to work on your bartering skills.
+2	line	Lutwidge	Perhaps.
+2	action	initial
+1	option	What grand feats are you known for?
+2	line	Player	What grand feats are you known for?
+2	line	Lutwidge	I peaked rather early and most know me for my first act of heroism when I defeated the Moonfly. It may sound cute, but it killed many of the smallfolk and their livestock, for it was a vile creature.
+2	line	Player	Where'd it come from?
+2	line	Lutwidge	It was I that discovered the creature. I pulled it from the Lum during a fishing trip of mine.
+2	line	Lutwidge	As young and foolish as I was, I dropped it down a dried up well and went for help. However, upon my return, the creature was gone.
+2	line	Player	And then what happened?
+2	line	Lutwidge	Many years passed until suddenly there were sightings of a winged demon around the River Lum. Some claimed it was an overly large heron and that it was nothing to be worried about.
+2	line	Lutwidge	As time went on, folk started to go missing and I knew I had to return home and face this demon.
+2	line	Player	You left?
+2	line	Lutwidge	I had wars to fight, glory to be won and all that rubbish. Upon my return I spoke to an old crone who lived in the swamps and she gave me some advice.
+2	line	Lutwidge	She told me to spike my armour and described how to lure the creature toward me.
+2	line	Player	And you defeated it? The Moonfly?
+2	line	Lutwidge	Some bard wrote a poem of the events. The telling of the battle is a little embellished and rife with errors. The poem can be found in this library somewhere, providing it has been returned.
+2	line	Lutwidge	And did I defeat the creature? I wouldn't be here if I hadn't!
+2	line	Player	I'll be sure to keep an eye out.
+2	line	Lutwidge	Please do! And come to me if you have any burning questions about it.
+2	line	Player	Sure thing.
+2	action	initial
+1	option	Why are you here?
+2	line	Player	Why are you here?
+2	line	Lutwidge	I've grown old, friend. Heroes need to know when to throw in the towel, so they say. I've always enjoyed a good book, so it seemed fitting to stay here as librarian for the guild.
+2	line	Player	Hmm... the books are very interesting. I thought there would be more though...
+2	line	Lutwidge	Well, that's why I'm here! So many of you adventurers help yourself to any old book and never return the damn things!
+2	line	Lutwidge	If I could have it my way, you wouldn't be allowed to wander off with them, but I'm not the guildmaster, as Alec likes to remind me.
+2	line	Player	Certainly sounds like you have a problem.
+2	line	Lutwidge	Well fear not. I'm working on it!
+2	action	initial
+1	option	Bye!
+2	line	Player	Bye!
+2	line	Lutwidge	I'll see you around.
+2	action	end
+0	section	Using Lutwidge and the moonfly on Lutwidge
+1	box	You show Lutwidge the scroll.
+1	line	Lutwidge	Yes! Fantastic! Did you enjoy it?
+1	line	Player	Yeah it was alright. Some of these words are a bit odd though. Did you really cover your sword in sheep blood?
+1	line	Lutwidge	Ah, a slight misunderstanding... I soaked it in sap from a yew tree, but I guess blood is a bit more dramatic.
+1	line	Player	Why?
+1	line	Lutwidge	The crone, long dead now, I suppose... She claimed to be from the same world as the creature and knew of the ritual to summon it.
+1	line	Player	The poem does mention sheep though, at the end?
+1	line	Lutwidge	Perhaps some locals claimed to have lost some sheep, but my guess is that the bard was searching for a rhyme. Either way, I doubt it's a detail worth fretting over.
+1	action	initial

@@ -9,6 +9,7 @@ import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
@@ -21,8 +22,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * cache destination (its obj's spell_telecoord), using up one tablet with the tablet-smash
  * animation. Matched by name, so new cache tablets work too; the house tablet is Construction's.
  * Bones to bananas / peaches tablets turn the inventory's bones (and big bones, for peaches) into
- * the fruit. Not yet: the enchant / Telekinetic grab tablets (they need a target) and the house
- * portal teletabs (Rimmington, Taverley, ...).
+ * the fruit. Not yet: the enchant / Telekinetic grab tablets (they need a target). The house
+ * portal teletabs (Rimmington, Taverley, ...) are Construction's (PohRedirect); teleport scrolls
+ * are [TeleportScrollScript].
  */
 class TeletabScript @Inject constructor(private val objTypes: ObjTypeList) : PluginScript() {
     private val logger = InlineLogger()
@@ -49,6 +51,11 @@ class TeletabScript @Inject constructor(private val objTypes: ObjTypeList) : Plu
 
     private suspend fun ProtectedAccess.breakTablet(tablet: ObjType, dest: CoordGrid) {
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
+        // Wiki "Wilderness": no tablet above level 20; refused before the tablet is used up.
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
+            return
+        }
         if (with(TeletabQuestGate) { tabletQuestLocked(tablet) }) return
         if (!useTablet(tablet)) return
         anim(TeletabSeqs.smash)

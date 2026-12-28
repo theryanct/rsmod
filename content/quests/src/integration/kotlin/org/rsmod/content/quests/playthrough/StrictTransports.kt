@@ -63,6 +63,8 @@ internal sealed class TransportEdge {
         val fare: Int,
         override val cost: Int,
         val name: String,
+        /** A charter leg's charter.tsv destination key: usable only while CharterQuestGates lets the player sail there. */
+        val charterTo: String? = null,
     ) : TransportEdge() {
         override val desc: String
             get() = "$name ($npc) '$op' $origin -> $dest"
@@ -247,6 +249,7 @@ internal class TransportGraph(
                 out += TransportEdge.Npc(
                     s.coords, dest, s.npc, "Charter", listOf(to.name, "More destinations"), coins, SAIL_COST,
                     "charter ${port.name} -> ${to.name}",
+                    charterTo = to.key,
                 )
             }
         }

@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.other.teleportjewellery.JewelleryGates
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.ascentofarceuus.BelowHooks
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.framework.JournalStages
@@ -98,6 +99,13 @@ constructor(
         JewelleryGates.register("digsite_pendant", "Fossil Island") { player ->
             if (player.isQuestComplete(BONE_VOYAGE)) null
             else "You need to complete Bone Voyage to teleport to Fossil Island." // Authored (not Wiki).
+        }
+        // Wiki (Digsite pendant): "Once Dragon Slayer II has been completed, a teleport to Lithkren can
+        // be unlocked" (+ the Strange Machine north of the rune dragons, not built: the quest alone for
+        // now). The message is the Wiki's locked-destination line (jewellery.tsv).
+        JewelleryGates.register("digsite_pendant", "Lithkren Dungeon") { player ->
+            if (player.isQuestComplete(DragonSlayerII.DRAGON_SLAYER_II)) null
+            else "You have not yet unlocked that destination."
         }
         QuestRewards.register(BONE_VOYAGE) { invAddOrDrop(objRepo, BvObjs.note_book) }
         JournalStages.register(BONE_VOYAGE) { journalStep(it) }
