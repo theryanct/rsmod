@@ -11,7 +11,6 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.interact.HeldEquipEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.random.CoreRandom
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onAiTimer
@@ -64,7 +63,7 @@ class CyclopsRoom
 constructor(
     private val objRepo: ObjRepository,
     private val playerDeath: PlayerDeath,
-    @CoreRandom private val random: GameRandom,
+    private val random: GameRandom,
 ) : PluginScript() {
     /** Players inside, admitted at a door (or re-admitted at login). Not saved. */
     private val visits = WeakHashMap<Player, Visit>()
@@ -136,10 +135,11 @@ constructor(
         val owned = Defenders.bestOwned(player)
         val free = wearsFreeCape(player)
         if (!mayEnter(free)) return
+        // In first, then her words (the Wiki gives no order): a walk-away mid-talk can't undo the entry.
+        if (!enter(Room.Top, Defenders.topFloorTier(owned), free, door.coords)) return
         val earned = player.vars[WarriorsGuildVarBits.defenderEarned]
-        startDialogue { kamfreenaAtDoor(owned, earned) }
         if (owned > earned) VarPlayerIntMapSetter.set(player, WarriorsGuildVarBits.defenderEarned, owned)
-        enter(Room.Top, Defenders.topFloorTier(owned), free, door.coords)
+        startDialogue { kamfreenaAtDoor(owned, earned) }
     }
 
     /** Lorelai's door: its own tile is the antechamber's side (the wall is on its east edge). */
@@ -151,7 +151,8 @@ constructor(
             leave(player)
             return
         }
-        if (player.vars[WarriorsGuildVarBits.basementAccess] == 0) {
+        val unlocking = player.vars[WarriorsGuildVarBits.basementAccess] == 0
+        if (unlocking) {
             if (carriedBest(player) < Defenders.RUNE) {
                 startDialogue {
                     // Her line from "Can I fight them?" (the Wiki gives none for the door itself).
@@ -162,18 +163,18 @@ constructor(
                 }
                 return
             }
-            startDialogue {
-                Room.Basement.says(
-                    this,
-                    "I see you have a worthy defender! I'll release some cyclops to help you get an upgrade. They " +
-                        "are quite mean and strong though...",
-                )
-            }
             VarPlayerIntMapSetter.set(player, WarriorsGuildVarBits.basementAccess, 1)
         }
         val free = wearsFreeCape(player)
-        if (!mayEnter(free)) return
-        enter(Room.Basement, Defenders.DRAGON, free, inside)
+        if (mayEnter(free)) enter(Room.Basement, Defenders.DRAGON, free, inside)
+        if (!unlocking) return
+        startDialogue {
+            Room.Basement.says(
+                this,
+                "I see you have a worthy defender! I'll release some cyclops to help you get an upgrade. They " +
+                    "are quite mean and strong though...",
+            )
+        }
     }
 
     /** At least 100 tokens carried, or the cape. */
@@ -184,15 +185,17 @@ constructor(
         return false
     }
 
-    private suspend fun ProtectedAccess.enter(room: Room, tier: Int, free: Boolean, dest: CoordGrid) {
+    /** Takes the entry's 10 tokens (none with the cape), steps in and starts the visit's minute. */
+    private suspend fun ProtectedAccess.enter(room: Room, tier: Int, free: Boolean, dest: CoordGrid): Boolean {
         if (!free) {
-            if (invDel(player.inv, WarriorsGuildObjs.tokens, TOKENS_PER_MINUTE).failure) return
+            if (invDel(player.inv, WarriorsGuildObjs.tokens, TOKENS_PER_MINUTE).failure) return false
             mes(CRUMBLE)
         }
-        delay(1)
-        telejump(dest)
         visits[player] = Visit(room, tier, free)
         player.timer(WarriorsGuildTimers.cyclops, MINUTE_TICKS)
+        delay(1)
+        telejump(dest)
+        return true
     }
 
     /** True when [coords] is on the door tile's side of the wall (judged against the wall line). */
