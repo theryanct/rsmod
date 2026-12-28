@@ -101,6 +101,7 @@ distance = { type = "enum", source = "person", values = ["near", "far"] }
 miss_spotanim = { type = "spotanim", source = "person" }
 impact_height = { type = "int", source = "person" }
 when_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
+when_targeted = { type = "bool", source = "person" }
 unless_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
 melee_reach = { type = "int", source = "person" }
 prayer_blocks = { type = "int", source = "wiki" }
