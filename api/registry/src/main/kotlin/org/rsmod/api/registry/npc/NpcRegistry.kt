@@ -2,6 +2,7 @@ package org.rsmod.api.registry.npc
 
 import jakarta.inject.Inject
 import org.rsmod.events.EventBus
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.PathingEntity.Companion.INVALID_SLOT
@@ -16,6 +17,7 @@ constructor(
     private val npcList: NpcList,
     private val collision: CollisionFlagMap,
     private val eventBus: EventBus,
+    private val mapClock: MapClock,
 ) {
     public val zones: ZoneNpcMap = ZoneNpcMap()
 
@@ -26,6 +28,11 @@ constructor(
         npcList[slot] = npc
         npc.slotId = slot
         npc.assignUid()
+        // This tick's clock (rsmod-backlog#1606): npcPreTick set every other npc's before this one existed. With -1, an npc
+        // added in npcMain that steps on its spawn tick doesn't count as moved (hasMovedThisCycle), so post-tick skips
+        // its zone change and the step sent to clients; and an attack on that tick sets its action delay from -1, so it
+        // attacks again the next tick instead of a full attack rate later.
+        npc.currentMapClock = mapClock.cycle
         npc.addBlockWalkCollision(collision, npc.coords)
         eventBus.publish(NpcStateEvents.Create(npc))
         eventBus.publish(NpcStateEvents.Spawn(npc))
