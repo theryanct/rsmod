@@ -1,6 +1,9 @@
 package org.rsmod.api.combat
 
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
 import jakarta.inject.Inject
+import kotlin.reflect.KClass
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -10,6 +13,10 @@ import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.manager.PlayerAccuracyOverrides
 import org.rsmod.api.combat.manager.PlayerAttackManager
 import org.rsmod.api.combat.scripts.BoltEffectsScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
@@ -21,6 +28,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * rsmod-backlog#1453: enchanted bolts rolled by [BoltEffects] with the chance roll pinned (the Wiki pages "Ruby bolts
@@ -43,7 +51,7 @@ class BoltEffectsTest {
 
     @Test
     fun GameTestState.`a ruby proc hits a fifth of the npc's hitpoints up to 100 and takes a tenth of the player's at once`() =
-        runInjectedGameTest(Deps::class) { deps ->
+        runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps ->
             val npc = setUp(playerHp = 95)
             npc.hitpoints = 600
             random.next = 0 // under 60 in 1000: the effect
@@ -57,7 +65,7 @@ class BoltEffectsTest {
 
     @Test
     fun GameTestState.`a player with 1 to 9 hitpoints can't spare one and fires a normal ruby bolt`() =
-        runInjectedGameTest(Deps::class) { deps ->
+        runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps ->
             val npc = setUp(playerHp = 9)
             for (hp in 1..9) {
                 player.setCurrentLevel(stats.hitpoints, hp)
@@ -71,7 +79,7 @@ class BoltEffectsTest {
 
     @Test
     fun GameTestState.`the Kandarin Hard diary's claim takes the ruby's chance from 60 to 66 in 1000`() =
-        runInjectedGameTest(Deps::class) { deps ->
+        runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps ->
             val npc = setUp(playerHp = 90)
             npc.hitpoints = 600
             random.next = 65 // not under 60
@@ -85,7 +93,7 @@ class BoltEffectsTest {
 
     @Test
     fun GameTestState.`the Corporeal Beast halves a ruby proc before the cap of 100`() =
-        runInjectedGameTest(Deps::class) { deps ->
+        runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps ->
             val corp = setUp(playerHp = 99, npcName = "corp_beast")
             corp.hitpoints = 500
             random.next = 0
@@ -97,7 +105,7 @@ class BoltEffectsTest {
 
     @Test
     fun GameTestState.`an onyx proc heals a quarter of the damage the hit dealt, not of the roll`() =
-        runInjectedGameTest(Deps::class, null, BoltEffectsScript::class) { deps ->
+        runInjectedGameTest(Deps::class, BoltTestModule, *SCRIPTS) { deps ->
             val npc = setUp(playerHp = 50)
             // A sure hit at the player's max: the rolled damage is known and well over the npc's 4 hitpoints.
             PlayerAccuracyOverrides.registerSureHit(OWNER) { _, _ -> true }
@@ -132,7 +140,17 @@ class BoltEffectsTest {
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = objTypes.values.first { it.internalName == name }
 
+    /** The weapon style and type tables a normal shot's accuracy and max hit read (as TormentedDemonFightTest). */
+    private object BoltTestModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+        }
+    }
+
     private companion object {
+        val SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(WeaponAttackStylesScript::class, WeaponAttackTypesScript::class, BoltEffectsScript::class)
         val SPOT = CoordGrid(0, 50, 50, 20, 20)
         const val OWNER = "BoltEffectsTest"
         const val RUBY = "xbows_crossbow_bolts_adamantite_tipped_ruby_enchanted"

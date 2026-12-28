@@ -38,5 +38,6 @@ dependencies {
     implementation(projects.engine.plugin)
     integrationImplementation(projects.api.combat.combatCommons)
     integrationImplementation(projects.api.combat.combatManager)
+    integrationImplementation(projects.api.combat.combatWeapon)
     integrationImplementation(projects.api.diaries)
 }
