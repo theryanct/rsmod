@@ -75,11 +75,6 @@ public object SpellQuestGates {
                 objs.spell_arceuusapeatoll_teleport.id,
                 Gate("Monkey Madness I", { it.vars[v.monkey_madness] }, MONKEY_MADNESS_COMPLETE),
             )
-            // Wiki "Portal nexus" quest column: Arceuus Library Teleport, X Marks the Spot.
-            put(
-                objs.spell_arceuuslibrary_teleport.id,
-                Gate("X Marks the Spot", { it.vars[b.x_marks_the_spot] }, X_MARKS_THE_SPOT_COMPLETE),
-            )
             // Wiki "Portal nexus" quest column: the eight Ancient teleports, Desert Treasure I. Casting
             // already needs the Ancient book (its altars check the quest); the nexus needs no book,
             // so the spells carry the quest here too.
@@ -91,6 +86,7 @@ public object SpellQuestGates {
             // Wiki "Portal nexus" quest column: the Lunar teleports, Lunar Diplomacy (also the Lunar
             // book's own unlock, Ryan 12-08); their group forms need the same book. The Wiki's notes
             // let a few into the nexus partway through the quest; completion is checked here.
+            // Ourania (zmi) asks less than the Wiki: "Requires talking to Baba Yaga after Lunar Diplomacy" (Portal nexus).
             for (spell in listOf(
                 objs.spell_moonclan_teleport, objs.spell_moonclan_telegroup, objs.spell_zmi_teleport,
                 objs.spell_waterbirth_teleport, objs.spell_waterbirth_telegroup, objs.spell_barboutpost_teleport,
@@ -119,9 +115,6 @@ public object SpellQuestGates {
     /** `veos_progress` at Client of Kourend's completion (content/quests ClientOfKourend.COMPLETE). */
     public const val CLIENT_OF_KOUREND_COMPLETE: Int = 7
 
-    /** X Marks the Spot on varbit `cluequest` (content/quests XMarksTheSpot, complete = 8). */
-    public const val X_MARKS_THE_SPOT_COMPLETE: Int = 8
-
     /** Desert Treasure I on varbit `deserttreasure` (content/quests DesertTreasure.COMPLETE). */
     public const val DESERT_TREASURE_COMPLETE: Int = 15
 
@@ -133,7 +126,6 @@ public object SpellQuestVarBits : VarBitReferences() {
     public val rfd_awowogei = find("hundred_ilm_quest")
     public val client_of_kourend = find("veos_progress")
     public val twilights_promise = find("vmq2")
-    public val x_marks_the_spot = find("cluequest")
     public val desert_treasure = find("deserttreasure")
     public val lunar_diplomacy = find("lunar_quest_main")
 }
