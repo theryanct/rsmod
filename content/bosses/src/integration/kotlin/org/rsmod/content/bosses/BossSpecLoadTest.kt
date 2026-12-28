@@ -8,6 +8,7 @@ import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SoloScale
 import org.rsmod.content.bosses.spec.SpecForm
+import org.rsmod.content.bosses.spec.SpecHitByItem
 import org.rsmod.content.bosses.spec.SpecPrayerSwitch
 import org.rsmod.content.bosses.toolkit.BossAttackOrders
 import org.rsmod.content.bosses.toolkit.BossAttackRules
@@ -119,7 +120,9 @@ class BossSpecLoadTest {
                 if (known == wiki to v) unused -= "${spec.key}.$k"
                 else if (known != null || wiki != v) mismatched += "${spec.key}.$k wiki=$wiki cache=$v"
             }
-            if (spec.npc.size != type.size) mismatched += "${spec.key}.size wiki=${spec.npc.size} cache=${type.size}"
+            val knownSize = WIKI_CACHE_DIFFS["${spec.key}.size"]
+            if (knownSize == spec.npc.size to type.size) unused -= "${spec.key}.size"
+            else if (knownSize != null || spec.npc.size != type.size) mismatched += "${spec.key}.size wiki=${spec.npc.size} cache=${type.size}"
         }
         check(mismatched.isEmpty()) { "spec vs cache npc: $mismatched" }
         check(unused.isEmpty()) { "WIKI_CACHE_DIFFS that no spec has: $unused" }
@@ -458,6 +461,55 @@ class BossSpecLoadTest {
                     "can't go with hit_from_afar",
             )
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
+    @Test
+    fun `hits by item that could never work are refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val otherwise = "hit_otherwise_percent = 25\n"
+        val rows = "[[npc.hit_by_items]]\nobjs = [\"y\"]\nslot = \"ammo_or_spell\"\npercent = 100\n"
+        val good = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\n$otherwise") + "[stats.normal]\nhitpoints = 95\n" + rows
+        check(problems(good) == "") { problems(good) }
+        val read = BossSpecLoader.parseText("quest", good).npc
+        check(read.hitByItems == listOf(SpecHitByItem(listOf("y"), "ammo_or_spell", 100)) && read.hitOtherwisePercent == 25) { "not read: $read" }
+        val plain = BossSpecLoader.parseText("quest", VOLLEY_BOSS).npc
+        check(plain.hitByItems.isEmpty() && plain.hitOtherwisePercent == null) { "without the keys every hit is as it was" }
+        val bad =
+            mapOf(
+                // No silent default: what any other hit does is written down, 0 included.
+                good.replace(otherwise, "") to "hit_by_items needs hit_otherwise_percent",
+                VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\n$otherwise") to "hit_otherwise_percent is for [[npc.hit_by_items]]",
+                good.replace("= 25", "= 101") to "hit_otherwise_percent is from 0 to 100",
+                good.replace("= 25", "= -1") to "hit_otherwise_percent is from 0 to 100",
+                good.replace("objs = [\"y\"]", "objs = []") to "hit_by_items[0] names no obj",
+                good.replace("\"ammo_or_spell\"", "\"shield\"") to "hit_by_items[0] slot is one of",
+                good.replace("percent = 100", "percent = 0") to "hit_by_items[0] percent is from 1 to 1000",
+                good.replace("percent = 100", "percent = 1001") to "hit_by_items[0] percent is from 1 to 1000",
+                good.replace("percent = 100", "percent = 25") to "the row changes nothing",
+                good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "hit_by_items needs a quest_boss",
+                good.replace(otherwise, otherwise + "hurt_by = [\"melee\"]\n") to "can't go with hurt_by",
+                good + "[[forms]]\nnpc = \"x\"\nhurt_by = [\"melee\"]\n" to "can't go with [[forms]]",
+                good.replace(otherwise, otherwise + "prayer_switch = { in_a_row = 4, say = [\"Shield me!\"] }\n") to "can't go with prayer_switch",
+                good.replace(otherwise, otherwise + "gives_up_at = 10\n") to "can't go with gives_up_at",
+                good.replace(otherwise, otherwise + "last_blow_back_to = 12\n") to "can't go with last_blow_back_to",
+                good.replace(otherwise, otherwise + "flat_armour = 6\n") to "can't go with flat_armour",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+        // A row without its slot or share is refused as it is read.
+        val noSlot = runCatching { BossSpecLoader.parseText("quest", good.replace("slot = \"ammo_or_spell\"\n", "")) }.exceptionOrNull()
+        check(noSlot is BossSpecException) { "a row without slot: $noSlot" }
+    }
+
+    @Test
+    fun `a hit by item takes its share of the player's hit, rounded down`() {
+        val npc = BossSpecLoader.parseText("quest", VOLLEY_BOSS).npc.copy(hitOtherwisePercent = 25)
+        val double = SpecHitByItem(listOf("y"), "weapon", 200)
+        val tenfold = SpecHitByItem(listOf("y"), "weapon", 1000)
+        check(BossAttackRules.itemDamage(npc, double, 7) == 14 && BossAttackRules.itemDamage(npc, tenfold, 5) == 50) { "x2 and x10" }
+        // Mod Ash (Slash Bash): "Damage divided by 4. I didn't see any sign of a floor."
+        check(BossAttackRules.itemDamage(npc, null, 3) == 0 && BossAttackRules.itemDamage(npc, null, 13) == 3) { "a quarter, rounded down" }
+        check(BossAttackRules.itemDamage(npc, double, 0) == 0) { "a miss stays a miss" }
+        check(BossAttackRules.itemDamage(npc.copy(hitOtherwisePercent = null), null, 9) == 9) { "without the keys a hit is as it was" }
     }
 
     @Test
@@ -986,7 +1038,7 @@ class BossSpecLoadTest {
                 "params = { hits = [{ delay = 2, accuracy = true }] }\n"
 
         /**
-         * Known differences, the Wiki's number and the cache's: the spec keeps the Wiki's (the drift gate checks it
+         * Known differences, the Wiki's number and the cache's (a stat or the size): the spec keeps the Wiki's (the drift gate checks it
          * against the Wiki snapshot). Any other number is red. The Evil Chicken only uses Magic, so nothing in his
          * fight depends on his three.
          */
@@ -1000,6 +1052,8 @@ class BossSpecLoadTest {
                 // The Kraken's infobox gives 1 for both (the live game's, kraken/Kraken.kt sleep); the cache keeps 150/390.
                 "kraken.defence" to (1 to 150),
                 "kraken.magic" to (1 to 390),
+                // The game's size is the cache's, which the client shares (reach, position); the Wiki says 1.
+                "angry_giant_rat.size" to (1 to 2),
             )
 
         /**

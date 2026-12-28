@@ -1,0 +1,49 @@
+# Delrith. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, demonslayer/DemonSlayer.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki "Delrith": "Delrith may be damaged by any attack style, but Silverlight must be equipped in order to succesfully
+# defeat them." / "While equipped, all damage dealt to Delrith is doubled." (Mod Ash: "Yes, any damage dealt to Delrith is
+# doubled if the attacker is wielding Silverlight.") Demon Slayer: "wielding Silverlight and manually casting spells will
+# also deal damage." Before the template: only Silverlight hurt him, x1. At 0 hitpoints the quest turns him into the
+# Weakened Delrith, whom only the incantation banishes, however he was brought down.
+key = "delrith"
+quest_boss = true
+display = "Delrith"
+wiki_page = "Delrith"
+
+[npc]
+main = "delrith"
+size = 2
+aggressive = false
+hit_otherwise_percent = 100
+
+[[npc.hit_by_items]]
+objs = ["silverlight"]
+slot = "weapon"
+percent = 200
+
+[stats.normal]
+hitpoints = 7
+attack = 32
+strength = 25
+defence = 27
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 3
+range = 1
+speed = 6
+anim = "demon_attack"

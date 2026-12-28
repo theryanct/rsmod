@@ -1,0 +1,54 @@
+# Slash Bash (Zogre Flesh Eaters). Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests,
+# zogre/ZogreFleshEaters.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Slash Bash": "Attacks against Slash Bash will only hit up to 25% of their normal max hit, with the exception of
+# brutal arrows and Crumble Undead, which deal 100% and 50% damage respectively." Mod Ash (Wiki "Zogre"): "Damage divided
+# by 4. I didn't see any sign of a floor." The same as before the template.
+# Left out: the Wiki gives him a ranged attack beside his melee one, and a prayer drain on both; ours is the melee one he
+# had before (rsmod-backlog).
+key = "slash_bash"
+quest_boss = true
+display = "Slash Bash"
+wiki_page = "Slash_Bash"
+
+[npc]
+main = "zogre_slash_bash"
+size = 3
+aggressive = true
+hit_otherwise_percent = 25
+
+[[npc.hit_by_items]]
+objs = ["zogre_brutal_bronze", "zogre_brutal_iron", "zogre_brutal_steel", "zogre_brutal_black", "zogre_brutal_mithril", "zogre_brutal_adamant", "zogre_brutal_rune"]
+slot = "ammo_or_spell"
+percent = 100
+
+[[npc.hit_by_items]]
+objs = ["39_crumble_undead"]
+slot = "ammo_or_spell"
+percent = 50
+
+[stats.normal]
+hitpoints = 100
+attack = 100
+strength = 120
+defence = 60
+magic = 1
+ranged = 100
+attack_bonus = 22
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 30
+def_slash = 30
+def_crush = 30
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 13
+range = 1
+speed = 6
+anim = "ogre_attack"

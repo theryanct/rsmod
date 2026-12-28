@@ -29,6 +29,7 @@ public class QuestBossFight @Inject constructor(
     private val orders: BossAttackOrders,
     private val forms: BossForms,
     private val hitSpecials: BossHitSpecials,
+    private val itemHits: BossItemHits,
 ) {
     private var started = false
     private var byItself = false
@@ -47,11 +48,13 @@ public class QuestBossFight @Inject constructor(
 
     /**
      * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
-     * `[[forms]]`, `hurt_by` or `prayer_switch`, which has the game's one rule for hits on him: the quest's own, which comes after it.
+     * `[[forms]]`, `hurt_by`, `[[npc.hit_by_items]]` or `prayer_switch`, which has the game's one rule for hits on him: the quest's own, which comes after it.
      * [onForm]: for a boss with forms, called when he has just changed and shows the new form (a shout, a message). [leaves]: he goes when
      * the time he was spawned for is up, also while he attacks, as long as he is unhurt. [lastBlow]: for a boss with
      * `last_blow_back_to`: whether this blow, which takes his last hitpoints, kills him. [givesUp]: for a boss with
      * `gives_up_at`: told of the blow that brings him that low, before he is healed; false = it counts as an ordinary one.
+     * [refused]: for a boss with `[[npc.hit_by_items]]` and `hit_otherwise_percent = 0`: told of a player's hit that
+     * matched no row, every such hit (Lucien's mind trick, Tanglefoot's message).
      */
     public fun start(
         script: ScriptContext,
@@ -62,6 +65,7 @@ public class QuestBossFight @Inject constructor(
         leaves: Boolean = false,
         lastBlow: ((Npc, Hit) -> Boolean)? = null,
         givesUp: ((Npc, Hit) -> Boolean)? = null,
+        refused: ((Npc, Player) -> Unit)? = null,
     ) {
         check(!started) { "a second boss needs a QuestBossFight of its own: $key" }
         started = true
@@ -95,6 +99,9 @@ public class QuestBossFight @Inject constructor(
                 if (beside) attacks.beside(spec, npc)
             }
         }
+        if (refused != null && spec.npc.hitByItems.isEmpty()) {
+            throw BossSpecException("boss spec $key has no [[npc.hit_by_items]] to refuse a hit (refused)")
+        }
         if (spec.forms.isNotEmpty()) {
             forms.start(script, spec, onForm = onForm ?: {}, onHit = onHit ?: { _, _ -> })
         } else {
@@ -102,6 +109,8 @@ public class QuestBossFight @Inject constructor(
             val switch = spec.npc.prayerSwitch
             if (spec.npc.hurtBy.isNotEmpty()) {
                 forms.startSingle(script, spec, onHit = onHit ?: { _, _ -> })
+            } else if (spec.npc.hitByItems.isNotEmpty()) {
+                itemHits.start(script, spec, onHit = onHit ?: { _, _ -> }, refused = refused)
             } else if (switch != null) {
                 // prayer_switch is his npc's one rule for hits on him (BossAttackRules), with the quest's own after it.
                 val prayer = BossStreakPrayer(switch)
@@ -114,7 +123,7 @@ public class QuestBossFight @Inject constructor(
                 // Despawned (TempSpawns: a re-talk, a logout, his time up): the count goes with him.
                 script.onEvent<NpcStateEvents.Delete> { prayer.stop(npc) }
             } else if (onHit != null) {
-                throw BossSpecException("boss spec $key has no [[forms]], hurt_by or prayer_switch: the quest registers its rule for hits itself")
+                throw BossSpecException("boss spec $key has no [[forms]], hurt_by, hit_by_items or prayer_switch: the quest registers its rule for hits itself")
             }
         }
         val backTo = spec.npc.lastBlowBackTo

@@ -21,7 +21,7 @@ import org.rsmod.map.CoordGrid
  *
  * The main playthrough goes on to the stone circle and Delrith: the circle's area trigger is
  * queued as the engine does on entry (the test world has no map areas), Delrith is killed with
- * Silverlight wielded (one big hit; only Silverlight hurts him) and the weakened Delrith is
+ * Silverlight wielded (one big hit; any hit hurts him, double with Silverlight: QuestBossItemHitTest) and the weakened Delrith is
  * banished with the incantation. Not driven: the summoning cutscene (cutscenes aren't driven by
  * the runner; its seen bit is set, as a second visit has it), the three keys' gathering (given),
  * and the random incantation roll (pinned to Carlem Aber Camerinthum Purchai Gabindo).

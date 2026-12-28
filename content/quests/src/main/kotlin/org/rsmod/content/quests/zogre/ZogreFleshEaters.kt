@@ -19,7 +19,6 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onOpObj3
@@ -55,7 +54,6 @@ import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTIO
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.loc.LocType
@@ -89,8 +87,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   (`thzfe_sithik_transformed` 1, the bed multiloc); his three answers: 9, Relicym's balm and
  *   brutal arrows unlock (`thzfe_makecuredisease` / `thzfe_makebrutalarrow`), he turns back (2).
  * - Grish: 10, the ogre gate key (and the comp ogre bow demonstration, `thzfe_makecompozogrebow`);
- *   the key opens the stone doors to the lower level; the stand spawns Slash Bash (level 111, 25%
- *   damage except brutal arrows 100% / Crumble Undead 50%); 11 killed: ogre artefact + 3 ourg
+ *   the key opens the stone doors to the lower level; the stand spawns Slash Bash (level 111; he
+ *   fights from the boss template, specs/slash_bash.toml: 25% damage except brutal arrows 100% /
+ *   Crumble Undead 50%); 11 killed: ogre artefact + 3 ourg
  *   bones + 2 zogre bones on the floor. 14 artefact to Grish: 1 QP, 2,000 Fletching / Ranged /
  *   Herblore XP (cache db stat_xp_awarded 20000 tenths each; Wiki 2,000).
  * - Uglug Nar buys one balm (100/300/650/1,000 coins by dose, `thzfe_sold_balm`), which opens his
@@ -123,6 +122,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val random: GameRandom,
     private val xpMods: XpModifiers,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(ZogreFleshEaters::class.java, "zogre_flesh_eaters").also { d ->
@@ -187,7 +187,7 @@ constructor(
             locOp(coffin, "Pick-lock") { pickCoffin(it) }
         }
         locOp(ZfeLocs.signpost, "Search") { startDialogue { mesbox(SIGN) } }
-        onModifyNpcHit(ZfeNpcs.slash_bash) { bashDamage(hit) }
+        fight.start(this, "slash_bash")
         onEvent<NpcKilledEvent> { npcKilled(this) }
 
         // Items.
@@ -605,16 +605,6 @@ constructor(
                 mes("You find nothing in particular.")
             }
         }
-    }
-
-    private fun bashDamage(hit: HitBuilder) {
-        if (!hit.isFromPlayer) return
-        hit.damage =
-            when {
-                ZfeObjs.brutals.any { hit.isSecondaryObj(it) } -> hit.damage
-                hit.isSecondaryObj(ZfeObjs.crumble_undead) -> hit.damage / 2
-                else -> hit.damage / 4
-            }
     }
 
     private fun npcKilled(event: NpcKilledEvent) {
@@ -1317,7 +1307,6 @@ internal object ZfeObjs : ObjReferences() {
     val cooked_chompy = find("cooked_chompy")
     val ourg_bones = find("zogre_ancestral_bones_ourg")
     val zogre_bones = find("zogre_bones")
-    val crumble_undead = find("39_crumble_undead")
     val coffin_key = find("zogre_coffinkey")
     val lockpick = find("lockpick")
     val fayrg_bones = find("zogre_ancestral_bones_fayg")
@@ -1348,16 +1337,6 @@ internal object ZfeObjs : ObjReferences() {
     val clue_easy = find("trail_clue_easy_simple001")
     /** Relicym's balm (1) .. (4). */
     val balms = listOf(find("relicyms_balm1"), find("relicyms_balm2"), find("relicyms_balm3"), find("relicyms_balm4"))
-    val brutals =
-        listOf(
-            find("zogre_brutal_bronze"),
-            find("zogre_brutal_iron"),
-            find("zogre_brutal_steel"),
-            find("zogre_brutal_black"),
-            find("zogre_brutal_mithril"),
-            find("zogre_brutal_adamant"),
-            find("zogre_brutal_rune"),
-        )
 }
 
 internal object ZfeVarBits : VarBitReferences() {

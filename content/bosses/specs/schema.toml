@@ -43,6 +43,8 @@ flat_armour = { type = "int", source = "person" }
 hit_hook = { type = "string", source = "person" }
 hit_hook_raises = { type = "bool", source = "person" }
 prayer_switch = { type = "table", source = "wiki", keys = ["in_a_row", "say"] }
+hit_by_items = { type = "tables", source = "person", section = "hit_by_items[]" }
+hit_otherwise_percent = { type = "int", source = "person" }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
@@ -147,6 +149,12 @@ spawn_mode = { type = "enum", source = "person", values = ["world", "on_entry"] 
 travel = { type = "tables", source = "person", section = "travel[]" }
 refuse = { type = "table", source = "person", keys = ["varbit", "from", "until", "message", "outside", "part_of"] }
 ways = { type = "tables", source = "person", section = "ways[]" }
+
+# [[npc.hit_by_items]]: what a player's hit on him does by the item it is made with (see SCHEMA.md).
+["hit_by_items[]"]
+objs = { type = "list", source = "person" }
+slot = { type = "enum", source = "person", values = ["weapon", "ammo_or_spell", "worn"] }
+percent = { type = "int", source = "person" }
 
 # [[arena.ways]]: another two-way loc into a via_entry arena, with its own landings (see SCHEMA.md).
 ["ways[]"]

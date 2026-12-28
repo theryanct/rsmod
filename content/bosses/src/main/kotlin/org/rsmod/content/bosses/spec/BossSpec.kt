@@ -81,6 +81,13 @@ public data class SpecPrayerSwitch(val inARow: Int, val say: List<String>)
 /** [hurtBy]: the kinds of attack that hurt the boss while he shows [npc] (schema.toml has the names). */
 public data class SpecForm(val npc: String, val hurtBy: List<String>)
 
+/**
+ * One row of `[[npc.hit_by_items]]`: a player's hit on him made with one of [objs] in [slot] does [percent] of its
+ * damage, rounded down. [slot]: `weapon` (in the right hand), `ammo_or_spell` (the hit's arrow, bolt or spell) or
+ * `worn` (anything the player wears), each as the hit is made.
+ */
+public data class SpecHitByItem(val objs: List<String>, val slot: String, val percent: Int)
+
 public data class SpecNpc(
     val main: String,
     val variants: List<String>,
@@ -149,6 +156,13 @@ public data class SpecNpc(
      * times in a row he protects that style ([org.rsmod.content.bosses.toolkit.BossStreakPrayer]). Null = none.
      */
     val prayerSwitch: SpecPrayerSwitch? = null,
+    /**
+     * `[[npc.hit_by_items]]`: a player's hit on him does the share of the first row it matches, else
+     * [hitOtherwisePercent] ([org.rsmod.content.bosses.toolkit.BossAttackRules.itemDamage]). Empty = none.
+     */
+    val hitByItems: List<SpecHitByItem> = emptyList(),
+    /** `hit_otherwise_percent`: the share a player's hit matching no [hitByItems] row does; required with them. */
+    val hitOtherwisePercent: Int? = null,
 ) {
     /** [main] and [spawnsAs]: the base npcs fought as this boss. */
     val fought: List<String>
@@ -380,6 +394,13 @@ public object BossSpecFiles {
             "ds2_mithril_dragon",
             "ds2_adamant_dragon",
             "ds2_rune_dragon",
+            "delrith",
+            "lucien",
+            "slash_bash",
+            "angry_unicorn",
+            "angry_bear",
+            "angry_giant_rat",
+            "angry_goblin",
         )
 }
 
@@ -471,6 +492,15 @@ public object BossSpecLoader {
                                 say = (t["say"] as? List<*>).orEmpty().map { it as? String ?: throw BossSpecException("[npc] prayer_switch.say is text: $it") },
                             )
                         },
+                    hitByItems =
+                        npc.tables("hit_by_items").map {
+                            SpecHitByItem(
+                                objs = it.strList("objs"),
+                                slot = it["slot"] as? String ?: throw BossSpecException("[[npc.hit_by_items]] needs a slot"),
+                                percent = (it["percent"] as? Number)?.toInt() ?: throw BossSpecException("[[npc.hit_by_items]] needs a percent"),
+                            )
+                        },
+                    hitOtherwisePercent = (npc["hit_otherwise_percent"] as? Number)?.toInt(),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),

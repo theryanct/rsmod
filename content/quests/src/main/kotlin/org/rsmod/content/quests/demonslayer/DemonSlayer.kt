@@ -11,7 +11,6 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onArea
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogout
@@ -24,6 +23,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -45,7 +45,6 @@ import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHAD
 import org.rsmod.game.area.polygon.VertexCoord
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -67,7 +66,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * The fight: entering the stone circle south of Varrock (custom map area `delrith_circle`) with
  * Silverlight plays the summoning cutscene (dark wizards, Delrith appears; `delrith_seen_summoning
- * _cutscene`) and sets Delrith on you. Only Silverlight wielded hurts him (NpcHitEvents.Modify);
+ * _cutscene`) and sets Delrith on you. He fights from the boss template (specs/delrith.toml): any attack
+ * hurts him, and with Silverlight wielded each hit does double (Wiki);
  * at 0 hitpoints he becomes Weakened Delrith, whose Banish op takes the incantation - the right
  * five words banish him, a wrong word lets him recover.
  * Not done: the dark wizards fighting alongside, Aris's antique lamp, the wardrobe animation.
@@ -82,6 +82,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val cutscenes: CutsceneRunner,
     private val rewardUpdates: QuestRewardUpdates,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DemonSlayer::class.java, "demon_slayer") }
 
@@ -128,7 +129,7 @@ constructor(
         }
         onLocOpLabel(locTypes, DsLocs.sewer_key, "Take") { takeSewerKey() }
         onArea(DsAreas.delrith_circle) { enterCircle() }
-        onModifyNpcHit(DsNpcs.delrith) { silverlightOnly(hit) }
+        fight.start(this, "delrith")
         onEvent<NpcKilledEvent> { delrithDown(this) }
         onNpcOpLabel(npcTypes, DsNpcs.weakened, "Banish") { banish(it) }
     }
@@ -501,13 +502,6 @@ constructor(
         npcRepo.add(delrith, DEMON_TICKS)
         demons[player.uid.packed] = delrith
         delrith.opPlayer2(player, aiInteractions)
-    }
-
-    /** Only Silverlight wielded hurts Delrith. */
-    private fun silverlightOnly(hit: HitBuilder) {
-        if (hit.isFromPlayer && !hit.isRighthandObj(DsObjs.silverlight)) {
-            hit.damage = 0
-        }
     }
 
     private fun delrithDown(event: NpcKilledEvent) {

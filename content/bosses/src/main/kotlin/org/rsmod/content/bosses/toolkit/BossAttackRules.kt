@@ -5,6 +5,7 @@ import org.rsmod.api.player.hit.modifier.PlayerHitModifier
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.SpecAttack
 import org.rsmod.content.bosses.spec.SpecForm
+import org.rsmod.content.bosses.spec.SpecHitByItem
 import org.rsmod.content.bosses.spec.SpecNpc
 import org.rsmod.content.bosses.spec.SpecSpecial
 import org.rsmod.game.hit.HitType
@@ -251,6 +252,53 @@ public object BossAttackRules {
         return problems
     }
 
+    /**
+     * `[[npc.hit_by_items]]`: what a player's hit on him does, [row] being the first row its item matched (null: none
+     * did). [damage] is the hit as the player made it, after every bonus of theirs; this share of it, rounded down, is
+     * what he takes. Nothing after it caps it at a max hit; the game takes at most the hitpoints he has left.
+     */
+    public fun itemDamage(npc: SpecNpc, row: SpecHitByItem?, damage: Int): Int {
+        val percent = row?.percent ?: npc.hitOtherwisePercent ?: return damage
+        if (damage <= 0) return damage
+        return damage * percent / 100
+    }
+
+    /** `[[npc.hit_by_items]]` and `hit_otherwise_percent`: a quest boss's, and his npc's one rule for hits on him. */
+    private fun hitByItemsProblems(spec: BossSpec): List<String> {
+        val npc = spec.npc
+        val otherwise = npc.hitOtherwisePercent
+        if (npc.hitByItems.isEmpty()) {
+            return if (otherwise != null) listOf("hit_otherwise_percent is for [[npc.hit_by_items]]: name the items") else emptyList()
+        }
+        val problems = ArrayList<String>()
+        if (!spec.questBoss) problems += "hit_by_items needs a quest_boss: the boss engine doesn't read it"
+        if (otherwise == null) {
+            problems += "hit_by_items needs hit_otherwise_percent: what any other hit does (0: nothing else hurts him), written down"
+        } else if (otherwise !in 0..MAX_OTHERWISE_PERCENT) {
+            problems += "hit_otherwise_percent is from 0 to $MAX_OTHERWISE_PERCENT"
+        }
+        for ((i, row) in npc.hitByItems.withIndex()) {
+            if (row.objs.isEmpty() || row.objs.any { it.isBlank() }) problems += "hit_by_items[$i] names no obj"
+            if (row.slot !in ITEM_SLOTS) problems += "hit_by_items[$i] slot is one of $ITEM_SLOTS: ${row.slot}"
+            if (row.percent !in 1..MAX_ITEM_PERCENT) problems += "hit_by_items[$i] percent is from 1 to $MAX_ITEM_PERCENT"
+            if (row.percent == otherwise) problems += "hit_by_items[$i] percent is hit_otherwise_percent's: the row changes nothing"
+        }
+        val other =
+            listOfNotNull(
+                "hurt_by".takeIf { npc.hurtBy.isNotEmpty() },
+                "[[forms]]".takeIf { spec.forms.isNotEmpty() },
+                "prayer_switch".takeIf { npc.prayerSwitch != null },
+                "last_blow_back_to".takeIf { npc.lastBlowBackTo != null },
+                "gives_up_at".takeIf { npc.givesUpAt != null },
+                "hit_hook".takeIf { npc.hitHook != null },
+                "flat_armour".takeIf { npc.flatArmour != null },
+                "shielded_by".takeIf { npc.shieldedBy.isNotEmpty() },
+                BossHitSpecials.HIT_FROM_AFAR.takeIf { spec.specials.any { onHitLanded(it) } },
+            )
+        if (other.isNotEmpty()) problems += "hit_by_items can't go with ${other.joinToString()}: one rule for hits on him"
+        return problems
+    }
+
     private fun hurtLessProblems(npc: SpecNpc): List<String> {
         val problems = ArrayList<String>()
         val divisor = npc.hurtLessDivisor
@@ -406,6 +454,7 @@ public object BossAttackRules {
         problems += shieldProblems(spec)
         problems += flatArmourProblems(spec)
         problems += prayerSwitchProblems(spec)
+        problems += hitByItemsProblems(spec)
         problems += BossTravel.problems(spec)
         if (spec.startsItself && !spec.questBoss) problems += "starts_itself needs a quest_boss: the boss engine starts the others"
         spec.npc.sight?.let { tiles ->
@@ -1105,6 +1154,14 @@ public object BossAttackRules {
         )
 
     private val PROTECTION_STYLES = setOf("melee", "ranged", "magic")
+    /** `[[npc.hit_by_items]]` slots (schema.toml has the same). */
+    internal const val SLOT_WEAPON: String = "weapon"
+    internal const val SLOT_AMMO_OR_SPELL: String = "ammo_or_spell"
+    internal const val SLOT_WORN: String = "worn"
+    private val ITEM_SLOTS = listOf(SLOT_WEAPON, SLOT_AMMO_OR_SPELL, SLOT_WORN)
+    /** A Soul's Bane's rage creatures take ten times a hit from their weapon (Wiki): room up to that. */
+    private const val MAX_ITEM_PERCENT = 1000
+    private const val MAX_OTHERWISE_PERCENT = 100
     private val DELAYED_EFFECTS = setOf("charge", "aoe_tiles", "aoe_target")
     private val DELAYED_TRIGGERS = setOf("after_attacks", "first_after", "cycle")
     // after_style isn't here: a quest_boss's plain attacks reach the effects without their style (QuestBossFight), so it

@@ -1,0 +1,47 @@
+# Angry giant rat, in the Room of Rage (A Soul's Bane): hurt only by the mace from the rack. Format: SCHEMA.md ("Quest bosses").
+# The quest's part is in content/quests, soulsbane/SoulsBane.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "A Soul's Bane": "Each of the weapons only work on a specific monster, and will deal normal damage multiplied by 10
+# when correctly chosen."; "you must use given melee weapons". Before the template: x1 with its weapon. Any other hit
+# does nothing, as before (the Wiki says no more than that they "can only hit monsters with certain weapons").
+key = "angry_giant_rat"
+quest_boss = true
+display = "Angry giant rat"
+wiki_page = "Angry_giant_rat"
+
+[npc]
+main = "soulbane_anger_rat"
+size = 1 # the Wiki's; the game uses the cache's size 2 (soulbane_anger_rat), which the client shares
+aggressive = true
+hit_otherwise_percent = 0
+
+[[npc.hit_by_items]]
+objs = ["soulbane_anger_maceq"]
+slot = "weapon"
+percent = 1000
+
+[stats.normal]
+hitpoints = 200
+attack = 37
+strength = 38
+defence = 38
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_stab"
+max_hit = 5
+range = 1
+speed = 4
+anim = "giant_rat_update_attack"
