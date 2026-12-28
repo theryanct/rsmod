@@ -11,6 +11,7 @@ import org.rsmod.api.config.refs.categories
 import org.rsmod.api.config.npc.NpcAttributeTable
 import org.rsmod.api.config.refs.params
 import org.rsmod.content.generic.poison.PoisonImmunity
+import org.rsmod.content.generic.poison.VenomImmunity
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
