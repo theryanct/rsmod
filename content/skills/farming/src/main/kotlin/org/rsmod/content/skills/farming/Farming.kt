@@ -232,6 +232,7 @@ constructor(
         }
         bindKeldaPatch()
         bindScarecrowBuild()
+        bindUltracompost()
         onPlayerLogin { refresh(player) }
         onPlayerSoftTimer(FarmingTimers.refresh) { refresh(player) }
         installHooks()
@@ -1340,6 +1341,25 @@ constructor(
         onOpHeldU(ScarecrowObjs.torso_spear, ScarecrowObjs.watermelon) { addWatermelon() }
     }
 
+    /**
+     * Wiki "Ultracompost": "players must use two volcanic ash on a bucket of supercompost" (level 1, 1.1 xp; one bucket
+     * per use here). The compost-bin method (25 / 50 ash) isn't built.
+     */
+    private fun ScriptContext.bindUltracompost() {
+        onOpHeldU(FarmingObjs.supercompost, FarmingObjs.volcanic_ash) { makeUltracompost() }
+    }
+
+    private fun ProtectedAccess.makeUltracompost() {
+        if (invTotal(inv, FarmingObjs.volcanic_ash) < ULTRACOMPOST_ASH) {
+            mes("You need two volcanic ash to make ultracompost.") // Authored (not Wiki).
+            return
+        }
+        if (invDel(inv, FarmingObjs.supercompost).failure) return
+        invDel(inv, FarmingObjs.volcanic_ash, count = ULTRACOMPOST_ASH)
+        invAdd(inv, FarmingObjs.ultracompost)
+        statAdvance(stats.farming, ULTRACOMPOST_XP * xpMods.get(player, stats.farming))
+    }
+
     private fun ProtectedAccess.fillHaySack() {
         if (invDel(inv, ScarecrowObjs.sack).failure) return
         invAdd(inv, ScarecrowObjs.hay_sack)
@@ -2190,6 +2210,8 @@ constructor(
         /** Wiki "Scarecrow": Farming 23, 25 xp. */
         const val SCARECROW_LEVEL = 23
         const val SCARECROW_XP = 25.0
+        const val ULTRACOMPOST_ASH = 2
+        const val ULTRACOMPOST_XP = 1.1
         /** Barbarian Training lesson states (cache varbits, content/quests barbariantraining). */
         const val BARBARIAN_TAUGHT = 1
         const val BARBARIAN_DONE = 2
