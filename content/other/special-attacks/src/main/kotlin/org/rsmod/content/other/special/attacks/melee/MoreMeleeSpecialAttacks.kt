@@ -41,7 +41,9 @@ import org.rsmod.game.type.spot.SpotanimType
  * - Ancient goblin mace, Favour of the War God (100%): a hit against Crush drains the target's
  *   Prayer by the damage and restores the wielder's by the same, past the maximum. Not modelled:
  *   hitting through Protect from Melee.
- * - Rune claws, Impale (25%): 110% damage; the next attack comes a tick later.
+ * - Rune claws, Impale (25%): 110% damage; the next attack comes a tick later. The tooltip's "10%
+ *   increased Attack and Strength" is not followed for accuracy: the Wiki "Special attacks" table
+ *   gives the attack roll modifier as None.
  * - Barrelchest anchor, Sunder (50%): 200% accuracy, 110% damage; the damage / 10 (rounded down)
  *   comes off the target's Defence, else Attack, Ranged, Magic (the first not already at 1).
  */
