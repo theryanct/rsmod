@@ -36,10 +36,13 @@ def generate(pages):
             return path
         shared = {"Gem drop table": "", "Rare drop table": "", "Drop table": ""}
         pages_json = w("pages.json", json.dumps({**shared, **pages}))
-        ids = w("item_ids.json", json.dumps({"Bones": [526], "Coins": [995], "Fire rune": [554]}))
-        objs = w("obj.sym", "526\tbones\n995\tcoins\n554\tfire_rune\n")
-        npcs = w("npc.sym", "9001\tallrolls\n9002\tmixedrolls\n9003\tonce\n9004\tgemrolls\n")
-        spawns = w("spawns.toml", "npc = 'allrolls'\nnpc = 'mixedrolls'\nnpc = 'once'\nnpc = 'gemrolls'\n")
+        ids = w("item_ids.json", json.dumps({"Bones": [526], "Coins": [995], "Fire rune": [554], "Shark lure": [30900]}))
+        objs = w("obj.sym", "526\tbones\n995\tcoins\n554\tfire_rune\n30900\tshark_lure\n")
+        npcs = w("npc.sym", "9001\tallrolls\n9002\tmixedrolls\n9003\tonce\n9004\tgemrolls\n9005\tsteps\n9006\tsteprolls\n")
+        spawns = w(
+            "spawns.toml",
+            "npc = 'allrolls'\nnpc = 'mixedrolls'\nnpc = 'once'\nnpc = 'gemrolls'\nnpc = 'steps'\nnpc = 'steprolls'\n",
+        )
         out, log = os.path.join(d, "out.tsv"), os.path.join(d, "log.tsv")
         subprocess.run(
             [sys.executable, "-I", os.path.join(HERE, "wiki_drops_to_tsv.py"), pages_json, ids, objs, npcs, out, log, spawns],
@@ -70,12 +73,22 @@ class RollsTest(unittest.TestCase):
             "{{GemDropTable|1/128|rolls=2}}\n===Tertiary===\n{{DropsTableHead}}\n"
             "{{DropsLine|name=Fire rune|quantity=1|rarity=1/50|rolls=3}}"
         )
+        # Count steps (#1241): Vorkath's even-only shark lures, Drake's "8;10;12", an even-only note on odd ends.
+        even = "|quantitynotes={{Refn|group=d|Only even-numbered quantities are dropped.}}"
+        steps = (
+            "{{DropsLine|name=Shark lure|quantity=70-110|rarity=1/10" + even + "}}\n"
+            "{{DropsLine|name=Coins|quantity=8;10;12|rarity=1/10}}\n"
+            "{{DropsLine|name=Fire rune|quantity=5-10|rarity=1/10" + even + "}}"
+        )
+        steprolls = "{{DropsLine|name=Coins|quantity=8;10;12|rarity=1/10|rolls=2}}\n{{DropsLine|name=Fire rune|quantity=5|rarity=1/10}}"
         cls.out, cls.log = generate(
             {
                 "Allrolls": PAGE % ("Allrolls", 9001, two),
                 "Mixedrolls": PAGE % ("Mixedrolls", 9002, mixed),
                 "Once": PAGE % ("Once", 9003, one),
                 "Gemrolls": PAGE % ("Gemrolls", 9004, gem),
+                "Steps": PAGE % ("Steps", 9005, steps),
+                "Steprolls": PAGE % ("Steprolls", 9006, steprolls),
             }
         )
 
@@ -108,6 +121,21 @@ class RollsTest(unittest.TestCase):
 
     def test_konar_only_line_is_logged_as_conditional(self):
         self.assertIn("conditional (Konar task only): not modelled", self.log)
+
+    def test_even_only_note_gives_a_step_2_column(self):
+        self.assertIn("main\t30900\t70\t110\t0\t1\t10\t\t2\t# shark_lure", block(self.out, 9005))
+
+    def test_evenly_spaced_counts_give_their_step(self):
+        self.assertIn("main\t995\t8\t12\t0\t1\t10\t\t2\t# coins", block(self.out, 9005))
+
+    def test_even_only_note_on_odd_ends_is_a_plain_range_and_logged(self):
+        self.assertIn("main\t554\t5\t10\t0\t1\t10\t# fire_rune", block(self.out, 9005))
+        self.assertIn("even-only note on 5-10: odd ends, plain range", self.log)
+
+    def test_a_step_follows_the_line_rolls_column(self):
+        lines = block(self.out, 9006)
+        self.assertIn("main\t995\t8\t12\t0\t1\t10\t2\t2\t# coins", lines)
+        self.assertIn("main\t554\t5\t5\t0\t1\t10\t# fire_rune", lines)
 
 
 if __name__ == "__main__":
