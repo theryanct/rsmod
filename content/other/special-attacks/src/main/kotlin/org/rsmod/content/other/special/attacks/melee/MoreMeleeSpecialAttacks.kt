@@ -2,6 +2,7 @@ package org.rsmod.content.other.special.attacks.melee
 
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.CombatAttack
+import org.rsmod.api.combat.commons.npc.resolveCombatXpMultiplier
 import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.params
@@ -109,7 +110,16 @@ class MoreMeleeSpecialAttacks @Inject constructor(private val objTypes: ObjTypeL
             target.spotanim(MoreMeleeSpots.saradomin_lightning)
             val magic = random.of(1, SARADOMIN_LIGHTNING_MAX)
             val lightning = manager.queueMagicHit(this, target, magic, clientDelay = 0, hitDelay = 1)
-            statAdvance(stats.magic, 2.0 * lightning.damage)
+            // Combat xp's own rules (as the cannon's): no more than the target's hitpoints, times an npc's combat xp
+            // multiplier (rsmod-backlog#1131).
+            val hp = when (target) {
+                is Npc -> target.hitpoints
+                is Player -> target.stat(stats.hitpoints)
+                else -> lightning.damage
+            }
+            val multiplier = if (target is Npc) target.resolveCombatXpMultiplier() else 1.0
+            val counted = minOf(lightning.damage, hp)
+            if (counted > 0) statAdvance(stats.magic, 2.0 * counted * multiplier)
         }
     }
 
