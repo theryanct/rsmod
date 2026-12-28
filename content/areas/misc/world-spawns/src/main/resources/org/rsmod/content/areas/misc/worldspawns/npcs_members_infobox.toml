@@ -1442,9 +1442,9 @@ coords = '0_23_55_30_34'
 npc = 'shayzien_oldman'
 coords = '0_23_55_38_31'
 
-# Sergeant Hudson
+# Sergeant Hudson (Wiki Post Quest version, Shayzien Administration: the cache's wotw_hudson_postquest base, wotw 46-48; was the Land's End base, which shows only at 0-8. rsmod-backlog#797)
 [[spawn]]
-npc = 'wotw_hudson_lands_end'
+npc = 'wotw_hudson_postquest'
 coords = '0_23_55_49_47'
 
 # Commissioner Anwar

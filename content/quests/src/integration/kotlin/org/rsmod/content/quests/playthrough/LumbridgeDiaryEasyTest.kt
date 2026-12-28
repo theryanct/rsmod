@@ -94,6 +94,10 @@ class LumbridgeDiaryEasyTest {
 
     @Test
     fun GameTestState.`5 hans tells your age`() = task(Hans::class) {
+        // His "Age" op shows only after asking him once (rsmod-backlog#981, Wiki); asking already tells your age.
+        talk("hans", at = HANS, options = listOf("Can you tell me how long I've been here?"))
+        expectVarbit("hans_age_checked", 1)
+        expectOnlyBit(5)
         npcOp("hans", "Age", at = HANS)
         expectOnlyBit(5)
     }

@@ -3710,7 +3710,7 @@ Selim		spawned	100_selim 0_51_49_29_44
 Seravel		spawned	shiloshiptickets 1_44_46_54_29
 Sergeant		spawned	death_ig_sergeant_drilling 0_45_55_16_18
 Sergeant (Kebos Lowlands)		spawned	farming_guild_guard_2 0_19_58_30_7
-Sergeant Hudson		spawned	wotw_hudson_lands_end 0_23_55_49_47
+Sergeant Hudson		spawned	wotw_hudson_postquest 0_23_55_49_47
 Sergeant Ricardo		spawned	shayzien_eager_sergeant 2_23_55_57_47
 Sergiu		spawned	burgh_vilager_2 0_54_50_49_31
 Sergius		spawned	vmq3_recruit_3_joined 0_25_50_61_23
@@ -4283,7 +4283,7 @@ Ysbeid		spawned	prif_spectator8 0_50_94_47_35
 Ystwyth		spawned	prif_agility 0_50_95_48_28
 Yulf Squecks		spawned	farming_gardener_spirit_tree_2 0_40_60_54_18
 Yusuf		spawned	corscurs_banker_multi 0_40_44_10_49
-Zaff		spawned	surok_zaff 0_50_54_10_38
+Zaff		excluded	surok_zaff is What Lies Below's library form (runtime_spawned_npcs.txt); shop Zaff is in generic-shops npcs.toml
 Zahra		spawned	elid_villager6 0_53_45_57_17
 Zahur		spawned	elid_herbalist 0_53_45_33_28
 Zahwa		spawned	duel_injured1 0_52_51_45_12
