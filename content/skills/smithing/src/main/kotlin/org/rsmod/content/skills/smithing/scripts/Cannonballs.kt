@@ -10,6 +10,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.player.ui.SkillMultiProduct
 import org.rsmod.api.player.ui.SkillMultiVerb
+import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -27,7 +28,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * ammo mould carried; 35 Smithing, 4 cannonballs and 25.6 xp per bar, one bar every
  * [TICKS_PER_BAR] ticks, quantity from the skillmulti chatbox. With the QuestGates toggle on,
  * Dwarf Cannon must be complete (client quest varp `mcannon` >= [DWARF_CANNON_COMPLETE]).
- * Granite cannonballs are not included yet.
+ *
+ * Granite cannonballs (OSRS Wiki "Granite cannonball", "Granite dust"): a steel cannonball used on
+ * granite dust, at [GRANITE_LEVEL] Smithing (boostable, no quest). "a message asks how many the
+ * player would like to make. The stack of granite cannonballs is made instantly regardless of
+ * quantity"; no xp. One dust per cannonball (the Wiki recipe's one of each).
  */
 class Cannonballs
 @Inject
@@ -49,7 +54,27 @@ constructor(
             onOpLocU(type, CannonballObjs.ammo_mould) { choose() }
         }
         onPlayerQueueWithArgs<Int>(CannonballQueues.make) { make(it.args) }
+        onOpHeldU(CannonballObjs.cannonball, CannonballObjs.granite_dust) { coatGranite() }
     }
+
+    private suspend fun ProtectedAccess.coatGranite() {
+        if (player.smithingLvl < GRANITE_LEVEL) {
+            // Authored (not Wiki).
+            mes("You need a Smithing level of $GRANITE_LEVEL to make granite cannonballs.")
+            return
+        }
+        val count = minOf(countDialog(), graniteMakeable())
+        // Checked again after the prompt: the stacks can change while it is open.
+        if (count <= 0 || graniteMakeable() < count) return
+        invDel(inv, CannonballObjs.cannonball, count)
+        invDel(inv, CannonballObjs.granite_dust, count)
+        invAdd(inv, CannonballObjs.granite_cannonball, count)
+        // Wiki "Granite cannonball" (the "Granite dust" page words it "to your cannonballs.").
+        mes("You apply a thick coating of granite dust to your steel cannonballs.")
+    }
+
+    private fun ProtectedAccess.graniteMakeable(): Int =
+        minOf(invTotal(inv, CannonballObjs.cannonball), invTotal(inv, CannonballObjs.granite_dust))
 
     private suspend fun ProtectedAccess.choose() {
         if (!canMake()) return
@@ -108,6 +133,7 @@ constructor(
         const val XP_PER_BAR = 25.6
         const val TICKS_PER_BAR = 5
         const val MAX_MAKE = 28
+        const val GRANITE_LEVEL = 50
         /** Dwarf Cannon quest varp value once the quest is complete. */
         const val DWARF_CANNON_COMPLETE = 11
     }
@@ -117,6 +143,8 @@ internal object CannonballObjs : ObjReferences() {
     val steel_bar = find("steel_bar")
     val ammo_mould = find("ammo_mould")
     val cannonball = find("mcannonball")
+    val granite_dust = find("granite_dust")
+    val granite_cannonball = find("granite_cannonball")
 }
 
 internal object CannonballQueues : QueueReferences() {
