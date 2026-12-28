@@ -1584,7 +1584,9 @@ constructor(
         }
         if (flatpack) return true
         if (needsWateringCan(furniture) && !hasWateringCan()) {
-            mes("You need a filled watering can to plant that.") // Authored (not Wiki).
+            // Saplings are planted; the rest (superior themes, the fairy ring) is built (rsmod-backlog#1179).
+            val verb = if (furniture.materials.any { it.first.startsWith("poh_sapling_") }) "plant" else "build"
+            mes("You need a filled watering can to $verb that.") // Authored (not Wiki).
             return false
         }
         if (
