@@ -2,39 +2,39 @@
 
 [[spawn]]
 npc = 'greater_demon2'
-coords = '0_17_158_32_52'
+coords = '1_19_159_56_28'
 
 [[spawn]]
 npc = 'greater_demon3'
-coords = '0_17_158_33_47'
+coords = '1_19_159_57_23'
 
 [[spawn]]
 npc = 'greater_demon4'
-coords = '0_17_158_37_43'
+coords = '1_19_159_61_19'
 
 [[spawn]]
 npc = 'greater_demon5'
-coords = '0_17_158_38_55'
+coords = '1_19_159_62_31'
 
 [[spawn]]
 npc = 'greater_demon_strongholdcave_1'
-coords = '0_17_158_39_48'
+coords = '1_19_159_63_24'
 
 [[spawn]]
 npc = 'greater_demon_strongholdcave_2'
-coords = '0_17_158_39_61'
+coords = '1_19_159_63_37'
 
 [[spawn]]
 npc = 'greater_demon_strongholdcave_3'
-coords = '0_17_158_43_58'
+coords = '1_20_159_3_34'
 
 [[spawn]]
 npc = 'greater_demon'
-coords = '0_17_158_44_47'
+coords = '1_20_159_4_23'
 
 [[spawn]]
 npc = 'greater_demon2'
-coords = '0_17_158_47_55'
+coords = '1_20_159_7_31'
 
 [[spawn]]
 npc = 'drake'
@@ -42,55 +42,55 @@ coords = '1_20_160_21_0'
 
 [[spawn]]
 npc = 'firegiant3'
-coords = '0_17_160_37_35'
+coords = '2_19_159_53_35'
 
 [[spawn]]
 npc = 'firegiant_strongholdcave_1'
-coords = '0_17_160_40_18'
+coords = '2_19_159_56_18'
 
 [[spawn]]
 npc = 'firegiant_strongholdcave_2'
-coords = '0_17_160_41_36'
+coords = '2_19_159_57_36'
 
 [[spawn]]
 npc = 'firegiant_strongholdcave_3'
-coords = '0_17_160_42_21'
+coords = '2_19_159_58_21'
 
 [[spawn]]
 npc = 'firegiant_strongholdcave_4'
-coords = '0_17_160_43_33'
+coords = '2_19_159_59_33'
 
 [[spawn]]
 npc = 'firegiant_big'
-coords = '0_17_160_45_27'
+coords = '2_19_159_61_27'
 
 [[spawn]]
 npc = 'firegiant_big2'
-coords = '0_17_160_45_39'
+coords = '2_19_159_61_39'
 
 [[spawn]]
 npc = 'firegiant_big3'
-coords = '0_17_160_48_38'
+coords = '2_20_159_0_38'
 
 [[spawn]]
 npc = 'firegiant'
-coords = '0_17_160_49_29'
+coords = '2_20_159_1_29'
 
 [[spawn]]
 npc = 'firegiant2'
-coords = '0_17_160_50_24'
+coords = '2_20_159_2_24'
 
 [[spawn]]
 npc = 'firegiant3'
-coords = '0_17_160_50_33'
+coords = '2_20_159_2_33'
 
 [[spawn]]
 npc = 'firegiant_strongholdcave_1'
-coords = '0_17_160_54_27'
+coords = '2_20_159_6_27'
 
 [[spawn]]
 npc = 'firegiant_strongholdcave_2'
-coords = '0_17_160_55_34'
+coords = '2_20_159_7_34'
 
 [[spawn]]
 npc = 'myarm_flies_base'

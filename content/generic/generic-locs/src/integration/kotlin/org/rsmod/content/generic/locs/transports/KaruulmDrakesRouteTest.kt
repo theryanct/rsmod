@@ -22,7 +22,8 @@ import org.rsmod.routefinder.reach.ReachStrategy
  * middle level, where `loc_transports_hand.tsv` lands the player east of the top piece (34531). From there a route
  * reaches a drake of the regular room and a sulphur lizard, and back to the top piece. The task-only drake room beyond
  * the Tunnel (34516; Wiki "Tunnel (Karuulm Slayer Dungeon)") holds six of the drakes; the tunnel is not built, so no
- * route may reach it from the landing.
+ * route may reach it from the landing. The same two pieces at 1314,10188 climb from the middle level to the upper one:
+ * the greater demons stand on the middle level, the fire giants on the upper one.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class KaruulmDrakesRouteTest {
@@ -31,6 +32,13 @@ class KaruulmDrakesRouteTest {
         runGameTest(TransportFallback::class) {
             climb("karuulm_wall_stairs", STAIRS, LocAngle.South, FOOT, LANDING)
             climb("karuulm_wall_stairs_top", STAIRS_TOP, LocAngle.North, LANDING, FOOT)
+        }
+
+    @Test
+    fun GameTestState.`the second steps climb up to the upper level and back down`() =
+        runGameTest(TransportFallback::class) {
+            climb("karuulm_wall_stairs", STAIRS2, LocAngle.South, FOOT2, LANDING2)
+            climb("karuulm_wall_stairs_top", STAIRS2_TOP, LocAngle.North, LANDING2, FOOT2)
         }
 
     @Test
@@ -69,7 +77,7 @@ class KaruulmDrakesRouteTest {
                 println("Karuulm route, $what: $from -> $to: ${if (ok) "ok" else "FAILS"}")
                 if (!ok) problems += "$what: $from -> $to (success=${route.success} alternative=${route.alternative})"
             }
-            for (tile in listOf(ELEVATOR_LAND, PAST_ROCKS, FOOT, LANDING) + DRAKES + LIZARDS) {
+            for (tile in listOf(ELEVATOR_LAND, PAST_ROCKS, FOOT, LANDING, FOOT2, LANDING2) + DRAKES + LIZARDS + DEMONS + GIANTS) {
                 if (!walkable(real, tile)) problems += "tile $tile: blocked or unloaded"
             }
             toLoc("in: the elevator's landing to the chamber's east rocks", ELEVATOR_LAND, ROCKS, ROCKS_ID)
@@ -79,6 +87,11 @@ class KaruulmDrakesRouteTest {
             toLoc("back: the drake to the top of the steps", DRAKE, STAIRS_TOP, STAIRS_TOP_ID)
             toLoc("back: the lizard to the top of the steps", LIZARD, STAIRS_TOP, STAIRS_TOP_ID)
             toLoc("out: the foot of the steps back to the rocks", FOOT, ROCKS, ROCKS_ID)
+            for (demon in DEMONS) toTile("middle level: the steps' landing to a greater demon", LANDING, demon)
+            toLoc("middle level: the steps' landing to the second steps", LANDING, STAIRS2, STAIRS_ID)
+            for (giant in GIANTS) toTile("upper level: the second steps' landing to a fire giant", LANDING2, giant)
+            toLoc("back: a fire giant to the top of the second steps", GIANTS[0], STAIRS2_TOP, STAIRS_TOP_ID)
+            toLoc("back: a greater demon to the top of the first steps", DEMONS[0], STAIRS_TOP, STAIRS_TOP_ID)
             for (drake in TASK_ONLY_DRAKES) {
                 if (!walkable(real, drake)) problems += "task-only drake tile $drake: blocked or unloaded"
                 val route =
@@ -143,7 +156,11 @@ class KaruulmDrakesRouteTest {
         /** loc_transports_hand.tsv's tiles. */
         val FOOT = CoordGrid(1329, 10205, 0)
         val LANDING = CoordGrid(1334, 10205, 1)
-        /** Spawn tiles from npcs_members.toml: a drake (regular room) and a sulphur lizard. */
+        /** The cache map: the second flight, the same pieces and angles one level up; loc_transports_hand.tsv's tiles. */
+        val STAIRS2 = CoordGrid(1314, 10188, 1)
+        val STAIRS2_TOP = CoordGrid(1314, 10188, 2)
+        val FOOT2 = CoordGrid(1313, 10188, 1)
+        val LANDING2 = CoordGrid(1318, 10188, 2)
         /** Every drake spawn of the regular room and every sulphur lizard spawn (npcs_members.toml), 7 + 13. */
         val DRAKES =
             listOf(
@@ -170,6 +187,35 @@ class KaruulmDrakesRouteTest {
                 CoordGrid(1340, 10180, 1),
                 CoordGrid(1340, 10185, 1),
                 CoordGrid(1346, 10182, 1),
+            )
+        /** Every greater demon (middle level) and fire giant (upper level) spawn of the dungeon (npcs_members.toml), 9 + 13. */
+        val DEMONS =
+            listOf(
+                CoordGrid(1272, 10204, 1),
+                CoordGrid(1273, 10199, 1),
+                CoordGrid(1277, 10195, 1),
+                CoordGrid(1278, 10207, 1),
+                CoordGrid(1279, 10200, 1),
+                CoordGrid(1279, 10213, 1),
+                CoordGrid(1283, 10210, 1),
+                CoordGrid(1284, 10199, 1),
+                CoordGrid(1287, 10207, 1),
+            )
+        val GIANTS =
+            listOf(
+                CoordGrid(1269, 10211, 2),
+                CoordGrid(1272, 10194, 2),
+                CoordGrid(1273, 10212, 2),
+                CoordGrid(1274, 10197, 2),
+                CoordGrid(1275, 10209, 2),
+                CoordGrid(1277, 10203, 2),
+                CoordGrid(1277, 10215, 2),
+                CoordGrid(1280, 10214, 2),
+                CoordGrid(1281, 10205, 2),
+                CoordGrid(1282, 10200, 2),
+                CoordGrid(1282, 10209, 2),
+                CoordGrid(1286, 10203, 2),
+                CoordGrid(1287, 10210, 2),
             )
         val DRAKE = DRAKES[4]
         val LIZARD = LIZARDS[9]
