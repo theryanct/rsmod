@@ -992,9 +992,64 @@ then = ["hand_in:lunar_suit"]
 when = ["state=155"]
 section = "Talking to the Oneiromancer again before getting the Lunar clothes"
 
+# 160, before the dream world: a lost staff, suit piece, kindling or potion is given again (Wiki transcript
+# "Talking to the Oneironmancer after losing some items"; rsmod-backlog#1438). One rule per item: the first lost one
+# picks the section, whose conditions then ask about each; every lost item is given while there is space.
+# Soaked kindling counts as neither (a spare kindling or potion is harmless).
 [[talk.rules]]
-when = ["state=10", "carries_any:required"]  # Generated guess: check.
+when = ["state=160", "!owns:lunar_moonclan_liminal_staff"]
 section = "Talking to the Oneironmancer after losing some items"
+after = [{ if = ["!owns:lunar_moonclan_liminal_staff", "inv_space"], do = ["give:lunar_moonclan_liminal_staff"] }, { if = ["!owns:lunar_helmet", "inv_space"], do = ["give:lunar_helmet"] }, { if = ["!owns:lunar_torso", "inv_space"], do = ["give:lunar_torso"] }, { if = ["!owns:lunar_legs", "inv_space"], do = ["give:lunar_legs"] }, { if = ["!owns:lunar_gloves", "inv_space"], do = ["give:lunar_gloves"] }, { if = ["!owns:lunar_boots", "inv_space"], do = ["give:lunar_boots"] }, { if = ["!owns:lunar_cape", "inv_space"], do = ["give:lunar_cape"] }, { if = ["!owns:lunar_amulet", "inv_space"], do = ["give:lunar_amulet"] }, { if = ["!owns:lunar_ring", "inv_space"], do = ["give:lunar_ring"] }, { if = ["!owns:lunar_moonclan_kindling", "inv_space"], do = ["give:lunar_moonclan_kindling"] }, { if = ["!owns:lunar_moonclan_liminal_vial_full", "inv_space"], do = ["give:lunar_moonclan_liminal_vial_full"] }]
+
+[[talk.rules]]
+when = ["state=160", "!owns:lunar_helmet"]
+section = "Talking to the Oneironmancer after losing some items"
+after = [{ if = ["!owns:lunar_moonclan_liminal_staff", "inv_space"], do = ["give:lunar_moonclan_liminal_staff"] }, { if = ["!owns:lunar_helmet", "inv_space"], do = ["give:lunar_helmet"] }, { if = ["!owns:lunar_torso", "inv_space"], do = ["give:lunar_torso"] }, { if = ["!owns:lunar_legs", "inv_space"], do = ["give:lunar_legs"] }, { if = ["!owns:lunar_gloves", "inv_space"], do = ["give:lunar_gloves"] }, { if = ["!owns:lunar_boots", "inv_space"], do = ["give:lunar_boots"] }, { if = ["!owns:lunar_cape", "inv_space"], do = ["give:lunar_cape"] }, { if = ["!owns:lunar_amulet", "inv_space"], do = ["give:lunar_amulet"] }, { if = ["!owns:lunar_ring", "inv_space"], do = ["give:lunar_ring"] }, { if = ["!owns:lunar_moonclan_kindling", "inv_space"], do = ["give:lunar_moonclan_kindling"] }, { if = ["!owns:lunar_moonclan_liminal_vial_full", "inv_space"], do = ["give:lunar_moonclan_liminal_vial_full"] }]
+
+[[talk.rules]]
+when = ["state=160", "!owns:lunar_torso"]
+section = "Talking to the Oneironmancer after losing some items"
+after = [{ if = ["!owns:lunar_moonclan_liminal_staff", "inv_space"], do = ["give:lunar_moonclan_liminal_staff"] }, { if = ["!owns:lunar_helmet", "inv_space"], do = ["give:lunar_helmet"] }, { if = ["!owns:lunar_torso", "inv_space"], do = ["give:lunar_torso"] }, { if = ["!owns:lunar_legs", "inv_space"], do = ["give:lunar_legs"] }, { if = ["!owns:lunar_gloves", "inv_space"], do = ["give:lunar_gloves"] }, { if = ["!owns:lunar_boots", "inv_space"], do = ["give:lunar_boots"] }, { if = ["!owns:lunar_cape", "inv_space"], do = ["give:lunar_cape"] }, { if = ["!owns:lunar_amulet", "inv_space"], do = ["give:lunar_amulet"] }, { if = ["!owns:lunar_ring", "inv_space"], do = ["give:lunar_ring"] }, { if = ["!owns:lunar_moonclan_kindling", "inv_space"], do = ["give:lunar_moonclan_kindling"] }, { if = ["!owns:lunar_moonclan_liminal_vial_full", "inv_space"], do = ["give:lunar_moonclan_liminal_vial_full"] }]
+
+[[talk.rules]]
+when = ["state=160", "!owns:lunar_legs"]
+section = "Talking to the Oneironmancer after losing some items"
+after = [{ if = ["!owns:lunar_moonclan_liminal_staff", "inv_space"], do = ["give:lunar_moonclan_liminal_staff"] }, { if = ["!owns:lunar_helmet", "inv_space"], do = ["give:lunar_helmet"] }, { if = ["!owns:lunar_torso", "inv_space"], do = ["give:lunar_torso"] }, { if = ["!owns:lunar_legs", "inv_space"], do = ["give:lunar_legs"] }, { if = ["!owns:lunar_gloves", "inv_space"], do = ["give:lunar_gloves"] }, { if = ["!owns:lunar_boots", "inv_space"], do = ["give:lunar_boots"] }, { if = ["!owns:lunar_cape", "inv_space"], do = ["give:lunar_cape"] }, { if = ["!owns:lunar_amulet", "inv_space"], do = ["give:lunar_amulet"] }, { if = ["!owns:lunar_ring", "inv_space"], do = ["give:lunar_ring"] }, { if = ["!owns:lunar_moonclan_kindling", "inv_space"], do = ["give:lunar_moonclan_kindling"] }, { if = ["!owns:lunar_moonclan_liminal_vial_full", "inv_space"], do = ["give:lunar_moonclan_liminal_vial_full"] }]
+
+[[talk.rules]]
+when = ["state=160", "!owns:lunar_gloves"]
+section = "Talking to the Oneironmancer after losing some items"
+after = [{ if = ["!owns:lunar_moonclan_liminal_staff", "inv_space"], do = ["give:lunar_moonclan_liminal_staff"] }, { if = ["!owns:lunar_helmet", "inv_space"], do = ["give:lunar_helmet"] }, { if = ["!owns:lunar_torso", "inv_space"], do = ["give:lunar_torso"] }, { if = ["!owns:lunar_legs", "inv_space"], do = ["give:lunar_legs"] }, { if = ["!owns:lunar_gloves", "inv_space"], do = ["give:lunar_gloves"] }, { if = ["!owns:lunar_boots", "inv_space"], do = ["give:lunar_boots"] }, { if = ["!owns:lunar_cape", "inv_space"], do = ["give:lunar_cape"] }, { if = ["!owns:lunar_amulet", "inv_space"], do = ["give:lunar_amulet"] }, { if = ["!owns:lunar_ring", "inv_space"], do = ["give:lunar_ring"] }, { if = ["!owns:lunar_moonclan_kindling", "inv_space"], do = ["give:lunar_moonclan_kindling"] }, { if = ["!owns:lunar_moonclan_liminal_vial_full", "inv_space"], do = ["give:lunar_moonclan_liminal_vial_full"] }]
+
+[[talk.rules]]
+when = ["state=160", "!owns:lunar_boots"]
+section = "Talking to the Oneironmancer after losing some items"
+after = [{ if = ["!owns:lunar_moonclan_liminal_staff", "inv_space"], do = ["give:lunar_moonclan_liminal_staff"] }, { if = ["!owns:lunar_helmet", "inv_space"], do = ["give:lunar_helmet"] }, { if = ["!owns:lunar_torso", "inv_space"], do = ["give:lunar_torso"] }, { if = ["!owns:lunar_legs", "inv_space"], do = ["give:lunar_legs"] }, { if = ["!owns:lunar_gloves", "inv_space"], do = ["give:lunar_gloves"] }, { if = ["!owns:lunar_boots", "inv_space"], do = ["give:lunar_boots"] }, { if = ["!owns:lunar_cape", "inv_space"], do = ["give:lunar_cape"] }, { if = ["!owns:lunar_amulet", "inv_space"], do = ["give:lunar_amulet"] }, { if = ["!owns:lunar_ring", "inv_space"], do = ["give:lunar_ring"] }, { if = ["!owns:lunar_moonclan_kindling", "inv_space"], do = ["give:lunar_moonclan_kindling"] }, { if = ["!owns:lunar_moonclan_liminal_vial_full", "inv_space"], do = ["give:lunar_moonclan_liminal_vial_full"] }]
+
+[[talk.rules]]
+when = ["state=160", "!owns:lunar_cape"]
+section = "Talking to the Oneironmancer after losing some items"
+after = [{ if = ["!owns:lunar_moonclan_liminal_staff", "inv_space"], do = ["give:lunar_moonclan_liminal_staff"] }, { if = ["!owns:lunar_helmet", "inv_space"], do = ["give:lunar_helmet"] }, { if = ["!owns:lunar_torso", "inv_space"], do = ["give:lunar_torso"] }, { if = ["!owns:lunar_legs", "inv_space"], do = ["give:lunar_legs"] }, { if = ["!owns:lunar_gloves", "inv_space"], do = ["give:lunar_gloves"] }, { if = ["!owns:lunar_boots", "inv_space"], do = ["give:lunar_boots"] }, { if = ["!owns:lunar_cape", "inv_space"], do = ["give:lunar_cape"] }, { if = ["!owns:lunar_amulet", "inv_space"], do = ["give:lunar_amulet"] }, { if = ["!owns:lunar_ring", "inv_space"], do = ["give:lunar_ring"] }, { if = ["!owns:lunar_moonclan_kindling", "inv_space"], do = ["give:lunar_moonclan_kindling"] }, { if = ["!owns:lunar_moonclan_liminal_vial_full", "inv_space"], do = ["give:lunar_moonclan_liminal_vial_full"] }]
+
+[[talk.rules]]
+when = ["state=160", "!owns:lunar_amulet"]
+section = "Talking to the Oneironmancer after losing some items"
+after = [{ if = ["!owns:lunar_moonclan_liminal_staff", "inv_space"], do = ["give:lunar_moonclan_liminal_staff"] }, { if = ["!owns:lunar_helmet", "inv_space"], do = ["give:lunar_helmet"] }, { if = ["!owns:lunar_torso", "inv_space"], do = ["give:lunar_torso"] }, { if = ["!owns:lunar_legs", "inv_space"], do = ["give:lunar_legs"] }, { if = ["!owns:lunar_gloves", "inv_space"], do = ["give:lunar_gloves"] }, { if = ["!owns:lunar_boots", "inv_space"], do = ["give:lunar_boots"] }, { if = ["!owns:lunar_cape", "inv_space"], do = ["give:lunar_cape"] }, { if = ["!owns:lunar_amulet", "inv_space"], do = ["give:lunar_amulet"] }, { if = ["!owns:lunar_ring", "inv_space"], do = ["give:lunar_ring"] }, { if = ["!owns:lunar_moonclan_kindling", "inv_space"], do = ["give:lunar_moonclan_kindling"] }, { if = ["!owns:lunar_moonclan_liminal_vial_full", "inv_space"], do = ["give:lunar_moonclan_liminal_vial_full"] }]
+
+[[talk.rules]]
+when = ["state=160", "!owns:lunar_ring"]
+section = "Talking to the Oneironmancer after losing some items"
+after = [{ if = ["!owns:lunar_moonclan_liminal_staff", "inv_space"], do = ["give:lunar_moonclan_liminal_staff"] }, { if = ["!owns:lunar_helmet", "inv_space"], do = ["give:lunar_helmet"] }, { if = ["!owns:lunar_torso", "inv_space"], do = ["give:lunar_torso"] }, { if = ["!owns:lunar_legs", "inv_space"], do = ["give:lunar_legs"] }, { if = ["!owns:lunar_gloves", "inv_space"], do = ["give:lunar_gloves"] }, { if = ["!owns:lunar_boots", "inv_space"], do = ["give:lunar_boots"] }, { if = ["!owns:lunar_cape", "inv_space"], do = ["give:lunar_cape"] }, { if = ["!owns:lunar_amulet", "inv_space"], do = ["give:lunar_amulet"] }, { if = ["!owns:lunar_ring", "inv_space"], do = ["give:lunar_ring"] }, { if = ["!owns:lunar_moonclan_kindling", "inv_space"], do = ["give:lunar_moonclan_kindling"] }, { if = ["!owns:lunar_moonclan_liminal_vial_full", "inv_space"], do = ["give:lunar_moonclan_liminal_vial_full"] }]
+
+[[talk.rules]]
+when = ["state=160", "!owns:lunar_moonclan_kindling"]
+section = "Talking to the Oneironmancer after losing some items"
+after = [{ if = ["!owns:lunar_moonclan_liminal_staff", "inv_space"], do = ["give:lunar_moonclan_liminal_staff"] }, { if = ["!owns:lunar_helmet", "inv_space"], do = ["give:lunar_helmet"] }, { if = ["!owns:lunar_torso", "inv_space"], do = ["give:lunar_torso"] }, { if = ["!owns:lunar_legs", "inv_space"], do = ["give:lunar_legs"] }, { if = ["!owns:lunar_gloves", "inv_space"], do = ["give:lunar_gloves"] }, { if = ["!owns:lunar_boots", "inv_space"], do = ["give:lunar_boots"] }, { if = ["!owns:lunar_cape", "inv_space"], do = ["give:lunar_cape"] }, { if = ["!owns:lunar_amulet", "inv_space"], do = ["give:lunar_amulet"] }, { if = ["!owns:lunar_ring", "inv_space"], do = ["give:lunar_ring"] }, { if = ["!owns:lunar_moonclan_kindling", "inv_space"], do = ["give:lunar_moonclan_kindling"] }, { if = ["!owns:lunar_moonclan_liminal_vial_full", "inv_space"], do = ["give:lunar_moonclan_liminal_vial_full"] }]
+
+[[talk.rules]]
+when = ["state=160", "!owns:lunar_moonclan_liminal_vial_full"]
+section = "Talking to the Oneironmancer after losing some items"
+after = [{ if = ["!owns:lunar_moonclan_liminal_staff", "inv_space"], do = ["give:lunar_moonclan_liminal_staff"] }, { if = ["!owns:lunar_helmet", "inv_space"], do = ["give:lunar_helmet"] }, { if = ["!owns:lunar_torso", "inv_space"], do = ["give:lunar_torso"] }, { if = ["!owns:lunar_legs", "inv_space"], do = ["give:lunar_legs"] }, { if = ["!owns:lunar_gloves", "inv_space"], do = ["give:lunar_gloves"] }, { if = ["!owns:lunar_boots", "inv_space"], do = ["give:lunar_boots"] }, { if = ["!owns:lunar_cape", "inv_space"], do = ["give:lunar_cape"] }, { if = ["!owns:lunar_amulet", "inv_space"], do = ["give:lunar_amulet"] }, { if = ["!owns:lunar_ring", "inv_space"], do = ["give:lunar_ring"] }, { if = ["!owns:lunar_moonclan_kindling", "inv_space"], do = ["give:lunar_moonclan_kindling"] }, { if = ["!owns:lunar_moonclan_liminal_vial_full", "inv_space"], do = ["give:lunar_moonclan_liminal_vial_full"] }]
 
 [[talk.rules]]
 when = ["state=160"]
@@ -1045,18 +1100,18 @@ section = "Oneiromancer random replacement lines"
 "If the player has not yet given all the items:" = "!handed:lunar_suit"
 "If the player has given all the items:" = "handed:lunar_suit"
 "If the player doesn't have enough inventory space:" = "!inv_space:11"  # "There are eleven items in total"
-# TODO no predicate: "If the player lost the lunar staff:" = ?
-# TODO no predicate: "If the player has no inventory space:" = ?
-# TODO no predicate: "If the player lost the lunar helm:" = ?
-# TODO no predicate: "If the player lost the lunar torso:" = ?
-# TODO no predicate: "If the player lost the lunar trousers:" = ?
-# TODO no predicate: "If the player lost the lunar gloves:" = ?
-# TODO no predicate: "If the player lost the lunar boots:" = ?
-# TODO no predicate: "If the player lost the lunar cape:" = ?
-# TODO no predicate: "If the player lost the lunar amulet:" = ?
-# TODO no predicate: "If the player lost the lunar ring:" = ?
-# TODO no predicate: "If the player lost the kindling:" = ?
-# TODO no predicate: "If the player lost the potion:" = ?
+"If the player lost the lunar staff:" = "!owns:lunar_moonclan_liminal_staff"
+"If the player has no inventory space:" = "!inv_space"
+"If the player lost the lunar helm:" = "!owns:lunar_helmet"
+"If the player lost the lunar torso:" = "!owns:lunar_torso"
+"If the player lost the lunar trousers:" = "!owns:lunar_legs"
+"If the player lost the lunar gloves:" = "!owns:lunar_gloves"
+"If the player lost the lunar boots:" = "!owns:lunar_boots"
+"If the player lost the lunar cape:" = "!owns:lunar_cape"
+"If the player lost the lunar amulet:" = "!owns:lunar_amulet"
+"If the player lost the lunar ring:" = "!owns:lunar_ring"
+"If the player lost the kindling:" = "!owns:lunar_moonclan_kindling"
+"If the player lost the potion:" = "!owns:lunar_moonclan_liminal_vial_full"
 
 [talk.visible]
 "The helm" = "not_flag:lunar_pt2_oneiro_given_helm"
