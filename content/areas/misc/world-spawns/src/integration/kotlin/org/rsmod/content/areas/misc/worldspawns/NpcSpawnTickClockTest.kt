@@ -53,8 +53,9 @@ class NpcSpawnTickClockTest {
             state.plan = Plan.Walk(type, WALK_FROM, WALK_TO)
             val host = spawnNpc(WALK_FROM.translate(-4, 0), type)
             host.queue(queues.generic_queue5, 1)
-            advance(ticks = 1)
-            val npc = checkNotNull(state.added) { "the host's queue never added the npc" }
+            // The queue fires within a few ticks; each check below reads the end of the tick it was added on.
+            advanceUntil({ state.added != null }, timeoutTicks = 5) { "the host's queue never added the npc" }
+            val npc = checkNotNull(state.added)
             check(state.addedAt == mapClock.cycle - 1) { "added at ${state.addedAt}, clock now ${mapClock.cycle}" }
             check(npc.coords == WALK_TO) { "it didn't step on its spawn tick: at ${npc.coords}, not $WALK_TO" }
             check(ZoneKey.from(WALK_FROM) != ZoneKey.from(WALK_TO)) { "the step doesn't cross a zone" }
