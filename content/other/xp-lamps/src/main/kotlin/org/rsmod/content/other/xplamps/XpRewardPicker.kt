@@ -23,10 +23,10 @@ public object XpRewardPicker {
 
     /**
      * Opens the picker for skills in [mask] at base level [minLevel] or more, and waits for Confirm. Returns the
-     * picked skill, or null: the picker closed without Confirm, no skill was picked ("You need to choose which skill
-     * you wish to be advanced."), or the skill is outside [mask] ("This skill is not available."). The mask is
-     * checked here, on the server, whatever the client sends. The level is the caller's to check (its line names
-     * the reward).
+     * picked skill, or null when Confirm came with no skill ("You need to choose which skill you wish to be
+     * advanced.") or a skill outside [mask] ("This skill is not available."), or from another button. Closing the
+     * picker does not return: it ends the caller's script. The mask is checked here, on the server, whatever the
+     * client sends. The level is the caller's to check (its line names the reward).
      */
     public suspend fun ProtectedAccess.pickSkill(minLevel: Int, mask: Int): PickedSkill? {
         VarPlayerIntMapSetter.set(player, LampVarps.if1, minLevel)
