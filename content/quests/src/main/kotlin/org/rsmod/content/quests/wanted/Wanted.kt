@@ -17,7 +17,9 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -84,9 +86,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Solus is never spawned for the scan reveals (chatheads only). Second spot: you are thrown to
  *   Camelot after the talk. Fourth spot: the Flames of Zamorak hit 80% of current hitpoints
  *   (never lethal) and you land in Falador castle's courtyard. Dorgesh-Kaan: the woman is a chathead
- *   and the stun is skipped. Sixth spot: the summoned Black Knight (cache npc) attacks; killing it
- *   lets Savant hand over the essence clue on the next Contact (running away is fine, the essence
- *   mine is active either way).
+ *   and the stun is skipped. Sixth spot: the summoned Black Knight (cache npc) attacks. The essence
+ *   mine is active as soon as it appears (Wiki: "It is not necessary to kill the Black Knight; you can simply
+ *   run away."), and Savant hands over the essence clue on the next Contact; that clue is owed in the
+ *   saved [WantedVarps.essence_due] until it is handed over, so a relog or restart keeps it.
  * - Final fight: Scan or Contact anywhere in the rune essence mine (no instance, no rangers
  *   cutscene) spawns `wanted_solus_attackable` (cache combat stats, 40 hp) to fight normally. Its
  *   death gives Solus's hat; "After defeating Solus" plays on the next Contact.
@@ -131,9 +134,8 @@ constructor(
 
     // Fight npcs are QUEST BLOCK 2 TempSpawns (per uid + key, owner-credited, despawned on logout,
     // re-spawned by redoing the step): a relog mid-fight never leaves an uncreditable npc (skilling
-    // sweep, same class as Slug Menace's Prince). transient: Savant calls owed, by uid (a server
-    // restart drops a pending call; the clue is re-asked through Savant).
-    private val essenceDue = HashSet<Int>()
+    // sweep, same class as Slug Menace's Prince). transient: Savant's after-Solus call, by uid (a
+    // server restart drops it; the clue is re-asked through Savant). The essence clue is saved instead.
     private val justDefeated = HashSet<Int>()
 
     override fun ScriptContext.startup() {
@@ -519,8 +521,13 @@ constructor(
             return
         }
         if (spot.mission == ESSENCE_MINE) {
-            if (essenceDue.remove(player.uid.packed)) {
-                val hooks = clueHooks(SpotClue({ WantedObjs.pure_essence_noted }, ESSENCE_COUNT))
+            if (player.vars[WantedVarps.essence_due] == 1) {
+                // Owed until "Savant transfers the item to you." gives it (a chat closed earlier keeps it owed).
+                if (inv.freeSpace() == 0 && inv.count(WantedObjs.pure_essence_noted) == 0) {
+                    mes("You need a free inventory space for Savant's scan results.") // Authored (not Wiki).
+                    return
+                }
+                val hooks = clueHooks(SpotClue({ WantedObjs.pure_essence_noted }, ESSENCE_COUNT), onGive = { setEssenceDue(player, false) })
                 section(null, "After the Black Knight is defeated", hooks)
                 return
             }
@@ -665,6 +672,7 @@ constructor(
         itemCond: String? = null,
         grant: ClueGrant? = null,
         rewrites: (String) -> Unit = {},
+        onGive: () -> Unit = {},
     ): WantedHooks =
         WantedHooks(
             conditions = { text -> text == itemCond },
@@ -672,7 +680,10 @@ constructor(
                 mapOf(
                     TRANSFER to boxAction {
                         val obj = clue.obj()
-                        if (grant?.given != true) access.invAddOrDrop(objRepo, obj, clue.count)
+                        if (grant?.given != true) {
+                            access.invAddOrDrop(objRepo, obj, clue.count)
+                            onGive()
+                        }
                         grant?.given = true
                         objbox(obj, TRANSFER)
                         true
@@ -756,9 +767,12 @@ constructor(
 
     private suspend fun ProtectedAccess.scanSixth(spot: Spot) {
         section(null, "Scanning the sixth location")
-        // The hunt moves on to the essence mine only once the knight is dead, so a relog mid-fight
-        // (the TempSpawn is gone) can scan the sixth spot again and get a new knight.
-        spawns.spawn(player, KNIGHT_KEY, WantedNpcs.summoned_knight, player.coords.translate(1, 0), FIGHT_TICKS, attack = true, onKilled = { knightKilled(it, spot) })
+        // Wiki: "It is not necessary to kill the Black Knight; you can simply run away." The hunt moves
+        // on to the essence mine as the knight appears; killing it only brings Savant's call.
+        armEssenceMine(player, spot)
+        spawns.spawn(player, KNIGHT_KEY, WantedNpcs.summoned_knight, player.coords.translate(1, 0), FIGHT_TICKS, attack = true, onKilled = {
+            it.mes("Savant is calling you on your Commorb.") // Authored (not Wiki).
+        })
     }
 
     private suspend fun ProtectedAccess.finalFight() {
@@ -777,18 +791,22 @@ constructor(
         }
     }
 
-    private fun knightKilled(player: Player, sixth: Spot) {
+    private fun armEssenceMine(player: Player, sixth: Spot) {
         VarPlayerIntMapSetter.set(player, WantedVarbits.missions[sixth.mission - 1], 0)
         VarPlayerIntMapSetter.set(player, WantedVarbits.missions_done[sixth.mission - 1], 1)
         VarPlayerIntMapSetter.set(player, WantedVarbits.missions[ESSENCE_MINE - 1], 1)
-        essenceDue += player.uid.packed
-        player.mes("Savant is calling you on your Commorb.") // Authored (not Wiki).
+        setEssenceDue(player, true)
+    }
+
+    private fun setEssenceDue(player: Player, due: Boolean) {
+        VarPlayerIntMapSetter.set(player, WantedVarps.essence_due, if (due) 1 else 0)
     }
 
     private fun solusKilled(player: Player) {
         if (player.questState(WANTED) != HUNT) return
         VarPlayerIntMapSetter.set(player, WantedVarbits.missions[ESSENCE_MINE - 1], 0)
         VarPlayerIntMapSetter.set(player, WantedVarbits.missions_done[ESSENCE_MINE - 1], 1)
+        setEssenceDue(player, false)
         player.setQuestState(WANTED, DEFEATED)
         player.invAddOrDrop(objRepo, WantedObjs.hat)
         justDefeated += player.uid.packed
@@ -1082,6 +1100,21 @@ internal object WantedObjs : ObjReferences() {
     val unholy_symbol = find("blessedsnake")
     val red_vine_worm = find("red_vine_worm")
     val banana = find("banana")
+}
+
+internal object WantedVarps : VarpReferences() {
+    /**
+     * Server varp (65848, saved): 1 = Savant owes the sixth spot's essence clue (set as the Black Knight
+     * appears, cleared when "Savant transfers the item to you." gives it, or when Solus dies). An old
+     * save without it reads 0: nothing owed.
+     */
+    val essence_due = find("wanted_essence_due")
+}
+
+internal object WantedVarpBuilds : VarpBuilder() {
+    init {
+        build("wanted_essence_due")
+    }
 }
 
 internal object WantedVarbits : VarBitReferences() {
