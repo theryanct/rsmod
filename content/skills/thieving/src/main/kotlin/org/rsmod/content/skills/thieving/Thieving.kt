@@ -360,11 +360,18 @@ constructor(
         delay(1)
         val given = giveLoot(stall.loot)
         statAdvance(stats.thieving, stall.xp * xpMods.get(player, stats.thieving))
-        // The East Ardougne market owners remember the thief (StallOwnerMemory). Only Ardougne's
-        // stalls are theirs: Kourend Castle's silver stall shares the loc id but not the owner.
-        if (loc.coords.x in ARDOUGNE_X && loc.coords.z in ARDOUGNE_Z) {
-            StallOwnerMemory.remember(player, loc.id)
-        }
+        // Stall owners remember the thief (StallOwnerMemory): East Ardougne's market owners and the
+        // Kourend Castle baker. The silver and bakery stalls share loc ids between the two, so the
+        // place picks the owner.
+        val market =
+            when {
+                loc.coords.x in ARDOUGNE_X && loc.coords.z in ARDOUGNE_Z ->
+                    StallOwnerMemory.Market.Ardougne
+                loc.coords.x in KOUREND_CASTLE_X && loc.coords.z in KOUREND_CASTLE_Z ->
+                    StallOwnerMemory.Market.KourendCastle
+                else -> null
+            }
+        if (market != null) StallOwnerMemory.remember(player, loc.id, market)
         // Ardougne Easy: "Steal a cake from the Ardougne market stalls."
         if (loc.id == ThievingDiaryLocs.ardougne_bakery.id && given.any { it.id == ThievingDiaryObjs.cake.id }) {
             diaries.complete(player, DiaryTask.ArdyCake)
@@ -541,6 +548,13 @@ private val LUMBRIDGE_Z = 3190..3299
 private fun ProtectedAccess.inLumbridge(): Boolean =
     player.coords.x in LUMBRIDGE_X && player.coords.z in LUMBRIDGE_Z
 private val ARDOUGNE_Z = 3200..3327
+
+/**
+ * Kourend Castle's courtyard market, authored bounds: map square 25_57, which holds its bakery stall
+ * (Wiki "Bakery stall" 1638,3683) and the baker (Wiki "Baker" 1640,3684).
+ */
+private val KOUREND_CASTLE_X = 1600..1663
+private val KOUREND_CASTLE_Z = 3648..3711
 
 internal object ThievingDiaryLocs : LocReferences() {
     val keldagrim_bakery = find("dwarf_market_bakery")

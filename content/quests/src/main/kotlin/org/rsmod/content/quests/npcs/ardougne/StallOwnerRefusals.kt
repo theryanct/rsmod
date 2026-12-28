@@ -18,7 +18,8 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * East Ardougne market stall owners who won't deal with a recent thief (rsmod-backlog#1209): for
+ * Stall owners who won't deal with a recent thief, East Ardougne's market (rsmod-backlog#1209) and
+ * the Kourend Castle baker (rsmod-backlog#1214, kept here with the others): for
  * the time [StallOwnerMemory] gives after a theft from his stall, Talk-to and Trade only get his two
  * overheads, with no conversation and no shop. Guards aren't called (stall guard aggro isn't
  * modelled, see Thieving).
@@ -32,14 +33,21 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   for a certain amount of time"; a failed steal (being seen) isn't modelled, so here the theft
  *   itself starts it. Authored (not Wiki): his Trade gets the same overheads (the Transcript only
  *   shows them on talking).
+ * - The Kourend Castle baker: Wiki "Baker" ("within the previous 15 minutes ... refuse to trade or
+ *   talk"); Transcript:Baker, "Interacting with him after stealing from a bakery stall recently".
+ *   His Talk-to otherwise runs the Transcript's standard dialogue, Great Kourend branch (it had
+ *   none before).
  */
 class StallOwnerRefusals @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     private val spiceDialogue by lazy { QuestDialogue.load(StallOwnerRefusals::class.java, "spice_seller") }
+    private val bakerDialogue by lazy { QuestDialogue.load(StallOwnerRefusals::class.java, "baker") }
 
     override fun ScriptContext.startup() {
         refusing(StallOwnerNpcs.spice_seller, Owner.SpiceSeller)
         refusing(StallOwnerNpcs.erin, Owner.SilverMerchant)
+        refusing(StallOwnerNpcs.kourend_baker, Owner.Baker)
         with(QuestTalk) { default(npcTypes, StallOwnerNpcs.spice_seller) { spiceSeller(it) } }
+        with(QuestTalk) { default(npcTypes, StallOwnerNpcs.kourend_baker) { kourendBaker(it) } }
     }
 
     private fun ScriptContext.refusing(npc: NpcType, owner: Owner) {
@@ -66,8 +74,32 @@ class StallOwnerRefusals @Inject constructor(private val npcTypes: NpcTypeList) 
         if (shop) ShopDirectory.open(this, SPICE_SHOP)
     }
 
+    /**
+     * Transcript:Baker, "Standard dialogue": "Let's see what you have." opens his stall (the Great
+     * Kourend branch; the Ardougne bakers aren't built).
+     */
+    private suspend fun ProtectedAccess.kourendBaker(npc: Npc) {
+        var shop = false
+        val hooks =
+            SimpleQuestHooks(
+                conditions = mapOf(KOUREND_BRANCH to { true }),
+                options = mapOf("Let's see what you have." to { shop = true }),
+            )
+        runQuestSection(npc, bakerDialogue, "Standard dialogue", hooks)
+        if (shop) ShopDirectory.open(this, BAKER_SHOP)
+    }
+
     private companion object {
         const val SPICE_SHOP = "Ardougne Spice Stall."
+
+        const val KOUREND_BRANCH = "If the player is talking to the baker in Great Kourend:"
+
+        /**
+         * The store his Trade opens (shops.tsv lists baker_merchant under this title), so Talk-to
+         * and Trade open the same one. The Wiki calls his "Kourend Castle Baker's Stall."; the
+         * generated store carries the Ardougne title.
+         */
+        const val BAKER_SHOP = "Ardougne Baker's Stall."
     }
 }
 
@@ -77,4 +109,7 @@ internal object StallOwnerNpcs : NpcReferences() {
 
     /** Erin, the silver merchant (Wiki id 8722). */
     val erin = find("silver_merchant_ardougne")
+
+    /** The Kourend Castle baker (Wiki "Baker" id3 3208, spawned at 1640,3684). */
+    val kourend_baker = find("baker_merchant")
 }
