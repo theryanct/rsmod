@@ -476,3 +476,9 @@
 # room are walkable.
 34530	Climb	1329	10205	0	1334	10205	1		1	karuulm_wall_stairs
 34531	Climb	1334	10205	1	1329	10205	0		1	karuulm_wall_stairs_top
+# The middle to the upper level (rsmod-backlog#1631): the same two pieces, turned as above, at 1314,10188,1 and
+# 1314,10188,2. Cache map: the foot 1313,10188,1 ends the corridor west of the bottom piece; the top piece (x
+# 1314-1317) has floor both sides. Landing inferred as for the lower flight: just past the far end going up
+# (1318,10188,2), the foot going down.
+34530	Climb	1313	10188	1	1318	10188	2		1	karuulm_wall_stairs
+34531	Climb	1318	10188	2	1313	10188	1		1	karuulm_wall_stairs_top
