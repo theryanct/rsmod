@@ -103,7 +103,7 @@ class NpcOwnersCombatTest {
             player.setCurrentLevel(stat, 99)
         }
         advance(ticks = 10)
-        val type = cacheTypes.npcs.values.first { it.internalName == "man" }
+        val type = npcTypes.values.first { it.internalName == "man" }
         val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
         npc.infoProtocol = ObservedNpcInfo
         npc.baseHitpointsLvl = 200
