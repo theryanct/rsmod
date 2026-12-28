@@ -36,6 +36,9 @@ import org.rsmod.game.interact.InteractionPlayerOp
  * The target is the npc or player the wielder is attacking (the attack op interaction), and it must
  * be within melee reach. With no such target the button does nothing and spends no energy.
  *
+ * On an npc it passes a normal attack's checks first (single-way combat, Slayer level; SpecialAttackManager
+ * .canAttackNpc). Not here: the PvP side (rsmod-backlog#1139).
+ *
  * Not modelled (Wiki): the 5-tick homing after attacking with any weapon, preparing two specials by
  * selecting and deselecting the bar, and arming the bar before combat (the "wasteful" warning).
  *
@@ -56,6 +59,8 @@ constructor(
     private fun ProtectedAccess.quickSmash(manager: SpecialAttackManager): Boolean {
         val target = attackTarget(player) ?: return false
         if (!bounds.touches(player.avatar, target.avatar)) return false
+        // A normal attack's checks first (rsmod-backlog#1139): single-way combat, Slayer level. No energy spent.
+        if (target is Npc && !manager.canAttackNpc(this, target)) return false
         val attack =
             CombatAttack.Melee(
                 weapon = player.righthand,

@@ -1,14 +1,11 @@
 package org.rsmod.api.combat.scripts
 
 import jakarta.inject.Inject
-import org.rsmod.api.combat.ACTIVE_COMBAT_DELAY
 import org.rsmod.api.combat.PvNCombat
 import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.commons.styles.AttackStyle
 import org.rsmod.api.combat.manager.MagicRuneManager
-import org.rsmod.api.combat.npc.aggressivePlayer
-import org.rsmod.api.combat.npc.lastCombat
-import org.rsmod.api.combat.player.aggressiveNpc
+import org.rsmod.api.combat.manager.PvNAttackRules
 import org.rsmod.api.combat.player.attackRange
 import org.rsmod.api.combat.player.resolveAutocastSpell
 import org.rsmod.api.combat.player.resolveCombatAttack
@@ -136,30 +133,7 @@ constructor(
             return false
         }
 
-        // TODO(combat): Add singles plus support.
-        val singleCombat = !mapMultiway()
-        if (singleCombat) {
-            if (isInPvpCombat()) {
-                spam("I'm already under attack.")
-                return false
-            }
-
-            if (isInPvnCombat()) {
-                if (aggressiveNpc != null && aggressiveNpc != npc.uid) {
-                    spam("I'm already under attack.")
-                    return false
-                }
-            }
-
-            // TODO(combat): Support for npcs that only target a single player, such as barrows.
-            if (npc.lastCombat + ACTIVE_COMBAT_DELAY > mapClock) {
-                if (npc.aggressivePlayer != null && npc.aggressivePlayer != player.uid) {
-                    mes("Someone else is fighting that.")
-                    return false
-                }
-            }
-        }
-
-        return true
+        // Single-way combat: shared with Quick Smash (PvNAttackRules, rsmod-backlog#1139).
+        return with(PvNAttackRules) { singleCombatAllows(npc) }
     }
 }

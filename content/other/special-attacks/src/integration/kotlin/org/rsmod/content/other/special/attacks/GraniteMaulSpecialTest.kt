@@ -105,7 +105,34 @@ class GraniteMaulSpecialTest {
         }
     }
 
-    private fun GameTestScope.setUp(state: GameTestState, weapon: String, defence: Int = 1): Npc {
+    /**
+     * rsmod-backlog#1139: Quick Smash passes a normal attack's checks (PvNAttackRules, through
+     * SpecialAttackManager.canAttackNpc). Molanisk: slayer_req 39 (cache enricher npcs.toml); the player has 1.
+     */
+    @Test
+    fun GameTestState.`quick smash can't wound a monster above the player's Slayer level`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val npc = setUp(state, "granite_maul", npcName = "molanisk")
+            val maul = state.cacheTypes.objs.values.first { it.internalName == "granite_maul" }
+            val special = deps.specials[InvObj(maul)] as SpecialAttack.Instant
+            player.opNpc2(npc)
+            val hp = npc.hitpoints
+            var activated = true
+            player.withProtectedAccess { activated = with(special.special) { activate() } }
+            assertFalse(activated, "Slayer 1 on a Slayer 39 monster: not activated, no energy spent")
+            assertMessageSent("You need a higher Slayer level to know how to wound this monster.")
+            advance(ticks = 2)
+            assertEquals(hp, npc.hitpoints, "the special hit a monster the player can't wound")
+        }
+    }
+
+    private fun GameTestScope.setUp(
+        state: GameTestState,
+        weapon: String,
+        defence: Int = 1,
+        npcName: String = "man",
+    ): Npc {
         for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(SPOT.translate(dx, dz))
         player.placeAt(SPOT)
         for (stat in listOf(stats.attack, stats.strength, stats.hitpoints, stats.defence, stats.prayer)) {
@@ -116,7 +143,7 @@ class GraniteMaulSpecialTest {
         varp(state, "sa_energy", 1000)
         varp(state, "sa_attack", 1)
         advance(ticks = 10)
-        val type = state.cacheTypes.npcs.values.first { it.internalName == "man" }
+        val type = state.cacheTypes.npcs.values.first { it.internalName == npcName }
         val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
         npc.infoProtocol = ObservedNpcInfo
         npc.baseDefenceLvl = defence
