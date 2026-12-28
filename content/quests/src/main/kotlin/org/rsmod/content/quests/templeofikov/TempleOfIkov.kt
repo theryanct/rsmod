@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.templeofikov
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.commons.npc.lastAttackingPlayerUid
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.invtx.invAddOrDrop
@@ -17,9 +19,9 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpObj3
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
@@ -34,10 +36,10 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.PlayerList
-import org.rsmod.game.entity.player.PlayerUid
-import org.rsmod.game.hit.HitBuilder
+import org.rsmod.game.interact.InteractionNpc
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.obj.Obj
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -60,8 +62,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   Lucien at his house wearing the pendant (80). Either way: 1 QP, 10,500 Ranged and 8,000
  *   Fletching XP (cache db 105000 / 80000 tenths; Wiki 10,500 / 8,000).
  *
- * Simplified: the start warning checks the skills only (not the combat level); attacking Lucien
- * without the Armadyl pendant does no damage and shows the "mind trick" (the fight isn't stopped);
+ * Lucien fights from the boss template (specs/lucien.toml): a hit from a player who doesn't wear the
+ * Armadyl pendant does nothing, ends their attack and shows the "mind trick" once (Wiki: "You decide not to
+ * attack Lucien. He is your friend.").
+ * Simplified: the start warning checks the skills only (not the combat level);
  * Lucien's defeat completes the quest even though the npc respawns hidden; one guardian killed lets
  * you take the staff (Wiki: defeat them); a lost Armadyl pendant is re-given by the guardians on
  * request (authored); Winelda's "met" flag and the trap-lever state last until logout.
@@ -72,15 +76,20 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
-    private val playerList: PlayerList,
     private val aiInteractions: AiPlayerInteractions,
     private val launcher: ProtectedAccessLauncher,
     private val xpMods: XpModifiers,
+    private val fight: QuestBossFight,
+    private val worldQueues: WorldQueueList,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TempleOfIkov::class.java, "temple_of_ikov") }
 
     /** Players who have heard Winelda's first speech (until logout). */
     private val metWinelda = HashSet<Int>()
+
+    /** Players whose "mind trick" is queued for the next tick (one per tick, [mindTrick]). */
+    // transient: one tick at most; a relog or restart drops only a chat line not yet opened.
+    private val mindTricks = HashSet<Int>()
 
     /** Players who killed a guardian and may take the staff (until logout). */
     private val mayTakeStaff = HashSet<Int>()
@@ -91,8 +100,7 @@ constructor(
         bindTalk(IkNpcs.lucien_house) { talkHouseLucien(it) }
         bindTalk(IkNpcs.lucien_house_talk) { talkHouseLucien(it) }
         bindTalk(IkNpcs.lucien_house_fight) { talkHouseLucien(it) }
-        onModifyNpcHit(IkNpcs.lucien_house) { lucienHit(npc, hit) }
-        onModifyNpcHit(IkNpcs.lucien_house_fight) { lucienHit(npc, hit) }
+        fight.start(this, "lucien", refused = { npc, player -> mindTrick(npc, player) })
 
         for (guardian in IkNpcs.guardians) bindTalk(guardian) { talkGuardian(it) }
         onOpObj3(IkObjs.staff) { takeStaff(it.obj) }
@@ -218,15 +226,32 @@ constructor(
         commitOnClose({ if (gave) finish() }) { section(npc, "Talking to Lucien near Varrock", hooks) }
     }
 
-    /** Zero damage unless the attacker wears the Armadyl pendant, with the "mind trick". */
-    private fun lucienHit(npc: Npc, hit: HitBuilder) {
-        if (!hit.isFromPlayer) return
-        val uid = hit.sourceUid ?: return
-        val player = PlayerUid(uid).resolve(playerList) ?: return
-        if (IkObjs.pendant_armadyl in player.worn) return
-        hit.damage = 0
-        launcher.launch(player) {
-            runQuestSection(npc, dialogue, "Attacking Lucien without wearing the Armadyl pendant", IkHooks(this), ikSpeakers)
+    /**
+     * A hit without the Armadyl pendant (it did nothing, specs/lucien.toml): the attack ends, with the "mind trick".
+     * One tick later: the attack script that made the hit renews the attack straight after it (continueCombat), so
+     * ending it inside the hit would not stick. Once per player per tick, however many hits; only while the
+     * player's attack is still on this Lucien (a recoil or thrall hit made while fighting something else ends
+     * nothing); a manual spell has already ended the attack, so only the chat opens.
+     * No attack happened ("You decide not to attack Lucien"), so he doesn't fight back: the retaliation the hit
+     * queued is called off while this player is still his last attacker (the hit set it, before itself: a pendant
+     * wearer who hit since keeps theirs), and if he is after this player he goes back to his default (his fight
+     * with someone wearing the pendant goes on). Otherwise his blow closes the chat, Auto Retaliate attacks him,
+     * and round again.
+     */
+    private fun mindTrick(npc: Npc, player: Player) {
+        val key = player.uid.packed
+        if (!mindTricks.add(key)) return
+        worldQueues.add(1) {
+            mindTricks -= key
+            if (!player.isSlotAssigned) return@add
+            val on = player.interaction
+            if (on != null && (on as? InteractionNpc)?.target !== npc) return@add
+            player.clearInteraction()
+            if (npc.lastAttackingPlayerUid == player.uid) npc.clearQueue(queues.com_retaliate_player)
+            if ((npc.interaction as? InteractionPlayer)?.target === player) npc.defaultMode()
+            launcher.launch(player) {
+                runQuestSection(npc, dialogue, "Attacking Lucien without wearing the Armadyl pendant", IkHooks(this), ikSpeakers)
+            }
         }
     }
 

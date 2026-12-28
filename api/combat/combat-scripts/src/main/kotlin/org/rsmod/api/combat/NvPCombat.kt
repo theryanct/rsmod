@@ -170,7 +170,7 @@ constructor(
             return
         }
 
-        val attackRate = npc.attackRate()
+        val attackRate = attack.speed ?: npc.attackRate()
         actionDelay = mapClock + attackRate
 
         val attackAnim = npc.visType.param(params.attack_anim)

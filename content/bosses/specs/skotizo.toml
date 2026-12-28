@@ -48,13 +48,14 @@ damage_percent = 50
 damage_percent = 125
 
 # The importer owns the first [[attacks]] entry (Wiki infobox "attack style = Stab, Magic").
-# "attack speed = Random" on the Wiki: 5 is authored (not Wiki). He prefers melee in reach.
+# "attack speed = Random" on the Wiki. No source for his melee's speed: it is today's, the cache's 6 (his fight is
+# the npc's own combat, which never read this; was 5, authored). He prefers melee in reach.
 [[attacks]]
 name = "melee"
 style = "melee_stab"
 max_hit = 38
 range = 1
-speed = 5
+speed = 6
 weight = 3
 anim = "demon_update_attack"
 impact_delay = 0

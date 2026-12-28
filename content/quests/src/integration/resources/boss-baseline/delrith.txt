@@ -1,0 +1,238 @@
+# delrith: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1808 ticks, 16.59 per 100 ticks
+  Melee: 300 (100.00%), damage in 68.00%, average 1.33, highest 3
+  melee accuracy rolls: 268 landed, 32 missed
+  melee max hit: 3
+  ticks between attacks: 6 (299)
+  anim: demon_attack: 300
+  boss healed: 18
+near, rune armour, levels 75: 150 attacks in 908 ticks, 16.52 per 100 ticks
+  Melee: 150 (100.00%), damage in 4.67%, average 0.13, highest 3
+  melee accuracy rolls: 9 landed, 141 missed
+  melee max hit: 3
+  ticks between attacks: 6 (149)
+  anim: demon_attack: 150
+  boss healed: 9
+near, protection prayers: 50 attacks in 308 ticks, 16.23 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 45 landed, 5 missed
+  melee max hit: 3
+  ticks between attacks: 6 (49)
+  anim: demon_attack: 50
+  boss healed: 4
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1808 ticks, 16.59 per 100 ticks, 618 events
+  from event 0: 26169cb2b67881bc
+  from event 200: ce8542947bd83268
+  from event 400: d65e16efb0136ddd
+  from event 600: 2205f129ab31406a
+checksums of near, rune armour, levels 75: 150 attacks in 908 ticks, 16.52 per 100 ticks, 309 events
+  from event 0: b512166f17c11bc3
+  from event 200: 20730d4863cd9f1d
+checksums of near, protection prayers: 50 attacks in 308 ticks, 16.23 per 100 ticks, 104 events
+  from event 0: 6a72deeae193eca5
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: 48fcd251012b20ce
+first events
+  1 boss hitpoints: -23 -> -22
+  13 anim demon_attack delay 0
+  13 hit Melee 0 delay 1
+  19 anim demon_attack delay 0
+  19 hit Melee 0 delay 1
+  25 anim demon_attack delay 0
+  25 hit Melee 1 delay 1
+  31 anim demon_attack delay 0
+  31 hit Melee 0 delay 1
+  37 anim demon_attack delay 0
+  37 hit Melee 3 delay 1
+  43 anim demon_attack delay 0
+  43 hit Melee 0 delay 1
+  49 anim demon_attack delay 0
+  49 hit Melee 3 delay 1
+  55 anim demon_attack delay 0
+  55 hit Melee 3 delay 1
+  61 anim demon_attack delay 0
+  61 hit Melee 0 delay 1
+  67 anim demon_attack delay 0
+  67 hit Melee 2 delay 1
+  73 anim demon_attack delay 0
+  73 hit Melee 3 delay 1
+  79 anim demon_attack delay 0
+  79 hit Melee 2 delay 1
+  85 anim demon_attack delay 0
+  85 hit Melee 1 delay 1
+  91 anim demon_attack delay 0
+  91 hit Melee 0 delay 1
+  97 anim demon_attack delay 0
+  97 hit Melee 3 delay 1
+  102 boss hitpoints: -23 -> -22
+  103 anim demon_attack delay 0
+  103 hit Melee 3 delay 1
+  109 anim demon_attack delay 0
+  109 hit Melee 3 delay 1
+  115 anim demon_attack delay 0
+  115 hit Melee 3 delay 1
+  121 anim demon_attack delay 0
+  121 hit Melee 1 delay 1
+  127 anim demon_attack delay 0
+  127 hit Melee 0 delay 1
+  133 anim demon_attack delay 0
+  133 hit Melee 1 delay 1
+  139 anim demon_attack delay 0
+  139 hit Melee 1 delay 1
+  145 anim demon_attack delay 0
+  145 hit Melee 2 delay 1
+  151 anim demon_attack delay 0
+  151 hit Melee 0 delay 1
+  157 anim demon_attack delay 0
+  157 hit Melee 2 delay 1
+  163 anim demon_attack delay 0
+  163 hit Melee 2 delay 1
+  169 anim demon_attack delay 0
+  169 hit Melee 2 delay 1
+  175 anim demon_attack delay 0
+  175 hit Melee 1 delay 1
+  181 anim demon_attack delay 0
+  181 hit Melee 3 delay 1
+  187 anim demon_attack delay 0
+  187 hit Melee 3 delay 1
+  193 anim demon_attack delay 0
+  193 hit Melee 3 delay 1
+  199 anim demon_attack delay 0
+  199 hit Melee 0 delay 1
+  203 boss hitpoints: -23 -> -22
+  205 anim demon_attack delay 0
+  205 hit Melee 3 delay 1
+  211 anim demon_attack delay 0
+  211 hit Melee 3 delay 1
+  217 anim demon_attack delay 0
+  217 hit Melee 0 delay 1
+  223 anim demon_attack delay 0
+  223 hit Melee 0 delay 1
+  229 anim demon_attack delay 0
+  229 hit Melee 0 delay 1
+  235 anim demon_attack delay 0
+  235 hit Melee 2 delay 1
+  241 anim demon_attack delay 0
+  241 hit Melee 2 delay 1
+  247 anim demon_attack delay 0
+  247 hit Melee 3 delay 1
+  253 anim demon_attack delay 0
+  253 hit Melee 2 delay 1
+  259 anim demon_attack delay 0
+  259 hit Melee 1 delay 1
+  265 anim demon_attack delay 0
+  265 hit Melee 1 delay 1
+  271 anim demon_attack delay 0
+  271 hit Melee 0 delay 1
+  277 anim demon_attack delay 0
+  277 hit Melee 2 delay 1
+  283 anim demon_attack delay 0
+  283 hit Melee 0 delay 1
+  289 anim demon_attack delay 0
+  289 hit Melee 3 delay 1
+  295 anim demon_attack delay 0
+  295 hit Melee 0 delay 1
+  301 anim demon_attack delay 0
+  301 hit Melee 0 delay 1
+  304 boss hitpoints: -23 -> -22
+  307 anim demon_attack delay 0
+  307 hit Melee 3 delay 1
+  313 anim demon_attack delay 0
+  313 hit Melee 0 delay 1
+  319 anim demon_attack delay 0
+  319 hit Melee 0 delay 1
+  325 anim demon_attack delay 0
+  325 hit Melee 0 delay 1
+  331 anim demon_attack delay 0
+  331 hit Melee 2 delay 1
+  337 anim demon_attack delay 0
+  337 hit Melee 1 delay 1
+  343 anim demon_attack delay 0
+  343 hit Melee 1 delay 1
+  349 anim demon_attack delay 0
+  349 hit Melee 1 delay 1
+  355 anim demon_attack delay 0
+  355 hit Melee 3 delay 1
+  361 anim demon_attack delay 0
+  361 hit Melee 3 delay 1
+  367 anim demon_attack delay 0
+  367 hit Melee 0 delay 1
+  373 anim demon_attack delay 0
+  373 hit Melee 0 delay 1
+  379 anim demon_attack delay 0
+  379 hit Melee 0 delay 1
+  385 anim demon_attack delay 0
+  385 hit Melee 3 delay 1
+  391 anim demon_attack delay 0
+  391 hit Melee 2 delay 1
+  397 anim demon_attack delay 0
+  397 hit Melee 3 delay 1
+  403 anim demon_attack delay 0
+  403 hit Melee 3 delay 1
+  405 boss hitpoints: -23 -> -22
+  409 anim demon_attack delay 0
+  409 hit Melee 0 delay 1
+  415 anim demon_attack delay 0
+  415 hit Melee 2 delay 1
+  421 anim demon_attack delay 0
+  421 hit Melee 2 delay 1
+  427 anim demon_attack delay 0
+  427 hit Melee 2 delay 1
+  433 anim demon_attack delay 0
+  433 hit Melee 2 delay 1
+  439 anim demon_attack delay 0
+  439 hit Melee 3 delay 1
+  445 anim demon_attack delay 0
+  445 hit Melee 0 delay 1
+  451 anim demon_attack delay 0
+  451 hit Melee 3 delay 1
+  457 anim demon_attack delay 0
+  457 hit Melee 0 delay 1
+  463 anim demon_attack delay 0
+  463 hit Melee 2 delay 1
+  469 anim demon_attack delay 0
+  469 hit Melee 2 delay 1
+  475 anim demon_attack delay 0
+  475 hit Melee 2 delay 1
+  481 anim demon_attack delay 0
+  481 hit Melee 1 delay 1
+  487 anim demon_attack delay 0
+  487 hit Melee 3 delay 1
+  493 anim demon_attack delay 0
+  493 hit Melee 1 delay 1
+  499 anim demon_attack delay 0
+  499 hit Melee 3 delay 1
+  505 anim demon_attack delay 0
+  505 hit Melee 1 delay 1
+  506 boss hitpoints: -23 -> -22
+  511 anim demon_attack delay 0
+  511 hit Melee 2 delay 1
+  517 anim demon_attack delay 0
+  517 hit Melee 0 delay 1
+  523 anim demon_attack delay 0
+  523 hit Melee 2 delay 1
+  529 anim demon_attack delay 0
+  529 hit Melee 3 delay 1
+  535 anim demon_attack delay 0
+  535 hit Melee 0 delay 1
+  541 anim demon_attack delay 0
+  541 hit Melee 0 delay 1
+  547 anim demon_attack delay 0
+  547 hit Melee 2 delay 1
+  553 anim demon_attack delay 0
+  553 hit Melee 0 delay 1
+  559 anim demon_attack delay 0
+  559 hit Melee 0 delay 1
+  565 anim demon_attack delay 0
+  565 hit Melee 2 delay 1
+  571 anim demon_attack delay 0
+  571 hit Melee 3 delay 1
+  577 anim demon_attack delay 0
+  577 hit Melee 1 delay 1
+  583 anim demon_attack delay 0
+  583 hit Melee 1 delay 1
+  589 anim demon_attack delay 0
+  589 hit Melee 0 delay 1

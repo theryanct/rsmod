@@ -1,0 +1,63 @@
+# The Arzinian Avatar of Strength, inside the gold rock of Between a Rock.... Format: SCHEMA.md ("Quest bosses"). The
+# quest's part is in content/quests, betweenarock/RockMine.kt: it picks the avatar (the player's highest combat stat),
+# counts the gold ore and brings each form. [wiki]/[cache] keys are importer-owned.
+# His numbers are his Wiki monster page's, "Arzinian Avatar of Strength" (snapshot in tools/bosses/wiki_snapshot), version
+# "Invincible" for main; each form is its own npc with the cache's own levels: Invincible (no level), Level 125 and Level 75.
+# Wiki: "can only be harmed if the player has at least six gold ore in their inventory. With six gold ores, its combat
+# level will be 125, and can be lowered as far as level 75 with 15", and "If the player has fewer than six ores at any
+# time, its avatar will appear blue (with no combat level) and instantly regenerate all its hitpoints every time the
+# player attacks it." The forms are those three in that order: the quest's formFor is the carried gold's (0-5, 6-14,
+# 15+), looked at as each hit finds him ("every time the player attacks it"). The hit that finds the wrong form does 0,
+# and the quest spawns the right one at full hitpoints.
+# His punch, crush every 4 ticks in every version; each form hits as its npc does (the cache: 14, 11, 7, as the Wiki).
+# His lines at the full heal are the Transcript's ("Attacking the avatar while having no gold in your inventory").
+key = "arzinian_avatar_strength"
+quest_boss = true
+display = "Arzinian Avatar of Strength"
+wiki_page = "Arzinian_Avatar_of_Strength"
+
+[npc]
+main = "dwarf_rock_avatar_warrior"
+spawns_as = ["dwarf_rock_avatar_warrior_green", "dwarf_rock_avatar_warrior_yellow"]
+size = 1
+aggressive = true
+forms_chosen_by = "quest"
+
+[stats.normal]
+hitpoints = 200
+attack = 150
+strength = 130
+defence = 120
+magic = 0
+ranged = 0
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "punch"
+style = "melee_crush"
+max_hit = 14
+range = 1
+speed = 4
+
+[[forms]]
+npc = "dwarf_rock_avatar_warrior"
+hit_heals_full = true
+say = ["Your puny efforts cannot harm me!", "Give up and resign yourself to your death!"]
+
+[[forms]]
+npc = "dwarf_rock_avatar_warrior_green"
+hurt_by = ["melee", "ranged", "magic", "typeless"]
+
+[[forms]]
+npc = "dwarf_rock_avatar_warrior_yellow"
+hurt_by = ["melee", "ranged", "magic", "typeless"]
