@@ -52,6 +52,7 @@ constructor(
     private val dbRows: DbRowTypeList,
 ) : PluginScript() {
     private val loggedMissing = HashSet<String>()
+    private val loggedCut = HashSet<String>()
     /** Cache quest dbrow ids by name (quest_ids.txt's rows). */
     private val rowIds: Map<String, Int> by lazy {
         dbRows.values.mapNotNull { row -> row.internalName?.let { it to row.id } }.toMap()
@@ -147,8 +148,13 @@ constructor(
         if (quest != null && !QuestJournalText.hasJournal(entry.row) && loggedMissing.add(entry.row)) {
             logger.info { "Quest journal: no Wiki journal for ${entry.row} (${entry.title})." }
         }
-        val text = QuestJournalText.render(player, entry.row, statTypes)
-        val lines = text.flatMap { wrap(it.replace("{player}", player.displayName)) }
+        val text = QuestJournalText.render(player, entry.row, statTypes).map { it.replace("{player}", player.displayName) }
+        val lines =
+            QuestJournalText.fit(text) {
+                if (loggedCut.add(entry.row)) {
+                    logger.warn { "Quest journal: ${entry.row} still over ${QuestJournalText.PAGE_LINES} lines without its struck lines; its start is cut." }
+                }
+            }
         ifOpenMainModal(JournalInterfaces.questjournal)
         ifSetText(JournalComponents.title, entry.title)
         for ((index, component) in JournalComponents.lines.withIndex()) {
@@ -218,7 +224,43 @@ constructor(
  * exactly what the modal would.
  */
 public object QuestJournalText {
+    /** Text lines the journal window holds: questjournal:qj1..qj210 in the rev 243 cache. */
+    public const val PAGE_LINES: Int = 210
+
     public fun hasJournal(row: String): Boolean = JournalBook.forRow(row) != null
+
+    /**
+     * [text]'s lines wrapped as the window fills them ([QuestJournal.wrap]), fitted to [max]
+     * (rsmod-backlog#1639). A page that fits is returned as it is. A longer one used to lose its end (the newest
+     * step, a done page's "Rewards:"); now its oldest struck-through lines (finished steps) are left out until it
+     * fits. The first line and every line that isn't struck through always stay. If it still doesn't fit, its
+     * end is kept and [onCut] runs. Authored: the real journal is shorter than the Wiki quick guides ours come
+     * from, and never needs this.
+     */
+    public fun fit(text: List<String>, max: Int = PAGE_LINES, onCut: () -> Unit = {}): List<String> {
+        val wrapped = text.map { QuestJournal.wrap(it) }
+        var total = wrapped.sumOf { it.size }
+        if (total <= max) return wrapped.flatten()
+        val keep = BooleanArray(text.size) { true }
+        for (index in 1 until text.size) {
+            if (total <= max) break
+            if (struck(text[index])) {
+                keep[index] = false
+                total -= wrapped[index].size
+            }
+        }
+        val lines = wrapped.filterIndexed { index, _ -> keep[index] }.flatten()
+        if (lines.size <= max) return lines
+        onCut()
+        return lines.takeLast(max)
+    }
+
+    /** Every visible character of [line] is inside <str>..</str> (a finished journal line). */
+    private fun struck(line: String): Boolean {
+        if ("<str>" !in line) return false
+        val outside = line.replace(Regex("<str>.*?(</str>|$)"), "").replace(Regex("<[^>]+>"), "")
+        return outside.isBlank()
+    }
 
     /**
      * The overview's start text, after the client's "I can start this quest by ": from the Wiki
@@ -564,7 +606,7 @@ internal object JournalComponents : ComponentReferences() {
     val lists = listOf(find("questlist:list"), find("questlist:list_container"), find("questlist:container"))
     val title = find("questjournal:title")
     val switch = find("questjournal:switch")
-    /** The journal's text lines (qj1-qj206). */
+    /** The journal's text lines (qj1-qj210). */
     val lines = (1..LINES).map { find("questjournal:qj$it") }
     private val universe = find("questjournal:universe")
     private val inner = find("questjournal:inner")
@@ -591,7 +633,7 @@ internal object JournalComponents : ComponentReferences() {
         ClientScripts.questJournalLines(player, lineCount)
     }
 
-    private const val LINES = 206
+    private const val LINES = QuestJournalText.PAGE_LINES
 }
 
 /**

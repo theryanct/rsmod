@@ -10,7 +10,9 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.framework.QuestJournal
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.ui.Component
@@ -100,7 +102,42 @@ class QuestJournalScrollTest {
         }
     }
 
+    /**
+     * rsmod-backlog#1639: a page longer than the window's 210 lines lost its end, the newest step. Dragon Slayer
+     * II's last step (stage 205) and its done page both wrap to more than 210: each now ends as before, keeps
+     * every line that isn't struck through, and the done page shows "Rewards:". A page that fits is unchanged.
+     */
+    @Test
+    fun GameTestState.`a journal page over 210 lines keeps its newest step and its rewards`() {
+        resetQuestTalk()
+        runInjectedGameTest(PlaythroughDeps::class, null, QuestJournal::class) { _ ->
+            val quest = DragonSlayerII.DRAGON_SLAYER_II
+            for (state in listOf(DS2_LAST_STEP, quest.complete)) {
+                player.setQuestState(quest, state)
+                val text = QuestJournalText.render(player, quest.listRow)
+                val whole = QuestJournalText.fit(text, max = Int.MAX_VALUE)
+                var cut = false
+                val page = QuestJournalText.fit(text) { cut = true }
+                assertTrue(whole.size > QuestJournalText.PAGE_LINES, "stage $state fits already: ${whole.size} lines")
+                assertTrue(page.size <= QuestJournalText.PAGE_LINES, "stage $state: ${page.size} lines")
+                assertTrue(!cut, "stage $state: still too long without its struck lines")
+                assertEquals(whole.first(), page.first(), "stage $state: the first line stays")
+                assertEquals(whole.last(), page.last(), "stage $state: the end of the page stays")
+                val open = whole.filter { "<str>" !in it }
+                assertTrue(page.containsAll(open), "stage $state: a line not struck through was dropped")
+                if (state == quest.complete) {
+                    assertTrue(page.any { "Rewards:" in it }, "the done page lost its Rewards: line")
+                }
+            }
+            player.setQuestState(quest, 1)
+            val short = QuestJournalText.render(player, quest.listRow)
+            assertEquals(QuestJournalText.fit(short, max = Int.MAX_VALUE), QuestJournalText.fit(short), "a page that fits changed")
+        }
+    }
+
     private companion object {
+        /** Dragon Slayer II's journal pins its last step (80, 249 lines wrapped) to stage 205. */
+        const val DS2_LAST_STEP = 205
         const val OVERVIEW_SETUP = 6821
         const val JOURNAL_SIZE = 6923
         const val JOURNAL_LINES = 2523
