@@ -287,6 +287,7 @@ constructor(
     private fun spawn(run: Run, name: String, near: CoordGrid): Npc {
         val npc = Npc(typesByName.getValue(name), walkable(near))
         npcRepo.add(npc, LIFE_TICKS)
+        npc.currentMapClock = run.player.currentMapClock // As a healer's (callHealers): it steps on this tick.
         run.alive += npc
         npc.opPlayer2(run.player, aiInteractions)
         if (name.startsWith(MEJKOT)) npc.queue(FightCaveQueues.heal, HEAL_TICKS, npc)
@@ -352,6 +353,11 @@ constructor(
             if (point in held) continue
             val healer = Npc(type, walkable(point.anchor))
             npcRepo.add(healer, LIFE_TICKS)
+            // Its first step is on this tick, before the pre-tick process has given it a map clock (-1): that step's
+            // lastMovement would be -1, so the post-tick process would skip its zone change and its walk to the
+            // client, which would then draw it a tile off for the rest of its life. Jad's clock is this tick's, as
+            // PlayerRegistry gives a player who logs in (NpcRegistry.add for every npc: rsmod-backlog#1606).
+            healer.currentMapClock = jad.currentMapClock
             run.healers[healer] = point
             approach(healer, jad)
             healer.queue(FightCaveQueues.heal, HEAL_TICKS, jad)

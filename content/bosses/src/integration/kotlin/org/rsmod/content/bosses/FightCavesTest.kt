@@ -130,6 +130,25 @@ class FightCavesTest {
             check(found.all { h -> HEALER_POINTS.minOf { it.chebyshevDistance(h.coords) } <= POINT_SLACK }) { "${found.map { it.coords }}" }
         }
 
+    /**
+     * A healer's first step is on the tick it spawns, and it counts as that tick's movement: the post-tick process
+     * moves it to its new zone and sends the walk to the client. Without that (a new npc's map clock was -1) the client
+     * drew it a tile off for the rest of its life, and the tile lookup found it a tick late (probe run 52260318987).
+     */
+    @Test
+    fun GameTestState.`a healer's first step on its spawn tick is sent, and the tile lookup finds all four at once`() =
+        caveTest {
+            val jad = jadWave()
+            hitJad(jad, jad.hitpoints - 149)
+            advanceUntil({ healers().isNotEmpty() }, timeoutTicks = 3) { "no healers at ${jad.hitpoints}" }
+            val spawned = healers()
+            val moved = spawned.filter { it.coords != it.previousCoords }
+            check(spawned.size == 4 && moved.isNotEmpty()) { "${spawned.size} healers, ${moved.size} stepped on their spawn tick" }
+            check(moved.all { it.hasMovedThisCycle }) { "a step not counted: ${moved.filter { !it.hasMovedThisCycle }.map { it.coords }}" }
+            val byTile = caveNpcs().filter { it.type.internalName == HEALER }
+            check(byTile.toSet() == spawned.toSet()) { "the tile lookup found ${byTile.size} of 4: ${byTile.map { it.coords }}" }
+        }
+
     /** "a flat +5 (per NPC), running every 4 ticks", and none "if they are more than 5 tiles away": from his edge. */
     @Test
     fun GameTestState.`a healer heals jad 5 every 4 ticks from 5 tiles off his edge, and not from 6, on either side`() =
@@ -507,9 +526,8 @@ class FightCavesTest {
     }
 
     /**
-     * Jad's living healers, through the npc list, not by tile: the tile lookup goes through the zone registry, and a
-     * healer whose first step (on the tick it spawned) crosses a zone line is found there a tick late (probe run
-     * 52260318987: the list had four at once, the lookup two or three).
+     * Jad's living healers, through the npc list: it holds every npc at once. The tile lookup goes through the zone
+     * registry; that it finds them on the same tick is its own case (a healer's first step on its spawn tick ...).
      */
     private fun GameTestScope.healers(): List<Npc> =
         checkNotNull(npcList) { "not in a caveTest" }
