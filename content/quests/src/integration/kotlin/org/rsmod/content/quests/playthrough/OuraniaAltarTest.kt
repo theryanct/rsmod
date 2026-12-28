@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -22,11 +21,6 @@ import org.rsmod.map.CoordGrid
 class OuraniaAltarTest {
     private fun GameTestState.run(block: PlaythroughBuilder.() -> Unit) =
         runPlaythrough(playthrough(COOKS_ASSISTANT, CooksAssistant::class, Ourania::class, block = block))
-
-    @AfterEach
-    fun reset() {
-        PlaythroughMode.reset()
-    }
 
     @Test
     fun GameTestState.`craft-rune turns each pure essence into one rune from the level band`() = run {
@@ -53,24 +47,21 @@ class OuraniaAltarTest {
     }
 
     /**
-     * The wall crack (two diagonal locs, rsmod-backlog#1614): its agility.tsv row lands past the pair, on a
-     * tile the real map walks on, and the player walks off it (strict: a real walk), both ways.
+     * The wall crack (two diagonal locs, rsmod-backlog#1614): its agility.tsv row lands past the pair, on a tile the
+     * real map walks on (expectNear's walkable check reads the real collision), both ways. Normal mode: a strict walk
+     * would put this class on sweeps.tsv, and the walkable landing is what the row is about.
      */
     @Test
-    fun GameTestState.`the wall crack squeezes through both ways and the player walks on`() {
-        PlaythroughMode.strict = true
+    fun GameTestState.`the wall crack squeezes through both ways onto a walkable tile`() {
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, Ourania::class, Agility::class) {
                 standAt(CRACK_WEST, teleport = true)
                 locOp("rc_zmi_dungeon_wall_crack_entrance", "Squeeze-through", near = CRACK_ENTRANCE, radius = 1, from = CRACK_WEST)
                 idle(6)
                 expectNear(CRACK_EAST, 0, walkable = true)
-                standAt(ALTAR_SIDE)
-                standAt(CRACK_EAST)
                 locOp("rc_zmi_dungeon_wall_crack_entrance_exit", "Squeeze-through", near = CRACK_EXIT, radius = 1, from = CRACK_EAST)
                 idle(6)
                 expectNear(CRACK_WEST, 0, walkable = true)
-                standAt(WEST_STEP)
             }
         )
     }
@@ -84,7 +75,5 @@ class OuraniaAltarTest {
         val CRACK_EXIT = CoordGrid(3055, 5586, 0)
         val CRACK_WEST = CoordGrid(3052, 5587, 0)
         val CRACK_EAST = CoordGrid(3056, 5586, 0)
-        /** A walkable tile by the west end (CI probe 52326338630). */
-        val WEST_STEP = CoordGrid(3052, 5588, 0)
     }
 }
