@@ -156,6 +156,24 @@ class NpcDropTablesRollsTest {
     }
 
     @Test
+    fun `a shared table's one slot with two with lines gives all three when the table is hit`() {
+        // Duke Sucellus's supplies: "These supplies are all dropped together."
+        val lines =
+            listOf(
+                "shared\tsupply",
+                "main\t500\t3\t4\t0\t1\t1",
+                "with\t501\t1\t1\t0",
+                "with\t502\t1\t1\t0",
+                "table\t1",
+                "sharedref\tsupply\t1\t5",
+                "main\t200\t1\t1\t0\t4\t5",
+            )
+        // The table roll lands on the supply reference (0), then its one slot (0).
+        assertEquals(listOf(500, 501, 502), rollSeq(lines, 0, 0).first)
+        assertEquals(listOf(200), rollSeq(lines, 500_000).first)
+    }
+
+    @Test
     fun `a with line under a shared table reference is refused at load`() {
         assertThrows<IllegalArgumentException> { roll("table\t1", "sharedref\trdt\t1\t2", "with\t201\t1\t1\t0") }
     }
