@@ -97,13 +97,15 @@ constructor(
         onOpNpc1(WarriorsGuildNpcs.lorelai) { startDialogue(it.npc) { lorelai() } }
         onOpNpc3(WarriorsGuildNpcs.lorelai) { startDialogue(it.npc) { claimTokens() } }
         onOpNpcU(WarriorsGuildNpcs.lorelai, Defenders.obj(Defenders.RUNE)) { startDialogue(it.npc) { shownRune() } }
-        onOpNpcU(WarriorsGuildNpcs.lorelai, Defenders.obj(Defenders.DRAGON)) {
-            startDialogue(it.npc) {
-                chatNpc(
-                    happy,
-                    "Congratulations you've found a Dragon defender! You're welcome to go back inside and try " +
-                        "to get more.",
-                )
+        onOpNpcU(WarriorsGuildNpcs.lorelai, Defenders.obj(Defenders.DRAGON)) { startDialogue(it.npc) { shownDragon() } }
+        // The other forms (manager, 12-28): rune (t)/(l) as rune, dragon (t)/(l) as dragon. Avernic counts as
+        // dragon but the Wiki has no line naming it, so she unlocks without the player's "Rune Defender" line.
+        for ((form, tier) in WarriorsGuildObjs.defenderForms) {
+            when {
+                tier == Defenders.RUNE -> onOpNpcU(WarriorsGuildNpcs.lorelai, form) { startDialogue(it.npc) { shownRune() } }
+                form.internalName?.startsWith("dragon_") == true ->
+                    onOpNpcU(WarriorsGuildNpcs.lorelai, form) { startDialogue(it.npc) { shownDragon() } }
+                tier == Defenders.DRAGON -> onOpNpcU(WarriorsGuildNpcs.lorelai, form) { startDialogue(it.npc) { shownAvernic() } }
             }
         }
         // Wiki "Transcript:Lorelai", Talk-to Rory: Lorelai answers.
@@ -547,6 +549,22 @@ constructor(
             return
         }
         chatPlayer(happy, "I have a Rune Defender here, please let me in!")
+        unlock()
+    }
+
+    private suspend fun Dialogue.shownDragon() {
+        chatNpc(
+            happy,
+            "Congratulations you've found a Dragon defender! You're welcome to go back inside and try " +
+                "to get more.",
+        )
+    }
+
+    private suspend fun Dialogue.shownAvernic() {
+        if (player.vars[WarriorsGuildVarBits.basementAccess] != 0) {
+            chatNpc(neutral, "You've already proved yourself to me, the door is unlocked.")
+            return
+        }
         unlock()
     }
 
