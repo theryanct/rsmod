@@ -107,8 +107,9 @@ HOOK_ROLLED_SECTIONS = {("Skotizo", "ancient shards")}
 # Pages whose tables are hand-built in the output file: the generator writes no table for them and
 # copies their blocks (each `table` line whose comment starts "<page> / ", with the comment lines just
 # above it) from the existing output file as they are. Cyclops: the Warriors' Guild cyclopes
-# (rsmod-backlog#1455; the page's ==== sections, rsmod-backlog#1628).
-HAND_BUILT = {"Cyclops"}
+# (rsmod-backlog#1455; the page's ==== sections, rsmod-backlog#1628). The animated armours: their pieces are the
+# set the player put in, not a generic drop (rsmod-backlog#1455).
+HAND_BUILT = {"Cyclops"} | {f"Animated {m} Armour" for m in ("Bronze", "Iron", "Steel", "Black", "Mithril", "Adamant", "Rune")}
 log, stats = [], Counter()
 
 
