@@ -13,6 +13,7 @@ import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes a
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.content.quests.ascentofarceuus.ArcTracking
 import org.rsmod.content.quests.corsaircurse.CorsairCurse
+import org.rsmod.content.quests.demonslayer.DemonSlayer
 import org.rsmod.content.quests.depthsofdespair.DepthsOfDespair
 import org.rsmod.content.quests.deserttreasure.DesertTreasureIce
 import org.rsmod.content.quests.deserttreasure.DesertTreasureShadow
@@ -33,11 +34,14 @@ import org.rsmod.content.quests.onesmallfavour.OsfWorld
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
 import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
+import org.rsmod.content.quests.soulsbane.SoulsBane
 import org.rsmod.content.quests.taleoftherighteous.TotrCave
+import org.rsmod.content.quests.templeofikov.TempleOfIkov
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
 import org.rsmod.content.quests.witchshouse.WitchsHouse
+import org.rsmod.content.quests.zogre.ZogreFleshEaters
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.type.obj.Wearpos
@@ -120,6 +124,20 @@ class PlainQuestBossBaselineTest {
     @Test fun GameTestState.ithoi() = recorded("corscurs_navigator_combat", CorsairCurse::class)
 
     @Test fun GameTestState.count_draynor() = recorded("count_draynor", VampyreSlayer::class)
+
+    @Test fun GameTestState.delrith() = recorded("delrith", DemonSlayer::class)
+
+    @Test fun GameTestState.lucien() = recorded("ikov_lucien2", TempleOfIkov::class)
+
+    @Test fun GameTestState.slash_bash() = recorded("zogre_slash_bash", ZogreFleshEaters::class)
+
+    @Test fun GameTestState.angry_unicorn() = recorded("soulbane_anger_unicorn", SoulsBane::class)
+
+    @Test fun GameTestState.angry_bear() = recorded("soulbane_anger_bear", SoulsBane::class)
+
+    @Test fun GameTestState.angry_giant_rat() = recorded("soulbane_anger_rat", SoulsBane::class)
+
+    @Test fun GameTestState.angry_goblin() = recorded("soulbane_anger_goblin", SoulsBane::class)
 
     class Deps @Inject constructor()
 
