@@ -56,7 +56,9 @@ case "$quests" in
     args=()
     IFS=',' read -ra names <<< "$quests"
     for c in "${names[@]}"; do args+=(--tests "$c"); done
-    INTEG_FORK_EVERY=20 $G :content:quests:integration "${args[@]}" || rc=$? ;;
+    # 15 per process (12-27): at 20, part 1 left 3846 of 4096 MB after a collection, and the affected run at 30 ran out
+    # of heap. Part 1's 86 quest classes take 6 processes instead of 5: about 22 s more, in a part that runs beside the others.
+    INTEG_FORK_EVERY=15 $G :content:quests:integration "${args[@]}" || rc=$? ;;
 esac
 # shellcheck disable=SC2086
 if [ "$modules" != - ]; then $G $modules || { r=$?; [ "$rc" -ne 0 ] || rc=$r; }; fi

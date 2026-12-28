@@ -1085,17 +1085,35 @@ def fork_every_cases():
             with open(os.path.join(d, "calls.txt"), encoding="utf-8") as f:
                 calls[shard] = (r.returncode, [tuple(l.split("|")) for l in f.read().splitlines()])
     g = "--continue --console=plain "
-    yield "fork every: a named part runs its classes with 20, then its modules with none", calls[1] == (0, [
-        ("20", "unset", g + ":content:quests:integration --tests x.ATest --tests x.BTest "),
+    yield "fork every: a named part runs its classes with 15, then its modules with none", calls[1] == (0, [
+        ("15", "unset", g + ":content:quests:integration --tests x.ATest --tests x.BTest "),
         ("unset", "unset", g + ":api:m:integration ")])
     yield "fork every: the '*' part runs with 100 and its excludes", calls[2] == (0, [
         ("100", "x.ATest,x.BTest", g + ":content:quests:integration ")])
     yield "fork every: a modules-only part sets none", calls[3] == (0, [("unset", "unset", g + ":api:n:integration ")])
     with open(os.path.join(HERE, "..", "..", "content", "quests", "build.gradle.kts"), encoding="utf-8") as f:
         kts = f.read()
-    yield "fork every: the quests build reads INTEG_FORK_EVERY (1-9999), else 30, never on a '*' pattern", (
+    yield "fork every: the quests build reads INTEG_FORK_EVERY (1-9999), else 15, never on a '*' pattern", (
         'System.getenv("INTEG_FORK_EVERY")' in kts and 'Regex("[1-9][0-9]{0,3}").matches(forkEnv)' in kts
-        and "else 30" in kts and "if (!wildcardTests) forkEvery = fork.toLong()" in kts)
+        and "forkEnv.toInt() else 15" in kts and "else 30" not in kts and "if (!wildcardTests) forkEvery = fork.toLong()" in kts)
+    # 12-27, release r54 52219351364: the affected run started with no value, the build took 30, and a process ran out of
+    # heap. Every base.yml step that runs in-game tests now sets its own value where the run starts.
+    with open(os.path.join(HERE, "..", "..", ".github", "workflows", "base.yml"), encoding="utf-8") as f:
+        base = f.read()
+    steps = {m.group(1): m.group(2) for m in re.finditer(r"\n      - name: ([^\n]+)\n(.*?)(?=\n      - name: |\Z)", base, re.S)}
+    picked = steps.get("In-game tests (picked)", "")
+    rest = steps.get("In-game tests (the quests without the untouched slow sweeps, and each changed module's own)", "")
+    yield "fork every: the affected run sets 15 where it starts", "INTEG_FORK_EVERY: 15" in picked
+    yield "fork every: base's exclude run writes its 30 out (its excludes count toward forkEvery)", "INTEG_FORK_EVERY: 30" in rest
+    yield "fork every: every base step that runs gradle_tests.sh sets a value", all(
+        "INTEG_FORK_EVERY:" in body for body in steps.values() if "gradle_tests.sh" in body)
+    yield "memory: the affected run logs its collections, reads them, and keeps its result", (
+        "-I \"$gc/init.gradle\"" in picked and ":time,uptime,level,tags'" in picked
+        and "parts.py memory \"$gc\" affected || true" in picked and "exit $rc" in picked)
+    collect = steps.get("Collect JUnit XML", "")
+    yield "memory: the affected run's logs ride in its ci-xml, and a failed copy can't fail the step", (
+        "gcd=ci-xml/.data/gc/affected" in collect and 'cp .data/gc/gc*.log "$gcd"/' in collect
+        and '|| echo "collector logs: none copied"' in collect and "2>/dev/null" in collect)
 
 
 def compiled_cases():

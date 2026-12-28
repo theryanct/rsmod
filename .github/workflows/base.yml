@@ -193,14 +193,30 @@ jobs:
       - name: In-game tests (picked)
         if: inputs.mode == 'affected'
         timeout-minutes: 35
+        # A fresh test process every 15 classes, set here where the run starts (12-27, r54 52219351364: at the build's
+        # old 30, Ds2VoyagePlaythroughTest ran out of the 4 GB heap and the process took 7 classes' results with it).
+        env:
+          INTEG_FORK_EVERY: 15
         run: |
           set -o pipefail
           cat .data/ci/affected-tests.txt
+          # Every test process logs its garbage collections, as in the full run's parts (integ_shard.sh): PART-MEMORY.
+          gc="$PWD/.data/gc"; rm -rf "$gc"; mkdir -p "$gc"
+          cat > "$gc/init.gradle" <<EOF
+          allprojects { p -> p.tasks.withType(Test).configureEach { environment 'JAVA_TOOL_OPTIONS', "-Xlog:gc:file=$gc/gc" + p.path.replace(':', '_') + '-%p.log:time,uptime,level,tags' } }
+          EOF
+          rc=0
           # shellcheck disable=SC2046
-          bash tools/ci/gradle_tests.sh --continue --console=plain $(cat .data/ci/affected-tests.txt) 2>&1 | tee ingame.log
+          bash tools/ci/gradle_tests.sh -I "$gc/init.gradle" --continue --console=plain $(cat .data/ci/affected-tests.txt) 2>&1 | tee ingame.log || rc=$?
+          python3 -I tools/ci/parts.py memory "$gc" affected || true
+          exit $rc
       - name: In-game tests (the quests without the untouched slow sweeps, and each changed module's own)
         if: inputs.mode == ''
         timeout-minutes: 25
+        # Kept as before, now written out: its excludes are counted toward forkEvery (~870 scanned classes), so 30 here
+        # already starts a process every few run classes; the build's own default is 15 since 12-27.
+        env:
+          INTEG_FORK_EVERY: 30
         run: |
           set -o pipefail
           tasks=$(python3 -I tools/ci/base_checks.py tasks origin/main)
@@ -215,6 +231,10 @@ jobs:
           mkdir -p ci-xml
           find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
             | while read -r f; do mkdir -p "ci-xml/$(dirname "$f")"; cp "$f" "ci-xml/$f"; done
+          # The affected run's collector logs ride in this job's results; a copy that fails never fails the step.
+          gcd=ci-xml/.data/gc/affected
+          { mkdir -p "$gcd" && cp .data/gc/gc*.log "$gcd"/; } 2>/dev/null \
+            && echo "collector logs: $(ls "$gcd" | wc -l)" || echo "collector logs: none copied"
       - name: Exactly the picked tests ran, and the full run's report checks on them
         if: always() && inputs.mode == 'affected'
         run: |
