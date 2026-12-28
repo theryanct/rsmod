@@ -45,8 +45,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * bases forwarded to their Talk-to children. Undor's, Ignisia's, Vulcana's, Unkar's and Jorra's
  * own Wiki transcripts are loaded for their non-quest options and after the quest.
  *
- * Not built: the graceful recolour unlock and the memoirs' teleport (Kharedst's memoirs have no ops
- * yet), and the Wintertodt minigame Ignisia's lines describe.
+ * Not built: the memoirs' teleport (Kharedst's memoirs have no ops yet), and the Wintertodt
+ * minigame Ignisia's lines describe. The Lovakengj graceful recolour is Osten's (other/
+ * achievement-diaries osten/OstenScript).
  */
 class ForsakenTower
 @Inject

@@ -92,7 +92,15 @@ constructor(
         }
         onLocOpLabel(locTypes, PoiLocs.noticeboard, "Check") { noticeBoard() }
         with(QuestTalk) {
-            register(npcTypes, PoiNpcs.sarah, PORCINE, wants = { state in BOARD until COMPLETE }) { talkSarah(it) }
+            // After the quest Sarah answers only while Rosie is unnamed (nothing else binds her Talk-to).
+            register(
+                npcTypes,
+                PoiNpcs.sarah,
+                PORCINE,
+                wants = { state in BOARD until COMPLETE || (state >= COMPLETE && !rosieNamed()) },
+            ) {
+                talkSarah(it)
+            }
             // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
             onOpNpcU(PoiNpcs.sarah, PoiObjs.foot) { questTalk(it.npc, PoiNpcs.sarah) }
         }
@@ -157,9 +165,16 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkSarah(npc: Npc) {
+        var rosie = false
+        val elseOptions = somethingElseOptions { rosie = true }
+        val elseHooks = SimpleQuestHooks(options = elseOptions)
         when {
+            state >= COMPLETE -> {
+                if (!rosieNamed()) askAboutRosie(npc, greet = true)
+                return
+            }
             state == BOARD -> {
-                runQuestSection(npc, dialogue, "Initial conversation")
+                runQuestSection(npc, dialogue, "Initial conversation", rosieHooks())
                 setState(SARAH)
             }
             state == KILLED -> {
@@ -170,7 +185,8 @@ constructor(
                             mapOf(
                                 "If the player doesn't have the sourhog foot:" to { !has },
                                 "If the player has the sourhog foot:" to { has },
-                            )
+                            ),
+                        options = elseOptions,
                     )
                 runQuestSection(npc, dialogue, "Talking to Sarah (2)", hooks)
                 if (has) {
@@ -180,9 +196,51 @@ constructor(
                 }
             }
             state == BOUNTY_PAID ->
-                runQuestSection(npc, dialogue, "Talking to Sarah before telling Spria about the bounty completion")
-            state >= HOLE -> runQuestSection(npc, dialogue, "Talking to Sarah after finding the cave")
-            else -> runQuestSection(npc, dialogue, "Subsequent conversation")
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Sarah before telling Spria about the bounty completion",
+                    elseHooks,
+                )
+            state >= HOLE -> runQuestSection(npc, dialogue, "Talking to Sarah after finding the cave", elseHooks)
+            else -> runQuestSection(npc, dialogue, "Subsequent conversation", rosieHooks())
+        }
+        if (rosie) askAboutRosie(npc, greet = false)
+    }
+
+    /**
+     * Sarah's "You mentioned Rosie. Who's that?" ("You can pet her if you like.") names the sheepdog:
+     * porcine_rosie 1 makes porcine_sheepdog_multi show Rosie with her Pet op (Wiki "Sheepdog";
+     * other/pets PettableNpcs). rsmod-backlog#1234.
+     */
+    private fun ProtectedAccess.rosieHooks(): SimpleQuestHooks =
+        SimpleQuestHooks(options = mapOf(ROSIE_OPTION to { VarPlayerIntMapSetter.set(player, PoiVarBits.rosie, 1) }))
+
+    private fun ProtectedAccess.rosieNamed(): Boolean = player.vars[PoiVarBits.rosie] != 0
+
+    /**
+     * Wiki "Sheepdog": Rosie can be asked about "during or after" the quest, but the transcript has
+     * the question only in Sarah's first two conversations. Later, her empty "Talk about something
+     * else." (and Talk-to after the quest) asks it while Rosie is still unnamed.
+     */
+    private fun ProtectedAccess.somethingElseOptions(onPick: () -> Unit): Map<String, suspend () -> Unit> =
+        mapOf(SOMETHING_ELSE to { if (!rosieNamed()) onPick() })
+
+    /**
+     * Every line is Transcript:Sarah's (the quest's Rosie answer). Asking it straight away, without
+     * a menu, is Authored: the Wiki gives no later conversation for it.
+     */
+    private suspend fun ProtectedAccess.askAboutRosie(npc: Npc, greet: Boolean) {
+        startDialogue(npc) {
+            if (greet) chatNpc(neutral, "Hello. How can I help you?")
+            chatPlayer(neutral, "You mentioned that Rosie spooked the monster. Who's that?")
+            chatNpc(
+                neutral,
+                "Oh, that'll be our lady over there by the fire. She's such a good dog, always " +
+                    "accompanies me on deliveries.",
+            )
+            VarPlayerIntMapSetter.set(player, PoiVarBits.rosie, 1)
+            chatNpc(neutral, "You can pet her if you like. She's very friendly.")
         }
     }
 
@@ -366,6 +424,8 @@ constructor(
         )
 
     companion object {
+        private const val ROSIE_OPTION = "You mentioned Rosie. Who's that?"
+        private const val SOMETHING_ELSE = "Talk about something else."
         const val BOARD = 5
         const val SARAH = 10
         const val HOLE = 15
@@ -441,4 +501,5 @@ internal object PoiObjs : ObjReferences() {
 internal object PoiVarBits : VarBitReferences() {
     val quest = find("porcine")
     val footcut = find("porcine_footcut")
+    val rosie = find("porcine_rosie")
 }

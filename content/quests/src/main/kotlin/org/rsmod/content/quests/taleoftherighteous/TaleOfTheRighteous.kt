@@ -43,8 +43,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * The archive, the prison puzzle and the portal are [TotrPrison]; the crevice, the cave and the
  * fight are [TotrCave]. Spawns the quest adds: Lord Shiro, Archeio, Pagida, Istoria and the cave
- * pair (quests npcs.toml). Not built (no system yet): the Shayzien graceful recolour (Osten) and
- * the Corrupt Lizardman in the Nightmare Zone.
+ * pair (quests npcs.toml). Not built (no system yet): the Corrupt Lizardman in the Nightmare
+ * Zone. The Shayzien graceful recolour is Osten's (other/achievement-diaries osten/OstenScript).
  */
 class TaleOfTheRighteous
 @Inject

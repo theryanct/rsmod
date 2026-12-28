@@ -62,8 +62,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   success roll via ThievingHooks; picking again re-issues a lost letter, as the Wiki says);
  * - 12 Tomas took the letter; 13 complete (Lady Shauna): 1 QP, 2,000 Thieving XP, 2,000 coins.
  *
- * Not built: the Kharedst's memoirs page (the memoirs' ops aren't built), the graceful recolour,
- * Tomas in Kourend Castle and Sophia Hughes in jail after the quest, and the npcs' post-quest chat.
+ * Not built: the Kharedst's memoirs page (the memoirs' ops aren't built), Tomas in Kourend Castle
+ * and Sophia Hughes in jail after the quest, and the npcs' post-quest chat. The Port Piscarilius
+ * graceful recolour is Osten's (other/achievement-diaries osten/OstenScript).
  */
 class QueenOfThieves
 @Inject
