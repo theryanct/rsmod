@@ -22,6 +22,16 @@ Output (tab separated, '#' starts a comment):
   sharedref <gem|rdt|megarare> <num> <den> [rolls]
 The optional trailing [rolls] is the line's own Wiki rolls=N when main lines disagree (or on a
 tertiary line): that line gets N independent rolls per kill, the others keep theirs.
+  with      <obj> <min> <max> <noted>       # given with the main line right above it, on the same roll
+A with line comes only from the page's own words: a ref note saying the lines are "dropped together", or an
+italic line saying so directly under the section's own heading (the whole section is one slot). Never from
+equal rates alone. Each pair is logged.
+
+A main table whose lines add up to more than 1 is scaled down, every line alike; each one is printed as
+"OVER 1: <table> sums to X". Read the page for the cause before changing anything.
+
+This output is not what is live: many boss blocks in drop_tables.tsv are hand-built. Before calling a live
+table wrong, read its block in drop_tables.tsv, not only this tool's output.
 """
 import json, re, sys
 import os
