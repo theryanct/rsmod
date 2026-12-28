@@ -523,7 +523,7 @@ constructor(
         if (spot.mission == ESSENCE_MINE) {
             if (player.vars[WantedVarps.essence_due] == 1) {
                 // Owed until "Savant transfers the item to you." gives it (a chat closed earlier keeps it owed).
-                if (inv.freeSpace() == 0 && inv.count(WantedObjs.pure_essence_noted) == 0) {
+                if (!inv.hasFreeSpace() && invTotal(inv, WantedObjs.pure_essence_noted) == 0) {
                     mes("You need a free inventory space for Savant's scan results.") // Authored (not Wiki).
                     return
                 }
@@ -671,8 +671,8 @@ constructor(
         clue: SpotClue,
         itemCond: String? = null,
         grant: ClueGrant? = null,
-        rewrites: (String) -> Unit = {},
         onGive: () -> Unit = {},
+        rewrites: (String) -> Unit = {},
     ): WantedHooks =
         WantedHooks(
             conditions = { text -> text == itemCond },

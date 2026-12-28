@@ -233,14 +233,12 @@ class WantedPlaythroughTest {
         expectNear(SLAYER_TOWER, radius = 1)
         scan()
         expectNpc("wanted_summoned_black_knight", near = SLAYER_TOWER)
-        // Mid-fight relog (skilling sweep): the TempSpawn goes, the spot is still open, a new scan
-        // brings a new knight that the kill credits.
-        relog()
-        expectVarbit("wanted_mission7complete", 0)
-        scan()
-        killSpawned("wanted_summoned_black_knight", near = SLAYER_TOWER)
+        // Wiki: "It is not necessary to kill the Black Knight; you can simply run away." The essence
+        // mine opens as the knight appears; a relog mid-fight (skilling sweep) takes the TempSpawn and
+        // keeps the essence clue owed (saved wanted_essence_due).
         expectVarbit("wanted_mission7complete", 1)
         expectVarbit("wanted_mission4", 1)
+        relog()
         // Savant calls with the essence clue.
         heldOp("wanted_crystal_ball", "Contact", expectDialogue = true)
         expectCarrying("cert_blankrune_high", 20)
