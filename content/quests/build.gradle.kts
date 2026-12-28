@@ -135,7 +135,7 @@ tasks.named<Test>("integration") {
     // A part's whole class names are filtered before counting; its excludes ('*' part) are not, so Gradle counts
     // every scanned class (~870) and the '*' part started ~29 processes for 106 classes (release run, 2026-12-26).
     // tools/ci/integ_shard.sh sets INTEG_FORK_EVERY per part: 100 for the '*' part, 15 for a named part; base.yml sets
-    // 15 for the affected run and 30 for its exclude run. Any other run (no value, or not 1-9999) gets 15: at 30 the
+    // 10 for the affected run (all its quest classes in one job) and 30 for its exclude run. Any other run (no value, or not 1-9999) gets 15: at 30 the
     // affected run of release r54 ran out of heap in Ds2VoyagePlaythroughTest and lost 7 classes' results (2026-12-27),
     // and a full-run part at 20 already used 3846 of 4096 MB after a collection.
     val args = gradle.startParameter.taskRequests.flatMap { it.args }

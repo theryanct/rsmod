@@ -1050,9 +1050,9 @@ FORK_PARTS = (  # parts.py's three lines per part: quest classes, other modules,
 
 
 def fork_every_cases():
-    """integ_shard.sh sets INTEG_FORK_EVERY per part (2026-12-26): 100 for the '*' part (Gradle counts its excluded classes
-    toward forkEvery), 20 for named classes, none for the other modules; the quests build reads it, else 30. The script
-    runs for real against a stub ./gradlew and parts.py."""
+    """INTEG_FORK_EVERY (2026-12-26, 12-27): integ_shard.sh sets 100 for the '*' part (Gradle counts its excluded classes
+    toward forkEvery), 15 for named classes, none for the other modules; base.yml sets 10 for the affected run and 30 for
+    its exclude run; the quests build reads it, else 15. integ_shard.sh runs for real against a stub ./gradlew and parts.py."""
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, "tools", "ci"))
         os.makedirs(os.path.join(d, "bin"))
@@ -1103,17 +1103,26 @@ def fork_every_cases():
     steps = {m.group(1): m.group(2) for m in re.finditer(r"\n      - name: ([^\n]+)\n(.*?)(?=\n      - name: |\Z)", base, re.S)}
     picked = steps.get("In-game tests (picked)", "")
     rest = steps.get("In-game tests (the quests without the untouched slow sweeps, and each changed module's own)", "")
-    yield "fork every: the affected run sets 15 where it starts", "INTEG_FORK_EVERY: 15" in picked
-    yield "fork every: base's exclude run writes its 30 out (its excludes count toward forkEvery)", "INTEG_FORK_EVERY: 30" in rest
+    def line(body, text):  # a whole, live line (a commented-out copy doesn't count)
+        return re.search(rf"^[ \t]*{re.escape(text)}[ \t]*$", body, re.M) is not None
+    yield "fork every: the affected run sets 10 where it starts (all its quest classes in one job)", \
+        line(picked, "INTEG_FORK_EVERY: 10") and "INTEG_FORK_EVERY: 15" not in picked
+    yield "fork every: base's exclude run writes its 30 out (its excludes count toward forkEvery)", line(rest, "INTEG_FORK_EVERY: 30")
     yield "fork every: every base step that runs gradle_tests.sh sets a value", all(
-        "INTEG_FORK_EVERY:" in body for body in steps.values() if "gradle_tests.sh" in body)
+        re.search(r"^[ \t]*INTEG_FORK_EVERY: [1-9][0-9]*[ \t]*$", body, re.M) for body in steps.values() if "gradle_tests.sh" in body)
+    yield "fork every: the affected step may run 50 min and its job 60 (24 processes at ~30 s each, 12-27)", \
+        line(picked, "timeout-minutes: 50") and re.search(r"^  ingame:\n(?:    .*\n)*?    timeout-minutes: 60\n", base, re.M) is not None
     yield "memory: the affected run logs its collections, reads them, and keeps its result", (
         "-I \"$gc/init.gradle\"" in picked and ":time,uptime,level,tags'" in picked
-        and "parts.py memory \"$gc\" affected || true" in picked and "exit $rc" in picked)
+        and "| tee ingame.log || rc=$?" in picked
+        and line(picked, "python3 -I tools/ci/parts.py memory \"$gc\" affected || true") and line(picked, "exit $rc"))
     collect = steps.get("Collect JUnit XML", "")
-    yield "memory: the affected run's logs ride in its ci-xml, and a failed copy can't fail the step", (
-        "gcd=ci-xml/.data/gc/affected" in collect and 'cp .data/gc/gc*.log "$gcd"/' in collect
-        and '|| echo "collector logs: none copied"' in collect and "2>/dev/null" in collect)
+    # Review of 39ce3e24d: "Upload JUnit XML" doesn't take hidden files, so the logs must not sit under a dot folder.
+    upload = steps.get("Upload JUnit XML", "")
+    yield "memory: the affected run's logs ride in its ci-xml, outside any hidden folder, and a failed copy can't fail", (
+        line(collect, "gcd=ci-xml/gc/affected") and 'cp .data/gc/gc*.log "$gcd"/' in collect
+        and '|| echo "collector logs: none copied"' in collect and "2>/dev/null" in collect
+        and line(upload, "path: ci-xml") and "include-hidden-files: true" not in upload)
 
 
 def compiled_cases():

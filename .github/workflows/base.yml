@@ -156,7 +156,8 @@ jobs:
   ingame:
     if: inputs.mode == '' || inputs.mode == 'affected'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # 60: the affected step below may take 50 (10 classes per process, 12-27), plus setup and collecting.
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -192,11 +193,15 @@ jobs:
           path: .data/ci
       - name: In-game tests (picked)
         if: inputs.mode == 'affected'
-        timeout-minutes: 35
-        # A fresh test process every 15 classes, set here where the run starts (12-27, r54 52219351364: at the build's
+        # 50 (was 35): r54 took 29:08 with 8 processes; a process change costs ~30 s there (r54's JUnit XML), so the 24
+        # processes at 10 classes come to about 36-38 min.
+        timeout-minutes: 50
+        # A fresh test process every 10 classes, set here where the run starts (12-27, r54 52219351364: at the build's
         # old 30, Ds2VoyagePlaythroughTest ran out of the 4 GB heap and the process took 7 classes' results with it).
+        # 10, not the named parts' 15: here all picked quest classes sit in one job, so heavy neighbours (the DS2 classes)
+        # share a process as in no full-run part. About 3 more minutes than 15; raise it only when the gc log shows room.
         env:
-          INTEG_FORK_EVERY: 15
+          INTEG_FORK_EVERY: 10
         run: |
           set -o pipefail
           cat .data/ci/affected-tests.txt
@@ -231,8 +236,9 @@ jobs:
           mkdir -p ci-xml
           find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
             | while read -r f; do mkdir -p "ci-xml/$(dirname "$f")"; cp "$f" "ci-xml/$f"; done
-          # The affected run's collector logs ride in this job's results; a copy that fails never fails the step.
-          gcd=ci-xml/.data/gc/affected
+          # The affected run's collector logs ride in this job's results; a copy that fails never fails the step. Not under
+          # a hidden folder: "Upload JUnit XML" doesn't take hidden files.
+          gcd=ci-xml/gc/affected
           { mkdir -p "$gcd" && cp .data/gc/gc*.log "$gcd"/; } 2>/dev/null \
             && echo "collector logs: $(ls "$gcd" | wc -l)" || echo "collector logs: none copied"
       - name: Exactly the picked tests ran, and the full run's report checks on them
