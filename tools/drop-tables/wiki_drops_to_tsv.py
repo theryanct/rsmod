@@ -164,11 +164,23 @@ def obj_id(name):
     return min(exact or clean or ids)
 
 
+class Section(str):
+    """A section title; together: the page says, in an italic line directly under this heading, that the
+    section's lines are dropped together (Vardorvis: ===Supplies=== then ''These supplies are all dropped
+    together.''), so they are one slot."""
+    together = False
+
+
+SECTION_TOGETHER = re.compile(r"\n[ \t]*''[^'\n]*dropped together[^'\n]*''[ \t]*(?:\n|$)", re.I)
+
+
 def parse_lines(text):
     """-> list of (dropversion, section, kind, payload) in page order."""
     events = []
     for m in re.finditer(r"^(={2,4})\s*([^=\n]+?)\s*\1\s*$", text, re.M):
-        events.append((m.start(), "heading", (len(m.group(1)), m.group(2).strip())))
+        title = Section(m.group(2).strip())
+        title.together = SECTION_TOGETHER.match(text, m.end()) is not None
+        events.append((m.start(), "heading", (len(m.group(1)), title)))
     for name in ("DropsTableHead", "DropsTableBottom", "DropsLineReward", "DropsLine", *SUBTABLE_TEMPLATES):
         for pos, body in templates(text, name):
             if name == "DropsLine" and re.match(r"\w", body): continue  # DropsLineClue/Skill/... handled elsewhere
@@ -179,6 +191,7 @@ def parse_lines(text):
         if kind == "heading":
             level, title = body
             if level <= 3: section = title
+            elif title.together: log.append(("", title, "dropped-together line under a sub-heading: not read", ""))
             continue
         if kind == "DropsTableHead":
             dv = fields(strip_nested(body)).get("dropversion", ""); continue
@@ -256,6 +269,7 @@ def build_table(lines, page):
     # dropped together"): their ref names. Lines citing one are one slot: the first a main line, the others `with`
     # lines under it (LAST_WITH: main index -> entries). Never paired on equal rates alone.
     together = {n.strip() for _, _, _, b in lines for n, text in ref_defs(b) if TOGETHER.search(text)}
+    # ... or the line under the section's own heading says the whole section is (Section.together).
     LAST_WITH, first_of = {}, {}
     for dv, section, kind, body in lines:
         if kind in SUBTABLE_TEMPLATES:
@@ -323,6 +337,7 @@ def build_table(lines, page):
         elif tert: tertiary.append((entry, r, line_rolls(body)))
         else:
             ref = next((n.strip() for n in ref_names(body) if n.strip() in together), None)
+            if ref is None and getattr(section, "together", False): ref = "section " + section
             if ref is not None and ref in first_of:
                 i = first_of[ref]
                 LAST_WITH.setdefault(i, []).append(entry)
@@ -370,11 +385,15 @@ EXTRA_TERTIARY = {
 def fmt_rolls(n): return f"\t{n}" if n > 1 else ""
 
 
+OVER = []  # (title, sum): every table whose main lines add up to more than 1, so every line is scaled down
+
+
 def write_table(w, always, main, tertiary, title, rolls=1, withs=None):
     if rolls > 1: w.write(f"rolls\t{rolls}\n")
     total = sum(r for k, _, r, _ in main)
     if total > 1:
         log.append((title, "", f"main table sums to {float(total):.3f}; scaled to 1", ""))
+        OVER.append((title, total))
         main = [(k, p, r / total, n) for k, p, r, n in main]
     for e in always: w.write(f"always\t{fmt_entry(e)}\t# {obj_sym[e[0]]}\n")
     for i, (kind, payload, r, n) in enumerate(main):
@@ -446,3 +465,5 @@ with open(log_path, "w", encoding="utf-8", newline="\n") as f:
     f.write("page\titem\treason\tdetail\n")
     for row in sorted(set(log)): f.write("\t".join(str(x).replace("\t", " ") for x in row) + "\n")
 print("tables", tables, dict(stats))
+for title, total in OVER:
+    print(f"OVER 1: {title} sums to {float(total):.3f}; every main line scaled down by {float(total):.3f}")

@@ -39,9 +39,9 @@ def generate(pages):
         ids = w("item_ids.json", json.dumps({"Bones": [526], "Coins": [995], "Fire rune": [554], "Super attack(3)": [145],
                                               "Super strength(3)": [157]}))
         objs = w("obj.sym", "526\tbones\n995\tcoins\n554\tfire_rune\n145\t3dose2attack\n157\t3dose2strength\n")
-        npcs = w("npc.sym", "9001\tallrolls\n9002\tmixedrolls\n9003\tonce\n9004\tgemrolls\n9005\ttogether\n9006\tapart\n9007\trefn\n")
+        npcs = w("npc.sym", "9001\tallrolls\n9002\tmixedrolls\n9003\tonce\n9004\tgemrolls\n9005\ttogether\n9006\tapart\n9007\trefn\n9008\tsection\n9009\tbelow\n")
         spawns = w("spawns.toml", "npc = 'allrolls'\nnpc = 'mixedrolls'\nnpc = 'once'\nnpc = 'gemrolls'\n"
-                   "npc = 'together'\nnpc = 'apart'\nnpc = 'refn'\n")
+                   "npc = 'together'\nnpc = 'apart'\nnpc = 'refn'\nnpc = 'section'\nnpc = 'below'\n")
         out, log = os.path.join(d, "out.tsv"), os.path.join(d, "log.tsv")
         subprocess.run(
             [sys.executable, "-I", os.path.join(HERE, "wiki_drops_to_tsv.py"), pages_json, ids, objs, npcs, out, log, spawns],
@@ -164,6 +164,31 @@ class TogetherTest(unittest.TestCase):
         lines = block(self.out, 9006)
         self.assertIn("main\t145\t3\t3\t0\t8\t127\t# 3dose2attack", lines)
         self.assertIn("main\t157\t3\t3\t0\t8\t127\t# 3dose2strength", lines)
+        self.assertFalse(any(l.startswith("with\t") for l in lines))
+
+
+class SectionTogetherTest(unittest.TestCase):
+    """Vardorvis's shape: ===Supplies=== with ''These supplies are all dropped together.'' directly under the heading
+    is one slot. The same line anywhere else (here below the section's table) pairs nothing."""
+
+    @classmethod
+    def setUpClass(cls):
+        rows = "{{DropsLine|name=Fire rune|quantity=5|rarity=1/5}}\n{{DropsLine|name=Coins|quantity=10|rarity=1/5}}\n"
+        note = "''These supplies are all dropped together.''\n"
+        under = "{{DropsTableBottom}}\n===Supplies===\n" + note + "{{DropsTableHead}}\n" + rows
+        below = "{{DropsTableBottom}}\n===Supplies===\n{{DropsTableHead}}\n" + rows + "{{DropsTableBottom}}\n" + note + "{{DropsTableHead}}"
+        cls.out, cls.log = generate({"Section": PAGE % ("Section", 9008, under), "Below": PAGE % ("Below", 9009, below)})
+
+    def test_a_line_under_the_heading_makes_the_section_one_slot(self):
+        lines = block(self.out, 9008)
+        i = lines.index("main\t554\t5\t5\t0\t1\t5\t# fire_rune")
+        self.assertEqual("with\t995\t10\t10\t0\t# coins", lines[i + 1])
+        self.assertIn("dropped together with fire_rune (the page's note): a with line", self.log)
+
+    def test_the_line_anywhere_else_pairs_nothing(self):
+        lines = block(self.out, 9009)
+        self.assertIn("main\t554\t5\t5\t0\t1\t5\t# fire_rune", lines)
+        self.assertIn("main\t995\t10\t10\t0\t1\t5\t# coins", lines)
         self.assertFalse(any(l.startswith("with\t") for l in lines))
 
 
