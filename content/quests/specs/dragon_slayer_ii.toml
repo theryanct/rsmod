@@ -182,6 +182,22 @@ after = [{ if = ["state=210"], do = ["complete"] }]
 "If the player has not completed While Guthix Sleeps:" = "state>=0"
 "If the player has completed While Guthix Sleeps:" = "state<0"
 
+# Ponts the Bridgemaster, by the basement's barrier on the ogresses' side (Wiki "Ponts the Bridgemaster"): his
+# standard dialogue at every stage, before the quest, during it and after it. It moves nobody (the barrier keeps its
+# own rules). This server has no free-to-play worlds, so only the quest decides his answer.
+
+[[talk]]
+npcs = ["myths_guild_dungeon_guard"]
+default = true
+
+[[talk.rules]]
+when = ["state>=0"]
+section = "Ponts the Bridgemaster standard dialogue"
+
+[talk.conditions]
+"If the player has not finished Dragon Slayer II, or is on a Free-to-play world:" = "!complete"
+"If the player has finished Dragon Slayer II:" = "complete"
+
 # Dallas Jones: Musa Point (2920, 3145), Elvarg's lair (2856, 9645), the laboratory (2868, 9677), the House on the
 # Hill (3762, 3868), the rowboat space (3663, 3849) and the Ancient Doors (3549, 10419): the npcs.toml spawns.
 

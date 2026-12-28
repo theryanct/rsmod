@@ -7,11 +7,10 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
-import org.rsmod.content.quests.dragonslayer2.Ds2Ponts
 import org.rsmod.map.CoordGrid
 
 /**
- * Ponts the Bridgemaster (Wiki Transcript:Ponts the Bridgemaster), by the Myths' Guild basement's barrier on the
+ * Ponts the Bridgemaster (Wiki Transcript:Ponts the Bridgemaster; the spec's default talk), by the Myths' Guild basement's barrier on the
  * ogresses' side: his three questions end in "No."; before Dragon Slayer II is done he sends the player to Alec, after it
  * he lets it go. He stands on the basement's level (1), where the barrier is: the talk walks to his world spawn. The
  * barrier's own rules are Ds2MythsGuildTest's.
@@ -29,11 +28,18 @@ class Ds2PontsTest {
     }
 
     @Test
-    fun GameTestState.`ponts sends a player who hasn't finished the quest to alec, and lets a finished one go`() {
+    fun GameTestState.`ponts sends a player who hasn't finished the quest to alec before and during it, and lets a finished one go`() {
         DragonSlayerII.Ds2Release.open = true
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 server("the player is named $NAME") { player -> player.displayName = NAME }
+                forceState(0)
+                standAt(PONTS_SIDE, teleport = true)
+                talk(PONTS, options = listOf("My name is '$NAME of Varrock'.", "Umm, Ardougne?"), at = PONTS_AT)
+                expectHeard("What... is the capital of Kandarin?")
+                expectHeard(TO_ALEC)
+                expectNotHeard(WORTHY)
+
                 forceState(DragonSlayerII.ONEIROMANCER)
                 standAt(PONTS_SIDE, teleport = true)
                 talk(PONTS, options = listOf("My name is '$NAME of Lumbridge'.", "Blue!"), at = PONTS_AT)
@@ -56,7 +62,7 @@ class Ds2PontsTest {
     }
 
     private companion object {
-        val SCRIPTS = DragonSlayerIIPlaythroughTest.SCRIPTS + Ds2Ponts::class
+        val SCRIPTS = DragonSlayerIIPlaythroughTest.SCRIPTS
 
         const val NAME = "Tester"
         const val PONTS = "myths_guild_dungeon_guard"
