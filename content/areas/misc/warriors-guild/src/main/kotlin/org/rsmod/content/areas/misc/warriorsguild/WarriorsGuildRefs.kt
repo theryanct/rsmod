@@ -50,7 +50,31 @@ object WarriorsGuildObjs : ObjReferences() {
     val defenders: List<ObjType> =
         (AnimatorSets.METALS + "dragon").map { find("${it}_parryingdagger") }
 
-    /** Wiki: "attack skillcape or max cape" (Kamfreena, Lorelai). */
+    /**
+     * Other forms that count as their metal (manager, 12-28): locked (l), ornamented (t) and both; every
+     * Avernic defender counts as dragon. Broken ones do not count.
+     */
+    val defenderForms: List<Pair<ObjType, Int>> =
+        AnimatorSets.METALS.mapIndexed { i, metal -> find("${metal}_parryingdagger_trouver") to i + 1 } +
+            listOf(
+                find("rune_parryingdagger_t") to 7,
+                find("rune_parryingdagger_t_trouver") to 7,
+                find("dragon_parryingdagger_trouver") to 8,
+                find("dragon_parryingdagger_t") to 8,
+                find("dragon_parryingdagger_t_trouver") to 8,
+                find("infernal_defender") to 8,
+                find("infernal_defender_trouver") to 8,
+                find("infernal_defender_ghommal_5") to 8,
+                find("infernal_defender_ghommal_5_trouver") to 8,
+                find("infernal_defender_ghommal_6") to 8,
+                find("infernal_defender_ghommal_6_trouver") to 8,
+            )
+
+    /**
+     * Wiki: "attack skillcape or max cape" (Kamfreena, Lorelai). Only the plain max cape: Wiki "Max cape",
+     * Variants: combining it "will remove almost all skillcape perks", and the Attack cape's is not among those
+     * kept.
+     */
     val freeCapes: List<ObjType> =
         listOf(
             find("skillcape_attack"),

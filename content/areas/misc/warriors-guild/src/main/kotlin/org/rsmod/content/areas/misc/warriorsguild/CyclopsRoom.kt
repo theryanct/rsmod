@@ -166,8 +166,9 @@ constructor(
             VarPlayerIntMapSetter.set(player, WarriorsGuildVarBits.basementAccess, 1)
         }
         val free = wearsFreeCape(player)
-        if (mayEnter(free)) enter(Room.Basement, Defenders.DRAGON, free, inside)
-        if (!unlocking) return
+        val entered = mayEnter(free) && enter(Room.Basement, Defenders.DRAGON, free, inside)
+        // Her "I'll release some cyclops" only when the player goes in (the unlock is saved either way).
+        if (!unlocking || !entered) return
         startDialogue {
             Room.Basement.says(
                 this,
@@ -248,9 +249,24 @@ constructor(
         startDialogue { room.says(this, "Your time is up, please make your way to the exit.") }
     }
 
-    /** Inside with no visit (a login): the cape, or pay the minute now, or out. */
+    /**
+     * Inside with no visit (a login): the cape, or pay the minute now, or out. The top floor's tier is from
+     * the lower of the best owned now and the best owned at the last door ([WarriorsGuildVarBits.defenderEarned]),
+     * so a defender got inside doesn't raise it without going out and back in. The basement needs Lorelai's
+     * unlock: without it, out with no charge.
+     */
     private suspend fun ProtectedAccess.resume(room: Room) {
-        val tier = if (room == Room.Top) Defenders.topFloorTier(Defenders.bestOwned(player)) else Defenders.DRAGON
+        if (room == Room.Basement && player.vars[WarriorsGuildVarBits.basementAccess] == 0) {
+            moveOut(room, "Your time is up, please make your way to the exit.")
+            return
+        }
+        val tier =
+            if (room == Room.Top) {
+                val earned = player.vars[WarriorsGuildVarBits.defenderEarned]
+                Defenders.topFloorTier(minOf(Defenders.bestOwned(player), earned))
+            } else {
+                Defenders.DRAGON
+            }
         val free = wearsFreeCape(player)
         if (!free) {
             if (tokens(player) < TOKENS_PER_MINUTE) {
@@ -275,9 +291,16 @@ constructor(
         player.clearTimer(WarriorsGuildTimers.cyclops)
     }
 
+    /** The cape off: out once out of combat. Back on before that: stays (the Wiki says nothing else). */
     private fun capeChanged(player: Player) {
         val visit = visits[player] ?: return
-        if (!visit.free || wearsFreeCape(player)) return
+        if (!visit.free) return
+        if (wearsFreeCape(player)) {
+            if (!visit.capeOff) return
+            visit.capeOff = false
+            player.timer(WarriorsGuildTimers.cyclops, MINUTE_TICKS)
+            return
+        }
         visit.capeOff = true
         player.timer(WarriorsGuildTimers.cyclops, 1)
     }
