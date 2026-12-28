@@ -492,8 +492,8 @@ private fun rollBreath(family: Dragonfire.Family, npc: Npc, target: Player, rand
     return damage
 }
 
-/** Antifire potion protection: the cache varbits herblore's antifires count down. */
-private fun antifire(target: Player): Dragonfire.Antifire =
+/** Antifire potion protection: the cache varbits herblore's antifires count down (also [BoltEffects]). */
+internal fun antifire(target: Player): Dragonfire.Antifire =
     when {
         target.vars[DragonfireVarBits.super_antifire] > 0 -> Dragonfire.Antifire.Super
         target.vars[DragonfireVarBits.antifire] > 0 -> Dragonfire.Antifire.Regular

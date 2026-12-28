@@ -10,6 +10,7 @@ import org.rsmod.api.config.refs.synths
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.disablePrayers
+import org.rsmod.api.player.events.PlayerHitEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.headbar.InternalPlayerHeadbars
@@ -44,9 +45,11 @@ public object StandardPlayerHitProcessor : QueuedPlayerHitProcessor {
 
         val damage = min(player.hitpoints, hit.damage)
         // Local feature toggle (default off): the hit still shows, but no HP is lost.
-        if (damage > 0 && !player.isFeatureOn(Feature.InfiniteHealth)) {
+        val lost = damage > 0 && !player.isFeatureOn(Feature.InfiniteHealth)
+        if (lost) {
             statSub(stats.hitpoints, constant = damage, percent = 0)
         }
+        publish(PlayerHitEvents.AnyImpact(player, hit, dealt = if (lost) damage else 0))
 
         redemption()
 

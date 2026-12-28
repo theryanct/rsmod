@@ -1698,7 +1698,8 @@ class GalvekFightTest {
          * crossbow, the anti-dragon shield), a prayer potion, an extended antifire, a ranging potion, "the remaining slots
          * ... Saradomin brews and super restores in a ratio of 3 brews to 1 super restore". 28 slots: the set's 3 sharks, 2
          * prayer potions, 1 extended antifire, 1 ranging potion, [BREWS] brews and [SUPER_RESTORES] super restores. Left
-         * out: ruby and diamond bolts (e) (our crossbow has no bolt effects, so they would only be weaker bolts), the
+         * out: ruby and diamond bolts (e) (their effects came with rsmod-backlog#1453, after this kit; taking them in is
+         * a baseline change of its own), the
          * stamina potion and the emergency teleport (the fight is fought to its end).
          */
         val PART_V =

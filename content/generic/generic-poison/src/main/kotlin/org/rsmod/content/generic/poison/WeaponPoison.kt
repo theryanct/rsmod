@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.hitmark_groups
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.varns
 import org.rsmod.api.npc.events.NpcHitEvents
+import org.rsmod.api.npc.events.NpcPoisonEvents
 import org.rsmod.api.npc.hit.modifier.StandardNpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.isOutOfCombat
@@ -91,6 +92,7 @@ constructor(
             if (type.internalName?.endsWith("_kp") == true) poisoned[type.id] = KP_TIER to false
         }
         onEvent<NpcHitEvents.AnyImpact> { onHit(npc, hit) }
+        onEvent<NpcPoisonEvents.Inflict> { inflict(npc, damage, sourceUid) }
         onNpcTimer(WeaponPoisonTimers.npc_poison) { tick(npc) }
     }
 
@@ -111,10 +113,7 @@ constructor(
             severity.remove(npc)
             return
         }
-        val immune =
-            npc.visType.paramOrNull(params.poison_immunity) == 1 ||
-                PoisonImmunity.isImmune(npc.visType.internalName) ||
-                PoisonImmunity.isImmune(npc.type.internalName)
+        val immune = poisonImmune(npc)
         // Venom too needs a damaging player hit; immunity is checked per effect below.
         if (!canPoison(hit.isFromPlayer, hit.damage, immune = false)) return
         // A cannon's hit is the player's, with their weapon in hand: neither poison nor venom of that weapon.
@@ -161,6 +160,20 @@ constructor(
         npc.visType.paramOrNull(params.venom_immunity)?.let { it > 0 } == true ||
             VenomImmunity.isImmune(npc.visType.internalName) ||
             VenomImmunity.isImmune(npc.type.internalName)
+
+    private fun poisonImmune(npc: Npc): Boolean =
+        npc.visType.paramOrNull(params.poison_immunity) == 1 ||
+            PoisonImmunity.isImmune(npc.visType.internalName) ||
+            PoisonImmunity.isImmune(npc.type.internalName)
+
+    /**
+     * Poison from outside weapon poison ([NpcPoisonEvents.Inflict]: an enchanted emerald bolt, rsmod-backlog#1453) at
+     * [damage] (severity 5 x damage: 5 gives 75 over 25 hits), through the same immunity; not on a dead npc.
+     */
+    private fun inflict(npc: Npc, damage: Int, source: Int) {
+        if (npc.hitpoints <= 0 || poisonImmune(npc)) return
+        poisonAt(npc, damage * 5, source)
+    }
 
     /** Weapon poison at [start], unless the npc has venom (a 2024 change: poison never downgrades it). */
     private fun poisonAt(npc: Npc, start: Int, source: Int) {
