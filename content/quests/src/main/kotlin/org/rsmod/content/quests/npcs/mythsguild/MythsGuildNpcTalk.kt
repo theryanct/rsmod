@@ -66,11 +66,13 @@ class MythsGuildNpcTalk @Inject constructor(private val npcTypes: NpcTypeList) :
      */
     private suspend fun ProtectedAccess.ellen(npc: Npc) {
         if (claims() >= ELLEN_CLAIMS) {
+            // wiki: Transcript:Ellen
             startDialogue(npc) { chatNpc(neutral, "Hello again. I'm afraid I've given you all the training I can.") }
             return
         }
         var train = false
         startDialogue(npc) {
+            // wiki: Transcript:Ellen
             chatNpc(neutral, "Hello. Interested in honing your skills?")
             if (choice2("Yes please.", true, "No thanks.", false)) {
                 chatPlayer(neutral, "Yes please.")
@@ -93,6 +95,7 @@ class MythsGuildNpcTalk @Inject constructor(private val npcTypes: NpcTypeList) :
             }
             if (maxed(skill)) continue
             var yes = false
+            // wiki: Transcript:Ellen
             startDialogue { yes = choice2("Yes.", true, "No.", false, title = "Receive 25,000 XP in ${skill.label}?") }
             if (!yes) {
                 startDialogue(npc) { chatNpc(neutral, "I'll be here if you change your mind.") }
@@ -107,6 +110,7 @@ class MythsGuildNpcTalk @Inject constructor(private val npcTypes: NpcTypeList) :
             mes("Ellen helps you improve your ${skill.label} skill.")
             if (claimed + 1 >= ELLEN_CLAIMS) {
                 startDialogue(npc) {
+                    // wiki: Transcript:Ellen
                     chatNpc(neutral, "That's all the training I can give you. I hope you find it useful.")
                 }
                 return

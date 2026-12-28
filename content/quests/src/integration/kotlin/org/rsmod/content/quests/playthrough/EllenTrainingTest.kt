@@ -47,6 +47,7 @@ class EllenTrainingTest {
 
             askForTraining(ellen)
             press(picker, FISHING_SUB, "the picker")
+            assertHeard("I'll be here if you change your mind.")
             assertEquals(0, player.vars[claims])
             assertEquals(fishing, player.statMap.getXP(stats.fishing))
             press(components.chat_left_pbutton, -1, "Ellen's 'I'll be here'")
@@ -123,6 +124,28 @@ class EllenTrainingTest {
             press(components.chatmenu_pbutton, YES, "the Yes/No")
             assertEquals(1, player.vars[claims])
             assertOneClaim(player, stats.strength, strength)
+        }
+
+    /** The second check, at the claim itself: a skill that reaches 200M between the pick and the Yes keeps the claim. */
+    @Test
+    fun GameTestState.`a skill that reaches 200m before the yes is refused at the claim`() =
+        runGameTest(MythsGuildNpcTalk::class) {
+            val claims = claims()
+            val picker = picker()
+            val ellen = setUp()
+            assertEquals(0, player.vars[claims])
+
+            askForTraining(ellen)
+            press(picker, ATTACK_SUB, "the picker")
+            awaitPause("the Yes/No")
+            player.statMap.setXP(stats.attack, PlayerStatMap.MAX_XP)
+            client.clear()
+            press(components.chatmenu_pbutton, YES, "the Yes/No")
+            assertEquals(0, player.vars[claims])
+            assertEquals(PlayerStatMap.MAX_XP, player.statMap.getXP(stats.attack))
+            val said = client.mapOf<MessageGame, String> { it.message }
+            assertTrue(said.any { "most experience possible in Attack" in it }) { "no refusal; messages: $said" }
+            awaitPause("the picker, open again")
         }
 
     /** Ellen on a blank zone, the player beside her, Dragon Slayer II complete, no claims yet. */
