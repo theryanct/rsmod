@@ -3,10 +3,12 @@
 # [wiki]/[cache] keys are importer-owned.
 # Wiki "Melzar the Mad": "Melzar can kick, punch, cast Fire Strike or a Curse spell, or cast a spell that produces a
 # cabbage in a random spot in the room"; the infobox gives one max hit, 5, and crush and magic.
-# Ours: his punch (the anim his npc has today), crush, up to 5, every 4 ticks.
-# Left out until a source gives them: Fire Strike, the curse and the cabbage spell (their cast anims and projectiles are
-# in the cache read the batch waits for; which curse it is, and each attack's share, no page gives), and his kick (no
-# share given).
+# Ours: his punch (the anim his npc has today), crush, up to 5, every 4 ticks; and Fire Strike, up to 5 (the infobox's
+# one max hit), with the game's own Fire Strike look (cast human_caststrike, firestrike_travel, firestrike_impact: the
+# spell of that name, as Ithoi's). Each attack's share: not sourced (the page gives none), so the two are even.
+# Left out: the curse ("a Curse spell" links the three: Confuse, Weaken or Curse, which one is not sourced, so no
+# drain is made up), the cabbage spell (it only puts a cabbage on the floor: the template has no key for that), and
+# his kick (the cache names no kick for him).
 key = "melzar_the_mad"
 quest_boss = true
 starts_itself = true
@@ -45,3 +47,13 @@ max_hit = 5
 range = 1
 speed = 4
 anim = "human_unarmedpunch"
+
+[[attacks]]
+name = "fire_strike"
+style = "magic"
+max_hit = 5
+range = 10
+speed = 4
+anim = "human_caststrike"
+projectile = "firestrike_travel"
+impact_spotanim = "firestrike_impact"

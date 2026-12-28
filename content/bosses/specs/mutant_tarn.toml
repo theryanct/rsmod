@@ -3,8 +3,10 @@
 # TarnsLair starts both with `leaves`, so each still goes when that time is up, as before. [wiki]/[cache] keys are
 # importer-owned. Wiki infobox: max hit 9, every 4 ticks, crush.
 # His first form: Wiki "can attack with both Magic and Melee, if you are within melee range he will not use magic".
-# Not built: the magic (its anim, projectile and max hit wait for the cache read; the infobox's 9 is one max hit for
-# both). He walks up and fights in melee, as today.
+# Ours: the crush beside the player, the magic only from further off, each up to 9 (the infobox's one max hit for
+# both). The magic's projectile: lotr_tarn_razorlor_mutant_proj_anim, the cache's spotanim named for him.
+# Not sourced, so left out: its cast anim (the only cast-like seq on his rig is a summon, lotr_tarn_mutant_summon_spell,
+# not this attack) and its impact (none is named for him).
 # Left out: "Prayer is rapidly drained while in Tarn's chamber" is the room's (no rate on the page), not this fight's.
 key = "mutant_tarn"
 quest_boss = true
@@ -41,4 +43,14 @@ style = "melee_crush"
 max_hit = 9
 range = 1
 speed = 4
+distance = "near"
 anim = "lotr_tarn_razorlor_mutant_attack"
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 9
+range = 10
+speed = 4
+distance = "far"
+projectile = "lotr_tarn_razorlor_mutant_proj_anim"
