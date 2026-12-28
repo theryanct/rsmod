@@ -1,4 +1,5 @@
-"""Fixture cases for wiki_drops_to_tsv.py: the `rolls N` directive, per-line rolls and the logged Konar-only line.
+"""Fixture cases for wiki_drops_to_tsv.py: the `rolls N` directive, per-line rolls, the logged Konar-only line and
+the hand-built pages' blocks kept through a regeneration.
 
 Run: python -I tools/drop-tables/wiki_drops_to_tsv_test.py  (from anywhere; it runs the generator
 from the repo root like the real run).
@@ -27,7 +28,7 @@ PAGE = """{{Infobox Monster|name=%s|id=%d}}
 """
 
 
-def generate(pages):
+def generate(pages, existing=None):
     with tempfile.TemporaryDirectory() as d:
         def w(name, data):
             path = os.path.join(d, name)
@@ -38,9 +39,11 @@ def generate(pages):
         pages_json = w("pages.json", json.dumps({**shared, **pages}))
         ids = w("item_ids.json", json.dumps({"Bones": [526], "Coins": [995], "Fire rune": [554]}))
         objs = w("obj.sym", "526\tbones\n995\tcoins\n554\tfire_rune\n")
-        npcs = w("npc.sym", "9001\tallrolls\n9002\tmixedrolls\n9003\tonce\n9004\tgemrolls\n")
-        spawns = w("spawns.toml", "npc = 'allrolls'\nnpc = 'mixedrolls'\nnpc = 'once'\nnpc = 'gemrolls'\n")
+        npcs = w("npc.sym", "9001\tallrolls\n9002\tmixedrolls\n9003\tonce\n9004\tgemrolls\n9005\thandbuilt\n")
+        spawns = w("spawns.toml", "npc = 'allrolls'\nnpc = 'mixedrolls'\nnpc = 'once'\nnpc = 'gemrolls'\nnpc = 'handbuilt'\n")
         out, log = os.path.join(d, "out.tsv"), os.path.join(d, "log.tsv")
+        if existing is not None:
+            w("out.tsv", existing)
         subprocess.run(
             [sys.executable, "-I", os.path.join(HERE, "wiki_drops_to_tsv.py"), pages_json, ids, objs, npcs, out, log, spawns],
             cwd=ROOT, check=True, capture_output=True,
@@ -108,6 +111,38 @@ class RollsTest(unittest.TestCase):
 
     def test_konar_only_line_is_logged_as_conditional(self):
         self.assertIn("conditional (Konar task only): not modelled", self.log)
+
+
+HAND_BLOCK = [
+    "# A hand-built note,",
+    "# two lines long.",
+    "table\t9005\t# Cyclops / Roof, hand-built",
+    "always\t526\t1\t1\t0\t# bones",
+    "main\t995\t3\t102\t0\t31\t100\t# coins",
+]
+
+
+class HandBuiltTest(unittest.TestCase):
+    """HAND_BUILT pages: no generated table; their blocks (with the comments above) copied from the existing output."""
+
+    PAGES = {
+        "Cyclops": PAGE % ("Cyclops", 9005, "{{DropsLine|name=Fire rune|quantity=5|rarity=1/10}}"),
+        "Once": PAGE % ("Once", 9003, "{{DropsLine|name=Coins|quantity=5|rarity=1/10}}"),
+    }
+
+    def test_the_block_is_kept_as_it_was(self):
+        existing = "# header\n\ntable\t9003\t# Once\nalways\t526\t1\t1\t0\t# bones\n\n" + "\n".join(HAND_BLOCK) + "\n"
+        out, log = generate(self.PAGES, existing)
+        self.assertIn("\n".join(HAND_BLOCK) + "\n", out)
+        self.assertEqual(1, out.count("table\t9005"), "the page's own table is not generated as well")
+        self.assertNotIn("554", "\n".join(block(out, 9005)), "the Wiki's fire rune line is not in the kept block")
+        self.assertIn("hand-built: its block is copied from the existing output", log)
+        self.assertIn("main\t995\t5\t5\t0\t1\t10\t# coins", block(out, 9003), "other pages are generated as before")
+
+    def test_no_existing_block_gives_no_table_and_a_log_line(self):
+        out, log = generate(self.PAGES)
+        self.assertNotIn("table\t9005", out)
+        self.assertIn("hand-built page with no block in the existing output: it gets no table", log)
 
 
 if __name__ == "__main__":

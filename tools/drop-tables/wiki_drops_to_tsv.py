@@ -104,7 +104,36 @@ EXTRA_ROLL_SECTIONS = {("Artio", "supplies"), ("Spindel", "supplies")}
 # Sections this format can't express, rolled by the boss's own hook instead: Skotizo's ancient
 # shards are their own guaranteed roll of 1-5 (content/bosses skotizo/Skotizo.kt).
 HOOK_ROLLED_SECTIONS = {("Skotizo", "ancient shards")}
+# Pages whose tables are hand-built in the output file: the generator writes no table for them and
+# copies their blocks (each `table` line whose comment starts "<page> / ", with the comment lines just
+# above it) from the existing output file as they are. Cyclops: the Warriors' Guild cyclopes
+# (rsmod-backlog#1455; the page's ==== sections, rsmod-backlog#1628).
+HAND_BUILT = {"Cyclops"}
 log, stats = [], Counter()
+
+
+def hand_built_blocks(path):
+    """-> [(page, npc ids, block lines)] of the HAND_BUILT pages' tables in the existing output file, each
+    block with the comment lines right above its `table` line (none when the file does not exist yet)."""
+    if not os.path.exists(path): return []
+    blocks, comments, cur = [], [], None
+    for line in open(path, encoding="utf-8").read().split("\n"):
+        if line.startswith(("table\t", "shared\t")) or not line.strip():
+            if cur: blocks.append(cur)
+            cur = None
+            if line.startswith("table\t"):
+                title = line.partition("#")[2].strip()
+                page = next((p for p in HAND_BUILT if title.startswith(p + " / ")), None)
+                if page is not None:
+                    ids = [int(i) for i in line.split("\t")[1].split(",")]
+                    cur = (page, ids, comments + [line])
+            comments = []
+            continue
+        if cur: cur[2].append(line)
+        elif line.startswith("#"): comments.append(line)
+        else: comments = []
+    if cur: blocks.append(cur)
+    return blocks
 
 
 def templates(text, name):
@@ -343,6 +372,9 @@ def write_table(w, always, main, tertiary, title, rolls=1):
     for e, r, n in tertiary: w.write(f"tertiary\t{fmt_entry(e)}\t{r.numerator}\t{r.denominator}{fmt_rolls(n)}\t# {obj_sym[e[0]]}\n")
 
 
+kept = hand_built_blocks(out_path)
+for page in sorted(HAND_BUILT - {b[0] for b in kept}):
+    log.append((page, "", "hand-built page with no block in the existing output: it gets no table", ""))
 with open(out_path, "w", encoding="utf-8", newline="\n") as w:
     w.write("# Generated from OSRS Wiki drop tables by tools/drop-tables/wiki_drops_to_tsv.py - do not edit.\n")
     # Shared tables: gem (incl. mega-rare slot), rare drop table, mega-rare.
@@ -362,8 +394,12 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
         w.write(f"\nshared\t{key}\n"); write_table(w, a, mm, t, "Drop table / " + heading)
     tables = 0
     assigned = set()  # an npc id listed on two pages keeps the first (alphabetical) page's table
+    for _, ids, block in kept:
+        w.write("\n" + "\n".join(block) + "\n"); assigned |= set(ids); tables += 1
     for title, text in sorted(pages.items()):
         if title in ("Gem drop table", "Rare drop table", "Drop table"): continue
+        if title in HAND_BUILT:
+            log.append((title, "", "hand-built: its block is copied from the existing output", "")); continue
         versions = infobox_versions(text)
         ids_here = {i for ids, _ in versions for i in ids} & spawned
         if not ids_here: continue
