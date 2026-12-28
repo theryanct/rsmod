@@ -154,7 +154,10 @@ class AnimationRoomTest {
     private fun GameTestScope.handIn(set: AnimatorSets.Set): Npc {
         givePieces(set)
         player.opLoc1(animator)
-        advanceUntil({ NpcOwners.ownedBy(player).isNotEmpty() }, timeoutTicks = 10) { "no armour came alive" }
+        advanceUntil({ NpcOwners.ownedBy(player).isNotEmpty() }, timeoutTicks = 10) {
+            "no armour came alive: player at ${player.coords}, held=${AnimatorSets.held(player)}, " +
+                "animator at ${animator.coords}, pieces=${set.pieces.map { held(player, it) }}"
+        }
         return NpcOwners.ownedBy(player).single()
     }
 
@@ -211,7 +214,7 @@ class AnimationRoomTest {
     private companion object {
         const val BRONZE = 1
 
-        /** Off the real map (empty, walkable zones), one per test. */
+        /** Off the real map (empty, walkable zones), one per test; CyclopsDoorTest's doors are at z 7040. */
         val SPOTS: List<CoordGrid> = (0 until 8).map { CoordGrid(6400 + it * 64, 6400) }
 
         @Suppress("UNCHECKED_CAST")
