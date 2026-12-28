@@ -86,7 +86,12 @@ constructor(
                 register(npcTypes, golem, THE_GOLEM, wants = { true }) { talkGolem(it) }
             }
             register(npcTypes, GolemNpcs.elissa, THE_GOLEM, wants = { state in 2 until 10 }) { talkElissa(it) }
-            register(npcTypes, GolemNpcs.curator, THE_GOLEM, wants = { notesRead() && state < PLACED && !retrieved() }) {
+            register(
+                npcTypes,
+                GolemNpcs.curator,
+                THE_GOLEM,
+                wants = { notesRead() && state < PLACED && (!retrieved() || lostStatuette()) },
+            ) {
                 talkCurator(it)
             }
         }
@@ -271,8 +276,20 @@ constructor(
     private suspend fun ProtectedAccess.talkCurator(npc: Npc) {
         // golem_b is 2 bits (cache: 0-3), so Quest Helper's questSideState 4 (Curator asked) can't be
         // stored: the Curator, pickpocket and case gates key off notes read (3).
+        if (lostStatuette()) {
+            runQuestSection(npc, dialogue, "Talking to Curator Haig after losing the statuette")
+            return
+        }
         runQuestSection(npc, dialogue, "Talking to Curator Haig in the Varrock Museum")
     }
+
+    /**
+     * Taken from the case but neither carried nor banked, and not yet in the alcove (that is
+     * [PLACED]). Wiki The Golem: "If you lose the statuette, you can use the display cabinet key on
+     * the empty display cabinet to receive a new one." rsmod-backlog#1316.
+     */
+    private fun ProtectedAccess.lostStatuette(): Boolean =
+        retrieved() && state == STATUETTE && invTotal(inv, GolemObjs.statuette) + invTotal(bank, GolemObjs.statuette) == 0
 
     /** Pickpocketing the curator during the quest gives the display cabinet key. */
     private inner class GolemClaims : OpInterceptors.NpcOp {
@@ -299,7 +316,7 @@ constructor(
 
     private suspend fun ProtectedAccess.openCase() {
         val asked = state == REPAIRED && side() >= SIDE_NOTES
-        if ((state != STATUETTE && !asked) || retrieved()) {
+        if ((state != STATUETTE && !asked) || (retrieved() && !lostStatuette())) {
             mes("There's nothing in this case you need.")
             return
         }

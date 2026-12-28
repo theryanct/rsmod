@@ -226,16 +226,16 @@ constructor(
     }
 
     private fun ProtectedAccess.season(spice: DaveSpice, dose: Int) {
-        val now = varbit(spice.dose)
-        if (now >= TARGET_MAX) {
-            mes("The stew already has as much of that spice as it can take.") // Authored (not Wiki).
-            return
-        }
         if (invTotal(inv, DaveObjs.spicy_stew) == 0) {
-            // One spicy stew at a time: its doses live in the quest's varbits.
+            // One spicy stew at a time: its doses live in the quest's varbits. Cleared before the limit is read,
+            // so a lost stew's doses don't count against a new one (rsmod-backlog#1274).
             clearStew()
             invDel(inv, DaveObjs.stew, 1)
             invAdd(inv, DaveObjs.spicy_stew, 1)
+        }
+        if (varbit(spice.dose) >= TARGET_MAX) {
+            mes("The stew already has as much of that spice as it can take.") // Authored (not Wiki).
+            return
         }
         setVarbit(spice.dose, varbit(spice.dose) + 1)
         invDel(inv, DaveObjs.spice(spice, dose), 1)
