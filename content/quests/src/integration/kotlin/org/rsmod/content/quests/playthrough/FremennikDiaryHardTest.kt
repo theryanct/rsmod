@@ -68,11 +68,12 @@ class FremennikDiaryHardTest {
         expectOnlyBit(21)
     }
 
-    /** Lunar book (a POH altar; Lunar Diplomacy isn't built). Wiki cost: 2 astral, 1 water, 1 law. */
+    /** Lunar book (set directly). Wiki cost: 2 astral, 1 water, 1 law. */
     @Test
     fun GameTestState.`29 teleport to waterbirth island`() = task(MagicUtilityScript::class) {
         setLevel("magic", 72)
         setVarbit("spellbook", 2)
+        setVarbit("lunar_quest_main", 190) // Lunar teleports need Lunar Diplomacy (unlock gates)
         give("astralrune", 2)
         give("waterrune", 1)
         give("lawrune", 1)
@@ -87,6 +88,7 @@ class FremennikDiaryHardTest {
     fun GameTestState.`29 tele group waterbirth counts too`() = task(MagicUtilityScript::class) {
         setLevel("magic", 73)
         setVarbit("spellbook", 2)
+        setVarbit("lunar_quest_main", 190) // Lunar teleports need Lunar Diplomacy (unlock gates)
         give("astralrune", 2)
         give("waterrune", 5)
         give("lawrune", 1)

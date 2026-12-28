@@ -2,10 +2,14 @@ package org.rsmod.content.skills.magic.teleports
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeldLabel
+import org.rsmod.api.spells.SpellQuestGates
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
@@ -96,21 +100,49 @@ public object TeletabQuestGate {
     public const val MM1_COMPLETE = 9
 
     /**
-     * Wiki (each tablet's page): the Ardougne, Watchtower and Ape Atoll tablets need Plague City,
-     * Watchtower and Monkey Madness I (Ryan 12-08: quest unlocks gated). Refused before the tablet
-     * is used up. Trollheim's tablet has no use gate (its creation is gated in PohRedirect).
+     * Wiki (each tablet's page): the Ardougne and Watchtower tablets need Plague City and Watchtower
+     * completed (Ryan 12-08: quest unlocks gated). Their own values, not the spells': the spells open
+     * a step later, once the quest's scroll is read.
+     *
+     * The Arceuus tablets ask the spell's own gate ([SpellQuestGates], one table with the spell and
+     * the portal nexus): West Ardougne "Completion of Biohazard is required to use this tablet.";
+     * Salve Graveyard, Fenkenstrain's Castle and Barrows need Priest in Peril; Ape Atoll Monkey
+     * Madness I (rsmod-backlog#1035). Not Harmony Island (held for Ryan, as its spell).
+     *
+     * Refused before the tablet is used up, behind [Feature.QuestGates]. Trollheim's tablet has no
+     * use gate (its creation is gated in PohRedirect).
      */
     public fun ProtectedAccess.tabletQuestLocked(tablet: ObjType): Boolean {
-        val (quest, done) =
+        if (!player.isFeatureOn(Feature.QuestGates)) return false
+        val quest =
             when (tablet.id) {
-                TeletabObjs.ardougne.id -> "Plague City" to (player.vars[TeletabQuestVarps.plague_city] >= PLAGUE_CITY_COMPLETE)
-                TeletabObjs.watchtower.id -> "Watchtower" to (player.vars[TeletabQuestVarps.watchtower] >= WATCHTOWER_COMPLETE)
-                TeletabObjs.ape_atoll.id -> "Monkey Madness I" to (player.vars[TeletabQuestVarps.monkey_madness] >= MM1_COMPLETE)
-                else -> return false
-            }
-        if (done) return false
-        mes("You need to complete $quest to use this tablet.") // Authored (not Wiki).
+                TeletabObjs.ardougne.id ->
+                    "Plague City".takeIf { player.vars[TeletabQuestVarps.plague_city] < PLAGUE_CITY_COMPLETE }
+                TeletabObjs.watchtower.id ->
+                    "Watchtower".takeIf { player.vars[TeletabQuestVarps.watchtower] < WATCHTOWER_COMPLETE }
+                else -> {
+                    val spell = arceuusSpells[tablet.id] ?: return false
+                    SpellQuestGates.missingQuest(player, spell)
+                }
+            } ?: return false
+        if (tablet.id == TeletabObjs.salve.id) {
+            // Wiki "Salve graveyard teleport (tablet)".
+            mes("You must have completed Priest in Peril and received Drezel's warning to cast this spell.")
+        } else {
+            mes("You need to complete $quest to use this tablet.") // Authored (not Wiki).
+        }
         return true
+    }
+
+    /** Arceuus tablet -> the spell whose gate it shares. */
+    private val arceuusSpells: Map<Int, Int> by lazy {
+        mapOf(
+            TeletabObjs.west_ardougne.id to objs.spell_westardougne_teleport.id,
+            TeletabObjs.salve.id to objs.spell_salvegrave_teleport.id,
+            TeletabObjs.fenk.id to objs.spell_fenkenstrainscastle_teleport.id,
+            TeletabObjs.barrows.id to objs.spell_barrows_teleport.id,
+            TeletabObjs.ape_atoll.id to objs.spell_arceuusapeatoll_teleport.id,
+        )
     }
 }
 
@@ -124,6 +156,10 @@ internal object TeletabObjs : ObjReferences() {
     val ardougne = find("poh_tablet_ardougneteleport")
     val watchtower = find("poh_tablet_watchtowerteleport")
     val ape_atoll = find("teletab_ape")
+    val west_ardougne = find("teletab_westardy")
+    val salve = find("teletab_salve")
+    val fenk = find("teletab_fenk")
+    val barrows = find("teletab_barrows")
 }
 
 public object TeletabQuestVarps : VarpReferences() {
