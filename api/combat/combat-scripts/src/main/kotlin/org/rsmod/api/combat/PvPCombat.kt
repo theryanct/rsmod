@@ -40,6 +40,7 @@ constructor(
     private val manager: PlayerAttackManager,
     private val ammunition: RangedAmmoManager,
     private val spellsReg: SpellAttackRegistry,
+    private val bolts: BoltEffects,
 ) {
     suspend fun attack(access: ProtectedAccess, target: Player, attack: CombatAttack.PlayerAttack) {
         when (attack) {
@@ -233,7 +234,13 @@ constructor(
             ammunition.useQuiverAmmo(player, quiverType, target.coords, dropDelay = serverDelay)
         }
 
-        val damage = manager.rollRangedDamage(player, target, attack)
+        // A crossbow's bolt from the quiver rolls its enchantment's effect (rsmod-backlog#1453).
+        val damage =
+            if (usingThrown) {
+                manager.rollRangedDamage(player, target, attack)
+            } else {
+                bolts.rollDamage(player, target, attack, quiverType, clientDelay)
+            }
 
         val hitAmmoObj = if (usingThrown) null else quiverType
         // Xp follows the queued hit, after protection prayers (see the melee note).

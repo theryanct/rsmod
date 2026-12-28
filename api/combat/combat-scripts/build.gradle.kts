@@ -15,6 +15,7 @@ dependencies {
     implementation(projects.api.combat.combatManager)
     implementation(projects.api.combat.combatWeapon)
     implementation(projects.api.config)
+    implementation(projects.api.diaries)
     implementation(projects.api.npc)
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
@@ -35,4 +36,6 @@ dependencies {
     implementation(projects.engine.game)
     implementation(projects.engine.map)
     implementation(projects.engine.plugin)
+    integrationImplementation(projects.api.combat.combatCommons)
+    integrationImplementation(projects.api.diaries)
 }

@@ -4,7 +4,7 @@ package org.rsmod.api.config.npc
  * The OSRS Wiki's per-form monster attributes (`npc_attributes.tsv`: Infobox Monster `attribute`),
  * keyed by npc internal name. A startup table instead of npc type params, so no cache type is
  * edited (the poison-immunity pattern). Readers OR it with the cache's own params (draconic,
- * kalphite, golem come from the cache; demon, undead, leafy, rat, shade, xerician only from here).
+ * kalphite, golem come from the cache; demon, undead, leafy, rat, shade, xerician, fiery only from here).
  */
 public object NpcAttributeTable {
     public const val DEMON: String = "demon"
@@ -15,6 +15,7 @@ public object NpcAttributeTable {
     public const val XERICIAN: String = "xerician"
     public const val DRAGON: String = "dragon"
     public const val KALPHITE: String = "kalphite"
+    public const val FIERY: String = "fiery"
 
     private val byName: Map<String, Set<String>> by lazy {
         val text =
