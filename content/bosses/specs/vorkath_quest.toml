@@ -22,6 +22,9 @@ main = "vorkath_quest"
 size = 7
 respawn_ticks = 1
 aggressive = false
+# Wiki "Vorkath" (Fight overview, the whole page, quest form included): "it can't use melee unless the player is
+# standing next to it, including diagonally across" (rsmod-backlog#1611, as #1240 for the listed Vorkath).
+melee_diagonal = true
 
 [stats.normal]
 hitpoints = 460
