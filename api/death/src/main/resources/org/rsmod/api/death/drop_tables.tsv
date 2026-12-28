@@ -11129,6 +11129,49 @@ main	391	35	35	1	765	63744	# mantaray
 sharedref	rdt	2550	63744
 tertiary	12936	1	1	0	1	3000	# jar_of_swamp
 
+# Hand-added 2026-12-28 (world, the four God Wars generals): the God Wars Dungeon-variant rare drop tables, row by row
+# from the Wiki page "God Wars Dungeon-variant rare drop table" (each 128/128). The drop tool doesn't read {{GWDRDT}}
+# yet (rsmod-backlog#1627). Each general reaches gwdrdt at 8/127 and gwdgem at 2/127 (Mod Ash, cited on the page: "2/127
+# to go to gems OR 8/127 to go to RDT, from where 20/128 goes to gems"); a ring of wealth doesn't change them.
+shared	gwdrdt
+main	987	1	1	0	21	128	# keyhalf2 (Loop half of key)
+main	985	1	1	0	20	128	# keyhalf1 (Tooth half of key)
+main	995	19500	20000	0	20	128	# coins
+sharedref	gwdgem	20	128	# the GWD gem drop table
+main	561	62	67	0	3	128	# naturerune
+main	563	40	45	0	2	128	# lawrune
+main	560	40	45	0	2	128	# deathrune
+main	886	145	150	0	2	128	# steel_arrow
+main	892	38	43	0	2	128	# rune_arrow
+main	829	15	20	0	2	128	# adamant_javelin
+main	1319	1	1	0	3	128	# rune_2h_sword
+main	1373	1	1	0	3	128	# rune_battleaxe
+main	1185	1	1	0	2	128	# rune_sq_shield
+main	1201	1	1	0	1	128	# rune_kiteshield
+main	1149	1	1	0	1	128	# dragon_med_helm
+main	1289	1	1	0	5	128	# rune_sword (Rune shortsword)
+main	1615	1	1	0	2	128	# dragonstone
+main	442	100	100	1	2	128	# silver_ore
+sharedref	gwdmegarare	15	128	# the GWD mega-rare drop table
+
+shared	gwdgem
+main	995	19500	20000	0	63	128	# coins
+main	1623	1	1	0	32	128	# uncut_sapphire
+main	1621	1	1	0	16	128	# uncut_emerald
+main	1619	1	1	0	8	128	# uncut_ruby
+main	1452	1	1	0	3	128	# chaos_talisman
+main	1617	1	1	0	2	128	# uncut_diamond
+main	830	5	5	0	1	128	# rune_javelin
+main	987	1	1	0	1	128	# keyhalf2 (Loop half of key)
+main	985	1	1	0	1	128	# keyhalf1 (Tooth half of key)
+sharedref	gwdmegarare	1	128	# the GWD mega-rare drop table
+
+shared	gwdmegarare
+main	995	19500	20000	0	113	128	# coins
+main	1247	1	1	0	8	128	# rune_spear
+main	2366	1	1	0	4	128	# dragonshield_a (Shield left half)
+main	1249	1	1	0	3	128	# dragon_spear
+
 # Bosses (God Wars, General Graardor and his sergeants): the same tool on their four cached Wiki pages (2026-12-06/08);
 # pages.json and the command in game-work/drops-gwd-graardor-20261228/RECIPE.md.
 
@@ -11146,7 +11189,9 @@ main	1303	1	1	0	8	127	# rune_longsword
 main	1319	1	1	0	8	127	# rune_2h_sword
 main	1127	1	1	0	8	127	# rune_platebody
 main	1275	1	1	0	6	127	# rune_pickaxe
-main	995	19500	20000	0	317	1270	# coins
+main	995	19500	20000	0	28	127	# coins (the page's 31.7/127 less the 3.7/127 its rare tables pay in coins: "including GDT and RDT")
+sharedref	gwdrdt	8	127	# the GWD rare drop table (rsmod-backlog#1627)
+sharedref	gwdgem	2	127	# the GWD gem drop table
 main	3051	3	3	1	8	127	# unidentified_snapdragon
 main	5300	1	1	0	8	127	# snapdragon_seed
 main	3024	3	3	0	8	127	# 4dose2restore
@@ -11252,7 +11297,9 @@ main	145	3	3	0	8	127	# 3dose2attack
 with	157	3	3	0	# 3dose2strength
 main	3026	3	3	0	8	127	# 3dose2restore
 with	189	3	3	0	# 3dosepotionofzamorak
-main	995	19500	20000	0	367	1270	# coins
+main	995	19500	20000	0	33	127	# coins (the page's 36.7/127 less the 3.7/127 its rare tables pay in coins: "including GDT and RDT")
+sharedref	gwdrdt	8	127	# the GWD rare drop table (rsmod-backlog#1627)
+sharedref	gwdgem	2	127	# the GWD gem drop table
 main	2485	10	10	1	8	127	# unidentified_lantadyme
 main	5302	3	3	0	8	127	# lantadyme_seed
 main	560	120	125	0	8	127	# deathrune
@@ -11342,7 +11389,9 @@ main	6687	3	3	0	6	127	# 3dosepotionofsaradomin
 with	3024	3	3	0	# 4dose2restore
 main	163	3	3	0	8	127	# 3dose2defense
 with	3042	3	3	0	# 3dose1magic
-main	995	19500	20000	0	156	635	# coins
+main	995	19500	20000	0	55	254	# coins (the page's 31.2/127 less the 3.7/127 its rare tables pay in coins: "including GDT and RDT")
+sharedref	gwdrdt	8	127	# the GWD rare drop table (rsmod-backlog#1627)
+sharedref	gwdgem	2	127	# the GWD gem drop table
 main	1601	6	6	1	8	127	# diamond
 main	563	95	100	0	8	127	# lawrune
 main	207	5	5	1	8	127	# unidentified_ranarr
@@ -11388,7 +11437,9 @@ main	558	586	601	0	8	127	# mindrune
 main	892	100	105	0	8	127	# rune_arrow
 main	9144	20	25	0	8	127	# xbows_crossbow_bolts_runite
 main	9244	5	10	0	8	127	# xbows_crossbow_bolts_runite_tipped_dragonstone_enchanted
-main	995	19500	20000	0	437	1270	# coins
+main	995	19500	20000	0	40	127	# coins (the page's 43.7/127 less the 3.7/127 its rare tables pay in coins: "including GDT and RDT")
+sharedref	gwdrdt	8	127	# the GWD rare drop table (rsmod-backlog#1627)
+sharedref	gwdgem	2	127	# the GWD gem drop table
 main	169	3	3	0	8	127	# 3doserangerspotion
 with	163	3	3	0	# 3dose2defense
 main	217	8	13	1	8	127	# unidentified_dwarf_weed
