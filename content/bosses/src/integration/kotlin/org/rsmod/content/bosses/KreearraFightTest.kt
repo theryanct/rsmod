@@ -24,6 +24,7 @@ import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -68,7 +69,30 @@ import org.rsmod.routefinder.flag.CollisionFlag
 class KreearraFightTest {
     class Deps
     @Inject
-    constructor(val index: AreaIndex, val npcRepo: NpcRepository, val attacks: BossSpecAttacks, val collision: CollisionFlagMap)
+    constructor(
+        val index: AreaIndex,
+        val npcRepo: NpcRepository,
+        val attacks: BossSpecAttacks,
+        val collision: CollisionFlagMap,
+        val objRepo: ObjRepository,
+    )
+
+    /**
+     * Three players with halberds (the only melee that reaches him, Wiki) kill him three times: his always-drop each time
+     * (Wiki "Kree'arra" drops: Big bones, "Always"), and he is back on his pin after his respawn (infobox 150).
+     */
+    @Test
+    fun GameTestState.`three players kill him three times, and each time he drops big bones and comes back`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = chamber(deps, world = true)
+            val others = listOf(EAST_OPEN, NORTH_OPEN).map { at -> registerPlayer(at).also { ready(it, at) } }
+            val fighters = listOf(player) + others
+            for (p in fighters) p.worn[Wearpos.RightHand.slot] = InvObj(objTypes.values.first { it.internalName == "dragon_halberd" })
+            advance(ticks = CLOCK_WARMUP)
+            repeat(KILLS) { kill ->
+                println("KREEARRA-" + with(GodWarsKills) { killOnce(deps.objRepo, boss, fighters, kill + 1, SPAWN, ROOM_X, ROOM_Z, "big_bones", RESPAWN) })
+            }
+        }
 
     /**
      * Each tornado once, from the same start: everyone in the chamber is hit, the player outside the door is not, and
@@ -327,6 +351,9 @@ class KreearraFightTest {
         const val CLOCK_WARMUP = 10
         /** Ticks per phase: many of his 3-tick attacks, and his walk up to her (well within). */
         const val PHASE_TICKS = 40
+        const val KILLS = 3
+        /** Wiki infobox "respawn = 150", from his death's end (spec respawn_ticks). */
+        const val RESPAWN = 150
         /** His tornadoes land 2 ticks after the throw (spec delay, authored): past them before the next phase counts. */
         const val LANDING = 4
 

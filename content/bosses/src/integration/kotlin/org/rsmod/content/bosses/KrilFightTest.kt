@@ -26,6 +26,7 @@ import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -60,7 +61,20 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class KrilFightTest {
-    class Deps @Inject constructor(val index: AreaIndex, val npcRepo: NpcRepository)
+    class Deps @Inject constructor(val index: AreaIndex, val npcRepo: NpcRepository, val objRepo: ObjRepository)
+
+    @Test
+    fun GameTestState.`three players kill him three times, and each time he drops infernal ashes and comes back`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(deps)
+            val others = SIDES.drop(1).map { at -> registerPlayer(at).also { ready(it, at) } }
+            val fighters = listOf(player) + others
+            advance(ticks = CLOCK_WARMUP)
+            // Wiki "K'ril Tsutsaroth" drops: Infernal ashes, "Always"; infobox respawn 150.
+            repeat(KILLS) { kill ->
+                println("KRIL-" + with(GodWarsKills) { killOnce(deps.objRepo, boss, fighters, kill + 1, SPAWN, ROOM_X, ROOM_Z, "infernal_ashes", RESPAWN) })
+            }
+        }
 
     @Test
     fun GameTestState.`against Protect from Melee one attack in about thirteen is his smash, through the prayer`() =
@@ -116,20 +130,24 @@ class KrilFightTest {
         val zones = HashSet<ZoneKey>()
         for (x in ROOM_X step 8) for (z in ROOM_Z step 8) zones += ZoneKey.from(CoordGrid(x, z, SPAWN.level))
         for (zone in zones) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
-        player.placeAt(BESIDE)
-        player.setBossDifficulty(BossDifficulty.Normal)
-        player.setBossAutoPrayer(false)
-        for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.hitpoints, stats.prayer)) {
-            player.setBaseLevel(stat, PLAYER_HP)
-            player.setCurrentLevel(stat, PLAYER_HP)
-        }
-        player.worn[Wearpos.RightHand.slot] = InvObj(objTypes.values.first { it.internalName == "abyssal_whip" })
+        ready(player, BESIDE)
         // Past the fresh clock's 8 ticks in which a player counts as in combat (as the other boss fight tests wait).
         advance(ticks = CLOCK_WARMUP)
         val boss = Npc(npcTypes.values.first { it.internalName == KRIL }, SPAWN)
         deps.npcRepo.add(boss, Int.MAX_VALUE)
         advance(ticks = 1)
         return boss
+    }
+
+    private fun GameTestScope.ready(p: Player, at: CoordGrid) {
+        p.placeAt(at)
+        p.setBossDifficulty(BossDifficulty.Normal)
+        p.setBossAutoPrayer(false)
+        for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.hitpoints, stats.prayer)) {
+            p.setBaseLevel(stat, PLAYER_HP)
+            p.setCurrentLevel(stat, PLAYER_HP)
+        }
+        p.worn[Wearpos.RightHand.slot] = InvObj(objTypes.values.first { it.internalName == "abyssal_whip" })
     }
 
     /** His attacks at [who]: each is one hit queued; the smash and the magic are his specials (`smash`, `shock_wave`). */
@@ -195,6 +213,11 @@ class KrilFightTest {
         val SPAWN = CoordGrid(2925, 5322, 2)
         /** West of him (he is 5 by 5), in his chamber (x 2918-2936, z 5318-5331). */
         val BESIDE = CoordGrid(2924, 5324, 2)
+        /** Beside him: west ([BESIDE]), east and south, in his chamber. */
+        val SIDES = listOf(BESIDE, CoordGrid(2930, 5324, 2), CoordGrid(2927, 5321, 2))
+        const val KILLS = 3
+        /** Wiki infobox "respawn = 150", from his death's end (spec respawn_ticks). */
+        const val RESPAWN = 150
         val ROOM_X = 2918..2936
         val ROOM_Z = 5318..5331
 

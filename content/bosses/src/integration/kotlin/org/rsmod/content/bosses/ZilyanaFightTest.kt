@@ -143,7 +143,6 @@ class ZilyanaFightTest {
         }
         check(boss.hitpoints <= 0) { "kill $kill: the fight ended with her alive (${boss.hitpoints})" }
         advanceUntil({ !boss.isVisible }, timeoutTicks = DEATH_TICKS) { "kill $kill: her death didn't end" }
-        if (bones(deps) <= before) println(with(GodWarsDropProbe) { report(deps.objRepo, boss, SPAWN) })
         check(bones(deps) > before) { "kill $kill: no new bones in her chamber (${bones(deps)}, $before before)" }
         var gone = 0
         while (!boss.isVisible) {
@@ -156,9 +155,13 @@ class ZilyanaFightTest {
         println("ZILYANA-KILL $kill: $ticks ticks, back after $gone ticks")
     }
 
-    /** Bones on the floor of her chamber. */
+    /** Bones on the floor of her chamber, noted or not. */
     private fun GameTestScope.bones(deps: Deps): Int =
-        ROOM_X.sumOf { x -> ROOM_Z.count { z -> deps.objRepo.findAll(CoordGrid(x, z, SPAWN.level)).any { objTypes[it].internalName == "bones" } } }
+        // Test players have "Noted combat drops" on (PlayerFeatures.NotedDrops, default on), so NpcDeath places the
+        // noted form (focused 52386206269: cert_bones on his tile).
+        ROOM_X.sumOf { x ->
+            ROOM_Z.count { z -> deps.objRepo.findAll(CoordGrid(x, z, SPAWN.level)).any { objTypes[it].internalName in BONES } }
+        }
 
     private fun GameTestScope.setUp(deps: Deps): Npc {
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
@@ -225,6 +228,7 @@ class ZilyanaFightTest {
 
     private companion object {
         const val ZILYANA = "godwars_saradomin_avatar"
+        val BONES = setOf("bones", "cert_bones")
         const val ATTACKS = 200
         const val KILLS = 5
         /** Her attack speed (Wiki infobox 2). */
@@ -268,7 +272,6 @@ class ZilyanaFightTest {
                 BossToolkitScript::class,
                 BossSpecEngineScript::class,
                 BossArenaScript::class,
-                GodWarsDropProbe::class,
             )
     }
 }

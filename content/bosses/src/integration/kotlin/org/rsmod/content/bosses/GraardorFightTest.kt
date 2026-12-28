@@ -98,7 +98,6 @@ class GraardorFightTest {
         check(boss.hitpoints <= 0) { "kill $kill: the fight ended with him alive (${boss.hitpoints})" }
         // A world npc's death hides him until his respawn (NpcRepository.despawn); he keeps his slot.
         advanceUntil({ !boss.isVisible }, timeoutTicks = DEATH_TICKS) { "kill $kill: his death didn't end" }
-        if (bones(deps) <= before) println(with(GodWarsDropProbe) { report(deps.objRepo, boss, SPAWN) })
         check(bones(deps) > before) { "kill $kill: no new big bones in his room (${bones(deps)}, $before before)" }
         var gone = 0
         while (!boss.isVisible) {
@@ -110,9 +109,13 @@ class GraardorFightTest {
         println("GRAARDOR-KILL $kill: $ticks ticks, back after $gone ticks")
     }
 
-    /** Big bones on the floor of his chamber. */
+    /** Big bones on the floor of his chamber, noted or not. */
     private fun GameTestScope.bones(deps: Deps): Int =
-        ROOM_X.sumOf { x -> ROOM_Z.count { z -> deps.objRepo.findAll(CoordGrid(x, z, SPAWN.level)).any { objTypes[it].internalName == "big_bones" } } }
+        // Test players have "Noted combat drops" on (PlayerFeatures.NotedDrops, default on), so NpcDeath places the
+        // noted form (focused 52386206269: cert_big_bones on his tile).
+        ROOM_X.sumOf { x ->
+            ROOM_Z.count { z -> deps.objRepo.findAll(CoordGrid(x, z, SPAWN.level)).any { objTypes[it].internalName in BIG_BONES } }
+        }
 
     private fun boss(deps: Deps): Npc? = deps.npcs.firstOrNull { it.type.internalName == GRAARDOR && it.isVisible }
 
@@ -172,6 +175,7 @@ class GraardorFightTest {
 
     private companion object {
         const val GRAARDOR = "godwars_bandos_avatar"
+        val BIG_BONES = setOf("big_bones", "cert_big_bones")
         const val KILLS = 20
         /** Wiki infobox "respawn = 150", from his death's end (spec respawn_ticks). */
         const val RESPAWN = 150
@@ -210,7 +214,6 @@ class GraardorFightTest {
                 BossToolkitScript::class,
                 BossSpecEngineScript::class,
                 BossArenaScript::class,
-                GodWarsDropProbe::class,
             )
     }
 }
