@@ -112,6 +112,46 @@ class BullFightTest {
         }
     }
 
+    /**
+     * rsmod-backlog#1353: his melee's "cannot kill" is worked out when his hit is queued. Another hit that lands in the same
+     * tick (here 1 from nobody, at 2 hitpoints) must still leave the player alive. His specials can kill, so the player is
+     * at 99 from each warning until it has landed.
+     */
+    @Test
+    fun GameTestState.`his melee doesn't kill with another hit landing in the same tick`() = field {
+        server("at 2 hitpoints, hit for 1 each tick") { player ->
+            var tried = 0
+            var held = 0
+            var specials = hits.specials.size
+            for (i in 1..2_000) {
+                if (tried >= 10) break
+                player.statMap.setCurrentLevel(stats.defence, 1)
+                val before = hits.all.size
+                if (held > 0) {
+                    held--
+                    player.hitpointsTo(99)
+                    scope.advance()
+                    // A swing at 99 is capped at 98: it must land here, not at 2 hitpoints.
+                    if (hits.all.drop(before).any { it.type == HitType.Melee && it.damage > 0 }) held = maxOf(held, 1)
+                    continue
+                }
+                player.hitpointsTo(2)
+                player.queueHit(delay = 1, type = HitType.Typeless, damage = 1)
+                scope.advance()
+                if (hits.specials.size != specials) {
+                    specials = hits.specials.size
+                    held = LANDED + 1
+                }
+                val melee = hits.all.drop(before).filter { it.type == HitType.Melee && it.damage > 0 }
+                // The 1 alone leaves 1; only his melee landing with it can take the last.
+                assertTrue(player.hitpoints > 0, "at 2 hitpoints with 1 more each tick, his melee ${melee.map { it.damage }} this tick: dead")
+                if (melee.isNotEmpty()) tried++
+            }
+            assertTrue(tried >= 10, "$tried of his hits landed with another")
+            player.hitpointsTo(99)
+        }
+    }
+
     @Test
     fun GameTestState.`unhurt, he stays for as long as he attacks, and goes once left alone`() = field {
         server("his time runs out") { player ->
