@@ -80,6 +80,7 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(QueenOfThieves::class.java, "queen_of_thieves") }
     private val shaunaTalk by lazy { QuestDialogue.load(QueenOfThieves::class.java, "lady_shauna_piscarilius") }
+    private val pageTalk by lazy { QuestDialogue.load(QueenOfThieves::class.java, "the_fishers_flute") }
 
     private val speakers by lazy {
         mapOf(
@@ -121,6 +122,8 @@ constructor(
         onLocOpLabel(locTypes, QotLocs.tent_door, "Go-through") { tentDoor(it) }
         onLocOpLabel(locTypes, QotLocs.chest, "Picklock") { picklock() }
         onHeldOpLabel(objTypes, QotObjs.letter, "Read") { startDialogue { mesbox(LETTER_TEXT) } }
+        // Transcript:The Fisher's Flute, as Depths of Despair's page.
+        onHeldOpLabel(objTypes, QotObjs.page, "Inspect") { runQuestSection(null, pageTalk, "Inspecting") }
         onPlayerLogin { syncQueen(player) }
     }
 
