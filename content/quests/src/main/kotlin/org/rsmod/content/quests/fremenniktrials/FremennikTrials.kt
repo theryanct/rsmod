@@ -148,7 +148,9 @@ constructor(
         with(peer) { bind() }
         with(thorvald) { bind() }
         // Koschei's four forms (specs koschei_1-4): FtThorvald spawns each for 1000 ticks, and he goes when they are up.
-        for (form in 1..4) fights.get().start(this, "koschei_$form", leaves = true)
+        for (key in listOf("koschei_1", "koschei_2", "koschei_3", "koschei_4")) {
+            fights.get().start(this, key, leaves = true)
+        }
 
         // Rewards: the Rellekka sailor's passage to Miscellania (and back) once you are Fremennik.
         onNpcOpLabel(npcTypes, FtNpcs.sailor, "Miscellania") { sail(MISCELLANIA_DOCK) }
