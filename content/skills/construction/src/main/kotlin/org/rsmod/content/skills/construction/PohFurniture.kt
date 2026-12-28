@@ -24,7 +24,6 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.spells.MagicSpellRegistry
-import org.rsmod.api.spells.SpellQuestGates
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -283,34 +282,20 @@ constructor(
             )
         }
         val input = pauseButton()
-        val (teleport, dest) =
+        val dest =
             when {
                 input.isComponentType(PohNexusComponents.rows1) ||
                     input.isComponentType(PohNexusComponents.key_listeners) ->
-                    listed.getOrNull(input.subcomponent)?.first?.let { it to it.dest }
+                    listed.getOrNull(input.subcomponent)?.first?.dest
                 input.isComponentType(PohNexusComponents.rows2) ||
                     input.isComponentType(PohNexusComponents.extra_key_listeners) ->
-                    withAlt.getOrNull(input.subcomponent)?.let { (t, entry) ->
-                        entry.altKey?.let { NEXUS_ALT_DESTS[it] }?.let { t to it }
+                    withAlt.getOrNull(input.subcomponent)?.second?.altKey?.let {
+                        NEXUS_ALT_DESTS[it]
                     }
                 else -> null
             } ?: return
         ifClose()
-        // rsmod-backlog#1035: a teleport added before its quest gate existed stays in its slot and
-        // costs nothing; it is refused until the quest is done.
-        if (nexusQuestLocked(teleport)) return
         telejump(dest)
-    }
-
-    /**
-     * Wiki "Portal nexus": "Directing a portal requires the same Magic level and quest requirements
-     * (if any) as casting the teleport spell." The spell's own gate ([SpellQuestGates]), so the
-     * nexus, the spell and its tablet can't drift apart.
-     */
-    private fun ProtectedAccess.nexusQuestLocked(teleport: NexusTeleport): Boolean {
-        val quest = SpellQuestGates.missingQuest(player, teleport.obj) ?: return false
-        mes("You need to complete $quest to use that teleport.") // Authored (not Wiki).
-        return true
     }
 
     private suspend fun ProtectedAccess.nexusConfigure(slots: Int) {
@@ -362,8 +347,6 @@ constructor(
             mes("You need a Magic level of ${spell.levelReq} to add that teleport.") // Authored.
             return
         }
-        // Before anything is paid (rsmod-backlog#1035): the same quest as casting the spell.
-        if (nexusQuestLocked(teleport)) return
         // Wiki: 1,000 times the spell's runes; no staves, combination runes or rune pouch.
         val cost = spell.objReqs.map { it.obj to it.count * NEXUS_CASTS }
         // Ryan 2026-12-06: noted items count too (1,000 bananas for Ape Atoll).

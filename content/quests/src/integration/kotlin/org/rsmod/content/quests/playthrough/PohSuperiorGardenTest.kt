@@ -381,9 +381,6 @@ class PohSuperiorGardenTest {
             val p = scope.player
             p.vars.backing[PlaythroughNames.varp("poh_nexus_destinations")] = RYAN_NEXUS_1
             p.vars.backing[PlaythroughNames.varp("poh_nexus_destinations_2")] = RYAN_NEXUS_2
-            // Wiki "Portal nexus": the same quest as the spell (Recipe for Disaster, King Awowogei freed).
-            val awowogei = deps.varbits.getValue(PlaythroughNames.varbit("hundred_ilm_quest"))
-            VarPlayerIntMapSetter.set(p, awowogei, 50)
             give(
                 listOf(
                     "lawrune" to 2000,
