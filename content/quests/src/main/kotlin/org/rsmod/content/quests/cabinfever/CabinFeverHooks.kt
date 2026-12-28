@@ -1,8 +1,6 @@
 package org.rsmod.content.quests.cabinfever
 
 // HOOK-owned npcs: fever_harmless_port_ship_teach (Talk-to + Travel: the lift after the quest)
-// HOOK-owned npcs: fever_pirate_island_01 to _10, fever_pirate_millitia_01 to _10 (Talk-to: the
-// Mos Le'Harmless pirates, FeverNpcs.harmless_pirates)
 // HOOK-owned locs (one op handler per id; the spec binds none of these):
 //   fever_gangplank, fever_gangplank_exit            boarding / leaving the Adventurous in Port
 // Phasmatys
@@ -121,12 +119,6 @@ constructor(
         // Teach; the port ship's multinpc shows this form from 140, the Mos ship spawns it).
         onNpcOpLabel(npcTypes, FeverNpcs.harmless_port_ship_teach, "Talk-to") { talkLift(it) }
         onNpcOpLabel(npcTypes, FeverNpcs.harmless_port_ship_teach, "Travel") { travel() }
-        // Transcript:Pirate (Mos Le'Harmless): pirate slang without the book in the inventory
-        // (Book o' Piracy), else one of the 20 chats at random (the Wiki doesn't say which
-        // pirate says which).
-        for (pirate in FeverNpcs.harmless_pirates) {
-            onNpcOpLabel(npcTypes, pirate, "Talk-to") { talkHarmlessPirate(it) }
-        }
 
         onOpLoc1(FeverLocs.gangplank) { board() }
         onOpLoc1(FeverLocs.gangplank_exit) {
@@ -745,16 +737,6 @@ constructor(
         if (go) travel()
     }
 
-    private suspend fun ProtectedAccess.talkHarmlessPirate(npc: Npc) {
-        val section =
-            if (invTotal(inv, FeverObjs.piracy_book) > 0) {
-                "Talking to a pirate on Mos Le'Harmless with the Book o' Piracy"
-            } else {
-                "Talking to a pirate on Mos Le'Harmless without the Book o' Piracy"
-            }
-        runQuestSection(npc, dialogue, section)
-    }
-
     private fun ProtectedAccess.ownsBook(): Boolean =
         invTotal(inv, FeverObjs.piracy_book) > 0 ||
             invTotal(worn, FeverObjs.piracy_book) > 0 ||
@@ -877,30 +859,6 @@ internal object FeverNpcs : NpcReferences() {
             find("fever_pirate_enemy_06"),
             find("fever_pirate_enemy_07"),
             find("fever_pirate_enemy_08"),
-        )
-    /** The 20 versions of Pirate (Mos Le'Harmless), ids 4023-4042 (Wiki infobox). */
-    val harmless_pirates =
-        listOf(
-            find("fever_pirate_island_01"),
-            find("fever_pirate_island_02"),
-            find("fever_pirate_island_03"),
-            find("fever_pirate_island_04"),
-            find("fever_pirate_island_05"),
-            find("fever_pirate_island_06"),
-            find("fever_pirate_island_07"),
-            find("fever_pirate_island_08"),
-            find("fever_pirate_island_09"),
-            find("fever_pirate_island_10"),
-            find("fever_pirate_millitia_01"),
-            find("fever_pirate_millitia_02"),
-            find("fever_pirate_millitia_03"),
-            find("fever_pirate_millitia_04"),
-            find("fever_pirate_millitia_05"),
-            find("fever_pirate_millitia_06"),
-            find("fever_pirate_millitia_07"),
-            find("fever_pirate_millitia_08"),
-            find("fever_pirate_millitia_09"),
-            find("fever_pirate_millitia_10"),
         )
 }
 
