@@ -127,6 +127,8 @@ public object BossAttackRules {
         val accuracy: Boolean = false,
         /** `against_magic_defence`: a ranged hit's accuracy rolls against the player's magic defence (magical ranged). */
         val againstMagicDefence: Boolean = false,
+        /** `against_ranged_defence`: a magic hit's accuracy rolls against the player's ranged defence (ranged magic). */
+        val againstRangedDefence: Boolean = false,
         val throughPrayer: Boolean = false,
         /** `prayer_blocks`: the share the protection prayer takes away; null = all of it. */
         val prayerBlocks: Int? = null,
@@ -340,6 +342,7 @@ public object BossAttackRules {
                 alwaysMax = hit["always_max"] == true,
                 accuracy = hit["accuracy"] == true,
                 againstMagicDefence = hit["against_magic_defence"] == true,
+                againstRangedDefence = hit["against_ranged_defence"] == true,
                 throughPrayer = hit["through_prayer"] == true,
                 prayerBlocks = (hit["prayer_blocks"] as? Number)?.toInt(),
                 prayerAtLanding = hit["prayer_at_landing"] == true,
@@ -457,6 +460,7 @@ public object BossAttackRules {
         }
         for (attack in spec.attacks.filter { it.meleeReach != null }) problems += meleeReachProblems(spec, attack)
         problems += prayerProblems(spec)
+        problems += targetedProblems(spec)
         problems += formProblems(spec)
         problems += lastBlowProblems(spec)
         problems += givesUpProblems(spec)
@@ -474,6 +478,26 @@ public object BossAttackRules {
             if (!spec.questBoss) problems += "sight needs a quest_boss: the boss engine doesn't read it"
             if (!spec.npc.aggressive) problems += "sight needs aggressive = true"
             if (tiles < 1) problems += "sight is a number of tiles from 1"
+        }
+        return problems
+    }
+
+    /**
+     * `when_targeted`: a listed boss in an arena (who targets him is read among its players), and an attack for both
+     * cases: targeted, and not (else he would stand idle). Not with `when_prayer`/`unless_prayer` on the same attack.
+     */
+    private fun targetedProblems(spec: BossSpec): List<String> {
+        val with = spec.attacks.filter { it.whenTargeted != null }
+        if (with.isEmpty()) return emptyList()
+        val problems = ArrayList<String>()
+        if (spec.questBoss || spec.arena.southWest == null) problems += "when_targeted needs an [arena] area (not a quest_boss)"
+        for (targeted in listOf(true, false)) {
+            if (spec.attacks.none { it.whenTargeted == null || it.whenTargeted == targeted }) {
+                problems += "no attack while he is ${if (targeted) "" else "not "}targeted"
+            }
+        }
+        for (a in with.filter { it.whenPrayer != null || it.unlessPrayer != null }) {
+            problems += "attack ${a.name}: when_targeted goes without when_prayer and unless_prayer"
         }
         return problems
     }
@@ -1022,9 +1046,15 @@ public object BossAttackRules {
      * fight is the quest's), and not with `heal_by_damage` (he would heal by every player's hit).
      */
     private fun everyoneProblems(spec: BossSpec): List<String> {
-        val with = spec.specials.filter { s -> s.effects.any { it.effect == "hits" && EVERYONE_IN_ARENA in it.params } }
+        val with = spec.specials.filter { s -> s.effects.any { it.effect in EVERYONE_EFFECTS && EVERYONE_IN_ARENA in it.params } }
         if (with.isEmpty()) return emptyList()
         val problems = ArrayList<String>()
+        // A room-wide knockback runs where the room-wide hits do: an `immediate` special's, on the attack's tick.
+        for (s in with) {
+            val kb = s.effects.filter { it.effect == "knockback" && EVERYONE_IN_ARENA in it.params }
+            if (kb.any { it.params[EVERYONE_IN_ARENA] != true }) problems += "special ${s.name}: $EVERYONE_IN_ARENA is true, or left out"
+            if (kb.isNotEmpty() && !s.immediate) problems += "special ${s.name}: a knockback with $EVERYONE_IN_ARENA needs immediate = true"
+        }
         if (spec.questBoss || spec.arena.southWest == null) problems += "$EVERYONE_IN_ARENA needs an [arena] area (not a quest_boss)"
         for (s in with) if (s.effects.any { it.effect == HEAL_BY_DAMAGE }) problems += "special ${s.name}: $EVERYONE_IN_ARENA can't go with heal_by_damage"
         return problems
@@ -1062,6 +1092,14 @@ public object BossAttackRules {
             }
             if (hit["against_magic_defence"] == true && (hit["accuracy"] != true || hitType(style) != HitType.Ranged)) {
                 problems += "against_magic_defence is for a ranged hit with accuracy"
+            }
+            // The Wiki's "Ranged magic" (Kree'arra; Mod Ash: "Kree's magic attack rolls its MAGIC accuracy against your
+            // RANGED defence").
+            if ("against_ranged_defence" in hit && hit["against_ranged_defence"] !is Boolean) {
+                problems += "a hit's against_ranged_defence is true or false"
+            }
+            if (hit["against_ranged_defence"] == true && (hit["accuracy"] != true || hitType(style) != HitType.Magic)) {
+                problems += "against_ranged_defence is for a magic hit with accuracy"
             }
             if ("through_prayer" in hit && hit["through_prayer"] !is Boolean) problems += "a hit's through_prayer is true or false"
             val blocks = hit["prayer_blocks"]
@@ -1140,13 +1178,14 @@ public object BossAttackRules {
     private const val SPEC_ATTACKS: String = "spec_attacks"
     /** A special's `hits` param: the same hits for each player in his arena. */
     internal const val EVERYONE_IN_ARENA: String = "everyone_in_arena"
+    private val EVERYONE_EFFECTS = setOf("hits", "knockback")
 
     /** Keys that only go with [EVERY_ATTACKS]. */
     internal val EVERY_ATTACKS_ONLY: Set<String> = setOf(AT, HP_BELOW, PRIORITY, SKIP_PERCENT)
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message", "against", "lands_if", "prayers_off", "min_hit", "current_hp_percent")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "against_magic_defence", "against_ranged_defence", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message", "against", "lands_if", "prayers_off", "min_hit", "current_hp_percent")
     /** `against`'s names: the player's melee defences. */
     internal val MELEE_KINDS: List<String> = listOf("stab", "slash", "crush")
 
@@ -1165,7 +1204,7 @@ public object BossAttackRules {
             "special_energy_drain" to setOf("percent", "message"),
             "appear_beside" to setOf("goes_after", "goes_say"),
             "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "stun", "message"),
-            "knockback" to setOf("tiles", "stun_ticks", "anim", "message", "unless_prayer"),
+            "knockback" to setOf("tiles", "stun_ticks", "anim", "message", "unless_prayer", EVERYONE_IN_ARENA),
             "dash_strikes" to setOf("count_by_hp", "first_ticks", "land_ticks", "max_hit", "anim", "warn_spotanim", "strike_spotanim"),
             "sweeping_hazards" to
                 setOf("npc", "size", "paths", "steps", "windup_ticks", "windup_anim", "anim", "count_by_hp", "extra_percent", "extra_above", "extra_below", "max_hit", "prayer_blocks", "bleed", "min_hit", "style", "hit_once"),

@@ -214,6 +214,12 @@ public data class SpecAttack(
     val whenPrayer: String? = null,
     /** The same names: never used against a player who prays against that. */
     val unlessPrayer: String? = null,
+    /**
+     * `when_targeted`: true = only while a player in his arena targets him (attacks him, or walks up to), false =
+     * only while none does (Kree'arra: "Should Kree'arra not be targeted, he will go up to his target and swipe his
+     * talons at them"); null = either way.
+     */
+    val whenTargeted: Boolean? = null,
     /** A melee attack that also hits from this many tiles away, diagonals included; null = next to the player only. */
     val meleeReach: Int? = null,
     /** `prayer_blocks` (see SCHEMA.md): the share the protection prayer takes away; null = all of it. */
@@ -581,6 +587,8 @@ public object BossSpecLoader {
                             it["impact_height"]?.let { v -> (v as? Number)?.toInt() ?: throw BossSpecException("attack ${it["name"]}: impact_height is a number: $v") },
                         whenPrayer = it["when_prayer"] as? String,
                         unlessPrayer = it["unless_prayer"] as? String,
+                        whenTargeted =
+                            it["when_targeted"]?.let { v -> v as? Boolean ?: throw BossSpecException("attack ${it["name"]}: when_targeted is true or false: $v") },
                         meleeReach = (it["melee_reach"] as? Number)?.toInt(),
                         prayerBlocks = (it["prayer_blocks"] as? Number)?.toInt(),
                     )
