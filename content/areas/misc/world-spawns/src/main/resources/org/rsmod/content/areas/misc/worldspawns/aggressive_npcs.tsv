@@ -485,8 +485,8 @@ dragonslayer_skeleton_2	melee	Skeleton (Melzar's Maze)
 dragonslayer_skeleton_3	melee	Skeleton (Melzar's Maze)
 dragonslayer_zombie_1_key	melee	Zombie (Melzar's Maze)
 dragonslayer_zombie_2	melee	Zombie (Melzar's Maze)
-drake	melee	Drake
-drake_death	melee	Drake
+drake	ranged	Drake
+drake_death	ranged	Drake
 draynor_skeleton	melee	Skeleton (Draynor Manor)
 dream_everlasting	melee	The Everlasting
 dream_illusive	melee	The Illusive

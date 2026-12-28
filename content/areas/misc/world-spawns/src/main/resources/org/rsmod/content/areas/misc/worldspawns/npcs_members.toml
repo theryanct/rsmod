@@ -38,7 +38,7 @@ coords = '0_17_158_47_55'
 
 [[spawn]]
 npc = 'drake'
-coords = '0_17_159_61_24'
+coords = '1_20_160_21_0'
 
 [[spawn]]
 npc = 'firegiant3'
@@ -178,103 +178,109 @@ coords = '0_18_143_34_43'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_22_27'
+coords = '1_20_159_46_3'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_22_31'
+coords = '1_20_159_46_7'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_23_20'
+coords = '1_20_158_47_60'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_26_31'
+coords = '1_20_159_50_7'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_27_26'
+coords = '1_20_159_51_2'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_29_19'
+coords = '1_20_158_53_59'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_30_37'
+coords = '1_20_159_54_13'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_31_26'
+coords = '1_20_159_55_2'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_31_34'
+coords = '1_20_159_55_10'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_32_30'
+coords = '1_20_159_56_6'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_36_28'
+coords = '1_20_159_60_4'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_36_33'
+coords = '1_20_159_60_9'
 
 [[spawn]]
 npc = 'sulphur_lizard'
-coords = '0_18_158_42_30'
+coords = '1_21_159_2_6'
 
 [[spawn]]
 npc = 'drake'
-coords = '0_18_159_13_18'
+coords = '1_20_159_37_58'
 
+# drake, not drake_death (rsmod-backlog#1631): drake_death has no Attack op and no walk/ready anim in the cache, so it can't be fought.
 [[spawn]]
-npc = 'drake_death'
-coords = '0_18_159_15_25'
+npc = 'drake'
+coords = '1_20_160_39_1'
 
 [[spawn]]
 npc = 'drake'
-coords = '0_18_159_37_27'
+coords = '1_20_160_61_3'
 
+# drake, not drake_death (rsmod-backlog#1631): drake_death has no Attack op and no walk/ready anim in the cache, so it can't be fought.
 [[spawn]]
-npc = 'drake_death'
-coords = '0_18_159_38_19'
+npc = 'drake'
+coords = '1_20_159_62_59'
 
 [[spawn]]
 npc = 'drake'
-coords = '0_18_159_3_16'
+coords = '1_20_159_27_56'
 
 [[spawn]]
 npc = 'drake'
-coords = '0_18_159_43_13'
+coords = '1_21_159_3_53'
 
+# drake, not drake_death (rsmod-backlog#1631): drake_death has no Attack op and no walk/ready anim in the cache, so it can't be fought.
 [[spawn]]
-npc = 'drake_death'
-coords = '0_18_159_44_26'
+npc = 'drake'
+coords = '1_21_160_4_2'
 
+# drake, not drake_death (rsmod-backlog#1631): drake_death has no Attack op and no walk/ready anim in the cache, so it can't be fought.
 [[spawn]]
-npc = 'drake_death'
-coords = '0_18_159_45_20'
+npc = 'drake'
+coords = '1_21_159_5_60'
 
+# drake, not drake_death (rsmod-backlog#1631): drake_death has no Attack op and no walk/ready anim in the cache, so it can't be fought.
 [[spawn]]
-npc = 'drake_death'
-coords = '0_18_159_4_37'
+npc = 'drake'
+coords = '1_20_160_28_13'
 
 [[spawn]]
 npc = 'drake'
-coords = '0_18_159_52_23'
+coords = '1_21_159_12_63'
 
 [[spawn]]
 npc = 'drake'
-coords = '0_18_159_5_30'
+coords = '1_20_160_29_6'
 
+# drake, not drake_death (rsmod-backlog#1631): drake_death has no Attack op and no walk/ready anim in the cache, so it can't be fought.
 [[spawn]]
-npc = 'drake_death'
-coords = '0_18_159_6_23'
+npc = 'drake'
+coords = '1_20_159_30_63'
 
 [[spawn]]
 npc = 'kourend_hellhound'
