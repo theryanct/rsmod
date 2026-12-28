@@ -68,11 +68,17 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   when firing". Emptied of both while worn, it becomes the empty one ("except when fully depleted while equipped").
  * - Toxic Siphon (50%, the cache's energy): +100% accuracy, +50% damage, and half the damage rolled healed, rounded
  *   down, even what the target hadn't hitpoints left for, and never above the player's base Hitpoints.
+ * - Against a player, a tick slower ([ToxicBlowpipe.PVP_EXTRA_TICKS]), its shot and its special: "in player versus
+ *   monster encounters, its attack speed is 3 ... During player versus player combat, its attack speed is 4, or equal to
+ *   a shortbow", and the 2015 change: "speed on rapid was reduced to be equal to that of a shortbow only in PvP". The
+ *   Wiki's Shortbow is speed 4, 3 on rapid ({{CombatStyles|Bow|speed=4}}): 4 on accurate and longrange, 3 on rapid,
+ *   each one more than against a monster.
+ * - Made in Fletching: a chisel on a tanzanite fang (fletching.tsv).
  *
- * Not built (the Wiki's, named): venom on the target (the npc venom item); PvP's attack speed of 4; the dragon darts'
+ * Not built (the Wiki's, named): venom on the target (the npc venom item); the dragon darts'
  * own projectile from it (no spotanim for it in the cache's names); ammo picked up going back in, and the setting for
- * it; Zulrah's scales picked up going in ("automatically be added ... when picked up"); making it from a tanzanite fang
- * with a chisel (78 Fletching); charges falling out at an unprotected death; the bank's Configure-Charges; the 1% scales and 100 darts warnings
+ * it; Zulrah's scales picked up going in ("automatically be added ... when picked up"); the scales and darts falling
+ * out beside it at an unprotected death (no charged item here splits its charges at death); the bank's Configure-Charges; the 1% scales and 100 darts warnings
  * (their text); 0 damage in Barbarian Assault. The loaded one never trades: the cache marks it untradeable and off
  * the Grand Exchange, which the shops and the Exchange already refuse. Authored (no source quoted): every message below;
  * alchemy refused on a loaded one (the Wiki is silent; it would take the load with it); the heal when the
@@ -106,6 +112,9 @@ public object ToxicBlowpipe {
     }
 
     public const val NO_SCALES: String = "Your blowpipe needs to be charged with Zulrah's scales."
+
+    /** Ticks added to its attack delay against a player: 4 for 3, 3 for 2 on rapid (see the class doc). */
+    public const val PVP_EXTRA_TICKS: Int = 1
     public const val NO_DARTS: String = "Your blowpipe has no darts in it."
 }
 
@@ -135,6 +144,14 @@ internal class BlowpipeShooter(
     fun travel(dart: ObjType): SpotanimType? = objTypes[dart].paramOrNull(params.proj_travel)
 
     fun projanim(attack: CombatAttack.Ranged): ProjAnimType = objTypes[attack.weapon].paramOrNull(params.proj_type) ?: projanims.thrown
+
+    /**
+     * After a shot or special at [target]: against a player, one tick on the delay PvPCombat set from the weapon's own
+     * speed ([ToxicBlowpipe.PVP_EXTRA_TICKS]).
+     */
+    fun ProtectedAccess.slowerAgainstPlayers(target: PathingEntity) {
+        if (target is Player) player.actionDelay += ToxicBlowpipe.PVP_EXTRA_TICKS
+    }
 
     /** Spends the shot: a dart unless an Ava's device keeps it (and a dart not kept may fall under [target]), a scale 2 times in 3. */
     fun ProtectedAccess.spend(target: PathingEntity, dart: ObjType, dropDelay: Int) {
@@ -208,6 +225,7 @@ constructor(
                 spend(target, dart, proj.serverCycles)
                 val hit = manager.queueRangedHit(this@shoot, target, null, damage, proj.clientCycles, proj.serverCycles)
                 manager.giveCombatXp(this@shoot, target, attack, hit.damage)
+                slowerAgainstPlayers(target)
                 manager.continueCombat(this@shoot, target)
                 true
             }
@@ -267,6 +285,7 @@ constructor(
                 spend(target, dart, proj.serverCycles)
                 val hit = manager.queueRangedHit(this@siphon, target, null, damage, proj.clientCycles, proj.serverCycles)
                 manager.giveCombatXp(this@siphon, target, attack, hit.damage)
+                slowerAgainstPlayers(target)
                 // "healing the user by half of the damage dealt (rounded down)", from what was rolled; never above base.
                 val heal = damage / 2
                 if (heal > 0 && player.hitpoints < player.baseHitpointsLvl) statHeal(stats.hitpoints, constant = heal, percent = 0)
