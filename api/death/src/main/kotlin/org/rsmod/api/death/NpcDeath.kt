@@ -42,6 +42,11 @@ constructor(
     private val clueDrops: ClueDrops,
     private val routeFactory: RouteFactory,
 ) {
+    /** The drop tables, loaded and checked now: see [NpcDropTables.check]. */
+    public fun checkDropTables() {
+        dropTables.check()
+    }
+
     /**
      * A death with no drops that still credits the kill: [NpcKilledEvent] for its hero, as
      * [deathWithDrops] does (Ryan b144: Falador Easy's duck kill never ticked, ducks die here).

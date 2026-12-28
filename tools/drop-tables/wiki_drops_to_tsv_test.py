@@ -36,10 +36,12 @@ def generate(pages):
             return path
         shared = {"Gem drop table": "", "Rare drop table": "", "Drop table": ""}
         pages_json = w("pages.json", json.dumps({**shared, **pages}))
-        ids = w("item_ids.json", json.dumps({"Bones": [526], "Coins": [995], "Fire rune": [554]}))
-        objs = w("obj.sym", "526\tbones\n995\tcoins\n554\tfire_rune\n")
-        npcs = w("npc.sym", "9001\tallrolls\n9002\tmixedrolls\n9003\tonce\n9004\tgemrolls\n")
-        spawns = w("spawns.toml", "npc = 'allrolls'\nnpc = 'mixedrolls'\nnpc = 'once'\nnpc = 'gemrolls'\n")
+        ids = w("item_ids.json", json.dumps({"Bones": [526], "Coins": [995], "Fire rune": [554], "Super attack(3)": [145],
+                                              "Super strength(3)": [157]}))
+        objs = w("obj.sym", "526\tbones\n995\tcoins\n554\tfire_rune\n145\t3dose2attack\n157\t3dose2strength\n")
+        npcs = w("npc.sym", "9001\tallrolls\n9002\tmixedrolls\n9003\tonce\n9004\tgemrolls\n9005\ttogether\n9006\tapart\n9007\trefn\n")
+        spawns = w("spawns.toml", "npc = 'allrolls'\nnpc = 'mixedrolls'\nnpc = 'once'\nnpc = 'gemrolls'\n"
+                   "npc = 'together'\nnpc = 'apart'\nnpc = 'refn'\n")
         out, log = os.path.join(d, "out.tsv"), os.path.join(d, "log.tsv")
         subprocess.run(
             [sys.executable, "-I", os.path.join(HERE, "wiki_drops_to_tsv.py"), pages_json, ids, objs, npcs, out, log, spawns],
@@ -108,6 +110,61 @@ class RollsTest(unittest.TestCase):
 
     def test_konar_only_line_is_logged_as_conditional(self):
         self.assertIn("conditional (Konar task only): not modelled", self.log)
+
+
+class TogetherTest(unittest.TestCase):
+    """K'ril Tsutsaroth's shape: a pair the page notes as "always dropped together" is one slot (a main line and a
+    `with` line), so his exact slots add up to 84/127 and nothing is scaled. Equal rates without the note stay apart."""
+
+    @classmethod
+    def setUpClass(cls):
+        pair = (
+            '{{DropsLine|name=Super attack(3)|quantity=3|rarity=8/127|raritynotes=<ref group="d" name="supatkstr">Super attack '
+            'and Super strength potions are always dropped together.</ref>}}\n'
+            '{{DropsLine|name=Super strength(3)|quantity=3|rarity=8/127|raritynotes=<ref group="d" name="supatkstr"/>}}\n'
+        )
+        rest = (
+            "{{DropsLine|name=Fire rune|quantity=5|rarity=76/127}}\n"
+            '{{DropsLine|name=Coins|quantity=5|rarity=36.7/127|raritynotes=<ref group="d">Coins come from rolls on all loot '
+            'tables.</ref>}}'
+        )
+        apart = "{{DropsLine|name=Super attack(3)|quantity=3|rarity=8/127}}\n{{DropsLine|name=Super strength(3)|quantity=3|rarity=8/127}}"
+        # Ancient zygomite's form: {{Refn|text|group=d|name=x}}, cited again by {{NamedRef|x|group=d}}.
+        refn = (
+            "{{DropsLine|name=Super attack(3)|quantity=3|rarity=8/127|raritynotes={{Refn|Super attack and Super strength are "
+            "dropped together.|group=d|name=pair}}}}\n"
+            "{{DropsLine|name=Super strength(3)|quantity=3|rarity=8/127|raritynotes={{NamedRef|pair|group=d}}}}"
+        )
+        cls.out, cls.log = generate(
+            {"Together": PAGE % ("Together", 9005, pair + rest), "Apart": PAGE % ("Apart", 9006, apart),
+             "Refn": PAGE % ("Refn", 9007, refn)}
+        )
+
+    def test_the_pair_is_one_slot_with_both_items(self):
+        lines = block(self.out, 9005)
+        i = lines.index("main\t145\t3\t3\t0\t8\t127\t# 3dose2attack")
+        self.assertEqual("with\t157\t3\t3\t0\t# 3dose2strength", lines[i + 1])
+        self.assertFalse(any(l.startswith("main\t157\t") for l in lines))
+        self.assertIn("dropped together with 3dose2attack (the page's note): a with line", self.log)
+
+    def test_the_exact_slots_add_up_to_84_of_127_and_nothing_is_scaled(self):
+        lines = block(self.out, 9005)
+        exact = [l for l in lines if l.startswith("main\t") and "# coins" not in l]
+        self.assertEqual(84, sum(int(l.split("\t")[5]) for l in exact if l.split("\t")[6] == "127"))
+        self.assertTrue(all(l.split("\t")[6] == "127" for l in exact))
+        self.assertIn("main\t995\t5\t5\t0\t367\t1270\t# coins", lines)
+        self.assertNotIn("Together\t\tmain table sums", self.log)
+
+    def test_the_refn_form_pairs_too(self):
+        lines = block(self.out, 9007)
+        i = lines.index("main\t145\t3\t3\t0\t8\t127\t# 3dose2attack")
+        self.assertEqual("with\t157\t3\t3\t0\t# 3dose2strength", lines[i + 1])
+
+    def test_equal_rates_without_the_note_stay_two_slots(self):
+        lines = block(self.out, 9006)
+        self.assertIn("main\t145\t3\t3\t0\t8\t127\t# 3dose2attack", lines)
+        self.assertIn("main\t157\t3\t3\t0\t8\t127\t# 3dose2strength", lines)
+        self.assertFalse(any(l.startswith("with\t") for l in lines))
 
 
 if __name__ == "__main__":
