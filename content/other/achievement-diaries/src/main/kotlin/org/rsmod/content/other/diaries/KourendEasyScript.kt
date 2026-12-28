@@ -9,6 +9,7 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
@@ -166,6 +167,7 @@ constructor(
             mes("You have used up all of your Kourend Woodland teleports for today.") // Authored (not Wiki).
             return
         }
+        if (AreaBlocks.teleportBlocked(player)) return
         if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
             mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
             return

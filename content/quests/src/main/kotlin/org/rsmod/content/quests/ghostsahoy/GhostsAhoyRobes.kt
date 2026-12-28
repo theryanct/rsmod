@@ -3,6 +3,7 @@ package org.rsmod.content.quests.ghostsahoy
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
@@ -306,6 +307,7 @@ constructor(
     /* The Ectophial */
 
     private suspend fun ProtectedAccess.emptyEctophial() {
+        if (AreaBlocks.teleportBlocked(player)) return
         // Wiki "Ectophial": "the ectophial does not work past level 20 Wilderness."
         if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
             mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))

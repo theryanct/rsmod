@@ -3,6 +3,7 @@ package org.rsmod.content.travel.minigames
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -99,8 +100,11 @@ constructor(
     }
 
     private fun Player.chooseTeleport() {
-        // Wiki "Minigame Teleport": "Minigame teleports cannot be cast from ... the Wilderness".
-        if (WildernessLevel.of(coords) > 0) {
+        if (AreaBlocks.teleportBlocked(this)) return
+        // Wiki "Minigame Teleport": "Minigame teleports cannot be cast from ... the Wilderness, player-owned
+        // houses" (the house is not checked yet). Ferox Enclave is the Wilderness's safe zone (Wiki "Ferox Enclave": "(safezone)"), where its
+        // own Clan Wars and Last Man Standing teleports land: it works there.
+        if (WildernessLevel.of(coords) > 0 && !inFeroxEnclave(coords)) {
             mes("You can't use this teleport in the Wilderness.") // Authored (not Wiki).
             return
         }
@@ -154,12 +158,21 @@ constructor(
 
     private fun currentMinute(): Int = (System.currentTimeMillis() / 60_000L).toInt()
 
+    /**
+     * Authored bounds, no source gives the enclave's edge: a box around its walls, from the Wiki's pins inside
+     * it (Ferox 3127,3635; the banker 3135,3629; Sigismund 3135,3622; the ring of dueling's landing 3151,3635;
+     * the Wiki map's centre 3137,3623).
+     */
+    private fun inFeroxEnclave(c: CoordGrid): Boolean = c.level == 0 && c.x in FEROX_X && c.z in FEROX_Z
+
     private companion object {
-        const val COOLDOWN_MINUTES = 20
-        const val CAST_TICKS = 8
-        const val TELEPORT_TICKS = 4
-        const val PEST_CONTROL = "Pest Control"
-        const val PEST_CONTROL_COMBAT = 40
+        private const val COOLDOWN_MINUTES = 20
+        private const val CAST_TICKS = 8
+        private const val TELEPORT_TICKS = 4
+        private const val PEST_CONTROL = "Pest Control"
+        private const val PEST_CONTROL_COMBAT = 40
+        private val FEROX_X = 3123..3156
+        private val FEROX_Z = 3617..3647
     }
 }
 

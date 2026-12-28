@@ -250,7 +250,7 @@ class DesertTreasureReturnTest {
         standAt(FAREED_GATE.translate(-1, 0), teleport = true)
         locOp("fd_fw_metalgateclosed_r", "Open", near = FAREED_GATE, expectDialogue = true)
         // "in the chamber on the ground" (rsmod-backlog#1575): it lies beyond the gate, not in the pack.
-        pickUp("fd_diamond_fire", near = FAREED_GATE.translate(1, 0), radius = 2, placeIfMissing = false)
+        pickUp("fd_diamond_fire", near = CoordGrid(3316, 9377, 0), radius = 2, placeIfMissing = false)
         expectCarrying("fd_diamond_fire")
     }
 

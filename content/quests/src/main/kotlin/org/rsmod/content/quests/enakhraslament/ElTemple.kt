@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAddOrDrop
+import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.events.interact.NpcTEvents
@@ -558,6 +559,7 @@ constructor(
         if (used != UNLIMITED && used >= CAMULET_CHARGES) {
             return mes("Your Camulet has run out of charges.") // Authored (not Wiki).
         }
+        if (AreaBlocks.teleportBlocked(player)) return
         // Wiki "Wilderness": teleports don't work above level 20 (not on the level-30 list).
         if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
             mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))

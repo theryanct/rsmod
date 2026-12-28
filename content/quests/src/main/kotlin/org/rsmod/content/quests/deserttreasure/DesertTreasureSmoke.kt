@@ -20,10 +20,11 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.COMPLETE
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.FIND_DIAMONDS
-import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.COMPLETE
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -33,6 +34,7 @@ import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Desert Treasure I, the Diamond of Smoke (OSRS Wiki "Desert Treasure I" and "Smoke Dungeon";
@@ -56,6 +58,7 @@ constructor(
     private val clock: MapClock,
     private val launcher: ProtectedAccessLauncher,
     private val fight: QuestBossFight,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private class Torch(val unlit: () -> org.rsmod.game.type.loc.LocType, val varbit: () -> VarBitType, val name: String)
 
@@ -173,13 +176,17 @@ constructor(
         if (player.vars[DtSmokeVarBits.column_fire] == 1 || owns(DtSmokeObjs.diamond) || diamondOnFloor()) return
         // Wiki Desert Treasure I: "If lost, it will reappear in the chamber on the ground when the player walks
         // through the gate" (rsmod-backlog#1575), so a full inventory makes no difference.
-        objRepo.add(DtSmokeObjs.diamond, DIAMOND_FLOOR, DIAMOND_TICKS, receiver = player)
+        // Private for its whole stay (as DesertTreasureShadow's): no one else sees or takes it.
+        objRepo.add(DtSmokeObjs.diamond, diamondFloor(), DIAMOND_TICKS, receiver = player, reveal = DIAMOND_TICKS + 1)
         startDialogue { mesbox("The Diamond of Smoke seems to have mystically found its way back here.") }
     }
 
     /** A diamond already lying where [returnDiamond] puts it, for this player: no second one. */
     private fun ProtectedAccess.diamondOnFloor(): Boolean =
-        objRepo.findAll(DIAMOND_FLOOR).any { it.type == DtSmokeObjs.diamond.id && it.isVisibleTo(player) }
+        objRepo.findAll(diamondFloor()).any { it.type == DtSmokeObjs.diamond.id && it.isVisibleTo(player) }
+
+    /** [DIAMOND_FLOOR], or the nearest walkable tile beside it. */
+    private fun diamondFloor(): CoordGrid = collision.nearestWalkable(DIAMOND_FLOOR, 1)
 
     /* Fareed */
 
@@ -203,7 +210,7 @@ constructor(
                 mesbox("You take the Diamond of Smoke from the ashes of the warrior.")
             }
         // Busy (a queued action): the diamond waits in the ashes for this player instead.
-        if (!given) objRepo.add(DtSmokeObjs.diamond, at, DIAMOND_TICKS, receiver = player)
+        if (!given) objRepo.add(DtSmokeObjs.diamond, at, DIAMOND_TICKS, receiver = player, reveal = DIAMOND_TICKS + 1)
     }
 
     companion object {
@@ -211,8 +218,9 @@ constructor(
         const val BURN_TICKS = 200
         private const val BURN_CHECK_TICKS = 5
         private const val DIAMOND_TICKS = 300
-        /** Authored (the Wiki says only "in the chamber on the ground"): the gate's south landing tile. */
-        private val DIAMOND_FLOOR = CoordGrid(GATE_X + 1, 9375, 0)
+        /** Wiki "Smoke diamond": the page's hidden note `3316 9377` at "entering the gated area, where Fareed was
+         *  fought, will spawn another": in Fareed's room past the gate. */
+        private val DIAMOND_FLOOR = CoordGrid(3316, 9377, 0)
         /** Fareed's gate column (fd_fw_metalgateclosed_l/_r at 3305,9375-9376). */
         const val GATE_X = 3305
     }
