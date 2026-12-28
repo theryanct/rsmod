@@ -128,13 +128,15 @@ def spawn_fight_routes(files):
 
 def with_spawn_fight(changed, tasks, pats, fight_pats=None, root=None):
     """(tasks, pats, added, read): every spawn-fight class (fight_pats, default '*Name' for each of
-    affected_tests.spawn_fight_classes(root)) and its module added when spawn_fight_routes(changed) is non-empty; a
-    class already named is not named twice. read: False when the rule fired but no class could be read."""
+    affected_tests.spawn_fight_classes(root, clock=...)) and its module added when spawn_fight_routes(changed) is
+    non-empty; clock (the killSpawned classes too) only when the spawn clock itself changed. A class already named is
+    not named twice. read: False when the rule fired but no class could be read."""
     if not spawn_fight_routes(changed):
         return list(tasks), list(pats), [], True
     if fight_pats is None:
         import affected_tests  # noqa: PLC0415
-        fight_pats = ["*" + n for n in affected_tests.spawn_fight_classes(root)]
+        clock = bool(affected_tests.spawn_clock_routes(changed))
+        fight_pats = ["*" + n for n in affected_tests.spawn_fight_classes(root, clock=clock)]
     if not fight_pats:
         return list(tasks), list(pats), [], False
     have = {q.lstrip("*") for q in pats}

@@ -926,22 +926,41 @@ want("spawn fight: the classes are read from this repo, ShutInLandingsTest (r62'
      "*ShutInLandingsTest" in FIGHT and "*NezikchenedFightTest" in FIGHT and len(FIGHT) >= 20)
 want("spawn fight: a class that only imports a quest package with a scripted spawn is not one (no fight on it)",
      "*InAidOfTheMyrequePlaythroughTest" not in FIGHT and "*RequirementsTest" not in FIGHT)
+AT = __import__("affected_tests")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # this repo's checkout
+CLOCK = ["*" + n for n in AT.spawn_fight_classes(clock=True)]  # the spawn clock itself changed: the killSpawned ones too
 REG = "api/registry/src/main/kotlin/org/rsmod/api/registry/npc/NpcRegistry.kt"
+TOOLKIT = "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/QuestBossFight.kt"
 x = d(changed=[REG], lines=[":api:registry:test --tests NpcRegistryTest"])
-want("spawn fight: NpcRegistry.kt changed (r62's real red) -> every spawn-fight class and the quests module added, and said",
-     x["focused"] and x["focused"]["tests"].split(",") == ["*NpcRegistryTest", *FIGHT]
+want("spawn fight: NpcRegistry.kt changed (r62's real red) -> every spawn-fight class and the killSpawned ones (the spawn"
+     " clock itself) and the quests module added, and said",
+     x["focused"] and x["focused"]["tests"].split(",") == ["*NpcRegistryTest", *CLOCK]
      and ":content:quests:integration" in x["focused"]["module"].split() and r.SPAWN_FIGHT_SAY in x["why"])
-for path in (REG,
-             Q + "framework/blocks/TempSpawns.kt",
-             "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/QuestBossFight.kt",
-             "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossDelayedSpecials.kt",
-             "content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossForms.kt",
-             "api/combat/src/main/kotlin/org/rsmod/api/combat/NvPCombat.kt",
-             "api/combat/src/main/kotlin/org/rsmod/api/combat/NpcAttackChoosers.kt",
-             "api/combat/src/main/kotlin/org/rsmod/api/combat/scripts/NvPCombatScript.kt"):
-    want(f"spawn fight: {path.rsplit('/', 1)[-1]} changed -> the rule fires", r.spawn_fight_routes([path]) == [path])
+# FIX of 2f004bdde: the killSpawned classes only for the spawn clock (NpcRegistry, NpcRepository, TempSpawns).
+want("spawn fight (clock): InAidOfTheMyrequePlaythroughTest (killSpawned on the ambush) comes with the spawn clock",
+     "*InAidOfTheMyrequePlaythroughTest" in CLOCK and set(FIGHT) < set(CLOCK))
+x = d(changed=[TOOLKIT], lines=[":content:bosses:integration --tests BossToolkitKeysTest"])
+want("spawn fight (clock, must not add): a toolkit change brings the fight classes only, no killSpawned class",
+     x["focused"]["tests"].split(",") == ["*BossToolkitKeysTest", "*InterruptionTest", *FIGHT])
+_CS = "api/combat/combat-scripts/src/main/kotlin/org/rsmod/api/combat/"  # the real folder (2f004bdde had api/combat/src)
+for path, clock in ((REG, True),
+                    ("api/repo/src/main/kotlin/org/rsmod/api/repo/npc/NpcRepository.kt", True),
+                    (Q + "framework/blocks/TempSpawns.kt", True),
+                    (TOOLKIT, False),
+                    ("content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossDelayedSpecials.kt", False),
+                    ("content/bosses/src/main/kotlin/org/rsmod/content/bosses/toolkit/BossForms.kt", False),
+                    ("content/bosses/src/main/kotlin/org/rsmod/content/bosses/spec/BossSpec.kt", False),
+                    (_CS + "NvPCombat.kt", False),
+                    (_CS + "NpcAttackChoosers.kt", False),
+                    (_CS + "scripts/NvPCombatScript.kt", False),
+                    ("api/combat/combat-commons/src/main/kotlin/org/rsmod/api/combat/commons/CombatAttack.kt", False)):
+    want(f"spawn fight: {path.rsplit('/', 1)[-1]} changed -> the rule fires" + (", with the clock classes" if clock else ""),
+         r.spawn_fight_routes([path]) == [path] and AT.spawn_clock_routes([path]) == ([path] if clock else []))
+    want(f"spawn fight: {path.rsplit('/', 1)[-1]} is a real file of this repo", os.path.isfile(os.path.join(ROOT, path)))
+want("must fail (2f004bdde's blocker): the path that was never in the repo fires nothing",
+     r.spawn_fight_routes(["api/combat/src/main/kotlin/org/rsmod/api/combat/NvPCombat.kt"]) == [])
 for path, what in (("content/bosses/src/main/kotlin/org/rsmod/content/bosses/obor/Obor.kt", "one boss's own code"),
-                   ("api/combat/src/main/kotlin/org/rsmod/api/combat/PvNCombat.kt", "the player-attacks-npc side"),
+                   (_CS + "PvNCombat.kt", "the player-attacks-npc side"),
                    ("api/registry/src/main/kotlin/org/rsmod/api/registry/loc/LocRegistry.kt", "another registry"),
                    (Q + "framework/QuestList.kt", "other quest framework code"),
                    ("content/bosses/src/integration/kotlin/org/rsmod/content/bosses/BossToolkitKeysTest.kt", "a boss test")):
@@ -957,8 +976,35 @@ want("spawn fight: after *InterruptionTest and the StrictWalk classes, the quest
      x["focused"]["tests"].split(",")[:2 + len(WALK)] == ["*NpcRegistryTest", "*InterruptionTest", *WALK]
      and x["focused"]["module"].split().count(":content:quests:integration") == 1)
 x = d(**dict(DUKE_CTX, changed=[REG], present=[REG]))
-want("spawn fight: mode=full by hand with no changed test -> the standard set plus every spawn-fight class",
-     x["focused"] and set(FIGHT) <= set(x["focused"]["tests"].split(",")) and r.SPAWN_FIGHT_SAY in x["why"])
+want("spawn fight: mode=full by hand with no changed test -> the standard set plus every spawn-fight and clock class",
+     x["focused"] and set(CLOCK) <= set(x["focused"]["tests"].split(",")) and r.SPAWN_FIGHT_SAY in x["why"])
+
+
+# ---- FIX of 2f004bdde: every part of both lists names a real file or folder of this repo -----------------------------
+TRACKED = __import__("subprocess").run(["git", "-C", ROOT, "ls-files"], capture_output=True, text=True,
+                                       check=True).stdout.split()
+for name, parts in (("WALK_ROUTE_PARTS", AT.WALK_ROUTE_PARTS), ("SPAWN_FIGHT_PARTS", AT.SPAWN_FIGHT_PARTS)):
+    for part in parts:
+        rx = __import__("re").compile("^(" + part + ")")
+        hit = any(rx.match(f) for f in TRACKED)
+        want(f"parts: {name} {part[-60:]} names a real file or folder"
+             + (" (or is on the not-on-main list)" if part in AT.PARTS_NOT_ON_MAIN else ""),
+             hit or part in AT.PARTS_NOT_ON_MAIN)
+want("parts: the not-on-main list holds only SpellQuestGates.kt", AT.PARTS_NOT_ON_MAIN
+     == {r"api/spells/src/main/kotlin/org/rsmod/api/spells/SpellQuestGates\.kt$"})
+want("must fail (parts): a made-up part matches no file of this repo",
+     not any(__import__("re").match("^(api/combat/src/main/)", f) for f in TRACKED))
+
+
+# ---- FIX of 2f004bdde: against silent drop-outs, today's picks are stored; one no longer picked is red ---------------
+PICKED = [ln.split("\t") for ln in open(os.path.join(ROOT, "tools", "ci", "spawn_fight_picked.txt"), encoding="utf-8")
+          .read().splitlines() if ln and not ln.startswith("#")]
+want("picked list: every row is class<TAB>fight|clock", PICKED and all(len(p) == 2 and p[1] in ("fight", "clock")
+                                                                      for p in PICKED))
+for cls, kind in PICKED:
+    want(f"picked list: {cls} is still picked ({kind})", "*" + cls in (FIGHT if kind == "fight" else CLOCK))
+want("picked list: ShutInLandingsTest and NezikchenedFightTest are rows (r62's red, the red-first classes)",
+     ["ShutInLandingsTest", "fight"] in PICKED and ["NezikchenedFightTest", "fight"] in PICKED)
 want("spawn fight: the rule fired but no class could be read -> nothing added, read=False (said, never silent)",
      r.with_spawn_fight([REG], [":a"], ["*A"], fight_pats=[]) == ([":a"], ["*A"], [], False))
 want("spawn fight: nothing on its list changed -> nothing added",
