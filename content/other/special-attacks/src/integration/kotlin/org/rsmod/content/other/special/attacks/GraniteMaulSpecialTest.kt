@@ -16,9 +16,12 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varns
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.vars.intVarn
+import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.specials.SpecialAttack
 import org.rsmod.api.specials.SpecialAttackMap
@@ -30,6 +33,7 @@ import org.rsmod.content.other.special.attacks.melee.GraniteMaulSpecialAttack
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
@@ -127,6 +131,31 @@ class GraniteMaulSpecialTest {
         }
     }
 
+    /**
+     * rsmod-backlog#1139, single-way combat: the npc fought another player this tick (its aggressive_player and
+     * lastcombat varns, as a fight sets them), so Quick Smash is refused as a normal attack is.
+     */
+    @Test
+    fun GameTestState.`quick smash can't hit someone else's monster in single combat`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val npc = setUp(state, "granite_maul")
+            val other = registerPlayer(player.coords.translate(0, 2), uuid = OTHER_UUID)
+            npc.aggressivePlayer = other.uid
+            npc.lastCombat = player.currentMapClock
+            val maul = state.cacheTypes.objs.values.first { it.internalName == "granite_maul" }
+            val special = deps.specials[InvObj(maul)] as SpecialAttack.Instant
+            player.opNpc2(npc)
+            val hp = npc.hitpoints
+            var activated = true
+            player.withProtectedAccess { activated = with(special.special) { activate() } }
+            assertFalse(activated, "someone else's monster in single combat: not activated, no energy spent")
+            assertMessageSent("Someone else is fighting that.")
+            advance(ticks = 2)
+            assertEquals(hp, npc.hitpoints, "the special hit someone else's monster")
+        }
+    }
+
     private fun GameTestScope.setUp(
         state: GameTestState,
         weapon: String,
@@ -177,6 +206,9 @@ class GraniteMaulSpecialTest {
 
     private companion object {
         val SPOT = CoordGrid(6400, 6400)
+        const val OTHER_UUID = 7_001_139L
+        private var Npc.aggressivePlayer: PlayerUid? by typePlayerUidVarn(varns.aggressive_player)
+        private var Npc.lastCombat: Int by intVarn(varns.lastcombat)
 
         val MAULS = listOf("granite_maul", "granite_maul_plus", "granite_maul_pretty", "granite_maul_pretty_plus")
 

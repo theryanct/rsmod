@@ -13,7 +13,6 @@ import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.categories
 import org.rsmod.api.config.refs.objs
-import org.rsmod.api.config.refs.queues
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.api.script.advanced.onDefaultApNpc2
@@ -128,7 +127,8 @@ constructor(
         // Dinh's bulwark style-switching delay is added to a queue and is applied globally during
         // this condition check. This means even if you quickly change to another melee weapon and
         // re-interact with a target, you will _not_ move into op range.
-        if (queues.dinhs_combat_delay in player.queueList) {
+        // Shared with Quick Smash (PvNAttackRules).
+        if (!with(PvNAttackRules) { bulwarkDelayAllows() }) {
             clearPendingAction()
             return false
         }

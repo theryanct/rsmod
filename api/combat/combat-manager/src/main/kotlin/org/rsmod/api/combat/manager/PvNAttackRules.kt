@@ -2,6 +2,7 @@ package org.rsmod.api.combat.manager
 
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.varns
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.isValidTarget
@@ -25,6 +26,13 @@ private var Npc.aggressivePlayer: PlayerUid? by typePlayerUidVarn(varns.aggressi
  * maul's Quick Smash) runs the same ones through SpecialAttackManager.canAttackNpc, so they can't drift apart.
  */
 public object PvNAttackRules {
+    /**
+     * Wiki "Dinh's bulwark": "Changing attack style from 'Block' attack style to the 'Pummel' attack style, will cause
+     * a 8-tick (4.8 seconds) delay when trying to attack. This delay persists even when switching to another weapon."
+     * The combat tab queues it (dinhs_combat_delay); no attack is made while it is queued. No message.
+     */
+    public fun ProtectedAccess.bulwarkDelayAllows(): Boolean = queues.dinhs_combat_delay !in player.queueList
+
     /**
      * Single-way combat: the player or [npc] already fighting someone else. Messages as the game gives them.
      * True in a multiway area.

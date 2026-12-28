@@ -81,7 +81,7 @@ constructor(
      * special that hits outside PvNCombat (rsmod-backlog#1139).
      */
     public fun canAttackNpc(source: ProtectedAccess, target: Npc): Boolean =
-        with(PvNAttackRules) { source.singleCombatAllows(target) && source.npcAllows(target) }
+        with(PvNAttackRules) { source.bulwarkDelayAllows() && source.singleCombatAllows(target) && source.npcAllows(target) }
 
     /** @see [PlayerAttackManager.playWeaponFx] */
     public fun playWeaponFx(source: ProtectedAccess, attack: CombatAttack.Melee): Unit =
