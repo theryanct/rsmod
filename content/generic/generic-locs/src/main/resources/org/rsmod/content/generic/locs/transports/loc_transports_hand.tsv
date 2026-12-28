@@ -458,3 +458,11 @@
 # the first floor's room and to Jack on floor two (the same collision read). LadderFallback lands there too.
 31609	Climb-up	2449	2847	1	2449	2847	2		1	ds2_guild_mid_stairs
 31610	Climb-down	2449	2847	2	2449	2847	1		1	ds2_guild_mid_stairs_top
+# The Myths' Guild basement's south cave and the Wrath altar island (Wiki "Corsair Cove Dungeon": "The southern exit
+# leads to a small island south of the Guild, and contains the Wrath Altar"; Wiki "Wrath Altar"). Shortest Path
+# does not record it. Cache map: ds2_ogre_corsair_dungeon_exit_to_altar 31807 "Enter" (3x2 at 1938,8966,1) and
+# ds2_guild_cave_entrance 31606 "Enter" (3x2 at 2444,2819,0, beside the ruins at 2445,2824). Each lands on the
+# other's open mouth tile (the walk data, CI probe 52193643521): 1939,8968,1 north of the basement cave's middle,
+# 2445,2818,0 south of the island cave's middle. No quest gate: the basement itself is Dragon Slayer II's.
+31807	Enter	1939	8968	1	2445	2818	0		1	ds2_ogre_corsair_dungeon_exit_to_altar
+31606	Enter	2445	2818	0	1939	8968	1		1	ds2_guild_cave_entrance
