@@ -222,8 +222,8 @@ constructor(
         worldQueues.add(STEP_REOP_TICKS) {
             if (fight != null && fight.stepTarget === target) fight.stepTarget = null
             if (!alive(npc)) return@add
-            // The player died or left in those ticks: back to his own mode (he picks up another player in his room),
-            // not left in mode None, idle for good.
+            // The player died or left in those ticks: back to his own mode, not left in mode None, idle for good. He
+            // isn't aggressive (specs/the_mimic.toml), so he then waits to be hit.
             if (target.isValidTarget() && spec.contains(target.coords)) npc.opPlayer2(target, aiInteractions) else npc.resetMode()
         }
     }
