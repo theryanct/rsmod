@@ -102,6 +102,44 @@ class BossStreakPrayerTest {
         check(prayer.protecting(npc) == HitType.Ranged) { "no switch" }
     }
 
+    /** in_a_row 1 (Sigmund): the first hit of a style lands, the next of it is blocked; each new style lands once. */
+    @Test
+    fun GameTestState.`one in a row, the first hit of each style lands and its line is the style's`() = runGameTest {
+        val npc = anyNpc()
+        val prayer = BossStreakPrayer(SpecPrayerSwitch(1, emptyList(), mapOf("melee" to "not melee", "magic" to "not magic")))
+        val said = ArrayList<String?>()
+        fun hit(type: HitType): Int = prayer.hit(npc, type, 5) { _, line -> said += line }
+        check(hit(HitType.Melee) == 5 && prayer.protecting(npc) == HitType.Melee) { "the first melee hit: ${prayer.protecting(npc)}" }
+        check(hit(HitType.Melee) == 0) { "a second melee hit went through" }
+        check(hit(HitType.Magic) == 5 && prayer.protecting(npc) == HitType.Magic) { "the first magic hit: ${prayer.protecting(npc)}" }
+        check(hit(HitType.Magic) == 0) { "a second magic hit went through" }
+        // Ranged has no line of its own: he switches and says nothing.
+        check(hit(HitType.Ranged) == 5 && prayer.protecting(npc) == HitType.Ranged) { "the first ranged hit: ${prayer.protecting(npc)}" }
+        check(said == listOf("not melee", "not magic", null)) { "his lines: $said" }
+    }
+
+    /** The quest's lock (Sigmund once Zanik joins): ranged is blocked from then on, melee and magic always land. */
+    @Test
+    fun GameTestState.`a locked prayer never switches`() = runGameTest {
+        val npc = anyNpc()
+        val prayer = BossStreakPrayer(SpecPrayerSwitch(1, emptyList()))
+        val said = ArrayList<String?>()
+        fun hit(type: HitType): Int = prayer.hit(npc, type, 5) { _, line -> said += line }
+        hit(HitType.Melee)
+        prayer.lock(npc, HitType.Ranged, "the goblin!") { _, line -> said += line }
+        check(prayer.protecting(npc) == HitType.Ranged) { "the lock: ${prayer.protecting(npc)}" }
+        repeat(3) {
+            check(hit(HitType.Melee) == 5) { "melee blocked after the lock" }
+            check(hit(HitType.Magic) == 5) { "magic blocked after the lock" }
+            check(hit(HitType.Ranged) == 0) { "ranged went through the lock" }
+        }
+        check(prayer.protecting(npc) == HitType.Ranged) { "switched after the lock: ${prayer.protecting(npc)}" }
+        prayer.lock(npc, HitType.Ranged, "the goblin!") { _, line -> said += line }
+        check(said == listOf(null, "the goblin!")) { "his lines: $said" }
+        prayer.stop(npc)
+        check(prayer.protecting(npc) == null) { "the lock outlived him" }
+    }
+
     /** Without the key a quest boss has no prayer: nothing reads one. */
     @Test
     fun `without prayer_switch he prays against nothing`() {

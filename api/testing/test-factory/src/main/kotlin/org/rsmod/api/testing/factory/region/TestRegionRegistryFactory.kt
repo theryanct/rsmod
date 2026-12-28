@@ -24,7 +24,7 @@ public class TestRegionRegistryFactory {
         smallRegions: RegionListSmall = RegionListSmall(),
         largeRegions: RegionListLarge = RegionListLarge(),
         zoneActivity: ZonePlayerActivityBitSet = ZonePlayerActivityBitSet(),
-        npcRegistry: NpcRegistry = NpcRegistry(NpcList(), collision, EventBus()),
+        npcRegistry: NpcRegistry = NpcRegistry(NpcList(), collision, EventBus(), MapClock()),
         controllerReg: ControllerRegistry = ControllerRegistry(MapClock(), ControllerList()),
     ): RegionRegistry =
         RegionRegistry(

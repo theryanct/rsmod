@@ -9,7 +9,6 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
@@ -44,9 +43,6 @@ import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.PlayerList
-import org.rsmod.game.entity.player.PlayerUid
-import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.loc.LocTypeList
@@ -86,7 +82,6 @@ constructor(
     private val random: GameRandom,
     private val fight: QuestBossFight,
     private val spawns: TempSpawns,
-    private val playerList: PlayerList,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(FairytaleI::class.java, "fairytale_1") }
 
@@ -144,8 +139,8 @@ constructor(
         }
         for (gap in FtLocs.gaps) onLocOpLabel(locTypes, gap, "Squeeze-through") { squeezeGap(it) }
         QuestDigSpots.register { digSkull() }
-        onModifyNpcHit(FtNpcs.tanglefoot) { secateursOnly(hit) }
-        fight.start(this, TANGLEFOOT)
+        // Only magic secateurs wielded hurt it (specs/tanglefoot.toml); any other hit says so.
+        fight.start(this, TANGLEFOOT, refused = { _, player -> player.mes("I can't deal any damage...") })
     }
 
     /**
@@ -614,14 +609,6 @@ constructor(
     private fun ProtectedAccess.summonTanglefoot() {
         lateinit var npc: Npc
         npc = spawns.spawn(player, TANGLEFOOT, FtNpcs.tanglefoot, TANGLEFOOT_SPOT, TANGLEFOOT_TICKS, onKilled = { tanglefootDown(it, npc.coords) })
-    }
-
-    /** Only magic secateurs wielded hurt the Tanglefoot (OSRS Wiki "Tanglefoot"). */
-    private fun secateursOnly(hit: HitBuilder) {
-        if (hit.isFromPlayer && !hit.isRighthandObj(FtObjs.magic_secateurs)) {
-            hit.damage = 0
-            hit.sourceUid?.let { PlayerUid(it).resolve(playerList) }?.mes("I can't deal any damage...")
-        }
     }
 
     private fun tanglefootDown(player: Player, at: CoordGrid) {

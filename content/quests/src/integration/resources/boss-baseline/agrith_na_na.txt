@@ -1,422 +1,425 @@
 # agrith_na_na: recorded by BossBaselineTest. Any difference is a change the player can notice.
-near, no defence, from start 1: 800 attacks in 3197 ticks, 25.02 per 100 ticks
-  Melee: 800 (100.00%), damage in 91.75%, average 7.51, highest 16
+near, no defence, from start 1: 800 attacks in 3200 ticks, 25.00 per 100 ticks
+  Melee: 800 (100.00%), damage in 92.00%, average 7.49, highest 16
   melee accuracy rolls: 781 landed, 19 missed
   melee max hit: 16
   ticks between attacks: 4 (799)
   anim: agrith_nana_attack: 800
   boss healed: 31
-near, no defence, from start 2: 800 attacks in 3197 ticks, 25.02 per 100 ticks
-  Melee: 800 (100.00%), damage in 93.50%, average 8.01, highest 16
-  melee accuracy rolls: 788 landed, 12 missed
+near, no defence, from start 2: 800 attacks in 3200 ticks, 25.00 per 100 ticks
+  Melee: 800 (100.00%), damage in 93.50%, average 7.96, highest 16
+  melee accuracy rolls: 787 landed, 13 missed
   melee max hit: 16
   ticks between attacks: 4 (799)
   anim: agrith_nana_attack: 800
   boss healed: 31
-near, no defence, from start 3: 800 attacks in 3197 ticks, 25.02 per 100 ticks
-  Melee: 800 (100.00%), damage in 92.88%, average 8.08, highest 16
+near, no defence, from start 3: 800 attacks in 3200 ticks, 25.00 per 100 ticks
+  Melee: 800 (100.00%), damage in 92.75%, average 8.06, highest 16
   melee accuracy rolls: 784 landed, 16 missed
   melee max hit: 16
   ticks between attacks: 4 (799)
   anim: agrith_nana_attack: 800
   boss healed: 31
-away, no defence, from start 1: 400 attacks in 2333 ticks, 17.15 per 100 ticks
-  Magic: 400 (100.00%), damage in 92.00%, average 7.54, highest 16
+away, no defence, from start 1: 400 attacks in 2348 ticks, 17.04 per 100 ticks
+  Magic: 400 (100.00%), damage in 91.75%, average 7.51, highest 16
   magic accuracy rolls: 392 landed, 8 missed
   magic max hit: 16
-  ticks between attacks: 4 (273), 8 (83), 12 (31), 16 (9), 20 (3)
-  anim: agrith_nana_ranged_attack: 584
+  ticks between attacks: 4 (270), 8 (88), 12 (29), 16 (9), 20 (3)
+  anim: agrith_nana_ranged_attack: 587
   boss healed: 23
   effect on player: 131: 392
   projectile: 600: 400
-away, no defence, from start 2: 400 attacks in 2401 ticks, 16.66 per 100 ticks
-  Magic: 400 (100.00%), damage in 91.25%, average 7.87, highest 16
-  magic accuracy rolls: 388 landed, 12 missed
+away, no defence, from start 2: 400 attacks in 2408 ticks, 16.61 per 100 ticks
+  Magic: 400 (100.00%), damage in 90.75%, average 7.84, highest 16
+  magic accuracy rolls: 387 landed, 13 missed
   magic max hit: 16
-  ticks between attacks: 4 (262), 8 (95), 12 (26), 16 (10), 20 (6)
-  anim: agrith_nana_ranged_attack: 601
+  ticks between attacks: 4 (262), 8 (94), 12 (27), 16 (10), 20 (6)
+  anim: agrith_nana_ranged_attack: 602
   boss healed: 23
-  effect on player: 131: 388
+  effect on player: 131: 387
   projectile: 600: 400
-away, no defence, from start 3: 400 attacks in 2317 ticks, 17.26 per 100 ticks
-  Magic: 400 (100.00%), damage in 90.00%, average 7.41, highest 16
-  magic accuracy rolls: 377 landed, 23 missed
+away, no defence, from start 3: 400 attacks in 2300 ticks, 17.39 per 100 ticks
+  Magic: 400 (100.00%), damage in 89.75%, average 7.55, highest 16
+  magic accuracy rolls: 376 landed, 24 missed
   magic max hit: 16
-  ticks between attacks: 4 (280), 8 (75), 12 (32), 16 (10), 24 (2)
-  anim: agrith_nana_ranged_attack: 580
-  boss healed: 23
-  effect on player: 131: 377
+  ticks between attacks: 4 (282), 8 (75), 12 (30), 16 (10), 24 (2)
+  anim: agrith_nana_ranged_attack: 575
+  boss healed: 22
+  effect on player: 131: 376
   projectile: 600: 400
-near, rune armour, levels 75: 200 attacks in 797 ticks, 25.09 per 100 ticks
+near, rune armour, levels 75: 200 attacks in 800 ticks, 25.00 per 100 ticks
   Melee: 200 (100.00%), damage in 37.50%, average 3.13, highest 16
   melee accuracy rolls: 78 landed, 122 missed
   melee max hit: 16
   ticks between attacks: 4 (199)
   anim: agrith_nana_attack: 200
-  boss healed: 7
-near, protection prayers: 200 attacks in 797 ticks, 25.09 per 100 ticks
+  boss healed: 8
+near, protection prayers: 200 attacks in 800 ticks, 25.00 per 100 ticks
   Melee: 200 (100.00%), damage in 0.00%, average 0.00, highest 0
-  melee accuracy rolls: 197 landed, 3 missed
+  melee accuracy rolls: 198 landed, 2 missed
   melee max hit: 16
   ticks between attacks: 4 (199)
   anim: agrith_nana_attack: 200
-  boss healed: 7
-away, protection prayers: 100 attacks in 585 ticks, 17.09 per 100 ticks
+  boss healed: 8
+away, protection prayers: 100 attacks in 600 ticks, 16.67 per 100 ticks
   Magic: 100 (100.00%), damage in 0.00%, average 0.00, highest 0
-  magic accuracy rolls: 97 landed, 3 missed
+  magic accuracy rolls: 100 landed, 0 missed
   magic max hit: 16
-  ticks between attacks: 4 (67), 8 (23), 12 (5), 16 (2), 20 (2)
-  anim: agrith_nana_ranged_attack: 147
-  boss healed: 5
-  effect on player: 131: 97
+  ticks between attacks: 4 (68), 8 (19), 12 (8), 16 (3), 20 (1)
+  anim: agrith_nana_ranged_attack: 150
+  boss healed: 6
+  effect on player: 131: 100
   projectile: 600: 100
-near, the player fights back: 200 attacks in 797 ticks, 25.09 per 100 ticks
-  Melee: 200 (100.00%), damage in 71.50%, average 5.82, highest 16
-  melee accuracy rolls: 157 landed, 43 missed
+near, the player fights back: 200 attacks in 800 ticks, 25.00 per 100 ticks
+  Melee: 200 (100.00%), damage in 70.50%, average 5.87, highest 16
+  melee accuracy rolls: 156 landed, 44 missed
   melee max hit: 16
   ticks between attacks: 4 (199)
   anim: agrith_nana_attack: 200
-  boss healed: 7
-near and away by turns: 300 attacks in 1421 ticks, 21.11 per 100 ticks
-  Magic: 121 (40.33%), damage in 90.91%, average 6.64, highest 16
-  Melee: 179 (59.67%), damage in 96.09%, average 7.71, highest 16
-  magic accuracy rolls: 117 landed, 4 missed
-  melee accuracy rolls: 176 landed, 3 missed
+  anim: agrith_nana_block: 200
+  boss healed: 6
+near and away by turns: 300 attacks in 1420 ticks, 21.13 per 100 ticks
+  Magic: 122 (40.67%), damage in 87.70%, average 7.70, highest 16
+  Melee: 178 (59.33%), damage in 96.07%, average 7.88, highest 16
+  magic accuracy rolls: 117 landed, 5 missed
+  melee accuracy rolls: 176 landed, 2 missed
   magic max hit: 16
   melee max hit: 16
-  ticks between attacks: 4 (254), 8 (36), 12 (7), 16 (2)
-  anim: agrith_nana_attack: 179
+  ticks between attacks: 4 (254), 8 (37), 12 (6), 16 (2)
+  anim: agrith_nana_attack: 178
   anim: agrith_nana_ranged_attack: 177
   boss healed: 14
   effect on player: 131: 117
-  projectile: 600: 121
-checksums of near, no defence, from start 1: 800 attacks in 3197 ticks, 25.02 per 100 ticks, 2365 events
-  from event 0: f46f32281c78f0b0
-  from event 200: 10e005d6fce31dcd
-  from event 400: 2ed5e40ed06266a2
-  from event 600: 4311a55e00b96846
-  from event 800: cc6833f65135cf37
-  from event 1000: e5d35896bd9f5149
-  from event 1200: 468730c32a585672
-  from event 1400: 3bb1aa9eaf4c7336
-  from event 1600: a8dd33534225d320
-  from event 1800: 887a043ae50f0b1c
-  from event 2000: 5fc5c38b81897223
-  from event 2200: 1ec6d82222809134
-checksums of near, no defence, from start 2: 800 attacks in 3197 ticks, 25.02 per 100 ticks, 2379 events
-  from event 0: 448759233848754d
-  from event 200: 5141486aeb6ac636
-  from event 400: 668803c171a1f1ce
-  from event 600: f49fb96d684dc67e
-  from event 800: e68f69b13f736751
-  from event 1000: be6824d7863df377
-  from event 1200: 5c7dab703c63b6cf
-  from event 1400: 6f3dde015ff87e22
-  from event 1600: 5ca5c2c1ecc7962b
-  from event 1800: 58f2ded93ea063dd
-  from event 2000: 8c60c15d86857c97
-  from event 2200: b5d6696292547770
-checksums of near, no defence, from start 3: 800 attacks in 3197 ticks, 25.02 per 100 ticks, 2374 events
-  from event 0: 0f1eebb53c1d26c6
-  from event 200: c4ca3d5cbc6fadee
-  from event 400: 2c7367adb263bbde
-  from event 600: 08f4cc994b532d09
-  from event 800: 6135f81f2cfcf28b
-  from event 1000: 094eb58c8fd9e6c4
-  from event 1200: 983b50c0c2d856e5
-  from event 1400: 41180e3991c5afa8
-  from event 1600: 69508f144e57beec
-  from event 1800: 6a105c14f6e1767a
-  from event 2000: 83a31dd406915d95
-  from event 2200: e85f3a27ae992627
-checksums of away, no defence, from start 1: 400 attacks in 2333 ticks, 17.15 per 100 ticks, 3803 events
-  from event 0: 3910165cab9ec339
-  from event 200: a7ce8585ec76b4c4
-  from event 400: db25f4b918030193
-  from event 600: 1257adeff04744a7
-  from event 800: 1982cf43c33e80a4
-  from event 1000: 6fa9c759f840dd8f
-  from event 1200: f0a309044997404e
-  from event 1400: 89536dddc0fba57b
-  from event 1600: dc9313141640eafe
-  from event 1800: ac04f526966ec56c
-  from event 2000: b382a63f8bd16a23
-  from event 2200: 2828ac8e0f71a058
-  from event 2400: 1a50529afab0eb3f
-  from event 2600: 31dbdc2671b7752e
-  from event 2800: b26fdc8b57225c91
-  from event 3000: 485e923707552199
-  from event 3200: 1ae3153aba490a2d
-  from event 3400: 7b3ac7cb53927dc7
-  from event 3600: cc45bd113d1b12fc
-  from event 3800: 20b0788fe048b4d4
-checksums of away, no defence, from start 2: 400 attacks in 2401 ticks, 16.66 per 100 ticks, 3866 events
-  from event 0: d4620af5bc581617
-  from event 200: be26e54d951f668e
-  from event 400: a75a8852b8c83084
-  from event 600: 20dce9862e2db7be
-  from event 800: c57445aee5c2e162
-  from event 1000: 74e7ef5c6b0c38e2
-  from event 1200: b51620516adb7c98
-  from event 1400: fbf8b7e0d2491a28
-  from event 1600: e49207b16b34891b
-  from event 1800: 7d5e1b1a24059333
-  from event 2000: a173cdf2301c1c06
-  from event 2200: b917174746f83814
-  from event 2400: 0830888afd1c6ca1
-  from event 2600: 6c677009ed621280
-  from event 2800: c53586839e158d68
-  from event 3000: 486699bc7c30956c
-  from event 3200: f75560e90af1fafc
-  from event 3400: 9ccbfb852f96c4ab
-  from event 3600: 727d5aa9a16fdde5
-  from event 3800: ca6c317f9e9fae4f
-checksums of away, no defence, from start 3: 400 attacks in 2317 ticks, 17.26 per 100 ticks, 3766 events
-  from event 0: fd241950ef076011
-  from event 200: b9743f8727abe5fa
-  from event 400: fee9a0fffc14878a
-  from event 600: 261a5898fa7b3213
-  from event 800: 2c07268d560a3a58
-  from event 1000: 018643fed2ea66b9
-  from event 1200: 832f76d025905a52
-  from event 1400: 91f89bb09078de16
-  from event 1600: 47423b3e6c93c8fd
-  from event 1800: 146e0c6ebda4227e
-  from event 2000: 115dfe23b11914fb
-  from event 2200: 65594531bcadb2b7
-  from event 2400: 9bd2b30451395bd1
-  from event 2600: 0ad82914ffa2ba4d
-  from event 2800: 9c88df132f315b3f
-  from event 3000: b43780b94952129f
-  from event 3200: 7ed8a112be7fc659
-  from event 3400: 33b65388596f86b8
-  from event 3600: f4e4e5b57f2f8716
-checksums of near, rune armour, levels 75: 200 attacks in 797 ticks, 25.09 per 100 ticks, 482 events
-  from event 0: a7964cbd3591c24a
-  from event 200: a3141763c8115b42
-  from event 400: 85409057d4f2dde2
-checksums of near, protection prayers: 200 attacks in 797 ticks, 25.09 per 100 ticks, 407 events
-  from event 0: 0cf749be5db20868
-  from event 200: bd72219d97657544
-  from event 400: c7940fcdb6aa8461
-checksums of away, protection prayers: 100 attacks in 585 ticks, 17.09 per 100 ticks, 788 events
-  from event 0: 306fa67788b5d636
-  from event 200: c6fccf7448a8adf5
-  from event 400: 924cda8acc6bd72a
-  from event 600: 5e7b3fbbcdc63437
-checksums of near, the player fights back: 200 attacks in 797 ticks, 25.09 per 100 ticks, 668 events
-  from event 0: 30ec36dd0e96f2d5
-  from event 200: 26c8bb010457758b
-  from event 400: 4b98f709446c5821
-  from event 600: 6a5492ad0b753627
-checksums of near and away by turns: 300 attacks in 1421 ticks, 21.11 per 100 ticks, 1673 events
-  from event 0: 80fd3372097e95a9
-  from event 200: d34b2e9a4250c67e
-  from event 400: 175e9a1d78001637
-  from event 600: 7445083e9777db27
-  from event 800: 65f4f63a35269817
-  from event 1000: d9c3af0374ee96ba
-  from event 1200: fde7f6b8df13a568
-  from event 1400: 8380b2bb74e1637a
-  from event 1600: 350b10b9ed3f91b6
+  projectile: 600: 122
+checksums of near, no defence, from start 1: 800 attacks in 3200 ticks, 25.00 per 100 ticks, 2367 events
+  from event 0: 7bbaec72c0d85135
+  from event 200: 3f45f5f562db3714
+  from event 400: 1861490d23928e16
+  from event 600: 0c6ad54101f7b474
+  from event 800: fb0612ffa193ee12
+  from event 1000: 9e0cea5b0d7420d1
+  from event 1200: ff429c40cb4a8232
+  from event 1400: 6d54804c030b404c
+  from event 1600: 70e90c4e4224dbcf
+  from event 1800: b7f93062b83e479b
+  from event 2000: 711d31928cca7336
+  from event 2200: e960c15e8a689c81
+checksums of near, no defence, from start 2: 800 attacks in 3200 ticks, 25.00 per 100 ticks, 2379 events
+  from event 0: 5ec1caaba003bdb5
+  from event 200: 55e38440e6020689
+  from event 400: 96a08f0a7dcc43ab
+  from event 600: e54b65e555646d53
+  from event 800: ea2a56a05eeaee13
+  from event 1000: 31b57d4481959ee6
+  from event 1200: 2455ce13083d58e2
+  from event 1400: 196b995a1b8383b9
+  from event 1600: a575aa873b4dc7aa
+  from event 1800: 60efb93896d10278
+  from event 2000: 6e6d97b1437a4368
+  from event 2200: 2e116c3e91fb40b9
+checksums of near, no defence, from start 3: 800 attacks in 3200 ticks, 25.00 per 100 ticks, 2373 events
+  from event 0: 9720ffd50232ca43
+  from event 200: f82f17b9fa4e48b8
+  from event 400: eafd0cd6bbd49661
+  from event 600: 2b25d09dfc5277b2
+  from event 800: bfb7c137beee8c9c
+  from event 1000: 69735d22f9669587
+  from event 1200: 80bc5576e20214cd
+  from event 1400: f8e868b7902d107f
+  from event 1600: 6176e11645eb0e23
+  from event 1800: 874b621fb075cccc
+  from event 2000: f705d41629dd6adc
+  from event 2200: 972570aab2edfcad
+checksums of away, no defence, from start 1: 400 attacks in 2348 ticks, 17.04 per 100 ticks, 3816 events
+  from event 0: 315facecbbf2a50a
+  from event 200: ccc0976d731e05df
+  from event 400: 35893f407dcf98cc
+  from event 600: d868740e164c11b6
+  from event 800: 0da38592cdeaa388
+  from event 1000: 920676d6acfc19b9
+  from event 1200: d9e4e77c5bcef506
+  from event 1400: 3845a13a3b9d7bcd
+  from event 1600: f2f1ebcb08063439
+  from event 1800: 06346241085a6804
+  from event 2000: b2d3f368df57f564
+  from event 2200: a58774158fee7efe
+  from event 2400: 39b28c28c33b6034
+  from event 2600: b0e3433e32a8d411
+  from event 2800: e6570078880a33f8
+  from event 3000: 110a5d3e86f756e2
+  from event 3200: fb566c8b93f8e942
+  from event 3400: 176a6a01031ac985
+  from event 3600: b77877844b751859
+  from event 3800: 6ca0e519bdec8c51
+checksums of away, no defence, from start 2: 400 attacks in 2408 ticks, 16.61 per 100 ticks, 3871 events
+  from event 0: 6facdc3ffbc856d4
+  from event 200: 19dc927cc6519f5f
+  from event 400: 08eacb1a0299d0b4
+  from event 600: ab6f93737505d4f7
+  from event 800: c2171571fa9d69d1
+  from event 1000: 167659c3844e8e85
+  from event 1200: c07629e66f67bf08
+  from event 1400: 1142dd622cff9065
+  from event 1600: 22a2bde2a84b88ba
+  from event 1800: 7a19c369120fdaea
+  from event 2000: a994b599cd87f8c4
+  from event 2200: 9f38c2b5ddaa64b8
+  from event 2400: e637704d821d81bd
+  from event 2600: 5b9994f8d4fe37ba
+  from event 2800: a408b1066ec60310
+  from event 3000: b9187b42275805fe
+  from event 3200: de60a261c78bb0f6
+  from event 3400: 42ad4e7b47fbe9d3
+  from event 3600: 9f874a81433e2c60
+  from event 3800: 23fa392872fc6735
+checksums of away, no defence, from start 3: 400 attacks in 2300 ticks, 17.39 per 100 ticks, 3746 events
+  from event 0: a0d65145d6602443
+  from event 200: d3021fd31e5a4f3f
+  from event 400: 6334846bfbf4574e
+  from event 600: 8082dfc675aa0092
+  from event 800: e406864c2f258b57
+  from event 1000: f374b25d0efc311a
+  from event 1200: 4b7abdff0f175f45
+  from event 1400: 48d157e35ecbe2af
+  from event 1600: f5b4dbfd4bc48ac3
+  from event 1800: b8010970a55cb98e
+  from event 2000: 5a15506c1aa15392
+  from event 2200: c03c1f9169da215e
+  from event 2400: ddfe1a0ca6ff0a72
+  from event 2600: 372ec6d1f7f2dad6
+  from event 2800: 7e1680c6a3244c68
+  from event 3000: a89045cc26ff49bd
+  from event 3200: a21d11567070c55b
+  from event 3400: 56e80376f6598809
+  from event 3600: 08d4d324e184e82f
+checksums of near, rune armour, levels 75: 200 attacks in 800 ticks, 25.00 per 100 ticks, 483 events
+  from event 0: 379fd78511826b7b
+  from event 200: f9db6e8ec0957c40
+  from event 400: 912eb84fcaec479c
+checksums of near, protection prayers: 200 attacks in 800 ticks, 25.00 per 100 ticks, 408 events
+  from event 0: 96ac834c7d40dcdb
+  from event 200: ec1032baf95bd5db
+  from event 400: 4c0efde2a161ecb2
+checksums of away, protection prayers: 100 attacks in 600 ticks, 16.67 per 100 ticks, 875 events
+  from event 0: 6eb25195e1ff4572
+  from event 200: 239b9d43ed2d1f7a
+  from event 400: a595519f305b90f0
+  from event 600: 03b8be39e0f553b9
+  from event 800: ece6ff5b56e9fc88
+checksums of near, the player fights back: 200 attacks in 800 ticks, 25.00 per 100 ticks, 866 events
+  from event 0: 44cb816c2b839e32
+  from event 200: aae81322d54275cb
+  from event 400: 2fe4493a1ca983f9
+  from event 600: 41046c40af561cf6
+  from event 800: 2e8fc3868fef21a4
+checksums of near and away by turns: 300 attacks in 1420 ticks, 21.13 per 100 ticks, 1633 events
+  from event 0: c9f0cf62f28a5649
+  from event 200: 25cc5d255b4d7ef0
+  from event 400: ed2e4fe5c9654834
+  from event 600: fb9175e8999c642c
+  from event 800: 578c3997502bbee0
+  from event 1000: 3b85376f88d04e64
+  from event 1200: 752d6450e80718c7
+  from event 1400: 5fc6d7d151d6d7ec
+  from event 1600: 5740d030f5398245
 first events
-  0 anim agrith_nana_attack delay 0
-  0 hit Melee 1 delay 1
-  1 hitpoints: 99 -> 98
-  4 anim agrith_nana_attack delay 0
-  4 hit Melee 15 delay 1
-  5 hitpoints: 99 -> 84
-  8 anim agrith_nana_attack delay 0
-  8 hit Melee 15 delay 1
-  9 hitpoints: 99 -> 84
-  12 anim agrith_nana_attack delay 0
-  12 hit Melee 0 delay 1
-  16 anim agrith_nana_attack delay 0
-  16 hit Melee 15 delay 1
-  17 hitpoints: 99 -> 84
-  20 anim agrith_nana_attack delay 0
-  20 hit Melee 9 delay 1
-  21 hitpoints: 99 -> 90
-  24 anim agrith_nana_attack delay 0
-  24 hit Melee 13 delay 1
-  25 hitpoints: 99 -> 86
-  28 anim agrith_nana_attack delay 0
-  28 hit Melee 2 delay 1
-  29 hitpoints: 99 -> 97
-  32 anim agrith_nana_attack delay 0
-  32 hit Melee 0 delay 1
-  36 anim agrith_nana_attack delay 0
-  36 hit Melee 11 delay 1
-  37 hitpoints: 99 -> 88
-  40 anim agrith_nana_attack delay 0
-  40 hit Melee 1 delay 1
-  41 hitpoints: 99 -> 98
-  44 anim agrith_nana_attack delay 0
-  44 hit Melee 6 delay 1
-  45 hitpoints: 99 -> 93
-  48 anim agrith_nana_attack delay 0
-  48 hit Melee 13 delay 1
-  49 hitpoints: 99 -> 86
-  52 anim agrith_nana_attack delay 0
-  52 hit Melee 8 delay 1
-  53 hitpoints: 99 -> 91
-  56 anim agrith_nana_attack delay 0
-  56 hit Melee 0 delay 1
-  60 anim agrith_nana_attack delay 0
-  60 hit Melee 5 delay 1
-  61 hitpoints: 99 -> 94
-  64 anim agrith_nana_attack delay 0
-  64 hit Melee 2 delay 1
-  65 hitpoints: 99 -> 97
-  68 anim agrith_nana_attack delay 0
-  68 hit Melee 10 delay 1
-  69 hitpoints: 99 -> 89
-  72 anim agrith_nana_attack delay 0
-  72 hit Melee 11 delay 1
-  73 hitpoints: 99 -> 88
-  76 anim agrith_nana_attack delay 0
-  76 hit Melee 8 delay 1
-  77 hitpoints: 99 -> 91
-  80 anim agrith_nana_attack delay 0
-  80 hit Melee 10 delay 1
-  81 hitpoints: 99 -> 89
-  84 anim agrith_nana_attack delay 0
-  84 hit Melee 8 delay 1
-  85 hitpoints: 99 -> 91
-  88 anim agrith_nana_attack delay 0
-  88 hit Melee 14 delay 1
-  89 hitpoints: 99 -> 85
-  92 anim agrith_nana_attack delay 0
-  92 hit Melee 0 delay 1
+  3 anim agrith_nana_attack delay 0
+  3 hit Melee 13 delay 1
+  4 hitpoints: 99 -> 86
+  7 anim agrith_nana_attack delay 0
+  7 hit Melee 1 delay 1
+  8 hitpoints: 99 -> 98
+  11 anim agrith_nana_attack delay 0
+  11 hit Melee 8 delay 1
+  12 hitpoints: 99 -> 91
+  15 anim agrith_nana_attack delay 0
+  15 hit Melee 2 delay 1
+  16 hitpoints: 99 -> 97
+  19 anim agrith_nana_attack delay 0
+  19 hit Melee 11 delay 1
+  20 hitpoints: 99 -> 88
+  23 anim agrith_nana_attack delay 0
+  23 hit Melee 3 delay 1
+  24 hitpoints: 99 -> 96
+  27 anim agrith_nana_attack delay 0
+  27 hit Melee 6 delay 1
+  28 hitpoints: 99 -> 93
+  31 anim agrith_nana_attack delay 0
+  31 hit Melee 8 delay 1
+  32 hitpoints: 99 -> 91
+  35 anim agrith_nana_attack delay 0
+  35 hit Melee 11 delay 1
+  36 hitpoints: 99 -> 88
+  39 anim agrith_nana_attack delay 0
+  39 hit Melee 1 delay 1
+  40 hitpoints: 99 -> 98
+  43 anim agrith_nana_attack delay 0
+  43 hit Melee 6 delay 1
+  44 hitpoints: 99 -> 93
+  47 anim agrith_nana_attack delay 0
+  47 hit Melee 13 delay 1
+  48 hitpoints: 99 -> 86
+  51 anim agrith_nana_attack delay 0
+  51 hit Melee 8 delay 1
+  52 hitpoints: 99 -> 91
+  55 anim agrith_nana_attack delay 0
+  55 hit Melee 0 delay 1
+  59 anim agrith_nana_attack delay 0
+  59 hit Melee 5 delay 1
+  60 hitpoints: 99 -> 94
+  63 anim agrith_nana_attack delay 0
+  63 hit Melee 2 delay 1
+  64 hitpoints: 99 -> 97
+  67 anim agrith_nana_attack delay 0
+  67 hit Melee 10 delay 1
+  68 hitpoints: 99 -> 89
+  71 anim agrith_nana_attack delay 0
+  71 hit Melee 11 delay 1
+  72 hitpoints: 99 -> 88
+  75 anim agrith_nana_attack delay 0
+  75 hit Melee 8 delay 1
+  76 hitpoints: 99 -> 91
+  79 anim agrith_nana_attack delay 0
+  79 hit Melee 10 delay 1
+  80 hitpoints: 99 -> 89
+  83 anim agrith_nana_attack delay 0
+  83 hit Melee 8 delay 1
+  84 hitpoints: 99 -> 91
+  87 anim agrith_nana_attack delay 0
+  87 hit Melee 14 delay 1
+  88 hitpoints: 99 -> 85
+  91 anim agrith_nana_attack delay 0
+  91 hit Melee 0 delay 1
   93 boss hitpoints: 170 -> 171
-  96 anim agrith_nana_attack delay 0
-  96 hit Melee 9 delay 1
-  97 hitpoints: 99 -> 90
-  100 anim agrith_nana_attack delay 0
-  100 hit Melee 0 delay 1
-  104 anim agrith_nana_attack delay 0
-  104 hit Melee 1 delay 1
-  105 hitpoints: 99 -> 98
-  108 anim agrith_nana_attack delay 0
-  108 hit Melee 3 delay 1
-  109 hitpoints: 99 -> 96
-  112 anim agrith_nana_attack delay 0
-  112 hit Melee 4 delay 1
-  113 hitpoints: 99 -> 95
-  116 anim agrith_nana_attack delay 0
-  116 hit Melee 13 delay 1
-  117 hitpoints: 99 -> 86
-  120 anim agrith_nana_attack delay 0
-  120 hit Melee 0 delay 1
-  124 anim agrith_nana_attack delay 0
-  124 hit Melee 15 delay 1
-  125 hitpoints: 99 -> 84
-  128 anim agrith_nana_attack delay 0
-  128 hit Melee 3 delay 1
-  129 hitpoints: 99 -> 96
-  132 anim agrith_nana_attack delay 0
-  132 hit Melee 15 delay 1
-  133 hitpoints: 99 -> 84
-  136 anim agrith_nana_attack delay 0
-  136 hit Melee 0 delay 1
-  140 anim agrith_nana_attack delay 0
-  140 hit Melee 15 delay 1
-  141 hitpoints: 99 -> 84
-  144 anim agrith_nana_attack delay 0
-  144 hit Melee 6 delay 1
-  145 hitpoints: 99 -> 93
-  148 anim agrith_nana_attack delay 0
-  148 hit Melee 3 delay 1
-  149 hitpoints: 99 -> 96
-  152 anim agrith_nana_attack delay 0
-  152 hit Melee 11 delay 1
-  153 hitpoints: 99 -> 88
-  156 anim agrith_nana_attack delay 0
-  156 hit Melee 14 delay 1
-  157 hitpoints: 99 -> 85
-  160 anim agrith_nana_attack delay 0
-  160 hit Melee 15 delay 1
-  161 hitpoints: 99 -> 84
-  164 anim agrith_nana_attack delay 0
-  164 hit Melee 10 delay 1
-  165 hitpoints: 99 -> 89
-  168 anim agrith_nana_attack delay 0
-  168 hit Melee 3 delay 1
-  169 hitpoints: 99 -> 96
-  172 anim agrith_nana_attack delay 0
-  172 hit Melee 3 delay 1
-  173 hitpoints: 99 -> 96
-  176 anim agrith_nana_attack delay 0
-  176 hit Melee 15 delay 1
-  177 hitpoints: 99 -> 84
-  180 anim agrith_nana_attack delay 0
-  180 hit Melee 12 delay 1
-  181 hitpoints: 99 -> 87
-  184 anim agrith_nana_attack delay 0
-  184 hit Melee 5 delay 1
-  185 hitpoints: 99 -> 94
-  188 anim agrith_nana_attack delay 0
-  188 hit Melee 12 delay 1
-  189 hitpoints: 99 -> 87
-  192 anim agrith_nana_attack delay 0
-  192 hit Melee 7 delay 1
-  193 hitpoints: 99 -> 92
+  95 anim agrith_nana_attack delay 0
+  95 hit Melee 9 delay 1
+  96 hitpoints: 99 -> 90
+  99 anim agrith_nana_attack delay 0
+  99 hit Melee 0 delay 1
+  103 anim agrith_nana_attack delay 0
+  103 hit Melee 1 delay 1
+  104 hitpoints: 99 -> 98
+  107 anim agrith_nana_attack delay 0
+  107 hit Melee 3 delay 1
+  108 hitpoints: 99 -> 96
+  111 anim agrith_nana_attack delay 0
+  111 hit Melee 4 delay 1
+  112 hitpoints: 99 -> 95
+  115 anim agrith_nana_attack delay 0
+  115 hit Melee 13 delay 1
+  116 hitpoints: 99 -> 86
+  119 anim agrith_nana_attack delay 0
+  119 hit Melee 0 delay 1
+  123 anim agrith_nana_attack delay 0
+  123 hit Melee 15 delay 1
+  124 hitpoints: 99 -> 84
+  127 anim agrith_nana_attack delay 0
+  127 hit Melee 3 delay 1
+  128 hitpoints: 99 -> 96
+  131 anim agrith_nana_attack delay 0
+  131 hit Melee 15 delay 1
+  132 hitpoints: 99 -> 84
+  135 anim agrith_nana_attack delay 0
+  135 hit Melee 0 delay 1
+  139 anim agrith_nana_attack delay 0
+  139 hit Melee 15 delay 1
+  140 hitpoints: 99 -> 84
+  143 anim agrith_nana_attack delay 0
+  143 hit Melee 6 delay 1
+  144 hitpoints: 99 -> 93
+  147 anim agrith_nana_attack delay 0
+  147 hit Melee 3 delay 1
+  148 hitpoints: 99 -> 96
+  151 anim agrith_nana_attack delay 0
+  151 hit Melee 11 delay 1
+  152 hitpoints: 99 -> 88
+  155 anim agrith_nana_attack delay 0
+  155 hit Melee 14 delay 1
+  156 hitpoints: 99 -> 85
+  159 anim agrith_nana_attack delay 0
+  159 hit Melee 15 delay 1
+  160 hitpoints: 99 -> 84
+  163 anim agrith_nana_attack delay 0
+  163 hit Melee 10 delay 1
+  164 hitpoints: 99 -> 89
+  167 anim agrith_nana_attack delay 0
+  167 hit Melee 3 delay 1
+  168 hitpoints: 99 -> 96
+  171 anim agrith_nana_attack delay 0
+  171 hit Melee 3 delay 1
+  172 hitpoints: 99 -> 96
+  175 anim agrith_nana_attack delay 0
+  175 hit Melee 15 delay 1
+  176 hitpoints: 99 -> 84
+  179 anim agrith_nana_attack delay 0
+  179 hit Melee 12 delay 1
+  180 hitpoints: 99 -> 87
+  183 anim agrith_nana_attack delay 0
+  183 hit Melee 5 delay 1
+  184 hitpoints: 99 -> 94
+  187 anim agrith_nana_attack delay 0
+  187 hit Melee 12 delay 1
+  188 hitpoints: 99 -> 87
+  191 anim agrith_nana_attack delay 0
+  191 hit Melee 7 delay 1
+  192 hitpoints: 99 -> 92
   194 boss hitpoints: 170 -> 171
-  196 anim agrith_nana_attack delay 0
-  196 hit Melee 10 delay 1
-  197 hitpoints: 99 -> 89
-  200 anim agrith_nana_attack delay 0
-  200 hit Melee 8 delay 1
-  201 hitpoints: 99 -> 91
-  204 anim agrith_nana_attack delay 0
-  204 hit Melee 15 delay 1
-  205 hitpoints: 99 -> 84
-  208 anim agrith_nana_attack delay 0
-  208 hit Melee 12 delay 1
-  209 hitpoints: 99 -> 87
-  212 anim agrith_nana_attack delay 0
-  212 hit Melee 11 delay 1
-  213 hitpoints: 99 -> 88
-  216 anim agrith_nana_attack delay 0
-  216 hit Melee 12 delay 1
-  217 hitpoints: 99 -> 87
-  220 anim agrith_nana_attack delay 0
-  220 hit Melee 1 delay 1
-  221 hitpoints: 99 -> 98
-  224 anim agrith_nana_attack delay 0
-  224 hit Melee 2 delay 1
-  225 hitpoints: 99 -> 97
-  228 anim agrith_nana_attack delay 0
-  228 hit Melee 2 delay 1
-  229 hitpoints: 99 -> 97
-  232 anim agrith_nana_attack delay 0
-  232 hit Melee 15 delay 1
-  233 hitpoints: 99 -> 84
-  236 anim agrith_nana_attack delay 0
-  236 hit Melee 3 delay 1
-  237 hitpoints: 99 -> 96
-  240 anim agrith_nana_attack delay 0
-  240 hit Melee 9 delay 1
-  241 hitpoints: 99 -> 90
-  244 anim agrith_nana_attack delay 0
-  244 hit Melee 8 delay 1
-  245 hitpoints: 99 -> 91
-  248 anim agrith_nana_attack delay 0
-  248 hit Melee 8 delay 1
-  249 hitpoints: 99 -> 91
-  252 anim agrith_nana_attack delay 0
-  252 hit Melee 6 delay 1
-  253 hitpoints: 99 -> 93
-  256 anim agrith_nana_attack delay 0
-  256 hit Melee 8 delay 1
-  257 hitpoints: 99 -> 91
-  260 anim agrith_nana_attack delay 0
-  260 hit Melee 1 delay 1
-  261 hitpoints: 99 -> 98
-  264 anim agrith_nana_attack delay 0
-  264 hit Melee 9 delay 1
-  265 hitpoints: 99 -> 90
-  268 anim agrith_nana_attack delay 0
-  268 hit Melee 0 delay 1
-  272 anim agrith_nana_attack delay 0
-  272 hit Melee 12 delay 1
+  195 anim agrith_nana_attack delay 0
+  195 hit Melee 10 delay 1
+  196 hitpoints: 99 -> 89
+  199 anim agrith_nana_attack delay 0
+  199 hit Melee 8 delay 1
+  200 hitpoints: 99 -> 91
+  203 anim agrith_nana_attack delay 0
+  203 hit Melee 15 delay 1
+  204 hitpoints: 99 -> 84
+  207 anim agrith_nana_attack delay 0
+  207 hit Melee 12 delay 1
+  208 hitpoints: 99 -> 87
+  211 anim agrith_nana_attack delay 0
+  211 hit Melee 11 delay 1
+  212 hitpoints: 99 -> 88
+  215 anim agrith_nana_attack delay 0
+  215 hit Melee 12 delay 1
+  216 hitpoints: 99 -> 87
+  219 anim agrith_nana_attack delay 0
+  219 hit Melee 1 delay 1
+  220 hitpoints: 99 -> 98
+  223 anim agrith_nana_attack delay 0
+  223 hit Melee 2 delay 1
+  224 hitpoints: 99 -> 97
+  227 anim agrith_nana_attack delay 0
+  227 hit Melee 2 delay 1
+  228 hitpoints: 99 -> 97
+  231 anim agrith_nana_attack delay 0
+  231 hit Melee 15 delay 1
+  232 hitpoints: 99 -> 84
+  235 anim agrith_nana_attack delay 0
+  235 hit Melee 3 delay 1
+  236 hitpoints: 99 -> 96
+  239 anim agrith_nana_attack delay 0
+  239 hit Melee 9 delay 1
+  240 hitpoints: 99 -> 90
+  243 anim agrith_nana_attack delay 0
+  243 hit Melee 8 delay 1
+  244 hitpoints: 99 -> 91
+  247 anim agrith_nana_attack delay 0
+  247 hit Melee 8 delay 1
+  248 hitpoints: 99 -> 91
+  251 anim agrith_nana_attack delay 0
+  251 hit Melee 6 delay 1
+  252 hitpoints: 99 -> 93
+  255 anim agrith_nana_attack delay 0
+  255 hit Melee 8 delay 1
+  256 hitpoints: 99 -> 91
+  259 anim agrith_nana_attack delay 0
+  259 hit Melee 1 delay 1
+  260 hitpoints: 99 -> 98
+  263 anim agrith_nana_attack delay 0
+  263 hit Melee 9 delay 1
+  264 hitpoints: 99 -> 90
+  267 anim agrith_nana_attack delay 0
+  267 hit Melee 0 delay 1
+  271 anim agrith_nana_attack delay 0
+  271 hit Melee 12 delay 1
+  272 hitpoints: 99 -> 87

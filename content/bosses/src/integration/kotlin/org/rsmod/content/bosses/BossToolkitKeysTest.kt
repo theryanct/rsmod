@@ -27,6 +27,7 @@ import org.rsmod.content.bosses.spec.SpecWay
 import org.rsmod.content.bosses.toolkit.AoeTarget
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAttackRules
+import org.rsmod.content.bosses.toolkit.BossMeleeTypes
 import org.rsmod.content.bosses.toolkit.BossMovesScript
 import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
@@ -37,6 +38,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.spot.EntitySpotanim
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -222,6 +224,54 @@ class BossToolkitKeysTest {
                 "min_hit can't go with always_max" to MIN_HIT.replace("min_hit = $MIN_GAZE, ", "min_hit = $MIN_GAZE, always_max = true, "),
             )
         for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+    }
+
+    /**
+     * impact_height (TzTok-Jad's boulder): a special's hits without a projectile draw the attack's impact at that height;
+     * without the key on the ground (0), as Kolodion's god spells keep.
+     */
+    @Test
+    fun GameTestState.`an impact_height hit draws its impact at that height, without the key on the ground`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(SPAWN)
+            player.placeAt(VISIBLE)
+            setUpPlayer()
+            fun drawnAt(text: String): Int {
+                val spec = BossSpecLoader.parseText("impact", text)
+                check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+                val before = player.pendingSpotanims.size
+                deps.attacks.runHits(boss, player, spec.attacks.single { it.special == "rock" }, spec.specials.single { it.name == "rock" })
+                check(player.pendingSpotanims.size == before + 1) { "no impact drawn: ${player.pendingSpotanims.size - before}" }
+                return EntitySpotanim(player.pendingSpotanims.getLong(player.pendingSpotanims.size - 1)).height
+            }
+            check(drawnAt(IMPACT) == IMPACT_AT) { "with impact_height $IMPACT_AT: ${drawnAt(IMPACT)}" }
+            val plain = IMPACT.replace("impact_height = $IMPACT_AT\n", "")
+            check(drawnAt(plain) == 0) { "without impact_height: ${drawnAt(plain)}" }
+        }
+
+    @Test
+    fun `only tztok-jad uses impact_height, at 124`() {
+        val users =
+            (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses())
+                .flatMap { s -> s.attacks.filter { it.impactHeight != null }.map { "${s.key} ${it.name} ${it.impactHeight}" } }
+        check(users == listOf("tztok_jad ranged $IMPACT_AT")) { "attacks with impact_height: $users" }
+    }
+
+    @Test
+    fun `impact_height that could never work is refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("impact", text)).joinToString("; ")
+        check(problems(IMPACT).isEmpty()) { "the good spec: ${problems(IMPACT)}" }
+        val bad =
+            listOf(
+                "impact_height is a number from 0" to IMPACT.replace("impact_height = $IMPACT_AT", "impact_height = -1"),
+                "impact_height is for an attack without a projectile" to
+                    IMPACT.replace("impact_height = $IMPACT_AT\n", "impact_height = $IMPACT_AT\nprojectile = \"tzhaar_fire_spit_travel\"\n"),
+                "impact_height needs an impact_spotanim or miss_spotanim" to IMPACT.replace("impact_spotanim = \"$ROCK\"\n", ""),
+                "impact_height is for a special's hits" to IMPACT.replace("special = \"rock\"\n", ""),
+            )
+        for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+        val word = runCatching { BossSpecLoader.parseText("impact", IMPACT.replace("impact_height = $IMPACT_AT", "impact_height = \"high\"")) }
+        check(word.exceptionOrNull()?.message?.contains("impact_height is a number") == true) { "impact_height \"high\": $word" }
     }
 
     /**
@@ -680,6 +730,78 @@ class BossToolkitKeysTest {
      * on a made-up spec with Torfinn's npcs, the Ungael boat and Dragon Slayer II's varbits (cache names).
      */
 
+    /*
+     * A plain melee attack's style is its npc's melee type (BossMeleeTypes, rsmod-backlog#1600): NvPCombatScript reads
+     * the type from the npc (npc_attack_type), so the spec's `melee_stab` / `melee_slash` / `melee_crush` is written
+     * there. Without it every boss's melee was crush.
+     */
+
+    /** The plain melee attack's style, for every npc of the spec; a special's style and the other styles don't count. */
+    @Test
+    fun `a plain melee style becomes its npc's melee type, a special's and the other styles' don't`() {
+        val spec = BossSpecLoader.parseText("melee", MELEE)
+        check(BossMeleeTypes.styles(spec) == mapOf(MAIN to setOf("stab"))) { "styles: ${BossMeleeTypes.styles(spec)}" }
+        check(BossMeleeTypes.byNpc(listOf(spec), emptyMap()) == mapOf(MAIN to "stab")) { "types: ${BossMeleeTypes.byNpc(listOf(spec), emptyMap())}" }
+        // No plain melee attack (the special's slash alone, and magic): no type, the npc keeps the game's.
+        val none = BossSpecLoader.parseText("melee", MELEE.replace(BITE, ""))
+        check(BossMeleeTypes.byNpc(listOf(none), emptyMap()).isEmpty()) { "a special's style counted" }
+    }
+
+    /** With `when`, a form's own melee attack is that form's type; one without `when` is every npc's. */
+    @Test
+    fun `a form's own melee attack gives that form its type`() {
+        val spec = BossSpecLoader.parseText("melee", MELEE + FORM_BITE)
+        val types = BossMeleeTypes.byNpc(listOf(spec), emptyMap())
+        check(types == mapOf(MAIN to "stab", FORM to "stab")) { "types: $types" }
+    }
+
+    /** `variants` and `spawns_as` are npcs of the spec too: each gets the plain melee type (red if one drops out). */
+    @Test
+    fun `a spec's variants and spawns_as get its melee type too`() {
+        val text = MELEE.replace("main = \"$MAIN\"\n", "main = \"$MAIN\"\nvariants = [\"$VARIANT\"]\nspawns_as = [\"$SPAWNS_AS\"]\n")
+        check(text != MELEE) { "the [npc] table wasn't found in the made-up spec" }
+        val types = BossMeleeTypes.byNpc(listOf(BossSpecLoader.parseText("melee", text)), emptyMap())
+        check(types == mapOf(MAIN to "stab", VARIANT to "stab", SPAWNS_AS to "stab")) { "types: $types" }
+    }
+
+    /** What could never be one type is refused, with the npc and both types in the message. */
+    @Test
+    fun `melee types that could never be one are refused`() {
+        fun refused(specs: List<BossSpec>, toml: Map<String, String> = emptyMap()): String? =
+            runCatching { BossMeleeTypes.byNpc(specs, toml) }.exceptionOrNull()?.message
+        val stab = BossSpecLoader.parseText("melee", MELEE)
+        // Two plain melee types for one npc in one spec.
+        val two = refused(listOf(BossSpecLoader.parseText("melee", MELEE + SLASH_TOO)))
+        check(two != null && "two plain melee types" in two && "slash" in two && "stab" in two) { "two types in one spec: $two" }
+        // A form with its own type and a bite for every npc: two types for the form.
+        val form = refused(listOf(BossSpecLoader.parseText("melee", MELEE + FORM_BITE.replace("melee_stab", "melee_slash"))))
+        check(form != null && FORM in form) { "the form's two types: $form" }
+        // Two specs giving one npc different types.
+        val other = BossSpecLoader.parseText("melee2", MELEE.replace("key = \"melee\"", "key = \"melee2\"").replace("melee_stab", "melee_crush"))
+        val specs = refused(listOf(stab, other))
+        check(specs != null && "melee2" in specs && "melee" in specs && "stab" in specs) { "two specs: $specs" }
+        // npcs.toml's attack_type for the npc, another type: refused; the same type: kept.
+        val toml = refused(listOf(stab), mapOf(MAIN to "slash"))
+        check(toml != null && "npcs.toml" in toml && "slash" in toml) { "npcs.toml: $toml" }
+        // A boss whose Kotlin rolls its own type: its spec's style must be that type.
+        val crab = BossSpecLoader.parseText("gemstone_crab", MELEE.replace("key = \"melee\"", "key = \"gemstone_crab\""))
+        val rolled = refused(listOf(crab))
+        check(rolled != null && "its Kotlin rolls crush" in rolled) { "the hard-coded type: $rolled" }
+        val crush = BossSpecLoader.parseText("gemstone_crab", MELEE.replace("key = \"melee\"", "key = \"gemstone_crab\"").replace("melee_stab", "melee_crush"))
+        check(refused(listOf(crush)) == null) { "the hard-coded boss's own crush refused" }
+        check(refused(listOf(stab), mapOf(MAIN to "stab")) == null) { "npcs.toml's own stab refused" }
+        // A spec no source names a melee type for is not taken at all.
+        val sarachnis = BossSpecLoader.parseText("sarachnis", MELEE.replace("key = \"melee\"", "key = \"sarachnis\""))
+        check(BossMeleeTypes.byNpc(listOf(sarachnis), emptyMap()).isEmpty()) { "an unsourced spec's style was taken" }
+    }
+
+    /** npcs.toml's `attack_type` is read by npc, in lower case; a row without one gives nothing. */
+    @Test
+    fun `npcs toml's attack types are read by npc`() {
+        val toml = "[[config]]\nnpc = 'a'\nattack_type = 'Stab'\n\n[[config]]\nnpc = 'b'\nexamine = 'No type.'\n"
+        check(BossMeleeTypes.attackTypes(toml) == mapOf("a" to "stab")) { "read: ${BossMeleeTypes.attackTypes(toml)}" }
+    }
+
     /** Only Vorkath (travel and refuse) and Galvek (the Pool of Dreams' refusal) use them: every other arena is as before. */
     @Test
     fun `only vorkath and galvek use travel and refuse`() {
@@ -963,6 +1085,28 @@ class BossToolkitKeysTest {
                 "[npc]\nmain = \"$MAIN\"\n[stats.normal]\nhitpoints = 485\n" +
                 "[[attacks]]\nname = \"magic\"\nstyle = \"magic\"\nmax_hit = 48\nrange = 10\nspeed = 5\n"
 
+        /** A boss with a plain stab bite, a slash swipe that is a special, and [HEAD]'s magic (#1600). */
+        const val BITE = "[[attacks]]\nname = \"bite\"\nstyle = \"melee_stab\"\nmax_hit = 10\nrange = 1\nspeed = 4\n"
+
+        val MELEE: String =
+            "key = \"melee\"\ndisplay = \"Melee\"\n" + HEAD + BITE +
+                "[[attacks]]\nname = \"swipe\"\nstyle = \"melee_slash\"\nmax_hit = 10\nrange = 1\nspeed = 4\nspecial = \"swipe\"\n" +
+                "[[specials]]\nname = \"swipe\"\ntrigger = { passive = true }\nimmediate = true\n" +
+                "[[specials.effects]]\neffect = \"hits\"\nparams = { hits = [{ delay = 1 }] }\n"
+
+        /** A second plain melee attack for every npc, slash: with [BITE], two types. */
+        const val SLASH_TOO = "[[attacks]]\nname = \"claw\"\nstyle = \"melee_slash\"\nmax_hit = 10\nrange = 1\nspeed = 4\n"
+
+        /** A made-up variant and world spawn of [MAIN] (#1600: they get its melee type too). */
+        const val VARIANT = "keys_variant"
+        const val SPAWNS_AS = "keys_spawns_as"
+
+        /** A form and its own stab (`when`): with [BITE] for every npc, still one type for it. */
+        const val FORM = "keys_form"
+        const val FORM_BITE =
+            "[[attacks]]\nname = \"form_bite\"\nstyle = \"melee_stab\"\nmax_hit = 10\nrange = 1\nspeed = 4\nwhen = \"$FORM\"\n" +
+                "[[forms]]\nnpc = \"$FORM\"\nhurt_by = [\"melee\"]\n"
+
         /** The travel spec's cache names: Torfinn on the docks (his base and a form), the Ungael boat, DS2's varbits. */
         const val TORFINN = "torfinn_rellekka"
         const val TORFINN_FORM = "torfinn_travel_rellekka"
@@ -1025,6 +1169,16 @@ class BossToolkitKeysTest {
         /** [HIDDEN]'s gaze with prayers_off: it turns the player's prayers off as it lands. */
         val PRAYERS_OFF: String =
             HIDDEN.replace("unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\" }", "unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\", prayers_off = true }")
+
+        /** impact_height's rock: a ranged hits special without a projectile, its impact drawn at [IMPACT_AT]. */
+        const val IMPACT_AT = 124
+        const val ROCK = "tzhaar_rock_smash"
+        val IMPACT: String =
+            "key = \"impact\"\ndisplay = \"Impact\"\n" + HEAD +
+                "[[attacks]]\nname = \"rock_attack\"\nstyle = \"ranged\"\nmax_hit = 10\nrange = 10\nspeed = 8\n" +
+                "impact_spotanim = \"$ROCK\"\nimpact_height = $IMPACT_AT\nspecial = \"rock\"\n" +
+                "[[specials]]\nname = \"rock\"\ntrigger = { passive = true }\nimmediate = true\n" +
+                "[[specials.effects]]\neffect = \"hits\"\nparams = { hits = [{ delay = 2 }] }\n"
 
         /** [HIDDEN]'s gaze rolled, not always its max: from [MIN_GAZE] up to [GAZE_HIT]. */
         val MIN_HIT: String = HIDDEN.replace("max_hit = $GAZE_HIT, always_max = true, ", "max_hit = $GAZE_HIT, min_hit = $MIN_GAZE, ")

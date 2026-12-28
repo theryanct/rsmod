@@ -6,12 +6,14 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.huntmodes
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
+import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.hauntedmine.HauntedMine
@@ -34,8 +36,10 @@ import org.rsmod.content.quests.zogre.ZogreFleshEaters.Companion.ZOGRE
 import org.rsmod.content.skills.smithing.scripts.BlastFurnace
 import org.rsmod.content.travel.charter.Charter
 import org.rsmod.content.travel.ships.nearestWalkable
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcHuntRules
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -356,16 +360,26 @@ class ShutInLandingsTest {
         override fun toString(): String = lines.joinToString("\n")
     }
 
+    /**
+     * The fight's stats and sword, and auto-retaliate off: nothing dies in the talk step, so both juvinates stand as the
+     * fight starts and the player fights them by clicking ([AmbushWatch]). Which one comes first is not fixed.
+     */
     private fun PlaythroughBuilder.arm() {
+        setVarp("option_nodef", 1)
         setCombatStats(AMBUSHED) // The vampires strike before the fight step.
         give("rune_scimitar")
         wear("rune_scimitar")
     }
 
-    private fun PlaythroughBuilder.winAmbush(real: CollisionFlagMap, log: AmbushLog) {
+    /**
+     * The ambush from Ivan's last words to his thanks. Single combat: one juvinate holds the player and the other waits,
+     * and which one bites first follows the spawn tick's order (#1606 changed it; the Wiki doesn't say). So no order is
+     * named: [AmbushWatch] fights whichever holds the player, 310 while one stands, 315 after both. [bothStand]: two
+     * stand as the fight starts (auto-retaliate off: nothing dies in the talk step).
+     */
+    private fun PlaythroughBuilder.winAmbush(real: CollisionFlagMap, log: AmbushLog, bothStand: Boolean = true) {
         talk("route_ivan_strom", at = IVAN)
         server("free the ground after the runner's logout") { player -> log.clearGround(player) }
-        var bites = 0
         expectState(InAidOfTheMyreque.TREKKING)
         server("both vampires and the player can walk to each other") { player ->
             for (vampire in InAidOfTheMyrequeTrek.AMBUSHERS) {
@@ -373,20 +387,88 @@ class ShutInLandingsTest {
                 check(reaches(real, vampire, player.coords)) { "no way on foot from the vampire at $vampire to the player at ${player.coords}" }
             }
         }
-        server("look") { player -> log.look(player) }
-        fightToDeath("burgh_ivan_temple_vampire_juve_1", AMBUSHED, at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
-        server("the first vampire's bites") { player -> bites += AMBUSHED.hitpoints - player.hitpoints }
-        expectState(InAidOfTheMyreque.TREKKING)
-        fightToDeath("burgh_ivan_temple_vampire_juve_2", AMBUSHED, at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
-        expectState(InAidOfTheMyreque.AT_TEMPLE)
-        server("a vampire bit the player") { player ->
-            log.look(player)
-            bites += AMBUSHED.hitpoints - player.hitpoints
-            check(bites > 0) { "not hurt in the whole fight\n$log" }
+        val watch = AmbushWatch(log, bothStand)
+        server("the vampires as the fight starts") { player -> watch.start(player) }
+        repeat(WATCH_TICKS) {
+            idle(1)
+            // keepModal: Ivan's thanks open once both fell; a server step would close them.
+            server("fight whichever holds the player", keepModal = true) { player -> watch.tick(player) }
         }
-        idle(3) // Ivan's thanks open.
+        server("both fell, whichever first", keepModal = true) { player -> watch.done(player) }
+        expectState(InAidOfTheMyreque.AT_TEMPLE)
+        server("Ivan's thanks are open", keepModal = true) { player ->
+            check(player.ui.modals.values.isNotEmpty()) { "no dialogue open after the fight: ${player.ui.modals.values}\n$log" }
+        }
         for (vampire in VAMPIRES) {
             expectNpc(vampire, near = InAidOfTheMyrequeTrek.AMBUSH, present = false) // None left over from an earlier try.
+        }
+    }
+
+    /**
+     * A normal player: auto-retaliate on (the default). The player fights back at whichever bites, also in the talk
+     * step's last ticks, so one may already be down as the fight starts: this case doesn't ask for two standing (the
+     * cases with retaliation off do).
+     */
+    @Test
+    fun GameTestState.`ivan's ambush is won with auto-retaliate on, whichever vampire falls first`() {
+        val real = realMap()
+        ambush(real) { log ->
+            setCombatStats(AMBUSHED)
+            give("rune_scimitar")
+            wear("rune_scimitar")
+            winAmbush(real, log, bothStand = false)
+        }
+    }
+
+    /** The two juvinates of one ambush, by identity: the order they fall in, and the quest's state on the way. */
+    private class AmbushWatch(private val log: AmbushLog, private val bothStand: Boolean) {
+        private val ambushers = ArrayList<Npc>()
+        private val fell = ArrayList<String>()
+        private var hurt = false
+
+        private fun dead(npc: Npc): Boolean = npc.hitpoints <= 0 || !npc.isSlotAssigned
+
+        private fun name(npc: Npc): String = checkNotNull(npc.type.internalName) { "an npc with no name" }
+
+        fun start(player: Player) {
+            log.look(player)
+            val here = log.scope.npcRepo.findAll(ZoneKey.from(InAidOfTheMyrequeTrek.AMBUSH), 2).filter { it.type.internalName in VAMPIRES }.toList()
+            ambushers += here.filter { !dead(it) }
+            val names = ambushers.map { name(it) }
+            if (bothStand) check(names.sorted() == VAMPIRES.sorted()) { "not both vampires stand as the fight starts: $names\n$log" }
+            // Retaliation on: the one that bit first may already be down (the player fights back as the dialogue ends).
+            check(names.size in 1..2 && names.distinct() == names) { "${names.size} vampires stand as the fight starts: $names\n$log" }
+            if (ambushers.size == 1) fell += VAMPIRES.single { it != names.single() }
+            state(player)
+        }
+
+        fun tick(player: Player) {
+            check(player.hitpoints > 0) { "the player died; fell so far: $fell\n$log" }
+            if (player.hitpoints < AMBUSHED.hitpoints) hurt = true
+            // Food, as a player eats: both fights without the fight step's refill (the probes: down to 56 in one fight).
+            if (player.hitpoints < LOW_HITPOINTS) with(log.scope) { player.setCurrentLevel(stats.hitpoints, AMBUSHED.hitpoints) }
+            for (npc in ambushers) if (dead(npc) && name(npc) !in fell) fell += name(npc)
+            state(player)
+            val standing = ambushers.filter { !dead(it) }
+            if (standing.isEmpty() || player.interaction != null || player.isDelayed) return
+            // Single combat: the one that holds the player is the one a click can reach; else the one that waits.
+            val target = standing.firstOrNull { (it.interaction as? InteractionPlayer)?.target === player } ?: standing.first()
+            val slot = target.visType.op.indexOfFirst { it == "Attack" } + 1
+            check(slot == 2) { "${name(target)}'s Attack is op $slot" }
+            with(log.scope) { player.opNpc2(target) }
+        }
+
+        /** While one still stands the ambush isn't over: 310, whichever fell. */
+        private fun state(player: Player) {
+            val now = player.questState(IN_AID_OF_THE_MYREQUE)
+            if (ambushers.any { !dead(it) }) check(now == InAidOfTheMyreque.TREKKING) { "state $now with a vampire standing; fell: $fell\n$log" }
+        }
+
+        fun done(player: Player) {
+            log.look(player)
+            check(fell.size == 2 && ambushers.all { dead(it) }) { "not both fell in $WATCH_TICKS ticks: $fell\n$log" }
+            check(hurt || !bothStand) { "not hurt in the whole fight\n$log" }
+            println("IVAN-AMBUSH fell in order: $fell, state ${player.questState(IN_AID_OF_THE_MYREQUE)}")
         }
     }
 
@@ -567,6 +649,10 @@ class ShutInLandingsTest {
 
     private companion object {
         const val AWAY = 4
+        /** Both juvinates fall well within this (the probes: about 60 ticks for one, 110 for both). */
+        const val WATCH_TICKS = 300
+        /** Below this the player eats back to full ([AmbushWatch]). */
+        const val LOW_HITPOINTS = 40
         /** Strong enough for two level 75 vampires, lightly armoured enough to be bitten. */
         val AMBUSHED = CombatStats(attack = 85, strength = 85, defence = 40, hitpoints = 85, ranged = 40, magic = 40, prayer = 43)
         const val CHARTER_CREW = "sailing_transport_trader_stan_crew"
