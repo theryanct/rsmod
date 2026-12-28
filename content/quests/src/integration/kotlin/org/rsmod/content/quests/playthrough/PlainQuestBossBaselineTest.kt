@@ -19,13 +19,16 @@ import org.rsmod.content.quests.depthsofdespair.DepthsOfDespair
 import org.rsmod.content.quests.deserttreasure.DesertTreasureIce
 import org.rsmod.content.quests.deserttreasure.DesertTreasureShadow
 import org.rsmod.content.quests.deserttreasure.DesertTreasureSmoke
+import org.rsmod.content.quests.dragonslayer.DragonSlayer
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun
 import org.rsmod.content.quests.fairytale1.FairytaleI
 import org.rsmod.content.quests.familycrest.FamilyCrest
 import org.rsmod.content.quests.fightarena.FightArena
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials
 import org.rsmod.content.quests.grandtree.GrandTree
+import org.rsmod.content.quests.hauntedmine.HauntedMine
 import org.rsmod.content.quests.holygrail.HolyGrail
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
 import org.rsmod.content.quests.legends.LegendsQuest
@@ -36,8 +39,11 @@ import org.rsmod.content.quests.onesmallfavour.OsfWorld
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
 import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
+import org.rsmod.content.quests.slugmenace.SlugMenace
 import org.rsmod.content.quests.soulsbane.SoulsBane
+import org.rsmod.content.quests.swansong.SwanSong
 import org.rsmod.content.quests.taleoftherighteous.TotrCave
+import org.rsmod.content.quests.tarnslair.TarnsLair
 import org.rsmod.content.quests.templeofikov.TempleOfIkov
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer
@@ -154,6 +160,26 @@ class PlainQuestBossBaselineTest {
     @Test fun GameTestState.arzinian_avatar_magic_125() = recorded("dwarf_rock_avatar_mage_green", RockMine::class)
 
     @Test fun GameTestState.arzinian_avatar_magic_75() = recorded("dwarf_rock_avatar_mage_yellow", RockMine::class)
+
+    @Test fun GameTestState.koschei_1() = recorded("viking_enemy1", FremennikTrials::class)
+
+    @Test fun GameTestState.koschei_2() = recorded("viking_enemy2", FremennikTrials::class)
+
+    @Test fun GameTestState.koschei_3() = recorded("viking_enemy3", FremennikTrials::class)
+
+    @Test fun GameTestState.koschei_4() = recorded("viking_enemy4", FremennikTrials::class)
+
+    @Test fun GameTestState.melzar_the_mad() = recorded("melzar_the_mad", DragonSlayer::class)
+
+    @Test fun GameTestState.mutant_tarn() = recorded("lotr_tran_razorlor_mutant", TarnsLair::class)
+
+    @Test fun GameTestState.tarn_ghost() = recorded("lotr_tran_razorlor_ghost", TarnsLair::class)
+
+    @Test fun GameTestState.sea_troll_queen() = recorded("swan_seatroll_queen", SwanSong::class)
+
+    @Test fun GameTestState.slug_prince() = recorded("slug2_the_slug_prince", SlugMenace::class)
+
+    @Test fun GameTestState.treus_dayth() = recorded("hauntedmine_boss_ghost", HauntedMine::class)
 
     class Deps @Inject constructor()
 
