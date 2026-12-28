@@ -176,6 +176,7 @@ constructor(
         options: Map<String, suspend () -> Unit> = emptyMap(),
         extraBoxes: Map<String, suspend () -> Boolean> = emptyMap(),
         visibility: Map<String, () -> Boolean> = emptyMap(),
+        lines: Map<String, () -> Unit> = emptyMap(),
     ) =
         SimpleQuestHooks(
             options = options,
@@ -209,6 +210,7 @@ constructor(
                     "Persten hands you a copy of the incantation." to { give(TeObjs.incantation); false },
                 ) + extraBoxes,
             visibility = visibility,
+            lines = lines,
         )
 
     /* Wizard Persten (Al Kharid) and the Mage of Zamorak */
@@ -273,8 +275,10 @@ constructor(
         }
         when (state) {
             AMULET -> {
-                runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak", invHooks())
-                setState(SHOWN)
+                // SHOWN with his request itself, not the chat's end (rsmod-backlog#1556): a chat closed after it kept
+                // 10, and "Nothing. I'm just looking around." used to set it too.
+                val asked = mapOf(TEA_REQUEST to { setState(SHOWN) })
+                runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak", invHooks(lines = asked))
             }
             SHOWN ->
                 if (carries(TeObjs.tea)) {
@@ -510,6 +514,10 @@ constructor(
         /** tote_portal_to_gotr_parent shows its Enter child only above 90 (cache multiloc). */
         const val PORTAL = 100
         const val COMPLETE = 130
+
+        /** The Mage of Zamorak's request (transcript "Talking to the Mage of Zamorak"): the stage moves to [SHOWN]. */
+        private const val TEA_REQUEST =
+            "Very well, but first you must do something for me. Bring me a bucket of water and a strong cup of tea."
 
         private const val ENERGY_VISIBLE = 1
         private const val ENERGY_EMPOWERED = 2
