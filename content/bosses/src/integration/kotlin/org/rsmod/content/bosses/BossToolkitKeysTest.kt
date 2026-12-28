@@ -755,6 +755,15 @@ class BossToolkitKeysTest {
         check(types == mapOf(MAIN to "stab", FORM to "stab")) { "types: $types" }
     }
 
+    /** `variants` and `spawns_as` are npcs of the spec too: each gets the plain melee type (red if one drops out). */
+    @Test
+    fun `a spec's variants and spawns_as get its melee type too`() {
+        val text = MELEE.replace("main = \"$MAIN\"\n", "main = \"$MAIN\"\nvariants = [\"$VARIANT\"]\nspawns_as = [\"$SPAWNS_AS\"]\n")
+        check(text != MELEE) { "the [npc] table wasn't found in the made-up spec" }
+        val types = BossMeleeTypes.byNpc(listOf(BossSpecLoader.parseText("melee", text)), emptyMap())
+        check(types == mapOf(MAIN to "stab", VARIANT to "stab", SPAWNS_AS to "stab")) { "types: $types" }
+    }
+
     /** What could never be one type is refused, with the npc and both types in the message. */
     @Test
     fun `melee types that could never be one are refused`() {
@@ -1087,6 +1096,10 @@ class BossToolkitKeysTest {
 
         /** A second plain melee attack for every npc, slash: with [BITE], two types. */
         const val SLASH_TOO = "[[attacks]]\nname = \"claw\"\nstyle = \"melee_slash\"\nmax_hit = 10\nrange = 1\nspeed = 4\n"
+
+        /** A made-up variant and world spawn of [MAIN] (#1600: they get its melee type too). */
+        const val VARIANT = "keys_variant"
+        const val SPAWNS_AS = "keys_spawns_as"
 
         /** A form and its own stab (`when`): with [BITE] for every npc, still one type for it. */
         const val FORM = "keys_form"
