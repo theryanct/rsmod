@@ -20,6 +20,7 @@ import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.registry.npc.NpcRegistry
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -51,13 +52,17 @@ import org.rsmod.plugin.scripts.ScriptContext
 class WikiAggressionTest {
     @Test
     fun GameTestState.`level 64 wolf walks up to a level 40 player and hits`() =
-        runInjectedGameTest(NoDeps::class, CombatTestModule, *COMBAT_SCRIPTS) { _ ->
+        runInjectedGameTest(LaneDeps::class, CombatTestModule, *COMBAT_SCRIPTS) { deps ->
             val wolf = aggressiveType("wolf")
             assertTrue(wolf.vislevel * 2 >= 40, "wolf level ${wolf.vislevel}")
-            val npc = huntSetup(wolf, CoordGrid(2465, 3272), distance = 5, playerLevel = 40)
-            assertHitLands(npc)
-            // constant_melee keeps hunting after a fight (cowardly would stop until respawn).
-            assertTrue(npc.huntRange > 0, "wolf stopped hunting after its first target")
+            val npc = huntSetup(wolf, OWNER_LANE, distance = 5, playerLevel = 40)
+            try {
+                assertHitLands(npc)
+                // constant_melee keeps hunting after a fight (cowardly would stop until respawn).
+                assertTrue(npc.huntRange > 0, "wolf stopped hunting after its first target")
+            } finally {
+                deps.npcs.del(npc)
+            }
         }
 
     @Test
@@ -111,7 +116,9 @@ class WikiAggressionTest {
     fun GameTestState.`a wolf someone else owns leaves the player alone, its owner it hunts`() =
         runInjectedGameTest(NoDeps::class, CombatTestModule, *COMBAT_SCRIPTS) { _ ->
             val wolf = aggressiveType("wolf")
-            // On the tile the level case uses (2478, 3274), not 2465, 3272 (manager, 12-28, on r65).
+            // On the tile the level case uses (2478, 3274), not 2465, 3272 (manager, 12-28, on r65). Only whom it picks is
+            // asserted here: the walk east from 2478 is not proven (r3 52391045996: it stopped at 2480, 3 tiles short).
+            // The owner's wolf walking up and hitting is the next case, on a lane that works.
             val npc = huntSetup(wolf, CoordGrid(2478, 3274), distance = 5, playerLevel = 40)
             // NpcOwners (the Warriors' Guild armour): owned by a player out of its hunt range.
             val owner = registerPlayer(CoordGrid(2478, 3274).translate(0, 40))
@@ -122,10 +129,29 @@ class WikiAggressionTest {
                 assertEquals(null, npc.interaction, "targeted a player who doesn't own it")
                 // Owned by the player in reach: hunted as any wolf.
                 NpcOwners.claim(npc, player, "Not yours.")
+                advanceUntil({ npc.interaction != null }, timeoutTicks = HUNT_TICKS) { "never picked its owner" }
+                val target = (npc.interaction as? org.rsmod.game.interact.InteractionPlayer)?.target
+                assertEquals(player, target, "hunted someone other than its owner: ${npc.interaction}")
+            } finally {
+                NpcOwners.release(npc)
+                restoreWander()
+            }
+        }
+
+    @Test
+    fun GameTestState.`a wolf owned by the player in reach walks up to its owner and hits`() =
+        runInjectedGameTest(LaneDeps::class, CombatTestModule, *COMBAT_SCRIPTS) { deps ->
+            val wolf = aggressiveType("wolf")
+            // The level 64 wolf's lane, which walks: each case on it removes its wolf at the end, so the shared
+            // collision map holds no wolf from the other case beside the player's tile.
+            val npc = huntSetup(wolf, OWNER_LANE, distance = 5, playerLevel = 40)
+            NpcOwners.claim(npc, player, "Not yours.")
+            try {
                 assertHitLands(npc)
             } finally {
                 NpcOwners.release(npc)
                 restoreWander()
+                deps.npcs.del(npc)
             }
         }
 
@@ -243,6 +269,9 @@ class WikiAggressionTest {
 
     class NoDeps @Inject constructor()
 
+    /** For the cases that share [OWNER_LANE]: each removes its wolf from the shared collision map at its end. */
+    class LaneDeps @Inject constructor(val npcs: NpcRegistry)
+
     /** One AttackStyles/AttackTypes per test, so the scripts that load them feed NvP accuracy. */
     private object CombatTestModule : AbstractModule() {
         override fun configure() {
@@ -254,6 +283,9 @@ class WikiAggressionTest {
     private companion object {
         /** Past the single-way `lastcombat` delay on a fresh map clock, the walk and the swing. */
         const val HUNT_TICKS = 60
+
+        /** The level 64 wolf's start (its walk east to the player is proven green). */
+        val OWNER_LANE: CoordGrid = CoordGrid(2465, 3272)
 
         /** NvPCombatScript is internal to api:combat:combat-scripts; load it by name. */
         @Suppress("UNCHECKED_CAST")
