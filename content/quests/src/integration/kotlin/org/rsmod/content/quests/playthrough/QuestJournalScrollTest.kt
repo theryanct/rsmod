@@ -123,8 +123,11 @@ class QuestJournalScrollTest {
                 assertTrue(!cut, "stage $state: still too long without its struck lines")
                 assertEquals(whole.first(), page.first(), "stage $state: the first line stays")
                 assertEquals(whole.last(), page.last(), "stage $state: the end of the page stays")
-                val open = whole.filter { "<str>" !in it }
+                val open = whole.filter { "<str>" !in it && it.isNotBlank() }
                 assertTrue(page.containsAll(open), "stage $state: a line not struck through was dropped")
+                // A dropped step takes its blank line along: no run of blanks the page didn't have.
+                fun blankRuns(lines: List<String>) = lines.zipWithNext().count { (a, b) -> a.isBlank() && b.isBlank() }
+                assertTrue(blankRuns(page) <= blankRuns(whole), "stage $state: ${blankRuns(page)} blank pairs, the page had ${blankRuns(whole)}")
                 if (state == quest.complete) {
                     assertTrue(page.any { "Rewards:" in it }, "the done page lost its Rewards: line")
                 }

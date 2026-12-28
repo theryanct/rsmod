@@ -233,7 +233,8 @@ public object QuestJournalText {
      * [text]'s lines wrapped as the window fills them ([QuestJournal.wrap]), fitted to [max]
      * (rsmod-backlog#1639). A page that fits is returned as it is. A longer one used to lose its end (the newest
      * step, a done page's "Rewards:"); now its oldest struck-through lines (finished steps) are left out until it
-     * fits. The first line and every line that isn't struck through always stay. If it still doesn't fit, its
+     * fits, each with the blank line right after it, so no run of blanks is left where a step was. The first line
+     * and every other line that isn't struck through stay. If it still doesn't fit, its
      * end is kept and [onCut] runs. Authored: the real journal is shorter than the Wiki quick guides ours come
      * from, and never needs this.
      */
@@ -244,9 +245,14 @@ public object QuestJournalText {
         val keep = BooleanArray(text.size) { true }
         for (index in 1 until text.size) {
             if (total <= max) break
-            if (struck(text[index])) {
+            if (keep[index] && struck(text[index])) {
                 keep[index] = false
                 total -= wrapped[index].size
+                val next = index + 1
+                if (next < text.size && blank(text[next])) {
+                    keep[next] = false
+                    total -= wrapped[next].size
+                }
             }
         }
         val lines = wrapped.filterIndexed { index, _ -> keep[index] }.flatten()
@@ -254,6 +260,9 @@ public object QuestJournalText {
         onCut()
         return lines.takeLast(max)
     }
+
+    /** [line] shows nothing (an empty line, or tags only). */
+    private fun blank(line: String): Boolean = line.replace(Regex("<[^>]+>"), "").isBlank()
 
     /** Every visible character of [line] is inside <str>..</str> (a finished journal line). */
     private fun struck(line: String): Boolean {
