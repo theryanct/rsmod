@@ -246,6 +246,42 @@ class HookOnlyTalkRule(Tmp):
         errors = self.lint('["hook:roving_reward_bow"]', edit=edit, wiki=os.path.join(self.dir, "wiki"))
         self.assertIn("no_silent_talk", self.rules(errors))
 
+    def speaker_case(self, mapped_to, name="Mystery Hans"):
+        """Hans talks for Ilfeen; the quest's transcript has a 'Mystery Hans' only. [speakers] maps [name] to
+        [mapped_to] (None: no row)."""
+        ilfeen = 'npcs = ["roving_ilfeen_1op", "roving_ilfeen_2ops"]'
+        where = []
+
+        def edit(text):
+            self.assertEqual(1, text.count(self.ILFEEN_AFTER))
+            self.assertEqual(1, text.count("[speakers]\n"))
+            self.assertEqual(1, text.count(ilfeen))
+            where.append(f"talk[{text[:text.index(ilfeen)].count('[[talk]]') - 1}].npcs")
+            text = text.replace(self.ILFEEN_AFTER, 'then = ["hook:roving_reward_bow"]\n')
+            text = text.replace(ilfeen, 'npcs = ["hans"]')
+            if mapped_to:
+                text = text.replace("[speakers]\n", f'[speakers]\n"{name}" = "{mapped_to}"\n')
+            return text
+        self.touch("Roving_Elves.wiki", "nothing")
+        self.touch("Transcript_Roving_Elves.wiki", "'''Mystery Hans:''' Hello there.\n")
+        errors = self.lint('["hook:roving_reward_bow"]', edit=edit, wiki=os.path.join(self.dir, "wiki"))
+        # Only Hans's talk: the spec's other npcs don't speak in this one-line transcript either.
+        return {rule for rule, w in errors if w == where[0]}
+
+    def test_a_speakers_row_names_the_npc_for_no_silent_talk(self):
+        # Perilous Moons 12-27: speclint read the transcript's names but not the spec's [speakers] mapping.
+        self.assertNotIn("no_silent_talk", self.speaker_case("hans"))
+
+    def test_a_mapped_name_that_speaks_nowhere_is_not_covered_by_its_own_page(self):
+        # Review of #461 (B3), Roving Elves `"Aggie" = "vmq2_citizen"`: main refused it. The mapped name speaks in no
+        # line of the quest's transcript; a Wiki page Transcript:Aggie existing must not let it through.
+        self.touch("Transcript_Aggie.wiki", "'''Aggie:''' Hello.\n")
+        self.assertIn("no_silent_talk", self.speaker_case("hans", name="Aggie"))
+
+    def test_a_speakers_row_for_another_npc_does_not_cover_it(self):
+        self.assertIn("no_silent_talk", self.speaker_case("roving_islwyn_1op"))
+        self.assertIn("no_silent_talk", self.speaker_case(None))
+
     def test_wiki_only_holds_exactly_the_wiki_part(self):
         """12-24 (A1): a spec red today only through no_silent_talk is red in speclint_wiki (--wiki-only) and green
         without the Wiki cache (content_steps clears it); the full lint's findings = the cleared run's (less its one
@@ -843,6 +879,94 @@ class RewardObj(unittest.TestCase):
         self.assertTrue(G.reward_obj_matches("amulet_of_accuracy", "*An [[amulet of accuracy]]", None, REPO))
         self.assertIn("randj", G.initials("Romeo & Juliet"))
         self.assertIn("akd", G.initials("A Kingdom Divided"))
+
+
+class RewardKeep(Tmp):
+    """[rewards].keep (QuestRewards.keepItems) counts as a reward obj: Dragon Slayer II keeps its locator orb, which
+    the Wiki lists under Rewards, and the grader called that bullet unmatched (`wrong_reward`, a gate error)."""
+
+    PAGE = ("{{Infobox Quest\n|name = Imp Catcher\n}}\n==Rewards==\n{{Quest rewards\n|name = Imp Catcher\n|qp = 1\n"
+            "|rewards = \n*{{SCP|Magic|875|link=yes}} [[experience]]\n*An [[amulet of accuracy]]\n}}\n")
+
+    # The spec gives the kept amulet itself (a [[drops]] row), as Dragon Slayer II's give:ds2_orb does its orb.
+    GIVEN = '\n[[drops]]\nnpc = "imp"\nobj = "amulet_of_accuracy"\ncount = 1\n'
+
+    def reward_errors(self, rewards_items_line, extra="", rule="wrong_reward"):
+        text = open(IMP, encoding="utf-8").read()
+        line = 'items = [{ obj = "amulet_of_accuracy", count = 1 }]'
+        self.assertIn(line, text)
+        self.touch("Imp_Catcher.wiki", self.PAGE)
+        sp = self.spec(text.replace(line, rewards_items_line, 1) + extra)
+        SL._WIKI_INDEX.clear()
+        r = G.grade(sp, REPO, os.path.join(self.dir, "wiki"), [])
+        return [x for x in r["findings"] if x["rule"] == rule]
+
+    def test_kept_obj_the_spec_gives_matches_a_wiki_reward_bullet(self):
+        self.assertEqual([], self.reward_errors('keep = [{ obj = "amulet_of_accuracy", count = 1 }]', self.GIVEN))
+
+    def test_kept_obj_nothing_in_the_spec_gives_is_not_a_delivered_reward(self):
+        # Review of #461 (B1): the ending never grants a keep item, so moving the amulet from items to keep with
+        # nothing giving it must stay wrong_reward (main refused it), and the warning names the ungiven keep obj.
+        keep = 'keep = [{ obj = "amulet_of_accuracy", count = 1 }]'
+        errs = self.reward_errors(keep)
+        self.assertTrue(any("amulet of accuracy" in x["msg"] for x in errs), errs)
+        warns = self.reward_errors(keep, rule="keep_not_given")
+        self.assertTrue(any("amulet_of_accuracy" in x["msg"] for x in warns), warns)
+
+    def test_keep_obj_the_wiki_does_not_list_is_not_wrong(self):
+        # keep is an item got mid-quest and kept (QUEST_SCHEMA.md), on the Wiki's reward list or not
+        # (keep_items_pending.tsv: dwarf_goldrock_helmet, tog_bowl...): no wrong_reward for it.
+        errs = self.reward_errors('keep = [{ obj = "amulet_of_accuracy", count = 1 }, { obj = "bronze_axe", count = 1 }]',
+                                  self.GIVEN)
+        self.assertEqual([], errs)
+
+    def test_given_obj_the_wiki_does_not_list_is_still_wrong(self):
+        # The twin: the same obj given in items is not a Wiki reward.
+        errs = self.reward_errors('items = [{ obj = "amulet_of_accuracy", count = 1 }, { obj = "bronze_axe", count = 1 }]')
+        self.assertTrue(any("bronze_axe" in x["msg"] for x in errs), errs)
+
+    def test_no_reward_obj_at_all_is_wrong(self):
+        # The twin: with neither items nor keep, the same bullet is unmatched.
+        errs = self.reward_errors("")
+        self.assertTrue(any("amulet of accuracy" in x["msg"] for x in errs), errs)
+
+
+class AnimSkeletonsAttackable(unittest.TestCase):
+    """npc_anim_skeletons: who gets the human combat defaults. Run 52133228025 (Perilous Moons, boot-static): 6 errors
+    on pmoon_digsite_workers_plank_vis / _noplank_vis (skel 1477), children of spawned bases that show Talk-to only."""
+
+    @classmethod
+    def setUpClass(cls):
+        import npc_anim_skeletons as A  # noqa: E402 (needs tools/npc-anims, no cache)
+        cls.A = A
+
+    def test_talk_only_child_of_a_spawned_npc_is_not_attackable(self):
+        # The digsite builders' cache ops (dump.npc rev243): op1=Talk-to, nothing else.
+        for ops in (["Talk-to", "", "", "", ""], ["Talk-to", None, None, None, None]):
+            self.assertFalse(self.A.is_attackable(ops, parent_spawned=True), ops)
+
+    def test_attack_op_or_an_opless_child_of_a_spawned_npc_is_attackable(self):
+        self.assertTrue(self.A.is_attackable(["Talk-to", "Attack", "", "", ""], parent_spawned=False))
+        self.assertTrue(self.A.is_attackable(["", "attack", "", "", ""], parent_spawned=True))
+        # A shown child with no ops of its own stays as before: counted through its spawned parent.
+        self.assertTrue(self.A.is_attackable(["", "", "", "", ""], parent_spawned=True))
+
+    def test_hidden_is_no_op(self):
+        # Review of #461 (B2): baw_honey_buzzard shows only `hidden`, which NpcType.hasOp says is no op: it counts as
+        # an opless child of a spawned npc, as before.
+        self.assertTrue(self.A.is_attackable(["hidden", "", "", "", ""], parent_spawned=True))
+        self.assertTrue(self.A.is_attackable(["", "Hidden", None, None, None], parent_spawned=True))
+
+    def test_a_real_op_in_slot_2_keeps_the_parent_rule(self):
+        # Review of #461 (B2): PvNCombat.canAttack takes any op 2 (combat spells too); enakh_boneguard has Talk-to there.
+        self.assertTrue(self.A.is_attackable(["", "Talk-to", "", "", ""], parent_spawned=True))
+        self.assertTrue(self.A.is_attackable(["Talk-to", "Talk-to", "", "", ""], parent_spawned=True))
+        # Not spawned through a parent and no Attack: slot 2 alone changes nothing.
+        self.assertFalse(self.A.is_attackable(["", "Talk-to", "", "", ""], parent_spawned=False))
+
+    def test_nothing_spawned_and_no_attack_is_not_attackable(self):
+        self.assertFalse(self.A.is_attackable(["", "", "", "", ""], parent_spawned=False))
+        self.assertFalse(self.A.is_attackable(["Talk-to", "", "", "", ""], parent_spawned=False))
 
 
 class WorldAsh(unittest.TestCase):
