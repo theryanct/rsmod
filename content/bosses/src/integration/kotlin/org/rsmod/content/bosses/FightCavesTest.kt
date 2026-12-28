@@ -407,7 +407,10 @@ class FightCavesTest {
         enter()
         val state = player.vars[FightCaveVarps.state]
         player.setVarp(FightCaveVarps.state, (state and (0x7f or (0xf shl 7)).inv()) or 63 or (rotation shl 7))
-        return awaitWave(63).single()
+        val jad = awaitWave(63).single()
+        // No natural regen (NpcRegenProcessor): what healedIn8 counts is the healers' alone.
+        jad.regenClock = Int.MAX_VALUE
+        return jad
     }
 
     /** Jad on [anchor]'s tile (rotation [rotation]), below 150: all four reach him and stay there, healing. */
