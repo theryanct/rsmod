@@ -1,0 +1,239 @@
+# hauntedmine_boss_ghost: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
+  Melee: 300 (100.00%), damage in 86.67%, average 4.12, highest 8
+  melee accuracy rolls: 286 landed, 14 missed
+  melee max hit: 8
+  ticks between attacks: 4 (299)
+  anim: ghost_update_tendrill_attack: 300
+  boss healed: 12
+near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
+  Melee: 150 (100.00%), damage in 10.67%, average 0.45, highest 8
+  melee accuracy rolls: 18 landed, 132 missed
+  melee max hit: 8
+  ticks between attacks: 4 (149)
+  anim: ghost_update_tendrill_attack: 150
+  boss healed: 6
+near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 47 landed, 3 missed
+  melee max hit: 8
+  ticks between attacks: 4 (49)
+  anim: ghost_update_tendrill_attack: 50
+  boss healed: 2
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 872 events
+  from event 0: 3c127a933d8b9ed5
+  from event 200: 4e1f655dd8256070
+  from event 400: d30408eebb22d2a1
+  from event 600: dd296b0ee7e0108b
+  from event 800: f6275fd1450a2af9
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 322 events
+  from event 0: 8c85e3a9951aae22
+  from event 200: 86d8c490fdc01d5e
+checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 102 events
+  from event 0: c39bbc7608d34752
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: 04df7220fd2fd63d
+first events
+  1 boss hitpoints: 70 -> 71
+  4 anim ghost_update_tendrill_attack delay 0
+  4 hit Melee 3 delay 1
+  5 hitpoints: 99 -> 96
+  8 anim ghost_update_tendrill_attack delay 0
+  8 hit Melee 0 delay 1
+  12 anim ghost_update_tendrill_attack delay 0
+  12 hit Melee 6 delay 1
+  13 hitpoints: 99 -> 93
+  16 anim ghost_update_tendrill_attack delay 0
+  16 hit Melee 3 delay 1
+  17 hitpoints: 99 -> 96
+  20 anim ghost_update_tendrill_attack delay 0
+  20 hit Melee 3 delay 1
+  21 hitpoints: 99 -> 96
+  24 anim ghost_update_tendrill_attack delay 0
+  24 hit Melee 8 delay 1
+  25 hitpoints: 99 -> 91
+  28 anim ghost_update_tendrill_attack delay 0
+  28 hit Melee 6 delay 1
+  29 hitpoints: 99 -> 93
+  32 anim ghost_update_tendrill_attack delay 0
+  32 hit Melee 7 delay 1
+  33 hitpoints: 99 -> 92
+  36 anim ghost_update_tendrill_attack delay 0
+  36 hit Melee 3 delay 1
+  37 hitpoints: 99 -> 96
+  40 anim ghost_update_tendrill_attack delay 0
+  40 hit Melee 3 delay 1
+  41 hitpoints: 99 -> 96
+  44 anim ghost_update_tendrill_attack delay 0
+  44 hit Melee 0 delay 1
+  48 anim ghost_update_tendrill_attack delay 0
+  48 hit Melee 1 delay 1
+  49 hitpoints: 99 -> 98
+  52 anim ghost_update_tendrill_attack delay 0
+  52 hit Melee 3 delay 1
+  53 hitpoints: 99 -> 96
+  56 anim ghost_update_tendrill_attack delay 0
+  56 hit Melee 5 delay 1
+  57 hitpoints: 99 -> 94
+  60 anim ghost_update_tendrill_attack delay 0
+  60 hit Melee 4 delay 1
+  61 hitpoints: 99 -> 95
+  64 anim ghost_update_tendrill_attack delay 0
+  64 hit Melee 1 delay 1
+  65 hitpoints: 99 -> 98
+  68 anim ghost_update_tendrill_attack delay 0
+  68 hit Melee 7 delay 1
+  69 hitpoints: 99 -> 92
+  72 anim ghost_update_tendrill_attack delay 0
+  72 hit Melee 5 delay 1
+  73 hitpoints: 99 -> 94
+  76 anim ghost_update_tendrill_attack delay 0
+  76 hit Melee 3 delay 1
+  77 hitpoints: 99 -> 96
+  80 anim ghost_update_tendrill_attack delay 0
+  80 hit Melee 3 delay 1
+  81 hitpoints: 99 -> 96
+  84 anim ghost_update_tendrill_attack delay 0
+  84 hit Melee 7 delay 1
+  85 hitpoints: 99 -> 92
+  88 anim ghost_update_tendrill_attack delay 0
+  88 hit Melee 2 delay 1
+  89 hitpoints: 99 -> 97
+  92 anim ghost_update_tendrill_attack delay 0
+  92 hit Melee 3 delay 1
+  93 hitpoints: 99 -> 96
+  96 anim ghost_update_tendrill_attack delay 0
+  96 hit Melee 5 delay 1
+  97 hitpoints: 99 -> 94
+  100 anim ghost_update_tendrill_attack delay 0
+  100 hit Melee 7 delay 1
+  101 hitpoints: 99 -> 92
+  102 boss hitpoints: 70 -> 71
+  104 anim ghost_update_tendrill_attack delay 0
+  104 hit Melee 4 delay 1
+  105 hitpoints: 99 -> 95
+  108 anim ghost_update_tendrill_attack delay 0
+  108 hit Melee 6 delay 1
+  109 hitpoints: 99 -> 93
+  112 anim ghost_update_tendrill_attack delay 0
+  112 hit Melee 8 delay 1
+  113 hitpoints: 99 -> 91
+  116 anim ghost_update_tendrill_attack delay 0
+  116 hit Melee 6 delay 1
+  117 hitpoints: 99 -> 93
+  120 anim ghost_update_tendrill_attack delay 0
+  120 hit Melee 0 delay 1
+  124 anim ghost_update_tendrill_attack delay 0
+  124 hit Melee 0 delay 1
+  128 anim ghost_update_tendrill_attack delay 0
+  128 hit Melee 8 delay 1
+  129 hitpoints: 99 -> 91
+  132 anim ghost_update_tendrill_attack delay 0
+  132 hit Melee 8 delay 1
+  133 hitpoints: 99 -> 91
+  136 anim ghost_update_tendrill_attack delay 0
+  136 hit Melee 5 delay 1
+  137 hitpoints: 99 -> 94
+  140 anim ghost_update_tendrill_attack delay 0
+  140 hit Melee 7 delay 1
+  141 hitpoints: 99 -> 92
+  144 anim ghost_update_tendrill_attack delay 0
+  144 hit Melee 4 delay 1
+  145 hitpoints: 99 -> 95
+  148 anim ghost_update_tendrill_attack delay 0
+  148 hit Melee 7 delay 1
+  149 hitpoints: 99 -> 92
+  152 anim ghost_update_tendrill_attack delay 0
+  152 hit Melee 2 delay 1
+  153 hitpoints: 99 -> 97
+  156 anim ghost_update_tendrill_attack delay 0
+  156 hit Melee 2 delay 1
+  157 hitpoints: 99 -> 97
+  160 anim ghost_update_tendrill_attack delay 0
+  160 hit Melee 4 delay 1
+  161 hitpoints: 99 -> 95
+  164 anim ghost_update_tendrill_attack delay 0
+  164 hit Melee 0 delay 1
+  168 anim ghost_update_tendrill_attack delay 0
+  168 hit Melee 8 delay 1
+  169 hitpoints: 99 -> 91
+  172 anim ghost_update_tendrill_attack delay 0
+  172 hit Melee 8 delay 1
+  173 hitpoints: 99 -> 91
+  176 anim ghost_update_tendrill_attack delay 0
+  176 hit Melee 5 delay 1
+  177 hitpoints: 99 -> 94
+  180 anim ghost_update_tendrill_attack delay 0
+  180 hit Melee 7 delay 1
+  181 hitpoints: 99 -> 92
+  184 anim ghost_update_tendrill_attack delay 0
+  184 hit Melee 5 delay 1
+  185 hitpoints: 99 -> 94
+  188 anim ghost_update_tendrill_attack delay 0
+  188 hit Melee 6 delay 1
+  189 hitpoints: 99 -> 93
+  192 anim ghost_update_tendrill_attack delay 0
+  192 hit Melee 0 delay 1
+  196 anim ghost_update_tendrill_attack delay 0
+  196 hit Melee 1 delay 1
+  197 hitpoints: 99 -> 98
+  200 anim ghost_update_tendrill_attack delay 0
+  200 hit Melee 4 delay 1
+  201 hitpoints: 99 -> 95
+  203 boss hitpoints: 70 -> 71
+  204 anim ghost_update_tendrill_attack delay 0
+  204 hit Melee 8 delay 1
+  205 hitpoints: 99 -> 91
+  208 anim ghost_update_tendrill_attack delay 0
+  208 hit Melee 7 delay 1
+  209 hitpoints: 99 -> 92
+  212 anim ghost_update_tendrill_attack delay 0
+  212 hit Melee 5 delay 1
+  213 hitpoints: 99 -> 94
+  216 anim ghost_update_tendrill_attack delay 0
+  216 hit Melee 8 delay 1
+  217 hitpoints: 99 -> 91
+  220 anim ghost_update_tendrill_attack delay 0
+  220 hit Melee 8 delay 1
+  221 hitpoints: 99 -> 91
+  224 anim ghost_update_tendrill_attack delay 0
+  224 hit Melee 0 delay 1
+  228 anim ghost_update_tendrill_attack delay 0
+  228 hit Melee 7 delay 1
+  229 hitpoints: 99 -> 92
+  232 anim ghost_update_tendrill_attack delay 0
+  232 hit Melee 6 delay 1
+  233 hitpoints: 99 -> 93
+  236 anim ghost_update_tendrill_attack delay 0
+  236 hit Melee 6 delay 1
+  237 hitpoints: 99 -> 93
+  240 anim ghost_update_tendrill_attack delay 0
+  240 hit Melee 0 delay 1
+  244 anim ghost_update_tendrill_attack delay 0
+  244 hit Melee 5 delay 1
+  245 hitpoints: 99 -> 94
+  248 anim ghost_update_tendrill_attack delay 0
+  248 hit Melee 0 delay 1
+  252 anim ghost_update_tendrill_attack delay 0
+  252 hit Melee 8 delay 1
+  253 hitpoints: 99 -> 91
+  256 anim ghost_update_tendrill_attack delay 0
+  256 hit Melee 8 delay 1
+  257 hitpoints: 99 -> 91
+  260 anim ghost_update_tendrill_attack delay 0
+  260 hit Melee 4 delay 1
+  261 hitpoints: 99 -> 95
+  264 anim ghost_update_tendrill_attack delay 0
+  264 hit Melee 3 delay 1
+  265 hitpoints: 99 -> 96
+  268 anim ghost_update_tendrill_attack delay 0
+  268 hit Melee 1 delay 1
+  269 hitpoints: 99 -> 98
+  272 anim ghost_update_tendrill_attack delay 0
+  272 hit Melee 8 delay 1
+  273 hitpoints: 99 -> 91
+  276 anim ghost_update_tendrill_attack delay 0
+  276 hit Melee 6 delay 1

@@ -50,6 +50,9 @@ class TarnsLairPlaythroughTest {
                 locOp("lotr_ruins_door_19a", "Enter", near = DOOR_19A, radius = 1)
                 expectNear(CoordGrid(3195, 4575, 1), radius = 2)
 
+                // Tarn's fight at the Wiki's levels ("Lair of Tarn Razorlor": recommended Combat 50, "fairly easy with
+                // high level combat stats (60+)"): his magic reaches a player who isn't beside him.
+                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 60)
                 // Tarn's door: the Wiki's aura below Slayer 40.
                 setLevel("slayer", 39)
                 standAt(TarnsLair.OUTSIDE_TARN, teleport = true)
@@ -58,8 +61,16 @@ class TarnsLairPlaythroughTest {
                 expectState(0)
 
                 setLevel("slayer", 40)
+                // Auto Retaliate off through the door (a player's own setting, kept over the runner's mid-quest relog
+                // like any saved varp): a step ends when the player has been idle for 2 ticks, and Tarn's first cast
+                // can land inside those 2 ticks. Retaliating then holds the step as an unarmed fight with Tarn and
+                // both dogs for up to 300 ticks (strict 52364679688: died in the relog's redo of this door). On again
+                // before the kill step, which is no fight: killSpawned queues one killing hit. A real fight with him is
+                // TarnFightTest's.
+                setVarp("option_nodef", 1)
                 locOp("lotr_ruins_door_30", "Enter", near = DOOR_30, radius = 1, expectDialogue = true)
                 expectState(TarnsLair.ENTERED)
+                setVarp("option_nodef", 0)
                 killSpawned("lotr_tran_razorlor_mutant", near = TarnsLair.TARN_AT)
                 // CI 48171247793: no ghost anywhere near after re-entering. Is it there at the kill?
                 expectNpc("lotr_tran_razorlor_ghost", near = TarnsLair.TARN_AT, radius = 40)

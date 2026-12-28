@@ -1,0 +1,43 @@
+# Tarn Razorlor, second form. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests,
+# tarnslair/TarnsLair.kt: it spawns the mutant for the player, then his ghost where he fell, each for FIGHT_TICKS;
+# TarnsLair starts both with `leaves`, so each still goes when that time is up, as before. [wiki]/[cache] keys are
+# importer-owned. Wiki infobox: max hit 9, every 4 ticks, crush.
+# His second form: Wiki "This second form exclusively uses melee attacks". Ours: the punch his npc has today; his
+# own attack anim waits for the cache read.
+# Left out: "Prayer is rapidly drained while in Tarn's chamber" is the room's (no rate on the page), not this fight's.
+key = "tarn_ghost"
+quest_boss = true
+display = "Tarn"
+wiki_page = "Tarn"
+
+[npc]
+main = "lotr_tran_razorlor_ghost"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 80
+attack = 40
+strength = 80
+defence = 40
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 50
+def_slash = 50
+def_crush = 50
+def_magic = 50
+def_light = 50
+def_standard = 50
+def_heavy = 50
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 9
+range = 1
+speed = 4
+anim = "human_unarmedpunch"

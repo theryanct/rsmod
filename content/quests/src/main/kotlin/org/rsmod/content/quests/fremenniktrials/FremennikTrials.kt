@@ -2,6 +2,7 @@ package org.rsmod.content.quests.fremenniktrials
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import jakarta.inject.Provider
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -12,6 +13,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -73,6 +75,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
     private val aiInteractions: AiPlayerInteractions,
+    private val fights: Provider<QuestBossFight>,
 ) : PluginScript() {
     private val ft by lazy {
         FtContext(npcTypes, locTypes, objTypes, npcRepo, objRepo, locRepo, random, collision, aiInteractions)
@@ -144,6 +147,10 @@ constructor(
         with(swensen) { bind() }
         with(peer) { bind() }
         with(thorvald) { bind() }
+        // Koschei's four forms (specs koschei_1-4): FtThorvald spawns each for 1000 ticks, and he goes when they are up.
+        for (key in listOf("koschei_1", "koschei_2", "koschei_3", "koschei_4")) {
+            fights.get().start(this, key, leaves = true)
+        }
 
         // Rewards: the Rellekka sailor's passage to Miscellania (and back) once you are Fremennik.
         onNpcOpLabel(npcTypes, FtNpcs.sailor, "Miscellania") { sail(MISCELLANIA_DOCK) }

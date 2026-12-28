@@ -54,6 +54,11 @@ hybrid	shayzienquest_lizardman_boss	10
 hybrid	agrith_naar	10
 # Nezikchened (Legends' Quest, specs/nezikchened.toml): his magic; 10 is ours.
 hybrid	nezikchened	10
+# Mutant Tarn (Tarn's Lair, specs/mutant_tarn.toml): his magic, which he uses only out of melee range (Wiki); 10 is ours.
+hybrid	lotr_tran_razorlor_mutant	10
+# The Sea Troll Queen (Swan Song, specs/sea_troll_queen.toml): her magic at a player out of melee range (Wiki: "fighting
+# her at range" asks to "withstand powerful magic attacks"); 10 is ours.
+hybrid	swan_seatroll_queen	10
 # The Inadequacy (Dream Mentor, specs/the_inadequacy.toml): its ranged attack; 10 is ours.
 hybrid	dream_inadequacy	10
 # Elvarg (Dragon Slayer I, specs/elvarg.toml): her fire; 10 is ours.
