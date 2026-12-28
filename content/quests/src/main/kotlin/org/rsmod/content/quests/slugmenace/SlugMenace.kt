@@ -23,6 +23,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -122,6 +123,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val spawns: TempSpawns,
     private val shops: Shops,
+    private val princeFight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(SlugMenace::class.java, "slug_menace") }
 
@@ -140,6 +142,8 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // He fights from spec slug_prince (hurt by melee only) and still goes when his FIGHT_TICKS are up.
+        princeFight.start(this, "slug_prince", leaves = true)
         with(QuestTalk) {
             register(npcTypes, SlugNpcs.tiffy, SLUG_MENACE, wants = { wantsTiffy() }) { talkTiffy(it) }
             register(npcTypes, SlugNpcs.jorral, SLUG_MENACE, wants = { stage == DOOR_SCANNED }) { talkJorral(it) }

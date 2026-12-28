@@ -1,0 +1,61 @@
+# Melzar the Mad. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, dragonslayer/DragonSlayer.kt
+# (the magenta key on his death); he stands in his maze (content/quests npcs.toml), so the toolkit starts him itself.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki "Melzar the Mad": "Melzar can kick, punch, cast Fire Strike or a Curse spell, or cast a spell that produces a
+# cabbage in a random spot in the room"; the infobox gives one max hit, 5, and crush and magic.
+# Ours: his punch (the anim his npc has today), crush, up to 5, every 4 ticks; and Fire Strike, up to 5 (the infobox's
+# one max hit), with the game's own Fire Strike look (cast human_caststrike, firestrike_travel, firestrike_impact: the
+# spell of that name, as Ithoi's). Each attack's share: not sourced (the page gives none), so the two are even.
+# Left out: the curse ("a Curse spell" links the three: Confuse, Weaken or Curse, which one is not sourced, so no
+# drain is made up), the cabbage spell (it only puts a cabbage on the floor: the template has no key for that), and
+# his kick (the cache names no kick for him).
+# Fire Strike only beside the player (range 1): his page gives no distance for any attack and no safespot, so no
+# reach is made up.
+key = "melzar_the_mad"
+quest_boss = true
+starts_itself = true
+display = "Melzar the Mad"
+wiki_page = "Melzar the Mad"
+
+[npc]
+main = "melzar_the_mad"
+size = 1
+respawn_ticks = 30
+aggressive = true
+
+[stats.normal]
+hitpoints = 44
+attack = 37
+strength = 37
+defence = 34
+magic = 40
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "punch"
+style = "melee_crush"
+max_hit = 5
+range = 1
+speed = 4
+anim = "human_unarmedpunch"
+
+[[attacks]]
+name = "fire_strike"
+style = "magic"
+max_hit = 5
+range = 1
+speed = 4
+anim = "human_caststrike"
+projectile = "firestrike_travel"
+impact_spotanim = "firestrike_impact"

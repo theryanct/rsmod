@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.tarnslair
 
 import jakarta.inject.Inject
+import jakarta.inject.Provider
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
@@ -27,6 +28,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.interfaces.bank.openBank
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -90,6 +92,7 @@ constructor(
     private val collision: CollisionFlagMap,
     private val eventBus: EventBus,
     private val random: GameRandom,
+    private val fights: Provider<QuestBossFight>,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TarnsLair::class.java, "tarns_lair") }
     private val odovacarDialogue by lazy { QuestDialogue.load(TarnsLair::class.java, "odovacar") }
@@ -112,6 +115,8 @@ constructor(
     private val lastTile = HashMap<Int, CoordGrid>() // transient: the last tile checked for a trap
 
     override fun ScriptContext.startup() {
+        // Both forms fight from specs mutant_tarn and tarn_ghost; each still goes when its FIGHT_TICKS are up.
+        for (key in listOf("mutant_tarn", "tarn_ghost")) fights.get().start(this, key, leaves = true)
         // The Slayer xp comes when Tarn dies (Wiki); the real ending (picking up the diary) grants
         // nothing more. ::questcomplete, which skips the fight, grants the xp and the diary.
         QuestRewards.register(TARNS_LAIR) {

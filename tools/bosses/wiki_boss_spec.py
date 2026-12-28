@@ -29,14 +29,20 @@ STYLE = {"crush": "melee_crush", "slash": "melee_slash", "stab": "melee_stab", "
          "ranged": "ranged", "dragonfire": "dragonfire", "typeless": "typeless"}
 
 
-def infobox(text):
-    m = re.search(r"\{\{Infobox Monster(.*?)\n\}\}", text, re.S)
-    if not m: sys.exit("no Infobox Monster")
-    out = {}
-    for line in m.group(1).split("\n"):
-        mm = re.match(r"\|\s*([\w ]+?)\s*=\s*(.*)$", line)
-        if mm: out[mm.group(1).strip()] = mm.group(2).strip()
-    return out
+def infobox(text, npc=None):
+    """The page's Infobox Monster as a dict. A page with one infobox per form (Koschei the deathless: four, each
+    with its own `id`) gives the one whose `id` names [npc]; with none of them naming it, the first."""
+    boxes = []
+    for m in re.finditer(r"\{\{Infobox Monster(.*?)\n\}\}", text, re.S):
+        out = {}
+        for line in m.group(1).split("\n"):
+            mm = re.match(r"\|\s*([\w ]+?)\s*=\s*(.*)$", line)
+            if mm: out[mm.group(1).strip()] = mm.group(2).strip()
+        boxes.append(out)
+    if not boxes: sys.exit("no Infobox Monster")
+    for box in boxes:
+        if npc and npc in re.findall(r"\d+", box.get("id", "")): return box
+    return boxes[0]
 
 
 def first_style(text):
@@ -240,11 +246,12 @@ def main():
     else:
         text = open(os.path.join(wiki_dir, page + ".wiki"), encoding="utf-8").read()
         if "--snapshot" in sys.argv:
-            m = re.search(r"\{\{Infobox Monster.*?\n\}\}", text, re.S)
+            boxes = [m.group(0) for m in re.finditer(r"\{\{Infobox Monster.*?\n\}\}", text, re.S)]
             os.makedirs(snap_dir, exist_ok=True)
-            open(snap, "w", encoding="utf-8", newline="\n").write(m.group(0) + "\n")
-    box = infobox(text)
-    n = version or version_of(box, npc_id(os.path.join(sym_dir, "npc.sym"), spec))
+            open(snap, "w", encoding="utf-8", newline="\n").write("\n".join(boxes) + "\n")
+    main_id = npc_id(os.path.join(sym_dir, "npc.sym"), spec)
+    box = infobox(text, main_id)
+    n = version or version_of(box, main_id)
     if not n and any(re.fullmatch(r"id\d+", k) for k in box):
         n = "1"
         print(f"{os.path.basename(spec_path)}: none of the Wiki's versions has the id of [npc] main: version 1 is used")

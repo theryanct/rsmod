@@ -1,0 +1,46 @@
+# The Slug Prince (The Slug Menace). Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests,
+# slugmenace/SlugMenace.kt: it spawns him in the Witchaven Dungeon for the player for FIGHT_TICKS; SlugMenace starts
+# him with `leaves`, so he still goes when that time is up, as before. [wiki]/[cache] keys are importer-owned.
+# Wiki: "can only be fought with melee; he is immune [to] Ranged and Magic attacks, as they bounce harmlessly off";
+# "immune to recoil damage like from the ring of recoil and Vengeance, and is also immune to poison, venom, and burn":
+# hurt_by melee only (typeless, which is recoil and poison, does 0). Infobox: crush up to 6 every 4 ticks; the attack
+# anim his npc has today. His 30 Slayer is the quest's own start need (SlugMenace REQUIRED_LEVEL).
+# Not built: "His attacks may also drain Prayer for the damage dealt" ("may": no chance on the page); burn, which
+# nothing in this game deals yet.
+key = "slug_prince"
+quest_boss = true
+display = "Slug Prince"
+wiki_page = "Slug Prince"
+
+[npc]
+main = "slug2_the_slug_prince"
+size = 2
+aggressive = true
+hurt_by = ["melee"]
+
+[stats.normal]
+hitpoints = 70
+attack = 50
+strength = 50
+defence = 50
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 30
+def_slash = 30
+def_crush = 30
+def_magic = 99
+def_light = 99
+def_standard = 99
+def_heavy = 99
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 6
+range = 1
+speed = 4
+anim = "slug2_prince_attack"
