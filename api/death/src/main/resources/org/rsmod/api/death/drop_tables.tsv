@@ -2643,41 +2643,43 @@ tertiary	11941	1	1	0	1	4	# looting_bag
 
 # Hand-built (wiki_drops_to_tsv.py HAND_BUILT): the generated Drake table plus the Wiki's ===Herbs=== section
 # (rsmod-backlog#1631), "a 6/93 chance to get herbs", each herb 6/93 x its weight of 32 (avantoe, kwuarm 5;
-# ranarr, snapdragon, cadantine, dwarf weed 4; lantadyme, torstol 3) = weight/496, 1-3, unnoted.
+# ranarr, snapdragon, cadantine, dwarf weed 4; lantadyme, torstol 3) = weight/496, 1-3, unnoted. The Wiki's
+# chances then sum to 160157/160000, so every main and sharedref chance is divided by that, as the generator's
+# write_table scales an over-full table.
 table	8612,8613	# Drake / Standard
 always	22783	1	1	0	# drake_bones
-main	22960	1	1	0	1	2560	# drake_tooth
-main	22957	1	1	0	1	2560	# drake_claw
-main	20849	100	200	0	1	10000	# dragon_thrownaxe
-main	22804	100	200	0	1	10000	# dragon_knife
-main	1163	1	1	0	1	31	# rune_full_helm
-main	2501	1	1	0	2	93	# red_dragonhide_body
-main	2491	1	1	0	1	93	# black_dragon_vambraces
-main	1407	1	1	0	1	93	# mystic_earth_staff
-main	1434	1	1	0	1	93	# dragon_mace
-main	554	100	200	0	10	93	# firerune
-main	561	30	60	0	10	93	# naturerune
-main	563	25	50	0	10	93	# lawrune
-main	560	20	40	0	10	93	# deathrune
-main	892	35	65	0	10	93	# rune_arrow
-sharedref	herb	10	93
-main	211	1	3	0	5	496	# unidentified_avantoe
-main	213	1	3	0	5	496	# unidentified_kwuarm
-main	207	1	3	0	4	496	# unidentified_ranarr
-main	3051	1	3	0	4	496	# unidentified_snapdragon
-main	215	1	3	0	4	496	# unidentified_cadantine
-main	217	1	3	0	4	496	# unidentified_dwarf_weed
-main	2485	1	3	0	3	496	# unidentified_lantadyme
-main	219	1	3	0	3	496	# unidentified_torstol
-sharedref	rareseed	1	93
-main	383	4	6	1	1	62	# raw_shark
-main	30900	8	12	0	1	62	# shark_lure
-main	13439	4	6	1	1	93	# raw_anglerfish
-main	995	1000	2000	0	4	93	# coins
-main	995	5000	7000	0	1	93	# coins
-main	1601	3	6	1	4	93	# diamond
-main	373	1	2	0	4	93	# swordfish
-sharedref	gem	1	93
+main	22960	1	1	0	125	320314	# drake_tooth
+main	22957	1	1	0	125	320314	# drake_claw
+main	20849	100	200	0	16	160157	# dragon_thrownaxe
+main	22804	100	200	0	16	160157	# dragon_knife
+main	1163	1	1	0	160000	4964867	# rune_full_helm
+main	2501	1	1	0	320000	14894601	# red_dragonhide_body
+main	2491	1	1	0	160000	14894601	# black_dragon_vambraces
+main	1407	1	1	0	160000	14894601	# mystic_earth_staff
+main	1434	1	1	0	160000	14894601	# dragon_mace
+main	554	100	200	0	1600000	14894601	# firerune
+main	561	30	60	0	1600000	14894601	# naturerune
+main	563	25	50	0	1600000	14894601	# lawrune
+main	560	20	40	0	1600000	14894601	# deathrune
+main	892	35	65	0	1600000	14894601	# rune_arrow
+sharedref	herb	1600000	14894601
+main	211	1	3	0	50000	4964867	# unidentified_avantoe
+main	213	1	3	0	50000	4964867	# unidentified_kwuarm
+main	207	1	3	0	40000	4964867	# unidentified_ranarr
+main	3051	1	3	0	40000	4964867	# unidentified_snapdragon
+main	215	1	3	0	40000	4964867	# unidentified_cadantine
+main	217	1	3	0	40000	4964867	# unidentified_dwarf_weed
+main	2485	1	3	0	30000	4964867	# unidentified_lantadyme
+main	219	1	3	0	30000	4964867	# unidentified_torstol
+sharedref	rareseed	160000	14894601
+main	383	4	6	1	80000	4964867	# raw_shark
+main	30900	8	12	0	80000	4964867	# shark_lure
+main	13439	4	6	1	160000	14894601	# raw_anglerfish
+main	995	1000	2000	0	640000	14894601	# coins
+main	995	5000	7000	0	160000	14894601	# coins
+main	1601	3	6	1	640000	14894601	# diamond
+main	373	1	2	0	640000	14894601	# swordfish
+sharedref	gem	160000	14894601
 
 table	3258	# Druid
 always	526	1	1	0	# bones

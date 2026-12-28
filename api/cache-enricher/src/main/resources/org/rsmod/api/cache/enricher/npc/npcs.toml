@@ -30737,6 +30737,8 @@ defend_anim = 65
 [[config]]
 npc = 'kourend_greater_demon1'
 examine = 'Big, red, and incredibly evil.'
+# Wiki Level 101: id3 = 7244, respawn3 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'kourend_greater_demon2'
@@ -30744,10 +30746,14 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Level 100: id2 = 7245, respawn2 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'kourend_greater_demon3'
 examine = 'Big, red, and incredibly evil.'
+# Wiki Level 113: id5 = 7246, respawn5 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'kourend_lesser_demon1'
@@ -30779,6 +30785,8 @@ slayer_req = 90
 [[config]]
 npc = 'kourend_firegiant1'
 examine = 'A very large elemental adversary.'
+# Wiki Fire giant: id3 = 7251, respawn = 30 (one for every version) (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'kourend_firegiant2'
@@ -30786,6 +30794,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant: id2 = 7252, respawn = 30 (one for every version) (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'kourend_bronze_dragon'
@@ -33249,6 +33259,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Level 104 (Wilderness Slayer Cave): id4 = 7871,7872,7873, respawn4 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'wild_cave_greater_demon2'
@@ -33256,6 +33268,8 @@ examine = 'Big, purple, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Level 104 (Wilderness Slayer Cave): id4 = 7871,7872,7873, respawn4 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'wild_cave_greater_demon3'
@@ -33263,6 +33277,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Level 104 (Wilderness Slayer Cave): id4 = 7871,7872,7873, respawn4 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'wild_cave_black_demon'
@@ -36123,7 +36139,8 @@ death_anim = 8277
 slayer_req = 84
 # Wiki Drake infobox: respawn = 20 (rsmod-backlog#1631).
 respawn_rate = 20
-attack_anim = 8275
+# drake_ranged (8276), not drake_melee (8275): the npc_attacks.tsv row makes its attack ranged (rsmod-backlog#1631).
+attack_anim = 8276
 defend_anim = 8274
 
 [[config]]
@@ -40663,9 +40680,10 @@ npc = 'superior_drake'
 examine = "It's really winging the whole dragon thing, isn't it?"
 slayer_req = 84
 # Inferred (rsmod-backlog#1631): Guardian Drake has the drake's rig (drake_walk, drake_ready), so the drake's
-# death, attack and defend anims.
+# anims: drake_death_01, drake_ranged (its attack is ranged), and drake_ready as the defend pose, as the drake
+# has (there is no drake block anim).
 death_anim = 8277
-attack_anim = 8275
+attack_anim = 8276
 defend_anim = 8274
 
 [[config]]
