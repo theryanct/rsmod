@@ -243,7 +243,7 @@ class CreatureOfFenkenstrainPlaythroughTest {
         val TOWER_DOOR = CoordGrid(3548, 3551, 1)
 
         /** CreatureOfFenkenstrain's arrival tiles (the cave, the mausoleum island). */
-        val CAVE_ARRIVE = CoordGrid(3577, 9928, 0)
+        val CAVE_ARRIVE = CoordGrid(3577, 9927, 0)
         val ISLAND_ARRIVE = CoordGrid(3504, 3573, 0)
     }
 }
