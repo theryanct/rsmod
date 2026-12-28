@@ -721,7 +721,12 @@ constructor(
             }
         val lands = BossAttackRules.lands((p["lands_one_in"] as? Number)?.toInt()) { random.of(it) }
         (if (lands) attack.impactSpotanim else attack.missSpotanim)?.let {
-            if (flight != null) target.spotanim(spot(it), delay = flight.clientDelay, height = IMPACT_HEIGHT) else target.spotanim(spot(it))
+            // Without a projectile: at once, at the attack's opt-in `impact_height` (else on the ground, as before).
+            if (flight != null) {
+                target.spotanim(spot(it), delay = flight.clientDelay, height = IMPACT_HEIGHT)
+            } else {
+                target.spotanim(spot(it), height = attack.impactHeight ?: 0)
+            }
         }
         // `chain`: once a hit misses, every hit after it does.
         val chain = p["chain"] == true
@@ -986,7 +991,8 @@ constructor(
                         a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)
                         a.style == "magic" -> NpcAttackChoice.Magic(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)
                         a.meleeReach != null -> NpcAttackChoice.LongMelee
-                        a.style.startsWith("melee") -> NpcAttackChoice.Melee
+                        // A plain melee at the spec's `speed` (rsmod-backlog#1585: it was the npc's attack rate).
+                        a.style.startsWith("melee") -> NpcAttackChoice.Melee(a.speed)
                         else -> throw BossSpecException("boss spec ${spec.key}: attack style '${a.style}' has no spec_attacks mapping")
                     }
                 a to choice
@@ -1012,6 +1018,8 @@ constructor(
         registerBetween(spec)
         registerLimitClear(spec)
         registerPhases(spec)
+        // `melee_diagonal`: beside him diagonally counts as melee reach, for his chooser and the combat script alike.
+        if (spec.npc.meleeDiagonal) for (n in spec.npc.fought) NpcAttackChoosers.reachDiagonally(n)
         for (n in spec.npc.fought) NpcAttackChoosers.register(n) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
             // [[phases]] first: entering one may move him (`at`), so his reach is measured from where he then stands.
@@ -1058,7 +1066,7 @@ constructor(
                     NpcApRanges[npc] = 1
                     npc.interaction?.apRange = 1
                 }
-                return@register NpcAttackChoice.Melee
+                return@register NpcAttackChoice.Melee()
             }
             // Something reaches: his own reach again.
             if (spec.byDistance && !spec.questBoss) NpcApRanges.clear(npc)
@@ -1070,7 +1078,7 @@ constructor(
                 speed == null -> choice
                 choice is NpcAttackChoice.Ranged -> choice.copy(speed = speed)
                 choice is NpcAttackChoice.Magic -> choice.copy(speed = speed)
-                choice === NpcAttackChoice.Melee || choice === NpcAttackChoice.LongMelee -> {
+                choice is NpcAttackChoice.Melee || choice === NpcAttackChoice.LongMelee -> {
                     meleeSpeed[npc] = speed
                     choice
                 }

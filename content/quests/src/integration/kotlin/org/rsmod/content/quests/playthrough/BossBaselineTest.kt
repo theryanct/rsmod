@@ -14,9 +14,11 @@ import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.bosses.fightcaves.FightCavesScript
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.bosses.wildbears.WildBearsScript
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.banked
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
@@ -82,6 +84,12 @@ class BossBaselineTest {
     @Test fun GameTestState.torag_fights_as_recorded() = recorded("barrows_torag")
 
     @Test fun GameTestState.verac_fights_as_recorded() = recorded("barrows_verac")
+
+    @Test fun GameTestState.callisto_fights_as_recorded() = recorded("callisto")
+
+    @Test fun GameTestState.artio_fights_as_recorded() = recorded("callisto_singles")
+
+    @Test fun GameTestState.tztok_jad_fights_as_recorded() = recorded(JAD, series = ENGINE_SERIES + JAD_PRAYER_SERIES)
 
     /** The recorder itself: a few attacks of every boss, twice the same, and nothing it should see missing. */
     @Test
@@ -164,15 +172,17 @@ class BossBaselineTest {
 
     class Deps @Inject constructor()
 
-    private fun GameTestState.recorded(npc: String, secondForm: String? = null) {
-        val fights = ENGINE_SERIES.map { fight(npc, null, it) }
-        val second = secondForm?.let { form -> ENGINE_SERIES.map { fight(npc, form, it) } }.orEmpty()
+    private fun GameTestState.recorded(npc: String, secondForm: String? = null, series: List<FightSeries> = ENGINE_SERIES) {
+        val fights = series.map { fight(npc, null, it) }
+        val second = secondForm?.let { form -> series.map { fight(npc, form, it) } }.orEmpty()
         BossBaseline.check(npc, fights + second)
     }
 
     private fun GameTestState.fight(npc: String, form: String?, series: FightSeries): BossFightLog {
         var log: BossFightLog? = null
-        val scripts = CombatScripts.scripts + listOf(BossToolkitScript::class, BossSpecEngineScript::class, FightWorld::class)
+        val scripts =
+            CombatScripts.scripts + listOf(BossToolkitScript::class, BossSpecEngineScript::class, FightWorld::class) +
+                OWN_SCRIPTS[npc].orEmpty()
         val modules = StrictScripts.childModule(all = false, extra = CombatScripts.MODULES)
         runInjectedGameTest(Deps::class, modules, *scripts.toTypedArray()) {
             for (dx in -32..32 step 8) for (dz in -32..32 step 8) allocZoneCollision(FIELD.translate(dx, dz))
@@ -214,6 +224,17 @@ class BossBaselineTest {
             listOf(
                 "chaoselemental", "chaos_fanatic", "crazy_archaeologist", "cowboss", "vetion", "vetion_single",
                 "barrows_ahrim", "barrows_guthan", "barrows_karil", "barrows_torag", "barrows_verac",
+                "callisto", "callisto_singles", JAD,
+            )
+
+        const val JAD = "tzhaar_fightcave_swarm_boss"
+
+        /** A boss whose attacks are his own script's, not the boss engine's: Callisto and Artio choose in WildBears. */
+        val OWN_SCRIPTS: Map<String, List<KClass<out PluginScript>>> =
+            mapOf(
+                "callisto" to listOf(WildBearsScript::class),
+                "callisto_singles" to listOf(WildBearsScript::class),
+                JAD to listOf(FightCavesScript::class),
             )
 
         /** Bosses known to throw or shoot something the player sees. */
@@ -318,6 +339,19 @@ class BossBaselineTest {
                 FightSeries("near, full inventory", near = true, attacks = 100, levels = LOW_DEFENCE, worn = RUNE, fullInventory = true),
             )
 
+        /**
+         * Jad (Wiki "TzTok-Jad", Strategy): "switch to Protect from Missiles or Protect from Magic once the respective
+         * warning animation is identified"; his spec's hits land 3 ticks after the anim. Each prayer is clicked 1, 2 or 3 ticks after his anim; and the other way, on
+         * at the anim and off 2 ticks after, before the hit lands (TzTokJadFightTest's four timings).
+         */
+        val JAD_PRAYER_SERIES =
+            listOf(
+                FightSeries("away, every prayer on 1 tick after his anim", near = false, attacks = 100, levels = ARMOURED, worn = RUNE, afterAnim = 1),
+                FightSeries("away, every prayer on 2 ticks after his anim", near = false, attacks = 100, levels = ARMOURED, worn = RUNE, afterAnim = 2),
+                FightSeries("away, every prayer on 3 ticks after his anim", near = false, attacks = 100, levels = ARMOURED, worn = RUNE, afterAnim = 3),
+                FightSeries("away, every prayer off 2 ticks after his anim", near = false, attacks = 100, levels = ARMOURED, worn = RUNE, afterAnim = 2, prayAfterAnim = false),
+            )
+
         fun FightSeries.short() = copy(attacks = SHORT)
 
         fun FightSeries.from(start: Int) = copy(start = start)
@@ -327,6 +361,7 @@ class BossBaselineTest {
                 name, near, attacks = attacks, levels = levels, start = start, worn = worn, charge = charge,
                 fullInventory = fullInventory, protected = protected, restoreLevels = restoreLevels, fightsBack = fightsBack,
                 switchEvery = switchEvery, strikes = strikes, strikeDamage = strikeDamage, strikeDelay = strikeDelay,
+                afterAnim = afterAnim, prayAfterAnim = prayAfterAnim,
             )
     }
 }

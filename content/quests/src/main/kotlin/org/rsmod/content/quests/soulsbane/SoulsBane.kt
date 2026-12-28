@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.soulsbane
 
 import jakarta.inject.Inject
+import jakarta.inject.Provider
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
@@ -25,6 +26,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
@@ -42,11 +44,9 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
-import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -60,7 +60,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * `soulbane_hope_bridgepres`; `soulbane_tolna_pres` shows Tolna on the surface afterwards.
  * Stages are ours:
  * - 1 Launa (the rift east of Varrock) asks you to find her son and husband; a rope on the rift's
- *   edge (2). 3 Rage: the rack's anger weapons each hurt only one kind of angry creature; enough
+ *   edge (2). 3 Rage: the rack's anger weapons each hurt only one kind of angry creature, ten times
+ *   over (the boss template, specs/angry_*.toml; Wiki); enough
  *   kills fill the rage (4). Fear: dark holes hide fear reapers; five killed (6). Confusion: only one
  *   of the beasts is real; five real kills open the last door (8). Hopelessness: five hopeless
  *   creatures (10). Tolna's body in three forms (11); human Tolna again (12) returns to the
@@ -81,6 +82,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val protectedAccess: ProtectedAccessLauncher,
     private val diaries: AchievementDiaries,
+    private val fights: Provider<QuestBossFight>,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(SoulsBane::class.java, "souls_bane") }
 
@@ -110,7 +112,7 @@ constructor(
         onLocOpLabel(locTypes, SbLocs.edge_rope, "Enter") { enterRift() }
 
         for (rack in SbLocs.racks) onLocOpLabel(locTypes, rack, "Take-from") { takeWeapon() }
-        for ((creature, weapon) in SbNpcs.angry) onModifyNpcHit(creature) { onlyWith(hit, weapon()) }
+        for (key in ANGRY_SPECS) fights.get().start(this, key)
         for (fake in SbNpcs.fakes) onModifyNpcHit(fake) { if (hit.isFromPlayer) hit.damage = 0 }
         onLocOpLabel(locTypes, SbLocs.rage_exit, "Enter") { leave(RAGE_DONE, FEAR_START, "Room of Fear") }
         for (hole in SbLocs.holes) onLocOpLabel(locTypes, hole, "Look-inside") { lookInHole(it.coords) }
@@ -240,10 +242,6 @@ constructor(
         invAddOrDrop(objRepo, weapon)
     }
 
-    private fun onlyWith(hit: HitBuilder, weapon: ObjType) {
-        if (hit.isFromPlayer && !hit.isRighthandObj(weapon)) hit.damage = 0
-    }
-
     /* Fear */
 
     private suspend fun ProtectedAccess.lookInHole(at: CoordGrid) {
@@ -313,7 +311,7 @@ constructor(
         val state = player.questState(SOULS_BANE)
         val id = event.npc.type.id
         when {
-            state == RAGE && SbNpcs.angry.any { it.first.id == id } -> {
+            state == RAGE && SbNpcs.angry.any { it.id == id } -> {
                 val kills = player.vars[SbVarps.rage_kills] + 1
                 VarPlayerIntMapSetter.set(player, SbVarps.rage_kills, kills)
                 if (kills >= RAGE_KILLS) {
@@ -393,6 +391,9 @@ constructor(
     }
 
     companion object {
+        /** The Room of Rage's creatures, each its own quest boss (content/bosses/specs). */
+        private val ANGRY_SPECS = listOf("angry_unicorn", "angry_bear", "angry_giant_rat", "angry_goblin")
+
         const val STARTED = 1
         const val ROPE = 2
         const val RAGE = 3
@@ -471,14 +472,8 @@ internal object SbNpcs : NpcReferences() {
     private val unicorn = find("soulbane_anger_unicorn")
     private val rat = find("soulbane_anger_rat")
     private val goblin = find("soulbane_anger_goblin")
-    /** Each angry creature and the anger weapon that hurts it (Wiki). */
-    val angry: List<Pair<NpcType, () -> ObjType>> =
-        listOf(
-            unicorn to { SbObjs.sword },
-            bear to { SbObjs.spear },
-            rat to { SbObjs.mace },
-            goblin to { SbObjs.axe },
-        )
+    /** The angry creatures; which anger weapon hurts each is in its spec (content/bosses/specs/angry_*.toml). */
+    val angry: List<NpcType> = listOf(unicorn, bear, rat, goblin)
     val reaper = find("soulbane_fear_reaper")
     val creeper = find("soulbane_confu_creeper")
     val fakes =

@@ -123,4 +123,52 @@ class NpcDropTablesRollsTest {
     fun `an alwaysref outside a table is refused at load`() {
         assertThrows<IllegalArgumentException> { roll("shared\ttears", "alwaysref\ttears", "main\t900\t1\t1\t0\t1\t2") }
     }
+
+    // Count step (backlog #1241): an optional column after the line's rolls, e.g. Vorkath's shark lures, "Only
+    // even-numbered quantities are dropped." The random feeds the main roll, then the count roll.
+
+    private fun countsSeq(lines: List<String>, vararg rolls: Int): Pair<List<Int>, Int> {
+        val random = SequenceRandom()
+        rolls.forEach { random.next = it }
+        val counts = NpcDropTables(ObjTypeList(mutableMapOf()), random).rollCounts(lines, 1)
+        return checkNotNull(counts) to random.pendingCount
+    }
+
+    @Test
+    fun `a line without a step column rolls its count as before`() {
+        // No column, and a rolls column with no step after it: the count is the plain min-max roll, one draw.
+        for (line in listOf("main\t200\t70\t110\t0\t1\t1", "main\t200\t70\t110\t0\t1\t1\t1")) {
+            val (counts, unread) = countsSeq(listOf("table\t1", line), 0, 85)
+            assertEquals(listOf(85), counts)
+            assertEquals(0, unread)
+        }
+    }
+
+    @Test
+    fun `a step 2 line gives min plus a whole number of steps`() {
+        // The count roll picks the 4th of 70, 72, ..., 110: 76.
+        val (counts, unread) = countsSeq(listOf("table\t1", "main\t200\t70\t110\t0\t1\t1\t\t2"), 0, 3)
+        assertEquals(listOf(76), counts)
+        assertEquals(0, unread)
+    }
+
+    @Test
+    fun `a step goes with a rolls column and on a tertiary line`() {
+        val lines = listOf("table\t1", "main\t200\t8\t12\t0\t1\t1\t2\t2", "tertiary\t300\t2\t6\t0\t1\t1\t1\t2")
+        // Two main passes (0, 0), the tertiary roll (0); then each drop's count roll: 8+2*2, 8+2*0, 2+2*1.
+        val (counts, unread) = countsSeq(lines, 0, 0, 0, 2, 0, 1)
+        assertEquals(listOf(12, 8, 4), counts)
+        assertEquals(0, unread)
+    }
+
+    @Test
+    fun `a range the step doesn't divide is refused at load`() {
+        assertThrows<IllegalArgumentException> { roll("table\t1", "main\t200\t70\t111\t0\t1\t1\t\t2") }
+        assertThrows<IllegalArgumentException> { roll("table\t1", "tertiary\t200\t1\t4\t0\t1\t1\t\t2") }
+    }
+
+    @Test
+    fun `a step below 1 is refused at load`() {
+        assertThrows<IllegalArgumentException> { roll("table\t1", "main\t200\t70\t110\t0\t1\t1\t\t0") }
+    }
 }

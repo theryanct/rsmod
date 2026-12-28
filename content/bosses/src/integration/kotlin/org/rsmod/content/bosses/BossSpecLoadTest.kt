@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses
 
 import org.junit.jupiter.api.Test
+import org.rsmod.api.config.refs.categories
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.spec.BossSpec
@@ -8,16 +9,19 @@ import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SoloScale
 import org.rsmod.content.bosses.spec.SpecForm
+import org.rsmod.content.bosses.spec.SpecHitByItem
 import org.rsmod.content.bosses.spec.SpecPrayerSwitch
 import org.rsmod.content.bosses.toolkit.BossAttackOrders
 import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossForms
+import org.rsmod.content.bosses.toolkit.BossMeleeTypes
 import org.rsmod.content.bosses.toolkit.PartialPrayerHitModifier
 import org.rsmod.content.bosses.toolkit.SpecialStandardHitModifier
 import org.rsmod.content.bosses.toolkit.SpecialThroughPrayerHitModifier
 import org.rsmod.content.bosses.toolkit.SpellElement
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.type.category.isType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -119,12 +123,74 @@ class BossSpecLoadTest {
                 if (known == wiki to v) unused -= "${spec.key}.$k"
                 else if (known != null || wiki != v) mismatched += "${spec.key}.$k wiki=$wiki cache=$v"
             }
-            if (spec.npc.size != type.size) mismatched += "${spec.key}.size wiki=${spec.npc.size} cache=${type.size}"
+            val knownSize = WIKI_CACHE_DIFFS["${spec.key}.size"]
+            if (knownSize == spec.npc.size to type.size) unused -= "${spec.key}.size"
+            else if (knownSize != null || spec.npc.size != type.size) mismatched += "${spec.key}.size wiki=${spec.npc.size} cache=${type.size}"
         }
         check(mismatched.isEmpty()) { "spec vs cache npc: $mismatched" }
         check(unused.isEmpty()) { "WIKI_CACHE_DIFFS that no spec has: $unused" }
         val dupes = specs.filter { !it.questBoss }.groupBy { it.index }.filterValues { it.size > 1 }.keys
         check(dupes.isEmpty()) { "duplicate boss index: $dupes" }
+    }
+
+    /**
+     * #1600: every spec's plain melee type (BossMeleeTypes) is its npc's type in the game (npc_attack_type, the editor's
+     * over the enriched cache), and npcs.toml (the repo file) gives none of those npcs another: TzTok-Jad's bite stab
+     * (Wiki infobox "Stab"). Bosses whose Kotlin rolls its own type are refused another (byNpc). Sarachnis and the
+     * Tormented Demon (no source names a type) keep the game's.
+     */
+    @Test
+    fun GameTestState.`a plain melee style is its npc's melee type in the game, and npcs toml agrees`() = runGameTest {
+        var dir: java.io.File? = java.io.File(System.getProperty("user.dir")).absoluteFile
+        while (dir != null && !java.io.File(dir, BossMeleeTypes.NPCS_TOML_FILE).isFile) dir = dir.parentFile
+        val toml = java.io.File(checkNotNull(dir) { "no ${BossMeleeTypes.NPCS_TOML_FILE} above ${System.getProperty("user.dir")}" }, BossMeleeTypes.NPCS_TOML_FILE)
+        val specs = BossMeleeTypes.specs()
+        val byNpc = BossMeleeTypes.byNpc(specs, BossMeleeTypes.attackTypes(toml.readText()))
+        check(byNpc["tzhaar_fightcave_swarm_boss"] == "stab") { "Jad: ${byNpc["tzhaar_fightcave_swarm_boss"]}" }
+        val wrong = ArrayList<String>()
+        for ((npc, type) in byNpc) {
+            val category = npcTypes.values.first { it.internalName == npc }.paramOrNull(params.npc_attack_type)
+            val got =
+                when {
+                    category == null -> "none"
+                    category.isType(categories.attacktype_stab) -> "stab"
+                    category.isType(categories.attacktype_slash) -> "slash"
+                    category.isType(categories.attacktype_crush) -> "crush"
+                    else -> "other"
+                }
+            if (got != type) wrong += "$npc: spec $type, game $got"
+        }
+        check(wrong.isEmpty()) { "melee types: $wrong" }
+        for (key in BossMeleeTypes.HARD_CODED.keys) check(specs.any { it.key == key }) { "$key: no such spec" }
+        for (key in BossMeleeTypes.UNSOURCED) check(specs.any { it.key == key }) { "$key: no such spec" }
+    }
+
+    /**
+     * A plain melee (a melee style, no `melee_reach`, no `special`) runs at its spec `speed` (rsmod-backlog#1585; before,
+     * at the npc's attack rate). Every npc it is fought as is compared: its `when` form, else main, variants, spawns_as
+     * and `[[forms]]`, each with its own cache `attackrate`. A difference is named in [MELEE_SPEED_DIFFS], else red.
+     * Left out: an attack with a `special` ran at its spec speed before #1585 too (NpcAttackChoice.Special), so nothing
+     * changed there; one with `melee_reach` is the engine's LongMelee, which runs at the npc's own attack rate and never
+     * reads the spec's (Araxxor, the jungle demon: rsmod-backlog#1591).
+     */
+    @Test
+    fun GameTestState.`a plain melee's speed is its npc's attack rate, or a named difference`() = runGameTest {
+        val wrong = ArrayList<String>()
+        val unused = MELEE_SPEED_DIFFS.keys.toMutableSet()
+        for (spec in (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).distinctBy { it.key }) {
+            val forms = (spec.npc.fought + spec.npc.variants + spec.forms.map { it.npc }).distinct()
+            for (a in spec.attacks.filter { it.style.startsWith("melee") && it.meleeReach == null && it.special == null }) {
+                for (form in a.whenForm?.let { listOf(it) } ?: forms) {
+                    val rate = cacheTypes.npcs.values.first { it.internalName == form }.param(params.attackrate)
+                    val key = "${spec.key}.${a.name}@$form"
+                    val known = MELEE_SPEED_DIFFS[key]
+                    if (known == a.speed to rate) unused -= key
+                    else if (known != null || a.speed != rate) wrong += "$key: spec ${a.speed}, cache $rate"
+                }
+            }
+        }
+        check(wrong.isEmpty()) { "plain melee speed vs the npc's attack rate: $wrong" }
+        check(unused.isEmpty()) { "MELEE_SPEED_DIFFS that no spec has: $unused" }
     }
 
     /**
@@ -347,6 +413,24 @@ class BossSpecLoadTest {
             "{ delay = 2, accuracy = true, style = \"typeless\", against = \"slash\", lands_if = \"g\" }], chain = true }")
         check(problems(moons) == "") { problems(moons) }
         for ((spec, why) in bad) check(why in problems(spec)) { "expected '$why': '${problems(spec)}' for\n$spec" }
+        // forms_chosen_by = "quest" (the Arzinian avatar): the quest picks the form, and a form may heal full on a hit.
+        val chosenBoss = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\nspawns_as = [\"y\"]\nforms_chosen_by = \"quest\"\n")
+        val healer = "[[forms]]\nnpc = \"x\"\nhit_heals_full = true\nsay = [\"Not a scratch!\"]\n"
+        val chosen = chosenBoss + healer + green
+        check(problems(chosen) == "") { problems(chosen) }
+        val badChosen =
+            mapOf(
+                chosenBoss to "forms_chosen_by needs [[forms]]",
+                chosen.replace("forms_chosen_by = \"quest\"\n", "forms_chosen_by = \"quest\"\nform_ticks = 30\n") to
+                    "forms_chosen_by can't go with form_ticks or form_damage",
+                chosen.replace("spawns_as = [\"y\"]\n", "") to "spawns_as names the [[forms]] after main, and only them",
+                good.replace(white, "[[forms]]\nnpc = \"x\"\nhit_heals_full = true\n") to "form x: hit_heals_full needs forms_chosen_by",
+                chosen.replace("hit_heals_full = true\n", "hit_heals_full = true\nhurt_by = [\"melee\"]\n") to
+                    "form x: hit_heals_full can't go with hurt_by",
+                good.replace(green, green + "say = [\"Hm.\"]\n") to "form y: say needs hit_heals_full",
+                chosen.replace("[\"Not a scratch!\"]", "[\"\"]") to "form x: say has an empty line",
+            )
+        for ((spec, why) in badChosen) check(why in problems(spec)) { "expected '$why': '${problems(spec)}' for\n$spec" }
         val kind = runCatching { BossSpecLoader.parseText("quest", good.replace("air_spell", "ice_spell")) }.exceptionOrNull()
         check(kind is BossSpecException && "ice_spell" in kind.message!!) { "$kind" }
     }
@@ -441,10 +525,17 @@ class BossSpecLoadTest {
         val read = BossSpecLoader.parseText("quest", good).npc.prayerSwitch
         check(read == SpecPrayerSwitch(4, listOf("Shield me!"))) { "prayer_switch isn't read: $read" }
         check(BossSpecLoader.parseText("quest", VOLLEY_BOSS).npc.prayerSwitch == null) { "without the key he prays against nothing" }
+        val byStyle = good.replace("in_a_row = 4, say = [\"Shield me!\"]", "in_a_row = 1, say_by_style = { melee = \"Not melee!\", magic = \"Not magic!\" }")
+        check(problems(byStyle) == "") { problems(byStyle) }
+        val readByStyle = BossSpecLoader.parseText("quest", byStyle).npc.prayerSwitch
+        check(readByStyle == SpecPrayerSwitch(1, emptyList(), mapOf("melee" to "Not melee!", "magic" to "Not magic!"))) { "say_by_style isn't read: $readByStyle" }
         val form = "[[forms]]\nnpc = \"x\"\nhurt_by = [\"melee\"]\n"
         val bad =
             mapOf(
-                good.replace("in_a_row = 4", "in_a_row = 1") to "in_a_row is a number from 2",
+                good.replace("in_a_row = 4", "in_a_row = 0") to "in_a_row is a number from 1",
+                good.replace("say = [\"Shield me!\"]", "say = [\"Shield me!\"], say_by_style = { melee = \"No!\" }") to "say or say_by_style, not both",
+                good.replace("say = [\"Shield me!\"]", "say_by_style = { stab = \"No!\" }") to "say_by_style.stab is not one of melee, ranged, magic",
+                good.replace("say = [\"Shield me!\"]", "say_by_style = { magic = \" \" }") to "say_by_style.magic is an empty line",
                 good.replace("\"Shield me!\"", "\" \"") to "say has an empty line",
                 good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "prayer_switch needs a quest_boss",
                 good.replace(key, key + "hurt_by = [\"melee\"]\n") to "can't go with hurt_by",
@@ -458,6 +549,59 @@ class BossSpecLoadTest {
                     "can't go with hit_from_afar",
             )
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
+    @Test
+    fun `hits by item that could never work are refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val otherwise = "hit_otherwise_percent = 25\n"
+        val rows = "[[npc.hit_by_items]]\nobjs = [\"y\"]\nslot = \"ammo_or_spell\"\npercent = 100\n"
+        val good = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\n$otherwise") + "[stats.normal]\nhitpoints = 95\n" + rows
+        check(problems(good) == "") { problems(good) }
+        val read = BossSpecLoader.parseText("quest", good).npc
+        check(read.hitByItems == listOf(SpecHitByItem(listOf("y"), "ammo_or_spell", 100)) && read.hitOtherwisePercent == 25) { "not read: $read" }
+        val plain = BossSpecLoader.parseText("quest", VOLLEY_BOSS).npc
+        check(plain.hitByItems.isEmpty() && plain.hitOtherwisePercent == null) { "without the keys every hit is as it was" }
+        val bad =
+            mapOf(
+                // No silent default: what any other hit does is written down, 0 included.
+                good.replace(otherwise, "") to "hit_by_items needs hit_otherwise_percent",
+                VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\n$otherwise") to "hit_otherwise_percent is for [[npc.hit_by_items]]",
+                good.replace("= 25", "= 101") to "hit_otherwise_percent is from 0 to 100",
+                good.replace("= 25", "= -1") to "hit_otherwise_percent is from 0 to 100",
+                good.replace("objs = [\"y\"]", "objs = []") to "hit_by_items[0] names no obj",
+                good.replace("percent = 100", "percent = 0") to "hit_by_items[0] percent is from 1 to 1000",
+                good.replace("percent = 100", "percent = 1001") to "hit_by_items[0] percent is from 1 to 1000",
+                good.replace("percent = 100", "percent = 25") to "the row changes nothing",
+                good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "hit_by_items needs a quest_boss",
+                good.replace(otherwise, otherwise + "hurt_by = [\"melee\"]\n") to "can't go with hurt_by",
+                good + "[[forms]]\nnpc = \"x\"\nhurt_by = [\"melee\"]\n" to "can't go with [[forms]]",
+                good.replace(otherwise, otherwise + "prayer_switch = { in_a_row = 4, say = [\"Shield me!\"] }\n") to "can't go with prayer_switch",
+                good.replace(otherwise, otherwise + "gives_up_at = 10\n") to "can't go with gives_up_at",
+                good.replace(otherwise, otherwise + "last_blow_back_to = 12\n") to "can't go with last_blow_back_to",
+                good.replace(otherwise, otherwise + "flat_armour = 6\n") to "can't go with flat_armour",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+        // A row without its slot or share is refused as it is read.
+        val noSlot = runCatching { BossSpecLoader.parseText("quest", good.replace("slot = \"ammo_or_spell\"\n", "")) }.exceptionOrNull()
+        check(noSlot is BossSpecException) { "a row without slot: $noSlot" }
+        // A slot outside the three: schema.toml's enum refuses it as it is read, before BossAttackRules.problems.
+        val shield = runCatching { BossSpecLoader.parseText("quest", good.replace("\"ammo_or_spell\"", "\"shield\"")) }.exceptionOrNull()
+        check(shield is BossSpecException && "hit_by_items[0].slot" in shield.message.orEmpty() && "'shield'" in shield.message.orEmpty()) {
+            "a slot outside the schema: $shield"
+        }
+    }
+
+    @Test
+    fun `a hit by item takes its share of the player's hit, rounded down`() {
+        val npc = BossSpecLoader.parseText("quest", VOLLEY_BOSS).npc.copy(hitOtherwisePercent = 25)
+        val double = SpecHitByItem(listOf("y"), "weapon", 200)
+        val tenfold = SpecHitByItem(listOf("y"), "weapon", 1000)
+        check(BossAttackRules.itemDamage(npc, double, 7) == 14 && BossAttackRules.itemDamage(npc, tenfold, 5) == 50) { "x2 and x10" }
+        // Mod Ash (Slash Bash): "Damage divided by 4. I didn't see any sign of a floor."
+        check(BossAttackRules.itemDamage(npc, null, 3) == 0 && BossAttackRules.itemDamage(npc, null, 13) == 3) { "a quarter, rounded down" }
+        check(BossAttackRules.itemDamage(npc, double, 0) == 0) { "a miss stays a miss" }
+        check(BossAttackRules.itemDamage(npc.copy(hitOtherwisePercent = null), null, 9) == 9) { "without the keys a hit is as it was" }
     }
 
     @Test
@@ -986,7 +1130,7 @@ class BossSpecLoadTest {
                 "params = { hits = [{ delay = 2, accuracy = true }] }\n"
 
         /**
-         * Known differences, the Wiki's number and the cache's: the spec keeps the Wiki's (the drift gate checks it
+         * Known differences, the Wiki's number and the cache's (a stat or the size): the spec keeps the Wiki's (the drift gate checks it
          * against the Wiki snapshot). Any other number is red. The Evil Chicken only uses Magic, so nothing in his
          * fight depends on his three.
          */
@@ -1000,6 +1144,20 @@ class BossSpecLoadTest {
                 // The Kraken's infobox gives 1 for both (the live game's, kraken/Kraken.kt sleep); the cache keeps 150/390.
                 "kraken.defence" to (1 to 150),
                 "kraken.magic" to (1 to 390),
+                // The game's size is the cache's, which the client shares (reach, position); the Wiki says 1.
+                "angry_giant_rat.size" to (1 to 2),
+            )
+
+        /**
+         * A plain melee's spec speed (the Wiki's) and its npc's cache attack rate, where they differ: the game runs the
+         * spec's. Delrith: infobox "attack speed = 6". Artio: infobox "attack speed = 5" (WildBears runs it, as his
+         * ranged). Vorkath asleep: he never attacks as `vorkath_sleeping` (he fights only awake, Vorkath.kt retaliates).
+         */
+        val MELEE_SPEED_DIFFS =
+            mapOf(
+                "delrith.melee@delrith" to (6 to 4),
+                "artio.melee@callisto_singles" to (5 to 4),
+                "vorkath.melee@vorkath_sleeping" to (5 to 4),
             )
 
         /**

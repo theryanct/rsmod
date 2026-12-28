@@ -2623,7 +2623,7 @@ main	892	35	65	0	10	93	# rune_arrow
 sharedref	herb	10	93
 sharedref	rareseed	1	93
 main	383	4	6	1	1	62	# raw_shark
-main	30900	8	12	0	1	62	# shark_lure
+main	30900	8	12	0	1	62		2	# shark_lure (Wiki quantity 8;10;12)
 main	13439	4	6	1	1	93	# raw_anglerfish
 main	995	1000	2000	0	4	93	# coins
 main	995	5000	7000	0	1	93	# coins
@@ -11059,7 +11059,7 @@ sharedref	treeherbseed	1	50
 main	5304	1	1	0	1	150	# torstol_seed
 main	5300	1	1	0	1	150	# snapdragon_seed
 main	383	35	55	1	1	100	# raw_shark
-main	30900	70	110	0	1	100	# shark_lure
+main	30900	70	110	0	1	100		2	# shark_lure (Wiki: only even-numbered quantities)
 main	391	35	55	1	1	150	# mantaray
 main	449	10	30	1	7	150	# adamantite_ore
 main	995	20000	80000	0	1	30	# coins
