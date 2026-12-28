@@ -61,8 +61,15 @@ class TarnsLairPlaythroughTest {
                 expectState(0)
 
                 setLevel("slayer", 40)
+                // Auto Retaliate off through the door (a player's own setting, kept over the runner's mid-quest relog
+                // like any saved varp): a step ends when the player has been idle for 2 ticks, and Tarn's first cast
+                // can land inside those 2 ticks. Retaliating then holds the step as an unarmed fight with Tarn and
+                // both dogs for up to 300 ticks (strict 52364679688: died in the relog's redo of this door). The fight
+                // itself is the kill step's, with Auto Retaliate on again.
+                setVarp("option_nodef", 1)
                 locOp("lotr_ruins_door_30", "Enter", near = DOOR_30, radius = 1, expectDialogue = true)
                 expectState(TarnsLair.ENTERED)
+                setVarp("option_nodef", 0)
                 killSpawned("lotr_tran_razorlor_mutant", near = TarnsLair.TARN_AT)
                 // CI 48171247793: no ghost anywhere near after re-entering. Is it there at the kill?
                 expectNpc("lotr_tran_razorlor_ghost", near = TarnsLair.TARN_AT, radius = 40)
