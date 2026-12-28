@@ -159,6 +159,12 @@ constructor(
             shadow == AGREED -> play(npc, "Talking to Rasolo after agreeing to help him")
             else -> {
                 val lost = ringLost()
+                // A ring dropped at the player's feet isn't counted by ringLost(), so none is given to a full
+                // inventory (rsmod-backlog#1498). Unsourced: the game's usual inventory-space line.
+                if (lost && inv.freeSpace() == 0) {
+                    mes("You don't have enough inventory space.")
+                    return
+                }
                 val hooks =
                     SimpleQuestHooks(conditions = mapOf("If the player lost the ring of visibility:" to { lost }))
                 play(npc, "Talking to Rasolo again", hooks)
