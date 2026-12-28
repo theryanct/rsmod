@@ -252,14 +252,9 @@ constructor(
             mes("Nothing interesting happens.") // Authored (not Wiki): untrained bow lighting.
             return
         }
-        val bowLevel = log.bowLevel
-        if (bowLevel == null) {
-            mes("Nothing interesting happens.") // Authored (not Wiki): no bow row for these logs.
-            return
-        }
-        if (player.firemakingLvl < bowLevel) {
+        if (player.firemakingLvl < log.bowLevel) {
             // Authored (not Wiki).
-            mes("You need a Firemaking level of $bowLevel to light these logs with a bow.")
+            mes("You need a Firemaking level of ${log.bowLevel} to light these logs with a bow.")
             return
         }
         light(log, seq, bowLesson = true)
@@ -410,11 +405,8 @@ constructor(
         return false
     }
 
-    /**
-     * [bowLevel]: the Wiki "Barbarian Training" bow-lighting level (same xp as a tinderbox); null for
-     * logs that table doesn't list.
-     */
-    private class BurnableLog(val obj: ObjType, val level: Int, val xp: Double, val bowLevel: Int?)
+    /** [bowLevel]: the Wiki "Barbarian Training" bow-lighting level (same xp as a tinderbox). */
+    private class BurnableLog(val obj: ObjType, val level: Int, val xp: Double, val bowLevel: Int)
 
     private class LitFire(val fullTicks: Int, var expiresAt: Int, val ashes: Obj)
 
@@ -464,9 +456,10 @@ constructor(
                 BurnableLog(firemaking_objs.yew_logs, 60, 202.5, 80),
                 BurnableLog(firemaking_objs.magic_logs, 75, 303.8, 95),
                 BurnableLog(firemaking_objs.redwood_logs, 90, 350.0, 99),
-                // Sailing logs: Wiki "Firemaking" levels and xp; bow levels from "Barbarian Training",
-                // which has no jatoba row, so jatoba can't be lit with a bow.
-                BurnableLog(firemaking_objs.jatoba_logs, 40, 120.0, null),
+                // Sailing logs: Wiki "Firemaking" levels and xp. Bow levels from "Firemaking/Level up
+                // table" (jatoba 60, camphor 86, ironwood and rosewood 99); jatoba's is also on the
+                // "Jatoba logs" infobox. The "Barbarian Training" table leaves jatoba out.
+                BurnableLog(firemaking_objs.jatoba_logs, 40, 120.0, 60),
                 BurnableLog(firemaking_objs.camphor_logs, 66, 180.0, 86),
                 BurnableLog(firemaking_objs.ironwood_logs, 80, 220.5, 99),
                 BurnableLog(firemaking_objs.rosewood_logs, 92, 268.0, 99),
