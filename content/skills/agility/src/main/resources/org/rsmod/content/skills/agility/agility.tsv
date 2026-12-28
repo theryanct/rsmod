@@ -441,8 +441,9 @@ shortcut	pollnivneach_scramble_up,pollnivneach_scramble_down	83	4	human_reachfor
 # Tunnel (Wiki "Tunnel (Nemus Retreat)": 33 Agility, 7.5 xp, quest No, id 56989). Tiles and ticks: Shortest Path
 # agility_shortcuts.tsv 1368,3327 <-> 1368,3323, duration 5 (the cache map has av_tunnel_1 at 1368,3324 / 1368,3326).
 shortcut	av_tunnel_1	33	7.5	agilty_shortcut_tunnel_walk	5	1368,3327,0	1368,3323,0
-# Log balances (Wiki "Log balance (Auburn Valley)": 45 Agility, 19.5 xp, quest No, ids 56991 and 56990 for the
-# second shortcut south-east of Nemus Retreat). Tiles and ticks: Shortest Path agility_shortcuts.tsv 56990 1401,3291
+# Log balances (Wiki "Log balance (Auburn Valley)": 45 Agility, 19.5 xp, quest No, id 56991). The second shortcut,
+# id 56990 south-east of Nemus Retreat, is not on that page: its id and ends come from Shortest Path and the cache
+# map, and it takes the same level and xp. Tiles and ticks: Shortest Path agility_shortcuts.tsv 56990 1401,3291
 # <-> 1401,3283, duration 9; 56991 1453,3336 <-> 1453,3329, duration 8 (the cache map has the ends at
 # 1401,3284 / 1401,3290 and 1453,3330 / 1453,3335).
 shortcut	av_balance_1	45	19.5	human_walk_logbalance	9	1401,3291,0	1401,3283,0

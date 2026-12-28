@@ -2832,10 +2832,10 @@ npc = 'mm_bunkwicket'
 coords = '0_43_142_51_60'
 
 # Creature of Fenkenstrain: the stationary Gardener Ghost (child at fenk_gardener_directions 0;
-# the world's fenk_gardener_multi only shows the following variant at 1).
+# the world's fenk_gardener_multi only shows it at 1). 3548,3562 (Quest Helper): Wiki 3549,3563 is in the shed (#1561).
 [[spawn]]
 npc = 'fenk_gardener_multi_2'
-coords = '0_55_55_29_43'
+coords = '0_55_55_28_42'
 
 # Getting Ahead: the Sergeant by the bridge at Gordon's farm (Wiki map pin 1254,3683; the Farming
 # Guild one is the world spawn `farming_guild_guard_2`).
