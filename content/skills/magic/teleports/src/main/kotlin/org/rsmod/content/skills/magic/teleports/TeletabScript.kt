@@ -107,7 +107,11 @@ public object TeletabQuestGate {
      * The Arceuus tablets ask the spell's own gate ([SpellQuestGates], one table with the spell and
      * the portal nexus): West Ardougne "Completion of Biohazard is required to use this tablet.";
      * Salve Graveyard, Fenkenstrain's Castle and Barrows need Priest in Peril; Ape Atoll Monkey
-     * Madness I (rsmod-backlog#1035). Not Harmony Island (held for Ryan, as its spell).
+     * Madness I (rsmod-backlog#1035). Not Harmony Island (held for Ryan, as its spell). The same goes
+     * for the Kourend Castle tablet ("Using the tablet requires completion of the quest Client of
+     * Kourend."), the Civitas illa Fortis tablet ("Using the tablet requires completion of
+     * Twilight's Promise.") and the eight Ancient tablets ("...providing that they have completed
+     * Desert Treasure I").
      *
      * Refused before the tablet is used up, behind [Feature.QuestGates]. Trollheim's tablet has no
      * use gate (its creation is gated in PohRedirect).
@@ -121,7 +125,7 @@ public object TeletabQuestGate {
                 TeletabObjs.watchtower.id ->
                     "Watchtower".takeIf { player.vars[TeletabQuestVarps.watchtower] < WATCHTOWER_COMPLETE }
                 else -> {
-                    val spell = arceuusSpells[tablet.id] ?: return false
+                    val spell = spellOf[tablet.id] ?: return false
                     SpellQuestGates.missingQuest(player, spell)
                 }
             } ?: return false
@@ -134,14 +138,25 @@ public object TeletabQuestGate {
         return true
     }
 
-    /** Arceuus tablet -> the spell whose gate it shares. */
-    private val arceuusSpells: Map<Int, Int> by lazy {
+    /** Tablet -> the spell whose gate it shares. */
+    private val spellOf: Map<Int, Int> by lazy {
+        val t = TeletabObjs
         mapOf(
-            TeletabObjs.west_ardougne.id to objs.spell_westardougne_teleport.id,
-            TeletabObjs.salve.id to objs.spell_salvegrave_teleport.id,
-            TeletabObjs.fenk.id to objs.spell_fenkenstrainscastle_teleport.id,
-            TeletabObjs.barrows.id to objs.spell_barrows_teleport.id,
-            TeletabObjs.ape_atoll.id to objs.spell_arceuusapeatoll_teleport.id,
+            t.west_ardougne.id to objs.spell_westardougne_teleport.id,
+            t.salve.id to objs.spell_salvegrave_teleport.id,
+            t.fenk.id to objs.spell_fenkenstrainscastle_teleport.id,
+            t.barrows.id to objs.spell_barrows_teleport.id,
+            t.ape_atoll.id to objs.spell_arceuusapeatoll_teleport.id,
+            t.kourend_castle.id to objs.spell_kourendcastle_teleport.id,
+            t.civitas.id to objs.spell_civitas_fortis_teleport.id,
+            t.paddewwa.id to objs.spell_paddewwa_teleport.id,
+            t.senntisten.id to objs.spell_senntisten_teleport.id,
+            t.kharyrll.id to objs.spell_kharyllyl_teleport.id,
+            t.lassar.id to objs.spell_lassar_teleport.id,
+            t.dareeyak.id to objs.spell_dareeyak_teleport.id,
+            t.carrallanger.id to objs.spell_carrallagar_teleport.id,
+            t.annakarl.id to objs.spell_annakarl_teleport.id,
+            t.ghorrock.id to objs.spell_ghorrock_teleport.id,
         )
     }
 }
@@ -156,6 +171,16 @@ internal object TeletabObjs : ObjReferences() {
     val ardougne = find("poh_tablet_ardougneteleport")
     val watchtower = find("poh_tablet_watchtowerteleport")
     val ape_atoll = find("teletab_ape")
+    val kourend_castle = find("poh_tablet_kourendteleport")
+    val civitas = find("poh_tablet_fortisteleport")
+    val paddewwa = find("tablet_paddewa")
+    val senntisten = find("tablet_senntisten")
+    val kharyrll = find("tablet_kharyll")
+    val lassar = find("tablet_lassar")
+    val dareeyak = find("tablet_dareeyak")
+    val carrallanger = find("tablet_carrallangar")
+    val annakarl = find("tablet_annakarl")
+    val ghorrock = find("tablet_ghorrock")
     val west_ardougne = find("teletab_westardy")
     val salve = find("teletab_salve")
     val fenk = find("teletab_fenk")
