@@ -30,10 +30,6 @@ object FletchingQueues : QueueReferences() {
 }
 
 /**
- * Quest gates on fletching recipes (cache varbits): Zogre Flesh Eaters unlocks (`zombie_ogre`) and
- * The Birds and the Wasps' quest varbit (wasp darts).
- */
-/**
  * Slayer reward unlocks, as the slayer module's SlayerUnlockVarps: bit n of slayer_rewards_unlocks (n < 32)
  * (rev 243 slayer_unlock dbrows, slayer_unlocks.tsv).
  */
@@ -41,6 +37,10 @@ object FletchingVarps : VarpReferences() {
     val slayer_unlocks = find("slayer_rewards_unlocks")
 }
 
+/**
+ * Quest gates on fletching recipes (cache varbits): Zogre Flesh Eaters unlocks (`zombie_ogre`) and
+ * The Birds and the Wasps' quest varbit (wasp darts).
+ */
 object FletchingVarBits : VarBitReferences() {
     val brutal = find("thzfe_makebrutalarrow")
     val comp_bow = find("thzfe_makecompozogrebow")

@@ -1,9 +1,9 @@
 package org.rsmod.content.skills.thieving
 
 import jakarta.inject.Inject
-import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.ClueDrops
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
@@ -25,7 +25,6 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.skills.thieving.ThievingData.Loot
 import org.rsmod.game.hit.HitType
-import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -187,25 +186,18 @@ constructor(
      * Wiki "Chest (Rogues' Castle)": Clue scroll (hard) 1/99, "The hard clue scroll drop rate increases to 2/99 if a
      * ring of wealth (i) is worn", and "A prayer potion(2) is also received if the player would have received a hard
      * clue scroll whilst already having one." Rolled beside the table: as a table row after rows that already fill it,
-     * it practically never came (rsmod-backlog#1610).
+     * it practically never came (rsmod-backlog#1610). The clue itself comes from the treasure trails content
+     * (ClueDrops.resolver, as the Sepulchre's): a new trail of the tier, or null while the player already has a hard
+     * clue (any step, any name), which gives the prayer potion instead.
      */
     private fun ProtectedAccess.rollHardClue(clue: Loot) {
         val ring = player.worn[Wearpos.Ring.slot]
         val wealth = ring != null && objTypes[ring].internalName?.startsWith(RING_OF_WEALTH_I) == true
         val chance = clue.numerator * if (wealth) 2 else 1
         if (random.of(clue.denominator) >= chance) return
-        if (holdsHardClue()) {
-            invAddGatheredOrDrop(objTypes, objRepo, ChestObjs.byName.getValue(PRAYER_POTION_2), 1)
-        } else {
-            give(clue)
-        }
-    }
-
-    /** A hard clue (any step) in the pack or the bank. */
-    private fun ProtectedAccess.holdsHardClue(): Boolean {
-        fun hard(obj: InvObj?) = obj != null && objTypes[obj].internalName?.startsWith(HARD_CLUE) == true
-        val bank = player.invMap[invs.bank]
-        return player.inv.any { hard(it) } || bank?.any { hard(it) } == true
+        val scroll = ClueDrops.resolver?.resolve(player, HARD_TIER)
+        val obj = scroll ?: ChestObjs.byName.getValue(PRAYER_POTION_2)
+        invAddGatheredOrDrop(objTypes, objRepo, obj, 1)
     }
 
     private fun ProtectedAccess.give(entry: Loot) {
@@ -218,7 +210,9 @@ constructor(
         const val PPM = 1_000_000
         const val ARDOUGNE_CASTLE_CHEST = "trapchest5"
         const val ROGUE_CHEST = "wilderness_rogue_chest"
+        /** The table's hard clue rows (the Wiki's "Clue scroll (hard)"); the scroll given is the resolver's. */
         const val HARD_CLUE = "trail_clue_hard"
+        const val HARD_TIER = "hard"
         const val RING_OF_WEALTH_I = "ring_of_wealth_i"
         // The Rogues' chest's own row (both tables have it), so ChestObjs knows it.
         const val PRAYER_POTION_2 = "2doseprayerrestore"

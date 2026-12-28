@@ -17,6 +17,7 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.NpcTDefaultEvents
 import org.rsmod.api.player.events.interact.OpObjTEvent
@@ -221,7 +222,7 @@ constructor(
     private fun monksTurnOn(player: Player) {
         val monks = setOf(MagicUtilityNpcs.chaosmonk1.id, MagicUtilityNpcs.chaosmonk2.id, MagicUtilityNpcs.chaosmonk3.id)
         for (npc in npcList) {
-            if (npc.type.id !in monks || npc.hitpoints <= 0) continue
+            if (npc.type.id !in monks || !npc.isValidTarget()) continue
             val at = npc.coords
             if (at.level != 0 || at.x !in 2925..2940 || at.z !in 3510..3522) continue
             npc.opPlayer2(player, aiInteractions)
