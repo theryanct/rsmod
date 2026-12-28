@@ -69,13 +69,13 @@ class KaruulmDrakesRouteTest {
                 println("Karuulm route, $what: $from -> $to: ${if (ok) "ok" else "FAILS"}")
                 if (!ok) problems += "$what: $from -> $to (success=${route.success} alternative=${route.alternative})"
             }
-            for (tile in listOf(ELEVATOR_LAND, PAST_ROCKS, FOOT, LANDING, DRAKE, LIZARD)) {
+            for (tile in listOf(ELEVATOR_LAND, PAST_ROCKS, FOOT, LANDING) + DRAKES + LIZARDS) {
                 if (!walkable(real, tile)) problems += "tile $tile: blocked or unloaded"
             }
             toLoc("in: the elevator's landing to the chamber's east rocks", ELEVATOR_LAND, ROCKS, ROCKS_ID)
             toLoc("in: past the rocks to the steps", PAST_ROCKS, STAIRS, STAIRS_ID)
-            toTile("up: the steps' landing to a drake of the regular room", LANDING, DRAKE)
-            toTile("up: the steps' landing to a sulphur lizard", LANDING, LIZARD)
+            for (drake in DRAKES) toTile("up: the steps' landing to a drake of the regular room", LANDING, drake)
+            for (lizard in LIZARDS) toTile("up: the steps' landing to a sulphur lizard", LANDING, lizard)
             toLoc("back: the drake to the top of the steps", DRAKE, STAIRS_TOP, STAIRS_TOP_ID)
             toLoc("back: the lizard to the top of the steps", LIZARD, STAIRS_TOP, STAIRS_TOP_ID)
             toLoc("out: the foot of the steps back to the rocks", FOOT, ROCKS, ROCKS_ID)
@@ -144,8 +144,35 @@ class KaruulmDrakesRouteTest {
         val FOOT = CoordGrid(1329, 10205, 0)
         val LANDING = CoordGrid(1334, 10205, 1)
         /** Spawn tiles from npcs_members.toml: a drake (regular room) and a sulphur lizard. */
-        val DRAKE = CoordGrid(1310, 10239, 1)
-        val LIZARD = CoordGrid(1336, 10182, 1)
+        /** Every drake spawn of the regular room and every sulphur lizard spawn (npcs_members.toml), 7 + 13. */
+        val DRAKES =
+            listOf(
+                CoordGrid(1301, 10240, 1),
+                CoordGrid(1307, 10232, 1),
+                CoordGrid(1308, 10253, 1),
+                CoordGrid(1309, 10246, 1),
+                CoordGrid(1310, 10239, 1),
+                CoordGrid(1317, 10234, 1),
+                CoordGrid(1319, 10241, 1),
+            )
+        val LIZARDS =
+            listOf(
+                CoordGrid(1326, 10179, 1),
+                CoordGrid(1326, 10183, 1),
+                CoordGrid(1327, 10172, 1),
+                CoordGrid(1330, 10183, 1),
+                CoordGrid(1331, 10178, 1),
+                CoordGrid(1333, 10171, 1),
+                CoordGrid(1334, 10189, 1),
+                CoordGrid(1335, 10178, 1),
+                CoordGrid(1335, 10186, 1),
+                CoordGrid(1336, 10182, 1),
+                CoordGrid(1340, 10180, 1),
+                CoordGrid(1340, 10185, 1),
+                CoordGrid(1346, 10182, 1),
+            )
+        val DRAKE = DRAKES[4]
+        val LIZARD = LIZARDS[9]
         /** The six drakes east of the Tunnel (the cache map: x 1330-1335, z 10238-10239), the Wiki's task-only room. */
         val TASK_ONLY_DRAKES =
             listOf(
