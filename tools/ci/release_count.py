@@ -18,6 +18,9 @@ Evidence (collected from the API and the runs' artifacts by the caller; this fil
   files                [paths] the release's changed files (main...R); None = can't be read (red)
   integ                {jobs: [{name, conclusion}], suites: [...]} the Batch boot's `integ / *` jobs and its junit-xml
                        (a full run); its RAN-ONCE line is in boot.lines
+  affected             {run, conclusion, tree, suites} mode=affected only: the counted Batch boot run's own
+                       junit-affected-<sha>-<run id>. Its classes count with the focused run's (12-28): it must be that
+                       run, on the tree, green, with suites, else red and none of its classes count
   ticket rows also carry `source`: "ci" (a ticket-checks run) or "laptop" (the ticket hook's record on R)
 Every problem is listed (never only the first). Anything missing or unreadable is a problem: the count fails closed.
 
@@ -249,6 +252,25 @@ def ran_classes(focused):
     return ran
 
 
+def affected_runs(ev, mode, boot, tree):
+    """-> ([the release run's junit-affected as a run, or none], [problems]). mode=affected only: the counted Batch boot
+    run's own artifact (release_evidence collects it), that run exactly, on the release's tree, green. Anything else
+    adds no class. Its annotations are the boot run's, judged there (annotation_problems("boot", ...))."""
+    if mode != "affected":
+        return [], []
+    a = ev.get("affected")
+    if not isinstance(a, dict):
+        return [], ["affected: no junit-affected of the release run (its classes can't be counted)"]
+    rid = a.get("run", "?")
+    p = []
+    if not boot.get("run") or rid != boot.get("run"):
+        p.append(f"affected {rid}: not the counted release run {boot.get('run')}")
+    p += run_problems("affected", a, tree)
+    if not a.get("suites"):
+        p.append(f"affected {rid}: the junit-affected holds no suite")
+    return ([] if p else [a]), p
+
+
 def run_problems(kind, run, tree):
     out = []
     if not run:
@@ -340,19 +362,27 @@ def count_all(ev):
     for run in focused:
         p += run_problems("focused", run, tree)
         p += annotation_problems("focused", run)
-    ran = ran_classes(focused)
+    # 12-28 (small-game): an affected release run's own picked classes count with the focused run's. Only the counted
+    # release run's junit-affected (affected_runs); with any other plan nothing is read and nothing changes.
+    affected, ap = affected_runs(ev, mode, boot, tree)
+    p += ap
+    ran = ran_classes(focused + affected)
     missing = sorted(want - set(ran) - set(exceptions))
     empty = sorted(c for c in want if c in ran and ran[c][0] == 0 and c not in exceptions)
     red = sorted(c for c in ran if ran[c][1])
+    who = "focused + affected" if mode == "affected" else "focused"  # what was judged; other plans' lines as before
     if missing:
-        p.append(f"focused: {len(missing)} selected class(es) never ran: {missing}")
+        p.append(f"{who}: {len(missing)} selected class(es) never ran: {missing}")
     if empty:
-        p.append(f"focused: {len(empty)} class(es) ran no test: {empty}")
+        p.append(f"{who}: {len(empty)} class(es) ran no test: {empty}")
     if red:
-        p.append(f"focused: {len(red)} class(es) red: {red}")  # an exception never covers red
+        p.append(f"{who}: {len(red)} class(es) red: {red}")  # an exception never covers red
     twice = twice_in_run(focused)
     if twice:
         p.append(f"focused: {len(twice)} class(es) ran twice in one run: {twice}")
+    twice = twice_in_run(affected)  # per run: a class in focused AND in the release run is two runs, not twice
+    if twice:
+        p.append(f"affected: {len(twice)} class(es) ran twice in one run: {twice}")
 
     strict = ev.get("strict") or []
     if not strict and need.get("strict", (True,))[0]:
@@ -465,6 +495,8 @@ def count_all(ev):
     stats = (f"sha={str(ev.get('sha'))[:9]} classes={counted}/{len(want)} exceptions={len(exceptions)} tests={tests} "
              f"strict={jobs_ok}/{jobs_all} boot={boot_s}s static={static} units={max(units) if units else None} "
              f"op_new={op_new} mode={mode} form={f['kind'] if f else None} integ_tests={integ_tests}")
+    if mode == "affected":  # where the classes came from; every other plan's line is as before
+        stats += f" affected={len(want & set(ran_classes(affected)))}/{affected[0]['run'] if affected else None}"
     line = f"RELEASE-COUNT {'ok' if not p else 'red'} {stats}" + (f" problems={len(p)}" if p else "")
     return not p, line, p, said
 

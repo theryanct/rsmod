@@ -136,15 +136,17 @@ tasks.named<Test>("integration") {
     // classes toward forkEvery. A 34-class focused round started 17 processes at ~22 s each (2026-12-26).
     // A part's whole class names are filtered before counting; its excludes ('*' part) are not, so Gradle counts
     // every scanned class (~870) and the '*' part started ~29 processes for 106 classes (release run, 2026-12-26).
-    // tools/ci/integ_shard.sh sets INTEG_FORK_EVERY per part: 100 for the '*' part, 20 for a named part. Any other
-    // run (no value, or not 1-9999) keeps 30.
+    // tools/ci/integ_shard.sh sets INTEG_FORK_EVERY per part: 100 for the '*' part, 15 for a named part; base.yml sets
+    // 10 for the affected run (all its quest classes in one job) and 30 for its exclude run. Any other run (no value, or not 1-9999) gets 15: at 30 the
+    // affected run of release r54 ran out of heap in Ds2VoyagePlaythroughTest and lost 7 classes' results (2026-12-27),
+    // and a full-run part at 20 already used 3846 of 4096 MB after a collection.
     val args = gradle.startParameter.taskRequests.flatMap { it.args }
     val wildcardTests =
         args.withIndex().any { (i, a) ->
             (a == "--tests" && args.getOrNull(i + 1)?.startsWith("*") == true) || a.startsWith("--tests=*")
         }
     val forkEnv = System.getenv("INTEG_FORK_EVERY").orEmpty()
-    val fork = if (Regex("[1-9][0-9]{0,3}").matches(forkEnv)) forkEnv.toInt() else 30
+    val fork = if (Regex("[1-9][0-9]{0,3}").matches(forkEnv)) forkEnv.toInt() else 15
     if (!wildcardTests) forkEvery = fork.toLong()
     outputs.file(rootProject.file(".data/integ/journal-coverage.tsv")).optional()
     outputs.file(rootProject.file(".data/integ/shared-npc-menu.tsv")).optional()
