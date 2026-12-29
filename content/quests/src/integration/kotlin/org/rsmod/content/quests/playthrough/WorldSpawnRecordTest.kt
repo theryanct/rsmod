@@ -27,4 +27,14 @@ class WorldSpawnRecordTest {
         assertEquals(1, spawns.size)
         assertTrue(spawns.values.single() == grubor)
     }
+
+    @Test
+    fun `must-fail - one spawn that changes form during a value is recorded in both forms`() {
+        val unfed = SpawnSeen("aimeri(8704)", 8704, 8704)
+        val healed = SpawnSeen("aimeri(8704)", 8704, 8705)
+        val spawns = HashMap<SpawnKey, SpawnSeen>()
+        recordWorldSpawn(spawns, tile, unfed)
+        recordWorldSpawn(spawns, tile, healed)
+        assertEquals(setOf(unfed, healed), spawns.values.toSet())
+    }
 }

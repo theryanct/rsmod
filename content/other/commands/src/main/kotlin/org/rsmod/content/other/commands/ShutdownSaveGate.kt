@@ -34,3 +34,18 @@ class ShutdownSaveGate<T>(private val maxSaveWaitTicks: Int) {
     val pendingSaves: Int
         get() = pending.get()
 }
+
+/** How an update exit reports forced saves that didn't call back in time. */
+enum class UnconfirmedSaves { None, LeftToShutdown, Unconfirmed }
+
+/**
+ * rsmod-backlog#1293: during a server stop (GameLifecycle.PreShutdown) the saver has left its loop,
+ * so it can't confirm in time. Its shutdown writes the queue (or logs its own error), so those saves
+ * aren't lost and get no ERROR. Outside a stop they really are unconfirmed.
+ */
+fun unconfirmedSaves(pending: Int, serverStopping: Boolean): UnconfirmedSaves =
+    when {
+        pending <= 0 -> UnconfirmedSaves.None
+        serverStopping -> UnconfirmedSaves.LeftToShutdown
+        else -> UnconfirmedSaves.Unconfirmed
+    }

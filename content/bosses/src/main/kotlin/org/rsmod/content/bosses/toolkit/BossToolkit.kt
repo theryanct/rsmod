@@ -886,4 +886,7 @@ internal object BossVarps : VarpReferences() {
      * 0-31, boss_tips_seen_2 (65817, given by world) 32-63.
      */
     val tips_seen = listOf(find("boss_tips_seen"), find("boss_tips_seen_2"))
+
+    /** Custom varp (world 65851): one bit per boss index 0-31 whose entry prompt was answered "don't ask again". */
+    val confirm_off = find("boss_confirm_off")
 }

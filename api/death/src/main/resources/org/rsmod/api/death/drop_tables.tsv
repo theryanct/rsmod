@@ -572,6 +572,35 @@ sharedref	gem	1	128
 tertiary	28813	1	1	0	1	800	# zombie_axe_broken
 tertiary	6807	1	1	0	1	5000	# champions_challenge_zombie
 
+# Hand-built (wiki_drops_to_tsv.py HAND_BUILT): the Wiki page "Arrg" (ids 643,642), rsmod-backlog#1350. Both his npcs are
+# spawned by Troll Romance, not from a spawn file, so the generator wrote no table and he left only the default bones.
+# Rates as the page gives them; its gem line is "{{GemDropTable|5/128|naturetalisman=yes}}" (the nature talisman slot
+# is not modelled, as in the other tables). Troll bone (Rag and Bone Man II only) is not here.
+table	642,643	# Arrg / Standard, hand-built
+always	526	1	1	0	# bones
+main	1141	1	1	0	1	32	# steel_med_helm
+main	1341	1	1	0	3	128	# black_warhammer
+main	1339	1	1	0	3	128	# steel_warhammer
+main	1145	1	1	0	1	128	# adamant_med_helm
+main	1345	1	1	0	1	128	# adamnt_warhammer
+main	1181	1	1	0	1	128	# mithril_sq_shield
+main	557	60	60	0	1	16	# earthrune
+main	561	7	7	0	5	128	# naturerune
+main	563	2	2	0	3	128	# lawrune
+main	557	45	45	0	1	128	# earthrune
+main	557	25	25	0	1	128	# earthrune
+sharedref	herb	15	128
+sharedref	uncommonseed	19	128
+main	453	3	3	1	3	128	# coal
+main	353	3	3	1	1	64	# raw_mackerel
+main	995	35	35	0	29	128	# coins
+main	995	100	100	0	5	64	# coins
+main	995	8	8	0	7	128	# coins
+main	995	50	50	0	3	64	# coins
+main	995	250	250	0	1	128	# coins
+sharedref	gem	5	128
+tertiary	13483	1	1	0	1	45	# arceuus_corpse_troll_initial
+
 table	1284	# Asyn Shade
 always	3402	1	1	0	# shade_bones4
 
@@ -2641,32 +2670,45 @@ main	373	5	5	1	1	64	# swordfish
 sharedref	gem	1	64
 tertiary	11941	1	1	0	1	4	# looting_bag
 
-table	8612,8613	# Drake
+# Hand-built (wiki_drops_to_tsv.py HAND_BUILT): the generated Drake table plus the Wiki's ===Herbs=== section
+# (rsmod-backlog#1631), "a 6/93 chance to get herbs", each herb 6/93 x its weight of 32 (avantoe, kwuarm 5;
+# ranarr, snapdragon, cadantine, dwarf weed 4; lantadyme, torstol 3) = weight/496, 1-3, unnoted. The Wiki's
+# chances then sum to 160157/160000, so every main and sharedref chance is divided by that, as the generator's
+# write_table scales an over-full table.
+table	8612,8613	# Drake / Standard
 always	22783	1	1	0	# drake_bones
-main	22960	1	1	0	1	2560	# drake_tooth
-main	22957	1	1	0	1	2560	# drake_claw
-main	20849	100	200	0	1	10000	# dragon_thrownaxe
-main	22804	100	200	0	1	10000	# dragon_knife
-main	1163	1	1	0	1	31	# rune_full_helm
-main	2501	1	1	0	2	93	# red_dragonhide_body
-main	2491	1	1	0	1	93	# black_dragon_vambraces
-main	1407	1	1	0	1	93	# mystic_earth_staff
-main	1434	1	1	0	1	93	# dragon_mace
-main	554	100	200	0	10	93	# firerune
-main	561	30	60	0	10	93	# naturerune
-main	563	25	50	0	10	93	# lawrune
-main	560	20	40	0	10	93	# deathrune
-main	892	35	65	0	10	93	# rune_arrow
-sharedref	herb	10	93
-sharedref	rareseed	1	93
-main	383	4	6	1	1	62	# raw_shark
-main	30900	8	12	0	1	62	# shark_lure
-main	13439	4	6	1	1	93	# raw_anglerfish
-main	995	1000	2000	0	4	93	# coins
-main	995	5000	7000	0	1	93	# coins
-main	1601	3	6	1	4	93	# diamond
-main	373	1	2	0	4	93	# swordfish
-sharedref	gem	1	93
+main	22960	1	1	0	125	320314	# drake_tooth
+main	22957	1	1	0	125	320314	# drake_claw
+main	20849	100	200	0	16	160157	# dragon_thrownaxe
+main	22804	100	200	0	16	160157	# dragon_knife
+main	1163	1	1	0	160000	4964867	# rune_full_helm
+main	2501	1	1	0	320000	14894601	# red_dragonhide_body
+main	2491	1	1	0	160000	14894601	# black_dragon_vambraces
+main	1407	1	1	0	160000	14894601	# mystic_earth_staff
+main	1434	1	1	0	160000	14894601	# dragon_mace
+main	554	100	200	0	1600000	14894601	# firerune
+main	561	30	60	0	1600000	14894601	# naturerune
+main	563	25	50	0	1600000	14894601	# lawrune
+main	560	20	40	0	1600000	14894601	# deathrune
+main	892	35	65	0	1600000	14894601	# rune_arrow
+sharedref	herb	1600000	14894601
+main	211	1	3	0	50000	4964867	# unidentified_avantoe
+main	213	1	3	0	50000	4964867	# unidentified_kwuarm
+main	207	1	3	0	40000	4964867	# unidentified_ranarr
+main	3051	1	3	0	40000	4964867	# unidentified_snapdragon
+main	215	1	3	0	40000	4964867	# unidentified_cadantine
+main	217	1	3	0	40000	4964867	# unidentified_dwarf_weed
+main	2485	1	3	0	30000	4964867	# unidentified_lantadyme
+main	219	1	3	0	30000	4964867	# unidentified_torstol
+sharedref	rareseed	160000	14894601
+main	383	4	6	1	80000	4964867	# raw_shark
+main	30900	8	12	0	80000	4964867		2	# shark_lure (Wiki quantity 8;10;12)
+main	13439	4	6	1	160000	14894601	# raw_anglerfish
+main	995	1000	2000	0	640000	14894601	# coins
+main	995	5000	7000	0	160000	14894601	# coins
+main	1601	3	6	1	640000	14894601	# diamond
+main	373	1	2	0	640000	14894601	# swordfish
+sharedref	gem	160000	14894601
 
 table	3258	# Druid
 always	526	1	1	0	# bones
@@ -9870,7 +9912,7 @@ tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
 table	239	# King Black Dragon
 always	536	1	1	0	# dragon_bones
 always	1747	2	2	0	# dragonhide_black
-main	11920	1	1	0	1	1000	# dragon_pickaxe
+tertiary	11920	1	1	0	1	1000	# dragon_pickaxe
 main	1303	1	1	0	5	64	# rune_longsword
 main	1123	1	1	0	9	128	# adamant_platebody
 main	1199	1	1	0	3	128	# adamant_kiteshield
@@ -11096,7 +11138,7 @@ sharedref	treeherbseed	1	50
 main	5304	1	1	0	1	150	# torstol_seed
 main	5300	1	1	0	1	150	# snapdragon_seed
 main	383	35	55	1	1	100	# raw_shark
-main	30900	70	110	0	1	100	# shark_lure
+main	30900	70	110	0	1	100		2	# shark_lure (Wiki: only even-numbered quantities)
 main	391	35	55	1	1	150	# mantaray
 main	449	10	30	1	7	150	# adamantite_ore
 main	995	20000	80000	0	1	30	# coins
@@ -11163,3 +11205,50 @@ main	30900	70	70	0	2295	127488	# shark_lure
 main	391	35	35	1	765	63744	# mantaray
 sharedref	rdt	2550	63744
 tertiary	12936	1	1	0	1	3000	# jar_of_swamp
+
+# Animated armour (Warriors' Guild animation room), hand-built 2026-12-28 (rsmod-backlog#1455) from each Wiki page
+# "Animated <metal> Armour", Drops: the tokens always, and each piece of the set put in the animator as the Wiki's
+# Armour table gives it (bronze 9/10 each; iron's legs 9/10; steel's helm 9/10; the rest always), rolled one by one.
+# No bones (the Wiki lists none). The Combat Achievements token bonus (x2/x3) is not built: no tier can be claimed here.
+# The pieces come back only from a kill; a set whose armour was not killed is handed back by Shanomi (warriorsguild).
+table	2450	# Animated Bronze Armour / Warriors' Guild, hand-built
+always	8851	5	5	0	# warguild_tokens
+tertiary	1155	1	1	0	9	10	# bronze_full_helm
+tertiary	1117	1	1	0	9	10	# bronze_platebody
+tertiary	1075	1	1	0	9	10	# bronze_platelegs
+
+table	2451	# Animated Iron Armour / Warriors' Guild, hand-built
+always	8851	10	10	0	# warguild_tokens
+always	1153	1	1	0	# iron_full_helm
+always	1115	1	1	0	# iron_platebody
+tertiary	1067	1	1	0	9	10	# iron_platelegs
+
+table	2452	# Animated Steel Armour / Warriors' Guild, hand-built
+always	8851	15	15	0	# warguild_tokens
+tertiary	1157	1	1	0	9	10	# steel_full_helm
+always	1119	1	1	0	# steel_platebody
+always	1069	1	1	0	# steel_platelegs
+
+table	2453	# Animated Black Armour / Warriors' Guild, hand-built
+always	8851	20	20	0	# warguild_tokens
+always	1165	1	1	0	# black_full_helm
+always	1125	1	1	0	# black_platebody
+always	1077	1	1	0	# black_platelegs
+
+table	2454	# Animated Mithril Armour / Warriors' Guild, hand-built
+always	8851	25	25	0	# warguild_tokens
+always	1159	1	1	0	# mithril_full_helm
+always	1121	1	1	0	# mithril_platebody
+always	1071	1	1	0	# mithril_platelegs
+
+table	2455	# Animated Adamant Armour / Warriors' Guild, hand-built
+always	8851	30	30	0	# warguild_tokens
+always	1161	1	1	0	# adamant_full_helm
+always	1123	1	1	0	# adamant_platebody
+always	1073	1	1	0	# adamant_platelegs
+
+table	2456	# Animated Rune Armour / Warriors' Guild, hand-built
+always	8851	40	40	0	# warguild_tokens
+always	1163	1	1	0	# rune_full_helm
+always	1127	1	1	0	# rune_platebody
+always	1079	1	1	0	# rune_platelegs

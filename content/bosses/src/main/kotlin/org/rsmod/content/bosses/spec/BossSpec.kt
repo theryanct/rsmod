@@ -111,6 +111,8 @@ public data class SpecNpc(
     val fromAfar: String? = null,
     /** With `from_afar = every_attack`: he only walks once the player has left the tile he first saw them on. */
     val standsUntilMoved: Boolean = false,
+    /** `melee_diagonal`: his melee also reaches a player diagonally beside him (api/combat NpcAttackChoosers). */
+    val meleeDiagonal: Boolean = false,
     /** Ticks until the next of the [BossSpec.forms]; null = not by time. */
     val formTicks: Int? = null,
     /** Damage dealt in one of the [BossSpec.forms] that brings the next; null = not by damage. */
@@ -495,6 +497,7 @@ public object BossSpecLoader {
                         },
                     fromAfar = npc["from_afar"] as? String,
                     standsUntilMoved = npc["stands_until_moved"] == true,
+                    meleeDiagonal = npc["melee_diagonal"] == true,
                     formTicks = (npc["form_ticks"] as? Number)?.toInt(),
                     formDamage = (npc["form_damage"] as? Number)?.toInt(),
                     formsChosenBy = npc["forms_chosen_by"] as? String,
@@ -707,6 +710,13 @@ public object BossSpecLoader {
         val entry = data.table("arena").table("entry")
         if ("peek" in entry && entry["kind"] != "loc_op") errors += "arena.entry.peek needs kind = \"loc_op\""
         if (("peek_npc" in entry) != ("peek_npc_op" in entry)) errors += "arena.entry: peek_npc and peek_npc_op go together"
+        // `confirm_skip` (BossArena.confirmed): a third answer to `confirm`, remembered in one bit per index 0-31.
+        if ("confirm_skip" in entry) {
+            if (entry["confirm_skip"] !is Boolean) errors += "arena.entry.confirm_skip is true or false"
+            if ("confirm" !in entry) errors += "arena.entry.confirm_skip needs confirm"
+            val index = (data["index"] as? Number)?.toInt()
+            if (index == null || index !in 0..31) errors += "arena.entry.confirm_skip needs an index from 0 to 31 (boss_confirm_off has 32 bits)"
+        }
         // heal_percent and hp_scaled (BossHitRulesScript): a share, and levels the npc can have.
         val npcTable = data.table("npc")
         val heal = npcTable["heal_percent"]

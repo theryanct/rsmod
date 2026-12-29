@@ -18,6 +18,7 @@ import org.rsmod.api.script.onOpWorn4
 import org.rsmod.api.script.onOpWorn5
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -101,8 +102,8 @@ constructor(
     private suspend fun ProtectedAccess.ectoTeleport() {
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         diaryDailyReset()
-        if (wildernessLevel(player.coords) > MAX_WILDERNESS) {
-            mes("You can't use this teleport after level $MAX_WILDERNESS Wilderness.")
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
             return
         }
         val used = vars[DailyVarBits.morytania_legs_used]
@@ -120,19 +121,9 @@ constructor(
         spotanim(null)
     }
 
-    private fun wildernessLevel(coords: CoordGrid): Int {
-        if (coords.x !in 2944..3391) return 0
-        return when (coords.z) {
-            in 3520..3967 -> (coords.z - 3520) / 8 + 1
-            in 9920..10367 -> (coords.z - 9920) / 8 + 1
-            else -> 0
-        }
-    }
-
     private companion object {
         const val HELD_LABEL = "Ecto Teleport"
         const val WORN_LABEL = "Ectofuntus Pit"
-        const val MAX_WILDERNESS = 20
         const val TELEPORT_DELAY = 3
         const val SPOT_HEIGHT = 92
         /** Wiki "Morytania legs 1": 2 daily teleports. */

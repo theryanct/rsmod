@@ -481,7 +481,9 @@ private fun rollBreath(family: Dragonfire.Family, npc: Npc, target: Player, rand
     val magicPrayer = target.vars[varbits.protect_from_magic] == 1
     val max = family.maxHit(shield, magicPrayer, antifire(target))
     val damage = random.of(0..max)
-    val resisted = accuracy.rollMagicAccuracy(npc, target, random)
+    // The roll is the breath's own accuracy: true when it lands, so the player resisted when it missed (as Vorkath's
+    // and Galvek's above, rsmod-backlog#1213).
+    val resisted = !accuracy.rollMagicAccuracy(npc, target, random)
     target.mes(
         if (resisted) {
             "You manage to resist some of the dragon fire!"

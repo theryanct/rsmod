@@ -23,6 +23,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stat.statHeal
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
@@ -584,13 +585,33 @@ constructor(
             return
         }
         val confirm = spec.arena.entry["confirm"] as? String
-        if (confirm != null && !choice2("Yes.", true, "No.", false, title = confirm)) return
+        if (confirm != null && !confirmed(spec, confirm)) return
         (spec.arena.entry["message"] as? String)?.let { mes(it) }
         val to = land ?: (spec.arena.entry["land"] as? List<*>)?.map { (it as Number).toInt() }?.let { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) }
         to?.let { telejumpNear(it, radius = 1) }
         // Wilderness Easy: "Enter the King Black Dragon's lair." (the Lava Maze Dungeon lever).
         if (spec.key == KBD_KEY) diaries.complete(player, DiaryTask.WildernessKbdLair)
         enter(player, spec)
+    }
+
+    /**
+     * The entry's `confirm` prompt. With `confirm_skip = true` it has a third answer, "Yes, and don't ask again."
+     * (Wiki Transcript:The Ides of Milk, Brutus' pen gate; Brutus update 4 March 2026), which sets the boss's bit in
+     * boss_confirm_off (by [BossSpec.index], 0-31, checked at load) so the prompt never comes again for that player.
+     */
+    private suspend fun ProtectedAccess.confirmed(spec: BossSpec, title: String): Boolean {
+        if (spec.arena.entry["confirm_skip"] != true) return choice2("Yes.", true, "No.", false, title = title)
+        val bit = 1 shl spec.index
+        val off = player.vars[BossVarps.confirm_off]
+        if (off and bit != 0) return true
+        return when (choice3("Yes.", 1, "Yes, and don't ask again.", 2, "No.", 0, title = title)) {
+            1 -> true
+            2 -> {
+                VarPlayerIntMapSetter.set(player, BossVarps.confirm_off, off or bit)
+                true
+            }
+            else -> false
+        }
     }
 
     /** `requires.quest = "<varbit or varp> >= <value>"` (a varbit of that name first, else a varp: Priest in Peril's). */

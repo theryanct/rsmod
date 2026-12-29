@@ -11,4 +11,6 @@ dependencies {
     implementation(libs.guice)
     implementation(projects.api.parsers.toml)
     implementation(projects.engine.module)
+    testImplementation(libs.jackson.dataformat.toml)
+    testImplementation(libs.jackson.module.kotlin)
 }

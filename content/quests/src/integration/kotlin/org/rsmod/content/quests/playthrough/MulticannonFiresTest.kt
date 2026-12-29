@@ -12,6 +12,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.inv.HeldOpScript
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
@@ -306,6 +307,25 @@ class MulticannonFiresTest {
                 }
             } finally {
                 WeaponPoison.forceRoll = false
+            }
+        }
+
+    /** NpcOwners: an npc another player owns (the Warriors' Guild armour) is no cannon target; the first test is the control. */
+    @Test
+    fun GameTestState.`cannon never fires at an npc someone else owns`() =
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
+            val man = setUp(deps)
+            assertOpenGround(deps)
+            val other = registerPlayer(SPOT.translate(6, 6))
+            NpcOwners.claim(man, other, "Not yours.")
+            try {
+                watching(man) { hits ->
+                    load()
+                    advance(ticks = MAX_TICKS)
+                    assertTrue(hits.isEmpty()) { "the cannon hit someone else's npc: $hits" }
+                }
+            } finally {
+                NpcOwners.release(man)
             }
         }
 

@@ -12,6 +12,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.hit.modifier.StandardNpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.isValidTarget
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.interact.NpcInteractions
@@ -357,6 +358,7 @@ constructor(
                     npc.coords.level == centre.level &&
                     sector(centre, npc.coords) == cannon.dir &&
                     npc.isValidTarget() &&
+                    NpcOwners.mayAttack(npc, owner) &&
                     !CannonImmuneNpcs.immune(npc) &&
                     npcInteractions.hasOp(npc, owner.vars, InteractionOp.Op2) &&
                     rayCast.hasLineOfSight(centre, npc.coords, extraFlag = BLOCK_PLAYERS)
@@ -526,6 +528,10 @@ public object CannonNoGoAreas {
             Area("the Alchemical Hydra's chamber", "alchemical_hydra", CoordGrid(1356, 10251, 0), CoordGrid(1379, 10279, 0), "The electricity bursting through this part of the cavern would render the cannon useless."),
             // Wiki Dwarf multicannon, Prohibited areas: "Hespori - It's far too damp down here to set up a cannon." His cave.
             Area("Hespori's cave", "hespori", CoordGrid(1236, 10074, 0), CoordGrid(1260, 10100, 0), "It's far too damp down here to set up a cannon."),
+            // Wiki Dwarf multicannon, Prohibited areas: "Warriors' Guild - You can't set up a cannon here." Its two cyclops
+            // rooms (rsmod-backlog#1455): the top floor (level 2, the guild's walls) and the basement room.
+            Area("the Warriors' Guild cyclops room", null, CoordGrid(2838, 3534, 2), CoordGrid(2876, 3556, 2), "You can't set up a cannon here."),
+            Area("the Warriors' Guild basement", null, CoordGrid(2905, 9957, 0), CoordGrid(2940, 9973, 0), "You can't set up a cannon here."),
             // Galvek's dream ship (the spec's arena area): a quest fight, so no cannon. The message is our own (authored, not
             // Wiki: the Wiki names no message for it).
             Area("Galvek's dream ship", "galvek", CoordGrid(1619, 5703, 2), CoordGrid(1643, 5741, 2), "You can't set up a cannon in a dream."),

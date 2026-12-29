@@ -51,6 +51,14 @@ class NpcAttributeTableTest {
     }
 
     @Test
+    fun GameTestState.`duke sucellus has his wiki demonbane vulnerability, a lesser demon has none`() = runBasicGameTest {
+        // Wiki "Demonbane vulnerability": Duke Sucellus 70% (npcs.toml demonbane_vulnerability, rsmod-backlog#1513).
+        assertTrue(CombatNpcAttributes.DemonbaneResistance in attrs("duke_sucellus_awake"), "Duke Sucellus 70%")
+        assertTrue(CombatNpcAttributes.DemonbaneResistance in attrs("duke_sucellus_awake_quest"), "Duke Sucellus 70% (quest)")
+        assertFalse(CombatNpcAttributes.DemonbaneResistance in attrs("lesser_demon"), "Lesser demon: 100%")
+    }
+
+    @Test
     fun GameTestState.`silverlight, salve and leaf-bladed apply against the wiki forms`() =
         runInjectedGameTest(
             MaxHitDeps::class,

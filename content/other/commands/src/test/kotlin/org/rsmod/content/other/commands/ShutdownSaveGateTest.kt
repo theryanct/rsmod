@@ -35,6 +35,13 @@ class ShutdownSaveGateTest {
     }
 
     @Test
+    fun `unconfirmed saves are an error only outside a server stop`() {
+        assertEquals(UnconfirmedSaves.None, unconfirmedSaves(0, serverStopping = true))
+        assertEquals(UnconfirmedSaves.LeftToShutdown, unconfirmedSaves(2, serverStopping = true))
+        assertEquals(UnconfirmedSaves.Unconfirmed, unconfirmedSaves(2, serverStopping = false))
+    }
+
+    @Test
     fun `no players means ready immediately`() {
         val gate = ShutdownSaveGate<String>(maxSaveWaitTicks = 3)
         assertEquals(0, gate.forceSaveOnce(emptyList()) { _, _ -> })

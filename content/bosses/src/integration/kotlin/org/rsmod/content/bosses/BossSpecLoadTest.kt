@@ -697,6 +697,24 @@ class BossSpecLoadTest {
     }
 
     @Test
+    fun `a confirm_skip that could never be saved is refused`() {
+        fun spec(index: Int, entry: String) =
+            "key = \"x\"\nindex = $index\ndisplay = \"X\"\nkc_key = \"x\"\nwiki_page = \"X\"\n[arena]\nentry = $entry\n[npc]\nmain = \"x\"\n"
+        val good = "{ kind = \"loc_op\", target = \"a\", op = \"Release\", confirm = \"Go?\", confirm_skip = true }"
+        BossSpecLoader.parseText("skip", spec(1, good))
+        val bad =
+            mapOf(
+                spec(32, good) to "index from 0 to 31",
+                spec(1, good.replace("confirm = \"Go?\", ", "")) to "confirm_skip needs confirm",
+                spec(1, good.replace("= true", "= \"yes\"")) to "confirm_skip is true or false",
+            )
+        for ((text, why) in bad) {
+            val error = runCatching { BossSpecLoader.parseText("skip", text) }.exceptionOrNull()
+            check(error is BossSpecException && why in error.message!!) { "expected '$why': $error for $text" }
+        }
+    }
+
+    @Test
     fun `a peek that could never work is refused`() {
         fun spec(entry: String) =
             "key = \"x\"\nindex = 99\ndisplay = \"X\"\nkc_key = \"x\"\nwiki_page = \"X\"\n[arena]\nentry = $entry\n[npc]\nmain = \"x\"\n"

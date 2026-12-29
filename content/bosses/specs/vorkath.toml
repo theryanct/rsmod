@@ -15,8 +15,7 @@
 # (vorkath_quest, specs/vorkath_quest.toml) is fought in this crater: the quest claims the chunks first (content/quests
 # Ds2Ungael), one fight inside at a time. Estimates are in the comments, each beside the Wiki's words.
 # His head on the 50th kill is his script's (vorkath/VorkathHead.kt; the 1/50 drop is his table's).
-# Not built: the eight loot tiles round him (the toolkit drops under the player, who can't reach his own tile); his
-# melee from a diagonal tile (melee_reach can't go with his between_attacks specials: his far attacks would wait).
+# Not built: the eight loot tiles round him (the toolkit drops under the player, who can't reach his own tile).
 key = "vorkath"
 index = 17
 display = "Vorkath"
@@ -33,6 +32,8 @@ size = 7
 respawn_ticks = 1
 aggressive = false
 hit_hook = "vorkath_hits"
+# "it can't use melee unless the player is standing next to it, including diagonally across" (rsmod-backlog#1240).
+melee_diagonal = true
 
 [stats.normal]
 hitpoints = 750
@@ -60,8 +61,8 @@ damage_percent = 50
 [stats.hard]
 damage_percent = 125
 
-# "it can't use melee unless the player is standing next to it": beside him (the toolkit's melee; a diagonal tile is
-# out of it, as melee_reach can't go with his between_attacks specials). Infobox: attack speed 5 for every attack.
+# "it can't use melee unless the player is standing next to it, including diagonally across": beside him, diagonals
+# too ([npc] melee_diagonal). Infobox: attack speed 5 for every attack.
 # Its weight 3: an estimate (Mod Ash's weightings name only magic and ranged).
 [[attacks]]
 name = "melee"

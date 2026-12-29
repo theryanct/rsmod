@@ -66,13 +66,17 @@ class BigChompyBirdHuntingPlaythroughTest {
             }
         )
 
-    /** Requirement: the spit-roast refuses at 29 Cooking and cooks the seasoned chompy at 30. */
+    /**
+     * Requirement: the spit-roast refuses at 29 Cooking and cooks the seasoned chompy at 30. This is
+     * the test strict plays (the most steps), so it is seeded like the playthrough above: the real
+     * lure and its fill / clearPins run in strict too (rsmod-backlog#1092).
+     */
     @Test
     fun GameTestState.`big chompy spit roast needs cooking 30`() =
         runPlaythrough(
             playthrough(BIG_CHOMPY, BigChompy::class) {
                 combat = true
-                toCook()
+                toCook(realLure = true)
                 setLevel("cooking", 29)
                 useOnLoc("raw_chompy", "chompybird_spitroast_empty", near = SPIT, radius = 4)
                 expectCarrying("raw_chompy")
@@ -81,7 +85,10 @@ class BigChompyBirdHuntingPlaythroughTest {
                 setLevel("cooking", 30)
                 cookAndHandIn()
             }
-        )
+        ) {
+            // As the playthrough above: every roll reads 1, so the lure's 1-in-4 failure doesn't come up.
+            random.fill(1, SEEDED_ROLLS)
+        }
 
     /** Ogre arrows can "only be fired from ogre bows" (Wiki), and an ogre bow fires no ordinary arrow. */
     @Test
