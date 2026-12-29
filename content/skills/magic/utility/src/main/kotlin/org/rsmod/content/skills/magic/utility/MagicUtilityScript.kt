@@ -215,6 +215,9 @@ constructor(
             val c = obj.coords
             if (obj.type == MagicUtilityObjs.wine_of_zamorak.id && c.x in 2925..2940 && c.z in 3510..3522) {
                 diaries.complete(player, DiaryTask.FaladorTelegrabWine)
+                // Wiki "Wine of Zamorak" (oldid 15409878), Obtaining, Telekinetic Grab: "The player will be dealt
+                // damage", by the page's one damage table, as by hand (wineDamage).
+                player.queueHit(delay = 1, type = HitType.Typeless, damage = wineDamage(player.baseHitpointsLvl))
                 // Wiki "Wine of Zamorak": "On the ground floor the monks will become aggressive to the caster."
                 if (c.level == 0) monksTurnOn(player)
             }
@@ -225,10 +228,13 @@ constructor(
 
     /**
      * Wine of Zamorak taken by hand in the Asgarnian Chaos Temple (the diary's bounds, any floor). Wiki "Wine of
-     * Zamorak" (oldid 15409878, 20 Nov 2026), Obtaining: "you may physically take it ... however the damage and
-     * stat-draining effects will still occur", with its table: Hitpoints level 1-19 = 1, 20-39 = 2, 40-59 = 3,
-     * 60-79 = 4, 80-99 = 5. Not built: the stat drain (the page gives no amount, only "slightly"). The hand take
-     * itself is ObjTakePlugin's; Telekinetic Grab doesn't publish [ObjTakenEvent].
+     * Zamorak" (oldid 15409878, 20 Nov 2026), Obtaining: "you may physically take it while all of the monks are
+     * dead; however the damage and stat-draining effects will still occur".
+     * Reading (the table has no label): the hand take's damage is the page's one damage table, since the damage
+     * "will still occur" as with Telekinetic Grab. Not built: the stat drain (no amount, only "slightly"), the
+     * rule that all monks must be dead (the page doesn't say what happens otherwise), and the Wilderness Chaos
+     * Temple (no bounds of ours). Telekinetic Grab deals the same damage (telegrab, by [wineDamage]). The hand take
+     * itself is ObjTakePlugin's; Telekinetic Grab doesn't publish [ObjTakenEvent], so neither hits twice.
      */
     private fun wineTakenByHand(player: Player, obj: Int, at: CoordGrid) {
         if (obj != MagicUtilityObjs.wine_of_zamorak.id || at.x !in 2925..2940 || at.z !in 3510..3522) return
@@ -740,5 +746,8 @@ constructor(
 /** The client's default alchemy warning value (Settings). */
 private const val DEFAULT_ALCH_WARNING = 30_000
 
-/** Wiki "Wine of Zamorak" (oldid 15409878): 1 damage per 20 Hitpoints levels, 1 (1-19) to 5 (80-99). */
+/**
+ * Wiki "Wine of Zamorak" (oldid 15409878), Obtaining: the page's one damage table (no label; it follows both
+ * Telekinetic Grab and the hand take): Hitpoints level 1-19 = 1, 20-39 = 2, 40-59 = 3, 60-79 = 4, 80-99 = 5.
+ */
 internal fun wineDamage(hitpointsLevel: Int): Int = (hitpointsLevel / 20 + 1).coerceIn(1, 5)
