@@ -39,7 +39,7 @@ class LassarUndercityRouteTest {
             val bad = ArrayList<String>()
             for ((id, at, shape) in MAP_LOCS) {
                 val here = registry.findAll(ZoneKey.from(at)).filter { it.coords == at }.toList()
-                if (here.none { it.id == id && it.shape == shape.first.id && it.angle == shape.second.id }) {
+                if (here.none { it.id == id && it.shape == shape.first && it.angle == shape.second }) {
                     bad += "loc $id is not at $at as $shape: ${here.map { "${it.id} ${it.shape}/${it.angle}" }}"
                 }
             }
