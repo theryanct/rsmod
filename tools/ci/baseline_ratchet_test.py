@@ -100,6 +100,12 @@ CASES = [
     ("fail: a Note-Restamp reason on the next line does not count (r1 #4)",
      lambda: run((A2, B), "head\n\nNote-Restamp: Cold War:\nsome other body line here"), 1,
      ["no `Note-Restamp: Cold War"]),
+    # #310: rows count as a multiset, and a Baseline-Grow reason must be on the trailer's own line.
+    ("fail: a byte-identical second copy of a row is growth",
+     lambda: run((A, B, B), "head", path=OTHER), 1, ["op_coverage_baseline.tsv: +1 row(s)"]),
+    ("fail: a Baseline-Grow reason on the next line does not count",
+     lambda: run((A, B, NEW), "head\n\nBaseline-Grow: tools/quest-check/stage_invisible_baseline.tsv:\nsome other body line here"), 1,
+     ["+1 row(s)"]),
     ("fail: hash-only change in another baseline is growth",
      lambda: run((A2, B), msg(RESTAMP), path=OTHER), 1, ["op_coverage_baseline.tsv: +1 row(s)", "restamped=0"]),
 ]
