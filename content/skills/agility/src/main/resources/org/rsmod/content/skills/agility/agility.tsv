@@ -463,7 +463,7 @@ shortcut	av_scramble_1	41	9.5	human_reachforladder	6	1391,3323,0	1396,3323,0
 # the Fossil Island hole agilty_shortcut_tunnel_walk as the other tunnels, log balances human_walk_logbalance).
 # Ticks: Shortest Path's duration where it has one, else the existing rows of the same type (confirm in game).
 # Rocks (Wiki "Rocks (Trollheim very easy)": 15 Agility, 1 xp, quest No, ids 3803,3804; Shortest Path says 43
-# Agility, the page wins as for the other Trollheim rocks; the Wiki Shortcuts list omits it). The page's fail damage
+# Agility; the rock's own Wiki page wins over Shortest Path, as for the Brimhaven log balance below; the Wiki Shortcuts list omits it). The page's fail damage
 # is floor(current hp x 0.05) + 1 with no fail chance, so no failure columns. Tiles: Shortest Path
 # agility_shortcuts.tsv 3803 2886,3683 <-> 2884,3683 and 3804 2886,3684 <-> 2884,3684 (the cache map has the rocks
 # at 2885,3683 / 2885,3684). The page's map also pins 2888,3661, a second pair: the cache map has 3803 at 2888,3661
