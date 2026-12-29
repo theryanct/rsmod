@@ -10,6 +10,7 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.poison.applyPoison
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseThievingLvl
 import org.rsmod.api.player.ui.ifCloseOverlay
@@ -356,7 +357,11 @@ constructor(
         val r = run.room - 1
         if (!statRandom(stats.thieving, low - r, high - r, 0)) {
             mes("You've been bitten by a snake!")
-            queueHit(1, HitType.Typeless, random.of(1, 4))
+            // Wiki "Pyramid Plunder": a snake may "bite the player for 1-4 damage and poison the player for
+            // the same amount".
+            val bite = random.of(1, 4)
+            queueHit(1, HitType.Typeless, bite)
+            player.applyPoison(bite)
             return
         }
         setVarbit(PpVarbits.urns[index - 1], 1)
@@ -408,6 +413,9 @@ constructor(
             xp(stats.thieving, CHEST_XP[r].toDouble())
         } else {
             mes("A swarm of scarabs pours out of the chest!")
+            // Wiki "Pyramid Plunder": "a chance to set off a trap and take 1-4 damage. This also causes a
+            // level 98 scarab swarm to appear" (its poison is the generic table's, poison.tsv).
+            queueHit(1, HitType.Typeless, random.of(1, 4))
             spawnHostile(run, PpNpcs.scarab_swarm)
         }
         loot(rollLoot(CHEST_LOOT[r]))
