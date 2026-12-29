@@ -412,7 +412,7 @@ shortcut	xbows_yanille_castlewall_battlement	4	0	agility_shortcut_wall_jumpdown	
 # quest No, ids 23564 Climb-down / 23563 Climb-up; the dungeon page: "This obstacle cannot be failed"). Tiles:
 # Shortest Path agility_shortcuts.tsv (23564 2615,9503-2616,9506 -> 2616,9571; 23563 2616,9571 -> 2615,9506; the
 # ticks are its duration 3); the cache map has 23564 at 2615,9504 and 23563 at 2616,9572. The two caves are 65
-# tiles apart: the move is one long exactmove (confirm in game).
+# tiles apart, so it is a climb (Agility.kt CLIMB_LOCS: the animation, then the arrival), not a 65-tile slide.
 shortcut	climbingcaverocks2,climbingcaverocks1	67	5.5	human_reachforladder	3	2615,9506,0	2616,9571,0
 # Corsair Cove rocks (Wiki "Rocks (Corsair Cove)": 10 Agility, 1 xp, quest No, id 31757). Tiles: Shortest Path
 # agility_shortcuts.tsv 2546,2873 <-> 2546,2871 (the cache map has the rocks at 2546,2872).

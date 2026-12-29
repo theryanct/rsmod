@@ -311,7 +311,7 @@ constructor(
             fail(failure)
             return
         }
-        move(shortcut.anim, shortcut.ticks, end, climb = false)
+        move(shortcut.anim, shortcut.ticks, end, climb = shortcut.locs.any { it in CLIMB_LOCS })
         if (dorgesh) agilityLegCrossed()
         if (shortcut.xp > 0) {
             statAdvance(stats.agility, shortcut.xp * xpMods.get(player, stats.agility))
@@ -518,6 +518,13 @@ constructor(
          * demons, but the shortcut has no requirements when going the opposite direction".
          */
         val LEVEL_BACK = mapOf("karam_dungeon_pipe" to 1)
+
+        /**
+         * Shortcuts that lead to a different place, not across a gap: the animation plays, then the
+         * player arrives (no slide). Wiki "Pile of rubble (Yanille Agility Dungeon)": the rocks lead to
+         * another cave, 65 tiles away (rsmod-backlog#1144).
+         */
+        val CLIMB_LOCS = setOf("climbingcaverocks1", "climbingcaverocks2")
 
         /**
          * Shortcuts used from side a to side b only. Wiki "Rocks (Wilderness, Trollheim)": the final
