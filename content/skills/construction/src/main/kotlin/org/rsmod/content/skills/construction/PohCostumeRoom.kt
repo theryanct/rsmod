@@ -189,7 +189,8 @@ constructor(
         val stored = invTotal(store(), type)
         if (stored == 0) return true
         val count = if (type.isStackable) stored else 1
-        if (invAdd(inv, type, count = count, strict = false).failure) return false
+        // Strict: with a full backpack a lenient add "succeeds" with 0 added and the item is lost.
+        if (invAdd(inv, type, count = count).failure) return false
         invDel(store(), type, count = count, strict = false)
         return true
     }
