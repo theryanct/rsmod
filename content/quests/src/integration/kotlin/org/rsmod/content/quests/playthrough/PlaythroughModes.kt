@@ -51,7 +51,7 @@ object PlaythroughMode {
     /** Inventory + worn obj counts (obj id -> count) at the end of the last run. */
     var finalItems: Map<Int, Int>? = null
 
-    /** Game messages the last run saw on its ticks, with how often ([HazardSpend] counts on it). */
+    /** Game messages the last run saw on its ticks, with how often (Ds2WreckPlaythroughTest counts on it). */
     val messageCounts: HashMap<String, Int> = HashMap()
 
     /** The step log lines of the last run (println isn't shown for passing tests). */
