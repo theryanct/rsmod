@@ -7,6 +7,7 @@ import org.rsmod.api.combat.manager.PlayerAccuracyOverrides
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.righthand
@@ -30,6 +31,7 @@ import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
@@ -75,6 +77,8 @@ constructor(
         var target: Player? = null
         var lastCoords: CoordGrid? = null
         var stillOutOfReach = 0
+        /** He was held to melee range (ap range 1) the tick before: only then can a tick standing still count. */
+        var heldBefore = false
     }
 
     private val fights = IdentityHashMap<Npc, Fight>()
@@ -156,8 +160,13 @@ constructor(
     }
 
     private fun setStyle(npc: Npc, fight: Fight, style: HitType) {
+        // In melee he is held to melee range at once (as DemonicGorilla), so he walks up the tick he needs to; out of
+        // melee his own reach (npc_hybrid) again, or the hold would keep him from ever firing at a player he can't
+        // stand beside (BossSpecAttacks clears it only from inside that reach).
+        hold(npc, style == HitType.Melee)
         fight.style = style
         fight.stillOutOfReach = 0
+        fight.heldBefore = false
         BossAttackLimits.limit(npc, setOf(ATTACK_OF.getValue(style), BOMB_ATTACK))
     }
 
@@ -229,22 +238,69 @@ constructor(
         outOfReach(npc, fight)
     }
 
-    /** In melee and standing still out of reach of his target: he switches to magic or ranged (Wiki). */
+    /**
+     * In melee and standing still out of reach of his target: he switches to magic or ranged (Wiki). His target: the
+     * player he is after, else the one who last hit him (a tick without an interaction doesn't reset his count; a
+     * player who hit him and left doesn't count against the one he fights now, rsmod-backlog#1644).
+     */
     private fun outOfReach(npc: Npc, fight: Fight) {
-        val target = fight.target
+        val target = (npc.interaction as? InteractionPlayer)?.target ?: fight.target
         val still = npc.coords == fight.lastCoords
         fight.lastCoords = npc.coords
-        if (fight.style != HitType.Melee || target == null || NpcAttackChoosers.meleeReach(npc, target)) {
+        if (fight.style != HitType.Melee) {
             fight.stillOutOfReach = 0
+            fight.heldBefore = false
             return
         }
-        fight.stillOutOfReach = if (still) fight.stillOutOfReach + 1 else 0
+        // The engine's spec chooser drops the hold once he reaches: back on, every tick he is in melee, so a player
+        // who steps away is walked after that same tick, not one later (review of 5aac63ee2).
+        hold(npc, true)
+        if (target == null || NpcAttackChoosers.meleeReach(npc, target)) {
+            fight.stillOutOfReach = 0
+            fight.heldBefore = true
+            return
+        }
+        // One tile off but on a corner (no side of his beside them): an ap range of 1 is met there, and a met ap range
+        // stops all movement, so he would stand and wait. Ap range 0 on a corner: not met, and the engine's own route to
+        // the player (the mode rebuilds his interaction from NpcApRanges after this timer, the same tick) takes him to
+        // a side, never onto a blocked tile. The next tick, at a side, the hold of 1 is back and he swings. A corner
+        // never counts as stuck.
+        if (gapOf(npc, target) == 1) {
+            NpcApRanges[npc] = 0
+            npc.interaction?.apRange = 0
+            fight.stillOutOfReach = 0
+            fight.heldBefore = true
+            return
+        }
+        // Only a tick he stood still while already held counts: the tick the hold goes on he hasn't had a step yet.
+        fight.stillOutOfReach = if (still && fight.heldBefore) fight.stillOutOfReach + 1 else 0
+        fight.heldBefore = true
         if (fight.stillOutOfReach >= STUCK_TICKS) setStyle(npc, fight, if (random.of(2) == 0) HitType.Magic else HitType.Ranged)
+    }
+
+    /** Melee: ap range 1 (NpcApRanges and his interaction now); else his own reach. */
+    private fun hold(npc: Npc, melee: Boolean) {
+        if (melee) {
+            NpcApRanges[npc] = 1
+            npc.interaction?.apRange = 1
+        } else {
+            NpcApRanges.clear(npc)
+            npc.interaction?.apRange = npc.visType.attackRange
+        }
+    }
+
+    /** Tiles between [target] and the nearest tile of [npc]'s footprint, diagonals as one (1: next to him). */
+    private fun gapOf(npc: Npc, target: Player): Int {
+        val far = npc.size - 1
+        val dx = maxOf(npc.coords.x - target.coords.x, target.coords.x - (npc.coords.x + far), 0)
+        val dz = maxOf(npc.coords.z - target.coords.z, target.coords.z - (npc.coords.z + far), 0)
+        return maxOf(dx, dz)
     }
 
     /** His fight ends with his death or a respawn: the next starts afresh (bombs in the air land on their own). */
     private fun end(npc: Npc) {
         fights.remove(npc)
+        NpcApRanges.clear(npc)
         PRAYER.stop(npc)
         BossAttackLimits.limit(npc, null)
     }
