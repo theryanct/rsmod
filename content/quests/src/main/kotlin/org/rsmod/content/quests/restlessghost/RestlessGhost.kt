@@ -161,24 +161,31 @@ constructor(
         val section =
             when {
                 state < HAS_AMULET || !wearing -> "Without wearing the Amulet of Ghostspeak"
-                state == HAS_AMULET -> "While wearing the Amulet of Ghostspeak"
+                state == HAS_AMULET -> AMULET_TALK
                 state == SPOKE_TO_GHOST ->
                     "Talking to the Restless ghost again with the amulet of ghostspeak"
                 state == HAS_SKULL -> "Talking to the Restless ghost (2)"
-                else -> "While wearing the Amulet of Ghostspeak"
+                else -> AMULET_TALK
             }
         // "Yes, ok. Do you know WHY you're a ghost?" goes on as "Yep, now tell me what the problem is."
         // (#1643): the task, the warlock and the skull, from "I've been told a certain task...".
-        val story =
-            mapOf(
-                "Yes, ok. Do you know WHY you're a ghost?" to
-                    {
-                        dialogue.branch("While wearing the Amulet of Ghostspeak", "Yep, now tell me what the problem is.").dropWhile {
-                            !(it is Node.Line && it.text.startsWith("I've been told a certain task"))
-                        }
-                    }
-            )
-        runQuestSection(npc, dialogue, section, LoopJumpHooks(SimpleQuestHooks(), story))
+        val story = {
+            dialogue.branch(AMULET_TALK, "Yep, now tell me what the problem is.").dropWhile {
+                !(it is Node.Line && it.text.startsWith("I've been told a certain task"))
+            }
+        }
+        // "Wow, this amulet works!" offers "Yes, ok. Do you know why you're a ghost?" as a bare `above`
+        // (the Wiki's "same as the earlier option"), but the earlier option says WHY, so the runner found no
+        // match and ended the chat. Its pick now plays that WHY answer (without its `above`), then the story.
+        val whyLower =
+            object : QuestDialogueHooks {
+                override suspend fun Dialogue.onOption(label: String) {
+                    if (label != WHY_LOWER) return
+                    val why = dialogue.branch(AMULET_TALK, WHY).filterNot { it is Node.Action }
+                    QuestDialogueRunner(SimpleQuestHooks()).run(this, why + story())
+                }
+            }
+        runQuestSection(npc, dialogue, section, LoopJumpHooks(whyLower, mapOf(WHY to story)))
         if (state == HAS_AMULET && wearing) {
             player.setQuestState(RESTLESS_GHOST, SPOKE_TO_GHOST)
         }
@@ -263,6 +270,9 @@ constructor(
         const val HAS_SKULL = 4
         const val COMPLETE = 5
         private const val COFFIN_OPEN_TICKS = 300
+        private const val AMULET_TALK = "While wearing the Amulet of Ghostspeak"
+        private const val WHY = "Yes, ok. Do you know WHY you're a ghost?"
+        private const val WHY_LOWER = "Yes, ok. Do you know why you're a ghost?"
 
         val RESTLESS_GHOST =
             QuestDef(
