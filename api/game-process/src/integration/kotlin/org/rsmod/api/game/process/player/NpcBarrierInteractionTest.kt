@@ -14,7 +14,6 @@ import org.rsmod.game.entity.npc.NpcBarrierRules
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
-import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
@@ -28,9 +27,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
 class NpcBarrierInteractionTest {
     @Test
     fun GameTestState.`every op runs across a flagged counter`() {
-        val flags = collision
         runGameTest(BarrierTestScript::class) {
-            buildCounter(flags)
+            buildCounter()
             val npc = spawnNpc(CLERK, clerk)
             NpcBarrierRules.interactAcross(clerk.id, 2)
             try {
@@ -50,9 +48,8 @@ class NpcBarrierInteractionTest {
 
     @Test
     fun GameTestState.`an unflagged npc behind the counter can't be reached`() {
-        val flags = collision
         runGameTest(BarrierTestScript::class) {
-            buildCounter(flags)
+            buildCounter()
             val npc = spawnNpc(CLERK, clerk)
             player.teleport(STAND)
             player.opNpc2(npc)
@@ -64,12 +61,11 @@ class NpcBarrierInteractionTest {
 
     @Test
     fun GameTestState.`a flagged npc out of line of sight is not reached`() {
-        val flags = collision
         runGameTest(BarrierTestScript::class) {
-            buildCounter(flags)
+            buildCounter()
             // A projectile-blocking wall instead of the plain counter: no line of sight.
-            flags.add(STAND.x, STAND.z, STAND.level, CollisionFlag.WALL_NORTH_PROJ_BLOCKER)
-            flags.add(CLERK.x, CLERK.z, CLERK.level, CollisionFlag.WALL_SOUTH_PROJ_BLOCKER)
+            worldCollision.add(STAND.x, STAND.z, STAND.level, CollisionFlag.WALL_NORTH_PROJ_BLOCKER)
+            worldCollision.add(CLERK.x, CLERK.z, CLERK.level, CollisionFlag.WALL_SOUTH_PROJ_BLOCKER)
             val npc = spawnNpc(CLERK, clerk)
             NpcBarrierRules.interactAcross(clerk.id, 2)
             try {
@@ -94,15 +90,15 @@ class NpcBarrierInteractionTest {
         return seen
     }
 
-    private fun GameTestScope.buildCounter(flags: CollisionFlagMap) {
+    private fun GameTestScope.buildCounter() {
         allocZoneCollision(CLERK)
         allocZoneCollision(STAND)
         // The counter: a plain wall between the stand tile and the clerk (blocks walking only).
-        flags.add(STAND.x, STAND.z, STAND.level, CollisionFlag.WALL_NORTH)
-        flags.add(CLERK.x, CLERK.z, CLERK.level, CollisionFlag.WALL_SOUTH)
+        worldCollision.add(STAND.x, STAND.z, STAND.level, CollisionFlag.WALL_NORTH)
+        worldCollision.add(CLERK.x, CLERK.z, CLERK.level, CollisionFlag.WALL_SOUTH)
         // The rest of the hut: locs that block walking but not sight.
         for ((dx, dz) in listOf(-1 to 0, 1 to 0, 0 to 1, -1 to 1, 1 to 1, -1 to -1, 1 to -1)) {
-            flags.add(CLERK.x + dx, CLERK.z + dz, CLERK.level, CollisionFlag.LOC)
+            worldCollision.add(CLERK.x + dx, CLERK.z + dz, CLERK.level, CollisionFlag.LOC)
         }
     }
 
