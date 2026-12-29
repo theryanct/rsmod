@@ -24,6 +24,11 @@ def plan_rows(rows, fmap, route, branch, ci_mode, local_mode, row_signals):
         return "early", None, rows
     if branch.startswith("integ/"):
         rows["bundle"] = {"check": "bundle"}
+        # 12-28 (beside-route review 1): every release's merge reads the laptop's passed ticket, and one with the long run
+        # also its own round: the push to integ/ alone no longer proves the round ran first.
+        rows["ticket"] = {"check": "ticket"}
+        if ci_mode != "short":
+            rows["round"] = {"check": "round"}
         if ci_mode == "short":  # a release that skipped its release run (Ryan 2026-12-20): what CI can't see is checked here
             rows.pop("integration", None)
             rows["short-release"] = {"check": "short-release"}
@@ -68,7 +73,7 @@ def run_gate(run_id, status, sha):
 
 def dispatch(name, check, mode):
     """Which rule decides a row. "none" = no rule: the row fails (never passes by default)."""
-    if check in ("test-mode", "docs-only", "non-empty-diff", "bundle", "short-release", "ticket",
+    if check in ("test-mode", "docs-only", "non-empty-diff", "bundle", "short-release", "ticket", "round",
                  "release-count", "reused-checks", "early-run", "recompute") + RAIL_ROWS:
         return check
     if name == "integration":
@@ -78,6 +83,41 @@ def dispatch(name, check, mode):
     if check == "junit":
         return "junit"
     return "none"
+
+
+ROUND_WORKFLOWS = ("focused-integ.yml", "ticket-checks.yml", "strict-quests.yml")
+ROUND_RED = ("failure", "timed_out", "startup_failure", "action_required")
+
+
+def round_done(sha, runs, quests):
+    """A release with the long run (mode=full, or affected): its round on EXACTLY this sha finished, none red (Ryan 12-28:
+    with the full run beside the round, the merge still waits for every run). runs: this sha's own runs of
+    ROUND_WORKFLOWS, each {"workflow", "id", "status", "conclusion", "created_at", "updated_at", "earlier":
+    [conclusions of its earlier attempts]}. Every run must have finished. A red run (or a rerun whose earlier attempt was
+    red and whose latest is not green) stands until a green run of the same workflow on this sha CREATED after it ended
+    (whether that green covers what the red ran is the ticket row's covers(), which the same plan asks for). A cancelled
+    run proves nothing and blocks nothing. focused-integ and ticket-checks each need a green run; strict-quests too when
+    quests changed (quests: True/False). Times are GitHub's ISO strings, compared as text. -> (ok, detail)."""
+    need = ["focused-integ.yml", "ticket-checks.yml"] + (["strict-quests.yml"] if quests else [])
+    green, reds, problems = {wf: [] for wf in ROUND_WORKFLOWS}, [], []
+    for r in runs:
+        wf, rid, c = r.get("workflow"), r.get("id"), r.get("conclusion")
+        if wf not in green:
+            continue
+        if r.get("status") != "completed":
+            problems.append(f"{wf} run {rid} still {r.get('status')}")
+        elif c in ROUND_RED or (c != "success" and any(e in ROUND_RED for e in r.get("earlier") or [])):
+            reds.append(r)
+        elif c == "success":
+            green[wf].append(r)
+    for r in reds:
+        ended = r.get("updated_at") or ""
+        if not ended or not any((g.get("created_at") or "") >= ended for g in green[r["workflow"]]):
+            problems.append(f"{r['workflow']} run {r.get('id')} red ({r.get('conclusion')}), no green run started after it")
+    problems += [f"no green {wf} run on {sha[:9]}" for wf in need if not green[wf]]
+    if problems:
+        return False, "; ".join(problems)
+    return True, "round on " + sha[:9] + " green: " + ", ".join(f"{wf} {[g['id'] for g in green[wf]]}" for wf in need)
 
 
 def ticket(record, sha):
