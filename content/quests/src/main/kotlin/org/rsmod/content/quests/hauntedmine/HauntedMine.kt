@@ -28,6 +28,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -101,6 +102,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val xpMods: XpModifiers,
     private val rng: GameRandom,
+    private val treusFight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(HauntedMine::class.java, "haunted_mine") }
 
@@ -109,6 +111,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(HAUNTED_MINE) { journalStep(it) }
+        // Treus Dayth fights from spec treus_dayth and still goes when his BOSS_TICKS are up.
+        treusFight.start(this, "treus_dayth", leaves = true)
         with(QuestTalk) {
             register(npcTypes, HmNpcs.zealot, HAUNTED_MINE, wants = { true }) { talkZealot(it) }
         }

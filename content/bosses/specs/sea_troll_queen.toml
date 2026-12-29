@@ -1,0 +1,62 @@
+# The Sea Troll Queen (Swan Song). Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests,
+# swansong/SwanSong.kt: it spawns her on the colony's north shore for the player, held in place, for FIGHT_TICKS;
+# SwanSong starts her with `leaves`, so she still goes when that time is up, as before. [wiki]/[cache] keys are
+# importer-owned.
+# Wiki: she "attacks using Melee (crush) and, more often, a magic projectile resembling Water Wave"; infobox max hits
+# 16 (Melee), 37 (Magic), every 4 ticks. Ours: the crush, with the attack anim her npc has today (today's max is 13),
+# beside the player only; the magic up to 37, cast with swan_queen_spellcast (the cache's cast seq on her rig) and Water
+# Wave's projectile and impact (the Wiki: "resembling Water Wave"). "More often" is no number: the magic's share of
+# 2 to the crush's 1 is ours (not sourced). The magic also reaches a player out of melee range, 10 tiles, her npc's
+# reach in api/combat npc_hybrid.tsv (Wiki: "fighting her at range should only be attempted by players who are
+# prepared to ... withstand powerful magic attacks"); 10 is ours.
+# Not built: the prayer drain against a player out of melee range with an overhead prayer ("over 20" points, no exact
+# number), and its look (the cache names none).
+key = "sea_troll_queen"
+quest_boss = true
+display = "Sea Troll Queen"
+wiki_page = "Sea Troll Queen"
+
+[npc]
+main = "swan_seatroll_queen"
+size = 5
+aggressive = true
+
+[stats.normal]
+hitpoints = 200
+attack = 100
+strength = 70
+defence = 100
+magic = 150
+ranged = 1
+attack_bonus = 100
+strength_bonus = 40
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 20
+def_slash = 40
+def_crush = 40
+def_magic = 40
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 16
+range = 1
+speed = 4
+weight = 1
+distance = "near"
+anim = "swan_queen_attack"
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 37
+range = 10
+speed = 4
+weight = 2
+anim = "swan_queen_spellcast"
+projectile = "waterwave_travel"
+impact_spotanim = "waterwave_impact"
