@@ -156,4 +156,25 @@ class CollisionFlagMapTest {
             }
         }
     }
+
+    /** rsmod-backlog#1101: the test worlds' copy of the game's map must not write into it. */
+    @Test
+    fun `writes to shared zones never reach the map they were shared from`() {
+        val game = CollisionFlagMap()
+        game.add(3200, 3200, 0, 0x1)
+        game.add(3208, 3200, 0, 0x1)
+        val test = CollisionFlagMap()
+        test.shareZonesOf(game)
+        assertEquals(0x1, test[3200, 3200, 0])
+
+        test.add(3200, 3200, 0, 0x100)
+        test.remove(3200, 3200, 0, 0x1)
+        test.allocateIfAbsent(3208, 3200, 0).fill(0x200)
+
+        assertEquals(0x100, test[3200, 3200, 0])
+        assertEquals(0x200, test[3208, 3200, 0])
+        assertEquals(0x1, game[3200, 3200, 0])
+        assertEquals(0x1, game[3208, 3200, 0])
+        assertEquals(0, game[3201, 3200, 0])
+    }
 }

@@ -974,7 +974,9 @@ constructor(
             collisionFactory.borrowSharedMap().let { collision ->
                 // Copy the original game's collision flag map into the test.
                 // Important Note: This does _not_ add locs into the loc registry.
-                gameCollisionMap.flags.copyInto(collision.flags)
+                // Copy on write (rsmod-backlog#1101): a test's first write to a zone copies it, so
+                // the game's map, and every later test, never sees this test's collision.
+                collision.shareZonesOf(gameCollisionMap)
                 bind(CollisionFlagMap::class.java).toInstance(collision)
             }
 
