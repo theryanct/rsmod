@@ -4,7 +4,9 @@
 # Wiki infobox ("In combat"): max hits 15 (Ranged), 8 (Crush), every 4 ticks. Ours: the crush, up to 8, with the
 # attack anim his npc has today (as today).
 # Wiki: "Rings of recoil do not work against Treus Dayth", and his infobox gives poison and venom resistance 100:
-# `hurt_by` leaves out typeless, so recoil and poison do 0 (thralls' typeless hits too: the Wiki says nothing of them).
+# `hurt_by` leaves out typeless, so recoil and poison do 0. Ours (not Wiki): every other typeless hit does 0 too,
+# thralls and the ancient godsword's Blood Sacrifice among them (the Wiki says nothing of them; hurt_by can't name a
+# thrall apart from typeless). Melee, ranged and magic hits, special attacks of those styles and the cannon (ranged) hurt.
 # Not built: his thrown pickaxes (15), the cranes and carts and his teleports. The pickaxes' anim and projectile, and
 # the props, wait for the cache read; how often each comes and the teleport rates no source gives.
 key = "treus_dayth"
