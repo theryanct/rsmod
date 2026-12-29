@@ -416,6 +416,10 @@ CASES = [
     ("ticket: passed for exactly this sha", vl.ticket({"sha": "a" * 40, "ok": True, "focused": [1], "strict": [2]}, "a" * 40)[0], True),
     ("ticket: none, another sha's, or one that did not pass fails", [vl.ticket(r, "a" * 40)[0] for r in (
         None, {"sha": "b" * 40, "ok": True}, {"sha": "a" * 40, "ok": False, "missing": ["x"]}, {"sha": "a" * 40})], [False] * 4),
+    # Ryan 12-28 (the full run beside the round): an early integ/ push may rest on a beside ticket, the merge never does.
+    ("ticket: a beside ticket (ok not True, beside_ok, or ok as a string) never passes the merge's ticket row",
+     [vl.ticket(r, "a" * 40)[0] for r in ({"sha": "a" * 40, "ok": False, "beside_ok": True, "focused": []},
+                                          {"sha": "a" * 40, "beside_ok": True}, {"sha": "a" * 40, "ok": "true"})], [False] * 3),
     ("main: mode main, no suite", plan(branch="main")[:2], ("main", None)),
     ("main: integration dropped", "integration" in plan(branch="main")[2], False),
     ("main: static-gates + boot kept even when the diff touched nothing",
