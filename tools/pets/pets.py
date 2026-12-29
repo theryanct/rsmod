@@ -168,6 +168,29 @@ for key, page in LATE_REWARD_PETS:
     if ids:
         lines.append(["reward", key, *ids])
 
+# Boss pets added after Herbi (saved index order, as pets.tsv has them; #1489). Rates as in pets.tsv.
+LATER_BOSS_PETS = [
+    ("scurry", "Scurry", 3000, ["Scurrius"]),
+    ("butch", "Butch", 3000, ["Vardorvis"]),
+    ("moxi", "Moxi", 3000, ["Amoxliatl"]),
+    ("baron", "Baron", 2500, ["Duke Sucellus"]),
+    ("nid", "Nid", 3000, ["Araxxor"]),
+    ("muphin", "Muphin", 2500, ["Phantom Muspah"]),
+    ("lilviathan", "Lil'viathan", 2500, ["The Leviathan"]),
+]
+boss_rows(LATER_BOSS_PETS)
+
+# A row's place is the pet's saved index (PetVarps.obtained bits): never drop or reorder a row that is
+# already there (#1489). New pets may only come after the existing ones.
+if os.path.exists(out_path):
+    had = [l.split("\t")[1] for l in open(out_path, encoding="utf-8").read().splitlines()
+           if l.strip() and not l.startswith("#") and "\t" in l]
+    now = [line[1] for line in lines]
+    if now[:len(had)] != had:
+        lost = [k for k in had if k not in now]
+        sys.exit(f"pets: refusing to write {out_path}: the existing rows must stay first and in order"
+                 f" (lost {lost[:5]}; first difference at row {next(i for i, (a, b) in enumerate(zip(had, now + [None] * len(had))) if a != b) + 1})")
+
 with open(out_path, "w", encoding="utf-8", newline="\n") as w:
     w.write("# Generated from OSRS Wiki pet pages by tools/pets/pets.py - do not edit.\n")
     for line in lines:
