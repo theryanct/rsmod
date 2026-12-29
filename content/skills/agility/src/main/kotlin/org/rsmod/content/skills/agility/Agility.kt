@@ -289,16 +289,18 @@ constructor(
         // Item and other-skill refusals are silent: neither the Wiki nor the cache gives their
         // lines (Wiki "Mith grapple": "Both items must be equipped"; levels per shortcut page).
         if (!hasItems(shortcut.items) || !hasSkills(shortcut.skills)) return
-        if (player.agilityLvl < shortcut.level) {
-            mes("You need an Agility level of ${shortcut.level} to use this shortcut.")
+        val a = resolve(shortcut.sideA)
+        val b = resolve(shortcut.sideB)
+        val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
+        // A row's level is for side A to side B; [LEVEL_BACK] holds a level of its own for the way back.
+        val need = if (end == a) LEVEL_BACK[shortcut.locs.first()] ?: shortcut.level else shortcut.level
+        if (player.agilityLvl < need) {
+            mes("You need an Agility level of $need to use this shortcut.")
             return
         }
         val dorgesh = shortcut.locs.any { it in DorgeshState.COURSE_LOCS }
         // Dorgesh-Kaan Agility Course: delicate parts only go by the grapple route.
         if (dorgesh && !agilityLegAllowed()) return
-        val a = resolve(shortcut.sideA)
-        val b = resolve(shortcut.sideB)
-        val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
         if (end == a && shortcut.locs.any { it in ONE_WAY_LOCS }) {
             // Authored (not Wiki); the item-gated rows refuse silently (no source gives a line).
             if (shortcut.items == null) mes("You can't climb back up the rocks from here.")
@@ -509,6 +511,13 @@ constructor(
          * 3 tiles off (Lumbridge Swamp stone 3151,3363: banks 3149 and 3154).
          */
         const val STONE_REACH = 3
+
+        /**
+         * Shortcut rows (by first loc) whose way back, side b to side a, needs another level. Wiki
+         * "Pipe (Brimhaven Dungeon)": "34 Agility is required to get from the red dragons to black
+         * demons, but the shortcut has no requirements when going the opposite direction".
+         */
+        val LEVEL_BACK = mapOf("karam_dungeon_pipe" to 1)
 
         /**
          * Shortcuts used from side a to side b only. Wiki "Rocks (Wilderness, Trollheim)": the final
