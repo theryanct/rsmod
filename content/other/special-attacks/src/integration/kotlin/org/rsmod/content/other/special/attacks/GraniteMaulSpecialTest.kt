@@ -30,7 +30,10 @@ import org.rsmod.content.other.special.attacks.melee.GraniteMaulSpecialAttack
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.interact.InteractionNpcOp
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.WeaponCategory
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -105,7 +108,55 @@ class GraniteMaulSpecialTest {
         }
     }
 
-    private fun GameTestScope.setUp(state: GameTestState, weapon: String, defence: Int = 1): Npc {
+    // A flying npc (api/combat FlyingMelee, the Wiki's `flying` attribute in npc_attributes.tsv): "Cannot be damaged
+    // with melee attacks, except for halberds" (Wiki "Monster attribute"); the Aviansie and Kree'arra pages add
+    // salamanders. Flight Kilisa, Kree'arra's melee bodyguard, is one.
+
+    @Test
+    fun GameTestState.`a flying npc refuses a melee weapon at no cost, and a halberd hits it`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val npc = setUp(state, "granite_maul", npc = FLYING)
+            val energy = energy(state)
+            player.opNpc2(npc)
+            var told = false
+            repeat(REFUSAL_TICKS) {
+                advance(ticks = 1)
+                if (!told) told = runCatching { assertMessageSent(FLYING_MESSAGE) }.isSuccess
+                assertTrue(player.actionDelay <= player.currentMapClock, "a refused attack set the attack delay")
+            }
+            assertTrue(told, "no '$FLYING_MESSAGE' in $REFUSAL_TICKS ticks")
+            assertEquals(200, npc.hitpoints, "the granite maul hurt a flying npc")
+            assertEquals(energy, energy(state), "special energy spent on a refused attack")
+
+            val halberd = state.cacheTypes.objs.values.first { it.internalName == HALBERD }
+            assertEquals(WeaponCategory.Polearm, WeaponCategory.getOrUnarmed(halberd.weaponCategory), "$HALBERD: no polearm")
+            player.worn[Wearpos.RightHand.slot] = InvObj(halberd)
+            player.opNpc2(npc)
+            advanceUntil({ npc.hitpoints < 200 }, timeoutTicks = HALBERD_TICKS) { "no halberd hit on a flying npc in $HALBERD_TICKS ticks" }
+        }
+    }
+
+    @Test
+    fun GameTestState.`quick smash on a flying npc is refused and not activated`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val npc = setUp(state, "granite_maul", npc = FLYING)
+            val maul = state.cacheTypes.objs.values.first { it.internalName == "granite_maul" }
+            val special = deps.specials[InvObj(maul)] as SpecialAttack.Instant
+            // The attack op (set straight away, as the click would after its tick), then the bar: the maul's own
+            // check, before PvNCombat's turn.
+            player.interaction = InteractionNpcOp(InteractionOp.Op2, npc, hasOpTrigger = true, hasApTrigger = false)
+            assertTrue(GraniteMaulSpecialAttack.attackTarget(player) === npc, "the attack op targets the flying npc")
+            var activated = true
+            player.withProtectedAccess { activated = with(special.special) { activate() } }
+            assertFalse(activated, "Quick Smash activated on a flying npc (an activated one is paid for)")
+            advance(ticks = 1)
+            assertEquals(200, npc.hitpoints, "Quick Smash hurt a flying npc")
+        }
+    }
+
+    private fun GameTestScope.setUp(state: GameTestState, weapon: String, defence: Int = 1, npc: String = "man"): Npc {
         for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(SPOT.translate(dx, dz))
         player.placeAt(SPOT)
         for (stat in listOf(stats.attack, stats.strength, stats.hitpoints, stats.defence, stats.prayer)) {
@@ -116,14 +167,14 @@ class GraniteMaulSpecialTest {
         varp(state, "sa_energy", 1000)
         varp(state, "sa_attack", 1)
         advance(ticks = 10)
-        val type = state.cacheTypes.npcs.values.first { it.internalName == "man" }
-        val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
-        npc.infoProtocol = ObservedNpcInfo
-        npc.baseDefenceLvl = defence
-        npc.defenceLvl = defence
-        npc.baseHitpointsLvl = 200
-        npc.hitpoints = 200
-        return npc
+        val type = state.cacheTypes.npcs.values.first { it.internalName == npc }
+        val spawned = spawnNpc(player.coords.translate(-type.size, 0), type)
+        spawned.infoProtocol = ObservedNpcInfo
+        spawned.baseDefenceLvl = defence
+        spawned.defenceLvl = defence
+        spawned.baseHitpointsLvl = 200
+        spawned.hitpoints = 200
+        return spawned
     }
 
     private fun GameTestScope.varp(state: GameTestState, name: String, value: Int) =
@@ -152,6 +203,11 @@ class GraniteMaulSpecialTest {
         val SPOT = CoordGrid(6400, 6400)
 
         val MAULS = listOf("granite_maul", "granite_maul_plus", "granite_maul_pretty", "granite_maul_pretty_plus")
+        const val FLYING = "godwars_armadyl_bodyguard_kilisa"
+        const val FLYING_MESSAGE = "The Aviansie is flying too high for you to attack using melee."
+        const val HALBERD = "dragon_halberd"
+        const val REFUSAL_TICKS = 8
+        const val HALBERD_TICKS = 30
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> = Class.forName(name).kotlin as KClass<out PluginScript>

@@ -37,10 +37,12 @@ def generate(pages, existing=None):
             return path
         shared = {"Gem drop table": "", "Rare drop table": "", "Drop table": ""}
         pages_json = w("pages.json", json.dumps({**shared, **pages}))
-        ids = w("item_ids.json", json.dumps({"Bones": [526], "Coins": [995], "Fire rune": [554]}))
-        objs = w("obj.sym", "526\tbones\n995\tcoins\n554\tfire_rune\n")
-        npcs = w("npc.sym", "9001\tallrolls\n9002\tmixedrolls\n9003\tonce\n9004\tgemrolls\n9005\thandbuilt\n")
-        spawns = w("spawns.toml", "npc = 'allrolls'\nnpc = 'mixedrolls'\nnpc = 'once'\nnpc = 'gemrolls'\nnpc = 'handbuilt'\n")
+        ids = w("item_ids.json", json.dumps({"Bones": [526], "Coins": [995], "Fire rune": [554], "Super attack(3)": [145],
+                                              "Super strength(3)": [157]}))
+        objs = w("obj.sym", "526\tbones\n995\tcoins\n554\tfire_rune\n145\t3dose2attack\n157\t3dose2strength\n")
+        npcs = w("npc.sym", "9001\tallrolls\n9002\tmixedrolls\n9003\tonce\n9004\tgemrolls\n9005\ttogether\n9006\tapart\n9007\trefn\n9008\tsection\n9009\tbelow\n9010\thandbuilt\n")
+        spawns = w("spawns.toml", "npc = 'allrolls'\nnpc = 'mixedrolls'\nnpc = 'once'\nnpc = 'gemrolls'\n"
+                   "npc = 'together'\nnpc = 'apart'\nnpc = 'refn'\nnpc = 'section'\nnpc = 'below'\nnpc = 'handbuilt'\n")
         out, log = os.path.join(d, "out.tsv"), os.path.join(d, "log.tsv")
         if existing is not None:
             w("out.tsv", existing)
@@ -113,10 +115,90 @@ class RollsTest(unittest.TestCase):
         self.assertIn("conditional (Konar task only): not modelled", self.log)
 
 
+class TogetherTest(unittest.TestCase):
+    """K'ril Tsutsaroth's shape: a pair the page notes as "always dropped together" is one slot (a main line and a
+    `with` line), so his exact slots add up to 84/127 and nothing is scaled. Equal rates without the note stay apart."""
+
+    @classmethod
+    def setUpClass(cls):
+        pair = (
+            '{{DropsLine|name=Super attack(3)|quantity=3|rarity=8/127|raritynotes=<ref group="d" name="supatkstr">Super attack '
+            'and Super strength potions are always dropped together.</ref>}}\n'
+            '{{DropsLine|name=Super strength(3)|quantity=3|rarity=8/127|raritynotes=<ref group="d" name="supatkstr"/>}}\n'
+        )
+        rest = (
+            "{{DropsLine|name=Fire rune|quantity=5|rarity=76/127}}\n"
+            '{{DropsLine|name=Coins|quantity=5|rarity=36.7/127|raritynotes=<ref group="d">Coins come from rolls on all loot '
+            'tables.</ref>}}'
+        )
+        apart = "{{DropsLine|name=Super attack(3)|quantity=3|rarity=8/127}}\n{{DropsLine|name=Super strength(3)|quantity=3|rarity=8/127}}"
+        # Ancient zygomite's form: {{Refn|text|group=d|name=x}}, cited again by {{NamedRef|x|group=d}}.
+        refn = (
+            "{{DropsLine|name=Super attack(3)|quantity=3|rarity=8/127|raritynotes={{Refn|Super attack and Super strength are "
+            "dropped together.|group=d|name=pair}}}}\n"
+            "{{DropsLine|name=Super strength(3)|quantity=3|rarity=8/127|raritynotes={{NamedRef|pair|group=d}}}}"
+        )
+        cls.out, cls.log = generate(
+            {"Together": PAGE % ("Together", 9005, pair + rest), "Apart": PAGE % ("Apart", 9006, apart),
+             "Refn": PAGE % ("Refn", 9007, refn)}
+        )
+
+    def test_the_pair_is_one_slot_with_both_items(self):
+        lines = block(self.out, 9005)
+        i = lines.index("main\t145\t3\t3\t0\t8\t127\t# 3dose2attack")
+        self.assertEqual("with\t157\t3\t3\t0\t# 3dose2strength", lines[i + 1])
+        self.assertFalse(any(l.startswith("main\t157\t") for l in lines))
+        self.assertIn("dropped together with 3dose2attack (the page's note): a with line", self.log)
+
+    def test_the_exact_slots_add_up_to_84_of_127_and_nothing_is_scaled(self):
+        lines = block(self.out, 9005)
+        exact = [l for l in lines if l.startswith("main\t") and "# coins" not in l]
+        self.assertEqual(84, sum(int(l.split("\t")[5]) for l in exact if l.split("\t")[6] == "127"))
+        self.assertTrue(all(l.split("\t")[6] == "127" for l in exact))
+        self.assertIn("main\t995\t5\t5\t0\t367\t1270\t# coins", lines)
+        self.assertNotIn("Together\t\tmain table sums", self.log)
+
+    def test_the_refn_form_pairs_too(self):
+        lines = block(self.out, 9007)
+        i = lines.index("main\t145\t3\t3\t0\t8\t127\t# 3dose2attack")
+        self.assertEqual("with\t157\t3\t3\t0\t# 3dose2strength", lines[i + 1])
+
+    def test_equal_rates_without_the_note_stay_two_slots(self):
+        lines = block(self.out, 9006)
+        self.assertIn("main\t145\t3\t3\t0\t8\t127\t# 3dose2attack", lines)
+        self.assertIn("main\t157\t3\t3\t0\t8\t127\t# 3dose2strength", lines)
+        self.assertFalse(any(l.startswith("with\t") for l in lines))
+
+
+class SectionTogetherTest(unittest.TestCase):
+    """Vardorvis's shape: ===Supplies=== with ''These supplies are all dropped together.'' directly under the heading
+    is one slot. The same line anywhere else (here below the section's table) pairs nothing."""
+
+    @classmethod
+    def setUpClass(cls):
+        rows = "{{DropsLine|name=Fire rune|quantity=5|rarity=1/5}}\n{{DropsLine|name=Coins|quantity=10|rarity=1/5}}\n"
+        note = "''These supplies are all dropped together.''\n"
+        under = "{{DropsTableBottom}}\n===Supplies===\n" + note + "{{DropsTableHead}}\n" + rows
+        below = "{{DropsTableBottom}}\n===Supplies===\n{{DropsTableHead}}\n" + rows + "{{DropsTableBottom}}\n" + note + "{{DropsTableHead}}"
+        cls.out, cls.log = generate({"Section": PAGE % ("Section", 9008, under), "Below": PAGE % ("Below", 9009, below)})
+
+    def test_a_line_under_the_heading_makes_the_section_one_slot(self):
+        lines = block(self.out, 9008)
+        i = lines.index("main\t554\t5\t5\t0\t1\t5\t# fire_rune")
+        self.assertEqual("with\t995\t10\t10\t0\t# coins", lines[i + 1])
+        self.assertIn("dropped together with fire_rune (the page's note): a with line", self.log)
+
+    def test_the_line_anywhere_else_pairs_nothing(self):
+        lines = block(self.out, 9009)
+        self.assertIn("main\t554\t5\t5\t0\t1\t5\t# fire_rune", lines)
+        self.assertIn("main\t995\t10\t10\t0\t1\t5\t# coins", lines)
+        self.assertFalse(any(l.startswith("with\t") for l in lines))
+
+
 HAND_BLOCK = [
     "# A hand-built note,",
     "# two lines long.",
-    "table\t9005\t# Cyclops / Roof, hand-built",
+    "table\t9010\t# Cyclops / Roof, hand-built",
     "always\t526\t1\t1\t0\t# bones",
     "main\t995\t3\t102\t0\t31\t100\t# coins",
 ]
@@ -126,7 +208,7 @@ class HandBuiltTest(unittest.TestCase):
     """HAND_BUILT pages: no generated table; their blocks (with the comments above) copied from the existing output."""
 
     PAGES = {
-        "Cyclops": PAGE % ("Cyclops", 9005, "{{DropsLine|name=Fire rune|quantity=5|rarity=1/10}}"),
+        "Cyclops": PAGE % ("Cyclops", 9010, "{{DropsLine|name=Fire rune|quantity=5|rarity=1/10}}"),
         "Once": PAGE % ("Once", 9003, "{{DropsLine|name=Coins|quantity=5|rarity=1/10}}"),
     }
 
@@ -134,14 +216,14 @@ class HandBuiltTest(unittest.TestCase):
         existing = "# header\n\ntable\t9003\t# Once\nalways\t526\t1\t1\t0\t# bones\n\n" + "\n".join(HAND_BLOCK) + "\n"
         out, log = generate(self.PAGES, existing)
         self.assertIn("\n".join(HAND_BLOCK) + "\n", out)
-        self.assertEqual(1, out.count("table\t9005"), "the page's own table is not generated as well")
-        self.assertNotIn("554", "\n".join(block(out, 9005)), "the Wiki's fire rune line is not in the kept block")
+        self.assertEqual(1, out.count("table\t9010"), "the page's own table is not generated as well")
+        self.assertNotIn("554", "\n".join(block(out, 9010)), "the Wiki's fire rune line is not in the kept block")
         self.assertIn("hand-built: its block is copied from the existing output", log)
         self.assertIn("main\t995\t5\t5\t0\t1\t10\t# coins", block(out, 9003), "other pages are generated as before")
 
     def test_no_existing_block_gives_no_table_and_a_log_line(self):
         out, log = generate(self.PAGES)
-        self.assertNotIn("table\t9005", out)
+        self.assertNotIn("table\t9010", out)
         self.assertIn("hand-built page with no block in the existing output: it gets no table", log)
 
 

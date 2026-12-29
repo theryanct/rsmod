@@ -1,12 +1,22 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): K'ril Tsutsaroth. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Melee + area magic; prayer-piercing smash; poison; three bodyguards.
+# K'ril Tsutsaroth, Zamorak's general in the God Wars Dungeon (his chamber past the door, map level 2). Format: SCHEMA.md.
+# Wiki "K'ril Tsutsaroth": "roams around a rectangular room with his bodyguards until a player enters, attacking them on
+# sight"; melee up to 46, magic "10-30" (Mod Ash, cited), the special "35-49 inclusive, even distribution" (Mod Ash,
+# cited) "draining half of the player's current prayer points, rounded down"; "2/3 for melee and 1/3 for magic", the
+# special "on 1 in every 9 hits instead of a melee attack ... an incidence of 2/27 in total" (Mod Ash, cited); "If all
+# players leave, his health and stats will be reset." Wiki "K'ril Tsutsaroth/Strategies": the special only "if his
+# target is using Protect from Melee", "always dealing 35-49"; his magic "can only be used against players in melee
+# range". His poison (16, even through Protect from Melee) is the generic poison table's (poison.tsv).
+# The chamber is shared (no instance) and its door has no kill count (Ryan's rule: no per-entry cost); the door is
+# GodWarsDungeon's (content/quests godwars), so the arena has no entry or exit of its own.
+# The Strategies' yell with the special, {{Overhead|YARRRRRRR!}}, is its telegraph_text. Not built: the Spectral spirit
+# shield's halved drain. Not sourced, left out: the special's own animation (his melee one is used), his
+# bodyguards' own respawn time (the Wiki gives only his 150).
 key = "kril_tsutsaroth"
 index = 21
 display = "K'ril Tsutsaroth"
 kc_key = "k'ril tsutsaroth"
 wiki_page = "K'ril_Tsutsaroth"
-hooks = []
+hooks = ["spec_attacks"]
 
 [npc]
 main = "godwars_zamorak_avatar"
@@ -39,25 +49,96 @@ damage_percent = 50
 [stats.hard]
 damage_percent = 125
 
+# The weights, out of 27: melee 18 (2/3), magic 9 (1/3). Against Protect from Melee 2 of the 18 are the special (1 in 9
+# of his melee: 2/27), so the second melee entry is only for a player without it. Infobox: slash 46, speed 6. Cache seq 6948.
 [[attacks]]
 name = "primary"
 style = "melee_slash"
 max_hit = 46
 range = 1
 speed = 6
+weight = 16
+anim = "godwars_zamorak_attack"
 
-# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "melee_unprayed"
+style = "melee_slash"
+max_hit = 46
+range = 1
+speed = 6
+weight = 2
+unless_prayer = "melee"
+anim = "godwars_zamorak_attack"
+
+# 10-30 when it hits, only next to his target. Cache seq 6950, spotanims 1225 (projectile) and 1224 (impact).
 [[attacks]]
 name = "magic"
 style = "magic"
 max_hit = 30
 range = 10
-speed = 0
+speed = 6
+weight = 9
+distance = "near"
+anim = "godwars_zamorak_magic_attack"
+projectile = "godwars_zamorak_magic_attack_proj"
+impact_spotanim = "godwars_zamorak_magic_attack_spot"
+special = "shock_wave"
 
-# Wiki infobox max hit (multi-style text): person until built.
+# The prayer smash: only against Protect from Melee, in place of a melee hit. Its max_hit is the infobox's melee
+# (importer-owned, unused for an entry that runs a special): the smash's 35-49 is its [[specials]] hits.
 [[attacks]]
 name = "smash"
-style = "typeless"
-max_hit = 49
-range = 10
-speed = 0
+style = "melee_slash"
+max_hit = 46
+range = 1
+speed = 6
+weight = 2
+when_prayer = "melee"
+anim = "godwars_zamorak_attack"
+special = "smash"
+
+[[specials]]
+name = "shock_wave"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hits"
+params = { hits = [{ style = "magic", min_hit = 10, max_hit = 30, accuracy = true }] }
+
+[[specials]]
+name = "smash"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+telegraph_text = "YARRRRRRR!"
+
+# Always 35-49 (no accuracy roll), through the prayer.
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ style = "melee_slash", min_hit = 35, max_hit = 49, delay = 1, through_prayer = true }] }
+
+# Half of the prayer points left, rounded down.
+[[specials.effects]]
+effect = "stat_drain"
+params = { stat = "prayer", percent_left = 50 }
+
+[arena]
+# His chamber: the tiles joined to his Wiki pin 2925,5322 on level 2 (MapTileProbeTest, CI 52313013256: x 2918-2936,
+# z 5318-5331). The door's inside tile 2925,5331 is in it, its outside 2925,5333 not (GodWarsDungeon.Chamber.Zamorak).
+area = [[2918, 5318], [2936, 5331], 2]
+spawn = [2925, 5322, 2]
+spawn_mode = "world"
+# His three bodyguards (npc 3130-3132), world spawns in the chamber, back on their tiles and healed with him.
+guards = ["godwars_ancient_greater_demon", "godwars_ancient_lesser_demon", "godwars_ancient_black_demon"]
+safe_logout = [2925, 5333, 2]   # Outside the door.
+reset = ["on_leave", "on_logout"]
+cannon = true
+
+[drops]
+table = "3129"
+
+[tips]
+lines = [
+  "Two in three of his attacks are melee, up to 46, and can poison; the other is magic, 10-30, used only next to his target.",
+  "Against Protect from Melee, one melee hit in nine becomes a smash: 35-49 through the prayer, and half the prayer points left are drained.",
+  "His three bodyguards fight beside him: Tstanon Karlak with melee, Zakl'n Gritch with ranged, Balfrug Kreeyath with magic.",
+  "If everyone leaves his chamber, he heals fully.",
+]

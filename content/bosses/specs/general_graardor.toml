@@ -1,12 +1,18 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): General Graardor. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Melee + area ranged; three bodyguards.
+# General Graardor, Bandos' general in the God Wars Dungeon (his chamber past the big door, map level 2). Format: SCHEMA.md.
+# Wiki "General Graardor": "roams around a rectangular room with his bodyguards until a player enters, attacking them on
+# sight"; "2/3 melee, 1/3 ranged" (Mod Ash, cited); the ranged is a slam "hitting all players in the room", "rolling
+# 15-35 inclusive, with equal chances for each of those 21 numbers" (Mod Ash, cited), used "only ... if he is within
+# melee range of his current target"; "If there are no players in his chamber, his health and stats will be reset."
+# The chamber is shared (no instance) and its big door has no kill count (Ryan's rule: no per-entry cost); the door
+# is GodWarsDungeon's (content/quests godwars), so the arena has no entry or exit of its own.
+# Not sourced, left out: where his slam's two spotanims show (cache: godwars_bandos_proj 1202, godwars_bandos_spot 1203);
+# his bodyguards' own respawn time (the Wiki gives only his 150).
 key = "general_graardor"
 index = 18
 display = "General Graardor"
 kc_key = "general graardor"
 wiki_page = "General_Graardor"
-hooks = []
+hooks = ["spec_attacks"]
 
 [npc]
 main = "godwars_bandos_avatar"
@@ -39,17 +45,57 @@ damage_percent = 50
 [stats.hard]
 damage_percent = 125
 
+# Infobox: melee crush 60, speed 6. Cache seq 7018.
 [[attacks]]
 name = "primary"
 style = "melee_crush"
 max_hit = 60
 range = 1
 speed = 6
+weight = 2
+anim = "godwars_bandos_attack"
 
-# Wiki infobox max hit (multi-style text): person until built.
+# The slam: 1 in 3, only next to his target, at everyone in the chamber. Cache seq 7021. Its hits are the special's.
 [[attacks]]
 name = "ranged"
 style = "ranged"
 max_hit = 35
 range = 10
-speed = 0
+speed = 6
+weight = 1
+distance = "near"
+anim = "godwars_bandos_ranged"
+special = "slam"
+
+[[specials]]
+name = "slam"
+trigger = { passive = true }
+immediate = true
+
+# One roll per player in the chamber (accuracy as a ranged attack), 15-35 when it hits.
+[[specials.effects]]
+effect = "hits"
+params = { everyone_in_arena = true, hits = [{ style = "ranged", min_hit = 15, max_hit = 35, delay = 2, accuracy = true }] }
+
+[arena]
+# His chamber: the tiles joined to his Wiki pin 2872,5358 on level 2 (MapTileProbeTest, CI 52313013256: x 2864-2876,
+# z 5351-5369). The big door's inside tile 2864,5354 is in it, its outside 2862,5354 not.
+area = [[2864, 5351], [2876, 5369], 2]
+spawn = [2872, 5358, 2]
+spawn_mode = "world"
+# His three sergeants (npc 2216-2218), world spawns in the chamber, back on their tiles and healed with him.
+guards = ["godwars_sergeant_goblin1", "godwars_sergeant_goblin2", "godwars_sergeant_goblin3"]
+safe_logout = [2862, 5354, 2]   # Outside the big door.
+reset = ["on_leave", "on_logout"]
+cannon = true
+
+[drops]
+table = "2215"
+
+[tips]
+lines = [
+  "Two in three of his attacks are melee; the other is a slam that hits everyone in his chamber, 15-35 when it lands.",
+  "He only slams when he is next to his target. In a group, those he isn't attacking pray Protect from Missiles; his target prays Protect from Melee.",
+  "His three sergeants fight beside him: Strongstack with melee, Steelwill with magic, Grimspike with ranged.",
+  "If everyone leaves his chamber, he heals fully.",
+]

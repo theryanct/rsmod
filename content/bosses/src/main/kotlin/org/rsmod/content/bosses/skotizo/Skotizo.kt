@@ -16,6 +16,7 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onNpcTimer
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
@@ -303,6 +304,23 @@ internal object SkotizoNpcs : NpcReferences() {
             find("cata_boss_altar_closed_s"),
             find("cata_boss_altar_closed_w"),
         )
+}
+
+/**
+ * His lair, from his spawn tile (arena.spawn [2271, 5661], the south-west tile of his 5x5): the arena area's farthest
+ * tiles are 19 off (x 2290, z 5680). An npc drops its target once that is more than maxRange + attackRange from its
+ * spawn tile (NpcInteractionProcessor.isWithinMaxOpRange): with the default 7 and his old reach of 1 he gave up on
+ * anyone 9 tiles from that tile, the altar's landing [2272, 5652] too (rsmod-backlog#1626, focused 52407086433).
+ * 9 + npc_hybrid's 10 reaches the area's farthest tile and no farther; past the area's edge is the arena's leave
+ * (reset on_leave). His hunt (aggressive_npcs.tsv, WikiAggression) reaches as far: the default 5 missed the landing.
+ */
+internal object SkotizoNpcEditor : NpcEditor() {
+    init {
+        edit(SkotizoNpcs.boss) {
+            maxRange = 9
+            huntRange = 19
+        }
+    }
 }
 
 internal object SkotizoObjs : ObjReferences() {

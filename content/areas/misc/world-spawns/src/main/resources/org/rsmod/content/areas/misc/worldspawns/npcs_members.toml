@@ -35265,14 +35265,6 @@ npc = 'nex_prison_warrior'
 coords = '0_45_81_1_34'
 
 [[spawn]]
-npc = 'godwars_saradomin_lion'
-coords = '0_45_81_24_48'
-
-[[spawn]]
-npc = 'godwars_saradomin_unicorn'
-coords = '0_45_81_31_45'
-
-[[spawn]]
 npc = 'godwars_ancient_saradomin_wizard'
 coords = '0_45_81_38_49'
 
@@ -54629,3 +54621,65 @@ coords = '0_43_145_40_47'
 [[spawn]]
 npc = 'corp_beast'
 coords = '2_46_66_49_30'
+
+# General Graardor and his sergeants in his God Wars chamber (each one's Wiki LocLine pin, level 2;
+# specs/general_graardor.toml). By hand: wiki_npcs_to_toml.py keeps their titles out (EXCLUDE_TITLES).
+[[spawn]]
+npc = 'godwars_bandos_avatar'
+coords = '2_44_83_56_46'
+[[spawn]]
+npc = 'godwars_sergeant_goblin1'
+coords = '2_44_83_50_46'
+[[spawn]]
+npc = 'godwars_sergeant_goblin2'
+coords = '2_44_83_56_40'
+[[spawn]]
+npc = 'godwars_sergeant_goblin3'
+coords = '2_44_83_52_50'
+
+# Kree'arra and his bodyguards in his God Wars chamber (each one's Wiki LocLine pin, mapID 7 plane 0: level 2;
+# specs/kreearra.toml). By hand: wiki_npcs_to_toml.py keeps their titles out (EXCLUDE_TITLES).
+[[spawn]]
+npc = 'godwars_armadyl_avatar'
+coords = '2_44_82_16_54'
+[[spawn]]
+npc = 'godwars_armadyl_bodyguard_kilisa'
+coords = '2_44_82_17_49'
+[[spawn]]
+npc = 'godwars_armadyl_bodyguard_skree'
+coords = '2_44_82_24_55'
+[[spawn]]
+npc = 'godwars_armadyl_bodyguard_geerin'
+coords = '2_44_82_12_51'
+
+# K'ril Tsutsaroth and his bodyguards in his God Wars chamber (each one's Wiki LocLine pin, level 2;
+# specs/kril_tsutsaroth.toml). By hand: wiki_npcs_to_toml.py keeps their titles out (EXCLUDE_TITLES).
+[[spawn]]
+npc = 'godwars_zamorak_avatar'
+coords = '2_45_83_45_10'
+[[spawn]]
+npc = 'godwars_ancient_greater_demon'
+coords = '2_45_83_52_16'
+[[spawn]]
+npc = 'godwars_ancient_lesser_demon'
+coords = '2_45_83_39_15'
+[[spawn]]
+npc = 'godwars_ancient_black_demon'
+coords = '2_45_83_41_7'
+
+# Commander Zilyana and her bodyguards in her God Wars chamber (level 0; specs/commander_zilyana.toml). She and Bree
+# at their Wiki LocLine pins. Starlight's and Growler's pins, on the dungeon's own map (2911,5229 and 2904,5232), are
+# outside her chamber: they stand on chosen tiles in it (not sourced). By hand: wiki_npcs_to_toml.py keeps their
+# titles out (EXCLUDE_TITLES).
+[[spawn]]
+npc = 'godwars_saradomin_avatar'
+coords = '0_45_82_17_21'
+[[spawn]]
+npc = 'godwars_saradomin_unicorn'
+coords = '0_45_82_13_14'
+[[spawn]]
+npc = 'godwars_saradomin_lion'
+coords = '0_45_82_21_13'
+[[spawn]]
+npc = 'godwars_saradomin_centaur'
+coords = '0_45_82_22_26'
