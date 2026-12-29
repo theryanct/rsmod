@@ -1428,7 +1428,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<col=000080>Talk to <col=800000>Wizard Traiborn</col> on the uk=1 of the <col=800000>Wizards' Tower</col>.</col>
+line	<col=000080>Talk to <col=800000>Wizard Traiborn</col> on the 1st floor of the <col=800000>Wizards' Tower</col>.</col>
 step	38	-	Quick guide step 38
 line	<str>Speak to the Lumbridge Cook.</str>
 line	
@@ -1502,7 +1502,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<col=000080>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</col>
 step	39	-	Quick guide step 39
@@ -1578,7 +1578,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -1656,7 +1656,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -1736,7 +1736,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -1818,7 +1818,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -1902,7 +1902,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -1988,7 +1988,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -2076,7 +2076,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -2166,7 +2166,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -2258,7 +2258,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -2352,7 +2352,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -2448,7 +2448,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -2546,7 +2546,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -2646,7 +2646,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -2748,7 +2748,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -2852,7 +2852,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -2958,7 +2958,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -3066,7 +3066,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -3176,7 +3176,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -3288,7 +3288,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -3402,7 +3402,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -3518,7 +3518,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -3636,7 +3636,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -3756,7 +3756,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -3878,7 +3878,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -4002,7 +4002,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -4128,7 +4128,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -4256,7 +4256,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -4386,7 +4386,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -4518,7 +4518,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -4652,7 +4652,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -4788,7 +4788,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -4926,7 +4926,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -5066,7 +5066,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -5208,7 +5208,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -5352,7 +5352,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -5498,7 +5498,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -5646,7 +5646,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -5796,7 +5796,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -5948,7 +5948,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -6102,7 +6102,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -6258,7 +6258,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -6416,7 +6416,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -6576,7 +6576,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -6738,7 +6738,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -6902,7 +6902,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -7068,7 +7068,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -7236,7 +7236,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -7406,7 +7406,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -7578,7 +7578,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -7752,7 +7752,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -7928,7 +7928,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -8106,7 +8106,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -8286,7 +8286,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -8468,7 +8468,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -8652,7 +8652,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -8838,7 +8838,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -9026,7 +9026,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -9216,7 +9216,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -9408,7 +9408,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -9602,7 +9602,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -9798,7 +9798,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -9996,7 +9996,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -10196,7 +10196,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -10398,7 +10398,7 @@ line	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 line	
 line	<str>Inspect the Lumbridge Guide.</str>
 line	
-line	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+line	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 line	
 line	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 line	
@@ -10601,7 +10601,7 @@ done	<str>Give the fishcake to Pirate Pete in Lumbridge.</str>
 done	
 done	<str>Inspect the Lumbridge Guide.</str>
 done	
-done	<str>Talk to Wizard Traiborn on the uk=1 of the Wizards' Tower.</str>
+done	<str>Talk to Wizard Traiborn on the 1st floor of the Wizards' Tower.</str>
 done	
 done	<str>Talk to him again to enchant the egg by identifying 3 mystery NPCs.</str>
 done	

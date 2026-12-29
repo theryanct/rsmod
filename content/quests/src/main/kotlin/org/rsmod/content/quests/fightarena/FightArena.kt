@@ -177,7 +177,12 @@ constructor(
             }
             state == STARTED -> runQuestSection(npc, dialogue, "Talking to Lady Servil after starting the quest")
             state < SAMMY_FREE -> runQuestSection(npc, dialogue, "Talking to Lady Servil after getting armour")
-            state < KHAZARD_DOWN -> runQuestSection(npc, dialogue, "Talking to Lady Servil after freeing Sammy from the jail")
+            state < BOUNCER_DOWN -> runQuestSection(npc, dialogue, "Talking to Lady Servil after freeing Sammy from the jail")
+            // Ran from General Khazard (rsmod-backlog#1272): the transcript's own talk, and the quest ends the same way.
+            state == BOUNCER_DOWN -> {
+                runQuestSection(npc, dialogue, "Talking to Lady Servil after Khazard attacks")
+                completeQuest(FIGHT_ARENA) // Rewards come from the reward hook.
+            }
             else -> {
                 runQuestSection(npc, dialogue, "Talking to Lady Servil after defeating Khazard")
                 completeQuest(FIGHT_ARENA) // Rewards come from the reward hook.
@@ -283,6 +288,20 @@ constructor(
             return
         }
         if (inside) {
+            if (state == BOUNCER_DOWN) {
+                // Wiki quick guide: "Kill General Khazard (level 142) or run away through the door in the south-east
+                // corner of the arena" (rsmod-backlog#1272). Quest Helper: 11 to 14 are one step, Khazard can be ignored.
+                var leave = false
+                val hooks = SimpleQuestHooks(options = mapOf("Yes." to { leave = true }))
+                runQuestSection(null, dialogue, "Trying to exit the arena through the door", hooks)
+                if (!leave) {
+                    enterArena(teleport = false)
+                    return
+                }
+                spawns.despawn(player, OPPONENT)
+                telejump(OUTSIDE_DOOR)
+                return
+            }
             if (state in SAMMY_FREE until KHAZARD_DOWN) {
                 runQuestSection(null, dialogue, "Trying to exit the arena through the door")
                 // The opponent may have timed out (a long fight, AFK): Khazard sends one in again.

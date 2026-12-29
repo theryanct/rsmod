@@ -19,13 +19,13 @@ line	<str>Speak to Lord Kandur in the house west of the Vinery (Xeric's Glade te
 line	
 line	<str>Speak to Chef Olivia in Lord Kandur's kitchen.</str>
 line	
-line	<col=000080>Head to the <col=800000>Arceuus Library</col> (<col=800000>fairy ring</col> code CIS, or <col=800000>games necklace</col> to <col=800000>Wintertodt Camp</col>, or <col=800000>Lovakengj Minecart Network</col> to Arceuus) and speak to <col=800000>Galana</col>. (north-east wing, uk=0)</col>
+line	<col=000080>Head to the <col=800000>Arceuus Library</col> (<col=800000>fairy ring</col> code CIS, or <col=800000>games necklace</col> to <col=800000>Wintertodt Camp</col>, or <col=800000>Lovakengj Minecart Network</col> to Arceuus) and speak to <col=800000>Galana</col>. (north-east wing, ground floor)</col>
 step	4	3	Quick guide step 4
 line	<str>Speak to Lord Kandur in the house west of the Vinery (Xeric's Glade teleport on talisman).</str>
 line	
 line	<str>Speak to Chef Olivia in Lord Kandur's kitchen.</str>
 line	
-line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, uk=0)</str>
+line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, ground floor)</str>
 line	
 line	<col=000080>Speak to Galana again. She will tell you where to find the <col=800000>Varlamore Envoy</col> book. This is random for everyone.</col>
 step	5	3	Quick guide step 5
@@ -33,7 +33,7 @@ line	<str>Speak to Lord Kandur in the house west of the Vinery (Xeric's Glade te
 line	
 line	<str>Speak to Chef Olivia in Lord Kandur's kitchen.</str>
 line	
-line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, uk=0)</str>
+line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, ground floor)</str>
 line	
 line	<str>Speak to Galana again. She will tell you where to find the Varlamore Envoy book. This is random for everyone.</str>
 line	
@@ -43,7 +43,7 @@ line	<str>Speak to Lord Kandur in the house west of the Vinery (Xeric's Glade te
 line	
 line	<str>Speak to Chef Olivia in Lord Kandur's kitchen.</str>
 line	
-line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, uk=0)</str>
+line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, ground floor)</str>
 line	
 line	<str>Speak to Galana again. She will tell you where to find the Varlamore Envoy book. This is random for everyone.</str>
 line	
@@ -55,7 +55,7 @@ line	<str>Speak to Lord Kandur in the house west of the Vinery (Xeric's Glade te
 line	
 line	<str>Speak to Chef Olivia in Lord Kandur's kitchen.</str>
 line	
-line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, uk=0)</str>
+line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, ground floor)</str>
 line	
 line	<str>Speak to Galana again. She will tell you where to find the Varlamore Envoy book. This is random for everyone.</str>
 line	
@@ -69,7 +69,7 @@ line	<str>Speak to Lord Kandur in the house west of the Vinery (Xeric's Glade te
 line	
 line	<str>Speak to Chef Olivia in Lord Kandur's kitchen.</str>
 line	
-line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, uk=0)</str>
+line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, ground floor)</str>
 line	
 line	<str>Speak to Galana again. She will tell you where to find the Varlamore Envoy book. This is random for everyone.</str>
 line	
@@ -85,7 +85,7 @@ line	<str>Speak to Lord Kandur in the house west of the Vinery (Xeric's Glade te
 line	
 line	<str>Speak to Chef Olivia in Lord Kandur's kitchen.</str>
 line	
-line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, uk=0)</str>
+line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, ground floor)</str>
 line	
 line	<str>Speak to Galana again. She will tell you where to find the Varlamore Envoy book. This is random for everyone.</str>
 line	
@@ -103,7 +103,7 @@ line	<str>Speak to Lord Kandur in the house west of the Vinery (Xeric's Glade te
 line	
 line	<str>Speak to Chef Olivia in Lord Kandur's kitchen.</str>
 line	
-line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, uk=0)</str>
+line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, ground floor)</str>
 line	
 line	<str>Speak to Galana again. She will tell you where to find the Varlamore Envoy book. This is random for everyone.</str>
 line	
@@ -123,7 +123,7 @@ line	<str>Speak to Lord Kandur in the house west of the Vinery (Xeric's Glade te
 line	
 line	<str>Speak to Chef Olivia in Lord Kandur's kitchen.</str>
 line	
-line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, uk=0)</str>
+line	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, ground floor)</str>
 line	
 line	<str>Speak to Galana again. She will tell you where to find the Varlamore Envoy book. This is random for everyone.</str>
 line	
@@ -144,7 +144,7 @@ done	<str>Speak to Lord Kandur in the house west of the Vinery (Xeric's Glade te
 done	
 done	<str>Speak to Chef Olivia in Lord Kandur's kitchen.</str>
 done	
-done	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, uk=0)</str>
+done	<str>Head to the Arceuus Library (fairy ring code CIS, or games necklace to Wintertodt Camp, or Lovakengj Minecart Network to Arceuus) and speak to Galana. (north-east wing, ground floor)</str>
 done	
 done	<str>Speak to Galana again. She will tell you where to find the Varlamore Envoy book. This is random for everyone.</str>
 done	

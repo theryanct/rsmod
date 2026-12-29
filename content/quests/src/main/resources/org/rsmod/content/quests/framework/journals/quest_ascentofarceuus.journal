@@ -13,17 +13,17 @@ line	<col=000080>Speak to <col=800000>Mori</col> in the centre of <col=800000>Ar
 step	2	1	Quick guide step 2
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<col=000080>Head south-west to <col=800000>Kourend Castle</col> and speak to <col=800000>Councillor Andrews</col> on east side of the uk=1.</col>
+line	<col=000080>Head south-west to <col=800000>Kourend Castle</col> and speak to <col=800000>Councillor Andrews</col> on east side of the 1st floor.</col>
 step	3	2	Quick guide step 3
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<col=000080>Return and speak to Mori.</col>
 step	4	3	Quick guide step 4
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -31,7 +31,7 @@ line	<col=000080>Walk north-west to the <col=800000>Tower of Magic</col> west of
 step	5	4	Quick guide step 5
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -41,7 +41,7 @@ line	<col=000080>Enter the tower and defeat the 5 <col=800000>Tormented Soul</co
 step	6	5	Quick guide step 6
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -53,7 +53,7 @@ line	<col=000080>After the fight, head upstairs.</col>
 step	7	5	Quick guide step 7
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -67,7 +67,7 @@ line	<col=000080>Speak to <col=800000>Asteros Arceuus</col>.</col>
 step	8	7	Quick guide step 8
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -83,7 +83,7 @@ line	<col=000080>Head to <col=800000>Mount Karuulm</col>. (Fairy ring code CIR)<
 step	9	7	Quick guide step 9
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -101,7 +101,7 @@ line	<col=000080>Go to the centre of Mount Karuulm and activate the elevator.</c
 step	10	7	Quick guide step 10
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -121,7 +121,7 @@ line	<col=000080>Speak to <col=800000>Kaal-Xil-Dar</col>.</col>
 step	11	8	Quick guide step 11
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -143,7 +143,7 @@ line	<col=000080>Exit to the south and head to the grave located south-east of t
 step	12	9	Quick guide step 12
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -167,7 +167,7 @@ line	<col=000080>Inspect the <col=800000>Ancient Grave</col> then follow the tra
 step	13	10	Quick guide step 13
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -193,7 +193,7 @@ line	<col=000080>Eventually you'll reach the hiding spot of the <col=800000>Trap
 step	14	11	Quick guide step 14
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -221,7 +221,7 @@ line	<col=000080>Return to Mount Karuulm and speak to <col=800000>Kaal-Xil-Dar</
 step	15	12	Quick guide step 15
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -251,7 +251,7 @@ line	<col=000080>Head to the <col=800000>Dark Altar</col> north of Arceuus (fair
 step	16	13	Quick guide step 16
 line	<str>Speak to Mori in the centre of Arceuus.</str>
 line	
-line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+line	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 line	
 line	<str>Return and speak to Mori.</str>
 line	
@@ -282,7 +282,7 @@ line
 line	<col=000080>Return to the Tower of Magic and head upstairs, talk to <col=800000>Lord Trobin Arceuus</col>.</col>
 done	<str>Speak to Mori in the centre of Arceuus.</str>
 done	
-done	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the uk=1.</str>
+done	<str>Head south-west to Kourend Castle and speak to Councillor Andrews on east side of the 1st floor.</str>
 done	
 done	<str>Return and speak to Mori.</str>
 done	

@@ -74,6 +74,22 @@ def read_sym(path):
 def words(s): return {w for w in re.split(r"[_\d\s()'.-]+", s.lower()) if len(w) >= 3} - STOP
 
 
+def is_attackable(ops, parent_spawned):
+    """Gets the human combat defaults: an npc with an Attack op, or a multinpc child of a spawned npc that shows no
+    ops of its own (combat reads attack/defend from the shown type). A child whose own ops have no Attack (Perilous
+    Moons' digsite builders, pmoon_digsite_workers_plank_vis / _noplank_vis: Talk-to only) can't be attacked while
+    it shows, so its parent being spawned doesn't make it attackable.
+    `hidden` is no op (NpcType.hasOp), so a child showing only `hidden` counts as one with no ops. Any real op in slot 2
+    (ops[1]) can be attacked through (PvNCombat.canAttack takes any op 2, combat spells too): such a child keeps the
+    parent rule (enakh_boneguard, Talk-to in slot 2)."""
+    real = [o if o and o.strip().lower() != "hidden" else None for o in ops]
+    if any(o and o.lower() == "attack" for o in real):
+        return True
+    if not parent_spawned:
+        return False
+    return not any(real) or (len(real) > 1 and real[1] is not None)
+
+
 def seq_delays(d):
     """A seq's frame delays (opcode 1), [] for a keyframe-only ("maya") seq."""
     return seq_timing(d)[0]
@@ -243,7 +259,7 @@ def main():
         ref = ready if ready != -1 else walk
         skel = seqs.get(ref, ("", -1))[1]
         have = config.get(npc, (None, {}))[1]
-        attackable = any(o.lower() == "attack" for o in ops) or bool(parents.get(npc, set()) & spawned)
+        attackable = is_attackable(ops, bool(parents.get(npc, set()) & spawned))
         in_scope = npc in scope
         fixed_here = False
         for field in FIELDS:

@@ -712,10 +712,34 @@ REAL_KEYS, why = o.spec_keys(HERE_ROOT)
 with open(os.path.join(HERE_ROOT, o.SPEC_KT), encoding="utf-8", newline="") as f:
     SECOND = second_count(f.read())
 print(f"real BossSpec.kt: the second count reads {len(SECOND) if SECOND is not None else None} keys")
-want("real BossSpec.kt: BossSpecFiles.all reads the second count's keys (no number set by hand), each file there; the"
-     " four drafts are not in it",
-     counts_agree(REAL_KEYS, SECOND) and all(os.path.isfile(os.path.join(HERE_ROOT, o.SPECS, k + ".toml")) for k in REAL_KEYS)
-     and not {"commander_zilyana", "general_graardor", "kreearra", "kril_tsutsaroth"} & set(REAL_KEYS))
+want("real BossSpec.kt: BossSpecFiles.all reads the second count's keys (no number set by hand), each file there",
+     counts_agree(REAL_KEYS, SECOND) and all(os.path.isfile(os.path.join(HERE_ROOT, o.SPECS, k + ".toml")) for k in REAL_KEYS))
+
+
+def spec_file_problems(root):
+    """Every spec file is in BossSpecFiles.all, in .quest, or a '# DRAFT' (N2's marker); no draft is in .all (12-28: it
+    replaces the pin on the four God Wars names, and holds before and after God Wars takes their DRAFT lines off)."""
+    folder, keys = os.path.join(root, o.SPECS), set(o.spec_keys(root)[0] or ())
+    with open(os.path.join(root, o.SPEC_KT), encoding="utf-8") as f:
+        q = o.re.search(r"public val quest\b[^=]*=\s*listOf\((.*?)\)", o.code_only(f.read()), o.re.S)
+    quest = set(o.re.findall(r'"([a-z0-9_]+)"', q.group(1))) if q else set()
+    files = {n[:-5] for n in os.listdir(folder) if n.endswith(".toml")} - {"schema"}
+    drafts = {n for n in files if open(os.path.join(folder, n + ".toml"), encoding="utf-8").read().startswith("# DRAFT")}
+    return sorted(f"{n}.toml: in no list and no draft" for n in files - keys - quest - drafts) + sorted(
+        f"{n}.toml: a draft in BossSpecFiles.all" for n in drafts & keys) + ([] if q else ["no BossSpecFiles.quest list"])
+
+
+want("real specs: each file is in .all, in .quest or a draft, and no draft is in .all", not spec_file_problems(HERE_ROOT))
+with tempfile.TemporaryDirectory() as d:
+    write(d, o.SPEC_KT, spec_kt(["boss"]))
+    for name, text in (("boss", WORDS), ("flambeed", WORDS), ("zulrah", DRAFT), ("schema", WORDS)):
+        write(d, os.path.join(o.SPECS, name + ".toml"), text)
+    want("spec files: a listed boss, a quest boss, a draft and the schema: nothing to say", not spec_file_problems(d))
+    write(d, os.path.join(o.SPECS, "stray.toml"), WORDS)
+    want("spec files must-fail: a file in no list and not a draft", spec_file_problems(d) == ["stray.toml: in no list and no draft"])
+    os.remove(os.path.join(d, o.SPECS, "stray.toml"))
+    write(d, o.SPEC_KT, spec_kt(["boss", "zulrah"]))
+    want("spec files must-fail: a draft in BossSpecFiles.all", spec_file_problems(d) == ["zulrah.toml: a draft in BossSpecFiles.all"])
 # The real declaration's shape, pinned (12-24 review 2): op_new reads one exact shape, so a change of it on the tree
 # must show here first, by name, not as a silent "no spec counts".
 with open(os.path.join(HERE_ROOT, o.SPEC_KT), encoding="utf-8") as f:

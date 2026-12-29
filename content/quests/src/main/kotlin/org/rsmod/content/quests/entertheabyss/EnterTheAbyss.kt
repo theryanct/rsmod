@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -19,6 +20,9 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestDialogueHooks
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -151,7 +155,18 @@ constructor(
             0,
             MET ->
                 if (player.vars[EtaVarps.thinking] == 0) {
-                    runQuestSection(npc, dialogue, "Speaking to the mage in the Chaos Temple", dealHooks())
+                    // "Because I can still help you." goes on as "Yes, but I can still help you as well."
+                    // (#1643): his offer and the Deal / No deal / think menu, past its two opening lines.
+                    val deal =
+                        mapOf(
+                            "Because I can still help you." to
+                                {
+                                    dialogue
+                                        .branch("Speaking to the mage in the Chaos Temple", "Yes, but I can still help you as well.")
+                                        .drop(2)
+                                }
+                        )
+                    runQuestSection(npc, dialogue, "Speaking to the mage in the Chaos Temple", LoopJumpHooks(dealHooks(), deal))
                 } else {
                     runQuestSection(
                         npc,
@@ -387,5 +402,43 @@ internal object EtaVarps : VarpReferences() {
 internal object EtaVarpBuilds : VarpBuilder() {
     init {
         build("eta_thinking")
+    }
+}
+
+/**
+ * rsmod-backlog#1643: an option whose own lines end in `above`/`below` means "go on as the branch in
+ * [jumps]"; the runner would only show the menu again. This runs that branch instead (on these
+ * hooks), then ends the chat, so the option lands where the working path lands.
+ */
+private class LoopJumpHooks(
+    private val base: QuestDialogueHooks,
+    private val jumps: Map<String, () -> List<Node>>,
+) : QuestDialogueHooks by base {
+    private var picked: String? = null
+    private var jumped = false
+
+    override suspend fun Dialogue.onOption(label: String) {
+        picked = label
+        with(base) { onOption(label) }
+    }
+
+    override suspend fun Dialogue.onAction(tag: String) {
+        val flow = tag.equals("above", ignoreCase = true) || tag.equals("below", ignoreCase = true)
+        val jump = if (flow) picked?.let { jumps[it] } else null
+        if (jump == null) {
+            with(base) { onAction(tag) }
+            return
+        }
+        picked = null
+        QuestDialogueRunner(this@LoopJumpHooks).run(this, jump())
+        jumped = true
+    }
+
+    override fun takesOver(tag: String): Boolean {
+        if (jumped) {
+            jumped = false
+            return true
+        }
+        return base.takesOver(tag)
     }
 }

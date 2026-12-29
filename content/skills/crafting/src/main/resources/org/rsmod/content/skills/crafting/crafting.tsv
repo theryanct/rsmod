@@ -20,6 +20,8 @@ recipe	combine	water_orb	water_battlestaff	1	54	100.0	2	-	-	battlestaff	1
 recipe	combine	earth_orb	earth_battlestaff	1	58	112.5	2	-	-	battlestaff	1
 recipe	combine	fire_orb	fire_battlestaff	1	62	125.0	2	-	-	battlestaff	1
 recipe	combine	air_orb	air_battlestaff	1	66	137.5	2	-	-	battlestaff	1
+recipe	combine	studs	studded_body	1	41	40.0	3	-	-	leather_armour	1
+recipe	combine	studs	studded_chaps	1	44	42.0	3	-	-	leather_chaps	1
 recipe	furnace	-	molten_glass	1	1	20.0	2	human_furnace	-	bucket_sand	1	soda_ash	1
 recipe	furnace	ring_mould	opal_ring	1	1	10.0	3	human_furnace	-	opal	1	silver_bar	1
 recipe	furnace	ring_mould	gold_ring	1	5	15.0	3	human_furnace	-	gold_bar	1
