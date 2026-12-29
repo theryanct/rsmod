@@ -29,6 +29,7 @@ import org.rsmod.content.bosses.skotizo.SkotizoFight
 import org.rsmod.content.bosses.skotizo.SkotizoScript
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
@@ -160,7 +161,7 @@ class SkotizoFightTest {
 
     private fun GameTestScope.state(deps: Deps, boss: Npc): String =
         "player hp=${player.hitpoints} at ${player.coords}, boss hp=${boss.hitpoints} at ${boss.coords} " +
-            "interaction=${boss.interaction}, altars=${openAltars(deps).map { it.coords }}, started=${SkotizoFight.started} " +
+            "interaction=${boss.interaction}, player interaction=${player.interaction}, altars=${openAltars(deps).map { it.coords }}, started=${SkotizoFight.started} " +
             "awakened=${SkotizoFight.awakened} disabled=${SkotizoFight.disabled}"
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
@@ -180,7 +181,8 @@ class SkotizoFightTest {
         val SPAWN = CoordGrid(2271, 5661, 0)
         const val START_TICKS = 40
         const val HIT_TICKS = 30
-        const val KILL_TICKS = 60
+        /** The player's punches against his defence: the old 60 held only with the old random sequence. */
+        const val KILL_TICKS = 150
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
@@ -198,6 +200,8 @@ class SkotizoFightTest {
                 NpcDeathScript::class,
                 PrayerTabScript::class,
                 BossToolkitScript::class,
+                // His attacks (spec_attacks), as on the live server.
+                BossSpecEngineScript::class,
                 SkotizoScript::class,
             )
     }

@@ -111,3 +111,10 @@ hybrid	galvek_earth	22
 # Robert the Strong (Dragon Slayer II): his bow, and his Strong Arrow from afar (spec robert_the_strong). 7, the ranged
 # reach npc_attacks.tsv's row gives him too: two editors setting one npc's range must agree, or the cache never packs.
 hybrid	dream_robert_combat	7
+# rsmod-backlog#1626: Skotizo's magic and the Tormented Demon's magic and ranged reach (their spec attacks' range 10;
+# the Wiki gives no tile count: 10 is ours). Both pick their attacks through spec_attacks, so a melee swing stays
+# beside the player. Skotizo: rangers "remain outside Skotizo's melee range and maintain Protect from Magic"
+# (Skotizo/Strategies). The demon: magic and ranged from where he stands, melee walked up to (Tormented Demon).
+hybrid	cata_boss	10
+hybrid	tormented_demon_1	10
+hybrid	tormented_demon_2	10

@@ -7,6 +7,7 @@ import org.rsmod.api.combat.manager.PlayerAccuracyOverrides
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.righthand
@@ -30,6 +31,7 @@ import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
@@ -156,6 +158,9 @@ constructor(
     }
 
     private fun setStyle(npc: Npc, fight: Fight, style: HitType) {
+        // Out of melee his own reach (npc_hybrid) again: the engine's walk-up hold (ap range 1) would keep him from
+        // ever firing at a player he can't stand beside (BossSpecAttacks clears it only from inside that reach).
+        if (style != HitType.Melee) NpcApRanges.clear(npc)
         fight.style = style
         fight.stillOutOfReach = 0
         BossAttackLimits.limit(npc, setOf(ATTACK_OF.getValue(style), BOMB_ATTACK))
@@ -229,9 +234,13 @@ constructor(
         outOfReach(npc, fight)
     }
 
-    /** In melee and standing still out of reach of his target: he switches to magic or ranged (Wiki). */
+    /**
+     * In melee and standing still out of reach of his target: he switches to magic or ranged (Wiki). His target: the
+     * player he is after, else the one who last hit him (a tick without an interaction doesn't reset his count; a
+     * player who hit him and left doesn't count against the one he fights now, rsmod-backlog#1644).
+     */
     private fun outOfReach(npc: Npc, fight: Fight) {
-        val target = fight.target
+        val target = (npc.interaction as? InteractionPlayer)?.target ?: fight.target
         val still = npc.coords == fight.lastCoords
         fight.lastCoords = npc.coords
         if (fight.style != HitType.Melee || target == null || NpcAttackChoosers.meleeReach(npc, target)) {
@@ -245,6 +254,7 @@ constructor(
     /** His fight ends with his death or a respawn: the next starts afresh (bombs in the air land on their own). */
     private fun end(npc: Npc) {
         fights.remove(npc)
+        NpcApRanges.clear(npc)
         PRAYER.stop(npc)
         BossAttackLimits.limit(npc, null)
     }
