@@ -227,9 +227,11 @@ def main(argv):
           f"baseline={len(base)} new={len(new)}")
     for t in new:
         print(f"::error::climb_pairs: {t}: the generic climb fallback lands it next to no paired loc (see climb_unpaired.tsv); bind its real destination or block it with the Wiki message")
-    for t in sorted(base - set(open_types)):
-        print(f"  baseline row bound now (remove it): {t}")
-    return 1 if new else 0
+    # A row the scan no longer finds open fails (#1098): left listed, the type could go unpaired again unseen.
+    stale = sorted(base - set(open_types))
+    for t in stale:
+        print(f"::error::climb_pairs: baseline row bound now (remove it): {t}")
+    return 1 if new or stale else 0
 
 
 if __name__ == "__main__":

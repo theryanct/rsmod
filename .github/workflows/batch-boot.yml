@@ -569,6 +569,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
         run: python3 -I tools/ci/tools_only_test.py
 
+      # Which releases may start their full run beside the round (Ryan 12-28: small-fix content only): small_fix_release.py.
+      - name: Small fix fixtures
+        id: check_small_fix_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
+        run: python3 -I tools/ci/small_fix_release_test.py
+
       # verify.py's rail rows (tools/ci/rail_rows.py: ratchet-guard, ci-rail, diff-requires, gate set).
       - name: Rail rows fixtures
         id: check_rail_rows_fixtures
@@ -694,6 +700,7 @@ jobs:
         run: python3 -I tools/rail/s1_runner_test.py
 
       # M1 metrics: fixtures for the 8 GB cache limit, the CI metrics and the laptop metrics (no network).
+      # 12-29 (#458): the shop and cooking generators' own tests too; no workflow ran tools/shops or tools/skills.
       - name: Metrics fixtures (M1)
         id: check_metrics_fixtures_m1
         if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
@@ -701,6 +708,7 @@ jobs:
           python3 -I tools/ci/cache_prune.py --self-test
           python3 -I tools/ci/metrics_ci_test.py
           python3 -I tools/rail/metrics_local_test.py
+          python3 -I tools/shops/test_store_versions.py && python3 -I tools/skills/test_cooking_manual_rows.py
 
       # Release events (12-23): the release count, its evidence, the SHIP status and the round start, each with a fake gh.
       - name: Release events fixtures

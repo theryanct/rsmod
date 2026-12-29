@@ -63,6 +63,16 @@ def fetch(page):
     return text or None
 
 
+def _floor(m):
+    """{{FloorNumber|uk=N}} as the Wiki shows it (UK numbering): "ground floor", "1st floor"... The same as
+    transcript_to_dialogue.py's, so a journal and a chat name a floor alike (Module:FloorNumber; rsmod-backlog#82)."""
+    n = int(m.group(1))
+    if n == 0:
+        return "ground floor"
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix} floor"
+
+
 def colour(s):
     # {{Colour|#000080|text}} -> <col=000080>text</col>, innermost first.
     pat = re.compile(r"\{\{(?:Colour|Color)\|#?([0-9A-Fa-f]{6})\|([^{}]*)\}\}")
@@ -77,6 +87,8 @@ def clean(s):
     # Editor notes ({{sic|...}}) inside a {{Colour}} stopped it converting, so the whole coloured
     # line was then dropped as an unknown template (Shield of Arrav's crossbow snapshot).
     s = re.sub(r"\{\{sic(\|[^{}]*)?\}\}", "", s, flags=re.IGNORECASE)
+    # Before the generic template rule, which kept "uk=1" (886 journal lines, rsmod-backlog#82).
+    s = re.sub(r"\{\{FloorNumber\|[^{}]*?uk=(\d+)[^{}]*\}\}", _floor, s, flags=re.IGNORECASE)
     s = colour(s)
     s = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", s)
     s = re.sub(r"\{\{[^{}|]*\|([^{}]*)\}\}", r"\1", s)

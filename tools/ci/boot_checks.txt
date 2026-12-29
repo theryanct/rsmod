@@ -61,6 +61,7 @@ Reuse lines mutants
 Full count fixtures
 Gh logs fixtures
 Tools only fixtures
+Small fix fixtures
 Judge files fixtures
 Game cache fixtures
 Local check fixtures

@@ -569,6 +569,29 @@ def choose_route(runs, paths_nr, gate_version):
     return info, bundle_sha, early_shut, (f"EARLY-ROUTE shut: {early_shut}" if early_info else None)
 
 
+def round_row(sha, quests):
+    """The `round` row (12-28): the focused, ticket-checks and strict runs on this sha's TREE (the sha itself, or an item
+    commit with the same files, as the ticket and release-count take them), created in the last COUNT_LOOKBACK_H hours,
+    read from GitHub now with the conclusions of each run's earlier attempts; judged by verify_logic.round_done."""
+    runs, tree = [], tree_of(sha)
+    since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=vl.COUNT_LOOKBACK_H)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ")
+    if not tree:
+        return False, [], f"no tree for {sha[:9]}"
+    for wf in vl.ROUND_WORKFLOWS:
+        pages = json.loads(sh("gh", "api", "--paginate", "--slurp",
+                              f"repos/{REPO}/actions/workflows/{wf}/runs?per_page=100&created=%3E%3D{since}"))
+        for r in (r for page in pages for r in page["workflow_runs"]
+                  if (r.get("head_commit") or {}).get("tree_id") == tree and r.get("head_branch") != "main"):
+            earlier = []
+            for a in range(1, int(r.get("run_attempt") or 1)):
+                earlier.append(json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{r['id']}/attempts/{a}")).get("conclusion"))
+            runs.append({"workflow": wf, "id": r["id"], "status": r.get("status"), "conclusion": r.get("conclusion"),
+                         "created_at": r.get("created_at"), "updated_at": r.get("updated_at"), "earlier": earlier})
+    ok, detail = vl.round_done(sha, runs, quests)
+    return ok, [f"{x['workflow']} {x['id']} {x['status']}/{x['conclusion']} earlier={x['earlier']}" for x in runs], detail
+
+
 def release_count_row(sha):
     """The release-count status of sha, the runs it counts and the run that posted it, read from GitHub now."""
     statuses = json.loads(sh("gh", "api", "--paginate", "--slurp", f"repos/{REPO}/commits/{sha}/statuses?per_page=100"))
@@ -772,6 +795,8 @@ def main(argv):
                           if ok else "; ".join(problems)[:600])
             elif kind == "release-count":  # (D) 12-23: the release-count status on exactly this sha, read now
                 ok, lines, detail = release_count_row(sha)
+            elif kind == "round":  # 12-28: the long-run release's own round, finished and green, read now
+                ok, lines, detail = round_row(sha, any(p.startswith("content/quests/") for p in paths_nr))
             elif kind == "ticket":
                 tp = os.path.join(os.path.expanduser("~"), ".claude", "checks", "full-run-gate", "tickets", sha + ".json")
                 ok, detail = vl.ticket(json.load(open(tp, encoding="utf-8")) if os.path.exists(tp) else None, sha)

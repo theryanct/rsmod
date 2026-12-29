@@ -210,9 +210,34 @@ def owner_ids(page):
     return ordered or npc_page_ids.get(page, [])
 
 
-def owner_coords(page):
-    """-> 'plane_mx_mz_lx_lz' from the first {{Map}} on the owner page, or None."""
-    m = re.search(r"\{\{Map\|([^}]*)\}\}", owner_pages.get(page, ""))
+def store_versions(page, title):
+    """Versions N of an owner page whose `shopN` names [title] (rsmod-backlog#1641): one page can own
+    several stores (Baker: shop1/shop2 = Ardougne Baker's Stall., shop3 = Kourend Castle Baker's
+    Stall.). Empty when the page has no versioned shop field naming it."""
+    text = owner_pages.get(page, "")
+    return [n for n, v in re.findall(r"\|\s*shop(\d+)\s*=([^\n]*)", text)
+            if any(norm(s) == norm(title) for s in re.findall(r"\[\[([^|\]#]+)", v))]
+
+
+def store_owner_ids(page, title):
+    """[owner_ids] limited to the versions that own [title] (their `idN`), else all of them."""
+    text = owner_pages.get(page, "")
+    ids = []
+    for n in store_versions(page, title):
+        m = re.search(rf"\|\s*id{n}\s*=\s*([0-9][0-9,\s]*)", text)
+        if m: ids += [int(x) for x in re.findall(r"\d+", m.group(1)) if int(x) not in ids]
+    return ids or owner_ids(page)
+
+
+def owner_coords(page, title=None):
+    """-> 'plane_mx_mz_lx_lz' from the {{Map}} of the first version that owns [title] (`mapN`), else
+    the first {{Map}} on the owner page, or None."""
+    text = owner_pages.get(page, "")
+    m = None
+    for n in (store_versions(page, title) if title else []):
+        m = re.search(rf"\|\s*map{n}\s*=\s*\{{\{{Map\|([^}}]*)\}}\}}", text)
+        if m: break
+    m = m or re.search(r"\{\{Map\|([^}]*)\}\}", text)
     if not m: return None
     body = m.group(1)
     pts = [(int(a), int(b)) for a, b in re.findall(r"(?:^|\|)\s*(\d{3,4})\s*,\s*(\d{3,5})", body)]
@@ -255,7 +280,7 @@ for title, text in sorted(stores.items()):
     owners = store_owners(box)
     npcs = []
     for page in owners:
-        ids = owner_ids(page)
+        ids = store_owner_ids(page, title)
         if any(hand_trades(i) for i in ids):
             stats["hand_written_owner"] += 1
             log.append((title, page, "hand-written content trades with this owner", "")); continue
@@ -269,7 +294,7 @@ for title, text in sorted(stores.items()):
             # Another id of this owner page is already spawned elsewhere; do not spawn a second one.
             log.append((title, page, "owner spawned elsewhere under a non-Trade id", "")); continue
         if nid not in spawned and nid not in new_spawns:
-            coords = owner_coords(page)
+            coords = owner_coords(page, title)
             if coords is None:
                 log.append((title, page, "owner not spawned and page has no map coords", "")); continue
             new_spawns[nid] = coords

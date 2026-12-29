@@ -239,6 +239,87 @@ def strict_filter(changed):
     return ",".join(sorted(pieces))
 
 
+PLAY_DIR = "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough"
+STRICT_ROWS = "tools/ci/strict_gate_baseline.tsv"
+IMPORT_RX = re.compile(r"^import org\.rsmod\.content\.quests\.(\w+)\.", re.M)
+LEFT_OUT_SAY = "ROUND-START note: strict piece {p} names no strict quest: left out"
+
+
+def _root(root):
+    return root or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def strict_importers(root=None):
+    """{quest package: [*PlaythroughTest class names]}: the playthroughs the strict run plays (PLAY_DIR itself, not
+    spec/) that import from org.rsmod.content.quests.<package>. dttd -> DeathToTheDorgeshuunPlaythroughTest."""
+    folder = os.path.join(_root(root), PLAY_DIR)
+    out = {}
+    for n in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if n.endswith("PlaythroughTest.kt"):
+            with open(os.path.join(folder, n), encoding="utf-8") as f:
+                for pkg in sorted(set(IMPORT_RX.findall(f.read()))):
+                    if pkg != "playthrough":
+                        out.setdefault(pkg.lower(), []).append(n[:-3])
+    return out
+
+
+def strict_rows(root=None):
+    """The quest names of strict_gate_baseline.tsv (each one a quest the strict run reports)."""
+    try:
+        with open(os.path.join(_root(root), STRICT_ROWS), encoding="utf-8") as f:
+            return [l.split("\t")[0] for l in f.read().splitlines() if l.strip() and not l.startswith("#")]
+    except OSError:
+        return []
+
+
+def resolve_strict(flt, playthroughs, importers, rows):
+    """(12-29, manager; #1696) Each strict piece that reaches no playthrough the strict run plays:
+      - its package is imported by played playthroughs: those classes instead, said;
+      - it names a quest that has a strict row (the piece, less SpecPlaythroughTest/PlaythroughTest, is the row's
+        name): refused, a quest with a row is never left out;
+      - else left out, with LEFT_OUT_SAY (and why, when it reaches only playthrough/spec/ classes).
+    -> (filter, notes, refusal or None); filter "" when every piece was left out."""
+    sub = [c for c in playthroughs if c.rpartition(".")[0].startswith(base_checks.STRICT_PACKAGE + ".")]
+    played = [c for c in playthroughs if c not in sub]
+    low = {q.lower(): q for q in rows}
+    keep, notes = [], []
+    for p in [x for x in flt.split(",") if x]:
+        # A spec's piece is its file name (dragon_slayer_ii): class names, packages and rows have no "_" (review of
+        # ff61fe4df, blocker 2). Each piece is matched without it.
+        n = p.replace("_", "")
+        if base_checks.reach(n, played, True):
+            keep.append(n)
+            if n != p:
+                notes.append(f"strict piece {p} is {n} (no '_', as the class names are)")
+            continue
+        mapped = importers.get(n.lower(), [])
+        if mapped:
+            keep += mapped
+            notes.append(f"strict piece {p} plays no quest by name: {', '.join(mapped)} instead (they import its package)")
+            continue
+        name = re.sub(r"(Spec)?PlaythroughTest$", "", n).lower()
+        # A row named in full, or inside the piece (a_tail_of_two_cats -> TailOfTwoCats): play that row's quest, or refuse.
+        rows_in = [low[name]] if name in low else sorted((q for k, q in low.items() if len(k) >= 6 and k in name),
+                                                         key=len, reverse=True)
+        if rows_in:
+            q = rows_in[0]
+            if base_checks.reach(q, played, True):
+                keep.append(q)
+                notes.append(f"strict piece {p} is the quest {q} (its strict row)")
+                continue
+            return "", notes, (f"strict piece {p} names {q}, which has a strict row, but no playthrough the strict"
+                               f" run plays: refused (a quest with a strict row is never left out)")
+        notes.append(LEFT_OUT_SAY.format(p=p) + (" (only playthrough/spec/ classes, which the strict run never plays,"
+                                                  " #1696)" if base_checks.reach(n, sub, True) else ""))
+    return ",".join(dict.fromkeys(keep)), notes, None
+
+
+def _strict_pieces(ctx, flt):
+    importers = ctx["strict_importers"] if "strict_importers" in ctx else strict_importers(ctx.get("root"))
+    rows = ctx["strict_rows"] if "strict_rows" in ctx else strict_rows(ctx.get("root"))
+    return resolve_strict(flt, ctx.get("playthroughs") or [], importers, rows)
+
+
 QUEST_TEST_RX = re.compile(r"content/quests/src/(?:integration|test)/kotlin/(?:[\w.-]+/)*(\w+Test)\.kt$")
 TESTS_ONLY_SAY = ("ROUND-START by hand: quest folder change is tests only (no quest package, no playthrough): standard"
                   " strict; the changed tests run in the focused run")
@@ -387,6 +468,19 @@ def decide(ctx):
     else:
         flt, notes = strict_filter(changed), []
     if flt and flt != STANDARD_STRICT:
+        flt, more, refusal = _strict_pieces(ctx, flt)
+        if refusal:
+            bad.append(f"strict: {refusal}")
+        notes = notes + more
+        if any(m.startswith("ROUND-START note") for m in more):
+            out["say"] = out.get("say", []) + [m for m in more if m.startswith("ROUND-START note")]
+        if not flt and not refusal:
+            if by_hand:
+                flt = STANDARD_STRICT
+                notes.append(f"every strict piece was left out: the standard strict ({STANDARD_STRICT})")
+            else:
+                flt = None
+    if flt and flt != STANDARD_STRICT:
         bad += [f"strict: {x}" for x in base_checks.scope_problems("", flt, ctx.get("playthroughs") or [], strict=True)]
     if bad:
         out["why"] += bad
@@ -448,6 +542,16 @@ def _full_by_hand(ctx, out, changed):
         out["why"] += notes
         return out
     out["say"] += say
+    if flt != STANDARD_STRICT:
+        flt, more, refusal = _strict_pieces(ctx, flt)
+        if refusal:
+            out["why"] += notes + more + [f"strict: {refusal}"]
+            return out
+        notes = notes + more
+        out["say"] += [m for m in more if m.startswith("ROUND-START note")]
+        if not flt:
+            flt = STANDARD_STRICT
+            notes.append(f"every strict piece was left out: the standard strict ({STANDARD_STRICT})")
     if flt != STANDARD_STRICT:
         bad = base_checks.scope_problems("", flt, ctx.get("playthroughs") or [], strict=True)
         if bad:

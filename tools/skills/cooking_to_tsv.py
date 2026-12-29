@@ -84,7 +84,11 @@ BURNT_FISH = {"Anchovies": 323, "Sardine": 369, "Herring": 357, "Mackerel": 357,
 RANGE_ONLY = re.compile(r"pie|pizza|cake|bread|potato", re.I)
 # Alternative heat outputs we don't model (poison karambwan needs the quest's "thin" cook).
 NOT_COOKED = {"Poison karambwan"}
-KEEPS_CONTAINER = {"Unfermented wine", "Incomplete stew#Meat", "Incomplete stew#Potato"}
+# Nettle-water keeps its bowl (Wiki "Nettle-water": nettles + bowl of water, no bowl back).
+KEEPS_CONTAINER = {"Unfermented wine", "Incomplete stew#Meat", "Incomplete stew#Potato", "Nettle-water"}
+# Burnt items the bucket doesn't name: nettle tea burns to an empty bowl (Wiki "Nettle tea"; main's
+# cooking.tsv and Cooking.kt agree).
+BURNT_AS = {"Nettle tea": "Bowl"}
 # Heat recipes that hand a container back (baked or burnt).
 HEAT_RETURNS = {"Cake": "Cake tin"}
 # 3+ ingredient recipes: product -> base item the others are used on.
@@ -185,7 +189,9 @@ for raw, rs in sorted(by_raw.items()):
     hos = next((v for k, v in ch.items() if "hosidius" in k and "5%" in k), None)
     raw_o, cooked_o = obj_name(raw), obj_name(names[0])
     burnt_o = None
-    if names[0] in BURNT_FISH:
+    if names[0] in BURNT_AS:
+        burnt_o = obj_name(BURNT_AS[names[0]])
+    elif names[0] in BURNT_FISH:
         burnt_o = obj_sym.get(BURNT_FISH[names[0]])
     elif burnt:
         burnt_o = obj_name(burnt[0]["output"]["name"])
@@ -299,6 +305,36 @@ for row in rows:
     else:
         kept.append(row)
 rows = kept
+
+# Rows the bucket can't give (skipped or junk-filtered above), appended after the filter so a
+# regeneration keeps them (rsmod-backlog#458: they were hand-added to cooking.tsv and a regeneration
+# deleted them). Same columns as the generated rows.
+MANUAL_KEEP = [
+    # Wiki "Cooked chompy": a skewered chompy on a fire or range, 30 Cooking, 100 xp, ruined on a
+    # failure; the spit comes back (the spit_ symbol is junk-filtered above).
+    ["heat", "spit_skewered_chompy", "cooked_chompy", "ruined_chompy", 30, 100.0, 1, 200, 255,
+     "-", "-", "-", "-", "-", "-", "spit_iron"],
+    ["combine", "spit_iron", "raw_chompy", "spit_skewered_chompy", 1, 0.0, "-", "-"],
+    # Tai Bwo Wannai's spider on a stick / shaft ("spider" is skipped above): 16 Cooking, 80 xp.
+    ["heat", "tbw_spider_on_stick_raw", "tbw_spider_on_stick_cooked", "tbw_spider_on_stick_burnt", 16, 80.0, 1,
+     91, 438, "-", "-", "-", "-", "-", "-", "-"],
+    ["heat", "tbw_spider_on_shaft_raw", "tbw_spider_on_shaft_cooked", "tbw_spider_on_shaft_burnt", 16, 80.0, 1,
+     91, 438, "-", "-", "-", "-", "-", "-", "-"],
+    ["combine", "tbw_skewer_stick", "village_spider_carcass", "tbw_spider_on_stick_raw", 1, 0.0, "-", "-"],
+    ["combine", "arrow_shaft", "village_spider_carcass", "tbw_spider_on_shaft_raw", 1, 0.0, "-", "-"],
+    # Wiki "Wrapped oomlie": raw oomlie + palm leaf, 50 Cooking, 10 xp. Wiki "Cooked oomlie wrap":
+    # 50 Cooking, 30 xp, never burns. A raw oomlie on heat always burns (Cooking.kt).
+    ["combine", "raw_oomlie", "palm_leaf", "wrapped_oomlie", 50, 10.0, "-", "-"],
+    ["heat", "wrapped_oomlie", "cooked_oomlie", "-", 50, 30.0, 1, 255, 255, "-", "-", "-", "-", "-", "-", "-"],
+    # Mud pie ("mud pie" is skipped above). Wiki "Part mud pie (compost)", "Part mud pie (water)",
+    # "Raw mud pie": 29 Cooking, 0 xp each, the bucket back. Wiki "Mud pie": range only, 29 Cooking,
+    # 128 xp, burnt pie; chart Range 58/372, Hosidius +5% 70/384.
+    ["combine", "bucket_compost", "pie_shell", "unfinished_mud_pie_1", 29, 0.0, "bucket_empty", "-"],
+    ["combine", "bucket_water", "unfinished_mud_pie_1", "unfinished_mud_pie_2", 29, 0.0, "bucket_empty", "-"],
+    ["combine", "clay", "unfinished_mud_pie_2", "uncooked_mud_pie", 29, 0.0, "-", "-"],
+    ["heat", "uncooked_mud_pie", "mud_pie", "burnt_pie", 29, 128.0, 0, 58, 372, "-", "-", "-", "-", 70, 384, "-"],
+]
+rows.extend("\t".join(map(str, r)) for r in MANUAL_KEEP)
 
 json.dump(cache, open(cache_path, "w", encoding="utf-8"))
 with open(out_path, "w", encoding="utf-8", newline="\n") as w:
