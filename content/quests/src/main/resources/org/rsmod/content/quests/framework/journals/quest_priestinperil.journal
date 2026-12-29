@@ -97,7 +97,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<col=000080>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to <col=800000>Drezel</col>.</col>
+line	<col=000080>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to <col=800000>Drezel</col>.</col>
 step	10	5	Quick guide step 10
 line	<str>Speak to King Roald.</str>
 line	
@@ -115,7 +115,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<col=000080>Kill the hooded level 30 <col=800000>Monk of Zamorak</col> to obtain a <col=800000>golden key</col>.</col>
 step	11	5	Quick guide step 11
@@ -135,7 +135,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
@@ -157,7 +157,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
@@ -181,7 +181,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
@@ -207,7 +207,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
@@ -235,7 +235,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
@@ -265,7 +265,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
@@ -297,7 +297,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
@@ -331,7 +331,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
@@ -367,7 +367,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
@@ -405,7 +405,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
@@ -445,7 +445,7 @@ line	<str>Go back and speak to King Roald.</str>
 line	
 line	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 line	
-line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+line	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 line	
 line	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 line	
@@ -486,7 +486,7 @@ done	<str>Go back and speak to King Roald.</str>
 done	
 done	<str>Take 25 unnoted pure or rune essence, a bucket, a weapon and 1 free inventory slot.</str>
 done	
-done	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the uk=2. Talk to Drezel.</str>
+done	<str>Enter the temple again and proceed up the stairs, then the ladder until you reach the 2nd floor. Talk to Drezel.</str>
 done	
 done	<str>Kill the hooded level 30 Monk of Zamorak to obtain a golden key.</str>
 done	

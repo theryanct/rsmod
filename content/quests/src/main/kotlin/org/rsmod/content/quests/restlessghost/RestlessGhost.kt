@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.front
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -20,6 +21,9 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestDialogueHooks
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -157,13 +161,31 @@ constructor(
         val section =
             when {
                 state < HAS_AMULET || !wearing -> "Without wearing the Amulet of Ghostspeak"
-                state == HAS_AMULET -> "While wearing the Amulet of Ghostspeak"
+                state == HAS_AMULET -> AMULET_TALK
                 state == SPOKE_TO_GHOST ->
                     "Talking to the Restless ghost again with the amulet of ghostspeak"
                 state == HAS_SKULL -> "Talking to the Restless ghost (2)"
-                else -> "While wearing the Amulet of Ghostspeak"
+                else -> AMULET_TALK
             }
-        runQuestSection(npc, dialogue, section)
+        // "Yes, ok. Do you know WHY you're a ghost?" goes on as "Yep, now tell me what the problem is."
+        // (#1643): the task, the warlock and the skull, from "I've been told a certain task...".
+        val story = {
+            dialogue.branch(AMULET_TALK, "Yep, now tell me what the problem is.").dropWhile {
+                !(it is Node.Line && it.text.startsWith("I've been told a certain task"))
+            }
+        }
+        // "Wow, this amulet works!" offers "Yes, ok. Do you know why you're a ghost?" as a bare `above`
+        // (the Wiki's "same as the earlier option"), but the earlier option says WHY, so the runner found no
+        // match and ended the chat. Its pick now plays that WHY answer (without its `above`), then the story.
+        val whyLower =
+            object : QuestDialogueHooks {
+                override suspend fun Dialogue.onOption(label: String) {
+                    if (label != WHY_LOWER) return
+                    val why = dialogue.branch(AMULET_TALK, WHY).filterNot { it is Node.Action }
+                    QuestDialogueRunner(SimpleQuestHooks()).run(this, why + story())
+                }
+            }
+        runQuestSection(npc, dialogue, section, LoopJumpHooks(whyLower, mapOf(WHY to story)))
         if (state == HAS_AMULET && wearing) {
             player.setQuestState(RESTLESS_GHOST, SPOKE_TO_GHOST)
         }
@@ -248,6 +270,9 @@ constructor(
         const val HAS_SKULL = 4
         const val COMPLETE = 5
         private const val COFFIN_OPEN_TICKS = 300
+        private const val AMULET_TALK = "While wearing the Amulet of Ghostspeak"
+        private const val WHY = "Yes, ok. Do you know WHY you're a ghost?"
+        private const val WHY_LOWER = "Yes, ok. Do you know why you're a ghost?"
 
         val RESTLESS_GHOST =
             QuestDef(
@@ -298,4 +323,42 @@ internal object RestlessGhostVarps : VarpReferences() {
 
 internal object RestlessGhostVarBits : VarBitReferences() {
     val altar = find("restless_ghost_altar_var")
+}
+
+/**
+ * rsmod-backlog#1643: an option whose own lines end in `above`/`below` means "go on as the branch in
+ * [jumps]"; the runner would only show the menu again. This runs that branch instead (on these
+ * hooks), then ends the chat, so the option lands where the working path lands.
+ */
+private class LoopJumpHooks(
+    private val base: QuestDialogueHooks,
+    private val jumps: Map<String, () -> List<Node>>,
+) : QuestDialogueHooks by base {
+    private var picked: String? = null
+    private var jumped = false
+
+    override suspend fun Dialogue.onOption(label: String) {
+        picked = label
+        with(base) { onOption(label) }
+    }
+
+    override suspend fun Dialogue.onAction(tag: String) {
+        val flow = tag.equals("above", ignoreCase = true) || tag.equals("below", ignoreCase = true)
+        val jump = if (flow) picked?.let { jumps[it] } else null
+        if (jump == null) {
+            with(base) { onAction(tag) }
+            return
+        }
+        picked = null
+        QuestDialogueRunner(this@LoopJumpHooks).run(this, jump())
+        jumped = true
+    }
+
+    override fun takesOver(tag: String): Boolean {
+        if (jumped) {
+            jumped = false
+            return true
+        }
+        return base.takesOver(tag)
+    }
 }
