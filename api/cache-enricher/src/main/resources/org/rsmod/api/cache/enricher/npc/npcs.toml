@@ -47265,10 +47265,20 @@ examine = 'Who is that?'
 [[config]]
 npc = 'whisperer'
 examine = 'Dare you face the shadows?'
+# Hers: npc_whisperer_01_attack_melee_01, npc_whisperer_01_idle_01 (the cache has no block seq for her),
+# npc_whisperer_01_death_01.
+attack_anim = 10234
+defend_anim = 10230
+death_anim = 10260
 
 [[config]]
 npc = 'whisperer_melee'
 examine = 'Dare you face the shadows?'
+# Hers: npc_whisperer_01_attack_melee_01, npc_whisperer_01_idle_01 (the cache has no block seq for her),
+# npc_whisperer_01_death_01.
+attack_anim = 10234
+defend_anim = 10230
+death_anim = 10260
 
 [[config]]
 npc = 'whisperer_quest'
@@ -47297,6 +47307,10 @@ examine = 'Where did this soul come from?'
 [[config]]
 npc = 'whisperer_soul_vulnerable'
 examine = 'Where did this soul come from?'
+# Its own skeleton's: ghost_update_tendrill_attack, _defend, _death.
+attack_anim = 5540
+defend_anim = 5541
+death_anim = 5542
 
 [[config]]
 npc = 'whisperer_cutscene'

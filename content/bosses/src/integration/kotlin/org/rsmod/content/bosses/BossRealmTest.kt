@@ -15,10 +15,6 @@ class BossRealmTest {
         check(BossRealm.inArena(spec, CoordGrid(3205, 3205, 0))) { "his own area not his arena" }
         check(!BossRealm.inArena(spec, CoordGrid(3205 - 256, 3205, 0))) { "a tile 256 west counts without a realm" }
         check(!BossRealm.inTwinOfSpec(spec, CoordGrid(3205 - 256, 3205, 0))) { "a twin without a realm" }
-        // Every real spec still loads, and none has a realm yet (this change adds none).
-        for (real in BossSpecLoader.loadAll()) {
-            check(real.arena.realm.isEmpty() && real.arena.sanity.isEmpty()) { "${real.key} has realm keys" }
-        }
     }
 
     @Test

@@ -14,11 +14,13 @@ import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.registry.player.PlayerRegistry
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
@@ -54,6 +56,7 @@ public class BossRealmScript
 @Inject
 constructor(
     private val players: PlayerList,
+    private val registry: PlayerRegistry,
     private val objTypes: ObjTypeList,
     private val varBitTypes: VarBitTypeList,
     private val interfaceTypes: InterfaceTypeList,
@@ -66,6 +69,15 @@ constructor(
         BossRealm.install(realms)
         BossSanity.install(sanities, ::varbitSet)
         for (realm in realms) bindItem(realm)
+        // Nobody starts in a twin: a login there (after a logout or a restart that left them in it) is the same tile in
+        // the real arena (the twin counts as the arena, so the arena's own login check holds either way).
+        if (realms.isNotEmpty()) {
+            onPlayerLogin {
+                for (realm in realms) {
+                    if (BossRealm.inTwin(realm, player.coords)) player.coords = player.coords.translate(-realm.dx, -realm.dz)
+                }
+            }
+        }
         if (sanities.isNotEmpty()) {
             onEvent<GameLifecycle.StartCycle> { for (s in sanities) tick(s) }
             onPlayerLogout { for (s in sanities) leave(s, player, closeOverlay = false) }
@@ -108,15 +120,17 @@ constructor(
             mes("Nothing happens.")
             return
         }
-        if (realm.allowed != null && player.vars[realm.allowed] <= 0) {
+        val inTwin = BossRealm.inTwin(realm, here)
+        // Going in needs `allowed_varbit`; coming back out never does, so nobody is kept in the twin by it.
+        if (!inTwin && realm.allowed != null && player.vars[realm.allowed] <= 0) {
             mes("Nothing happens.")
             return
         }
+        // A lock (a special's) holds both ways, for its ticks only: it always runs out.
         if (BossRealm.locked(player)) {
             mes(LOCKED_LINE)
             return
         }
-        val inTwin = BossRealm.inTwin(realm, here)
         val dest = if (inTwin) here.translate(-realm.dx, -realm.dz) else here.translate(realm.dx, realm.dz)
         if (!inTwin) realm.visited?.let { VarPlayerIntMapSetter.set(player, it, 1) }
         telejump(dest)
@@ -146,7 +160,13 @@ constructor(
             if (!player.isSlotAssigned) continue
             val state = s.inside[player]
             if (!s.spec.contains(player.coords)) {
-                if (state != null) leave(s, player, closeOverlay = true)
+                if (state != null) {
+                    // Walked out of the twin (its way out is as open as the real one's): the same tile on the real map,
+                    // so nobody is left in the rest of the other realm, where the item no longer works.
+                    val realm = BossRealm.of(s.spec.key)
+                    if (state.inTwin && realm != null) registry.relocate(player, player.coords.translate(-realm.dx, -realm.dz))
+                    leave(s, player, closeOverlay = true)
+                }
                 continue
             }
             val now = player.currentMapClock
@@ -156,6 +176,7 @@ constructor(
                 s.overlay?.let { player.ifOpenOverlay(it, components.toplevel_target_overlay_hud, bus) }
                 continue
             }
+            state.inTwin = BossRealm.inTwinOfSpec(s.spec, player.coords)
             if (now >= state.next) {
                 state.next = now + s.everyTicks
                 if (BossRealm.inTwinOfSpec(s.spec, player.coords)) {
@@ -286,7 +307,7 @@ public object BossSanity {
         internal val inside: MutableMap<Player, State> = IdentityHashMap()
     }
 
-    internal class State(var next: Int, var zeroSince: Int? = null)
+    internal class State(var next: Int, var zeroSince: Int? = null, var inTwin: Boolean = false)
 
     @Volatile private var sanities: List<Sanity> = emptyList()
     private var set: (Player, VarBitType, Int) -> Unit = { _, _, _ -> }

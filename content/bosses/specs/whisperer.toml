@@ -1,0 +1,103 @@
+# The Whisperer (the Lassar Undercity's sunken cathedral), post-quest. Format: SCHEMA.md. [wiki]/[cache] keys are
+# importer-owned.
+# Wiki "The Whisperer" + "The Whisperer/Strategies" (numbers in the fight's script, whisperer/Whisperer.kt):
+# - "The player must bring the blackstone fragment to initiate the fight ... without it, the player will refuse to
+#   fight her." She spawns as the Odd Figure; "disturbing her will cause her to fully emerge and attack", the player
+#   knocked back.
+# - Sanity, 0-100%: outside the Shadow Realm "restore 1% sanity every 4 ticks; inside, the player will lose 3% sanity
+#   along with 3 prayer points"; at 0 the player "will go insane and die in a few seconds if they do not leave" (the
+#   fight's own 10 ticks: "will quickly die within 10 ticks").
+# - Volleys of three projectiles, ranged or magic, every 10 ticks (infobox attack speed), then four tentacles; her
+#   melee beside the player, two heavy hits, through prayer, always hitting, the second the same as the first.
+# - At 0 hitpoints she "will heal 140 hitpoints, restore any drained stats, and pull the player into the Shadow
+#   Realm", attacking every 2 ticks.
+# Not built yet (rsmod-backlog#402 step c): the three specials (Corrupted Seeds, Screech, Soul Siphon) and their bind.
+# Not built: Awakened (#1467); the quest form; the perfect kill's loot.
+# Ours (one Whisperer on the static map, no instances): when her target crosses realms she crosses too; a player in
+# the other realm can't hit her until she comes back.
+key = "whisperer"
+index = 59
+display = "The Whisperer"
+kc_key = "the whisperer"
+wiki_page = "The_Whisperer"
+hooks = ["whisperer_hits"]
+
+[npc]
+main = "whisperer"
+variants = ["whisperer_melee"]
+size = 3
+respawn_ticks = 30
+aggressive = true
+# Her enrage (at 0 she heals instead of dying, once) and her melee form: whisperer/Whisperer.kt.
+hit_hook = "whisperer_hits"
+
+[stats.normal]
+hitpoints = 900
+attack = 280
+strength = 280
+defence = 250
+magic = 180
+ranged = 180
+attack_bonus = 140
+strength_bonus = 30
+magic_bonus = 190
+ranged_bonus = 160
+def_stab = 180
+def_slash = 300
+def_crush = 220
+def_magic = 10
+def_light = 300
+def_standard = 300
+def_heavy = 300
+# Wiki: poison resistance 100, venom resistance 100.
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[arena]
+# The sunken cathedral's floor (CI 52432344696, WhispererMapProbeTest: 659 walkable tiles south of z 6384, x 2643-2669,
+# z 6353-6383, reached from the lobby 2656,6390; the line z 6384 open at x 2652-2660). Walk-in, as Scorpia's cave. The
+# Odd Figure stands at 2656,6369 (the Wiki's pin; npcs_members_infobox.toml's world spawn).
+area = [[2643, 6353], [2669, 6383], 0]
+spawn = [2656, 6369, 0]
+spawn_mode = "world"
+# The lobby north of the line, by the scoreboard (outside the area, either realm).
+safe_logout = [2656, 6390, 0]
+reset = ["on_leave", "on_death", "on_logout"]
+cannon = false
+# DT2 stand-in (rsmod-backlog#1466; Desert Treasure II removes it): the cache shows the sinkhole's rope only as DT2 goes
+# on (the entry rock, a multiloc on varbit dt2_lassar, never written here), so its Climb-rope child is placed for
+# everyone; the climb is loc_transports_hand.tsv's row. The rope back up (dt2_lassar_exit) needs nothing.
+stand_ins = [
+  { from = "dt2_lassar_entry_rock", into = "dt2_lassar_entry_rock_rope", at = [2922, 5827, 0] },
+]
+
+# The Shadow Realm: the same cathedral 256 tiles west (the probe: 660 tiles at x 2387-2413, the same line open at
+# 2396-2404). The blackstone fragment's Activate crosses; the Wiki gives the sanity numbers (Strategies: "restore 1%
+# sanity every 4 ticks; inside ... lose 3% sanity along with 3 prayer points"; at 0, death "within 10 ticks").
+[arena.realm]
+offset = [-256, 0]
+item = "blackstone_fragment_active"
+op = "Activate"
+allowed_varbit = "whisperer_allowed_to_switch_realms"
+visited_varbit = "whisperer_shadow_realm_visited"
+
+[arena.sanity]
+varbit = "sanity"
+interface = "sanity"
+every_ticks = 4
+restore = 1
+drain = 3
+prayer_drain = 3
+insane_ticks = 10
+
+[tips]
+lines = [
+  "Bring the blackstone fragment. Pray against her volleys; from the first special on they mix ranged and magic.",
+  "Never stand beside her: her melee hits twice through prayer. Dodge her tentacles with a knight's move.",
+  "Use the fragment only when a special needs it: the Shadow Realm drains sanity and prayer.",
+]

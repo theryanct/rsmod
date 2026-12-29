@@ -768,6 +768,20 @@ public object Bosses {
                         "When the wave rises, run into its gap at once; step off the tile his earth rock flies at.",
                     ),
             ),
+            BossDef(
+                index = 59,
+                display = "The Whisperer",
+                kcName = "the whisperer",
+                npcs = listOf("whisperer", "whisperer_melee"),
+                // Wiki Strategies: her volleys start "only Magic (M) or Ranged (R)"; magic is the first protected here.
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Bring the blackstone fragment. Pray against her volleys; from the first special on they mix ranged and magic.",
+                        "Never stand beside her: her melee hits twice through prayer. Dodge her tentacles with a knight's move.",
+                        "Use the fragment only when a special needs it: the Shadow Realm drains sanity and prayer.",
+                    ),
+            ),
         )
 }
 
