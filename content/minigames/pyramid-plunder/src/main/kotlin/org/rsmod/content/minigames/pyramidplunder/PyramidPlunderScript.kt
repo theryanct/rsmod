@@ -422,10 +422,14 @@ constructor(
     private suspend fun ProtectedAccess.openSarcophagus() {
         val run = runs[player] ?: return
         val r = run.room - 1
-        repeat(SARCOPHAGUS_TRIES) {
+        // Wiki "Sarcophagus (Pyramid Plunder)": "low = 80 - roomThievingLevel; high = 270 - roomThievingLevel"
+        // (21 in room 1 up to 91 in room 8), and "you will automatically keep attempting to open it until
+        // successful" (walking off stops it).
+        val roomLevel = MIN_THIEVING + r * 10
+        while (true) {
             anim(PpSeqs.push)
             delay(3)
-            if (statRandom(stats.strength, 80 - (r + 1), 270 - (r + 1), 0)) {
+            if (statRandom(stats.strength, 80 - roomLevel, 270 - roomLevel, 0)) {
                 setVarbit(PpVarbits.sarcophagus_state, 1)
                 xp(stats.strength, SARCOPHAGUS_XP[r].toDouble())
                 // Desert Easy: "Open the Sarcophagus in the first room of Pyramid Plunder."
@@ -437,7 +441,6 @@ constructor(
                 return
             }
         }
-        mes("You fail to move the lid. Try again.")
     }
 
     private fun ProtectedAccess.searchSarcophagus() {
@@ -534,7 +537,6 @@ constructor(
         const val ENTRANCE_MINUTES = 25
         const val PYRAMID_DOOR_XP = 20.0
         const val TRAP_XP = 10.0
-        const val SARCOPHAGUS_TRIES = 4
         const val HOSTILE_TICKS = 300
         const val GROUND_TICKS = 200
 
