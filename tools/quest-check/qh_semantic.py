@@ -2556,9 +2556,19 @@ def main():
                     help='re-read the cache map: instances of loc types QH targets placed > once; rewrite qh_loc_sites.tsv')
     ap.add_argument('--quests', default=None, help='quest source root (default: this repo); e.g. a scratch copy of old revisions')
     a = ap.parse_args()
+    # QUESTS, SPECS and JOURNALS are repo-relative: run from the repo root wherever this was started (#1273),
+    # with the caller's own path arguments resolved first.
+    for k in ('qh', 'trace', 'out', 'cache', 'symbols', 'quests'):
+        v = getattr(a, k)
+        if v:
+            setattr(a, k, os.path.abspath(os.path.expanduser(v)))
+    os.chdir(ROOT)
     global QUESTS
     if a.quests:
         QUESTS = a.quests
+    if not os.path.isdir(QUESTS) or not any(
+            os.path.isdir(os.path.join(QUESTS, d)) and d != 'framework' for d in os.listdir(QUESTS)):
+        sys.exit(f'qh_semantic: no quest folder under {QUESTS}: refusing to run (or regenerate) on nothing')
     t0 = time.time()
     if a.regen:
         regen(a.qh)
