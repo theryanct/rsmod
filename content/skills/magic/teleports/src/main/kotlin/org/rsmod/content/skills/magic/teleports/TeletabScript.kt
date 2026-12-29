@@ -4,8 +4,6 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
-import org.rsmod.api.player.features.Feature
-import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeldLabel
@@ -120,11 +118,10 @@ public object TeletabQuestGate {
      * Twilight's Promise.") and the eight Ancient tablets ("...providing that they have completed
      * Desert Treasure I").
      *
-     * Refused before the tablet is used up, behind [Feature.QuestGates]. Trollheim's tablet has no
-     * use gate (its creation is gated in PohRedirect).
+     * Refused before the tablet is used up, whatever the QuestGates switch says (as on main: always
+     * lock, no early access). Trollheim's tablet has no use gate (its creation is gated in PohRedirect).
      */
     public fun ProtectedAccess.tabletQuestLocked(tablet: ObjType): Boolean {
-        if (!player.isFeatureOn(Feature.QuestGates)) return false
         val quest =
             when (tablet.id) {
                 TeletabObjs.ardougne.id ->

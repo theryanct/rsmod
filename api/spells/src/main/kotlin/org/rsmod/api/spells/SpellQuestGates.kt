@@ -1,8 +1,6 @@
 package org.rsmod.api.spells
 
 import org.rsmod.api.config.refs.objs
-import org.rsmod.api.player.features.Feature
-import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.Player
@@ -12,8 +10,8 @@ import org.rsmod.game.entity.Player
  * access), keyed by the spell's obj. Casting the spell (magic utility's TeleportQuestGate), breaking
  * its Arceuus tablet and adding it to or teleporting with the house portal nexus all ask this table
  * (rsmod-backlog#1035). Wiki "Portal nexus": "Directing a portal requires the same Magic level and
- * quest requirements (if any) as casting the teleport spell." Behind [Feature.QuestGates], as the
- * equip and transport gates are.
+ * quest requirements (if any) as casting the teleport spell." Always on, not behind the QuestGates
+ * switch.
  *
  * Not here: Harmony Island Teleport (The Great Brain Robbery isn't built; held for Ryan), Teleport
  * to Boat (no such spell is cast here).
@@ -24,9 +22,12 @@ public object SpellQuestGates {
     /** The gate for [spellObj], whether or not the player has done it; null for an ungated spell. */
     public fun gate(spellObj: Int): Gate? = gates[spellObj]
 
-    /** The quest [player] still needs for [spellObj], or null (also while quest gates are off). */
+    /**
+     * The quest [player] still needs for [spellObj], or null. Not behind the QuestGates switch: a
+     * spell a quest unlocks stays locked whatever that switch says, as the spell gate always was
+     * (Ryan's rule: always lock, no early access).
+     */
     public fun missingQuest(player: Player, spellObj: Int): String? {
-        if (!player.isFeatureOn(Feature.QuestGates)) return null
         val gate = gates[spellObj] ?: return null
         return if (gate.progress(player) >= gate.complete) null else gate.quest
     }
