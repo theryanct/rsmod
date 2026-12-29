@@ -184,6 +184,8 @@ class Dir:
     """One quest dir's code: its QuestDefs, and for each the numbers it writes, or the places that can't be read."""
 
     def __init__(self, path):
+        # path = <root>/<QUESTS>/<dir>; a spec quest's numbers are in <root>/<SPECS> (#1429)
+        self.specs = os.path.join(os.path.dirname(os.path.abspath(path))[:-len(qs.QUESTS)], SPECS)
         self.raw = read_dir(path)
         self.srcs = {f: re.sub(r'"(?:\\.|[^"\\\n])*"', '""', s) for f, s in self.raw.items()}
         self.consts = Consts(self.raw)
@@ -241,6 +243,16 @@ class Dir:
                             odd.append(w[0])
                         else:
                             writes.setdefault(w[1], set()).add(w[0])
+                elif call == "bind(" and re.search(r"\bwith\s*\(\s*spec\s*\)\s*\{\s*$", s[:at - 4]):
+                    # a spec quest (#1429): `with(spec) { bind(QUEST, SPEC, ..) }` writes the spec's set_state numbers
+                    args = qs.split_args(s[at + 1:qs.match_close(s, at)])
+                    name = self.consts.value(args[1].strip(), f) if len(args) > 1 else None
+                    path = os.path.join(self.specs, f"{name}.toml") if isinstance(name, str) else ""
+                    if args[0].strip().split(".")[-1] == const and os.path.isfile(path):
+                        for v in toml_sets(path):
+                            writes.setdefault(v, set()).add(f"{f}: spec {name}.toml set_state:{v}")
+                    else:
+                        odd.append(f"{f}: {const} in a bind(..) whose spec file it can't find")
                 elif not (call[-1:] == "(" and self.reading(call[:-1], s, at, m.start())):
                     odd.append(f"{f}: {const} in `{' '.join(s[max(at - 20, 0):m.end() + 20].split())}`")
             for sym in syms:
@@ -491,8 +503,11 @@ def spec_sets(root, reason):
     """The numbers the spec named in a `spec FILE.toml: ..` reason sets with `set_state:N`; none without such a file."""
     name = re.match(r"spec ([\w-]+\.toml):", reason)
     path = os.path.join(root, SPECS, name.group(1)) if name else ""
-    if not os.path.isfile(path):
-        return set()
+    return toml_sets(path) if os.path.isfile(path) else set()
+
+
+def toml_sets(path):
+    """The numbers a spec file sets with `set_state:N` actions, anywhere in it."""
     with open(path, "rb") as f:
         left, found = [tomllib.load(f)], set()
     while left:
@@ -620,7 +635,7 @@ def main(argv=None):
     dirs = sorted(d for d in os.listdir(quests) if os.path.isdir(os.path.join(quests, d)) and d != "framework")
     with tempfile.TemporaryDirectory() as tmp:
         tar = os.path.join(tmp, "base.tar")
-        git(root, "archive", "-o", tar, base, qs.QUESTS)
+        git(root, "archive", "-o", tar, base, qs.QUESTS, SPECS)  # the specs too: a spec quest's numbers are there
         with tarfile.open(tar) as t:
             t.extractall(os.path.join(tmp, "base"), filter="data")
         n, bad, unreadable = check(root, os.path.join(tmp, "base"), dirs)

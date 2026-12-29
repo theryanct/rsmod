@@ -229,6 +229,8 @@ CASES = {
 ODD = with_write("state + 3")
 SPEC = '[[talk]]\nthen = ["take:coins", "set_state:25"]  # "set_state:99"\nsection = "set_state:98 is text"\n'
 SPEC_ROW = "demo\t25\tspec demo.toml: the talk sets it\n"
+BIND = edit(MAIN, ("    companion object {\n", "    init {\n        with(spec) { bind(DEMO, SPEC, Demo::class.java, hooks()) }\n"
+                   "    }\n\n    companion object {\n        const val SPEC = \"demo\"\n"))
 CASES |= {
     "spec row, the spec sets it": (3, 2, [], dict(main=ODD, allow=SPEC_ROW, spec=SPEC)),
     "spec row, the spec sets it, untouched": (0, 0, [], dict(base=ODD, main=ODD, test=None, allow=SPEC_ROW, spec=SPEC)),
@@ -245,6 +247,9 @@ CASES |= {
         0, 0, ["can read the quest now"], dict(base=MAIN, main=MAIN, test=None, allow=SPEC_ROW, spec=SPEC)),
     "spec row left behind when the quest became readable": (
         0, 0, ["can read the quest now", "25 isn't needed", "no test pins any"], dict(base=ODD, main=MAIN, test=None, allow=SPEC_ROW, spec=SPEC)),
+    # #1429: a spec quest's `with(spec) { bind(QUEST, SPEC, ..) }` writes its spec's set_state numbers, so it is readable
+    "spec quest: bind writes the spec's numbers": (3, 2, ["writes 25"], dict(main=BIND, spec=SPEC)),
+    "spec quest: bind of a spec that isn't there": (3, 2, ["missing [25]"], dict(main=BIND)),
     "spec row of a quest that is gone": (
         0, 0, ["no such quest"], dict(base=MAIN, main=MAIN, test=None, allow=edit(SPEC_ROW, ("demo\t", "gone\t")), spec=SPEC)),
 }
