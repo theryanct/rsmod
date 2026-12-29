@@ -142,6 +142,72 @@ class NpcQueueListTest {
         assertThrows<IllegalStateException> { iterator.remove() }
     }
 
+    /*
+     * rsmod-backlog#1225: as NpcQueueProcessor does, the entry is taken out (iterator.remove) and then
+     * its handler runs; a handler that clears a queue (Npc.clearQueue -> removeAll) mid-iteration.
+     */
+
+    @Test
+    fun `an entry a handler clears is not returned and size stays right`() {
+        val list =
+            NpcQueueList().apply {
+                add(100)
+                add(200)
+                add(300)
+            }
+        val iterator = checkNotNull(list.iterator())
+        assertEquals(100, iterator.next().id)
+        iterator.remove()
+        // The 100 handler clears queue 200, the iterator's next entry.
+        assertEquals(1, list.removeAll(QueueType(200, "TestQueue")))
+        assertEquals(1, list.size)
+        assertTrue(iterator.hasNext())
+        assertEquals(300, iterator.next().id)
+        iterator.remove()
+        assertFalse(iterator.hasNext())
+        assertEquals(0, list.size)
+        assertTrue(list.isEmpty)
+        assertNull(list.iterator())
+    }
+
+    @Test
+    fun `clearing the last entries ends the iteration`() {
+        val list =
+            NpcQueueList().apply {
+                add(100)
+                add(200)
+                add(200)
+            }
+        val iterator = checkNotNull(list.iterator())
+        assertEquals(100, iterator.next().id)
+        iterator.remove()
+        assertEquals(2, list.removeAll(QueueType(200, "TestQueue")))
+        assertFalse(iterator.hasNext())
+        assertEquals(0, list.size)
+        // The list still takes new entries normally.
+        list.add(400)
+        assertEquals(1, list.size)
+        assertEquals(400, checkNotNull(list.iterator()).next().id)
+    }
+
+    @Test
+    fun `a handler clearing its own queue counts the entry once`() {
+        val list =
+            NpcQueueList().apply {
+                add(100)
+                add(200)
+            }
+        val iterator = checkNotNull(list.iterator())
+        assertEquals(100, iterator.next().id)
+        // The handler runs before the processor's remove here: it clears its own queue (and itself).
+        assertEquals(1, list.removeAll(QueueType(100, "TestQueue")))
+        iterator.remove()
+        assertEquals(1, list.size)
+        assertEquals(200, iterator.next().id)
+        iterator.remove()
+        assertEquals(0, list.size)
+    }
+
     private fun NpcQueueList.add(id: Int = 0) {
         val type = QueueType(id, "TestQueue")
         add(type, remainingCycles = 1)

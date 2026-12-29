@@ -73,6 +73,10 @@ constructor(
     private val lastSteps by lazy {
         AgilityData.obstacles.groupBy { it.course }.mapValues { (_, list) -> list.maxOf { it.step } }
     }
+    /** A course's requirement: its lowest obstacle level (the Wiki's course table: Draynor 1, Ardougne 90). */
+    private val courseLevels by lazy {
+        AgilityData.obstacles.groupBy { it.course }.mapValues { (_, list) -> list.minOf { it.level } }
+    }
 
     override fun ScriptContext.startup() {
         val registered = HashSet<Int>()
@@ -227,8 +231,14 @@ constructor(
             return
         }
         val markSpawn = course.markSpawn
-        // A [bonus]% more marks: the 1/markChance lap roll scaled by 1 + bonus/100.
-        if (markSpawn != null && random.of(course.markChance * 100) < 100 + bonus) {
+        // A [bonus]% more marks: the 1/markChance lap roll scaled by 1 + bonus/100. Wiki "Agility"
+        // (Mod Ash): "If your unboosted level is 20 higher than required for the course, the rate is
+        // reduced to 20% of its normal rate", not gradually. Wiki "Mark of grace": "Due to a coding error,
+        // this rate reduction does not apply to the Canifis Rooftop Course."
+        val nerfed =
+            course.key != "canifis" && player.baseAgilityLvl >= (courseLevels[course.key] ?: 1) + MARK_NERF_LEVELS
+        val scale = if (nerfed) MARK_NERF_DIVISOR else 1
+        if (markSpawn != null && random.of(course.markChance * 100 * scale) < 100 + bonus) {
             objRepo.add(AgilityObjs.mark_of_grace, resolve(markSpawn), MARK_DURATION, player)
             mes("A Mark of Grace appears on the course.")
         }
@@ -289,16 +299,18 @@ constructor(
         // Item and other-skill refusals are silent: neither the Wiki nor the cache gives their
         // lines (Wiki "Mith grapple": "Both items must be equipped"; levels per shortcut page).
         if (!hasItems(shortcut.items) || !hasSkills(shortcut.skills)) return
-        if (player.agilityLvl < shortcut.level) {
-            mes("You need an Agility level of ${shortcut.level} to use this shortcut.") // Authored (not Wiki).
+        val a = resolve(shortcut.sideA)
+        val b = resolve(shortcut.sideB)
+        val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
+        // A row's level is for side A to side B; [LEVEL_BACK] holds a level of its own for the way back.
+        val need = if (end == a) LEVEL_BACK[shortcut.locs.first()] ?: shortcut.level else shortcut.level
+        if (player.agilityLvl < need) {
+            mes("You need an Agility level of $need to use this shortcut.") // Authored (not Wiki).
             return
         }
         val dorgesh = shortcut.locs.any { it in DorgeshState.COURSE_LOCS }
         // Dorgesh-Kaan Agility Course: delicate parts only go by the grapple route.
         if (dorgesh && !agilityLegAllowed()) return
-        val a = resolve(shortcut.sideA)
-        val b = resolve(shortcut.sideB)
-        val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
         if (end == a && shortcut.locs.any { it in ONE_WAY_LOCS }) {
             // Authored (not Wiki); the item-gated rows refuse silently (no source gives a line).
             if (shortcut.items == null) mes("You can't climb back up the rocks from here.")
@@ -309,7 +321,7 @@ constructor(
             fail(failure)
             return
         }
-        move(shortcut.anim, shortcut.ticks, end, climb = false)
+        move(shortcut.anim, shortcut.ticks, end, climb = shortcut.locs.any { it in CLIMB_LOCS })
         if (dorgesh) agilityLegCrossed()
         if (shortcut.xp > 0) {
             statAdvance(stats.agility, shortcut.xp * xpMods.get(player, stats.agility))
@@ -457,6 +469,10 @@ constructor(
         abs(a.x - b.x) + abs(a.z - b.z) + if (a.level != b.level) OTHER_FLOOR else 0
 
     private companion object {
+        /** Levels over the course's requirement from which marks spawn at a fifth of the rate. */
+        const val MARK_NERF_LEVELS = 20
+        const val MARK_NERF_DIVISOR = 5
+
         /** Marks of grace stay on the course for about ten minutes. */
         const val MARK_DURATION = 1000
         const val APE_ATOLL = "apeatoll"
@@ -509,6 +525,20 @@ constructor(
          * 3 tiles off (Lumbridge Swamp stone 3151,3363: banks 3149 and 3154).
          */
         const val STONE_REACH = 3
+
+        /**
+         * Shortcut rows (by first loc) whose way back, side b to side a, needs another level. Wiki
+         * "Pipe (Brimhaven Dungeon)": "34 Agility is required to get from the red dragons to black
+         * demons, but the shortcut has no requirements when going the opposite direction".
+         */
+        val LEVEL_BACK = mapOf("karam_dungeon_pipe" to 1)
+
+        /**
+         * Shortcuts that lead to a different place, not across a gap: the animation plays, then the
+         * player arrives (no slide). Wiki "Pile of rubble (Yanille Agility Dungeon)": the rocks lead to
+         * another cave, 65 tiles away (rsmod-backlog#1144).
+         */
+        val CLIMB_LOCS = setOf("climbingcaverocks1", "climbingcaverocks2")
 
         /**
          * Shortcuts used from side a to side b only. Wiki "Rocks (Wilderness, Trollheim)": the final

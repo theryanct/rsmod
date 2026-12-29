@@ -884,10 +884,8 @@ def case_runtime_spawn_object():
                 f.write('object BRefs {\n    val queen = find("own_queen")\n}\n')
             with open(os.path.join(q, "use.kt"), "w") as f:
                 f.write(f"fun go() = Npc(npcTypes[{used}.queen], HERE)\n")
-                # The KNOWN trolley belongs in every world, or its own row is the error.
-                f.write('object KRefs {\n    val trolley = find("garden_trolley")\n}\nfun t() = Npc(npcTypes[KRefs.trolley], HERE)\n')
             with open(os.path.join(w, "s.toml"), "w") as f:
-                f.write("[[spawn]]\nnpc = 'world_queen'\n\n[[spawn]]\nnpc = 'garden_trolley'\ncoords = '0_46_52_21_54'\n")
+                f.write("[[spawn]]\nnpc = 'world_queen'\n")
             open(os.path.join(d, "tools/wiki-spawns/runtime_spawned_npcs.txt"), "w").close()
             r = subprocess.run([PY, "-I", os.path.join(HERE, "runtime_npc_spawns.py")], cwd=d, capture_output=True, text=True)
             res.append(r.returncode == want)
@@ -895,10 +893,14 @@ def case_runtime_spawn_object():
 
 
 def case_runtime_spawn_known():
-    """(world copies, does the quest still spawn it) -> errors"""
+    """(world copies, does the quest still spawn it) -> errors. KNOWN is empty since the Falador trolley went
+    (rsmod-backlog#1266), so each run uses a copy of the gate with one test row in it."""
     import runtime_npc_spawns as rns
+    assert rns.KNOWN == {}
     row = ("garden_trolley", "0_46_52_21_54")
-    assert list(rns.KNOWN) == [row]
+    src = open(os.path.join(HERE, "runtime_npc_spawns.py"), encoding="utf-8").read()
+    patched = src.replace("KNOWN = {}\n", f"KNOWN = {{{row!r}: 'test row'}}\n", 1)
+    assert patched != src, "runtime_npc_spawns.py: no 'KNOWN = {}' line to patch"
     other = ("garden_trolley", "0_50_50_1_1")
     res = []
     for copies, used, want in (([row], True, 0), ([row, other], True, 1), ([other], True, 1), ([row, row], True, 1), ([], True, 1), ([row], False, 1)):
@@ -913,7 +915,10 @@ def case_runtime_spawn_known():
         with open(os.path.join(w, "s.toml"), "w") as f:
             f.write("".join(f"[[spawn]]\nnpc = '{n}'\ncoords = '{c}'\n\n" for n, c in copies))
         open(os.path.join(d, "tools/wiki-spawns/runtime_spawned_npcs.txt"), "w").close()
-        r = subprocess.run([PY, "-I", os.path.join(HERE, "runtime_npc_spawns.py")], cwd=d, capture_output=True, text=True)
+        gate = os.path.join(d, "runtime_npc_spawns_known.py")
+        with open(gate, "w", encoding="utf-8") as f:
+            f.write(patched)
+        r = subprocess.run([PY, "-I", gate], cwd=d, capture_output=True, text=True)
         res.append(r.returncode == want)
     return all(res), res
 

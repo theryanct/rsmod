@@ -1,8 +1,38 @@
 package org.rsmod.routefinder.collision
 
+import java.util.BitSet
+
 public class CollisionFlagMap(public val flags: Array<IntArray?> = arrayOfNulls(TOTAL_ZONE_COUNT)) {
     public inline val defaultFlag: Int
         inline get() = DEFAULT_COLLISION_FLAG
+
+    /** Zones still shared with the map [shareZonesOf] took them from; null on a map that never did. */
+    private var shared: BitSet? = null
+
+    /**
+     * Uses [source]'s zones in this map without copying them, copy on write: the first write to a
+     * zone (through [set], [add], [remove] or [allocateIfAbsent]) gives this map its own copy of
+     * that zone, so [source] never changes (rsmod-backlog#1101: the test worlds' copy of the
+     * game's map shared the zone arrays, and collision leaked from one test into the rest).
+     */
+    public fun shareZonesOf(source: CollisionFlagMap) {
+        source.flags.copyInto(flags)
+        val bits = shared?.apply { clear() } ?: BitSet(TOTAL_ZONE_COUNT).also { shared = it }
+        for (i in flags.indices) {
+            if (flags[i] != null) bits.set(i)
+        }
+    }
+
+    /** The zone's own array to write into: a shared zone is copied first. */
+    private fun owned(zoneIndex: Int): IntArray? {
+        val tiles = flags[zoneIndex] ?: return null
+        val bits = shared
+        if (bits == null || !bits.get(zoneIndex)) return tiles
+        val copy = tiles.copyOf()
+        flags[zoneIndex] = copy
+        bits.clear(zoneIndex)
+        return copy
+    }
 
     /**
      * Gets the collision bitmask of tile in coordinates ([absoluteX], [absoluteZ], [level]).
@@ -25,7 +55,7 @@ public class CollisionFlagMap(public val flags: Array<IntArray?> = arrayOfNulls(
      */
     public operator fun set(absoluteX: Int, absoluteZ: Int, level: Int, mask: Int) {
         val tiles =
-            flags[zoneIndex(absoluteX, absoluteZ, level)]
+            owned(zoneIndex(absoluteX, absoluteZ, level))
                 ?: allocateIfAbsent(absoluteX, absoluteZ, level)
         tiles[tileIndex(absoluteX, absoluteZ)] = mask
     }
@@ -64,7 +94,7 @@ public class CollisionFlagMap(public val flags: Array<IntArray?> = arrayOfNulls(
      */
     public fun allocateIfAbsent(absoluteX: Int, absoluteZ: Int, level: Int): IntArray {
         val zoneIndex = zoneIndex(absoluteX, absoluteZ, level)
-        val existingFlags = flags[zoneIndex]
+        val existingFlags = owned(zoneIndex)
         if (existingFlags != null) return existingFlags
         val tileFlags = IntArray(ZONE_TILE_COUNT)
         flags[zoneIndex] = tileFlags
@@ -80,7 +110,9 @@ public class CollisionFlagMap(public val flags: Array<IntArray?> = arrayOfNulls(
      * have the same results as calling it with (3200, 3200, [level]).
      */
     public fun deallocateIfPresent(absoluteX: Int, absoluteZ: Int, level: Int) {
-        flags[zoneIndex(absoluteX, absoluteZ, level)] = null
+        val zoneIndex = zoneIndex(absoluteX, absoluteZ, level)
+        flags[zoneIndex] = null
+        shared?.clear(zoneIndex)
     }
 
     public fun isZoneAllocated(absoluteX: Int, absoluteZ: Int, level: Int): Boolean {

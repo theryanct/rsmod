@@ -68,11 +68,12 @@ class FremennikDiaryHardTest {
         expectOnlyBit(21)
     }
 
-    /** Lunar book (a POH altar; Lunar Diplomacy isn't built). Wiki cost: 2 astral, 1 water, 1 law. */
+    /** Lunar book (set directly). Wiki cost: 2 astral, 1 water, 1 law. */
     @Test
     fun GameTestState.`29 teleport to waterbirth island`() = task(MagicUtilityScript::class) {
         setLevel("magic", 72)
         setVarbit("spellbook", 2)
+        setVarbit("lunar_quest_main", 190) // Lunar teleports need Lunar Diplomacy (unlock gates)
         give("astralrune", 2)
         give("waterrune", 1)
         give("lawrune", 1)
@@ -87,6 +88,7 @@ class FremennikDiaryHardTest {
     fun GameTestState.`29 tele group waterbirth counts too`() = task(MagicUtilityScript::class) {
         setLevel("magic", 73)
         setVarbit("spellbook", 2)
+        setVarbit("lunar_quest_main", 190) // Lunar teleports need Lunar Diplomacy (unlock gates)
         give("astralrune", 2)
         give("waterrune", 5)
         give("lawrune", 1)
@@ -145,17 +147,22 @@ class FremennikDiaryHardTest {
         expectOnlyBit(27)
     }
 
+    /**
+     * Wiki "Blast Furnace Foreman": the permission "must be done through dialogue", options 1 "What?", 3 "Can I use
+     * the furnace to smelt ore?", 1 "I have level 60!" (Smithing 60, not boostable).
+     */
     @Test
     fun GameTestState.`30 the blast furnace foreman at 60 smithing`() = task(BlastFurnace::class) {
         setLevel("smithing", 60)
-        talk("blast_furnace_instructor", at = FOREMAN)
+        talk("blast_furnace_instructor", at = FOREMAN, options = FOREMAN_PERMISSION)
         expectOnlyBit(30)
     }
 
+    /** The same answers at 59: "I have level 60!" leads on to the fee, which is turned down. */
     @Test
     fun GameTestState.`the blast furnace foreman below 60 smithing sets nothing`() = task(BlastFurnace::class) {
         setLevel("smithing", 59)
-        talk("blast_furnace_instructor", at = FOREMAN)
+        talk("blast_furnace_instructor", at = FOREMAN, options = FOREMAN_PERMISSION + "Maybe some other time.")
         expectNoBits()
     }
 
@@ -188,6 +195,8 @@ class FremennikDiaryHardTest {
         val JATIZSO_ROCK = CoordGrid(2402, 10189, 0)
         /** blast_furnace_npcs.toml: the foreman at 0_30_77_24_30. */
         val FOREMAN = CoordGrid(30 * 64 + 24, 77 * 64 + 30, 0)
+        /** Wiki "Blast Furnace Foreman" {{Chat option|1What?|3Can I use the furnace to smelt ore?|1I have level 60!}}. */
+        val FOREMAN_PERMISSION = listOf("What?", "Can I use the furnace to smelt ore?", "I have level 60!")
         val THORODIN = CoordGrid(2659, 3627, 0)
         /** Counted slot 14 = diary_counts2 slot 6 = bits 24-27. */
         const val JATIZSO_SHIFT = 24

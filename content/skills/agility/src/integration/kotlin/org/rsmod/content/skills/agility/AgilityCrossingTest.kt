@@ -19,14 +19,13 @@ import org.rsmod.map.CoordGrid
 class AgilityCrossingTest {
     @Test
     fun GameTestState.`draynor tightropes are walked under the crossing bas every tick`() {
-        val map = collision
         runGameTest(Agility::class) {
             // A flat roof: the real map's edge/wall flags around the ropes would decide the approach
             // tile; this test is about the crossing, so clear the area (locs placed below add theirs).
             for (x in 3084..3106) {
                 for (z in 3262..3282) {
-                    map.allocateIfAbsent(x, z, 3)
-                    map[x, z, 3] = 0
+                    worldCollision.allocateIfAbsent(x, z, 3)
+                    worldCollision[x, z, 3] = 0
                 }
             }
             player.stats[stats.agility] = 99

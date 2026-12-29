@@ -179,6 +179,34 @@ class PlayerQueueProcessorTest {
             check(state.runs[5] == 2) { "the long queue ran ${state.runs[5]} time(s) before logout, want 2" }
         }
 
+    /**
+     * rsmod-backlog#1613 through the processor: a handler (generic_queue1) clears the queue whose entry is next in the
+     * same pass (generic_queue2), as a spared death clears its queue. The cleared entry must not run, the entry after it
+     * must, and the list must end empty and still take entries.
+     */
+    @Test
+    fun GameTestState.`a player entry a handler clears before its turn does not run`() =
+        runInjectedGameTest(RequeueState::class, RequeueModule, ClearScript::class) { state ->
+            player.queue(queues.generic_queue1, 1)
+            player.queue(queues.generic_queue2, 1)
+            player.queue(queues.generic_queue3, 1)
+            advance(ticks = 1)
+            check(state.runs[6] == 0) { "the cleared entry ran ${state.runs[6]} time(s)" }
+            check(state.runs[7] == 1) { "the entry after it ran ${state.runs[7]} time(s), want 1" }
+            check(player.queueList.isEmpty && player.queueList.size == 0) { "left: ${player.queueList}" }
+            player.queue(queues.generic_queue3, 1)
+            advance(ticks = 1)
+            check(state.runs[7] == 2) { "a new entry after the clear ran ${state.runs[7] - 1} time(s), want 1" }
+        }
+
+    private class ClearScript @Inject constructor(private val state: RequeueState) : PluginScript() {
+        override fun ScriptContext.startup() {
+            onPlayerQueue(queues.generic_queue1) { clearQueue(queues.generic_queue2) }
+            onPlayerQueue(queues.generic_queue2) { state.runs[6]++ }
+            onPlayerQueue(queues.generic_queue3) { state.runs[7]++ }
+        }
+    }
+
     private class LogoutRequeueScript @Inject constructor(private val state: RequeueState) : PluginScript() {
         override fun ScriptContext.startup() {
             onPlayerQueue(queues.generic_queue8) {
@@ -231,7 +259,7 @@ class PlayerQueueProcessorTest {
     }
 
     private class RequeueState {
-        val runs = IntArray(6)
+        val runs = IntArray(8)
         /** The most runs any one handler had in a single tick. */
         var maxInTick = 0
         private val tick = IntArray(3) { -1 }

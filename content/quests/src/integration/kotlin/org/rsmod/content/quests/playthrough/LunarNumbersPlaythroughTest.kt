@@ -29,7 +29,7 @@ class LunarNumbersPlaythroughTest {
                     level = 2,
                 )
                 forceState(LunarHooks.TRIALS)
-                standAt(CENTRE_SIDE, teleport = true)
+                standAt(START, teleport = true)
                 locOp(
                     "quest_lunar_spring_numbers_multi",
                     "Step-on",
@@ -102,6 +102,12 @@ class LunarNumbersPlaythroughTest {
         val CENTRE_PLATFORM = CoordGrid(1768, 5080, 2)
         val CENTRE_SIDE =
             CoordGrid(1767, 5081, 2) // LunarHooks.Trial.centre: a step towards the centre
+        /**
+         * The trial's start: where strict's own walk to [CENTRE_SIDE] ends (1766,5082), two tiles from the
+         * platform. [CENTRE_SIDE] itself can't be walked to, so placing the player there dropped strict's
+         * PASS (rsmod-backlog#1331).
+         */
+        val START = CoordGrid(1766, 5082, 2)
         val ISLAND_SIDE = CoordGrid(1788, 5066, 2) // LunarHooks.Trial.island
         val PADS =
             listOf(

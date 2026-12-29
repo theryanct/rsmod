@@ -9127,6 +9127,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 68
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon2'
@@ -9134,6 +9136,8 @@ examine = 'Big, purple, and incredibly evil.'
 death_anim = 68
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon3'
@@ -9141,6 +9145,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 68
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon4'
@@ -9148,6 +9154,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 68
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon5'
@@ -9155,6 +9163,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon_strongholdcave_1'
@@ -9162,6 +9172,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon_strongholdcave_2'
@@ -9169,6 +9181,8 @@ examine = 'Big, purple, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'greater_demon_strongholdcave_3'
@@ -9176,6 +9190,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Greater demon infobox, Level 92: respawn1 = 15 (rsmod-backlog#1631).
+respawn_rate = 15
 
 [[config]]
 npc = 'snakeboss_priest_2ops'
@@ -9420,6 +9436,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_big2'
@@ -9427,6 +9445,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_big3'
@@ -9434,6 +9454,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant'
@@ -9441,6 +9463,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant2'
@@ -9448,6 +9472,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant3'
@@ -9455,6 +9481,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_strongholdcave_1'
@@ -9462,6 +9490,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_strongholdcave_2'
@@ -9469,6 +9499,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_strongholdcave_3'
@@ -9476,6 +9508,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'firegiant_strongholdcave_4'
@@ -9483,6 +9517,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant infobox: respawn = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'icegiant'
@@ -11233,9 +11269,14 @@ death_anim = 4653
 attack_anim = 4652
 defend_anim = 4651
 
+# Inferred (rsmod-backlog#1455): the level 76 cyclopes share the level 56 ones' walk and ready anims
+# (giant_update_basic_*), so they get the same attack, defend and death anims.
 [[config]]
 npc = 'warguild_cyclops2'
 examine = 'A one-eyed woman eater.'
+death_anim = 4653
+attack_anim = 4652
+defend_anim = 4651
 
 [[config]]
 npc = 'warguild_cyclops3'
@@ -11247,6 +11288,9 @@ defend_anim = 4651
 [[config]]
 npc = 'warguild_cyclops4'
 examine = 'A one-eyed woman eater.'
+death_anim = 4653
+attack_anim = 4652
+defend_anim = 4651
 
 [[config]]
 npc = 'warguild_cyclops5'
@@ -11258,6 +11302,9 @@ defend_anim = 4651
 [[config]]
 npc = 'warguild_cyclops6'
 examine = 'A one-eyed woman eater.'
+death_anim = 4653
+attack_anim = 4652
+defend_anim = 4651
 
 [[config]]
 npc = 'warguild_food_shopkeeper'
@@ -18757,6 +18804,7 @@ examine = 'The knight seems to be watching something.'
 [[config]]
 npc = 'nzone_firediamond_firewarrior_hard'
 examine = "Zamorak's warrior of fire."
+attack_type = 'Slash'
 
 [[config]]
 npc = 'death_mountain_goat'
@@ -19547,7 +19595,7 @@ examine = 'This will not be so easy.'
 npc = 'swan_seatroll_queen'
 examine = 'The mother of all sea trolls!'
 attack_anim = 3991
-death_anim = 13244
+death_anim = 3993
 defend_anim = 3990
 
 [[config]]
@@ -26903,6 +26951,7 @@ examine = 'A slithering serpent that likes to hide in the bush.'
 [[config]]
 npc = 'nzone_elvarg_hard'
 examine = 'Roar! A dragon!'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_dream_inadequacy_hard'
@@ -27113,14 +27162,17 @@ examine = 'A gnomic inventor'
 [[config]]
 npc = 'nzone_fairy_tanglefoot_hard'
 examine = 'A walking thorn bush!'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_chronozon_hard'
 examine = 'Chronozon the blood demon.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_arena_bouncer_hard'
 examine = "Postie Pete's worst nightmare."
+attack_type = 'Stab'
 
 [[config]]
 npc = 'nzone_fris_troll_king_true_hard'
@@ -27221,6 +27273,7 @@ examine = 'Deadly AND fruity!'
 [[config]]
 npc = 'nzone_nezikchened_hard'
 examine = 'An ancient, powerful demon of the underworld.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_tree_spirit_hard'
@@ -27233,6 +27286,7 @@ examine = "It's like looking in the mirror."
 [[config]]
 npc = 'nzone_mm_demon_hard'
 examine = 'A Greater Jungle Demon. A magical aura emanates from its hide.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_mdaughter_bearman_fighter_hard'
@@ -27289,22 +27343,27 @@ examine = 'Looks unnatural.'
 [[config]]
 npc = 'nzone_shapeshifterbear_hard'
 examine = 'Looks unnatural.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_shapeshifterwolf_hard'
 examine = 'Looks unnatural.'
+attack_type = 'Stab'
 
 [[config]]
 npc = 'nzone_zq_mainzombie1_hard'
 examine = 'A giant zombie of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_zq_mainzombie2_hard'
 examine = 'A giant skeleton of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_zq_mainzombie3_hard'
 examine = 'A giant ghost of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_cow_hard'
@@ -27341,10 +27400,12 @@ examine = 'The warrior of darkness.'
 [[config]]
 npc = 'nzone_firediamond_firewarrior_normal'
 examine = "Zamorak's warrior of fire."
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_elvarg_normal'
 examine = 'Roar! A dragon!'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_dream_inadequacy_normal'
@@ -27361,14 +27422,17 @@ examine = 'Can you bring yourself to hurt another?'
 [[config]]
 npc = 'nzone_fairy_tanglefoot_normal'
 examine = 'A walking thorn bush!'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_chronozon_normal'
 examine = 'Chronozon the blood demon.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_arena_bouncer_normal'
 examine = "Postie Pete's worst nightmare."
+attack_type = 'Stab'
 
 [[config]]
 npc = 'nzone_fris_troll_king_true_normal'
@@ -27465,6 +27529,7 @@ examine = 'Deadly AND fruity!'
 [[config]]
 npc = 'nzone_nezikchened_normal'
 examine = 'An ancient, powerful demon of the underworld.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_tree_spirit_normal'
@@ -27477,6 +27542,7 @@ examine = "It's like looking in the mirror."
 [[config]]
 npc = 'nzone_mm_demon_normal'
 examine = 'A Greater Jungle Demon. A magical aura emanates from its hide.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_mdaughter_bearman_fighter_normal'
@@ -27533,22 +27599,27 @@ examine = 'Looks unnatural.'
 [[config]]
 npc = 'nzone_shapeshifterbear_normal'
 examine = 'Looks unnatural.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_shapeshifterwolf_normal'
 examine = 'Looks unnatural.'
+attack_type = 'Stab'
 
 [[config]]
 npc = 'nzone_zq_mainzombie1_normal'
 examine = 'A giant zombie of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_zq_mainzombie2_normal'
 examine = 'A giant skeleton of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_zq_mainzombie3_normal'
 examine = 'A giant ghost of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_cow_normal'
@@ -30701,6 +30772,8 @@ defend_anim = 65
 [[config]]
 npc = 'kourend_greater_demon1'
 examine = 'Big, red, and incredibly evil.'
+# Wiki Level 101: id3 = 7244, respawn3 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'kourend_greater_demon2'
@@ -30708,10 +30781,14 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Level 100: id2 = 7245, respawn2 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'kourend_greater_demon3'
 examine = 'Big, red, and incredibly evil.'
+# Wiki Level 113: id5 = 7246, respawn5 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'kourend_lesser_demon1'
@@ -30743,6 +30820,8 @@ slayer_req = 90
 [[config]]
 npc = 'kourend_firegiant1'
 examine = 'A very large elemental adversary.'
+# Wiki Fire giant: id3 = 7251, respawn = 30 (one for every version) (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'kourend_firegiant2'
@@ -30750,6 +30829,8 @@ examine = 'A very large elemental adversary.'
 death_anim = 4673
 attack_anim = 4672
 defend_anim = 4671
+# Wiki Fire giant: id2 = 7252, respawn = 30 (one for every version) (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'kourend_bronze_dragon'
@@ -33213,6 +33294,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Level 104 (Wilderness Slayer Cave): id4 = 7871,7872,7873, respawn4 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'wild_cave_greater_demon2'
@@ -33220,6 +33303,8 @@ examine = 'Big, purple, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Level 104 (Wilderness Slayer Cave): id4 = 7871,7872,7873, respawn4 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'wild_cave_greater_demon3'
@@ -33227,6 +33312,8 @@ examine = 'Big, red, and incredibly evil.'
 death_anim = 67
 attack_anim = 64
 defend_anim = 65
+# Wiki Level 104 (Wilderness Slayer Cave): id4 = 7871,7872,7873, respawn4 = 30 (rsmod-backlog#1631).
+respawn_rate = 30
 
 [[config]]
 npc = 'wild_cave_black_demon'
@@ -36085,7 +36172,10 @@ npc = 'drake'
 examine = 'A dragon-like creature with no wings.'
 death_anim = 8277
 slayer_req = 84
-attack_anim = 8275
+# Wiki Drake infobox: respawn = 20 (rsmod-backlog#1631).
+respawn_rate = 20
+# drake_ranged (8276), not drake_melee (8275): the npc_attacks.tsv row makes its attack ranged (rsmod-backlog#1631).
+attack_anim = 8276
 defend_anim = 8274
 
 [[config]]
@@ -36098,6 +36188,8 @@ npc = 'sulphur_lizard'
 examine = 'A cold-blooded creature, partial to warmth.'
 death_anim = 8284
 slayer_req = 44
+# Wiki Sulphur Lizard infobox: respawn = 25 (rsmod-backlog#1631).
+respawn_rate = 25
 attack_anim = 8283
 defend_anim = 8282
 
@@ -40622,6 +40714,12 @@ slayer_req = 62
 npc = 'superior_drake'
 examine = "It's really winging the whole dragon thing, isn't it?"
 slayer_req = 84
+# Inferred (rsmod-backlog#1631): Guardian Drake has the drake's rig (drake_walk, drake_ready), so the drake's
+# anims: drake_death_01, drake_ranged (its attack is ranged), and drake_ready as the defend pose, as the drake
+# has (there is no drake block anim).
+death_anim = 8277
+attack_anim = 8276
+defend_anim = 8274
 
 [[config]]
 npc = 'superior_drake_death'
@@ -41083,11 +41181,13 @@ defend_anim = 3964
 npc = 'nzone_ga_beast_hard'
 examine = 'Looks like it might have been a bear once.'
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Headless Beast (Nightmare Zone))
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_ga_beast_normal'
 examine = 'Looks like it might have been a bear once.'
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Headless Beast (Nightmare Zone))
+attack_type = 'Slash'
 
 [[config]]
 npc = 'farm_chicken_brown_outdoors'
@@ -47235,6 +47335,7 @@ attack_anim = 10176
 defend_anim = 10175
 death_anim = 10181
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Duke Sucellus)
+demonbane_vulnerability = 70 # Wiki Demonbane vulnerability: Duke Sucellus 70%
 
 [[config]]
 npc = 'duke_sucellus_dead'
@@ -47252,6 +47353,7 @@ examine = 'He seems to be asleep.'
 [[config]]
 npc = 'duke_sucellus_awake_quest'
 examine = "That's a lot of eyes..."
+demonbane_vulnerability = 70 # Wiki Demonbane vulnerability: Duke Sucellus 70%
 
 [[config]]
 npc = 'duke_sucellus_dead_quest'

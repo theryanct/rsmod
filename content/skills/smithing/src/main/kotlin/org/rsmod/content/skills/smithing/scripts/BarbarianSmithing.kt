@@ -188,6 +188,7 @@ constructor(
         const val ANVIL_NAME = "Barbarian anvil"
         private const val LESSON_TAUGHT = 1
         private const val LESSON_DONE = 2
+        /** As Smithing's anvil (Wiki "Bronze dagger" recipe: 5 ticks). */
         private const val SMITH_TICKS = 5
     }
 }

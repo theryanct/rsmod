@@ -45,6 +45,7 @@ import org.rsmod.api.npc.hit.processor.StandardNpcHitProcessor
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.dig.DigSpots
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.player.interact.NpcTInteractions
@@ -233,7 +234,10 @@ constructor(
     public val characterDatabase: TestCharacterDatabase,
 ) {
     init {
-        registerPlayer()
+        // The login name a relog loads (rsmod-backlog#1593): without it the name went from "" to
+        // DEFAULT_LOGIN at the first relog, and scripts that key on it (RockMine, the Black
+        // Knights' meeting) lost the player's earlier state, which never happens to a real player.
+        registerPlayer().username = TestCharacterDatabase.DEFAULT_LOGIN
     }
 
     private var mainPlayer: Player? = null
@@ -271,6 +275,10 @@ constructor(
                 return
             }
             advance()
+        }
+        // The last advance can be the one that makes it true (rsmod-backlog#1110).
+        if (predicate()) {
+            return
         }
         val message = timeoutMessage() ?: "Could not advance after $timeoutTicks ticks!"
         throw IllegalStateException(message)
@@ -359,6 +367,26 @@ constructor(
                     ?: error("No other free slot to relog into.")
             }
         registerPlayer(loaded.coords, loaded, into, CaptureClient(), uuid)
+        if (mainPlayer === player) mainPlayer = loaded
+        return loaded
+    }
+
+    /**
+     * A server crash and the next login: [player]'s state as last saved (taken now, mid-whatever)
+     * is loaded as a fresh login, and NO logout event runs (`onPlayerLogout` handlers are skipped,
+     * as a crash skips them). [beforeLogin] runs between the save and the load: the world the
+     * crash took down (despawn the npcs and floor objs it held). Same slot and uuid; when [player]
+     * is the main [player], later calls to [player] / [client] return the loaded one.
+     */
+    public fun crashLogin(player: Player = this.player, beforeLogin: () -> Unit = {}): Player {
+        val slot = player.slotId
+        val uuid = player.uuid
+        characterDatabase.save(player)
+        unregisterPlayer(player)
+        beforeLogin()
+        val loaded = characterDatabase.load()
+        invMapInit.init(loaded)
+        registerPlayer(loaded.coords, loaded, slot, CaptureClient(), uuid)
         if (mainPlayer === player) mainPlayer = loaded
         return loaded
     }
@@ -625,6 +653,15 @@ constructor(
     public fun Inventory.count(obj: ObjType): Int {
         return count(objTypes[obj])
     }
+
+    /**
+     * This test world's own collision map: write a test's walls and clears here. GameTestState's
+     * `collision` is the booted game's map. Since rsmod-backlog#1101 a test world copies a zone on
+     * its first write, so a write there never reaches this world once the zone is copied, and
+     * before that it changes the game's map for every later test.
+     */
+    public val worldCollision: CollisionFlagMap
+        get() = collision
 
     public fun allocZoneCollision(coord: CoordGrid) {
         collision.allocateIfAbsent(coord.x, coord.z, coord.level)
@@ -946,6 +983,9 @@ constructor(
             OpInterceptors.clear()
             PlayerHitModifiers.clear()
             StartupHooks.clearAll()
+            // NpcOwners' claims too: an earlier world's live npc would count as this world's player's
+            // (every test player has the same uuid), so a guild hand-in would be refused (rsmod-backlog#1455).
+            NpcOwners.clear()
             val context = injector.getInstance(ScriptContext::class.java)
             for (clazz in scripts) {
                 val script = injector.getInstance(clazz.java)
@@ -967,7 +1007,9 @@ constructor(
             collisionFactory.borrowSharedMap().let { collision ->
                 // Copy the original game's collision flag map into the test.
                 // Important Note: This does _not_ add locs into the loc registry.
-                gameCollisionMap.flags.copyInto(collision.flags)
+                // Copy on write (rsmod-backlog#1101): a test's first write to a zone copies it, so
+                // the game's map, and every later test, never sees this test's collision.
+                collision.shareZonesOf(gameCollisionMap)
                 bind(CollisionFlagMap::class.java).toInstance(collision)
             }
 
@@ -1285,6 +1327,13 @@ constructor(
         /** A fill was set and no roll ever read it: like an unused pin, the test pins nothing real. */
         public val fillUnused: Boolean
             get() = fillArmed && fillReads == 0
+
+        /**
+         * A fill is still on: rolls not covered by a pin still read its value (rsmod-backlog#1091).
+         * At the end of a run that means it outlived its step and could have masked a later roll.
+         */
+        public val fillActive: Boolean
+            get() = fillArmed && fillRemaining > 0
 
         /**
          * "Every step roll reads [value]" for the next [count] rolls the queue does not cover: a

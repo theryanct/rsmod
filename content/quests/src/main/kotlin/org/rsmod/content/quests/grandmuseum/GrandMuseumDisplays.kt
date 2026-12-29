@@ -31,11 +31,14 @@ class GrandMuseumDisplays : PluginScript() {
         }
     }
 
-    private fun ProtectedAccess.inspect(display: MuseumDisplay) {
-        ifOpenMainModal(GrandMuseumInterfaces.fortis_museum)
-        ifSetText(GrandMuseumComponents.title, display.title)
-        ifSetText(GrandMuseumComponents.text, display.text)
-    }
+    private fun ProtectedAccess.inspect(display: MuseumDisplay) = showMuseumDisplay(display)
+}
+
+/** Opens `fortis_museum` with [display]'s title and info card (also Xerna's Diadem's, from EAA). */
+internal fun ProtectedAccess.showMuseumDisplay(display: MuseumDisplay) {
+    ifOpenMainModal(GrandMuseumInterfaces.fortis_museum)
+    ifSetText(GrandMuseumComponents.title, display.title)
+    ifSetText(GrandMuseumComponents.text, display.text)
 }
 
 internal class MuseumDisplay(val loc: LocType, val title: String, paragraphs: List<String>) {

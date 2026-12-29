@@ -128,6 +128,7 @@ constructor(
 
     private companion object {
         const val BARS = 2
+        /** As Smithing's anvil (Wiki "Bronze dagger" recipe: 5 ticks). */
         const val SMITH_TICKS = 5
     }
 }

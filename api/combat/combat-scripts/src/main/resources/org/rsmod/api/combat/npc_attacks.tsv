@@ -88,6 +88,8 @@ attack	dov_armoured_zombie_varrock_ranged_4	ranged	8	4
 attack	dov_armoured_zombie_varrock_ranged_4_huntplayer	ranged	8	4
 attack	dov_armoured_zombie_varrock_ranged_5	ranged	8	4
 attack	dov_armoured_zombie_varrock_ranged_5_huntplayer	ranged	8	4
+attack	drake	ranged	15	4
+attack	drake_death	ranged	15	4
 attack	dream_robert_combat	ranged	34	4
 attack	ds2_golem_magic	magic	16	5
 attack	ds2_golem_ranged	ranged	16	5
@@ -250,14 +252,14 @@ attack	nzone_corsaircurse_navigator_hard	magic	19	3
 attack	nzone_corsaircurse_navigator_normal	magic	6	5
 attack	nzone_hundred_culinaromancer_final_hard	magic	25	4
 attack	nzone_hundred_culinaromancer_final_normal	magic	25	4
-attack	nzone_hundred_minion1_hard	magic	31	4
+attack	nzone_hundred_minion1_hard	magic	16	4
 attack	nzone_hundred_minion1_normal	magic	16	4
 attack	nzone_nezikchened_hard	magic	35	5
 attack	nzone_nezikchened_normal	magic	18	5
 attack	nzone_sote_arianwyn_hard	ranged	56	5
 attack	nzone_sote_arianwyn_normal	ranged	38	5
-attack	nzone_trollromance_arrg_hard	ranged	74	5
-attack	nzone_trollromance_arrg_normal	ranged	38	5
+attack	nzone_trollromance_arrg_hard	ranged	30	5
+attack	nzone_trollromance_arrg_normal	ranged	30	5
 attack	ogress_shaman1	magic	8	4
 attack	ogress_shaman2	magic	8	4
 attack	peng_icelord_warrior01	ranged	1	4
@@ -324,6 +326,7 @@ attack	snakeboss_minion_magic	magic	13	3
 attack	sote_arianwyn_combat	ranged	38	5
 attack	soulbane_final_tolna2	ranged	5	5
 attack	superior_abberant_spectre	magic	31	4
+attack	superior_drake	ranged	35	4
 attack	superior_infernal_mage	magic	20	4
 attack	superior_kourend_spectre	magic	39	4
 attack	superior_nechryael_magic_spawn	magic	7	3

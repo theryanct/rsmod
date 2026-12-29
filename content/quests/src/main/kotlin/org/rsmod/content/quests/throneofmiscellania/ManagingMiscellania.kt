@@ -127,6 +127,10 @@ constructor(
         onIfModalButton(MmComponents.coffers_withdraw) { withdraw() }
 
         for (stage in MmLocs.weedy) onOpLoc1(stage) { rake() }
+        // Wiki "Weedy patch": Etceteria's patch "can be raked after the Royal Trouble quest", which isn't built.
+        for (stage in MmLocs.etceteria_weedy) onOpLoc1(stage) {
+            mes("You need to complete Royal Trouble to rake this patch.") // Authored (not Wiki).
+        }
         onPlayerSoftTimer(MmTimers.weeds) { regrow(player) }
         onPlayerLogin {
             player.setVar(MmVarBits.flax_patch, 0)
@@ -953,6 +957,14 @@ internal object MmLocs : LocReferences() {
             find("misc_herb_heavyweeds"),
             find("misc_herb_medweeds"),
             find("misc_herb_lightweeds"),
+        )
+
+    /** Etceteria's weedy patch (`misc_weedingpatch_multiloc` 15067): its three "Rake" stages. */
+    val etceteria_weedy =
+        listOf(
+            find("misc_weedingpatch_heavyweeds"),
+            find("misc_weedingpatch_medweeds"),
+            find("misc_weedingpatch_lightweeds"),
         )
 }
 

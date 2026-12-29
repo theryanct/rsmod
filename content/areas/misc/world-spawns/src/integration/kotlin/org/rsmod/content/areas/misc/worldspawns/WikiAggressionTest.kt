@@ -16,6 +16,7 @@ import org.rsmod.api.config.refs.huntmodes
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.hit.plugin.hit_queues
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.stat.hitpoints
@@ -107,6 +108,31 @@ class WikiAggressionTest {
         }
 
     @Test
+    fun GameTestState.`a wolf someone else owns leaves the player alone, its owner it hunts`() =
+        runInjectedGameTest(NoDeps::class, CombatTestModule, *COMBAT_SCRIPTS) { _ ->
+            val wolf = aggressiveType("wolf")
+            // 2478,3272: the level case's 2478,3274 is open only for a size-1 npc. The real map blocks 2482,3275
+            // (0x20100), so this size-2 wolf stopped at 2480,3274, one step short (r70b, probe 52484811888).
+            val start = CoordGrid(2478, 3272)
+            val npc = huntSetup(wolf, start, distance = 5, playerLevel = 40)
+            assertOpenRoute(start, wolf.size, distance = 5)
+            // NpcOwners (the Warriors' Guild armour): owned by a player out of its hunt range.
+            val owner = registerPlayer(start.translate(0, 40))
+            NpcOwners.claim(npc, owner, "Not yours.")
+            try {
+                advance(ticks = HUNT_TICKS)
+                assertTrue(hits.isEmpty(), "hit a player who doesn't own it: $hits")
+                assertEquals(null, npc.interaction, "targeted a player who doesn't own it")
+                // Owned by the player in reach: hunted as any wolf.
+                NpcOwners.claim(npc, player, "Not yours.")
+                assertHitLands(npc)
+            } finally {
+                NpcOwners.release(npc)
+                restoreWander()
+            }
+        }
+
+    @Test
     fun GameTestState.`aggressive dark wizard casts at a level 30 player from range`() =
         runInjectedGameTest(NoDeps::class, CombatTestModule, *COMBAT_SCRIPTS) { _ ->
             val wizard = aggressiveType("bearded_dark_wizard")
@@ -179,6 +205,20 @@ class WikiAggressionTest {
         assertEquals(mode, npc.huntMode, "${type.internalName} hunt mode")
         assertTrue(npc.huntRange >= distance, "${type.internalName} hunt range ${npc.huntRange}")
         return npc
+    }
+
+    /**
+     * Every tile a [size] npc covers walking [distance] - 1 tiles east from [start] (up to the one next to the player)
+     * has no collision flag. A map change that blocks the route then fails here, and doesn't look like an
+     * aggression fault.
+     */
+    private fun GameTestState.assertOpenRoute(start: CoordGrid, size: Int, distance: Int) {
+        for (x in start.x until start.x + distance) {
+            for (z in start.z until start.z + size) {
+                val flags = collision[x, z, start.level]
+                assertEquals(0, flags, "the walk-up route is blocked at $x,$z (flags ${Integer.toHexString(flags)})")
+            }
+        }
     }
 
     private fun GameTestScope.assertHitLands(npc: Npc) {

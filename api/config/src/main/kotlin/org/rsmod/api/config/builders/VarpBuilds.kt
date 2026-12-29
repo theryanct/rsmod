@@ -82,6 +82,8 @@ internal object VarpBuilds : VarpBuilder() {
         build("feature_boss")
         build("boss_tips_seen")
         build("boss_tips_seen_2") // 65817 (world range, given to skilling): boss tips bits 32-63.
+        // Boss entry prompts answered "Yes, and don't ask again." (world 65851): one bit per boss index 0-31.
+        build("boss_confirm_off")
         // Barrows run state (world 65815): tunnel brother, brothers spawned this run.
         build("barrows_run")
         // Chatbox public/private/trade filters (world 65831): org.rsmod.api.player.social.ChatFilters.

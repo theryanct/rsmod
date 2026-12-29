@@ -598,6 +598,7 @@ class PlaythroughRunner(
         }
         PlaythroughMode.finalItems = items()
         if (strict) noteUnusedPins("at the end of the run")
+        if (strict) noteFillActive()
         reportStageJudged()
         recordStrict()
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
@@ -891,6 +892,17 @@ class PlaythroughRunner(
         PlaythroughMode.strictUnusedPins += left
         log("unused pins", "$left pinned random value(s) or fill never rolled $where")
         fail("[UNUSED_PINS] $left pinned random value(s) (or a fill) were never rolled $where: pin only the rolls the step makes")
+    }
+
+    /**
+     * A fill still on at the end of the run, with no clearPins after it (rsmod-backlog#1091): it
+     * outlived its step, so a later roll may have read it instead of the seeded random. A log line
+     * only for now, as the unused pins were before their gate: a fail once a clean baseline is
+     * measured (the strict report's columns are strict_gate.py's, not changed here).
+     */
+    private fun noteFillActive() {
+        if (!scope.random.fillActive) return
+        log("fill active", "[FILL_ACTIVE] a fillRandom is still on at the end of the run: end it with clearPins after its step")
     }
 
     /**
@@ -1478,9 +1490,10 @@ class PlaythroughRunner(
         // A persisted follower (Followers.persist) is re-created on login: already restored, no
         // redo (redoing would re-click an npc that is following, and has no Talk-to, now). Only
         // a new npc of a gone npc's type, or a follower (a persisted one may come back as its
-        // base form, DttD's Zanik), counts: a world impling that the login's first tick rolls
-        // (Implings' login timer) is not the quest's npc, and skipping the redo for it left What
-        // Lies Below without its king (backlog#1093).
+        // base form, DttD's Zanik), counts: a world impling that happens to spawn nearby is not
+        // the quest's npc, and skipping the redo for one left What Lies Below without its king
+        // (backlog#1093). Since #1203 the impling login timer runs its full time, so a login's
+        // first tick no longer rolls one; a roaming impling can still be there.
         val goneTypes = gone.mapTo(HashSet()) { it.type.id }
         val recreated =
             questTempNpcs().filter {

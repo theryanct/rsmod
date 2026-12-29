@@ -997,6 +997,7 @@ constructor(
         const val MINE_XP = 5.0
         const val MINING_XP_CAP = 250
         const val DEFAULT_PICK_TICKS = 4
+        /** Wiki "Guardian essence" recipe (Workbench, Guardians of the Rift): 1 tick. */
         const val WORKBENCH_TICKS = 1
         /** Workbench Crafting xp: 1..5 by Crafting level (one more per [CRAFT_XP_LEVELS]). */
         const val CRAFT_XP_LEVELS = 20

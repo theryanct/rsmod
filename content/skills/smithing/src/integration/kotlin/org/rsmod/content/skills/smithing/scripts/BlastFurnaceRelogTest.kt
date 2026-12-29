@@ -1,7 +1,9 @@
 package org.rsmod.content.skills.smithing.scripts
 
 import org.junit.jupiter.api.Test
+import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
@@ -23,7 +25,13 @@ class BlastFurnaceRelogTest {
             player.clearInv()
             player.inv[0] = InvObj(firstObjType { it.internalName == "coins" }, FEE)
             opNpcLabel(foreman, "Pay")
-            advance(ticks = 3)
+            // Pay asks first (Transcript:Blast Furnace Foreman): "Pay 2,500 coins to use the Blast Furnace?" Yes.
+            advanceUntil({ player.activeCoroutine?.isAwaiting(ResumePauseButtonInput::class) == true }, timeoutTicks = 10)
+            player.resumeActiveCoroutine(ResumePauseButtonInput(components.chatmenu_pbutton, 1))
+            // Then his "Okay, you can use the furnace for ten minutes." line, clicked through.
+            assertTrue(player.activeCoroutine?.isAwaiting(ResumePauseButtonInput::class) == true) { "no foreman line after Yes" }
+            player.resumeActiveCoroutine(ResumePauseButtonInput(components.chat_left_pbutton, -1))
+            advance(ticks = 1)
             val untilVarp = cacheTypes.varps.getValue(FOREMAN_UNTIL)
             val paid = player.vars[untilVarp]
             val coins = firstObjType { it.internalName == "coins" }

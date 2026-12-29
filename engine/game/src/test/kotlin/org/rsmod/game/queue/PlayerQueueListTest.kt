@@ -214,6 +214,92 @@ class PlayerQueueListTest {
         assertThrows<IllegalStateException> { iterator.remove() }
     }
 
+    /*
+     * rsmod-backlog#1613: as PlayerQueueProcessor does, the entry is taken out (iterator.remove) and then
+     * its handler runs; a handler that clears a queue (Player.clearQueue -> removeAll) mid-iteration.
+     */
+
+    @Test
+    fun `an entry a handler clears is not returned and size stays right`() {
+        val list =
+            PlayerQueueList().apply {
+                add(100)
+                add(200)
+                add(300)
+            }
+        val iterator = checkNotNull(list.iterator())
+        assertEquals(100, iterator.next().id)
+        iterator.remove()
+        // The 100 handler clears queue 200, the iterator's next entry.
+        assertEquals(1, list.removeAll(QueueType(200, "TestQueue")))
+        assertEquals(1, list.size)
+        assertTrue(iterator.hasNext())
+        assertEquals(300, iterator.next().id)
+        iterator.remove()
+        assertFalse(iterator.hasNext())
+        assertEquals(0, list.size)
+        assertTrue(list.isEmpty)
+        assertNull(list.iterator())
+    }
+
+    @Test
+    fun `clearing the last entries ends the iteration`() {
+        val list =
+            PlayerQueueList().apply {
+                add(100)
+                add(200)
+                add(200)
+            }
+        val iterator = checkNotNull(list.iterator())
+        assertEquals(100, iterator.next().id)
+        iterator.remove()
+        assertEquals(2, list.removeAll(QueueType(200, "TestQueue")))
+        assertFalse(iterator.hasNext())
+        assertEquals(0, list.size)
+        // The list still takes new entries normally.
+        list.add(400)
+        assertEquals(1, list.size)
+        assertEquals(400, checkNotNull(list.iterator()).next().id)
+    }
+
+    @Test
+    fun `a handler clearing its own queue counts the entry once`() {
+        val list =
+            PlayerQueueList().apply {
+                add(100)
+                add(200)
+            }
+        val iterator = checkNotNull(list.iterator())
+        assertEquals(100, iterator.next().id)
+        // The handler runs before the processor's remove here: it clears its own queue (and itself).
+        assertEquals(1, list.removeAll(QueueType(100, "TestQueue")))
+        iterator.remove()
+        assertEquals(1, list.size)
+        assertEquals(200, iterator.next().id)
+        iterator.remove()
+        assertEquals(0, list.size)
+    }
+
+    @Test
+    fun `a strong entry a handler clears is counted off once`() {
+        val list =
+            PlayerQueueList().apply {
+                add(100)
+                add(200, QueueCategory.Strong)
+                add(300)
+            }
+        assertEquals(1, list.strongQueues)
+        val iterator = checkNotNull(list.iterator())
+        assertEquals(100, iterator.next().id)
+        iterator.remove()
+        assertEquals(1, list.removeAll(QueueType(200, "TestQueue")))
+        assertEquals(0, list.strongQueues)
+        assertEquals(300, iterator.next().id)
+        iterator.remove()
+        assertEquals(0, list.size)
+        assertEquals(0, list.strongQueues)
+    }
+
     private fun PlayerQueueList.add(id: Int = 0, category: QueueCategory = QueueCategory.Normal) {
         val type = QueueType(id, "TestQueue")
         add(type, category, remainingCycles = 1)

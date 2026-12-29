@@ -466,3 +466,19 @@
 # 2445,2818,0 south of the island cave's middle. No quest gate: the basement itself is Dragon Slayer II's.
 31807	Enter	1939	8968	1	2445	2818	0		1	ds2_ogre_corsair_dungeon_exit_to_altar
 31606	Enter	2445	2818	0	1939	8968	1		1	ds2_guild_cave_entrance
+#
+# Karuulm Slayer Dungeon, ground to middle level (rsmod-backlog#1631): Shortest Path has no row, so only the ladder
+# fallback (which asks up or down) took these "Steps". Cache map: karuulm_wall_stairs 34530 "Climb" (2x3, angle 3) at
+# 1330,10205,0, reached only from the corridor west of it (x 1322-1329, past the east stepover of the elevator
+# chamber); karuulm_wall_stairs_top 34531 "Climb" (2x4, angle 1, turned the other way) at 1330,10205,1, solid, with
+# floor both sides. Landing tiles inferred: the far end of the steps going up (1334,10205,1, east of the top piece),
+# the foot going down (1329,10205,0). Route check: from 1334,10205,1 every lizard and the seven drakes of the regular
+# room are walkable.
+34530	Climb	1329	10205	0	1334	10205	1		1	karuulm_wall_stairs
+34531	Climb	1334	10205	1	1329	10205	0		1	karuulm_wall_stairs_top
+# The middle to the upper level (rsmod-backlog#1631): the same two pieces, turned as above, at 1314,10188,1 and
+# 1314,10188,2. Cache map: the foot 1313,10188,1 ends the corridor west of the bottom piece; the top piece (x
+# 1314-1317) has floor both sides. Landing inferred as for the lower flight: just past the far end going up
+# (1318,10188,2), the foot going down.
+34530	Climb	1313	10188	1	1318	10188	2		1	karuulm_wall_stairs
+34531	Climb	1318	10188	2	1313	10188	1		1	karuulm_wall_stairs_top

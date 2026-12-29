@@ -18,9 +18,10 @@
 # as the player enters), with its extremities' and falling ice's freeze; Awakened; the DT2 gate (DT2 isn't built; the
 # owner's call: unlocks stay; as Vardorvis); the perfect-kill loot; the slayer helmet and gas mask on the gas; the Ward
 # of Arceuus; his icicles at a diagonal (the template's reach is beside him only: there he casts magic) and over 3x3
-# (here the target only); the flares' quicker cycle from the next flare on at 75% and 25% (here at once); demonbane
-# weapons at 70% (Arclight +49%; here the full bonus: the npc config has no key for the demonbane_resistant param
-# yet, rsmod-backlog#1513); the gaze's warning as a game message (it is said overhead, as every telegraph_text).
+# (here the target only); the flares' quicker cycle from the next flare on at 75% and 25% (here at once); the gaze's
+# warning as a game message (it is said overhead, as every telegraph_text).
+# Demonbane weapons work at 70% on him (Wiki; Arclight +49%): npcs.toml demonbane_vulnerability = 70 on both his
+# forms, which sets the demonbane_resistant param (rsmod-backlog#1513).
 key = "duke_sucellus"
 index = 47
 display = "Duke Sucellus"

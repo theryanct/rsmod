@@ -23,10 +23,9 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 class TrollStrongholdRocksShortcutTest {
     @Test
     fun GameTestState.`troll stronghold rocks cross both ways once burntmeat has given the burnt meat`() {
-        val map = collision
         val myarm = myarmVarBit()
         runGameTest(Agility::class) {
-            setUp(map, myarm, agility = 73, state = MABA_REWARDED)
+            setUp(worldCollision, myarm, agility = 73, state = MABA_REWARDED)
             player.teleport(WEST_SIDE)
             advance()
             val (west, _) = placeRocks()
@@ -35,7 +34,7 @@ class TrollStrongholdRocksShortcutTest {
             check(player.coords == EAST_SIDE) { "West rocks: ended on ${player.coords}, not $EAST_SIDE ($messages)" }
         }
         runGameTest(Agility::class) {
-            setUp(map, myarm, agility = 73, state = MABA_REWARDED)
+            setUp(worldCollision, myarm, agility = 73, state = MABA_REWARDED)
             player.teleport(EAST_SIDE)
             advance()
             val (_, east) = placeRocks()
@@ -47,10 +46,9 @@ class TrollStrongholdRocksShortcutTest {
 
     @Test
     fun GameTestState.`troll stronghold rocks are refused before burntmeat's reward`() {
-        val map = collision
         val myarm = myarmVarBit()
         runGameTest(Agility::class) {
-            setUp(map, myarm, agility = 99, state = MABA_TOLD)
+            setUp(worldCollision, myarm, agility = 99, state = MABA_TOLD)
             player.teleport(WEST_SIDE)
             advance()
             val (west, _) = placeRocks()
@@ -65,10 +63,9 @@ class TrollStrongholdRocksShortcutTest {
 
     @Test
     fun GameTestState.`troll stronghold rocks are refused below 73 agility`() {
-        val map = collision
         val myarm = myarmVarBit()
         runGameTest(Agility::class) {
-            setUp(map, myarm, agility = 72, state = MABA_REWARDED)
+            setUp(worldCollision, myarm, agility = 72, state = MABA_REWARDED)
             player.teleport(EAST_SIDE)
             advance()
             val (_, east) = placeRocks()

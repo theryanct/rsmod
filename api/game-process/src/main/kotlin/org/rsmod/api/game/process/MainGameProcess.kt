@@ -36,6 +36,8 @@ constructor(
         val deadline = Deadline(PRE_SHUTDOWN_MAX_MILLIS)
         setShutdownFlags()
         try {
+            // Inside the try: a listener that throws still leaves the saves below to run.
+            eventBus.publish(GameLifecycle.PreShutdown)
             fastForwardServices()
             fastForwardCycles(deadline)
         } finally {

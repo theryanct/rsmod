@@ -13,6 +13,7 @@ import org.rsmod.api.script.onOpWorn5
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.synth.SynthReferences
+import org.rsmod.content.other.teleportjewellery.WildernessLevel
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -43,8 +44,8 @@ class ArdougneCloakScript @Inject constructor(private val objTypes: ObjTypeList)
 
     private suspend fun ProtectedAccess.monastery() {
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
-        if (wildernessLevel(player.coords) > MAX_WILDERNESS) {
-            mes("You can't use this teleport after level $MAX_WILDERNESS Wilderness.")
+        if (WildernessLevel.of(player.coords) > WildernessLevel.TELEPORT_MAX) {
+            mes(WildernessLevel.refusal(WildernessLevel.TELEPORT_MAX))
             return
         }
         anim(CloakSeqs.teleport)
@@ -57,18 +58,8 @@ class ArdougneCloakScript @Inject constructor(private val objTypes: ObjTypeList)
         spotanim(null)
     }
 
-    private fun wildernessLevel(coords: CoordGrid): Int {
-        if (coords.x !in 2944..3391) return 0
-        return when (coords.z) {
-            in 3520..3967 -> (coords.z - 3520) / 8 + 1
-            in 9920..10367 -> (coords.z - 9920) / 8 + 1
-            else -> 0
-        }
-    }
-
     private companion object {
         const val WORN_LABEL = "Kandarin Monastery"
-        const val MAX_WILDERNESS = 20
         const val TELEPORT_DELAY = 3
         const val SPOT_HEIGHT = 92
         /** The centre of the Wiki's landing area (2604-2609, 3219-3224). */

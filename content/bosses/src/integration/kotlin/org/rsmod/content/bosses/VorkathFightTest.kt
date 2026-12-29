@@ -12,6 +12,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.combat.DragonfireAttack
+import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.commons.npc.lastAttackingPlayerUid
 import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
@@ -139,6 +140,23 @@ class VorkathFightTest {
             advanceUntil({ topUp(); HisAttacks.seen.isNotEmpty() }, timeoutTicks = FIRST_ATTACK) { "awake, he never attacked: ${state(boss)}" }
         }
 
+    /**
+     * Wiki: he "can't use melee unless the player is standing next to it, including diagonally across" (his spec's
+     * `melee_diagonal`): each corner tile beside him is in his melee reach, as a side tile is; two tiles off is not.
+     */
+    @Test
+    fun GameTestState.`a player diagonally beside him is in his melee reach`() =
+        fightTest { deps ->
+            val boss = enter(deps)
+            val size = boss.visType.size
+            val beside = listOf(boss.coords.translate(-1, 0), boss.coords.translate(-1, -1), boss.coords.translate(size, size))
+            for (at in beside) {
+                player.placeAt(at)
+                check(NpcAttackChoosers.meleeReach(boss, player)) { "at $at, beside him, out of his melee reach" }
+            }
+            player.placeAt(boss.coords.translate(-2, -2))
+            check(!NpcAttackChoosers.meleeReach(boss, player)) { "two tiles off diagonally, in his melee reach" }
+        }
     /** The bomb, by its hook: on its tile 80-120, one tile off half, two off nothing. */
     @Test
     fun GameTestState.`his bomb hits its tile full and one tile off half`() =

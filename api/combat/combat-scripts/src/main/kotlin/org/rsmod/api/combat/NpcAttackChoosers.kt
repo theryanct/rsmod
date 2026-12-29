@@ -4,6 +4,7 @@ import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.game.type.spot.SpotanimType
@@ -66,19 +67,36 @@ public sealed interface NpcAttackChoice {
  * npc walk in (e.g. to melee).
  */
 public object NpcAttackChoosers {
-    private val choosers = HashMap<String, (Npc, Player) -> NpcAttackChoice?>()
+    // StartupHooks, not a plain map: each test world starts empty and gets only its own scripts'
+    // choosers, and the booted test server's come back (rsmod-backlog#1638). A later
+    // registration for the same npc wins, as a map's replace did.
+    private val choosers = StartupHooks<Pair<String, (Npc, Player) -> NpcAttackChoice?>>()
+    private val diagonalMelee = StartupHooks<String>()
 
     public fun register(npc: String, chooser: (npc: Npc, target: Player) -> NpcAttackChoice?) {
-        choosers[npc] = chooser
+        choosers += npc to chooser
+    }
+
+    private fun chooserOf(name: String?): ((Npc, Player) -> NpcAttackChoice?)? =
+        if (name == null) null else choosers.lastOrNull { it.first == name }?.second
+
+    /**
+     * Opt-in per npc (by internal name): [npc]'s melee also reaches a player diagonally beside its footprint (Vorkath,
+     * Wiki: "standing next to it, including diagonally across"). Every other npc keeps the default of [meleeReach].
+     */
+    public fun reachDiagonally(npc: String) {
+        diagonalMelee += npc
     }
 
     /**
      * Whether [target] stands in [npc]'s melee reach: a tile next to its footprint, not diagonal
-     * (npc melee). Choosers use it to decide melee; melee out of reach is not swung.
+     * (npc melee), unless the npc is opted in by [reachDiagonally]. Choosers use it to decide melee; melee out of
+     * reach is not swung.
      */
     public fun meleeReach(npc: Npc, target: Player): Boolean {
+        if (npc.coords.level != target.coords.level) return false
         val (dx, dz) = apart(npc, target)
-        return npc.coords.level == target.coords.level && dx + dz == 1
+        return dx + dz == 1 || (dx == 1 && dz == 1 && npc.type.internalName in diagonalMelee)
     }
 
     /** How many tiles [target] is from the nearest tile of [npc], diagonals as one (1 = beside him); on the same level. */
@@ -92,11 +110,10 @@ public object NpcAttackChoosers {
     }
 
     /** Whether content picks [npc]'s attacks. */
-    internal fun has(npc: Npc): Boolean = npc.type.internalName in choosers
+    internal fun has(npc: Npc): Boolean = chooserOf(npc.type.internalName) != null
 
     internal fun choose(npc: Npc, target: Player): NpcAttackChoice? {
-        val name = npc.type.internalName ?: return null
-        return choosers[name]?.invoke(npc, target)
+        return chooserOf(npc.type.internalName)?.invoke(npc, target)
     }
 }
 

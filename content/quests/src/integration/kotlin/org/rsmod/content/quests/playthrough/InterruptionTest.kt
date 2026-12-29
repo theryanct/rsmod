@@ -295,7 +295,6 @@ class InterruptionTest {
             PorcineOfInterestPlaythroughTest::class,
             RagAndBoneManPlaythroughTest::class,
             RagAndBoneManIIPlaythroughTest::class,
-            hazards = mapOf(NatureSpiritPlaythroughTest::class to listOf(GHAST_POUCH)),
         )
 
     @Test
@@ -335,13 +334,18 @@ class InterruptionTest {
     private fun GameTestState.sweepAll(
         vararg types: KClass<*>,
         spare: Map<KClass<*>, List<SpareItem>> = emptyMap(),
-        hazards: Map<KClass<*>, List<HazardSpend>> = emptyMap(),
     ) {
         val failures = ArrayList<String>()
+        // A class with no enabled test is skipped, but a group that sweeps none of its classes fails (#1205): an
+        // all-disabled group would otherwise pass with nothing swept. A class whose plain runs all fail already
+        // fails in sweep() (0 closes made).
+        val skipped = types.filter { enabledPlaythroughTests(it).isEmpty() }.map { it.simpleName.orEmpty() }
+        if (skipped.size == types.size) throw AssertionError("no class swept: every class has no enabled playthrough test: $skipped")
+        if (skipped.isNotEmpty()) println("SWEEP-SKIPPED (no enabled test): $skipped")
         for (type in types) {
             if (enabledPlaythroughTests(type).isEmpty()) continue
             try {
-                sweep(type, spare = spare[type].orEmpty(), hazards = hazards[type].orEmpty())
+                sweep(type, spare = spare[type].orEmpty())
             } catch (e: AssertionError) {
                 failures += e.message ?: type.simpleName.orEmpty()
             }
@@ -358,7 +362,6 @@ class InterruptionTest {
         mayLose: Set<String> = emptySet(),
         plainMustPass: Boolean = false,
         spare: List<SpareItem> = emptyList(),
-        hazards: List<HazardSpend> = emptyList(),
     ) {
         val tests = enabledPlaythroughTests(type)
         check(tests.isNotEmpty()) { "${type.simpleName} has no enabled playthrough test" }
@@ -368,12 +371,10 @@ class InterruptionTest {
         for (test in tests) {
             PlaythroughMode.reset()
             // Read before the class's @AfterEach (which may reset PlaythroughMode) runs.
-            var plainMessages: Map<String, Int> = emptyMap()
             var plainItems: Map<Int, Int>? = null
             val plain =
                 try {
                     invokePlaythroughTest(test) {
-                        plainMessages = PlaythroughMode.messageCounts.toMap()
                         plainItems = PlaythroughMode.finalItems
                     }
                     plainItems
@@ -389,27 +390,18 @@ class InterruptionTest {
             PlaythroughMode.spare = spare.associate { it.item to it.count }
             var after: Map<Int, Int>? = null
             var made = 0
-            var messages: Map<String, Int> = emptyMap()
             var lines: List<String> = emptyList()
             try {
                 invokePlaythroughTest(test) {
                     after = PlaythroughMode.finalItems
                     made = PlaythroughMode.lines.count { " interrupt: " in it }
-                    messages = PlaythroughMode.messageCounts.toMap()
                     lines = PlaythroughMode.lines.toList()
                 }
                 closes += made
                 println("SWEPT ${type.simpleName}.${test.name}: plain run passed, $made close(s) made")
-                for (hazard in hazards) {
-                    val id = PlaythroughNames.obj(hazard.item)
-                    val missing = (plain?.get(id) ?: 0) - (after?.get(id) ?: 0)
-                    val plainSpends = plainMessages[hazard.message] ?: 0
-                    val spends = messages[hazard.message] ?: 0
-                    println("HAZARD-SPEND ${test.name}: ${hazard.item} missing $missing; spent $plainSpends plain, $spends interrupted")
-                    hazard.mismatch(missing, plainSpends, spends)?.let { failures += "[${test.name}] $it" }
-                }
-                val accounted = hazards.map { PlaythroughNames.obj(it.item) }.toSet()
-                val lost = lostItems(plain, after) - mayLose.map(PlaythroughNames::obj).toSet() - accounted
+                // A druid pouch charge lost in Nature Spirit fails here like any item: the playthrough loads no
+                // MortMyreHazards, so no ghast spends one (the old ghast counting was always 0 and 0, #1262).
+                val lost = lostItems(plain, after) - mayLose.map(PlaythroughNames::obj).toSet()
                 if (lost.isNotEmpty()) {
                     failures += "[${test.name}] the interrupted run ends without $lost (obj id x count)"
                 }
@@ -443,32 +435,3 @@ class InterruptionTest {
     }
 }
 
-/**
- * Closed-chat sweep only: an item the world itself spends at random times, saying [message] once per
- * item spent. Not an allowance: [mismatch] wants the items missing from the interrupted run to equal
- * exactly the extra times that message came, so an item lost to a closed chat still fails.
- */
-internal class HazardSpend(val item: String, val message: String, cite: String) {
-    init {
-        require(cite.startsWith("Wiki ") && cite.length > 12) { "$item: a hazard spend needs a Wiki cite" }
-    }
-
-    /** Null when [missing] (plain minus interrupted) is exactly what the hazard took, else the failure. */
-    fun mismatch(missing: Int, plainSpends: Int, interruptedSpends: Int): String? {
-        val extra = interruptedSpends - plainSpends
-        if (missing == extra) return null
-        return "$missing $item missing after the interrupted run, but \"$message\" came $extra more time(s) " +
-            "($plainSpends plain, $interruptedSpends interrupted)"
-    }
-}
-
-/**
- * Mort Myre's ghasts roll to attack every 8 ticks, and a charged pouch spends one charge on each, so a
- * run can meet more (or fewer) ghasts than the other. [GhastPouchSpendTest] forces one.
- */
-internal val GHAST_POUCH =
-    HazardSpend(
-        item = "druid_pouch",
-        message = "Your druid pouch reveals a ghast!",
-        cite = "Wiki Druid pouch: \"When a ghast attacks, or when the pouch is used on one, it will activate\"",
-    )

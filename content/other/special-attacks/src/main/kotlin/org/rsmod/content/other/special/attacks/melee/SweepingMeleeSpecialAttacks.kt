@@ -6,6 +6,7 @@ import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.npc.isValidTarget
+import org.rsmod.api.npc.owner.NpcOwners
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.slayerLvl
 import org.rsmod.api.repo.npc.NpcRepository
@@ -96,6 +97,8 @@ class SweepingMeleeSpecialAttacks @Inject constructor(private val npcRepo: NpcRe
         /** As a normal attack: a valid target with an Attack op that the wielder's Slayer level can wound. */
         private fun ProtectedAccess.attackable(npc: Npc): Boolean {
             if (!npc.isValidTarget()) return false
+            // Someone else's player-made foe (NpcOwners): not hit as an extra target either.
+            if (!NpcOwners.mayAttack(npc, player)) return false
             val seen = npcVisType(npc)
             if (!seen.hasOp(InteractionOp.Op2)) return false
             val slayer = maxOf(npc.visType.param(params.slayer_levelrequire), seen.param(params.slayer_levelrequire))

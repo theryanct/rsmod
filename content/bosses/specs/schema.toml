@@ -28,6 +28,7 @@ aggressive = { type = "bool", source = "wiki" }
 from_afar = { type = "enum", source = "person", values = ["every_attack", "once"] }
 sight = { type = "int", source = "person" }
 stands_until_moved = { type = "bool", source = "person" }
+melee_diagonal = { type = "bool", source = "person" }
 form_ticks = { type = "int", source = "person" }
 form_damage = { type = "int", source = "person" }
 forms_chosen_by = { type = "enum", source = "person", values = ["quest"] }
@@ -140,7 +141,7 @@ params = { type = "table", source = "person" }
 [arena]
 area = { type = "area", source = "person" }
 spawn = { type = "coord", source = "person" }
-entry = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm", "message", "peek", "peek_npc", "peek_npc_op"] }
+entry = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm", "confirm_skip", "message", "peek", "peek_npc", "peek_npc_op"] }
 exit = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm", "message"] }
 safe_logout = { type = "coord", source = "person" }
 reset = { type = "enum_list", source = "person", values = ["on_enter", "on_enter_if_empty", "on_leave", "on_death", "on_logout"] }

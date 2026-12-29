@@ -9,10 +9,14 @@ import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onOpWorn2
+import org.rsmod.api.script.onOpWorn3
+import org.rsmod.api.script.onOpWorn4
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.Inventory
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -29,8 +33,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Ring while Brutus hasn't respawned: he respawns 13 ticks later (36 naturally); ringing late
  *   never delays him (the Wiki's "longer respawn" quirk isn't reproduced).
  *
+ * - Worn ops (cache params 451-453 = worn ops 2-4): empty Ring; charged Ring/Teleport/Check, on the
+ *   worn amulet's own charges. Milking while worn: DairyCow ("6 ticks (3.6s) instead of 7").
+ *
  * Authored (not Wiki): the chat lines other than "already fully charged", and the ring sound-free.
- * Not built: the worn ops and the 6-tick milking while worn.
  */
 class CowbellAmuletScript
 @Inject
@@ -39,17 +45,23 @@ constructor(private val npcList: NpcList, private val worldClock: MapClock) : Pl
         onOpHeld3(CowbellObjs.empty) { ring() }
         onOpHeld4(CowbellObjs.empty) { charge(it.slot) }
         onOpHeldU(objs.air_rune, CowbellObjs.empty) { charge(slotOf(CowbellObjs.empty.id)) }
-        onOpHeld1(CowbellObjs.charged) { teleport(it.slot) }
+        onOpHeld1(CowbellObjs.charged) { teleport(inv, it.slot) }
         onOpHeld3(CowbellObjs.charged) { ring() }
-        onOpHeld4(CowbellObjs.charged) { check(it.slot) }
+        onOpHeld4(CowbellObjs.charged) { check(inv, it.slot) }
+        onOpWorn2(CowbellObjs.empty) { ring() }
+        onOpWorn2(CowbellObjs.charged) { ring() }
+        onOpWorn3(CowbellObjs.charged) { teleport(worn, it.slot) }
+        onOpWorn4(CowbellObjs.charged) { check(worn, it.slot) }
         onOpHeld5(CowbellObjs.charged) { uncharge(it.slot) }
         onOpHeldU(objs.air_rune, CowbellObjs.charged) { charge(slotOf(CowbellObjs.charged.id)) }
     }
 
     private fun ProtectedAccess.slotOf(id: Int): Int = inv.indices.first { inv[it]?.id == id }
 
-    private fun ProtectedAccess.charges(slot: Int): Int =
-        inv[slot]?.takeIf { it.id == CowbellObjs.charged.id }?.vars ?: 0
+    private fun ProtectedAccess.charges(slot: Int): Int = charges(inv, slot)
+
+    private fun charges(from: Inventory, slot: Int): Int =
+        from[slot]?.takeIf { it.id == CowbellObjs.charged.id }?.vars ?: 0
 
     private suspend fun ProtectedAccess.charge(slot: Int) {
         val current = charges(slot)
@@ -73,8 +85,8 @@ constructor(private val npcList: NpcList, private val worldClock: MapClock) : Pl
         mes("You add $add charges to the amulet. It now has $total charges.") // Authored.
     }
 
-    private fun ProtectedAccess.check(slot: Int) {
-        mes("Your cowbell amulet has ${charges(slot)} charges.") // Authored.
+    private fun ProtectedAccess.check(from: Inventory, slot: Int) {
+        mes("Your cowbell amulet has ${charges(from, slot)} charges.") // Authored.
     }
 
     private fun ProtectedAccess.uncharge(slot: Int) {
@@ -88,9 +100,9 @@ constructor(private val npcList: NpcList, private val worldClock: MapClock) : Pl
         mes("You remove $charges air runes from the amulet.") // Authored.
     }
 
-    private suspend fun ProtectedAccess.teleport(slot: Int) {
+    private suspend fun ProtectedAccess.teleport(from: Inventory, slot: Int) {
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
-        val charges = charges(slot)
+        val charges = charges(from, slot)
         if (charges <= 0) return
         if (TeleportJewelleryScript.wildernessLevel(player.coords) > MAX_WILDERNESS) {
             mes("You can't use this teleport after level $MAX_WILDERNESS Wilderness.")
@@ -98,7 +110,8 @@ constructor(private val npcList: NpcList, private val worldClock: MapClock) : Pl
         }
         // Spend the charge up front, on the amulet in that slot (it can't move during the delay).
         val left = charges - 1
-        inv[slot] = if (left > 0) InvObj(CowbellObjs.charged, vars = left) else InvObj(CowbellObjs.empty)
+        from[slot] = if (left > 0) InvObj(CowbellObjs.charged, vars = left) else InvObj(CowbellObjs.empty)
+        if (from === worn && left == 0) rebuildAppearance()
         anim(JewellerySeqs.teleport)
         spotanim(JewellerySpots.teleport, height = SPOT_HEIGHT)
         soundSynth(JewellerySynths.teleport)
