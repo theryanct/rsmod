@@ -31,6 +31,7 @@ import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.hunter.HunterData.Creature
@@ -146,6 +147,24 @@ constructor(
             }
         }
         onPlayerQueueWithArgs<CoordGrid>(HunterQueues.snare_check) { resolveTrap(it.args) }
+        // The check queue dies with the player, so a trap's entry would outlive it (rsmod-backlog#1706).
+        onPlayerLogout { traps.values.removeIf { it.owner === player } }
+    }
+
+    /** The loc a tracked trap stands as now (each one despawns after [TRAP_LIFE]). */
+    private fun Trap.loc(): LocType? =
+        when (state) {
+            State.Laid -> kind.laid()
+            State.Collapsed -> kind.failed()
+            State.Caught -> creature?.fullLoc?.let { HunterLocs.byName[it] }
+        }
+
+    /**
+     * Drops every player's entries whose loc has gone, so they neither count toward the limit nor block the tile
+     * (rsmod-backlog#1706): a caught or collapsed trap left alone, or a laid one whose checks ran out.
+     */
+    private fun pruneGone() {
+        traps.entries.removeIf { (coords, trap) -> trap.loc()?.let { locRepo.findExact(coords, it) } == null }
     }
 
     /** Every trap loc's "Check" / "Dismantle" / "Take" op picks the trap up. */
@@ -165,6 +184,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.layTrap(trapKind: TrapKind) {
+        pruneGone()
         val limit = min(MAX_TRAPS, 1 + player.hunterLvl / 20)
         if (traps.values.count { it.owner === player } >= limit) {
             mes("You can't lay more than $limit traps at your Hunter level.")
@@ -180,6 +200,12 @@ constructor(
         anim(HunterSeqs.lay_trap)
         delay(2)
         if (invTotal(inv, trapKind.item()) <= 0) {
+            return
+        }
+        // Another player may have laid one here during the animation: theirs stays, this one keeps the item (#1706).
+        pruneGone()
+        if (traps.containsKey(coords) || locRepo.findExact(coords, LocShape.CentrepieceStraight) != null) {
+            mes("You can't lay a trap here.")
             return
         }
         invDel(inv, trapKind.item(), 1)

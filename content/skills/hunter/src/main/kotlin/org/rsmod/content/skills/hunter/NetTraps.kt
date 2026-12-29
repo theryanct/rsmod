@@ -10,6 +10,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -54,6 +55,17 @@ constructor(
             onOpLoc2(creature.full()) { check(it.loc) }
         }
         onPlayerQueueWithArgs<CoordGrid>(NetTrapQueues.net_trap_check) { resolve(it.args) }
+        // The check queue dies with the player, so a trap's entry would outlive it (rsmod-backlog#1706).
+        onPlayerLogout { traps.values.removeIf { it.owner === player } }
+    }
+
+    /** The tree still stands as this trap (set, or holding its catch; both revert after [TRAP_LIFE]). */
+    private fun Trap.standing(): Boolean =
+        locRepo.findExact(tree.coords, if (caught) creature.full() else creature.set()) != null
+
+    /** Drops every player's entries whose trap has gone (timed out), so they neither count nor block (#1706). */
+    private fun pruneGone() {
+        traps.values.removeIf { !it.standing() }
     }
 
     private suspend fun ProtectedAccess.setTrap(tree: BoundLocInfo, creature: Salamander) {
@@ -65,6 +77,7 @@ constructor(
             mes("You need a net trap to set a trap here.")
             return
         }
+        pruneGone()
         val limit = minOf(MAX_TRAPS, 1 + player.hunterLvl / 20)
         if (traps.values.count { it.owner === player } >= limit) {
             mes("You can't lay more than $limit traps at your Hunter level.")
@@ -76,6 +89,12 @@ constructor(
         }
         anim(HunterSeqs.lay_trap)
         delay(2)
+        // Another player may have set it during the animation: theirs stays, this one keeps the net trap (#1706).
+        pruneGone()
+        if (traps.containsKey(tree.coords)) {
+            mes("Someone has already set a trap here.")
+            return
+        }
         if (invDel(inv, NetTrapObjs.net_trap, 1).failure) {
             return
         }

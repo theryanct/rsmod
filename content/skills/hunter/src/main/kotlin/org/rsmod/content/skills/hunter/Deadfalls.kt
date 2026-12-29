@@ -10,6 +10,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -56,6 +57,17 @@ constructor(
             onOpLoc1(prey.full()) { check(it.loc) }
         }
         onPlayerQueueWithArgs<CoordGrid>(DeadfallQueues.deadfall_check) { resolve(it.args) }
+        // The check queue dies with the player, so a trap's entry would outlive it (rsmod-backlog#1706).
+        onPlayerLogout { traps.values.removeIf { it.owner === player } }
+    }
+
+    /** The trap's loc still stands: set, or showing its catch (both revert after [TRAP_LIFE]). */
+    private fun Trap.standing(): Boolean =
+        locRepo.findExact(boulder.coords, caught?.full() ?: DeadfallLocs.set) != null
+
+    /** Drops every player's entries whose loc has gone (timed out), so they neither count nor block (#1706). */
+    private fun pruneGone() {
+        traps.values.removeIf { !it.standing() }
     }
 
     private suspend fun ProtectedAccess.setTrap(boulder: BoundLocInfo) {
@@ -72,6 +84,7 @@ constructor(
             mes("You need some logs to set up a deadfall.")
             return
         }
+        pruneGone()
         // Wiki "Deadfall" (revid 15354638, Changes, 19 August 2026): "The deadfall trap limit has increased from 1 to 2."
         if (traps.values.count { it.owner === player } >= MAX_TRAPS) {
             // Authored (not Wiki): the page gives no message for the limit.
@@ -84,6 +97,12 @@ constructor(
         }
         anim(HunterSeqs.lay_trap)
         delay(2)
+        // Another player may have set it during the animation: they keep it, this one keeps the log (#1706).
+        pruneGone()
+        if (traps.containsKey(boulder.coords)) {
+            mes("Someone has already set a deadfall here.")
+            return
+        }
         // Wiki "Deadfall" (revid 15354638, Changes, 19 August 2026): "Placing a deadfall trap now has a 75% chance to
         // preserve the log used to build it." So the log goes on a 1-in-4 roll.
         val logUsed = random.randomBoolean(LOG_USED_IN)
