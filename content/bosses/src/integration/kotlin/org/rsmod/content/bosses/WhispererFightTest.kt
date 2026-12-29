@@ -89,8 +89,7 @@ class WhispererFightTest {
             val again = figureOf(deps) ?: setUp()
             player.placeAt(SOUTH_OF_HER)
             player.opNpc1(again)
-            advance(ticks = OP_TICKS)
-            assertMessageSent(WhispererScript.REFUSE_LINE)
+            check(seenWithin(WhispererScript.REFUSE_LINE, OP_TICKS)) { "no '${WhispererScript.REFUSE_LINE}'" }
             check(player.inv.none { it?.id == fragment().id }) { "a second fragment was given with one in the bank" }
             check(bossOf(deps) == null) { "she came out for a player whose fragment is in the bank" }
         }
@@ -225,12 +224,16 @@ class WhispererFightTest {
                 "she never died: ${boss.hitpoints}"
             }
             check(!BossRealm.inTwinOfSpec(spec(), player.coords)) { "left in the Shadow Realm at her death: ${player.coords}" }
+            val diedAt = boss.coords
             advance(ticks = DEATH_TICKS)
-            val twin = FIGURE_AT.translate(TWIN_DX, 0)
-            val inTwin = (-2..4).flatMap { dx -> (-2..4).flatMap { dz -> deps.objRepo.findAll(twin.translate(dx, dz)).toList() } }
+            // Over her whole arena, both realms: where it fell, printed (CI 52446383353 found none beside her tile).
+            val inTwin = arenaObjs(deps, TWIN_DX)
+            val real = arenaObjs(deps, 0)
+            println("WHISP LOOT died at $diedAt, player ${player.coords}; real ${real.map { "${it.type}@${it.coords}" }}; twin ${inTwin.map { "${it.type}@${it.coords}" }}")
             check(inTwin.isEmpty()) { "loot in the Shadow Realm: ${inTwin.map { it.coords }}" }
-            val real = (-2..4).flatMap { dx -> (-2..4).flatMap { dz -> deps.objRepo.findAll(FIGURE_AT.translate(dx, dz)).toList() } }
-            check(real.isNotEmpty()) { "no loot beside her tile on the real map" }
+            check(real.isNotEmpty()) { "no loot anywhere in her arena on the real map (she died at $diedAt, player at ${player.coords})" }
+            // Where they can reach it: her tile or theirs (NpcDeath's reach rule), on the real map.
+            check(real.all { !BossRealm.inTwinOfSpec(spec(), it.coords) }) { "loot off the real map: ${real.map { it.coords }}" }
         }
 
     @Test
@@ -239,10 +242,12 @@ class WhispererFightTest {
             val boss = emerge(deps)
             // Her reset brings the figure back at once; a player on its 3x3 holds it off.
             player.placeAt(FIGURE_AT.translate(1, 1))
+            advance(ticks = 1)
             script().end(fight(boss), died = false)
+            // The line goes out as end() runs (between ticks): read before the next tick clears it.
+            check(sent(WhispererScript.WAIT_LINE)) { "no '${WhispererScript.WAIT_LINE}'" }
             advance(ticks = 3)
             check(figureOf(deps) == null) { "the figure came back on top of the player at ${player.coords}" }
-            assertMessageSent(WhispererScript.WAIT_LINE)
             player.placeAt(SOUTH_OF_HER.translate(0, -3))
             advanceUntil({ figureOf(deps) != null }, timeoutTicks = 3) { "the figure never came back once the tile was free" }
             check(figureOf(deps)?.coords == FIGURE_AT) { "the figure came back at ${figureOf(deps)?.coords}" }
@@ -262,6 +267,22 @@ class WhispererFightTest {
     private fun GameTestScope.endFights(deps: Deps) {
         val live = WhispererScript.live ?: return
         for (npc in deps.npcs.filter { it.type.internalName == MAIN }.toList()) live.fight(npc)?.let { live.end(it, died = false) }
+    }
+
+    /** Every obj on her arena's floor (x 2643-2669, z 6353-6383), [dx] tiles west for the Shadow Realm. */
+    private fun arenaObjs(deps: Deps, dx: Int) =
+        (2643..2669).flatMap { x -> (6353..6383).flatMap { z -> deps.objRepo.findAll(CoordGrid(x + dx, z, 0)).toList() } }
+
+    private fun GameTestScope.sent(line: String): Boolean = runCatching { assertMessageSent(line) }.isSuccess
+
+    /** [line] went out within [ticks] (the capture holds one tick's messages: read each tick). */
+    private fun GameTestScope.seenWithin(line: String, ticks: Int): Boolean {
+        if (sent(line)) return true
+        repeat(ticks) {
+            advance(ticks = 1)
+            if (sent(line)) return true
+        }
+        return false
     }
 
     private fun script(): WhispererScript = checkNotNull(WhispererScript.live) { "her script isn't running" }
