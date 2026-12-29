@@ -79,7 +79,9 @@ damage = [15, 19]
 area = [[3241, 3254], [3268, 3301], 0]
 spawn = [3263, 3297, 0]
 spawn_mode = "on_entry"
-entry = { kind = "loc_op", target = ["fencegate_r_cowboss_start", "fencegate_l_cowboss_start"], op = "Release", confirm = "Release Brutus?" }
+entry = { kind = "loc_op", target = ["fencegate_r_cowboss_start", "fencegate_l_cowboss_start"], op = "Release", confirm = "Release the bull?", confirm_skip = true, message = "The bull enters. The cows scatter." }
+# Wiki Transcript:The Ides of Milk, "Facing the bull": "Release the bull?" / Yes. / Yes, and don't ask again. / No.;
+# both yeses: "The bull enters. The cows scatter." (a box there; a game message here).
 # No safe_logout: the cow field is open map; the logout tile is kept (Ryan's rule).
 reset = ["on_leave", "on_death", "on_logout"]
 requires = { quest = "cowquest >= 22" }
