@@ -34,6 +34,7 @@ api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/npc_(hybrid|at
 -	-	HunllefRouteTest	the Gauntlet's way in, a fight with the Crystalline Hunllef, the chest and back, in the world with every script; what it names leads to it
 -	-	MimicRouteTest	the way to The Mimic, his kill by real blows and his loot picked up, and back, in the world with every script; what it names leads to it
 -	-	PhantomMuspahRouteTest	the way from the Ghorrock Dungeon into the Phantom Muspah's lair and a real kill in the world with every script; what it names leads to it
+-	-	WhispererRouteTest	the way down to the Whisperer's cathedral, a real kill through her specials and enrage, and back up, in the world with every script; what it names leads to it
 -	-	BlueMoonRouteTest	the way from the Neypotzli antechamber into the Blue Moon's chamber and out, a real kill on the glyph and the Lunar Chest's claim, in the world with every script; what it names leads to it
 -	-	EclipseMoonRouteTest	the way from the Neypotzli antechamber into the Eclipse Moon's chamber and out, a real kill through both her specials and the Lunar Chest's claim, in the world with every script; what it names leads to it
 -	-	BloodMoonRouteTest	the way from the Neypotzli antechamber into the Blood Moon's chamber and out, a real kill through both her specials and the Lunar Chest, shut and then open, in the world with every script; what it names leads to it
