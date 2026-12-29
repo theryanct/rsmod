@@ -5,7 +5,7 @@ import org.rsmod.game.type.obj.UnpackedObjType
 internal object BoneXp {
     /**
      * Gilded-altar style multiplier for offering bones on any altar. The per-skill Prayer rate
-     * (feature toggles, 10x by default) is applied on top in `statAdvance`.
+     * (feature toggles, 1x by default like every skill since rsmod-backlog#117) is applied on top in `statAdvance`.
      */
     const val ALTAR_OFFER_MULTIPLIER: Double = 3.5
 

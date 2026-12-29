@@ -103,8 +103,8 @@ class XpLampPlaythroughTest {
                 pauseButton("xpreward:universe", sub)
                 if (consumed) expectNotCarrying(lamp) else expectCarrying(lamp)
                 server("$lamp gives $gained $stat xp") { player ->
-                    // Lamps keep the per-skill multiplier (Ryan 12-09: Prayer 10x applies to lamps
-                    // too).
+                    // Lamps keep the per-skill multiplier (Ryan 12-09, when Prayer was 10x: a skill's
+                    // rate applies to lamps too; every default is 1x since rsmod-backlog#117).
                     val expected =
                         (gained * player.skillXpRate(statOf(stat)) * player.globalXpRate).toInt()
                     val now = player.statMap.getXP(statOf(stat))

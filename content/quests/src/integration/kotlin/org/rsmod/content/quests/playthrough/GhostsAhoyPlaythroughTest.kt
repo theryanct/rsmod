@@ -299,8 +299,8 @@ class GhostsAhoyPlaythroughTest {
         )
         expectState(GhostsAhoy.COMMANDED)
         var prayerBefore = 0
-        // Prayer defaults to 10x server-wide (skillXpDefaults); the reward runs through the normal
-        // rated path (Ryan 12-08), so check the stated amount at a 1x rate.
+        // The reward runs through the normal rated path (Ryan 12-08). Prayer defaults to 1x since
+        // rsmod-backlog#117, but a player may set their own rate, so the test pins 1x itself.
         server("prayer xp before, 1x prayer") {
             it.setSkillXpOverride(stats.prayer, 1.0)
             prayerBefore = it.statMap.getFineXP(stats.prayer)
