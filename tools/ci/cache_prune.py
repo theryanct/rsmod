@@ -10,7 +10,11 @@ Rules (entries on refs/heads/main only; anything else is left alone):
   rsmod-packed-*  keep the KEEP_PACKED (2) most recently USED: the key is a content hash, so a
                   revert re-uses an old entry without re-saving it (created_at would delete it)
   rsmod-vanilla-* never deleted
-  other gradle-*  delete when not used for STALE_DAYS days (content-hash keys: no "newest")
+  other gradle-*  delete when not used for STALE_DAYS (14) days (content-hash keys: no "newest"). A kept gradle home
+                  names the dependency entry it was built with, and a run on an unchanged sha restores the home
+                  without touching that entry. At 2 days the prune deleted an entry the newest strict homes still
+                  named, and every shard went back to Maven and got 429s (rsmod-backlog#1239). The LIMIT_GB check
+                  below still bounds what is kept.
 
 Dry run by default; --apply deletes. Prints a CACHE-PRUNE summary line (counts, not exit 0).
 Exit 1 when a delete failed, or when the repo would hold more than LIMIT_GB (8) after the prune:
@@ -25,7 +29,7 @@ from datetime import datetime, timedelta, timezone
 
 LIMIT_GB = 8  # v8 M1: GitHub evicts at 10 GB; above 8 after a prune the run is red (no flag lowers this)
 KEEP_PACKED = 2
-STALE_DAYS = 2
+STALE_DAYS = 14  # was 2 until rsmod-backlog#1239 (12-29): see the docstring's "other gradle-*"
 MAIN = "refs/heads/main"
 
 
@@ -101,7 +105,7 @@ def self_test():
         e(5, "rsmod-packed-v1-2", "2026-12-09T00:00:00Z"),
         e(6, "rsmod-packed-v1-3", "2026-12-10T00:00:00Z"),
         e(7, "rsmod-vanilla-v1-x", "2026-11-01T00:00:00Z"),
-        e(8, "gradle-dependencies-v1-old", "2026-11-30T00:00:00Z", "2026-12-08T00:00:00Z"),
+        e(8, "gradle-dependencies-v1-old", "2026-11-10T00:00:00Z", "2026-11-26T00:00:00Z"),
         e(9, "gradle-dependencies-v1-live", "2026-11-30T00:00:00Z", "2026-12-11T17:00:00Z"),
         e(11, "gradle-home-v1|Linux-X64|dist[a8]-aaa", "2026-12-09T00:00:00Z"),
         e(12, "gradle-home-v1|Linux-X64|dist[a8]-bbb", "2026-12-11T00:00:00Z"),
@@ -119,6 +123,17 @@ def self_test():
     got = sorted(x["id"] for x in delete)
     check("plan: superseded homes, an old packed entry and a stale gradle-* go", got == [1, 5, 8, 11])
     check("plan: the rest is kept", len(keep) == 8)
+
+    # rsmod-backlog#1239, 12-15: strict homes saved 21:19 name gradle-dependencies 00095e81, last restored 12-13 15:30;
+    # their own save of it was refused (it existed), so the save didn't count as a use. The 21:23 prune must keep it.
+    bug_now = datetime(2026, 12, 15, 21, 23, tzinfo=timezone.utc)
+    bug = [e(21, "gradle-home-v1|Linux-X64|strict[s0]-cc85217b9", "2026-12-15T21:19:00Z"),
+           e(22, "gradle-dependencies-v1-00095e81", "2026-12-06T00:00:00Z", "2026-12-13T15:30:00Z"),
+           e(23, "gradle-dependencies-v1-gone", "2026-11-20T00:00:00Z", "2026-11-30T21:00:00Z")]
+    bug_delete, _ = plan(bug, bug_now)
+    check("#1239: a dependency entry unused for 2 days, beside a new home that names it, is kept",
+          22 not in [x["id"] for x in bug_delete])
+    check("#1239 must fail: one unused for more than 14 days still goes", [x["id"] for x in bug_delete] == [23])
 
     GB = 1_000_000_000
     sized = lambda i, n: {"id": i, "size_in_bytes": int(n * GB)}
