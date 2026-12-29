@@ -5,7 +5,6 @@ import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.commons.npc.resolveCombatXpMultiplier
 import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.config.constants
-import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.stat
@@ -22,7 +21,6 @@ import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
-import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.game.type.spot.SpotanimType
 
@@ -48,10 +46,10 @@ import org.rsmod.game.type.spot.SpotanimType
  * - Barrelchest anchor, Sunder (50%): 200% accuracy, 110% damage; the damage / 10 (rounded down)
  *   comes off the target's Defence, else Attack, Ranged, Magic (the first not already at 1).
  */
-class MoreMeleeSpecialAttacks @Inject constructor(private val objTypes: ObjTypeList) : SpecialAttackMap {
+class MoreMeleeSpecialAttacks @Inject constructor() : SpecialAttackMap {
     override fun SpecialAttackRepository.register(manager: SpecialAttackManager) {
         registerMelee(MoreMeleeObjs.saradomin_sword, SaradominsLightning(manager))
-        registerMelee(MoreMeleeObjs.granite_hammer, HammerBlow(manager, objTypes))
+        registerMelee(MoreMeleeObjs.granite_hammer, HammerBlow(manager))
         registerMelee(MoreMeleeObjs.arclight, Weaken(manager, ARCLIGHT_DEMON, DarklightSeqs.spec, DarklightSpots.spec))
         registerMelee(
             MoreMeleeObjs.emberlight,
@@ -123,10 +121,9 @@ class MoreMeleeSpecialAttacks @Inject constructor(private val objTypes: ObjTypeL
         }
     }
 
-    private class HammerBlow(manager: SpecialAttackManager, private val objTypes: ObjTypeList) : Base(manager) {
+    private class HammerBlow(manager: SpecialAttackManager) : Base(manager) {
         override fun ProtectedAccess.strike(target: PathingEntity, attack: CombatAttack.Melee) {
-            val anim = attack.weapon?.let { objTypes[it] }?.paramOrNull(params.attack_anim_stance1)
-            fx(anim, MoreMeleeSpots.granite_hammer)
+            fx(MoreMeleeSeqs.granite_hammer, MoreMeleeSpots.granite_hammer)
             val hit = hits(target, attack, attack.type, 1.5)
             val max = manager.calculateMeleeMaxHit(this, target, attack.type, attack.style, 1.0)
             land(target, attack, hammerBlow(if (hit) random.of(0, (max - 5).coerceAtLeast(0)) else null))
@@ -247,6 +244,12 @@ internal object MoreMeleeObjs : ObjReferences() {
 
 internal object MoreMeleeSeqs : SeqReferences() {
     val saradomin_sword = find("saradomin_sword_special_player")
+    /**
+     * Wiki: the special's animation changed on 1 November 2017, but the seq isn't named. Cache: its spotanim
+     * (granite_hammer_sa_spotanim, 1450) plays seq 2261 dragon_warhammer_sa_spotanim, so the player half is the
+     * dragon warhammer's special seq.
+     */
+    val granite_hammer = find("dragon_warhammer_sa_player")
     val emberlight = find("human_weapon_emberlight_01_spec")
     val goblin_mace = find("slice_player_mace_special_attack")
     val impale = find("impale")

@@ -609,6 +609,7 @@ constructor(
     }
 
     private companion object {
+        /** Wiki "Bronze dagger" recipe (anvil, hammer): 5 ticks. */
         private const val SMITH_TICKS = 5
         private const val DRAGON_SQ_LEVEL = 60
         private const val DRAGON_SQ_XP = 75.0

@@ -2,7 +2,6 @@ package org.rsmod.content.quests.legends
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
-import kotlin.math.sign
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.config.refs.stats
@@ -81,6 +80,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Legends' Quest (OSRS Wiki "Legends' Quest", its Quick guide and Transcript; Quest Helper
@@ -841,8 +841,8 @@ constructor(
 
     /** Steps from one side of the flames to the other (into or out of the octagram). */
     private fun ProtectedAccess.crossFlames(wall: BoundLocInfo) {
-        val dest = if (inOctagram(player.coords)) across(wall.coords) else OCTAGRAM_INSIDE
-        telejump(collision.nearestWalkable(dest, 1))
+        val dest = if (inOctagram(player.coords)) outside(wall.coords) else collision.nearestWalkable(OCTAGRAM_INSIDE, 1)
+        telejump(dest)
     }
 
     private suspend fun ProtectedAccess.touchFireWall(wall: BoundLocInfo) {
@@ -1744,11 +1744,21 @@ constructor(
         if (player.questState(LEGENDS_QUEST) >= STARTED) player.coords = out
     }
 
-    /** The tile one step beyond a diagonal loc from the player's side. */
-    private fun ProtectedAccess.across(loc: CoordGrid): CoordGrid {
-        val dx = (loc.x - player.coords.x).sign.let { if (it == 0) 1 else it }
-        val dz = (loc.z - player.coords.z).sign.let { if (it == 0) 1 else it }
-        return loc.translate(dx, dz)
+    /**
+     * A walkable tile outside the octagram beyond flame wall [loc]: outward from the octagram's middle, not from
+     * the player's tile (rsmod-backlog#1304: from 4 inside tile and wall pairs the old step, and its nearest
+     * walkable tile, came out inside). The diagonal step first, then straight out along either axis, one tile
+     * then two.
+     */
+    private fun outside(loc: CoordGrid): CoordGrid {
+        val dx = if (loc.x * 2 > OCTAGRAM_X.first + OCTAGRAM_X.last) 1 else -1
+        val dz = if (loc.z * 2 > OCTAGRAM_Z.first + OCTAGRAM_Z.last) 1 else -1
+        for (r in 1..2) {
+            for (step in listOf(loc.translate(dx * r, dz * r), loc.translate(dx * r, 0), loc.translate(0, dz * r))) {
+                if (!inOctagram(step) && (collision[step.x, step.z, step.level] and STAND_BLOCKED) == 0) return step
+            }
+        }
+        return collision.nearestWalkable(loc.translate(dx, dz), 1)
     }
 
     private val ProtectedAccess.runesPlaced: Int
@@ -2148,6 +2158,8 @@ constructor(
         val OCTAGRAM_X = 2789..2796
         val OCTAGRAM_Z = 9325..9332
         val OCTAGRAM_INSIDE = CoordGrid(2791, 9328, 0)
+        /** A tile nobody can stand on (as nearestWalkable's test). */
+        const val STAND_BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
         /** In the octagram, where he fights. */
         val NEZIKCHENED_SPOT = CoordGrid(2793, 9330, 0)
 
