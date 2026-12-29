@@ -27,6 +27,7 @@ DepthsOfDespair	depths of despair playthrough	FAIL	41	51	NO_ROUTE	Talk-to hosidi
 DesertTreasure	the whole quest from asgarnia to azzanadra	FAIL	18	161	NO_ROUTE	Talk-to fourdiamonds_indiana_vis
 DigSite	dig site playthrough	PASS	100	100	-	-
 DoricsQuest	dorics quest playthrough	PASS	11	11	-	-
+DragonSlayerCrandor	from crandor to the end of the quest	PASS	38	38	-	-
 DragonSlayerII	dragon slayer ii chapter 4	PASS	92	92	-	-
 DreamMentor	dream mentor playthrough	PASS	136	136	-	-
 DruidicRitual	druidic ritual playthrough	PASS	23	23	-	-
@@ -160,6 +161,7 @@ TreeGnomeVillage	tree gnome village playthrough	FAIL	14	60	OTHER	kill the spawne
 TribalTotem	tribal totem playthrough	PASS	23	23	-	-
 TrollRomance	troll romance playthrough	FAIL	40	70	NO_ROUTE	Enter trollromance_caveentrance
 TrollStronghold	troll stronghold close at dunstan then talk again	FAIL	35	70	REACH_REFUSED	fight troll_champion until Dad gives up
+TwilightsPromise	twilights promise playthrough	PASS	97	97	-	-
 Ui	recruitment drive playthrough	FAIL	0	36	CRASH	-
 UndergroundPass	underground pass close at each hand-in	FAIL	4	168	NO_ROUTE	Talk-to caveguide1
 VampyreSlayer	vampyre slayer playthrough	FAIL	15	20	OTHER	Open vampcoffin
