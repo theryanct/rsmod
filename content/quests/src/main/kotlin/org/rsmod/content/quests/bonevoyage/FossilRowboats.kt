@@ -5,7 +5,6 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.DIGSITE_QUAY
 import org.rsmod.map.CoordGrid
-import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
@@ -25,9 +24,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * [UNDERWATER_LANDING], Authored: beside the Wiki's anchor rope (3731,10282, plane 1), proven by the
  * floor check. The rope's Climb goes "to the surface, on the bank chest island" (Wiki "Anchor rope"),
  * so a logout or restart underwater leaves you beside the way up.
+ *
+ * Bound from [BoneVoyage]'s startup: the quest's own script, not a second one.
  */
-class FossilRowboats : PluginScript() {
-    override fun ScriptContext.startup() {
+internal object FossilRowboats {
+    fun ScriptContext.bindRowboats() {
         onOpLoc1(FossilBoatLocs.camp) {
             arriveDelay()
             startDialogue {
@@ -60,22 +61,20 @@ class FossilRowboats : PluginScript() {
         }
     }
 
-    internal companion object {
-        /** Authored (not Wiki): the menu's title; the places are the Wiki's. */
-        const val ROW_TITLE = "Where would you like to row to?"
+    /** Authored (not Wiki): the menu's title; the places are the Wiki's. */
+    const val ROW_TITLE = "Where would you like to row to?"
 
-        /** Shortest Path boats.tsv: the camp boat's end. */
-        val CAMP: CoordGrid = CoordGrid(3724, 3807, 0)
+    /** Shortest Path boats.tsv: the camp boat's end. */
+    val CAMP: CoordGrid = CoordGrid(3724, 3807, 0)
 
-        /** Shortest Path boats.tsv: the north boat's end. */
-        val NORTH: CoordGrid = CoordGrid(3734, 3893, 0)
+    /** Shortest Path boats.tsv: the north boat's end. */
+    val NORTH: CoordGrid = CoordGrid(3734, 3893, 0)
 
-        /** Shortest Path boats.tsv: the north boat's arrival on the bank island. */
-        val BANK_ISLAND: CoordGrid = CoordGrid(3764, 3899, 0)
+    /** Shortest Path boats.tsv: the north boat's arrival on the bank island. */
+    val BANK_ISLAND: CoordGrid = CoordGrid(3764, 3899, 0)
 
-        /** Authored: the tile beside the anchor rope (Wiki: 3731,10282, plane 1). */
-        val UNDERWATER_LANDING: CoordGrid = CoordGrid(3731, 10281, 1)
-    }
+    /** Authored: the tile beside the anchor rope (Wiki: 3731,10282, plane 1). */
+    val UNDERWATER_LANDING: CoordGrid = CoordGrid(3731, 10281, 1)
 }
 
 internal object FossilBoatLocs : LocReferences() {

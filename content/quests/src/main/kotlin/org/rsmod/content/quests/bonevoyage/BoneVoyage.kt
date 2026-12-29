@@ -93,6 +93,7 @@ constructor(
         get() = player.vars[BvVarbits.potion]
 
     override fun ScriptContext.startup() {
+        with(FossilRowboats) { bindRowboats() }
         // Wiki (Digsite pendant): Fossil Island needs Bone Voyage (+ the House on the Hill's Strange
         // Machine, not built yet: the quest alone unlocks it for now).
         JewelleryGates.register("digsite_pendant", "Fossil Island") { player ->
