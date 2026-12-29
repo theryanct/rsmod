@@ -348,14 +348,19 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.readNote(clue: ObjType) {
-        val (text, from, to) =
+        val text =
             when (clue) {
-                MistObjs.clue_library -> Triple(NOTE_1, TAYTEN_DEAD, NOTE_1_READ)
-                MistObjs.clue_outside -> Triple(NOTE_2, LACEY_DEAD, NOTE_2_READ)
-                else -> Triple(NOTE_3, MANDY_DEAD, NOTE_3_READ)
+                MistObjs.clue_library -> NOTE_1
+                MistObjs.clue_outside -> NOTE_2
+                else -> NOTE_3
             }
         startDialogue { mesbox(text) }
-        if (state == from) setState(to)
+        // Each write a constant, so progress_tests can read it.
+        when (clue) {
+            MistObjs.clue_library -> if (state == TAYTEN_DEAD) setState(NOTE_1_READ)
+            MistObjs.clue_outside -> if (state == LACEY_DEAD) setState(NOTE_2_READ)
+            else -> if (state == MANDY_DEAD) setState(NOTE_3_READ)
+        }
     }
 
     private suspend fun ProtectedAccess.slashPainting() {
