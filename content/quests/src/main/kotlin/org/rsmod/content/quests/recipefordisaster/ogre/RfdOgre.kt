@@ -422,7 +422,16 @@ internal object OgreLocs : LocReferences() {
 }
 
 internal object OgreObjs : ObjReferences() {
-    val axes = listOf("bronze_axe", "iron_axe", "steel_axe", "black_axe", "mithril_axe", "adamant_axe", "rune_axe", "dragon_axe").map { find(it) }
+    /**
+     * Wiki (Freeing Skrach Uglogwee): "Axe (a blessed axe will not work)", so every woodcutting axe but anma_axe
+     * (rsmod-backlog#1263). Names as in BaseObjs' axe refs.
+     */
+    val axes =
+        listOf(
+            "bronze_axe", "iron_axe", "steel_axe", "black_axe", "mithril_axe", "adamant_axe", "rune_axe",
+            "trail_gilded_axe", "dragon_axe", "trailblazer_axe_no_infernal", "3a_axe", "infernal_axe",
+            "trailblazer_axe", "crystal_axe",
+        ).map { find(it) }
     val skewered_chompy = find("spit_skewered_chompy")
     val iron_spit = find("spit_iron")
     val bloated_toad = find("bloated_toad")
