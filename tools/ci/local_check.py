@@ -27,8 +27,9 @@ set and complete too. A present but empty or partial directory fails; it is neve
 The workflow reader fails closed on YAML it does not model (folded scalars, escapes in double quotes,
 flow / anchor values, job `defaults:`, job env with expressions).
 
-Extra local steps (not in CI): the kotlin.test import check, and the Wiki grade of every quest spec
-(needs WIKI_CACHE; allowlisted when absent, since CI has no Wiki copy).
+Extra local steps (not in CI): the kotlin.test import check, and the Wiki grade of each quest spec changed against
+origin/main (the cache: $WIKI_CACHE, else ~/code/wiki-cache; allowlisted when there is none, since CI has no Wiki copy,
+with a warning line naming the changed specs left ungraded).
 
 --changed [BASE] (laptop only; CI and a plain run stay full): the changed files are `git diff BASE...HEAD`
 (BASE defaults to origin/main) plus the working tree and untracked files. A step listed in
@@ -88,11 +89,31 @@ EXTRA = [
      # git grep: 1 = no match (green), 0 = a match (red), >1 = git error (red, never masked).
      "rc=0; git grep -n '^import kotlin.test' -- 'content/**/integration/**/*.kt' 'api/**/integration/**/*.kt' "
      "|| rc=$?; [ \"$rc\" -eq 1 ]"),
+    # rsmod-backlog#1440 (manager 12-28): the specs changed against origin/main, each graded; any one below the bar is red
+    # (rc kept over the loop, not only the last spec's). $WIKI_DIR: wiki_dir(). The six specs failing on main: #1694.
     ("Quest spec Wiki grade (local)",
-     'for spec in content/quests/specs/*.toml; do [ -f "$spec" ] || continue; '
-     'python3 -I tools/quest-check/quest_grade.py "$spec" --repo .; done'),
+     'rc=0; for spec in $(git diff --name-only --diff-filter=AMR origin/main -- "content/quests/specs/*.toml"); do '
+     '[ -f "$spec" ] || continue; '
+     'python3 -I tools/quest-check/quest_grade.py "$spec" --repo . --wiki "$WIKI_DIR" || rc=1; done; exit $rc'),
 ]
 NEEDS_WIKI = {"Quest spec Wiki grade (local)"}
+
+
+def wiki_dir():
+    """The Wiki cache the grade reads (#1440): $WIKI_CACHE when set (set but empty = off, as ticket_checks.py sets it),
+    else ~/code/wiki-cache ($HOME first, so a run with an empty home has none). None: no such directory."""
+    if "WIKI_CACHE" in os.environ:
+        d = os.environ["WIKI_CACHE"]
+    else:
+        d = os.path.join(os.environ.get("HOME") or os.path.expanduser("~"), "code", "wiki-cache")
+    return d if d and os.path.isdir(d) else None
+
+
+def changed_specs(root):
+    """Quest specs changed against origin/main (None: origin/main unreadable)."""
+    r = subprocess.run(["git", "-C", root, "diff", "--name-only", "--diff-filter=AMR", "origin/main", "--",
+                        "content/quests/specs/*.toml"], capture_output=True, text=True, encoding="utf-8")
+    return r.stdout.split() if r.returncode == 0 else None
 PRELUDE = 'if ! python3 -c "" >/dev/null 2>&1; then python3() { python "$@"; }; fi\n'
 
 
@@ -404,13 +425,22 @@ def plan(root):
             continue
         rows.append((name, "run", (st["run"], st.get("env") or {})))
     for name, script in EXTRA:
-        if name in NEEDS_WIKI and not os.environ.get("WIKI_CACHE"):
-            if name in allow:
-                rows.append((name, "skip", allow[name]))
-            else:
-                problems.append(f"{name}: needs WIKI_CACHE and is not in {ALLOW}")
-            continue
-        rows.append((name, "run", (script, {})))
+        env = {}
+        if name in NEEDS_WIKI:
+            wiki = wiki_dir()
+            if wiki is None:
+                if name in allow:
+                    rows.append((name, "skip", allow[name]))
+                    changed = changed_specs(root)
+                    if changed:
+                        # CI has no Wiki copy: no red there, but a changed spec is said out loud (#1440).
+                        print(f"::warning::{name}: {len(changed)} changed quest spec(s) not graded (no Wiki cache): "
+                              + ", ".join(changed), flush=True)
+                else:
+                    problems.append(f"{name}: needs WIKI_CACHE and is not in {ALLOW}")
+                continue
+            env = {"WIKI_DIR": wiki}
+        rows.append((name, "run", (script, env)))
     return rows, problems
 
 
