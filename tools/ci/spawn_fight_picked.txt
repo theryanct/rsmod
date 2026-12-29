@@ -53,9 +53,11 @@ RfdRealFightsTest	fight
 RfdSkrachPlaythroughTest	fight
 RibbitingTalePlaythroughTest	fight
 RobertTheStrongFightTest	fight
+SeaTrollQueenFightTest	fight
 ShutInLandingsTest	fight
 SmallQuestBossRulesTest	fight
 SoulsBanePlaythroughTest	fight
+TarnFightTest	fight
 TrollStrongholdPlaythroughTest	fight
 VampyreSlayerPlaythroughTest	fight
 WorldQuestBossFightTest	fight

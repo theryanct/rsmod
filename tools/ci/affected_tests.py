@@ -980,7 +980,9 @@ SPAWN_FIGHT_CLASS_RX = re.compile(r"^(?:internal\s+|private\s+)?class\s+(\w+Test
 # fights Ivan's two juvinates by clicks since r62d (AmbushWatch, no `spawned = true` any more). The six RealFight /
 # helper-file fights below (840b2eb66's review): the kind that cost r62's full run, none with a mark.
 SPAWN_FIGHT_NAMED = {"ShutInLandingsTest", "GalvekFightTest", "Ds2GrandShipTest", "Ds2GrandShipPlaythroughTest",
-                     "RfdRealFightsTest", "DragonSlayerCrandorPlaythroughTest", "DragonSlayerIIPlaythroughTest"}
+                     "RfdRealFightsTest", "DragonSlayerCrandorPlaythroughTest", "DragonSlayerIIPlaythroughTest",
+                     # 12-29 (manager, 12-28): the mutant Tarn and the Sea Troll Queen, quest bosses fought with no mark.
+                     "TarnFightTest", "SeaTrollQueenFightTest"}
 
 
 def spawn_fight_routes(files):
