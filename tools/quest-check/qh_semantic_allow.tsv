@@ -90,6 +90,9 @@ ruffsituation	MEANING-MISMATCH	55->60	QH 55 talkToPicklenose (3130,3436) has no 
 ruffsituation	MEANING-MISMATCH	60..65->66	QH 65 talkToPicklenoseAgain has no npc id; the goblins (and puppy two's Pick-up forwarding to them) take the stuffed dog
 ruffsituation	MEANING-MISMATCH	60->65	QH 60 makeStuffedDog is a DetailedQuestStep (no ids; text: use the grain on the fur); its needle/thread are req items, the grain-on-fur use is the step
 ruffsituation	MEANING-MISMATCH	66->70	QH 66 talkToPicklenoseAgainAfterHandingHimTheStuffedDog has no npc id; Picklenose frees puppy two
+ruffsituation	MEANING-MISMATCH	60..65->70	the trade's own end (Transcript: "The goblins leave."): the goblin talk that takes the stuffed dog frees puppy two; QH 65's goblin step has no npc id
+ruffsituation	MEANING-MISMATCH	60..65->75	the trade's own end (Transcript: "The player picks up the stray puppy."): the same goblin talk picks up puppy two when there's room; QH 65's goblin step has no npc id
+ruffsituation	MEANING-MISMATCH	66->75	a save left at 66: its next goblin talk runs the trade's end (puppy two freed and picked up); QH 66's Picklenose step has no npc id
 ruffsituation	TRACE-MEANING	55->60:NpcOp:dogq_goblin_picklenose_multi	QH 55 talkToPicklenose has no npc id (only the dog step resolves); Picklenose's multinpc base is QH's step
 ruffsituation	TRACE-MEANING	60->65:UseOnHeld:grain>fur	QH 60 makeStuffedDog is a DetailedQuestStep: use the grain on the fur (needle/thread are req items)
 ruffsituation	TRACE-MEANING	65->66:NpcOp:dogq_goblin_picklenose_multi	QH 65 talkToPicklenoseAgain has no npc id; Picklenose's multinpc base
