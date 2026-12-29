@@ -4,7 +4,6 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.thievingLvl
-import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -38,7 +37,6 @@ class HamStorerooms
 @Inject
 constructor(
     private val locTypes: LocTypeList,
-    private val locRepo: LocRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
@@ -46,7 +44,7 @@ constructor(
         onLocOpLabel(locTypes, HamLocs.door, "Open") { mes("The door is locked.") } // Authored (not Wiki).
         onLocOpLabel(locTypes, HamLocs.door, "Pick-lock") { pickDoor(it) }
         for ((i, chest) in HamLocs.chests.withIndex()) {
-            onLocOpLabel(locTypes, chest, "Open") { openChest(it, HamObjs.keys[i], HamObjs.KEY_METALS[i]) }
+            onLocOpLabel(locTypes, chest, "Open") { openChest(HamObjs.keys[i], HamObjs.KEY_METALS[i]) }
         }
     }
 
@@ -76,7 +74,7 @@ constructor(
         telejump(throughDoor(door, player.coords))
     }
 
-    private fun ProtectedAccess.openChest(chest: BoundLocInfo, key: ObjType, metal: String) {
+    private fun ProtectedAccess.openChest(key: ObjType, metal: String) {
         if (!player.isQuestComplete(DTTD)) {
             mes("The chest is locked.") // Authored (not Wiki): the rooms come with the quest's end.
             return
@@ -87,9 +85,6 @@ constructor(
         }
         invDel(inv, key, 1)
         mes("Your $metal key breaks in the lock.") // Wiki (Silver/Bronze/Iron/Steel key (H.A.M.)).
-        // Wiki "Small chest" has an Open version (cache dttd_ham_chest_open, no ops); how long it
-        // stays open is Authored (not Wiki): briefly, as the chest is shared by everyone down there.
-        locRepo.change(chest, HamLocs.chest_open, OPEN_TICKS)
         val loot = HamChestLoot.pick(random.of(TOTAL_WEIGHT), coins = random.of(0, MAX_COINS))
         for ((obj, count) in loot) {
             if (obj == HamObjs.coins && count == 0) continue
@@ -121,7 +116,6 @@ constructor(
         const val TOTAL_WEIGHT = 150
         const val MAX_COINS = 99
         private const val PICK_TICKS = 2
-        private const val OPEN_TICKS = 3
     }
 }
 
@@ -198,7 +192,6 @@ internal object HamChestLoot {
 internal object HamLocs : LocReferences() {
     val door = find("dttd_ham_door")
     val chests = listOf(find("dttd_ham_chest_1"), find("dttd_ham_chest_2"), find("dttd_ham_chest_3"), find("dttd_ham_chest_4"))
-    val chest_open = find("dttd_ham_chest_open")
 }
 
 internal object HamNpcs : NpcReferences() {
