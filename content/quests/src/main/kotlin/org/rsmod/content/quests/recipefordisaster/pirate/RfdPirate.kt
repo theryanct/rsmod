@@ -319,6 +319,10 @@ constructor(
             actions =
                 mapOf(
                     "(Cutscene plays of Murphy taking the player out on a boat.)" to {
+                        // A dive left by teleport or death never climbed the anchor: start it as surfacing
+                        // would have left it (rsmod-backlog#1263).
+                        setVarbit(PirateVarBits.rocks, 0)
+                        setVarbit(PirateVarBits.onfloor, 0)
                         telejump(SEABED_ARRIVAL)
                     }
                 ),
