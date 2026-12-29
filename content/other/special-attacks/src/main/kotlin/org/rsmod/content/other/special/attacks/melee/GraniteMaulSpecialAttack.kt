@@ -5,6 +5,7 @@ import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.commons.CombatStance
 import org.rsmod.api.combat.commons.styles.MeleeAttackStyle
 import org.rsmod.api.combat.commons.types.MeleeAttackType
+import org.rsmod.api.combat.weapon.FlyingMelee
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.constants
@@ -26,6 +27,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionNpcOp
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.interact.InteractionPlayerOp
+import org.rsmod.game.type.obj.ObjTypeList
 
 /**
  * Granite maul, Quick Smash (OSRS Wiki "Granite maul"; energy from the cache: 60%, 50% with the
@@ -34,7 +36,9 @@ import org.rsmod.game.interact.InteractionPlayerOp
  * the delay as it was ("does not give the player any attack cooldown").
  *
  * The target is the npc or player the wielder is attacking (the attack op interaction), and it must
- * be within melee reach. With no such target the button does nothing and spends no energy.
+ * be within melee reach. With no such target the button does nothing and spends no energy. A flying
+ * npc (FlyingMelee, the one check every melee attack on an npc asks) refuses it the same way: the
+ * message, and no energy spent.
  *
  * Not modelled (Wiki): the 5-tick homing after attacking with any weapon, preparing two specials by
  * selecting and deselecting the bar, and arming the bar before combat (the "wasteful" warning).
@@ -48,6 +52,7 @@ constructor(
     private val types: AttackTypes,
     private val styles: AttackStyles,
     private val bounds: BoundValidator,
+    private val objTypes: ObjTypeList,
 ) : SpecialAttackMap {
     override fun SpecialAttackRepository.register(manager: SpecialAttackManager) {
         for (obj in GraniteMaulObjs.mauls) registerInstant(obj) { quickSmash(manager) }
@@ -56,6 +61,10 @@ constructor(
     private fun ProtectedAccess.quickSmash(manager: SpecialAttackManager): Boolean {
         val target = attackTarget(player) ?: return false
         if (!bounds.touches(player.avatar, target.avatar)) return false
+        if (target is Npc && FlyingMelee.refuses(target, objTypes.getOrNull(player.righthand))) {
+            mes(FlyingMelee.MESSAGE)
+            return false
+        }
         val attack =
             CombatAttack.Melee(
                 weapon = player.righthand,

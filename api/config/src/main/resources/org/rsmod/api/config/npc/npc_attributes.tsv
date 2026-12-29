@@ -1,7 +1,7 @@
 # Per-form npc attributes from the OSRS Wiki (Infobox Monster `attribute`, Bucket API infobox_monster,
 # fetched 2026-12-09 by the checker: quest-audit/npc-attributes-perform.tsv), keyed by internal name.
 # Read by NpcAttributeTable: demon, undead, leafy, rat, shade, xerician, dragon, kalphite, fiery (OR the cache
-# params). Stored, no reader yet: spectral, vampyre1/2/3, penance, flying, golem.
+# params), flying (api/combat FlyingMelee). Stored, no reader yet: spectral, vampyre1/2/3, penance, golem.
 internal	attributes	source
 abyssalsire_lung	demon	Wiki:Respiratory system
 abyssalsire_sire_apocalypse	demon	Wiki:Abyssal Sire
@@ -494,6 +494,8 @@ godwars_armadyl_male_armor03_red	flying	Wiki:Aviansie
 godwars_bloodveld	demon	Wiki:Bloodveld
 godwars_icefiend_1	demon	Wiki:Icefiend
 godwars_pyrefiend_1	demon,fiery	Wiki:Pyrefiend
+# The Armadylean spirituals have no `flying`: melee hits them since 25 June 2025 (Wiki changes, Summer Sweep Up: Combat:
+# "Armadylean spiritual warriors can now be hit with all melee attacks", the same for rangers and mages).
 godwars_spiritual_armadyl_mage	spectral	Wiki:Spiritual mage
 godwars_spiritual_armadyl_ranger	spectral	Wiki:Spiritual ranger
 godwars_spiritual_armadyl_warrior	spectral	Wiki:Spiritual warrior

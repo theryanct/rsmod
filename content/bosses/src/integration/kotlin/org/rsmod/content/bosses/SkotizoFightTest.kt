@@ -29,13 +29,19 @@ import org.rsmod.content.bosses.skotizo.SkotizoFight
 import org.rsmod.content.bosses.skotizo.SkotizoScript
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
@@ -95,9 +101,28 @@ class SkotizoFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
             val boss = setUp()
             boss.hitpoints = 1
+            // He stays on 1 (no natural regen: a new npc's regenClock is 0) and the player on full hitpoints: his magic,
+            // which Protect from Melee doesn't stop, would wear them down over SHARD_KILL_TICKS (99 to 59 in 60 ticks,
+            // focused 52413458016).
+            boss.regenClock = Int.MAX_VALUE
             val spot = boss.coords
-            player.opNpc2(boss)
-            advanceUntil({ shardsAt(deps, spot) > 0 }, timeoutTicks = KILL_TICKS) { "no shards at $spot: ${state(deps, boss)}" }
+            // The player's swings on him, as the game rolls them: the run shows the hit rate against SHARD_KILL_TICKS's.
+            val swings = Swings(player, boss)
+            val old = CombatHooks.listener
+            CombatHooks.listener = swings
+            var ticks = 0
+            try {
+                player.opNpc2(boss)
+                while (shardsAt(deps, spot) == 0 && ticks < SHARD_KILL_TICKS) {
+                    advance()
+                    ticks++
+                    player.setCurrentLevel(stats.hitpoints, 99)
+                }
+            } finally {
+                CombatHooks.listener = old
+            }
+            println("SHARD-KILL after $ticks ticks: $swings")
+            check(shardsAt(deps, spot) > 0) { "no shards at $spot after $ticks ticks ($swings): ${state(deps, boss)}" }
             assertTrue(shardsAt(deps, spot) in 1..5) { "shards: ${shardsAt(deps, spot)}" }
         }
 
@@ -160,8 +185,33 @@ class SkotizoFightTest {
 
     private fun GameTestScope.state(deps: Deps, boss: Npc): String =
         "player hp=${player.hitpoints} at ${player.coords}, boss hp=${boss.hitpoints} at ${boss.coords} " +
-            "interaction=${boss.interaction}, altars=${openAltars(deps).map { it.coords }}, started=${SkotizoFight.started} " +
+            "interaction=${boss.interaction}, player interaction=${player.interaction}, altars=${openAltars(deps).map { it.coords }}, started=${SkotizoFight.started} " +
             "awakened=${SkotizoFight.awakened} disabled=${SkotizoFight.disabled}"
+
+    /** The player's accuracy rolls on [boss] and the hits they queue on him (after his own modifiers). */
+    private class Swings(val player: Player, val boss: Npc) : CombatListener {
+        var rolled = 0
+        var landed = 0
+        val damage = ArrayList<Int>()
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {
+            if (source !== player || target !== boss) return
+            rolled++
+            if (success) landed++
+        }
+
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+            if (target === boss && !hit.isFromNpc) damage += hit.damage
+        }
+
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {}
+
+        override fun attackDelay(player: Player, cycles: Int) {}
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {}
+
+        override fun toString(): String = "$rolled swings, $landed passed his defence, hits queued $damage"
+    }
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
@@ -181,6 +231,15 @@ class SkotizoFightTest {
         const val START_TICKS = 40
         const val HIT_TICKS = 30
         const val KILL_TICKS = 60
+        /**
+         * The player's punches (99 attack, no weapon, 4 ticks) on him at 1 hitpoint. Attack roll (99 + 8 + 3) x 64 = 7040
+         * against his defence roll (200 + 9) x (80 crush + 64) = 30096 (skotizo.toml stats.normal): a hit 7040 /
+         * (2 x 30097) = 11.7% of swings, and 11 of its 12 damage rolls (0-11) are at least 1, so each swing kills him 10.7%
+         * of the time: about 9 swings, 37 ticks, on average. 400 ticks are 100 swings: 0.893^100, about 1 in 80,000, run
+         * out without a kill. The old 60 (about 14 swings) ran out one time in five; it held only by the old random
+         * sequence, which his spec attacks' weight rolls now move.
+         */
+        const val SHARD_KILL_TICKS = 400
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
@@ -198,6 +257,8 @@ class SkotizoFightTest {
                 NpcDeathScript::class,
                 PrayerTabScript::class,
                 BossToolkitScript::class,
+                // His attacks (spec_attacks), as on the live server.
+                BossSpecEngineScript::class,
                 SkotizoScript::class,
             )
     }

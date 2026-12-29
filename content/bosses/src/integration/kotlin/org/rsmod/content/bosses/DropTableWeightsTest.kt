@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test
 
 /**
  * Every drop table's main roll (main + sharedref rows) sums to at most 1: an over-full table would
- * make its last slots unreachable. Hand-added boss tables (Chaos Fanatic's Wiki 133/128) must be
+ * make its last slots unreachable. A hand-added table whose page adds up to more than one must be
  * scaled the way tools/drop-tables/wiki_drops_to_tsv.py scales generated ones.
  */
 class DropTableWeightsTest {

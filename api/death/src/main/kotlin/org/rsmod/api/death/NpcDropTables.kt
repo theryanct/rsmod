@@ -14,7 +14,8 @@ import org.rsmod.game.type.obj.UnpackedObjType
  *   rolls (e.g. Amoxliatl's frozen tears, "one roll for frozen tears" beside her two rolls),
  * - a **main** table rolled once per kill (or per the Wiki's `rolls=N`, see [rollEntries]), where
  *   each slot is an item or a shared table (gem table, rare drop table, mega-rare table) and the
- *   remaining chance is "nothing",
+ *   remaining chance is "nothing"; a `with` line right after an item slot is another item that comes with it on
+ *   the same roll (a Wiki page's "always dropped together": one slot, two items),
  * - **tertiary** drops, each rolled independently (`rolls=N` times).
  *
  * Chances are stored as fractions and converted to parts per million for rolling.
@@ -27,6 +28,16 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
 
     /** Returns `true` if [npcType] has a drop table. */
     public fun hasTable(npcType: Int): Boolean = npcType in data.byNpc
+
+    /**
+     * Loads the tables now (a bad line fails here, not at the first kill) and refuses a `with` whose obj this cache
+     * doesn't have: it would drop its slot's item alone. Called at start-up (NpcDeathScript).
+     */
+    public fun check() {
+        val slots = data.byNpc.values.flatMap { it.main } + data.shared.values.flatten()
+        val unknown = slots.flatMap { it.with }.map { it.obj }.filter { objTypes[it] == null }.distinct()
+        check(unknown.isEmpty()) { "drop_tables.tsv: a `with` line names objs this cache doesn't have: $unknown" }
+    }
 
     /**
      * Rolls the drop table for [npcType]. Returns `null` when the npc has no table, otherwise the
@@ -122,6 +133,7 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
             val entry = slot.entry
             if (entry != null) {
                 drops.add(entry)
+                drops.addAll(slot.with)
             } else {
                 val key = slot.shared ?: return
                 val table = shared(key) ?: return
@@ -144,13 +156,14 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
 
     /**
      * A main-table slot: either an [entry] or a reference to a [shared] table. [rolls] is the line's
-     * own Wiki `rolls=N` (null: the table's `rolls`).
+     * own Wiki `rolls=N` (null: the table's `rolls`). [with]: the `with` lines after an item slot, given with it.
      */
     internal class MainSlot(
         val ppm: Int,
         val entry: DropEntry?,
         val shared: String?,
         val rolls: Int? = null,
+        val with: MutableList<DropEntry> = ArrayList(),
     )
 
     /** A tertiary line, rolled [rolls] times independently (the Wiki's `rolls=N`, default 1). */
@@ -187,6 +200,8 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                 var tertiary = ArrayList<TertiarySlot>()
                 var rolls = 1
                 var alwaysShared = ArrayList<String>()
+                // The kind of the last line read: a `with` belongs to the item slot right above it.
+                var last: String? = null
 
                 fun flush() {
                     val table = DropTable(always, main, tertiary, rolls, alwaysShared)
@@ -207,7 +222,8 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                         continue
                     }
                     val parts = line.split('\t').map(String::trim)
-                    when (parts[0]) {
+                    val kind = parts[0]
+                    when (kind) {
                         "table" -> {
                             flush()
                             npcs = parts[1].split(',').map(String::toInt)
@@ -235,8 +251,13 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                             val chance = ppm(parts[2], parts[3])
                             main.add(MainSlot(chance, null, parts[1], lineRolls(parts, 4)))
                         }
+                        "with" -> {
+                            require(last == "main" || last == "with") { "a with line needs a main item line right above it: $raw" }
+                            main.last().with.add(entry(parts))
+                        }
                         else -> error("Unknown drop table line: $raw")
                     }
+                    last = kind
                 }
                 flush()
                 for (table in byNpc.values) {

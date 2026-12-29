@@ -14,7 +14,9 @@ index = 34
 display = "Skotizo"
 kc_key = "skotizo"
 wiki_page = "Skotizo"
-hooks = ["skotizo"]
+# spec_attacks: his magic from range and his 3:1 melee beside the player (rsmod-backlog#1626). Before it the npc's
+# own melee was his only attack.
+hooks = ["spec_attacks", "skotizo"]
 
 [npc]
 main = "cata_boss"

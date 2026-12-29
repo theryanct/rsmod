@@ -55,11 +55,13 @@ class BossToolkitKeysTest {
     class Deps @Inject constructor(val attacks: BossSpecAttacks, val moves: BossMovesScript)
 
     /**
-     * Only Duke Sucellus, Araxxor (after_style), Zulrah and Robert the Strong (unless_hidden, prayers_off, min_hit) use the new
-     * keys: every other boss takes the old way (the tests below show the old way is kept).
+     * Only the bosses in [KEY_USERS] use the new keys: Duke Sucellus, Araxxor (after_style), Zulrah, Robert the Strong
+     * (unless_hidden, prayers_off, min_hit), the rune dragon, and three God Wars generals' min_hit (Wiki, Mod Ash: Graardor's
+     * ranged "rolling 15-35 inclusive"; "Zilyana has a 10-20 attack and K'ril has a 10-30 attack"; K'ril's smash "35-49
+     * inclusive"). Every other boss takes the old way (the tests below show the old way is kept).
      */
     @Test
-    fun `only duke sucellus, araxxor, zulrah, robert the strong and the rune dragon use the new keys`() {
+    fun `only the listed bosses use the new keys`() {
         val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { usesNewKeys(it) }.map { it.key }.toSet()
         check(users == KEY_USERS) { "bosses using the new keys: $users, listed: $KEY_USERS" }
         // The check itself sees each key.
@@ -1028,7 +1030,11 @@ class BossToolkitKeysTest {
          * tail and clouds), Robert the Strong (his Strong Arrow's unless_hidden, prayers_off and min_hit) and Dragon Slayer
          * II's rune dragon (his bolts' spotanim: Ds2DragonKeysTest).
          */
-        val KEY_USERS: Set<String> = setOf("duke_sucellus", "araxxor", "zulrah", "robert_the_strong", "ds2_rune_dragon")
+        val KEY_USERS: Set<String> =
+            setOf(
+                "duke_sucellus", "araxxor", "zulrah", "robert_the_strong", "ds2_rune_dragon",
+                "general_graardor", "kril_tsutsaroth", "commander_zilyana",
+            )
 
         val NEW_TRIGGER_KEYS = setOf("after_style")
         val NEW_HIT_KEYS = setOf("unless_hidden", "hidden_message", "prayers_off", "min_hit")

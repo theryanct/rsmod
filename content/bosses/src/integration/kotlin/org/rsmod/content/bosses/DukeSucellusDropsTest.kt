@@ -9,8 +9,9 @@ import org.junit.jupiter.api.Test
  * slots and his eight uniques, the supply rows and the standard rows by object (or shared table), amount, noted and
  * parts per million, and the clue rows by tier and rate. The standard table's Wiki weights add up to 78 hundredths, so
  * a Wiki 1/100 row is 1/78 of that table. Known differences are listed in drop_tables.tsv by his table and in
- * rsmod-backlog#1510: supplies one of three, clues four 1/160 rolls. The chain's rates against the Wiki's one-in-N
- * order are checked in DropTableWeightsTest.
+ * rsmod-backlog#1510: clues four 1/160 rolls. His supplies are "all dropped together" (Wiki; rsmod-backlog#1617): one
+ * row on the supply roll, the other two `with` it. The chain's rates against the Wiki's one-in-N order are checked in
+ * DropTableWeightsTest.
  */
 class DukeSucellusDropsTest {
     @Test
@@ -20,7 +21,9 @@ class DukeSucellusDropsTest {
         check(isOne(duke)) { "his main roll does not add up to one: $duke" }
         for (ref in duke.filter { it[0] == "sharedref" }.map { it[1].trim() }) {
             val shared = checkNotNull(blocks["shared $ref"]) { "no shared table $ref" }
-            check(shared.all { it[0] == "main" } && isOne(shared)) { "shared $ref does not add up to one: $shared" }
+            // `with` rows come with the row before them: no roll of their own.
+            val rolled = shared.filter { it[0] != "with" }
+            check(rolled.all { it[0] == "main" } && isOne(rolled)) { "shared $ref does not add up to one: $shared" }
         }
     }
 
@@ -38,8 +41,8 @@ class DukeSucellusDropsTest {
     }
 
     @Test
-    fun `his supply rows are the wiki's three, one of them per supply roll`() {
-        val got = rows(blocks(), "shared dukesupply")
+    fun `his supplies are the wiki's three, all of them from one supply roll`() {
+        val got = checkNotNull(blocks()["shared dukesupply"]) { "no shared dukesupply" }.map { r -> r.map(String::trim) }
         check(got == SUPPLIES) { "his supply rows are $got, pinned $SUPPLIES" }
     }
 
@@ -80,7 +83,7 @@ class DukeSucellusDropsTest {
             val parts = raw.substringBefore('#').trimEnd().split('\t')
             when (parts[0]) {
                 "table", "shared" -> current = "${parts[0]} ${parts[1].trim()}".also { blocks[it] = ArrayList() }
-                "main", "sharedref", "tertiary", "always", "alwaysref" -> current?.let { blocks.getValue(it) += parts }
+                "main", "with", "sharedref", "tertiary", "always", "alwaysref" -> current?.let { blocks.getValue(it) += parts }
             }
         }
         return blocks
@@ -141,12 +144,15 @@ class DukeSucellusDropsTest {
                 listOf("28321", "1", "1", "0", "125000"),
             )
 
-        /** Pineapple pizza 3-4, prayer potion(3), super combat potion(2): one of the three, 1/3 each. */
+        /**
+         * Pineapple pizza 3-4, prayer potion(3), super combat potion(2), "all dropped together": the pizza's row is the
+         * supply roll (1/1 of it), the potions come `with` it. kind, obj, min, max, noted[, numerator, denominator].
+         */
         val SUPPLIES =
             listOf(
-                listOf("2301", "3", "4", "0", "333334"),
-                listOf("139", "1", "1", "0", "333333"),
-                listOf("12699", "1", "1", "0", "333333"),
+                listOf("main", "2301", "3", "4", "0", "1", "1"),
+                listOf("with", "139", "1", "1", "0"),
+                listOf("with", "12699", "1", "1", "0"),
             )
 
         /** The Wiki's standard table, normal-kill amounts: obj, min, max, noted, ppm; then its weight in hundredths. */
