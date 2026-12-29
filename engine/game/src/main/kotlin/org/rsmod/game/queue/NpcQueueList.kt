@@ -45,9 +45,17 @@ public class NpcQueueList {
         size++
     }
 
+    /**
+     * Unlinks [node] once: a node already taken out (a handler's [removeAll] took the iterator's
+     * current entry) is left alone, so [size] counts each entry once. The iterator's next node, if it
+     * is this one, moves on to the node after it (rsmod-backlog#1225).
+     */
     private fun remove(node: Node) {
+        if (node.removed) return
+        node.removed = true
         val prev = node.prev
         val next = node.next
+        iterator?.unlinked(node)
 
         // If `prev` is null that means `node` was the first node.
         if (prev == null) {
@@ -111,7 +119,10 @@ public class NpcQueueList {
 
     override fun toString(): String = "NpcQueueList(size=$size, first=$first, last=$last)"
 
-    internal class Node(val queue: Queue, var prev: Node?, var next: Node? = null)
+    internal class Node(val queue: Queue, var prev: Node?, var next: Node? = null) {
+        /** Taken out of the list ([remove]); an iterator never returns it again. */
+        var removed: Boolean = false
+    }
 
     public data class Queue(
         public val id: Int,
@@ -155,6 +166,11 @@ public class NpcQueueList {
         public fun cleanUp() {
             this.next = null
             this.curr = null
+        }
+
+        /** [node] left the list while iterating: a handler's [removeAll] must not leave it next. */
+        internal fun unlinked(node: Node) {
+            if (next === node) next = node.next
         }
 
         internal fun reset(first: Node?) {

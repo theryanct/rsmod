@@ -121,6 +121,36 @@ class NpcQueueProcessorTest {
             check(state.runs == 10 && state.twinRuns == 10) { "runs over 5 ticks: ${state.runs} and ${state.twinRuns}" }
         }
 
+    /**
+     * rsmod-backlog#1225 through the processor: a handler (generic_queue5) clears the queue whose entry is next in the
+     * same pass (generic_queue6), as a boss's hit hook calls off his death. The cleared entry must not run, the entry
+     * after it must, and the list must end empty and still take entries. On the old iterator the cleared entry ran and
+     * the size was counted off twice (a check threw on the entry after it).
+     */
+    @Test
+    fun GameTestState.`an entry a handler clears before its turn does not run`() =
+        runInjectedGameTest(RequeueState::class, RequeueModule, ClearScript::class) { state ->
+            val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
+            npc.queue(queues.generic_queue5, 1)
+            npc.queue(queues.generic_queue6, 1)
+            npc.queue(queues.generic_queue7, 1)
+            advance(ticks = 1)
+            check(state.runs == 0) { "the cleared entry ran ${state.runs} time(s)" }
+            check(state.twinRuns == 1) { "the entry after it ran ${state.twinRuns} time(s), want 1" }
+            check(npc.queueList.isEmpty && npc.queueList.size == 0) { "left: ${npc.queueList}" }
+            npc.queue(queues.generic_queue7, 1)
+            advance(ticks = 1)
+            check(state.twinRuns == 2) { "a new entry after the clear ran ${state.twinRuns - 1} time(s), want 1" }
+        }
+
+    private class ClearScript @Inject constructor(private val state: RequeueState) : PluginScript() {
+        override fun ScriptContext.startup() {
+            onNpcQueue(queues.generic_queue5) { npc.clearQueue(queues.generic_queue6) }
+            onNpcQueue(queues.generic_queue6) { state.runs++ }
+            onNpcQueue(queues.generic_queue7) { state.twinRuns++ }
+        }
+    }
+
     private class CrossScript @Inject constructor(private val state: RequeueState) : PluginScript() {
         override fun ScriptContext.startup() {
             onNpcQueue(queues.generic_queue3) {
