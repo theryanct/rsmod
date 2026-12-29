@@ -193,10 +193,6 @@ for r in recipes:
     elif not tools.strip() and "Battlestaff" in mat_names and len(mats) == 2 and mat_names & BATTLESTAFF_ORBS:
         orb = next(m for m in mat_names if m in BATTLESTAFF_ORBS)
         emit("combine", orb, product, count, lvl, xp, ticks or 2, "-", "-", [("Battlestaff", 1)])
-    elif not tools.strip() and "Steel studs" in mat_names and len(mats) == 2:
-        # Studded body / chaps (rsmod-backlog#459): the studs are used up on the leather piece, like an orb.
-        other = [(m, q) for m, q in mats if m != "Steel studs"]
-        emit("combine", "Steel studs", product, count, lvl, xp, ticks or 3, "-", "-", other)
     elif not tools.strip() and "Ball of wool" in mat_names and len(mats) == 2:
         other = [(m, q) for m, q in mats if m != "Ball of wool"]
         emit("string", "Ball of wool", product, count, lvl, xp, ticks or 2, ANIM["string"], "-", other)
