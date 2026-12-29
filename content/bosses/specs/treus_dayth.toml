@@ -3,7 +3,8 @@
 # he still goes when that time is up, as before. [wiki]/[cache] keys are importer-owned.
 # Wiki infobox ("In combat"): max hits 15 (Ranged), 8 (Crush), every 4 ticks. Ours: the crush, up to 8, with the
 # attack anim his npc has today (as today).
-# Not built: "Rings of recoil do not work against Treus Dayth" (Wiki; rsmod-backlog#1623).
+# Wiki: "Rings of recoil do not work against Treus Dayth", and his infobox gives poison and venom resistance 100:
+# `hurt_by` leaves out typeless, so recoil and poison do 0 (thralls' typeless hits too: the Wiki says nothing of them).
 # Not built: his thrown pickaxes (15), the cranes and carts and his teleports. The pickaxes' anim and projectile, and
 # the props, wait for the cache read; how often each comes and the teleport rates no source gives.
 key = "treus_dayth"
@@ -15,6 +16,7 @@ wiki_page = "Treus Dayth"
 main = "hauntedmine_boss_ghost"
 size = 1
 aggressive = true
+hurt_by = ["melee", "ranged", "magic"]
 
 [stats.normal]
 hitpoints = 100
