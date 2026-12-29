@@ -1067,9 +1067,11 @@ LL_TYPES = {
         11: {"name": "Black-eye", "ops": ["Talk-to", "Pick-pocket", None, None, None]},  # normalizedOp: "pick pocket"
         12: {"name": "Gummy", "ops": ["Talk-to", "Pickpocket", None, None, None]},
         13: {"name": "Stranger", "ops": ["Talk-to", "Trade", "Pickpocket", None, None]},  # in neither tsv
+        14: {"name": "Mernia", "ops": ["Talk-to", None, None, None, "Trade"]},  # manual_shops.tsv alias, op 5 (#1699)
     },
 }
-LL_SYMS = {"loc": {}, "npc": {"aemad": 10, "tol_npc_builder01": 11, "tol_npc_builder03": 12, "nobody_listed": 13}}
+LL_SYMS = {"loc": {}, "npc": {"aemad": 10, "tol_npc_builder01": 11, "tol_npc_builder03": 12, "nobody_listed": 13,
+                              "fossil_gardener_underwater": 14}}
 
 
 class LB:
@@ -1087,10 +1089,11 @@ want("label loops: Collect needs the word bank or a Bank option (tags out); 'Ban
      ("loc", 54, 2) in lb.got and not {k for _, k, _ in lb.got} & {53, 55})
 want("label loops: the bank chest's Use is trimmed and case ignored", ("loc", 56, 1) in lb.got)
 want("label loops: a shops.tsv npc row binds its own slot (aemad: 3)", ("npc", 10, 3) in lb.got)
+want("label loops: a manual_shops.tsv alias row binds its op (Mernia, 'Farming Supplies': 5)", ("npc", 14, 5) in lb.got)
 want("label loops: thieving.tsv binds the first Pickpocket of a listed npc; 'Pick-pocket' is not that",
      ("npc", 12, 2) in lb.got and not {k for _, k, _ in lb.got} & {11})
 want("label loops: an npc in neither tsv keeps its rows", not {k for _, k, _ in lb.got} & {13})
-LOOP_FILES = sorted({p for _, _, _, files in o.LABEL_LOOPS for p, _ in files} | {o.SHOPS_TSV, o.THIEVING_TSV})
+LOOP_FILES = sorted({p for _, _, _, files in o.LABEL_LOOPS for p, _ in files} | set(o.SHOP_FILES) | {o.THIEVING_TSV})
 
 
 def loops_with(changes):
@@ -1134,6 +1137,32 @@ want("label loops must-fail: bindBankCollect() no longer called binds no Collect
 want("label loops must-fail: the shop's onNpcOp line taken out binds no shops.tsv npc",
      loops_with({o.SHOPS_KT: [("                onNpcOp(npc, op, shop.title) { target ->\n", "                run {\n")]})
      == ["bank chest Use", "bank Collect", "thieving.tsv"])
+want("label loops must-fail: GenericShopData's alias loop taken out binds no shops.tsv npc",
+     loops_with({o.SHOPS_DATA: [("                    shop.npcs + (npc to op),\n", "                    shop.npcs,\n")]})
+     == ["bank chest Use", "bank Collect", "thieving.tsv"])
+
+
+def alias_with(old, new):
+    """_shop_npcs on a copy of the real shop tsvs, manual_shops.tsv's [old] made [new] once."""
+    with tempfile.TemporaryDirectory() as d:
+        for path in o.SHOP_FILES:
+            text = real_lf(path)
+            if path.endswith("/manual_shops.tsv"):
+                if text.count(old) != 1:
+                    return f"the case's text is in {path} {text.count(old)} times"
+                text = text.replace(old, new)
+            os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
+            with open(os.path.join(d, path), "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+        return o._shop_npcs(LL_TYPES, d, LL_SYMS)
+
+
+MERNIA = "alias\tfossil_gardener_underwater\t5\tFarming Supplies\n"
+want("label loops: the alias case's copy binds Mernia on 5", alias_with(MERNIA, MERNIA).get(14) == 5)
+want("label loops must-fail: an alias whose store title no shop row has binds nothing (stays red)",
+     14 not in alias_with(MERNIA, "alias\tfossil_gardener_underwater\t5\tNo Such Store\n"))
+want("label loops must-fail: an alias on op 6 binds nothing (the script's when() refuses it)",
+     14 not in alias_with(MERNIA, "alias\tfossil_gardener_underwater\t6\tFarming Supplies\n"))
 want("label loops must-fail: thieving's listed-npc loop taken out binds no thieving.tsv npc",
      loops_with({o.THIEVING_KT: [("                if (bindPickpocket(npc, pickpocket, registeredNpcs)) listedNpcs++\n", "")]})
      == ALL_LOOPS[:3])
