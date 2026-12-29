@@ -22,11 +22,10 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 class CorsairPillarShortcutTest {
     @Test
     fun GameTestState.`the corsair cove pillar is jumped both ways with 15 agility and dragon slayer i`() {
-        val map = collision
         val ds1 = ds1Varp()
         for ((from, to) in listOf(SOUTH_SIDE to NORTH_SIDE, NORTH_SIDE to SOUTH_SIDE)) {
             runGameTest(Agility::class) {
-                setUp(map, ds1, agility = 15, state = DS1_COMPLETE)
+                setUp(worldCollision, ds1, agility = 15, state = DS1_COMPLETE)
                 player.teleport(from)
                 advance()
                 opAgility(placePillar())
@@ -38,10 +37,9 @@ class CorsairPillarShortcutTest {
 
     @Test
     fun GameTestState.`the corsair cove pillar is refused before dragon slayer i is done`() {
-        val map = collision
         val ds1 = ds1Varp()
         runGameTest(Agility::class) {
-            setUp(map, ds1, agility = 99, state = DS1_COMPLETE - 1)
+            setUp(worldCollision, ds1, agility = 99, state = DS1_COMPLETE - 1)
             player.teleport(SOUTH_SIDE)
             advance()
             opAgility(placePillar())
@@ -55,10 +53,9 @@ class CorsairPillarShortcutTest {
 
     @Test
     fun GameTestState.`the corsair cove pillar is refused below 15 agility`() {
-        val map = collision
         val ds1 = ds1Varp()
         runGameTest(Agility::class) {
-            setUp(map, ds1, agility = 14, state = DS1_COMPLETE)
+            setUp(worldCollision, ds1, agility = 14, state = DS1_COMPLETE)
             player.teleport(NORTH_SIDE)
             advance()
             opAgility(placePillar())

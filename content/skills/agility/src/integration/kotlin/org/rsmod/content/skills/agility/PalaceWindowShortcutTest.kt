@@ -23,10 +23,9 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 class PalaceWindowShortcutTest {
     @Test
     fun GameTestState.`palace window shortcut crosses both ways with the requirements met`() {
-        val map = collision
         val prince = princeVarp()
         runGameTest(Agility::class) {
-            setUp(map, prince, agility = 70, questDone = true)
+            setUp(worldCollision, prince, agility = 70, questDone = true)
             player.teleport(OUTSIDE)
             advance()
             val wall = place("kharid_poshwall_topless", EAST_WINDOW, approach = SOUTH)
@@ -38,7 +37,7 @@ class PalaceWindowShortcutTest {
         // deleted wall's tile in the same run never received the op). Placed as the real map has
         // it (ShortcutBindingsTest log: 3295,3158 shape 0 angle 1).
         runGameTest(Agility::class) {
-            setUp(map, prince, agility = 70, questDone = true)
+            setUp(worldCollision, prince, agility = 70, questDone = true)
             player.teleport(INSIDE)
             advance()
             val type = locTypes[AgilityLocs.byName.getValue("kharid_bigwindow")]
@@ -51,10 +50,9 @@ class PalaceWindowShortcutTest {
 
     @Test
     fun GameTestState.`palace window shortcut is refused without prince ali rescue`() {
-        val map = collision
         val prince = princeVarp()
         runGameTest(Agility::class) {
-            setUp(map, prince, agility = 99, questDone = false)
+            setUp(worldCollision, prince, agility = 99, questDone = false)
             player.teleport(OUTSIDE)
             advance()
             opAgility(place("kharid_poshwall_topless", EAST_WINDOW, approach = SOUTH))
@@ -68,10 +66,9 @@ class PalaceWindowShortcutTest {
 
     @Test
     fun GameTestState.`palace window shortcut is refused below 70 agility`() {
-        val map = collision
         val prince = princeVarp()
         runGameTest(Agility::class) {
-            setUp(map, prince, agility = 69, questDone = true)
+            setUp(worldCollision, prince, agility = 69, questDone = true)
             player.teleport(INSIDE)
             advance()
             opAgility(place("kharid_bigwindow", EAST_WINDOW, approach = NORTH))
@@ -85,10 +82,9 @@ class PalaceWindowShortcutTest {
 
     @Test
     fun GameTestState.`western palace window gives the broken wall line and does not move the player`() {
-        val map = collision
         val prince = princeVarp()
         runGameTest(Agility::class) {
-            setUp(map, prince, agility = 99, questDone = true)
+            setUp(worldCollision, prince, agility = 99, questDone = true)
             val start = CoordGrid(3290, 3159, 0)
             player.teleport(start)
             advance()

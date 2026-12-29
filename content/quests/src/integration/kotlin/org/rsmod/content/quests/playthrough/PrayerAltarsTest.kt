@@ -1,6 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -40,7 +40,8 @@ class PrayerAltarsTest {
         expectNotCarrying("big_bones")
         server("chaos = 2x a normal altar") { p ->
             val normal = p.statMap.getXP(stats.prayer) - before
-            assertEquals(2 * normal, chaosXp, "the spared bone was offered again")
+            // getXP drops a half xp (big bones give 52.5 at 1x: 105, then +52.5 reads 52), so 2 * normal may be 1 short.
+            assertTrue(chaosXp - 2 * normal in 0..1, "the spared bone was offered again: chaos $chaosXp, normal $normal")
         }
     }
 

@@ -654,6 +654,15 @@ constructor(
         return count(objTypes[obj])
     }
 
+    /**
+     * This test world's own collision map: write a test's walls and clears here. GameTestState's
+     * `collision` is the booted game's map. Since rsmod-backlog#1101 a test world copies a zone on
+     * its first write, so a write there never reaches this world once the zone is copied, and
+     * before that it changes the game's map for every later test.
+     */
+    public val worldCollision: CollisionFlagMap
+        get() = collision
+
     public fun allocZoneCollision(coord: CoordGrid) {
         collision.allocateIfAbsent(coord.x, coord.z, coord.level)
     }

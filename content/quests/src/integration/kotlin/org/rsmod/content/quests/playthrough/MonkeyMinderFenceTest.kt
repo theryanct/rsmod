@@ -32,9 +32,8 @@ class MonkeyMinderFenceTest {
     @Test
     fun GameTestState.`the monkey minder is talked to over his pen fence`() {
         val real = checkNotNull(realCollision()) { "the real map's collision isn't loaded" }
-        val flags = collision
         runGameTest(MonkeyMadnessI::class, NpcBarriers::class) {
-            copyPen(real, flags)
+            copyPen(real)
             val minder = spawnNpc(MINDER, npcType("mm_monkey_minder"))
             player.teleport(NORTH_FENCE)
             talkTo(minder)
@@ -48,9 +47,8 @@ class MonkeyMinderFenceTest {
     @Test
     fun GameTestState.`another npc in the pen is still out of reach over the fence`() {
         val real = checkNotNull(realCollision()) { "the real map's collision isn't loaded" }
-        val flags = collision
         runGameTest(MonkeyMadnessI::class, NpcBarriers::class) {
-            copyPen(real, flags)
+            copyPen(real)
             val monkey = spawnNpc(MINDER, npcType("mm_zoo_monkey"))
             player.teleport(NORTH_FENCE)
             talkTo(monkey)
@@ -75,12 +73,12 @@ class MonkeyMinderFenceTest {
     }
 
     /** The real flags (fence walls, locs in the pen) around the pen and the tile the player stands on. */
-    private fun GameTestScope.copyPen(real: CollisionFlagMap, flags: CollisionFlagMap) {
+    private fun GameTestScope.copyPen(real: CollisionFlagMap) {
         for (x in 2596..2611) {
             for (z in 3271..3288) {
                 allocZoneCollision(CoordGrid(x, z, 0))
                 val bits = real[x, z, 0]
-                if (bits != 0) flags.add(x, z, 0, bits)
+                if (bits != 0) worldCollision.add(x, z, 0, bits)
             }
         }
     }
