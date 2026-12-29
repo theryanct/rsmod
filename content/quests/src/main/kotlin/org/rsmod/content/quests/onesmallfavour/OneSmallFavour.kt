@@ -10,6 +10,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
@@ -191,12 +192,15 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         boxes: Map<String, suspend () -> Boolean> = emptyMap(),
         actions: Map<String, suspend () -> Unit> = emptyMap(),
         rewrites: (String) -> String = { it },
+        /** An option's line plus `above`/`below` that goes on as another branch (#1643). */
+        jumps: Map<String, () -> List<Node>> = emptyMap(),
     ) {
         val hooks = OsfHooks(conditions, options, boxes, actions) { siblingRewrite(rewrites(it)) }
+        val run: QuestDialogueHooks = if (jumps.isEmpty()) hooks else LoopJumpHooks(hooks, jumps)
         if (option == null) {
-            runQuestSection(npc, dialogue, section, hooks, osfSpeakers)
+            runQuestSection(npc, dialogue, section, run, osfSpeakers)
         } else {
-            runQuestBranch(npc, dialogue, section, option, hooks, osfSpeakers)
+            runQuestBranch(npc, dialogue, section, option, run, osfSpeakers)
         }
         if (hooks.fallback && npc != null && type != null) with(QuestTalk) { talkDefault(npc, type) }
     }
@@ -789,6 +793,12 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
 
     /* Phantuwti Fanstuwi Farsight */
 
+    /** After freeing Petra, the lines that follow the player's "Ok, show me where this weather vane is...". */
+    private fun vaneTalk(): List<Node> =
+        dialogue.branch("After freeing Petra", "What do you mean, 'special combination of items'?")
+            .dropWhile { !(it is Node.Line && it.text == VANE) }
+            .drop(1)
+
     private suspend fun ProtectedAccess.talkFarsight(npc: Npc, type: NpcType) {
         when {
             state == ARHEIN ->
@@ -801,7 +811,9 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                     "After freeing Petra",
                     options = mapOf("What do you mean, 'special combination of items'?" to { setState(VANE_TOLD) }),
                 )
-            state < PARTS_TAKEN -> talk(npc, type, "Before fixing the weather vane")
+            // "Ok, show me where this weather vane is..." goes on as it does after freeing Petra (#1643):
+            // "What for?" ... "Ok, ok, it's up on the roof...".
+            state < PARTS_TAKEN -> talk(npc, type, "Before fixing the weather vane", jumps = mapOf(VANE to { vaneTalk() }))
             state < VANE_FIXED -> talk(npc, type, "Talking to Farsight after retrieving the parts")
             state == VANE_FIXED ->
                 talk(
@@ -1190,6 +1202,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         const val SMITHING_LEVEL = 30
         const val HERBLORE_LEVEL = 18
         private const val RECOMMENDED_COMBAT = 45
+        private const val VANE = "Ok, show me where this weather vane is...I want to look at it."
         private const val STEEL_BARS = 3
         private const val CAGE_COUNT = 5
         private const val GEM_PRICE = 500
@@ -1300,4 +1313,42 @@ internal val Player.osfState: Int
 internal fun Player.setOsfState(value: Int) {
     VarPlayerIntMapSetter.set(this, OsfVarps.step, value)
     setQuestState(OneSmallFavour.ONE_SMALL_FAVOUR, OneSmallFavour.real(value))
+}
+
+/**
+ * rsmod-backlog#1643: an option whose own lines end in `above`/`below` means "go on as the branch in
+ * [jumps]"; the runner would only show the menu again. This runs that branch instead (on these
+ * hooks), then ends the chat, so the option lands where the working path lands.
+ */
+private class LoopJumpHooks(
+    private val base: QuestDialogueHooks,
+    private val jumps: Map<String, () -> List<Node>>,
+) : QuestDialogueHooks by base {
+    private var picked: String? = null
+    private var jumped = false
+
+    override suspend fun Dialogue.onOption(label: String) {
+        picked = label
+        with(base) { onOption(label) }
+    }
+
+    override suspend fun Dialogue.onAction(tag: String) {
+        val flow = tag.equals("above", ignoreCase = true) || tag.equals("below", ignoreCase = true)
+        val jump = if (flow) picked?.let { jumps[it] } else null
+        if (jump == null) {
+            with(base) { onAction(tag) }
+            return
+        }
+        picked = null
+        QuestDialogueRunner(this@LoopJumpHooks).run(this, jump())
+        jumped = true
+    }
+
+    override fun takesOver(tag: String): Boolean {
+        if (jumped) {
+            jumped = false
+            return true
+        }
+        return base.takesOver(tag)
+    }
 }
