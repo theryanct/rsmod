@@ -28,14 +28,14 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Hunter deadfalls (OSRS Wiki Hunter info + catch charts): "Set-trap" on a deadfall boulder with
- * logs (used up) and a knife sets the deadfall; a few ticks later it rolls against the best
+ * logs (kept on a 75% roll) and a knife sets the deadfall; a few ticks later it rolls against the best
  * kebbit/fox the player can catch within 8 tiles: success shows the caught boulder ("Check" for xp
  * and loot), failure lets the boulder fall back. "Dismantle" a set deadfall to undo it (the logs are
  * lost, as in OSRS).
  *
  * Wild 23, barb-tailed 33, prickly 37, sabre-toothed 51 kebbits and the pyre fox 57. Baits are not
  * needed (they only lure creatures in OSRS); the barb-tailed kebbit's Wiki "barb-tail harpoon"
- * drop is left out. Deadfalls share the 1 + level/20 trap limit with no other trap kind here.
+ * drop is left out. At most [MAX_TRAPS] deadfalls per player, at any Hunter level (rsmod-backlog#1705).
  */
 class Deadfalls
 @Inject
@@ -72,9 +72,10 @@ constructor(
             mes("You need some logs to set up a deadfall.")
             return
         }
-        val limit = minOf(MAX_TRAPS, 1 + player.hunterLvl / 20)
-        if (traps.values.count { it.owner === player } >= limit) {
-            mes("You can't lay more than $limit traps at your Hunter level.")
+        // Wiki "Deadfall" (revid 15354638, Changes, 19 August 2026): "The deadfall trap limit has increased from 1 to 2."
+        if (traps.values.count { it.owner === player } >= MAX_TRAPS) {
+            // Authored (not Wiki): the page gives no message for the limit.
+            mes("You can't lay more than $MAX_TRAPS deadfalls at once.")
             return
         }
         if (traps.containsKey(boulder.coords)) {
@@ -83,7 +84,10 @@ constructor(
         }
         anim(HunterSeqs.lay_trap)
         delay(2)
-        if (invDel(inv, DeadfallObjs.logs, 1).failure) {
+        // Wiki "Deadfall" (revid 15354638, Changes, 19 August 2026): "Placing a deadfall trap now has a 75% chance to
+        // preserve the log used to build it." So the log goes on a 1-in-4 roll.
+        val logUsed = random.randomBoolean(LOG_USED_IN)
+        if (logUsed && invDel(inv, DeadfallObjs.logs, 1).failure) {
             return
         }
         locRepo.change(boulder, DeadfallLocs.set, TRAP_LIFE)
@@ -185,7 +189,9 @@ constructor(
     }
 
     private companion object {
-        const val MAX_TRAPS = 5
+        const val MAX_TRAPS = 2
+        /** The log is used up 1 time in 4 (kept 75%). */
+        const val LOG_USED_IN = 4
         const val RANGE = 8
         const val TRAP_LIFE = 300
         const val FIRST_ATTEMPT_TICKS = 8
