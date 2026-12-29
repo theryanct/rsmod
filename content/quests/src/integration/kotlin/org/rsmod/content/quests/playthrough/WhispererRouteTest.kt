@@ -64,14 +64,27 @@ class WhispererRouteTest {
         PlaythroughMode.reset()
     }
 
+    /** The way in alone: the rope down, the walk to her cathedral, the figure there (a red walk never hides the fight). */
     @Test
-    fun GameTestState.`strict - down to her cathedral, a real kill through her specials and enrage, and back up`() = cathedral(SEEDS.first())
+    fun GameTestState.`strict - down the rope and through the undercity to her cathedral`() = cathedral(SEEDS.first(), Part.WayIn)
+
+    /** The fight alone, from where the way in ends, in the same kit: her kill, her loot, and the way back up. */
+    @Test
+    fun GameTestState.`strict - from her cathedral, a real kill through her specials and enrage, and back up`() =
+        cathedral(SEEDS.first(), Part.Fight)
+
+    /** Which part of the route a test plays: the way in, the fight from the cathedral on, or the whole of it. */
+    private enum class Part {
+        WayIn,
+        Fight,
+        Whole,
+    }
 
     /**
      * The fight runs on its own seeded streams ([GameTestScope.VariableGameRandom.seeded], [seed]), as Phantom Muspah's
      * route test: its rolls never follow the tests run before it. [SEEDS]: the first is the one kept.
      */
-    private fun GameTestState.cathedral(seed: Long) {
+    private fun GameTestState.cathedral(seed: Long, part: Part) {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
         val map = collision
@@ -86,25 +99,38 @@ class WhispererRouteTest {
                     player.setBossDifficulty(BossDifficulty.Normal)
                     player.setBossAutoPrayer(false)
                 }
-                standAt(ROCK_STAND, teleport = true)
-                locOp(LassarRockRope.NAME, "Climb-rope", near = ROCK, radius = 1)
-                expectNear(UNDER, radius = 0, walkable = true)
-                // LassarUndercityRouteTest's walk (52481168314): the rope's landing to 2652,6392, then the lobby. Without
-                // the first leg the strict walk took a ladder up (52479725069) and found no way on.
-                standAt(LOBBY_WEST)
-                standAt(LOBBY)
-                standAt(START)
-                server("she is killed as a player kills her, and her kill counts") { player ->
-                    val scope = checkNotNull(world)
-                    scope.random.seeded(seed, seed + TICKER_SEED) {
-                        fought = fight(scope, player, map, seed)
+                if (part != Part.Fight) {
+                    standAt(ROCK_STAND, teleport = true)
+                    locOp(LassarRockRope.NAME, "Climb-rope", near = ROCK, radius = 1)
+                    expectNear(UNDER, radius = 0, walkable = true)
+                    // Every leg walked by the strict walk, none across z 6400: its heuristic folds z >= 6400 onto the
+                    // surface, and the undercity's way to her lobby crosses that line three times (rsmod-backlog#1704;
+                    // without these legs it searched the whole undercity and took a ladder up, 52485299690). The tiles
+                    // are the plain route's (LassarUndercityRouteTest, 52486736277).
+                    for (leg in WAY_DOWN) standAt(leg)
+                    standAt(LOBBY)
+                    standAt(START)
+                    server("her figure stands in the cathedral") { _ ->
+                        val scope = checkNotNull(world)
+                        checkNotNull(figureNear(scope)) { "no Odd Figure at $FIGURE_AT" }
                     }
+                } else {
+                    // Where the way in ends (Part.WayIn's last step), in the same kit.
+                    standAt(START, teleport = true)
                 }
-                standAt(LOBBY)
-                standAt(LOBBY_WEST)
-                standAt(UNDER)
-                locOp(ROPE_UP, "Climb-up", near = ROPE, radius = 1)
-                expectNear(ROCK_STAND, radius = 0, walkable = true)
+                if (part != Part.WayIn) {
+                    server("she is killed as a player kills her, and her kill counts") { player ->
+                        val scope = checkNotNull(world)
+                        scope.random.seeded(seed, seed + TICKER_SEED) {
+                            fought = fight(scope, player, map, seed)
+                        }
+                    }
+                    standAt(LOBBY)
+                    for (leg in WAY_DOWN.reversed()) standAt(leg)
+                    standAt(UNDER)
+                    locOp(ROPE_UP, "Climb-up", near = ROPE, radius = 1)
+                    expectNear(ROCK_STAND, radius = 0, walkable = true)
+                }
             }
         ) {
             world = this
@@ -544,7 +570,15 @@ class WhispererRouteTest {
         val UNDER = CoordGrid(2587, 6435, 0)
         const val ROPE_UP = "dt2_lassar_exit"
         val LOBBY = CoordGrid(2656, 6390, 0)
-        val LOBBY_WEST = CoordGrid(2652, 6392, 0)
+        /**
+         * The plain route's tiles on each side of z 6400 (LassarUndercityRouteTest, 52486736277), from the rope down to
+         * the lobby: no strict leg crosses that line (rsmod-backlog#1704).
+         */
+        val WAY_DOWN =
+            listOf(
+                CoordGrid(2629, 6400, 0), CoordGrid(2630, 6398, 0), CoordGrid(2641, 6398, 0), CoordGrid(2643, 6400, 0),
+                CoordGrid(2654, 6404, 0), CoordGrid(2654, 6394, 0),
+            )
         /** specs/whisperer.toml [arena]: the figure's tile, her floor (x 2643-2669, z 6353-6383); a start tile north. */
         val FIGURE_AT = CoordGrid(2656, 6369, 0)
         val START = CoordGrid(2657, 6375, 0)
