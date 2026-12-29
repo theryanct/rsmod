@@ -88,7 +88,9 @@ constructor(
         }
         locRepo.change(boulder, DeadfallLocs.set, TRAP_LIFE)
         traps[boulder.coords] = Trap(player, boulder, caught = null)
-        queue(DeadfallQueues.deadfall_check, random.of(8, 16), boulder.coords)
+        // Wiki "Deadfall" (Changes, 19 August 2026; read 12-29, page last edited 23 September 2026): "Deadfall traps
+        // begin attempting catches after 8 ticks (4.8 seconds), reduced from 15 ticks (9 seconds)."
+        queue(DeadfallQueues.deadfall_check, FIRST_ATTEMPT_TICKS, boulder.coords)
     }
 
     private fun ProtectedAccess.resolve(coords: CoordGrid) {
@@ -102,6 +104,7 @@ constructor(
         }
         val prey = nearestPrey(coords)
         if (prey == null) {
+            // Authored (not Wiki): the re-check after a miss; the Wiki gives no interval (rsmod-backlog#1228).
             queue(DeadfallQueues.deadfall_check, random.of(10, 20), coords)
             return
         }
@@ -185,6 +188,7 @@ constructor(
         const val MAX_TRAPS = 5
         const val RANGE = 8
         const val TRAP_LIFE = 300
+        const val FIRST_ATTEMPT_TICKS = 8
     }
 }
 

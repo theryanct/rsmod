@@ -195,6 +195,11 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
     private companion object {
         const val WORSHIP_MULTIPLIER = 4.0
         const val TOKENS_PER_WORSHIP = 5
+        /**
+         * Authored (not Wiki): ticks per grinder step (load, wind, empty: 4 per bone) and per worship. Wiki
+         * "Ectofuntus" (read 12-29) gives no tick for either, only "approximately 180 times per hour" for a whole
+         * trip (rsmod-backlog#1228).
+         */
         const val GRIND_TICKS = 2
         const val SILVER_TICKS = 4
         const val WORSHIP_TICKS = 3

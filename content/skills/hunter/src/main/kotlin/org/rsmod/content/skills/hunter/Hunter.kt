@@ -205,6 +205,7 @@ constructor(
         if (creature == null) {
             trap.tries++
             if (trap.tries < MAX_TRIES) {
+                // Authored (not Wiki): Wiki "Bird snare" (read 12-29) gives no check interval (rsmod-backlog#1228).
                 queue(HunterQueues.snare_check, random.of(10, 20), coords)
             }
             return

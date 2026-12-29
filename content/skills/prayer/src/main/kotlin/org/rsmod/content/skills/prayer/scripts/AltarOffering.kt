@@ -97,7 +97,10 @@ constructor(
     private class OfferJob(val altar: BoundLocInfo, val bone: UnpackedObjType, val baseXp: Double)
 
     private companion object {
-        /** Gilded altar offering cadence. */
+        /**
+         * Altar offering cadence. Authored (not Wiki): Wiki "Gilded altar" and "Chaos altar (Prayer)" (read 12-29)
+         * give no ticks per bone offered (rsmod-backlog#1228).
+         */
         const val OFFER_TICKS = 3
         /** The Wilderness Chaos Temple's altar (`chaosaltar`, 2947,3820). */
         val WILD_CHAOS_X = 2945..2950

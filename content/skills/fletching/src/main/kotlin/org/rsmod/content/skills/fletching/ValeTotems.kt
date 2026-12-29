@@ -345,6 +345,8 @@ constructor(
             return
         }
         anim(VtSeqs.fletching)
+        // Authored (not Wiki) as the decoration's tick: Wiki "Vale Totems" (read 12-29) states none. Its Creation
+        // infobox says "Ticks 2 (1.2s)" without naming the action (rsmod-backlog#1228).
         weakQueue(VtQueues.decorate, 2, DecorateJob(site, wood, item))
     }
 
