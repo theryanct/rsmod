@@ -233,8 +233,10 @@ constructor(
         val markSpawn = course.markSpawn
         // A [bonus]% more marks: the 1/markChance lap roll scaled by 1 + bonus/100. Wiki "Agility"
         // (Mod Ash): "If your unboosted level is 20 higher than required for the course, the rate is
-        // reduced to 20% of its normal rate", not gradually.
-        val nerfed = player.baseAgilityLvl >= (courseLevels[course.key] ?: 1) + MARK_NERF_LEVELS
+        // reduced to 20% of its normal rate", not gradually. Wiki "Mark of grace": "Due to a coding error,
+        // this rate reduction does not apply to the Canifis Rooftop Course."
+        val nerfed =
+            course.key != "canifis" && player.baseAgilityLvl >= (courseLevels[course.key] ?: 1) + MARK_NERF_LEVELS
         val scale = if (nerfed) MARK_NERF_DIVISOR else 1
         if (markSpawn != null && random.of(course.markChance * 100 * scale) < 100 + bonus) {
             objRepo.add(AgilityObjs.mark_of_grace, resolve(markSpawn), MARK_DURATION, player)
