@@ -111,6 +111,8 @@ public data class SpecNpc(
     val fromAfar: String? = null,
     /** With `from_afar = every_attack`: he only walks once the player has left the tile he first saw them on. */
     val standsUntilMoved: Boolean = false,
+    /** `melee_diagonal`: his melee also reaches a player diagonally beside him (api/combat NpcAttackChoosers). */
+    val meleeDiagonal: Boolean = false,
     /** Ticks until the next of the [BossSpec.forms]; null = not by time. */
     val formTicks: Int? = null,
     /** Damage dealt in one of the [BossSpec.forms] that brings the next; null = not by damage. */
@@ -495,6 +497,7 @@ public object BossSpecLoader {
                         },
                     fromAfar = npc["from_afar"] as? String,
                     standsUntilMoved = npc["stands_until_moved"] == true,
+                    meleeDiagonal = npc["melee_diagonal"] == true,
                     formTicks = (npc["form_ticks"] as? Number)?.toInt(),
                     formDamage = (npc["form_damage"] as? Number)?.toInt(),
                     formsChosenBy = npc["forms_chosen_by"] as? String,
