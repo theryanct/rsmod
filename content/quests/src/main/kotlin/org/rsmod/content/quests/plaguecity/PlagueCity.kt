@@ -118,6 +118,10 @@ constructor(
                 VarPlayerIntMapSetter.set(player, PcVarBits.elena_home, 1)
             }
             migrateScrollRead(player)
+            // Players past the grill from before rsmod-backlog#883 still show the grill and rope.
+            if (player.questState(PLAGUE_CITY) >= GRILL_OFF && player.vars[PcVarBits.pipe] != PIPE_GRILL_OFF) {
+                VarPlayerIntMapSetter.set(player, PcVarBits.pipe, PIPE_GRILL_OFF)
+            }
         }
         onLocOpLabel(locTypes, PcLocs.grill, "Open") { openGrill() }
         onOpLocU(PcLocs.grill, PcObjs.rope) { ropeOnGrill() }
@@ -254,6 +258,7 @@ constructor(
             MASK -> setState(PLAN)
             ROPE -> {
                 setState(GRILL_OFF)
+                setVar(PcVarBits.pipe, PIPE_GRILL_OFF)
                 mes("Edmond pulls the grill off the pipe.")
             }
             FREED -> {
@@ -716,6 +721,12 @@ constructor(
         const val WARRANT = 18
         const val FREED = 19
         const val COMPLETE = 29
+
+        /**
+         * `plaguecity_pipe` once the grill is off: the cache's plague_grill has a form only for 0 and 1 and
+         * the rope pieces only for 1, so 2 shows neither (read from the cache, not a Wiki line).
+         */
+        const val PIPE_GRILL_OFF = 2
 
         /**
          * Our stage -> the value stored, Quest Helper's (QH sync; Ryan completed it, 29 unchanged: no
