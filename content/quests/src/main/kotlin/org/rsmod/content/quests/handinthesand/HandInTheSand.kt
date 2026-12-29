@@ -328,10 +328,13 @@ constructor(
                                 "Yes, that would be great!" to { teleport = true },
                                 "I've lost my magical scrying orb!" to { regive = !full },
                             ),
+                        // Wiki: he teleports you "just once in exchange for an empty vial"; after that
+                        // the ask isn't offered (what he'd say to a second one has no source).
+                        visibility = mapOf("Can you help me more?" to { player.vars[HandVarBits.tele] == 0 }),
                     )
                 zavistic(npc, "Talking to Zavistic again", hooks)
                 if (regive) invAdd(inv, HandObjs.orb)
-                if (teleport) {
+                if (teleport && invDel(inv, HandObjs.vial).success) {
                     setFlag(HandVarBits.tele, 1)
                     telejump(BETTY_SHOP)
                 }
