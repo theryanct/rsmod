@@ -276,6 +276,10 @@ public data class SpecArena(
     val refuse: Map<String, Any?> = emptyMap(),
     /** `[[arena.ways]]`: more two-way loc ops in and out besides a `via_entry` entry (see SCHEMA.md). */
     val ways: List<SpecWay> = emptyList(),
+    /** `realm`: the arena's twin `offset` away and the held item that crosses (see SCHEMA.md, toolkit BossRealm). */
+    val realm: Map<String, Any?> = emptyMap(),
+    /** `sanity`: the sanity bar inside the arena (see SCHEMA.md, toolkit BossSanity). */
+    val sanity: Map<String, Any?> = emptyMap(),
 )
 
 /** One `[[arena.ways]]` row: [op] on [target] lands inside on [land], and from inside out on [out]. */
@@ -621,6 +625,8 @@ public object BossSpecLoader {
                     travel = arena.tables("travel"),
                     refuse = arena.table("refuse"),
                     ways = ways(arena),
+                    realm = arena.table("realm"),
+                    sanity = arena.table("sanity"),
                 ),
             dropTable = data.table("drops")["table"] as? String,
             tips = data.table("tips").strList("lines"),
@@ -703,6 +709,7 @@ public object BossSpecLoader {
             for (k in listOf("target", "op", "message", "too_soon", "in_combat")) if (k !in arenaHeal) errors += "arena.heal needs $k"
             if (((arenaHeal["cooldown_ticks"] as? Number)?.toInt() ?: 0) <= 0) errors += "arena.heal needs cooldown_ticks above 0"
         }
+        errors += realmErrors(data.table("arena"))
         // `entry.peek` looks in through the entry's own locs; its npc form needs both keys.
         val entry = data.table("arena").table("entry")
         if ("peek" in entry && entry["kind"] != "loc_op") errors += "arena.entry.peek needs kind = \"loc_op\""
@@ -751,6 +758,43 @@ public object BossSpecLoader {
 
     /** `[top_damage_reward] count` at most: players ranked by damage, a few world-boss crowds' worth. */
     private const val MAX_REWARDED = 64
+
+    /**
+     * `realm` and `sanity` (SCHEMA.md): both opt-in, never half. A realm needs its `offset` ([dx, dz], not both 0), `item`
+     * and `op`; sanity needs a realm, its `varbit`, and `every_ticks` and `insane_ticks` above 0, `restore` and `drain`
+     * at 0 or above.
+     */
+    internal fun realmErrors(arena: Map<String, Any?>): List<String> {
+        val errors = ArrayList<String>()
+        val realm = arena.table("realm")
+        if (realm.isNotEmpty()) {
+            for (k in listOf("offset", "item", "op")) if (k !in realm) errors += "arena.realm needs $k"
+            if ("area" !in arena) errors += "arena.realm needs arena.area (its twin is that area moved)"
+            val offset = (realm["offset"] as? List<*>)?.map { (it as? Number)?.toInt() }
+            if ("offset" in realm && (offset == null || offset.size != 2 || null in offset || offset.all { it == 0 })) {
+                errors += "arena.realm.offset is [dx, dz], not both 0"
+            }
+            for (k in listOf("item", "op", "allowed_varbit", "visited_varbit")) {
+                if (k in realm && (realm[k] as? String).isNullOrBlank()) errors += "arena.realm.$k is a name"
+            }
+        }
+        val sanity = arena.table("sanity")
+        if (sanity.isNotEmpty()) {
+            if (realm.isEmpty()) errors += "arena.sanity needs arena.realm"
+            if ((sanity["varbit"] as? String).isNullOrBlank()) errors += "arena.sanity needs varbit"
+            for (k in listOf("every_ticks", "insane_ticks")) {
+                if (((sanity[k] as? Number)?.toInt() ?: 0) <= 0) errors += "arena.sanity needs $k above 0"
+            }
+            for (k in listOf("restore", "drain")) {
+                val n = (sanity[k] as? Number)?.toInt()
+                if (n == null || n < 0) errors += "arena.sanity needs $k at 0 or above"
+            }
+            if ("prayer_drain" in sanity && ((sanity["prayer_drain"] as? Number)?.toInt() ?: -1) < 0) {
+                errors += "arena.sanity.prayer_drain is 0 or above"
+            }
+        }
+        return errors
+    }
 
     /**
      * `[[arena.ways]]`: each needs `target`, `op`, `land` and `out` (`[x,z,l]` both); the arena's entry a `loc_op` one that

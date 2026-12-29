@@ -1001,10 +1001,24 @@ public object BossArenas {
     }
 }
 
+/** In the arena's area or, with a `realm`, in its twin ([BossRealm]): both are the arena. */
 internal fun BossSpec.contains(coords: CoordGrid): Boolean {
+    if (containsBox(coords)) return true
+    val (dx, dz) = realmOffset() ?: return false
+    return containsBox(coords.translate(-dx, -dz))
+}
+
+/** In the arena's own area (`area`), its twin not counted. */
+internal fun BossSpec.containsBox(coords: CoordGrid): Boolean {
     val sw = arena.southWest ?: return false
     val ne = arena.northEast ?: return false
     return coords.level == sw.level && coords.x in sw.x..ne.x && coords.z in sw.z..ne.z
+}
+
+/** `realm.offset` as (dx, dz); null without a realm (the loader refused a half one). */
+internal fun BossSpec.realmOffset(): Pair<Int, Int>? {
+    val offset = arena.realm["offset"] as? List<*> ?: return null
+    return (offset[0] as Number).toInt() to (offset[1] as Number).toInt()
 }
 
 /** [player] stands in this arena and is part of it ([BossArenas.passesOver] doesn't hold for them). */

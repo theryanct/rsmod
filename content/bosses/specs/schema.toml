@@ -153,6 +153,8 @@ spawn_mode = { type = "enum", source = "person", values = ["world", "on_entry"] 
 travel = { type = "tables", source = "person", section = "travel[]" }
 refuse = { type = "table", source = "person", keys = ["varbit", "from", "until", "message", "outside", "part_of"] }
 ways = { type = "tables", source = "person", section = "ways[]" }
+realm = { type = "table", source = "person", keys = ["offset", "item", "op", "allowed_varbit", "visited_varbit"] }
+sanity = { type = "table", source = "person", keys = ["varbit", "interface", "every_ticks", "restore", "drain", "prayer_drain", "insane_ticks"] }
 
 # [[npc.hit_by_items]]: what a player's hit on him does by the item it is made with (see SCHEMA.md).
 ["hit_by_items[]"]
