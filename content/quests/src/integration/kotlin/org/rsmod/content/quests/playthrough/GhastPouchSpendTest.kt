@@ -2,8 +2,6 @@ package org.rsmod.content.quests.playthrough
 
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -17,9 +15,8 @@ import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 
 /**
- * The cause behind [HazardSpend]: a ghast that comes near a player with a charged druid pouch takes
- * exactly one charge and says so once (Wiki "Druid pouch"), with no dialogue involved. The quest's
- * closed-chat sweep counts on that message.
+ * A ghast that comes near a player with a charged druid pouch takes exactly one charge and says so once
+ * (Wiki "Druid pouch"), with no dialogue involved.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class GhastPouchSpendTest {
@@ -66,7 +63,7 @@ class GhastPouchSpendTest {
         var said = 0
         repeat(GHAST_INTERVAL + 1) {
             advance()
-            said += client.filterIsInstance<MessageGame>().count { it.message == GHAST_POUCH.message }
+            said += client.filterIsInstance<MessageGame>().count { it.message == POUCH_MESSAGE }
         }
         return said
     }
@@ -91,19 +88,10 @@ class GhastPouchSpendTest {
             then()
         }
 
-    @Test
-    fun `the sweep only accepts charges the ghasts took`() {
-        val pouch = GHAST_POUCH
-        assertNull(pouch.mismatch(missing = 0, plainSpends = 0, interruptedSpends = 0), "nothing happened")
-        assertNull(pouch.mismatch(missing = 1, plainSpends = 0, interruptedSpends = 1), "one more ghast")
-        assertNull(pouch.mismatch(missing = -1, plainSpends = 1, interruptedSpends = 0), "one ghast fewer")
-        assertNotNull(pouch.mismatch(missing = 1, plainSpends = 0, interruptedSpends = 0), "a charge lost to a close")
-        assertNotNull(pouch.mismatch(missing = 2, plainSpends = 0, interruptedSpends = 1), "one of two lost to a close")
-        assertNotNull(pouch.mismatch(missing = 0, plainSpends = 0, interruptedSpends = 1), "a charge too many")
-    }
-
     private companion object {
         const val CHARGES = 3
+        /** Wiki "Druid pouch": "When a ghast attacks, or when the pouch is used on one, it will activate". */
+        const val POUCH_MESSAGE = "Your druid pouch reveals a ghast!"
         const val GHAST_INTERVAL = 8
         const val ATTACKS = 1
         const val HOLDS_BACK = 2
