@@ -336,6 +336,12 @@ class InterruptionTest {
         spare: Map<KClass<*>, List<SpareItem>> = emptyMap(),
     ) {
         val failures = ArrayList<String>()
+        // A class with no enabled test is skipped, but a group that sweeps none of its classes fails (#1205): an
+        // all-disabled group would otherwise pass with nothing swept. A class whose plain runs all fail already
+        // fails in sweep() (0 closes made).
+        val skipped = types.filter { enabledPlaythroughTests(it).isEmpty() }.map { it.simpleName.orEmpty() }
+        if (skipped.size == types.size) throw AssertionError("no class swept: every class has no enabled playthrough test: $skipped")
+        if (skipped.isNotEmpty()) println("SWEEP-SKIPPED (no enabled test): $skipped")
         for (type in types) {
             if (enabledPlaythroughTests(type).isEmpty()) continue
             try {
