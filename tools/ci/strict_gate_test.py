@@ -87,6 +87,10 @@ GATE_CASES = [
      x(["--filter", "BravoPlaythroughTest"], has=["baseline=1 ", "missing=0", "new_fail=0"])),
     ("pass: unfiltered run prints an empty filter", base(A_PASS, B_FAIL), rep(("Alpha", "PASS", "-", 20, 20), ("Bravo", "FAIL", "NO_ROUTE", 7, 30)), 0,
      x(has=["filter=\n"])),
+    # #1276: --raise used to write only the header and the rows, so a reason comment above a row was lost.
+    ("pass: --raise keeps a comment above the row it rewrites", base(A_PASS, B_FAIL).replace("Bravo\t", "# Bravo: why its floor is 7\nBravo\t", 1),
+     rep(("Alpha", "PASS", "-", 20, 20), ("Bravo", "FAIL", "OPTIONS", 12, 30)), 0,
+     x(kept=["# Bravo: why its floor is 7\nBravo\tt\tFAIL\t12\t30\t"])),
     ("pass: trimmed end held by steps left: warned, and --raise keeps the old floor", base(A_PASS, ("Bravo", "FAIL", 10, 20)),
      rep(("Alpha", "PASS", "-", 20, 20), ("Bravo", "FAIL", "NO_ROUTE", 5, 12)), 0,
      x(has=["::warning::strict_gate: floor held by steps left: Bravo"], kept=["Bravo\tt\tFAIL\t10\t20\t"])),
