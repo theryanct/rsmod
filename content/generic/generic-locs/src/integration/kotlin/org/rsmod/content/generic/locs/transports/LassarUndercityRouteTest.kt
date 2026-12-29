@@ -29,6 +29,8 @@ class LassarUndercityRouteTest {
         runGameTest(TransportFallback::class, LassarRockRope::class) {
             use(LassarRockRope.NAME, "Climb-rope", ROCK, ROCK_SHAPE, ROCK_STAND, UNDER)
             use("dt2_lassar_exit", "Climb-up", ROPE, ROPE_SHAPE, UNDER, ROCK_STAND)
+            // The rock's untied form (never shown while the stand-in stands): Attach-rope climbs the same way.
+            use(LassarRockRope.UNTIED, "Attach-rope", ROCK, ROCK_SHAPE, ROCK_STAND, UNDER)
         }
     }
 

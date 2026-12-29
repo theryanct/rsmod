@@ -219,6 +219,9 @@ class WhispererFightTest {
             advanceUntil({ fight.enraged }, timeoutTicks = SPECIAL_ROOM) { "no enrage" }
             check(BossRealm.inTwinOfSpec(spec(), player.coords)) { "the enrage didn't pull the player in: ${player.coords}" }
             boss.hitpoints = 1
+            // A queued hit gives no hero points (a real attack does: PlayerAttackManager); without a hero NpcDeath drops
+            // nothing (CI 52449619383: no obj anywhere). The player is her killer, as in a real fight.
+            boss.heroPoints(player, 1)
             boss.queueHit(player, 1, HitType.Melee, 1, deps.npcHit)
             advanceUntil({ !boss.isSlotAssigned || boss.hitpoints <= 0 && script().fight(boss) == null }, timeoutTicks = DEATH_TICKS) {
                 "she never died: ${boss.hitpoints}"

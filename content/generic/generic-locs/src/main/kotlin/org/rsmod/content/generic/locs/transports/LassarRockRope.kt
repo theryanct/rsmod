@@ -26,6 +26,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * The climb is the row's, the same as TransportFallback's run: its gates and fare by [TransportRules], then a tick, then
  * the telejump to 2587,6435 beside the undercity's rope. Desert Treasure II removes the row and this script.
+ *
+ * The rock's other form ([UNTIED], "Attach-rope"): in the original a player ties a rope to the rock in DT2 (Quest Helper's
+ * steps: attachRope, then descendDownRope) and the rope stays after. The stand-in shows the rope form to every player
+ * from startup and on each login, so this form isn't seen; should a player see it, Attach-rope does what the screen
+ * after it does, the climb (the rope is taken as tied: no rope item, as no quest is built to ask for one). Op coverage
+ * (C1, Batch boot 52449604809) found it unbound.
  */
 public class LassarRockRope
 @Inject
@@ -33,14 +39,19 @@ internal constructor(private val locTypes: LocTypeList, private val rules: Trans
     private val logger = InlineLogger()
 
     override fun ScriptContext.startup() {
-        val type = locTypes.values.singleOrNull { it.internalName == NAME }
-        checkNotNull(type) { "LassarRockRope: no loc type named $NAME" }
-        check(type.op.getOrNull(0).equals(CLIMB, ignoreCase = true)) { "LassarRockRope: $NAME op1 is not $CLIMB" }
-        onApLoc1(type) { climb(it.loc) }
+        val rope = locTypes.values.singleOrNull { it.internalName == NAME }
+        checkNotNull(rope) { "LassarRockRope: no loc type named $NAME" }
+        check(rope.op.getOrNull(0).equals(CLIMB, ignoreCase = true)) { "LassarRockRope: $NAME op1 is not $CLIMB" }
+        val untied = locTypes.values.singleOrNull { it.internalName == UNTIED }
+        checkNotNull(untied) { "LassarRockRope: no loc type named $UNTIED" }
+        check(untied.op.getOrNull(0).equals(ATTACH, ignoreCase = true)) { "LassarRockRope: $UNTIED op1 is not $ATTACH" }
+        onApLoc1(rope) { climb(rope.id, it.loc) }
+        onApLoc1(untied) { climb(rope.id, it.loc) }
     }
 
-    private suspend fun ProtectedAccess.climb(loc: BoundLocInfo) {
-        val row = LocTransports.around(loc.id, CLIMB, loc.coords).singleOrNull()
+    /** The climb by the rope form's row ([ropeId]), whichever form was clicked. */
+    private suspend fun ProtectedAccess.climb(ropeId: Int, loc: BoundLocInfo) {
+        val row = LocTransports.around(ropeId, CLIMB, loc.coords).singleOrNull()
         if (row == null) {
             logger.warn { "LASSAR ROPE no single $CLIMB row at ${loc.coords}" }
             return
@@ -71,6 +82,9 @@ internal constructor(private val locTypes: LocTypeList, private val rules: Trans
 
     public companion object {
         public const val NAME: String = "dt2_lassar_entry_rock_rope"
+        /** The rock before DT2's rope is tied (its multiloc's other child). */
+        public const val UNTIED: String = "dt2_lassar_entry_rock_op"
         private const val CLIMB = "Climb-rope"
+        private const val ATTACH = "Attach-rope"
     }
 }
