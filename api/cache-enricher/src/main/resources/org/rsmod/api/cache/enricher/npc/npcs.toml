@@ -19547,7 +19547,7 @@ examine = 'This will not be so easy.'
 npc = 'swan_seatroll_queen'
 examine = 'The mother of all sea trolls!'
 attack_anim = 3991
-death_anim = 13244
+death_anim = 3993
 defend_anim = 3990
 
 [[config]]
