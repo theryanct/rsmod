@@ -598,6 +598,7 @@ class PlaythroughRunner(
         }
         PlaythroughMode.finalItems = items()
         if (strict) noteUnusedPins("at the end of the run")
+        if (strict) noteFillActive()
         reportStageJudged()
         recordStrict()
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
@@ -891,6 +892,17 @@ class PlaythroughRunner(
         PlaythroughMode.strictUnusedPins += left
         log("unused pins", "$left pinned random value(s) or fill never rolled $where")
         fail("[UNUSED_PINS] $left pinned random value(s) (or a fill) were never rolled $where: pin only the rolls the step makes")
+    }
+
+    /**
+     * A fill still on at the end of the run, with no clearPins after it (rsmod-backlog#1091): it
+     * outlived its step, so a later roll may have read it instead of the seeded random. A log line
+     * only for now, as the unused pins were before their gate: a fail once a clean baseline is
+     * measured (the strict report's columns are strict_gate.py's, not changed here).
+     */
+    private fun noteFillActive() {
+        if (!scope.random.fillActive) return
+        log("fill active", "[FILL_ACTIVE] a fillRandom is still on at the end of the run: end it with clearPins after its step")
     }
 
     /**

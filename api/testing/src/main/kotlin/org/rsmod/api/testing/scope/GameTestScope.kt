@@ -1294,6 +1294,13 @@ constructor(
             get() = fillArmed && fillReads == 0
 
         /**
+         * A fill is still on: rolls not covered by a pin still read its value (rsmod-backlog#1091).
+         * At the end of a run that means it outlived its step and could have masked a later roll.
+         */
+        public val fillActive: Boolean
+            get() = fillArmed && fillRemaining > 0
+
+        /**
          * "Every step roll reads [value]" for the next [count] rolls the queue does not cover: a
          * fill, not a pin, so what is left over at the end is not an unused pin (a quest rolls an
          * unknowable number of times, only the early ones matter). Pins are taken first. A fill no
