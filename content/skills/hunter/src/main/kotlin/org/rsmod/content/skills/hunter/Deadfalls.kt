@@ -89,11 +89,13 @@ constructor(
             mes("You need a Hunter level of at least $lowest to set a deadfall.")
             return
         }
-        if (!player.hasTool(DeadfallObjs.knife)) {
+        // Wiki "Deadfall" (revid 15354638): "Clicking a boulder with a [[knife]] or [[fletching knife]] and any type of
+        // [[Log (disambiguation)|log]] in the inventory ... will set the trap" (rsmod-backlog#1707).
+        if (!player.hasTool(DeadfallObjs.knife) && !player.hasTool(DeadfallObjs.fletching_knife)) {
             mes("You need a knife to set up a deadfall.")
             return
         }
-        if (invTotal(inv, DeadfallObjs.logs) <= 0) {
+        if (heldLog() == null) {
             mes("You need some logs to set up a deadfall.")
             return
         }
@@ -118,8 +120,10 @@ constructor(
         }
         // Wiki "Deadfall" (revid 15354638, Changes, 19 August 2026): "Placing a deadfall trap now has a 75% chance to
         // preserve the log used to build it." So the log goes on a 1-in-4 roll.
+        // The log is looked up again: it may have been dropped during the animation (then no trap).
+        val log = heldLog() ?: return
         val logUsed = random.randomBoolean(LOG_USED_IN)
-        if (logUsed && invDel(inv, DeadfallObjs.logs, 1).failure) {
+        if (logUsed && invDel(inv, log, 1).failure) {
             return
         }
         locRepo.change(boulder, DeadfallLocs.set, TRAP_LIFE)
@@ -128,6 +132,13 @@ constructor(
         // begin attempting catches after 8 ticks (4.8 seconds), reduced from 15 ticks (9 seconds)."
         queue(DeadfallQueues.deadfall_check, FIRST_ATTEMPT_TICKS, boulder.coords)
     }
+
+    /**
+     * The first log of [DeadfallObjs.trapLogs] in the inventory. Which one goes first when several are held is
+     * Authored (not Wiki): the list's order, the plainest first. The log basket isn't in our game, so its logs
+     * aren't read (Wiki "Deadfall" change of 23 September 2026).
+     */
+    private fun ProtectedAccess.heldLog(): ObjType? = DeadfallObjs.trapLogs.firstOrNull { invTotal(inv, it) > 0 }
 
     private fun ProtectedAccess.resolve(coords: CoordGrid) {
         val trap = traps[coords] ?: return
@@ -250,7 +261,21 @@ internal object DeadfallNpcs : NpcReferences() {
 
 internal object DeadfallObjs : ObjReferences() {
     val knife = find("knife")
+    val fletching_knife = find("fletching_knife")
     val logs = find("logs")
+
+    /**
+     * The logs a deadfall takes (rsmod-backlog#1707). Wiki "Deadfall" (revid 15354638): "any type of log" except
+     * "[[Redwood logs]] and [[arctic pine logs]] '''cannot''' be used". "Log" there links Log (disambiguation)
+     * (revid 15417892), whose woodcutting logs are Woodcutting's Logs tables (revid 15443902): Normal, Hardwood and
+     * Other logs. Its Special logs (scrapey tree, juniper, bark, ...) are left out, as they aren't plain logs.
+     */
+    val trapLogs: List<ObjType> =
+        listOf(
+            logs, find("oak_logs"), find("willow_logs"), find("maple_logs"), find("yew_logs"), find("magic_logs"),
+            find("teak_logs"), find("mahogany_logs"), find("camphor_logs"), find("ironwood_logs"),
+            find("rosewood_logs"), find("achey_tree_logs"), find("jatoba_logs"),
+        )
     val bones = find("bones")
     val kebbit_claws = find("huntingbeast_claws")
     val raw_wild_kebbit = find("huntingbeast_wild_meat")
