@@ -61,7 +61,8 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         override suspend fun Dialogue.onAction(tag: String) {
             if (!tag.equals(ABOVE, ignoreCase = true)) return
             val yes = dialogue.branch("Standard dialogue", YES).drop(1) // "Player: Yes please."
-            QuestDialogueRunner(base).run(this, yes)
+            // On this hooks, not the base: an `above` met again inside it (lanterns, then the buy) is taken over too.
+            QuestDialogueRunner(this@BuyHooks).run(this, yes)
         }
 
         override fun takesOver(tag: String): Boolean = tag.equals(ABOVE, ignoreCase = true)
