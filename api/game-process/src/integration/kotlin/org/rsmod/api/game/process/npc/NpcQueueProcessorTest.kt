@@ -122,7 +122,7 @@ class NpcQueueProcessorTest {
         }
 
     /**
-     * rsmod-backlog#1225 through the processor: a handler (generic_queue5) clears the queue whose entry is next in the
+     * rsmod-backlog#1225 through the processor: a handler (generic_queue8; NpcGoneMidTickTest has 5) clears the queue whose entry is next in the
      * same pass (generic_queue6), as a boss's hit hook calls off his death. The cleared entry must not run, the entry
      * after it must, and the list must end empty and still take entries. On the old iterator the cleared entry ran and
      * the size was counted off twice (a check threw on the entry after it).
@@ -131,7 +131,7 @@ class NpcQueueProcessorTest {
     fun GameTestState.`an entry a handler clears before its turn does not run`() =
         runInjectedGameTest(RequeueState::class, RequeueModule, ClearScript::class) { state ->
             val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
-            npc.queue(queues.generic_queue5, 1)
+            npc.queue(queues.generic_queue8, 1)
             npc.queue(queues.generic_queue6, 1)
             npc.queue(queues.generic_queue7, 1)
             advance(ticks = 1)
@@ -145,7 +145,7 @@ class NpcQueueProcessorTest {
 
     private class ClearScript @Inject constructor(private val state: RequeueState) : PluginScript() {
         override fun ScriptContext.startup() {
-            onNpcQueue(queues.generic_queue5) { npc.clearQueue(queues.generic_queue6) }
+            onNpcQueue(queues.generic_queue8) { npc.clearQueue(queues.generic_queue6) }
             onNpcQueue(queues.generic_queue6) { state.runs++ }
             onNpcQueue(queues.generic_queue7) { state.twinRuns++ }
         }
