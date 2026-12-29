@@ -11,7 +11,7 @@
 #   melee beside the player, two heavy hits, through prayer, always hitting, the second the same as the first.
 # - At 0 hitpoints she "will heal 140 hitpoints, restore any drained stats, and pull the player into the Shadow
 #   Realm", attacking every 2 ticks.
-# Not built yet (rsmod-backlog#402 step c): the three specials (Corrupted Seeds, Screech, Soul Siphon) and their bind.
+# - Her three specials (Corrupted Seeds, Screech, Soul Siphon) at 720, 495 and 270 and their bind (WhispererSpecials.kt).
 # Not built: Awakened (#1467); the quest form; the perfect kill's loot.
 # Ours (one Whisperer on the static map, no instances): when her target crosses realms she crosses too; a player in
 # the other realm can't hit her until she comes back.

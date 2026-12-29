@@ -58,6 +58,9 @@ class BossElementalWeaknessTest {
                 Triple("amoxliatl", CombatSpellAttributes.FireSpell, 30),
                 Triple("corp_beast", CombatSpellAttributes.EarthSpell, 10),
                 Triple("araxxor", CombatSpellAttributes.FireSpell, 50),
+                // The_Whisperer.infobox: her ranged/magic form and her melee form.
+                Triple("whisperer", CombatSpellAttributes.EarthSpell, 60),
+                Triple("whisperer_melee", CombatSpellAttributes.EarthSpell, 60),
                 Triple("vorkath", CombatSpellAttributes.FireSpell, 40),
                 Triple("vorkath_sleeping", CombatSpellAttributes.FireSpell, 40),
                 // Vorkath.infobox's one weakness field covers Dragon Slayer II's form too.

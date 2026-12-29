@@ -216,6 +216,10 @@ class MulticannonFiresTest {
     @Test
     fun GameTestState.`cannon never fires at the Leviathan`() = assertNeverFires("leviathan")
 
+    /** Wiki infobox immunecannon = Yes (The_Whisperer.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at the Whisperer`() = assertNeverFires("whisperer")
+
     /** Wiki infobox immunecannon = Yes (Kraken.infobox, the whirlpool he sleeps as and him). */
     @Test
     fun GameTestState.`cannon never fires at the Kraken`() = assertNeverFires("slayer_kraken_boss")

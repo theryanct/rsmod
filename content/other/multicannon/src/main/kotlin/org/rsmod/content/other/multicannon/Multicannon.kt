@@ -553,6 +553,8 @@ public object CannonImmuneNpcs {
             "duke_sucellus_awake",
             // The_Leviathan.infobox: immunecannon = Yes (the post-quest form, the one its spec spawns).
             "leviathan",
+            // The_Whisperer.infobox: immunecannon = Yes (her post-quest forms, ranged/magic and melee).
+            "whisperer", "whisperer_melee",
             // Gemstone_Crab.infobox: immunecannon = Yes.
             "gemstone_crab",
             "araxxor",

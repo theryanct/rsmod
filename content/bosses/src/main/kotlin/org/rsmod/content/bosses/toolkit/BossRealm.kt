@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
@@ -162,9 +163,13 @@ constructor(
             if (!s.spec.contains(player.coords)) {
                 if (state != null) {
                     // Walked out of the twin (its way out is as open as the real one's): the same tile on the real map,
-                    // so nobody is left in the rest of the other realm, where the item no longer works.
+                    // so nobody is left in the rest of the other realm, where the item no longer works. Only when they
+                    // still stand beside it: a teleport or a death (a respawn) that took them out puts them where it
+                    // did, not 256 tiles east of it (review 14260d13b, 2).
                     val realm = BossRealm.of(s.spec.key)
-                    if (state.inTwin && realm != null) registry.relocate(player, player.coords.translate(-realm.dx, -realm.dz))
+                    if (state.inTwin && realm != null && BossRealm.besideTwin(s.spec, player.coords)) {
+                        BossRealm.move(registry, player, player.coords.translate(-realm.dx, -realm.dz))
+                    }
                     leave(s, player, closeOverlay = true)
                 }
                 continue
@@ -253,6 +258,28 @@ public object BossRealm {
         val (dx, dz) = spec.realmOffset() ?: return false
         return spec.containsBox(coords.translate(-dx, -dz))
     }
+
+    /**
+     * Whether [coords] lie within [margin] tiles of [spec]'s twin, on its level: a player who walked out of it this tick
+     * or the last (a run is two tiles). A teleport or a respawn lands far from it.
+     */
+    public fun besideTwin(spec: BossSpec, coords: CoordGrid, margin: Int = WALK_OUT_MARGIN): Boolean {
+        for (i in -margin..margin) for (j in -margin..margin) if (inTwinOfSpec(spec, coords.translate(i, j))) return true
+        return false
+    }
+
+    /**
+     * [player] to [to] by the registry (their npc block and zone entry go with them), and their walk stopped: a route
+     * kept from before the move would walk them on from the new tile (review 14260d13b, 5).
+     */
+    public fun move(registry: PlayerRegistry, player: Player, to: CoordGrid) {
+        registry.relocate(player, to)
+        player.abortRoute()
+        player.clearMapFlag()
+    }
+
+    /** Tiles beside the twin that still count as walking out of it: running moves two a tick. */
+    public const val WALK_OUT_MARGIN: Int = 2
 
     /** [spec]'s realm, if it has one. */
     public fun of(key: String): Realm? = realms[key]

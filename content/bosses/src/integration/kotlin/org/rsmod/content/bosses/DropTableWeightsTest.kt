@@ -36,7 +36,26 @@ class DropTableWeightsTest {
      * standard table) to the part per million.
      */
     @Test
-    fun `duke sucellus's table is the wiki's one chain with no empty kill`() {
+    fun `duke sucellus's table is the wiki's one chain with no empty kill`() =
+        chain("12191", "dukeunique", "28334", "28333", "28270", "dukesupply", "dukestandard", rates = listOf(1.0 / 90, 1.0 / 48, 1.0 / 25, 1.0 / 200))
+
+    /**
+     * The Whisperer (12204): the Wiki's chain ("Mechanics"), as Duke Sucellus's: 1/64 uniques, else 1/34 awakener's orb,
+     * else 1/25 sirenic tablet, else 1/200 shadow quartz, else 1/5 supplies, else the standard table.
+     */
+    @Test
+    fun `the whisperer's table is the wiki's one chain with no empty kill`() =
+        chain(
+            "12204", "whispererunique", "28334", "28331", "28272", "whisperersupply", "whispererstandard",
+            rates = listOf(1.0 / 64, 1.0 / 34, 1.0 / 25, 1.0 / 200),
+        )
+
+    /**
+     * [table]'s main roll and every shared table it reaches add up to exactly one, so no kill drops nothing from it; no
+     * tertiary rows; its six slots are [slots] in order (unique table, orb, tablet, quartz, supplies, standard table),
+     * each at the chain's rate ([rates], then 1/5, then the rest) to the part per million.
+     */
+    private fun chain(table: String, vararg slots: String, rates: List<Double>) {
         val text = checkNotNull(javaClass.getResourceAsStream("/org/rsmod/api/death/drop_tables.tsv")) {
             "drop_tables.tsv not on the classpath"
         }.bufferedReader().readText()
@@ -49,25 +68,22 @@ class DropTableWeightsTest {
                 "main", "sharedref", "tertiary", "always", "alwaysref" -> current?.let { blocks.getValue(it) += parts }
             }
         }
-        val duke = checkNotNull(blocks["table 12191"]) { "no table for 12191" }
-        check(duke.none { it[0] != "main" && it[0] != "sharedref" }) { "rows outside the chain: $duke" }
+        val rows = checkNotNull(blocks["table $table"]) { "no table for $table" }
+        check(rows.none { it[0] != "main" && it[0] != "sharedref" }) { "rows outside the chain: $rows" }
         fun weight(row: List<String>) = if (row[0] == "sharedref") Frac(row[2], row[3]) else Frac(row[5], row[6])
         fun isOne(rows: List<List<String>>) = rows.map(::weight).fold(Frac.ZERO, Frac::plus).let { it.num == it.den }
-        check(isOne(duke)) { "his main roll does not add up to one: $duke" }
-        for (ref in duke.filter { it[0] == "sharedref" }.map { it[1] }) {
+        check(isOne(rows)) { "$table's main roll does not add up to one: $rows" }
+        for (ref in rows.filter { it[0] == "sharedref" }.map { it[1] }) {
             val shared = checkNotNull(blocks["shared $ref"]) { "no shared table $ref" }
             check(shared.all { it[0] == "main" } && isOne(shared)) { "shared $ref does not add up to one: $shared" }
         }
-        // Which drop sits in which slot (Wiki: unique, orb, tablet, quartz, supplies, then the standard table).
-        val slots = listOf("dukeunique", "28334", "28333", "28270", "dukesupply", "dukestandard")
-        check(duke.map { it[1].trim() } == slots) { "his slots hold ${duke.map { it[1] }}, the chain's $slots" }
-        // Every row, his uniques' among them, is pinned in DukeSucellusDropsTest; here, the chain's rates.
+        check(rows.map { it[1].trim() } == slots.toList()) { "$table's slots hold ${rows.map { it[1] }}, the chain's ${slots.toList()}" }
         var rest = 1.0
-        val chain = listOf(1.0 / 90, 1.0 / 48, 1.0 / 25, 1.0 / 200, 1.0 / 5, 1.0)
+        val chain = rates + listOf(1.0 / 5, 1.0)
         val want = chain.map { p -> (rest * p).also { rest *= 1 - p } }
-        val got = duke.map { weight(it).num.toDouble() / weight(it).den.toDouble() }
+        val got = rows.map { weight(it).num.toDouble() / weight(it).den.toDouble() }
         check(got.size == want.size && got.zip(want).all { (g, w) -> kotlin.math.abs(g - w) <= 1.0 / PPM }) {
-            "his slots ${got.map { it * PPM }}, the chain's ${want.map { it * PPM }}"
+            "$table's slots ${got.map { it * PPM }}, the chain's ${want.map { it * PPM }}"
         }
     }
 
