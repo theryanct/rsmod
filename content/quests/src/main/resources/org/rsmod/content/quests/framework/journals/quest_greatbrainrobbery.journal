@@ -65,7 +65,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<col=000080>Go to the <col=800000>Edgeville Monastery</col> and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see <col=800000>Brother Jered</col>)</col>
+line	<col=000080>Go to the <col=800000>Edgeville Monastery</col> and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see <col=800000>Brother Jered</col>)</col>
 step	8	-	Quick guide step 8
 line	<str>Talk to Brother Tranquility on Mos Le'Harmless near the dock. (Finish the dialogue, or you will be teleported back to Mos Le' Harmless)</str>
 line	
@@ -79,7 +79,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<col=000080>Read the book.</col>
 step	9	-	Quick guide step 9
@@ -95,7 +95,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -113,7 +113,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -133,7 +133,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -155,7 +155,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -179,7 +179,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -205,7 +205,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -233,7 +233,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -263,7 +263,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -295,7 +295,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -329,7 +329,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -365,7 +365,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -403,7 +403,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -443,7 +443,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -485,7 +485,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -529,7 +529,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -575,7 +575,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -623,7 +623,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -673,7 +673,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -725,7 +725,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -779,7 +779,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -835,7 +835,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -893,7 +893,7 @@ line	<str>Climb up the ladder then peer through the peephole.</str>
 line	
 line	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 line	
-line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+line	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 line	
 line	<str>Read the book.</str>
 line	
@@ -952,7 +952,7 @@ done	<str>Climb up the ladder then peer through the peephole.</str>
 done	
 done	<str>Return to Brother Tranquility, talk to him to be transported back to Mos Le' Harmless , then talk to him again there.</str>
 done	
-done	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the uk=0. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
+done	<str>Go to the Edgeville Monastery and search the bookcase in the south-west corner of the ground floor. (This is a good time to bless your symbol if it isn't already, see Brother Jered)</str>
 done	
 done	<str>Read the book.</str>
 done	
