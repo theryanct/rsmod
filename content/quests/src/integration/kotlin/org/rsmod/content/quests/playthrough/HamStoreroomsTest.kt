@@ -51,6 +51,7 @@ class HamStoreroomsTest {
                 expectMessage("Your steel key breaks in the lock.")
                 expectNotCarrying("dttd_key_1")
                 expectCarrying("coins", 42)
+                idle(CHEST_SHUT_TICKS) // the opened chest shuts again before the next Open
                 // Without the key it stays shut.
                 locOp("dttd_ham_chest_1", "Open", near = SE_CHEST, from = CHEST_FROM)
                 expectMessage("The chest is locked. You need the right key to open it.")
@@ -94,9 +95,11 @@ class HamStoreroomsTest {
                 pinRandom(74, 0)
                 locOp("dttd_ham_chest_1", "Open", near = SE_CHEST, from = CHEST_FROM)
                 expectNotCarrying("sapphire_necklace")
+                idle(CHEST_SHUT_TICKS) // the opened chest shuts again before the next Open
                 pinRandom(75, 0)
                 locOp("dttd_ham_chest_1", "Open", near = SE_CHEST, from = CHEST_FROM)
                 expectCarrying("sapphire_necklace")
+                idle(CHEST_SHUT_TICKS) // the opened chest shuts again before the next Open
                 // 149, the last: possibility 20 (emerald, sapphire amulet, necklace and ring).
                 pinRandom(149, 0)
                 locOp("dttd_ham_chest_1", "Open", near = SE_CHEST, from = CHEST_FROM)
@@ -148,6 +151,9 @@ class HamStoreroomsTest {
         /** `dttd_ham_chest_1` (steel) in the south-east room, and a tile beside it. */
         val SE_CHEST = CoordGrid(2573, 5193, 0)
         val CHEST_FROM = CoordGrid(2574, 5193, 0)
+
+        /** HamStorerooms keeps an opened chest open 3 ticks (OPEN_TICKS, private); one more to be sure. */
+        const val CHEST_SHUT_TICKS = 4
         /** The south-east room's door (an east-edge wall at 2576,5192) and the corridor past it. */
         val SE_DOOR = CoordGrid(2576, 5192, 0)
         val DOOR_OUTSIDE = CoordGrid(2577, 5192, 0)
