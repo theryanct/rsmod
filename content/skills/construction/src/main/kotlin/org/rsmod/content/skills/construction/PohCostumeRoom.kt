@@ -189,7 +189,8 @@ constructor(
         val stored = invTotal(store(), type)
         if (stored == 0) return true
         val count = if (type.isStackable) stored else 1
-        if (invAdd(inv, type, count = count, strict = false).failure) return false
+        // Strict: with a full backpack a lenient add "succeeds" with 0 added and the item is lost.
+        if (invAdd(inv, type, count = count).failure) return false
         invDel(store(), type, count = count, strict = false)
         return true
     }
@@ -470,6 +471,8 @@ internal object PohCostumeInvBuilds : InvBuilder() {
         build("poh_costume_storage") {
             scope = InvScope.Perm
             stack = InvStackType.Always
+            // Like the bank: items move while its window is open (rsmod-backlog#1712).
+            protect = false
             size = STORAGE_SIZE
         }
     }
