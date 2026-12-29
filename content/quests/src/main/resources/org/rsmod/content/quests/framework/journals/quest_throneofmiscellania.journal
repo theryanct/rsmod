@@ -19,13 +19,13 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<col=000080>Speak with <col=800000>King Vargas</col> on the uk=1 of the south-west castle.</col>
+line	<col=000080>Speak with <col=800000>King Vargas</col> on the 1st floor of the south-west castle.</col>
 step	4	10	Quick guide step 4
 line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by sailor or fairy code: CIP)</str>
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<col=000080>Speak with <col=800000>Princess Astrid</col> in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</col>
 step	5	10	Quick guide step 5
@@ -33,7 +33,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -43,7 +43,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -55,7 +55,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -69,7 +69,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -85,7 +85,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -103,7 +103,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -123,7 +123,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -145,7 +145,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -169,7 +169,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -195,7 +195,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -223,7 +223,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -253,7 +253,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -285,7 +285,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -319,7 +319,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -355,7 +355,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -393,7 +393,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -433,7 +433,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -475,7 +475,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -519,7 +519,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -565,7 +565,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -613,7 +613,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -663,7 +663,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -715,7 +715,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -769,7 +769,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -825,7 +825,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -883,7 +883,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -943,7 +943,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -1005,7 +1005,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -1069,7 +1069,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -1135,7 +1135,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -1203,7 +1203,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -1273,7 +1273,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -1345,7 +1345,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -1419,7 +1419,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -1495,7 +1495,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -1573,7 +1573,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -1653,7 +1653,7 @@ line	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 line	
 line	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 line	
-line	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+line	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 line	
 line	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 line	
@@ -1734,7 +1734,7 @@ done	<str>Travel to Miscellania (Either go to Rellekka middle dock to travel by 
 done	
 done	<str>If you do not have flowers yet, buy some from the Flower Girl in the castle courtyard for 15gp.</str>
 done	
-done	<str>Speak with King Vargas on the uk=1 of the south-west castle.</str>
+done	<str>Speak with King Vargas on the 1st floor of the south-west castle.</str>
 done	
 done	<str>Speak with Princess Astrid in the room directly north of the King. Continue to speak with her each time the dialogue box closes, until the dialogue is just "Good Day".</str>
 done	

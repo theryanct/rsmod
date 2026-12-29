@@ -293,14 +293,14 @@ constructor(
         }
         val gate = shortcut.quest
         if (gate != null && !questDone(gate)) {
-            mes("You need to complete ${gate.quest} to use this shortcut.")
+            mes("You need to complete ${gate.quest} to use this shortcut.") // Authored (not Wiki).
             return
         }
         // Item and other-skill refusals are silent: neither the Wiki nor the cache gives their
         // lines (Wiki "Mith grapple": "Both items must be equipped"; levels per shortcut page).
         if (!hasItems(shortcut.items) || !hasSkills(shortcut.skills)) return
         if (player.agilityLvl < shortcut.level) {
-            mes("You need an Agility level of ${shortcut.level} to use this shortcut.")
+            mes("You need an Agility level of ${shortcut.level} to use this shortcut.") // Authored (not Wiki).
             return
         }
         val dorgesh = shortcut.locs.any { it in DorgeshState.COURSE_LOCS }

@@ -76,7 +76,7 @@ constructor(
         val log = inv[slot] ?: return
         val plank = ExtraObjs.planks.firstOrNull { it.first.id == log.id }
         if (plank == null) {
-            mes("You can only cast Plank Make on logs, oak, teak or mahogany logs.")
+            mes("You can only cast Plank Make on logs, oak, teak, mahogany, camphor, ironwood or rosewood logs.") // Authored (not Wiki).
             return
         }
         val (product, cost) = plank.second
@@ -170,6 +170,10 @@ internal object ExtraObjs : ObjReferences() {
             find("oak_logs") to (find("plank_oak") to 175),
             find("teak_logs") to (find("plank_teak") to 350),
             find("mahogany_logs") to (find("plank_mahogany") to 1050),
+            // The sailing woods (Wiki Plank Make table, rsmod-backlog#447).
+            find("camphor_logs") to (find("plank_camphor") to 1750),
+            find("ironwood_logs") to (find("plank_ironwood") to 3500),
+            find("rosewood_logs") to (find("plank_rosewood") to 5250),
         )
 
     /** Grimy -> (clean, Herblore xp) (HerbloreData values). */

@@ -345,10 +345,11 @@ constructor(
             Station.Spin -> "You spin the ${materialName(recipe)} into ${article(name)}."
             Station.Oven -> "You remove the ${name.lowercase()} from the oven."
             Station.Combine ->
-                if (recipe.materials.first().obj == "clay") {
-                    "You mix the clay and water. You now have some soft, workable clay."
-                } else {
-                    "You attach the orb to the battlestaff."
+                when (recipe.materials.first().obj) {
+                    "clay" -> "You mix the clay and water. You now have some soft, workable clay."
+                    "battlestaff" -> "You attach the orb to the battlestaff."
+                    // Studs on leather (rsmod-backlog#459): the Wiki gives no line. Authored (not Wiki).
+                    else -> "You make ${article(name)}."
                 }
             else -> "You make ${if (recipe.productCount > 1) "${recipe.productCount} x $name" else article(name)}."
         }

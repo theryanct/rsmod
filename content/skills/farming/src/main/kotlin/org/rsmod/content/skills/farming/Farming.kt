@@ -610,14 +610,25 @@ constructor(
         for (patch in FarmingData.patches) player.advanceDisease(patch)
         val coords = player.coords
         // Every area in range; the nearest is written last so it wins a shared transmit letter.
+        // In range: within AREA_RADIUS of the area's 64x64 map square, which holds all its patches
+        // (FarmingData.allAreas joins patches by square). Measured from the centre alone, a patch
+        // far from it fell out: the Gnome Stronghold's fruit tree (2475,3445) is 39-40 tiles from
+        // the centre (the tree patch, 2436,3415), so a player east of it at 2477 saw no updates
+        // (rsmod-backlog#1232).
         val inRange =
             FarmingData.allAreas
                 .filter {
                     coords.level in it.levels &&
-                        abs(coords.x - it.centre.x) <= FarmingData.AREA_RADIUS &&
-                        abs(coords.z - it.centre.z) <= FarmingData.AREA_RADIUS
+                        squareGap(coords.x, it.centre.x) <= FarmingData.AREA_RADIUS &&
+                        squareGap(coords.z, it.centre.z) <= FarmingData.AREA_RADIUS
                 }
-                .sortedByDescending { abs(coords.x - it.centre.x) + abs(coords.z - it.centre.z) }
+                // The player's own square first (gap 0), then the nearest centre.
+                .sortedWith(
+                    compareByDescending<FarmingData.Area> {
+                            squareGap(coords.x, it.centre.x) + squareGap(coords.z, it.centre.z)
+                        }
+                        .thenByDescending { abs(coords.x - it.centre.x) + abs(coords.z - it.centre.z) }
+                )
         for (area in inRange) {
             for (patch in area.patches) {
                 val varbit = FarmingVarBits.byName.getValue(patch.transmit)
@@ -626,6 +637,17 @@ constructor(
             val bin = area.bin ?: continue
             val binVarbit = FarmingVarBits.byName.getValue(bin.transmit)
             VarPlayerIntMapSetter.set(player, binVarbit, player.binValue(bin))
+        }
+    }
+
+    /** Tiles from [at] to the 64-tile map square holding [centre] on one axis; 0 inside it. */
+    private fun squareGap(at: Int, centre: Int): Int {
+        val low = centre and 63.inv()
+        val high = low + 63
+        return when {
+            at < low -> low - at
+            at > high -> at - high
+            else -> 0
         }
     }
 

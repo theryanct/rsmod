@@ -63,7 +63,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<col=000080>Talk to <col=800000>Daero</col> in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</col>
+line	<col=000080>Talk to <col=800000>Daero</col> in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</col>
 step	8	2	Quick guide step 8
 line	<str>Speak to King Narnode Shareen at the Grand Tree.</str>
 line	
@@ -77,7 +77,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<col=000080>Talk (not "travel") to <col=800000>Daero</col> again inside the hangar.</col>
 step	9	2	Quick guide step 9
@@ -93,7 +93,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -111,7 +111,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -131,7 +131,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -153,7 +153,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -177,7 +177,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -203,7 +203,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -231,7 +231,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -261,7 +261,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -293,7 +293,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -327,7 +327,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -363,7 +363,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -401,7 +401,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -441,7 +441,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -483,7 +483,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -527,7 +527,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -573,7 +573,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -621,7 +621,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -671,7 +671,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -723,7 +723,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -777,7 +777,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -833,7 +833,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -891,7 +891,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -951,7 +951,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1013,7 +1013,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1077,7 +1077,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1143,7 +1143,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1211,7 +1211,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1281,7 +1281,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1353,7 +1353,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1427,7 +1427,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1503,7 +1503,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1581,7 +1581,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1661,7 +1661,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1743,7 +1743,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1827,7 +1827,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -1913,7 +1913,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -2001,7 +2001,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -2091,7 +2091,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -2183,7 +2183,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -2277,7 +2277,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -2373,7 +2373,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -2471,7 +2471,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -2571,7 +2571,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -2673,7 +2673,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -2777,7 +2777,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -2883,7 +2883,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -2991,7 +2991,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -3101,7 +3101,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -3213,7 +3213,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -3327,7 +3327,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -3443,7 +3443,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -3561,7 +3561,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -3681,7 +3681,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -3803,7 +3803,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -3927,7 +3927,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -4053,7 +4053,7 @@ line	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 line	
 line	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 line	
-line	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+line	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 line	
 line	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 line	
@@ -4180,7 +4180,7 @@ done	<str>Speak with G.L.O. Caranock in the building south of the gate.</str>
 done	
 done	<str>Return to King Narnode and speak to him. (Make sure you have 1 inventory space free as he will drop Narnode's orders to the floor otherwise).</str>
 done	
-done	<str>Talk to Daero in the bar on the uk=1 (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
+done	<str>Talk to Daero in the bar on the 1st floor (east side) of the Grand Tree. Make sure to go through all of the Chat Options to be teleported to a new location.</str>
 done	
 done	<str>Talk (not "travel") to Daero again inside the hangar.</str>
 done	

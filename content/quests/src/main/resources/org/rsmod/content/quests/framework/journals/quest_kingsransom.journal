@@ -28,7 +28,7 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<col=000080>Grab the <col=800000>Scrap paper</col> in the dining room next to the fire place (uk=0).</col>
+line	<col=000080>Grab the <col=800000>Scrap paper</col> in the dining room next to the fire place (ground floor).</col>
 step	5	-	Quick guide step 5
 line	<str>Speak with Gossip outside of Sinclair Mansion.</str>
 line	
@@ -36,9 +36,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<col=000080>Go up the stairs to the uk=1 and then to the library in the centre.</col>
+line	<col=000080>Go up the stairs to the 1st floor and then to the library in the centre.</col>
 step	6	-	Quick guide step 6
 line	<str>Speak with Gossip outside of Sinclair Mansion.</str>
 line	
@@ -46,9 +46,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<col=000080>Take the <col=800000>Address Form</col> off the table and read it.</col>
 step	7	-	Quick guide step 7
@@ -58,9 +58,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -72,9 +72,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -88,9 +88,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -106,9 +106,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -126,9 +126,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -148,9 +148,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -172,9 +172,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -198,9 +198,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -226,9 +226,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -256,9 +256,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -288,9 +288,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -322,9 +322,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -358,9 +358,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -396,9 +396,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -436,9 +436,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -478,9 +478,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -522,9 +522,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -568,9 +568,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -616,9 +616,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -666,9 +666,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -718,9 +718,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -772,9 +772,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -828,9 +828,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -886,9 +886,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -946,9 +946,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -1008,9 +1008,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -1072,9 +1072,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -1138,9 +1138,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -1206,9 +1206,9 @@ line	<str>Speak with the guard in the courtyard to the north.</str>
 line	
 line	<str>Break into the Smashed Window on the East side of the mansion.</str>
 line	
-line	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+line	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 line	
-line	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+line	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 line	
 line	<str>Take the Address Form off the table and read it.</str>
 line	
@@ -1275,9 +1275,9 @@ done	<str>Speak with the guard in the courtyard to the north.</str>
 done	
 done	<str>Break into the Smashed Window on the East side of the mansion.</str>
 done	
-done	<str>Grab the Scrap paper in the dining room next to the fire place (uk=0).</str>
+done	<str>Grab the Scrap paper in the dining room next to the fire place (ground floor).</str>
 done	
-done	<str>Go up the stairs to the uk=1 and then to the library in the centre.</str>
+done	<str>Go up the stairs to the 1st floor and then to the library in the centre.</str>
 done	
 done	<str>Take the Address Form off the table and read it.</str>
 done	
