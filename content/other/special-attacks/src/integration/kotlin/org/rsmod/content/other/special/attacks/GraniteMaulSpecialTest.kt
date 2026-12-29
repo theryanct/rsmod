@@ -36,6 +36,8 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.player.PlayerUid
+import org.rsmod.game.interact.InteractionNpcOp
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.Wearpos
@@ -124,7 +126,7 @@ class GraniteMaulSpecialTest {
             val npc = setUp(state, "granite_maul", npcName = "molanisk")
             val maul = state.cacheTypes.objs.values.first { it.internalName == "granite_maul" }
             val special = deps.specials[InvObj(maul)] as SpecialAttack.Instant
-            player.opNpc2(npc)
+            attackNow(npc)
             val hp = npc.hitpoints
             var activated = true
             player.withProtectedAccess { activated = with(special.special) { activate() } }
@@ -149,7 +151,7 @@ class GraniteMaulSpecialTest {
             npc.lastCombat = player.currentMapClock
             val maul = state.cacheTypes.objs.values.first { it.internalName == "granite_maul" }
             val special = deps.specials[InvObj(maul)] as SpecialAttack.Instant
-            player.opNpc2(npc)
+            attackNow(npc)
             val hp = npc.hitpoints
             var activated = true
             player.withProtectedAccess { activated = with(special.special) { activate() } }
@@ -171,7 +173,7 @@ class GraniteMaulSpecialTest {
             val npc = setUp(state, "granite_maul")
             val maul = state.cacheTypes.objs.values.first { it.internalName == "granite_maul" }
             val special = deps.specials[InvObj(maul)] as SpecialAttack.Instant
-            player.opNpc2(npc)
+            attackNow(npc)
             val hp = npc.hitpoints
             var activated = true
             player.withProtectedAccess { activated = with(special.special) { activate() } }
@@ -193,7 +195,7 @@ class GraniteMaulSpecialTest {
             val maul = state.cacheTypes.objs.values.first { it.internalName == "granite_maul" }
             val special = deps.specials[InvObj(maul)] as SpecialAttack.Instant
             player.queue(queues.dinhs_combat_delay, BULWARK_DELAY)
-            player.opNpc2(npc)
+            attackNow(npc)
             val hp = npc.hitpoints
             var activated = true
             player.withProtectedAccess { activated = with(special.special) { activate() } }
@@ -232,6 +234,15 @@ class GraniteMaulSpecialTest {
         npc.baseHitpointsLvl = 200
         npc.hitpoints = 200
         return npc
+    }
+
+    /**
+     * The player's Attack on [npc], set now: opNpc2 only queues the packet, which the next tick reads, so the special
+     * would find no target and stop before any of the checks a refusal test is about.
+     */
+    private fun GameTestScope.attackNow(npc: Npc) {
+        player.interaction = InteractionNpcOp(InteractionOp.Op2, npc, hasOpTrigger = true, hasApTrigger = false)
+        check(GraniteMaulSpecialAttack.attackTarget(player) == npc) { "no attack target: the test reaches no check" }
     }
 
     private fun GameTestScope.varp(state: GameTestState, name: String, value: Int) =
