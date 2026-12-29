@@ -575,7 +575,11 @@ constructor(
         val again = state >= MAKING
         if (again && player.vars[DreamVarbits.cutscene_seen] != 0) return
         if (again && DreamObjs.vials.any { invTotal(inv, it) > 0 || invTotal(bank, it) > 0 }) return
-        if (inv.freeSpace() == 0) return
+        if (inv.freeSpace() == 0) {
+            // The first vial's talk has no full-inventory branch (the replacement's has its own line).
+            if (!again) mes("You don't have enough inventory space.") // Authored (not Wiki).
+            return
+        }
         invAdd(inv, DreamObjs.vial_empty)
         player.setQuestState(quest, POTION)
         if (!again) {
