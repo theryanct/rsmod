@@ -135,8 +135,9 @@ constructor(
 
     /**
      * The first log of [DeadfallObjs.trapLogs] in the inventory. Which one goes first when several are held is
-     * Authored (not Wiki): the list's order, the plainest first. The log basket isn't in our game, so its logs
-     * aren't read (Wiki "Deadfall" change of 23 September 2026).
+     * Authored (not Wiki): the list's order, which is Woodcutting's tables in order (Normal, then Hardwood, then
+     * Other), with magic logs moved to the very end. The log basket isn't in our game, so its logs aren't read
+     * (Wiki "Deadfall" change of 23 September 2026).
      */
     private fun ProtectedAccess.heldLog(): ObjType? = DeadfallObjs.trapLogs.firstOrNull { invTotal(inv, it) > 0 }
 
@@ -272,9 +273,9 @@ internal object DeadfallObjs : ObjReferences() {
      */
     val trapLogs: List<ObjType> =
         listOf(
-            logs, find("oak_logs"), find("willow_logs"), find("maple_logs"), find("yew_logs"), find("magic_logs"),
+            logs, find("oak_logs"), find("willow_logs"), find("maple_logs"), find("yew_logs"),
             find("teak_logs"), find("mahogany_logs"), find("camphor_logs"), find("ironwood_logs"),
-            find("rosewood_logs"), find("achey_tree_logs"), find("jatoba_logs"),
+            find("rosewood_logs"), find("achey_tree_logs"), find("jatoba_logs"), find("magic_logs"),
         )
     val bones = find("bones")
     val kebbit_claws = find("huntingbeast_claws")
