@@ -89,6 +89,9 @@ class WhispererRouteTest {
                 standAt(ROCK_STAND, teleport = true)
                 locOp(LassarRockRope.NAME, "Climb-rope", near = ROCK, radius = 1)
                 expectNear(UNDER, radius = 0, walkable = true)
+                // LassarUndercityRouteTest's walk (52481168314): the rope's landing to 2652,6392, then the lobby. Without
+                // the first leg the strict walk took a ladder up (52479725069) and found no way on.
+                standAt(LOBBY_WEST)
                 standAt(LOBBY)
                 standAt(START)
                 server("she is killed as a player kills her, and her kill counts") { player ->
@@ -98,6 +101,7 @@ class WhispererRouteTest {
                     }
                 }
                 standAt(LOBBY)
+                standAt(LOBBY_WEST)
                 standAt(UNDER)
                 locOp(ROPE_UP, "Climb-up", near = ROPE, radius = 1)
                 expectNear(ROCK_STAND, radius = 0, walkable = true)
@@ -540,6 +544,7 @@ class WhispererRouteTest {
         val UNDER = CoordGrid(2587, 6435, 0)
         const val ROPE_UP = "dt2_lassar_exit"
         val LOBBY = CoordGrid(2656, 6390, 0)
+        val LOBBY_WEST = CoordGrid(2652, 6392, 0)
         /** specs/whisperer.toml [arena]: the figure's tile, her floor (x 2643-2669, z 6353-6383); a start tile north. */
         val FIGURE_AT = CoordGrid(2656, 6369, 0)
         val START = CoordGrid(2657, 6375, 0)
