@@ -201,13 +201,17 @@ def bind_type_sweeps(root, b, types):
 # <...> tags are out) or with a "Bank" option.
 # shops.tsv: GenericShopsScript.kt binds each shop's `npc <name> <slot>` row on that slot (only a `shop` row's).
 # thieving.tsv: Thieving.kt binds the first "Pickpocket" / "Steal-from" option of each npc a `pickpocket` row lists.
-# What the loops also take is not taught (narrow, fails closed): other names in those loops, currency_shops.tsv,
-# manual_shops.tsv, thieving_extra.tsv, and the npcs Thieving.kt takes by display name only.
+# Its `alias` rows (manual_shops.tsv) are bound too: each on its op, when its store title is a `shop` row's (#1699).
+# What the loops also take is not taught (narrow, fails closed): other names in those loops, the `npc` rows of
+# currency_shops.tsv and manual_shops.tsv, thieving_extra.tsv, and the npcs Thieving.kt takes by display name only.
 BANK_KT = "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/banks/BankBooth.kt"
 GE_KT = "content/interfaces/grand-exchange/src/main/kotlin/org/rsmod/content/interfaces/ge/scripts/GrandExchangeScript.kt"
 SHOPS_KT = "content/generic/generic-shops/src/main/kotlin/org/rsmod/content/generic/shops/GenericShopsScript.kt"
 SHOPS_DATA = "content/generic/generic-shops/src/main/kotlin/org/rsmod/content/generic/shops/GenericShopData.kt"
 SHOPS_TSV = "content/generic/generic-shops/src/main/resources/org/rsmod/content/generic/shops/shops.tsv"
+# GenericShopData.FILES, in its order: shops.tsv, currency_shops.tsv, manual_shops.tsv.
+SHOP_FILES = (SHOPS_TSV, SHOPS_TSV.replace("/shops.tsv", "/currency_shops.tsv"),
+              SHOPS_TSV.replace("/shops.tsv", "/manual_shops.tsv"))
 THIEVING_KT = "content/skills/thieving/src/main/kotlin/org/rsmod/content/skills/thieving/Thieving.kt"
 THIEVING_DATA = "content/skills/thieving/src/main/kotlin/org/rsmod/content/skills/thieving/ThievingData.kt"
 THIEVING_TSV = "content/skills/thieving/src/main/resources/org/rsmod/content/skills/thieving/thieving.tsv"
@@ -274,6 +278,16 @@ def _shop_npcs(types, root, syms):
             tid = syms["npc"].get(c[1])
             if tid is not None and tid in types["npc"]:
                 out[tid] = int(c[2])
+    # manual_shops.tsv's `alias <npc> <op> <store title>` rows (rsmod-backlog#1699): GenericShopData adds each to the
+    # store of that title, so the script binds it on that op like an npc row. GenericShopData reads its FILES as one
+    # list, so an alias row in any of them counts; a title no `shop` row has fails the boot there, so it binds nothing.
+    rows = [c for path in SHOP_FILES for c in (_tsv_lines(root, path) or [])]
+    titles = {c[7] for c in rows if c[0] == "shop" and len(c) >= 8}
+    for c in rows:
+        if c[0] == "alias" and len(c) >= 4 and c[2].isdigit() and 1 <= int(c[2]) <= 5 and c[3] in titles:
+            tid = syms["npc"].get(c[1])
+            if tid is not None and tid in types["npc"]:
+                out.setdefault(tid, int(c[2]))
     return out
 
 
@@ -365,7 +379,11 @@ LABEL_LOOPS = [
                          '            else -> error("Invalid op $op for $npc in $title")',
                          "        }"))),
       (SHOPS_DATA, (_block('    private val FILES = listOf("shops.tsv", "currency_shops.tsv", "manual_shops.tsv")'),
-                    _block('                "npc" -> npcs.add(parts[1] to parts[2].toInt())')))]),
+                    _block('                "npc" -> npcs.add(parts[1] to parts[2].toInt())'),
+                    _block('                "alias" -> aliases.add(Triple(parts[1], parts[2].toInt(), parts[3]))'),
+                    _block("        for ((npc, op, title) in aliases) {",
+                           "            val index = shops.indexOfFirst { it.title == title }"),
+                    _block("                    shop.npcs + (npc to op),")))]),
     ("thieving.tsv", "npc", _thieving_npcs,
      [(THIEVING_KT, (_block("        for (pickpocket in ThievingData.pickpockets) {",
                             "            for (name in pickpocket.npcs) {",
