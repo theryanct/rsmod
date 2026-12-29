@@ -470,6 +470,8 @@ internal object PohCostumeInvBuilds : InvBuilder() {
         build("poh_costume_storage") {
             scope = InvScope.Perm
             stack = InvStackType.Always
+            // Like the bank: items move while its window is open (rsmod-backlog#1712).
+            protect = false
             size = STORAGE_SIZE
         }
     }
