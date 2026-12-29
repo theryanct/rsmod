@@ -1,5 +1,5 @@
 # Generated from the OSRS Wiki page "Underground Pass/Quick guide" by tools/quests/journals_from_wiki.py; set a step's stage to pin it.
-before	<col=000080>Talk to <col=800000>King Lathas</col> on the uk=1 of <col=800000>Ardougne Castle</col>.</col>
+before	<col=000080>Talk to <col=800000>King Lathas</col> on the 1st floor of <col=800000>Ardougne Castle</col>.</col>
 before	
 before	<col=000080>Difficulty:</col>
 before	<col=800000>Experienced</col>
@@ -9,19 +9,19 @@ before
 before	<col=000080>Requirements:</col>
 req	Level 25 Ranged
 step	1	1	Quick guide step 1
-line	<col=000080>Talk to <col=800000>King Lathas</col> on the uk=1 of <col=800000>Ardougne Castle</col>.</col>
+line	<col=000080>Talk to <col=800000>King Lathas</col> on the 1st floor of <col=800000>Ardougne Castle</col>.</col>
 step	2	1	Quick guide step 2
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<col=000080>Talk to <col=800000>Koftik</col> in the westernmost part of <col=800000>West Ardougne</col> next to the cave.</col>
 step	3	2	Quick guide step 3
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
 line	<col=000080>Enter the cave and run south at the first junction.</col>
 step	4	2	Quick guide step 4
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -29,7 +29,7 @@ line	<str>Enter the cave and run south at the first junction.</str>
 line	
 line	<col=000080>Talk to Koftik for a cloth. Use it on an arrow, then use your tinderbox on it or use the arrow on the fire on the ground.</col>
 step	5	2	Quick guide step 5
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -39,7 +39,7 @@ line	<str>Talk to Koftik for a cloth. Use it on an arrow, then use your tinderbo
 line	
 line	<col=000080>Go north to the gated area.</col>
 step	6	2	Quick guide step 6
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -51,7 +51,7 @@ line	<str>Go north to the gated area.</str>
 line	
 line	<col=000080>Equip your bow and fire arrow (be sure to light the arrow with your tinderbox), then shoot the <col=800000>guide rope</col> attached to the bridge.</col>
 step	7	3	Quick guide step 7
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -65,7 +65,7 @@ line	<str>Equip your bow and fire arrow (be sure to light the arrow with your ti
 line	
 line	<col=000080>Once across the bridge, take the plank in the north room (if you did not bring one).</col>
 step	8	3	Quick guide step 8
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -81,7 +81,7 @@ line	<str>Once across the bridge, take the plank in the north room (if you did n
 line	
 line	<col=000080>Continue through the cave until you reach a section with water and a pit. Ignore the water, use a rope on the rock above the pit. If you fail, you will lose your rope.</col>
 step	9	3	Quick guide step 9
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -99,7 +99,7 @@ line	<str>Continue through the cave until you reach a section with water and a p
 line	
 line	<col=000080>Continue through the cave until you reach a large grid.</col>
 step	10	3	Quick guide step 10
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -119,7 +119,7 @@ line	<str>Continue through the cave until you reach a large grid.</str>
 line	
 line	<col=000080>Walk across the grid and use trial and error to find your path. You will fall through some of the tiles. Some paths are not possible, see the <col=800000>full guide</col> for solving this optimally.</col>
 step	11	3	Quick guide step 11
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -141,7 +141,7 @@ line	<str>Walk across the grid and use trial and error to find your path. You wi
 line	
 line	<col=000080>Pull the lever next to the gate.</col>
 step	12	3	Quick guide step 12
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -165,7 +165,7 @@ line	<str>Pull the lever next to the gate.</str>
 line	
 line	<col=000080>You can now pray Rapid Heal for the duration of this step (there is an altar up ahead). Run west past the zombie camp, there will be five sets of odd markings along the walls of the corridor (You must attempt to disable the wall traps or walk past them).</col>
 step	13	3	Quick guide step 13
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -191,7 +191,7 @@ line	<str>You can now pray Rapid Heal for the duration of this step (there is an
 line	
 line	<col=000080>You will reach an altar, take the north path using the plank on the flat rocks.</col>
 step	14	3	Quick guide step 14
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -219,7 +219,7 @@ line	<str>You will reach an altar, take the north path using the plank on the fl
 line	
 line	<col=000080>Take the orb and walk back to the altar.</col>
 step	15	3	Quick guide step 15
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -249,7 +249,7 @@ line	<str>Take the orb and walk back to the altar.</str>
 line	
 line	<col=000080>Take the north-west path with the ogres and blessed spiders. Take the orb.</col>
 step	16	3	Quick guide step 16
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -281,7 +281,7 @@ line	<str>Take the north-west path with the ogres and blessed spiders. Take the 
 line	
 line	<col=000080>Take the centre-most west path, traversing the flat rocks using the plank. Take the orb.</col>
 step	17	3	Quick guide step 17
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -315,7 +315,7 @@ line	<str>Take the centre-most west path, traversing the flat rocks using the pl
 line	
 line	<col=000080>Take the final path, do not pick up the orb, but search the rock beneath instead and disarm the trap to get the orb.</col>
 step	18	3	Quick guide step 18
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -351,7 +351,7 @@ line	<str>Take the final path, do not pick up the orb, but search the rock benea
 line	
 line	<col=000080>Return to the zombie camp to the east.</col>
 step	19	3	Quick guide step 19
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -389,7 +389,7 @@ line	<str>Return to the zombie camp to the east.</str>
 line	
 line	<col=000080>Use the 4 orbs on the furnace.</col>
 step	20	3	Quick guide step 20
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -429,7 +429,7 @@ line	<str>Use the 4 orbs on the furnace.</str>
 line	
 line	<col=000080>Return to the altar, turn off Rapid Heal/pray at altar and climb down the well.</col>
 step	21	4	Quick guide step 21
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -471,7 +471,7 @@ line	<str>Return to the altar, turn off Rapid Heal/pray at altar and climb down 
 line	
 line	<col=000080>Optional: Search the two stacked crates in the room you landed in to find 2 <col=800000>salmon</col> and 2 <col=800000>meat pie</col>s.</col>
 step	22	4	Quick guide step 22
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -515,7 +515,7 @@ line	<str>Optional: Search the two stacked crates in the room you landed in to f
 line	
 line	<col=000080>Go west and picklock the south-east <col=800000>slave</col> cage gate.</col>
 step	23	4	Quick guide step 23
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -561,7 +561,7 @@ line	<str>Go west and picklock the south-east slave cage gate.</str>
 line	
 line	<col=000080>Use your spade on the loose mud at (2).</col>
 step	24	4	Quick guide step 24
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -609,7 +609,7 @@ line	<str>Use your spade on the loose mud at (2).</str>
 line	
 line	<col=000080>Go west and cross the ledge at (3).</col>
 step	25	4	Quick guide step 25
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -659,7 +659,7 @@ line	<str>Go west and cross the ledge at (3).</str>
 line	
 line	<col=000080>If you have 50 thieving, take the short cut at (5) - avoid the bubbles!</col>
 step	26	4	Quick guide step 26
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -711,7 +711,7 @@ line	<str>If you have 50 thieving, take the short cut at (5) - avoid the bubbles
 line	
 line	<col=000080>If you lack 50 thieving, cross the stone bridge maze to get to the other side. (4)</col>
 step	27	4	Quick guide step 27
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -765,7 +765,7 @@ line	<str>If you lack 50 thieving, cross the stone bridge maze to get to the oth
 line	
 line	<col=000080>Squeeze-through the pipe at (6).</col>
 step	28	4	Quick guide step 28
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -821,7 +821,7 @@ line	<str>Squeeze-through the pipe at (6).</str>
 line	
 line	<col=000080>Search the unicorn cage.</col>
 step	29	4	Quick guide step 29
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -879,7 +879,7 @@ line	<str>Search the unicorn cage.</str>
 line	
 line	<col=000080>Walk through the path south of the cage and use the <col=800000>piece of railing</col> on the boulder above the unicorn.</col>
 step	30	5	Quick guide step 30
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -939,7 +939,7 @@ line	<str>Walk through the path south of the cage and use the piece of railing o
 line	
 line	<col=000080>Search the cage again to get the <col=800000>Unicorn horn</col>. You can drop the piece of railing.</col>
 step	31	5	Quick guide step 31
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1001,7 +1001,7 @@ line	<str>Search the cage again to get the Unicorn horn. You can drop the piece 
 line	
 line	<col=000080>Pass-through the tunnel and follow the cave until you reach the 3 knights.</col>
 step	32	5	Quick guide step 32
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1065,7 +1065,7 @@ line	<str>Pass-through the tunnel and follow the cave until you reach the 3 knig
 line	
 line	<col=000080>Kill them and take their badges.</col>
 step	33	5	Quick guide step 33
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1131,7 +1131,7 @@ line	<str>Kill them and take their badges.</str>
 line	
 line	<col=000080>Continue forward, using your plank on either flat rock, until you see a well.</col>
 step	34	5	Quick guide step 34
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1199,7 +1199,7 @@ line	<str>Continue forward, using your plank on either flat rock, until you see 
 line	
 line	<col=000080>Use the badges and unicorn horn on the well.</col>
 step	35	6	Quick guide step 35
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1269,7 +1269,7 @@ line	<str>Use the badges and unicorn horn on the well.</str>
 line	
 line	<col=000080>Open the door.</col>
 step	36	6	Quick guide step 36
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1341,7 +1341,7 @@ line	<str>Open the door.</str>
 line	
 line	<col=000080>Run south as far as you can (see map), and descend into the cave (yellow dot on map).</col>
 step	37	6	Quick guide step 37
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1415,7 +1415,7 @@ line	<str>Run south as far as you can (see map), and descend into the cave (yell
 line	
 line	<col=000080>Talk to <col=800000>Niloof</col> the dwarf, you will also receive 2 meat pies and a <col=800000>meat pizza</col>.</col>
 step	38	7	Quick guide step 38
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1491,7 +1491,7 @@ line	<str>Talk to Niloof the dwarf, you will also receive 2 meat pies and a meat
 line	
 line	<col=000080>Talk to <col=800000>Klank</col> the dwarf. (Make sure to have one inventory slot available to receive his gauntlets.)</col>
 step	39	7	Quick guide step 39
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1569,7 +1569,7 @@ line	<str>Talk to Klank the dwarf. (Make sure to have one inventory slot availab
 line	
 line	<col=000080>Go upstairs and search the <col=800000>Witch's</col> window from outside her house (Cross the <col=800000> broken bridge</col> north-east of the house. Use the map pictured to find her).</col>
 step	40	7	Quick guide step 40
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1649,7 +1649,7 @@ line	<str>Go upstairs and search the Witch's window from outside her house (Cros
 line	
 line	<col=000080>Pick up the Witch's cat (use the map).</col>
 step	41	7	Quick guide step 41
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1731,7 +1731,7 @@ line	<str>Pick up the Witch's cat (use the map).</str>
 line	
 line	<col=000080>Use the cat on the Witch's door and then open the door.</col>
 step	42	7	Quick guide step 42
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1815,7 +1815,7 @@ line	<str>Use the cat on the Witch's door and then open the door.</str>
 line	
 line	<col=000080>Open the chest in her house for a few items (do not skip chat option on chest).</col>
 step	43	8	Quick guide step 43
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1901,7 +1901,7 @@ line	<str>Open the chest in her house for a few items (do not skip chat option o
 line	
 line	<col=000080>Kill the three demons west of the Witch and take their amulets.</col>
 step	44	8	Quick guide step 44
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -1989,7 +1989,7 @@ line	<str>Kill the three demons west of the Witch and take their amulets.</str>
 line	
 line	<col=000080>Open the chest north of the middle demon.</col>
 step	45	8	Quick guide step 45
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -2079,7 +2079,7 @@ line	<str>Open the chest north of the middle demon.</str>
 line	
 line	<col=000080>Return to the Dwarf encampment on the lower level. Use a bucket on the brew barrel in the eastern house.</col>
 step	46	8	Quick guide step 46
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -2171,7 +2171,7 @@ line	<str>Return to the Dwarf encampment on the lower level. Use a bucket on the
 line	
 line	<col=000080>Run to the south-east corner of the lower level and use the <col=800000>dwarf brew</col> and the tinderbox on the <col=800000>tomb</col>.</col>
 step	47	8	Quick guide step 47
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -2265,7 +2265,7 @@ line	<str>Run to the south-east corner of the lower level and use the dwarf brew
 line	
 line	<col=000080>Run north to the spider pit, kill <col=800000>Kalrag</col> the spider and run out of its pit.</col>
 step	48	8	Quick guide step 48
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -2361,7 +2361,7 @@ line	<str>Run north to the spider pit, kill Kalrag the spider and run out of its
 line	
 line	<col=000080>Head north-west and ascend through the cave entrance to reach the half souless area.</col>
 step	49	8	Quick guide step 49
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -2459,7 +2459,7 @@ line	<str>Head north-west and ascend through the cave entrance to reach the half
 line	
 line	<col=000080>Wear <col=800000>Klank's gauntlets</col> and search the cage circled on the map for <col=800000>Iban's dove</col>. (It is applied to the doll automatically and will not go into the inventory).</col>
 step	50	8	Quick guide step 50
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -2559,7 +2559,7 @@ line	<str>Wear Klank's gauntlets and search the cage circled on the map for Iban
 line	
 line	<col=000080>Head south from where you obtain Iban's dove until you reach the <col=800000> broken bridge</col> you used to get over, from there head east and then south to the Disciples of Iban.</col>
 step	51	8	Quick guide step 51
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -2661,7 +2661,7 @@ line	<str>Head south from where you obtain Iban's dove until you reach the  brok
 line	
 line	<col=000080>Kill a <col=800000>disciple of Iban</col> in the middle of the maze and pick up his robes.</col>
 step	52	8	Quick guide step 52
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -2765,7 +2765,7 @@ line	<str>Kill a disciple of Iban in the middle of the maze and pick up his robe
 line	
 line	<col=000080>Equip the robes. (Following updates prior to the release of the <col=800000>Song of the Elves</col> quest, you only need to equip the robes to enter the doors)</col>
 step	53	9	Quick guide step 53
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -2871,7 +2871,7 @@ line	<str>Equip the robes. (Following updates prior to the release of the Song o
 line	
 line	<col=000080>Enter Iban's temple, (Following updates prior to the release of the <col=800000>Song of the Elves</col> quest Iban now has a chat dialogue) use this time to click one tile north of the well so that you can avoid any potential damage, right click use on the doll on the well, do not click investigate.</col>
 step	54	10	Quick guide step 54
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -2979,7 +2979,7 @@ line	<str>Enter Iban's temple, (Following updates prior to the release of the So
 line	
 line	<col=000080>Speak to Koftik to be transported back through the pass.</col>
 step	55	10	Quick guide step 55
-line	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+line	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 line	
 line	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 line	
@@ -3088,7 +3088,7 @@ line
 line	<str>Speak to Koftik to be transported back through the pass.</str>
 line	
 line	<col=000080>Head back to Ardougne Castle and speak with <col=800000>King Lathas</col>.</col>
-done	<str>Talk to King Lathas on the uk=1 of Ardougne Castle.</str>
+done	<str>Talk to King Lathas on the 1st floor of Ardougne Castle.</str>
 done	
 done	<str>Talk to Koftik in the westernmost part of West Ardougne next to the cave.</str>
 done	

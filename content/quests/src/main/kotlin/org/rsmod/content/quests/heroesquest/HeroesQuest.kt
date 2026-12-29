@@ -44,6 +44,7 @@ import org.rsmod.content.quests.shieldofarrav.ArravVarps
 import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.BLACKARM_JOINED
 import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.PHOENIX_JOINED
 import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
+import org.rsmod.content.skills.cooking.scripts.CookOMatic
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
@@ -684,7 +685,8 @@ constructor(
         for (type in locTypes.values) {
             val cookOp = type.op.any { it?.trim().equals("Cook", ignoreCase = true) }
             if (!cookOp && type.name !in HEAT_NAMES) continue
-            onOpLocU(type, HqObjs.raw_lava_eel) { cookEels() }
+            // The Cook-o-matic's Cook's Assistant gate holds here too (rsmod-backlog#1216).
+            onOpLocU(type, HqObjs.raw_lava_eel) { if (!CookOMatic.refuses(this, type.id)) cookEels() }
         }
     }
 

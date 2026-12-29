@@ -815,7 +815,7 @@ internal object FarmingData {
     /** Farmed oak/willow stumps grow back after this many minutes (approximation). */
     const val STUMP_MINUTES = 15
 
-    /** Players within this many tiles of an area's centre see its patch states. */
+    /** Players within this many tiles of an area's 64x64 map square see its patch states. */
     const val AREA_RADIUS = 40
 
     /** Wiki "Redwood tree (Farming)": each log has a 1/11 chance to deplete its side. */

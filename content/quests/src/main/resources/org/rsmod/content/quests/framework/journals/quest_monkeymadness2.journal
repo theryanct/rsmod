@@ -42,7 +42,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<col=000080>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</col>
+line	<col=000080>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</col>
 step	6	-	Quick guide step 6
 line	<str>Talk to King Narnode Shareen, located in the Gnome Stronghold's Grand tree.</str>
 line	
@@ -52,7 +52,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<col=000080>Investigate the <col=800000>gnome statue</col> and turn it to unlock the <col=800000>cupboard</col>.</col>
 step	7	-	Quick guide step 7
@@ -64,7 +64,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -78,7 +78,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -94,7 +94,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -112,7 +112,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -132,7 +132,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -154,7 +154,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -178,7 +178,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -204,7 +204,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -232,7 +232,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -262,7 +262,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -294,7 +294,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -328,7 +328,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -364,7 +364,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -402,7 +402,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -442,7 +442,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -484,7 +484,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -528,7 +528,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -574,7 +574,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -622,7 +622,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -672,7 +672,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -724,7 +724,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -778,7 +778,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -834,7 +834,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -892,7 +892,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -952,7 +952,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1014,7 +1014,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1078,7 +1078,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1144,7 +1144,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1212,7 +1212,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1282,7 +1282,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1354,7 +1354,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1428,7 +1428,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1504,7 +1504,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1582,7 +1582,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1662,7 +1662,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1744,7 +1744,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1828,7 +1828,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -1914,7 +1914,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -2002,7 +2002,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -2092,7 +2092,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -2184,7 +2184,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -2278,7 +2278,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -2374,7 +2374,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -2472,7 +2472,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -2572,7 +2572,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -2674,7 +2674,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -2778,7 +2778,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -2884,7 +2884,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -2992,7 +2992,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -3102,7 +3102,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -3214,7 +3214,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -3328,7 +3328,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -3444,7 +3444,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -3562,7 +3562,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -3682,7 +3682,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -3804,7 +3804,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -3928,7 +3928,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -4054,7 +4054,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -4182,7 +4182,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -4312,7 +4312,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -4444,7 +4444,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -4578,7 +4578,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -4714,7 +4714,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -4852,7 +4852,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -4992,7 +4992,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -5134,7 +5134,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -5278,7 +5278,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -5424,7 +5424,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -5572,7 +5572,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -5722,7 +5722,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -5874,7 +5874,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -6028,7 +6028,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -6184,7 +6184,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -6342,7 +6342,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -6502,7 +6502,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -6664,7 +6664,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -6828,7 +6828,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -6994,7 +6994,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -7162,7 +7162,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -7332,7 +7332,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -7504,7 +7504,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -7678,7 +7678,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -7854,7 +7854,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -8032,7 +8032,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -8212,7 +8212,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -8394,7 +8394,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -8578,7 +8578,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -8764,7 +8764,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -8952,7 +8952,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -9142,7 +9142,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -9334,7 +9334,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -9528,7 +9528,7 @@ line	<str>Right click and investigate the tree to receive a handkerchief.</str>
 line	
 line	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 line	
-line	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+line	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 line	
 line	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 line	
@@ -9723,7 +9723,7 @@ done	<str>Right click and investigate the tree to receive a handkerchief.</str>
 done	
 done	<str>Talk to Anita in her house north of the Gnome Ball Field (use north-western-most staircase to get into house).</str>
 done	
-done	<str>Go to Glough's house again, go up the tree to the uk=2, then climb again to reach the uk=3. (to reach the uk=3 you must click the northern branch)</str>
+done	<str>Go to Glough's house again, go up the tree to the 2nd floor, then climb again to reach the 3rd floor. (to reach the 3rd floor you must click the northern branch)</str>
 done	
 done	<str>Investigate the gnome statue and turn it to unlock the cupboard.</str>
 done	

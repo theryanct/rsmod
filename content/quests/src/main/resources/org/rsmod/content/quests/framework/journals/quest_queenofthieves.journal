@@ -97,7 +97,7 @@ line	<str>Go back down the manhole and enter the tent.</str>
 line	
 line	<str>Speak to the Queen of Thieves.</str>
 line	
-line	<col=000080>Exit the sewers and travel south-west to <col=800000>Kingstown</col> and enter the house immediately north from the entrance (south of the <col=800000>File:Rare trees icon.png</col> icon), and climb the stairs to the uk=1.</col>
+line	<col=000080>Exit the sewers and travel south-west to <col=800000>Kingstown</col> and enter the house immediately north from the entrance (south of the <col=800000>File:Rare trees icon.png</col> icon), and climb the stairs to the 1st floor.</col>
 step	10	10	Quick guide step 10
 line	<str>Speak to Tomas Lawry outside the Port Piscarilius bank. (Grab a bowl from the general store on your way to the bank if you plan on making the stew yourself.)</str>
 line	
@@ -115,7 +115,7 @@ line	<str>Go back down the manhole and enter the tent.</str>
 line	
 line	<str>Speak to the Queen of Thieves.</str>
 line	
-line	<str>Exit the sewers and travel south-west to Kingstown and enter the house immediately north from the entrance (south of the File:Rare trees icon.png icon), and climb the stairs to the uk=1.</str>
+line	<str>Exit the sewers and travel south-west to Kingstown and enter the house immediately north from the entrance (south of the File:Rare trees icon.png icon), and climb the stairs to the 1st floor.</str>
 line	
 line	<col=000080>Picklock the <col=800000>chest</col> in the east side of the room to find a <col=800000>letter</col>. (You may have to click the lock multiple times)</col>
 step	11	11	Quick guide step 11
@@ -135,7 +135,7 @@ line	<str>Go back down the manhole and enter the tent.</str>
 line	
 line	<str>Speak to the Queen of Thieves.</str>
 line	
-line	<str>Exit the sewers and travel south-west to Kingstown and enter the house immediately north from the entrance (south of the File:Rare trees icon.png icon), and climb the stairs to the uk=1.</str>
+line	<str>Exit the sewers and travel south-west to Kingstown and enter the house immediately north from the entrance (south of the File:Rare trees icon.png icon), and climb the stairs to the 1st floor.</str>
 line	
 line	<str>Picklock the chest in the east side of the room to find a letter. (You may have to click the lock multiple times)</str>
 line	
@@ -157,7 +157,7 @@ line	<str>Go back down the manhole and enter the tent.</str>
 line	
 line	<str>Speak to the Queen of Thieves.</str>
 line	
-line	<str>Exit the sewers and travel south-west to Kingstown and enter the house immediately north from the entrance (south of the File:Rare trees icon.png icon), and climb the stairs to the uk=1.</str>
+line	<str>Exit the sewers and travel south-west to Kingstown and enter the house immediately north from the entrance (south of the File:Rare trees icon.png icon), and climb the stairs to the 1st floor.</str>
 line	
 line	<str>Picklock the chest in the east side of the room to find a letter. (You may have to click the lock multiple times)</str>
 line	
@@ -180,7 +180,7 @@ done	<str>Go back down the manhole and enter the tent.</str>
 done	
 done	<str>Speak to the Queen of Thieves.</str>
 done	
-done	<str>Exit the sewers and travel south-west to Kingstown and enter the house immediately north from the entrance (south of the File:Rare trees icon.png icon), and climb the stairs to the uk=1.</str>
+done	<str>Exit the sewers and travel south-west to Kingstown and enter the house immediately north from the entrance (south of the File:Rare trees icon.png icon), and climb the stairs to the 1st floor.</str>
 done	
 done	<str>Picklock the chest in the east side of the room to find a letter. (You may have to click the lock multiple times)</str>
 done	

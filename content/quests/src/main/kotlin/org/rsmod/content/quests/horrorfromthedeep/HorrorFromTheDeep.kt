@@ -340,7 +340,7 @@ constructor(
                         },
                     ),
             )
-        runQuestSection(null, dialogue, "Searching the bookcase in the uk=1", hooks)
+        runQuestSection(null, dialogue, "Searching the bookcase in the 1st floor", hooks)
     }
 
     private suspend fun ProtectedAccess.useOnMechanism(obj: UnpackedObjType) {
