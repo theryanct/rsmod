@@ -957,6 +957,74 @@ def spawn_fight_classes(root=None, clock=False):
     return sorted(out)
 
 
+# 12-29 (r70b's release run 52492743055, red on two tests no round had picked): two changes that reach tests through
+# the harness rather than through their imports.
+#  - The default xp rates (PlayerFeatures.kt's skillXpDefaults; Prayer went to 1x): every integration test that
+#    reads a stat's xp after a real action (statMap.getXP(...)) can see another number. PrayerAltarsTest was red on the
+#    half xp getXP drops at 1x.
+#  - The test world's own collision map (CollisionFlagMap.kt, GameTestScope.kt): every integration test that writes
+#    collision itself (flags.add/remove/set(..., CollisionFlag.X) or allocZoneCollision) depends on where those writes
+#    land. NpcBarrierInteractionTest was red when they went to the game's map instead of its world's.
+# The classes are found by searching the tests' text in the checkout (any module), never from a fixed list; each comes
+# with its Gradle task. Said as REQUIRED lines here; round_start.with_test_world adds them to the focused run.
+XP_RATE_PARTS = [r"api/player/src/main/kotlin/org/rsmod/api/player/features/PlayerFeatures\.kt$"]
+XP_RATE_RX = re.compile("^(" + "|".join(XP_RATE_PARTS) + ")")
+XP_MARK_RX = re.compile(r"\.getXP\(")
+TEST_COLLISION_PARTS = [r"engine/routefinder/src/main/kotlin/org/rsmod/routefinder/collision/CollisionFlagMap\.kt$",
+                        r"api/testing/src/main/kotlin/org/rsmod/api/testing/scope/GameTestScope\.kt$"]
+TEST_COLLISION_RX = re.compile("^(" + "|".join(TEST_COLLISION_PARTS) + ")")
+COLLISION_WRITE_RX = re.compile(r"\.(?:add|remove|set)\([^()\n]*CollisionFlag\.|\ballocZoneCollision\(")
+MARKED_CLASS_RX = re.compile(r"^(?:internal\s+|private\s+)?class\s+(\w+Test)\b", re.M)
+_SKIP_DIRS = {".git", "build", ".gradle", ".data", "node_modules"}
+
+
+def xp_rate_routes(files):
+    """The changed files that set the default xp rates."""
+    return [f for f in files if XP_RATE_RX.match(f)]
+
+
+def test_collision_routes(files):
+    """The changed files that decide where a test's own collision writes land."""
+    return [f for f in files if TEST_COLLISION_RX.match(f)]
+
+
+def marked_classes(mark_rx, root=None):
+    """{class: its Gradle integration task} of every *Test.kt under a src/integration/ folder of the checkout at root
+    (default: the repo this file is in) whose text matches mark_rx. {} if none can be read."""
+    root = root or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    top = root.replace("\\", "/").rstrip("/")
+    out = {}
+    for dp, dns, fns in os.walk(root):
+        dns[:] = [d for d in dns if d not in _SKIP_DIRS]
+        p = dp.replace("\\", "/")
+        if "/src/integration/" not in p + "/":
+            continue
+        module = p.split("/src/integration/")[0][len(top) + 1:]
+        for f in fns:
+            if not f.endswith("Test.kt"):
+                continue
+            try:
+                t = open(os.path.join(dp, f), encoding="utf-8", errors="replace").read()
+            except OSError:
+                continue
+            if mark_rx.search(t):
+                for c in MARKED_CLASS_RX.findall(t):
+                    out[c] = ":" + module.replace("/", ":") + ":integration"
+    return dict(sorted(out.items()))
+
+
+def test_world_rules(files, root=None):
+    """[(why, {class: task})] for each of the two rules above that the changed files fire (an empty dict: it fired but
+    no class could be read)."""
+    out = []
+    if xp_rate_routes(files):
+        out.append((f"the default xp rates changed: {xp_rate_routes(files)[0]}", marked_classes(XP_MARK_RX, root)))
+    if test_collision_routes(files):
+        out.append((f"where a test's own collision writes land changed: {test_collision_routes(files)[0]}",
+                    marked_classes(COLLISION_WRITE_RX, root)))
+    return out
+
+
 def main(argv):
     base = argv[0] if argv else "origin/main"
     changed = [x for x in git("diff", "--name-only", "--no-renames", f"{base}...HEAD").splitlines() if x]
@@ -977,6 +1045,9 @@ def main(argv):
             names = spawn_fight_classes(".", clock=bool(spawn_clock_routes(changed))) or ["(none could be read)"]
             print("  REQUIRED in a focused run on this commit before its release run: the spawn-fight classes (how a"
                   f" scripted npc starts or fights changed: {fights[0]}): {','.join(names)}")
+        for why, found in test_world_rules(changed, "."):  # 12-29 (r70b's red run 52492743055)
+            print(f"  REQUIRED in a focused run on this commit before its release run: the test-world classes ({why}):"
+                  f" {','.join(found) or '(none could be read)'}")
         for x in lines:
             print("  " + x)
         with open(OUT, "w", encoding="utf-8", newline="\n") as f:

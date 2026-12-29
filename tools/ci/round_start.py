@@ -155,6 +155,43 @@ def _spawn_fight_step(ctx, out, changed, tasks, pats):
     return tasks, pats
 
 
+# 12-29 (r70b's release run 52492743055): affected_tests.test_world_rules, the default xp rates and the test world's own
+# collision map. Its classes live in many modules; each is added with its own Gradle task.
+TEST_WORLD_SAY = "ROUND-START: the default xp rates or the test world's collision map changed: every test that reads xp or writes collision itself added to the focused run"
+TEST_WORLD_NONE_SAY = "ROUND-START: the default xp rates or the test world's collision map changed, but no class could be read"
+
+
+def with_test_world(changed, tasks, pats, found=None, root=None):
+    """(tasks, pats, added, read): every class of affected_tests.test_world_rules(changed, root) (found: [(why,
+    {class: task})] instead) added with its task; a class already named is not named twice. read: False when a rule
+    fired but named no class."""
+    if found is None:
+        import affected_tests  # noqa: PLC0415
+        found = affected_tests.test_world_rules(changed, root)
+    if not found:
+        return list(tasks), list(pats), [], True
+    read = all(classes for _, classes in found)
+    have = {q.lstrip("*") for q in pats}
+    new_tasks, new = list(tasks), []
+    for _, classes in found:
+        for c, task in classes.items():
+            if c not in have:
+                have.add(c)
+                new.append("*" + c)
+                if task not in new_tasks:
+                    new_tasks.append(task)
+    return new_tasks, list(dict.fromkeys([*pats, *new])), new, read
+
+
+def _test_world_step(ctx, out, changed, tasks, pats):
+    tasks, pats, added, read = with_test_world(changed, tasks, pats, root=ctx.get("root"))
+    if added:
+        out["why"].append(TEST_WORLD_SAY)
+    if not read:
+        out["why"].append(TEST_WORLD_NONE_SAY)
+    return tasks, pats
+
+
 def quest_code(files):
     """The hook's quest_code: content/quests/** and content/bosses/**, but not their src/test, nor bosses' src/integration."""
     return [f for f in files if f.startswith(("content/quests/", "content/bosses/"))
@@ -365,6 +402,7 @@ def decide(ctx):
     if added:
         out["why"].append(STRICT_WALK_SAY if added != [STRICT_WALK_PAT] else STRICT_WALK_STAR_SAY)
     tasks, pats = _spawn_fight_step(ctx, out, changed, tasks, pats)
+    tasks, pats = _test_world_step(ctx, out, changed, tasks, pats)
     tasks, pats, added = with_every_spec(changed, tasks, pats)
     if added:
         out["say"] = [EVERY_SPEC_SAY]
@@ -438,6 +476,7 @@ def _full_by_hand(ctx, out, changed):
     if added:
         out["why"].append(STRICT_WALK_SAY if added != [STRICT_WALK_PAT] else STRICT_WALK_STAR_SAY)
     tasks, pats = _spawn_fight_step(ctx, out, changed, tasks, pats)
+    tasks, pats = _test_world_step(ctx, out, changed, tasks, pats)
     tasks, pats, added = with_every_spec(changed, tasks, pats)
     if added:
         out["say"].append(EVERY_SPEC_SAY)
