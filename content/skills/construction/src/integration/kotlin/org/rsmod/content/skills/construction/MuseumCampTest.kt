@@ -13,7 +13,6 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.banks.BankBooth
 import org.rsmod.content.generic.locs.water.WaterSources
-import org.rsmod.content.skills.construction.MuseumCamp
 import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.content.skills.crafting.Crafting
 import org.rsmod.events.EventBus

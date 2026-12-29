@@ -46,6 +46,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   cleaning bench's "Use" needs fossil cleaning, which is not built yet.
  *
  * Nails: Wiki "Half-built Loom": "5 [[nails]] of any type" (the Recipe tables link bronze nails).
+ *   Only the loom's page says "any type"; the other builds' pages and the Museum Camp table give
+ *   just "5 nails", so taking any type for them too is ours (Authored, not Wiki).
  *
  * Unsourced (no Wiki or cache source; tagged where used): the messages,
  * the build anim and the build delay for builds other than the Ring of Stones (Wiki "3" ticks).
