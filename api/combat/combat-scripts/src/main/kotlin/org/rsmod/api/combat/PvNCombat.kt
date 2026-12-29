@@ -3,6 +3,7 @@ package org.rsmod.api.combat
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.manager.PlayerAttackManager
+import org.rsmod.api.combat.manager.PvNAttackRules
 import org.rsmod.api.combat.manager.RangedAmmoManager
 import org.rsmod.api.combat.player.activateMagicSpecial
 import org.rsmod.api.combat.player.activateMeleeSpecial
@@ -13,12 +14,10 @@ import org.rsmod.api.combat.weapon.WeaponSpeeds
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.categories
 import org.rsmod.api.config.refs.params
-import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.quiver
 import org.rsmod.api.player.righthand
-import org.rsmod.api.player.stat.slayerLvl
 import org.rsmod.api.specials.SpecialAttackRegistry
 import org.rsmod.api.specials.SpecialAttackType
 import org.rsmod.api.specials.energy.SpecialAttackEnergy
@@ -27,7 +26,6 @@ import org.rsmod.api.spells.attack.attack
 import org.rsmod.api.weapons.WeaponRegistry
 import org.rsmod.api.weapons.attack
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.type.obj.ObjTypeList
 
 internal class PvNCombat
@@ -308,34 +306,6 @@ constructor(
         mes("Your staff fails to respond.")
     }
 
-    private fun ProtectedAccess.canAttack(npc: Npc): Boolean {
-        if (!npc.isValidTarget()) {
-            return false
-        }
-
-        // The type THIS player sees: a multinpc base (Elvarg on varp dragonquest) has no ops of its
-        // own; its child does (Ryan: "You can't attack this npc." at Elvarg).
-        val seen = npcVisType(npc)
-        // A few npcs have their Attack on another op (the chompy and Jubbly birds: op 5).
-        val hasAttackOp =
-            seen.hasOp(InteractionOp.Op2) || seen.op.any { it.equals("Attack", ignoreCase = true) }
-        if (!hasAttackOp) {
-            mes("You can't attack this npc.")
-            return false
-        }
-
-        // Slayer monsters can't be wounded below their Slayer level (OSRS Wiki slayer_level); the
-        // child this player sees may carry it where the multinpc base doesn't (or vice versa).
-        val slayerReq =
-            maxOf(
-                npc.visType.param(params.slayer_levelrequire),
-                seen.param(params.slayer_levelrequire),
-            )
-        if (slayerReq > 1 && player.slayerLvl < slayerReq) {
-            mes("You need a higher Slayer level to know how to wound this monster.")
-            return false
-        }
-
-        return true
-    }
+    /** Target, Attack op and Slayer level: [PvNAttackRules.npcAllows], shared with Quick Smash (#1139). */
+    private fun ProtectedAccess.canAttack(npc: Npc): Boolean = with(PvNAttackRules) { npcAllows(npc) }
 }

@@ -8,6 +8,7 @@ import org.rsmod.api.combat.commons.styles.RangedAttackStyle
 import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.combat.commons.types.RangedAttackType
 import org.rsmod.api.combat.manager.PlayerAttackManager
+import org.rsmod.api.combat.manager.PvNAttackRules
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.specials.energy.SpecialAttackEnergy
 import org.rsmod.api.specials.weapon.SpecialAttackWeapons
@@ -73,6 +74,14 @@ constructor(
 
     /** @see [PlayerAttackManager.stopCombat] */
     public fun stopCombat(access: ProtectedAccess): Unit = manager.stopCombat(access.player)
+
+    /**
+     * Whether [source] may hit [target] at all, by the same checks as a normal attack (single-way combat,
+     * then target, Attack op and Slayer level; PvNAttackRules), with the same messages. For an instant
+     * special that hits outside PvNCombat (rsmod-backlog#1139).
+     */
+    public fun canAttackNpc(source: ProtectedAccess, target: Npc): Boolean =
+        with(PvNAttackRules) { source.bulwarkDelayAllows() && source.singleCombatAllows(target) && source.npcAllows(target) }
 
     /** @see [PlayerAttackManager.playWeaponFx] */
     public fun playWeaponFx(source: ProtectedAccess, attack: CombatAttack.Melee): Unit =

@@ -10,6 +10,9 @@ import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.isValidTarget
+import org.rsmod.api.player.events.interact.NpcDefaultEvents
+import org.rsmod.api.player.interact.NpcInteractions
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
@@ -36,6 +39,11 @@ import org.rsmod.game.interact.InteractionPlayerOp
  * The target is the npc or player the wielder is attacking (the attack op interaction), and it must
  * be within melee reach. With no such target the button does nothing and spends no energy.
  *
+ * On an npc it passes a normal attack's checks first (the bulwark's 8-tick delay, single-way combat, Slayer level;
+ * SpecialAttackManager.canAttackNpc). Its op 2 must be an Attack that goes to normal combat: not an npc whose op 2 is
+ * something else (a banker's, Kendal's, the Watchtower shamans'), nor one whose Attack a script of its own handles.
+ * Not here: the PvP side (rsmod-backlog#1139).
+ *
  * Not modelled (Wiki): the 5-tick homing after attacking with any weapon, preparing two specials by
  * selecting and deselecting the bar, and arming the bar before combat (the "wasteful" warning).
  *
@@ -48,6 +56,7 @@ constructor(
     private val types: AttackTypes,
     private val styles: AttackStyles,
     private val bounds: BoundValidator,
+    private val interactions: NpcInteractions,
 ) : SpecialAttackMap {
     override fun SpecialAttackRepository.register(manager: SpecialAttackManager) {
         for (obj in GraniteMaulObjs.mauls) registerInstant(obj) { quickSmash(manager) }
@@ -56,6 +65,9 @@ constructor(
     private fun ProtectedAccess.quickSmash(manager: SpecialAttackManager): Boolean {
         val target = attackTarget(player) ?: return false
         if (!bounds.touches(player.avatar, target.avatar)) return false
+        // A normal attack's checks first (rsmod-backlog#1139): single-way combat, Slayer level. No energy spent.
+        if (target is Npc && !attacksByDefault(target)) return false
+        if (target is Npc && !manager.canAttackNpc(this, target)) return false
         val attack =
             CombatAttack.Melee(
                 weapon = player.righthand,
@@ -69,6 +81,17 @@ constructor(
         val hit = manager.queueMeleeHit(this, target, damage)
         manager.giveCombatXp(this, target, attack, hit.damage)
         return true
+    }
+
+    /**
+     * [npc]'s op 2, as this player sees it (multinpc child included), reads Attack and goes to the normal combat
+     * handler: no handler or interceptor of its own takes it.
+     */
+    private fun ProtectedAccess.attacksByDefault(npc: Npc): Boolean {
+        val seen = npcVisType(npc)
+        if (!seen.op.getOrNull(InteractionOp.Op2.slot - 1).equals("Attack", ignoreCase = true)) return false
+        if (OpInterceptors.npc(player, npc, InteractionOp.Op2) != null) return false
+        return interactions.opTrigger(player, npc, InteractionOp.Op2) is NpcDefaultEvents.Op2
     }
 
     companion object {
