@@ -1,5 +1,6 @@
 package org.rsmod.api.server.config
 
+import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
@@ -25,13 +26,24 @@ public class ServerConfigLoader @Inject constructor(@Toml private val objectMapp
             writeDefault(file)
         }
 
-    /** A field the file leaves out takes its [ServerConfig] default; an empty file is all defaults. */
-    public fun load(file: Path): ServerConfig =
-        if (file.fileSize() == 0L) {
-            ServerConfig()
-        } else {
+    /**
+     * An empty file, or one that leaves out a field, stops the boot with this message: the live
+     * server reads the same file, and a damaged one must not quietly start as another realm
+     * (rsmod-backlog#314). Only a file that doesn't exist is created, with the defaults.
+     */
+    public fun load(file: Path): ServerConfig {
+        check(file.fileSize() > 0L) { damaged(file, "it is empty") }
+        return try {
             objectMapper.readValue(file.toFile(), ServerConfig::class.java)
+        } catch (e: JsonProcessingException) {
+            // A field left out (MissingKotlinParameterException) or a half-written file (a parse error).
+            throw IllegalStateException(damaged(file, e.originalMessage), e)
         }
+    }
+
+    private fun damaged(file: Path, why: String?): String =
+        "Server config ${file.toAbsolutePath()} can't be used ($why). Fix it, or delete it to have it " +
+            "created again with realm '${ServerConfig.DEFAULT_REALM}', world ${ServerConfig.DEFAULT_WORLD}."
 
     public fun create(file: Path): ServerConfig {
         require(file.notExists()) { "File already exists: ${file.toAbsolutePath()}" }

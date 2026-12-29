@@ -8,10 +8,15 @@ import java.nio.file.Path
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.writeText
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
-/** rsmod-backlog#314: a partial or empty config loads with defaults; a new one is written whole. */
+/**
+ * rsmod-backlog#314: a missing config is written whole; a damaged one (empty, or a field left out)
+ * stops the boot instead of starting under the default realm.
+ */
 class ServerConfigLoaderTest {
     // As the toml module's mapper (ObjectMapperProvider) builds it.
     private val loader =
@@ -22,23 +27,26 @@ class ServerConfigLoaderTest {
         )
 
     @Test
-    fun `a config without realm loads with the default realm`(@TempDir dir: Path) {
+    fun `a config without realm is refused`(@TempDir dir: Path) {
         val file = dir.resolve("server.toml")
-        file.writeText("world = 2\n")
-        assertEquals(ServerConfig(realm = ServerConfig.DEFAULT_REALM, world = 2), loader.load(file))
+        file.writeText("world = 2\nfirst_launch = false\n")
+        val refused = assertThrows(IllegalStateException::class.java) { loader.loadOrCreate(file) }
+        assertTrue("can't be used" in refused.message.orEmpty()) { refused.message }
     }
 
     @Test
-    fun `an empty config loads as all defaults`(@TempDir dir: Path) {
+    fun `an empty config is refused`(@TempDir dir: Path) {
         val file = dir.resolve("server.toml")
         file.writeText("")
-        assertEquals(ServerConfig(), loader.load(file))
+        val refused = assertThrows(IllegalStateException::class.java) { loader.loadOrCreate(file) }
+        assertTrue("it is empty" in refused.message.orEmpty()) { refused.message }
     }
 
     @Test
     fun `a missing config is written whole and leaves no temp file`(@TempDir dir: Path) {
         val file = dir.resolve("server.toml")
         val created = loader.loadOrCreate(file)
+        assertEquals(ServerConfig.DEFAULT_REALM, created.realm)
         assertEquals(listOf(file), dir.listDirectoryEntries())
         assertEquals(created.copy(firstLaunch = false), loader.load(file))
     }
