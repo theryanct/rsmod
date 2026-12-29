@@ -66,7 +66,7 @@ speed = 4
 in_reach_melee_percent = 50
 
 [arena]
-# The Queen's chamber (plane 0). Spawn from OpenRune's map npc spawns (source = person).
+# The Queen's chamber (plane 0). Spawn from a map npc spawn list (source = person).
 area = [[3460, 9478], [3515, 9522], 0]
 spawn = [3474, 9496, 0]
 spawn_mode = "world"

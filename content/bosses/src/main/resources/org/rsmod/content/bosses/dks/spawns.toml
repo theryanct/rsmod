@@ -1,5 +1,5 @@
 # The Dagannoth Kings in their lair (Waterbirth Island Dungeon, plane 0). Coordinates from
-# OpenRune's map npc spawns. The boss module owns these spawns (world bosses, 150-tick respawn).
+# a map npc spawn list (source = person). The boss module owns these spawns (world bosses, 150-tick respawn).
 
 [[spawn]]
 npc = 'dagcave_ranged_boss'

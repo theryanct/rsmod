@@ -247,7 +247,7 @@ internal object GorillaSeqs : SeqReferences() {
 }
 
 internal object GorillaSpots : SpotanimReferences() {
-    /** Estimate: no boulder or shadow graphic of the gorillas' own in the cache; these are the forks' choice. */
+    /** Estimate: no boulder or shadow graphic of the gorillas' own in the cache; these are our choice. */
     val shadow = find("myarm_rock_roc_travel")
     val boulder_splash = find("castlewars_catapult_splash")
 }

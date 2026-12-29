@@ -17,7 +17,7 @@
 # WAY IN (rsmod-backlog#1475): the Stronghold fence's Pass-through form is a Monkey Madness II stand-in
 #   ([arena] stand_ins); the fence, cavern entrance and rope are loc_transports_hand.tsv rows.
 # ESTIMATES (rsmod-backlog#1472): the boulder's rate (weight 1 to 4, one attack in five) and its land ticks (5); its
-#   graphics: no shadow or boulder spotanim of the gorillas' own in the cache, so the forks' choice
+#   graphics: no shadow or boulder spotanim of the gorillas' own in the cache, so our choice
 #   (myarm_rock_roc_travel for the shadow, castlewars_catapult_splash for the landing; GorillaSpots).
 key = "demonic_gorilla"
 index = 44
@@ -111,7 +111,7 @@ effect = "hook"
 params = { name = "gorilla_boulder" }
 
 [estimates]
-# The boulder lands this many ticks after the toss (no figure on the Wiki; both forks use 5).
+# The boulder lands this many ticks after the toss (no figure on the Wiki; our estimate).
 boulder_land_ticks = 5
 
 [arena]
