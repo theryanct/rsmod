@@ -1,3 +1,5 @@
+@file:OptIn(InternalApi::class)
+
 package org.rsmod.content.bosses
 
 import com.google.inject.AbstractModule
@@ -7,10 +9,12 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
@@ -33,6 +37,7 @@ import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
@@ -46,6 +51,7 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
@@ -55,12 +61,12 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class SkotizoFightTest {
-    class Deps @Inject constructor(val objRepo: ObjRepository, val npcs: NpcList)
+    class Deps @Inject constructor(val objRepo: ObjRepository, val npcs: NpcList, val index: AreaIndex)
 
     @Test
     fun GameTestState.`four awake altars stop every weapon but Arclight`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val boss = setUp()
+            val boss = setUp(deps)
             SkotizoFight.forceAwaken = true
             player.opNpc2(boss)
             advanceUntil({ openAltars(deps).size == 4 }, timeoutTicks = START_TICKS) { "altars never woke: ${state(deps, boss)}" }
@@ -73,7 +79,7 @@ class SkotizoFightTest {
     @Test
     fun GameTestState.`a charged Arclight disables an altar in one hit, and it stays down a minute`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val boss = setUp()
+            val boss = setUp(deps)
             SkotizoFight.forceAwaken = true
             player.opNpc2(boss)
             advanceUntil({ openAltars(deps).size == 4 }, timeoutTicks = START_TICKS) { "altars never woke: ${state(deps, boss)}" }
@@ -88,7 +94,7 @@ class SkotizoFightTest {
     @Test
     fun GameTestState.`at a third of his health he raises three demon spawns`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val boss = setUp()
+            val boss = setUp(deps)
             boss.hitpoints = boss.baseHitpointsLvl * 30 / 100
             player.opNpc2(boss)
             val spawns = { deps.npcs.filter { it.type.internalName == "cata_boss_minion" && it.hitpoints > 0 } }
@@ -99,7 +105,7 @@ class SkotizoFightTest {
     @Test
     fun GameTestState.`a kill drops 1-5 ancient shards`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
-            val boss = setUp()
+            val boss = setUp(deps)
             boss.hitpoints = 1
             // He stays on 1 (no natural regen: a new npc's regenClock is 0) and the player on full hitpoints: his magic,
             // which Protect from Melee doesn't stop, would wear them down over SHARD_KILL_TICKS (99 to 59 in 60 ticks,
@@ -133,7 +139,7 @@ class SkotizoFightTest {
     @Test
     fun GameTestState.`a fight to the kill with hits queued keeps ticking and drops shards`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
-            val boss = setUp()
+            val boss = setUp(deps)
             val spot = boss.coords
             player.opNpc2(boss)
             advanceUntil({ SkotizoFight.started > 0 }, timeoutTicks = START_TICKS) { "no fight: ${state(deps, boss)}" }
@@ -145,9 +151,15 @@ class SkotizoFightTest {
             advanceUntil({ shardsAt(deps, spot) > 0 }, timeoutTicks = KILL_TICKS) { "no shards at $spot: ${state(deps, boss)}" }
         }
 
-    private fun GameTestScope.setUp(): Npc {
+    private fun GameTestScope.setUp(deps: Deps): Npc {
         SkotizoFight.reset()
         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+        // The live map marks his lair multi-combat (multiway.json "Skotizo": x 2240-2303, z 5632-5695, level 0, whole
+        // zones); the test map has no areas. Without it the single-combat rule refuses an altar to a player he is
+        // hitting ("I'm already under attack."): red once his spec_attacks hit (r69c 52469883314, probe 52472239513).
+        for (x in LAIR_X step 8) for (z in LAIR_Z step 8) {
+            deps.index.registerAll(ZoneKey.from(CoordGrid(x, z, SPAWN.level)), listOf(areas.multiway.id.toShort()).iterator())
+        }
         player.placeAt(SPAWN.translate(2, -2))
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
@@ -228,6 +240,9 @@ class SkotizoFightTest {
 
     private companion object {
         val SPAWN = CoordGrid(2271, 5661, 0)
+        /** multiway.json "Skotizo" (one rectangle). */
+        val LAIR_X = 2240..2303
+        val LAIR_Z = 5632..5695
         const val START_TICKS = 40
         const val HIT_TICKS = 30
         const val KILL_TICKS = 60
