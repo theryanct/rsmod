@@ -598,7 +598,8 @@ internal object BarrowsComponents : ComponentReferences() {
 
 /**
  * The four door puzzles: the three sequence models and the three answer models (cache model ids,
- * source = person; RuneLite's barrows plugin confirms the rule "answer = first sequence model - 3").
+ * source = person: luna-rs/luna and OpenRune's barrows puzzles agree, and RuneLite's barrows
+ * plugin confirms the rule "answer = first sequence model - 3").
  */
 public class BarrowsPuzzle(public val sequence: List<Int>, public val answers: List<Int>)
 

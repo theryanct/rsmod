@@ -63,7 +63,7 @@ anim = "amoxliatl_attack"
 projectile = "amoxliatl_attack_proj"
 
 # Icicle Crash: the icicle (projectile vfx_amoxliatl_ice_block_projectile_01) lands 5 ticks after the prayers go off:
-# our estimate, 50 + 100 client cycles (the Wiki gives no timing). Its prayer counts as it lands (Wiki: Protect
+# estimate, the fork's 50 + 100 client cycles (the Wiki gives no timing). Its prayer counts as it lands (Wiki: Protect
 # from Magic, put back on, negates it).
 [[attacks]]
 name = "icicle_crash"
@@ -84,7 +84,7 @@ anim = "amoxliatl_summon"
 special = "unstable_ice"
 
 # After each standard attack. Spikes: 30-60 tiles within 6 of the player, 6-10 each, 3 ticks later (all three
-# our estimates; the Wiki gives none). Pool: Wiki 6-10 each tick; it forms 3 ticks later and lasts 30 (our estimate).
+# estimates, the fork's; the Wiki gives none). Pool: Wiki 6-10 each tick; it forms 3 ticks later and lasts 30 (fork).
 [[specials]]
 name = "ice_field"
 trigger = { on_attack_percent = 100 }
@@ -97,7 +97,7 @@ params = { count = [30, 60], radius = 6, land_ticks = 3, damage = [6, 10], spota
 effect = "lasting_pool"
 params = { loc = "amoxliatl_ice", delay_ticks = 3, ticks = 30, damage = [6, 10] }
 
-# Its message: ours (the Wiki quotes none).
+# Its message: the fork's (the Wiki quotes none).
 [[specials]]
 name = "icicle_crash"
 trigger = { between_attacks = [2, 4] }
@@ -111,7 +111,7 @@ params = { message = "<col=ff3045>Amoxliatl disables your prayers and launches a
 effect = "hits"
 params = { hits = [{ style = "magic", max_hit = 34, delay = 5, prayer_at_landing = true }] }
 
-# Blocks within 2 of the player (our estimate; the Wiki: "near the player"). Its message: the Wiki's {{mes}}. not_in: the
+# Blocks within 2 of the player (fork estimate; the Wiki: "near the player"). Its message: the Wiki's {{mes}}. not_in: the
 # pathway to her platform, 3 tiles wide in front of her exit barriers (estimate from the map; the Wiki names no tiles). A shattered block's pools: Wiki 3x3; their
 # damage and time as the standard attack's pool.
 [[specials]]
@@ -123,8 +123,8 @@ params = { npc = "amoxliatl_ice_block", count = [1, 4], radius = 2, ticks = 15, 
 
 [arena]
 # Her chamber: the static map's copy of the OSRS instance's template (walls round x 1347-1389, z 4493-4529). Her spawn
-# is the template's (1362,4510). In through the large door west in the Ruins of Tapoyauik; out by her ice
-# barriers, which the game places only in the instance (1377,4510-4512).
+# is the template's (fork: 1362,4510). In through the large door west in the Ruins of Tapoyauik; out by her ice
+# barriers, which the game places only in the instance (fork: 1377,4510-4512).
 area = [[1348, 4494], [1376, 4528], 0]
 spawn = [1362, 4510, 0]
 spawn_mode = "on_entry"

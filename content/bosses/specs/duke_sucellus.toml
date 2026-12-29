@@ -137,7 +137,7 @@ effect = "hits"
 params = { as_attack = true, hits = [{ style = "melee_crush", max_hit = 11, delay = 1, prayer_blocks = 55 }] }
 
 # The slam: after his melee only (the icicles), on the tile the player stood on, 2 ticks later (estimate: "shortly
-# afterwards"; our 2), up to 56, 42 through Protect from Melee (25), always hits. He slams only after
+# afterwards"; the fork's 2), up to 56, 42 through Protect from Melee (25), always hits. He slams only after
 # icicles beside him, so never on a diagonal tile ("his slam attack does not reach diagonally").
 [[specials]]
 name = "slam"
@@ -175,7 +175,7 @@ effect = "lasting_pool"
 params = { at_nearest = [[3036, 6442], [3039, 6442], [3042, 6442], [3036, 6446], [3039, 6446], [3042, 6446], [3036, 6450], [3039, 6450], [3042, 6450]], nearest = 2, spread = 1, delay_ticks = 2, ticks = 10, damage = [0, 12], prayer_drain = 4, below_hp_percent = 50, spotanim = "spotanim_duke_vent_01_spawn_01", end_spotanim = "spotanim_duke_vent_01_despawn_01" }
 
 [arena]
-# The asylum (cache): walkable 3030-3048 x 6435-6458; his alcove 3036-3042 x 6454-6458 (his spawn 3036,6452,
+# The asylum (cache): walkable 3030-3048 x 6435-6458; his alcove 3036-3042 x 6454-6458 (the fork's spawn 3036,6452,
 # size 7); pillars ghorrock_stone01_pillar06 (3x1) at x 3033/3043, z 6440/6444/6452. In and out through the asylum
 # gates (dt2_ghorrock_gate_boss, 3039,6433); the corridor south of them leads to the stairs up to the Ghorrock Dungeon.
 # The area starts at the gates' own tile, 6433: their wall is on its south edge, so the player opens them from

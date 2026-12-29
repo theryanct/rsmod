@@ -51,7 +51,7 @@ impact_delay = 0
 
 [arena]
 # The kings' lair (the static map; the Slayer-only and private lairs are not used). Spawn from
-# a map npc spawn list (source = person).
+# OpenRune's map npc spawns (source = person).
 area = [[2892, 4428], [2936, 4471], 0]
 spawn = [2913, 4445, 0]
 spawn_mode = "world"
