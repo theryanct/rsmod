@@ -182,6 +182,12 @@ def raises(f):
     return "no error"
 
 
+def RR(wf, rid, status="completed", c="success", earlier=(), t=("10:00", "10:10")):
+    """A round run as verify.round_row hands it to round_done (times on one day, compared as text)."""
+    return {"workflow": wf, "id": rid, "status": status, "conclusion": c, "earlier": list(earlier),
+            "created_at": f"2026-12-28T{t[0]}:00Z", "updated_at": f"2026-12-28T{t[1]}:00Z"}
+
+
 def plan(route="normal", branch="feat/x", ci="full", local="full", rows=ROWS):
     return vl.plan_rows(rows, FMAP, route, branch, ci, local, vm.row_signals)
 
@@ -343,6 +349,37 @@ CASES = [
      ["ticket" in plan(branch="feat/x", ci="short")[2], "short-release" in plan(branch="feat/x", ci="short")[2],
       "test-mode" in plan(branch="feat/x", ci="short")[2], vl.test_mode("short", "affected")[0]], [False, False, True, False]),
     ("dispatch: the short rows have their own rule", [vl.dispatch(n, n, "short") for n in ("short-release", "ticket")], ["short-release", "ticket"]),
+    # 12-28 (beside-route review 1): every release's merge reads the passed ticket; a long-run one also its own round
+    ("route: every integ/ plan has the ticket row (short, affected, full, none)",
+     ["ticket" in plan(branch="integ/b1", ci=c)[2] for c in ("short", "affected", "full", None)], [True] * 4),
+    ("route: affected and full integ/ plans have the round row, a short one doesn't (its short-release row reads it)",
+     ["round" in plan(branch="integ/b1", ci=c)[2] for c in ("affected", "full", None, "short")], [True, True, True, False]),
+    ("route: no ticket or round row off integ/ (a worker, main)",
+     [k in plan(branch=b)[2] for b in ("feat/x", "main") for k in ("ticket", "round")], [False] * 4),
+    ("dispatch: the round row has its own rule", vl.dispatch("round", "round", "bundle"), "round"),
+    ("round: focused + ticket-checks + strict green on the sha: done",
+     vl.round_done("a" * 40, [RR("focused-integ.yml", 1), RR("ticket-checks.yml", 2), RR("strict-quests.yml", 3)], True)[0], True),
+    ("round: no strict needed when no quest changed", vl.round_done("a" * 40, [RR("focused-integ.yml", 1),
+                                                                               RR("ticket-checks.yml", 2)], False)[0], True),
+    ("round (must-fail): a run still going, a missing workflow, a red one, a red attempt behind an unfinished rerun",
+     [vl.round_done("a" * 40, runs, True)[0] for runs in (
+         [RR("focused-integ.yml", 1, "in_progress", None), RR("ticket-checks.yml", 2), RR("strict-quests.yml", 3)],
+         [RR("focused-integ.yml", 1), RR("strict-quests.yml", 3)],
+         [RR("focused-integ.yml", 1), RR("ticket-checks.yml", 2), RR("strict-quests.yml", 3, c="failure")],
+         [RR("focused-integ.yml", 1, "queued", None, earlier=["failure"]), RR("ticket-checks.yml", 2), RR("strict-quests.yml", 3)],
+         [RR("focused-integ.yml", 1, c="cancelled", earlier=["failure"]), RR("ticket-checks.yml", 2), RR("strict-quests.yml", 3)],
+         [RR("focused-integ.yml", 1, c="cancelled"), RR("ticket-checks.yml", 2), RR("strict-quests.yml", 3)],
+         [])], [False] * 7),
+    ("round: a red run is answered only by a green of the same workflow created after it ended",
+     [vl.round_done("a" * 40, [RR("focused-integ.yml", 9, c="failure", t=("10:00", "10:20")), RR("focused-integ.yml", 1, t=g),
+                               RR("ticket-checks.yml", 2), RR("strict-quests.yml", 3)], True)[0]
+      for g in (("10:21", "10:40"), ("10:05", "10:40"))], [True, False]),
+    ("round: a red ticket-checks is not answered by a later green focused run",
+     vl.round_done("a" * 40, [RR("ticket-checks.yml", 9, c="failure", t=("10:00", "10:20")), RR("ticket-checks.yml", 2,
+                   t=("09:00", "09:30")), RR("focused-integ.yml", 1, t=("11:00", "11:20"))], False)[0], False),
+    ("round: a beside ticket (ok false) still fails the ticket row of a full plan",
+     ["ticket" in plan(branch="integ/b1", ci="full")[2], vl.ticket({"sha": "a" * 40, "ok": False, "beside_ok": True}, "a" * 40)[0]],
+     [True, False]),
     # (D) 12-23: the release-count status replaces the manager's hand count on short and affected releases
     ("route: short and affected releases get the release-count row; a full one (integ suite) and a worker don't",
      ["release-count" in plan(branch=b, ci=c)[2] for b, c in (("integ/b1", "short"), ("integ/b1", "affected"),

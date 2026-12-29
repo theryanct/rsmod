@@ -60,6 +60,27 @@ def cases():
               "content/quests/src/integration/resources/boss-baseline/melzar_the_mad.txt",
               "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/TarnFightTest.kt"):
         yield (f"boss work {os.path.basename(p)}", no(v(paths=GOOD + [p]), "boss work"))
+    # 12-28 review 2: shared code under content/, and boss helpers
+    for p in ("content/quests/src/main/kotlin/org/rsmod/content/quests/framework/QuestSpecRunner.kt",
+              "content/quests/src/main/kotlin/org/rsmod/content/quests/framework/QuestJournal.kt",
+              "content/quests/src/main/resources/org/rsmod/content/quests/framework/blocks.toml",
+              "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/PlaythroughRunner.kt",
+              "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/spec/SpecPlayAllTest.kt",
+              "content/generic/generic-locs/src/main/kotlin/org/rsmod/content/generic/locs/doors/Doors.kt",
+              "content/generic/generic-npcs/src/main/kotlin/org/rsmod/content/generic/npcs/cow/DairyCow.kt",
+              "content/quests/build.gradle.kts", "content/skills/cooking/build.gradle.kts"):
+        yield (f"shared: refuses {p.rsplit('/', 1)[-1]}", no(v(paths=GOOD + [p]), "shared code"))
+    for p in ("content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/PersonalBossFight.kt",
+              "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/QuestBossField.kt",
+              "content/quests/src/main/kotlin/org/rsmod/content/quests/x/BossReach.kt",
+              "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/BossBaselineTest.kt"):
+        yield (f"boss helper: refuses {p.rsplit('/', 1)[-1]}", v(paths=GOOD + [p])[0] is False)
+    yield ("a quest journal under framework/journals/ stays allowed",
+           v(paths=["content/quests/src/main/resources/org/rsmod/content/quests/framework/journals/quest_wanted.journal"])[0])
+    yield ("a quest's own integration test stays allowed",
+           v(paths=["content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/QuestJournalScrollTest.kt"])[0])
+    yield ("100 files pass, 101 are refused", v(paths=[f"content/quests/src/main/kotlin/q/A{i}.kt" for i in range(100)])[0]
+           and no(v(paths=[f"content/quests/src/main/kotlin/q/A{i}.kt" for i in range(101)]), "101 files"))
     # rule 5: core_paths
     yield ("a content path on core_paths.tsv", no(v(paths=GOOD, core=CORE + ["content/quests/src/main/"]),
                                                   "core_paths"))

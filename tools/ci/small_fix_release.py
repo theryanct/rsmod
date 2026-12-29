@@ -31,7 +31,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CORE = os.path.join(HERE, "core_paths.tsv")
 LINE = re.compile(r"^small-fix-content: (\S.{19,})$", re.M)
 LISTS = re.compile(r"^tools/quest-check/[^/]+([_-](allow|baseline)|allowlist)\.(tsv|txt)$")
-BOSS = (re.compile(r"^content/bosses/"), re.compile(r"^content/(.+/)?boss-baseline/"), re.compile(r"FightTest\.kt$"))
+BOSS = (re.compile(r"^content/bosses/"), re.compile(r"^content/(.+/)?boss-baseline/"), re.compile(r"FightTest\.kt$"),
+        re.compile(r"^content/.*/[^/]*Boss[^/]*\.kt$"))  # boss helpers too (PersonalBossFight, QuestBossField, BossReach...)
+# Shared code under content/ (beside-route review 2, 12-28): every template quest, the test harness, shared world code,
+# the build. A journal under framework/journals/ is one quest's text and stays allowed.
+SHARED = (re.compile(r"^content/quests/src/main/kotlin/org/rsmod/content/quests/framework/"),
+          re.compile(r"^content/quests/src/main/resources/org/rsmod/content/quests/framework/(?!journals/[^/]+\.journal$)"),
+          re.compile(r"^content/generic/"),
+          re.compile(r"(^|/)build\.gradle\.kts$"),
+          re.compile(r"^content/.*/src/integration/(?!.*Test\.kt$)"),  # a non-test file there: a runner, a helper, spec/
+          re.compile(r"^content/.*/src/integration/.*/(spec|framework)/"))
+MAX_FILES = 100  # a set of small fixes; more is a release of its own (r37: 24 files of one quest passed on paths alone)
 
 
 def core_paths(text):
@@ -52,11 +62,15 @@ def verdict(paths, ship_text, built_on_main, core):
         return False, "the commit is not built on origin/main"
     if not paths:
         return False, "the commit changes no file"
+    if len(paths) > MAX_FILES:
+        return False, f"{len(paths)} files: more than {MAX_FILES} is no set of small fixes"
     for p in paths:
         if not (p.startswith("content/") or LISTS.match(p)):
             return False, f"{p} is not under content/ and not a tools/quest-check exception or baseline list"
         if any(b.search(p) for b in BOSS):
             return False, f"{p} is boss work"
+        if any(s.search(p) for s in SHARED):
+            return False, f"{p} is shared code (framework, harness, generic world code or the build)"
         if on_core(p, core):
             return False, f"{p} is on core_paths.tsv"
     return True, f"{len(paths)} files, all small-fix content: {m.group(1)[:150]}"
