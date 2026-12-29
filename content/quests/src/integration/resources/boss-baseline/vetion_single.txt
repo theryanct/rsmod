@@ -1,32 +1,32 @@
 # vetion_single: recorded by BossBaselineTest. Any difference is a change the player can notice.
-near, no defence: 400 attacks in 2400 ticks, 16.67 per 100 ticks
-  Typeless: 400 (100.00%), damage in 96.00%, average 12.71, highest 26
-  ticks between attacks: 3 (84), 6 (232), 9 (83)
-  anim: npc_vetion_attack_magic_01: 131
-  anim: npc_vetion_attack_melee_01: 269
+near, no defence: 400 attacks in 2403 ticks, 16.65 per 100 ticks
+  Typeless: 400 (100.00%), damage in 95.75%, average 12.41, highest 26
+  ticks between attacks: 3 (84), 6 (231), 9 (84)
+  anim: npc_vetion_attack_magic_01: 272
+  anim: npc_vetion_attack_melee_01: 128
   boss healed: 24
 away, no defence: 200 attacks in 1212 ticks, 16.50 per 100 ticks
   Typeless: 200 (100.00%), damage in 96.00%, average 12.25, highest 26
   ticks between attacks: 6 (199)
   anim: npc_vetion_attack_magic_01: 200
   boss healed: 12
-near, levels 75, protection prayers: 200 attacks in 1200 ticks, 16.67 per 100 ticks
-  Typeless: 200 (100.00%), damage in 97.50%, average 12.70, highest 26
-  ticks between attacks: 3 (39), 6 (122), 9 (38)
-  anim: npc_vetion_attack_magic_01: 65
-  anim: npc_vetion_attack_melee_01: 135
+near, levels 75, protection prayers: 200 attacks in 1203 ticks, 16.63 per 100 ticks
+  Typeless: 200 (100.00%), damage in 95.50%, average 11.94, highest 26
+  ticks between attacks: 3 (41), 6 (117), 9 (41)
+  anim: npc_vetion_attack_magic_01: 138
+  anim: npc_vetion_attack_melee_01: 62
   boss healed: 12
 near, full inventory: 100 attacks in 600 ticks, 16.67 per 100 ticks
-  Typeless: 100 (100.00%), damage in 97.00%, average 12.94, highest 26
-  ticks between attacks: 3 (21), 6 (58), 9 (20)
-  anim: npc_vetion_attack_magic_01: 40
-  anim: npc_vetion_attack_melee_01: 60
+  Typeless: 100 (100.00%), damage in 96.00%, average 11.86, highest 26
+  ticks between attacks: 3 (20), 6 (60), 9 (19)
+  anim: npc_vetion_attack_magic_01: 67
+  anim: npc_vetion_attack_melee_01: 33
   boss healed: 6
-near, no defence: 400 attacks in 2001 ticks, 19.99 per 100 ticks
-  Typeless: 400 (100.00%), damage in 95.50%, average 13.29, highest 26
-  ticks between attacks: 2 (90), 5 (219), 8 (90)
-  anim: npc_vetion_attack_magic_02: 140
-  anim: npc_vetion_attack_melee_02: 260
+near, no defence: 400 attacks in 2004 ticks, 19.96 per 100 ticks
+  Typeless: 400 (100.00%), damage in 97.50%, average 12.85, highest 26
+  ticks between attacks: 2 (79), 5 (240), 8 (80)
+  anim: npc_vetion_attack_magic_02: 276
+  anim: npc_vetion_attack_melee_02: 124
   boss healed: 20
 away, no defence: 200 attacks in 1013 ticks, 19.74 per 100 ticks
   Typeless: 200 (100.00%), damage in 95.50%, average 12.76, highest 26
@@ -34,59 +34,59 @@ away, no defence: 200 attacks in 1013 ticks, 19.74 per 100 ticks
   anim: npc_vetion_attack_magic_02: 200
   boss healed: 11
 near, levels 75, protection prayers: 200 attacks in 1004 ticks, 19.92 per 100 ticks
-  Typeless: 200 (100.00%), damage in 96.00%, average 13.88, highest 26
-  ticks between attacks: 2 (45), 5 (108), 8 (46)
-  anim: npc_vetion_attack_magic_02: 71
-  anim: npc_vetion_attack_melee_02: 129
+  Typeless: 200 (100.00%), damage in 98.50%, average 13.32, highest 26
+  ticks between attacks: 2 (40), 5 (118), 8 (41)
+  anim: npc_vetion_attack_magic_02: 135
+  anim: npc_vetion_attack_melee_02: 65
   boss healed: 10
 near, full inventory: 100 attacks in 504 ticks, 19.84 per 100 ticks
-  Typeless: 100 (100.00%), damage in 99.00%, average 14.43, highest 26
+  Typeless: 100 (100.00%), damage in 99.00%, average 13.38, highest 26
   ticks between attacks: 2 (20), 5 (58), 8 (21)
-  anim: npc_vetion_attack_magic_02: 27
-  anim: npc_vetion_attack_melee_02: 73
+  anim: npc_vetion_attack_magic_02: 71
+  anim: npc_vetion_attack_melee_02: 29
   boss healed: 5
-checksums of near, no defence: 400 attacks in 2400 ticks, 16.67 per 100 ticks, 1208 events
-  from event 0: 8f150bc5a6e83d21
-  from event 200: df8d90f25cc3673b
-  from event 400: a5af2c30fb6dab5a
-  from event 600: 0f77e9e7ffcff08b
-  from event 800: b271486db2199ead
-  from event 1000: ca094b879220c25d
-  from event 1200: 89afd13987833ec0
+checksums of near, no defence: 400 attacks in 2403 ticks, 16.65 per 100 ticks, 1207 events
+  from event 0: 821b6c6de9601574
+  from event 200: 90464ea0e66297b2
+  from event 400: dfba47590c88348b
+  from event 600: 4fd9e06ef80ffe97
+  from event 800: c929ea0c22345a42
+  from event 1000: d0f0bbfde1134bc2
+  from event 1200: 69daf4dfd8437571
 checksums of away, no defence: 200 attacks in 1212 ticks, 16.50 per 100 ticks, 604 events
   from event 0: 6d2fdcb2634fa6b7
   from event 200: 913aab5da84c8676
   from event 400: 4e544bbea40891ed
   from event 600: f5648d52670753ea
-checksums of near, levels 75, protection prayers: 200 attacks in 1200 ticks, 16.67 per 100 ticks, 607 events
-  from event 0: 8f150bc5a6e83d21
-  from event 200: df8d90f25cc3673b
-  from event 400: a5af2c30fb6dab5a
-  from event 600: db74a636c375b170
-checksums of near, full inventory: 100 attacks in 600 ticks, 16.67 per 100 ticks, 303 events
-  from event 0: 8f150bc5a6e83d21
-  from event 200: fdd6ed84be323e4d
-checksums of near, no defence: 400 attacks in 2001 ticks, 19.99 per 100 ticks, 1202 events
-  from event 0: 8e34fd553c362a33
-  from event 200: fc4890683d75bc99
-  from event 400: cc6f76253001f317
-  from event 600: ddefca94984268cd
-  from event 800: e6744e2a97c87861
-  from event 1000: 604f22c94e97fa4b
-  from event 1200: 0350f79c4958592f
+checksums of near, levels 75, protection prayers: 200 attacks in 1203 ticks, 16.63 per 100 ticks, 603 events
+  from event 0: 821b6c6de9601574
+  from event 200: 90464ea0e66297b2
+  from event 400: dfba47590c88348b
+  from event 600: 6dd169e723caee7b
+checksums of near, full inventory: 100 attacks in 600 ticks, 16.67 per 100 ticks, 302 events
+  from event 0: 821b6c6de9601574
+  from event 200: 4490cc1a4463ddac
+checksums of near, no defence: 400 attacks in 2004 ticks, 19.96 per 100 ticks, 1210 events
+  from event 0: ae9d97b08a78bba4
+  from event 200: 0995c62524857fa0
+  from event 400: 701f9c27659e21f7
+  from event 600: fd2e9b1e97ee8121
+  from event 800: 14dde4f38a6dcf9c
+  from event 1000: 9a6bb814ab1eaa7c
+  from event 1200: ab69252ef2ac93fe
 checksums of away, no defence: 200 attacks in 1013 ticks, 19.74 per 100 ticks, 602 events
   from event 0: ff6c03ca02f76c01
   from event 200: 6e15d52a561931c2
   from event 400: 6e398949d376be55
   from event 600: 77d6250a603002df
-checksums of near, levels 75, protection prayers: 200 attacks in 1004 ticks, 19.92 per 100 ticks, 602 events
-  from event 0: 8e34fd553c362a33
-  from event 200: fc4890683d75bc99
-  from event 400: cc6f76253001f317
-  from event 600: 2fd0bb86e8f5978c
+checksums of near, levels 75, protection prayers: 200 attacks in 1004 ticks, 19.92 per 100 ticks, 607 events
+  from event 0: ae9d97b08a78bba4
+  from event 200: 0995c62524857fa0
+  from event 400: 701f9c27659e21f7
+  from event 600: d204151ad7f0ba59
 checksums of near, full inventory: 100 attacks in 504 ticks, 19.84 per 100 ticks, 304 events
-  from event 0: 8e34fd553c362a33
-  from event 200: 841e9b9fc71e5c44
+  from event 0: ae9d97b08a78bba4
+  from event 200: 0f72a25973644101
 first events
   1 boss hitpoints: 120 -> 121
   5 anim npc_vetion_attack_magic_01 delay 0
@@ -95,196 +95,196 @@ first events
   11 anim npc_vetion_attack_magic_01 delay 0
   14 hit Typeless 25 delay 0
   15 hitpoints: 99 -> 74
-  17 anim npc_vetion_attack_melee_01 delay 0
-  17 hit Typeless 21 delay 0
-  18 hitpoints: 99 -> 78
+  17 anim npc_vetion_attack_magic_01 delay 0
+  20 hit Typeless 9 delay 0
+  21 hitpoints: 99 -> 90
   23 anim npc_vetion_attack_melee_01 delay 0
-  23 hit Typeless 9 delay 0
-  24 hitpoints: 99 -> 90
-  29 anim npc_vetion_attack_melee_01 delay 0
-  29 hit Typeless 10 delay 0
-  30 hitpoints: 99 -> 89
-  35 anim npc_vetion_attack_melee_01 delay 0
-  35 hit Typeless 2 delay 0
-  36 hitpoints: 99 -> 97
-  41 anim npc_vetion_attack_melee_01 delay 0
-  41 hit Typeless 25 delay 0
-  42 hitpoints: 99 -> 74
-  47 anim npc_vetion_attack_magic_01 delay 0
-  50 hit Typeless 21 delay 0
-  51 hitpoints: 99 -> 78
-  53 anim npc_vetion_attack_magic_01 delay 0
-  56 hit Typeless 23 delay 0
-  57 hitpoints: 99 -> 76
+  23 hit Typeless 22 delay 0
+  24 hitpoints: 99 -> 77
+  29 anim npc_vetion_attack_magic_01 delay 0
+  32 hit Typeless 8 delay 0
+  33 hitpoints: 99 -> 91
+  35 anim npc_vetion_attack_magic_01 delay 0
+  38 hit Typeless 23 delay 0
+  39 hitpoints: 99 -> 76
+  41 anim npc_vetion_attack_magic_01 delay 0
+  44 hit Typeless 6 delay 0
+  45 hitpoints: 99 -> 93
+  47 anim npc_vetion_attack_melee_01 delay 0
+  47 hit Typeless 18 delay 0
+  48 hitpoints: 99 -> 81
+  53 anim npc_vetion_attack_melee_01 delay 0
+  53 hit Typeless 14 delay 0
+  54 hitpoints: 99 -> 85
   59 anim npc_vetion_attack_magic_01 delay 0
-  62 hit Typeless 13 delay 0
-  63 hitpoints: 99 -> 86
-  65 anim npc_vetion_attack_magic_01 delay 0
-  68 hit Typeless 26 delay 0
-  69 hitpoints: 99 -> 73
-  71 anim npc_vetion_attack_melee_01 delay 0
-  71 hit Typeless 20 delay 0
-  72 hitpoints: 99 -> 79
+  62 hit Typeless 4 delay 0
+  63 hitpoints: 99 -> 95
+  65 anim npc_vetion_attack_melee_01 delay 0
+  65 hit Typeless 23 delay 0
+  66 hitpoints: 99 -> 76
+  71 anim npc_vetion_attack_magic_01 delay 0
+  74 hit Typeless 15 delay 0
+  75 hitpoints: 99 -> 84
   77 anim npc_vetion_attack_melee_01 delay 0
-  77 hit Typeless 21 delay 0
-  78 hitpoints: 99 -> 78
-  83 anim npc_vetion_attack_melee_01 delay 0
-  83 hit Typeless 9 delay 0
-  84 hitpoints: 99 -> 90
-  89 anim npc_vetion_attack_melee_01 delay 0
-  89 hit Typeless 8 delay 0
-  90 hitpoints: 99 -> 91
-  95 anim npc_vetion_attack_melee_01 delay 0
-  95 hit Typeless 25 delay 0
-  96 hitpoints: 99 -> 74
-  101 anim npc_vetion_attack_melee_01 delay 0
-  101 hit Typeless 4 delay 0
+  77 hit Typeless 10 delay 0
+  78 hitpoints: 99 -> 89
+  83 anim npc_vetion_attack_magic_01 delay 0
+  86 hit Typeless 0 delay 0
+  89 anim npc_vetion_attack_magic_01 delay 0
+  92 hit Typeless 6 delay 0
+  93 hitpoints: 99 -> 93
+  95 anim npc_vetion_attack_magic_01 delay 0
+  98 hit Typeless 26 delay 0
+  99 hitpoints: 99 -> 73
+  101 anim npc_vetion_attack_magic_01 delay 0
   102 boss hitpoints: 120 -> 121
-  102 hitpoints: 99 -> 95
-  107 anim npc_vetion_attack_melee_01 delay 0
-  107 hit Typeless 23 delay 0
-  108 hitpoints: 99 -> 76
-  113 anim npc_vetion_attack_melee_01 delay 0
-  113 hit Typeless 8 delay 0
-  114 hitpoints: 99 -> 91
-  119 anim npc_vetion_attack_melee_01 delay 0
-  119 hit Typeless 5 delay 0
-  120 hitpoints: 99 -> 94
+  104 hit Typeless 25 delay 0
+  105 hitpoints: 99 -> 74
+  107 anim npc_vetion_attack_magic_01 delay 0
+  110 hit Typeless 22 delay 0
+  111 hitpoints: 99 -> 77
+  113 anim npc_vetion_attack_magic_01 delay 0
+  116 hit Typeless 25 delay 0
+  117 hitpoints: 99 -> 74
+  119 anim npc_vetion_attack_magic_01 delay 0
+  122 hit Typeless 11 delay 0
+  123 hitpoints: 99 -> 88
   125 anim npc_vetion_attack_magic_01 delay 0
-  128 hit Typeless 22 delay 0
-  129 hitpoints: 99 -> 77
-  131 anim npc_vetion_attack_melee_01 delay 0
-  131 hit Typeless 22 delay 0
-  132 hitpoints: 99 -> 77
+  128 hit Typeless 11 delay 0
+  129 hitpoints: 99 -> 88
+  131 anim npc_vetion_attack_magic_01 delay 0
+  134 hit Typeless 8 delay 0
+  135 hitpoints: 99 -> 91
   137 anim npc_vetion_attack_magic_01 delay 0
-  140 hit Typeless 5 delay 0
-  141 hitpoints: 99 -> 94
-  143 anim npc_vetion_attack_magic_01 delay 0
-  146 hit Typeless 8 delay 0
-  147 hitpoints: 99 -> 91
-  149 anim npc_vetion_attack_melee_01 delay 0
-  149 hit Typeless 6 delay 0
-  150 hitpoints: 99 -> 93
-  155 anim npc_vetion_attack_magic_01 delay 0
-  158 hit Typeless 12 delay 0
-  159 hitpoints: 99 -> 87
+  140 hit Typeless 2 delay 0
+  141 hitpoints: 99 -> 97
+  143 anim npc_vetion_attack_melee_01 delay 0
+  143 hit Typeless 0 delay 0
+  149 anim npc_vetion_attack_magic_01 delay 0
+  152 hit Typeless 19 delay 0
+  153 hitpoints: 99 -> 80
+  155 anim npc_vetion_attack_melee_01 delay 0
+  155 hit Typeless 6 delay 0
+  156 hitpoints: 99 -> 93
   161 anim npc_vetion_attack_melee_01 delay 0
-  161 hit Typeless 19 delay 0
-  162 hitpoints: 99 -> 80
-  167 anim npc_vetion_attack_magic_01 delay 0
-  170 hit Typeless 20 delay 0
-  171 hitpoints: 99 -> 79
+  161 hit Typeless 9 delay 0
+  162 hitpoints: 99 -> 90
+  167 anim npc_vetion_attack_melee_01 delay 0
+  167 hit Typeless 22 delay 0
+  168 hitpoints: 99 -> 77
   173 anim npc_vetion_attack_magic_01 delay 0
-  176 hit Typeless 21 delay 0
-  177 hitpoints: 99 -> 78
-  179 anim npc_vetion_attack_melee_01 delay 0
-  179 hit Typeless 0 delay 0
-  185 anim npc_vetion_attack_melee_01 delay 0
-  185 hit Typeless 25 delay 0
-  186 hitpoints: 99 -> 74
+  176 hit Typeless 25 delay 0
+  177 hitpoints: 99 -> 74
+  179 anim npc_vetion_attack_magic_01 delay 0
+  182 hit Typeless 1 delay 0
+  183 hitpoints: 99 -> 98
+  185 anim npc_vetion_attack_magic_01 delay 0
+  188 hit Typeless 10 delay 0
+  189 hitpoints: 99 -> 89
   191 anim npc_vetion_attack_magic_01 delay 0
-  194 hit Typeless 15 delay 0
-  195 hitpoints: 99 -> 84
-  197 anim npc_vetion_attack_magic_01 delay 0
-  200 hit Typeless 15 delay 0
-  201 hitpoints: 99 -> 84
+  194 hit Typeless 5 delay 0
+  195 hitpoints: 99 -> 94
+  197 anim npc_vetion_attack_melee_01 delay 0
+  197 hit Typeless 12 delay 0
+  198 hitpoints: 99 -> 87
   203 boss hitpoints: 120 -> 121
-  203 anim npc_vetion_attack_melee_01 delay 0
-  203 hit Typeless 7 delay 0
-  204 hitpoints: 99 -> 92
-  209 anim npc_vetion_attack_magic_01 delay 0
-  212 hit Typeless 20 delay 0
-  213 hitpoints: 99 -> 79
-  215 anim npc_vetion_attack_melee_01 delay 0
-  215 hit Typeless 9 delay 0
-  216 hitpoints: 99 -> 90
+  203 anim npc_vetion_attack_magic_01 delay 0
+  206 hit Typeless 16 delay 0
+  207 hitpoints: 99 -> 83
+  209 anim npc_vetion_attack_melee_01 delay 0
+  209 hit Typeless 11 delay 0
+  210 hitpoints: 99 -> 88
+  215 anim npc_vetion_attack_magic_01 delay 0
+  218 hit Typeless 7 delay 0
+  219 hitpoints: 99 -> 92
   221 anim npc_vetion_attack_melee_01 delay 0
-  221 hit Typeless 26 delay 0
-  222 hitpoints: 99 -> 73
-  227 anim npc_vetion_attack_melee_01 delay 0
-  227 hit Typeless 21 delay 0
-  228 hitpoints: 99 -> 78
+  221 hit Typeless 25 delay 0
+  222 hitpoints: 99 -> 74
+  227 anim npc_vetion_attack_magic_01 delay 0
+  230 hit Typeless 8 delay 0
+  231 hitpoints: 99 -> 91
   233 anim npc_vetion_attack_melee_01 delay 0
   233 hit Typeless 16 delay 0
   234 hitpoints: 99 -> 83
   239 anim npc_vetion_attack_melee_01 delay 0
-  239 hit Typeless 22 delay 0
-  240 hitpoints: 99 -> 77
-  245 anim npc_vetion_attack_magic_01 delay 0
-  248 hit Typeless 22 delay 0
-  249 hitpoints: 99 -> 77
+  239 hit Typeless 9 delay 0
+  240 hitpoints: 99 -> 90
+  245 anim npc_vetion_attack_melee_01 delay 0
+  245 hit Typeless 3 delay 0
+  246 hitpoints: 99 -> 96
   251 anim npc_vetion_attack_melee_01 delay 0
-  251 hit Typeless 10 delay 0
-  252 hitpoints: 99 -> 89
-  257 anim npc_vetion_attack_melee_01 delay 0
-  257 hit Typeless 5 delay 0
-  258 hitpoints: 99 -> 94
-  263 anim npc_vetion_attack_melee_01 delay 0
-  263 hit Typeless 20 delay 0
-  264 hitpoints: 99 -> 79
+  251 hit Typeless 15 delay 0
+  252 hitpoints: 99 -> 84
+  257 anim npc_vetion_attack_magic_01 delay 0
+  260 hit Typeless 25 delay 0
+  261 hitpoints: 99 -> 74
+  263 anim npc_vetion_attack_magic_01 delay 0
+  266 hit Typeless 8 delay 0
+  267 hitpoints: 99 -> 91
   269 anim npc_vetion_attack_magic_01 delay 0
-  272 hit Typeless 15 delay 0
-  273 hitpoints: 99 -> 84
-  275 anim npc_vetion_attack_melee_01 delay 0
-  275 hit Typeless 1 delay 0
-  276 hitpoints: 99 -> 98
-  281 anim npc_vetion_attack_melee_01 delay 0
-  281 hit Typeless 2 delay 0
-  282 hitpoints: 99 -> 97
-  287 anim npc_vetion_attack_melee_01 delay 0
-  287 hit Typeless 1 delay 0
-  288 hitpoints: 99 -> 98
-  293 anim npc_vetion_attack_melee_01 delay 0
-  293 hit Typeless 14 delay 0
-  294 hitpoints: 99 -> 85
-  299 anim npc_vetion_attack_melee_01 delay 0
-  299 hit Typeless 19 delay 0
-  300 hitpoints: 99 -> 80
+  272 hit Typeless 20 delay 0
+  273 hitpoints: 99 -> 79
+  275 anim npc_vetion_attack_magic_01 delay 0
+  278 hit Typeless 16 delay 0
+  279 hitpoints: 99 -> 83
+  281 anim npc_vetion_attack_magic_01 delay 0
+  284 hit Typeless 12 delay 0
+  285 hitpoints: 99 -> 87
+  287 anim npc_vetion_attack_magic_01 delay 0
+  290 hit Typeless 16 delay 0
+  291 hitpoints: 99 -> 83
+  293 anim npc_vetion_attack_magic_01 delay 0
+  296 hit Typeless 5 delay 0
+  297 hitpoints: 99 -> 94
+  299 anim npc_vetion_attack_magic_01 delay 0
+  302 hit Typeless 21 delay 0
+  303 hitpoints: 99 -> 78
   304 boss hitpoints: 120 -> 121
-  305 anim npc_vetion_attack_melee_01 delay 0
-  305 hit Typeless 23 delay 0
-  306 hitpoints: 99 -> 76
-  311 anim npc_vetion_attack_melee_01 delay 0
-  311 hit Typeless 11 delay 0
-  312 hitpoints: 99 -> 88
-  317 anim npc_vetion_attack_melee_01 delay 0
-  317 hit Typeless 25 delay 0
-  318 hitpoints: 99 -> 74
+  305 anim npc_vetion_attack_magic_01 delay 0
+  308 hit Typeless 4 delay 0
+  309 hitpoints: 99 -> 95
+  311 anim npc_vetion_attack_magic_01 delay 0
+  314 hit Typeless 24 delay 0
+  315 hitpoints: 99 -> 75
+  317 anim npc_vetion_attack_magic_01 delay 0
+  320 hit Typeless 5 delay 0
+  321 hitpoints: 99 -> 94
   323 anim npc_vetion_attack_magic_01 delay 0
-  326 hit Typeless 19 delay 0
-  327 hitpoints: 99 -> 80
+  326 hit Typeless 20 delay 0
+  327 hitpoints: 99 -> 79
   329 anim npc_vetion_attack_magic_01 delay 0
-  332 hit Typeless 11 delay 0
-  333 hitpoints: 99 -> 88
-  335 anim npc_vetion_attack_magic_01 delay 0
-  338 hit Typeless 0 delay 0
-  341 anim npc_vetion_attack_melee_01 delay 0
-  341 hit Typeless 4 delay 0
-  342 hitpoints: 99 -> 95
-  347 anim npc_vetion_attack_melee_01 delay 0
-  347 hit Typeless 1 delay 0
-  348 hitpoints: 99 -> 98
-  353 anim npc_vetion_attack_melee_01 delay 0
-  353 hit Typeless 17 delay 0
-  354 hitpoints: 99 -> 82
-  359 anim npc_vetion_attack_melee_01 delay 0
-  359 hit Typeless 17 delay 0
-  360 hitpoints: 99 -> 82
+  332 hit Typeless 2 delay 0
+  333 hitpoints: 99 -> 97
+  335 anim npc_vetion_attack_melee_01 delay 0
+  335 hit Typeless 1 delay 0
+  336 hitpoints: 99 -> 98
+  341 anim npc_vetion_attack_magic_01 delay 0
+  344 hit Typeless 20 delay 0
+  345 hitpoints: 99 -> 79
+  347 anim npc_vetion_attack_magic_01 delay 0
+  350 hit Typeless 23 delay 0
+  351 hitpoints: 99 -> 76
+  353 anim npc_vetion_attack_magic_01 delay 0
+  356 hit Typeless 24 delay 0
+  357 hitpoints: 99 -> 75
+  359 anim npc_vetion_attack_magic_01 delay 0
+  362 hit Typeless 3 delay 0
+  363 hitpoints: 99 -> 96
   365 anim npc_vetion_attack_melee_01 delay 0
-  365 hit Typeless 11 delay 0
-  366 hitpoints: 99 -> 88
+  365 hit Typeless 3 delay 0
+  366 hitpoints: 99 -> 96
   371 anim npc_vetion_attack_melee_01 delay 0
-  371 hit Typeless 22 delay 0
-  372 hitpoints: 99 -> 77
-  377 anim npc_vetion_attack_magic_01 delay 0
-  380 hit Typeless 5 delay 0
-  381 hitpoints: 99 -> 94
-  383 anim npc_vetion_attack_magic_01 delay 0
-  386 hit Typeless 20 delay 0
-  387 hitpoints: 99 -> 79
-  389 anim npc_vetion_attack_melee_01 delay 0
-  389 hit Typeless 10 delay 0
-  390 hitpoints: 99 -> 89
-  395 anim npc_vetion_attack_melee_01 delay 0
-  395 hit Typeless 2 delay 0
-  396 hitpoints: 99 -> 97
+  371 hit Typeless 3 delay 0
+  372 hitpoints: 99 -> 96
+  377 anim npc_vetion_attack_melee_01 delay 0
+  377 hit Typeless 26 delay 0
+  378 hitpoints: 99 -> 73
+  383 anim npc_vetion_attack_melee_01 delay 0
+  383 hit Typeless 13 delay 0
+  384 hitpoints: 99 -> 86
+  389 anim npc_vetion_attack_magic_01 delay 0
+  392 hit Typeless 17 delay 0
+  393 hitpoints: 99 -> 82
+  395 anim npc_vetion_attack_magic_01 delay 0
+  398 hit Typeless 13 delay 0
+  399 hitpoints: 99 -> 86

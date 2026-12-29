@@ -118,6 +118,10 @@ constructor(
                 VarPlayerIntMapSetter.set(player, PcVarBits.elena_home, 1)
             }
             migrateScrollRead(player)
+            // Players past the grill from before rsmod-backlog#883 still show the grill and rope.
+            if (player.questState(PLAGUE_CITY) >= GRILL_OFF && player.vars[PcVarBits.pipe] != PIPE_GRILL_OFF) {
+                VarPlayerIntMapSetter.set(player, PcVarBits.pipe, PIPE_GRILL_OFF)
+            }
         }
         onLocOpLabel(locTypes, PcLocs.grill, "Open") { openGrill() }
         onOpLocU(PcLocs.grill, PcObjs.rope) { ropeOnGrill() }
@@ -254,6 +258,7 @@ constructor(
             MASK -> setState(PLAN)
             ROPE -> {
                 setState(GRILL_OFF)
+                setVar(PcVarBits.pipe, PIPE_GRILL_OFF)
                 mes("Edmond pulls the grill off the pipe.")
             }
             FREED -> {
@@ -356,7 +361,14 @@ constructor(
         if (!told) return
         invDel(inv, PcObjs.bucket_water)
         invAdd(inv, PcObjs.bucket)
-        setState(state + 1)
+        setState(
+            when (state) {
+                PLAN -> BUCKET_1
+                BUCKET_1 -> BUCKET_2
+                BUCKET_2 -> BUCKET_3
+                else -> SOFT
+            }
+        )
     }
 
     /** The garden mud patch (via [QuestDigSpots]). */
@@ -702,6 +714,10 @@ constructor(
         const val SCROLL_READ = 30
         const val MASK = 2
         const val PLAN = 3
+        /** Buckets of water poured on the mud patch: 1 to 3 (the fourth softens it). */
+        const val BUCKET_1 = 4
+        const val BUCKET_2 = 5
+        const val BUCKET_3 = 6
         const val SOFT = 7
         const val DUG = 8
         const val ROPE = 9
@@ -716,6 +732,12 @@ constructor(
         const val WARRANT = 18
         const val FREED = 19
         const val COMPLETE = 29
+
+        /**
+         * `plaguecity_pipe` once the grill is off: the cache's plague_grill has a form only for 0 and 1 and
+         * the rope pieces only for 1, so 2 shows neither (read from the cache, not a Wiki line).
+         */
+        const val PIPE_GRILL_OFF = 2
 
         /**
          * Our stage -> the value stored, Quest Helper's (QH sync; Ryan completed it, 29 unchanged: no

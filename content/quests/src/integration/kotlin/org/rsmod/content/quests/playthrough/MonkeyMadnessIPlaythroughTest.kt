@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -78,14 +77,10 @@ class MonkeyMadnessIPlaythroughTest {
 
     /**
      * Interruption: closing at "You hand Zooknock the gold bar." (the last amulet part) must still
-     * get the enchanted bar from Zooknock when talked to again (Wiki: "Talk to Zooknock to get an
-     * Enchanted bar and your M'amulet mould back").
+     * leave the enchanted bar and the mould with the player (Wiki: "Talk to Zooknock to get an
+     * Enchanted bar and your M'amulet mould back"). Ours hands them back on the close itself
+     * (amuletPart's commitOnClose), so no talk is needed (rsmod-backlog#1255).
      */
-    @Disabled(
-        "MonkeyMadnessI.kt:810 hands the enchanted bar over only at the end of the hand-in; closed " +
-            "at its first box, all three part flags stay set and talkZooknock (:732) never calls " +
-            "amuletDone, so the gold bar, mould and dentures are gone with nothing back."
-    )
     @Test
     fun GameTestState.`monkey madness i close at the gold bar hand-in`() =
         runPlaythrough(
@@ -100,7 +95,6 @@ class MonkeyMadnessIPlaythroughTest {
                 give("gold_bar")
                 useOnNpc("gold_bar", "mm_zooknock", closeAt = CloseAt.Box)
                 expectNotCarrying("gold_bar")
-                talk("mm_zooknock")
                 expectCarrying("mm_enchanted_gold_bar")
                 expectCarrying("mm_monkey_amulet_mould")
             }

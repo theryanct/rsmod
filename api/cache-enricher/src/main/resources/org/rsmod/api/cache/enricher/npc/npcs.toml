@@ -18757,6 +18757,7 @@ examine = 'The knight seems to be watching something.'
 [[config]]
 npc = 'nzone_firediamond_firewarrior_hard'
 examine = "Zamorak's warrior of fire."
+attack_type = 'Slash'
 
 [[config]]
 npc = 'death_mountain_goat'
@@ -19547,7 +19548,7 @@ examine = 'This will not be so easy.'
 npc = 'swan_seatroll_queen'
 examine = 'The mother of all sea trolls!'
 attack_anim = 3991
-death_anim = 13244
+death_anim = 3993
 defend_anim = 3990
 
 [[config]]
@@ -26903,6 +26904,7 @@ examine = 'A slithering serpent that likes to hide in the bush.'
 [[config]]
 npc = 'nzone_elvarg_hard'
 examine = 'Roar! A dragon!'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_dream_inadequacy_hard'
@@ -27113,14 +27115,17 @@ examine = 'A gnomic inventor'
 [[config]]
 npc = 'nzone_fairy_tanglefoot_hard'
 examine = 'A walking thorn bush!'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_chronozon_hard'
 examine = 'Chronozon the blood demon.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_arena_bouncer_hard'
 examine = "Postie Pete's worst nightmare."
+attack_type = 'Stab'
 
 [[config]]
 npc = 'nzone_fris_troll_king_true_hard'
@@ -27221,6 +27226,7 @@ examine = 'Deadly AND fruity!'
 [[config]]
 npc = 'nzone_nezikchened_hard'
 examine = 'An ancient, powerful demon of the underworld.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_tree_spirit_hard'
@@ -27233,6 +27239,7 @@ examine = "It's like looking in the mirror."
 [[config]]
 npc = 'nzone_mm_demon_hard'
 examine = 'A Greater Jungle Demon. A magical aura emanates from its hide.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_mdaughter_bearman_fighter_hard'
@@ -27289,22 +27296,27 @@ examine = 'Looks unnatural.'
 [[config]]
 npc = 'nzone_shapeshifterbear_hard'
 examine = 'Looks unnatural.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_shapeshifterwolf_hard'
 examine = 'Looks unnatural.'
+attack_type = 'Stab'
 
 [[config]]
 npc = 'nzone_zq_mainzombie1_hard'
 examine = 'A giant zombie of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_zq_mainzombie2_hard'
 examine = 'A giant skeleton of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_zq_mainzombie3_hard'
 examine = 'A giant ghost of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_cow_hard'
@@ -27341,10 +27353,12 @@ examine = 'The warrior of darkness.'
 [[config]]
 npc = 'nzone_firediamond_firewarrior_normal'
 examine = "Zamorak's warrior of fire."
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_elvarg_normal'
 examine = 'Roar! A dragon!'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_dream_inadequacy_normal'
@@ -27361,14 +27375,17 @@ examine = 'Can you bring yourself to hurt another?'
 [[config]]
 npc = 'nzone_fairy_tanglefoot_normal'
 examine = 'A walking thorn bush!'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_chronozon_normal'
 examine = 'Chronozon the blood demon.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_arena_bouncer_normal'
 examine = "Postie Pete's worst nightmare."
+attack_type = 'Stab'
 
 [[config]]
 npc = 'nzone_fris_troll_king_true_normal'
@@ -27465,6 +27482,7 @@ examine = 'Deadly AND fruity!'
 [[config]]
 npc = 'nzone_nezikchened_normal'
 examine = 'An ancient, powerful demon of the underworld.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_tree_spirit_normal'
@@ -27477,6 +27495,7 @@ examine = "It's like looking in the mirror."
 [[config]]
 npc = 'nzone_mm_demon_normal'
 examine = 'A Greater Jungle Demon. A magical aura emanates from its hide.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_mdaughter_bearman_fighter_normal'
@@ -27533,22 +27552,27 @@ examine = 'Looks unnatural.'
 [[config]]
 npc = 'nzone_shapeshifterbear_normal'
 examine = 'Looks unnatural.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_shapeshifterwolf_normal'
 examine = 'Looks unnatural.'
+attack_type = 'Stab'
 
 [[config]]
 npc = 'nzone_zq_mainzombie1_normal'
 examine = 'A giant zombie of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_zq_mainzombie2_normal'
 examine = 'A giant skeleton of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_zq_mainzombie3_normal'
 examine = 'A giant ghost of huge strength and devastating power.'
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_cow_normal'
@@ -41083,11 +41107,13 @@ defend_anim = 3964
 npc = 'nzone_ga_beast_hard'
 examine = 'Looks like it might have been a bear once.'
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Headless Beast (Nightmare Zone))
+attack_type = 'Slash'
 
 [[config]]
 npc = 'nzone_ga_beast_normal'
 examine = 'Looks like it might have been a bear once.'
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Headless Beast (Nightmare Zone))
+attack_type = 'Slash'
 
 [[config]]
 npc = 'farm_chicken_brown_outdoors'
