@@ -56,7 +56,9 @@ class DairyCow @Inject constructor(private val xpMods: XpModifiers) : PluginScri
         spam("You milk the cow.")
         anim(seqs.milkit)
         soundSynth(synths.milk_cow)
-        weakQueue(cow_queues.milk, 8)
+        // Wiki "Cowbell amulet": worn, a dairy cow is milked in 6 ticks instead of 7: one tick faster.
+        val cowbell = DairyCowObjs.cowbell_amulets.any { it in worn }
+        weakQueue(cow_queues.milk, if (cowbell) MILK_TICKS - 1 else MILK_TICKS)
     }
 
     private suspend fun Dialogue.noBucket() {
@@ -131,6 +133,7 @@ private const val COWBELL_LOW = 128
 private const val COWBELL_HIGH = 200
 private const val COWBELL_XP = 16.0
 private const val COWBELL_STUN_TICKS = 4
+private const val MILK_TICKS = 8
 
 internal object DairyCowVarBits : VarBitReferences() {
     /** Cold War's quest varbit (any value above 0: started). */
@@ -139,6 +142,8 @@ internal object DairyCowVarBits : VarBitReferences() {
 
 internal object DairyCowObjs : ObjReferences() {
     val cowbell = find("peng_cowbell")
+    /** The Ides of Milk's cowbell amulet, empty and charged. */
+    val cowbell_amulets = listOf(find("cowbell_amulet_empty"), find("cowbell_amulet"))
 }
 
 internal object DairyCowSeqs : SeqReferences() {
