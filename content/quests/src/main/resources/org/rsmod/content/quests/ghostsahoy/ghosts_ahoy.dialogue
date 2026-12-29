@@ -258,7 +258,7 @@
 3	box	You dye the skull emblem [blue/red/yellow/orange/green/purple].
 3	action	end
 0	section	At the shipwrecked boat
-0	section	uk=1
+0	section	1st floor
 1	cond	If the player searches the already opened chests:
 1	cond	If the player searches the second-to-the-last chest on the bottom right on the 1st floor:
 2	action	A giant lobster appears!
@@ -266,7 +266,7 @@
 1	cond	If the player searches the guarded chest:
 2	box	You find a piece of a map inside the chest.
 2	action	end
-0	section	uk=2
+0	section	2nd floor
 1	cond	If the player searches the mast whilst the windspeed is low:
 2	box	You can see a tattered flag blowing in the wind. The [skull emblem/top half/bottom half] is coloured [red/blue/yellow/orange/green/purple].
 2	action	end

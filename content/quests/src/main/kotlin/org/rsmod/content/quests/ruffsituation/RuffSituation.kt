@@ -120,7 +120,7 @@ constructor(
         for ((loc, varbit) in RuffLocs.den_clues.zip(RuffVarBits.den_clues)) {
             onLocOpLabel(locTypes, loc.first, "Inspect") { inspectDen(loc.second, varbit) }
         }
-        onOpHeldU(RuffObjs.grain, RuffObjs.fur) { craftStuffedDog() }
+        for (fur in RuffObjs.furs) onOpHeldU(RuffObjs.grain, fur) { craftStuffedDog() }
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
             useOnTalk(RuffNpcs.picklenose, RuffObjs.stuffed_dog)
@@ -429,7 +429,7 @@ constructor(
             }
             stage in GOBLINS_MET..STUFFED -> {
                 val grain = carries(RuffObjs.grain)
-                val fur = carries(RuffObjs.fur)
+                val fur = RuffObjs.furs.any { carries(it) }
                 val needle = carries(RuffObjs.needle) || carries(RuffObjs.costume_needle)
                 val thread = carries(RuffObjs.thread) || carries(RuffObjs.costume_needle)
                 val all = grain && fur && needle && thread
@@ -480,8 +480,9 @@ constructor(
                 val hooks = SimpleQuestHooks(options = mapOf("Yes." to { make = true }))
                 section(null, "Crafting the stuffed dog", hooks)
                 if (make) {
+                    val fur = RuffObjs.furs.firstOrNull { carries(it) } ?: return
                     invDel(inv, RuffObjs.grain)
-                    invDel(inv, RuffObjs.fur)
+                    invDel(inv, fur)
                     if (!carries(RuffObjs.costume_needle)) invDel(inv, RuffObjs.thread)
                     invAdd(inv, RuffObjs.stuffed_dog)
                     // QH 60 -> 65 (only once the goblins asked for it).
@@ -620,7 +621,18 @@ internal object RuffObjs : ObjReferences() {
         )
     val stuffed_dog = find("dogq_stuffed_dog")
     val grain = find("grain")
-    val fur = find("fur")
+    /**
+     * Wiki "A Ruff Situation": "Fur you can use; Fur, bear fur, grey wolf fur, fox fur, or jaguar fur." (Cache names:
+     * Fur is werewolve_fur; fur is Bear fur.) rsmod-backlog#1495.
+     */
+    val furs =
+        listOf(
+            find("werewolve_fur"),
+            find("fur"),
+            find("grey_wolf_fur"),
+            find("hunting_fennecfox_fur"),
+            find("varlamore_jaguar_fur"),
+        )
     val needle = find("needle")
     val thread = find("thread")
     val costume_needle = find("costumeneedle")
