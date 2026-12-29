@@ -879,6 +879,10 @@ CASES = [
     ("focused filter: one class by its short form, or one of its methods, is fine",
      all(b.scope_problems(":a:integration", x, Q) == [] for x in ("*.BiohazardPlaythroughTest", "*.Golem*", "*BiohazardPlaythroughTest.*a*", "*RfdSkrach*a*"))),
     ("strict filter: names are fine", all(b.scope_problems("", x, Q, True) == [] for x in ("Rfd", "Rfd,Golem", "Rfd,"))),
+    # #1462: the strict run scans the playthrough package only, so a spec/ class alone plays nothing there.
+    ("strict filter: naming only a playthrough/spec/ class is refused",
+     bool(b.scope_problems("", "ValeTotemsSpec", Q + ["org.rsmod.content.quests.playthrough.spec.ValeTotemsSpecPlaythroughTest"], True))
+     and b.scope_problems("", "Rfd", Q + ["org.rsmod.content.quests.playthrough.spec.ValeTotemsSpecPlaythroughTest"], True) == []),
     ("strict filter: reaching most classes is refused", all(b.scope_problems("", x, Q, True) for x in (",", "Test", "test", "playthrough", "PLAY", "a", "Play"))),
     ("focused tasks: only spelled-out module tests", all(b.scope_problems(x, "*Rfd*", Q) for x in ("integration", "content:quests:integration", ":a:build", ":a:test --rerun"))),
     ("focused tasks: a shortened module name is refused, real ones are not", len(b.unknown_modules(":content:quest:integration :c:q:integration", {"content/quests"}.__contains__)) == 2
