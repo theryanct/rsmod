@@ -684,8 +684,9 @@ constructor(
             mes("The door is locked.") // Authored (not Wiki).
             return
         }
-        // Authored (not Wiki): through the tower door.
-        telejump(if (player.coords.z >= door.coords.z) door.coords.translateZ(-1) else door.coords)
+        // Authored (not Wiki): through the tower door, which is on the north edge of its own tile:
+        // 3548,3551,1 <-> 3548,3552,1 (loc_transports.tsv, rsmod-backlog#1711).
+        telejump(if (player.coords.z > door.coords.z) door.coords else door.coords.translateZ(1))
     }
 
     private suspend fun ProtectedAccess.talkCreature(npc: Npc) {
