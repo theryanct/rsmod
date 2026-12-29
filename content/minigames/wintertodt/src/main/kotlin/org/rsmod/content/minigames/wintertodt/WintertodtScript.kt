@@ -862,7 +862,8 @@ constructor(
         const val REWARD_POINTS = 500
         const val CART_MAX = 8000
         const val BIG_SEARCH = 5
-        const val CHOP_TICKS = 4
+        /** Wiki "Bruma roots": "The skilling timer for bruma roots is 3 game ticks." (was 4, rsmod-backlog#1228). */
+        const val CHOP_TICKS = 3
         const val CHOP_LOW = 64
         const val CHOP_HIGH = 200
         const val FLETCH_TICKS = 4

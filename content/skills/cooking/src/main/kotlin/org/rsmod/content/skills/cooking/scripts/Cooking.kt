@@ -802,9 +802,14 @@ constructor(
     }
 
     private companion object {
+        /** Wiki "Cooked chicken" recipe, cooking range: "Increases to 4 with the use of the Make-X functionality." */
         const val COOK_TICKS = 4
         /** Quest Helper KandarinElite: the Catherby range for the shark task. */
         val CATHERBY_SHARK_RANGE = CoordGrid(2817, 3444, 0)
+        /**
+         * Wiki recipes: "Uncooked pizza", "Pie shell" and "Incomplete stew" are 2 ticks, as is adding grapes for "Jug of
+         * wine". "Bread dough" says 1: one constant serves every combination here.
+         */
         const val COMBINE_TICKS = 2
         /** 12 seconds. */
         const val FERMENT_TICKS = 20

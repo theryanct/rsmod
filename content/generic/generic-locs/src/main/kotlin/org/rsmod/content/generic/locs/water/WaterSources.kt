@@ -119,7 +119,9 @@ constructor(
     }
 
     private companion object {
-        const val FILL_TICKS = 2
+        /** Wiki "Bucket of water" recipe (water source): 1 tick (was 2, rsmod-backlog#1228). */
+        const val FILL_TICKS = 1
+        /** Wiki "Soft clay" recipe (water container or source): 2 ticks. */
         const val CLAY_TICKS = 2
 
         val ALL = Kind.entries.toSet()

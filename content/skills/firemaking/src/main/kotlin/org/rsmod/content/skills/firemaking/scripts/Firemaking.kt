@@ -480,13 +480,20 @@ constructor(
         /** OSRS Wiki: one Firemaking success curve for all regular logs. */
         const val LIGHT_LOW = 64
         const val LIGHT_HIGH = 512
+        /**
+         * Wiki "Game tick": "lighting 25 logs without re-lighting a log takes 100 ticks"; "Free-to-play Firemaking
+         * training": "2.4 seconds = one log". A failed attempt's own length isn't stated: taken as the same 4.
+         */
         const val LIGHT_ATTEMPT_TICKS = 4
 
         /** OSRS Wiki (Mod Ash): fires last 60-119 seconds. */
         const val FIRE_MIN_TICKS = 100
         const val FIRE_MAX_TICKS = 198
 
-        /** Feeding: a log every 4 ticks (one lighting attempt), each adding a minimum fire burn. */
+        /**
+         * Feeding: a log every 4 ticks (one lighting attempt), each adding a minimum fire burn. Unsourced for feeding
+         * itself: taken from a log's lighting time (Wiki "Game tick": 25 logs in 100 ticks).
+         */
         const val FEED_TICKS = 4
         const val FEED_BURN_TICKS = FIRE_MIN_TICKS
 
