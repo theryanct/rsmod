@@ -146,4 +146,8 @@ class HandBuiltTest(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    # Batch boot's signal (features.toml [fixtures], #1171): printed only when every case passed.
+    result = unittest.main(exit=False).result
+    if not result.wasSuccessful():
+        sys.exit(1)
+    print(f"WIKI-DROPS-FIXTURES cases={result.testsRun}")
