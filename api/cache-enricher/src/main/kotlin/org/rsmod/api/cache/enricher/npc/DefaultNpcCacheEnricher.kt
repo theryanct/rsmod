@@ -73,7 +73,24 @@ constructor(
         putAttackType(config.attackType, params.npc_attack_type)
         putElementalWeakness(config.elementalWeaknessType, config.elementalWeaknessPercent)
         putVenomImmunity(config.venomImmunity)
+        putDemonbaneVulnerability(config.demonbaneVulnerability)
         return this
+    }
+
+    /**
+     * Wiki "Demonbane vulnerability" (a percent; demons not listed there have 100%), into
+     * `demonbane_resistant`. The combat formulas apply one value only, 70% (Duke Sucellus: Arclight
+     * +49%, Darklight +42%), so another percent is refused rather than applied as 70%
+     * (rsmod-backlog#1513).
+     */
+    private fun NpcPluginBuilder.putDemonbaneVulnerability(percent: Int?) {
+        if (percent == null) {
+            return
+        }
+        check(percent == DEMONBANE_FORMULA_PERCENT) {
+            "demonbane_vulnerability $percent for '$name': the combat formulas only apply $DEMONBANE_FORMULA_PERCENT%"
+        }
+        param[params.demonbane_resistant] = percent
     }
 
     private fun NpcPluginBuilder.putSeq(anim: Int?, paramType: ParamSeq) {
@@ -160,6 +177,7 @@ constructor(
 
     private companion object {
         const val CONFIG_MAP_KEY: String = "config"
+        const val DEMONBANE_FORMULA_PERCENT: Int = 70
     }
 }
 
@@ -185,6 +203,7 @@ private data class ExternalNpcConfig(
     val thrallImmunity: Boolean?,
     val burnImmunity: Boolean?,
     val venomImmunity: String?,
+    val demonbaneVulnerability: Int?,
     val attackAnim: Int?,
     val attackSound: Int?,
     val defendAnim: Int?,

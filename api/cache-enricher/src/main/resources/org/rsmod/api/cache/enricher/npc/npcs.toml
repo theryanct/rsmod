@@ -47235,6 +47235,7 @@ attack_anim = 10176
 defend_anim = 10175
 death_anim = 10181
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Duke Sucellus)
+demonbane_vulnerability = 70 # Wiki Demonbane vulnerability: Duke Sucellus 70%
 
 [[config]]
 npc = 'duke_sucellus_dead'
@@ -47252,6 +47253,7 @@ examine = 'He seems to be asleep.'
 [[config]]
 npc = 'duke_sucellus_awake_quest'
 examine = "That's a lot of eyes..."
+demonbane_vulnerability = 70 # Wiki Demonbane vulnerability: Duke Sucellus 70%
 
 [[config]]
 npc = 'duke_sucellus_dead_quest'
