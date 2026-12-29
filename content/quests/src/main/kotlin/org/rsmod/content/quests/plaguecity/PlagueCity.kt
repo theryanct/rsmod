@@ -361,7 +361,14 @@ constructor(
         if (!told) return
         invDel(inv, PcObjs.bucket_water)
         invAdd(inv, PcObjs.bucket)
-        setState(state + 1)
+        setState(
+            when (state) {
+                PLAN -> BUCKET_1
+                BUCKET_1 -> BUCKET_2
+                BUCKET_2 -> BUCKET_3
+                else -> SOFT
+            }
+        )
     }
 
     /** The garden mud patch (via [QuestDigSpots]). */
@@ -707,6 +714,10 @@ constructor(
         const val SCROLL_READ = 30
         const val MASK = 2
         const val PLAN = 3
+        /** Buckets of water poured on the mud patch: 1 to 3 (the fourth softens it). */
+        const val BUCKET_1 = 4
+        const val BUCKET_2 = 5
+        const val BUCKET_3 = 6
         const val SOFT = 7
         const val DUG = 8
         const val ROPE = 9
