@@ -4,8 +4,10 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.hands
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
@@ -39,6 +41,7 @@ import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 import org.rsmod.game.obj.Obj
@@ -339,6 +342,9 @@ constructor(
         val gloves = player.hands
         if (gloves == null) {
             mes("The rock cake is too hot to pick up with your bare hands.") // Authored (not Wiki).
+            // Wiki (Dwarven rock cake): bare hands "will deal 2 damage if the player has above 3 Hitpoints remaining
+            // (no damage hitsplat occurs if at or below 3 HP), and the cake will drop to the floor" (rsmod-backlog#1263).
+            if (player.hitpoints > BARE_HANDS_SAFE_HP) player.queueHit(delay = 0, type = HitType.Typeless, damage = BARE_HANDS_DAMAGE)
             return
         }
         if (inv.isFull()) {
@@ -382,6 +388,9 @@ constructor(
         private const val PIZZA_PRICE = 100
         private const val CHOCOLATE_PRICE = 50
         private const val SKILL_XP = 1000.0
+        private const val BARE_HANDS_DAMAGE = 2
+        private const val BARE_HANDS_SAFE_HP = 3
+
         /** The hot cake stays on the table a few minutes (Wiki: "likely despawn before you can bank"). */
         private const val CAKE_TICKS = 300
 
