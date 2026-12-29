@@ -7668,10 +7668,6 @@ obj = 'toad_batta'
 coords = '0_49_71_3_10'
 
 [[spawn]]
-obj = 'lotr_diary'
-coords = '0_49_72_43_26'
-
-[[spawn]]
 obj = 'grapes'
 coords = '0_50_152_37_33'
 

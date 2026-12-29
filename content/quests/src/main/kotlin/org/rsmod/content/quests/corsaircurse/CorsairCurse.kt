@@ -102,6 +102,12 @@ constructor(
         onOpNpcU(CorsairNpcs.tess, CorsairObjs.relic) { talkTess(it.npc) }
         onLocOpLabel(locTypes, CorsairLocs.telescope, "Observe") { telescope() }
         onOpLocU(CorsairLocs.driftwood, CorsairObjs.tinderbox) { lightDriftwood() }
+        // The burning driftwood shows only at 49, the cutscene's state: a player left there (the scene cut off
+        // without its cancel running) checks it and Ithoi has been seen running out, as the scene ends (50).
+        onLocOpLabel(locTypes, CorsairLocs.driftwood_burning, "Check") {
+            if (state == DRIFTWOOD_LIT) setState(PROVEN)
+            mes("The driftwood is burning.") // Authored (not Wiki): the Transcript has no Check text.
+        }
         QuestDigSpots.register { digDoll() }
         fight.start(this, "ithoi")
         // A logout takes him away: who logs in with Tock's order has him in his hut again, for ITHOI_TICKS. After that they
@@ -632,6 +638,8 @@ internal object CorsairNpcs : NpcReferences() {
 internal object CorsairLocs : LocReferences() {
     val telescope = find("corscurs_telescope")
     val driftwood = find("corscurs_driftwood_dry")
+    /** corscurs_driftwood_multi's child at progress 49 only (cache op1 Check). */
+    val driftwood_burning = find("corscurs_driftwood_burning")
 }
 
 internal object CorsairObjs : ObjReferences() {

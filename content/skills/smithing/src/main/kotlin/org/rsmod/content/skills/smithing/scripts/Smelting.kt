@@ -324,6 +324,7 @@ constructor(
         private const val VARROCK_ARMOUR_CHANCE = 10
         /** The highest bar level each Varrock armour doubles: steel, mithril, adamant, runite. */
         private val VARROCK_ARMOUR_MAX_LEVEL = listOf(30, 50, 70, 85)
+        /** Wiki "Bronze bar" recipe (furnace): 5 ticks; "Make-X is 4, then 5. A single bar is 6." */
         private const val SMELT_TICKS = 5
         /** Wiki "Goldsmith gauntlets": a gold bar's xp while worn. */
         private const val GOLDSMITH_GOLD_XP = 56.2

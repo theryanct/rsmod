@@ -67,6 +67,10 @@ max_hit = 38
 range = 10
 speed = 5
 anim = "demon_update_fireball_cast"
+# Cache: the only spotanim playing seq 4631 (demon_update_fireball_spotanim) is 497
+# champions_lesserdemon_fire_launch; its pair 498 is the travelling fireball. No impact spotanim
+# in that set. The launch has no attack key yet (casts show none), so only the projectile.
+projectile = "champions_lesserdemon_fire_travel"
 impact_delay = 2
 
 [estimates]

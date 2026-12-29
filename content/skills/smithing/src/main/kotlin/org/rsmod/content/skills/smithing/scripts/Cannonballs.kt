@@ -144,7 +144,8 @@ constructor(
         const val LEVEL = 35
         const val BALLS_PER_BAR = 4
         const val XP_PER_BAR = 25.6
-        const val TICKS_PER_BAR = 5
+        /** Wiki "Steel cannonball" recipe (ammo mould, either mould): "Make-X is 8, then 10 ticks". The first bar here is at once. */
+        const val TICKS_PER_BAR = 10
         const val MAX_MAKE = 28
         const val GRANITE_LEVEL = 50
         /** Dwarf Cannon quest varp value once the quest is complete. */
