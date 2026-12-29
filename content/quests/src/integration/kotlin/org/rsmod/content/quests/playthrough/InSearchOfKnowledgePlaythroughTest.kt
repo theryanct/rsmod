@@ -24,39 +24,77 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class InSearchOfKnowledgePlaythroughTest {
     @Test
-    fun GameTestState.`in search of knowledge playthrough`() =
-        runSpecPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
-            healAndStart(spec.npcAt("hosdun_aimeri"))
-            expectState(1)
-            searchBookshelves()
-            expectCarrying("hosdun_sun_tome")
-            expectCarrying("hosdun_moon_tome")
-            expectCarrying("hosdun_temple_tome")
-            // Pages from real Undead Druid kills (their drop table, no give). Sun: all four at once. Moon: one, then
-            // the final three. Temple: all four.
-            repeat(4) { killForDrop("hosdun_druid", "hosdun_sun_page", at = DRUIDS) }
-            useOnHeld("hosdun_sun_page", "hosdun_sun_tome", expectDialogue = true)
-            expectVarbit("hosdun_sun_pages", 4)
-            killForDrop("hosdun_druid", "hosdun_moon_page", at = DRUIDS)
-            useOnHeld("hosdun_moon_page", "hosdun_moon_tome", expectDialogue = true)
-            expectVarbit("hosdun_moon_pages", 1)
-            repeat(3) { killForDrop("hosdun_druid", "hosdun_moon_page", at = DRUIDS) }
-            useOnHeld("hosdun_moon_page", "hosdun_moon_tome", expectDialogue = true)
-            expectVarbit("hosdun_moon_pages", 4)
-            repeat(4) { killForDrop("hosdun_druid", "hosdun_temple_page", at = DRUIDS) }
-            useOnHeld("hosdun_temple_page", "hosdun_temple_tome", expectDialogue = true)
-            expectVarbit("hosdun_temple_pages", 4)
-            // No not-carrying checks on the pages: the druids drop all three kinds (1/20 each), so a real-drop run can
-            // pick up a spare one while farming another, and a full tome takes no more (rsmod-backlog#1693). The varbit
-            // counts above are the proof.
-            // The repaired tome to Logosia: walked (strict plans the real route out of the dungeon to the
-            // Arceuus Library); she takes the other two as well, and rewards.
-            standAt(BY_LOGOSIA)
-            useOnNpc("hosdun_sun_tome", "arceuus_library_librarian", at = spec.npcAt("arceuus_library_librarian"))
-            expectComplete()
-            for (tome in TOMES) expectNotCarrying(tome)
-            expectCarrying("hosdun_miniquest_reward")
+    fun GameTestState.`in search of knowledge playthrough`() {
+        var world: GameTestScope? = null
+        runPlaythrough(
+            specPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
+                healAndStart(spec.npcAt("hosdun_aimeri"))
+                expectState(1)
+                searchBookshelves()
+                expectCarrying("hosdun_sun_tome")
+                expectCarrying("hosdun_moon_tome")
+                expectCarrying("hosdun_temple_tome")
+                // Pages from real Undead Druid kills (their drop table, no give). Sun: all four at once. Moon: what
+                // the first kill gave (pages stack, so one pick-up can be two), then the rest. Temple: all four.
+                // Each use must take exactly what the tome has room for out of the inventory: the druids drop all
+                // three kinds (1/20 each), so a spare page may stay held, but a page the tome counts must be gone
+                // (rsmod-backlog#1693).
+                val pages = PageCount { world!! }
+                repeat(4) { killForDrop("hosdun_druid", "hosdun_sun_page", at = DRUIDS) }
+                pages.use(this, "hosdun_sun_page", "hosdun_sun_tome")
+                expectVarbit("hosdun_sun_pages", 4)
+                killForDrop("hosdun_druid", "hosdun_moon_page", at = DRUIDS)
+                pages.use(this, "hosdun_moon_page", "hosdun_moon_tome")
+                repeat(3) { killForDrop("hosdun_druid", "hosdun_moon_page", at = DRUIDS) }
+                pages.use(this, "hosdun_moon_page", "hosdun_moon_tome")
+                expectVarbit("hosdun_moon_pages", 4)
+                repeat(4) { killForDrop("hosdun_druid", "hosdun_temple_page", at = DRUIDS) }
+                pages.use(this, "hosdun_temple_page", "hosdun_temple_tome")
+                expectVarbit("hosdun_temple_pages", 4)
+                pages.allTaken(this)
+                // The repaired tome to Logosia: walked (strict plans the real route out of the dungeon to the
+                // Arceuus Library); she takes the other two as well, and rewards.
+                standAt(BY_LOGOSIA)
+                useOnNpc("hosdun_sun_tome", "arceuus_library_librarian", at = spec.npcAt("arceuus_library_librarian"))
+                expectComplete()
+                for (tome in TOMES) expectNotCarrying(tome)
+                expectCarrying("hosdun_miniquest_reward")
+            }
+        ) {
+            world = this
         }
+    }
+
+    /**
+     * Pages a tome takes, counted from the inventory: before each use the held count, after it the count again; the
+     * drop must be exactly what the tome still had room for (4 pages a tome), so a page the tome counts can't stay
+     * held. [allTaken] then wants 4 taken for every tome, which with the varbits at 4 ties the two together.
+     */
+    private class PageCount(private val world: () -> GameTestScope) {
+        private val taken = HashMap<String, Int>()
+        private var before = 0
+
+        fun use(b: PlaythroughBuilder, page: String, tome: String) {
+            b.server("count $page before the use") { p -> before = held(p, page) }
+            b.useOnHeld(page, tome, expectDialogue = true)
+            b.server("$tome takes what it has room for") { p ->
+                val room = PAGES - (taken[tome] ?: 0)
+                val gone = before - held(p, page)
+                check(gone == minOf(before, room)) { "$tome: $gone of $before x $page left the inventory, room for $room" }
+                taken[tome] = (taken[tome] ?: 0) + gone
+            }
+        }
+
+        fun allTaken(b: PlaythroughBuilder) =
+            b.server("every tome took $PAGES pages") { _ ->
+                for (tome in TOMES) check(taken[tome] == PAGES) { "$tome took ${taken[tome]} pages, not $PAGES" }
+            }
+
+        private fun held(p: org.rsmod.game.entity.Player, obj: String): Int {
+            val id = world().objTypes.values.first { it.internalName == obj }.id
+            return p.inv.objs.sumOf { if (it != null && it.id == id) it.count else 0 }
+        }
+    }
 
     @Test
     fun GameTestState.`anything but food on aimeri feeds him nothing`() =
@@ -144,6 +182,8 @@ class InSearchOfKnowledgePlaythroughTest {
 
     private companion object {
         const val SPEC = "in_search_of_knowledge"
+        /** Pages a tome holds when complete (`var:hosdun_<x>_pages<4`). */
+        const val PAGES = 4
         val TOMES = listOf("hosdun_sun_tome", "hosdun_moon_tome", "hosdun_temple_tome")
         val PAGE_VARBITS = listOf("hosdun_sun_pages", "hosdun_moon_pages", "hosdun_temple_pages")
         val RETURNED_VARBITS = listOf("hosdun_sun_tome_returned", "hosdun_moon_tome_returned", "hosdun_temple_tome_returned")
