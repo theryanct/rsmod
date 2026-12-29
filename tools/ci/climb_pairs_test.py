@@ -103,8 +103,8 @@ def cases():
             rc, txt = run([])
             out.append(("main: an open type missing from the baseline fails", rc == 1 and "lad_c" in txt))
             rc, txt = run(["lad_a", "lad_c"])
-            out.append(("main: a served type still in the baseline is reported for removal",
-                        rc == 0 and "bound now (remove it): lad_a" in txt))
+            out.append(("main: a served type still in the baseline fails, named for removal (#1098)",
+                        rc == 1 and "bound now (remove it): lad_a" in txt))
         finally:
             cp.OUT, cp.BASELINE, cp.TRANSPORTS, cp.LOC_SYM, cp.bound_names = saved
     finally:
