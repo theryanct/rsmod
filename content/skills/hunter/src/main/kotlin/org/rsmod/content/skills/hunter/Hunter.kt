@@ -147,8 +147,23 @@ constructor(
             }
         }
         onPlayerQueueWithArgs<CoordGrid>(HunterQueues.snare_check) { resolveTrap(it.args) }
-        // The check queue dies with the player, so a trap's entry would outlive it (rsmod-backlog#1706).
-        onPlayerLogout { traps.values.removeIf { it.owner === player } }
+        onPlayerLogout { leaveTraps(player) }
+    }
+
+    /**
+     * A trap doesn't stand without its owner (manager's rule, rsmod-backlog#1706; the Wiki's Hunter and trap pages
+     * say nothing about logging out): at logout each of [player]'s traps goes and its item falls for them, as a
+     * timed-out trap's does. A catch is lost, as before. The logout event comes for a logout, a kick, a dropped
+     * client and a server shutdown alike; only a crash skips it, and then nothing is left to give twice.
+     */
+    private fun leaveTraps(player: Player) {
+        pruneGone()
+        val mine = traps.entries.filter { it.value.owner === player }
+        for ((coords, trap) in mine) {
+            traps.remove(coords)
+            val loc = trap.loc()?.let { locRepo.findExact(coords, it) } ?: continue
+            if (locRepo.del(loc, Int.MAX_VALUE)) objRepo.add(trap.kind.item(), coords, SNARE_DROP_DURATION, player)
+        }
     }
 
     /** The loc a tracked trap stands as now (each one despawns after [TRAP_LIFE]). */
@@ -164,7 +179,15 @@ constructor(
      * (rsmod-backlog#1706): a caught or collapsed trap left alone, or a laid one whose checks ran out.
      */
     private fun pruneGone() {
-        traps.entries.removeIf { (coords, trap) -> trap.loc()?.let { locRepo.findExact(coords, it) } == null }
+        traps.entries.removeIf { (coords, trap) ->
+            val gone = trap.loc()?.let { locRepo.findExact(coords, it) } == null
+            // A laid trap still waiting for its check: drop its item here, as resolveTrap's timed-out path would.
+            // The entry goes with it, so that later check finds nothing and drops nothing again.
+            if (gone && trap.state == State.Laid) {
+                objRepo.add(trap.kind.item(), coords, SNARE_DROP_DURATION, trap.owner)
+            }
+            gone
+        }
     }
 
     /** Every trap loc's "Check" / "Dismantle" / "Take" op picks the trap up. */
@@ -273,7 +296,8 @@ constructor(
         }
         anim(HunterSeqs.pick_up)
         delay(1)
-        locRepo.del(loc, Int.MAX_VALUE)
+        // Someone else took it (or it timed out) during the delay: no second item (rsmod-backlog#1706).
+        if (!locRepo.del(loc, Int.MAX_VALUE)) return
         traps.remove(loc.coords)
         val creature = trap?.creature
         if (trap?.state == State.Caught && creature != null) {

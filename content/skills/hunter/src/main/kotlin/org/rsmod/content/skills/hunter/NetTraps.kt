@@ -55,8 +55,23 @@ constructor(
             onOpLoc2(creature.full()) { check(it.loc) }
         }
         onPlayerQueueWithArgs<CoordGrid>(NetTrapQueues.net_trap_check) { resolve(it.args) }
-        // The check queue dies with the player, so a trap's entry would outlive it (rsmod-backlog#1706).
-        onPlayerLogout { traps.values.removeIf { it.owner === player } }
+        onPlayerLogout { leaveTraps(player) }
+    }
+
+    /**
+     * A trap doesn't stand without its owner (manager's rule, rsmod-backlog#1706; the Wiki's Hunter and Net trap
+     * pages say nothing about logging out): at logout each of [player]'s trees springs back and the net trap falls
+     * for them, as a timed-out one's does. A catch is lost, as before. The logout event comes for a logout, a kick,
+     * a dropped client and a server shutdown alike; only a crash skips it, and then nothing is left to give twice.
+     */
+    private fun leaveTraps(player: Player) {
+        pruneGone()
+        val mine = traps.entries.filter { it.value.owner === player }
+        for ((coords, trap) in mine) {
+            traps.remove(coords)
+            springBack(trap.tree)
+            objRepo.add(NetTrapObjs.net_trap, coords, NET_DROP_DURATION, player)
+        }
     }
 
     /** The tree still stands as this trap (set, or holding its catch; both revert after [TRAP_LIFE]). */
@@ -65,7 +80,15 @@ constructor(
 
     /** Drops every player's entries whose trap has gone (timed out), so they neither count nor block (#1706). */
     private fun pruneGone() {
-        traps.values.removeIf { !it.standing() }
+        traps.values.removeIf { trap ->
+            val gone = !trap.standing()
+            // A set trap still waiting for its check: drop the net trap here, as resolve's timed-out path would. The
+            // entry goes with it, so that later check finds nothing and drops nothing again.
+            if (gone && !trap.caught) {
+                objRepo.add(NetTrapObjs.net_trap, trap.tree.coords, NET_DROP_DURATION, trap.owner)
+            }
+            gone
+        }
     }
 
     private suspend fun ProtectedAccess.setTrap(tree: BoundLocInfo, creature: Salamander) {
@@ -160,6 +183,10 @@ constructor(
         }
         anim(HunterSeqs.pick_up)
         delay(1)
+        // The set tree is gone (someone else dismantled it, or it timed out) during the delay: no second net trap
+        // (rsmod-backlog#1706).
+        val set = Salamander.entries.firstOrNull { it.set().id == loc.entity.id }?.set() ?: return
+        if (locRepo.findExact(loc.coords, set) == null) return
         traps.remove(loc.coords)
         springBack(trap?.tree ?: loc)
         invAddOrDrop(objRepo, NetTrapObjs.net_trap)

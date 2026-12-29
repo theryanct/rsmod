@@ -31,8 +31,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Hunter deadfalls (OSRS Wiki Hunter info + catch charts): "Set-trap" on a deadfall boulder with
  * logs (kept on a 75% roll) and a knife sets the deadfall; a few ticks later it rolls against the best
  * kebbit/fox the player can catch within 8 tiles: success shows the caught boulder ("Check" for xp
- * and loot), failure lets the boulder fall back. "Dismantle" a set deadfall to undo it (the logs are
- * lost, as in OSRS).
+ * and loot), failure lets the boulder fall back. "Dismantle" a set deadfall to undo it (a log that
+ * was used isn't given back).
  *
  * Wild 23, barb-tailed 33, prickly 37, sabre-toothed 51 kebbits and the pyre fox 57. Baits are not
  * needed (they only lure creatures in OSRS); the barb-tailed kebbit's Wiki "barb-tail harpoon"
@@ -57,8 +57,21 @@ constructor(
             onOpLoc1(prey.full()) { check(it.loc) }
         }
         onPlayerQueueWithArgs<CoordGrid>(DeadfallQueues.deadfall_check) { resolve(it.args) }
-        // The check queue dies with the player, so a trap's entry would outlive it (rsmod-backlog#1706).
-        onPlayerLogout { traps.values.removeIf { it.owner === player } }
+        onPlayerLogout { leaveTraps(player) }
+    }
+
+    /**
+     * A trap doesn't stand without its owner (manager's rule, rsmod-backlog#1706; the Wiki's Hunter and Deadfall
+     * pages say nothing about logging out): at logout each of [player]'s deadfalls falls back to the plain boulder.
+     * No log comes back (a used log is used, as when dismantling) and a catch is lost, as before.
+     */
+    private fun leaveTraps(player: Player) {
+        pruneGone()
+        val mine = traps.values.filter { it.owner === player }
+        for (trap in mine) {
+            traps.remove(trap.boulder.coords)
+            reset(trap.boulder)
+        }
     }
 
     /** The trap's loc still stands: set, or showing its catch (both revert after [TRAP_LIFE]). */
