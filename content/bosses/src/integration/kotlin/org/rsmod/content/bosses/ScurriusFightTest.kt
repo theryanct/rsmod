@@ -52,7 +52,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
-import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Scurrius (specs/scurrius.toml, scurrius/Scurrius.kt) with the real combat scripts and the boss engine, in his lair's
@@ -399,8 +398,6 @@ class ScurriusFightTest {
 
     private fun GameTestScope.setUp(): Npc {
         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
-        // An earlier test's player, boss and rats leave their tiles blocked in the shared zones, with nobody there.
-        checkNotNull(probeCollision).clearEntityBlocks(LAIR_SW, LAIR_NE)
         player.placeAt(SPOT)
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
@@ -473,9 +470,6 @@ class ScurriusFightTest {
     private companion object {
         /** His spawn (Wiki pin) and a player tile in the lair, east of the way in. */
         val SPAWN = CoordGrid(3299, 9867)
-        /** His lair (specs/scurrius.toml arena.area). */
-        val LAIR_SW = CoordGrid(3288, 9857)
-        val LAIR_NE = CoordGrid(3309, 9878)
         val SPOT = CoordGrid(3294, 9867)
         const val PLAYER_HP = 99
         /** His death seq's keyframe range, 0..150 client cycles of 20 ms: 3 s, 5 ticks. */
@@ -537,20 +531,5 @@ class ScurriusFightTest {
 private var probeCollision: CollisionFlagMap? = null
 private var probeNpcs: NpcList? = null
 
-/** The grid around him as he was placed (cleared), for the failure messages. */
+/** The grid around him as he was placed, for the failure messages. */
 private var lairAtStart: String = "?"
-
-/**
- * Frees every allocated tile from [sw] to [ne] (one level) of the npc and player blocks: tests share a map zone's
- * collision, so the tiles an earlier test's player, boss or summoned npcs ended on stay blocked with nobody there, and a
- * boss that walks into them never gets any further (RfdFinaleSteps.emptyArena, ShutInLandingsTest.clearGround). It sits
- * in a test class's file: a bosses test may share it, and it is no harness code (tools/ci/short_release.py rule 2).
- */
-internal fun CollisionFlagMap.clearEntityBlocks(sw: CoordGrid, ne: CoordGrid) {
-    for (x in sw.x..ne.x) {
-        for (z in sw.z..ne.z) {
-            if (!isZoneAllocated(x, z, sw.level)) continue
-            remove(x, z, sw.level, CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS)
-        }
-    }
-}
