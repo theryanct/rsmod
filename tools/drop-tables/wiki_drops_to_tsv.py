@@ -17,11 +17,14 @@ Output (tab separated, '#' starts a comment):
   shared    <gem|rdt|megarare>
   rolls     <n>                         # every main line has the Wiki's rolls=n: main table rolled n times
   always    <obj> <min> <max> <noted>
-  main      <obj> <min> <max> <noted> <num> <den> [rolls]
-  tertiary  <obj> <min> <max> <noted> <num> <den> [rolls]
+  main      <obj> <min> <max> <noted> <num> <den> [rolls] [step]
+  tertiary  <obj> <min> <max> <noted> <num> <den> [rolls] [step]
   sharedref <gem|rdt|megarare> <num> <den> [rolls]
 The optional trailing [rolls] is the line's own Wiki rolls=N when main lines disagree (or on a
 tertiary line): that line gets N independent rolls per kill, the others keep theirs.
+The optional [step] (after [rolls], which is then left empty if the line has none): the count is
+min, min + step, ..., max. From a quantity list of evenly spaced counts ("8;10;12") or a note
+"Only even-numbered quantities are dropped." on a range with even ends.
 """
 import json, re, sys
 import os
@@ -178,6 +181,25 @@ def quantity(s):
     return min(nums), max(nums), noted
 
 
+EVEN_ONLY = "Only even-numbered quantities are dropped."
+
+
+def quantity_step(s, body):
+    """The count step of a DropsLine: an evenly spaced ';' list of single counts ("8;10;12" -> 2), or the Wiki
+    note EVEN_ONLY on a range whose ends are even (2). Otherwise 1, the plain min-max roll."""
+    parts = [p.strip() for p in re.sub(r"\(.*?\)", "", s or "").split(";")]
+    if len(parts) > 2 and all(re.fullmatch(r"\d+", p) for p in parts):
+        nums = sorted(int(p) for p in parts)
+        gaps = {b - a for a, b in zip(nums, nums[1:])}
+        if len(gaps) == 1 and min(gaps) > 1:
+            return min(gaps)
+    if EVEN_ONLY in body:
+        lo, hi, _ = quantity(s)
+        if lo % 2 == 0 and hi % 2 == 0:
+            return 2
+    return 1
+
+
 BAD_OBJ_NAME = re.compile(r"fake|dummy|placeholder|_cert|noted|trail_|league|deadman|_dt_|tut")
 
 
@@ -315,9 +337,13 @@ def build_table(lines, page):
         if obj_sym.get(oid) in PET_OBJS:
             stats["pet"] += 1; log.append((page, name, "pet: rolled by the pets module (pets.tsv)", "")); continue
         lo, hi, noted = quantity(f.get("quantity"))
-        entry = (oid, lo, hi, noted)
+        step = quantity_step(f.get("quantity"), body)
+        if EVEN_ONLY in body and step == 1:
+            log.append((page, name, f"even-only note on {f.get('quantity')}: odd ends, plain range", section))
+        entry = (oid, lo, hi, noted, step)
         if r == "always":
             if line_rolls(body) > 1: log.append((page, name, f"always line rolls={line_rolls(body)}: given once", ""))
+            if step > 1: log.append((page, name, f"always line count step {step}: always lines have no step column", ""))
             always.append(entry)
         elif tert: tertiary.append((entry, r, line_rolls(body)))
         else: main.append(("main", entry, r, line_rolls(body))); main_rolls.append(line_rolls(body))
@@ -356,7 +382,11 @@ EXTRA_TERTIARY = {
 }
 
 
-def fmt_rolls(n): return f"\t{n}" if n > 1 else ""
+def fmt_rolls(n, e=None):
+    """The optional rolls column, then [e]'s count step when it is over 1 (rolls left empty if 1)."""
+    step = e[4] if e is not None and len(e) > 4 else 1
+    if step > 1: return f"\t{n if n > 1 else ''}\t{step}"
+    return f"\t{n}" if n > 1 else ""
 
 
 def write_table(w, always, main, tertiary, title, rolls=1):
@@ -368,8 +398,8 @@ def write_table(w, always, main, tertiary, title, rolls=1):
     for e in always: w.write(f"always\t{fmt_entry(e)}\t# {obj_sym[e[0]]}\n")
     for kind, payload, r, n in main:
         if kind == "sharedref": w.write(f"sharedref\t{payload}\t{r.numerator}\t{r.denominator}{fmt_rolls(n)}\n")
-        else: w.write(f"main\t{fmt_entry(payload)}\t{r.numerator}\t{r.denominator}{fmt_rolls(n)}\t# {obj_sym[payload[0]]}\n")
-    for e, r, n in tertiary: w.write(f"tertiary\t{fmt_entry(e)}\t{r.numerator}\t{r.denominator}{fmt_rolls(n)}\t# {obj_sym[e[0]]}\n")
+        else: w.write(f"main\t{fmt_entry(payload)}\t{r.numerator}\t{r.denominator}{fmt_rolls(n, payload)}\t# {obj_sym[payload[0]]}\n")
+    for e, r, n in tertiary: w.write(f"tertiary\t{fmt_entry(e)}\t{r.numerator}\t{r.denominator}{fmt_rolls(n, e)}\t# {obj_sym[e[0]]}\n")
 
 
 kept = hand_built_blocks(out_path)

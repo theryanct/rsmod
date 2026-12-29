@@ -17,6 +17,11 @@ import org.rsmod.game.type.obj.UnpackedObjType
  *   remaining chance is "nothing",
  * - **tertiary** drops, each rolled independently (`rolls=N` times).
  *
+ * A main or tertiary line may end with a count step (the column after its rolls, which may be left empty): its count
+ * is one of min, min + step, ..., max (Vorkath's shark lures, Wiki: "Only even-numbered quantities are dropped.").
+ * Without the column the step is 1 and the count rolls exactly as before. A range the step doesn't divide is refused
+ * at load.
+ *
  * Chances are stored as fractions and converted to parts per million for rolling.
  */
 @Singleton
@@ -54,6 +59,10 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
      */
     public fun rollObjRanges(tableLines: List<String>, npcType: Int): List<String>? =
         rollParsed(tableLines, npcType)?.map { "${it.obj}:${it.min}-${it.max}" }
+
+    /** Test seam: as [rollObjIds], each drop's rolled count instead of its obj id. */
+    public fun rollCounts(tableLines: List<String>, npcType: Int): List<Int>? =
+        rollParsed(tableLines, npcType)?.map { rollCount(it) }
 
     /** [tableLines]' own shared tables first, then the resource's. */
     private fun rollParsed(tableLines: List<String>, npcType: Int): List<DropEntry>? {
@@ -134,13 +143,21 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
     private fun MutableList<Pair<UnpackedObjType, Int>>.addDrop(entry: DropEntry) {
         val base = objTypes[entry.obj] ?: return
         val type = if (entry.noted) objTypes.cert(base) else base
-        val count = if (entry.max > entry.min) random.of(entry.min, entry.max) else entry.min
+        val count = rollCount(entry)
         if (count > 0) {
             add(type to count)
         }
     }
 
-    internal class DropEntry(val obj: Int, val min: Int, val max: Int, val noted: Boolean)
+    /** [entry]'s count: min to max, in steps of its [DropEntry.step] (1: any count, the same roll as before steps). */
+    private fun rollCount(entry: DropEntry): Int =
+        when {
+            entry.max <= entry.min -> entry.min
+            entry.step == 1 -> random.of(entry.min, entry.max)
+            else -> entry.min + entry.step * random.of((entry.max - entry.min) / entry.step + 1)
+        }
+
+    internal class DropEntry(val obj: Int, val min: Int, val max: Int, val noted: Boolean, val step: Int = 1)
 
     /**
      * A main-table slot: either an [entry] or a reference to a [shared] table. [rolls] is the line's
@@ -217,19 +234,19 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                             sharedKey = parts[1]
                         }
                         "rolls" -> rolls = parts[1].toInt()
-                        "always" -> always.add(entry(parts))
+                        "always" -> always.add(entry(parts, stepIndex = null))
                         "alwaysref" -> {
                             require(npcs != null) { "alwaysref outside a table: $raw" }
                             alwaysShared.add(parts[1])
                         }
                         "main" -> {
                             val chance = ppm(parts[5], parts[6])
-                            main.add(MainSlot(chance, entry(parts), null, lineRolls(parts, 7)))
+                            main.add(MainSlot(chance, entry(parts, stepIndex = 8), null, lineRolls(parts, 7)))
                         }
                         "tertiary" -> {
                             val chance = ppm(parts[5], parts[6])
                             val n = lineRolls(parts, 7) ?: 1
-                            tertiary.add(TertiarySlot(chance, entry(parts), n))
+                            tertiary.add(TertiarySlot(chance, entry(parts, stepIndex = 8), n))
                         }
                         "sharedref" -> {
                             val chance = ppm(parts[2], parts[3])
@@ -247,13 +264,15 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                 return DropData(byNpc, shared)
             }
 
-            private fun entry(parts: List<String>): DropEntry =
-                DropEntry(
-                    obj = parts[1].toInt(),
-                    min = parts[2].toInt(),
-                    max = parts[3].toInt(),
-                    noted = parts[4] == "1",
-                )
+            /** [stepIndex]: the line's optional count-step column (null: the line kind has none). */
+            private fun entry(parts: List<String>, stepIndex: Int?): DropEntry {
+                val min = parts[2].toInt()
+                val max = parts[3].toInt()
+                val step = stepIndex?.let { parts.getOrNull(it) }?.takeIf { it.isNotEmpty() }?.toInt() ?: 1
+                require(step >= 1) { "Drop line step must be at least 1: $parts" }
+                require((max - min) % step == 0) { "Drop line range $min-$max doesn't fit its step $step: $parts" }
+                return DropEntry(obj = parts[1].toInt(), min = min, max = max, noted = parts[4] == "1", step = step)
+            }
 
             /** The optional per-line rolls column at [index] (absent: null). */
             private fun lineRolls(parts: List<String>, index: Int): Int? =

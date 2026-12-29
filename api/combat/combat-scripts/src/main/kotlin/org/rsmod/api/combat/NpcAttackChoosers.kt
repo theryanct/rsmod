@@ -67,18 +67,29 @@ public sealed interface NpcAttackChoice {
  */
 public object NpcAttackChoosers {
     private val choosers = HashMap<String, (Npc, Player) -> NpcAttackChoice?>()
+    private val diagonalMelee = HashSet<String>()
 
     public fun register(npc: String, chooser: (npc: Npc, target: Player) -> NpcAttackChoice?) {
         choosers[npc] = chooser
     }
 
     /**
+     * Opt-in per npc (by internal name): [npc]'s melee also reaches a player diagonally beside its footprint (Vorkath,
+     * Wiki: "standing next to it, including diagonally across"). Every other npc keeps the default of [meleeReach].
+     */
+    public fun reachDiagonally(npc: String) {
+        diagonalMelee += npc
+    }
+
+    /**
      * Whether [target] stands in [npc]'s melee reach: a tile next to its footprint, not diagonal
-     * (npc melee). Choosers use it to decide melee; melee out of reach is not swung.
+     * (npc melee), unless the npc is opted in by [reachDiagonally]. Choosers use it to decide melee; melee out of
+     * reach is not swung.
      */
     public fun meleeReach(npc: Npc, target: Player): Boolean {
+        if (npc.coords.level != target.coords.level) return false
         val (dx, dz) = apart(npc, target)
-        return npc.coords.level == target.coords.level && dx + dz == 1
+        return dx + dz == 1 || (dx == 1 && dz == 1 && npc.type.internalName in diagonalMelee)
     }
 
     /** How many tiles [target] is from the nearest tile of [npc], diagonals as one (1 = beside him); on the same level. */

@@ -1018,6 +1018,8 @@ constructor(
         registerBetween(spec)
         registerLimitClear(spec)
         registerPhases(spec)
+        // `melee_diagonal`: beside him diagonally counts as melee reach, for his chooser and the combat script alike.
+        if (spec.npc.meleeDiagonal) for (n in spec.npc.fought) NpcAttackChoosers.reachDiagonally(n)
         for (n in spec.npc.fought) NpcAttackChoosers.register(n) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
             // [[phases]] first: entering one may move him (`at`), so his reach is measured from where he then stands.

@@ -455,6 +455,9 @@ public object BossAttackRules {
             problems += "stands_until_moved needs from_afar = every_attack: he would stand there and do nothing"
         }
         for (attack in spec.attacks.filter { it.meleeReach != null }) problems += meleeReachProblems(spec, attack)
+        if (spec.npc.meleeDiagonal && spec.attacks.any { it.meleeReach != null }) {
+            problems += "melee_diagonal can't go with a melee_reach attack: melee_reach reaches diagonally already"
+        }
         problems += prayerProblems(spec)
         problems += formProblems(spec)
         problems += lastBlowProblems(spec)
