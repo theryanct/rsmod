@@ -1490,9 +1490,10 @@ class PlaythroughRunner(
         // A persisted follower (Followers.persist) is re-created on login: already restored, no
         // redo (redoing would re-click an npc that is following, and has no Talk-to, now). Only
         // a new npc of a gone npc's type, or a follower (a persisted one may come back as its
-        // base form, DttD's Zanik), counts: a world impling that the login's first tick rolls
-        // (Implings' login timer) is not the quest's npc, and skipping the redo for it left What
-        // Lies Below without its king (backlog#1093).
+        // base form, DttD's Zanik), counts: a world impling that happens to spawn nearby is not
+        // the quest's npc, and skipping the redo for one left What Lies Below without its king
+        // (backlog#1093). Since #1203 the impling login timer runs its full time, so a login's
+        // first tick no longer rolls one; a roaming impling can still be there.
         val goneTypes = gone.mapTo(HashSet()) { it.type.id }
         val recreated =
             questTempNpcs().filter {

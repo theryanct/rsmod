@@ -25,6 +25,7 @@ import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
@@ -190,8 +191,10 @@ constructor(
     private fun orbLands(npc: Npc, target: Player) {
         val bear = bearOf(npc) ?: return
         if (npc.hitpoints <= 0 || !target.isSlotAssigned || target.coords.level != npc.coords.level) return
-        target.spotanim(BearSpots.orb_impact)
-        if (target.vars[varbits.protect_from_magic] == 1) return
+        if (target.vars[varbits.protect_from_magic] == 1) {
+            target.spotanim(BearSpots.orb_impact)
+            return
+        }
         val (dx, dz) = awayFrom(npc, target.coords)
         var moved = 0
         var at = target.coords
@@ -205,7 +208,10 @@ constructor(
         if (moved > 0) PathingEntityCommon.telejump(target, collision, at)
         val damage = KNOCKBACK_BASE_DAMAGE + KNOCKBACK_WALL_DAMAGE * (KNOCKBACK_TILES - moved)
         target.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
-        target.freeze(estimates(bear).stunTicks, source = npc)
+        // A Wiki stun ("knocked back and stunned"; Wiki "Stun (status)" lists Callisto and Artio): no moving and
+        // no attacking, held through freeze immunity, the module's one stun (rsmod-backlog#1399). Its stunned
+        // spotanim replaces orb_impact on a stun; a player who prays magic keeps the impact only.
+        BossSpecAttacks.stunPlayer(npc, target, estimates(bear).stunTicks)
         target.mes("You're knocked back and stunned!") // Authored (not Wiki).
     }
 

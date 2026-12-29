@@ -33,7 +33,7 @@ class LunarDicePlaythroughTest {
                     level = 2,
                 )
                 forceState(LunarHooks.TRIALS)
-                standAt(CENTRE_SIDE, teleport = true)
+                standAt(START, teleport = true)
                 locOp(
                     "quest_lunar_spring_dice_multi",
                     "Step-on",
@@ -86,6 +86,12 @@ class LunarDicePlaythroughTest {
         val WAKE = CoordGrid(2074, 3911, 0)
         val CENTRE_PLATFORM = CoordGrid(1751, 5080, 2)
         val CENTRE_SIDE = CoordGrid(1752, 5081, 2) // LunarHooks.Trial.Dice.centre
+        /**
+         * The trial's start: where strict's own walk to [CENTRE_SIDE] ends (1751,5080), by the platform.
+         * [CENTRE_SIDE] itself can't be walked to, so placing the player there dropped strict's PASS
+         * (rsmod-backlog#1331).
+         */
+        val START = CoordGrid(1751, 5080, 2)
         val ISLAND_SIDE = CoordGrid(1734, 5068, 2) // LunarHooks.Trial.Dice.island
         const val FLUKE = "lunar_moon_dream_dice_game_man"
         val FLUKE_AT = CoordGrid(1737, 5068, 2)
