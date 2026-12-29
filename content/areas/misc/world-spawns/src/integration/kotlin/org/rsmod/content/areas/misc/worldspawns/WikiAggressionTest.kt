@@ -111,10 +111,13 @@ class WikiAggressionTest {
     fun GameTestState.`a wolf someone else owns leaves the player alone, its owner it hunts`() =
         runInjectedGameTest(NoDeps::class, CombatTestModule, *COMBAT_SCRIPTS) { _ ->
             val wolf = aggressiveType("wolf")
-            // On the tile the level case uses (2478, 3274), not 2465, 3272 (manager, 12-28, on r65).
-            val npc = huntSetup(wolf, CoordGrid(2478, 3274), distance = 5, playerLevel = 40)
+            // 2478,3272: the level case's 2478,3274 is open only for a size-1 npc. The real map blocks 2482,3275
+            // (0x20100), so this size-2 wolf stopped at 2480,3274, one step short (r70b, probe 52484811888).
+            val start = CoordGrid(2478, 3272)
+            val npc = huntSetup(wolf, start, distance = 5, playerLevel = 40)
+            assertOpenRoute(start, wolf.size, distance = 5)
             // NpcOwners (the Warriors' Guild armour): owned by a player out of its hunt range.
-            val owner = registerPlayer(CoordGrid(2478, 3274).translate(0, 40))
+            val owner = registerPlayer(start.translate(0, 40))
             NpcOwners.claim(npc, owner, "Not yours.")
             try {
                 advance(ticks = HUNT_TICKS)
@@ -202,6 +205,20 @@ class WikiAggressionTest {
         assertEquals(mode, npc.huntMode, "${type.internalName} hunt mode")
         assertTrue(npc.huntRange >= distance, "${type.internalName} hunt range ${npc.huntRange}")
         return npc
+    }
+
+    /**
+     * Every tile a [size] npc covers walking [distance] - 1 tiles east from [start] (up to the one next to the player)
+     * has no collision flag. A map change that blocks the route then fails here, and doesn't look like an
+     * aggression fault.
+     */
+    private fun GameTestState.assertOpenRoute(start: CoordGrid, size: Int, distance: Int) {
+        for (x in start.x until start.x + distance) {
+            for (z in start.z until start.z + size) {
+                val flags = collision[x, z, start.level]
+                assertEquals(0, flags, "the walk-up route is blocked at $x,$z (flags ${Integer.toHexString(flags)})")
+            }
+        }
     }
 
     private fun GameTestScope.assertHitLands(npc: Npc) {
