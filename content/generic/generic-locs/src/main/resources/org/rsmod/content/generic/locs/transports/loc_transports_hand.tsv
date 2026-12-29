@@ -89,9 +89,8 @@
 # revision): into the ruins only. Leaving needs a Shantay pass, which is left to a script.
 41326	Go-through	3167	2816	0	3167	2819	0		3	tempoross_lobby_pass
 41326	Go-through	3196	2842	0	3193	2842	0		3	tempoross_lobby_pass
-# Fossil Island rowboats (SP boats.tsv "Fossil Island, Underwater"). The north boat offers the camp or
-# the diving spot in game; this row takes the camp.
-30915	Travel	3734	3893	0	3724	3807	0		3	fossil_rowboat_north
+# Fossil Island rowboats (SP boats.tsv "Fossil Island, Underwater"): the bank island's Travel. The camp
+# and north boats (a choice of places) and Dive are FossilRowboats.kt (rsmod-backlog#609).
 30919	Travel	3763	3899	0	3734	3893	0		3	fossil_rowboat_diving
 # Slepe -> Port Phasmatys rowboat (SP boats.tsv "Port Phasmatys, Slepe": the return leg is free).
 32602	Travel	3661	3278	0	3671	3542	0		1	slepe_boat_return

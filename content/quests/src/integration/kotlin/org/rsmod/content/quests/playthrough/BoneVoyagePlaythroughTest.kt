@@ -153,7 +153,14 @@ class BoneVoyagePlaythroughTest {
 
                 // After the quest: the Museum Camp rowboat back, the guard's Quick-Travel out.
                 standAt(ROWBOAT.translate(1, 0), teleport = true)
-                locOp("fossil_rowboat_camp", "Travel", near = ROWBOAT, radius = 2)
+                locOp(
+                    "fossil_rowboat_camp",
+                    "Travel",
+                    near = ROWBOAT,
+                    radius = 2,
+                    expectDialogue = true,
+                    options = listOf("The Digsite"),
+                )
                 expectNear(BoneVoyage.DIGSITE_QUAY, radius = 1)
                 standAt(GUARD.translate(0, -1), teleport = true)
                 npcOp("fossilquest_barge_guard_port", "Quick-Travel", at = GUARD, expectDialogue = false)
