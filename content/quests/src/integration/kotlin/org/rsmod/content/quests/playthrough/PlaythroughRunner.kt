@@ -425,17 +425,6 @@ class PlaythroughRunner(
     /** Mid-sequence relogs done (declared [PlaythroughStep.RelogHere] + automatic). */
     private var midRelogs = 0
 
-    /** This step's state, when [autoRelog] handed its relog to [autoMidRelog]; cleared after the step. */
-    private var handedOver: Int? = null
-
-    /**
-     * A state whose only relog was handed to [autoMidRelog] and put off for combat (rsmod-backlog#1394), with the
-     * npcs then alive. [settleOwedRelog] pays it once a logout is allowed; one still owed is printed (OWED-RELOG).
-     */
-    private data class OwedRelog(val state: Int, val npcs: String)
-
-    private var owedRelog: OwedRelog? = null
-
     fun run() {
         try {
             runSteps()
@@ -602,8 +591,6 @@ class PlaythroughRunner(
             }
             // Not after a dialogue walk / probe: they visit every branch, not a player's sequence.
             if (midRelogs(step)) autoMidRelog(step)
-            handedOver = null
-            settleOwedRelog()
             if (redoable(step)) {
                 recentRedoables.addLast(step)
                 if (recentRedoables.size > RECENT_REDOABLES) recentRedoables.removeFirst()
@@ -613,7 +600,6 @@ class PlaythroughRunner(
         if (strict) noteUnusedPins("at the end of the run")
         reportStageJudged()
         recordStrict()
-        owedRelog?.let { dropOwedRelog(it, "the run ended") }
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
         if (collected.isNotEmpty()) {
             throw PlaythroughFailure(
@@ -1427,7 +1413,6 @@ class PlaythroughRunner(
         // And only when the step can be redone (a kill can't: Mage Arena's next Kolodion form).
         if (MID_RELOG && quest.name !in midRelogBaseline && midRelogs(step) && redoable(step) && questTempNpcs().any { it !in midRelogged }) {
             log("step $stepIndex auto-relog", "deferred to mid-relog at state $state (quest temp npc alive)")
-            handedOver = state
             return
         }
         closeIdleModal()
@@ -1441,34 +1426,6 @@ class PlaythroughRunner(
         } catch (e: PlaythroughFailure) {
             fail("AUTO-RELOG at state $state: ${e.message?.substringAfter(": ")}")
         }
-    }
-
-    /**
-     * After every step: pay an [owedRelog] once the game allows a logout. Npcs still alive: [autoMidRelog] relogs
-     * (and redoes) after the next action step, which clears it. Npcs gone: the plain auto-relog of that state, as
-     * [autoRelog] would have done. If the quest moved on first, that state can't be relogged any more: OWED-RELOG.
-     */
-    private fun settleOwedRelog() {
-        val owed = owedRelog ?: return
-        if (state() != owed.state) return dropOwedRelog(owed, "the quest moved on to state ${state()} first")
-        if (player.currentMapClock <= player.preventLogoutUntil || timedRun != null) return
-        if (questTempNpcs().any { it !in midRelogged }) return
-        closeIdleModal()
-        if (!isIdle() || player.ui.modals.isNotEmpty()) return
-        owedRelog = null
-        log("step $stepIndex auto-relog", "state ${owed.state}, owed since combat (${owed.npcs} gone)")
-        try {
-            relog(auto = true)
-        } catch (e: PlaythroughFailure) {
-            fail("AUTO-RELOG at state ${owed.state}: ${e.message?.substringAfter(": ")}")
-        }
-    }
-
-    /** One countable line per state whose handed-over relog never ran: quest, state, npcs, why. */
-    private fun dropOwedRelog(owed: OwedRelog, why: String) {
-        owedRelog = null
-        println("OWED-RELOG\t${quest.name}\t${owed.state}\t${owed.npcs}\t$why")
-        log("owed relog", "state ${owed.state} never relogged (${owed.npcs}): $why")
     }
 
     /**
@@ -1511,14 +1468,11 @@ class PlaythroughRunner(
         // Only where a real relog could happen: in combat the game refuses a logout ("You can't log out until 10
         // seconds after the end of combat.", preventLogoutUntil). MM1's arriving Jungle Demon was relogged mid-attack,
         // the redo then walked back into his blows, and the player died (rsmod-backlog#1394). Not marked as relogged:
-        // the npcs get their relog after a later step, once the logout is allowed. A state relog handed over here
-        // is owed until then (settleOwedRelog), so it isn't lost if the npcs die first.
+        // the npcs get their relog after a later step, once the logout is allowed.
         if (player.currentMapClock <= player.preventLogoutUntil) {
             log("step $stepIndex mid-relog", "deferred: no logout in combat (${fresh.joinToString { describe(it) }})")
-            handedOver?.let { if (owedRelog == null) owedRelog = OwedRelog(it, fresh.joinToString { n -> describe(n) }) }
             return
         }
-        owedRelog = null
         midRelogged += fresh
         val why = "auto: quest temp npc ${fresh.joinToString { describe(it) }} alive"
         val prayed = prayersOn()
