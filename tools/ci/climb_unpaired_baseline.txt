@@ -143,8 +143,6 @@ luc2_mov_steps_down
 # quest instance block x 4105-4209 (luc2_*: Black Knight catacomb/mausoleum); no SP rows
 luc2_mov_steps_up
 # Monkey Madness II quest areas (Kruk maze, secret lair, shipyard, cave boss)
-mm2_cave_boss_exit
-# Monkey Madness II quest areas (Kruk maze, secret lair, shipyard, cave boss)
 mm2_maze_exit_rope
 # Monkey Madness II quest areas (Kruk maze, secret lair, shipyard, cave boss)
 mm2_secret_lair_exit
