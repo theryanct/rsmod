@@ -300,6 +300,67 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 18,
+                display = "General Graardor",
+                kcName = "general graardor",
+                npcs = listOf("godwars_bandos_avatar"),
+                // Wiki General Graardor/Strategies: "players targeted by him directly should use Protect from Melee".
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Two in three of his attacks are melee; the other is a slam that hits everyone in his chamber, 15-35 when it lands.",
+                        "He only slams when he is next to his target. In a group, those he isn't attacking pray Protect from Missiles; his target prays Protect from Melee.",
+                        "His three sergeants fight beside him: Strongstack with melee, Steelwill with magic, Grimspike with ranged.",
+                        "If everyone leaves his chamber, he heals fully.",
+                    ),
+            ),
+            BossDef(
+                index = 19,
+                display = "Commander Zilyana",
+                kcName = "commander zilyana",
+                npcs = listOf("godwars_saradomin_avatar"),
+                // Wiki Commander Zilyana/Strategies: "The player should always pray protect from magic".
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "She attacks very fast: melee up to 27, and magic 10-20 when it hits, which she uses only next to her target.",
+                        "Her three bodyguards fight beside her: Starlight with melee, Growler with magic, Bree with ranged.",
+                        "If everyone leaves her chamber, she heals fully.",
+                    ),
+            ),
+            BossDef(
+                index = 20,
+                display = "Kree'arra",
+                kcName = "kree'arra",
+                npcs = listOf("godwars_armadyl_avatar"),
+                // Wiki Kree'arra/Strategies: "keep Protect from Missiles on at all times while Kree'arra is alive".
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "While someone attacks him he throws ranged (up to 69) or magic (up to 21) at everyone in the chamber, and can knock you back a tile.",
+                        "His magic rolls against your ranged defence. Nobody attacking him? He flies up to his target and swipes, up to 25.",
+                        "Melee can't reach him or his bodyguards in the air, except a halberd or a salamander.",
+                        "His three bodyguards fight beside him: Flight Kilisa with melee, Wingman Skree with magic, Flockleader Geerin with ranged.",
+                        "If everyone leaves his chamber, he heals fully.",
+                    ),
+            ),
+            BossDef(
+                index = 21,
+                display = "K'ril Tsutsaroth",
+                kcName = "k'ril tsutsaroth",
+                npcs = listOf("godwars_zamorak_avatar"),
+                // Wiki K'ril Tsutsaroth/Strategies: "a 2/3 chance of performing a melee attack" (up to 46); his smash goes
+                // through it, which the Wiki's tank answers with Protect from Magic: ours, his main damage.
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Two in three of his attacks are melee, up to 46, and can poison; the other is magic, 10-30, used only next to his target.",
+                        "Against Protect from Melee, one melee hit in nine becomes a smash: 35-49 through the prayer, and half the prayer points left are drained.",
+                        "His three bodyguards fight beside him: Tstanon Karlak with melee, Zakl'n Gritch with ranged, Balfrug Kreeyath with magic.",
+                        "If everyone leaves his chamber, he heals fully.",
+                    ),
+            ),
+            BossDef(
                 index = 22,
                 display = "Chaos Elemental",
                 kcName = "chaos elemental",

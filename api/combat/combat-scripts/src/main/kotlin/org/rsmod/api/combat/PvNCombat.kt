@@ -9,6 +9,7 @@ import org.rsmod.api.combat.player.activateMeleeSpecial
 import org.rsmod.api.combat.player.activateRangedSpecial
 import org.rsmod.api.combat.player.activateShieldSpecial
 import org.rsmod.api.combat.player.specialAttackType
+import org.rsmod.api.combat.weapon.FlyingMelee
 import org.rsmod.api.combat.weapon.WeaponSpeeds
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.categories
@@ -54,6 +55,14 @@ constructor(
 
     private suspend fun ProtectedAccess.attackMelee(npc: Npc, attack: CombatAttack.Melee) {
         if (!canAttack(npc)) {
+            return
+        }
+
+        // A flying npc (Kree'arra, his bodyguards, the aviansies): only a halberd or a salamander reaches it.
+        // Before the attack clock and any special: the refused attack costs nothing.
+        if (FlyingMelee.refuses(npc, objTypes.getOrNull(attack.weapon))) {
+            mes(FlyingMelee.MESSAGE)
+            clearPendingAction()
             return
         }
 

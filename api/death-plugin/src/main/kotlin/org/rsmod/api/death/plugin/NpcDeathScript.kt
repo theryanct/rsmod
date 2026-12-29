@@ -13,6 +13,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 public class NpcDeathScript @Inject constructor(private val death: NpcDeath) : PluginScript() {
     override fun ScriptContext.startup() {
+        // A bad drop table fails the start-up, not a kill.
+        death.checkDropTables()
         onNpcQueue(queues.death) { death.deathWithDrops(this) }
         onEvent<NpcStateEvents.Respawn> {
             npc.respawn()

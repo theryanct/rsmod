@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -323,6 +324,9 @@ constructor(
         val inside = chamber.isInside(player.coords)
         delay(1)
         telejump(if (inside) chamber.outside else chamber.inside)
+        // In: the general's arena (specs/<boss>.toml) checks from now on whether they are still inside, and resets him
+        // and his guards once its last player is out (`on_leave`), whichever way they leave.
+        if (!inside) BossArenas.enter(player, chamber.boss)
     }
 
     private fun ProtectedAccess.peek(loc: BoundLocInfo) {
@@ -356,15 +360,17 @@ constructor(
 
     internal enum class Chamber(
         val god: String,
+        /** The general's boss spec (content/bosses/specs). */
+        val boss: String,
         val door: CoordGrid,
         val outside: CoordGrid,
         val inside: CoordGrid,
         val isInside: (CoordGrid) -> Boolean,
     ) {
-        Bandos("bandos", CoordGrid(2863, 5354, 2), CoordGrid(2862, 5354, 2), CoordGrid(2864, 5354, 2), { it.x > 2863 }),
-        Armadyl("armadyl", CoordGrid(2839, 5295, 2), CoordGrid(2839, 5294, 2), CoordGrid(2839, 5296, 2), { it.z > 5295 }),
-        Saradomin("saradomin", CoordGrid(2908, 5265, 0), CoordGrid(2909, 5265, 0), CoordGrid(2907, 5265, 0), { it.x < 2908 }),
-        Zamorak("zamorak", CoordGrid(2925, 5332, 2), CoordGrid(2925, 5333, 2), CoordGrid(2925, 5331, 2), { it.z < 5332 });
+        Bandos("bandos", "general_graardor", CoordGrid(2863, 5354, 2), CoordGrid(2862, 5354, 2), CoordGrid(2864, 5354, 2), { it.x > 2863 }),
+        Armadyl("armadyl", "kreearra", CoordGrid(2839, 5295, 2), CoordGrid(2839, 5294, 2), CoordGrid(2839, 5296, 2), { it.z > 5295 }),
+        Saradomin("saradomin", "commander_zilyana", CoordGrid(2908, 5265, 0), CoordGrid(2909, 5265, 0), CoordGrid(2907, 5265, 0), { it.x < 2908 }),
+        Zamorak("zamorak", "kril_tsutsaroth", CoordGrid(2925, 5332, 2), CoordGrid(2925, 5333, 2), CoordGrid(2925, 5331, 2), { it.z < 5332 });
 
         fun altar() =
             when (this) {

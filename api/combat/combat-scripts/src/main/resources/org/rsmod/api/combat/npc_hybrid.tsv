@@ -89,6 +89,18 @@ hybrid	slayer_kraken_boss	10
 hybrid	slayer_kraken_boss_tentacle	10
 # The Corporeal Beast: his crush beside the player, his three spells from afar (Wiki); 15 is the spec's magic range (spec corporeal_beast).
 hybrid	corp_beast	15
+# General Graardor: his crush beside the player, and his slam, which he too only uses beside his target (Wiki); 10 is the
+# spec's ranged range (spec general_graardor).
+hybrid	godwars_bandos_avatar	10
+# K'ril Tsutsaroth: his slash beside the player, and his magic, which he too only uses beside his target (Wiki); 10
+# is the spec's magic range (spec kril_tsutsaroth).
+hybrid	godwars_zamorak_avatar	10
+# Commander Zilyana: her crush beside the player, and her magic, which she too only uses beside her target (Wiki);
+# 10 is the spec's magic range (spec commander_zilyana).
+hybrid	godwars_saradomin_avatar	10
+# Kree'arra: his swipe beside the player, and his ranged and magic from anywhere in his chamber (Wiki); 10 is the
+# spec's range (spec kreearra).
+hybrid	godwars_armadyl_avatar	10
 # Araxxor: melee beside the player (diagonals too), magic or ranged out of melee range (Wiki); 10 is his spec's range (spec araxxor).
 hybrid	araxxor	10
 # The Blue Moon: she never moves; her three hits reach a player anywhere in her chamber (Wiki); 20 is her spec's range (spec blue_moon).
@@ -111,3 +123,7 @@ hybrid	galvek_earth	22
 # Robert the Strong (Dragon Slayer II): his bow, and his Strong Arrow from afar (spec robert_the_strong). 7, the ranged
 # reach npc_attacks.tsv's row gives him too: two editors setting one npc's range must agree, or the cache never packs.
 hybrid	dream_robert_combat	7
+# rsmod-backlog#1626: Skotizo's magic reach (his spec attack's range 10; the Wiki gives no tile count: 10 is ours). He
+# picks his attacks through spec_attacks, so a melee swing stays beside the player. Rangers "remain outside Skotizo's
+# melee range and maintain Protect from Magic" (Skotizo/Strategies).
+hybrid	cata_boss	10

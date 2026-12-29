@@ -123,4 +123,58 @@ class NpcDropTablesRollsTest {
     fun `an alwaysref outside a table is refused at load`() {
         assertThrows<IllegalArgumentException> { roll("shared\ttears", "alwaysref\ttears", "main\t900\t1\t1\t0\t1\t2") }
     }
+
+    // `with` (rsmod-backlog#1617): another item on the item slot right above it, given on the same roll (a Wiki page's
+    // "always dropped together", K'ril Tsutsaroth's super attack and super strength).
+
+    @Test
+    fun `a with line comes with its slot on the same roll, and only with it`() {
+        val lines = listOf("table\t1", "main\t200\t1\t1\t0\t1\t4", "with\t201\t1\t1\t0", "main\t300\t1\t1\t0\t1\t4")
+        // One roll each: on the pair (0), then on the other slot (300_000), then on nothing (600_000).
+        assertEquals(listOf(200, 201), rollSeq(lines, 0).first)
+        assertEquals(listOf(300), rollSeq(lines, 300_000).first)
+        assertEquals(emptyList<Int>(), rollSeq(lines, 600_000).first)
+    }
+
+    @Test
+    fun `a with line takes no share of the roll`() {
+        // The pair's 1/4 and the next slot's 1/4: 250_000 lands on 300 whether the with line is there or not.
+        val lines = listOf("table\t1", "main\t200\t1\t1\t0\t1\t4", "with\t201\t1\t1\t0", "main\t300\t1\t1\t0\t1\t4")
+        assertEquals(listOf(300), rollSeq(lines, 250_000).first)
+    }
+
+    @Test
+    fun `a with line with no item slot right above it is refused at load`() {
+        assertThrows<IllegalArgumentException> { roll("table\t1", "with\t201\t1\t1\t0") }
+        assertThrows<IllegalArgumentException> { roll("table\t1", "always\t100\t1\t1\t0", "with\t201\t1\t1\t0") }
+        assertThrows<IllegalArgumentException> {
+            roll("table\t1", "main\t200\t1\t1\t0\t1\t2", "tertiary\t300\t1\t1\t0\t1\t2", "with\t201\t1\t1\t0")
+        }
+        assertThrows<IllegalArgumentException> {
+            roll("table\t2", "main\t200\t1\t1\t0\t1\t2", "table\t1", "with\t201\t1\t1\t0", "main\t300\t1\t1\t0\t1\t2")
+        }
+    }
+
+    @Test
+    fun `a shared table's one slot with two with lines gives all three when the table is hit`() {
+        // Duke Sucellus's supplies: "These supplies are all dropped together."
+        val lines =
+            listOf(
+                "shared\tsupply",
+                "main\t500\t3\t4\t0\t1\t1",
+                "with\t501\t1\t1\t0",
+                "with\t502\t1\t1\t0",
+                "table\t1",
+                "sharedref\tsupply\t1\t5",
+                "main\t200\t1\t1\t0\t4\t5",
+            )
+        // The table roll lands on the supply reference (0), then its one slot (0).
+        assertEquals(listOf(500, 501, 502), rollSeq(lines, 0, 0).first)
+        assertEquals(listOf(200), rollSeq(lines, 500_000).first)
+    }
+
+    @Test
+    fun `a with line under a shared table reference is refused at load`() {
+        assertThrows<IllegalArgumentException> { roll("table\t1", "sharedref\trdt\t1\t2", "with\t201\t1\t1\t0") }
+    }
 }

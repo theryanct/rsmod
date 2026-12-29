@@ -51,6 +51,7 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -220,6 +221,40 @@ class PhantomMuspahFightTest {
             boss.defenceLvl = 60
             advance(ticks = 2)
             check(boss.defenceLvl == PhantomMuspahScript.DEFENCE_FLOOR) { "defence ${boss.defenceLvl}" }
+        }
+
+    @Test
+    fun GameTestState.`his cloud hops hold, the last one in the north-east, and he keeps his target`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = enter(deps)
+            val script = live()
+            val spawn = boss.spawnCoords
+            script.force(boss, State.Clouds)
+            val fight = checkNotNull(script.fightOf(boss))
+            var at = boss.coords
+            var ticks = 0
+            var hops = fight.cloudHopsLeft
+            while (fight.state == State.Clouds) {
+                check(ticks++ < PhantomMuspahScript.CLOUD_HOPS * PhantomMuspahScript.CLOUD_HOP_TICKS + CLOUD_SLACK) { "his clouds never ended" }
+                advance(ticks = 1)
+                if (fight.state != State.Clouds) break
+                // Between hops he stays where the last hop put him (no walk, no snap back to his spawn) and gets no
+                // action delay of an attack.
+                if (fight.cloudHopsLeft == hops) check(boss.coords == at) { "he moved between hops: $at to ${boss.coords} (spawn $spawn)" }
+                check(boss.actionDelay == Int.MAX_VALUE) { "an action delay in his clouds: ${boss.actionDelay}" }
+                hops = fight.cloudHopsLeft
+                at = boss.coords
+            }
+            val landed = boss.coords
+            at = landed
+            check(landed.x + landed.z > spawn.x + spawn.z) { "his last hop isn't north-east of the middle: $landed (middle $spawn)" }
+            repeat(HOLD_TICKS) {
+                advance(ticks = 1)
+                check(boss.coords.chebyshevDistance(at) <= 1) { "he jumped from $at to ${boss.coords} after his last hop" }
+                at = boss.coords
+                val target = (boss.interaction as? InteractionPlayer)?.target
+                check(target == player) { "no target after his last hop: ${boss.interaction} (mode ${boss.mode})" }
+            }
         }
 
     @Test
@@ -508,6 +543,9 @@ class PhantomMuspahFightTest {
     }
 
     private companion object {
+        /** Ticks past his last planned hop before the clouds count as stuck; ticks he is watched after it. */
+        const val CLOUD_SLACK = 6
+        const val HOLD_TICKS = 5
         /** specs/phantom_muspah.toml: his spawn (his 5x5's south-west tile, 2845-2849 x 4256-4260). */
         val SPAWN = CoordGrid(2845, 4256)
         /** South of him in the lair (the nearest walkable tile is taken). */

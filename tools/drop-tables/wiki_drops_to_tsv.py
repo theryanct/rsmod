@@ -22,6 +22,16 @@ Output (tab separated, '#' starts a comment):
   sharedref <gem|rdt|megarare> <num> <den> [rolls]
 The optional trailing [rolls] is the line's own Wiki rolls=N when main lines disagree (or on a
 tertiary line): that line gets N independent rolls per kill, the others keep theirs.
+  with      <obj> <min> <max> <noted>       # given with the main line right above it, on the same roll
+A with line comes only from the page's own words: a ref note saying the lines are "dropped together", or an
+italic line saying so directly under the section's own heading (the whole section is one slot). Never from
+equal rates alone. Each pair is logged.
+
+A main table whose lines add up to more than 1 is scaled down, every line alike; each one is printed as
+"OVER 1: <table> sums to X". Read the page for the cause before changing anything.
+
+This output is not what is live: many boss blocks in drop_tables.tsv are hand-built. Before calling a live
+table wrong, read its block in drop_tables.tsv, not only this tool's output.
 """
 import json, re, sys
 import os
@@ -193,11 +203,23 @@ def obj_id(name):
     return min(exact or clean or ids)
 
 
+class Section(str):
+    """A section title; together: the page says, in an italic line directly under this heading, that the
+    section's lines are dropped together (Vardorvis: ===Supplies=== then ''These supplies are all dropped
+    together.''), so they are one slot."""
+    together = False
+
+
+SECTION_TOGETHER = re.compile(r"\n[ \t]*''[^'\n]*dropped together[^'\n]*''[ \t]*(?:\n|$)", re.I)
+
+
 def parse_lines(text):
     """-> list of (dropversion, section, kind, payload) in page order."""
     events = []
     for m in re.finditer(r"^(={2,4})\s*([^=\n]+?)\s*\1\s*$", text, re.M):
-        events.append((m.start(), "heading", (len(m.group(1)), m.group(2).strip())))
+        title = Section(m.group(2).strip())
+        title.together = SECTION_TOGETHER.match(text, m.end()) is not None
+        events.append((m.start(), "heading", (len(m.group(1)), title)))
     for name in ("DropsTableHead", "DropsTableBottom", "DropsLineReward", "DropsLine", *SUBTABLE_TEMPLATES):
         for pos, body in templates(text, name):
             if name == "DropsLine" and re.match(r"\w", body): continue  # DropsLineClue/Skill/... handled elsewhere
@@ -208,6 +230,7 @@ def parse_lines(text):
         if kind == "heading":
             level, title = body
             if level <= 3: section = title
+            elif title.together: log.append(("", title, "dropped-together line under a sub-heading: not read", ""))
             continue
         if kind == "DropsTableHead":
             dv = fields(strip_nested(body)).get("dropversion", ""); continue
@@ -249,13 +272,44 @@ def explicit_rolls(body):
     return [int(m.group(1))] if m else []
 
 
+# A ref with text (<ref group="d" name="x">...</ref>, or {{Refn|...|name=x}}) and any ref's name (<ref name="x"/>,
+# {{NamedRef|x}} too): (name, text) pairs, and names.
+REF_TAG = re.compile(r'<ref[^>]*?\bname\s*=\s*"?([^"/>]+?)"?\s*>(.*?)</ref>', re.S)
+REFN = re.compile(r'\{\{Refn\|([^{}]*)\}\}')
+
+
+def ref_defs(body):
+    out = REF_TAG.findall(body)
+    for inner in REFN.findall(body):
+        parts = inner.split("|")
+        name = next((p.split("=", 1)[1] for p in parts if p.strip().startswith("name=")), None)
+        text = "|".join(p for p in parts if "=" not in p)
+        if name: out.append((name, text))
+    return out
+
+
+REF_NAME_TAG = re.compile(r'<ref[^>]*?\bname\s*=\s*"?([^"/>]+?)"?\s*/?>')
+NAMED_REF = re.compile(r'\{\{NamedRef\|([^|}]+)')
+
+
+def ref_names(body):
+    return REF_NAME_TAG.findall(body) + NAMED_REF.findall(body) + [n for n, _ in ref_defs(body)]
+TOGETHER = re.compile(r"dropped together", re.I)
+
+
 def build_table(lines, page):
     """-> always, main, tertiary. main items are (kind, payload, rate, rolls), tertiary (entry, rate, rolls):
     rolls is the line's own Wiki `rolls=` (Template:DropsLine: "How many rolls per kill does this drop
     get"). When every main line agrees, the table gets one `rolls N` line instead (LAST_ROLLS)."""
-    global LAST_ROLLS
+    global LAST_ROLLS, LAST_WITH
     always, main, tertiary = [], [], []
     main_rolls = []
+    # The page's own notes that lines are "dropped together" (K'ril: "Super attack and Super strength potions are always
+    # dropped together"): their ref names. Lines citing one are one slot: the first a main line, the others `with`
+    # lines under it (LAST_WITH: main index -> entries). Never paired on equal rates alone.
+    together = {n.strip() for _, _, _, b in lines for n, text in ref_defs(b) if TOGETHER.search(text)}
+    # ... or the line under the section's own heading says the whole section is (Section.together).
+    LAST_WITH, first_of = {}, {}
     for dv, section, kind, body in lines:
         if kind in SUBTABLE_TEMPLATES:
             clean = strip_nested(body)
@@ -320,7 +374,18 @@ def build_table(lines, page):
             if line_rolls(body) > 1: log.append((page, name, f"always line rolls={line_rolls(body)}: given once", ""))
             always.append(entry)
         elif tert: tertiary.append((entry, r, line_rolls(body)))
-        else: main.append(("main", entry, r, line_rolls(body))); main_rolls.append(line_rolls(body))
+        else:
+            ref = next((n.strip() for n in ref_names(body) if n.strip() in together), None)
+            if ref is None and getattr(section, "together", False): ref = "section " + section
+            if ref is not None and ref in first_of:
+                i = first_of[ref]
+                LAST_WITH.setdefault(i, []).append(entry)
+                stats["pairs"] += 1
+                same = "" if r == main[i][2] else f"; its own rate {r} differs from the slot's {main[i][2]}"
+                log.append((page, name, f"dropped together with {obj_sym[main[i][1][0]]} (the page's note): a with line{same}", ref))
+                continue
+            if ref is not None: first_of[ref] = len(main)
+            main.append(("main", entry, r, line_rolls(body))); main_rolls.append(line_rolls(body))
     LAST_ROLLS = main_rolls[0] if main_rolls and len(set(main_rolls)) == 1 else 1
     if len(set(main_rolls)) > 1:
         # Only some lines roll more than once: each main line keeps its own roll count.
@@ -359,16 +424,22 @@ EXTRA_TERTIARY = {
 def fmt_rolls(n): return f"\t{n}" if n > 1 else ""
 
 
-def write_table(w, always, main, tertiary, title, rolls=1):
+OVER = []  # (title, sum): every table whose main lines add up to more than 1, so every line is scaled down
+
+
+def write_table(w, always, main, tertiary, title, rolls=1, withs=None):
     if rolls > 1: w.write(f"rolls\t{rolls}\n")
     total = sum(r for k, _, r, _ in main)
     if total > 1:
         log.append((title, "", f"main table sums to {float(total):.3f}; scaled to 1", ""))
+        OVER.append((title, total))
         main = [(k, p, r / total, n) for k, p, r, n in main]
     for e in always: w.write(f"always\t{fmt_entry(e)}\t# {obj_sym[e[0]]}\n")
-    for kind, payload, r, n in main:
+    for i, (kind, payload, r, n) in enumerate(main):
         if kind == "sharedref": w.write(f"sharedref\t{payload}\t{r.numerator}\t{r.denominator}{fmt_rolls(n)}\n")
-        else: w.write(f"main\t{fmt_entry(payload)}\t{r.numerator}\t{r.denominator}{fmt_rolls(n)}\t# {obj_sym[payload[0]]}\n")
+        else:
+            w.write(f"main\t{fmt_entry(payload)}\t{r.numerator}\t{r.denominator}{fmt_rolls(n)}\t# {obj_sym[payload[0]]}\n")
+            for e in (withs or {}).get(i, []): w.write(f"with\t{fmt_entry(e)}\t# {obj_sym[e[0]]}\n")
     for e, r, n in tertiary: w.write(f"tertiary\t{fmt_entry(e)}\t{r.numerator}\t{r.denominator}{fmt_rolls(n)}\t# {obj_sym[e[0]]}\n")
 
 
@@ -383,7 +454,7 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
         lines = [l for l in parse_lines(pages[page]) if l[1].lower() == heading.lower()
                  or (key == "rdt" and l[1].lower() in ("runes and ammunition", "weapons and armour", "other", "sub-tables"))]
         a, m, t = build_table(lines, page)
-        w.write(f"\nshared\t{key}\n"); write_table(w, a, m, t, page)
+        w.write(f"\nshared\t{key}\n"); write_table(w, a, m, t, page, withs=LAST_WITH)
     drop_table_page = pages["Drop table"]
     for key, heading in DROP_TABLE_PAGE_SECTIONS.items():
         m = re.search(r"^={2,4}\s*" + re.escape(heading) + r"\s*={2,4}\s*$", drop_table_page, re.M | re.I)
@@ -391,7 +462,7 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
             log.append(("Drop table", heading, "section not found", "")); continue
         end = drop_table_page.find("{{DropsTableBottom}}", m.end())
         a, mm, t = build_table(parse_lines(drop_table_page[m.end():end]), "Drop table / " + heading)
-        w.write(f"\nshared\t{key}\n"); write_table(w, a, mm, t, "Drop table / " + heading)
+        w.write(f"\nshared\t{key}\n"); write_table(w, a, mm, t, "Drop table / " + heading, withs=LAST_WITH)
     tables = 0
     assigned = set()  # an npc id listed on two pages keeps the first (alphabetical) page's table
     for _, ids, block in kept:
@@ -435,8 +506,10 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
                 continue
             assigned |= npcs
             w.write(f"\ntable\t{','.join(map(str, sorted(npcs)))}\t# {title}" + (f" / {dv}" if dv else "") + "\n")
-            write_table(w, a, m, t, title + (f" / {dv}" if dv else ""), LAST_ROLLS); tables += 1; stats["npcs"] += len(npcs)
+            write_table(w, a, m, t, title + (f" / {dv}" if dv else ""), LAST_ROLLS, LAST_WITH); tables += 1; stats["npcs"] += len(npcs)
 with open(log_path, "w", encoding="utf-8", newline="\n") as f:
     f.write("page\titem\treason\tdetail\n")
     for row in sorted(set(log)): f.write("\t".join(str(x).replace("\t", " ") for x in row) + "\n")
 print("tables", tables, dict(stats))
+for title, total in OVER:
+    print(f"OVER 1: {title} sums to {float(total):.3f}; every main line scaled down by {float(total):.3f}")

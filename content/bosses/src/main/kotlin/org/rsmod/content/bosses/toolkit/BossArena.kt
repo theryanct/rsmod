@@ -701,8 +701,13 @@ constructor(
         spawned[spec.key] = npc
     }
 
+    /** [reset] for a made-up [spec] the game didn't load: the reset an emptied arena makes. Tests only. */
+    public fun resetArena(spec: BossSpec) {
+        reset(spec)
+    }
+
     /**
-     * `world` bosses: heals every live form inside the arena and puts it back on its spawn.
+     * `world` bosses: heals every live form inside the arena and puts it back on its spawn, and its `guards` on theirs.
      * `on_entry` bosses: despawns the one that is out.
      */
     internal fun reset(spec: BossSpec, force: Boolean = false) {
@@ -735,6 +740,15 @@ constructor(
             npc.hitpoints = npc.baseHitpointsLvl
             npc.resetMode()
             spec.arena.spawn?.let { npc.telejump(collision, it.grid()) }
+        }
+        // `guards`: each one still up is healed and back on its own spawn tile with him (the Wiki's God Wars generals:
+        // "If all players leave, his health and stats will be reset"); a dead one comes back by its own respawn.
+        if (spec.arena.guards.isNotEmpty()) {
+            for (guard in bossNpcs(spec, spec.arena.guards.toSet())) {
+                guard.hitpoints = guard.baseHitpointsLvl
+                guard.resetMode()
+                guard.telejump(collision, guard.spawnCoords)
+            }
         }
         BossArenas.resetHooks[spec.key]?.forEach { it() }
     }

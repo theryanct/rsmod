@@ -54,6 +54,7 @@ EXCLUDE_TITLES |= {
     "General Graardor", "Sergeant Grimspike", "Sergeant Steelwill", "Sergeant Strongstack",
     "K'ril Tsutsaroth", "Balfrug Kreeyath", "Tstanon Karlak", "Zakl'n Gritch",
     "Kree'arra", "Flight Kilisa", "Flockleader Geerin", "Wingman Skree",
+    "Commander Zilyana", "Starlight", "Growler", "Bree",
     "Blood Moon", "Blue Moon", "Eclipse Moon", "Strangled Bear", "Strangled Boar", "Strangled Lynx",
     "Chronozon", "Headless Beast", "Arrg", "Dad", "Khazard warlord", "Ice Queen", "Kolodion",
     "Salarin the twisted", "Gladiator (Fortis Colosseum)", "Void Knight (Pest Control)",
