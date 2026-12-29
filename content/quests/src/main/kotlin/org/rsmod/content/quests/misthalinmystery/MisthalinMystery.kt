@@ -2,6 +2,7 @@ package org.rsmod.content.quests.misthalinmystery
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -16,6 +17,9 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestDialogueHooks
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -171,10 +175,21 @@ constructor(
      * [spot], the camera frames them for the transcript dialogue, then the Killer slips away.
      * Returns `false` if the scene was cut short (the quest then replays it).
      */
+    /**
+     * Lacey's "Interrupt with answer?": each answer ends in `below` (#1643), the scene's one ending, as
+     * the Wiki's "Say nothing" branch closes it (Lacey stabbed, then "That monster! I have to stop them!").
+     * Lord Drakan's own lines already have her stabbed; the counts join just before "Gargle...urgh...".
+     */
+    private fun laceyAnswers(): Map<String, () -> List<Node>> {
+        val end = { dialogue.branch("Run in with Lacey", "Say nothing").takeLast(3) } // Gargle, That monster, end
+        return mapOf("Count Draynor" to end, "Count Check" to end, "Lord Drakan" to { end().drop(1) })
+    }
+
     private suspend fun ProtectedAccess.murderScene(
         victim: NpcType?,
         spot: CoordGrid,
         section: String,
+        jumps: Map<String, () -> List<Node>> = emptyMap(),
     ): Boolean =
         cutscenes.play(this, template = null, returnTo = player.coords) {
             victim?.let { spawn(it, spot) }
@@ -184,7 +199,7 @@ constructor(
             camLookAt(spot, height = 150)
             fadeIn()
             delay(2)
-            conversation { runQuestSection(null, dialogue, section, speakers = speakers) }
+            conversation { runQuestSection(null, dialogue, section, LoopJumpHooks(SimpleQuestHooks(), jumps), speakers = speakers) }
             killer.walkTo(spot.translate(5, 0))
             delay(3)
             fadeOut()
@@ -394,7 +409,7 @@ constructor(
     private suspend fun ProtectedAccess.climbWall(wall: BoundLocInfo) {
         passThroughWall(wall)
         if (state == WALL_BLOWN && isFarSideOf(wall, player.coords)) {
-            if (murderScene(MistNpcs.lacey, LACEY_SPOT, "Run in with Lacey")) setState(LACEY_DEAD)
+            if (murderScene(MistNpcs.lacey, LACEY_SPOT, "Run in with Lacey", laceyAnswers())) setState(LACEY_DEAD)
         }
     }
 
@@ -746,4 +761,42 @@ internal object MistVarBits : VarBitReferences() {
             find("mistmyst_candle4"),
         )
     val candles_lit = find("mistmyst_candles")
+}
+
+/**
+ * rsmod-backlog#1643: an option whose own lines end in `above`/`below` means "go on as the branch in
+ * [jumps]"; the runner would only show the menu again. This runs that branch instead (on these
+ * hooks), then ends the chat, so the option lands where the working path lands.
+ */
+private class LoopJumpHooks(
+    private val base: QuestDialogueHooks,
+    private val jumps: Map<String, () -> List<Node>>,
+) : QuestDialogueHooks by base {
+    private var picked: String? = null
+    private var jumped = false
+
+    override suspend fun Dialogue.onOption(label: String) {
+        picked = label
+        with(base) { onOption(label) }
+    }
+
+    override suspend fun Dialogue.onAction(tag: String) {
+        val flow = tag.equals("above", ignoreCase = true) || tag.equals("below", ignoreCase = true)
+        val jump = if (flow) picked?.let { jumps[it] } else null
+        if (jump == null) {
+            with(base) { onAction(tag) }
+            return
+        }
+        picked = null
+        QuestDialogueRunner(this@LoopJumpHooks).run(this, jump())
+        jumped = true
+    }
+
+    override fun takesOver(tag: String): Boolean {
+        if (jumped) {
+            jumped = false
+            return true
+        }
+        return base.takesOver(tag)
+    }
 }
