@@ -278,6 +278,7 @@ class WhispererRouteTest {
                 special?.let { println("WHISP-SPECIAL $now: ${it.kind} begins, her hp ${boss.hitpoints}, player at ${player.coords}") }
             }
             if (special != null) return special(fight, special)
+            if (holdFar()) return true
             if (now < bindUntil) return keepAway(BIND_KEEP)
             if (dodge(fight)) return true
             return keepAway(MELEE_KEEP)
@@ -345,6 +346,7 @@ class WhispererRouteTest {
             val behind = (0..1).flatMap { dx -> (0..1).map { dz -> CoordGrid(pillar.tile.x + dx, pillar.tile.z + pillar.real.size + dz, pillar.tile.level) } }
             if (player.coords in behind) return true
             val to = behind.filter(::open).minByOrNull { it.chebyshevDistance(player.coords) } ?: return true
+            println("WHISP-SCREECH $now: shelter ${done + 1} (${pillar.hp}) at ${pillar.tile}, player at ${player.coords}, ${to.chebyshevDistance(player.coords)} tiles to $to; next screech at ${run.nextScreechAt}")
             with(scope) { player.moveGameClick(to) }
             return true
         }
@@ -367,6 +369,11 @@ class WhispererRouteTest {
                     .firstOrNull { it.isNotEmpty() }
                     ?.minBy { it.shadow.coords.chebyshevDistance(player.coords) } ?: return true
             val on = (player.interaction as? org.rsmod.game.interact.InteractionNpc)?.target
+            println(
+                "WHISP-SOUL $now: ${target.phrase} at ${target.shadow.coords} hp ${target.shadow.hitpoints}; " +
+                    "attacking ${if (on === target.shadow) "it" else on?.type?.internalName ?: "nothing"}; player at ${player.coords}; " +
+                    "dead ${run.souls.count { it.dead }} of ${run.souls.size}"
+            )
             if (on !== target.shadow) with(scope) { clickAttack(target.shadow) }
             return true
         }
@@ -400,7 +407,29 @@ class WhispererRouteTest {
             if (fromHer(player.coords) >= BIND_FAR) return
             val to = floor().filter { fromHer(it) >= BIND_FAR }.minByOrNull { it.chebyshevDistance(player.coords) } ?: return
             println("WHISP-FAR $now: from ${player.coords} to $to (she is at ${boss.coords})")
+            farTo = to
             with(scope) { player.moveGameClick(to) }
+        }
+
+        /** Where [far] sends the player: held (no Attack click) until they stand there or her bind is over. */
+        private var farTo: CoordGrid? = null
+
+        /**
+         * True while the far walk is on: its tile is clicked again whenever the player stands still short of it, so the
+         * fight's own Attack click doesn't take it over (52489789956: the player stood 10 ticks and took her melee).
+         */
+        private fun holdFar(): Boolean {
+            val to = farTo ?: return false
+            if (player.coords == to || now >= bindUntil) {
+                println("WHISP-FAR-END $now: at ${player.coords} (${if (player.coords == to) "reached" else "bind over"}), ${fromHer(player.coords)} from her")
+                farTo = null
+                return false
+            }
+            if (stepped++ % LOG_EVERY == 0) {
+                println("WHISP-FAR-WALK $now: at ${player.coords}, frozen ${player.isFrozen()}, she is at ${boss.coords}")
+            }
+            if (!player.isFrozen()) with(scope) { player.moveGameClick(to) }
+            return true
         }
 
         /** Within [keep] tiles of her: a step to the open tile furthest from her within 3 tiles; true if it moved. */
@@ -570,14 +599,17 @@ class WhispererRouteTest {
         const val ROPE_UP = "dt2_lassar_exit"
         val LOBBY = CoordGrid(2656, 6390, 0)
         /**
-         * The plain route's tiles on each side of z 6400 (LassarUndercityRouteTest, 52486736277), from the rope down to
-         * the lobby: no strict leg crosses that line (rsmod-backlog#1704). 2644,6400 is on the straight run 2643-2645
-         * (the corner 2643,6400 had "no tile reaches" in 52488131988).
+         * The plain route's tiles (LassarUndercityRouteTest, 52486736277), from the rope down to the lobby, each leg on one
+         * side of z 6400 or one tile across it (rsmod-backlog#1704: from z < 6400 the strict walk's heuristic pulls south,
+         * so a longer leg up across the line fills the undercity and stops, 52489789956; down across it walks). The
+         * crossings are the plain route's own diagonals and straights: 2630,6399-2629,6400, 2642,6399-2643,6400 and
+         * 2654,6399-2654,6400.
          */
         val WAY_DOWN =
             listOf(
-                CoordGrid(2629, 6400, 0), CoordGrid(2630, 6398, 0), CoordGrid(2641, 6398, 0), CoordGrid(2644, 6400, 0),
-                CoordGrid(2654, 6404, 0), CoordGrid(2654, 6394, 0),
+                CoordGrid(2629, 6400, 0), CoordGrid(2630, 6399, 0), CoordGrid(2630, 6398, 0), CoordGrid(2641, 6398, 0),
+                CoordGrid(2642, 6399, 0), CoordGrid(2643, 6400, 0), CoordGrid(2654, 6404, 0), CoordGrid(2654, 6400, 0),
+                CoordGrid(2654, 6399, 0), CoordGrid(2654, 6394, 0),
             )
         /** specs/whisperer.toml [arena]: the figure's tile, her floor (x 2643-2669, z 6353-6383); a start tile north. */
         val FIGURE_AT = CoordGrid(2656, 6369, 0)
