@@ -11,6 +11,7 @@ import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.hitpoints
