@@ -860,6 +860,14 @@ constructor(
     /* Zooknock */
 
     private suspend fun ProtectedAccess.talkZooknock(npc: Npc) {
+        // A hand-in left pending: an auto-save in the middle of the chat followed by a hard stop keeps
+        // all three parts given with nothing back. Wiki: "Talk to Zooknock to get an Enchanted bar and
+        // your M'amulet mould back" (rsmod-backlog#1255).
+        if (flag(MOULD_GIVEN) && flag(DENTURES_GIVEN) && flag(GOLD_GIVEN)) {
+            amuletDone()
+            mes("Zooknock hands you back the gold bar and the monkey amulet mould.")
+            return
+        }
         when {
             state < ATOLL -> talk(npc, "Talking to Zooknock again while having not yet talked to Garkor")
             state >= COMPLETE || flag(DEMON_DEAD) -> talk(npc, "Talking to Zooknock (2)")
