@@ -25,11 +25,13 @@ import org.rsmod.routefinder.flag.CollisionFlag
 @Execution(ExecutionMode.SAME_THREAD)
 class LassarUndercityRouteTest {
     @Test
-    fun GameTestState.`the sinkhole rope goes down and the undercity rope comes back up`() =
+    fun GameTestState.`the sinkhole rope goes down and the undercity rope comes back up`() {
+        val map = collision
         runGameTest(TransportFallback::class) {
-            use("dt2_lassar_entry_rock_rope", "Climb-rope", ROCK, ROCK_SHAPE, ROCK_STAND, UNDER)
-            use("dt2_lassar_exit", "Climb-up", ROPE, ROPE_SHAPE, UNDER, ROCK_STAND)
+            use(map, "dt2_lassar_entry_rock_rope", "Climb-rope", ROCK, ROCK_SHAPE, ROCK_STAND, UNDER)
+            use(map, "dt2_lassar_exit", "Climb-up", ROPE, ROPE_SHAPE, UNDER, ROCK_STAND)
         }
+    }
 
     @Test
     fun GameTestState.`the real map places the rock and the rope as the rows assume`() =
@@ -46,6 +48,17 @@ class LassarUndercityRouteTest {
             for (c in listOf(ROCK_STAND, UNDER, LOBBY, FLOOR, twin(LOBBY), twin(FLOOR))) {
                 if (!walkable(real, c)) bad += "$c is not walkable"
             }
+            // The rock on the real map: its tiles' flags and whether its south tile reaches it.
+            for (dz in -1..1) for (dx in -1..1) {
+                val c = ROCK.translate(dx, dz)
+                println("LASSAR-REAL flags ${c.x},${c.z} = ${real[c.x, c.z, c.level]}")
+            }
+            val reach =
+                RouteFinding(real).findRoute(
+                    level = 0, srcX = ROCK_STAND.x, srcZ = ROCK_STAND.z, destX = ROCK.x, destZ = ROCK.z,
+                    locShape = ROCK_SHAPE.first.id, locAngle = ROCK_SHAPE.second.id, moveNear = false,
+                )
+            println("LASSAR-REAL rock from $ROCK_STAND: success=${reach.success} alt=${reach.alternative} ${reach.waypoints}")
             check(bad.isEmpty()) { bad.joinToString("\n") }
         }
 
@@ -70,6 +83,7 @@ class LassarUndercityRouteTest {
         }
 
     private fun GameTestScope.use(
+        map: CollisionFlagMap,
         name: String,
         op: String,
         at: CoordGrid,
@@ -84,6 +98,17 @@ class LassarUndercityRouteTest {
         val loc = placeMapLoc(at, type, shape.first, shape.second)
         allocZoneCollision(stand)
         player.teleport(stand)
+        // CI 52444320564: CANT-REACH from the rock's south tile. Print what the route sees.
+        for (dz in -1..1) {
+            val c = at.translate(0, dz)
+            println("LASSAR-REACH $name flags ${c.x},${c.z} = ${map[c.x, c.z, c.level]}")
+        }
+        val route =
+            RouteFinding(map).findRoute(
+                level = stand.level, srcX = stand.x, srcZ = stand.z, destX = at.x, destZ = at.z,
+                locShape = shape.first.id, locAngle = shape.second.id, moveNear = false,
+            )
+        println("LASSAR-REACH $name route from $stand: success=${route.success} alt=${route.alternative} ${route.waypoints}")
         when (slot) {
             1 -> player.opLoc1(loc)
             2 -> player.opLoc2(loc)

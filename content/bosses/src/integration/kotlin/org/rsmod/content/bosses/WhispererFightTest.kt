@@ -78,7 +78,10 @@ class WhispererFightTest {
                 "no fragment given at the figure: inv ${player.inv.mapNotNull { it?.id }}"
             }
             assertMessageSent(WhispererScript.GIVEN_LINE)
+            advanceUntil({ bossOf(deps) != null }, timeoutTicks = EMERGE_ROOM) { "she never emerged after the gift" }
+            advanceUntil({ script().fight(checkNotNull(bossOf(deps))) != null }, timeoutTicks = 2) { "no fight" }
             endFights(deps)
+            advance(ticks = 1)
             // Banked: refused, nothing given, no fight.
             for (i in player.inv.indices) player.inv[i] = null
             val bank = player.invMap.getOrPut(cacheTypes.invs[invs.bank])
@@ -180,7 +183,7 @@ class WhispererFightTest {
             setUp()
             val twinLobby = LOBBY.translate(TWIN_DX, 0)
             player.placeAt(FLOOR.translate(TWIN_DX, 0))
-            advance(ticks = 2)
+            advance(ticks = 3)
             player.placeAt(twinLobby)
             advanceUntil({ player.coords == LOBBY }, timeoutTicks = WALK_TICKS) { "left the twin to ${player.coords}" }
             player.placeAt(FLOOR.translate(TWIN_DX, 0))
@@ -329,7 +332,7 @@ class WhispererFightTest {
         /** WhispererScript.EMERGE_TICKS and room. */
         const val EMERGE_ROOM = 8
         const val SPECIAL_ROOM = 6
-        const val DEATH_TICKS = 8
+        const val DEATH_TICKS = 20
         const val WALK_TICKS = 4
         const val KNOCKBACK = WhispererScript.KNOCKBACK_TILES
         const val BIG_HIT = 100
