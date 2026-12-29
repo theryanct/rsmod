@@ -103,9 +103,20 @@ def reach(text, classes, strict=False):
                for c in classes)
 
 
+STRICT_PACKAGE = "org.rsmod.content.quests.playthrough"
+
+
 def scope_problems(tasks_text, tests, classes, strict=False):
     bad = [f"{t!r} is not <:module:path>:integration or :test" for t in tasks_text.split()
            if not re.fullmatch(r"(:[\w-]+)+:(integration|test)", t)]
+    if strict:
+        # StrictQuestReportTest.playthroughTestClasses scans this package only, not playthrough/spec/ (#1462):
+        # a filter naming only a spec/ class runs every shard green and then the gate finds no rows.
+        sub = [c for c in classes if c.rpartition(".")[0].startswith(STRICT_PACKAGE + ".")]
+        classes = [c for c in classes if c not in sub]
+        if tests and reach(tests, classes, strict) == 0 and reach(tests, sub, strict) > 0:
+            bad.append(f"the filter {tests!r} names only playthrough classes the strict run never plays: {STRICT_PACKAGE}'s"
+                       f" subpackages, such as spec/, are not scanned")
     n = reach(tests, classes, strict) if tests else 0
     if n * 3 > len(classes):
         bad.append(f"the filter reaches {n} of {len(classes)} quest classes. Name fewer, or leave it empty: then base runs first")

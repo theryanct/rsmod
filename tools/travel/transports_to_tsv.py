@@ -138,6 +138,12 @@ EXCLUDED_SECTIONS = ("tutorial island", "castle wars", "soul wars", "pest contro
                      "wintertodt", "guardians of the rift")
 
 
+# "option target objectID", for both the ungated and the gated rows (#1172). A two-word climb option ("Climb up
+# Crystal Staircase 36387") would otherwise split as option "Climb" + target "up Crystal Staircase", which matches
+# no op label in game.
+OPTION_TARGET_ID = re.compile(r"^((?:Climb|Walk|Go) (?:up|down)|\S+) (.*) (\d+)$")
+
+
 def coords(text):
     parts = text.split()
     if len(parts) != 3 or not all(p.lstrip("-").isdigit() for p in parts):
@@ -189,9 +195,7 @@ def write_ungated(src, out):
             continue
         p = line.split("\t") + [""] * 11
         origin, dest = coords(p[0]), coords(p[1])
-        # A two-word climb option ("Climb up Crystal Staircase 36387") would split as option
-        # "Climb" + target "up Crystal Staircase", which matches no op label in game.
-        m = re.match(r"^((?:Climb|Walk|Go) (?:up|down)|\S+) (.*) (\d+)$", p[2].strip())
+        m = OPTION_TARGET_ID.match(p[2].strip())
         if not origin or not dest or not m:
             continue
         option, target, loc_id = m.group(1), m.group(2), m.group(3)
@@ -368,7 +372,7 @@ def write_gated(src_dir, out):
             if not any(gated.values()):
                 continue
             origin, dest = coords(r.get("Origin", "")), coords(r.get("Destination", ""))
-            m = re.match(r"^(\S+) (.*) (\d+)$", r.get("menuOption menuTarget objectID", "").strip())
+            m = OPTION_TARGET_ID.match(r.get("menuOption menuTarget objectID", "").strip())
             if not origin or not dest or not m:
                 continue
             option, target, loc_id = m.group(1), m.group(2), int(m.group(3))

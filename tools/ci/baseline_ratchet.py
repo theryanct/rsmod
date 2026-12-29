@@ -52,7 +52,8 @@ EXEMPT = {"tools/ci/dod_done_baseline.txt", "tools/ci/dod_journal_baseline.txt"}
 # and fails with it (same Baseline-Grow trailer). strict_gate_baseline.tsv is a per-quest progress
 # floor: a risen floor rewrites its line, which the row rule here would read as growth.
 DELEGATE = {"tools/ci/strict_gate_baseline.tsv": "tools/ci/strict_gate.py"}
-TRAILER = re.compile(r"^Baseline-Grow:\s*(\S+?):\s*(.{10,})$", re.M)
+# [ \t], not \s (#310): the path and its reason must be on the trailer's own line, as Note-Restamp's are.
+TRAILER = re.compile(r"^Baseline-Grow:[ \t]*(\S+?):[ \t]*(.{10,})$", re.M)
 RESTAMP_FILE = "tools/quest-check/stage_invisible_baseline.tsv"
 RESTAMP_TRAILER = re.compile(r"^Note-Restamp:[ \t]*([^\t\n]+?):[ \t]+(\S.{9,})$", re.M)
 
@@ -145,8 +146,14 @@ def main() -> int:
                 if f not in excused:
                     bad.append(f"{f}: raised {o} -> {n}")
             continue
-        old_set = set(rows(old))
-        added = [r for r in rows(now) if r not in old_set]
+        # A multiset (#310): a byte-identical copy of a row already there ([A] -> [A, A]) is growth too.
+        left = collections.Counter(rows(old))
+        added = []
+        for r in rows(now):
+            if left[r] > 0:
+                left[r] -= 1
+            else:
+                added.append(r)
         if f == RESTAMP_FILE and added:
             restamped, added = split_restamps(rows(old), rows(now), added)
             restamped_total += len(restamped)
