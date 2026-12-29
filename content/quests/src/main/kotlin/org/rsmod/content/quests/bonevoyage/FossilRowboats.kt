@@ -32,6 +32,7 @@ internal object FossilRowboats {
         onOpLoc1(FossilBoatLocs.camp) {
             arriveDelay()
             startDialogue {
+                // Authored options (not Wiki): the places are "Rowboat (Fossil Island)"'s list, the words ours.
                 val dest =
                     choice3(
                         "The Digsite",
@@ -48,6 +49,7 @@ internal object FossilRowboats {
         onOpLoc1(FossilBoatLocs.north) {
             arriveDelay()
             startDialogue {
+                // Authored options (not Wiki): as the camp boat's.
                 telejump(choice2("The Museum Camp", CAMP, "Out to sea", BANK_ISLAND, title = ROW_TITLE))
             }
         }
@@ -62,7 +64,7 @@ internal object FossilRowboats {
     }
 
     /** Authored (not Wiki): the menu's title; the places are the Wiki's. */
-    const val ROW_TITLE = "Where would you like to row to?"
+    const val ROW_TITLE = "Where would you like to row to?" // Authored (not Wiki).
 
     /** Shortest Path boats.tsv: the camp boat's end. */
     val CAMP: CoordGrid = CoordGrid(3724, 3807, 0)
