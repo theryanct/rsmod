@@ -187,6 +187,9 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/climb_pairs.py" = ["tools/ci/climb_pairs_test.py"]
 "tools/ci/arrival_floors.py" = ["tools/ci/arrival_floors_test.py"]
 "tools/ci/boot-test.sh" = ["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
+# 12-29 (#458): the shop and cooking generators, run in Batch boot's Metrics fixtures step.
+"tools/shops/wiki_shops_to_tsv.py" = ["tools/shops/test_store_versions.py"]
+"tools/skills/cooking_to_tsv.py" = ["tools/skills/test_cooking_manual_rows.py"]
 
 # fixture -> the line it prints in the Batch boot log (the row checks it on the head's run).
 [fixtures]
@@ -234,6 +237,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/climb_pairs_test.py" = "CLIMB-PAIRS-FIXTURES cases="
 "tools/ci/arrival_floors_test.py" = "ARRIVAL-FLOORS-FIXTURES cases="
 "content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt" = "C1 FIXTURE OK: "
+"tools/shops/test_store_versions.py" = "store versions: ok"
+"tools/skills/test_cooking_manual_rows.py" = "cooking manual rows: ok"
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).
 [feature.quest-spawns]
