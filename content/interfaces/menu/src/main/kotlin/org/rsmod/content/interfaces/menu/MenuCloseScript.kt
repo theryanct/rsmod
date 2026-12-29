@@ -41,7 +41,11 @@ class MenuCloseScript : PluginScript() {
  * Every interface (other than `menu`) whose cs2 calls `chatdefault_stopinput` (osrs-dumps rev 243:
  * menu_new, poh_furniture_creation_finalise, poh_jewellery_box_init, pendant_of_ates_init,
  * number_pad_init, sailing_boat_selection_init, bugreport_init, tutorial_displayname_init,
- * canoe_map_init, chartering_menu_init, fossil_mushtree_init).
+ * canoe_map_init, chartering_menu_init, fossil_mushtree_init), plus telenexus_teleport: its init
+ * (telenexus_teleport_init) calls it through the proc nexus_populate_teleports, so a search of the
+ * init scripts missed it. Without the restore the chatbox root keeps no key listener
+ * (chatdefault_setonkey(0)), and RuneLite's Key Remapping stops moving the camera with WASD
+ * (rsmod-backlog#1088).
  */
 object StopInputInterfaces : InterfaceReferences() {
     val all =
@@ -59,5 +63,6 @@ object StopInputInterfaces : InterfaceReferences() {
             find("canoe_map_lum"),
             find("chartering_menu_side"),
             find("fossil_mushtrees"),
+            find("telenexus_teleport"),
         )
 }
