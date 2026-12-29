@@ -46,9 +46,9 @@ class InSearchOfKnowledgePlaythroughTest {
             repeat(4) { killForDrop("hosdun_druid", "hosdun_temple_page", at = DRUIDS) }
             useOnHeld("hosdun_temple_page", "hosdun_temple_tome", expectDialogue = true)
             expectVarbit("hosdun_temple_pages", 4)
-            expectNotCarrying("hosdun_sun_page")
-            expectNotCarrying("hosdun_moon_page")
-            expectNotCarrying("hosdun_temple_page")
+            // No not-carrying checks on the pages: the druids drop all three kinds (1/20 each), so a real-drop run can
+            // pick up a spare one while farming another, and a full tome takes no more (rsmod-backlog#1693). The varbit
+            // counts above are the proof.
             // The repaired tome to Logosia: walked (strict plans the real route out of the dungeon to the
             // Arceuus Library); she takes the other two as well, and rewards.
             standAt(BY_LOGOSIA)
