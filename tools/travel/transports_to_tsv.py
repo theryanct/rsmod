@@ -108,6 +108,21 @@ STALE_OPS = {
     # Island_of_Stone.wiki: "After completion of The Fremennik Exiles, Jormungand's Prison can be accessed".
     # SP's row has no quest clause, and the quest isn't built here (rsmod-backlog#1115).
     (37433, "enter"): "Island of Stone cave: Jormungand's Prison only after The Fremennik Exiles",
+    # Underground Pass's oldbridge_guiderope: the quest's own onApLoc1 handles Fire-at, and a row here shadows it
+    # ("I can't reach that!", the quest never advanced). Taken out by hand in #114 (tools/quest-check/
+    # transport_ap_shadow.py guards it); kept out here so a rerun doesn't bring it back (rsmod-backlog#1509).
+    (3340, "fire-at"): "Underground Pass guide rope: the quest's Fire-at ap, not a transport",
+}
+
+# Single ungated rows left out, by (loc id, SP option, origin x, z) -> why: STALE_OPS would also drop the loc's good
+# rows. rsmod-backlog#1286: these land on open air, and our map has no such object within TransportFallback's 6 tiles
+# of the start, so nothing could be clicked (tools/ci/arrival_floors.py found the landings).
+STALE_TILES = {
+    **{(27201, "climb", x, z): "Shayzien stairs: no such stairs on our map"
+       for x, z in (("1561", "3596"), ("1562", "3596"), ("1579", "3590"), ("1580", "3590"))},
+    **{(20284, "climb-up", x, z): "Sophanem tunnels ladder: no such ladder on our map"
+       for x, z in (("3323", "9240"), ("3317", "9251"), ("3317", "9223"), ("3267", "9222"), ("3272", "9274"))},
+    (20286, "climb-up", "3257", "9226"): "Sophanem tunnels ladder: no such ladder on our map",
 }
 
 # Directions SP quest-gates that the game leaves free, by (loc id, SP option, origin x, z) -> why.
@@ -199,7 +214,7 @@ def write_ungated(src, out):
         if not origin or not dest or not m:
             continue
         option, target, loc_id = m.group(1), m.group(2), m.group(3)
-        if (int(loc_id), option.lower()) in STALE_OPS:
+        if (int(loc_id), option.lower()) in STALE_OPS or (int(loc_id), option.lower(), *origin[:2]) in STALE_TILES:
             skipped += 1
             continue
         if any(p[i].strip() for i in (4, 5, 6, 7)):  # items, quests, varbits, varps
