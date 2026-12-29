@@ -99,13 +99,20 @@ def read_report(root):
 
 
 def parse_baseline(text):
-    base = {}
-    for l in text.splitlines():
-        if not l.strip() or l.startswith("#"):
+    """Rows by quest. A comment line (not the header) belongs to the row below it, kept in its "notes"
+    so --raise writes it back above that row (#1276)."""
+    base, notes = {}, []
+    for i, l in enumerate(text.splitlines()):
+        if not l.strip():
+            continue
+        if l.startswith("#"):
+            if i > 0:
+                notes.append(l)
             continue
         v = l.split("\t") + [""] * 8
         base[v[0]] = dict(quest=v[0], test=v[1], result=v[2], floor=num(v[3]), total=num(v[4]),
-                          cls=v[5], step=v[6], dropped=v[7].strip())
+                          cls=v[5], step=v[6], dropped=v[7].strip(), notes=notes)
+        notes = []
     return base
 
 
@@ -114,6 +121,8 @@ def write_baseline(path, base):
         f.write(HEADER)
         for q in sorted(base):
             b = base[q]
+            for n in b.get("notes", []):
+                f.write(n + "\n")
             f.write("\t".join([q, b["test"], b["result"], "-" if b["floor"] is None else str(b["floor"]),
                                "-" if b["total"] is None else str(b["total"]), b["cls"], b["step"],
                                b.get("dropped", "")]).rstrip("\t") + "\n")
@@ -210,7 +219,8 @@ def gate(root, path, raise_mode, only=None, shards=None, drops=None):
             res = r.get("result", "")
             fresh = dict(quest=q, test=r.get("test", "-"), result=res, floor=done, total=total,
                          cls=r.get("class", "-"), step=strip_step(r.get("first_failing_step")) or "-",
-                         dropped="" if (res == "PASS" or b is None) else b.get("dropped", ""))
+                         dropped="" if (res == "PASS" or b is None) else b.get("dropped", ""),
+                         notes=[] if b is None else b.get("notes", []))
             if b is None and q in full:
                 continue  # outside --filter: never rewrite a row this run did not gate
             if b is None:
