@@ -572,6 +572,35 @@ sharedref	gem	1	128
 tertiary	28813	1	1	0	1	800	# zombie_axe_broken
 tertiary	6807	1	1	0	1	5000	# champions_challenge_zombie
 
+# Hand-built (wiki_drops_to_tsv.py HAND_BUILT): the Wiki page "Arrg" (ids 643,642), rsmod-backlog#1350. Both his npcs are
+# spawned by Troll Romance, not from a spawn file, so the generator wrote no table and he left only the default bones.
+# Rates as the page gives them; its gem line is "{{GemDropTable|5/128|naturetalisman=yes}}" (the nature talisman slot
+# is not modelled, as in the other tables). Troll bone (Rag and Bone Man II only) is not here.
+table	642,643	# Arrg / Standard, hand-built
+always	526	1	1	0	# bones
+main	1141	1	1	0	1	32	# steel_med_helm
+main	1341	1	1	0	3	128	# black_warhammer
+main	1339	1	1	0	3	128	# steel_warhammer
+main	1145	1	1	0	1	128	# adamant_med_helm
+main	1345	1	1	0	1	128	# adamnt_warhammer
+main	1181	1	1	0	1	128	# mithril_sq_shield
+main	557	60	60	0	1	16	# earthrune
+main	561	7	7	0	5	128	# naturerune
+main	563	2	2	0	3	128	# lawrune
+main	557	45	45	0	1	128	# earthrune
+main	557	25	25	0	1	128	# earthrune
+sharedref	herb	15	128
+sharedref	uncommonseed	19	128
+main	453	3	3	1	3	128	# coal
+main	353	3	3	1	1	64	# raw_mackerel
+main	995	35	35	0	29	128	# coins
+main	995	100	100	0	5	64	# coins
+main	995	8	8	0	7	128	# coins
+main	995	50	50	0	3	64	# coins
+main	995	250	250	0	1	128	# coins
+sharedref	gem	5	128
+tertiary	13483	1	1	0	1	45	# arceuus_corpse_troll_initial
+
 table	1284	# Asyn Shade
 always	3402	1	1	0	# shade_bones4
 
