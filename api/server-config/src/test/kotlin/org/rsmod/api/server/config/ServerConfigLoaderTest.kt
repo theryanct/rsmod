@@ -35,6 +35,14 @@ class ServerConfigLoaderTest {
     }
 
     @Test
+    fun `a config without world is refused`(@TempDir dir: Path) {
+        val file = dir.resolve("server.toml")
+        file.writeText("realm = 'dev'\nfirst_launch = false\n")
+        val refused = assertThrows(IllegalStateException::class.java) { loader.loadOrCreate(file) }
+        assertTrue("can't be used" in refused.message.orEmpty()) { refused.message }
+    }
+
+    @Test
     fun `an empty config is refused`(@TempDir dir: Path) {
         val file = dir.resolve("server.toml")
         file.writeText("")

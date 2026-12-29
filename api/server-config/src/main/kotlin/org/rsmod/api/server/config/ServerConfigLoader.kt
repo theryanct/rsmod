@@ -33,12 +33,16 @@ public class ServerConfigLoader @Inject constructor(@Toml private val objectMapp
      */
     public fun load(file: Path): ServerConfig {
         check(file.fileSize() > 0L) { damaged(file, "it is empty") }
-        return try {
-            objectMapper.readValue(file.toFile(), ServerConfig::class.java)
-        } catch (e: JsonProcessingException) {
-            // A field left out (MissingKotlinParameterException) or a half-written file (a parse error).
-            throw IllegalStateException(damaged(file, e.originalMessage), e)
-        }
+        val config =
+            try {
+                objectMapper.readValue(file.toFile(), ServerConfig::class.java)
+            } catch (e: JsonProcessingException) {
+                // A field left out (MissingKotlinParameterException) or a half-written file (a parse error).
+                throw IllegalStateException(damaged(file, e.originalMessage), e)
+            }
+        // A missing `world` is no error to Jackson: an Int left out reads as 0, which no world is.
+        check(config.world > 0) { damaged(file, "world ${config.world}: it must be 1 or more") }
+        return config
     }
 
     private fun damaged(file: Path, why: String?): String =
