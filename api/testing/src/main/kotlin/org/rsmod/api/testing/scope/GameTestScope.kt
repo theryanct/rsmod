@@ -233,7 +233,10 @@ constructor(
     public val characterDatabase: TestCharacterDatabase,
 ) {
     init {
-        registerPlayer()
+        // The login name a relog loads (rsmod-backlog#1593): without it the name went from "" to
+        // DEFAULT_LOGIN at the first relog, and scripts that key on it (RockMine, the Black
+        // Knights' meeting) lost the player's earlier state, which never happens to a real player.
+        registerPlayer().username = TestCharacterDatabase.DEFAULT_LOGIN
     }
 
     private var mainPlayer: Player? = null
